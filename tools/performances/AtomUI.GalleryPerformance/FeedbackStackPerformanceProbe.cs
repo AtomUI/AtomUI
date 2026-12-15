@@ -108,7 +108,7 @@ internal static class FeedbackStackPerformanceProbe
             {
                 for (var i = 0; i < ItemCount; i++)
                 {
-                    manager.Show(new Message($"Message {i}", expiration: TimeSpan.Zero));
+                    manager.Show(new Message($"Message {i}") { Expiration = TimeSpan.Zero });
                 }
                 Pump(window);
             });

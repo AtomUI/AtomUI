@@ -1,4 +1,4 @@
-﻿namespace AtomUI.Desktop.Controls;
+namespace AtomUI.Desktop.Controls;
 
 /// <summary>
 /// Shows transient messages of a window. <see cref="WindowMessageManager" /> implements it.
@@ -15,10 +15,11 @@ public interface IMessageManager
     /// <param name="classes">
     /// Style classes to add to the message card, or <see langword="null" /> for none.
     /// </param>
-    public void Show(IMessage message, string[]? classes = null);
+    void Show(IMessage message, string[]? classes = null);
+
     /// <summary>
     /// Closes every message card of the manager. The close callback of a message runs after its card has closed.
     /// The call must happen on the UI thread.
     /// </summary>
-    public void DestroyAll();
+    void DestroyAll();
 }

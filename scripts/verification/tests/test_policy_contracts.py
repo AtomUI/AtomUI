@@ -143,6 +143,22 @@ class RealPolicyContracts(unittest.TestCase):
             self.assertNotIn("verifier", checks["performance"])
             self.assertTrue(checks["performance-dialog"]["verifier"])
 
+    def test_message_comparison_keeps_unregistered_workloads_separate(self):
+        suite = "tools/performances/AtomUI.Performance/Suites/Message/"
+        inputs = [suite + "MessageScenarios.cs", suite + "MessageStateVerification.cs"]
+        verifier = "scripts/verification/performance/verify_message.py"
+        for path in [*inputs, verifier]:
+            with self.subTest(path=path):
+                check, = self.planner.plan([path], scope="iterate")["obligations"]
+                self.assertEqual("performance-message", check["id"])
+                self.assertEqual(["python3", verifier], check["verifier"])
+        scenarios = re.findall(r'new PerfScenario\("([^"]+)"', (self.root / inputs[0]).read_text())
+        self.assertEqual(scenarios, check["measurement"]["scenarios"])
+        mixed = self.planner.plan([*inputs, suite + "Other.cs"], scope="iterate")
+        checks = {item["id"]: item for item in mixed["obligations"]}
+        self.assertEqual({"performance-message", "performance"}, set(checks))
+        self.assertNotIn("verifier", checks["performance"])
+
     def test_notification_comparison_owns_both_hosts_without_swallowing_other_suites(self):
         root = "tools/performances/AtomUI.Performance/"
         suite = root + "Suites/Notification/"
@@ -256,7 +272,7 @@ class RealPolicyContracts(unittest.TestCase):
         for paths, expected in (([transfer], {"performance-transfer"}),
                                 (["scripts/verification/performance/verify_transfer.py"], {"performance-transfer"}),
                                 ([form, transfer], {"performance-form", "performance-transfer"}),
-                                (["scripts/verification/performance/paired.py"], {"performance", "performance-form", "performance-transfer", "performance-listview", "performance-lineedit", "performance-dialog", "performance-numericupdown", "performance-notification", "performance-control-properties", "performance-icon", "performance-gallery"}),
+                                (["scripts/verification/performance/paired.py"], {"performance", "performance-form", "performance-transfer", "performance-listview", "performance-lineedit", "performance-dialog", "performance-numericupdown", "performance-message", "performance-notification", "performance-control-properties", "performance-icon", "performance-gallery"}),
                                 ([transfer, host], {"performance", "performance-transfer"})):
             with self.subTest(paths=paths):
                 plan = self.planner.plan(paths, scope="iterate")
@@ -265,7 +281,7 @@ class RealPolicyContracts(unittest.TestCase):
 
     def test_listview_measurement_is_scoped_to_its_suite_and_shared_verifier(self):
         suite = "tools/performances/AtomUI.Performance/Suites/ListView/ListViewScenarios.cs"
-        common = {"performance", "performance-form", "performance-transfer", "performance-listview", "performance-lineedit", "performance-dialog", "performance-numericupdown", "performance-notification", "performance-control-properties", "performance-icon", "performance-gallery"}
+        common = {"performance", "performance-form", "performance-transfer", "performance-listview", "performance-lineedit", "performance-dialog", "performance-numericupdown", "performance-message", "performance-notification", "performance-control-properties", "performance-icon", "performance-gallery"}
         for paths, expected in (([suite], {"performance-listview"}),
                                 (["scripts/verification/performance/verify_listview.py"], {"performance-listview"}),
                                 (["scripts/verification/affected/performance.py"], common),

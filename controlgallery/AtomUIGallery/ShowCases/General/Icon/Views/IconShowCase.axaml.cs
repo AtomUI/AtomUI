@@ -144,12 +144,14 @@ public partial class IconShowCase : GalleryReactiveUserControl<IconViewModel>
         if (IsCurrentCopyRequest(copyRequest, topLevel))
         {
             GetMessageManager()?.Show(new AtomUIMessage(
-                content: GalleryLocalization.Format(
+                GalleryLocalization.Format(
                     IconShowCaseLangResourceKind.IconCopySucceededFormat,
                     "Icon name copied: {0}",
-                    iconName),
-                type: MessageType.Success,
-                expiration: TimeSpan.FromSeconds(2)));
+                    iconName))
+            {
+                Type = MessageType.Success,
+                Expiration = TimeSpan.FromSeconds(2)
+            });
         }
     }
 
@@ -167,11 +169,13 @@ public partial class IconShowCase : GalleryReactiveUserControl<IconViewModel>
         }
 
         GetMessageManager()?.Show(new AtomUIMessage(
-            content: GalleryLocalization.Get(
+            GalleryLocalization.Get(
                 IconShowCaseLangResourceKind.IconCopyFailed,
-                "Could not copy the icon name. Please try again."),
-            type: MessageType.Error,
-            expiration: TimeSpan.FromSeconds(2)));
+                "Could not copy the icon name. Please try again."))
+        {
+            Type = MessageType.Error,
+            Expiration = TimeSpan.FromSeconds(2)
+        });
     }
 
     private WindowMessageManager? GetMessageManager()

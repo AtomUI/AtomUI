@@ -1,4 +1,5 @@
-using System.Collections;
+using AtomUI.Controls;
+using Avalonia.Threading;
 using AtomUI.Desktop.Controls;
 using AtomUI.Icons.AntDesign;
 using Avalonia.VisualTree;
@@ -42,6 +43,9 @@ internal static partial class Program
             "Information MessageCard should not set :error.",
             failures);
 
+        Expect(card.GetVisualDescendants().OfType<IconPresenter>().Single().Icon is InfoCircleFilled,
+            "The information card should render its default icon.", failures);
+
         card.MessageType = MessageType.Error;
         RefreshLayout(realized.Window);
         Expect(!HasPseudoClass(card, MessageCardPseudoClass.Information),
@@ -50,6 +54,8 @@ internal static partial class Program
         Expect(HasPseudoClass(card, MessageCardPseudoClass.Error),
             "MessageCard should set :error when MessageType changes to Error.",
             failures);
+        Expect(card.GetVisualDescendants().OfType<IconPresenter>().Single().Icon is CloseCircleFilled,
+            "Changing the message type should replace the displayed status icon.", failures);
     }
 
     private static void VerifyMessageCardCustomIcon(ICollection<string> failures)
@@ -70,98 +76,79 @@ internal static partial class Program
 
         card.MessageType = MessageType.Error;
         RefreshLayout(realized.Window);
-        Expect(ReferenceEquals(customIcon, card.Icon),
-            "MessageCard should not replace a custom icon when MessageType changes.",
-            failures);
+        var presenter = card.GetVisualDescendants().OfType<IconPresenter>().Single();
+        Expect(ReferenceEquals(customIcon, presenter.Icon),
+            "Changing the type should preserve the custom icon.", failures);
+        card.Icon = null;
+        RefreshLayout(realized.Window);
+        Expect(presenter.Icon is CloseCircleFilled,
+            "Clearing the custom icon should restore the current type's icon.", failures);
     }
 
     private static void VerifyMessageManagerTimerLifecycle(ICollection<string> failures)
     {
-        var manager = CreateWindowMessageManager();
+        using var manager = CreateWindowMessageManager();
         manager.IsMotionEnabled = false;
         using var realized = RealizeControl(manager);
-
-        manager.Show(new Message(
-            type: MessageType.Information,
-            content: "Long running message",
-            expiration: TimeSpan.FromSeconds(30)));
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        var closed = 0;
+        manager.Show(new Message("Permanent") { Expiration = TimeSpan.Zero });
+        manager.Show(new Message("Timed")
+        {
+            Expiration = TimeSpan.FromMilliseconds(100),
+            OnClose = () =>
+            {
+                closed++;
+                timeout.Cancel();
+            }
+        });
         RefreshLayout(realized.Window);
-
-        Expect(GetMessageTimerCount(manager) == 1,
-            "WindowMessageManager should track the auto-close timer for an active message.",
-            failures);
-
-        var card = manager.GetSelfAndVisualDescendants().OfType<MessageCard>().FirstOrDefault();
-        card?.Close();
+        Dispatcher.UIThread.MainLoop(timeout.Token);
         RefreshLayout(realized.Window);
-        Expect(GetMessageTimerCount(manager) == 0,
-            "WindowMessageManager should dispose the auto-close timer when the message closes.",
-            failures);
+        Expect(closed == 1 && manager.GetVisualDescendants().OfType<MessageCard>()
+                .Select(card => card.Message).SequenceEqual(["Permanent"]),
+            "Only the timed message should expire and notify its owner.", failures);
+
+        manager.DestroyAll();
+        RefreshLayout(realized.Window);
+        Expect(closed == 1 && !manager.GetVisualDescendants().OfType<MessageCard>().Any(),
+            "Closing the remaining message should not repeat the expiry callback.", failures);
     }
 
     private static void VerifyMessageManagerPreTemplateShow(ICollection<string> failures)
     {
-        var manager = CreateWindowMessageManager();
+        using var manager = CreateWindowMessageManager();
         manager.IsMotionEnabled = false;
-
-        manager.Show(new Message(
-            type: MessageType.Success,
-            content: "Immediate message",
-            expiration: TimeSpan.Zero));
-
+        manager.Show(new Message("Immediate") { Type = MessageType.Success, Expiration = TimeSpan.Zero });
         using var realized = RealizeControl(manager);
         RefreshLayout(realized.Window);
-
-        Expect(manager.GetSelfAndVisualDescendants().OfType<MessageCard>().Count() == 1,
-            "WindowMessageManager should preserve a message shown before its template is applied.",
-            failures);
+        Expect(manager.GetVisualDescendants().OfType<MessageCard>().SingleOrDefault()?.Message == "Immediate",
+            "WindowMessageManager should preserve a message shown before its template is applied.", failures);
     }
 
     private static void VerifyMessageManagerDisposeWithoutTopLevel(ICollection<string> failures)
     {
-        var pendingManager = CreateWindowMessageManager();
-        pendingManager.Show(new Message(
-            type: MessageType.Information,
-            content: "Pending message",
-            expiration: TimeSpan.Zero));
-        Expect(GetPendingMessageCount(pendingManager) == 1,
-            "WindowMessageManager should keep pre-template messages pending until template application.",
-            failures);
-        pendingManager.Dispose();
-        Expect(GetPendingMessageCount(pendingManager) == 0,
-            "WindowMessageManager.Dispose should clear pre-template pending messages.",
-            failures);
+        var closed = 0;
+        var message = new Message("Dispose") { OnClose = () => closed++ };
+        using var pending = CreateWindowMessageManager();
+        pending.Show(message);
+        pending.Dispose();
+        using var pendingHost = RealizeControl(pending);
+        Expect(!pending.GetVisualDescendants().OfType<MessageCard>().Any(),
+            "A manager disposed before first layout should discard its pending messages.", failures);
 
-        var manager = CreateWindowMessageManager();
+        using var manager = CreateWindowMessageManager();
         manager.IsMotionEnabled = false;
         using var realized = RealizeControl(manager);
-
-        manager.Show(new Message(
-            type: MessageType.Success,
-            content: "Dispose message",
-            expiration: TimeSpan.FromSeconds(30)));
+        manager.Show(message);
         RefreshLayout(realized.Window);
-        Expect(GetMessageTimerCount(manager) == 1,
-            "WindowMessageManager should have a tracked timer before dispose.",
-            failures);
-
+        Expect(manager.GetVisualDescendants().OfType<MessageCard>().Count() == 1,
+            "The inline manager should display one card before disposal.", failures);
         manager.Dispose();
-        Expect(GetMessageTimerCount(manager) == 0,
-            "WindowMessageManager.Dispose should clear timers even when it was not installed into a TopLevel.",
-            failures);
-    }
-
-    private static int GetMessageTimerCount(WindowMessageManager manager)
-    {
-        return GetPrivateField(manager, "AtomUI.Desktop.Controls.WindowMessageManager", "_messageCloseTimers") is IDictionary timers
-            ? timers.Count
-            : 0;
-    }
-
-    private static int GetPendingMessageCount(WindowMessageManager manager)
-    {
-        return GetPrivateField(manager, "AtomUI.Desktop.Controls.WindowMessageManager", "_pendingMessages") is ICollection pendingMessages
-            ? pendingMessages.Count
-            : 0;
+        manager.Show(message);
+        manager.DestroyAll();
+        RefreshLayout(realized.Window);
+        Expect(closed == 0 && !manager.GetVisualDescendants().OfType<MessageCard>().Any(),
+            "Disposal should release all messages without callbacks and ignore later requests.", failures);
     }
 }

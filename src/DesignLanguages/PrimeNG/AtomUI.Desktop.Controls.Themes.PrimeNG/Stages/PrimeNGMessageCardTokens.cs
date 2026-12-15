@@ -1,4 +1,5 @@
 using AtomUI.DesignLanguages.PrimeNG;
+using AtomUI.Media;
 using AtomUI.Theme.Languages;
 using AtomUI.Theme.DesignTokens;
 using Avalonia.Media;
@@ -22,30 +23,37 @@ internal static class PrimeNGMessageCardTokens
         controlGlobal.BorderRadiusLG = controlGlobal.BorderRadius;
         return statuses;
     }
-    internal static void EvaluateOwn(in TokenEvaluationContext<PrimeNGToken> context, DesignToken effectiveGlobal, MessageCardToken token)
+
+    internal static void EvaluateOwn(in TokenEvaluationContext<PrimeNGToken> context, ControlTokenTarget<MessageCardToken> target)
     {
-        var resting = context.Language.GetPopoverOverlayRecipe(effectiveGlobal, context.Variant).Shadows;
-        var kind    = context.Variant.Style;
-        var aura    = kind == PrimeNGLanguage.Aura;
-        var nora    = kind == PrimeNGLanguage.Nora;
-        // PrimeUIX message.{severity}: Aura and Lara tint the surface (the 50 stop at 95%, dark the 500 at 16%) with
-        // 600 (dark 500) text and icon, Nora fills it (800, warn 600; dark 200) with 50 (dark 950) text; Aura adds a 1px
-        // 200 border (dark 700 at 36%), drawn as a ring ahead of its tinted shadow.
-        (token.InformationBg, token.InformationIconColor, token.InformationColor) =
-            (effectiveGlobal.ColorInfoBg, effectiveGlobal.ColorInfoText, effectiveGlobal.ColorInfoText);
-        (token.SuccessBg, token.SuccessIconColor, token.SuccessColor) =
-            (effectiveGlobal.ColorSuccessBg, effectiveGlobal.ColorSuccessText, effectiveGlobal.ColorSuccessText);
-        (token.WarningBg, token.WarningIconColor, token.WarningColor) =
-            (effectiveGlobal.ColorWarningBg, effectiveGlobal.ColorWarningText, effectiveGlobal.ColorWarningText);
-        (token.ErrorBg, token.ErrorIconColor, token.ErrorColor) =
-            (effectiveGlobal.ColorErrorBg, effectiveGlobal.ColorErrorText, effectiveGlobal.ColorErrorText);
+        var token = target.Own;
+        var global = target.Global;
+        var resting = context.Language.GetPopoverOverlayRecipe(global, context.Variant).Shadows;
+        var kind = context.Variant.Style;
+        var aura = kind == PrimeNGLanguage.Aura;
+
+        // The window title and other messages can sit directly behind a card. Composite the
+        // preset tint against the elevated card surface before choosing the shared text and icon ink.
+        token.InformationBg = ColorUtils.OnBackground(global.ColorInfoBg, token.ContentBg);
+        token.InformationIconColor = token.InformationColor = ColorContrast.OnSurface(
+            target.FromGlobal(nameof(global.ColorInfoText), global.ColorInfoText), token.InformationBg, token.ContentBg);
+        token.SuccessBg = ColorUtils.OnBackground(global.ColorSuccessBg, token.ContentBg);
+        token.SuccessIconColor = token.SuccessColor = ColorContrast.OnSurface(
+            target.FromGlobal(nameof(global.ColorSuccessText), global.ColorSuccessText), token.SuccessBg, token.ContentBg);
+        token.WarningBg = ColorUtils.OnBackground(global.ColorWarningBg, token.ContentBg);
+        token.WarningIconColor = token.WarningColor = ColorContrast.OnSurface(
+            target.FromGlobal(nameof(global.ColorWarningText), global.ColorWarningText), token.WarningBg, token.ContentBg);
+        token.ErrorBg = ColorUtils.OnBackground(global.ColorErrorBg, token.ContentBg);
+        token.ErrorIconColor = token.ErrorColor = ColorContrast.OnSurface(
+            target.FromGlobal(nameof(global.ColorErrorText), global.ColorErrorText), token.ErrorBg, token.ContentBg);
+
         // A tinted or filled severity card stands out by itself: Lara and Nora keep the popover shadow. The AtomUI-only
         // Loading message is a plain card (toast.normal), outlined in every preset (see NeutralFrame).
         token.InformationShadows = aura ? AuraSeverityFrame(context, context.Language.GetFeedbackScale(PrimeNGFeedbackSeverity.Information)) : resting;
         token.SuccessShadows     = aura ? AuraSeverityFrame(context, context.Language.GetFeedbackScale(PrimeNGFeedbackSeverity.Success)) : resting;
         token.WarningShadows     = aura ? AuraSeverityFrame(context, context.Language.GetFeedbackScale(PrimeNGFeedbackSeverity.Warning)) : resting;
         token.ErrorShadows       = aura ? AuraSeverityFrame(context, context.Language.GetFeedbackScale(PrimeNGFeedbackSeverity.Error)) : resting;
-        token.LoadingShadows     = NeutralFrame(context, effectiveGlobal, resting);
+        token.LoadingShadows     = NeutralFrame(context, global, resting);
         // PrimeUIX message.icon.size 1rem (Lara 1.125rem).
         token.MessageIconSize = kind == PrimeNGLanguage.Lara ? 18 : 16;
     }

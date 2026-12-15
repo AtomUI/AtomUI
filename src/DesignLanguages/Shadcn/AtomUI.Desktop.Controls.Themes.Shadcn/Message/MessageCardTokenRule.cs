@@ -1,4 +1,5 @@
 using AtomUI.DesignLanguages.Shadcn;
+using AtomUI.Media;
 using AtomUI.Theme.Languages;
 using Avalonia;
 
@@ -30,7 +31,9 @@ internal sealed class MessageCardTokenRule : IControlTokenRule<ShadcnToken, Mess
         token.SuccessIconColor = global.ColorSuccess;
         token.SuccessColor = global.ColorText;
         token.WarningBg    = token.ContentBg;
-        token.WarningIconColor = global.ColorWarning;
+        token.WarningIconColor = ColorContrast.OnSurface(
+            target.FromGlobal(nameof(global.ColorWarning), global.ColorWarning),
+            token.WarningBg, token.ContentBg, ColorContrast.Indicator);
         token.WarningColor = global.ColorText;
         token.ErrorBg    = token.ContentBg;
         token.ErrorIconColor = global.ColorError;

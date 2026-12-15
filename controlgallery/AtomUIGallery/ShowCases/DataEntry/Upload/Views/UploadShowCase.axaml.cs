@@ -425,11 +425,12 @@ public partial class UploadShowCase : GalleryReactiveUserControl<UploadViewModel
         if (e.RejectedItems.Any(item => item.Reason == UploadRejectionReason.FileTypeNotAllowed))
         {
             GetMessageManager()?.Show(new AtomUIMessage(
-                type: MessageType.Error,
-                content: UploadShowCaseLanguage.Get(
+                UploadShowCaseLanguage.Get(
                     UploadShowCaseLangResourceKind.P2CancelPngOnly,
-                    "You can only upload PNG file!")
-            ));
+                    "You can only upload PNG file!"))
+            {
+                Type = MessageType.Error
+            });
         }
     }
 
@@ -443,21 +444,23 @@ public partial class UploadShowCase : GalleryReactiveUserControl<UploadViewModel
         if (e.NewStatus == UploadFileStatus.Failed)
         {
             GetMessageManager()?.Show(new AtomUIMessage(
-                type: MessageType.Error,
-                content: e.File.ErrorMessage ?? UploadShowCaseLanguage.Get(
+                e.File.ErrorMessage ?? UploadShowCaseLanguage.Get(
                     UploadShowCaseLangResourceKind.P2ErrorUpload,
-                    "Upload error!")
-            ));
+                    "Upload error!"))
+            {
+                Type = MessageType.Error
+            });
         }
         else if (e.NewStatus == UploadFileStatus.Succeeded)
         {
             GetMessageManager()?.Show(new AtomUIMessage(
-                type: MessageType.Success,
-                content: UploadShowCaseLanguage.Format(
+                UploadShowCaseLanguage.Format(
                     UploadShowCaseLangResourceKind.P2UploadSuccessFormat,
                     "{0} uploaded successfully!",
-                    e.File.Name)
-            ));
+                    e.File.Name))
+            {
+                Type = MessageType.Success
+            });
         }
     }
 

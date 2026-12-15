@@ -33,74 +33,88 @@ public partial class MessageShowCase : GalleryReactiveUserControl<MessageViewMod
 
     private void ShowSimpleMessage(object? sender, RoutedEventArgs e)
     {
-        ShowMessage(new AtomUIMessage(
-            Lang(MessageShowCaseLangResourceKind.P2MessageHelloAtomUIAvalonia, "Hello, AtomUI/Avalonia!")
-        ));
+        ShowMessage(new AtomUIMessage(Lang(
+            MessageShowCaseLangResourceKind.P2MessageHelloAtomUIAvalonia, "Hello, AtomUI/Avalonia!")));
     }
 
     private void ShowInfoMessage(object? sender, RoutedEventArgs e)
     {
-        ShowMessage(new AtomUIMessage(
-            type: MessageType.Information,
-            content: Lang(MessageShowCaseLangResourceKind.P2MessageInformation, "This is an information message.")
-        ));
+        ShowMessage(new AtomUIMessage(Lang(
+            MessageShowCaseLangResourceKind.P2MessageInformation, "This is an information message.")));
     }
 
     private void ShowSuccessMessage(object? sender, RoutedEventArgs e)
     {
-        ShowMessage(new AtomUIMessage(
-            type: MessageType.Success,
-            content: Lang(MessageShowCaseLangResourceKind.P2MessageSuccess, "This is a success message.")
-        ));
+        ShowMessage(new AtomUIMessage(Lang(
+            MessageShowCaseLangResourceKind.P2MessageSuccess, "This is a success message."))
+        {
+            Type = MessageType.Success
+        });
     }
 
     private void ShowWarningMessage(object? sender, RoutedEventArgs e)
     {
-        ShowMessage(new AtomUIMessage(
-            type: MessageType.Warning,
-            content: Lang(MessageShowCaseLangResourceKind.P2MessageWarning, "This is a warning message.")
-        ));
+        ShowMessage(new AtomUIMessage(Lang(
+            MessageShowCaseLangResourceKind.P2MessageWarning, "This is a warning message."))
+        {
+            Type = MessageType.Warning
+        });
     }
 
     private void ShowErrorMessage(object? sender, RoutedEventArgs e)
     {
-        ShowMessage(new AtomUIMessage(
-            type: MessageType.Error,
-            content: Lang(MessageShowCaseLangResourceKind.P2MessageError, "This is an error message.")
-        ));
+        ShowMessage(new AtomUIMessage(Lang(
+            MessageShowCaseLangResourceKind.P2MessageError, "This is an error message."))
+        {
+            Type = MessageType.Error
+        });
     }
 
     private void ShowLoadingMessage(object? sender, RoutedEventArgs e)
     {
-        ShowMessage(new AtomUIMessage(
-            type: MessageType.Loading,
-            content: Lang(MessageShowCaseLangResourceKind.P2MessageActionInProgress, "Action in progress...")
-        ));
+        ShowMessage(new AtomUIMessage(Lang(
+            MessageShowCaseLangResourceKind.P2MessageActionInProgress, "Action in progress..."))
+        {
+            Type = MessageType.Loading
+        });
     }
 
     private void ShowSequentialMessage(object? sender, RoutedEventArgs e)
     {
-        ShowMessage(new AtomUIMessage(
-            type: MessageType.Loading,
-            content: Lang(MessageShowCaseLangResourceKind.P2MessageActionInProgress, "Action in progress..."),
-            expiration: TimeSpan.FromSeconds(2.5),
-            onClose: () =>
+        var manager = GetDefaultMessageManager();
+        if (manager is null)
+        {
+            return;
+        }
+
+        var duration = TimeSpan.FromSeconds(2.5);
+        manager.Show(new AtomUIMessage(Lang(
+            MessageShowCaseLangResourceKind.P2MessageActionInProgress, "Action in progress..."))
+        {
+            Type = MessageType.Loading,
+            Expiration = duration,
+            OnClose = ShowSuccess
+        });
+
+        void ShowSuccess()
+        {
+            manager.Show(new AtomUIMessage(Lang(
+                MessageShowCaseLangResourceKind.P2MessageLoadingFinished, "Loading finished"))
             {
-                ShowMessage(new AtomUIMessage(
-                    type: MessageType.Success,
-                    expiration: TimeSpan.FromSeconds(2.5),
-                    content: Lang(MessageShowCaseLangResourceKind.P2MessageLoadingFinished, "Loading finished"),
-                    onClose: () =>
-                    {
-                        ShowMessage(new AtomUIMessage(
-                            type: MessageType.Information,
-                            expiration: TimeSpan.FromSeconds(2.5),
-                            content: Lang(MessageShowCaseLangResourceKind.P2MessageLoadingFinished, "Loading finished")
-                        ));
-                    }
-                ));
-            }
-        ));
+                Type = MessageType.Success,
+                Expiration = duration,
+                OnClose = ShowInformation
+            });
+        }
+
+        void ShowInformation()
+        {
+            manager.Show(new AtomUIMessage(Lang(
+                MessageShowCaseLangResourceKind.P2MessageLoadingFinished, "Loading finished"))
+            {
+                Expiration = duration
+            });
+        }
     }
 
     private void HandleStackEnabledChanged(object? sender, RoutedEventArgs e)
@@ -145,10 +159,7 @@ public partial class MessageShowCase : GalleryReactiveUserControl<MessageViewMod
                 "Message {0}: This is a stacked message.",
                 index);
 
-        GetStackMessageManager()?.Show(new AtomUIMessage(
-            content,
-            type: MessageType.Information,
-            expiration: TimeSpan.Zero));
+        GetStackMessageManager()?.Show(new AtomUIMessage(content) { Expiration = TimeSpan.Zero });
     }
 
     private void DestroyStackMessages(object? sender, RoutedEventArgs e)
@@ -193,10 +204,7 @@ public partial class MessageShowCase : GalleryReactiveUserControl<MessageViewMod
         // As upstream: the demo uses the default duration of messageApi.open, 3 seconds, then auto-closes.
         // Keep the duration finite: persistent messages pile up without bound when the button is repeated.
         GetDefaultMessageManager()?.Show(
-            new AtomUIMessage(
-                type: type,
-                content: Lang(resourceKind, fallback),
-                expiration: TimeSpan.FromSeconds(3)),
+            new AtomUIMessage(Lang(resourceKind, fallback)) { Type = type },
             [styleClass]);
     }
 
@@ -284,9 +292,10 @@ public partial class MessageShowCase : GalleryReactiveUserControl<MessageViewMod
         }
 
         _seededSemanticPreviewManager = manager;
-        manager.Show(new AtomUIMessage(
-            type: MessageType.Information,
-            content: Lang(MessageShowCaseLangResourceKind.P2MessageInformation, "This is an information message."),
-            expiration: TimeSpan.Zero));
+        manager.Show(new AtomUIMessage(Lang(
+            MessageShowCaseLangResourceKind.P2MessageInformation, "This is an information message."))
+        {
+            Expiration = TimeSpan.Zero
+        });
     }
 }

@@ -5,7 +5,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
-using Avalonia.Data;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
@@ -34,8 +33,8 @@ public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedb
     /// <summary>
     /// Defines the <see cref="IsClosed" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsClosedProperty =
-        AvaloniaProperty.Register<MessageCard, bool>(nameof(IsClosed));
+    public static readonly DirectProperty<MessageCard, bool> IsClosedProperty =
+        AvaloniaProperty.RegisterDirect<MessageCard, bool>(nameof(IsClosed), card => card.IsClosed);
 
     /// <summary>
     /// Identifies the <see cref="MessageType" /> property.
@@ -92,15 +91,16 @@ public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedb
         private set => SetAndRaise(IsClosingProperty, ref _isClosing, value);
     }
 
+    private bool _isClosed;
+
     /// <summary>
-    /// Tells that the card is closed and hidden. The card sets it when its close motion has finished, or at once
-    /// when <see cref="IsMotionEnabled" /> is <see langword="false" />. When it becomes <see langword="true" />,
-    /// <see cref="MessageClosed" /> is raised.
+    /// Gets whether the close motion has finished. Without motion, closing completes synchronously.
+    /// The card raises <see cref="MessageClosed" /> once after this becomes true.
     /// </summary>
     public bool IsClosed
     {
-        get => GetValue(IsClosedProperty);
-        set => SetValue(IsClosedProperty, value);
+        get => _isClosed;
+        private set => SetAndRaise(IsClosedProperty, ref _isClosed, value);
     }
 
     /// <summary>
@@ -114,10 +114,8 @@ public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedb
     }
 
     /// <summary>
-    /// The icon shown at the left of the message text. While the value is <see langword="null" />, the card shows
-    /// the status icon that <see cref="MessageType" /> selects. That icon is written at
-    /// <see cref="BindingPriority.Template" />, so a value set on the card wins, and setting the property to
-    /// <see langword="null" /> returns to the built-in icon.
+    /// An optional custom icon. A null value shows the status icon of the current
+    /// <see cref="MessageType" /> without replacing the caller's binding.
     /// </summary>
     public PathIcon? Icon
     {
@@ -209,6 +207,9 @@ public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedb
             o => o.OpenCloseMotionDuration,
             (o, v) => o.OpenCloseMotionDuration = v);
 
+    internal static readonly DirectProperty<MessageCard, PathIcon?> EffectiveIconProperty =
+        AvaloniaProperty.RegisterDirect<MessageCard, PathIcon?>(nameof(EffectiveIcon), card => card.EffectiveIcon);
+
     private NotificationPosition _position = NotificationPosition.TopCenter;
 
     internal NotificationPosition Position
@@ -223,6 +224,14 @@ public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedb
     {
         get => _openCloseMotionDuration;
         set => SetAndRaise(OpenCloseMotionDurationProperty, ref _openCloseMotionDuration, value);
+    }
+
+    private PathIcon? _effectiveIcon;
+
+    internal PathIcon? EffectiveIcon
+    {
+        get => _effectiveIcon;
+        private set => SetAndRaise(EffectiveIconProperty, ref _effectiveIcon, value);
     }
 
     #endregion
@@ -250,15 +259,18 @@ public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedb
     private readonly FeedbackCardMotionCoordinator _motionCoordinator;
     private Control? _motionTarget;
 
+    /// <summary>
+    /// Creates an information card with no custom icon.
+    /// </summary>
     public MessageCard()
     {
         _motionCoordinator = new FeedbackCardMotionCoordinator(CompleteCloseMotion, SelectMotion);
+        UpdatePseudoClasses();
     }
 
     /// <summary>
-    /// Starts closing the card. With <see cref="IsMotionEnabled" /> the close motion plays, otherwise the card is
-    /// closed at once; either way <see cref="MessageClosed" /> is raised once the close has completed. The call
-    /// returns before that, and further calls have no effect.
+    /// Starts dismissal once. The stack makes room for other cards immediately.
+    /// With motion disabled, the card raises <see cref="MessageClosed" /> before this method returns.
     /// </summary>
     public void Close()
     {
@@ -268,6 +280,8 @@ public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedb
         }
 
         IsClosing = true;
+        InvalidateFeedbackStackMeasure();
+        _motionCoordinator.StartClose(IsClosed, IsMotionEnabled, Position, OpenCloseMotionDuration);
     }
 
     /// <summary>
@@ -290,80 +304,41 @@ public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedb
     }
 
     /// <summary>
-    /// Reacts to property changes after the base method: updates the pseudo-classes for <see cref="MessageType" />,
-    /// restores the built-in icon for a <see langword="null" /> <see cref="Icon" />, starts or completes the close
-    /// and raises <see cref="MessageClosed" /> for <see cref="IsClosing" /> and <see cref="IsClosed" />, and hands
-    /// <see cref="IsMotionEnabled" />, <see cref="Position" /> and <see cref="OpenCloseMotionDuration" /> to the
-    /// motion coordinator.
+    /// Updates the status independently of attachment. A card can change type while its presenter
+    /// is being replaced. Overrides must call the base implementation.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
 
-        if (this.IsAttachedToVisualTree())
+        if (change.Property == MessageTypeProperty || change.Property == IconProperty)
         {
             if (change.Property == MessageTypeProperty)
             {
-                SetupDefaultMessageIcon();
                 UpdatePseudoClasses();
             }
-        }
-
-        if (change.Property == IconProperty)
-        {
-            if (Icon is null)
-            {
-                SetupDefaultMessageIcon();
-            }
-        }
-
-        if (change.Property == IsClosedProperty)
-        {
-            _motionCoordinator.UpdateConfiguration(
-                IsClosing,
-                IsClosed,
-                IsMotionEnabled,
-                Position,
-                OpenCloseMotionDuration);
-            if (!IsClosing && !IsClosed)
-            {
-                return;
-            }
-
-            RaiseEvent(new RoutedEventArgs(MessageClosedEvent));
-        }
-        else if (change.Property == IsClosingProperty)
-        {
-            if (IsClosing)
-            {
-                InvalidateFeedbackStackMeasure();
-                _motionCoordinator.StartClose(IsClosed, IsMotionEnabled, Position, OpenCloseMotionDuration);
-            }
+            // Resolve the initial icon in OnApplyTemplate so changes made before the template
+            // exists do not create status icons that the presenter will never display.
+            EffectiveIcon = VisualChildren.Count == 0 ? null : Icon ?? CreateDefaultIcon();
         }
         else if (change.Property == IsMotionEnabledProperty ||
                  change.Property == PositionProperty ||
                  change.Property == OpenCloseMotionDurationProperty)
         {
-            _motionCoordinator.UpdateConfiguration(
-                IsClosing,
-                IsClosed,
-                IsMotionEnabled,
-                Position,
-                OpenCloseMotionDuration);
+            UpdateMotionConfiguration();
         }
     }
 
     /// <summary>
-    /// Takes the template's <c>PART_Frame</c> as the target of the card motion, then applies the pseudo-classes and
-    /// the built-in status icon. Calls the base method first.
+    /// Resolves the initial icon and connects the frame to the motion coordinator.
+    /// Overrides must call the base implementation.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
+        EffectiveIcon ??= Icon ?? CreateDefaultIcon();
         _motionTarget = e.NameScope.Find<Control>("PART_Frame");
         ApplyMotionTarget();
-        UpdatePseudoClasses();
-        SetupDefaultMessageIcon();
     }
 
     /// <summary>
@@ -436,9 +411,16 @@ public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedb
             OpenCloseMotionDuration);
     }
 
+    private void UpdateMotionConfiguration()
+    {
+        _motionCoordinator.UpdateConfiguration(IsClosing, IsClosed, IsMotionEnabled, Position, OpenCloseMotionDuration);
+    }
+
     private void CompleteCloseMotion()
     {
         IsClosed = true;
+        UpdateMotionConfiguration();
+        RaiseEvent(new RoutedEventArgs(MessageClosedEvent));
     }
 
     private void UpdatePseudoClasses()
@@ -450,36 +432,13 @@ public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedb
         PseudoClasses.Set(MessageCardPseudoClass.Loading, MessageType == MessageType.Loading);
     }
 
-    private void SetupDefaultMessageIcon()
+    private PathIcon? CreateDefaultIcon() => MessageType switch
     {
-        Icon? icon = null;
-        if (MessageType == MessageType.Information)
-        {
-            icon = new InfoCircleFilled();
-        }
-        else if (MessageType == MessageType.Success)
-        {
-            icon = new CheckCircleFilled();
-        }
-        else if (MessageType == MessageType.Error)
-        {
-            icon = new CloseCircleFilled();
-        }
-        else if (MessageType == MessageType.Warning)
-        {
-            icon = new ExclamationCircleFilled();
-        }
-        else if (MessageType == MessageType.Loading)
-        {
-            icon                  = new LoadingOutlined();
-            icon.LoadingAnimation = IconAnimation.Spin;
-        }
-
-        if (Icon is null)
-        {
-            ClearValue(IconProperty);
-            SetValue(IconProperty, icon, BindingPriority.Template);
-        }
-    }
-
+        MessageType.Information => new InfoCircleFilled(),
+        MessageType.Success => new CheckCircleFilled(),
+        MessageType.Warning => new ExclamationCircleFilled(),
+        MessageType.Error => new CloseCircleFilled(),
+        MessageType.Loading => new LoadingOutlined { LoadingAnimation = IconAnimation.Spin },
+        _ => null
+    };
 }

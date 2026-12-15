@@ -172,7 +172,7 @@ public partial class WindowMessageManager : TemplatedControl, IMessageManager, I
         _stack.SetPresenter(null);
         base.OnApplyTemplate(e);
         _stack.SetPresenter(e.NameScope.Find<FeedbackStackPresenter>("PART_Items"));
-        UpdatePseudoClasses(Position);
+        NotificationPseudoClass.SetPosition(PseudoClasses, Position);
     }
 
     /// <summary>
@@ -201,7 +201,7 @@ public partial class WindowMessageManager : TemplatedControl, IMessageManager, I
         base.OnPropertyChanged(change);
         if (change.Property == PositionProperty)
         {
-            UpdatePseudoClasses(Position);
+            NotificationPseudoClass.SetPosition(PseudoClasses, Position);
             _stack.UpdateCards(this, PositionProperty, MessageCard.PositionProperty);
         }
         else if (change.Property == IsMotionEnabledProperty)
@@ -237,12 +237,15 @@ public partial class WindowMessageManager : TemplatedControl, IMessageManager, I
         {
             Position = Position,
             IsMotionEnabled = IsMotionEnabled,
-            Icon = message.Icon,
             Message = message.Content,
-            MessageType = message.Type,
             OnClose = message.OnClose,
             HoverChanged = _stack.SetItemPaused
         };
+        if (message.Icon is { } icon)
+        {
+            card.Icon = icon;
+        }
+        card.MessageType = message.Type;
         if (classes is not null)
         {
             for (var i = 0; i < classes.Length; i++)
@@ -278,7 +281,7 @@ public partial class WindowMessageManager : TemplatedControl, IMessageManager, I
 
     private void OnMessageClosed(object? sender, RoutedEventArgs e)
     {
-        if (sender is MessageCard card)
+        if (sender is MessageCard { IsClosed: true } card && ReferenceEquals(e.Source, card))
         {
             _stack.CompleteClose(card);
         }
@@ -290,15 +293,5 @@ public partial class WindowMessageManager : TemplatedControl, IMessageManager, I
         var callback = card.OnClose;
         card.ReleaseOwner();
         return callback;
-    }
-
-    private void UpdatePseudoClasses(NotificationPosition position)
-    {
-        PseudoClasses.Set(NotificationPseudoClass.TopLeft, position == NotificationPosition.TopLeft);
-        PseudoClasses.Set(NotificationPseudoClass.TopRight, position == NotificationPosition.TopRight);
-        PseudoClasses.Set(NotificationPseudoClass.BottomLeft, position == NotificationPosition.BottomLeft);
-        PseudoClasses.Set(NotificationPseudoClass.BottomRight, position == NotificationPosition.BottomRight);
-        PseudoClasses.Set(NotificationPseudoClass.TopCenter, position == NotificationPosition.TopCenter);
-        PseudoClasses.Set(NotificationPseudoClass.BottomCenter, position == NotificationPosition.BottomCenter);
     }
 }

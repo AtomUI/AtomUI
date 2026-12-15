@@ -943,6 +943,45 @@
       }
     },
     {
+      "id": "performance-message",
+      "changes": [
+        "tools/performances/AtomUI.Performance/Suites/Message/MessageScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Message/MessageStateVerification.cs",
+        "scripts/verification/performance/verify_message.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
+      ],
+      "description": "Compare Message cards, single messages and bounded queues with the pre-refactor controls.",
+      "verifier": ["python3", "scripts/verification/performance/verify_message.py"],
+      "measurement": {
+        "mode": "compare-workload",
+        "coverage": [
+          "tools/performances/AtomUI.Performance/Suites/Message/MessageScenarios.cs",
+          "tools/performances/AtomUI.Performance/Suites/Message/MessageStateVerification.cs",
+          "scripts/verification/performance/verify_message.py",
+          "scripts/verification/performance/paired.py",
+          "scripts/verification/affected/performance.py"
+        ],
+        "baseline": "98803871a69f5e795f78aef0c437e13fb6bae0e8",
+        "configuration": "Debug",
+        "framework": "net10.0",
+        "suite": "message",
+        "control": "Message",
+        "count": 20,
+        "rounds": 3,
+        "products": [
+          {"project": "AtomUI.Desktop.Controls", "inputs": ["Message"]},
+          {"project": "AtomUI.Performance", "directory": "tools/performances/AtomUI.Performance",
+           "inputs": [], "references": ["AtomUI.Desktop.Controls"]}
+        ],
+        "scenarios": [
+          "MessageCard.Information.NoMotion", "MessageCard.Success.NoMotion", "MessageCard.Warning.NoMotion",
+          "MessageCard.Error.NoMotion", "MessageCard.Loading.NoMotion", "WindowMessageManager.Empty.Closed",
+          "WindowMessageManager.Show.Single.NoMotion", "WindowMessageManager.Show.MaxItems.NoMotion"
+        ]
+      }
+    },
+    {
       "id": "performance-notification",
       "changes": [
         "tools/performances/AtomUI.Performance/Suites/Notification/NotificationScenarios.cs",
@@ -974,6 +1013,7 @@
         "products": [
           {"project": "AtomUI.Controls", "inputs": ["Feedback/FeedbackLifetimeScheduler.cs"]},
           {"project": "AtomUI.Desktop.Controls", "inputs": ["Notifications", "Primitives/FeedbackStack"],
+           "sharedFiles": ["Notifications/NotificationPseudoClass.cs"],
            "references": ["AtomUI.Controls"]},
           {"project": "AtomUI.Performance", "directory": "tools/performances/AtomUI.Performance",
            "inputs": [], "references": ["AtomUI.Controls", "AtomUI.Desktop.Controls"]}
@@ -1368,6 +1408,8 @@
         "tools/performances/AtomUI.Performance/Suites/InfoFlyout/InfoFlyoutStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/PopupConfirm/PopupConfirmScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/TextBlock/TextBlockStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/Message/MessageScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Message/MessageStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/Notification/NotificationScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/Notification/NotificationStateVerification.cs",
         "tools/performances/AtomUI.GalleryPerformance/FeedbackStackPerformanceProbe.cs",

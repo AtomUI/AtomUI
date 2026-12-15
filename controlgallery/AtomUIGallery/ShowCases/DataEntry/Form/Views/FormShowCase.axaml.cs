@@ -168,10 +168,11 @@ public partial class FormShowCase : GalleryReactiveUserControl<FormViewModel>
     private void HandleNoBlockFormSubmitted(object? sender, FormSubmittedEventArgs args)
     {
         GetMessageManager()?.Show(new AtomUIMessage(
-            type: MessageType.Success,
-            content: FormShowCaseLanguage.Get(FormShowCaseLangResourceKind.P3SubmitSuccessMessage,
-                "Submit success!")
-        ));
+            FormShowCaseLanguage.Get(FormShowCaseLangResourceKind.P3SubmitSuccessMessage,
+                "Submit success!"))
+        {
+            Type = MessageType.Success
+        });
     }
 
     private void HandleNoBlockFormValidated(object? sender, FormValidatedEventArgs args)
@@ -179,10 +180,11 @@ public partial class FormShowCase : GalleryReactiveUserControl<FormViewModel>
         if (args.Result == FormValidateResult.Error)
         {
             GetMessageManager()?.Show(new AtomUIMessage(
-                type: MessageType.Error,
-                content: FormShowCaseLanguage.Get(FormShowCaseLangResourceKind.P3SubmitFailedMessage,
-                    "Submit failed!")
-            ));
+                FormShowCaseLanguage.Get(FormShowCaseLangResourceKind.P3SubmitFailedMessage,
+                    "Submit failed!"))
+            {
+                Type = MessageType.Error
+            });
         }
     }
 

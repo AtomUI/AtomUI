@@ -34,7 +34,7 @@ internal static partial class Program
 
     private static WindowMessageManager CreateWindowMessageManager()
     {
-        return new WindowMessageManager(null)
+        return new WindowMessageManager
         {
             MaxItems = 10
         };
@@ -49,7 +49,7 @@ internal static partial class Program
         public MessageManagerShowHost(int messageCount)
         {
             _messageCount = messageCount;
-            _messageManager = new WindowMessageManager(null)
+            _messageManager = new WindowMessageManager
             {
                 IsMotionEnabled = false,
                 MaxItems = 5
@@ -80,10 +80,11 @@ internal static partial class Program
             _isShown = true;
             for (var i = 0; i < _messageCount; i++)
             {
-                _messageManager.Show(new Message(
-                    type: i % 2 == 0 ? MessageType.Information : MessageType.Success,
-                    content: $"Message {i}",
-                    expiration: TimeSpan.Zero));
+                _messageManager.Show(new Message($"Message {i}")
+                {
+                    Type = i % 2 == 0 ? MessageType.Information : MessageType.Success,
+                    Expiration = TimeSpan.Zero
+                });
             }
         }
     }

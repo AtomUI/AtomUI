@@ -240,6 +240,21 @@ python3 scripts/verification/test.py run --scope iterate --path tools/performanc
 
 Gallery 在同一示例页上复用这两份控件产物，每侧三轮，每轮预热 5 次、实测 10 次。只比较侧栏点击触发的重复导航。控件、外框和示例卡片数量须达到下限且各次一致。每轮原始记录与中位数、Gallery 运行文件指纹一同保存，后续 `run` 重新校验。导航耗时用于诊断。
 
+### Message 性能专项
+
+`performance-message` 用同一份测量代码比较五种卡片、空管理器、单条展示和限量展示。
+基线为 `98803871a69f5e795f78aef0c437e13fb6bae0e8` 的 Message 目录。
+在 Debug/net10.0 下，核验器先执行新版 `--verify-message-states`，再交替运行三轮，每场景每侧每轮 20 份。
+按 `compare-workload` 复核场景顺序、节点数、分配和用时。对照有效与性能收益分别判断。
+
+```bash
+python3 scripts/verification/test.py check --id performance-message -- python3 scripts/verification/performance/verify_message.py
+python3 scripts/verification/test.py run --scope iterate --path tools/performances/AtomUI.Performance/Suites/Message
+```
+
+修改共用的 Gallery 堆叠探针时，还要执行下方的 Notification 专项。两侧共用位置伪类映射
+`NotificationPseudoClass.cs`，使当前 Message 可以与历史通知实现一起编译。通知的布局、动效和计时仍按各自版本构建。
+
 ### Notification 性能专项
 
 `performance-notification` 覆盖 `Suites/Notification/NotificationScenarios.cs`、

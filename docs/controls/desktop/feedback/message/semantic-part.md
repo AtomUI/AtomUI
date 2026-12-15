@@ -114,9 +114,9 @@ WindowMessageManager (root，对应上游 list)
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
 | AtomUI 节点 | MessageCard 模板中的 `IconPresenter#PART_IconContent` |
-| 职责 | 状态图标元素：尺寸、画刷与行高；`MessageType` 决定默认图标与状态色（Information/Loading = `ColorPrimary`，Success = `ColorSuccess`，Warning = `ColorWarning`，Error = `ColorError`）。对应上游 notice icon。 |
+| 职责 | 承载内置或自定义图标。类型决定内置图标，语言取值规则决定状态画刷。 |
 | 相关 API | `Icon`、`MessageType` |
-| 相关 Token | `MessageIconSize`、SharedToken（`ColorPrimary`、`ColorSuccess`、`ColorWarning`、`ColorError`） |
+| 相关 Token | `MessageIconSize`、`MessageIconMargin` 和对应类型的 `*IconColor` |
 | 稳定性 | stable since 6.2.0 |
 
 #### `title`
@@ -212,16 +212,15 @@ API，`IsClosing` / `IsClosed` 关闭状态，以及 `IsMotionEnabled` 与进出
 三个 Part 在 `MessageCard` 模板内各对应一个常驻节点，cardinality 均为 `Single`：
 
 - `wrapper` 承载 `DockPanel#PART_HeaderContainer`：icon 停靠左侧、title 填充剩余宽度；`MessageIconMargin` 提供
-  图标与文本之间的间距。适合定制 `Padding`、`Margin`、`HorizontalAlignment` 等布局属性。
+  图标与文本之间的间距。适合定制 `Margin`、`HorizontalAlignment` 等布局属性。
 - `icon` 承载 `IconPresenter#PART_IconContent`：`Icon` 为空时由 `MessageType` 提供默认图标，`IsVisible` 由
-  `Icon` 是否为 null 决定。适合定制 `Width`、`Height`、`Margin`、`IconBrush`。
-- `title` 承载 `SelectableTextBlock#PART_Message`：`Message` 文本呈现，支持文本选择。该节点是 Avalonia 的
+  实际图标 `EffectiveIcon` 是否为空决定。适合定制 `Width`、`Height`、`Margin`、`IconBrush`。
+- `title` 承载 `SelectableTextBlock#PART_Message`：`Message` 文本呈现，支持换行、选择和复制。该节点是 Avalonia 的
   `Avalonia.Controls.SelectableTextBlock`（主题中无前缀书写），不是 AtomUI 的 `atom:SelectableTextBlock`，
   `ContractType` 与 `x:SetterTargetType` 据此声明。适合定制 `Foreground`、`FontSize`、`LineHeight`、
   `TextWrapping`。
 
-`icon` 的可见性由 `Icon` 数据状态驱动（`SetupDefaultMessageIcon` 会为所有 `MessageType` 设置默认图标）；
-Semantic Style 覆盖 `IsVisible` 会绕过数据状态机，属于不推荐用法。
+自定义图标与内置图标使用同一个展示器。清除自定义图标时恢复当前类型的默认图标。
 
 ### 2.3 WindowMessageManager root / listContent
 
@@ -289,7 +288,7 @@ Semantic Style 覆盖 `IsVisible` 会绕过数据状态机，属于不推荐用�
 | --- | --- | --- | --- |
 | 单条消息 | 各 1 | 各 1 | 每条可见消息一个 MessageCard。 |
 | N 张已实例化卡片 | 各 N | 各 1 | manager 只有一个模板实例与一个 `PART_Items`。 |
-| `Icon` 为 null | `icon` marker 保留，节点 `IsVisible=false` | — | 高亮与命中只针对有效可见实例。 |
+| `Icon` 为 null | `icon` marker 保留，显示内置图标 | — | 五种消息类型均有默认图标。 |
 | Stack 折叠 / 展开 | 已实例化卡片的 marker 数量保持 | 各 1 | 隐藏层仍属于卡片集合；可见性影响高亮与命中，不销毁 marker。 |
 | 自定义 `Icon` | `icon` marker 保留 | — | 自定义图标不新增节点。 |
 | Loading 类型 | 各 1 | 各 1 | `LoadingOutlined` 旋转由图标动画承载，不增删 marker。 |
@@ -301,18 +300,12 @@ Semantic Style 覆盖 `IsVisible` 会绕过数据状态机，属于不推荐用�
 
 ## 5. 尺寸基线
 
-Message 没有 `SizeType` 分档，视觉基线由 `MessageCardToken` 与全局 Token 常量表达：
+Message 没有 `SizeType` 分档。模板从语言取值包读取下列尺寸与颜色。
 
-- 卡片背景 `ContentBg`（`ColorBgElevated`），内边距 `ContentPadding`
-  （垂直 `(ControlHeightLG - FontSize * RelativeLineHeight) / 2`，水平 `UniformlyPaddingXS`），对齐上游
-  `contentPadding` 与 `notificationPaddingVertical` / `notificationPaddingHorizontal`。
-- 圆角 SharedToken `BorderRadiusLG`，
-  阴影 SharedToken `BoxShadows`。
-- 图标尺寸 `MessageIconSize`（`FontSizeSM * RelativeLineHeightSM`），图标外边距 `MessageIconMargin`
-  （右 `UniformlyMarginXS`，对齐上游 `gap: marginXS`）。
-- 文本字号/行高/颜色为 SharedToken `FontSize`、`FontHeight`、`ColorText`。
-- 状态色 Information/Loading = `ColorPrimary`，Success = `ColorSuccess`，Warning = `ColorWarning`，
-  Error = `ColorError`。
+- `ContentPadding` 控制卡片内边距，`BorderRadiusLG` 控制圆角。每个类型使用自己的阴影。
+- `MessageIconSize` 控制图标宽高，`MessageIconMargin` 控制图标与文字的间距。
+- `FontSize`、`FontHeight` 控制正文排版。四种状态使用各自的底色、文字色和图标色。
+  加载消息使用 `ContentBg`、`ColorText` 和 `LoadingIconColor`。取值规则见 [Message Token](token.md)。
 
 `WindowMessageManager.Padding` 默认消费 `MessageTopMargin`（四边 `UniformlyMarginXS`）。模板把该值绑定到
 `Grid#PART_StackHost.Margin`，应用显式设置 owner `Padding` 后可改变列表边缘间隔。`Position` 的六种对齐分支
@@ -367,7 +360,7 @@ TopLevel 内三种作用域同时尝试命中卡片）：
   数量与层级不属于 `root` 契约。
 - 稳定卡片集合、`FeedbackLifetimeScheduler`、`MaxHostLayerRetryCount` 重试与宿主层安装/卸载是
   manager 的行为实现，不是 Part。
-- `MessageCard` 的默认图标选择（`SetupDefaultMessageIcon`）与 `MessageType` 伪类是行为状态；`icon` Part 只表达
+- `MessageCard` 的默认图标选择（`EffectiveIcon`）与 `MessageType` 伪类是行为状态；`icon` Part 只表达
   图标元素的视觉。
 - `Message`、`IMessage`、`IMessageManager` 数据/契约类型。
 

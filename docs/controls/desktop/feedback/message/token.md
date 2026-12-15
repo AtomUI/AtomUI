@@ -18,7 +18,7 @@ Token 按控件语义分类维护：
 | --- | --- | --- |
 | 尺寸与密度 | 图标尺寸。 | `MessageIconSize` |
 | 间距与布局 | 卡片 padding、图标间距、宿主边距。 | `ContentPadding`、`MessageIconMargin`、`MessageTopMargin` |
-| 颜色与状态视觉 | 文本、背景、边框、hover、selected、active、disabled 视觉。 | `ContentBg` |
+| 颜色与状态视觉 | 普通卡片和堆叠背板的底色。 | `ContentBg` |
 | 结构与装饰 | 圆角、阴影、指示器、弹层和装饰线相关变量。 | `InformationShadows`、`SuccessShadows`、`WarningShadows`、`ErrorShadows`、`LoadingShadows` |
 | 类型表面 | 每个类型的背景、图标与文字颜色。 | `InformationBg`、`InformationIconColor`、`InformationColor` 等（`Success` / `Warning` / `Error` 同名） |
 
@@ -27,14 +27,19 @@ Token 按控件语义分类维护：
 ### 阴影按 severity 分槽
 
 每个 `MessageType` 都用对应的控件 Token 绘制阴影。Ant Design 的五个类型均使用全局 `BoxShadows`。
-PrimeNG Aura 给四个状态类型绘制状态色边框和 不透明度为 4% 的状态色阴影。Lara 和 Nora 使用 Popover 阴影。
+PrimeNG Aura 给四个状态类型绘制状态色边框和不透明度为 4% 的状态色阴影。Lara 和 Nora 使用 Popover 阴影。
 PrimeNG 的 `Loading` 以 Popover 阴影叠加中性边框。
 
 ### 类型表面
 
-`Information` / `Success` / `Warning` / `Error` 各有 `*Bg`、`*IconColor`、`*Color`（文字）槽位，默认等于普通卡片
-（`ContentBg`、状态色图标、`ColorText`），`Loading` 不按状态分组。PrimeNG 取值包按 PrimeUIX `message` 规则映射这些槽位。
-Aura 与 Lara 使用着色背景，Nora 使用实色背景。
+`Information`、`Success`、`Warning`、`Error` 分别使用 `*Bg`、`*IconColor` 和 `*Color`。
+`Loading` 使用 `ContentBg`、`LoadingIconColor` 和全局正文色。AntDesign 和 Shadcn 的警告图标根据卡片底色
+校验 3∶1 的对比度，保留显式颜色。
+
+PrimeNG 的浮层可能覆盖标题文字、其他卡片或不同颜色的页面。Aura 和 Lara 的状态色含透明度，
+取值规则先把该色合成到 `ContentBg`，再用结果作为默认卡片底色。Nora 的不透明填充保持原色。
+图标和正文共用相同的默认状态前景，按正文的 4.5∶1 要求在实际状态底色上校验。
+显式控件 Token、实例背景和语义样式保持调用方指定的值。
 
 ### 主题读取与裁决
 
@@ -56,7 +61,7 @@ Message 的控件专项模型通过 Theme 消费 Token：
 `MessageTopMargin` 为四边 `UniformlyMarginXS`，作为 `WindowMessageManager.Padding` 的默认值；模板将 Padding
 投影到 StackHost 的 Margin。应用可覆盖 owner Padding，卡片外框自身保持零外边距。
 
-Stack 的展开 gap 16、折叠 offset 8、背板高度 16 与左右缩进分别来自 SharedToken 的统一 margin 尺度；
+Stack 的展开 gap 16、折叠 offset 8、背板高度 16 与左右缩进分别是反馈栈与模板使用的布局常量；
 Notification 与 Message 共用这些几何语义，因此不在 `MessageCardToken` 中复制一组 Stack Token。背板背景复用
 `ContentBg`，阴影复用 SharedToken tertiary shadow。Stack 状态和活动项数量属于运行时状态，不能写入 Token。
 
@@ -85,4 +90,4 @@ Notification 与 Message 共用这些几何语义，因此不在 `MessageCardTok
 | Token 文档 | `git diff --check`，检查相对链接存在。 |
 | Token 默认值 | 运行对应控件测试，走查 Light/Dark 和 Browser 主题。 |
 | Token 名称或数量 | 检查 generated TokenResource key、AXAML 引用和 token.md。 |
-| 主题映射 | 走查 hover、pressed、selected、disabled、loading 等状态视觉。 |
+| 主题映射 | 走查五种消息、折叠背板、文字选区和跨设计语言切换。 |

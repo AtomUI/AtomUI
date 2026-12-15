@@ -3,6 +3,7 @@ using System.Globalization;
 using AtomUI.Controls.Utils;
 using AtomUI.Desktop.Controls.Localization;
 using AtomUI.Media;
+using AtomUI.Desktop.Controls.Primitives;
 using Avalonia;
 using Avalonia.Media;
 
@@ -15,12 +16,28 @@ internal static class DatePickerFormattingHelper
         : CultureInfo.CurrentCulture;
     private const string AntDesignDefaultDatePickerInputWidthReferenceText = "Select quarter";
 
-    internal static string GetEffectiveFormat(string? format, bool isShowTime, ClockIdentifierType clockIdentifier)
+    internal static bool AffectsFormat(AvaloniaProperty property) =>
+        property == DatePicker.IsShowTimeProperty || property == DatePicker.FormatProperty ||
+        property == DatePicker.PickerModeProperty || property == DatePicker.ClockIdentifierProperty ||
+        property == DatePicker.AmTextProperty || property == DatePicker.PmTextProperty ||
+        property == RangeDatePicker.AmTextProperty || property == RangeDatePicker.PmTextProperty;
+
+    internal static bool AffectsWidth(AvaloniaProperty property) =>
+        property == InfoPickerInput.FontSizeProperty || property == InfoPickerInput.FontFamilyProperty ||
+        property == InfoPickerInput.FontStyleProperty || property == InfoPickerInput.FontWeightProperty ||
+        property == InfoPickerInput.SizeTypeProperty || property == InfoPickerInput.MinWidthProperty ||
+        property == InfoPickerInput.MaxWidthProperty;
+
+    internal static double Measure(InfoPickerInput owner, DateTimeFormatInfo? formatInfo)
     {
-        return GetEffectiveFormat(format, DatePickerMode.Date, isShowTime, clockIdentifier);
+        var width = CalculatePreferredInputWidth(owner.GetValue(DatePicker.FormatProperty),
+            owner.GetValue(DatePicker.PickerModeProperty), owner.GetValue(DatePicker.IsShowTimeProperty),
+            owner.GetValue(DatePicker.ClockIdentifierProperty), owner.FontSize, owner.FontFamily,
+            owner.FontStyle, owner.FontWeight, formatInfo);
+        return ApplyWidthBounds(width, owner.MinWidth, owner.MaxWidth);
     }
 
-    internal static string GetEffectiveFormat(
+    private static string GetEffectiveFormat(
         string? format,
         DatePickerMode pickerMode,
         bool isShowTime,
@@ -74,17 +91,16 @@ internal static class DatePickerFormattingHelper
             return null;
         }
 
-        return new DateTimeFormatInfo
-        {
-            AMDesignator = amDesignator,
-            PMDesignator = pmDesignator
-        };
+        var info = (DateTimeFormatInfo)GetFormattingCulture().DateTimeFormat.Clone();
+        info.AMDesignator = amDesignator;
+        info.PMDesignator = pmDesignator;
+        return info;
     }
 
     internal static string FormatDateTime(DateTime dateTime, string format, DateTimeFormatInfo? formatInfo)
     {
         return formatInfo is null
-            ? dateTime.ToString(format)
+            ? dateTime.ToString(format, GetFormattingCulture())
             : dateTime.ToString(format, formatInfo);
     }
 
@@ -156,7 +172,7 @@ internal static class DatePickerFormattingHelper
         }
 
         var effectiveFormat = GetEffectiveFormat(format, pickerMode, isShowTime, clockIdentifier);
-        IFormatProvider provider = formatInfo ?? (IFormatProvider)CultureInfo.CurrentCulture;
+        IFormatProvider provider = formatInfo ?? (IFormatProvider)GetFormattingCulture();
         if (!DateTime.TryParseExact(trimmed, effectiveFormat, provider, DateTimeStyles.None, out value))
         {
             return false;
@@ -223,59 +239,7 @@ internal static class DatePickerFormattingHelper
         return false;
     }
 
-    internal static bool IsFormattedTextAffectingProperty(
-        AvaloniaProperty property,
-        AvaloniaProperty isShowTimeProperty,
-        AvaloniaProperty formatProperty,
-        AvaloniaProperty? pickerModeProperty,
-        AvaloniaProperty clockIdentifierProperty,
-        AvaloniaProperty amTextProperty,
-        AvaloniaProperty pmTextProperty)
-    {
-        return property == isShowTimeProperty ||
-               property == formatProperty ||
-               property == pickerModeProperty ||
-               property == clockIdentifierProperty ||
-               property == amTextProperty ||
-               property == pmTextProperty;
-    }
-
-    internal static bool IsPreferredWidthAffectingProperty(
-        AvaloniaProperty property,
-        AvaloniaProperty fontSizeProperty,
-        AvaloniaProperty fontFamilyProperty,
-        AvaloniaProperty fontStyleProperty,
-        AvaloniaProperty fontWeightProperty,
-        AvaloniaProperty sizeTypeProperty,
-        AvaloniaProperty minWidthProperty,
-        AvaloniaProperty widthProperty,
-        AvaloniaProperty maxWidthProperty,
-        AvaloniaProperty horizontalAlignmentProperty)
-    {
-        return property == fontSizeProperty ||
-               property == fontFamilyProperty ||
-               property == fontStyleProperty ||
-               property == fontWeightProperty ||
-               property == sizeTypeProperty ||
-               property == minWidthProperty ||
-               property == widthProperty ||
-               property == maxWidthProperty ||
-               property == horizontalAlignmentProperty;
-    }
-
-    internal static double CalculatePreferredInputWidth(
-        string format,
-        double fontSize,
-        FontFamily fontFamily,
-        FontStyle fontStyle,
-        FontWeight fontWeight,
-        DateTimeFormatInfo? formatInfo)
-    {
-        return DateTimeUtils.CalculateWidestFormattedDateTimeSize(
-            format, fontSize, fontFamily, fontStyle, fontWeight, formatInfo).Width;
-    }
-
-    internal static double CalculatePreferredInputWidth(
+    private static double CalculatePreferredInputWidth(
         string? format,
         DatePickerMode pickerMode,
         bool isShowTime,
@@ -342,71 +306,11 @@ internal static class DatePickerFormattingHelper
         return preferredWidth;
     }
 
-    internal static double CalculateBoundedPreferredInputWidth(
-        string? format,
-        DatePickerMode pickerMode,
-        bool isShowTime,
-        ClockIdentifierType clockIdentifier,
-        double fontSize,
-        FontFamily fontFamily,
-        FontStyle fontStyle,
-        FontWeight fontWeight,
-        double minWidth,
-        double maxWidth,
-        DateTimeFormatInfo? formatInfo)
-    {
-        var preferredWidth = CalculatePreferredInputWidth(
-            format,
-            pickerMode,
-            isShowTime,
-            clockIdentifier,
-            fontSize,
-            fontFamily,
-            fontStyle,
-            fontWeight,
-            formatInfo);
-
-        return ApplyWidthBounds(preferredWidth, minWidth, maxWidth);
-    }
-
-    internal static double CalculateBoundedRangePreferredInputWidth(
-        string? format,
-        DatePickerMode pickerMode,
-        bool isShowTime,
-        ClockIdentifierType clockIdentifier,
-        double fontSize,
-        FontFamily fontFamily,
-        FontStyle fontStyle,
-        FontWeight fontWeight,
-        double minWidth,
-        double maxWidth,
-        DateTimeFormatInfo? formatInfo)
-    {
-        var preferredWidth = CalculatePreferredInputWidth(
-            format,
-            pickerMode,
-            isShowTime,
-            clockIdentifier,
-            fontSize,
-            fontFamily,
-            fontStyle,
-            fontWeight,
-            formatInfo);
-
-        return ApplyWidthBounds(preferredWidth, minWidth, maxWidth);
-    }
-
     internal static DateTime NormalizeDateTime(DateTime dateTime, DatePickerMode pickerMode, DayOfWeek? firstDayOfWeek = null)
     {
         var unit = GetFormattingUnit(pickerMode);
         var firstDay = ResolveWeekStart(unit, firstDayOfWeek);
         return DateUnitMath.Normalize(dateTime, unit, firstDay);
-    }
-
-    internal static bool IsSamePickerUnit(DateTime first, DateTime second, DatePickerMode pickerMode)
-    {
-        var unit = GetFormattingUnit(pickerMode);
-        return DateUnitMath.IsSameUnit(first, second, unit, ResolveWeekStart(unit, null));
     }
 
     private static DayOfWeek ResolveWeekStart(DateViewerSelectionUnit unit, DayOfWeek? firstDayOfWeek) =>

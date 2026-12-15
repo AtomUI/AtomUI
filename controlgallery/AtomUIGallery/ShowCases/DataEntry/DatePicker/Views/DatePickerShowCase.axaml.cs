@@ -73,8 +73,8 @@ public partial class DatePickerShowCase : GalleryReactiveUserControl<DatePickerV
             var daysToStart = ((int)today.DayOfWeek - (int)DayOfWeek.Monday + 7) % 7;
             var startDate   = today.AddDays(-daysToStart);
 
-            viewModel.BoundRangeStartSelectedDate = startDate;
-            viewModel.BoundRangeEndSelectedDate   = startDate.AddDays(6);
+            viewModel.BoundStartDateTime = startDate;
+            viewModel.BoundEndDateTime = startDate.AddDays(6);
         }
     }
 
@@ -82,8 +82,8 @@ public partial class DatePickerShowCase : GalleryReactiveUserControl<DatePickerV
     {
         if (DataContext is DatePickerViewModel viewModel)
         {
-            viewModel.BoundRangeStartSelectedDate = null;
-            viewModel.BoundRangeEndSelectedDate   = null;
+            viewModel.BoundStartDateTime = null;
+            viewModel.BoundEndDateTime = null;
         }
     }
 

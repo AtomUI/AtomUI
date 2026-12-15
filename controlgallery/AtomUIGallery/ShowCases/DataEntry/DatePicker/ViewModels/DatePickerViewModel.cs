@@ -92,26 +92,32 @@ public class DatePickerViewModel : ReactiveObject, IRoutableViewModel
     public string BoundSelectedDateTimeText =>
         BoundSelectedDateTime?.ToString("yyyy-MM-dd", GalleryLocalization.GetFormattingCulture()) ?? "-";
 
-    private DateTime? _boundRangeStartSelectedDate = new DateTime(2026, 7, 6);
+    private DateTime? _boundStartDateTime = new DateTime(2026, 7, 6);
 
-    public DateTime? BoundRangeStartSelectedDate
+    /// <summary>
+    /// Gets or sets the start of the range in the two-way binding example.
+    /// </summary>
+    public DateTime? BoundStartDateTime
     {
-        get => _boundRangeStartSelectedDate;
+        get => _boundStartDateTime;
         set
         {
-            this.RaiseAndSetIfChanged(ref _boundRangeStartSelectedDate, value);
+            this.RaiseAndSetIfChanged(ref _boundStartDateTime, value);
             this.RaisePropertyChanged(nameof(BoundRangeSelectedDateText));
         }
     }
 
-    private DateTime? _boundRangeEndSelectedDate = new DateTime(2026, 7, 12);
+    private DateTime? _boundEndDateTime = new DateTime(2026, 7, 12);
 
-    public DateTime? BoundRangeEndSelectedDate
+    /// <summary>
+    /// Gets or sets the end of the range in the two-way binding example.
+    /// </summary>
+    public DateTime? BoundEndDateTime
     {
-        get => _boundRangeEndSelectedDate;
+        get => _boundEndDateTime;
         set
         {
-            this.RaiseAndSetIfChanged(ref _boundRangeEndSelectedDate, value);
+            this.RaiseAndSetIfChanged(ref _boundEndDateTime, value);
             this.RaisePropertyChanged(nameof(BoundRangeSelectedDateText));
         }
     }
@@ -121,8 +127,8 @@ public class DatePickerViewModel : ReactiveObject, IRoutableViewModel
         get
         {
             var culture = GalleryLocalization.GetFormattingCulture();
-            var startText = BoundRangeStartSelectedDate?.ToString("yyyy-MM-dd", culture) ?? "-";
-            var endText   = BoundRangeEndSelectedDate?.ToString("yyyy-MM-dd", culture) ?? "-";
+            var startText = BoundStartDateTime?.ToString("yyyy-MM-dd", culture) ?? "-";
+            var endText   = BoundEndDateTime?.ToString("yyyy-MM-dd", culture) ?? "-";
             return $"{startText} → {endText}";
         }
     }
@@ -132,19 +138,26 @@ public class DatePickerViewModel : ReactiveObject, IRoutableViewModel
         HostScreen = screen;
     }
 
-    private DateTime? _semanticPreviewRangeStart = DateTime.Today;
-    private DateTime? _semanticPreviewRangeEnd = DateTime.Today.AddDays(16);
+    private DateTime? _semanticPreviewStart = DateTime.Today;
 
-    public DateTime? SemanticPreviewRangeStart
+    /// <summary>
+    /// Gets or sets the start shown in the semantic part preview. Defaults to today.
+    /// </summary>
+    public DateTime? SemanticPreviewStart
     {
-        get => _semanticPreviewRangeStart;
-        set => this.RaiseAndSetIfChanged(ref _semanticPreviewRangeStart, value);
+        get => _semanticPreviewStart;
+        set => this.RaiseAndSetIfChanged(ref _semanticPreviewStart, value);
     }
 
-    public DateTime? SemanticPreviewRangeEnd
+    private DateTime? _semanticPreviewEnd = DateTime.Today.AddDays(16);
+
+    /// <summary>
+    /// Gets or sets the end shown in the semantic part preview. Defaults to 16 days from today.
+    /// </summary>
+    public DateTime? SemanticPreviewEnd
     {
-        get => _semanticPreviewRangeEnd;
-        set => this.RaiseAndSetIfChanged(ref _semanticPreviewRangeEnd, value);
+        get => _semanticPreviewEnd;
+        set => this.RaiseAndSetIfChanged(ref _semanticPreviewEnd, value);
     }
 
     public void HandlePickerSizeTypeOptionCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)

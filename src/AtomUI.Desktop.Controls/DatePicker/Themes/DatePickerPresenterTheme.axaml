@@ -29,12 +29,16 @@
                     <Panel Name="ButtonsLayout">
                         <atom:Button
                             Name="PART_NowButton"
+                            IsVisible="{TemplateBinding IsNowVisible}"
+                            IsEnabled="{TemplateBinding IsTodayEnabled}"
                             ButtonType="Link"
                             HorizontalAlignment="Left"
                             SizeType="Small"
-                            Content="{DynamicResource {x:Static atom:DatePickerLangResourceKind.Now}}" />
+                            Content="{atom:DatePickerLangResource Now}" />
                         <atom:Button
                             Name="PART_TodayButton"
+                            IsVisible="{TemplateBinding IsTodayVisible}"
+                            IsEnabled="{TemplateBinding IsTodayEnabled}"
                             ButtonType="Link"
                             Color="Primary"
                             Variant="Link"
@@ -43,6 +47,8 @@
                             Content="{atom:DatePickerLangResource Today}" />
                         <atom:Button
                             Name="PART_ConfirmButton"
+                            IsVisible="{TemplateBinding IsConfirmVisible}"
+                            IsEnabled="{TemplateBinding IsConfirmEnabled}"
                             ButtonType="Primary"
                             HorizontalAlignment="Right"
                             SizeType="Small"
@@ -56,6 +62,7 @@
                                      HeaderTemplate="{StaticResource DatePickerViewerHeader}"
                                      Presentation="Compact" />
                     <atom:TimeView Name="PART_TimeView"
+                                   SelectedTime="{TemplateBinding SelectedTime}"
                                    VerticalAlignment="Stretch"
                                    FitToContainerHeight="True"
                                    BorderThickness="{TemplateBinding BorderThickness, Converter={x:Static atom:DatePickerPresenterTheme.TimeViewBorderThicknessFilterConverter}}"
@@ -81,6 +88,11 @@
             <Setter Property="Padding" Value="{CompiledBinding $self.(atom:DatePickerPresenter.PanelContentPadding)}" />
             <Setter Property="BorderBrush" Value="{atom:OwnerTokenResource ColorBorderSecondary}" />
         </Style>
+        <Style Selector="^[IsConfirmVisible=False] /template/ atom|Button#PART_TodayButton">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="^[IsConfirmVisible=False] /template/ atom|Button#PART_NowButton">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
     </Style>
-
 </ControlTheme>

@@ -68,8 +68,13 @@ internal static partial class Program
             Width                  = 320,
             PlaceholderText        = "Select date",
             SecondaryPlaceholderText = "End date",
+#if ATOMUI_DATEPICKER_RANGE_BASELINE
             RangeStartSelectedDate = rangeStartSelectedDate,
             RangeEndSelectedDate   = rangeEndSelectedDate,
+#else
+            StartDateTime          = rangeStartSelectedDate,
+            EndDateTime            = rangeEndSelectedDate,
+#endif
             IsNeedConfirm          = isNeedConfirm,
             IsShowTime             = isShowTime
         };

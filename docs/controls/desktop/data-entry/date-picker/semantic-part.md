@@ -26,7 +26,7 @@ DatePicker/RangeDatePicker 拥有输入和 Popup 产品语义，共享面板的�
 ## 2. 存在条件
 
 输入归输入控件，日期归公共面板，Footer 归 Presenter。
-周列、时间、确认开关改变可见性/内容，不把 marker 当状态开关；未打开 Popup 不提前创建占位 Cell。
+周列、时间和确认开关影响区域的可见性或内容。运行中切换 `IsShowNow` 保留 `popup.footer` 的样式入口。未打开 Popup 不提前创建占位 Cell。
 适用且已应用的模板才具有对应目标。
 
 ## 3. Composition Model

@@ -26,8 +26,8 @@ DatePicker 提供单值日期时间输入，RangeDatePicker 提供范围日期�
 | 契约组 | 入口与语义 |
 | --- | --- |
 | 单值 | SelectedDateTime：可空日期时间，TwoWay，原生数据验证。 |
-| 范围 | RangeStartSelectedDate / RangeEndSelectedDate：可空端点，TwoWay，原生数据验证；面板接收一次范围快照。 |
-| 默认/重置 | 首次初始化时仅为未赋值的日期或端点应用默认值。显式空值和绑定优先。`Clear()` 清空后重新挂载或更换模板仍为空，`Reset()` 恢复默认值。 |
+| 范围 | `StartDateTime` 与 `EndDateTime` 都是 `DateTime?`，默认双向绑定，分别启用原生数据验证。 |
+| 默认/重置 | 单值使用 `DefaultDateTime`。范围使用 `DefaultStartDateTime` 与 `DefaultEndDateTime`。首次初始化时各端独立取默认值，显式赋值和绑定优先。`Clear()` 清空后重新挂载或更换模板仍为空，`Reset()` 恢复当前默认值。 |
 | 单位 | PickerMode：Date、Week、Month、Quarter、Year，独立于 PanelKind。 |
 | 打开定位 | PickerDisplayDate：空选中时的锚点，不写入值或改变清除状态。 |
 | 约束 | MinDate / MaxDate：包含边界，忽略时间并按单位解释；反向有效边界收敛到最小单位。 |
@@ -36,7 +36,29 @@ DatePicker 提供单值日期时间输入，RangeDatePicker 提供范围日期�
 | 文本 | Format、Placeholder、Text/SecondaryText；保持格式化结果与预留宽度。 |
 | 输入与弹层 | 共享输入表面与 Popup 打开、关闭、定位能力。 |
 
-内部 Calendar、CalendarItem、Presenter、HeaderBackground 与指示器不是用户日期 API。
+起止日期和默认值都可以在 AXAML 中直接填写。只选日期时可以省略时间。显示和编辑时间需要设置 `IsShowTime="True"`。
+
+```xml
+<atom:RangeDatePicker IsShowTime="True"
+                      DefaultStartDateTime="2026-01-01 09:00:00"
+                      DefaultEndDateTime="2026-01-31 18:00:00" />
+```
+
+起止值可以分别绑定到 ViewModel，默认值仍可使用日期时间字符串。
+
+```xml
+<atom:RangeDatePicker IsShowTime="True"
+                      StartDateTime="{Binding StartDate}"
+                      EndDateTime="{Binding EndDate}"
+                      DefaultStartDateTime="2026-01-01 09:00:00"
+                      DefaultEndDateTime="2026-01-31 18:00:00" />
+```
+
+绑定初值为 `null` 的端点保持为空，调用 `Reset()` 才会写入该端的默认值。如果只绑定起点，终点仍可在初始化时采用自己的默认值。修改默认值不会立即覆盖已选日期。
+
+Form 读写 `DateViewerRange?`。两端都为空时读取 `null`，只确认一端时另一端为 `null`。
+控件执行一次确认、清空、重置或 Form 整体赋值时，在端点更新后通知一次实际变化。外部依次设置两个属性时，Form 可以分别收到两次变化。
+
 Picker owner 发布绑定、Form、部分/最终确认，不把 DateViewer.Selected 机械转发成提交。
 
 调用 `ClosePicker()` 或设置 `IsPickerOpen=false` 按当前确认规则关闭弹层。`IsPopupPinnedOpen=true` 时普通关闭请求无效，Escape 仍可撤销编辑。
@@ -104,7 +126,7 @@ RangeDatePicker 的范围编辑使用端点轮转状态机。每次用户成功�
 - **导航键转发**（AtomUI 增强）：弹层打开且输入框没有待提交文字时，方向键、PageUp/PageDown、Home/End 移动面板焦点格，键盘焦点留在输入框；越过当前页时面板翻页跟随，不越过 `MinDate` / `MaxDate`；目标格不可选时焦点格和页面都不变。焦点格显示悬停外观，范围同时显示预览，输入框预览该值；Enter 提交焦点格。`IsShowTime` 的时间列不参与转发。
 
 非 Date 单位输出周首、月首、季度首或年首；周格式、跨年身份与整行反馈保持 Picker 基线。
-疑似旧缺陷单独记录，不在重建中修正；取消不统一转换为打开值回滚。
+“现在”使用点击时的本地日期和时间。单值自动确认时直接提交，显式确认时只更新候选和时间列。范围选择始终从当前端点读取时间，切换端点后单独改日期会保留该端点原有的时间。
 
 ## 5. 视觉与主题模型
 
@@ -137,7 +159,13 @@ Presenter 采用组合，不靠旧 Calendar 子类表达布局差异。原生 va
 值、文本、焦点、视觉、事件/绑定/Form、确认及弹层结果必须逐步等价。共享基础设施的其他控件不在改动范围。
 专用 Style 的实际输出纳入验收，不保留旧 Button 类型作为新 Cell 约束。
 
-## 8. 验证策略
+## 8. 日期编辑与配置变化
+
+弹层打开时，新的外部选中值会替换当前草稿。改变选择单位、时间面板开关或显示锚点时从提交值重新定位。
+改变输入格式、语言、约束或确认方式时，按当前配置重新检查键入文字，越界值不能提交。
+`IsShowNow` 立即控制快捷操作的可见性。切换只读、禁用、关闭或更换模板时结束当前编辑，固定开的弹层可以撤销并留在原位。
+
+## 9. 文档导航与验证策略
 
 完整 [等价矩阵](../date-viewer/shared-panel-design.md#10-重建边界与等价验收)由共享设计拥有。
 固定环境的视觉与操作轨迹用于逐步对照，不能只比较最后值或最后截图。

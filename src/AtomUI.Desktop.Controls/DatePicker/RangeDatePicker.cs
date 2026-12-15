@@ -1,48 +1,54 @@
 ﻿using AtomUI.Desktop.Controls.Primitives;
+using AtomUI.Desktop.Controls.Internal.DateViewer;
 using AtomUI.Localization;
-using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
-using Avalonia.Interactivity;
-using Avalonia.Layout;
-using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
 /// Two-part input for choosing a range of dates, or of dates with a time, in a calendar popup. Each endpoint is
 /// shown in its own input box and can also be typed. The endpoints of a range committed from the popup are
-/// ordered by date before they are written to <see cref="RangeStartSelectedDate" /> and
-/// <see cref="RangeEndSelectedDate" />.
+/// ordered by date when the edit ends. Each confirmed endpoint updates its own binding.
 /// </summary>
 public partial class RangeDatePicker : RangeInfoPickerInput
 {
     #region 公共属性定义
 
     /// <summary>
-    /// Identifies the <see cref="RangeStartSelectedDate" /> property.
+    /// Identifies the <see cref="StartDateTime" /> property.
     /// </summary>
-    public static readonly StyledProperty<DateTime?> RangeStartSelectedDateProperty =
-        AvaloniaProperty.Register<RangeDatePicker, DateTime?>(nameof(RangeStartSelectedDate),
-            defaultBindingMode: BindingMode.TwoWay,
-            enableDataValidation: true);
+    public static readonly StyledProperty<DateTime?> StartDateTimeProperty =
+        AvaloniaProperty.Register<RangeDatePicker, DateTime?>(nameof(StartDateTime),
+            defaultBindingMode: BindingMode.TwoWay, enableDataValidation: true);
 
     /// <summary>
-    /// Identifies the <see cref="RangeEndSelectedDate" /> property.
+    /// Identifies the <see cref="EndDateTime" /> property.
     /// </summary>
-    public static readonly StyledProperty<DateTime?> RangeEndSelectedDateProperty =
-        AvaloniaProperty.Register<RangeDatePicker, DateTime?>(nameof(RangeEndSelectedDate),
-            defaultBindingMode: BindingMode.TwoWay,
-            enableDataValidation: true);
+    public static readonly StyledProperty<DateTime?> EndDateTimeProperty =
+        AvaloniaProperty.Register<RangeDatePicker, DateTime?>(nameof(EndDateTime),
+            defaultBindingMode: BindingMode.TwoWay, enableDataValidation: true);
+
+    /// <summary>
+    /// Identifies the <see cref="DefaultStartDateTime" /> property.
+    /// </summary>
+    public static readonly StyledProperty<DateTime?> DefaultStartDateTimeProperty =
+        AvaloniaProperty.Register<RangeDatePicker, DateTime?>(nameof(DefaultStartDateTime));
+
+    /// <summary>
+    /// Identifies the <see cref="DefaultEndDateTime" /> property.
+    /// </summary>
+    public static readonly StyledProperty<DateTime?> DefaultEndDateTimeProperty =
+        AvaloniaProperty.Register<RangeDatePicker, DateTime?>(nameof(DefaultEndDateTime));
 
     /// <summary>
     /// Identifies the <see cref="IsNeedConfirm" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsNeedConfirmProperty =
-        AvaloniaProperty.Register<RangeDatePicker, bool>(nameof(IsNeedConfirm));
+        DatePicker.IsNeedConfirmProperty.AddOwner<RangeDatePicker>();
 
     /// <summary>
     /// Identifies the <see cref="IsShowNow" /> property.
@@ -93,38 +99,44 @@ public partial class RangeDatePicker : RangeInfoPickerInput
         DatePicker.MaxDateProperty.AddOwner<RangeDatePicker>();
 
     /// <summary>
-    /// Gets or sets the start of the selected range, or <see langword="null" /> while no start is chosen. The
-    /// first input box shows it formatted for display. Bindings to it are two-way by default.
+    /// Gets or sets the confirmed start date and time. The default is <see langword="null" />.
+    /// Bindings are two-way by default and independent of <see cref="EndDateTime" />.
     /// </summary>
-    public DateTime? RangeStartSelectedDate
+    public DateTime? StartDateTime
     {
-        get => GetValue(RangeStartSelectedDateProperty);
-        set => SetValue(RangeStartSelectedDateProperty, value);
+        get => GetValue(StartDateTimeProperty);
+        set => SetValue(StartDateTimeProperty, value);
     }
 
     /// <summary>
-    /// Gets or sets the end of the selected range, or <see langword="null" /> while no end is chosen. The
-    /// second input box shows it formatted for display. Bindings to it are two-way by default.
+    /// Gets or sets the confirmed end date and time. The default is <see langword="null" />.
+    /// Bindings are two-way by default and independent of <see cref="StartDateTime" />.
     /// </summary>
-    public DateTime? RangeEndSelectedDate
+    public DateTime? EndDateTime
     {
-        get => GetValue(RangeEndSelectedDateProperty);
-        set => SetValue(RangeEndSelectedDateProperty, value);
+        get => GetValue(EndDateTimeProperty);
+        set => SetValue(EndDateTimeProperty, value);
     }
 
     /// <summary>
-    /// Gets or sets the date and time that <see cref="Reset" /> restores for the start of the range. It is also
-    /// assigned to <see cref="RangeStartSelectedDate" /> once on initialization if the start was not supplied.
-    /// <see cref="Clear" /> does not apply it.
+    /// Gets or sets the start restored by <see cref="Reset" /> and used on first initialization
+    /// when <see cref="StartDateTime" /> is unset. Defaults to <see langword="null" />.
     /// </summary>
-    public DateTime? RangeStartDefaultDate { get; set; }
+    public DateTime? DefaultStartDateTime
+    {
+        get => GetValue(DefaultStartDateTimeProperty);
+        set => SetValue(DefaultStartDateTimeProperty, value);
+    }
 
     /// <summary>
-    /// Gets or sets the date and time that <see cref="Reset" /> restores for the end of the range. It is also
-    /// assigned to <see cref="RangeEndSelectedDate" /> once on initialization if the end was not supplied.
-    /// <see cref="Clear" /> does not apply it.
+    /// Gets or sets the end restored by <see cref="Reset" /> and used on first initialization
+    /// when <see cref="EndDateTime" /> is unset. Defaults to <see langword="null" />.
     /// </summary>
-    public DateTime? RangeEndDefaultDate { get; set; }
+    public DateTime? DefaultEndDateTime
+    {
+        get => GetValue(DefaultEndDateTimeProperty);
+        set => SetValue(DefaultEndDateTimeProperty, value);
+    }
 
     /// <summary>
     /// Gets or sets whether endpoints picked in the panel become the value only after the user presses the confirm
@@ -229,11 +241,6 @@ public partial class RangeDatePicker : RangeInfoPickerInput
 
     #region 内部属性定义
 
-    internal static readonly DirectProperty<RangeDatePicker, double> PreferredWidthProperty =
-        AvaloniaProperty.RegisterDirect<RangeDatePicker, double>(nameof(PreferredWidth),
-            o => o.PreferredWidth,
-            (o, v) => o.PreferredWidth = v);
-
     internal static readonly DirectProperty<RangeDatePicker, string?> AmTextProperty =
         AvaloniaProperty.RegisterDirect<RangeDatePicker, string?>(nameof(AmText),
             o => o.AmText,
@@ -253,23 +260,6 @@ public partial class RangeDatePicker : RangeInfoPickerInput
         AvaloniaProperty.RegisterDirect<RangeDatePicker, double>(nameof(RangePickerIndicatorOffsetEnd),
             o => o.RangePickerIndicatorOffsetEnd,
             (o, v) => o.RangePickerIndicatorOffsetEnd = v);
-
-    private double _preferredWidth;
-
-    internal double PreferredWidth
-    {
-        get => _preferredWidth;
-        set
-        {
-            if (MathUtils.AreClose(_preferredWidth, value))
-            {
-                return;
-            }
-
-            SetAndRaise(PreferredWidthProperty, ref _preferredWidth, value);
-            InvalidateMeasure();
-        }
-    }
 
     private string? _amText;
 
@@ -306,405 +296,23 @@ public partial class RangeDatePicker : RangeInfoPickerInput
     #endregion
 
     private RangeDatePickerPresenter? Presenter => OwnedPickerPresenter as RangeDatePickerPresenter;
-
-    // Text typed into the activated part in this open session, or null while both inputs show formatted values.
-    private string? _typedText;
-    private bool _isTypedTextAccepted;
-    private bool _isApplyingTypedText;
     private ILanguageManager? _languageManager;
+    private int _rangeWriteDepth;
 
     /// <summary>
-    /// Calls the base method, then subscribes to language changes of the application and refreshes both input texts.
-    /// </summary>
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e);
-        _languageManager = Application.Current is { } app ? global::AtomUI.ApplicationExtensions.GetLanguageManager(app) : null;
-        if (_languageManager is not null)
-        {
-            _languageManager.LanguageChanged += OnLanguageChanged;
-        }
-
-        RefreshRangeTexts();
-    }
-
-    /// <summary>
-    /// Unsubscribes from language changes and calls the base method.
-    /// </summary>
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        if (_languageManager is not null)
-        {
-            _languageManager.LanguageChanged -= OnLanguageChanged;
-        }
-
-        _languageManager = null;
-        base.OnDetachedFromVisualTree(e);
-    }
-
-    private void OnLanguageChanged(object? sender, LanguageChangedEventArgs e)
-    {
-        RefreshRangeTexts();
-        CalculatePreferredWidth();
-    }
-
-    public RangeDatePicker()
-    {
-        AddHandler(KeyDownEvent, HandlePopupEscape, RoutingStrategies.Bubble);
-    }
-
-    static RangeDatePicker()
-    {
-        AffectsMeasure<RangeDatePicker>(PreferredWidthProperty);
-        RangeStartSelectedDateProperty.Changed.AddClassHandler<RangeDatePicker>((picker, args) => picker.HandleSelectedValueChanged(args));
-        RangeEndSelectedDateProperty.Changed.AddClassHandler<RangeDatePicker>((picker, args) => picker.HandleSelectedValueChanged(args));
-    }
-
-    /// <summary>
-    /// Creates the <c>RangeDatePickerPresenter</c> shown in the popup and binds its endpoints and picker options
-    /// two-way to the properties of this control.
-    /// </summary>
-    protected override Control CreatePickerPresenter()
-    {
-        // The presenter is created on first open and reused across templates, outside their name scopes.
-        var presenter = new RangeDatePickerPresenter();
-        presenter[!RangeDatePickerPresenter.IsMotionEnabledProperty]           = this[!IsMotionEnabledProperty];
-        presenter[!RangeDatePickerPresenter.SelectedDateTimeProperty]          = this[!RangeStartSelectedDateProperty];
-        presenter[!RangeDatePickerPresenter.SecondarySelectedDateTimeProperty] = this[!RangeEndSelectedDateProperty];
-        presenter[!RangeDatePickerPresenter.ClockIdentifierProperty]           = this[!ClockIdentifierProperty];
-        presenter[!RangeDatePickerPresenter.IsNeedConfirmProperty]             = this[!IsNeedConfirmProperty];
-        presenter[!RangeDatePickerPresenter.IsShowNowProperty]                 = this[!IsShowNowProperty];
-        presenter[!RangeDatePickerPresenter.IsShowTimeProperty]                = this[!IsShowTimeProperty];
-        presenter[!RangeDatePickerPresenter.PickerModeProperty]                = this[!PickerModeProperty];
-        presenter[!RangeDatePickerPresenter.PickerDisplayDateProperty]         = this[!PickerDisplayDateProperty];
-        presenter[!RangeDatePickerPresenter.MinDateProperty]                   = this[!MinDateProperty];
-        presenter[!RangeDatePickerPresenter.MaxDateProperty]                   = this[!MaxDateProperty];
-
-        presenter.NotifyRepairReverseRange(true);
-        return presenter;
-    }
-
-    /// <summary>
-    /// Clears both endpoints and the input texts, drops any typed draft and closes the popup.
-    /// <see cref="RangeStartDefaultDate" /> and <see cref="RangeEndDefaultDate" /> are not applied.
+    /// Clears both endpoints and discards the current edit without applying defaults.
     /// </summary>
     public override void Clear()
     {
-        // The values and the picker texts are cleared before the input boxes, so clearing the boxes is not taken for
-        // typing; the draft is dropped and the popup closes, as in Ant Design.
-        ResetTypedText();
-        SetCurrentValue(RangeStartSelectedDateProperty, null);
-        SetCurrentValue(RangeEndSelectedDateProperty, null);
-        RefreshRangeTexts();
+        ReplaceSelection(null, null);
         base.Clear();
-        ClosePicker();
     }
 
     /// <summary>
-    /// Assigns <see cref="RangeStartDefaultDate" /> and <see cref="RangeEndDefaultDate" /> to the two endpoints. A
-    /// default of <see langword="null" /> clears its endpoint.
+    /// Discards the current edit and restores <see cref="DefaultStartDateTime" /> and
+    /// <see cref="DefaultEndDateTime" />. An unset default clears its endpoint.
     /// </summary>
-    public void Reset()
-    {
-        SetCurrentValue(RangeStartSelectedDateProperty, RangeStartDefaultDate);
-        SetCurrentValue(RangeEndSelectedDateProperty, RangeEndDefaultDate);
-    }
-
-    /// <summary>
-    /// Calls the base method, then starts a popup session on the presenter. When no part is activated, the start
-    /// part is activated if no start is selected, else the end part if no end is selected, else the start part.
-    /// The presenter receives the selected endpoints, a reset pick and panel state, and this control subscribes
-    /// to its events.
-    /// </summary>
-    protected override void NotifyPickerOpened()
-    {
-        base.NotifyPickerOpened();
-        if (Presenter is not null)
-        {
-            if (RangeActivatedPart == RangeActivatedPart.None)
-            {
-                RangeActivatedPart = RangeStartSelectedDate is null
-                    ? RangeActivatedPart.Start
-                    : RangeEndSelectedDate is null ? RangeActivatedPart.End : RangeActivatedPart.Start;
-            }
-
-            Presenter.ChoosingStatusChanged += HandleChoosingStatusChanged;
-            Presenter.HoverDateTimeChanged  += HandleHoverDateTimeChanged;
-            Presenter.Confirmed             += HandleConfirmed;
-            Presenter.RangePartConfirmed    += HandleRangePartConfirmed;
-            Presenter.PropertyChanged       += HandlePresenterPropertyChanged;
-
-            Presenter.NotifySelectRangeStart(RangeActivatedPart == RangeActivatedPart.Start);
-
-            Presenter.SelectedDateTime          = RangeStartSelectedDate;
-            Presenter.SecondarySelectedDateTime = RangeEndSelectedDate;
-            Presenter.ResetRangePickState();
-            Presenter.ResetRangeOpenPanelState();
-        }
-    }
-
-    /// <summary>
-    /// Calls the base method, then unsubscribes from the events of the presenter and restores the committed range
-    /// in it. It leaves the choosing state, updates the pseudo-classes and refreshes the input texts and the
-    /// preferred width.
-    /// </summary>
-    protected override void NotifyPickerClosed()
-    {
-        base.NotifyPickerClosed();
-        if (Presenter is not null)
-        {
-            Presenter.ChoosingStatusChanged -= HandleChoosingStatusChanged;
-            Presenter.HoverDateTimeChanged  -= HandleHoverDateTimeChanged;
-            Presenter.Confirmed             -= HandleConfirmed;
-            Presenter.RangePartConfirmed    -= HandleRangePartConfirmed;
-            Presenter.PropertyChanged       -= HandlePresenterPropertyChanged;
-            Presenter.RestoreCommittedRangeAfterClose(
-                new DateViewerRange(RangeStartSelectedDate, RangeEndSelectedDate));
-        }
-        RefreshRangeTexts();
-        CalculatePreferredWidth();
-    }
-
-    /// <summary>
-    /// Called before the picker closes. Unless it is a lifecycle close, it commits the
-    /// range ordered by date, taking over a typed endpoint only when the text was accepted, the edit is not being
-    /// canceled and the presenter requires no confirmation. It then drops the typed draft and calls the base
-    /// method, which clears the activated part.
-    /// </summary>
-    protected override void NotifyPickerClosing()
-    {
-        // The base clears the activated part here, so a typed endpoint is settled while its part is still known:
-        // kept when no confirmation is required, otherwise discarded with the rest of the draft on close. A lifecycle
-        // close (detach, template change) writes nothing back.
-        if (!IsLifecycleClosing)
-        {
-            var rangeStart = RangeStartSelectedDate;
-            var rangeEnd   = RangeEndSelectedDate;
-            if (_typedText is not null && _isTypedTextAccepted && !IsCancelingEdit &&
-                Presenter is { RequiresConfirmation: false })
-            {
-                if (RangeActivatedPart == RangeActivatedPart.Start)
-                {
-                    rangeStart = Presenter.SelectedDateTime;
-                }
-                else if (RangeActivatedPart == RangeActivatedPart.End)
-                {
-                    rangeEnd = Presenter.SecondarySelectedDateTime;
-                }
-            }
-
-            // A partial confirmation writes its endpoint at once and may pass the other one, so the range is ordered
-            // when the session ends, as the final confirmation does.
-            CommitRange(rangeStart, rangeEnd);
-        }
-
-        ResetTypedText();
-        base.NotifyPickerClosing();
-    }
-
-    private void ResetTypedText()
-    {
-        _typedText           = null;
-        _isTypedTextAccepted = false;
-    }
-
-    private void HandlePresenterPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs args)
-    {
-        // A candidate chosen in the panel replaces the typed text.
-        if ((args.Property == DatePickerPresenter.SelectedDateTimeProperty ||
-             args.Property == RangeDatePickerPresenter.SecondarySelectedDateTimeProperty) && !_isApplyingTypedText)
-        {
-            ResetTypedText();
-            // A hover preview keeps the inputs until it ends; otherwise they show the new candidate at once.
-            if (!IsPreviewing)
-            {
-                ClearHoverSelectedInfo();
-            }
-        }
-    }
-
-    /// <inheritdoc />
-    private protected override void OnInputTextChanged(TextBox input, string text)
-    {
-        var isEnd = ReferenceEquals(input, SecondaryInfoInputBox);
-        if (string.Equals(text, (isEnd ? SecondaryText : Text) ?? string.Empty, StringComparison.Ordinal))
-        {
-            return;
-        }
-
-        // Typing opens the popup and previews a valid value in the panel, as in Ant Design.
-        base.OnInputTextChanged(input, text);
-        _typedText = text;
-        SetCurrentValue(isEnd ? SecondaryTextProperty : TextProperty, text);
-        _isTypedTextAccepted = TryParseText(text, out var value) && ApplyTypedValue(value);
-    }
-
-    private bool ApplyTypedValue(DateTime value)
-    {
-        if (Presenter is null)
-        {
-            return false;
-        }
-
-        _isApplyingTypedText = true;
-        try
-        {
-            return Presenter.InputDate(value);
-        }
-        finally
-        {
-            _isApplyingTypedText = false;
-        }
-    }
-
-    private bool TryParseText(string text, out DateTime value)
-    {
-        var formatInfo = DatePickerFormattingHelper.CreateFormatInfo(ClockIdentifier, AmText, PmText);
-        return DatePickerFormattingHelper.TryParseDateTime(text, Format, PickerMode, IsShowTime, ClockIdentifier,
-            formatInfo, out value);
-    }
-
-    /// <summary>
-    /// Returns <see langword="true" /> while the activated input box shows text typed in this open session rather
-    /// than a formatted value. The base class then leaves navigation keys to the input instead of passing them to
-    /// <see cref="NotifyNavigationKey" />.
-    /// </summary>
-    private protected override bool HasPendingInputText => _typedText is not null;
-
-    /// <summary>
-    /// Handles Enter while the popup is open. When the popup has no presenter, it closes the popup. A typed endpoint
-    /// that was not accepted keeps the popup open and is not submitted. Otherwise the candidate is submitted from the
-    /// keyboard, which needs no confirm button. When the input box shows a formatted value and the keyboard has moved
-    /// the panel focus, Enter activates the focused cell instead. The popup closes when the submission commits
-    /// nothing.
-    /// </summary>
-    private protected override void NotifyInputSubmit()
-    {
-        if (Presenter is null)
-        {
-            ClosePicker();
-            return;
-        }
-
-        // An empty or invalid typed endpoint keeps the popup open; Enter on the start part hands over to the end
-        // part until both are confirmed, then commits and closes.
-        if (_typedText is not null && !_isTypedTextAccepted)
-        {
-            return;
-        }
-
-        if (_typedText is null && Presenter.ActivateKeyboardFocus())
-        {
-            return;
-        }
-
-        if (Presenter.SubmitCandidate() == DatePickerCommitKind.None)
-        {
-            ClosePicker();
-        }
-    }
-
-    /// <summary>
-    /// Forwards a key pressed without modifiers to the panel of the popup. Returns <see langword="true" /> when the
-    /// panel consumed it for keyboard navigation, even when its focus did not move; keys pressed with a modifier and
-    /// keys the panel does not use are left to the input.
-    /// </summary>
-    private protected override bool NotifyNavigationKey(Key key, KeyModifiers modifiers) =>
-        modifiers == KeyModifiers.None && Presenter?.NavigateByKey(key) == true;
-
-    /// <summary>
-    /// Handles Tab in an input box while the popup is open and text is being typed. It submits the typed endpoint from
-    /// the keyboard, moves focus to the other input box and returns <see langword="true" /> only when Tab leads from
-    /// the start part to the end part, or with Shift from the end part to the start part. Otherwise it returns
-    /// <see langword="false" /> and leaves focus to the input: typed text that was not accepted is dropped, and
-    /// accepted text that is left behind is settled when the popup closes.
-    /// </summary>
-    /// <param name="isBackward">
-    /// <see langword="true" /> when Shift is held.
-    /// </param>
-    private protected override bool NotifyInputTab(bool isBackward)
-    {
-        if (!IsPickerOpen || Presenter is null || _typedText is null)
-        {
-            return false;
-        }
-
-        var leavesToOtherPart = isBackward
-            ? RangeActivatedPart == RangeActivatedPart.End
-            : RangeActivatedPart == RangeActivatedPart.Start;
-        if (!_isTypedTextAccepted)
-        {
-            // Invalid text is dropped when focus moves on.
-            ResetTypedText();
-            ClearHoverSelectedInfo();
-            return false;
-        }
-
-        if (!leavesToOtherPart)
-        {
-            // Focus moves on past the range; a valid typed endpoint is settled like any focus loss when it closes.
-            return false;
-        }
-
-        // Tab submits the typed endpoint weakly: the editor hands over to the other part and focus follows it.
-        var target = isBackward ? InfoInputBox : SecondaryInfoInputBox;
-        Presenter.SubmitCandidate();
-        target?.Focus(NavigationMethod.Tab);
-        return true;
-    }
-
-    /// <summary>
-    /// Called when the edit of the open session is canceled, for example by Escape. The presenter reverts its
-    /// candidate to the committed range, the typed text is forgotten and both input boxes show the committed
-    /// endpoints again at once, so that nothing is left over when the popup is pinned open.
-    /// </summary>
-    private protected override void NotifyEditCanceled()
-    {
-        Presenter?.CancelEdit();
-        // A pinned popup stays open, so the inputs return to the draft here rather than on close.
-        ResetTypedText();
-        ClearHoverSelectedInfo();
-    }
-
-    private void HandlePopupEscape(object? sender, KeyEventArgs e)
-    {
-        if (e.Handled || e.Key != Key.Escape || e.KeyModifiers != KeyModifiers.None || !IsPickerOpen || IsReadOnly ||
-            e.Source is not Visual source || PickerPopup?.IsInsidePopup(source) != true)
-        {
-            return;
-        }
-
-        e.Handled = true;
-        var input = ActivatedInputBox ?? InfoInputBox;
-        CancelPickerEdit();
-        if (!IsPickerOpen)
-        {
-            input?.Focus(NavigationMethod.Tab);
-        }
-    }
-
-    private void HandleChoosingStatusChanged(object? sender, ChoosingStatusEventArgs args)
-    {
-        IsChoosing = args.IsChoosing;
-        UpdatePseudoClasses();
-        if (!args.IsChoosing)
-        {
-            ClearHoverSelectedInfo();
-        }
-    }
-
-    private void ClearHoverSelectedInfo()
-    {
-        SetPreviewing(false);
-        Text          = FormatDateTime(Presenter?.SelectedDateTime ?? RangeStartSelectedDate);
-        SecondaryText = FormatDateTime(Presenter?.SecondarySelectedDateTime ?? RangeEndSelectedDate);
-        if (_typedText is not null)
-        {
-            SetCurrentValue(RangeActivatedPart == RangeActivatedPart.End ? SecondaryTextProperty : TextProperty,
-                _typedText);
-        }
-        CalculatePreferredWidth();
-    }
+    public void Reset() => ReplaceSelection(DefaultStartDateTime, DefaultEndDateTime);
 
     /// <summary>
     /// Formats an endpoint for its input box with <see cref="Format" />, <see cref="PickerMode" />,
@@ -722,212 +330,127 @@ public partial class RangeDatePicker : RangeInfoPickerInput
         return DatePickerFormattingHelper.FormatDateTime(dateTime.Value, Format, PickerMode, IsShowTime, ClockIdentifier, formatInfo);
     }
 
-    private void HandleHoverDateTimeChanged(object? sender, DateSelectedEventArgs args)
+    /// <inheritdoc />
+    protected override void OnInitialized()
     {
-        if (args.Date.HasValue)
+        base.OnInitialized();
+        SetEndpoints(IsSet(StartDateTimeProperty) ? StartDateTime : DefaultStartDateTime,
+            IsSet(EndDateTimeProperty) ? EndDateTime : DefaultEndDateTime);
+    }
+
+    /// <inheritdoc />
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _languageManager = Application.Current is { } app ? global::AtomUI.ApplicationExtensions.GetLanguageManager(app) : null;
+        if (_languageManager is not null)
         {
-            var previewStart = Presenter?.SelectedDateTime ?? RangeStartSelectedDate;
-            var previewEnd   = Presenter?.SecondarySelectedDateTime ?? RangeEndSelectedDate;
-            if (RangeActivatedPart == RangeActivatedPart.Start)
+            _languageManager.LanguageChanged += OnLanguageChanged;
+        }
+        ShowSelection();
+    }
+
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        if (_languageManager is not null)
+        {
+            _languageManager.LanguageChanged -= OnLanguageChanged;
+            _languageManager = null;
+        }
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    /// <inheritdoc />
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        ShowSelection();
+        UpdateInputWidth();
+    }
+
+    /// <inheritdoc />
+    protected override Control CreatePickerPresenter() => new RangeDatePickerPresenter();
+
+    /// <inheritdoc />
+    protected override void NotifyPickerOpened()
+    {
+        base.NotifyPickerOpened();
+        if (RangeActivatedPart == RangeActivatedPart.None)
+        {
+            RangeActivatedPart = StartDateTime.HasValue && !EndDateTime.HasValue
+                ? RangeActivatedPart.End : RangeActivatedPart.Start;
+        }
+        if (Presenter is { } presenter)
+        {
+            presenter.DisplayChanged += HandleDisplayChanged;
+            presenter.Confirmed += HandleConfirmed;
+            presenter.Dismissed += HandleDismissed;
+            presenter.PartConfirmed += HandlePartConfirmed;
+            BeginEdit(presenter);
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void NotifyPickerClosing()
+    {
+        if (Presenter is { } presenter)
+        {
+            presenter.DisplayChanged -= HandleDisplayChanged;
+            presenter.Confirmed -= HandleConfirmed;
+            presenter.Dismissed -= HandleDismissed;
+            presenter.PartConfirmed -= HandlePartConfirmed;
+            var edit = presenter.End();
+            if (edit is not null && !IsLifecycleClosing && !IsReadOnly && IsEffectivelyEnabled)
             {
-                previewStart = args.Date;
+                var range = IsCancelingEdit ? edit.OrderedSelection : edit.Finish();
+                SetEndpoints(range.Start, range.End);
             }
-            else if (RangeActivatedPart == RangeActivatedPart.End)
-            {
-                previewEnd = args.Date;
-            }
-            (previewStart, previewEnd) = NormalizePreviewRange(previewStart, previewEnd);
-            Text          = FormatDateTime(previewStart);
-            SecondaryText = FormatDateTime(previewEnd);
-            // Hovering the confirm button shows the candidate itself, which is not dimmed as a preview.
-            var candidate = RangeActivatedPart == RangeActivatedPart.End
-                ? Presenter?.SecondarySelectedDateTime
-                : Presenter?.SelectedDateTime;
-            SetPreviewing(args.Date != candidate);
-            CalculatePreferredWidth();
         }
-        else
-        {
-            // The preview ended, for example when the pointer left the cells after keyboard navigation.
-            ClearHoverSelectedInfo();
-        }
+        ShowSelection();
+        base.NotifyPickerClosing();
     }
 
-    private static (DateTime? Start, DateTime? End) NormalizePreviewRange(DateTime? start, DateTime? end)
-    {
-        return start is not null && end is not null && end.Value.Date < start.Value.Date
-            ? (end, start)
-            : (start, end);
-    }
-
-    private void HandleRangePartConfirmed(object? sender, EventArgs args)
-    {
-        ResetTypedText();
-        if (RangeActivatedPart == RangeActivatedPart.Start)
-        {
-            SetCurrentValue(RangeStartSelectedDateProperty, Presenter?.SelectedDateTime);
-            RangeActivatedPart     = RangeActivatedPart.End;
-        }
-        else if (RangeActivatedPart == RangeActivatedPart.End)
-        {
-            SetCurrentValue(RangeEndSelectedDateProperty, Presenter?.SecondarySelectedDateTime);
-            RangeActivatedPart   = RangeActivatedPart.Start;
-        }
-    }
-
-    private void HandleConfirmed(object? sender, EventArgs args)
-    {
-        ResetTypedText();
-        var rangeStart = Presenter?.SelectedDateTime;
-        var rangeEnd   = Presenter?.SecondarySelectedDateTime;
-        if (rangeStart is not null && rangeEnd is not null)
-        {
-            CommitRange(rangeStart, rangeEnd);
-        }
-
-        ClosePicker();
-    }
-
-    /// <summary>
-    /// Writes both endpoints ordered by date; endpoints on the same day keep their clock order.
-    /// </summary>
-    private void CommitRange(DateTime? rangeStart, DateTime? rangeEnd)
-    {
-        if (rangeStart is not null && rangeEnd is not null && rangeEnd.Value.Date < rangeStart.Value.Date)
-        {
-            (rangeStart, rangeEnd) = (rangeEnd, rangeStart);
-        }
-
-        // Unchanged endpoints are not written, so a close does not replace their bindings with local values.
-        if (RangeStartSelectedDate != rangeStart)
-        {
-            SetCurrentValue(RangeStartSelectedDateProperty, rangeStart);
-        }
-
-        if (RangeEndSelectedDate != rangeEnd)
-        {
-            SetCurrentValue(RangeEndSelectedDateProperty, rangeEnd);
-        }
-    }
-
-    /// <summary>
-    /// Calls the base method, then reacts to the changed property: a new activated part drops a typed draft and
-    /// notifies the part change; a property that affects the formatted input text or the preferred width
-    /// updates them; and while the control is attached to the visual tree a new endpoint updates its input text
-    /// and the preferred width.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == RangeActivatedPartProperty)
+        var property = change.Property;
+        if (property == StartDateTimeProperty || property == EndDateTimeProperty)
         {
-            // Typed text belongs to the part that was active; the inputs fall back to the draft values.
-            if (_typedText is not null)
+            if (_rangeWriteDepth == 0)
             {
-                ResetTypedText();
-                if (IsPickerOpen)
-                {
-                    ClearHoverSelectedInfo();
-                }
+                PublishSelection();
             }
+            return;
         }
 
-        if (IsFormattedTextAffectingProperty(change.Property))
+        var formatChanged = DatePickerFormattingHelper.AffectsFormat(property);
+        if (formatChanged || DatePickerFormattingHelper.AffectsWidth(property))
         {
-            RefreshRangeTexts();
-            CalculatePreferredWidth();
+            UpdateInputWidth();
         }
-        else if (IsPreferredWidthAffectingProperty(change.Property))
+        if (Presenter is { Session: not null } editor &&
+            (property == PickerModeProperty || property == IsShowTimeProperty || property == PickerDisplayDateProperty))
         {
-            CalculatePreferredWidth();
+            BeginEdit(editor);
         }
-
-        if (this.IsAttachedToVisualTree())
+        else if (formatChanged || property == MinDateProperty || property == MaxDateProperty ||
+                 property == IsNeedConfirmProperty || property == IsShowNowProperty || property == IsMotionEnabledProperty ||
+                 property == IsReadOnlyProperty || property == IsEffectivelyEnabledProperty)
         {
-            if (change.Property == RangeStartSelectedDateProperty)
-            {
-                Text = FormatDateTime(RangeStartSelectedDate);
-                CalculatePreferredWidth();
-            }
-            else if (change.Property == RangeEndSelectedDateProperty)
-            {
-                SecondaryText = FormatDateTime(RangeEndSelectedDate);
-                CalculatePreferredWidth();
-            }
+            RefreshEdit();
         }
     }
 
-    private void RefreshRangeTexts()
-    {
-        Text          = FormatDateTime(RangeStartSelectedDate);
-        SecondaryText = FormatDateTime(RangeEndSelectedDate);
-    }
-
-    private static bool IsFormattedTextAffectingProperty(AvaloniaProperty property)
-    {
-        return DatePickerFormattingHelper.IsFormattedTextAffectingProperty(
-            property,
-            IsShowTimeProperty,
-            FormatProperty,
-            PickerModeProperty,
-            ClockIdentifierProperty,
-            AmTextProperty,
-            PmTextProperty);
-    }
-
-    private static bool IsPreferredWidthAffectingProperty(AvaloniaProperty property)
-    {
-        return DatePickerFormattingHelper.IsPreferredWidthAffectingProperty(
-            property,
-            FontSizeProperty,
-            FontFamilyProperty,
-            FontStyleProperty,
-            FontWeightProperty,
-            SizeTypeProperty,
-            MinWidthProperty,
-            WidthProperty,
-            MaxWidthProperty,
-            HorizontalAlignmentProperty);
-    }
-
-    private void CalculatePreferredWidth()
-    {
-        // The reserved width of each input box always follows a content baseline shared by the placeholder and the
-        // selected value. Under an explicit Width or Stretch the input area therefore keeps its width while the text
-        // changes, and the total control width is left to the outer layout: PreferredWidth is set to 0, which turns
-        // off the widening of the control.
-        var formatInfo = DatePickerFormattingHelper.CreateFormatInfo(ClockIdentifier, AmText, PmText);
-        var preferredInputWidth = DatePickerFormattingHelper.CalculateBoundedRangePreferredInputWidth(
-            Format,
-            PickerMode,
-            IsShowTime,
-            ClockIdentifier,
-            FontSize,
-            FontFamily,
-            FontStyle,
-            FontWeight,
-            MinWidth,
-            MaxWidth,
-            formatInfo);
-        PreferredInputWidth = preferredInputWidth;
-        PreferredWidth      = (!double.IsNaN(Width) || HorizontalAlignment == HorizontalAlignment.Stretch)
-            ? 0
-            : preferredInputWidth;
-    }
-
-    /// <summary>
-    /// Tells the presenter which endpoint is being edited.
-    /// </summary>
+    /// <inheritdoc />
     protected override void NotifyRangeActivatedPartChanged()
     {
         UpdateArrowOffsets(Bounds.Width);
-        if (RangeActivatedPart == RangeActivatedPart.Start)
+        if (IsPickerOpen && RangeActivatedPart != RangeActivatedPart.None)
         {
-            Presenter?.NotifySelectRangeStart(true);
-        }
-        else if (RangeActivatedPart == RangeActivatedPart.End)
-        {
-            Presenter?.NotifySelectRangeStart(false);
+            Presenter?.Activate(RangeActivatedPart == RangeActivatedPart.Start
+                ? DateRangeActivePart.Start : DateRangeActivePart.End);
         }
     }
 
@@ -941,6 +464,93 @@ public partial class RangeDatePicker : RangeInfoPickerInput
         return size;
     }
 
+    /// <inheritdoc />
+    protected override bool ShowClearButtonPredicate() => StartDateTime.HasValue || EndDateTime.HasValue;
+
+    /// <inheritdoc />
+    private protected override bool HasPendingInputText => Presenter?.Session?.InputText is not null;
+
+    /// <inheritdoc />
+    private protected override void OnInputTextChanged(TextBox input, string text)
+    {
+        var current = ReferenceEquals(input, SecondaryInfoInputBox) ? SecondaryText : Text;
+        if (string.Equals(text, current ?? string.Empty, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        base.OnInputTextChanged(input, text);
+        Presenter?.Input(text, Parse(text));
+    }
+
+    /// <inheritdoc />
+    private protected override bool NotifyNavigationKey(Key key, KeyModifiers modifiers) =>
+        modifiers == KeyModifiers.None && Presenter?.NavigateByKey(key) == true;
+
+    /// <inheritdoc />
+    private protected override void NotifyInputSubmit()
+    {
+        if (Presenter?.Session is { IsInputValid: false } || Presenter?.ActivateKeyboardFocus() == true)
+        {
+            return;
+        }
+        if (Presenter?.Submit() != true)
+        {
+            ClosePicker();
+        }
+    }
+
+    /// <inheritdoc />
+    private protected override bool NotifyInputTab(bool isBackward)
+    {
+        if (Presenter is not { Session: { InputText: not null } edit } presenter)
+        {
+            return false;
+        }
+        if (!edit.IsConfirmable)
+        {
+            edit.ClearInput();
+            ShowSelection();
+            return false;
+        }
+
+        var from = isBackward ? RangeActivatedPart.End : RangeActivatedPart.Start;
+        if (RangeActivatedPart != from)
+        {
+            return false;
+        }
+
+        presenter.Submit();
+        (isBackward ? InfoInputBox : SecondaryInfoInputBox)?.Focus(NavigationMethod.Tab);
+        return true;
+    }
+
+    /// <inheritdoc />
+    private protected override void NotifyEditCanceled()
+    {
+        if (IsPopupPinnedOpen && Presenter is { } presenter)
+        {
+            BeginEdit(presenter);
+        }
+    }
+
+    #region 实现 IFormItemAware 接口
+
+    /// <inheritdoc />
+    protected override void NotifySetFormValue(object? value)
+    {
+        var range = value as DateViewerRange;
+        SetEndpoints(range?.Start, range?.End);
+    }
+
+    /// <inheritdoc />
+    protected override object? NotifyGetFormValue() => ReadSelection();
+
+    /// <inheritdoc />
+    protected override void NotifyClearFormValue() => Clear();
+
+    #endregion
+
     private void UpdateArrowOffsets(double width)
     {
         if (ActivatedInputBox is { } input && input.TranslatePoint(default, this) is { } offset)
@@ -952,100 +562,152 @@ public partial class RangeDatePicker : RangeInfoPickerInput
         }
     }
 
-    /// <summary>
-    /// Returns <see langword="true" /> when the start or the end of the range is selected, so the clear button is
-    /// also shown for a half-selected range.
-    /// </summary>
-    protected override bool ShowClearButtonPredicate()
-    {
-        return RangeStartSelectedDate is not null || RangeEndSelectedDate is not null;
-    }
+    private DateViewerRange? ReadSelection() =>
+        StartDateTime.HasValue || EndDateTime.HasValue ? new DateViewerRange(StartDateTime, EndDateTime) : null;
 
-    /// <summary>
-    /// Measures as the base method does, then widens the result, but never below the width of the base method, so
-    /// that each input box can take <c>PreferredWidth</c> when it is positive.
-    /// </summary>
-    protected override Size MeasureOverride(Size availableSize)
+    private void BeginEdit(RangeDatePickerPresenter presenter) =>
+        presenter.Begin(this, new DateViewerRange(StartDateTime, EndDateTime));
+
+    private void SetEndpoints(DateTime? start, DateTime? end)
     {
-        var size   = base.MeasureOverride(availableSize);
-        var width  = size.Width;
-        var height = size.Height;
-        if (PreferredWidth > 0 &&
-            InfoInputBox is not null &&
-            SecondaryInfoInputBox is not null)
+        var oldStart = StartDateTime;
+        var oldEnd = EndDateTime;
+        if (oldStart == start && oldEnd == end)
         {
-            var currentInputWidth = InfoInputBox.DesiredSize.Width + SecondaryInfoInputBox.DesiredSize.Width;
-            var preferredWidth    = size.Width - currentInputWidth + PreferredWidth * 2;
-            width = Math.Max(width, preferredWidth);
+            return;
         }
 
-        return new Size(width, height);
-    }
-
-    /// <summary>
-    /// Applies defaults only to unassigned values on first initialization.
-    /// </summary>
-    protected override void OnInitialized()
-    {
-        base.OnInitialized();
-        if (!IsSet(RangeStartSelectedDateProperty) && RangeStartDefaultDate is { } start)
+        // Both Avalonia bindings observe their own writes. Only the outermost range operation
+        // publishes the resulting pair to the form and the open editor.
+        _rangeWriteDepth++;
+        try
         {
-            SetCurrentValue(RangeStartSelectedDateProperty, start);
+            if (oldStart != start)
+            {
+                SetCurrentValue(StartDateTimeProperty, start);
+            }
+            if (oldEnd != end)
+            {
+                SetCurrentValue(EndDateTimeProperty, end);
+            }
         }
-        if (!IsSet(RangeEndSelectedDateProperty) && RangeEndDefaultDate is { } end)
+        finally
         {
-            SetCurrentValue(RangeEndSelectedDateProperty, end);
+            _rangeWriteDepth--;
+            if (_rangeWriteDepth == 0 && (oldStart != StartDateTime || oldEnd != EndDateTime))
+            {
+                PublishSelection();
+            }
         }
     }
 
-    /// <inheritdoc />
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    private void PublishSelection()
     {
-        base.OnApplyTemplate(e);
-        RefreshRangeTexts();
-        CalculatePreferredWidth();
+        var range = ReadSelection();
+        if (Presenter is { Session: { } edit } presenter)
+        {
+            // A partial confirmation has already moved the edit to the opposite endpoint.
+            if (edit.Committed != range)
+            {
+                BeginEdit(presenter);
+            }
+        }
+        else
+        {
+            ShowSelection();
+        }
+        NotifyFormValueChanged(range);
     }
 
-    #region 实现 FormItem 接口
-    /// <summary>
-    /// Assigns a value of type <c>(DateTime?, DateTime?)</c> to the start and the end of the range. A value of any
-    /// other type, including <see langword="null" />, leaves the range unchanged.
-    /// </summary>
-    protected override void NotifySetFormValue(object? value)
+    private void ReplaceSelection(DateTime? start, DateTime? end)
     {
-        var rangeValue = value as (DateTime?, DateTime?)?;
-        if (rangeValue != null)
+        Presenter?.End();
+        SetEndpoints(start, end);
+        ShowSelection();
+        ClosePicker();
+        if (IsPickerOpen && Presenter is { } presenter)
         {
-            SetCurrentValue(RangeStartSelectedDateProperty, rangeValue.Value.Item1);
-            SetCurrentValue(RangeEndSelectedDateProperty, rangeValue.Value.Item2);
+            BeginEdit(presenter);
         }
     }
 
-    /// <summary>
-    /// Returns the start and the end of the range as a <c>(DateTime?, DateTime?)</c> tuple, or
-    /// <see langword="null" /> when either endpoint is <see langword="null" />.
-    /// </summary>
-    protected override object? NotifyGetFormValue()
+    private void HandleConfirmed(object? sender, EventArgs e)
     {
-        if (RangeStartSelectedDate == null || RangeEndSelectedDate == null)
+        if (Presenter?.Session is { } edit && !IsReadOnly && IsEffectivelyEnabled)
         {
-            return null;
+            ReplaceSelection(edit.Committed.Start, edit.Committed.End);
         }
-        return (RangeStartSelectedDate, RangeEndSelectedDate);
     }
 
-    /// <summary>
-    /// Clears the start and the end of the range.
-    /// </summary>
-    protected override void NotifyClearFormValue()
+    private void HandlePartConfirmed(object? sender, EventArgs e)
     {
-        SetCurrentValue(RangeStartSelectedDateProperty, null);
-        SetCurrentValue(RangeEndSelectedDateProperty, null);
+        if (Presenter?.Session is { } edit && !IsReadOnly && IsEffectivelyEnabled)
+        {
+            SetEndpoints(edit.Committed.Start, edit.Committed.End);
+            RangeActivatedPart = edit.Part == DateRangeActivePart.Start
+                ? RangeActivatedPart.Start : RangeActivatedPart.End;
+        }
     }
 
-    private void HandleSelectedValueChanged(AvaloniaPropertyChangedEventArgs args)
+    private void HandleDismissed(object? sender, EventArgs e)
     {
-        NotifyFormValueChanged((RangeStartSelectedDate, RangeEndSelectedDate));
+        var input = ActivatedInputBox ?? InfoInputBox;
+        CancelPickerEdit();
+        if (!IsPickerOpen)
+        {
+            input?.Focus(NavigationMethod.Tab);
+        }
     }
-    #endregion
+
+    private void HandleDisplayChanged(object? sender, EventArgs e) => ShowSelection();
+
+    private void ShowSelection()
+    {
+        var edit = Presenter?.Session;
+        IsChoosing = edit?.Preview is not null;
+        SetPreviewing(edit?.IsPreviewing == true);
+        UpdatePseudoClasses();
+        var range = edit?.DisplayRange();
+        var typed = edit?.Preview is null ? edit?.InputText : null;
+        Text = typed is not null && edit?.Part == DateRangeActivePart.Start
+            ? typed : FormatDateTime(range is null ? StartDateTime : range.Start);
+        SecondaryText = typed is not null && edit?.Part == DateRangeActivePart.End
+            ? typed : FormatDateTime(range is null ? EndDateTime : range.End);
+    }
+
+    private void OnLanguageChanged(object? sender, LanguageChangedEventArgs e)
+    {
+        UpdateInputWidth();
+        RefreshEdit();
+    }
+
+    private void RefreshEdit()
+    {
+        if (Presenter is { Session: { } edit } presenter)
+        {
+            presenter.Configure(this);
+            if (edit.InputText is { } text)
+            {
+                presenter.Input(text, Parse(text));
+            }
+            presenter.Refresh();
+        }
+        else
+        {
+            ShowSelection();
+        }
+    }
+
+    private DateTime? Parse(string text)
+    {
+        var formatInfo = DatePickerFormattingHelper.CreateFormatInfo(ClockIdentifier, AmText, PmText);
+        return DatePickerFormattingHelper.TryParseDateTime(text, Format, PickerMode, IsShowTime, ClockIdentifier,
+            formatInfo, out var value) ? value : null;
+    }
+
+    private void UpdateInputWidth()
+    {
+        var formatInfo = DatePickerFormattingHelper.CreateFormatInfo(ClockIdentifier, AmText, PmText);
+        PreferredInputWidth = DatePickerFormattingHelper.Measure(this, formatInfo);
+    }
 }

@@ -50,6 +50,10 @@ public enum DatePickerShowCaseLangResourceKind
     P2PlaceholderTextOutline,
     P2PlaceholderTextFilled,
     P2PlaceholderTextBorderless,
+    /// <summary>
+    /// Placeholder for the underlined date and date range inputs.
+    /// </summary>
+    P2PlaceholderTextUnderlined,
     P2TextExpandDirection,
     P2ContentLarge,
     P2ContentDefault,

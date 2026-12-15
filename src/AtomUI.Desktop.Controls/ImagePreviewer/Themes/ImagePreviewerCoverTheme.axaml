@@ -44,7 +44,7 @@
                                 MinHeight="{CompiledBinding $self.(atom:ImageViewer.CoverImageSize)}"
                                 Background="{CompiledBinding $self.(atom:ImageViewer.TertiaryFill)}"
                                 CornerRadius="{TemplateBinding OwnerCornerRadius}"
-                                IsVisible="{TemplateBinding HasError}">
+                                IsVisible="{TemplateBinding IsErrorVisible}">
                             <Panel HorizontalAlignment="Center"
                                    VerticalAlignment="Center">
                                 <StackPanel Name="DefaultErrorLayout"

@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -40,23 +41,6 @@ public partial class ImageGroupPreviewer : AbstractImagePreviewer
 
     private ItemsControl? _itemsControl;
 
-    public ImageGroupPreviewer()
-    {
-    }
-
-    /// <summary>
-    /// Requests the thumbnails of the items for the closed state when <c>EffectiveItems</c> changes and
-    /// the preview is not open. The base implementation is called first.
-    /// </summary>
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if (change.Property == EffectiveItemsProperty && !IsOpen)
-        {
-            RequestClosedStateLoads();
-        }
-    }
-
     /// <summary>
     /// Resolves the cover items control from the template and requests the thumbnails of the items for
     /// the closed state when the preview is not open. The base implementation is called first. Without
@@ -73,32 +57,22 @@ public partial class ImageGroupPreviewer : AbstractImagePreviewer
     }
 
     /// <summary>
-    /// Sets <c>CurrentIndex</c> to the cover under the pointer and opens the preview. When the pointer
-    /// is released outside every cover, the index falls back to 0. It does nothing when the template has
-    /// no cover items control, and it never calls the base implementation.
+    /// Opens only the cover that received the tap. Spacing and the outer border belong to the group.
     /// </summary>
-    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    protected override void OnTapped(TappedEventArgs e)
     {
-        if (_itemsControl != null)
+        if (e.Handled || _itemsControl is null || e.Source is not Visual source ||
+            source.FindAncestorOfType<ImagePreviewerCover>(includeSelf: true) is not { } cover ||
+            cover.Parent is not Control container)
         {
-            var count        = _itemsControl.Items.Count;
-            var currentIndex = 0;
-            for (var i = 0; i < count; i++)
-            {
-                var cover = _itemsControl.ContainerFromIndex(i);
-                if (cover != null)
-                {
-                    var offset = cover.TranslatePoint(new Point(0, 0), this) ?? default;
-                    var bounds = new Rect(offset, cover.Bounds.Size);
-                    if (bounds.Contains(e.GetPosition(this)))
-                    {
-                        currentIndex = i;
-                        break;
-                    }
-                }
-            }
-            SetCurrentValue(CurrentIndexProperty, currentIndex);
-            OpenDialog();
+            return;
+        }
+
+        var index = _itemsControl.IndexFromContainer(container);
+        if (index >= 0)
+        {
+            SetCurrentValue(CurrentIndexProperty, index);
+            base.OnTapped(e);
         }
     }
 
@@ -126,14 +100,5 @@ public partial class ImageGroupPreviewer : AbstractImagePreviewer
         {
             RequestThumbnailLoad(item, width, height, AtomUI.Controls.ImageRequestPriority.High);
         }
-    }
-
-    private static int Quantize(double value)
-    {
-        if (!double.IsFinite(value) || value <= 0)
-        {
-            return 0;
-        }
-        return checked((int)(Math.Ceiling(value / 16) * 16));
     }
 }

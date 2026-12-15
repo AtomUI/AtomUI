@@ -33,10 +33,7 @@ internal class ImagePreviewFloatToolbar : ImagePreviewBaseToolbar
         if (change.Property == CurrentIndexProperty ||
             change.Property == CountProperty)
         {
-            if (Count != 0)
-            {
-                SetCurrentValue(IndicatorTextProperty, $"{CurrentIndex + 1} / {Count}");
-            }
+            IndicatorText = Count > 0 ? $"{CurrentIndex + 1} / {Count}" : null;
         }
     }
 }

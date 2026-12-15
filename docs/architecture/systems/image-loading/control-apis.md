@@ -167,7 +167,6 @@ public abstract class AbstractImagePreviewer : TemplatedControl
 {
     public IEnumerable<ImagePreviewItem>? ItemsSource { get; set; }
     public int CurrentIndex { get; set; }
-    public int CoverIndex { get; set; }
     public int PreloadCount { get; set; } = 1;
 
     public string? PreviewTitle { get; set; }
@@ -220,9 +219,10 @@ current item 的公共事件。
 ```csharp
 public class ImagePreviewer : AbstractImagePreviewer
 {
+    public int CoverIndex { get; set; }
     public object? CoverIndicatorContent { get; set; }
     public IDataTemplate? CoverIndicatorContentTemplate { get; set; }
-    public bool IsShowCoverMask { get; set; } = true;
+    public bool IsCoverMaskVisible { get; set; } = true;
 
     public ImageLoadState CoverLoadState { get; }
     public ImageLoadError? CoverLoadError { get; }

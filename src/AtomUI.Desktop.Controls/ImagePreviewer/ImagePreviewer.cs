@@ -11,13 +11,22 @@ namespace AtomUI.Desktop.Controls;
 /// <summary>
 /// Image previewer that shows a single cover while closed and opens the full preview of
 /// <see cref="AbstractImagePreviewer.ItemsSource" />.
-/// The cover is the item at <see cref="AbstractImagePreviewer.CoverIndex" />, clamped into the range of the items.
+/// The cover is the item at <see cref="ImagePreviewer.CoverIndex" />, clamped into the range of the items.
 /// The theme sizes the cover with <see cref="AbstractImagePreviewer.CoverWidth" />
 /// and <see cref="AbstractImagePreviewer.CoverHeight" />.
 /// </summary>
 public partial class ImagePreviewer : AbstractImagePreviewer
 {
     #region 公共属性定义
+
+    /// <summary>
+    /// Identifies the <see cref="CoverIndex" /> property.
+    /// </summary>
+    public static readonly StyledProperty<int> CoverIndexProperty =
+        AvaloniaProperty.Register<ImagePreviewer, int>(
+            nameof(CoverIndex),
+            0,
+            coerce: CoerceNonNegativeValue);
 
     /// <summary>
     /// Identifies the <see cref="CoverIndicatorContent" /> property.
@@ -32,10 +41,10 @@ public partial class ImagePreviewer : AbstractImagePreviewer
         AvaloniaProperty.Register<ImagePreviewer, IDataTemplate?>(nameof(CoverIndicatorContentTemplate));
 
     /// <summary>
-    /// Identifies the <see cref="IsShowCoverMask" /> property.
+    /// Identifies the <see cref="IsCoverMaskVisible" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsShowCoverMaskProperty =
-        AvaloniaProperty.Register<ImagePreviewer, bool>(nameof(IsShowCoverMask), true);
+    public static readonly StyledProperty<bool> IsCoverMaskVisibleProperty =
+        AvaloniaProperty.Register<ImagePreviewer, bool>(nameof(IsCoverMaskVisible), true);
 
     /// <summary>
     /// Identifies the <see cref="CoverLoadState" /> property.
@@ -86,9 +95,21 @@ public partial class ImagePreviewer : AbstractImagePreviewer
             control => control.IsCoverFailed);
 
     /// <summary>
+    /// Gets or sets the zero-based index in <see cref="ItemsSource" /> of the item shown on the cover while the
+    /// preview is closed, counting only non-null entries. Negative values are treated as 0 and values beyond the
+    /// last item are clamped when the cover item is determined. Only <see cref="ImagePreviewer" /> reads it;
+    /// <see cref="ImageGroupPreviewer" /> shows every item.
+    /// </summary>
+    public int CoverIndex
+    {
+        get => GetValue(CoverIndexProperty);
+        set => SetValue(CoverIndexProperty, value);
+    }
+
+    /// <summary>
     /// Data that <see cref="CoverIndicatorContentTemplate" /> builds the cover indicator from.
     /// The indicator is drawn on the cover mask, which appears on pointer over and only while
-    /// <see cref="IsShowCoverMask" /> is <see langword="true" />.
+    /// <see cref="IsCoverMaskVisible" /> is <see langword="true" />.
     /// The default is <see langword="null" />. The theme's default template does not use this value.
     /// </summary>
     [DependsOn(nameof(CoverIndicatorContentTemplate))]
@@ -114,10 +135,10 @@ public partial class ImagePreviewer : AbstractImagePreviewer
     /// The mask is transparent at rest and appears while the pointer is over the cover, with a hand cursor.
     /// The default is <see langword="true" />. The mask is independent of the loading, image and failure states.
     /// </summary>
-    public bool IsShowCoverMask
+    public bool IsCoverMaskVisible
     {
-        get => GetValue(IsShowCoverMaskProperty);
-        set => SetValue(IsShowCoverMaskProperty, value);
+        get => GetValue(IsCoverMaskVisibleProperty);
+        set => SetValue(IsCoverMaskVisibleProperty, value);
     }
 
     private ImageLoadState _coverLoadState;
@@ -207,9 +228,8 @@ public partial class ImagePreviewer : AbstractImagePreviewer
     }
 
     /// <summary>
-    /// Called when a property value changes. Resolves the cover entry again when the effective items or
-    /// <see cref="AbstractImagePreviewer.CoverIndex" /> change, and recomputes the cover state when
-    /// <see cref="AbstractImagePreviewer.ImageSwitchMode" /> changes. Overrides must call the base member.
+    /// Selects the new cover when its index changes and refreshes the displayed frame when
+    /// the switching mode changes. Overrides must call the base implementation.
     /// </summary>
     /// <param name="change">
     /// Describes the property that changed and its old and new value.
@@ -217,8 +237,7 @@ public partial class ImagePreviewer : AbstractImagePreviewer
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == EffectiveItemsProperty ||
-            change.Property == CoverIndexProperty)
+        if (change.Property == CoverIndexProperty)
         {
             ConfigureCoverEntry();
         }
@@ -229,7 +248,7 @@ public partial class ImagePreviewer : AbstractImagePreviewer
     }
 
     /// <summary>
-    /// Resolves the cover entry again: the entry at <see cref="AbstractImagePreviewer.CoverIndex" /> clamped
+    /// Resolves the cover entry again: the entry at <see cref="ImagePreviewer.CoverIndex" /> clamped
     /// into the range of the new entries, or no entry when there are none. The cover state is updated and the
     /// thumbnail of the cover is requested when its decode size is not zero on both axes.
     /// </summary>
@@ -246,7 +265,6 @@ public partial class ImagePreviewer : AbstractImagePreviewer
     private protected override void RequestClosedStateLoads()
     {
         ConfigureCoverEntry();
-        RequestCoverLoadIfNeeded();
     }
 
     /// <summary>
@@ -452,14 +470,5 @@ public partial class ImagePreviewer : AbstractImagePreviewer
     private static bool IsFinitePositive(double value)
     {
         return double.IsFinite(value) && value > 0;
-    }
-
-    private static int Quantize(double value)
-    {
-        if (!double.IsFinite(value) || value <= 0)
-        {
-            return 0;
-        }
-        return checked((int)(Math.Ceiling(value / 16) * 16));
     }
 }

@@ -26,7 +26,8 @@
 | `ImageGroupPreviewer` | 多封面 ItemsControl、点击索引和关闭态缩略图请求 |
 | `ImagePreviewer.SemanticParts.cs` | `ImagePreviewer` owner 的 `[SemanticPart]` 声明（partial），生成 descriptor、marker 常量与强类型 Semantic Style |
 | `ImageGroupPreviewer.SemanticParts.cs` | `ImageGroupPreviewer` owner 的 `[SemanticPart]` 声明（partial） |
-| `ImagePreviewerDialog` | Desktop native window、标题算法、CurrentIndex relay 和 viewer 组合 |
+| `ImagePreviewSession` | 每次打开持有一个显示跟踪器和一个 viewer，统一处理导航、变换请求、标题、焦点及订阅释放 |
+| `ImagePreviewerDialog` | 原生窗口、标题栏、窗口尺寸与系统关闭请求 |
 | `ImagePreviewerTitleBar` | native dialog 的 internal 标题栏，和 WindowTitleBar 一样声明 Browser 不可用；其主题/Token 依赖不进入 Browser 注册 |
 | `ImagePreviewerOverlayHost` | Browser/无原生窗口平台的 overlay 宿主 |
 | `ImageViewer` | 视口基础适配、统一变换状态、导航、输入、边界修正和 loading/error 状态呈现 |
@@ -47,7 +48,7 @@
 ### 4.1 ItemsSource 物化
 
 `MaterializeEffectiveItems()` 把当前 ItemsSource 枚举为 `ObservableCollection<ImagePreviewEntry>`。物化时按
-`ImagePreviewItem` record equality 建立可复用 entry 队列，保持重复 item 的顺序和数量；未复用的旧 entry 被 dispose。
+`ImagePreviewItem` 引用建立可复用条目队列，保留重复项的顺序和数量，释放未复用的旧条目。
 
 Observable collection 的增量处理规则：
 
@@ -59,7 +60,7 @@ Observable collection 的增量处理规则：
 | Move | 单项直接移动；无法确定的多项 move 重新物化 |
 | Reset | 重新枚举 ItemsSource 并按 item 复用可保留 entry |
 
-普通 enumerable replacement 同样重新物化。集合变化后统一执行 `ConfigureCurrentEntry()`、封面重配和
+值相等的不同对象保留各自身份。来源中存在空项时，增量通知的原始位置与有效位置可能不同，因此重新枚举并过滤空项。集合变化后统一执行 `ConfigureCurrentEntry()`、封面重配和
 `RequestLoadsForCurrentState()`，避免 replacement 与 Reset 走不同加载路径。
 
 控件 detach 时解除 `INotifyCollectionChanged`；reattach 先重新订阅，再重新物化，因此 detach 期间发生的业务集合变化不会丢失。
@@ -103,17 +104,10 @@ Group 不维护单一 cover entry；Theme 的 `PART_CoverItemsControl` 直接消
 
 ### 4.4 宿主显示投影与保留帧
 
-Dialog 与 OverlayHost 不各自维护 current-entry 订阅；两者共用 internal `ImagePreviewDisplayTracker`。tracker 以宿主 `CurrentIndex`
-解析出的目标项为输入，维护目标项、tracker 会话标识、会话内单调目标序号与仅供 `WaitForLoaded` 使用的保留帧，按 `ImageSwitchMode` 解析显示图、目标加载态和
-目标失败态，宿主把结果写入自身 `CurrentImage` / `IsCurrentImageLoading` / `IsCurrentImageFailed` 直通属性。`Immediate` 在目标无图时
-同周期输出 `CurrentImage=null` 与 loading；不持有保留帧，也不创建延迟任务。目标项与保留帧的订阅分别只经 `SetCurrentItem` 与
-`SetRetained` 成对退订/订阅；`WaitForLoaded` 从 previewer 的 `LatestLoadedFullEntry`（最近完成的全图加载）补充保留帧时，只接受属于
-当前 tracker 会话且目标序号晚于当前保留帧的 entry，避免旧请求迟到完成后使画面倒退。纯预加载 entry 和旧宿主会话的 target marker
-都不能进入当前显示回退。宿主订阅有效集合的
-`INotifyCollectionChanged`：集合封顶裁剪等增量变更下 CurrentIndex 属性值不变但索引处 entry 更换，宿主必须与 previewer 的
-`ConfigureCurrentEntry` 同步重配，否则显示跟踪持有过期（可能已 Dispose）的 entry 表现为预览窗口白屏。宿主关闭路径统一经
-`Close()` 退订集合并清空 tracker。`ImageSwitchMode` 运行时变化时，open-state owner 主动刷新宿主 tracker；单封面由
-`ImagePreviewer.OnPropertyChanged` 同步重算 Thumbnail 显示状态。显示决策算法、显示矩阵与保留帧失效路径见
+`AbstractImagePreviewer` 监听集合，按有效索引选择条目。集合增删或移动即使未改变索引，也要把当前条目、索引和数量交给
+`ImagePreviewSession`。会话复用 `ImagePreviewDisplayTracker` 维护目标和保留帧，把图像、尺寸、加载和失败状态直接投影给
+`ImageViewer`。切换到新条目时重置变换，同一条目升级解码尺寸时保留变换。纯预加载项和旧会话的结果不能成为保留帧。
+显示决策算法、显示矩阵与保留帧失效路径见
 [ImagePreviewer 切换显示设计](switch-display-design.md)。
 
 ## 5. 组合结构模型
@@ -167,7 +161,7 @@ Panel 迁移到新增的全铺 `popup.mask` 子元素，根 Panel 仅保留容�
 
 控件实现 `AtomUI.Theme.ISemanticPartCrossRootProvider`（`CrossRootsChanged` + `GetCrossRoots()`），
 把存活宿主（native dialog 窗口 / overlay host）上报给 Gallery 语义预览：打开（`DialogOpened`）、对话框表面模板就绪
-（`RootTemplateApplied`）与关闭回收（`DialogClosed`）位点同步抛 `CrossRootsChanged`，语义预览据此刷新跨根高亮；
+（`TemplateApplied`）与关闭回收（`DialogClosed`）位点同步抛 `CrossRootsChanged`，语义预览据此刷新跨根高亮；
 Avalonia `Popup` 宿主路径不受影响。
 
 ## 6. 生命周期与模板接入
@@ -175,7 +169,7 @@ Avalonia `Popup` 宿主路径不受影响。
 attach 时订阅当前 `ItemsSource`、TopLevel `SizeChanged` / `ScalingChanged`，物化 entries 并按 `IsOpen` 请求 Full 或 Thumbnail。
 TopLevel 尺寸或 render scaling 变化后重新计算物理像素 bucket；相同 bucket 由 entry 幂等拒绝，不同 bucket 启动替换请求。detach
 时解除这些订阅和集合订阅，取消两个通道的 waiter，释放全部 leases，并清理 open host。打开宿主建立 relay bindings、事件、
-logical parent 和 modal subscription，并构造显示 tracker；关闭时先处理可取消 `DialogClosing`，再释放 host state（含清空显示 tracker 与 WaitForLoaded 保留帧）
+逻辑父子关系和显示跟踪器。关闭时先处理可取消 `DialogClosing`，再释放 host state（含清空显示 tracker 与 WaitForLoaded 保留帧）
 和全部 Full leases，最后恢复关闭态 Thumbnail 策略。Template 只绑定 entry 状态和图片，不持有结果 lease。
 
 模板中的封面继承 `ImagePreviewer` 或 `ImageGroupPreviewer` 的主题输入。独立封面在挂载时使用 `ImagePreviewer` 身份读取当前作用域，
@@ -188,8 +182,7 @@ visual subtree 后不残留任何 marker 或订阅；`viewer`、float toolbar �
 
 ## 7. 交互与事件处理
 
-单封面点击只打开当前项；group 封面点击先更新 `CurrentIndex` 再打开。dialog/overlay 导航通过 TwoWay relay 更新 current，显示 clamp
-不回写业务值。基础适配、拖拽、缩放、滚轮、旋转、翻转、reset 和边界修正由 `ImageViewer` 统一处理。只有 current Full entry 的终态变化触发
+单封面点击只打开当前项；group 封面点击先更新 `CurrentIndex` 再打开。两种宿主从有效索引导航，通过 `SetCurrentValue` 更新 `CurrentIndex`，越界显示时保留外部绑定值。基础适配、拖拽、缩放、滚轮、旋转、翻转、reset 和边界修正由 `ImageViewer` 统一处理。只有 current Full entry 的终态变化触发
 `ImageOpened`/`ImageFailed`；预加载和 Thumbnail 不冒充当前项事件。
 
 ## 8. 内部算法与关键流程
@@ -201,7 +194,7 @@ visual subtree 后不残留任何 marker 或订阅；`viewer`、float toolbar �
 和操作请求转发，不维护并行的缩放或拖拽算法。
 
 `PART_ImageViewerScene` 提供视口坐标空间，`PART_ImageRenderer` 以基础适配尺寸布局图片，再消费 viewer 生成的 RenderTransform。窗口尺寸、
-DPI、图片替换和用户输入都回到同一个变换计算路径；viewer 的 `PreviewChanged` 通知向宿主投射操作后的比例与能力，并将实际 `DecodeSize` 交给 previewer。详细公式、输入比例、rebound 和 reset 语义见
+DPI、图片替换和用户输入都回到同一个变换计算路径；会话通过 `PreviewChanged` 将 viewer 实际需要的 `DecodeSize` 交给预览控件。详细公式、输入比例、rebound 和 reset 语义见
 [ImagePreviewer 预览变换设计](preview-transform-design.md)。
 
 ### 8.1 请求策略
@@ -214,8 +207,8 @@ DPI、图片替换和用户输入都回到同一个变换计算路径；viewer �
 打开态算法：
 
 1. Clamp CurrentIndex。
-2. 建立 current 加前后 `PreloadCount` 的 active index set。
-3. 取消 active set 外的未完成 Full loads。
+2. 以集合边界限制预加载半径，计算当前项两侧的有效区间。
+3. 从上轮请求集合中移除仍在区间内的条目，只取消剩余条目的在途请求。条目按引用匹配，移动后不会误取消。
 4. 以 Critical 请求 current。
 5. 按距离由近到远以 Preload 请求邻项。
 
@@ -307,26 +300,19 @@ image-cache/
 
 ### 8.7 Dialog 与 Overlay 打开关闭流程
 
-`OpenDialog()` 在打开前确保 effective items 存在并请求打开态图片。支持 native window 时创建 `ImagePreviewerDialog`；否则通过
-`OverlayLayerResolver` 创建 `ImagePreviewerOverlayHost`。
+打开前确认当前条目和顶层宿主。每次打开创建一个 `ImagePreviewSession`。桌面使用原生窗口，浏览器由
+`OverlayLayerResolver` 定位浮层。会话把跨根主题、方向、缩放选项和占位内容绑定到实际宿主或 viewer。
+工具栏通过路由事件向会话提交操作，标题栏工具栏在自身模板中接收状态。重套模板时旧按钮不再参与路由。
 
-宿主 relay bindings 包括 interaction、scale、effective entries、占位内容、motion、modal 和 CurrentIndex TwoWay。Native dialog
-额外转接 PreviewTitle、PreviewTitleIcon 和 resolver。所有 relay、主题绑定、事件订阅、logical parent 和 overlay SizeChanged
-handler 都归 open-state cleanup 所有。
-
-关闭流程先发送可取消 `DialogClosing`。允许关闭后 dispose open state 和 modal subscription，调用 `ReleaseFullImageLoads()`，
-再恢复关闭态缩略图策略并把 IsOpen 设为 false。这样页面封面 lease 可以保留，而预览大图及时释放。
-
-父 TopLevel 关闭、placement target detach 或 overlay close 都进入同一 cleanup。重复打开和重复关闭通过 `_dialogOpening`、
-`_dialogClosing` 与 `_openState` 防重入。
+可取消关闭只对活动会话生效。会话处理关闭时阻止重复进入，取消则恢复 `IsOpen`。父窗口关闭和所有者离树直接释放会话。
+释放顺序为解除显示跟踪与输入监听、关闭窗口或移除浮层、解除绑定和逻辑父子关系、复位打开状态、释放原图。
+仍挂载时恢复封面请求和之前的焦点，最后通知业务方与跨根观察者。
 
 ### 8.8 标题与 CurrentIndex
 
-Native dialog 的 effective title 算法为：非空 Window.Title、item.Title、resolver、null。PreviewTitle 通过 relay 成为 Window.Title，
-因此它处于 item title 之前。默认 resolver返回 Source.DisplayName。
-
-Dialog 和 overlay 对 CurrentIndex 只做显示 clamp，并通过 TwoWay relay 接收用户导航。集合暂时缩短时不改写外部索引；集合恢复后
-可以重新解析原值。CoverIndex 不参与标题或打开态 current 计算。
+会话依次使用非空的 `PreviewTitle`、当前图片的 `Title` 和标题解析器的结果。解析器收到有效索引和有效总数。
+两种宿主的页码和首尾状态来自同一有效索引。集合暂时缩短时保留外部索引，用户导航时从当前显示项移动并写回。
+`CoverIndex` 只决定单封面的显示项。
 
 ### 8.9 Theme 与 renderer 边界
 
@@ -387,7 +373,7 @@ Loading/error 自定义模板只替换内容。模板不能通过视觉存在与
 - entry `Dispose()` 必须先广播 Full/Thumbnail 重置通知再清空 subscriber；显示持有者不得在通知后继续引用已释放位图。
 - Full/Thumbnail 卸载与失败提交必须先断开旧 result，再发布一致状态，最后释放旧 lease；禁止暴露“Failed + 旧图”或
   “lease 已释放 + 显示仍持有旧图”的中间状态。
-- viewer 加载指示器只在无显示图时呈现（`:loading:not(:has-image)` 门控）；封面 mask 只由 `IsShowCoverMask` 决定，
+- viewer 加载指示器只在无显示图时呈现（`:loading:not(:has-image)` 门控）；封面 mask 只由 `IsCoverMaskVisible` 决定，
   与加载/失败状态解耦；错误呈现仍绑定 `IsCurrentImageFailed`。
 - 封面 mask 铺满整个 owner root（含 padding 环与边框），对齐上游 `genImageCoverStyle` 的 `position:absolute; inset:0`
   cover：`ImagePreviewerCover` 以 internal `OwnerPadding` / `OwnerBorderThickness` 中继 owner 几何（单封面经
@@ -406,16 +392,9 @@ Loading/error 自定义模板只替换内容。模板不能通过视觉存在与
   `RelativeSource AncestorType` 绑定），回归测试断言 `mask.CornerRadius` 与 owner 一致。
 - 封面图片圆角独立于 root 圆角：上游 `styles.image` 可为 image 元素单独设置 `borderRadius`（示例 4px，root 8px），
   AtomUI 的 image part（`ImagePreviewRenderer`）以 `Border.CornerRadiusProperty.AddOwner` 暴露 `CornerRadius`，
-  并把 `RoundRectGeometryBuilder` 的 WinUI 关键点圆角几何（与 `DashedBorder.IsClipContentToCornerRadius` 同算法）
-  设到子 `Image` 的 `Clip` 属性上——渲染管线在遍历每个 Visual 时应用其 `Clip`，Image 只渲染一次且带裁剪；
-  不得改为 `Render` override 中 `PushGeometryClip` 包着 `image.Render` 手绘——子 Image 是 VisualChild，渲染器在
-  父 `Render` 之后还会独立遍历 VisualChildren 再绘制一次无裁剪的 Image，覆盖手绘结果；该值不由内置主题默认设置
-  （对齐上游默认 image 无圆角），经生成 `ImagePreviewerImageStyle` 由用户 Semantic Style 定制，Setter 属性名必须写
-  限定名 `Property="Border.CornerRadius"`，从公开 `Border` 类型解析共享属性；`x:SetterTargetType="Control"`
-  使用 `image` 部件的公开 ContractType，不向应用暴露 internal renderer 类型或字段。
-  回归测试断言生成 Style 的 `CornerRadius` Setter 经 owner 作用域命中模板内 renderer
-  （`renderer.CornerRadius == 4`），并断言圆角落到子 `Image.Clip` 的圆角几何（外角点在几何外、直边内点在几何内、
-  零圆角清除 Clip、Clip 边界跟随子 Image 布局变化重建）。
+  使用 `RoundRectGeometryBuilder` 构造圆角路径。渲染器直接继承 `Image`，尺寸或圆角变化时按模板优先级更新自身 `Clip`。
+  换图复用同一节点和几何。零圆角撤销模板裁剪，应用显式设置的 `Clip` 保持优先。
+  通过生成的 `ImagePreviewerImageStyle` 设置 `Property="Border.CornerRadius"`，`x:SetterTargetType="Control"`。
 - renderer、loading presenter 和 error presenter 只消费状态，不发起 I/O 或拥有结果。
 - native dialog 与 Browser overlay 必须共享 item、current、navigation、loading 和关闭语义。
 - 两个 owner 的 Semantic descriptor 与所有内置主题的 marker 完整一致；模板变体无法提供部件时必须声明 `Optional`
@@ -473,5 +452,4 @@ Loading/error 自定义模板只替换内容。模板不能通过视觉存在与
   在 overlay 命中、在 native dialog 不存在的 Optional 语义。
 - popup 生命周期：open-close-reopen、owner detach 与 close 后不残留 marker、多个 owner 实例的宿主隔离、source 替换后
   marker 与命中关系保持不变。
-- Gallery 语义预览：`root`/`image`/`cover` 在 owner 模板内高亮，`popup.*` 因宿主 internal 且无公开访问器仅列出描述、不参与
-  高亮；NativeAOT publish。
+- Gallery 通过 `GetCrossRoots()` 解析当前宿主，关闭后只保留入口部件。

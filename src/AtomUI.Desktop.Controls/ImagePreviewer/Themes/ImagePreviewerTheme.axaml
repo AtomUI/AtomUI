@@ -59,7 +59,7 @@
                                               ErrorContentTemplate="{TemplateBinding ErrorContentTemplate}"
                                               Content="{TemplateBinding CoverIndicatorContent}"
                                               ContentTemplate="{TemplateBinding CoverIndicatorContentTemplate}"
-                                              IsShowCoverMask="{TemplateBinding IsShowCoverMask}"/>
+                                              IsCoverMaskVisible="{TemplateBinding IsCoverMaskVisible}"/>
                 </atom:PixelAlignedBorder>
             </ControlTemplate>
         </Setter>

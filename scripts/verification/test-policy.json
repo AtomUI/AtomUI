@@ -799,6 +799,38 @@
       }
     },
     {
+      "id": "performance-imagepreviewer",
+      "changes": [
+        "tools/performances/AtomUI.Performance/Suites/ImagePreviewer/ImagePreviewerScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/ImagePreviewer/ImagePreviewerStateVerification.cs",
+        "scripts/verification/performance/verify_imagepreviewer.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
+      ],
+      "description": "Verify ImagePreviewer state and compare all six preview workloads. Each allocation median must not exceed its pinned baseline.",
+      "verifier": ["python3", "scripts/verification/performance/verify_imagepreviewer.py"],
+      "measurement": {
+        "baseline": "5fa13302430b1a4cb94721b402921b4e31425eb8",
+        "configuration": "Debug",
+        "configurations": ["Debug", "Release"],
+        "framework": "net10.0",
+        "suite": "imagepreviewer",
+        "control": "ImagePreviewer",
+        "stateChecks": {
+          "--verify-imagepreviewer-states": "ImagePreviewer state verification passed."
+        },
+        "products": [
+          {"project": "AtomUI.Desktop.Controls", "inputs": ["ImagePreviewer"]}
+        ],
+        "count": 20,
+        "rounds": 5,
+        "scenarios": [
+          "ImagePreviewer.Basic", "ImagePreviewer.Fallback", "ImagePreviewer.MultiSource",
+          "ImagePreviewer.CustomCover", "ImageGroupPreviewer.TwoSvg", "ImagePreviewer.GalleryShape"
+        ]
+      }
+    },
+    {
       "id": "performance-lineedit",
       "changes": [
         "tools/performances/AtomUI.Performance/Suites/Input/InputScenarios.cs",
@@ -1567,6 +1599,8 @@
         "tools/performances/AtomUI.Performance/Suites/Form/**",
         "tools/performances/AtomUI.Performance/Suites/Transfer/**",
         "tools/performances/AtomUI.Performance/Suites/ListView/**",
+        "tools/performances/AtomUI.Performance/Suites/ImagePreviewer/ImagePreviewerScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/ImagePreviewer/ImagePreviewerStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/Input/InputScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/Input/InputStateVerification.cs"
       ],

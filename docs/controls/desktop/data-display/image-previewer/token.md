@@ -36,8 +36,11 @@ ImagePreviewer 的控件专项模型通过 Theme 消费 Token：
 - `CoverImageWidth` 只能作为没有显式 `CoverWidth` / `CoverHeight` 且没有有效布局约束时的封面占位尺寸兜底；它不表达图片自然尺寸，也不表达失败状态。
 
 `ErrorIconSize` 是封面与预览窗口中加载失败占位图标的尺寸（AtomUI 扩展，默认 `ControlHeightLG * 1.2` = 48px），取代主题中的
-`48` 字面量。`FloatToolbarIndicatorPadding` 的默认值改为 0：索引指示器透明且居中，原先只有水平分量的默认值从未产生视觉效果；
-设置垂直分量会调整指示器与操作区的距离。
+`48` 字面量。
+
+`FloatToolbarIndicatorPadding` 控制页码文字到圆角背景边缘的内边距。Ant Design、PrimeNG 和 Shadcn
+均使用 `UniformlyPaddingSM` 作为左右内边距、`UniformlyPaddingXXS` 作为上下内边距。页码背景随文字宽度变化，
+与下方操作栏之间的距离由 `Spacing` 控制。单张图片不显示页码，也不预留这段间距。
 
 浮动翻页按钮、操作栏和叠层关闭按钮将浅色操作图标与深色半透明背景搭配，在亮色画布和图片上保持可读。禁用图标降低亮度，仍保留深色底衬。
 

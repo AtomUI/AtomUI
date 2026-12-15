@@ -11,6 +11,14 @@ from affected.planner import Planner
 from affected.repository import Repository
 
 
+SHARED_PERFORMANCE_CHECKS = {
+    "performance", "performance-form", "performance-transfer", "performance-listview",
+    "performance-imagepreviewer", "performance-lineedit", "performance-dialog", "performance-menu",
+    "performance-mentions", "performance-groupbox", "performance-numericupdown", "performance-message",
+    "performance-notification", "performance-control-properties", "performance-icon", "performance-gallery",
+}
+
+
 class RealPolicyContracts(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -419,7 +427,7 @@ class RealPolicyContracts(unittest.TestCase):
         for paths, expected in (([transfer], {"performance-transfer"}),
                                 (["scripts/verification/performance/verify_transfer.py"], {"performance-transfer"}),
                                 ([form, transfer], {"performance-form", "performance-transfer"}),
-                                (["scripts/verification/performance/paired.py"], {"performance", "performance-form", "performance-transfer", "performance-listview", "performance-lineedit", "performance-dialog", "performance-menu", "performance-mentions", "performance-groupbox", "performance-numericupdown", "performance-message", "performance-notification", "performance-control-properties", "performance-icon", "performance-gallery"}),
+                                (["scripts/verification/performance/paired.py"], SHARED_PERFORMANCE_CHECKS),
                                 ([transfer, host], {"performance", "performance-transfer"})):
             with self.subTest(paths=paths):
                 plan = self.planner.plan(paths, scope="iterate")
@@ -428,33 +436,51 @@ class RealPolicyContracts(unittest.TestCase):
 
     def test_listview_measurement_is_scoped_to_its_suite_and_shared_verifier(self):
         suite = "tools/performances/AtomUI.Performance/Suites/ListView/ListViewScenarios.cs"
-        common = {"performance", "performance-form", "performance-transfer", "performance-listview", "performance-lineedit", "performance-dialog", "performance-menu", "performance-mentions", "performance-groupbox", "performance-numericupdown", "performance-message", "performance-notification", "performance-control-properties", "performance-icon", "performance-gallery"}
         for paths, expected in (([suite], {"performance-listview"}),
                                 (["scripts/verification/performance/verify_listview.py"], {"performance-listview"}),
-                                (["scripts/verification/affected/performance.py"], common),
+                                (["scripts/verification/affected/performance.py"], SHARED_PERFORMANCE_CHECKS),
                                 ([suite, "tools/performances/AtomUI.Performance/Program.cs"], {"performance-listview", "performance"})):
             with self.subTest(paths=paths):
                 plan = self.planner.plan(paths, scope="iterate")
                 self.assertEqual(expected, {o["id"] for o in plan["obligations"]})
                 self.assertEqual([], plan["gaps"])
 
-    def test_lineedit_evidence_only_covers_the_registered_input_files(self):
+    def test_suite_evidence_only_covers_the_registered_input_files(self):
         root = "tools/performances/AtomUI.Performance/"
-        scenarios = root + "Suites/Input/InputScenarios.cs"
-        states = root + "Suites/Input/InputStateVerification.cs"
-        for paths, expected in (
-            ([scenarios], {"performance-lineedit"}),
-            ([states], {"performance-lineedit"}),
-            (["scripts/verification/performance/verify_lineedit.py"], {"performance-lineedit"}),
-            ([states, root + "Suites/Form/FormScenarios.cs"], {"performance-lineedit", "performance-form"}),
-            ([states, root + "Program.cs"], {"performance-lineedit", "performance"}),
-            ([scenarios, root + "Suites/Select/SelectStateVerification.cs"], {"performance-lineedit", "performance"}),
-            ([root + "Suites/Input/Other.cs"], {"performance"}),
-        ):
-            with self.subTest(paths=paths):
-                plan = self.planner.plan(paths, scope="iterate")
-                self.assertEqual(expected, {o["id"] for o in plan["obligations"]})
-                self.assertEqual([], plan["gaps"])
+        for folder, suite in (("Input", "lineedit"), ("ImagePreviewer", "imagepreviewer")):
+            prefix = root + f"Suites/{folder}/"
+            scenarios = prefix + folder + "Scenarios.cs"
+            states = prefix + folder + "StateVerification.cs"
+            verifier = f"scripts/verification/performance/verify_{suite}.py"
+            check_id = "performance-" + suite
+            for paths, expected in (
+                ([scenarios], {check_id}),
+                ([states], {check_id}),
+                ([verifier], {check_id}),
+                ([states, root + "Suites/Form/FormScenarios.cs"], {check_id, "performance-form"}),
+                ([states, root + "Program.cs"], {check_id, "performance"}),
+                ([scenarios, root + "Suites/Select/SelectStateVerification.cs"], {check_id, "performance"}),
+                ([prefix + "Other.cs"], {"performance"}),
+            ):
+                with self.subTest(paths=paths):
+                    plan = self.planner.plan(paths, scope="iterate")
+                    self.assertEqual(expected, {o["id"] for o in plan["obligations"]})
+                    self.assertEqual([], plan["gaps"])
+
+            check, = self.planner.plan([scenarios, states], scope="iterate")["obligations"]
+            self.assertEqual(["python3", verifier], check.get("verifier"))
+            profile = check["measurement"]
+            source = (self.root / scenarios).read_text()
+            self.assertEqual(re.findall(r'new PerfScenario\("([^"]+)"', source),
+                             profile.get("scenarioOrder", profile["scenarios"]))
+            if suite == "imagepreviewer":
+                self.assertEqual(suite, profile["suite"])
+                self.assertEqual("5fa13302430b1a4cb94721b402921b4e31425eb8", profile["baseline"])
+                self.assertEqual([{"project": "AtomUI.Desktop.Controls", "inputs": ["ImagePreviewer"]}],
+                                 profile["products"])
+                self.assertEqual((5, 20, 6), (profile["rounds"], profile["count"], len(profile["scenarios"])))
+                self.assertEqual({"--verify-imagepreviewer-states": "ImagePreviewer state verification passed."},
+                                 profile["stateChecks"])
 
     def test_all_current_production_roots_and_test_projects_have_selection_owners(self):
         self.assertEqual([], self.planner.audit()["errors"])

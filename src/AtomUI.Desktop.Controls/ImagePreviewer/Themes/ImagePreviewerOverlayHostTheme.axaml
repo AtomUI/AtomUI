@@ -6,8 +6,6 @@
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atom:ImagePreviewerOverlayHost}"
                   TargetType="atom:ImagePreviewerOverlayHost">
-        <Setter Property="ImageScaleX" Value="1.0" />
-        <Setter Property="ImageScaleY" Value="1.0" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel Classes.semantic-popup-root="True">

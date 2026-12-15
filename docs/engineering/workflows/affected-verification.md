@@ -367,6 +367,29 @@ python3 scripts/verification/test.py check --id performance-control-properties -
 同一工作树内完成所有相关专项后，使用原有全部 `--path` 执行 `run --scope iterate`。
 浏览器验证须先于性能验证执行，防止平台构建替换已采样的运行依赖。
 
+### ImagePreviewer 性能专项
+
+`ImagePreviewerScenarios.cs`、`ImagePreviewerStateVerification.cs` 和 `verify_imagepreviewer.py` 触发
+`performance-imagepreviewer`。同目录未登记文件和共享宿主仍由通用性能检查处理。修改共用配对构建或比较器时也会触发本专项。
+
+在仓库根目录运行以下命令。Debug 和 Release 分开记录，省略配置时使用 Debug。若临时解决方案的引用项目回落到 Debug，
+在两条 Release 命令的环境中都设置 `ShouldUnsetParentConfigurationAndPlatform=false`。
+
+```bash
+python3 scripts/verification/test.py check --id performance-imagepreviewer --configuration Release -- python3 scripts/verification/performance/verify_imagepreviewer.py
+python3 scripts/verification/test.py run --scope iterate --configuration Release \
+  --path src/AtomUI.Desktop.Controls/ImagePreviewer \
+  --path tools/performances/AtomUI.Performance/Suites/ImagePreviewer
+```
+
+基线固定为 `5fa13302430b1a4cb94721b402921b4e31425eb8`。配对测量器只替换桌面 ImagePreviewer 目录的历史源码与主题，
+两侧使用同一份 net10.0 测量宿主和运行依赖。候选须通过 `--verify-imagepreviewer-states`，再交替运行五轮。
+每轮每侧各运行六个场景，每个场景 20 份实例。预热和计量都要等本批次封面加载成功。单封面、双 SVG、组合场景
+分别要求每份实例有 1、2、6 个封面，数量不符、加载失败或超时均不能生成通过回执。
+逐场景比较 UI 线程分配字节数的中位数，任一场景增加即失败。
+耗时和视觉节点数用于诊断。原始结果见 `.artifacts/verification/specialist.json` 的
+`performance-imagepreviewer:Release` 或 `performance-imagepreviewer:Debug` 条目。
+
 ### Form 性能专项
 
 `tools/performances/AtomUI.Performance/Suites/Form/**` 与 Form 性能 verifier 本身触发 `performance-form`。Transfer、ListView 和 LineEdit 的专项见下文。其他性能工具按[通用性能对照](#通用性能对照)处理，混合变更保留各自的义务。

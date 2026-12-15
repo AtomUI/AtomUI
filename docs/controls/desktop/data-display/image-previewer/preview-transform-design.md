@@ -97,7 +97,7 @@ X=0, Y=0, Scale=1, Rotate=0, FlipX=false, FlipY=false
 | Loading | 已提交图片的尺寸 | 保留当前状态 | `:loading:not(:has-image)` 决定 loading presenter |
 | 图片失败 | 无可显示 `IImage` 时无基础尺寸 | 清空显示状态 | 错误 presenter 只呈现错误内容 |
 
-Dialog 和 OverlayHost 不拥有 `Scale`、`X/Y`、边界或拖拽状态；它们通过已有 relay bindings 与 `ImageViewer` 连接共享状态。
+Dialog 和 OverlayHost 不拥有 `Scale`、`X/Y`、边界或拖拽状态；`ImagePreviewSession` 将两种宿主的操作交给同一个 `ImageViewer`。
 
 ## 5. 架构、文件结构与职责
 

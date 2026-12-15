@@ -1,16 +1,10 @@
 using System.ComponentModel;
 using System.Collections.Specialized;
 using System.Collections.ObjectModel;
-using System.Diagnostics;
-using System.Reactive.Disposables;
-using System.Reactive.Disposables.Fluent;
-using System.Reactive.Linq;
 using AtomUI.Controls;
-using AtomUI.Data;
 using AtomUI.Theme;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
@@ -117,15 +111,6 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
             nameof(CurrentIndex),
             0,
             defaultBindingMode: BindingMode.TwoWay);
-
-    /// <summary>
-    /// Identifies the <see cref="CoverIndex" /> property.
-    /// </summary>
-    public static readonly StyledProperty<int> CoverIndexProperty =
-        AvaloniaProperty.Register<AbstractImagePreviewer, int>(
-            nameof(CoverIndex),
-            0,
-            coerce: CoerceNonNegativeValue);
 
     /// <summary>
     /// Identifies the <see cref="PreloadCount" /> property.
@@ -266,8 +251,7 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
     }
 
     /// <summary>
-    /// Gets or sets the icon of the native preview window's title, relayed to
-    /// <see cref="ImagePreviewerDialog.TitleIcon" />. The overlay host has no title and ignores this value.
+    /// Gets or sets the icon next to the native preview title. The overlay has no title bar.
     /// </summary>
     public PathIcon? PreviewTitleIcon
     {
@@ -341,10 +325,7 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
     }
 
     /// <summary>
-    /// Gets or sets whether the open preview animates. The value is relayed to the preview host, which uses it for
-    /// the transitions of the image viewer and the preview title bar. Without a local value the theme decides:
-    /// <see cref="ImageGroupPreviewer" /> takes it from its <c>EnableMotion</c> token, <see cref="ImagePreviewer" />
-    /// from <c>ImageViewer.DefaultMotionEnabled</c>.
+    /// Enables the image viewer's transform transitions. The theme supplies the default.
     /// </summary>
     public bool IsMotionEnabled
     {
@@ -377,25 +358,13 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
 
     /// <summary>
     /// Gets or sets the zero-based index in <see cref="ItemsSource" /> of the item shown in the preview, counting
-    /// only non-null entries. It is bound both ways to the open preview, so navigating inside the preview updates
-    /// it. Values outside the range are clamped where the control uses the index; the stored value is not changed.
+    /// only non-null entries. Display clamps the index without rewriting the supplied value. Navigation starts
+    /// at the displayed item and updates the two-way binding.
     /// </summary>
     public int CurrentIndex
     {
         get => GetValue(CurrentIndexProperty);
         set => SetValue(CurrentIndexProperty, value);
-    }
-
-    /// <summary>
-    /// Gets or sets the zero-based index in <see cref="ItemsSource" /> of the item shown on the cover while the
-    /// preview is closed, counting only non-null entries. Negative values are treated as 0 and values beyond the
-    /// last item are clamped when the cover item is determined. Only <see cref="ImagePreviewer" /> reads it;
-    /// <see cref="ImageGroupPreviewer" /> shows every item.
-    /// </summary>
-    public int CoverIndex
-    {
-        get => GetValue(CoverIndexProperty);
-        set => SetValue(CoverIndexProperty, value);
     }
 
     /// <summary>
@@ -521,8 +490,7 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
 
     /// <summary>
     /// Gets or sets whether the preview opens as a modal dialog that blocks its owner window. The default is
-    /// <see langword="false" />, which opens a modeless window. The value is read when the preview opens, and it is
-    /// passed on to the overlay host on platforms without native windows.
+    /// <see langword="false" />. This setting applies when opening a native preview with an owner window.
     /// </summary>
     public bool IsDialogModal
     {
@@ -531,8 +499,8 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
     }
 
     /// <summary>
-    /// Gets or sets whether the preview window stays above other windows. It is read when the preview opens, so a
-    /// later change applies to the next opening. It has no effect on the overlay host, which has no window.
+    /// Keeps the native preview above other windows. Changes also apply to the open window.
+    /// The default is <see langword="false" />. This setting has no effect on the overlay.
     /// </summary>
     public bool IsDialogTopmost
     {
@@ -557,8 +525,7 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
     public event EventHandler? DialogOpened;
 
     /// <summary>
-    /// Occurs when a close is requested, before anything is closed and while the preview is still open. It is also
-    /// raised when <see cref="CloseDialog" /> finds no preview open, so handlers must not expect an open preview.
+    /// Occurs before a requested close. Detaching the owner or closing its window always ends the session.
     /// Setting <see cref="CancelEventArgs.Cancel" /> to <see langword="true" /> aborts the close.
     /// </summary>
     public event EventHandler<CancelEventArgs>? DialogClosing;
@@ -613,42 +580,6 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
 
     #region 内部协作 API
 
-    internal void RequestPreviewLoads()
-    {
-        if (EffectiveItems is not { Count: > 0 } entries)
-        {
-            return;
-        }
-        var currentIndex = ClampIndex(CurrentIndex, entries.Count);
-        var active = new HashSet<int> { currentIndex };
-        for (var offset = 1; offset <= PreloadCount; offset++)
-        {
-            if (currentIndex - offset >= 0)
-            {
-                active.Add(currentIndex - offset);
-            }
-            if (currentIndex + offset < entries.Count)
-            {
-                active.Add(currentIndex + offset);
-            }
-        }
-        for (var index = 0; index < entries.Count; index++)
-        {
-            if (!active.Contains(index))
-            {
-                entries[index].CancelFullLoad();
-            }
-        }
-
-        var (width, height) = GetFullDecodeSize();
-        var currentSize = _previewDecodeSize ?? new PixelSize(width, height);
-        RequestFullLoad(entries[currentIndex], currentSize.Width, currentSize.Height, ImageRequestPriority.Critical);
-        foreach (var index in active.Where(index => index != currentIndex).OrderBy(index => Math.Abs(index - currentIndex)))
-        {
-            RequestFullLoad(entries[index], width, height, ImageRequestPriority.Preload);
-        }
-    }
-
     internal void NotifyPreviewDecodeSize(ImagePreviewEntry? entry, Size imageSize, PixelSize size)
     {
         // A reset or retained frame can still describe the previous item while a switch is in flight.
@@ -661,30 +592,43 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
         }
 
         _previewDecodeSize = size;
-        if (IsOpen && _isAttachedToVisualTree)
+        if (_session is not null && _isAttachedToVisualTree)
         {
             // Only the current item uses the zoom target; neighbours keep the baseline preload size.
             RequestFullLoad(entry, size.Width, size.Height, ImageRequestPriority.Critical);
         }
     }
 
-    internal void NotifyDialogHostCloseRequest()
+    internal void RequestHostClose(ImagePreviewSession session)
     {
-        CloseDialog();
+        if (ReferenceEquals(_session, session))
+        {
+            CloseDialog();
+        }
+    }
+
+    internal void NotifyParentClosed(ImagePreviewSession session)
+    {
+        if (ReferenceEquals(_session, session))
+        {
+            EndSession();
+        }
+    }
+
+    internal void NotifyHostReady(ImagePreviewSession session)
+    {
+        if (ReferenceEquals(_session, session))
+        {
+            RaiseCrossRootsChanged();
+        }
     }
 
     #endregion
 
-    private bool _ignoreIsOpenChanged;
+    private ImagePreviewSession? _session;
+    private readonly HashSet<ImagePreviewEntry> _requestedFullLoads = [];
 
-    private IImagePreviewerOpenState? _openState;
-
-    private IDisposable? _modalSubscription;
-
-    private InputElement? _previousFocus;
-    private bool _dialogOpening;
-
-    private bool _dialogClosing;
+    private int _ignoredItemCount;
 
     private INotifyCollectionChanged? _observableItemsSource;
 
@@ -705,7 +649,6 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
     static AbstractImagePreviewer()
     {
         FocusableProperty.OverrideDefaultValue<AbstractImagePreviewer>(true);
-        IsOpenProperty.Changed.AddClassHandler<AbstractImagePreviewer>((x, e) => x.HandleIsOpenChanged(e));
     }
 
     protected AbstractImagePreviewer()
@@ -720,18 +663,14 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
     /// </summary>
     public IReadOnlyList<Visual> GetCrossRoots()
     {
-        return _openState?.RootVisual is { } rootVisual
+        return _session?.Root is { } rootVisual
             ? new Visual[] { rootVisual }
             : Array.Empty<Visual>();
     }
 
     /// <summary>
-    /// Called when a styled property of this control changes. It calls the base implementation first, then reacts
-    /// to the properties of this class. A change of <see cref="ItemsSource" /> rebuilds the entries. A change of
-    /// <see cref="CurrentIndex" /> or <see cref="PreloadCount" /> re-selects the current entry and re-requests the
-    /// loads while the preview is open. While the preview is closed, a change of <see cref="CoverWidth" /> or
-    /// <see cref="CoverHeight" /> re-requests the loads. A new <see cref="ImageSwitchMode" /> is pushed to the
-    /// open host. Overrides must call the base implementation, otherwise these reactions are lost.
+    /// Reconciles the active session, image selection and load requests with property changes.
+    /// Overrides must call the base implementation.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -740,14 +679,35 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
         {
             HandleItemsSourceChanged(change.GetOldValue<IEnumerable<ImagePreviewItem>?>());
         }
-        else if (change.Property == CurrentIndexProperty ||
-                 change.Property == PreloadCountProperty)
+        else if (change.Property == IsOpenProperty)
+        {
+            if (IsOpen)
+            {
+                if (_isAttachedToVisualTree)
+                {
+                    OpenDialog();
+                }
+            }
+            else if (_session is not null)
+            {
+                CloseDialog();
+            }
+        }
+        else if (change.Property == CurrentIndexProperty)
         {
             ConfigureCurrentEntry();
-            if (IsOpen)
+            if (_session is not null)
             {
                 RequestPreviewLoads();
             }
+        }
+        else if (change.Property == PreloadCountProperty && _session is not null)
+        {
+            RequestPreviewLoads();
+        }
+        else if (change.Property == PreviewTitleProperty || change.Property == PreviewTitleResolverProperty)
+        {
+            _session?.UpdateTitle();
         }
         else if ((change.Property == CoverWidthProperty ||
                   change.Property == CoverHeightProperty) &&
@@ -757,14 +717,14 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
         }
         else if (change.Property == ImageSwitchModeProperty)
         {
-            _openState?.RefreshImageSwitchMode();
+            _session?.RefreshDisplay();
         }
     }
 
     private protected void MaterializeEffectiveItems()
     {
-        var sourceItems = ItemsSource?.Where(item => item is not null).ToList() ?? [];
-        var reusable = new Dictionary<ImagePreviewItem, Queue<ImagePreviewEntry>>();
+        _ignoredItemCount = 0;
+        var reusable = new Dictionary<ImagePreviewItem, Queue<ImagePreviewEntry>>(ReferenceEqualityComparer.Instance);
         if (EffectiveItems is not null)
         {
             foreach (var entry in EffectiveItems)
@@ -780,8 +740,13 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
 
         var entries = new ObservableCollection<ImagePreviewEntry>();
         var preserved = new HashSet<ImagePreviewEntry>();
-        foreach (var item in sourceItems)
+        foreach (var item in ItemsSource ?? [])
         {
+            if (item is null)
+            {
+                _ignoredItemCount++;
+                continue;
+            }
             ImagePreviewEntry entry;
             if (reusable.TryGetValue(item, out var queue) && queue.Count > 0)
             {
@@ -805,13 +770,14 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
     {
     }
 
-    private protected void RequestFullLoad(
+    private void RequestFullLoad(
         ImagePreviewEntry entry,
         int width,
         int height,
         ImageRequestPriority priority,
         bool reload = false)
     {
+        _requestedFullLoads.Add(entry);
         entry.LoadFull(width, height, priority, reload);
     }
 
@@ -890,9 +856,8 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
     }
 
     /// <summary>
-    /// Called after the control is loaded. It calls the base implementation, starts following the size and scaling
-    /// of the top level, builds the entries when needed, selects the current entry and requests the loads of the
-    /// closed state. Overrides must call the base implementation.
+    /// Honors a pending open request after attachment or loads the closed preview's covers.
+    /// Overrides must call the base implementation.
     /// </summary>
     protected override void OnLoaded(RoutedEventArgs args)
     {
@@ -902,8 +867,14 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
         {
             MaterializeEffectiveItems();
         }
-        ConfigureCurrentEntry();
-        RequestClosedStateLoads();
+        if (IsOpen && _session is null)
+        {
+            OpenDialog();
+        }
+        else if (!IsOpen)
+        {
+            RequestClosedStateLoads();
+        }
     }
 
     /// <summary>
@@ -930,18 +901,38 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
         _isAttachedToVisualTree = false;
         UnsubscribeDecodeSizeTopLevel();
         UnsubscribeItemsSource();
-        CancelImageLoads(releaseLeases: true);
+        EndSession();
+        _requestedFullLoads.Clear();
+        _latestLoadedFullEntry = null;
+        if (EffectiveItems is not null)
+        {
+            foreach (var entry in EffectiveItems)
+            {
+                entry.Unload();
+            }
+        }
         base.OnDetachedFromVisualTree(e);
     }
 
-    /// <summary>
-    /// Called when a pointer is released over the control. It calls the base implementation and then opens the
-    /// preview, whatever the button.
-    /// </summary>
-    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    /// <inheritdoc />
+    protected override void OnTapped(TappedEventArgs e)
     {
-        base.OnPointerReleased(e);
-        OpenDialog();
+        base.OnTapped(e);
+        if (!e.Handled)
+        {
+            OpenDialog();
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (!e.Handled && IsFocused && e.Key is Key.Enter or Key.Space)
+        {
+            OpenDialog();
+            e.Handled = IsOpen;
+        }
     }
 
     /// <summary>
@@ -955,220 +946,104 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
     /// </exception>
     public void OpenDialog()
     {
-        if (_openState != null || _dialogOpening)
+        if (_session is not null)
         {
             return;
         }
 
-        PrepareDialogOpen();
-        if (EffectiveItems is not { Count: > 0 })
-        {
-            return;
-        }
-        RequestPreviewLoads();
-
-        _dialogOpening = true;
-        var placementTarget = this;
-        Debug.Assert(placementTarget != null);
-        var topLevel = TopLevel.GetTopLevel(placementTarget);
-        _previousFocus = topLevel?.FocusManager?.GetFocusedElement() as InputElement ?? this;
-        if (!RuntimePlatform.Features.SupportsNativeWindow)
-        {
-            OpenOverlayDialog(placementTarget, topLevel);
-            return;
-        }
-
-        if (topLevel is null)
-        {
-            _dialogOpening = false;
-            throw new InvalidOperationException("Unable to resolve TopLevel for ImagePreviewer.");
-        }
-
-        CompositeDisposable relayBindingDisposables = new CompositeDisposable();
-
-        var previewDialog = new ImagePreviewerDialog(topLevel, this);
-        relayBindingDisposables.Add(previewDialog.Bind(FlowDirectionProperty, this.GetObservable(FlowDirectionProperty)));
-        RelayDialogHostBindings(relayBindingDisposables, previewDialog);
-
-        Debug.Assert(previewDialog != null);
-        var handlerCleanup = new CompositeDisposable(8);
-        previewDialog.Topmost = IsDialogTopmost;
-        ((ISetLogicalParent)previewDialog).SetParent(this);
-
-        previewDialog
-            .Bind(
-                ThemeVariantScope.ActualThemeVariantProperty,
-                this.GetBindingObservable(ThemeVariantScope.ActualThemeVariantProperty))
-            .DisposeWith(handlerCleanup);
-
-        SubscribeToEventHandler<ImagePreviewerDialog, EventHandler<TemplateAppliedEventArgs>>(previewDialog, RootTemplateApplied,
-            (x, handler) => x.TemplateApplied += handler,
-            (x, handler) => x.TemplateApplied -= handler).DisposeWith(handlerCleanup);
-
-        SubscribeToEventHandler<Control, EventHandler<VisualTreeAttachmentEventArgs>>(placementTarget, TargetDetached,
-            (x, handler) => x.DetachedFromVisualTree += handler,
-            (x, handler) => x.DetachedFromVisualTree -= handler).DisposeWith(handlerCleanup);
-        if (topLevel is Window window)
-        {
-            SubscribeToEventHandler<Window, EventHandler>(window, ParentClosed,
-                (x, handler) => x.Closed += handler,
-                (x, handler) => x.Closed -= handler).DisposeWith(handlerCleanup);
-        }
-
-        var cleanupPopup = Disposable.Create((previewDialog, handlerCleanup), state =>
-        {
-            previewDialog.Close(() =>
-            {
-                state.handlerCleanup.Dispose();
-                ((ISetLogicalParent)state.previewDialog).SetParent(null);
-                relayBindingDisposables.Dispose();
-                _dialogClosing             = false;
-                if (DataContext is IDialogAwareDataContext dialogAwareDataContext)
-                {
-                    dialogAwareDataContext.NotifyClosed();
-                }
-                RestoreOwnerFocus();
-                DialogClosed?.Invoke(this, EventArgs.Empty);
-                RaiseCrossRootsChanged();
-            });
-        });
-
-        _openState = new DialogOpenState(topLevel, previewDialog, cleanupPopup);
-
-        previewDialog.Focus();
-        if (IsDialogModal)
-        {
-            if (topLevel is Window windowTopLevel)
-            {
-                previewDialog.ShowDialog(windowTopLevel);
-            }
-        }
-        else
-        {
-            previewDialog.Show();
-        }
-
-        if (IsDialogModal)
-        {
-            var tcs = new TaskCompletionSource<object?>();
-            var disposables = new CompositeDisposable(
-            [
-                Observable.FromEventPattern(
-                              x => DialogClosed += x,
-                              x => DialogClosed -= x)
-                          .Take(1)
-                          .Subscribe(_ =>
-                          {
-                              _modalSubscription?.Dispose();
-                          }),
-                Disposable.Create(() =>
-                {
-                    _modalSubscription = null;
-                    tcs.SetResult(null);
-                })
-            ]);
-
-            _modalSubscription = disposables;
-        }
-
-        using (BeginIgnoringIsOpen())
-        {
-            SetCurrentValue(IsOpenProperty, true);
-        }
-        DialogOpened?.Invoke(this, EventArgs.Empty);
-        RaiseCrossRootsChanged();
-        _dialogOpening = false;
-    }
-
-    /// <summary>
-    /// Called at the start of <see cref="OpenDialog" />, before it checks whether there is an item to preview. The
-    /// base implementation builds the entries when they do not exist yet. Overrides must call the base member,
-    /// otherwise <see cref="OpenDialog" /> does nothing while the entries are missing.
-    /// </summary>
-    private protected virtual void PrepareDialogOpen()
-    {
         if (EffectiveItems is null)
         {
             MaterializeEffectiveItems();
         }
+        if (_currentEntry is null)
+        {
+            SetCurrentValue(IsOpenProperty, false);
+            return;
+        }
+
+        var topLevel = TopLevel.GetTopLevel(this)
+                       ?? throw new InvalidOperationException("Unable to resolve TopLevel for ImagePreviewer.");
+        var session = new ImagePreviewSession(this, topLevel);
+        _session = session;
+        try
+        {
+            session.Show();
+            if (!ReferenceEquals(_session, session))
+            {
+                return;
+            }
+            SetCurrentValue(IsOpenProperty, true);
+            ConfigureCurrentEntry();
+            RequestPreviewLoads();
+        }
+        catch
+        {
+            EndSession();
+            throw;
+        }
+
+        if (ReferenceEquals(_session, session))
+        {
+            DialogOpened?.Invoke(this, EventArgs.Empty);
+            RaiseCrossRootsChanged();
+        }
     }
 
     /// <summary>
-    /// Closes the open preview. It raises <see cref="DialogClosing" /> first and stops when the event is canceled.
-    /// Otherwise it disposes the open state, which closes the host and raises <see cref="DialogClosed" /> when
-    /// the host has closed. It then releases the full images, requests the loads of the closed state and sets
-    /// <see cref="IsOpen" /> to <see langword="false" />. When no preview is open, only <see cref="IsOpen" /> is
-    /// reset.
+    /// Requests closure of the active preview. Canceling keeps the host and its two-way open state.
+    /// The session releases the full images before notifying <see cref="DialogClosed" />.
     /// </summary>
     protected virtual void CloseDialog()
     {
-        if (_dialogClosing)
+        if (_session is not { IsClosing: false } session)
         {
             return;
         }
 
-        var closingArgs = new CancelEventArgs();
-        DialogClosing?.Invoke(this, closingArgs);
-        if (closingArgs.Cancel)
+        session.IsClosing = true;
+        var args = new CancelEventArgs();
+        try
         {
-            return;
-        }
-
-        if (_openState is null)
-        {
-            using (BeginIgnoringIsOpen())
+            DialogClosing?.Invoke(this, args);
+            if (!args.Cancel && ReferenceEquals(_session, session))
             {
-                SetCurrentValue(IsOpenProperty, false);
+                EndSession();
             }
-
-            return;
         }
-
-        _openState.Dispose();
-        _openState = null;
-        _previewDecodeSize = null;
-
-        _modalSubscription?.Dispose();
-        _modalSubscription = null;
-        ReleaseFullImageLoads();
-        RequestClosedStateLoads();
-        using (BeginIgnoringIsOpen())
+        finally
         {
-            SetCurrentValue(IsOpenProperty, false);
+            if (ReferenceEquals(_session, session))
+            {
+                session.IsClosing = false;
+                SetCurrentValue(IsOpenProperty, true);
+            }
         }
     }
 
-    /// <summary>
-    /// Relays the properties that the native preview window follows to <paramref name="dialogHost" />: the items and
-    /// <see cref="CurrentIndex" /> in both directions, the image interaction settings, the loading and error content,
-    /// the title settings, <see cref="IsMotionEnabled" /> and <see cref="IsDialogModal" />. Each relay binding goes
-    /// into <paramref name="disposables" />. It is called while the preview opens, before the window is shown.
-    /// Overrides must call the base implementation, otherwise the window shows none of these values.
-    /// </summary>
-    private protected virtual void RelayDialogHostBindings(CompositeDisposable disposables, ImagePreviewerDialog dialogHost)
+    private void EndSession()
     {
-        // The dialog is created in a separate visual root, outside this control's template.
-        // ControlTheme cannot reach it; the dialog session owns and disposes these relay bindings.
-        disposables.Add(BindUtils.RelayBind(this, IsImageMovableProperty, dialogHost, ImagePreviewerDialog.IsImageMovableProperty));
-        disposables.Add(BindUtils.RelayBind(this, ImageScaleStepProperty, dialogHost, ImagePreviewerDialog.ScaleStepProperty));
-        disposables.Add(BindUtils.RelayBind(this, ImageMinScaleProperty, dialogHost, ImagePreviewerDialog.MinScaleProperty));
-        disposables.Add(BindUtils.RelayBind(this, ImageMaxScaleProperty, dialogHost, ImagePreviewerDialog.MaxScaleProperty));
-        disposables.Add(BindUtils.RelayBind(this, IsWheelZoomEnabledProperty, dialogHost, ImagePreviewerDialog.IsWheelZoomEnabledProperty));
-        disposables.Add(BindUtils.RelayBind(this, EffectiveItemsProperty, dialogHost, ImagePreviewerDialog.ItemsSourceProperty));
-        disposables.Add(BindUtils.RelayBind(this, LoadingContentProperty, dialogHost, ImagePreviewerDialog.LoadingContentProperty));
-        disposables.Add(BindUtils.RelayBind(this, LoadingContentTemplateProperty, dialogHost, ImagePreviewerDialog.LoadingContentTemplateProperty));
-        disposables.Add(BindUtils.RelayBind(this, ErrorContentProperty, dialogHost, ImagePreviewerDialog.ErrorContentProperty));
-        disposables.Add(BindUtils.RelayBind(this, ErrorContentTemplateProperty, dialogHost, ImagePreviewerDialog.ErrorContentTemplateProperty));
-        disposables.Add(BindUtils.RelayBind(this, IsMotionEnabledProperty, dialogHost, ImagePreviewerDialog.IsMotionEnabledProperty));
-        disposables.Add(BindUtils.RelayBind(this, IsDialogModalProperty, dialogHost, ImagePreviewerDialog.IsModalProperty));
-        disposables.Add(BindUtils.RelayBind(this,
-            CurrentIndexProperty,
-            dialogHost,
-            ImagePreviewerDialog.CurrentIndexProperty,
-            BindingMode.TwoWay));
-        disposables.Add(BindUtils.RelayBind(this, PreviewTitleProperty, dialogHost, Window.TitleProperty));
-        disposables.Add(BindUtils.RelayBind(this, PreviewTitleIconProperty, dialogHost, ImagePreviewerDialog.TitleIconProperty));
-        disposables.Add(BindUtils.RelayBind(this, PreviewTitleResolverProperty, dialogHost, ImagePreviewerDialog.PreviewTitleResolverProperty));
+        if (_session is not { } session)
+        {
+            return;
+        }
+
+        _session = null;
+        _previewDecodeSize = null;
+        _latestLoadedFullEntry = null;
+        session.Dispose();
+        SetCurrentValue(IsOpenProperty, false);
+        ReleaseFullImageLoads();
+        if (_isAttachedToVisualTree)
+        {
+            RequestClosedStateLoads();
+            session.RestoreFocus();
+        }
+        if (DataContext is IDialogAwareDataContext dialogAwareDataContext)
+        {
+            dialogAwareDataContext.NotifyClosed();
+        }
+        DialogClosed?.Invoke(this, EventArgs.Empty);
+        RaiseCrossRootsChanged();
     }
 
     private void RaiseCrossRootsChanged()
@@ -1176,7 +1051,7 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
         CrossRootsChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private static int CoerceNonNegativeValue(AvaloniaObject sender, int value)
+    private protected static int CoerceNonNegativeValue(AvaloniaObject sender, int value)
     {
         return Math.Max(0, value);
     }
@@ -1223,7 +1098,7 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
             {
                 if (preserved?.Contains(entry) != true)
                 {
-                    entry.Dispose();
+                    ReleaseEntry(entry);
                 }
             }
         }
@@ -1234,7 +1109,9 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
 
     private void HandleItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs args)
     {
-        if (EffectiveItems is not ObservableCollection<ImagePreviewEntry> entries)
+        // Source indices count nulls. Once a placeholder exists the projected positions must be rebuilt.
+        if (_ignoredItemCount != 0 || args.NewItems?.Cast<object?>().Any(item => item is null) == true ||
+            EffectiveItems is not ObservableCollection<ImagePreviewEntry> entries)
         {
             MaterializeEffectiveItems();
             return;
@@ -1247,7 +1124,7 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
                     MaterializeEffectiveItems();
                     return;
                 }
-                var addIndex = args.NewStartingIndex >= 0 ? args.NewStartingIndex : entries.Count;
+                var addIndex = args.NewStartingIndex;
                 foreach (ImagePreviewItem item in args.NewItems ?? Array.Empty<object>())
                 {
                     var entry = new ImagePreviewEntry(item);
@@ -1308,8 +1185,18 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
             var entry = entries[startIndex];
             entry.PropertyChanged -= HandleEffectiveEntryPropertyChanged;
             entries.RemoveAt(startIndex);
-            entry.Dispose();
+            ReleaseEntry(entry);
         }
+    }
+
+    private void ReleaseEntry(ImagePreviewEntry entry)
+    {
+        _requestedFullLoads.Remove(entry);
+        if (ReferenceEquals(_latestLoadedFullEntry, entry))
+        {
+            _latestLoadedFullEntry = null;
+        }
+        entry.Dispose();
     }
 
     private void RequestLoadsForCurrentState()
@@ -1318,7 +1205,7 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
         {
             return;
         }
-        if (IsOpen)
+        if (_session is not null)
         {
             RequestPreviewLoads();
         }
@@ -1328,28 +1215,51 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
         }
     }
 
-    private void CancelImageLoads(bool releaseLeases = false)
+    private void RequestPreviewLoads()
     {
-        if (EffectiveItems is null)
+        if (EffectiveItems is not { Count: > 0 } entries || _session is null)
         {
             return;
         }
-        foreach (var entry in EffectiveItems)
+
+        var current = ClampIndex(CurrentIndex, entries.Count);
+        var radius = Math.Min(PreloadCount, entries.Count - 1);
+        var first = current - Math.Min(current, radius);
+        var last = current + Math.Min(entries.Count - current - 1, radius);
+
+        // Track entries by identity so a move or reset cannot cancel a request that stayed in the window.
+        for (var index = first; index <= last; index++)
         {
-            if (releaseLeases)
+            _requestedFullLoads.Remove(entries[index]);
+        }
+        foreach (var previous in _requestedFullLoads)
+        {
+            if (previous.IsFullLoading)
             {
-                entry.Unload();
+                previous.CancelFullLoad();
             }
-            else
+        }
+        _requestedFullLoads.Clear();
+
+        var (width, height) = GetFullDecodeSize();
+        var size = _previewDecodeSize ?? new PixelSize(width, height);
+        RequestFullLoad(entries[current], size.Width, size.Height, ImageRequestPriority.Critical);
+        for (var distance = 1; distance <= radius; distance++)
+        {
+            if (distance <= current - first)
             {
-                entry.CancelFullLoad();
-                entry.CancelThumbnailLoad();
+                RequestFullLoad(entries[current - distance], width, height, ImageRequestPriority.Preload);
+            }
+            if (distance <= last - current)
+            {
+                RequestFullLoad(entries[current + distance], width, height, ImageRequestPriority.Preload);
             }
         }
     }
 
     private void ReleaseFullImageLoads()
     {
+        _requestedFullLoads.Clear();
         if (EffectiveItems is null)
         {
             return;
@@ -1417,6 +1327,7 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
             _previewDecodeSize = null;
             _lastNotifiedCurrentState = ImageLoadState.Idle;
         }
+        _session?.SetCurrentEntry(next, ClampIndex(CurrentIndex, EffectiveItems?.Count ?? 0), EffectiveItems?.Count ?? 0);
         UpdateCurrentState();
     }
 
@@ -1424,7 +1335,12 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
     {
         var item = _currentEntry?.Item;
         var state = _currentEntry?.FullState ?? ImageLoadState.Idle;
-        SetAndRaise(CurrentItemProperty, ref _currentItem, item);
+        if (!ReferenceEquals(_currentItem, item))
+        {
+            var previous = _currentItem;
+            _currentItem = item;
+            RaisePropertyChanged(CurrentItemProperty, previous, item);
+        }
         SetAndRaise(CurrentLoadStateProperty, ref _currentLoadState, state);
         SetAndRaise(CurrentLoadErrorProperty, ref _currentLoadError, _currentEntry?.FullError);
         SetAndRaise(CurrentLoadProgressProperty, ref _currentLoadProgress, _currentEntry?.FullProgress);
@@ -1434,7 +1350,8 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
 
         if (_currentEntry is not null && state != _lastNotifiedCurrentState)
         {
-            var index = EffectiveItems?.IndexOf(_currentEntry) ?? -1;
+            _lastNotifiedCurrentState = state;
+            var index = ClampIndex(CurrentIndex, EffectiveItems?.Count ?? 0);
             if (state == ImageLoadState.Loaded)
             {
                 ImageLoadEventDispatcher.Dispatch(
@@ -1453,7 +1370,6 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
                     new ImagePreviewFailedEventArgs(_currentEntry.Item, index, error));
             }
         }
-        _lastNotifiedCurrentState = state;
     }
 
     private (int Width, int Height) GetFullDecodeSize()
@@ -1464,7 +1380,7 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
         return (Quantize(size.Width * scaling), Quantize(size.Height * scaling));
     }
 
-    private static int Quantize(double value)
+    private protected static int Quantize(double value)
     {
         if (!double.IsFinite(value) || value <= 0)
         {
@@ -1503,297 +1419,5 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
     private void HandleDecodeSizeChanged(object? sender, EventArgs args)
     {
         RequestLoadsForCurrentState();
-    }
-
-    private void HandleIsOpenChanged(AvaloniaPropertyChangedEventArgs e)
-    {
-        if (!_ignoreIsOpenChanged)
-        {
-            if (e.GetNewValue<bool>())
-            {
-                OpenDialog();
-            }
-            else
-            {
-                CloseDialog();
-            }
-        }
-    }
-
-    private void OpenOverlayDialog(Control placementTarget, TopLevel? topLevel)
-    {
-        try
-        {
-            var overlayLayer = OverlayLayerResolver.ResolveOverlayLayer(placementTarget, topLevel, nameof(ImagePreviewer));
-            topLevel ??= TopLevel.GetTopLevel(overlayLayer);
-            if (topLevel is null)
-            {
-                _dialogOpening = false;
-                throw new InvalidOperationException("Unable to resolve TopLevel for ImagePreviewer.");
-            }
-
-            CompositeDisposable relayBindingDisposables = new CompositeDisposable();
-            var previewHost = new ImagePreviewerOverlayHost(topLevel, this);
-            RelayOverlayHostBindings(relayBindingDisposables, previewHost);
-
-            var handlerCleanup = new CompositeDisposable(8);
-            ((ISetLogicalParent)previewHost).SetParent(this);
-
-            // This runtime overlay lives outside the owner's template and needs its actual theme scope.
-            // handlerCleanup releases the cross-root binding when this overlay session closes.
-            previewHost
-                .Bind(
-                    ThemeVariantScope.ActualThemeVariantProperty,
-                    this.GetBindingObservable(ThemeVariantScope.ActualThemeVariantProperty))
-                .DisposeWith(handlerCleanup);
-
-            SubscribeToEventHandler<Control, EventHandler<VisualTreeAttachmentEventArgs>>(placementTarget, TargetDetached,
-                (x, handler) => x.DetachedFromVisualTree += handler,
-                (x, handler) => x.DetachedFromVisualTree -= handler).DisposeWith(handlerCleanup);
-
-            ConfigureOverlayHostBounds(previewHost, overlayLayer, topLevel);
-            void HandleOverlayLayerSizeChanged(object? sender, SizeChangedEventArgs args)
-            {
-                ConfigureOverlayHostBounds(previewHost, overlayLayer, topLevel);
-            }
-
-            overlayLayer.SizeChanged += HandleOverlayLayerSizeChanged;
-            overlayLayer.Children.Add(previewHost);
-
-            var cleanupPopup = Disposable.Create((previewHost, overlayLayer, handlerCleanup), state =>
-            {
-                previewHost.Close(() =>
-                {
-                    overlayLayer.SizeChanged -= HandleOverlayLayerSizeChanged;
-                    state.overlayLayer.Children.Remove(state.previewHost);
-                    state.handlerCleanup.Dispose();
-                    ((ISetLogicalParent)state.previewHost).SetParent(null);
-                    relayBindingDisposables.Dispose();
-                    _dialogClosing             = false;
-                    if (DataContext is IDialogAwareDataContext dialogAwareDataContext)
-                    {
-                        dialogAwareDataContext.NotifyClosed();
-                    }
-                    RestoreOwnerFocus();
-                    DialogClosed?.Invoke(this, EventArgs.Empty);
-                    RaiseCrossRootsChanged();
-                });
-            });
-
-            _openState = new OverlayOpenState(topLevel, previewHost, cleanupPopup);
-            previewHost.Focus();
-
-            using (BeginIgnoringIsOpen())
-            {
-                SetCurrentValue(IsOpenProperty, true);
-            }
-            DialogOpened?.Invoke(this, EventArgs.Empty);
-            RaiseCrossRootsChanged();
-            _dialogOpening = false;
-        }
-        catch
-        {
-            _dialogOpening = false;
-            throw;
-        }
-    }
-
-    private static void ConfigureOverlayHostBounds(Control previewHost, Control overlayLayer, TopLevel topLevel)
-    {
-        var size = overlayLayer.Bounds.Size;
-        if (size.Width <= 0 || size.Height <= 0)
-        {
-            size = topLevel.ClientSize;
-        }
-
-        previewHost.Width  = size.Width;
-        previewHost.Height = size.Height;
-        Canvas.SetLeft(previewHost, 0);
-        Canvas.SetTop(previewHost, 0);
-    }
-
-    private void RelayOverlayHostBindings(CompositeDisposable disposables, ImagePreviewerOverlayHost overlayHost)
-    {
-        // The overlay host is inserted into the runtime OverlayLayer, not this control's template.
-        // ControlTheme cannot reach it; the open-state disposables own these relay bindings.
-        disposables.Add(BindUtils.RelayBind(this, IsImageMovableProperty, overlayHost, ImagePreviewerOverlayHost.IsImageMovableProperty));
-        disposables.Add(BindUtils.RelayBind(this, ImageScaleStepProperty, overlayHost, ImagePreviewerOverlayHost.ScaleStepProperty));
-        disposables.Add(BindUtils.RelayBind(this, ImageMinScaleProperty, overlayHost, ImagePreviewerOverlayHost.MinScaleProperty));
-        disposables.Add(BindUtils.RelayBind(this, ImageMaxScaleProperty, overlayHost, ImagePreviewerOverlayHost.MaxScaleProperty));
-        disposables.Add(BindUtils.RelayBind(this, IsWheelZoomEnabledProperty, overlayHost, ImagePreviewerOverlayHost.IsWheelZoomEnabledProperty));
-        disposables.Add(BindUtils.RelayBind(this, EffectiveItemsProperty, overlayHost, ImagePreviewerOverlayHost.ItemsSourceProperty));
-        disposables.Add(BindUtils.RelayBind(this, LoadingContentProperty, overlayHost, ImagePreviewerOverlayHost.LoadingContentProperty));
-        disposables.Add(BindUtils.RelayBind(this, LoadingContentTemplateProperty, overlayHost, ImagePreviewerOverlayHost.LoadingContentTemplateProperty));
-        disposables.Add(BindUtils.RelayBind(this, ErrorContentProperty, overlayHost, ImagePreviewerOverlayHost.ErrorContentProperty));
-        disposables.Add(BindUtils.RelayBind(this, ErrorContentTemplateProperty, overlayHost, ImagePreviewerOverlayHost.ErrorContentTemplateProperty));
-        disposables.Add(BindUtils.RelayBind(this, IsMotionEnabledProperty, overlayHost, ImagePreviewerOverlayHost.IsMotionEnabledProperty));
-        disposables.Add(BindUtils.RelayBind(this, IsDialogModalProperty, overlayHost, ImagePreviewerOverlayHost.IsModalProperty));
-        disposables.Add(BindUtils.RelayBind(this,
-            CurrentIndexProperty,
-            overlayHost,
-            ImagePreviewerOverlayHost.CurrentIndexProperty,
-            BindingMode.TwoWay));
-    }
-
-    private void RootTemplateApplied(object? sender, TemplateAppliedEventArgs e)
-    {
-        if (_openState is not DialogOpenState dialogOpenState)
-        {
-            return;
-        }
-
-        var popupHost = dialogOpenState.DialogHost;
-        popupHost.TemplateApplied -= RootTemplateApplied;
-        dialogOpenState.SetPresenterSubscription(null);
-
-        // If the Popup appears in a control template, then the child controls
-        // that appear in the popup host need to have their TemplatedParent
-        // properties set.
-        if (TemplatedParent != null && popupHost.Presenter is Control presenter)
-        {
-            presenter.ApplyTemplate();
-
-            var presenterSubscription = presenter.GetObservable(ContentPresenter.ChildProperty)
-                                                 .Subscribe(SetTemplatedParentAndApplyChildTemplates);
-
-            dialogOpenState.SetPresenterSubscription(presenterSubscription);
-        }
-
-        // The dialog surface's template is applied only after the synchronous Show path, so the cross-root scan of the
-        // semantic preview is keyed to this moment.
-        RaiseCrossRootsChanged();
-    }
-
-    private void SetTemplatedParentAndApplyChildTemplates(Control? control)
-    {
-        if (control != null)
-        {
-            TemplatedControlUtils.ApplyTemplatedParent(control, TemplatedParent);
-        }
-    }
-
-    private void RestoreOwnerFocus()
-    {
-        var previousFocus = _previousFocus;
-        _previousFocus = null;
-        if (this.IsAttachedToVisualTree() && previousFocus?.IsAttachedToVisualTree() == true)
-        {
-            previousFocus.Focus();
-        }
-    }
-
-    private void TargetDetached(object? sender, VisualTreeAttachmentEventArgs e)
-    {
-        _previousFocus = null;
-        CloseDialog();
-    }
-
-    private static IDisposable SubscribeToEventHandler<T, TEventHandler>(T target, TEventHandler handler, Action<T, TEventHandler> subscribe, Action<T, TEventHandler> unsubscribe)
-    {
-        subscribe(target, handler);
-
-        return Disposable.Create((unsubscribe, target, handler), state => state.unsubscribe(state.target, state.handler));
-    }
-
-    private void ParentClosed(object? sender, EventArgs e)
-    {
-        _previousFocus = null;
-        CloseDialog();
-    }
-
-    private IgnoreIsOpenScope BeginIgnoringIsOpen()
-    {
-        return new IgnoreIsOpenScope(this);
-    }
-
-    private readonly struct IgnoreIsOpenScope : IDisposable
-    {
-        private readonly AbstractImagePreviewer _owner;
-
-        public IgnoreIsOpenScope(AbstractImagePreviewer owner)
-        {
-            _owner                      = owner;
-            _owner._ignoreIsOpenChanged = true;
-        }
-
-        public void Dispose()
-        {
-            _owner._ignoreIsOpenChanged = false;
-        }
-    }
-
-    private interface IImagePreviewerOpenState : IDisposable
-    {
-        TopLevel TopLevel { get; }
-
-        /// <summary>
-        /// Visual root of the live host (the native dialog window or the overlay host), reported to the cross-root
-        /// contract.
-        /// </summary>
-        Visual? RootVisual { get; }
-
-        void RefreshImageSwitchMode();
-    }
-
-    private class DialogOpenState : IImagePreviewerOpenState
-    {
-        private readonly IDisposable _cleanup;
-        private IDisposable? _presenterCleanup;
-
-        public DialogOpenState(TopLevel topLevel, ImagePreviewerDialog previewDialog, IDisposable cleanup)
-        {
-            TopLevel   = topLevel;
-            DialogHost = previewDialog;
-            _cleanup   = cleanup;
-        }
-
-        public ImagePreviewerDialog DialogHost { get; }
-        public TopLevel TopLevel { get; }
-
-        public Visual? RootVisual => DialogHost;
-
-        public void SetPresenterSubscription(IDisposable? presenterCleanup)
-        {
-            _presenterCleanup?.Dispose();
-            _presenterCleanup = presenterCleanup;
-        }
-
-        public void RefreshImageSwitchMode()
-        {
-            DialogHost.RefreshImageSwitchMode();
-        }
-
-        public void Dispose()
-        {
-            _presenterCleanup?.Dispose();
-            _cleanup.Dispose();
-        }
-    }
-
-    private class OverlayOpenState : IImagePreviewerOpenState
-    {
-        private readonly IDisposable _cleanup;
-
-        public OverlayOpenState(TopLevel topLevel, ImagePreviewerOverlayHost previewHost, IDisposable cleanup)
-        {
-            TopLevel    = topLevel;
-            PreviewHost = previewHost;
-            _cleanup    = cleanup;
-        }
-
-        public ImagePreviewerOverlayHost PreviewHost { get; }
-        public TopLevel TopLevel { get; }
-
-        public Visual? RootVisual => PreviewHost;
-
-        public void RefreshImageSwitchMode()
-        {
-            PreviewHost.RefreshImageSwitchMode();
-        }
-
-        public void Dispose()
-        {
-            _cleanup.Dispose();
-        }
     }
 }

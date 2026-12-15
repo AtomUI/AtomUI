@@ -66,6 +66,16 @@ internal static partial class Program
         var previewer = CreateMultiSourceImagePreviewer();
         using var realized = RealizeControl(previewer);
 
+        // A local asset can finish before the first dispatcher drain.
+        var loadingObserved = false;
+        previewer.PropertyChanged += (_, change) =>
+        {
+            if (change.Property == AtomImagePreviewer.CurrentLoadStateProperty &&
+                previewer.CurrentLoadState == ImageLoadState.Loading)
+            {
+                loadingObserved = true;
+            }
+        };
         previewer.OpenDialog();
         Dispatcher.UIThread.RunJobs();
 
@@ -75,9 +85,9 @@ internal static partial class Program
         Expect(GetImagePreviewerEffectiveSourceCount(previewer) == ImagePreviewerThreeImages.Length,
             "Opening ImagePreviewer should keep dialog entries materialized.",
             failures);
-        Expect(previewer.CurrentLoadState == AtomUI.Controls.ImageLoadState.Loading ||
-               previewer.IsCurrentLoading,
-            "Opening ImagePreviewer should request the current full image load.",
+        WaitForImagePreviewer(() => previewer.IsCurrentLoaded || previewer.IsCurrentFailed);
+        Expect(loadingObserved && previewer.IsCurrentLoaded,
+            $"Expected a full image request followed by success. Loading observed={loadingObserved}, state={previewer.CurrentLoadState}, error={previewer.CurrentLoadError}.",
             failures);
 
         previewer.IsOpen = false;
@@ -122,11 +132,6 @@ internal static partial class Program
     {
         AtomImagePreviewer previewer = CreateCustomCoverImagePreviewer();
         using var realized = RealizeControl(previewer);
-        var diagLoader = Avalonia.Application.Current?.GetImageLoader();
-        var diagResult = diagLoader?.LoadAsync(new AtomUI.Controls.ImageLoadRequest(
-            ImageSource.Parse(GetImagePreviewerAssetUri("1.png")))).AsTask().GetAwaiter().GetResult();
-        Console.Error.WriteLine($"[diag] direct load success={diagResult?.IsSuccess} err={diagResult?.Error} snapshot={diagLoader?.Snapshot}");
-
         // 新管线封面走异步缩略图加载提交，等待加载完成后再断言（与测试项目 WaitUntil 用法一致）
         WaitForImagePreviewer(() => previewer.CoverLoadState == AtomUI.Controls.ImageLoadState.Loaded);
         var firstCover = GetImagePreviewerEffectiveCoverImage(previewer);

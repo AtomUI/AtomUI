@@ -45,8 +45,6 @@ public static class ImagePreviewerTokenCalculator
         token.NavButtonBgColor             = global.ColorBlack.SetAlphaF(0.72);
         token.NavButtonBgHoverColor        = global.ColorBlack.SetAlphaF(0.84);
         token.FloatToolbarPadding          = new Thickness(global.UniformlyPaddingLG, 0);
-        // The index indicator is transparent and centered above the actions, so only its block padding shows; the default
-        // adds none (the former inline-only default never rendered).
-        token.FloatToolbarIndicatorPadding = new Thickness(0);
+        token.FloatToolbarIndicatorPadding = new Thickness(global.UniformlyPaddingSM, global.UniformlyPaddingXXS);
     }
 }

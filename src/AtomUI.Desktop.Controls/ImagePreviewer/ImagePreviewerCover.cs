@@ -16,8 +16,8 @@ internal class ImagePreviewerCover : ContentControl, IMotionAwareControl
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<ImagePreviewerCover>();
 
-    public static readonly StyledProperty<bool> IsShowCoverMaskProperty =
-        ImagePreviewer.IsShowCoverMaskProperty.AddOwner<ImagePreviewerCover>();
+    public static readonly StyledProperty<bool> IsCoverMaskVisibleProperty =
+        ImagePreviewer.IsCoverMaskVisibleProperty.AddOwner<ImagePreviewerCover>();
 
     public static readonly StyledProperty<bool> IsLoadingProperty =
         AvaloniaProperty.Register<ImagePreviewerCover, bool>(nameof(IsLoading));
@@ -49,10 +49,10 @@ internal class ImagePreviewerCover : ContentControl, IMotionAwareControl
         set => SetValue(IsMotionEnabledProperty, value);
     }
 
-    public bool IsShowCoverMask
+    public bool IsCoverMaskVisible
     {
-        get => GetValue(IsShowCoverMaskProperty);
-        set => SetValue(IsShowCoverMaskProperty, value);
+        get => GetValue(IsCoverMaskVisibleProperty);
+        set => SetValue(IsCoverMaskVisibleProperty, value);
     }
 
     public bool IsLoading
@@ -95,19 +95,13 @@ internal class ImagePreviewerCover : ContentControl, IMotionAwareControl
 
     #region 内部属性定义
 
-    internal static readonly DirectProperty<ImagePreviewerCover, bool> HasErrorProperty =
+    internal static readonly DirectProperty<ImagePreviewerCover, bool> IsErrorVisibleProperty =
         AvaloniaProperty.RegisterDirect<ImagePreviewerCover, bool>(
-            nameof(HasError),
-            control => control.HasError);
+            nameof(IsErrorVisible),
+            control => control.IsErrorVisible);
 
     internal static readonly StyledProperty<double> MaskOpacityProperty =
         AvaloniaProperty.Register<ImagePreviewerCover, double>(nameof(MaskOpacity), 0.0);
-
-    internal static readonly DirectProperty<ImagePreviewerCover, bool> IsCoverMaskVisibleProperty =
-        AvaloniaProperty.RegisterDirect<ImagePreviewerCover, bool>(
-            nameof(IsCoverMaskVisible),
-            o => o.IsCoverMaskVisible,
-            (o, v) => o.IsCoverMaskVisible = v);
 
     internal static readonly StyledProperty<Thickness> OwnerPaddingProperty =
         AvaloniaProperty.Register<ImagePreviewerCover, Thickness>(nameof(OwnerPadding));
@@ -125,20 +119,12 @@ internal class ImagePreviewerCover : ContentControl, IMotionAwareControl
 
     private bool _hasError;
 
-    internal bool HasError => _hasError;
+    internal bool IsErrorVisible => _hasError;
 
     internal double MaskOpacity
     {
         get => GetValue(MaskOpacityProperty);
         set => SetValue(MaskOpacityProperty, value);
-    }
-
-    private bool _isCoverMaskVisible = true;
-
-    internal bool IsCoverMaskVisible
-    {
-        get => _isCoverMaskVisible;
-        set => SetAndRaise(IsCoverMaskVisibleProperty, ref _isCoverMaskVisible, value);
     }
 
     /// <summary>
@@ -264,7 +250,6 @@ internal class ImagePreviewerCover : ContentControl, IMotionAwareControl
             UpdateOwnerMaskGeometry();
         }
         if (change.Property == ImageSourceProperty ||
-            change.Property == IsShowCoverMaskProperty ||
             change.Property == IsLoadingProperty ||
             change.Property == IsFailedProperty ||
             change.Property == LoadingContentProperty ||
@@ -288,12 +273,7 @@ internal class ImagePreviewerCover : ContentControl, IMotionAwareControl
         PseudoClasses.Set(":loading", IsLoading);
         PseudoClasses.Set(":failed", IsFailed);
         PseudoClasses.Set(":loading-skeleton", IsLoading && ImageSource is null && LoadingContent is null);
-        SetAndRaise(HasErrorProperty, ref _hasError, IsFailed && ImageSource is null);
-        // The mask is the hover operation layer (clicking opens the preview in any loading state). It is
-        // decided by IsShowCoverMask alone and stays independent of the loading, image and failure states.
-        // Its opacity is left entirely to the theme (0 at rest, 1 on hover): forcing a value in C# would
-        // fight the hover style and its transitions and cause flicker.
-        SetCurrentValue(IsCoverMaskVisibleProperty, IsShowCoverMask);
+        SetAndRaise(IsErrorVisibleProperty, ref _hasError, IsFailed && ImageSource is null);
     }
 
     private void UpdateOwnerMaskGeometry()

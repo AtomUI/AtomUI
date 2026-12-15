@@ -122,12 +122,6 @@ internal partial class ImageViewer : TemplatedControl, IMotionAwareControl
     public static RoutedEvent<RoutedEventArgs> NextRequestEvent =
         RoutedEvent.Register<ImageViewer, RoutedEventArgs>(nameof(NextRequest), RoutingStrategies.Bubble);
 
-    public static RoutedEvent<RoutedEventArgs> ScaleUpRequestEvent =
-        RoutedEvent.Register<ImageViewer, RoutedEventArgs>(nameof(ScaleUpRequest), RoutingStrategies.Bubble);
-
-    public static RoutedEvent<RoutedEventArgs> ScaleDownRequestEvent =
-        RoutedEvent.Register<ImageViewer, RoutedEventArgs>(nameof(ScaleDownRequest), RoutingStrategies.Bubble);
-
     public event EventHandler<RoutedEventArgs>? PreviousRequest
     {
         add => AddHandler(PreviousRequestEvent, value);
@@ -138,18 +132,6 @@ internal partial class ImageViewer : TemplatedControl, IMotionAwareControl
     {
         add => AddHandler(NextRequestEvent, value);
         remove => RemoveHandler(NextRequestEvent, value);
-    }
-
-    public event EventHandler<RoutedEventArgs>? ScaleUpRequest
-    {
-        add => AddHandler(ScaleUpRequestEvent, value);
-        remove => RemoveHandler(ScaleUpRequestEvent, value);
-    }
-
-    public event EventHandler<RoutedEventArgs>? ScaleDownRequest
-    {
-        add => AddHandler(ScaleDownRequestEvent, value);
-        remove => RemoveHandler(ScaleDownRequestEvent, value);
     }
 
     #endregion
@@ -231,12 +213,6 @@ internal partial class ImageViewer : TemplatedControl, IMotionAwareControl
             o => o.ImageScaleY,
             (o, v) => o.ImageScaleY = v);
 
-    internal static readonly DirectProperty<ImageViewer, bool> ImageScaleChangedProperty =
-        AvaloniaProperty.RegisterDirect<ImageViewer, bool>(
-            nameof(ImageScaleChanged),
-            o => o.ImageScaleChanged,
-            (o, v) => o.ImageScaleChanged = v);
-
     internal static readonly DirectProperty<ImageViewer, double> ImageRotateProperty =
         AvaloniaProperty.RegisterDirect<ImageViewer, double>(
             nameof(ImageRotate),
@@ -248,17 +224,11 @@ internal partial class ImageViewer : TemplatedControl, IMotionAwareControl
             o => o.IsDragging,
             (o, v) => o.IsDragging = v);
 
-    internal static readonly DirectProperty<ImageViewer, bool> IsImageFitToWindowProperty =
+    internal static readonly DirectProperty<ImageViewer, bool> IsTransformAnimationSuppressedProperty =
         AvaloniaProperty.RegisterDirect<ImageViewer, bool>(
-            nameof(IsImageFitToWindow),
-            o => o.IsImageFitToWindow,
-            (o, v) => o.IsImageFitToWindow = v);
-
-    internal static readonly DirectProperty<ImageViewer, bool> SuppressTransformAnimationProperty =
-        AvaloniaProperty.RegisterDirect<ImageViewer, bool>(
-            nameof(SuppressTransformAnimation),
-            o => o.SuppressTransformAnimation,
-            (o, v) => o.SuppressTransformAnimation = v);
+            nameof(IsTransformAnimationSuppressed),
+            o => o.IsTransformAnimationSuppressed,
+            (o, v) => o.IsTransformAnimationSuppressed = v);
 
     internal double MinScale
     {
@@ -370,14 +340,6 @@ internal partial class ImageViewer : TemplatedControl, IMotionAwareControl
         set => SetAndRaise(ImageScaleYProperty, ref _imageScaleY, value);
     }
 
-    private bool _imageScaleChanged;
-
-    internal bool ImageScaleChanged
-    {
-        get => _imageScaleChanged;
-        set => SetAndRaise(ImageScaleChangedProperty, ref _imageScaleChanged, value);
-    }
-
     private double _imageRotate;
 
     internal double ImageRotate
@@ -394,20 +356,12 @@ internal partial class ImageViewer : TemplatedControl, IMotionAwareControl
         set => SetAndRaise(IsDraggingProperty, ref _isDragging, value);
     }
 
-    private bool _isImageFitToWindow = true;
-
-    internal bool IsImageFitToWindow
-    {
-        get => _isImageFitToWindow;
-        set => SetAndRaise(IsImageFitToWindowProperty, ref _isImageFitToWindow, value);
-    }
-
     private bool _suppressTransformAnimation;
 
-    internal bool SuppressTransformAnimation
+    internal bool IsTransformAnimationSuppressed
     {
         get => _suppressTransformAnimation;
-        set => SetAndRaise(SuppressTransformAnimationProperty, ref _suppressTransformAnimation, value);
+        set => SetAndRaise(IsTransformAnimationSuppressedProperty, ref _suppressTransformAnimation, value);
     }
 
     internal Size DecodeImageSize => _baseImageSourceSize;
@@ -469,8 +423,6 @@ internal partial class ImageViewer : TemplatedControl, IMotionAwareControl
         HandleDragCompleted();
         _pinchScale = 1.0;
         SetTransformState(ImagePreviewTransformState.Initial);
-        SetCurrentValue(ImageScaleChangedProperty, false);
-        SetCurrentValue(IsImageFitToWindowProperty, true);
         ClampTransform();
         PreviewChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -570,10 +522,6 @@ internal partial class ImageViewer : TemplatedControl, IMotionAwareControl
             UpdateScaleCapability();
             ClampTransform();
         }
-        else if (change.Property == IsImageFitToWindowProperty)
-        {
-            HandleFitToWindowChanged();
-        }
         else if (change.Property == CurrentImageProperty)
         {
             InvalidateMeasure();
@@ -588,12 +536,6 @@ internal partial class ImageViewer : TemplatedControl, IMotionAwareControl
             ClampTransform();
             UpdateScaleCapability();
             PreviewChanged?.Invoke(this, EventArgs.Empty);
-        }
-
-        if (change.Property == CurrentIndexProperty)
-        {
-            HandleDragCompleted();
-            ApplyReset();
         }
 
         if (change.Property == CurrentImageProperty ||
@@ -648,7 +590,7 @@ internal partial class ImageViewer : TemplatedControl, IMotionAwareControl
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        if (CanTransformCurrentImage && IsImageMovable && _dragStart.HasValue && e.Properties.IsLeftButtonPressed)
+        if (CanTransformCurrentImage && IsImageMovable && _dragStart.HasValue && e.Pointer == _dragPointer && e.Properties.IsLeftButtonPressed)
         {
             var delta             = e.GetPosition(_scene ?? (Visual)this) - _dragStart.Value;
             var manhattanDistance = Math.Abs(delta.X) + Math.Abs(delta.Y);
@@ -677,7 +619,6 @@ internal partial class ImageViewer : TemplatedControl, IMotionAwareControl
         // Avalonia reports wheel detents; the shared formula uses browser-style 100-unit deltas.
         var ratio = ImagePreviewTransformMath.CalculateWheelRatio(e.Delta.Y * 100.0, ScaleStep);
         ApplyZoom(ratio, e.GetPosition(_scene ?? (Visual)this));
-        RaiseEvent(new RoutedEventArgs(e.Delta.Y > 0 ? ScaleUpRequestEvent : ScaleDownRequestEvent));
 
         e.Handled = true;
     }
@@ -712,11 +653,10 @@ internal partial class ImageViewer : TemplatedControl, IMotionAwareControl
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
-        if (_dragStart.HasValue)
+        if (_dragStart.HasValue && e.Pointer == _dragPointer)
         {
             e.Handled           = true;
             HandleDragCompleted();
-            e.Pointer.Capture(null);
         }
     }
 
@@ -782,7 +722,6 @@ internal partial class ImageViewer : TemplatedControl, IMotionAwareControl
                 MaxScale)
             : ImagePreviewTransformMath.Zoom(state, ratio, MinScale, MaxScale);
         SetTransformState(next);
-        SetCurrentValue(ImageScaleChangedProperty, true);
         PreviewChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -935,11 +874,5 @@ internal partial class ImageViewer : TemplatedControl, IMotionAwareControl
             _pinchScale = e.Scale;
             e.Handled = true;
         }
-    }
-
-    private void HandleFitToWindowChanged()
-    {
-        InvalidateMeasure();
-        ClampTransform();
     }
 }

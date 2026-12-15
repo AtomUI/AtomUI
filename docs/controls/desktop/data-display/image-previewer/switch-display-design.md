@@ -80,17 +80,17 @@ public enum ImageSwitchMode
 
 | 维度 | 差异 | 共享语义 |
 | --- | --- | --- |
-| 宿主（Dialog / OverlayHost） | 无 | 两种宿主构造并消费同一 `ImagePreviewDisplayTracker`；宿主订阅有效集合的增量变更，与 previewer 的 `ConfigureCurrentEntry` 同步重配当前项（索引值不变但 entry 更换时不可失效） |
+| 预览会话 | 无 | 两种宿主共用会话逻辑，控件在索引或集合变化时提交有效条目、索引和数量 |
 | 模式（Immediate / WaitForLoaded） | 目标无图时分别选择立即占位或保留帧（见 3.3 矩阵） | 目标状态、失败呈现、事件与租约语义完全一致 |
 | 显示面（预览窗口 / 封面） | 预览 Full 通道可从“最近完成目标”种子单调补充保留帧；单封面 Thumbnail 通道保留直接前一张可用封面 | `Immediate` 都不持有保留帧；`WaitForLoaded` 都至多持有一个；封面项被集合移除时保留帧随之失效并回退占位 |
-| Loading 指示器门控 | 无 | `:loading:not(:has-image)`；mask（悬停操作层）只由 `IsShowCoverMask` 决定，与加载/失败状态解耦 |
+| Loading 指示器门控 | 无 | `:loading:not(:has-image)`；mask（悬停操作层）只由 `IsCoverMaskVisible` 决定，与加载/失败状态解耦 |
 
 ## 5. 架构、文件结构与职责
 
 | 类型 | 职责 | 不负责 |
 | --- | --- | --- |
 | `ImagePreviewDisplayTracker`（internal） | 目标项、tracker 会话标识、会话内单调目标序号与保留帧的引用跟踪、entry 通知订阅、显示图三值解析（显示图/目标加载/目标失败）、变更回调 | 发起或取消加载、持有视觉与模板、订阅 previewer、拥有 ItemsSource |
-| `ImagePreviewerDialog` / `ImagePreviewerOverlayHost` | 构造并持有 tracker；把解析结果写入自身 `CurrentImage`、`IsCurrentImageLoading`、`IsCurrentImageFailed` 直通属性；关闭时清空 tracker | 自行维护 current-entry 订阅与显示解析（不允许绕过 tracker 复制状态机） |
+| `ImagePreviewSession` | 构造和释放 tracker，将结果写入 viewer 的图片、尺寸、加载与错误状态 | 重新解析集合或复制显示状态机 |
 | `ImagePreviewer` | 对 Thumbnail 通道应用同一模式矩阵，投影 `EffectiveCoverImage` 与 Cover loading/error 状态 | 隐式同步 `CoverIndex` 与 `CurrentIndex`；为 `Immediate` 创建延迟任务 |
 | `ImageViewer` | 由 `CurrentImage` / `IsCurrentImageLoading` 同步 `:has-image` / `:loading` 伪类 | 判定显示策略或持有保留帧 |
 
@@ -136,9 +136,7 @@ tracker 构造时接收模式访问器（`Func<ImageSwitchMode>`，读取 owner 
 
 - 预览侧：目标项订阅只经 `SetCurrentItem` 变更分支配对；保留帧订阅只经 `SetRetained` 配对
   （含重算中的丢弃与种子补充路径）；不变量"entry 被订阅 ⇔ 它是 current 或 retained"。
-- 宿主侧：宿主订阅有效集合的 `INotifyCollectionChanged` 以跟随增量变更（索引不变但 entry
-  更换时重配当前项/计数/首末标志）；`ItemsSource` 变更时退订旧集合，`Close()` 全量退订，
-  防止已关闭宿主被集合引用。
+- 集合由预览控件订阅。会话接收已经解析的当前条目，关闭时清空跟踪器并解除订阅。
 - 封面侧：`SetCoverEntry` / `SetRetainedCoverEntry` 同一配对纪律；detach 全量释放。
 
 ### 7.3 Entry 取消与 Dispose 通知
@@ -187,7 +185,7 @@ tracker 构造时接收模式访问器（`Func<ImageSwitchMode>`，读取 owner 
 - `ImageOpened` / `ImageFailed` 的触发条件与时序不变；取消一律不产生失败事件。
 - `LoadingContent` / `ErrorContent` 只替换占位内容的契约不变；占位呈现时机由显示矩阵决定。
 - viewer 加载指示器与封面 mask 的门控语义（`:loading:not(:has-image)`、mask 只由
-  `IsShowCoverMask` 决定）为主题契约，自定义模板必须保留。
+  `IsCoverMaskVisible` 决定）为主题契约，自定义模板必须保留。
 - 自定义 viewer 模板必须保留 `PART_ImageViewerScene` 可见性契约。
 
 ## 10. 验证要求
@@ -195,7 +193,7 @@ tracker 构造时接收模式访问器（`Func<ImageSwitchMode>`，读取 owner 
 | 层 | 验证 |
 | --- | --- |
 | 状态机单元 | Immediate 同周期清空与 Idle/Loading 提示、WaitForLoaded 保持/完成切换/失败呈现、保留帧种子的会话隔离与单调补充、清空与退订配对、保留帧上界 |
-| 宿主行为 | dialog/overlay 直通属性在切换、加载完成、失败、保留帧源移除场景下的取值；宿主跟随有效集合增量变更（索引不变 entry 更换不失效） |
+| 宿主行为 | 两种宿主下 viewer 的直通属性在切换、加载完成、失败、保留帧源移除场景下的取值；宿主跟随有效集合增量变更（索引不变 entry 更换不失效） |
 | 加载管线 | 共享操作内部取消按取消交付且不产生源失败；entry 对外来取消良性归位；Dispose 通知使持有者丢弃引用；同桶优先级升级采纳在途请求 |
 | 主题契约 | `PART_LoadingPresenter` 门控选择器断言；伪类由显示状态同步；mask 与加载状态解耦 |
 | 模式矩阵回归 | 3.3 矩阵逐格覆盖；高频切换中 Immediate 每次均为无图 + loading，WaitForLoaded 在有保留帧时不出现空白；运行时模式切换立即重算 |

@@ -25,10 +25,8 @@ ImagePreviewer 家族公开 8 个 Semantic Part，由两个 public owner 分别�
 因此统一声明 `CrossVisualRoot=true`、`CrossNestedOwners=true`、`RuntimeCreated=true`，路由以 `>>` 从 owner 直接定位 marker
 节点，不设中间 scope 锚点（overlay 宿主模板根与 viewer 在逻辑树上为兄弟，锚点式路由无法在双宿主间一致命中）。`popup.mask`
 仅 Overlay 宿主存在（`Optional`），承担上游浮层"压暗下层页面"的职能；native `ImagePreviewerDialog` 是独立窗口、无下层页面
-可压暗。关闭在 overlay 宿主由内嵌关闭按钮（`PART_CloseButton`，非语义部件）承担，native dialog 由 OS 标题栏按钮承担。Gallery Semantic Preview 中 `popup.*` 部件
-需示例显式提供宿主 Visual 根作为 `AdditionalRoots` 才能解析；但宿主（`ImagePreviewerDialog` 与 `ImagePreviewerOverlayHost`）
-均为 internal、`OpenDialog()` 不返回宿主、产品不暴露任何 Preview 专用 API，Gallery 示例无法取得该根，因此 `popup.*` 部件在
-Gallery 仅列出描述、不参与高亮；触发区部件（`root`/`image`/`cover`）在 owner 模板内正常解析。所有 marker 使用静态
+可压暗。关闭在 overlay 宿主由内嵌关闭按钮（`PART_CloseButton`，非语义部件）承担，native dialog 由 OS 标题栏按钮承担。Gallery 通过 `ISemanticPartCrossRootProvider.GetCrossRoots()` 获取活动宿主，
+在打开、模板就绪、关闭时响应 `CrossRootsChanged` 重新定位高亮。所有 marker 使用静态
 `Classes.semantic-*="True"` 声明，内置主题不使用 `.semantic-*` selector 实现默认视觉。
 
 ### `root`
@@ -86,7 +84,7 @@ Gallery 仅列出描述、不参与高亮；触发区部件（`root`/`image`/`co
 | RuntimeCreated | `ImagePreviewer`：`false`；`ImageGroupPreviewer`：`true` |
 | AtomUI 节点 | `ImagePreviewerCover` 模板内 `#Mask`（单封面静态 / 多封面 ItemsControl 项运行时物化） |
 | 职责 | 封面悬浮提示层：遮罩 + 指示内容。遮罩经负 Margin 铺满整个 owner root（含 padding 环与边框），对齐上游 `genImageCoverStyle` 的 `position:absolute; inset:0` cover 几何 |
-| 相关 API | `IsShowCoverMask`、`CoverIndicatorContent(Template)`、owner `Padding` / `BorderThickness`（经中继参与遮罩几何） |
+| 相关 API | `IsCoverMaskVisible`、`CoverIndicatorContent(Template)`、owner `Padding` / `BorderThickness`（经中继参与遮罩几何） |
 | 相关 Token | `MaskBgColor`、mask 透明度与圆角 Token |
 | 稳定性 | stable since 6.2.0 |
 
@@ -207,12 +205,12 @@ Gallery 仅列出描述、不参与高亮；触发区部件（`root`/`image`/`co
   - `popup.body` 两个宿主均存在：viewer 模板内 `PART_ImageViewerScene`，承载居中图片与指针交互。
   - `popup.footer` 两个宿主均存在：viewer 模板内 `ImagePreviewFloatToolbar`，含页码指示与操作组。
   - `popup.actions` 两个宿主均存在：footer 内 `#ActionFrame`，胶囊形操作按钮组。
-  - `popup.close` 仅 overlay 宿主存在：`PART_CloseButton`；native dialog 由 OS 标题栏关闭按钮承担（`Optional`）。
+  - `PART_CloseButton` 是浮层的内部模板部件，原生窗口使用系统标题栏。
 
 ## 3. 数量语义
 
 `root`、`popup.root`、`popup.body`、`popup.footer`、`popup.actions` 为 `Single`：静态模板节点或每次打开唯一的宿主容器。
-`popup.mask` 与 `popup.close` 为 `Optional`：仅 overlay 宿主物化（每次打开至多一个），native dialog 中为 0。
+`popup.mask` 为 `Optional`：仅 overlay 宿主物化（每次打开至多一个），native dialog 中为 0。
 `image` / `cover` 在 `ImagePreviewer` 为 `Single`（静态单封面），在 `ImageGroupPreviewer` 为 `Multiple`（随 `ItemsSource`
 物化的封面项，回收复用时 marker 保持不变）。打开、关闭与重开不维护任何跨打开的 marker 状态；状态变化（`IsOpen`、
 `CurrentIndex`、loading/error）只切换可见性或有效视觉值，不增删 marker。
@@ -232,7 +230,7 @@ styles 示例）。上游该示例自定义 `root` 与 `image`：`root`（paddin
 遮罩把白色 padding 环压成约 178 灰（255×0.7），视觉上等价于 hover 出现一圈粗灰框——AtomUI 的 `cover` 部件复现该几何，
 遮罩经负 Margin 铺满 owner root（含 padding 环），见下文。AtomUI 中 `root` 即 owner，直接以 owner 属性表达；`image`
 part 的 `borderRadius` 经生成 `ImagePreviewerImageStyle` 落到 `ImagePreviewRenderer.CornerRadius`（AddOwner
-`Border.CornerRadiusProperty`，内部把 WinUI 关键点圆角几何设到子 `Image` 的 `Clip` 上）。`x:SetterTargetType="Control"`
+`Border.CornerRadiusProperty`，圆角几何直接应用到渲染器自身的 `Clip`）。`x:SetterTargetType="Control"`
 使用 `image` 部件的公开 ContractType；Setter 属性名写限定名 `Property="Border.CornerRadius"`，经公开声明类型
 `Border` 的字段解析。示例不引用 internal 渲染器类型或其属性字段。
 `filter` 无等价属性，右侧 `grayscale` 仍由 ViewModel 用 SkiaSharp 颜色矩阵去饱和图像源复现；`cover` 与 `popup.mask`
@@ -272,7 +270,7 @@ root 的几何由 `ImagePreviewerCover` 内部计算（`OwnerPadding` + `OwnerBo
 且控件默认 `ClipToBounds=false`（Avalonia `TemplatedControl` 类级默认为 `true`，已在 cover 静态构造覆盖）；
 覆盖 Margin/圆角或重新打开裁剪都会破坏"遮罩 = 整个 root（含 padding 环）"的上游对齐契约。同理，`image` 生成
 Style 可以定制 `CornerRadius`（这是上游 `styles.image.borderRadius` 的等价入口），但不应设置 `ClipToBounds`——封面
-图片的圆角由 `ImagePreviewRenderer` 以子 `Image` 的 `Clip` 几何施加（与 `DashedBorder.IsClipContentToCornerRadius`
+图片的圆角由 `ImagePreviewRenderer` 以自身的 `Clip` 几何施加（与 `DashedBorder.IsClipContentToCornerRadius`
 同一 WinUI 关键点算法），与 owner 根的裁剪职责互不重叠。
 
 `popup.*` 的生成 Style 由 `Nesting()` 经 owner logical parent 链命中 overlay 宿主节点（与 owner 同 TopLevel），无需在用户
@@ -308,10 +306,7 @@ cardinality，或让任一内置模板变体缺少 marker，均属于公共主�
 
 与上游 Image 控件的对照差异（有意保持）：
 
-- 上游 `popup.mask` / `popup.close` 在单图与 PreviewGroup 预览中恒存在；AtomUI 因 native dialog 是独立窗口（无下层页面
-  可压暗、关闭由 OS 标题栏承担），将两者声明为仅 overlay 宿主的 `Optional`。
-- 上游遮罩默认点击关闭（`maskClosable=true`）；AtomUI overlay 未实现该行为，关闭仅经 `popup.close`。Part 契约只承诺样式
-  命中，不承诺该行为。
+- `popup.mask` 仅在浮层出现。关闭按钮是模板部件，遮罩不负责关闭。两种宿主都支持 Esc。
 - 上游预览浮层与触发图片在同一 DOM，owner 作用域样式天然命中；AtomUI 的 owner 作用域 Semantic Style 只保证命中 overlay
   宿主（与 owner 同 TopLevel 的树内浮层），native `ImagePreviewerDialog` 是独立 TopLevel，样式级联不跨窗口边界，预览视觉经
   host 契约定制。
@@ -319,13 +314,12 @@ cardinality，或让任一内置模板变体缺少 marker，均属于公共主�
 
 验证至少覆盖（实现测试矩阵见 [实现原理](implementation.md)）：
 
-- owner descriptor 只包含本节 9 个 Part，字段值与本节一致；内置模板不消费 `.semantic-*` selector。
+- owner descriptor 只包含本节 8 个 Part，字段值与本节一致；内置模板不消费 `.semantic-*` selector。
 - 六个主题的静态 marker 清单，及 native dialog 运行时注入 `popup.root` marker、overlay 新增 `popup.mask` 遮罩子元素。
-- 生成 Semantic Style 在 overlay 宿主命中全部 `popup.*`；`popup.mask` / `popup.close` 在 overlay 命中、在 native dialog
+- 生成 Semantic Style 在 overlay 宿主命中全部 `popup.*`；`popup.mask` 在 overlay 命中、在 native dialog
   不存在的 Optional 语义。native dialog 内 marker 完整存在，但 owner 作用域样式不跨 Window/TopLevel 级联（回归测试固定该
   边界，见 [实现原理](implementation.md)）。
 - open-close-reopen、owner detach 与 close 后不残留 marker、多个 owner 实例的宿主隔离、source 替换后 marker 与命中关系
   保持不变。
-- Gallery 语义预览列出全部 9 个 Part；`root`/`image`/`cover` 在 owner 模板内高亮，`popup.*` 因宿主 internal、无公开访问器而
-  仅列出描述不参与高亮（见 §1）。NativeAOT publish；descriptor 与生成 Style 使用编译期生成数据，不依赖运行时反射或
+- Gallery 语义预览列出全部 8 个 Part；`root`/`image`/`cover` 在 owner 模板内高亮，打开时从当前宿主解析 `popup.*`。NativeAOT publish；descriptor 与生成 Style 使用编译期生成数据，不依赖运行时反射或
   VisualTree 扫描。

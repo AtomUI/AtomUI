@@ -80,7 +80,6 @@
                         Count="{TemplateBinding Count}"
                         IsScaleDownEnabled="{TemplateBinding IsScaleDownEnabled}"
                         IsScaleUpEnabled="{TemplateBinding IsScaleUpEnabled}"
-                        IsImageFitToWindow="{TemplateBinding IsImageFitToWindow}"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Bottom" />
                     <atom:MediaBreakPointIndicator
@@ -107,7 +106,7 @@
             <Setter Property="StrokeBrush" Value="{CompiledBinding $self.(atom:ImageViewer.TertiaryTextForeground)}" />
         </Style>
 
-        <Style Selector="^[IsMotionEnabled=True][SuppressTransformAnimation=False]">
+        <Style Selector="^[IsMotionEnabled=True][IsTransformAnimationSuppressed=False]">
             <Setter Property="Transitions">
                 <atom:TokenTransitions>
                     <Transitions>

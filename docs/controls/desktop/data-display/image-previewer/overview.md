@@ -210,7 +210,7 @@ public enum ImageCacheStoragePolicy
 | --- | --- | --- |
 | 集合 | `ItemsSource=null` | 唯一图片项输入 |
 | 当前项 | `CurrentIndex=0`、`CurrentItem` | `CurrentIndex` 默认 TwoWay；显示时 clamp，但不静默改写外部值 |
-| 封面 | `CoverIndex=0`、`CoverWidth=NaN`、`CoverHeight=NaN` | CoverIndex 非负并在显示时 clamp，与 CurrentIndex 独立 |
+| 封面 | `CoverWidth=NaN`、`CoverHeight=NaN` | 封面的逻辑尺寸，未显式设置时由主题和布局决定 |
 | 预加载 | `PreloadCount=1` | 当前项前后各预加载的完整图片数量 |
 | 切换显示 | `ImageSwitchMode=Immediate` | `Immediate` 在目标无图时同周期清空旧图并报告 loading；`WaitForLoaded` 在有效保留帧存在时持续显示旧图直到目标完成或失败 |
 | 当前加载状态 | `CurrentLoadState/Error/Progress`、`IsCurrentLoading/Loaded/Failed` | 当前完整图 entry 的只读投影 |
@@ -231,10 +231,11 @@ public enum ImageCacheStoragePolicy
 
 ### 3.5 ImagePreviewer 与 ImageGroupPreviewer
 
-单封面 `ImagePreviewer` 增加：
+单封面 `ImagePreviewer` 增加以下属性和操作。
 
+- `CoverIndex=0` 只选择封面，负值按 0 处理，超出末项时显示最后一张。
 - `CoverIndicatorContent`、`CoverIndicatorContentTemplate`；
-- `IsShowCoverMask=true`；
+- `IsCoverMaskVisible=true`；
 - `CoverLoadState/Error/Progress`；
 - `IsCoverLoading`、`IsCoverLoaded`、`IsCoverFailed`；
 - `ReloadCover()`，只刷新当前封面的 Thumbnail 通道。
@@ -243,7 +244,12 @@ public enum ImageCacheStoragePolicy
 `CurrentIndex` 设置为该项索引，再打开预览。单封面控件的 CoverIndex 只决定关闭态封面；点击单封面只打开预览，不隐式把
 CurrentIndex 同步为 CoverIndex。
 
-稳定 template part 契约：
+聚焦入口后可按 Enter 或空格打开。组图只响应实际封面的点击或轻触，间隙、次键和取消的手势保持原状态。
+窗口和浮层都支持左右键切换及 Esc 关闭。标题、页码、首尾按钮和导航都从当前有效索引计算，用户导航时才写回 `CurrentIndex`。
+在没有有效图片项时，请求打开不会创建宿主。取消关闭后 `IsOpen` 保持为真。所有者离树或父窗口关闭会强制清理会话。
+`DialogClosed` 触发时已移除宿主、释放原图并重置 `IsOpen`。
+
+稳定的模板部件如下。
 
 | Template Part | AtomUI 节点 | 职责 | 稳定性 |
 | --- | --- | --- | --- |
@@ -592,5 +598,5 @@ fallback 或 `ImageFailed`。
 - Semantic Part：两个 owner 的 descriptor 断言（名称、Selector、SelectorRoute、ContractType、Cardinality 与 cross-root/runtime
   标志）、全部内置主题的 marker 完整性、生成 Semantic Style 在 overlay 宿主的命中（native dialog 内 marker 完整但 owner
   作用域样式不跨 TopLevel 级联）、open-close-reopen 生命周期、多 owner 实例隔离、Gallery 语义预览（`root`/`image`/`cover`
-  高亮，`popup.*` 仅列出描述）和 NativeAOT publish。
+  高亮，打开后按当前宿主解析 `popup.*`）和 NativeAOT publish。
 - Gallery API 与 ShowCase 只能使用 `ItemsSource` 和 `ImagePreviewItem`。

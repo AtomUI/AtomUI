@@ -1,5 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Layout;
+using Avalonia.VisualTree;
+using ImagePreviewerCover = AtomUI.Desktop.Controls.ImagePreviewerCover;
 using AtomImagePreviewer = AtomUI.Desktop.Controls.ImagePreviewer;
 using AtomImageGroupPreviewer = AtomUI.Desktop.Controls.ImageGroupPreviewer;
 using ImagePreviewItem = AtomUI.Desktop.Controls.ImagePreviewItem;
@@ -33,13 +35,57 @@ internal static partial class Program
     {
         return
         [
-            new PerfScenario("ImagePreviewer.Basic", _ => CreateBasicImagePreviewer()),
-            new PerfScenario("ImagePreviewer.Fallback", _ => CreateFallbackImagePreviewer()),
-            new PerfScenario("ImagePreviewer.MultiSource", _ => CreateMultiSourceImagePreviewer()),
-            new PerfScenario("ImagePreviewer.CustomCover", _ => CreateCustomCoverImagePreviewer()),
-            new PerfScenario("ImageGroupPreviewer.TwoSvg", _ => CreateImageGroupPreviewer()),
+            new PerfScenario("ImagePreviewer.Basic", _ => CreateBasicImagePreviewer())
+            {
+                CreateWindow = static () => CreateImagePreviewerWindow(1)
+            },
+            new PerfScenario("ImagePreviewer.Fallback", _ => CreateFallbackImagePreviewer())
+            {
+                CreateWindow = static () => CreateImagePreviewerWindow(1)
+            },
+            new PerfScenario("ImagePreviewer.MultiSource", _ => CreateMultiSourceImagePreviewer())
+            {
+                CreateWindow = static () => CreateImagePreviewerWindow(1)
+            },
+            new PerfScenario("ImagePreviewer.CustomCover", _ => CreateCustomCoverImagePreviewer())
+            {
+                CreateWindow = static () => CreateImagePreviewerWindow(1)
+            },
+            new PerfScenario("ImageGroupPreviewer.TwoSvg", _ => CreateImageGroupPreviewer())
+            {
+                CreateWindow = static () => CreateImagePreviewerWindow(2)
+            },
             new PerfScenario("ImagePreviewer.GalleryShape", _ => CreateImagePreviewerGalleryShape())
+            {
+                CreateWindow = static () => CreateImagePreviewerWindow(6)
+            }
         ];
+    }
+
+    private static Window CreateImagePreviewerWindow(int coversPerRoot)
+    {
+        var window = new Window();
+        // The shared runner drains the dispatcher, but SVG decoding may still be in flight.
+        // Finish every cover in both warm-up and measurement before the batch can close.
+        window.Opened += (_, _) =>
+        {
+            window.UpdateLayout();
+            var expected = ((Panel)window.Content!).Children.Count * coversPerRoot;
+            var covers = window.GetVisualDescendants().OfType<ImagePreviewerCover>().ToArray();
+            if (expected == 0 || covers.Length != expected)
+            {
+                throw new InvalidOperationException($"Expected {expected} preview covers, found {covers.Length}.");
+            }
+
+            static bool IsReady(ImagePreviewerCover cover) =>
+                cover.ImageSource is not null && !cover.IsLoading && !cover.IsFailed;
+
+            if (!WaitUntil(() => Array.TrueForAll(covers, IsReady), "preview cover load"))
+            {
+                throw new TimeoutException($"Only {covers.Count(IsReady)} of {expected} covers loaded.");
+            }
+        };
+        return window;
     }
 
     private static ImagePreviewItem[] CreateImagePreviewerItems(params string[] sources)

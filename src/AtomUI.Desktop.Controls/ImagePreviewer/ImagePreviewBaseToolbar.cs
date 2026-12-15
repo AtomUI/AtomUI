@@ -1,5 +1,4 @@
 using Avalonia;
-using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
@@ -170,12 +169,6 @@ internal class ImagePreviewBaseToolbar : TemplatedControl
             o => o.IsScaleUpEnabled,
             (o, v) => o.IsScaleUpEnabled = v);
 
-    internal static readonly DirectProperty<ImagePreviewBaseToolbar, bool> IsImageFitToWindowProperty =
-        AvaloniaProperty.RegisterDirect<ImagePreviewBaseToolbar, bool>(
-            nameof(IsImageFitToWindow),
-            o => o.IsImageFitToWindow,
-            (o, v) => o.IsImageFitToWindow = v);
-
     private bool _isScaleDownEnabled;
 
     internal bool IsScaleDownEnabled
@@ -192,33 +185,13 @@ internal class ImagePreviewBaseToolbar : TemplatedControl
         set => SetAndRaise(IsScaleUpEnabledProperty, ref _isScaleUpEnabled, value);
     }
 
-    private bool _isImageFitToWindow;
-
-    internal bool IsImageFitToWindow
-    {
-        get => _isImageFitToWindow;
-        set => SetAndRaise(IsImageFitToWindowProperty, ref _isImageFitToWindow, value);
-    }
-
     #endregion
 
-    private IconButton? _horizontalFlipButton;
-
-    private IconButton? _verticalFlipButton;
-
-    private IconButton? _scaleUpButton;
-
-    private IconButton? _scaleDownButton;
-
-    private IconButton? _previousButton;
-
-    private IconButton? _nextButton;
-
-    private IconButton? _rotateLeftButton;
-
-    private IconButton? _rotateRightButton;
-
-    private IconButton? _fitToWindowButton;
+    static ImagePreviewBaseToolbar()
+    {
+        // A single routed handler follows the active template, including replacement buttons.
+        IconButton.ClickEvent.AddClassHandler<ImagePreviewBaseToolbar>((toolbar, args) => toolbar.HandleButtonClick(args));
+    }
 
     protected virtual ImagePreviewToolbarSource ToolbarSource => ImagePreviewToolbarSource.Floating;
 
@@ -231,93 +204,30 @@ internal class ImagePreviewBaseToolbar : TemplatedControl
         }
     }
 
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    private void HandleButtonClick(RoutedEventArgs e)
     {
-        base.OnApplyTemplate(e);
-        _horizontalFlipButton = e.NameScope.Find<IconButton>("PART_HorizontalFlipButton");
-        _verticalFlipButton   = e.NameScope.Find<IconButton>("PART_VerticalFlipButton");
-        _scaleUpButton        = e.NameScope.Find<IconButton>("PART_ScaleUpButton");
-        _scaleDownButton      = e.NameScope.Find<IconButton>("PART_ScaleDownButton");
-        _previousButton       = e.NameScope.Find<IconButton>("PART_PreviousButton");
-        _nextButton           = e.NameScope.Find<IconButton>("PART_NextButton");
-        _rotateLeftButton     = e.NameScope.Find<IconButton>("PART_RotateLeftButton");
-        _rotateRightButton    = e.NameScope.Find<IconButton>("PART_RotateRightButton");
-        _fitToWindowButton    = e.NameScope.Find<IconButton>("PART_FitToWindowButton");
-
-        if (_horizontalFlipButton != null)
+        if (e.Source is not IconButton button || !ReferenceEquals(button.TemplatedParent, this))
         {
-            _horizontalFlipButton.Click += HandleButtonClick;
-        }
-        if (_verticalFlipButton != null)
-        {
-            _verticalFlipButton.Click += HandleButtonClick;
-        }
-        if (_scaleUpButton != null)
-        {
-            _scaleUpButton.Click += HandleButtonClick;
-        }
-        if (_scaleDownButton != null)
-        {
-            _scaleDownButton.Click += HandleButtonClick;
-        }
-        if (_previousButton != null)
-        {
-            _previousButton.Click += HandleButtonClick;
-        }
-        if (_nextButton != null)
-        {
-            _nextButton.Click += HandleButtonClick;
-        }
-        if (_rotateLeftButton != null)
-        {
-            _rotateLeftButton.Click += HandleButtonClick;
-        }
-        if (_rotateRightButton != null)
-        {
-            _rotateRightButton.Click += HandleButtonClick;
+            return;
         }
 
-        if (_fitToWindowButton != null)
+        var request = button.Name switch
         {
-            _fitToWindowButton.Click += HandleButtonClick;
-        }
-    }
-
-    private void HandleButtonClick(object? sender, RoutedEventArgs e)
-    {
-        if (sender == _horizontalFlipButton)
+            "PART_HorizontalFlipButton" => HorizontalFlipRequestEvent,
+            "PART_VerticalFlipButton" => VerticalFlipRequestEvent,
+            "PART_ScaleUpButton" => ScaleUpRequestEvent,
+            "PART_ScaleDownButton" => ScaleDownRequestEvent,
+            "PART_PreviousButton" => PreviousRequestEvent,
+            "PART_NextButton" => NextRequestEvent,
+            "PART_RotateLeftButton" => RotateLeftRequestEvent,
+            "PART_RotateRightButton" => RotateRightRequestEvent,
+            _ => null
+        };
+        if (request is not null)
         {
-            RaiseRequestEvent(HorizontalFlipRequestEvent);
+            RaiseRequestEvent(request);
         }
-        else if (sender == _verticalFlipButton)
-        {
-            RaiseRequestEvent(VerticalFlipRequestEvent);
-        }
-        else if (sender == _scaleUpButton)
-        {
-            RaiseRequestEvent(ScaleUpRequestEvent);
-        }
-        else if (sender == _scaleDownButton)
-        {
-            RaiseRequestEvent(ScaleDownRequestEvent);
-        }
-        else if (sender == _previousButton)
-        {
-            RaiseRequestEvent(PreviousRequestEvent);
-        }
-        else if (sender == _nextButton)
-        {
-            RaiseRequestEvent(NextRequestEvent);
-        }
-        else if (sender == _rotateLeftButton)
-        {
-            RaiseRequestEvent(RotateLeftRequestEvent);
-        }
-        else if (sender == _rotateRightButton)
-        {
-            RaiseRequestEvent(RotateRightRequestEvent);
-        }
-        else if (sender == _fitToWindowButton)
+        else if (button.Name == "PART_FitToWindowButton")
         {
             RaiseToolbarEvent(new ImageFitToWindowEventArgs(true)
             {

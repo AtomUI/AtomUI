@@ -48,12 +48,6 @@ internal class ImagePreviewerTitleBar : WindowTitleBar
             o => o.IsScaleUpEnabled,
             (o, v) => o.IsScaleUpEnabled = v);
 
-    internal static readonly DirectProperty<ImagePreviewerTitleBar, bool> IsImageFitToWindowProperty =
-        AvaloniaProperty.RegisterDirect<ImagePreviewerTitleBar, bool>(
-            nameof(IsImageFitToWindow),
-            o => o.IsImageFitToWindow,
-            (o, v) => o.IsImageFitToWindow = v);
-
     internal static readonly DirectProperty<ImagePreviewerTitleBar, bool> IsFirstImageProperty =
         AvaloniaProperty.RegisterDirect<ImagePreviewerTitleBar, bool>(
             nameof(IsFirstImage),
@@ -98,14 +92,6 @@ internal class ImagePreviewerTitleBar : WindowTitleBar
         set => SetAndRaise(IsScaleUpEnabledProperty, ref _isScaleUpEnabled, value);
     }
 
-    private bool _isImageFitToWindow;
-
-    internal bool IsImageFitToWindow
-    {
-        get => _isImageFitToWindow;
-        set => SetAndRaise(IsImageFitToWindowProperty, ref _isImageFitToWindow, value);
-    }
-
     private bool _isFirstImage;
 
     internal bool IsFirstImage
@@ -123,24 +109,4 @@ internal class ImagePreviewerTitleBar : WindowTitleBar
     }
 
     #endregion
-
-    public ImagePreviewerTitleBar()
-    {
-        var toolbar = new ImagePreviewToolbar();
-        toolbar.Bind(ImagePreviewBaseToolbar.CurrentIndexProperty,
-            this.GetObservable(CurrentIndexProperty));
-        toolbar.Bind(ImagePreviewBaseToolbar.CountProperty,
-            this.GetObservable(CountProperty));
-        toolbar.Bind(ImagePreviewBaseToolbar.IsScaleDownEnabledProperty,
-            this.GetObservable(IsScaleDownEnabledProperty));
-        toolbar.Bind(ImagePreviewBaseToolbar.IsScaleUpEnabledProperty,
-            this.GetObservable(IsScaleUpEnabledProperty));
-        toolbar.Bind(ImagePreviewBaseToolbar.IsImageFitToWindowProperty,
-            this.GetObservable(IsImageFitToWindowProperty));
-        toolbar.Bind(ImagePreviewToolbar.IsFirstImageProperty,
-            this.GetObservable(IsFirstImageProperty));
-        toolbar.Bind(ImagePreviewToolbar.IsLastImageProperty,
-            this.GetObservable(IsLastImageProperty));
-        LeftAddOn = toolbar;
-    }
 }

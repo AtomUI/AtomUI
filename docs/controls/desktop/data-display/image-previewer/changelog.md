@@ -2,6 +2,16 @@
 
 本文档记录 ImagePreviewer 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-15
+
+- 修正三种内置设计语言下多图预览页码文字紧贴圆角背景的问题。单封面和组图入口共用新的 `FloatToolbarIndicatorPadding` 默认值，操作栏位置与按钮间距保持不变。
+- 将 `CoverIndex` 和对应的 Avalonia 属性移至 `ImagePreviewer`。在单封面实例上仍可使用原有 AXAML。删除组图上无效的设置，组图通过 `CurrentIndex` 选择预览项。
+- 将 `IsShowCoverMask` 更名为 `IsCoverMaskVisible`，默认仍为 `true`。同步替换绑定、Setter 和注册字段引用。
+- 移除桌面程序集对 `ImagePreviewItem` 和 `ImageSwitchMode` 的类型转发。两者由 `AtomUI.Controls` 提供，CLR 命名空间不变。消费方需重新编译。
+- 预览窗口与浮层共用一个会话。取消关闭保留打开状态，正常关闭在释放原图后通知。页码和导航从实际显示的索引计算。
+- 组图只响应命中封面的轻触或主键点击。支持聚焦时用 Enter 或空格打开，Esc 关闭。
+- 预加载按相邻窗口更新，封面和大图使用同一个直接绘制的图片控件，换图时复用裁剪几何。
+
 ## 2026-12-01
 
 - 独立预览窗随发起区换向，图像画布、缩放和旋转保持源坐标。关闭预览恢复发起焦点。

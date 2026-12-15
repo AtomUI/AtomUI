@@ -28,17 +28,17 @@ public sealed partial class AvatarToken : AbstractControlDesignToken
     /// <summary>
     /// Width and height of the icon of a regular avatar; it does not set the font size of the initials.
     /// </summary>
-    public partial double TextFontSize { get; set; }
+    public partial double AvatarIconSize { get; set; }
 
     /// <summary>
     /// Width and height of the icon of a large avatar; it does not set the font size of the initials.
     /// </summary>
-    public partial double TextFontSizeLG { get; set; }
+    public partial double AvatarIconSizeLG { get; set; }
 
     /// <summary>
     /// Width and height of the icon of a small avatar; it does not set the font size of the initials.
     /// </summary>
-    public partial double TextFontSizeSM { get; set; }
+    public partial double AvatarIconSizeSM { get; set; }
 
     /// <summary>
     /// Outline separating overlapping avatars in a group.

@@ -40,8 +40,8 @@ internal static partial class Program
         var group = new AvatarGroup
         {
             MaxDisplayCount           = maxDisplayCount,
-            FoldInfoAvatarForeground  = AvatarBrush("#f56a00"),
-            FoldInfoAvatarBackground  = AvatarBrush("#fde3cf")
+            OverflowForeground  = AvatarBrush("#f56a00"),
+            OverflowBackground  = AvatarBrush("#fde3cf")
         };
 
         group.Children.Add(new Avatar { Source = CreateAvatarFileSource() });
@@ -113,8 +113,8 @@ internal static partial class Program
         {
             MaxDisplayCount          = 2,
             SizeType                 = CustomizableSizeType.Large,
-            FoldInfoAvatarForeground = AvatarBrush("#f56a00"),
-            FoldInfoAvatarBackground = AvatarBrush("#fde3cf"),
+            OverflowForeground = AvatarBrush("#f56a00"),
+            OverflowBackground = AvatarBrush("#fde3cf"),
             Children =
             {
                 new Avatar { Source = CreateAvatarFileSource() },
@@ -128,9 +128,9 @@ internal static partial class Program
         {
             MaxDisplayCount             = 2,
             SizeType                    = CustomizableSizeType.Large,
-            FoldAvatarFlyoutTriggerType = FlyoutTriggerType.Click,
-            FoldInfoAvatarForeground    = AvatarBrush("#f56a00"),
-            FoldInfoAvatarBackground    = AvatarBrush("#fde3cf"),
+            OverflowTriggerType = FlyoutTriggerType.Click,
+            OverflowForeground    = AvatarBrush("#f56a00"),
+            OverflowBackground    = AvatarBrush("#fde3cf"),
             Children =
             {
                 new Avatar { Source = AvatarBitmapSource.Value },

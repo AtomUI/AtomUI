@@ -17,17 +17,18 @@ Token 按控件语义分类维护：
 
 | 分类 | 语义 | 代表 Token |
 | --- | --- | --- |
-| 尺寸与密度 | 控件高度、宽度、图标尺寸、内容最小尺寸。 | `ContainerSize`、`ContainerSizeLG`、`ContainerSizeSM`、`TextFontSize`、`TextFontSizeLG`、`TextFontSizeSM` |
+| 尺寸与密度 | 控件高度、宽度、图标尺寸、内容最小尺寸。 | `ContainerSize`、`ContainerSizeLG`、`ContainerSizeSM`、`AvatarIconSize`、`AvatarIconSizeLG`、`AvatarIconSizeSM` |
 | 间距与布局（AvatarGroup） | 折叠弹层中头像的间距和组内相邻头像的重叠宽度（antd Avatar `groupSpace` / `groupOverlapping`）。 | `AvatarGroup.GroupSpace`、`AvatarGroup.GroupOverlapping` |
-| 颜色与状态视觉 | 文本、背景、边框、hover、selected、active、disabled 视觉。 | `GroupBorderColor`、`AvatarBg`、`AvatarColor` |
+| 颜色与状态视觉 | 文本、图标、背景与组内边框。 | `GroupBorderColor`、`AvatarBg`、`AvatarColor` |
 | 结构与装饰 | 圆角、阴影、指示器、弹层和装饰线相关变量。 | 按源码 Token 语义维护 |
 
 未出现在上表中的 Token 仍按源码中的组件语义维护，不按代码顺序机械分类。
 
-`TextFontSize*` 是图标头像的图标尺寸，默认值与 antd 6.7 的 `iconFontSize*` 相同（antd 6.7 另有取 `fontSize` 的 `textFontSize*`
-作为文字字号）；AtomUI 的文字头像按容器缩放文字，不读取这组 Token。`GroupSpace` 与 `GroupOverlapping`
-是 AvatarGroup 的 Own Token（`Controls[AvatarGroup]`），由 AvatarGroup 的有效全局 Token（`UniformlyMarginXXS` / `UniformlyMarginXS`）派生；
-它们此前定义在 `AvatarToken` 上，但只有 Desktop 的 AvatarGroup 消费。
+`AvatarIconSize`、`AvatarIconSizeLG` 和 `AvatarIconSizeSM` 分别控制默认、大、小档图标边长。显式 `Size` 生效时图标边长为其一半。
+文字按自然宽度和 `Gap` 缩小，字号独立于图标。组的 `GroupSpace` 决定弹层内间距，`GroupOverlapping` 决定主行重叠量。
+
+AntDesign 和 Shadcn 取当前语言的控件高度、字体与间距。PrimeNG 的方形头像各档使用相同圆角，大档图标为 20 DIP，
+组内重叠为 10 DIP，浅深背景使用各预设的表面色。默认文字与图标按 `SolidLabel` 配对。显式同时指定前景和背景时保留两者。
 
 ## 3. 控件专项模型中的 Token 使用
 

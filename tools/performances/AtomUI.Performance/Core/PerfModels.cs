@@ -588,7 +588,7 @@ internal sealed record TreeStats(
                 {
                     skeletonLineCount++;
                 }
-                if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.Avatar"))
+                if (IsTypeOrDerived(type, "AtomUI.Controls.Avatar"))
                 {
                     avatarCount++;
                 }

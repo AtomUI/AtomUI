@@ -106,5 +106,80 @@
         <source>Type</source>
       </segment>
     </unit>
+    <unit id="DynamicTitle">
+      <segment>
+        <source>Dynamic group</source>
+      </segment>
+    </unit>
+    <unit id="DynamicDescription">
+      <segment>
+        <source>Add or remove members. Click the count to see everyone beyond the first three.</source>
+      </segment>
+    </unit>
+    <unit id="AddMember">
+      <segment>
+        <source>Add</source>
+      </segment>
+    </unit>
+    <unit id="RemoveMember">
+      <segment>
+        <source>Remove</source>
+      </segment>
+    </unit>
+    <unit id="PartsTitle">
+      <segment>
+        <source>Semantic styles</source>
+      </segment>
+    </unit>
+    <unit id="PartsDescription">
+      <segment>
+        <source>Style the frame, initials, icon and image separately. Click the count to inspect the popup.</source>
+      </segment>
+    </unit>
+    <unit id="AvatarRoot">
+      <segment>
+        <source>Avatar size and shape</source>
+      </segment>
+    </unit>
+    <unit id="Frame">
+      <segment>
+        <source>Background and outline</source>
+      </segment>
+    </unit>
+    <unit id="Icon">
+      <segment>
+        <source>Placeholder icon</source>
+      </segment>
+    </unit>
+    <unit id="Image">
+      <segment>
+        <source>Loaded image</source>
+      </segment>
+    </unit>
+    <unit id="Text">
+      <segment>
+        <source>Initials fitted to the available space</source>
+      </segment>
+    </unit>
+    <unit id="GroupRoot">
+      <segment>
+        <source>Overlapping avatars</source>
+      </segment>
+    </unit>
+    <unit id="Overflow">
+      <segment>
+        <source>Number of hidden members</source>
+      </segment>
+    </unit>
+    <unit id="PopupRoot">
+      <segment>
+        <source>Overflow popup surface</source>
+      </segment>
+    </unit>
+    <unit id="PopupList">
+      <segment>
+        <source>Row of hidden members</source>
+      </segment>
+    </unit>
   </file>
 </xliff>

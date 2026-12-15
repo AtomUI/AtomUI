@@ -1,14 +1,18 @@
 using System.Collections.Specialized;
+using System.Reactive.Disposables;
 using AtomUI.Controls;
 using AtomUI.Data;
-using AtomUI.Utils;
+using AtomUI.Generated.AtomUIDesktopControls;
+using AtomUI.Theme;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Metadata;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -19,46 +23,57 @@ using ControlList = Avalonia.Controls.Controls;
 /// When <see cref="MaxDisplayCount" /> hides avatars, a "+N" avatar at the end opens them in a flyout.
 /// The size, shape and motion settings of the group are passed down to every avatar in it.
 /// </summary>
-public class AvatarGroup : TemplatedControl, IMotionAwareControl
+// AvatarGroupOverflowStyle targets the count avatar inside the runtime flyout host.
+[SemanticPart("overflow", SelectorClass = "semantic-overflow", SelectorRoute = ">> .semantic-overflow",
+    ContractType = typeof(Avatar), Cardinality = SemanticPartCardinality.Optional, RuntimeCreated = true, Since = "6.3.5")]
+// AvatarGroupPopupRootStyle follows the flyout presenter through its logical anchor across the popup root.
+[SemanticPart("popup.root", SelectorClass = "semantic-popup-root", SelectorRoute = ">> .semantic-popup-root",
+    ContractType = typeof(FlyoutPresenter), Cardinality = SemanticPartCardinality.Optional,
+    CrossVisualRoot = true, RuntimeCreated = true, Since = "6.3.5")]
+// AvatarGroupPopupListStyle styles the row of hidden avatars when the overflow popup is open.
+[SemanticPart("popup.list", SelectorClass = "semantic-popup-list", SelectorRoute = ">> .semantic-popup-root >> .semantic-popup-list",
+    ContractType = typeof(StackPanel), Cardinality = SemanticPartCardinality.Optional,
+    CrossVisualRoot = true, RuntimeCreated = true, Since = "6.3.5")]
+public partial class AvatarGroup : TemplatedControl, IMotionAwareControl, ICustomizableSizeTypeAware
 {
     #region 公共属性定义
-    
+
     /// <summary>
-    /// Identifies the <see cref="FoldInfoAvatarBackground" /> property.
+    /// Identifies the <see cref="OverflowBackground" /> property.
     /// </summary>
-    public static readonly StyledProperty<IBrush?> FoldInfoAvatarBackgroundProperty = 
-        AvaloniaProperty.Register<AvatarGroup, IBrush?>(nameof (FoldInfoAvatarBackground));
-    
+    public static readonly StyledProperty<IBrush?> OverflowBackgroundProperty =
+        AvaloniaProperty.Register<AvatarGroup, IBrush?>(nameof(OverflowBackground));
+
     /// <summary>
-    /// Identifies the <see cref="FoldInfoAvatarForeground" /> property.
+    /// Identifies the <see cref="OverflowForeground" /> property.
     /// </summary>
-    public static readonly StyledProperty<IBrush?> FoldInfoAvatarForegroundProperty = 
-        AvaloniaProperty.Register<AvatarGroup, IBrush?>(nameof (FoldInfoAvatarForeground));
-    
+    public static readonly StyledProperty<IBrush?> OverflowForegroundProperty =
+        AvaloniaProperty.Register<AvatarGroup, IBrush?>(nameof(OverflowForeground));
+
     /// <summary>
-    /// Identifies the <see cref="FoldAvatarFlyoutTriggerType" /> property.
+    /// Identifies the <see cref="OverflowTriggerType" /> property.
     /// </summary>
-    public static readonly StyledProperty<FlyoutTriggerType> FoldAvatarFlyoutTriggerTypeProperty =
-        AvaloniaProperty.Register<AvatarGroup, FlyoutTriggerType>(nameof(FoldAvatarFlyoutTriggerType), FlyoutTriggerType.Hover);
-    
+    public static readonly StyledProperty<FlyoutTriggerType> OverflowTriggerTypeProperty =
+        AvaloniaProperty.Register<AvatarGroup, FlyoutTriggerType>(nameof(OverflowTriggerType), FlyoutTriggerType.Hover);
+
     /// <summary>
     /// Identifies the <see cref="MaxDisplayCount" /> property.
     /// </summary>
     public static readonly StyledProperty<int?> MaxDisplayCountProperty =
         AvaloniaProperty.Register<AvatarGroup, int?>(nameof(MaxDisplayCount));
-    
+
     /// <summary>
     /// Identifies the <see cref="SizeType" /> property.
     /// </summary>
     public static readonly StyledProperty<CustomizableSizeType> SizeTypeProperty =
         Avatar.SizeTypeProperty.AddOwner<AvatarGroup>();
-    
+
     /// <summary>
     /// Identifies the <see cref="Size" /> property.
     /// </summary>
     public static readonly StyledProperty<double> SizeProperty =
         Avatar.SizeProperty.AddOwner<AvatarGroup>();
-    
+
     /// <summary>
     /// Identifies the <see cref="Shape" /> property.
     /// </summary>
@@ -70,39 +85,44 @@ public class AvatarGroup : TemplatedControl, IMotionAwareControl
     /// </summary>
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AvatarGroup>();
-    
+
+    /// <summary>
+    /// Identifies the <see cref="IsPopupPinnedOpen" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsPopupPinnedOpenProperty =
+        FlyoutHost.IsPopupPinnedOpenProperty.AddOwner<AvatarGroup>();
+
     /// <summary>
     /// Background of the "+N" avatar that stands in for the avatars hidden by <see cref="MaxDisplayCount" />.
     /// The default theme sets it from a design token, which applies again when the value is cleared.
     /// <see langword="null" /> leaves the "+N" avatar without a background.
     /// </summary>
-    public IBrush? FoldInfoAvatarBackground
+    public IBrush? OverflowBackground
     {
-        get => GetValue(FoldInfoAvatarBackgroundProperty);
-        set => SetValue(FoldInfoAvatarBackgroundProperty, value);
+        get => GetValue(OverflowBackgroundProperty);
+        set => SetValue(OverflowBackgroundProperty, value);
     }
-    
+
     /// <summary>
     /// Foreground of the "+N" avatar that stands in for the avatars hidden by <see cref="MaxDisplayCount" />.
-    /// The default theme sets it from a design token, which applies again when the value is cleared.
-    /// <see langword="null" /> leaves the "+N" avatar without a foreground.
+    /// By default or when cleared, the avatar chooses a readable foreground for its fill.
     /// </summary>
-    public IBrush? FoldInfoAvatarForeground
+    public IBrush? OverflowForeground
     {
-        get => GetValue(FoldInfoAvatarForegroundProperty);
-        set => SetValue(FoldInfoAvatarForegroundProperty, value);
+        get => GetValue(OverflowForegroundProperty);
+        set => SetValue(OverflowForegroundProperty, value);
     }
-    
+
     /// <summary>
     /// Interaction that opens the flyout of folded avatars; <see cref="FlyoutTriggerType.Hover" /> by default.
     /// With <see cref="FlyoutTriggerType.Click" /> the "+N" avatar shows a hand cursor, otherwise an arrow.
     /// </summary>
-    public FlyoutTriggerType FoldAvatarFlyoutTriggerType
+    public FlyoutTriggerType OverflowTriggerType
     {
-        get => GetValue(FoldAvatarFlyoutTriggerTypeProperty);
-        set => SetValue(FoldAvatarFlyoutTriggerTypeProperty, value);
+        get => GetValue(OverflowTriggerTypeProperty);
+        set => SetValue(OverflowTriggerTypeProperty, value);
     }
-    
+
     /// <summary>
     /// Maximum number of avatars shown in the row.
     /// When the group holds more, the rest move into a flyout and a "+N" avatar closes the row.
@@ -113,20 +133,19 @@ public class AvatarGroup : TemplatedControl, IMotionAwareControl
         get => GetValue(MaxDisplayCountProperty);
         set => SetValue(MaxDisplayCountProperty, value);
     }
-    
+
     /// <summary>
-    /// Size preset of every avatar in the group, including the "+N" avatar: the value is bound to each avatar, so it
-    /// must be set on the group and not on an individual avatar.
+    /// Default preset for the row, the count and the popup. A local value on a child takes precedence.
     /// </summary>
     public CustomizableSizeType SizeType
     {
         get => GetValue(SizeTypeProperty);
         set => SetValue(SizeTypeProperty, value);
     }
-    
+
     /// <summary>
     /// Width and height, in DIPs, of every avatar in the group, including the "+N" avatar.
-    /// Each avatar uses them while its size type is <see cref="CustomizableSizeType.Custom" />.
+    /// A finite nonnegative value overrides the preset without changing the bound size type.
     /// <see cref="double.NaN" />, the default, leaves the size to <see cref="SizeType" />.
     /// </summary>
     public double Size
@@ -134,7 +153,7 @@ public class AvatarGroup : TemplatedControl, IMotionAwareControl
         get => GetValue(SizeProperty);
         set => SetValue(SizeProperty, value);
     }
-    
+
     /// <summary>
     /// Shape of every avatar in the group, including the "+N" avatar: the value is bound to each avatar.
     /// The default is a circle.
@@ -147,7 +166,7 @@ public class AvatarGroup : TemplatedControl, IMotionAwareControl
 
     /// <summary>
     /// Whether the group and every avatar in it take part in motion.
-    /// The value is bound to each avatar, so the avatars follow the group rather than their own theme.
+    /// Children inherit the group setting unless they supply their own local value.
     /// </summary>
     public bool IsMotionEnabled
     {
@@ -156,36 +175,43 @@ public class AvatarGroup : TemplatedControl, IMotionAwareControl
     }
 
     /// <summary>
+    /// Keeps the overflow flyout open while the group is attached and has hidden items. The default is false.
+    /// Clearing the flag permits normal dismissal. Removing the overflow or detaching always closes the flyout.
+    /// </summary>
+    public bool IsPopupPinnedOpen
+    {
+        get => GetValue(IsPopupPinnedOpenProperty);
+        set => SetCurrentValue(IsPopupPinnedOpenProperty, value);
+    }
+
+    /// <summary>
     /// The avatars to lay out, from left to right.
     /// Only items of type <see cref="Avatar" /> are sized and styled by the group.
-    /// Do not clear the collection: a reset action makes the group throw a <see cref="NotSupportedException" />.
     /// </summary>
-    [Content] public ControlList Children { get; } = new();
+    [Content]
+    public ControlList Children { get; } = new();
 
     #endregion
-    
+
     #region 内部属性定义
-    
+
     /// <summary>
-    /// The fold avatar fill the theme gives the group, projected onto <see cref="FoldInfoAvatarBackground" />; the fold
+    /// The fold avatar fill the theme gives the group, projected onto <see cref="OverflowBackground" />; the fold
     /// avatar fits its text only to a fill the application supplies.
     /// </summary>
-    internal static readonly StyledProperty<IBrush?> ThemeFoldInfoAvatarBackgroundProperty =
-        AvaloniaProperty.Register<AvatarGroup, IBrush?>(nameof(ThemeFoldInfoAvatarBackground));
+    internal static readonly StyledProperty<IBrush?> ThemeOverflowBackgroundProperty =
+        AvaloniaProperty.Register<AvatarGroup, IBrush?>(nameof(ThemeOverflowBackground));
 
-    internal static readonly StyledProperty<double> GroupSpaceProperty = 
-        AvaloniaProperty.Register<AvatarGroup, double>(nameof (GroupSpace));
-    
-    internal static readonly StyledProperty<double> GroupOverlappingProperty = 
-        AvaloniaProperty.Register<AvatarGroup, double>(nameof (GroupOverlapping));
+    internal static readonly StyledProperty<double> GroupSpaceProperty =
+        AvaloniaProperty.Register<AvatarGroup, double>(nameof(GroupSpace));
 
-    internal static readonly StyledProperty<bool> IsPopupPinnedOpenProperty =
-        FlyoutHost.IsPopupPinnedOpenProperty.AddOwner<AvatarGroup>();
-    
-    internal IBrush? ThemeFoldInfoAvatarBackground
+    internal static readonly StyledProperty<double> GroupOverlappingProperty =
+        AvaloniaProperty.Register<AvatarGroup, double>(nameof(GroupOverlapping));
+
+    internal IBrush? ThemeOverflowBackground
     {
-        get => GetValue(ThemeFoldInfoAvatarBackgroundProperty);
-        set => SetValue(ThemeFoldInfoAvatarBackgroundProperty, value);
+        get => GetValue(ThemeOverflowBackgroundProperty);
+        set => SetValue(ThemeOverflowBackgroundProperty, value);
     }
 
     internal double GroupSpace
@@ -193,338 +219,349 @@ public class AvatarGroup : TemplatedControl, IMotionAwareControl
         get => GetValue(GroupSpaceProperty);
         set => SetValue(GroupSpaceProperty, value);
     }
-    
+
     internal double GroupOverlapping
     {
         get => GetValue(GroupOverlappingProperty);
         set => SetValue(GroupOverlappingProperty, value);
     }
 
-    internal bool IsPopupPinnedOpen
-    {
-        get => GetValue(IsPopupPinnedOpenProperty);
-        set => SetCurrentValue(IsPopupPinnedOpenProperty, value);
-    }
     #endregion
-    
-    private Avatar? _foldCountAvatar;
+
+    private static readonly Cursor HandCursor = new(StandardCursorType.Hand);
+    private readonly Dictionary<Avatar, CompositeDisposable> _bindings = new(ReferenceEqualityComparer.Instance);
+    private Avatar? _overflowAvatar;
     private FlyoutHost? _foldCountFlyout;
-    private StackPanel? _foldCountStackPanel;
-    private IDisposable? _foldCountFlyoutPinBinding;
-    private IDisposable? _motionBinding;
+    private StackPanel? _overflowPanel;
+    private CompositeDisposable? _overflowBindings;
+    private IDisposable? _overflowForegroundBinding;
 
     static AvatarGroup()
     {
-        AffectsMeasure<AvatarGroup>(GroupOverlappingProperty, GroupSpaceProperty);
+        AffectsMeasure<AvatarGroup>(GroupOverlappingProperty);
     }
-    
+
+    /// <summary>
+    /// Creates an empty group. The group owns the collection for its entire lifetime.
+    /// </summary>
     public AvatarGroup()
     {
         Children.CollectionChanged += ChildrenChanged;
     }
 
     /// <summary>
-    /// Called when <see cref="Children" /> changes: rebuilds the shown avatars and requests a new measure.
-    /// A reset action throws a <see cref="NotSupportedException" />. Call the base method from an override to keep
-    /// the row in sync.
+    /// Updates the affected portion of the row and popup. Overrides must call the base implementation.
     /// </summary>
     protected virtual void ChildrenChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        if (e.Action == NotifyCollectionChangedAction.Reset)
+        if (!this.IsAttachedToVisualTree())
         {
-            throw new NotSupportedException();
+            return;
         }
 
-        RebuildChildrenPresentation();
-        InvalidateMeasureOnChildrenChanged();
+        if (e.Action == NotifyCollectionChangedAction.Reset)
+        {
+            ClearPresentation();
+        }
+        else if (e.Action is NotifyCollectionChangedAction.Remove or NotifyCollectionChangedAction.Replace)
+        {
+            foreach (Control child in e.OldItems!)
+            {
+                RemoveChild(child);
+                if (child is Avatar avatar && _bindings.Remove(avatar, out var bindings))
+                {
+                    bindings.Dispose();
+                }
+            }
+        }
+
+        // MoveRange may report the destination before removing the range. The collection itself
+        // is authoritative for the final order, even when a move crosses the overflow boundary.
+        var first = e.Action switch
+        {
+            NotifyCollectionChangedAction.Add => e.NewStartingIndex,
+            NotifyCollectionChangedAction.Remove => e.OldStartingIndex,
+            NotifyCollectionChangedAction.Replace => e.NewStartingIndex,
+            _ => 0
+        };
+        UpdatePresentation(first);
     }
 
     /// <summary>
-    /// Called when the group is attached to a visual tree. Binds the group's motion style and rebuilds the shown
-    /// avatars so that they receive the group's values. Call the base method from an override.
+    /// Projects the current children on attachment. Overrides must call the base implementation.
     /// </summary>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        _motionBinding?.Dispose();
-        _motionBinding = this.ConfigureMotionBindingStyle();
-        RebuildChildrenPresentation();
+        UpdatePresentation(0);
     }
 
     /// <summary>
-    /// Called when the group is detached from a visual tree. Disposes the motion style binding and releases the
-    /// flyout with the hidden avatars. Call the base method from an override.
+    /// Closes the popup and releases group projections. Overrides must call the base implementation.
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        ClearPresentation();
         base.OnDetachedFromVisualTree(e);
-        _motionBinding?.Dispose();
-        _motionBinding = null;
-        ReleaseFoldInfo();
     }
 
     /// <summary>
-    /// Invalidates the measure of the group. It is called from <see cref="ChildrenChanged" /> and when
-    /// <see cref="MaxDisplayCount" /> changes, each time after the shown avatars were rebuilt. Call the base method
-    /// from an override so that the group is measured again.
-    /// </summary>
-    private protected virtual void InvalidateMeasureOnChildrenChanged()
-    {
-        InvalidateMeasure();
-    }
-
-    /// <summary>
-    /// Measures to the largest avatar, then widens the result for all shown avatars with the overlaps subtracted.
-    /// Every avatar is assumed to have the same size; an empty group measures zero wide.
+    /// Measures visible children at their individual widths. Overrides must preserve the row overlap.
     /// </summary>
     protected override Size MeasureOverride(Size availableSize)
     {
-        var size = base.MeasureOverride(availableSize);
-        // In theory all children have the same size, so the measured width stands for every one of them.
-        var count      = LogicalChildren.Count;
-        if (count == 0)
+        var width = 0d;
+        var height = 0d;
+        var previous = 0d;
+        foreach (Control child in VisualChildren)
         {
-            return size.WithWidth(0);
+            if (!child.IsVisible)
+            {
+                continue;
+            }
+            child.Measure(availableSize);
+            var size = child.DesiredSize;
+            width += size.Width - Overlap(previous, size.Width);
+            height = Math.Max(height, size.Height);
+            previous = size.Width;
         }
-        var totalWidth = count * size.Width - (count - 1) * GroupOverlapping;
-        return size.WithWidth(totalWidth);
+        return new Size(width, height);
     }
 
     /// <summary>
-    /// Arranges the shown avatars in one row from left to right, each one shifted left by the group's overlapping
-    /// width so that it covers the previous one.
+    /// Arranges in collection order. Overrides must use the same overlap as measurement.
     /// </summary>
     protected override Size ArrangeOverride(Size finalSize)
     {
-        var offsetX = 0.0;
-        for (var i = 0; i < LogicalChildren.Count; i++)
+        var right = 0d;
+        var previous = 0d;
+        foreach (Control child in VisualChildren)
         {
-            var child = LogicalChildren[i];
-            if (child is Control avatar)
+            if (!child.IsVisible)
             {
-                var childSize = avatar.DesiredSize;
-                avatar.Arrange(new Rect(offsetX, 0, childSize.Width, childSize.Height));
-                offsetX += childSize.Width - GroupOverlapping;
+                continue;
             }
+            var size = child.DesiredSize;
+            var left = right - Overlap(previous, size.Width);
+            child.Arrange(new Rect(left, 0, size.Width, size.Height));
+            right = left + size.Width;
+            previous = size.Width;
         }
         return finalSize;
     }
 
     /// <summary>
-    /// Called when a property of the group changes. Updates the cursor of the "+N" avatar when
-    /// <see cref="FoldAvatarFlyoutTriggerType" /> changes, and rebuilds the shown avatars when
-    /// <see cref="MaxDisplayCount" /> changes. Call the base method from an override.
+    /// Updates the overflow boundary and trigger. Overrides must call the base implementation.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == FoldInfoAvatarForegroundProperty)
+        if (change.Property == MaxDisplayCountProperty && this.IsAttachedToVisualTree())
         {
-            SyncFoldInfoAvatarForeground();
+            UpdatePresentation(0);
         }
-        if (change.Property == FoldAvatarFlyoutTriggerTypeProperty)
+        else if (change.Property == OverflowForegroundProperty)
         {
-            ConfigureFoldAvatarCursor();
+            UpdateOverflowForeground();
         }
-        else if (change.Property == MaxDisplayCountProperty)
+        else if (change.Property == OverflowTriggerTypeProperty)
         {
-            RebuildChildrenPresentation();
-            InvalidateMeasureOnChildrenChanged();
+            UpdateOverflowInput();
         }
     }
 
-    private void RebuildChildrenPresentation()
-    {
-        ClearPresentedChildren();
-        ConfigureChildren();
-        UpdateChildrenZIndex();
+    private double Overlap(double previous, double current) =>
+        Math.Clamp(GroupOverlapping, 0, Math.Min(previous, current));
 
-        var visibleCount = GetVisibleChildrenCount();
-        for (var i = 0; i < visibleCount; ++i)
+    private void UpdatePresentation(int first)
+    {
+        var count = Children.Count;
+        var visible = Math.Clamp(MaxDisplayCount ?? count, 0, count);
+        if (visible < count)
         {
-            LogicalChildren.Add(Children[i]);
-            VisualChildren.Add(Children[i]);
+            EnsureOverflow();
+            _overflowAvatar!.Text = $"+{count - visible}";
         }
 
-        ConfigureFoldInfo(visibleCount);
-    }
-
-    private void ClearPresentedChildren()
-    {
-        _foldCountStackPanel?.Children.Clear();
-        LogicalChildren.Clear();
-        VisualChildren.Clear();
-    }
-
-    private void ConfigureChildren()
-    {
-        foreach (var child in Children)
+        for (var i = first; i < count; ++i)
         {
-            if (child is Avatar avatar)
+            var child = Children[i];
+            if (child is Avatar avatar && !_bindings.ContainsKey(avatar))
             {
-                ConfigureAvatar(avatar);
+                _bindings.Add(avatar, BindAvatar(avatar));
+            }
+            if (i < visible)
+            {
+                PlaceInRow(child, i);
+            }
+            else
+            {
+                PlaceInPopup(child, i - visible);
             }
         }
-    }
 
-    private void UpdateChildrenZIndex()
-    {
-        for (var i = 0; i < Children.Count; i++)
+        if (visible == count)
         {
-            Children[i].ZIndex = i + 1;
+            ReleaseOverflow();
         }
+        InvalidateMeasure();
     }
 
-    private int GetVisibleChildrenCount()
+    private void PlaceInRow(Control child, int index)
     {
-        if (!MaxDisplayCount.HasValue || Children.Count <= MaxDisplayCount.Value)
-        {
-            return Children.Count;
-        }
-
-        return Math.Max(0, MaxDisplayCount.Value);
-    }
-
-    private void ConfigureFoldInfo(int visibleCount)
-    {
-        if (!ShouldFold(visibleCount))
-        {
-            ReleaseFoldInfo();
-            return;
-        }
-
-        var foldCountFlyout = GetFoldCountFlyout();
-        var foldCountAvatar = GetFoldCountAvatar();
-        foldCountAvatar.Text = $"+{Children.Count - visibleCount}";
-        LogicalChildren.Add(foldCountFlyout);
-        VisualChildren.Add(foldCountFlyout);
-
-        for (var i = visibleCount; i < Children.Count; ++i)
-        {
-            _foldCountStackPanel!.Children.Add(Children[i]);
-        }
-    }
-
-    private bool ShouldFold(int visibleCount)
-    {
-        return MaxDisplayCount.HasValue && Children.Count > visibleCount;
-    }
-
-    private void BindAvatarProperties(Avatar avatar)
-    {
-        avatar[!BorderThicknessProperty] = this[!BorderThicknessProperty];
-        avatar[!ShapeProperty]           = this[!ShapeProperty];
-        avatar[!SizeProperty]            = this[!SizeProperty];
-        avatar[!SizeTypeProperty]        = this[!SizeTypeProperty];
-    }
-
-    private void ConfigureAvatar(Avatar avatar)
-    {
-        BindAvatarProperties(avatar);
-        avatar[!IsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
-    }
-
-    private Avatar GetFoldCountAvatar()
-    {
-        if (_foldCountAvatar == null)
-        {
-            _foldCountAvatar = new Avatar();
-
-            BindAvatarProperties(_foldCountAvatar);
-            // The theme fold fill is the avatar's theme fill, so an application FoldInfoAvatarBackground gets a fitted
-            // label from the avatar's own rule; a FoldInfoAvatarForeground the application sets is drawn as given.
-            _foldCountAvatar[!AbstractAvatar.ThemeBackgroundProperty] = this[!ThemeFoldInfoAvatarBackgroundProperty];
-            _foldCountAvatar[!BackgroundProperty] = this[!FoldInfoAvatarBackgroundProperty];
-            SyncFoldInfoAvatarForeground();
-        }
-
-        return _foldCountAvatar;
-    }
-
-    // The fold avatar keeps its theme foreground until the application gives the group one.
-    private void SyncFoldInfoAvatarForeground()
-    {
-        if (_foldCountAvatar is null)
+        if (index < VisualChildren.Count && ReferenceEquals(VisualChildren[index], child))
         {
             return;
         }
-        if (FoldInfoAvatarForeground is not null)
+        if (ReferenceEquals(child.GetVisualParent(), this))
         {
-            _foldCountAvatar[!ForegroundProperty] = this[!FoldInfoAvatarForegroundProperty];
+            var old = VisualChildren.IndexOf(child);
+            LogicalChildren.Move(old, index);
+            VisualChildren.Move(old, index);
+            return;
+        }
+        _overflowPanel?.Children.Remove(child);
+        LogicalChildren.Insert(index, child);
+        VisualChildren.Insert(index, child);
+    }
+
+    private void PlaceInPopup(Control child, int index)
+    {
+        var items = _overflowPanel!.Children;
+        if (index < items.Count && ReferenceEquals(items[index], child))
+        {
+            return;
+        }
+        if (ReferenceEquals(child.GetVisualParent(), _overflowPanel))
+        {
+            items.Move(items.IndexOf(child), index);
+            return;
+        }
+        if (ReferenceEquals(child.GetVisualParent(), this))
+        {
+            RemoveChild(child);
+        }
+        items.Insert(index, child);
+    }
+
+    private void RemoveChild(Control child)
+    {
+        if (ReferenceEquals(child.GetVisualParent(), this))
+        {
+            VisualChildren.Remove(child);
+            LogicalChildren.Remove(child);
         }
         else
         {
-            _foldCountAvatar.ClearValue(ForegroundProperty);
+            _overflowPanel?.Children.Remove(child);
         }
     }
 
-    private FlyoutHost GetFoldCountFlyout()
+    private CompositeDisposable BindAvatar(Avatar avatar)
     {
-        if (_foldCountFlyout == null)
-        {
-            var foldCountAvatar = GetFoldCountAvatar();
-            _foldCountStackPanel             = new StackPanel();
-            _foldCountStackPanel.Orientation = Orientation.Horizontal;
-
-            _foldCountFlyout                       = new FlyoutHost();
-            _foldCountFlyout.ZIndex                = Int32.MaxValue;
-            _foldCountFlyout.Content               = foldCountAvatar;
-            _foldCountFlyout.IsOverlayPopupEnabled = true;
-
-            // The overflow host and its content are created on demand outside the template.
-            // Both follow the group for as long as the overflow controls are retained.
-            _foldCountStackPanel[!StackPanel.SpacingProperty] = this[!GroupSpaceProperty];
-            _foldCountFlyout[!FlyoutHost.TriggerTypeProperty] = this[!FoldAvatarFlyoutTriggerTypeProperty];
-
-            _foldCountFlyout.Flyout = new Flyout
-            {
-                Content = _foldCountStackPanel
-            };
-            _foldCountFlyoutPinBinding = BindUtils.RelayBind(
-                this,
-                IsPopupPinnedOpenProperty,
-                _foldCountFlyout,
-                FlyoutHost.IsPopupPinnedOpenProperty);
-            ConfigureFoldAvatarCursor();
-        }
-
-        return _foldCountFlyout;
+        // Children are supplied at runtime and move between two logical parents outside the template.
+        // Each projection ends on removal or detach, leaving local values and bindings intact.
+        return new CompositeDisposable(
+            avatar.Bind(BorderThicknessProperty, this.GetObservable(BorderThicknessProperty), BindingPriority.Template),
+            avatar.Bind(ShapeProperty, this.GetObservable(ShapeProperty), BindingPriority.Template),
+            avatar.Bind(SizeProperty, this.GetObservable(SizeProperty), BindingPriority.Template),
+            avatar.Bind(SizeTypeProperty, this.GetObservable(SizeTypeProperty), BindingPriority.Template),
+            avatar.Bind(IsMotionEnabledProperty, this.GetObservable(IsMotionEnabledProperty), BindingPriority.Template));
     }
 
-    private void ReleaseFoldInfo()
+    private void EnsureOverflow()
     {
-        _foldCountStackPanel?.Children.Clear();
-        if (_foldCountFlyout is { } foldCountFlyout)
-        {
-            _foldCountFlyoutPinBinding?.Dispose();
-            _foldCountFlyoutPinBinding = null;
-            foldCountFlyout.SetCurrentValue(FlyoutHost.IsPopupPinnedOpenProperty, false);
-            foldCountFlyout.Flyout?.CloseForLifecycle();
-            LogicalChildren.Remove(foldCountFlyout);
-            VisualChildren.Remove(foldCountFlyout);
-            foldCountFlyout.Flyout  = null;
-            foldCountFlyout.Content = null;
-        }
-
-        _foldCountAvatar     = null;
-        _foldCountFlyout     = null;
-        _foldCountStackPanel = null;
-    }
-
-    private void ConfigureFoldAvatarCursor()
-    {
-        if (_foldCountAvatar == null)
+        if (_foldCountFlyout is not null)
         {
             return;
         }
+        var avatar = new Avatar();
+        avatar.Classes.Add(AvatarGroupSemanticParts.OverflowClass);
+        var panel = new StackPanel { Orientation = Orientation.Horizontal };
+        panel.Classes.Add(AvatarGroupSemanticParts.PopupListClass);
+        var host = new FlyoutHost
+        {
+            Content = avatar,
+            Flyout = new Flyout { Content = panel },
+            IsOverlayPopupEnabled = true,
+            ZIndex = int.MaxValue
+        };
+        _overflowAvatar = avatar;
+        _overflowPanel = panel;
+        _foldCountFlyout = host;
 
-        if (FoldAvatarFlyoutTriggerType == FlyoutTriggerType.Click)
+        // These controls exist only while the group overflows. A ControlTheme selector cannot
+        // project the group onto its runtime content and the flyout's separate visual root.
+        _overflowBindings = BindAvatar(avatar);
+        _overflowBindings.Add(avatar.Bind(AbstractAvatar.ThemeBackgroundProperty,
+            this.GetObservable(ThemeOverflowBackgroundProperty), BindingPriority.StyleTrigger));
+        _overflowBindings.Add(avatar.Bind(BackgroundProperty,
+            this.GetObservable(OverflowBackgroundProperty), BindingPriority.Template));
+        _overflowBindings.Add(panel.Bind(StackPanel.SpacingProperty,
+            this.GetObservable(GroupSpaceProperty), BindingPriority.Template));
+        _overflowBindings.Add(host.Bind(FlyoutHost.TriggerTypeProperty,
+            this.GetObservable(OverflowTriggerTypeProperty), BindingPriority.Template));
+        _overflowBindings.Add(host.Bind(IsMotionEnabledProperty,
+            this.GetObservable(IsMotionEnabledProperty), BindingPriority.Template));
+        _overflowBindings.Add(BindUtils.RelayBind(this, IsPopupPinnedOpenProperty, host, FlyoutHost.IsPopupPinnedOpenProperty));
+        UpdateOverflowForeground();
+        UpdateOverflowInput();
+        LogicalChildren.Add(host);
+        VisualChildren.Add(host);
+    }
+
+    private void UpdateOverflowForeground()
+    {
+        _overflowForegroundBinding?.Dispose();
+        _overflowForegroundBinding = null;
+        if (_overflowAvatar is { } avatar && OverflowForeground is not null)
         {
-            _foldCountAvatar.Cursor = new Cursor(StandardCursorType.Hand);
+            // The count avatar is created outside the template. Removing the projection restores
+            // the avatar theme's contrast-aware foreground for the current background.
+            _overflowForegroundBinding = avatar.SetValue(ForegroundProperty, OverflowForeground, BindingPriority.Template);
         }
-        else
+    }
+
+    private void UpdateOverflowInput()
+    {
+        if (_overflowAvatar is { } avatar)
         {
-            _foldCountAvatar.Cursor = new Cursor(StandardCursorType.Arrow);
+            avatar.Focusable = OverflowTriggerType is FlyoutTriggerType.Click or FlyoutTriggerType.Focus;
+            avatar.Cursor = OverflowTriggerType == FlyoutTriggerType.Click ? HandCursor : Cursor.Default;
         }
+    }
+
+    private void ReleaseOverflow()
+    {
+        if (_foldCountFlyout is not { } host)
+        {
+            return;
+        }
+        _overflowBindings?.Dispose();
+        _overflowBindings = null;
+        _overflowForegroundBinding?.Dispose();
+        _overflowForegroundBinding = null;
+        host.SetCurrentValue(FlyoutHost.IsPopupPinnedOpenProperty, false);
+        host.Flyout?.CloseForLifecycle();
+        _overflowPanel!.Children.Clear();
+        VisualChildren.Remove(host);
+        LogicalChildren.Remove(host);
+        host.Flyout = null;
+        host.Content = null;
+        _foldCountFlyout = null;
+        _overflowAvatar = null;
+        _overflowPanel = null;
+    }
+
+    private void ClearPresentation()
+    {
+        ReleaseOverflow();
+        VisualChildren.Clear();
+        LogicalChildren.Clear();
+        foreach (var bindings in _bindings.Values)
+        {
+            bindings.Dispose();
+        }
+        _bindings.Clear();
     }
 }

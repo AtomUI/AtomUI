@@ -7,12 +7,17 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel Name="RootLayout">
-                    <atom:PixelAlignedBorder Name="Frame"
+                    <atom:PixelAlignedBorder Name="Frame" Classes.semantic-frame="True"
                                              Background="{TemplateBinding Background}"
                                              CornerRadius="{TemplateBinding CornerRadius}"
                                              BorderThickness="{TemplateBinding BorderThickness}"
-                                             BorderBrush="{TemplateBinding BorderBrush}" />
-                    <atom:IconPresenter Name="IconPresenter"
+                                             BorderBrush="{TemplateBinding BorderBrush}">
+                        <Image Name="ImagePresenter" Classes.semantic-image="True"
+                               IsVisible="False"
+                               Stretch="{TemplateBinding Stretch}"
+                               Source="{TemplateBinding LoadedImage}" />
+                    </atom:PixelAlignedBorder>
+                    <atom:IconPresenter Name="IconPresenter" Classes.semantic-icon="True"
                                         Width="{TemplateBinding EffectiveIconSize}"
                                         Height="{TemplateBinding EffectiveIconSize}"
                                         Icon="{TemplateBinding Icon}"
@@ -20,31 +25,16 @@
                                         IsVisible="False"
                                         HorizontalAlignment="Center"
                                         VerticalAlignment="Center" />
-                    <Border Width="{TemplateBinding Width}"
-                            Height="{TemplateBinding Height}"
-                            CornerRadius="{TemplateBinding CornerRadius}"
-                            ClipToBounds="True"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center">
-                        <Image Name="ImagePresenter"
-                               Width="{TemplateBinding Width}"
-                               Height="{TemplateBinding Height}"
-                               IsVisible="False"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               Stretch="{TemplateBinding Stretch}"
-                               Source="{TemplateBinding LoadedImage}" />
-                    </Border>
-                    <Border Padding="{TemplateBinding TextPadding}">
-                        <Viewbox Stretch="Uniform"
-                                 StretchDirection="DownOnly">
-                            <TextBlock Name="PART_TextPresenter"
-                                       Text="{TemplateBinding Text}"
-                                       IsVisible="False"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center" />
-                        </Viewbox>
-                    </Border>
+                    <Viewbox Margin="{TemplateBinding TextPadding}"
+                             Stretch="Uniform"
+                             StretchDirection="DownOnly">
+                        <TextBlock Name="PART_TextPresenter"
+                                   Classes.semantic-text="True"
+                                   Text="{TemplateBinding Text}"
+                                   IsVisible="False"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Viewbox>
                 </Panel>
             </ControlTemplate>
         </Setter>
@@ -73,42 +63,42 @@
 
         <Style Selector="^[ContentType=Image]">
             <Setter Property="ThemeBackground" Value="Transparent" />
+            <Style Selector="^ /template/ atom|PixelAlignedBorder#Frame">
+                <Setter Property="IsClipContentToCornerRadius" Value="True" />
+            </Style>
             <Style Selector="^ /template/ Image#ImagePresenter">
                 <Setter Property="IsVisible" Value="True" />
             </Style>
         </Style>
 
-        <Style Selector="^[SizeType=Large]">
-            <Setter Property="Width" Value="{atom:AvatarTokenResource ContainerSizeLG}" />
-            <Setter Property="Height" Value="{atom:AvatarTokenResource ContainerSizeLG}" />
-            <Setter Property="EffectiveIconSize" Value="{atom:AvatarTokenResource TextFontSizeLG}" />
-        </Style>
+        <Setter Property="Width" Value="{atom:AvatarTokenResource ContainerSize}" />
+        <Setter Property="Height" Value="{atom:AvatarTokenResource ContainerSize}" />
+        <Setter Property="EffectiveIconSize" Value="{atom:AvatarTokenResource AvatarIconSize}" />
+        <Setter Property="CornerRadius" Value="{atom:AvatarTokenResource BorderRadius}" />
 
-        <Style Selector="^[SizeType=Middle]">
-            <Setter Property="Width" Value="{atom:AvatarTokenResource ContainerSize}" />
-            <Setter Property="Height" Value="{atom:AvatarTokenResource ContainerSize}" />
-            <Setter Property="EffectiveIconSize" Value="{atom:AvatarTokenResource TextFontSize}" />
+        <Style Selector="^[IsCustomSize=True]">
+            <Setter Property="Width" Value="{CompiledBinding $self.Size}" />
+            <Setter Property="Height" Value="{CompiledBinding $self.Size}" />
+            <Setter Property="EffectiveIconSize"
+                    Value="{CompiledBinding $self.Size, Converter={x:Static atom:AvatarThemeBindings.HalfSize}}" />
         </Style>
-
-        <Style Selector="^[SizeType=Small]">
-            <Setter Property="Width" Value="{atom:AvatarTokenResource ContainerSizeSM}" />
-            <Setter Property="Height" Value="{atom:AvatarTokenResource ContainerSizeSM}" />
-            <Setter Property="EffectiveIconSize" Value="{atom:AvatarTokenResource TextFontSizeSM}" />
-        </Style>
-
-        <Style Selector="^[Shape=Square]">
+        <Style Selector="^[IsCustomSize=False]">
             <Style Selector="^[SizeType=Large]">
+                <Setter Property="Width" Value="{atom:AvatarTokenResource ContainerSizeLG}" />
+                <Setter Property="Height" Value="{atom:AvatarTokenResource ContainerSizeLG}" />
+                <Setter Property="EffectiveIconSize" Value="{atom:AvatarTokenResource AvatarIconSizeLG}" />
                 <Setter Property="CornerRadius" Value="{atom:AvatarTokenResource BorderRadiusLG}" />
             </Style>
-            <Style Selector="^[SizeType=Middle]">
-                <Setter Property="CornerRadius" Value="{atom:AvatarTokenResource BorderRadius}" />
-            </Style>
             <Style Selector="^[SizeType=Small]">
+                <Setter Property="Width" Value="{atom:AvatarTokenResource ContainerSizeSM}" />
+                <Setter Property="Height" Value="{atom:AvatarTokenResource ContainerSizeSM}" />
+                <Setter Property="EffectiveIconSize" Value="{atom:AvatarTokenResource AvatarIconSizeSM}" />
                 <Setter Property="CornerRadius" Value="{atom:AvatarTokenResource BorderRadiusSM}" />
             </Style>
-            <Style Selector="^[SizeType=Custom]">
-                <Setter Property="CornerRadius" Value="{atom:AvatarTokenResource BorderRadius}" />
-            </Style>
+        </Style>
+        <Style Selector="^[Shape=Circle]">
+            <Setter Property="CornerRadius"
+                    Value="{CompiledBinding $self.Width, Converter={x:Static atom:AvatarThemeBindings.CircleRadius}}" />
         </Style>
     </ControlTheme>
 </ResourceDictionary>

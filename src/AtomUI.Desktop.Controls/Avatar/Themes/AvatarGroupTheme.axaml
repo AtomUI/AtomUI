@@ -6,11 +6,12 @@
     <ControlTheme x:Key="{x:Type atom:AvatarGroup}" TargetType="atom:AvatarGroup">
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="IsMotionEnabled" Value="{atom:AvatarGroupTokenResource EnableMotion}" />
         <Setter Property="GroupSpace" Value="{atom:AvatarGroupTokenResource GroupSpace}" />
         <Setter Property="GroupOverlapping" Value="{atom:AvatarGroupTokenResource GroupOverlapping}" />
         <!-- The fold avatar takes the avatar's theme foreground; the theme fold fill is published apart and projected. -->
-        <Setter Property="ThemeFoldInfoAvatarBackground" Value="{atom:AvatarTokenResource AvatarBg}" />
-        <Setter Property="FoldInfoAvatarBackground" Value="{CompiledBinding $self.ThemeFoldInfoAvatarBackground}" />
+        <Setter Property="ThemeOverflowBackground" Value="{atom:AvatarTokenResource AvatarBg}" />
+        <Setter Property="OverflowBackground" Value="{CompiledBinding $self.ThemeOverflowBackground}" />
         <Setter Property="BorderThickness" Value="{atom:AvatarGroupTokenResource BorderThickness}" />
     </ControlTheme>
 </ResourceDictionary>

@@ -18,9 +18,9 @@ AXAML selector 仍以源码为准；本文只记录跨文件协作和维护时�
 src/AtomUI.Controls/Avatar/
 ├── AbstractAvatar.cs
 ├── Avatar.cs
-├── AvatarPseudoClass.cs
 ├── AvatarShape.cs
 ├── AvatarToken.cs
+├── Themes/AvatarThemeBindings.cs
 └── Themes/AvatarTheme.axaml
 ```
 
@@ -29,7 +29,7 @@ src/AtomUI.Controls/Avatar/
 ```text
 src/AtomUI.Desktop.Controls/Avatar/
 ├── AvatarGroup.cs
-├── AvatarGroupFoldInfo.cs
+├── AvatarGroupToken.cs
 └── Themes/AvatarGroupTheme.axaml
 ```
 
@@ -44,6 +44,8 @@ src/AtomUI.Desktop.Controls/Avatar/
 - `AvatarGroup`：子 Avatar 排列、重叠宽度、折叠计数和 Flyout 生命周期。
 
 ## 4. 状态与数据流
+
+仅已挂载且设置了主来源的头像持有控制器。清空来源或卸载时取消请求，释放图片租约和窗口缩放订阅。纯图标和纯文字不参与解码尺寸计算。
 
 ```text
 Source / FallbackSource / RequestOptions / Bounds / render scaling
@@ -74,12 +76,10 @@ Bounds 产生新的尺寸 bucket 时才需要新请求。属性快照和状态�
 Avatar
   -> Panel#RootLayout
      -> PixelAlignedBorder#Frame (internal-observable)
-     -> IconPresenter#IconPresenter (internal-observable)
-     -> Border
         -> Image#ImagePresenter (internal-observable)
-     -> Border
-        -> Viewbox (internal-observable)
-           -> TextBlock#PART_TextPresenter (template-stable)
+     -> IconPresenter#IconPresenter (internal-observable)
+     -> Viewbox (internal-observable)
+        -> TextBlock#PART_TextPresenter (template-stable)
 
 AvatarGroup
   -> child Avatar collection (public)
@@ -127,10 +127,10 @@ AvatarGroup
 | --- | --- |
 | controller attach 与 loader waiter | visual detach 时 controller detach/cancel |
 | 当前 `ImageLoadResult` lease | Source 清空、替换终态、detach 或 dispose |
-| AvatarGroup motion binding | group detach 时 dispose |
-| AvatarGroup fold Flyout/临时视觉 | rebuild、detach 或 owner 释放时清理 |
+| 每个头像的组级属性投影 | 移除、替换、重置或组卸载时释放 |
+| AvatarGroup fold Flyout/临时视觉 | 取消折叠、重置或卸载时清理 |
 
-Reattach 时 controller 使用当前 Source 和当前尺寸重新请求。文字布局不订阅 template part 事件；模板重套用后由 Border、Viewbox
+Reattach 时 controller 使用当前 Source 和当前尺寸重新请求。文字布局不订阅 template part 事件。模板重套用后由 Viewbox
 和 TextBlock 的标准 measure/arrange 流程重新建立可用宽度、自然尺寸与缩放关系。AvatarGroup 只管理组合视觉，不取消或复用子
 Avatar 的图片请求。
 
@@ -145,15 +145,24 @@ generation 和 attach 状态，再提交结果。成功时先保存 lease、状�
 `AvatarTheme.axaml` 通过 internal `ContentType` 选择 Image、Text 或 Icon presenter。唯一稳定 template part 是
 `PART_TextPresenter: Avalonia.Controls.TextBlock`。
 
-`AbstractAvatar` 只把 `Gap` 投影为模板内部的水平 Text padding。Border 用该 padding 定义文字可用区域，Viewbox 以
+`AbstractAvatar` 只把 `Gap` 投影为模板内部的水平留白。Viewbox 通过 Margin 限定文字可用区域，再 以
 `PART_TextPresenter` 的自然排版尺寸为输入并使用 `StretchDirection=DownOnly`：自然宽度不超过可用宽度时保持原尺寸，超过时
 等比缩小到可用区域。缩放和居中由同一个模板布局坐标系负责，不单独调用文字测量工具，也不叠加横向补偿 transform；Text、
 Font、Gap 或控件尺寸变化通过 Avalonia measure/arrange 自动重新计算。
 
-`Size` 非 `NaN` 时保存原 SizeType 并切换到 Custom；恢复 `NaN` 后回到原 SizeType。Circle 形状把最终宽度的一半写入模板
-CornerRadius；`Width`、`Size`、`SizeType` 或 `Shape` 任一变化都会重新计算该圆角，`Width` 非有限时跳过。`Size`
-在首次赋值之后再次变化时同样重新配置 `Width`、`Height` 与图标尺寸。`Stretch` 只由模板 `ImagePresenter` 通过
-`TemplateBinding` 消费，不进入加载请求。图片请求尺寸来自 Bounds 与 TopLevel render scaling，而不是 Token 名称或逻辑像素直接值。
+显式边长通过只读的 `IsCustomSize` 选择模板分支。主题将 `Size` 投射到宽高，图标取其一半。
+撤销覆盖时直接读取当前预设。圆形默认圆角为有效宽度的一半，方形按尺寸档位读取圆角。图片置于 PixelAlignedBorder 内，仅显示图片时启用圆角裁剪，避免可复用子项通过额外的 Border 合成缓存持有旧宿主。
+`Stretch` 同时控制显示和解码覆盖策略。Fill 与 UniformToFill 要求覆盖整个头像框，其余模式按框内适配解码。
+
+### 组内布局与生命周期
+
+`Children` 是成员顺序的唯一来源。可见区间使用组的逻辑树和视觉树，剩余区间使用折叠面板。
+同一容器内移动成员保留其挂载关系，跨越边界时先脱离旧容器。每个头像的组属性投影按 Template 优先级绑定一次，
+移除时随成员释放。行内层叠按视觉子项顺序，不改写成员自身的 ZIndex。测量和排列均使用各可见子项的期望宽度，
+相邻重叠量限制在两个宽度的较小值内。最后一项离开折叠区时关闭弹层并清理宿主。
+
+`Frame`、`IconPresenter`、`ImagePresenter`、`PART_TextPresenter` 对应四个静态语义部件。
+计数头像和折叠面板在创建时添加生成的类名，弹层根使用 FlyoutPresenter 自身的标记，见[语义部件映射](semantic-part.md)。
 
 ### 底色与文字配色
 
@@ -167,7 +176,7 @@ CornerRadius；`Width`、`Size`、`SizeType` 或 `Shape` 任一变化都会重�
 
 - 不进行同步网络或文件 I/O。
 - 不使用固定延迟等待布局；Arrange 和尺寸 bucket 是唯一尺寸就绪信号。
-- 文字适配使用无状态的 Border/Viewbox 布局，不重复测量字形，不持有 template part 事件订阅。
+- 文字适配使用无状态的 Viewbox 布局，不重复测量字形，不持有 template part 事件订阅。
 - 不创建控件私有 `HttpClient`、cache 或 scheduler。
 - Theme、codec 和 loader 通过静态注册保留，不使用反射扫描。
 - Browser 使用统一 loader 的 Browser 能力矩阵；Avatar 不增加平台分支 API。

@@ -19,9 +19,9 @@ internal sealed class AvatarTokenRule : IControlTokenRule<PrimeNGToken, AvatarTo
         token.ContainerSize = global.ControlHeight;
         token.ContainerSizeLG = global.ControlHeightLG;
         token.ContainerSizeSM = global.ControlHeightSM;
-        token.TextFontSize = Math.Round((global.FontSizeLG + global.FontSizeXL) / 2);
-        token.TextFontSizeLG = global.FontSizeHeading3;
-        token.TextFontSizeSM = global.FontSize;
+        token.AvatarIconSize = Math.Round((global.FontSizeLG + global.FontSizeXL) / 2);
+        token.AvatarIconSizeLG = global.FontSizeHeading3;
+        token.AvatarIconSizeSM = global.FontSize;
         token.GroupBorderColor = global.ColorBorderBg;
         token.AvatarBg = global.ColorTextPlaceholder;
         token.AvatarColor = global.ColorWhite;

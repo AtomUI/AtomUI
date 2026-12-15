@@ -6,6 +6,7 @@
 
 - [Avatar 桌面版架构设计](avatar/overview.md)
 - [Avatar 桌面版实现原理](avatar/implementation.md)
+- [Avatar 语义部件](avatar/semantic-part.md)
 - [Avatar Token 设计](avatar/token.md)
 - [Avatar Changelog](avatar/changelog.md)
 - [Badge 桌面版架构设计](badge/overview.md)

@@ -127,5 +127,95 @@
         <target state="translated">類型</target>
       </segment>
     </unit>
+    <unit id="DynamicTitle">
+      <segment>
+        <source>Dynamic group</source>
+        <target state="translated">動態頭像群組</target>
+      </segment>
+    </unit>
+    <unit id="DynamicDescription">
+      <segment>
+        <source>Add or remove members. Click the count to see everyone beyond the first three.</source>
+        <target state="translated">增減成員，按一下數字查看前三位以外的成員。</target>
+      </segment>
+    </unit>
+    <unit id="AddMember">
+      <segment>
+        <source>Add</source>
+        <target state="translated">新增</target>
+      </segment>
+    </unit>
+    <unit id="RemoveMember">
+      <segment>
+        <source>Remove</source>
+        <target state="translated">移除</target>
+      </segment>
+    </unit>
+    <unit id="PartsTitle">
+      <segment>
+        <source>Semantic styles</source>
+        <target state="translated">語意樣式</target>
+      </segment>
+    </unit>
+    <unit id="PartsDescription">
+      <segment>
+        <source>Style the frame, initials, icon and image separately. Click the count to inspect the popup.</source>
+        <target state="translated">分別設定頭像外框、文字、圖示和圖片，按一下數字查看彈出層樣式。</target>
+      </segment>
+    </unit>
+    <unit id="AvatarRoot">
+      <segment>
+        <source>Avatar size and shape</source>
+        <target state="translated">頭像尺寸與形狀</target>
+      </segment>
+    </unit>
+    <unit id="Frame">
+      <segment>
+        <source>Background and outline</source>
+        <target state="translated">背景與外框</target>
+      </segment>
+    </unit>
+    <unit id="Icon">
+      <segment>
+        <source>Placeholder icon</source>
+        <target state="translated">預留圖示</target>
+      </segment>
+    </unit>
+    <unit id="Image">
+      <segment>
+        <source>Loaded image</source>
+        <target state="translated">載入的圖片</target>
+      </segment>
+    </unit>
+    <unit id="Text">
+      <segment>
+        <source>Initials fitted to the available space</source>
+        <target state="translated">依可用寬度縮放的文字</target>
+      </segment>
+    </unit>
+    <unit id="GroupRoot">
+      <segment>
+        <source>Overlapping avatars</source>
+        <target state="translated">重疊排列的頭像</target>
+      </segment>
+    </unit>
+    <unit id="Overflow">
+      <segment>
+        <source>Number of hidden members</source>
+        <target state="translated">隱藏成員人數</target>
+      </segment>
+    </unit>
+    <unit id="PopupRoot">
+      <segment>
+        <source>Overflow popup surface</source>
+        <target state="translated">彈出層外框</target>
+      </segment>
+    </unit>
+    <unit id="PopupList">
+      <segment>
+        <source>Row of hidden members</source>
+        <target state="translated">隱藏成員清單</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

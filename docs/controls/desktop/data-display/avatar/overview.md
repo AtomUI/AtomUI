@@ -5,7 +5,7 @@
 [Avatar Changelog](changelog.md)。统一图片加载契约见
 [AtomUI 统一图片加载系统](../../../../architecture/systems/image-loading/overview.md)。
 
-该控件的 Popup 钉住打开属于共享弹层契约，详见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。本控件的语义 owner 为 `AvatarGroup`，其 internal `IsPopupPinnedOpen` 只供测试和内部诊断使用；设置为 true 时保持 fold-count Flyout open state，并 relay 到内部 `FlyoutHost` 及其 Popup，设置为 false 时只解除关闭拦截。控件卸载、锚点失效、TopLevel 改变和模板重建仍按共享生命周期规则清理。
+该控件的 Popup 钉住打开属于共享弹层契约，详见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。本控件的语义 owner 为 `AvatarGroup`，公开属性 `IsPopupPinnedOpen` 默认为 false；设置为 true 时保持 fold-count Flyout open state，并 relay 到内部 `FlyoutHost` 及其 Popup，设置为 false 时只解除关闭拦截。控件卸载、锚点失效、TopLevel 改变和模板重建仍按共享生命周期规则清理。
 
 ## 1. 控件定位
 
@@ -32,8 +32,7 @@ Avatar 使用有限面积内的强识别内容表达主体身份。图片是首�
 只改变轮廓，不改变身份语义。Small、Middle、Large 与 Custom 提供一致的尺寸层级，`AvatarGroup` 通过重叠排列和折叠计数
 表达“多个主体属于同一上下文”，不改变单个 Avatar 的加载和内容规则。
 
-加载过程本身不应造成内容闪烁：旧图片或可用的 Text/Icon 在新请求完成前保持可见，成功提交后才切换为新图片，最终失败则
-回到 Text/Icon。加载状态通过状态属性和伪类表达，而不是由模板猜测图片是否存在。
+同来源重载或调整解码尺寸时保留旧图。切换身份时立即移除旧图，在新图提交前显示可用的 Text/Icon，最终失败仍显示降级内容。加载状态通过状态属性和伪类表达，而不是由模板猜测图片是否存在。
 
 ## 3. API 与契约模型
 
@@ -48,7 +47,7 @@ Avatar 使用有限面积内的强识别内容表达主体身份。图片是首�
 | `Icon: PathIcon?` | `null` | 无已加载图片和 Text 时展示的图标 |
 | `Gap: double` | `4` | 文本与头像边缘的最小逻辑间距，用于文本缩放 |
 | `SizeType: CustomizableSizeType` | `Middle` | Small、Middle、Large 或 Custom 尺寸语义 |
-| `Size: double` | `NaN` | 显式尺寸；非 `NaN` 时进入 Custom，恢复 `NaN` 时恢复原 SizeType |
+| `Size: double` | `NaN` | 非负有限值以 DIP 为单位覆盖预设，清除后跟随当前 SizeType |
 | `Stretch: Stretch` | `Uniform` | 已加载图片在头像内的拉伸方式，由模板 `ImagePresenter` 直接消费 |
 | `Shape: AvatarShape` | `Circle` | Circle 或 Square |
 | `IsMotionEnabled: bool` | SharedToken | 控制主题动效，不改变加载状态机 |
@@ -58,7 +57,7 @@ Avatar 使用有限面积内的强识别内容表达主体身份。图片是首�
 - `LoadState: ImageLoadState`
 - `LoadError: ImageLoadError?`
 - `LoadProgress: ImageLoadProgress?`
-- `IsLoading`、`IsLoaded`、`IsFailed`
+- `IsLoading`、`IsImageLoaded`、`IsFailed`。通过 `IImageLoadControl.IsLoaded` 也可读取图片状态，继承的 `Control.IsLoaded` 表示视觉生命周期。
 
 命令式入口与事件：
 
@@ -73,8 +72,8 @@ Avatar 不公开 URL、Bitmap 或 loader 属性族，也不允许单个控件替
 专属属性，`RequestOptions`、`Source` 和 `FallbackSource` 也不能覆盖应用级模式。DTD、script、外部资源、危险 CSS 和资源预算在
 两种模式下始终执行同一套拒绝规则。
 
-`AvatarGroup` 的桌面端 API 包括 `Children`、`MaxDisplayCount`、`FoldAvatarFlyoutTriggerType`、
-`FoldInfoAvatarBackground`、`FoldInfoAvatarForeground`、`SizeType`、`Size` 和 `Shape`。Group 只组织子控件，不接管
+`AvatarGroup` 的桌面端 API 包括 `Children`、`MaxDisplayCount`、`OverflowTriggerType`、
+`OverflowBackground`、`OverflowForeground`、`SizeType`、`Size` 和 `Shape`。Group 只组织子控件，不接管
 每个 Avatar 的 Source、加载状态、结果租约或 Reload。
 
 `PART_TextPresenter` 是稳定 template part。其他命名视觉节点服务主题实现，不构成额外 public API。
@@ -99,7 +98,7 @@ Source 清空、来源替换、控件 detach 或最终失败会释放不再使�
 | `:failed` | 主来源和可用 fallback 均终态失败 |
 | `:fallback` | 当前已加载图片来自 `FallbackSource` |
 
-尺寸伪类 `:small`、`:middle`、`:large`、`:custom-size` 继续表达主题尺寸选择。图片加载伪类和尺寸伪类相互独立。
+尺寸样式使用属性选择器，如 `[SizeType=Small]`。显式边长不改写尺寸档位。
 
 Avatar 通过 `ImageLoadController` 使用当前 `Application` 的 `IImageLoader`：
 
@@ -125,11 +124,12 @@ HTTP 条件重验证、非网络来源 Reload 强制重读、source/decode 两�
 | Text `Viewbox` | 在 Gap 定义的水平内容区内向下缩放并居中文字 |
 
 `PART_TextPresenter` 不依赖 Desktop Controls，保证 `Avatar` 可以由 `AtomUI.Controls` 独立提供。Circle 形状根据最终宽度设置
-圆角；Text `Viewbox` 使用 `Gap` 投影出的左右内边距作为可用区域，并直接消费 TextBlock 的自然排版尺寸。空间不足时只做
+圆角；Text `Viewbox` 使用 `Gap` 投影出的左右留白作为可用区域，并直接消费 TextBlock 的自然排版尺寸。空间不足时只做
 等比缩小，短文本不放大，缩放前后都由模板布局保持水平和垂直居中。
 
-`AvatarGroupTheme.axaml` 位于 `AtomUI.Desktop.Controls/Avatar/Themes`，消费同一个 `AvatarToken`，但只负责 group spacing、
-overlap、折叠头像颜色和桌面 Flyout 视觉。
+`AvatarGroupTheme.axaml` 使用 `AvatarGroupToken` 的行内重叠量和弹层间距。计数头像沿用 `AvatarToken` 的背景和前景。
+
+[语义部件](semantic-part.md)支持单头像的外框、图标、图片和文字，以及组内的计数、弹层和折叠列表。
 
 ## 6. 控件家族或集成关系
 
@@ -144,7 +144,7 @@ transport、cache、scheduler 或 service locator。
 - 图片、Text、Icon 的优先级和 Loading 期间的 fallback 内容必须稳定。
 - `ImageOpened`、`ImageFailed`、状态属性和伪类必须来自同一个 generation。
 - `PART_TextPresenter` 保持原生 TextBlock；文字尺寸、字体和 Gap 变化由模板布局重新测量，不建立模板部件事件订阅或独立文字测量路径。
-- detach 必须取消 waiter、释放图片租约和 motion binding；reattach 根据当前配置重新请求。
+- detach 必须取消 waiter、释放图片租约和 窗口缩放订阅；reattach 根据当前配置重新请求。
 - borrowed `new BorrowedImageSource(image)` 永不由 Avatar 销毁。
 - SVG 一致性策略只由 Application loader 冻结；Avatar 和 `ImageRequestOptions` 不提供 per-control/per-request 覆盖或安全绕过。
 - Public API、Theme、Gallery 示例和 `AtomUI.Controls.Tests` 必须同步验证。
@@ -164,8 +164,8 @@ transport、cache、scheduler 或 service locator。
 
 ### 8.3 尺寸与包边界模型
 
-逻辑尺寸乘 render scaling 后向上量化到 16 px 解码 bucket。`Size` 非 `NaN` 时进入 Custom，恢复 `NaN` 时回到原
-`SizeType`。单头像及 Token 属于 `AtomUI.Controls`；桌面组合能力属于 `AtomUI.Desktop.Controls`，两个包不保留重复类型。
+逻辑尺寸乘 render scaling 后向上量化到 16 px 解码 bucket。`Size` 有值时覆盖预设，清除时读取当前 `SizeType`。
+两者均由调用方持有，控件不回写绑定。未指定边长的 Custom 使用普通档的基础值，也可显式指定宽高。单头像及 Token 属于 `AtomUI.Controls`；桌面组合能力属于 `AtomUI.Desktop.Controls`，两个包不保留重复类型。
 
 ### 8.4 SVG 校验责任模型
 
@@ -173,6 +173,11 @@ Avatar 只观察统一 loader 的最终结果：默认 `Compatible` 下含重复
 以 `InvalidImageData` 进入现有 fallback/最终失败状态机。重复 id 的首声明引用解析、完整 occurrence 引用图、安全 XML/CSS、
 资源预算和 renderer 交接均属于 Shared 图片管线，不在 Avatar 中复制。完整契约见
 [网络 SVG 加载设计](../../../../architecture/systems/image-loading/network-svg.md#校验分层与一致性模式)。
+
+### 8.5 分组
+
+`MaxDisplayCount` 仅计入行内的实际成员，空值展示全部，非正值只保留计数。组级尺寸、形状、边框和动效为子项提供默认值，子项的本地值或绑定优先。
+计数支持 Hover、Click、Focus 三种触发方式。Click 模式下聚焦计数后可用 Enter 或空格切换弹层。删除、替换、移动和清空操作同步更新两处成员顺序。
 
 ## 9. 文档导航与验证策略
 

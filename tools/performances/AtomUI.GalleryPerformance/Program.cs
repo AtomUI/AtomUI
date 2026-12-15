@@ -2760,7 +2760,7 @@ internal sealed record RouteStats(
             Count("AtomUI.Controls.Icon"),
             Count("AtomUI.Controls.IconPresenter"),
             pathIconCount,
-            Count("AtomUI.Desktop.Controls.Avatar"),
+            Count("AtomUI.Controls.Avatar"),
             Count("AtomUI.Desktop.Controls.AvatarGroup"),
             imageCount,
             Count("Avalonia.Svg.Svg"),

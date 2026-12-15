@@ -23,7 +23,7 @@ internal static class PrimeNGAvatarTokens
         token.AvatarBg         = context.Variant.IsDark ? context.Language.Surface700 : context.Language.Surface200;
         token.AvatarColor      = effectiveGlobal.ColorText;
         // avatar.lg.font.size 20.
-        token.TextFontSizeLG   = 20;
+        token.AvatarIconSizeLG   = 20;
         // The group border is content.background, which ColorBgElevated holds.
         token.GroupBorderColor = effectiveGlobal.ColorBgElevated;
     }

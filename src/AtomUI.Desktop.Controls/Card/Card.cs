@@ -1,11 +1,11 @@
-using System.Collections.Specialized;
 using System.Reactive.Disposables;
 using AtomUI.Controls;
 using AtomUI.Controls.Commons;
-using AtomUI.Data;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.Media;
 
@@ -36,7 +36,7 @@ internal enum CardContentType
 }
 
 /// <summary>
-/// Desktop card with a header area, an optional cover, a body and an actions row, styled after Ant Design.
+/// Desktop card with a header area, an optional cover, a body, an actions row and loading feedback.
 /// The body shows plain content or one of the dedicated content kinds (<c>CardMetaContent</c>,
 /// <c>CardTabsContent</c>, <see cref="CardGridContent" />). The card tells them apart by the type of the value
 /// assigned to <see cref="ContentControl.Content" />; grid content makes the frame keep square bottom corners.
@@ -46,37 +46,6 @@ public partial class Card : AbstractCard,
                             IMotionAwareControl,
                             IBorderBeamAwareControl
 {
-    #region IBorderBeamAwareControl 实现
-
-    /// <summary>
-    /// The beam geometry of the card's own frame. A hosting <see cref="BorderBeam" /> draws its light on this ring,
-    /// so the beam follows the card's border thickness and corner radius instead of the beam's theme radius, which
-    /// can diverge from the card under large-radius themes (e.g. shadcn Luma BorderRadiusLG 26 vs a radius-8 card).
-    /// </summary>
-    event EventHandler? IBorderBeamAwareControl.BorderBeamGeometryChanged
-    {
-        add => _borderBeamGeometryChanged += value;
-        remove => _borderBeamGeometryChanged -= value;
-    }
-
-    private event EventHandler? _borderBeamGeometryChanged;
-
-    /// <summary>
-    /// Returns the ring a hosting <see cref="BorderBeam" /> draws on, built from the card's current
-    /// <see cref="TemplatedControl.BorderThickness" /> and <see cref="TemplatedControl.CornerRadius" />.
-    /// </summary>
-    public BorderBeamGeometry GetBorderBeamGeometry()
-    {
-        return new BorderBeamGeometry(BorderThickness, CornerRadius);
-    }
-
-    private void NotifyBorderBeamGeometryChanged()
-    {
-        _borderBeamGeometryChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    #endregion
-
     #region 公共属性定义
     
     /// <summary>
@@ -141,7 +110,7 @@ public partial class Card : AbstractCard,
     /// <summary>
     /// Size step of the card. It sets the height, padding and font size of the header area and the padding of the
     /// body for plain and <c>CardMetaContent</c> content; <c>CardTabsContent</c> and <see cref="CardGridContent" />
-    /// content receive the value and size themselves. Unset, the value is <c>Middle</c>.
+    /// content receive the value as a default. Unset, the value is <c>Middle</c>.
     /// </summary>
     public SizeType SizeType
     {
@@ -184,241 +153,117 @@ public partial class Card : AbstractCard,
     #endregion
     
     #region 内部属性定义
-    
-    internal static readonly DirectProperty<Card, Thickness> HeaderBorderThicknessProperty =
-        AvaloniaProperty.RegisterDirect<Card, Thickness>(
-            nameof(HeaderBorderThickness),
-            o => o.HeaderBorderThickness,
-            (o, v) => o.HeaderBorderThickness = v);
-    
-    internal static readonly DirectProperty<Card, Thickness> EffectiveBorderThicknessProperty =
-        AvaloniaProperty.RegisterDirect<Card, Thickness>(
-            nameof(EffectiveBorderThickness),
-            o => o.EffectiveBorderThickness,
-            (o, v) => o.EffectiveBorderThickness = v);
-    
+
+    // Size and visibility selectors must stay on the owner. Conditional selectors that cross
+    // the template boundary can keep the retired template subscribed to this card.
+    internal static readonly StyledProperty<IBrush?> HeaderBackgroundProperty =
+        AvaloniaProperty.Register<Card, IBrush?>(nameof(HeaderBackground));
+
+    internal static readonly StyledProperty<Thickness> HeaderPaddingProperty =
+        AvaloniaProperty.Register<Card, Thickness>(nameof(HeaderPadding));
+
+    internal static readonly StyledProperty<double> HeaderHeightProperty =
+        AvaloniaProperty.Register<Card, double>(nameof(HeaderHeight));
+
+    internal static readonly StyledProperty<double> HeaderFontSizeProperty =
+        AvaloniaProperty.Register<Card, double>(nameof(HeaderFontSize), TextElement.FontSizeProperty.GetDefaultValue(typeof(Card)));
+
+    internal static readonly StyledProperty<Thickness> BodyPaddingProperty =
+        AvaloniaProperty.Register<Card, Thickness>(nameof(BodyPadding));
+
+    internal static readonly DirectProperty<Card, bool> IsClipContentToCornerRadiusProperty =
+        AvaloniaProperty.RegisterDirect<Card, bool>(
+            nameof(IsClipContentToCornerRadius), card => card.IsClipContentToCornerRadius);
+
+    internal static readonly DirectProperty<Card, CornerRadius> CoverCornerRadiusProperty =
+        AvaloniaProperty.RegisterDirect<Card, CornerRadius>(
+            nameof(CoverCornerRadius), card => card.CoverCornerRadius);
+
     internal static readonly DirectProperty<Card, CornerRadius> EffectiveCornerRadiusProperty =
         AvaloniaProperty.RegisterDirect<Card, CornerRadius>(
-            nameof(EffectiveCornerRadius),
-            o => o.EffectiveCornerRadius,
-            (o, v) => o.EffectiveCornerRadius = v);
-    
+            nameof(EffectiveCornerRadius), card => card.EffectiveCornerRadius);
+
     internal static readonly DirectProperty<Card, CardContentType> ContentTypeProperty =
         AvaloniaProperty.RegisterDirect<Card, CardContentType>(
-            nameof(ContentType),
-            o => o.ContentType,
-            (o, v) => o.ContentType = v);
-    
-    private Thickness _headerBorderThickness;
+            nameof(ContentType), card => card.ContentType);
 
-    internal Thickness HeaderBorderThickness
+    internal IBrush? HeaderBackground
     {
-        get => _headerBorderThickness;
-        set => SetAndRaise(HeaderBorderThicknessProperty, ref _headerBorderThickness, value);
+        get => GetValue(HeaderBackgroundProperty);
+        set => SetValue(HeaderBackgroundProperty, value);
     }
-    
-    private Thickness _effectiveBorderThickness;
 
-    internal Thickness EffectiveBorderThickness
+    internal Thickness HeaderPadding
     {
-        get => _effectiveBorderThickness;
-        set => SetAndRaise(EffectiveBorderThicknessProperty, ref _effectiveBorderThickness, value);
+        get => GetValue(HeaderPaddingProperty);
+        set => SetValue(HeaderPaddingProperty, value);
     }
-    
+
+    internal double HeaderHeight
+    {
+        get => GetValue(HeaderHeightProperty);
+        set => SetValue(HeaderHeightProperty, value);
+    }
+
+    internal double HeaderFontSize
+    {
+        get => GetValue(HeaderFontSizeProperty);
+        set => SetValue(HeaderFontSizeProperty, value);
+    }
+
+    internal Thickness BodyPadding
+    {
+        get => GetValue(BodyPaddingProperty);
+        set => SetValue(BodyPaddingProperty, value);
+    }
+
+    private bool _isClipContentToCornerRadius;
+
+    internal bool IsClipContentToCornerRadius => _isClipContentToCornerRadius;
+
+    private CornerRadius _coverCornerRadius;
+
+    internal CornerRadius CoverCornerRadius => _coverCornerRadius;
+
     private CornerRadius _effectiveCornerRadius;
 
-    internal CornerRadius EffectiveCornerRadius
-    {
-        get => _effectiveCornerRadius;
-        set => SetAndRaise(EffectiveCornerRadiusProperty, ref _effectiveCornerRadius, value);
-    }
-    
+    internal CornerRadius EffectiveCornerRadius => _effectiveCornerRadius;
+
     private CardContentType _contentType;
 
-    internal CardContentType ContentType
-    {
-        get => _contentType;
-        set => SetAndRaise(ContentTypeProperty, ref _contentType, value);
-    }
+    internal CardContentType ContentType => _contentType;
+
     #endregion
 
-    private CardActionPanel? _cardActionPanel;
+    private event EventHandler? _borderBeamGeometryChanged;
     private CompositeDisposable? _contentStateBindings;
-    
-    static Card()
-    {
-        AffectsRender<Card>(IsHoverableProperty, IsInnerModeProperty, BoxShadowProperty);
-        AffectsMeasure<Card>(SizeTypeProperty, StyleVariantProperty);
-    }
-    
+
     /// <summary>
-    /// Updates the card after a property value changed. A change of <see cref="TemplatedControl.BorderThickness" />
-    /// re-derives the header border thickness and the effective frame thickness; a change of
-    /// <see cref="TemplatedControl.CornerRadius" /> re-derives the effective corner radius; both notify a hosting
-    /// border beam. A change of <see cref="ContentControl.Content" /> re-derives the content kind and, with it, the
-    /// effective corner radius. Calls the base member first.
+    /// Returns the actual frame outline, including the square bottom corners of a grid card.
     /// </summary>
+    public BorderBeamGeometry GetBorderBeamGeometry()
+    {
+        return new BorderBeamGeometry(BorderThickness, EffectiveCornerRadius);
+    }
+
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == BorderThicknessProperty)
+        if (change.Property == ContentProperty)
         {
-            ConfigureHeaderBorderThickness();
-            ConfigureContentBorderThickness();
-            NotifyBorderBeamGeometryChanged();
+            UpdateContent();
+            UpdateFrameGeometry();
         }
-        else if (change.Property == CornerRadiusProperty)
+        else if (change.Property == CornerRadiusProperty ||
+                 change.Property == IsHeaderVisibleProperty ||
+                 change.Property == IsInnerModeProperty)
         {
-            ConfigureContentCornerRadius();
-            NotifyBorderBeamGeometryChanged();
+            UpdateFrameGeometry();
         }
-        else if (change.Property == ContentProperty)
+        else if (change.Property == BorderThicknessProperty || change.Property == EffectiveCornerRadiusProperty)
         {
-            ConfigureContentType();
-            ConfigureContentCornerRadius();
-        }
-    }
-
-    private void ConfigureContentType()
-    {
-        DisposeContentStateBindings();
-        // The content kind is read from the type of the Content value itself. Content that only becomes a
-        // CardMetaContent, CardTabsContent or CardGridContent through a data template is treated as plain content.
-        if (Content is CardMetaContent)
-        {
-            SetCurrentValue(ContentTypeProperty, CardContentType.Meta);
-        }
-        else if (Content is CardTabsContent cardTabsContent)
-        {
-            SetCurrentValue(ContentTypeProperty, CardContentType.Tabs);
-            BindContentState(cardTabsContent);
-        }
-        else if (Content is CardGridContent cardGridContent)
-        {
-            SetCurrentValue(ContentTypeProperty, CardContentType.Grid);
-            BindContentState(cardGridContent);
-        }
-        else
-        {
-            SetCurrentValue(ContentTypeProperty, CardContentType.Default);
-        }
-    }
-
-    private void BindContentState(CardTabsContent cardTabsContent)
-    {
-        _contentStateBindings = new CompositeDisposable(2)
-        {
-            BindUtils.RelayBind(this, IsMotionEnabledProperty, cardTabsContent, CardTabsContent.IsMotionEnabledProperty),
-            BindUtils.RelayBind(this, SizeTypeProperty, cardTabsContent, CardTabsContent.SizeTypeProperty)
-        };
-    }
-
-    private void BindContentState(CardGridContent cardGridContent)
-    {
-        _contentStateBindings = new CompositeDisposable(2)
-        {
-            BindUtils.RelayBind(this, IsMotionEnabledProperty, cardGridContent, CardGridContent.IsMotionEnabledProperty),
-            BindUtils.RelayBind(this, SizeTypeProperty, cardGridContent, CardGridContent.SizeTypeProperty)
-        };
-    }
-
-    private void DisposeContentStateBindings()
-    {
-        _contentStateBindings?.Dispose();
-        _contentStateBindings = null;
-    }
-    
-    /// <summary>
-    /// Calls the base member, then re-applies the current <see cref="TemplatedControl.BorderThickness" /> to the
-    /// effective border thickness of the frame.
-    /// </summary>
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e);
-        ConfigureContentBorderThickness();
-    }
-    
-    private void ConfigureContentBorderThickness()
-    {
-        SetCurrentValue(EffectiveBorderThicknessProperty, BorderThickness);
-    }
-
-    private void ConfigureHeaderBorderThickness()
-    {
-        SetCurrentValue(HeaderBorderThicknessProperty, new Thickness(0, 0, 0, BorderThickness.Bottom));
-    }
-
-    private void ConfigureContentCornerRadius()
-    {
-        if (ContentType == CardContentType.Grid)
-        {
-            SetCurrentValue(EffectiveCornerRadiusProperty, new CornerRadius(CornerRadius.TopLeft, CornerRadius.TopRight, 0, 0));
-        }
-        else
-        {
-            SetCurrentValue(EffectiveCornerRadiusProperty, CornerRadius);
-        }
-    }
-
-    /// <summary>
-    /// Binds the applied template: empties the action row of the previous template, stores the panel named
-    /// <c>PART_ActionPanel</c> and fills it with the items of <see cref="AbstractCard.Actions" />, then re-derives
-    /// the content kind, the effective corner radius and the header border thickness. Overrides must call the base
-    /// member first.
-    /// </summary>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-        if (_cardActionPanel != null)
-        {
-            _cardActionPanel.Actions.Clear();
-        }
-        _cardActionPanel = e.NameScope.Find<CardActionPanel>("PART_ActionPanel");
-        if (_cardActionPanel != null)
-        {
-            foreach (var action in Actions)
-            {
-                _cardActionPanel.Actions.Add(action);
-            }
-        }
-        ConfigureContentType();
-        ConfigureContentCornerRadius();
-        ConfigureHeaderBorderThickness();
-    }
-
-    /// <summary>
-    /// Applies a change of <see cref="AbstractCard.Actions" /> to the action row once the template has been applied:
-    /// items are inserted, removed, replaced or moved one by one. Calls the base member first. A
-    /// <see cref="NotifyCollectionChangedAction.Reset" /> throws <see cref="NotSupportedException" />, so remove the
-    /// items instead of clearing the collection.
-    /// </summary>
-    protected override void OnActionsChanged(NotifyCollectionChangedEventArgs e)
-    {
-        base.OnActionsChanged(e);
-        if (_cardActionPanel != null)
-        {
-            switch (e.Action)
-            {
-                case NotifyCollectionChangedAction.Add:
-                    ControlCollectionChangedUtils.InsertControls(_cardActionPanel.Actions, e.NewStartingIndex, e.NewItems!);
-                    break;
-                case NotifyCollectionChangedAction.Remove:
-                    _cardActionPanel.Actions.RemoveRange(e.OldStartingIndex, e.OldItems!.Count);
-                    break;
-                case NotifyCollectionChangedAction.Replace:
-                    for (int index1 = 0; index1 < e.OldItems!.Count; ++index1)
-                    {
-                        int     index2  = index1 + e.OldStartingIndex;
-                        Control newItem = (Control) e.NewItems![index1]!;
-                        _cardActionPanel.Actions[index2] = newItem;
-                    }
-                    break;
-                case NotifyCollectionChangedAction.Move:
-                    _cardActionPanel.Actions.MoveRange(e.OldStartingIndex, e.OldItems!.Count, e.NewStartingIndex);
-                    break;
-                case NotifyCollectionChangedAction.Reset:
-                    throw new NotSupportedException();
-            }
+            _borderBeamGeometryChanged?.Invoke(this, EventArgs.Empty);
         }
     }
 
@@ -438,5 +283,54 @@ public partial class Card : AbstractCard,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             VerticalAlignment   = VerticalAlignment.Stretch
         };
+    }
+
+    #region 实现 IBorderBeamAwareControl 接口
+
+    event EventHandler? IBorderBeamAwareControl.BorderBeamGeometryChanged
+    {
+        add => _borderBeamGeometryChanged += value;
+        remove => _borderBeamGeometryChanged -= value;
+    }
+
+    #endregion
+
+    private void UpdateContent()
+    {
+        _contentStateBindings?.Dispose();
+        _contentStateBindings = null;
+
+        var kind = Content switch
+        {
+            CardMetaContent => CardContentType.Meta,
+            CardGridContent => CardContentType.Grid,
+            CardTabsContent => CardContentType.Tabs,
+            _ => CardContentType.Default
+        };
+        SetAndRaise(ContentTypeProperty, ref _contentType, kind);
+        if (Content is CardGridContent or CardTabsContent)
+        {
+            // Only direct Content receives these defaults, even before layout. A template selector cannot
+            // reach arbitrary content, and an ancestor binding would also affect nested, unrelated controls.
+            var child = (Control)Content;
+            _contentStateBindings = new CompositeDisposable(2)
+            {
+                child.Bind(SizeTypeProperty, this.GetObservable(SizeTypeProperty), BindingPriority.Template),
+                child.Bind(IsMotionEnabledProperty, this.GetObservable(IsMotionEnabledProperty), BindingPriority.Template)
+            };
+        }
+    }
+
+    private void UpdateFrameGeometry()
+    {
+        var radius = ContentType == CardContentType.Grid
+            ? new CornerRadius(CornerRadius.TopLeft, CornerRadius.TopRight, 0, 0)
+            : CornerRadius;
+        SetAndRaise(EffectiveCornerRadiusProperty, ref _effectiveCornerRadius, radius);
+        // Derive clipping together with the actual outline. Square frames need no clip or scale subscription.
+        SetAndRaise(IsClipContentToCornerRadiusProperty, ref _isClipContentToCornerRadius,
+            radius != default && (IsInnerMode || ContentType == CardContentType.Grid));
+        SetAndRaise(CoverCornerRadiusProperty, ref _coverCornerRadius,
+            IsHeaderVisible ? default : new CornerRadius(radius.TopLeft, radius.TopRight, 0, 0));
     }
 }

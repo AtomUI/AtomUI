@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Specialized;
 using AtomUI.Controls;
 using AtomUI.Theme;
 using Avalonia;
@@ -68,7 +67,7 @@ public class CardTabsContent : TemplatedControl
     }
     
     /// <summary>
-    /// Items the tabs are generated from, as an alternative to declaring the tabs in
+    /// When non-null, this source takes precedence over the tabs declared in
     /// <see cref="Items" />. Each item is presented by <see cref="TabItemTemplate" />.
     /// </summary>
     public IEnumerable? TabItemsSource
@@ -87,20 +86,16 @@ public class CardTabsContent : TemplatedControl
         get => GetValue(TabItemTemplateProperty);
         set => SetValue(TabItemTemplateProperty,  value);
     }
-    #endregion
-    
-    #region 内部属性定义
-    
-    internal static readonly StyledProperty<SizeType> SizeTypeProperty = 
-        SizeTypeControlProperty.SizeTypeProperty.AddOwner<CardTabsContent>();
 
-    internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
-        MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<CardTabsContent>();
-    
+    /// <summary>
+    /// Tabs used when <see cref="TabItemsSource" /> is null. Clearing the external source restores these items.
+    /// </summary>
+    [Content]
+    public ControlList Items { get; } = new();
+
     /// <summary>
     /// Size step of the tabs body; selects the padding of the tab content and the padding at both ends of the tab bar.
-    /// A <see cref="Card" /> that shows this content relays its own <see cref="Card.SizeType" /> here, so set it on
-    /// the card. Unset, the value is <c>Middle</c>.
+    /// A <see cref="Card" /> that shows this content provides its <see cref="Card.SizeType" /> as the default. Unset, the value is <c>Middle</c>.
     /// </summary>
     public SizeType SizeType
     {
@@ -108,111 +103,37 @@ public class CardTabsContent : TemplatedControl
         set => SetValue(SizeTypeProperty, value);
     }
     
+    #endregion
+
+    #region 内部属性定义
+
+    internal static readonly StyledProperty<SizeType> SizeTypeProperty =
+        SizeTypeControlProperty.SizeTypeProperty.AddOwner<CardTabsContent>();
+
+    internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
+        MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<CardTabsContent>();
+
+    internal static readonly DirectProperty<CardTabsContent, IEnumerable> EffectiveItemsProperty =
+        AvaloniaProperty.RegisterDirect<CardTabsContent, IEnumerable>(
+            nameof(EffectiveItems), content => content.EffectiveItems);
+
     internal bool IsMotionEnabled
     {
         get => GetValue(IsMotionEnabledProperty);
         set => SetValue(IsMotionEnabledProperty, value);
     }
-    
+
+    internal IEnumerable EffectiveItems => TabItemsSource ?? Items;
+
     #endregion
-    
-    private readonly ControlList _items = new ControlList();
-    private TabControl? _tabControl;
-    
-    /// <summary>
-    /// Tabs of the content, written as the XAML content of this element, normally one <see cref="TabItem" /> per tab.
-    /// Every control in the list becomes an item of the <see cref="TabControl" /> in the template; add, remove,
-    /// replace and move changes are mirrored once the template is applied.
-    /// </summary>
-    [Content]
-    public ControlList Items => _items;
 
-    public CardTabsContent()
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        Items.CollectionChanged += new NotifyCollectionChangedEventHandler(HandleTabsChanged);
-    }
-
-    /// <summary>
-    /// Called when the template is applied. It clears the items of the <see cref="TabControl" /> found by the previous
-    /// template, finds <c>PART_TabControl</c> and copies every control in <see cref="Items" /> into it. An override
-    /// must call the base member so that the tab control shows <see cref="Items" />.
-    /// </summary>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-        if (_tabControl != null)
+        base.OnPropertyChanged(change);
+        if (change.Property == TabItemsSourceProperty)
         {
-            _tabControl.Items.Clear();
-        }
-
-        _tabControl = e.NameScope.Find<TabControl>("PART_TabControl");
-        if (_tabControl != null)
-        {
-            foreach (var tabItem in Items)
-            {
-                _tabControl.Items.Add(tabItem);
-            }
-        }
-    }
-    
-    private void HandleTabsChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        if (_tabControl != null)
-        {
-            switch (e.Action)
-            {
-                case NotifyCollectionChangedAction.Add:
-                    var newStartingIndex = e.NewStartingIndex;
-                    for (var i = 0; i < e.NewItems!.Count; i++)
-                    {
-                        if (e.NewItems[i] is Control control)
-                        {
-                            _tabControl.Items.Insert(newStartingIndex++, control);
-                        }
-                    }
-               
-                    break;
-                case NotifyCollectionChangedAction.Remove:
-                    for (var i = 0; i < e.OldItems!.Count; i++)
-                    {
-                        _tabControl.Items.RemoveAt(e.OldStartingIndex);
-                    }
-                    break;
-                case NotifyCollectionChangedAction.Replace:
-                    for (int index1 = 0; index1 < e.OldItems!.Count; ++index1)
-                    {
-                        int     index2  = index1 + e.OldStartingIndex;
-                        Control newItem = (Control) e.NewItems![index1]!;
-                        _tabControl.Items[index2] = newItem;
-                    }
-                    break;
-                case NotifyCollectionChangedAction.Move:
-                    var moveItems = ControlCollectionChangedUtils.CollectControls(e.OldItems!);
-                    if (moveItems is null)
-                    {
-                        break;
-                    }
-
-                    for (var i = 0; i < moveItems.Count; ++i)
-                    {
-                        _tabControl.Items.RemoveAt(e.OldStartingIndex);
-                    }
-
-                    var insertIndex = e.NewStartingIndex;
-                    if (insertIndex > e.OldStartingIndex)
-                    {
-                        insertIndex -= moveItems.Count - 1;
-                    }
-
-                    foreach (var control in moveItems)
-                    {
-                        _tabControl.Items.Insert(insertIndex++, control);
-                    }
-                    
-                    break;
-                case NotifyCollectionChangedAction.Reset:
-                    throw new NotSupportedException();
-            }
+            RaisePropertyChanged(EffectiveItemsProperty, change.GetOldValue<IEnumerable?>() ?? Items, EffectiveItems);
         }
     }
 }

@@ -3,7 +3,7 @@ using AtomUI.Controls;
 using AtomUI.Theme;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Presenters;
+using Avalonia.Data;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 
@@ -62,14 +62,23 @@ public class CardGridContent : ItemsControl
     }
     
     /// <summary>
-    /// Whether the grid content takes part in hovering; on by default. The value is not relayed to the items and
-    /// no theme reads it: the hover effect of a cell follows <see cref="CardGridItem.IsHoverable" />, which is on
-    /// by default as well.
+    /// Enables hover feedback for the grid by default. Turning it off hides every highlight without
+    /// changing the <see cref="CardGridItem.IsHoverable" /> value of any cell.
     /// </summary>
     public bool IsHoverable
     {
         get => GetValue(IsHoverableProperty);
         set => SetValue(IsHoverableProperty, value);
+    }
+
+    /// <summary>
+    /// Default padding preset of the cells. Inherits the hosting card's size as a default,
+    /// or <c>Middle</c> outside a card. Individual items can set their own size.
+    /// </summary>
+    public SizeType SizeType
+    {
+        get => GetValue(SizeTypeProperty);
+        set => SetValue(SizeTypeProperty, value);
     }
 
     #endregion
@@ -85,6 +94,12 @@ public class CardGridContent : ItemsControl
     internal static readonly DirectProperty<CardGridContent, Geometry?> SeparatorGeometryProperty =
         AvaloniaProperty.RegisterDirect<CardGridContent, Geometry?>(nameof(SeparatorGeometry), content => content.SeparatorGeometry);
 
+    internal bool IsMotionEnabled
+    {
+        get => GetValue(IsMotionEnabledProperty);
+        set => SetValue(IsMotionEnabledProperty, value);
+    }
+
     private Geometry? _separatorGeometry;
 
     internal Geometry? SeparatorGeometry
@@ -93,27 +108,7 @@ public class CardGridContent : ItemsControl
         set => SetAndRaise(SeparatorGeometryProperty, ref _separatorGeometry, value);
     }
     
-    /// <summary>
-    /// Size step of the grid items: the item theme sets the cell padding for each step. The value is forwarded to
-    /// every <see cref="CardGridItem" />; when the grid content is the content of a <see cref="Card" />, the card
-    /// relays its own <see cref="Card.SizeType" /> here, so set it on the card. Unset, the value is <c>Middle</c>.
-    /// </summary>
-    public SizeType SizeType
-    {
-        get => GetValue(SizeTypeProperty);
-        set => SetValue(SizeTypeProperty, value);
-    }
-    
-    internal bool IsMotionEnabled
-    {
-        get => GetValue(IsMotionEnabledProperty);
-        set => SetValue(IsMotionEnabledProperty, value);
-    }
-    
     #endregion
-
-    private ItemsPresenter? _itemsPresenter;
-    private readonly Dictionary<CardGridItem, CompositeDisposable> _cardGridItemDisposables = new();
 
     public CardGridContent()
     {
@@ -138,58 +133,30 @@ public class CardGridContent : ItemsControl
         return NeedsContainer<CardGridItem>(item, out recycleKey);
     }
 
-    /// <summary>
-    /// Prepares a <see cref="CardGridItem" /> for an item: drops the state bound for an earlier use of the
-    /// container, shows a non-visual item as its content unless the content was already set, forwards
-    /// <c>ItemTemplate</c> when set, and binds size type, enabled state and motion switch from this control to the
-    /// item. A container of another type throws <see cref="ArgumentOutOfRangeException" />.
-    /// </summary>
+    /// <inheritdoc />
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
         base.PrepareContainerForItemOverride(container, item, index);
-        if (container is CardGridItem gridItem)
+        var cell = (CardGridItem)container;
+        var state = cell.PrepareGridState();
+        // Preparation precedes logical parenting. A template ancestor binding cannot provide these
+        // defaults to the preparation hook or restrict them to containers prepared by this owner.
+        state.Add(cell.Bind(SizeTypeProperty, this.GetObservable(SizeTypeProperty), BindingPriority.Template));
+        state.Add(cell.Bind(IsMotionEnabledProperty, this.GetObservable(IsMotionEnabledProperty), BindingPriority.Template));
+        if (ReferenceEquals(cell, item) && ItemTemplate is not null)
         {
-            DisposeCardGridItemState(gridItem);
-            var disposables = new CompositeDisposable(8);
-            _cardGridItemDisposables[gridItem] = disposables;
-            if (item != null && item is not Visual)
-            {
-                if (!gridItem.IsSet(CardGridItem.ContentProperty))
-                {
-                    gridItem.SetCurrentValue(CardGridItem.ContentProperty, item);
-                }
-            }
-
-            if (ItemTemplate != null)
-            {
-                gridItem[!CardGridItem.ContentTemplateProperty] = this[!ItemTemplateProperty];
-            }
-            gridItem[!SizeTypeProperty]        = this[!SizeTypeProperty];
-            gridItem[!IsEnabledProperty]       = this[!IsEnabledProperty];
-            gridItem[!IsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
-            PrepareCardGridItem(gridItem, item, index, disposables);
+            state.Add(cell.Bind(ContentControl.ContentTemplateProperty, this.GetObservable(ItemTemplateProperty), BindingPriority.Template));
         }
-        else
-        {
-            throw new ArgumentOutOfRangeException(nameof(container), "The container type is incorrect, it must be type CardGridItem.");
-        }
+        PrepareCardGridItem(cell, item, index, state);
     }
 
-    /// <summary>
-    /// Releases the per-item state of a <see cref="CardGridItem" /> before the base member clears it: disposes the
-    /// subscriptions added for the item and removes the hover clip.
-    /// </summary>
+    /// <inheritdoc />
     protected override void ClearContainerForItemOverride(Control container)
     {
-        if (container is CardGridItem gridItem)
-        {
-            DisposeCardGridItemState(gridItem);
-            gridItem.SetGridHoverClip(null);
-        }
-
+        ((CardGridItem)container).ReleaseGridState();
         base.ClearContainerForItemOverride(container);
     }
-    
+
     /// <summary>
     /// Called from <see cref="PrepareContainerForItemOverride" /> once the content, template and relay bindings of
     /// a <see cref="CardGridItem" /> are set; override it to bind further per-item state. Add every subscription to
@@ -200,55 +167,28 @@ public class CardGridContent : ItemsControl
     {
     }
 
-    /// <summary>
-    /// Copies <see cref="ColumnDefinitions" /> or <see cref="RowDefinitions" /> into the items panel after one of
-    /// them changed. Calls the base member first.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == ColumnDefinitionsProperty ||
-            change.Property == RowDefinitionsProperty)
+        if ((change.Property == ColumnDefinitionsProperty || change.Property == RowDefinitionsProperty) &&
+            ItemsPanelRoot is CardGridPanel panel && ((Avalonia.LogicalTree.ILogical)panel).IsAttachedToLogicalTree)
         {
-            SyncGridPanelProperties();
-        }
-    }
-
-    /// <summary>
-    /// Binds the applied template: clears the separator geometry, stores the presenter named
-    /// <c>PART_ItemsPresenter</c>, applies its template and copies the column and row definitions into its panel.
-    /// Overrides must call the base member first.
-    /// </summary>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-        SeparatorGeometry = null;
-        _itemsPresenter = e.NameScope.Find<ItemsPresenter>("PART_ItemsPresenter");
-        if (_itemsPresenter != null)
-        {
-            _itemsPresenter.ApplyTemplate();
-            SyncGridPanelProperties();
-        }
-    }
-
-    private void SyncGridPanelProperties()
-    {
-        if (_itemsPresenter?.Panel != null)
-        {
-            var panel = _itemsPresenter?.Panel;
-            if (panel is Grid gridPanel)
+            if (change.Property == ColumnDefinitionsProperty)
             {
-                gridPanel.ColumnDefinitions = ColumnDefinitions;
-                gridPanel.RowDefinitions = RowDefinitions;
+                panel.SetColumns(ColumnDefinitions);
+            }
+            else
+            {
+                panel.SetRows(RowDefinitions);
             }
         }
     }
 
-    private void DisposeCardGridItemState(CardGridItem gridItem)
+    /// <inheritdoc />
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        if (_cardGridItemDisposables.Remove(gridItem, out var disposables))
-        {
-            disposables.Dispose();
-        }
+        base.OnApplyTemplate(e);
+        SeparatorGeometry = null;
     }
 }

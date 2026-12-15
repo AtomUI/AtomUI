@@ -269,13 +269,13 @@
                     <atom:Card HorizontalAlignment="Stretch" Header="{gallery:CardShowCaseLangResource P2HeaderCardTitle2}" SizeType="Large">
                         <atom:CardGridContent ColumnDefinitions="*, *, *, *"
                                               RowDefinitions="Auto, Auto">
-                            <atom:CardGridItem Row="0" Column="0" Content="{gallery:CardShowCaseLangResource P2ContentContent}" />
-                            <atom:CardGridItem Row="0" Column="1" IsHoverable="False" Content="{gallery:CardShowCaseLangResource P2ContentContent}" />
-                            <atom:CardGridItem Row="0" Column="2" Content="{gallery:CardShowCaseLangResource P2ContentContent}" />
-                            <atom:CardGridItem Row="0" Column="3" Content="{gallery:CardShowCaseLangResource P2ContentContent}" />
-                            <atom:CardGridItem Row="1" Column="0" Content="{gallery:CardShowCaseLangResource P2ContentContent}" />
-                            <atom:CardGridItem Row="1" Column="1" Content="{gallery:CardShowCaseLangResource P2ContentContent}" />
-                            <atom:CardGridItem Row="1" Column="2" Content="{gallery:CardShowCaseLangResource P2ContentContent}" />
+                            <atom:CardGridItem Grid.Row="0" Grid.Column="0" Content="{gallery:CardShowCaseLangResource P2ContentContent}" />
+                            <atom:CardGridItem Grid.Row="0" Grid.Column="1" IsHoverable="False" Content="{gallery:CardShowCaseLangResource P2ContentContent}" />
+                            <atom:CardGridItem Grid.Row="0" Grid.Column="2" Content="{gallery:CardShowCaseLangResource P2ContentContent}" />
+                            <atom:CardGridItem Grid.Row="0" Grid.Column="3" Content="{gallery:CardShowCaseLangResource P2ContentContent}" />
+                            <atom:CardGridItem Grid.Row="1" Grid.Column="0" Content="{gallery:CardShowCaseLangResource P2ContentContent}" />
+                            <atom:CardGridItem Grid.Row="1" Grid.Column="1" Content="{gallery:CardShowCaseLangResource P2ContentContent}" />
+                            <atom:CardGridItem Grid.Row="1" Grid.Column="2" Content="{gallery:CardShowCaseLangResource P2ContentContent}" />
                         </atom:CardGridContent>
                     </atom:Card>
                         </DataTemplate>

@@ -1,7 +1,10 @@
+using System.Collections.Specialized;
 using AtomUI.Theme;
 using AtomUI.Utils;
 using Avalonia;
+using Avalonia.Collections;
 using Avalonia.Controls;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls;
@@ -9,6 +12,8 @@ namespace AtomUI.Desktop.Controls;
 [TokenOwnerTransparent]
 internal sealed class CardGridPanel : Grid
 {
+    #region 公共属性定义
+
     public static readonly StyledProperty<double> LineWidthProperty =
         AvaloniaProperty.Register<CardGridPanel, double>(nameof(LineWidth));
 
@@ -17,6 +22,31 @@ internal sealed class CardGridPanel : Grid
         get => GetValue(LineWidthProperty);
         set => SetValue(LineWidthProperty, value);
     }
+
+    #endregion
+
+    #region 内部协作 API
+
+    // Grid keeps the first-measure flag on its definition lists. Sharing a measured list with
+    // a new panel would skip its layout initialization. Keep the lists local and share only the definitions.
+    internal void SetColumns(ColumnDefinitions? columns)
+    {
+        _columnChanges?.Dispose();
+        _columnChanges = columns?.WeakSubscribe(HandleColumnsChanged);
+        CopyColumns(columns);
+    }
+
+    internal void SetRows(RowDefinitions? rows)
+    {
+        _rowChanges?.Dispose();
+        _rowChanges = rows?.WeakSubscribe(HandleRowsChanged);
+        CopyRows(rows);
+    }
+
+    #endregion
+
+    private IDisposable? _columnChanges;
+    private IDisposable? _rowChanges;
 
     // The separators depend only on the arranged cells, so an arrange that leaves them unchanged reuses the geometry.
     private readonly List<Rect> _arrangedCells = [];
@@ -28,6 +58,23 @@ internal sealed class CardGridPanel : Grid
     static CardGridPanel()
     {
         AffectsArrange<CardGridPanel>(LineWidthProperty);
+    }
+
+    protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToLogicalTree(e);
+        if (TemplatedParent is CardGridContent owner)
+        {
+            SetColumns(owner.ColumnDefinitions);
+            SetRows(owner.RowDefinitions);
+        }
+    }
+
+    protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
+    {
+        SetColumns(null);
+        SetRows(null);
+        base.OnDetachedFromLogicalTree(e);
     }
 
     protected override Size ArrangeOverride(Size finalSize)
@@ -71,14 +118,51 @@ internal sealed class CardGridPanel : Grid
         return arrangedSize;
     }
 
+    private void HandleColumnsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        CopyColumns((ColumnDefinitions?)sender);
+    }
+
+    private void HandleRowsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        CopyRows((RowDefinitions?)sender);
+    }
+
+    private void CopyColumns(ColumnDefinitions? columns)
+    {
+        ColumnDefinitions.Clear();
+        if (columns is not null)
+        {
+            ColumnDefinitions.AddRange(columns);
+        }
+        InvalidateMeasure();
+    }
+
+    private void CopyRows(RowDefinitions? rows)
+    {
+        RowDefinitions.Clear();
+        if (rows is not null)
+        {
+            RowDefinitions.AddRange(rows);
+        }
+        InvalidateMeasure();
+    }
+
     private Geometry? BuildSeparators(Rect bounds, double lineWidth)
     {
-        var separators = new GeometryGroup { FillRule = FillRule.NonZero };
+        if (lineWidth <= 0 || _arrangedCells.Count == 0)
+        {
+            return null;
+        }
 
+        // Adjacent cells can contribute the same edge. A single nonzero path fills their union once.
+        var separators = new StreamGeometry();
+        using var context = separators.Open();
+        context.SetFillRule(FillRule.NonZero);
         foreach (var arrangedCell in _arrangedCells)
         {
             var cell = arrangedCell.Intersect(bounds);
-            if (cell.Width <= 0 || cell.Height <= 0 || lineWidth <= 0)
+            if (cell.Width <= 0 || cell.Height <= 0)
             {
                 continue;
             }
@@ -92,8 +176,7 @@ internal sealed class CardGridPanel : Grid
             {
                 if (x > 0 && x < bounds.Right)
                 {
-                    separators.Children.Add(new RectangleGeometry(new Rect(
-                        x, cell.Top, Math.Min(lineWidth, bounds.Right - x), cell.Height)));
+                    AddStrip(x, cell.Top, Math.Min(x + lineWidth, bounds.Right), cell.Bottom);
                 }
             }
 
@@ -101,12 +184,20 @@ internal sealed class CardGridPanel : Grid
             {
                 if (y > 0 && y < bounds.Bottom)
                 {
-                    separators.Children.Add(new RectangleGeometry(new Rect(
-                        cell.Left, y, cell.Width, Math.Min(lineWidth, bounds.Bottom - y))));
+                    AddStrip(cell.Left, y, cell.Right, Math.Min(y + lineWidth, bounds.Bottom));
                 }
             }
         }
 
-        return separators.Children.Count > 0 ? separators : null;
+        return separators;
+
+        void AddStrip(double left, double top, double right, double bottom)
+        {
+            context.BeginFigure(new Point(left, top), isFilled: true);
+            context.LineTo(new Point(right, top));
+            context.LineTo(new Point(right, bottom));
+            context.LineTo(new Point(left, bottom));
+            context.EndFigure(isClosed: true);
+        }
     }
 }

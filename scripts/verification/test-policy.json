@@ -799,6 +799,49 @@
       }
     },
     {
+      "id": "performance-card",
+      "changes": [
+        "tools/performances/AtomUI.Performance/Suites/Card/CardScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Card/CardStateVerification.cs",
+        "scripts/verification/performance/verify_card.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
+      ],
+      "description": "Check Card state and compare allocation, elapsed time and visual counts for the ten card workloads.",
+      "verifier": ["python3", "scripts/verification/performance/verify_card.py"],
+      "measurement": {
+        "mode": "compare-workload",
+        "coverage": [
+          "tools/performances/AtomUI.Performance/Suites/Card/CardScenarios.cs",
+          "tools/performances/AtomUI.Performance/Suites/Card/CardStateVerification.cs",
+          "scripts/verification/performance/verify_card.py",
+          "scripts/verification/performance/paired.py",
+          "scripts/verification/affected/performance.py"
+        ],
+        "baseline": "c5f9ed08ab05818267d242ae172802e8a2281e3b",
+        "configuration": "Debug",
+        "configurations": ["Debug", "Release"],
+        "framework": "net10.0",
+        "suite": "card",
+        "control": "Card",
+        "stateChecks": {
+          "--verify-card-states": "Card state verification passed."
+        },
+        "products": [
+          {"project": "AtomUI.Controls", "inputs": ["Card"]},
+          {"project": "AtomUI.Desktop.Controls", "inputs": ["Card"], "references": ["AtomUI.Controls"]},
+          {"project": "AtomUI.Performance", "directory": "tools/performances/AtomUI.Performance",
+           "inputs": [], "references": ["AtomUI.Controls", "AtomUI.Desktop.Controls"]}
+        ],
+        "count": 20,
+        "rounds": 5,
+        "scenarios": [
+          "Card.ContentOnly", "Card.HeaderExtra", "Card.Borderless", "Card.CoverMeta", "Card.Actions3",
+          "Card.LoadingFalse", "Card.LoadingTrue", "Card.Grid7", "Card.Tabs", "Card.GalleryShape.Batch18"
+        ]
+      }
+    },
+    {
       "id": "performance-empty",
       "changes": [
         "tools/performances/AtomUI.Performance/Suites/Empty/EmptyScenarios.cs",
@@ -1917,6 +1960,8 @@
         "tools/performances/AtomUI.Performance/Suites/Form/**",
         "tools/performances/AtomUI.Performance/Suites/Transfer/**",
         "tools/performances/AtomUI.Performance/Suites/ListView/**",
+        "tools/performances/AtomUI.Performance/Suites/Card/CardScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Card/CardStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/Empty/EmptyScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/Empty/EmptyStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/ImagePreviewer/ImagePreviewerScenarios.cs",

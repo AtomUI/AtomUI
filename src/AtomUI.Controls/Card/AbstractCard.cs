@@ -14,13 +14,6 @@ namespace AtomUI.Controls.Commons;
 /// </summary>
 public abstract class AbstractCard : HeaderedContentControl
 {
-    /// <summary>
-    /// Panel of the control template the loading indicator is added to.
-    /// </summary>
-    internal const string LoadingHostPart = "PART_LoadingHost";
-
-    private const string HeaderlessPseudoClass = ":headerless";
-
     #region 公共属性定义
 
     /// <summary>
@@ -103,9 +96,7 @@ public abstract class AbstractCard : HeaderedContentControl
 
     /// <summary>
     /// The controls shown in the actions row at the bottom of the card, one column per item.
-    /// The row is shown only while the collection has an item. <c>Card</c> copies the items into the row when
-    /// the template is applied and applies later changes item by item, so remove items instead of clearing the
-    /// collection.
+    /// The row is visible while the collection has at least one item. Changes preserve collection order.
     /// </summary>
     public Avalonia.Controls.Controls Actions { get; } = new();
 
@@ -123,6 +114,9 @@ public abstract class AbstractCard : HeaderedContentControl
         AvaloniaProperty.RegisterDirect<AbstractCard, bool>(
             nameof(IsContentVisible),
             o => o.IsContentVisible);
+
+    internal static readonly DirectProperty<AbstractCard, bool> IsHeaderVisibleProperty =
+        AvaloniaProperty.RegisterDirect<AbstractCard, bool>(nameof(IsHeaderVisible), card => card.IsHeaderVisible);
 
     private bool _actionsPanelVisible;
 
@@ -142,7 +136,18 @@ public abstract class AbstractCard : HeaderedContentControl
     /// </summary>
     internal bool IsContentVisible => !IsLoading;
 
+    private bool _isHeaderVisible;
+
+    internal bool IsHeaderVisible => _isHeaderVisible;
+
     #endregion
+
+    /// <summary>
+    /// Panel of the control template the loading indicator is added to.
+    /// </summary>
+    private const string LoadingHostPart = "PART_LoadingHost";
+
+    private const string HeaderlessPseudoClass = ":headerless";
 
     private Panel? _loadingHost;
     private Control? _loadingIndicator;
@@ -233,26 +238,43 @@ public abstract class AbstractCard : HeaderedContentControl
     {
         base.OnApplyTemplate(e);
         UpdateHeaderlessPseudoClass();
-        RemoveLoadingIndicator();
+        ReleaseLoadingHost();
         _loadingHost = e.NameScope.Find<Panel>(LoadingHostPart);
+        if (_loadingHost is not null)
+        {
+            _loadingHost.PropertyChanged += HandleLoadingHostChanged;
+        }
         UpdateLoadingIndicator();
     }
 
     private void UpdateHeaderlessPseudoClass()
     {
-        PseudoClasses.Set(HeaderlessPseudoClass, !HasHeaderContent());
+        var visible = HasHeaderContent();
+        SetAndRaise(IsHeaderVisibleProperty, ref _isHeaderVisible, visible);
+        PseudoClasses.Set(HeaderlessPseudoClass, !visible);
+    }
+
+    private void HandleLoadingHostChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
+    {
+        // A cleared template has no next OnApplyTemplate. A temporary detach can keep the same template alive.
+        if (change.Property == TemplatedParentProperty && !ReferenceEquals(_loadingHost?.TemplatedParent, this))
+        {
+            ReleaseLoadingHost();
+        }
+    }
+
+    private void ReleaseLoadingHost()
+    {
+        if (_loadingHost is not null)
+        {
+            _loadingHost.PropertyChanged -= HandleLoadingHostChanged;
+            RemoveLoadingIndicator();
+            _loadingHost = null;
+        }
     }
 
     private void UpdateLoadingIndicator()
     {
-        // Clearing the template does not call OnApplyTemplate, but it does detach the old parts from this control;
-        // a host that left the template must not receive a new indicator.
-        if (_loadingHost is not null && !ReferenceEquals(_loadingHost.TemplatedParent, this))
-        {
-            RemoveLoadingIndicator();
-            _loadingHost = null;
-        }
-
         var shouldExist = IsLoading && _loadingHost is not null;
         if (shouldExist == (_loadingIndicator is not null))
         {

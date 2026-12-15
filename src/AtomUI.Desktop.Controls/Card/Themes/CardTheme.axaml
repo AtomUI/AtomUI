@@ -5,31 +5,41 @@
     xmlns:converters="using:Avalonia.Controls.Converters"
     x:ClassModifier="internal">
     <converters:CornerRadiusFilterConverter x:Key="CornerRadiusFilterConverter" Filter="TopLeft, TopRight" />
+    <atom:BorderThicknessFilterConverter x:Key="HeaderDivider" Left="False" Top="False" Right="False" />
     <ControlTheme x:Key="{x:Type atom:Card}" TargetType="atom:Card">
         <Setter Property="Template">
             <ControlTemplate>
                 <atom:PixelAlignedBorder Name="Frame"
-                                         BorderThickness="{TemplateBinding EffectiveBorderThickness}"
+                                         BorderThickness="{TemplateBinding BorderThickness}"
                                          BorderBrush="{TemplateBinding BorderBrush}"
                                          CornerRadius="{TemplateBinding EffectiveCornerRadius}"
                                          Background="{TemplateBinding Background}"
+                                         IsClipContentToCornerRadius="{TemplateBinding IsClipContentToCornerRadius}"
                                          ClipToBounds="False"
                                          BoxShadow="{TemplateBinding BoxShadow}">
                     <DockPanel LastChildFill="True">
                         <atom:PixelAlignedBorder Name="HeaderFrame"
                                                  Classes.semantic-header="True"
+                                                 Background="{TemplateBinding HeaderBackground}"
+                                                 BorderBrush="{atom:CardTokenResource ColorBorderSecondary}"
+                                                 IsVisible="{TemplateBinding IsHeaderVisible}"
+                                                 Padding="{TemplateBinding HeaderPadding}"
+                                                 MinHeight="{TemplateBinding HeaderHeight}"
+                                                 TextElement.FontSize="{TemplateBinding HeaderFontSize}"
                                                  DockPanel.Dock="Top"
                                                  CornerRadius="{TemplateBinding EffectiveCornerRadius, Converter={StaticResource CornerRadiusFilterConverter}}"
-                                                 BorderThickness="{TemplateBinding HeaderBorderThickness}">
+                                                 BorderThickness="{TemplateBinding BorderThickness, Converter={StaticResource HeaderDivider}}">
                             <DockPanel LastChildFill="True">
                                 <ContentPresenter Name="HeaderExtra"
                                                   Classes.semantic-extra="True"
+                                                  Foreground="{atom:CardTokenResource ExtraColor}"
                                                   DockPanel.Dock="Right"
                                                   VerticalAlignment="Center"
                                                   Content="{TemplateBinding Extra}"
                                                   ContentTemplate="{TemplateBinding ExtraTemplate}" />
                                 <ContentPresenter Name="TitlePresenter"
                                                   Classes.semantic-title="True"
+                                                  TextElement.FontWeight="{atom:CardTokenResource FontWeightStrong}"
                                                   Content="{TemplateBinding Header}"
                                                   ContentTemplate="{TemplateBinding HeaderTemplate}"
                                                   VerticalAlignment="Center" />
@@ -38,12 +48,12 @@
                         <atom:CardActionPanel Name="PART_ActionPanel"
                                               Classes.semantic-actions="True"
                                               DockPanel.Dock="Bottom"
-                                              CornerRadius="{TemplateBinding CornerRadius}"
+                                              CornerRadius="{TemplateBinding EffectiveCornerRadius}"
                                               IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                               IsVisible="{TemplateBinding IsActionsPanelVisible}" />
                         <Border Name="CoverFrame"
                                 Classes.semantic-cover="True"
-                                CornerRadius="{TemplateBinding CornerRadius, Converter={StaticResource CornerRadiusFilterConverter}}"
+                                CornerRadius="{TemplateBinding CoverCornerRadius}"
                                 ClipToBounds="True"
                                 DockPanel.Dock="Top">
                             <ContentPresenter Name="CoverContentPresenter"
@@ -53,7 +63,8 @@
                                               HorizontalContentAlignment="Stretch" />
                         </Border>
                         <Border Name="CardContent"
-                                Classes.semantic-body="True">
+                                Classes.semantic-body="True"
+                                Padding="{TemplateBinding BodyPadding}">
                             <Panel Name="PART_LoadingHost">
                                 <ContentPresenter Content="{TemplateBinding Content}"
                                                   ContentTemplate="{TemplateBinding ContentTemplate}"
@@ -74,16 +85,6 @@
         <Setter Property="BorderThickness" Value="{atom:CardTokenResource BorderThickness}" />
         <Setter Property="Background" Value="{atom:CardTokenResource ColorBgContainer}" />
 
-        <Style Selector="^[IsInnerMode=True]:not(^[EffectiveCornerRadius=0]) /template/ atom|PixelAlignedBorder#Frame,
-                         ^[ContentType=Grid]:not(^[EffectiveCornerRadius=0]) /template/ atom|PixelAlignedBorder#Frame">
-            <Setter Property="IsClipContentToCornerRadius" Value="True" />
-        </Style>
-
-        <Style Selector="^:headerless">
-            <Style Selector="^ /template/ atom|PixelAlignedBorder#HeaderFrame">
-                <Setter Property="IsVisible" Value="False" />
-            </Style>
-        </Style>
         <!-- The resting shadow of an outlined card (transparent layers by default, matching CardShadows so the hover
              transition keeps its layer count); borderless cards rest on BoxShadowsTertiary, hover swaps to CardShadows. -->
         <Setter Property="BoxShadow" Value="{atom:CardTokenResource RestingShadows}" />
@@ -92,75 +93,34 @@
             <Setter Property="BoxShadow" Value="{atom:CardTokenResource BoxShadowsTertiary}" />
         </Style>
 
-        <Style Selector="^ /template/ atom|PixelAlignedBorder#HeaderFrame">
-            <Setter Property="Background" Value="{atom:CardTokenResource HeaderBg}" />
-            <Setter Property="BorderBrush"
-                    Value="{atom:CardTokenResource ColorBorderSecondary}" />
-        </Style>
-
-        <Style Selector="^ /template/ ContentPresenter#TitlePresenter">
-            <Setter Property="TextElement.FontWeight"
-                    Value="{atom:CardTokenResource FontWeightStrong}" />
-        </Style>
-
-        <Style Selector="^ /template/ ContentPresenter#HeaderExtra">
-            <Setter Property="Foreground" Value="{atom:CardTokenResource ExtraColor}" />
+        <Setter Property="HeaderBackground" Value="{atom:CardTokenResource HeaderBg}" />
+        <Style Selector="^[IsInnerMode=True]">
+            <Setter Property="HeaderBackground" Value="{atom:CardTokenResource ColorFillAlter}" />
         </Style>
 
         <Style Selector="^[SizeType=Large]">
-            <Style Selector="^ /template/ atom|PixelAlignedBorder#HeaderFrame">
-                <Setter Property="MinHeight" Value="{atom:CardTokenResource HeaderHeightLG}" />
-                <Setter Property="Padding" Value="{atom:CardTokenResource HeaderPaddingLG}" />
-                <Setter Property="TextElement.FontSize"
-                        Value="{atom:CardTokenResource HeaderFontSizeLG}" />
-            </Style>
+            <Setter Property="HeaderHeight" Value="{atom:CardTokenResource HeaderHeightLG}" />
+            <Setter Property="HeaderPadding" Value="{atom:CardTokenResource HeaderPaddingLG}" />
+            <Setter Property="HeaderFontSize" Value="{atom:CardTokenResource HeaderFontSizeLG}" />
+            <Setter Property="BodyPadding" Value="{atom:CardTokenResource BodyPaddingLG}" />
         </Style>
 
         <Style Selector="^[SizeType=Middle]">
-            <Style Selector="^ /template/ atom|PixelAlignedBorder#HeaderFrame">
-                <Setter Property="MinHeight" Value="{atom:CardTokenResource HeaderHeight}" />
-                <Setter Property="Padding" Value="{atom:CardTokenResource HeaderPadding}" />
-                <Setter Property="TextElement.FontSize"
-                        Value="{atom:CardTokenResource HeaderFontSize}" />
-            </Style>
+            <Setter Property="HeaderHeight" Value="{atom:CardTokenResource HeaderHeight}" />
+            <Setter Property="HeaderPadding" Value="{atom:CardTokenResource HeaderPadding}" />
+            <Setter Property="HeaderFontSize" Value="{atom:CardTokenResource HeaderFontSize}" />
+            <Setter Property="BodyPadding" Value="{atom:CardTokenResource BodyPadding}" />
         </Style>
 
         <Style Selector="^[SizeType=Small]">
-            <Style Selector="^ /template/ atom|PixelAlignedBorder#HeaderFrame">
-                <Setter Property="MinHeight" Value="{atom:CardTokenResource HeaderHeightSM}" />
-                <Setter Property="Padding" Value="{atom:CardTokenResource HeaderPaddingSM}" />
-                <Setter Property="TextElement.FontSize"
-                        Value="{atom:CardTokenResource HeaderFontSizeSM}" />
-            </Style>
-            <Style Selector="^ /template/ Border#CardContent">
-                <Setter Property="Padding" Value="{atom:CardTokenResource BodyPaddingSM}" />
-            </Style>
+            <Setter Property="HeaderHeight" Value="{atom:CardTokenResource HeaderHeightSM}" />
+            <Setter Property="HeaderPadding" Value="{atom:CardTokenResource HeaderPaddingSM}" />
+            <Setter Property="HeaderFontSize" Value="{atom:CardTokenResource HeaderFontSizeSM}" />
+            <Setter Property="BodyPadding" Value="{atom:CardTokenResource BodyPaddingSM}" />
         </Style>
 
-        <Style Selector="^[IsInnerMode=True]">
-            <Style Selector="^ /template/ atom|PixelAlignedBorder#HeaderFrame">
-                <Setter Property="Background" Value="{atom:CardTokenResource ColorFillAlter}" />
-            </Style>
-        </Style>
-
-        <Style Selector="^[ContentType=Meta],^[ContentType=Default]">
-            <Style Selector="^[SizeType=Large]">
-                <Style Selector="^ /template/ Border#CardContent">
-                    <Setter Property="Padding" Value="{atom:CardTokenResource BodyPaddingLG}" />
-                </Style>
-            </Style>
-
-            <Style Selector="^[SizeType=Middle]">
-                <Style Selector="^ /template/ Border#CardContent">
-                    <Setter Property="Padding" Value="{atom:CardTokenResource BodyPadding}" />
-                </Style>
-            </Style>
-
-            <Style Selector="^[SizeType=Small]">
-                <Style Selector="^ /template/ Border#CardContent">
-                    <Setter Property="Padding" Value="{atom:CardTokenResource BodyPaddingSM}" />
-                </Style>
-            </Style>
+        <Style Selector="^[ContentType=Grid], ^[ContentType=Tabs]">
+            <Setter Property="BodyPadding" Value="0" />
         </Style>
 
         <Style Selector="^[IsHoverable=True]">
@@ -169,28 +129,24 @@
                 <Setter Property="BoxShadow" Value="{atom:CardTokenResource CardShadows}" />
                 <Setter Property="BorderBrush" Value="{CompiledBinding $self.Background}" />
             </Style>
-            <Style Selector="^[IsMotionEnabled=True] /template/ atom|PixelAlignedBorder#Frame">
-                <Setter Property="Transitions">
-                    <atom:TokenTransitions>
-                        <Transitions>
-                            <atom:SolidColorBrushTransition Property="BorderBrush" atom:TokenTransitions.Duration="StateTransitionDurationFast" />
-                        </Transitions>
-                    </atom:TokenTransitions>
-                </Setter>
-            </Style>
         </Style>
 
-        <Style Selector="^:not(:headerless)">
-            <Style Selector="^ /template/ Border#CoverFrame">
-                <Setter Property="CornerRadius" Value="0" />
-            </Style>
-        </Style>
-
-        <Style Selector="^[IsMotionEnabled=True]">
+        <Style Selector="^[IsMotionEnabled=True][IsHoverable=False]">
             <Setter Property="Transitions">
                 <atom:TokenTransitions>
                     <Transitions>
                         <atom:BoxShadowsTransition Property="BoxShadow" atom:TokenTransitions.Duration="StateTransitionDurationFast" />
+                    </Transitions>
+                </atom:TokenTransitions>
+            </Setter>
+        </Style>
+
+        <Style Selector="^[IsMotionEnabled=True][IsHoverable=True]">
+            <Setter Property="Transitions">
+                <atom:TokenTransitions>
+                    <Transitions>
+                        <atom:BoxShadowsTransition Property="BoxShadow" atom:TokenTransitions.Duration="StateTransitionDurationFast" />
+                        <atom:SolidColorBrushTransition Property="BorderBrush" atom:TokenTransitions.Duration="StateTransitionDurationFast" />
                     </Transitions>
                 </atom:TokenTransitions>
             </Setter>

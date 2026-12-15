@@ -13,17 +13,19 @@
                              ColumnSpacing="{atom:CardTokenResource LineWidth}" />
             </ControlTemplate>
         </Setter>
-        <Setter Property="MinHeight" Value="{atom:CardTokenResource ControlHeightLG}"/>
-        <Setter Property="FontSize" Value="{atom:CardTokenResource FontSize}"/>
-        <Setter Property="Background" Value="{atom:CardTokenResource ActionsBg}"/>
-        <Setter Property="Foreground" Value="{atom:CardTokenResource ColorTextDescription}"/>
-        <Setter Property="BorderBrush" Value="{atom:CardTokenResource ColorBorderSecondary}"/>
-        <Setter Property="BorderThickness" Value="{atom:CardTokenResource BorderThickness}"/>
+        <Style Selector="^[IsVisible=True]">
+            <Setter Property="MinHeight" Value="{atom:CardTokenResource ControlHeightLG}"/>
+            <Setter Property="FontSize" Value="{atom:CardTokenResource FontSize}"/>
+            <Setter Property="Background" Value="{atom:CardTokenResource ActionsBg}"/>
+            <Setter Property="Foreground" Value="{atom:CardTokenResource ColorTextDescription}"/>
+            <Setter Property="BorderBrush" Value="{atom:CardTokenResource ColorBorderSecondary}"/>
+            <Setter Property="BorderThickness" Value="{atom:CardTokenResource BorderThickness}"/>
+        </Style>
         <Style Selector="^:pointerover">
             <Setter Property="Foreground" Value="{atom:CardTokenResource ColorPrimaryText}"/>
         </Style>
 
-        <Style Selector="^[IsMotionEnabled=True]">
+        <Style Selector="^[IsVisible=True][IsMotionEnabled=True]">
             <Setter Property="Transitions">
                 <atom:TokenTransitions>
                     <Transitions>

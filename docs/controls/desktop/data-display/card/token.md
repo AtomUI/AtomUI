@@ -10,8 +10,8 @@ CardToken 不承载以下状态：
 
 - `Content`、`Header`、`Extra`、`Cover`、`Actions` 等实际内容。
 - `ContentType`、`IsLoading`、`IsHoverable`、`IsInnerMode`、`StyleVariant` 等实例行为状态。
-- `HeaderBorderThickness`、`EffectiveBorderThickness`、`EffectiveCornerRadius`、`IsActionsPanelVisible` 等内部派生状态。
-- `CardGridItem.Row`、`Column`、`RowSpan`、`ColumnSpan` 等布局位置。
+- `IsHeaderVisible`、`EffectiveCornerRadius`、`IsActionsPanelVisible` 等内部派生状态。
+- `Grid.Row`、`Grid.Column`、`Grid.RowSpan`、`Grid.ColumnSpan` 等布局位置。
 - `TabControl` 的 selected item、current content 或 tab collection。
 
 ## 2. Token 分类
@@ -41,7 +41,7 @@ antd `cardHeadPadding`（页签放在 head 内时标题的上内边距）；Atom
 - `BodyPaddingSM`
 - `CardPaddingBase`（保留）
 
-这些 Token 控制普通内容、Meta 内容、Tabs 内容和 Grid item 的内容 padding。Grid 内容本身不使用 Card body padding，padding 由 `CardGridItem` 按尺寸
+这些 Token 控制普通内容、Meta 内容、Tabs 内容和 Grid item 的内容 padding。Grid 和 Tabs 均不叠加外层正文内边距，网格内边距由 `CardGridItem` 按尺寸
 消费 `BodyPaddingLG` / `BodyPadding` / `BodyPaddingSM`。`CardPaddingBase` 是保留 Token，对应 antd `cardPaddingBase`（grid item padding）。
 
 ### 2.3 Actions Token
@@ -134,7 +134,7 @@ IsHoverable
 `Controls[Card].BorderRadiusLG`），外框与分隔线是 `ColorBorderSecondary` / `BorderThickness`，背景是 `ColorBgContainer`，Inner 模式头部是
 `ColorFillAlter`。`CardGridItem`、`CardTabsContent` 是 Token owner 透明部件（`[TokenOwnerTransparent]`），主题以 `CardTokenResource` 读取；
 `CardActionPanel` 无 identity，同样读 Card。`CardActionButton`、`CardMetaContent` 保留自己的 identity，以各自 TokenResource 读取全局 Token
-（`CardActionsIconSize` 仍是 Card 的 Own Token）。Card body 位于 `Skeleton` 中，Skeleton 与 `CardGridContent` 都是 Token owner 透明控件，
+（`CardActionsIconSize` 仍是 Card 的 Own Token）。加载期间 Skeleton 与正文呈现器共享加载宿主。`CardGridContent` 是 Token owner 透明控件，
 透明部件继承 Card 为 owner，`Controls[Card]` 的覆盖（含动效时长）作用于网格项与页签内容的过渡。
 
 ## 4. 控件家族影响

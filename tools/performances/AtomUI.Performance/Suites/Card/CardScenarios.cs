@@ -297,13 +297,14 @@ internal static partial class Program
         };
         foreach (var position in positions)
         {
-            content.Items.Add(new CardGridItem
+            var cell = new CardGridItem
             {
-                Row         = position.Row,
-                Column      = position.Column,
                 IsHoverable = position.IsHoverable,
                 Content     = "Content"
-            });
+            };
+            Grid.SetRow(cell, position.Row);
+            Grid.SetColumn(cell, position.Column);
+            content.Items.Add(cell);
         }
 
         return content;

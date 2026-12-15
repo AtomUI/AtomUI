@@ -10,137 +10,47 @@ Card 的实现重点是把 Header/Extra/Cover/Content/Actions 组合成一个稳
 
 ## 2. 源码文件结构
 
-主要源码：
-
-- `src/AtomUI.Controls/Card/AbstractCard.cs`：共享基类，承载 `Extra`、`Cover`、`IsLoading`、`Actions` 集合、`:headerless` 伪类和按需加载指示器。
-- `src/AtomUI.Desktop.Controls/Card/Card.cs`：根 Card 公共 API、向 `CardActionPanel` 同步 Actions、加载指示器的 Skeleton 创建、内容类型识别、Header/Content 边框和圆角派生状态、Size/Motion 内容同步。
-- `src/AtomUI.Desktop.Controls/Card/CardActionPanel.cs`：内部操作区，承载 Actions，维护 UniformGrid children，并渲染分隔线。
-- `src/AtomUI.Desktop.Controls/Card/CardActionButton.cs`：Card 操作区推荐按钮类型，提供主题 key 边界。
-- `src/AtomUI.Desktop.Controls/Card/CardMetaContent.cs`：头像、标题和描述内容的元信息承载控件。
-- `src/AtomUI.Desktop.Controls/Card/CardGridContent.cs`：Card grid 内容的 ItemsControl，负责 Grid panel 行列定义同步和容器准备/清理。
-- `src/AtomUI.Desktop.Controls/Card/CardGridItem.cs`：Grid item 容器，负责 content、row/column/span 和 hover/size/motion 状态。
-- `src/AtomUI.Desktop.Controls/Card/CardTabsContent.cs`：Card tabs 内容桥接控件，负责把 Items 集合复制到内部 TabControl。
-- `src/AtomUI.Desktop.Controls/Card/CardPseudoClass.cs`：Card 稳定伪类常量。
-- `src/AtomUI.Desktop.Controls/Card/CardToken.cs`：Card 控件 Token。
-- `src/AtomUI.Desktop.Controls/Card/Themes/*.axaml`：根主题、操作区、操作按钮、Meta、Grid、Tabs 等主题资源。
+共享层 `src/AtomUI.Controls/Card/AbstractCard.cs` 定义内容槽、操作集合、加载指示器和无标题状态。
+桌面实现位于 `src/AtomUI.Desktop.Controls/Card/`。根控件、操作区、元信息、网格和标签页各自维护对应的主题。
+`Card.SemanticParts.cs` 和 `CardMetaContent.SemanticParts.cs` 声明公开样式入口。`CardToken.cs` 定义专属 Token，
+取值规则由各设计语言包维护。
 
 ## 3. 核心类职责
 
-`AbstractCard` 继承 `HeaderedContentControl`，负责 `Extra`、`Cover`、`IsLoading`、`Actions` 的定义，Headerless 伪类（`HasHeaderContent()` 判定），Actions 变化的 `OnActionsChanged` 钩子与 `IsActionsPanelVisible`，以及加载指示器的创建与移除。
-
-`Card` 是状态协调器。它继承 `AbstractCard`，负责桌面独有的公共属性、向 `CardActionPanel` 同步 Actions、ContentType 派生、Header 边框与圆角计算（只服务 Grid 内容类型）、CardToken scope 注册和初始动效屏蔽。
-
-`CardActionPanel` 是内部 action layout 和 render owner。它持有内部 `Actions` 集合，模板接入后将集合写入 `UniformGrid`，并在 `Render` 中绘制操作区顶部边线和纵向分隔线。
-
-`CardGridContent` 是 grid 内容的 ItemsControl。它生成或复用 `CardGridItem`，把 `ColumnDefinitions` / `RowDefinitions` 同步到 ItemsPresenter 的 Grid panel，并为 `PrepareCardGridItem` 提供 container 生命周期 disposable。
-
-`CardGridItem` 是 grid item 容器。它把 `Row`、`Column`、`RowSpan`、`ColumnSpan` 的变化写入 Avalonia Grid attached properties。
-
-`CardTabsContent` 是 Card 与 TabControl 的桥接层。它承载 XAML `Items`，也暴露 `TabItemsSource` 和 `TabItemTemplate`，模板中真正的选择和内容显示由 `TabControl` 负责。
-
-`CardMetaContent` 和 `CardActionButton` 是主题语义类型。它们逻辑很薄，但类型本身是用户和主题可依赖的契约。
-
-Card 的尺寸/状态基线必须先于布局型 Semantic Setter 确定。`Large`、`Middle`、`Small` 的 Header/Body Token、Extra 内容、
-Headerless、Loading、Meta/Grid/Tabs 和 Actions 共同构成完整布局规格；`.semantic-header` 与 `.semantic-body` 只能覆盖
-选定规格之上的增量属性，不能把不同尺寸档位的 Padding、字体或 MinHeight 混合使用。
+| 类型 | 职责 |
+| --- | --- |
+| `Card` | 区分直接内容、传递尺寸和动效默认值、计算外框圆角、创建加载占位 |
+| `CardActionPanel` | 将操作集合映射到等宽列，绘制背景和分隔线 |
+| `CardGridContent`、`CardGridItem` | 生成或接收容器，管理容器准备期间建立的绑定 |
+| `CardGridPanel` | 排列单元格，根据实际边界生成分隔线和悬停裁剪区 |
+| `CardTabsContent` | 在外部数据源与声明集合之间选择一个来源 |
+| `CardMetaContent`、`CardActionButton` | 分别提供元信息和操作按钮的主题边界 |
 
 ## 4. 状态与数据流
 
-内容类型流：
+`ContentType` 从直接传入的内容推导。普通内容和 Meta 使用根主题的正文内边距，Grid 和 Tabs 各自处理三档尺寸。
+内容替换时释放旧的尺寸、动效绑定。新内容如为 Grid 或 Tabs，使用模板优先级传递默认值，保留调用方本地值。
+动态目标在模板应用前就可能存在，且同一内容下的嵌套控件不应收到这些默认值，因此绑定由 Card 管理，重套模板时不重建。
 
-```text
-Card.Content changed
-  -> Dispose old content state bindings
-  -> inspect direct content
-  -> ContentType = Meta / Grid / Tabs / Default
-  -> bind SizeType/IsMotionEnabled to Grid or Tabs content when needed
-  -> ConfigureContentCornerRadius()
-  -> ConfigureHeaderBorderThickness()
-```
+`Card.Actions` 是操作项的唯一来源。基类根据数量控制可见性。操作面板将增删、替换和移动事件直接应用到
+`PART_GridPanel.Children`，遇到 Reset 则从当前集合重建，列数始终跟随项数。
 
-`ContentType` 是内部 DirectProperty。它只由根 Card 根据直接 `Content` 类型维护，主题根据该状态选择 body padding、header border 和 corner radius。
+`CardTabsContent.EffectiveItems` 返回 `TabItemsSource ?? Items`。模板将它绑定到 `PART_TabControl.ItemsSource`，
+由 TabControl 观察集合变化、管理选择和生成内容。外部空集合仍是有效来源。
 
-根模板中的 `Frame` 是实际内容边框容器，Header、Cover、Body 和 Actions 都在其 border 内缘参与布局。内部 Header/Actions
-分隔线不得与外框使用覆盖式同级叠放，否则自定义外框颜色后，内部横线会覆盖外框交点。
-
-Actions 流：
-
-```text
-Card.Actions.CollectionChanged
-  Add/Remove/Replace/Move
-  -> PART_ActionPanel.Actions
-  -> IsActionsPanelVisible = Actions.Count > 0
-```
-
-`CardActionPanel.Actions.CollectionChanged` 再同步到 `UniformGrid.Children`，并设置 `UniformGrid.Columns = Actions.Count`。
-
-Grid 内容流：
-
-```text
-CardGridContent.ColumnDefinitions / RowDefinitions
-  -> SyncGridPanelProperties()
-  -> ItemsPresenter.Panel as Grid
-  -> grid.ColumnDefinitions / grid.RowDefinitions
-```
-
-Grid item 容器流：
-
-```text
-PrepareContainerForItemOverride
-  -> CardGridItem.Content / ContentTemplate
-  -> bind SizeType / IsEnabled / IsMotionEnabled
-  -> PrepareCardGridItem(..., CompositeDisposable)
-
-ClearContainerForItemOverride
-  -> dispose prepared container state
-```
-
-Tabs 内容流：
-
-```text
-CardTabsContent.Items.CollectionChanged
-  -> PART_TabControl.Items Add/Remove/Replace/Move
-```
-
-`TabItemsSource` 和 `TabItemTemplate` 通过 TemplateBinding 直接交给内部 TabControl。
+基类根据标题和附加内容统一更新标题可见性及无标题伪类。Card 在统一的尺寸分支选择标题高度、字体、内边距和正文内边距。Grid 与 Tabs 将外层正文内边距置零。
+操作面板只在可见时启用配色、尺寸和文字过渡。模板绑定读取标题、正文和封面圆角。卡片与单格的悬停过渡由各自的主题管理。
+条件样式的监听器应与所修饰的节点同寿命，避免旧模板通过持有者的属性或样式类订阅继续存活。
 
 ## 5. 生命周期与模板接入
 
-Card 构造阶段：
-
-- 注册 `CardToken.ScopeProvider`。
-- `AbstractCard` 构造函数订阅 `Actions.CollectionChanged`。`Actions` 是 Card 自身持有的生命周期集合，不需要在普通 detach 中解除。
-
-Card 初始化和加载：
-
-- `OnInitialized()` 调用 `DisableTransitions()`，避免初始样式应用触发过渡。
-- `OnLoaded()` 通过 dispatcher 在加载完成后启用过渡。
-
-Card 模板接入：
-
-- `AbstractCard.OnApplyTemplate()` 刷新 Headerless 伪类，丢弃旧加载指示器，获取 `PART_LoadingHost`，`IsLoading` 为真时创建指示器。
-- `Card.OnApplyTemplate()` 清空旧 `CardActionPanel.Actions`。
-- 获取 `PART_ActionPanel`。
-- 将当前 `Actions` 复制到新的 action panel。
-- 重新配置 ContentType、Content corner radius 和 Header border。
-
-内容状态绑定：
-
-- `CardTabsContent` 和 `CardGridContent` 作为直接内容时，Card 使用 `BindUtils.RelayBind` 同步 `SizeType` 和 `IsMotionEnabled`。
-- 该绑定无法放在 Card 根模板中表达，因为绑定目标是运行时 `Content` 对象而非稳定 template part。
-- `_contentStateBindings` 是这组绑定的 owner，内容重新配置时必须先释放旧绑定。
-
-GridContent 生命周期：
-
-- `OnApplyTemplate()` 获取 `PART_ItemsPresenter`，调用 `ApplyTemplate()` 后同步 Grid 行列定义。
-- `PrepareContainerForItemOverride()` 每次准备容器前先释放该容器旧状态，防止 recycle 时保留旧 binding 或订阅。
-- `ClearContainerForItemOverride()` 释放对应 `CompositeDisposable`，再调用 base。
-
-TabsContent 生命周期：
-
-- 构造阶段订阅自有 `Items.CollectionChanged`。
-- `OnApplyTemplate()` 清空旧内部 TabControl items，获取 `PART_TabControl`，再复制当前 Items。
-- `Items` 是控件自有集合，订阅随控件实例生命周期存在。
+- 标题与附加内容任一入口变化或套用模板时重新判断 `:headerless`。
+- `PART_LoadingHost` 同时容纳正文呈现器和按需创建的 Skeleton。加载时隐藏正文，结束时移除 Skeleton。
+  宿主失去模板父级时解除订阅并移除占位。仅暂时离树且模板仍有效时，保留模板关系。
+- 操作面板按模板父级订阅与解除 `Actions.CollectionChanged`。更换面板模板时先从旧网格移除子项，避免重复挂载。
+- 网格面板挂入逻辑树后同步行列定义，并观察原集合变化。更换集合或离树时释放订阅。每个面板使用自己的行列集合，
+  共享定义对象，确保各面板独立初始化测量状态，定义宽高绑定仍然有效。
+- 网格项准备、回收和离开原逻辑父级时释放旧状态。应用直接提供的容器在移除时可能跳过框架的容器清理回调。
 
 ## 6. Semantic Part 实现映射
 
@@ -192,20 +102,14 @@ Card 自身不处理 keyboard、focus、pointer capture、drag/drop 或 popup �
 
 交互路径主要由主题和内部控件负责：
 
-- `IsHoverable` 通过 selector 设置光标、悬停阴影和外边框画笔。悬停时以卡面背景作为外边框画笔，保留边框厚度和原有绘制路径。启用动效时，画笔与阴影共用 `MotionDurationFast`。
-- `CardGridPanel` 从已排布的格子边界生成内部行列分隔线。相邻格子共用一次填充，外围由 Card 画外框，标题由 `HeaderFrame` 画下分隔线。分隔线显示在网格内容上方。Grid item 的悬停层在网格范围内改变不透明度。
+- `IsHoverable` 通过 selector 设置光标、悬停阴影和外边框画笔。悬停时以卡面背景作为外边框画笔，保留边框厚度和原有绘制路径。启用动效时，画笔与阴影共用 `StateTransitionDurationFast`。
+- `CardGridPanel` 从已排布的格子边界生成内部行列分隔线。相邻格子贡献的边界组成一条非零填充路径，共用一次填充，外围由 Card 画外框，标题由 `HeaderFrame` 画下分隔线。分隔线显示在网格内容上方。Grid item 的悬停层在网格范围内改变不透明度。
 - `CardActionPanel` pointer over 改变 Foreground。
 - `CardActionButton` pointer over 改变 IconBrush。
 - Tab 选择由内部 `TabControl` 处理。
 - Loading 状态由 `AbstractCard` 创建并持有的加载指示器（Desktop 为 `Skeleton`）处理。
 
-集合事件路径：
-
-- `Card.Actions.CollectionChanged`
-- `CardActionPanel.Actions.CollectionChanged`
-- `CardTabsContent.Items.CollectionChanged`
-
-这些路径只同步视觉集合，不执行业务命令。
+网格和单格的悬停开关共同控制装饰层。悬停层与分隔线均不参与命中测试。集合变更不执行业务命令。
 
 ## 8. 内部算法与关键流程
 
@@ -222,25 +126,10 @@ others/null -> Default
 
 `Default` 回退是必要状态，防止从 Grid/Tabs/Meta 切回普通内容后主题仍保留旧 padding、border 或 corner radius 分支。
 
-`StyleVariant=Borderless` 的默认零边框由 Theme selector 设置 `BorderThickness=0`，`EffectiveBorderThickness` 只同步 owner 当前
-`BorderThickness`。这样默认 Borderless 仍无边框，而更高优先级的 owner-scoped Semantic root style 可以显式恢复边框；实现不得在
-C# 中按 variant 把派生边框厚度永久封死为零。
-
 ### 8.2 Header 边框和内容圆角
 
-Card 根据 `ContentType` 计算两个内部状态：
-
-```text
-ContentType=Grid
-  HeaderBorderThickness = 0
-  EffectiveCornerRadius = top corners only
-
-otherwise
-  HeaderBorderThickness = bottom border
-  EffectiveCornerRadius = CornerRadius
-```
-
-Borderless 和 Outlined 的实际边框厚度由 `ConfigureContentBorderThickness()` 根据 `StyleVariant` 计算。
+外框直接绑定 `BorderThickness`，无边框主题将其默认值设为零。标题分隔线只取下边厚度，网格卡也保留标题分隔线。
+网格内容将下圆角置零，其他内容使用完整圆角。外框、操作栏和 BorderBeam 共用有效圆角，厚度或有效圆角变化时通知宿主。
 
 ### 8.3 Headerless 伪类
 
@@ -257,18 +146,13 @@ Header == null
 
 ### 8.4 Grid item 准备和清理
 
-`CardGridContent` 复用 Avalonia ItemsControl 容器机制：
-
-- 非 Visual item 且 `CardGridItem.Content` 未显式设置时，将 item 作为 content。
-- `ItemTemplate` 非空时同步到 `CardGridItem.ContentTemplate`。
-- Size、Enabled 和 Motion 状态通过 Avalonia property binding 同步到容器。
-- `PrepareCardGridItem` 允许派生类追加容器级绑定或订阅，追加内容必须放入传入的 `CompositeDisposable`。
-
-容器 recycle 或清理时，`CompositeDisposable` 必须被释放，防止旧 item 状态泄漏到新 item。
+生成项由 ItemsControl 处理内容和模板。显式容器使用自身内容，允许网格提供默认模板。每格用模板优先级接收尺寸和动效，
+禁用状态遵循 Avalonia 的有效启用状态。`PrepareCardGridItem` 可以把扩展订阅加入该格持有的 `CompositeDisposable`。
+行列与跨度直接由 Grid 附加属性参与布局。
 
 ### 8.5 Actions 渲染
 
-`CardActionPanel` 使用 `UniformGrid` 均分 action。Render 阶段用当前 `Actions` 子项的 bounds 绘制：
+`CardActionPanel` 使用 `UniformGrid` 均分 action。Render 阶段用当前网格子项的 bounds 绘制：
 
 - 顶部横线。
 - 每个非最后 action 右侧纵向分隔线。
@@ -283,8 +167,7 @@ Card 不依赖运行时反射发现模板结构。模板协作通过固定 part 
 
 - `CardToken` 通过 token generator 注册，Theme 通过 `CardTokenResource` 使用。
 - `CardActionButton`、`CardGridItem`、`CardMetaContent` 等是 Visual 控件，Token resource 由主题和视觉树生命周期管理。
-- `Card` 到动态 `Content` 的 Size/Motion 同步使用 `BindUtils.RelayBind`，因为目标不是稳定 template part；绑定 owner 是 `_contentStateBindings`。
-- `CardGridContent.PrepareCardGridItem` 的扩展 disposable 由 `_cardGridItemDisposables` 管理，并在 container clear/recycle 时释放。
+- 动态内容的绑定由 Card 在替换时释放，容器的绑定与扩展订阅由对应单元格一起释放。
 - 不在 layout hot path 中读取全局资源或创建反射路径。
 - Semantic descriptor 由 Generator 静态生成，marker 随模板节点一次性初始化；Control 包运行时不查询 registry，也不扫描
   VisualTree。
@@ -307,9 +190,8 @@ AOT 边界：
 - `CardGridContent` 的行列定义 wrapper 必须读写 `ColumnDefinitionsProperty` 和 `RowDefinitionsProperty`。
 - `PrepareCardGridItem` 传入的 `CompositeDisposable` 必须有清理路径。
 - `CardActionPanel` 换模板时必须清空旧 panel children，避免 action visual 同时挂到多个父级。
-- `CardTabsContent` 换模板时必须清空旧 TabControl items，再复制当前 Items。
-- `Actions`、`CardTabsContent.Items` 的 Reset 行为当前为 `NotSupportedException`，不能在结构整理中静默改变。
-- 初始 transition 禁用/加载后启用的顺序不能在未验证视觉影响时移除。
+- 标签页只绑定一份有效数据，页签切换和容器生成由内层 TabControl 负责。
+- 清空操作或标签集合后不能保留旧项。使用外部源时保留声明集合以便恢复。
 - 空实现或薄实现的主题语义类型不能随意删除。
 - `Card` descriptor 必须只包含 `root/header/title/extra/cover/body/actions`，`CardMetaContent` descriptor 必须只包含
   `root/section/avatar/title/description`。

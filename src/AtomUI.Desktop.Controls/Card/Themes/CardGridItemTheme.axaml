@@ -9,8 +9,8 @@
                 <Panel>
                     <atom:DashedBorder Name="HoverFrame"
                                        IsHitTestVisible="False"
-                                       IsVisible="False"
-                                       Opacity="0"
+                                       IsVisible="{TemplateBinding IsHoverFeedbackEnabled}"
+                                       Opacity="{TemplateBinding HoverOpacity}"
                                        Clip="{TemplateBinding GridHoverClip}"
                                        BoxShadow="{atom:CardTokenResource CardGridHoverShadows}"
                                        Background="{atom:CardTokenResource ColorFillQuaternary}" />
@@ -32,46 +32,29 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="BoxShadow" Value="{atom:CardTokenResource CardGridItemShadows}" />
         <Style Selector="^[SizeType=Large]">
-            <Style Selector="^ /template/ atom|DashedBorder#Frame">
-                <Setter Property="Padding" Value="{atom:CardTokenResource BodyPaddingLG}" />
-            </Style>
+            <Setter Property="Padding" Value="{atom:CardTokenResource BodyPaddingLG}" />
         </Style>
 
         <Style Selector="^[SizeType=Middle]">
-            <Style Selector="^ /template/ atom|DashedBorder#Frame">
-                <Setter Property="Padding" Value="{atom:CardTokenResource BodyPadding}" />
-            </Style>
+            <Setter Property="Padding" Value="{atom:CardTokenResource BodyPadding}" />
         </Style>
 
         <Style Selector="^[SizeType=Small]">
-            <Style Selector="^ /template/ atom|DashedBorder#Frame">
-                <Setter Property="Padding" Value="{atom:CardTokenResource BodyPaddingSM}" />
-            </Style>
+            <Setter Property="Padding" Value="{atom:CardTokenResource BodyPaddingSM}" />
         </Style>
 
         <Style Selector="^[IsHoverable=True]">
-            <!-- Only hoverable items realize the hover layer; it still rests at opacity 0 for the fade. -->
-            <Style Selector="^ /template/ atom|DashedBorder#HoverFrame">
-                <Setter Property="IsVisible" Value="True" />
-            </Style>
-            <Style Selector="^:pointerover /template/ atom|DashedBorder#HoverFrame">
-                <Setter Property="Opacity" Value="1" />
-            </Style>
-            <Style Selector="^[IsMotionEnabled=True] /template/ atom|DashedBorder#HoverFrame">
-                <Setter Property="Transitions">
-                    <atom:TokenTransitions>
-                        <Transitions>
-                            <DoubleTransition Property="Opacity" atom:TokenTransitions.Duration="StateTransitionDurationFast" />
-                        </Transitions>
-                    </atom:TokenTransitions>
-                </Setter>
-            </Style>
+            <Setter Property="IsHoverFeedbackEnabled" Value="{CompiledBinding $parent[atom:CardGridContent].IsHoverable, FallbackValue=True}" />
+        </Style>
+        <Style Selector="^[IsHoverFeedbackEnabled=True]:pointerover">
+            <Setter Property="HoverOpacity" Value="1" />
         </Style>
 
         <Style Selector="^[IsMotionEnabled=True]">
             <Setter Property="Transitions">
                 <atom:TokenTransitions>
                     <Transitions>
+                        <DoubleTransition Property="HoverOpacity" atom:TokenTransitions.Duration="StateTransitionDurationFast" />
                         <atom:BoxShadowsTransition Property="BoxShadow" atom:TokenTransitions.Duration="StateTransitionDurationFast" />
                     </Transitions>
                 </atom:TokenTransitions>

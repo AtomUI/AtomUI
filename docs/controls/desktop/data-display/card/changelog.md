@@ -3,6 +3,17 @@
 本文档记录 Card 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-15
+
+- API
+  - 移除 `CardGridItem` 的 `Row`、`Column`、`RowSpan`、`ColumnSpan` 及其属性注册字段。AXAML 改用同名的
+    `Grid.*` 附加属性。C# 改用 `Grid.SetRow`、`Grid.SetColumn`、`Grid.SetRowSpan`、`Grid.SetColumnSpan`。跨度默认为 1。
+  - `CardGridContent.IsHoverable` 对整个网格生效，单格仍可单独关闭。单格的尺寸和禁用设置在挂载后保留。
+  - `TabItemsSource` 优先于声明项，清除外部源后恢复声明项。操作区支持集合重置和移除后复用。
+- Theme
+  - 小号网格与标签卡由内容自身应用内边距。网格下沿、操作区和 BorderBeam 使用相同的有效圆角。
+  - 更换模板时释放旧加载指示器和操作项，网格面板独立初始化行列布局。
+
 ## 2026-11-12
 
 - Fix

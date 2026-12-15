@@ -8,7 +8,7 @@
             <ControlTemplate>
                 <atom:TabControl Name="PART_TabControl"
                                  SizeType="{TemplateBinding SizeType}"
-                                 ItemsSource="{TemplateBinding TabItemsSource}"
+                                 ItemsSource="{TemplateBinding EffectiveItems}"
                                  ItemTemplate="{TemplateBinding TabItemTemplate}"
                                  TabAndContentGutter="0"
                                  IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
@@ -18,28 +18,22 @@
             </ControlTemplate>
         </Setter>
         
-        <Style Selector="^[SizeType=Large]">
-            <Style Selector="^ /template/ atom|TabControl">
-                <Setter Property="ContentPadding" Value="{atom:CardTokenResource BodyPaddingLG}" />
-                <Setter Property="HeaderStartEdgePadding" Value="{atom:CardTokenResource UniformlyPaddingLG}" />
-                <Setter Property="HeaderEndEdgePadding" Value="{atom:CardTokenResource UniformlyPaddingLG}" />
-            </Style>
+        <Style Selector="^ /template/ atom|TabControl[SizeType=Large]">
+            <Setter Property="ContentPadding" Value="{atom:CardTokenResource BodyPaddingLG}" />
+            <Setter Property="HeaderStartEdgePadding" Value="{atom:CardTokenResource UniformlyPaddingLG}" />
+            <Setter Property="HeaderEndEdgePadding" Value="{atom:CardTokenResource UniformlyPaddingLG}" />
         </Style>
         
-        <Style Selector="^[SizeType=Middle]">
-            <Style Selector="^ /template/ atom|TabControl">
-                <Setter Property="ContentPadding" Value="{atom:CardTokenResource BodyPadding}" />
-                <Setter Property="HeaderStartEdgePadding" Value="{atom:CardTokenResource UniformlyPaddingSM}" />
-                <Setter Property="HeaderEndEdgePadding" Value="{atom:CardTokenResource UniformlyPaddingSM}" />
-            </Style>
+        <Style Selector="^ /template/ atom|TabControl[SizeType=Middle]">
+            <Setter Property="ContentPadding" Value="{atom:CardTokenResource BodyPadding}" />
+            <Setter Property="HeaderStartEdgePadding" Value="{atom:CardTokenResource UniformlyPaddingSM}" />
+            <Setter Property="HeaderEndEdgePadding" Value="{atom:CardTokenResource UniformlyPaddingSM}" />
         </Style>
         
-        <Style Selector="^[SizeType=Small]">
-            <Style Selector="^ /template/ atom|TabControl">
-                <Setter Property="ContentPadding" Value="{atom:CardTokenResource BodyPaddingSM}" />
-                <Setter Property="HeaderStartEdgePadding" Value="{atom:CardTokenResource UniformlyPaddingXS}" />
-                <Setter Property="HeaderEndEdgePadding" Value="{atom:CardTokenResource UniformlyPaddingXS}" />
-            </Style>
+        <Style Selector="^ /template/ atom|TabControl[SizeType=Small]">
+            <Setter Property="ContentPadding" Value="{atom:CardTokenResource BodyPaddingSM}" />
+            <Setter Property="HeaderStartEdgePadding" Value="{atom:CardTokenResource UniformlyPaddingXS}" />
+            <Setter Property="HeaderEndEdgePadding" Value="{atom:CardTokenResource UniformlyPaddingXS}" />
         </Style>
         
     </ControlTheme>

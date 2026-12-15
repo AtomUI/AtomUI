@@ -100,8 +100,7 @@ Actions 状态流：
 
 ```text
 Card.Actions changed
-  -> PART_ActionPanel.Actions
-  -> UniformGrid columns = action count
+  -> PART_ActionPanel updates UniformGrid.Children and Columns
   -> IsActionsPanelVisible
 ```
 
@@ -114,7 +113,7 @@ Card.Actions changed
 
 - `IsHoverable=true` 时，指针进入后阴影切换为 `CardShadows`，外边框与卡面融为一体。边框仍占据原有布局空间，封面和内容保持原位。
 - `IsMotionEnabled=true` 时启用阴影和操作区文字颜色过渡。
-- 初始加载时过渡会先禁用，再在 Loaded 后启用，避免首次渲染出现不必要动画。
+- 更换内容时，外框与 BorderBeam 采用相同的有效圆角。网格卡保留上圆角，下沿为直角。
 
 ## 5. 视觉与主题模型
 
@@ -140,7 +139,7 @@ CardToken
 CardTheme / CardActionPanelTheme / CardGridItemTheme / CardTabsContentTheme / CardMetaContentTheme
 ```
 
-根容器边框、圆角、背景和部分文字色来自 SharedToken。Header 高度、字体、padding、body padding、操作区背景、tabs margin、extra 色、卡片阴影、操作图标尺寸和 grid item 阴影来自 CardToken。
+根容器边框、圆角、背景和部分文字色来自 SharedToken。Header 高度、字体、padding、body padding、操作区背景、额外内容文字色、卡片阴影、操作图标尺寸和 grid item 阴影来自 CardToken。
 
 ### 5.1 Semantic Part 支持摘要
 
@@ -204,15 +203,30 @@ others/null -> Default
 
 ### 8.2 栅格内容模型
 
-`CardGridContent` 暴露 `ColumnDefinitions` 和 `RowDefinitions`，并把它们同步到内部 ItemsPresenter 的 Grid panel。`CardGridItem` 使用 `Row`、`Column`、`RowSpan` 和 `ColumnSpan` 写入 Avalonia Grid attached properties。
+在 `CardGridContent` 上设置行列定义，在 `CardGridItem` 上使用 Avalonia 的 Grid 附加属性。行列索引从 0 开始，跨度默认为 1。
+网格与单格的 `IsHoverable` 默认均为 `true`，两者都开启时才显示高亮。重新开启网格悬停后，单独关闭的格子仍保持关闭。
+单格的显式尺寸优先于网格默认值，清除后恢复跟随网格。父级禁用时所有格子都不可交互，重新启用父级会保留各格自己的禁用设置。
+
+```xml
+<atom:Card>
+    <atom:CardGridContent ColumnDefinitions="*, *" RowDefinitions="Auto, Auto">
+        <atom:CardGridItem Grid.ColumnSpan="2" Content="Summary" />
+        <atom:CardGridItem Grid.Row="1" Content="First" />
+        <atom:CardGridItem Grid.Row="1" Grid.Column="1" IsHoverable="False" Content="Second" />
+    </atom:CardGridContent>
+</atom:Card>
+```
 
 ### 8.3 操作区模型
 
-`Actions` 集合中的控件被复制到内部 `CardActionPanel.Actions`。`CardActionPanel` 用 `UniformGrid` 均分每个 action（间隙为 `LineWidth`），并在 render 阶段依次绘制背景（`ActionsBg`，只取下圆角）、顶部边线和 action 分隔线，分隔线位于背景之上。
+`Card.Actions` 决定操作项的顺序。操作区按列均分可用宽度，列间距为 `LineWidth`。清空集合会隐藏操作区，移除的按钮可再次加入。
+操作区依次绘制背景、顶部边线和列间分隔线，下圆角与卡片实际外框一致。
 
 ### 8.4 标签页内容模型
 
-`CardTabsContent` 既支持 XAML `Items` 集合，也支持 `TabItemsSource` / `TabItemTemplate`。模板内 `TabControl` 负责实际 tab 选择和内容显示，Card 只负责把内容类型、SizeType 和 Motion 状态同步给它。
+`CardTabsContent.TabItemsSource` 只要非空引用就接管标签页，包括零项集合。此时修改声明的 `Items` 不影响当前页签，
+将 `TabItemsSource` 设回 `null` 后恢复最新的声明项。`TabItemTemplate` 定义数据项模板，内部 `TabControl` 负责选择及内容显示。
+所有尺寸均由标签页内容自身提供内边距。
 
 ## 9. 文档导航与验证策略
 

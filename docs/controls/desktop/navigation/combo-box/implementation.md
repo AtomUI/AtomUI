@@ -2,14 +2,7 @@
 
 本文档描述 ComboBox 桌面版的内部实现范围、源码职责、状态流、生命周期、资源边界和维护规则。公共设计与 API 契约见 [ComboBox 桌面版架构设计](overview.md)，输入表面共享状态见 [输入控件共享架构设计](../../data-entry/input-control-architecture-design.md)，候选列表状态契约见 [候选列表统一交互设计](../../data-entry/select/candidate-interaction-design.md)，变化记录见 [ComboBox Changelog](changelog.md)。涉及控件 Token 的实现应同时阅读 [ComboBox Token 设计](token.md)。
 
-Popup 接入边界：`ComboBox` 负责业务状态和内容准备，template Popup 负责实际显示。模板重建或宿主切换时必须先释放旧 relay，再绑定新的 Popup；普通外点、Escape、失焦和业务关闭在 pinned 状态下被拦截，detach、窗口销毁、跨 TopLevel 和无效锚点必须走生命周期关闭并释放 Popup host。完整状态机见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。
-
-**弹层开合由控件以代码接管，模板不声明 `IsOpen` 绑定。** Avalonia 只在弹层打开瞬间读取一次 `IsLightDismissEnabled`
-创建 light-dismiss 遮罩，该属性无变更回调，打开后再抑制撤不掉已创建的遮罩层；而遮罩会吞掉除
-`OverlayInputPassThroughElement`（本控件为输入帧）以外的全部命中点。模板绑定会在模板充气阶段、即控件抑制遮罩**之前**
-打开弹层，使钉住场景留下整页拦截输入的遮罩。因此 `PART_Popup` 不声明 `IsOpen`：`OnApplyTemplate` 先 relay 钉住状态并
-抑制遮罩，之后才在 `IsDropDownOpen` 已为 true 时补开弹层；`IsDropDownOpen` 变更经 `OpenPopup` / `ClosePopup` 开合；
-原由 TwoWay 绑定承担的「弹层自行关闭回写」改由 `Popup.Closed` 处理器显式补齐。该形态与共享 `AbstractSelect` 一致，
+`ComboBox` 管理 `IsDropDownOpen`，模板中的 `Popup` 管理实际窗口、遮罩和动画。[钉住状态](../../other/popup/popup-pinned-open-design.md)通过 `TemplateBinding` 传入。首次打开必须发生在模板应用并完成钉住配置之后，因此 `IsOpen` 由控件按顺序设置。外点或 Escape 关闭后，`Popup.Closed` 负责回写。更换模板时关闭旧弹层并解除处理器，即使新模板为空也会释放旧部件。
 
 ## 1. 实现定位
 
@@ -23,7 +16,9 @@ Popup 接入边界：`ComboBox` 负责业务状态和内容准备，template Pop
 - `src/AtomUI.Desktop.Controls/ComboBox/ComboBox.SemanticParts.cs`（Semantic Part 声明；owner 本体为 `partial`）
 - `src/AtomUI.Desktop.Controls/ComboBox/ComboBoxHandle.cs`
 - `src/AtomUI.Desktop.Controls/ComboBox/ComboBoxItem.cs`
-- `src/AtomUI.Desktop.Controls/ComboBox/ComboBoxReflectionExtensions.cs`
+- `src/AtomUI.Desktop.Controls/ComboBox/ComboBox.Candidates.cs` 负责候选导航、高亮和提交。
+- `src/AtomUI.Desktop.Controls/ComboBox/ComboBox.Filter.cs` 负责查询、匹配结果和空态。
+- `src/AtomUI.Desktop.Controls/ComboBox/ComboBoxVirtualizingStackPanel.cs` 在离场期间保持滚动位置。
 - `src/AtomUI.Desktop.Controls/ComboBox/ComboBoxTextBox.cs`
 - `src/AtomUI.Desktop.Controls/ComboBox/ComboBoxToken.cs`
 - `src/AtomUI.Desktop.Controls/Tooltip/OverflowTip.cs`
@@ -89,25 +84,26 @@ Public API / ItemsSource / Command / Event
 
 ```text
 Items / 过滤条件变化
-  -> 应用过滤或恢复容器原始可见性
+  -> 应用过滤或撤销容器的过滤约束
   -> 汇总候选是否为空
   -> 根据空态开关计算 IsEffectiveEmptyVisible
   -> ControlTheme 切换列表、默认空态与自定义空态内容
 ```
 
-候选刷新流程拥有候选是否为空的判定；过滤清理只恢复容器的原始可见性，不直接写空态为 `false`。无过滤值、过滤器为空或退出有效过滤时，也必须经过最终空态计算，不能在恢复容器后提前跳过。
+候选刷新流程拥有候选是否为空的判定；过滤清理只撤销过滤约束，不直接写空态为 `false`。无过滤值、过滤器为空或退出有效过滤时，也必须经过最终空态计算，不能在恢复容器后提前跳过。
 
 `IsEffectiveEmptyVisible` 是控件内部的只读派生状态，模板只消费它。默认视觉显隐再由有效空态状态、内容和模板是否为空推导。空态内容 presenter 使用 `EmptyIndicator` 与 `EmptyIndicatorTemplate`，不读取选择值，也不接管过滤或弹层开合。
 
-集合监听复用 `Items.CollectionChanged` 的现有入口，覆盖增删、Clear、Reset 和数据源替换。过滤过程中复用同一轮的匹配与可见性汇总，不为判空再扫描一次集合。空态内容、模板或内边距变化仅更新呈现与布局，不重复执行过滤。
+一次有效查询按数据索引记录匹配结果，匹配数组只保存布尔值。候选导航、虚拟化容器准备和空态共同读取已发布结果。空态开关、内容和模板变化不调用过滤器。查询、选择器、显示绑定或集合变化会使结果失效。选择器同步改写查询时丢弃过期结果并重新计算。退出过滤或卸载时释放匹配数组。
+
+`ComboBoxItem` 对 `IsVisible` 做条件强制，应用的可见性绑定和样式保留在原来的优先级。回收生成行和移除显式项都要清理过滤、候选和指针按下状态。选项准备时才以 Style 优先级跟随组合框的行高、字号和动效，显式选项还跟随内容模板。生成项的内容及模板由基类提供。显式项在弹层关闭时也会获得主题，把这些绑定放进主题会提前订阅全部逻辑子项。行在回收或脱离所属组合框时释放订阅。
 
 ## 5. 生命周期与模板接入
 
 生命周期规则：
 
 - 构造阶段只注册必要状态，不依赖 template part。
-- 模板应用时获取 part、建立事件订阅和绑定，并先释放旧 part 订阅。`Popup.Opened` / `Popup.Closed` 与钉住 relay 绑定
-  必须在同一处成对退订再订阅，避免模板重应用后残留旧弹层的处理器。
+- `ComboBox` 订阅当前弹层的打开与关闭、箭头和清除按钮的点击。模板变更时释放这些订阅，清除输入穿透目标。编辑框自行跟踪预编辑状态，主题根据文本和预编辑内容决定占位文字的显隐。
 - 模板应用末尾必须在抑制遮罩之后补开弹层（`IsDropDownOpen` 已为 true 时），否则弹层不会出现——模板不再有 `IsOpen` 绑定。
 - 控件卸载、弹层关闭、窗口关闭、集合替换或 container recycle 时释放事件订阅和资源宿主。
 - `FormFeedback.ValidateStatus` 属于外部对象订阅，在 logical detach 时释放，并在 logical attach 时按当前 feedback 状态重新建立。
@@ -123,7 +119,7 @@ Items / 过滤条件变化
 | 弹层打开、`Popup.Opened` | 使用当前候选状态呈现，首次打开与重新打开保持一致。 |
 | 空态开关变化 | 重算有效空态显隐，不修改候选过滤结果或提交选择。 |
 | 内容、模板、内边距变化 | 更新默认或自定义内容与测量，保持候选及选择状态。 |
-| 卸载与容器回收 | 恢复容器原始可见性并清理旧引用；重新挂载及打开时根据当前数据恢复呈现。 |
+| 卸载与容器回收 | 撤销容器的过滤约束并清理旧引用；重新挂载及打开时根据当前数据恢复呈现。 |
 
 稳定 template part 接入点：
 
@@ -162,7 +158,7 @@ marker 归属表：
 | `popup.root` | `PART_Popup` 的直接子节点 `PopupFrame` | 静态，`CrossVisualRoot=true` | `/template/ .semantic-popup-root` |
 | `popup.list` | `PopupFrame` 内 `atom:ScrollViewer` | 静态，`CrossVisualRoot=true` | `/template/ .semantic-popup-root >> .semantic-popup-list` |
 | `popup.empty` | `PART_EmptyIndicator` | 静态，`CrossVisualRoot=true` | `/template/ .semantic-popup-root >> .semantic-popup-empty` |
-| `popup.listItem` | `ComboBoxItem` 容器实例本身 | 运行时注入生成常量，`CrossVisualRoot` + `RuntimeCreated` + `Multiple` | 以 `popup.list` 为锚点，经 `>>` 命中容器 |
+| `popup.listItem` | `ComboBoxItem` 容器实例本身 | 运行时注入生成常量，`CrossVisualRoot` + `RuntimeCreated` + `Multiple` | 选项是组合框的直接逻辑子级，经 `>` 命中容器 |
 
 关于两类 marker 的关键约束：
 
@@ -192,11 +188,7 @@ marker 归属表：
 - **`popup.listItem` 的 marker 必须打在容器实例上，不能写进 `ComboBoxItemTheme.axaml` 的模板内部节点**。原因是解析器
   要求「携带 marker 的元素本身是 `ContractType`」，标在模板内部节点（如 `ContentPresenter`）与容器 `ContractType`
   不符，Part 将永不命中（系统设计 §8.3 记录的首版失败原因）。同理 item 模板不因语义标记被复制，`BasedOn` 链保持原样。
-- **注入点必须幂等且成对覆盖两条容器路径**。ComboBox 的 `NeedsContainerOverride` 对用户显式提供的 `ComboBoxItem`
-  返回 `false`（`recycleKey = null`），这类容器不经过 `CreateContainerForItemOverride`，因此
-  `PrepareContainerForItemOverride` 也要注入一次；两处都用 `Classes.Add`，重复添加同一 class 是幂等操作，
-  与 `TabStrip`、`Breadcrumb`、`TreeView` 的既有写法一致。`ClearContainerForItemOverride` 不摘除 marker：
-  marker 表达容器身份而非状态，摘除会在回收复用时造成命中抖动。
+- 生成项、复用项和显式提供的 `ComboBoxItem` 都经过 `PrepareContainerForItemOverride`。在该处统一注入 marker，回收时保留容器身份。
 
 状态与数量不变量：
 
@@ -236,13 +228,13 @@ ComboBox 的交互事件应从输入源收敛到控件级语义事件：
 - 集合类路径必须稳定处理 container prepare、clear、过滤、分组和虚拟化回收。
 - 输入类路径必须保持 Form、validation、clear、placeholder 和键盘行为一致。
 - `FormStatus` 由 `IFormItemAware.NotifyValidateStatus` 写入并绑定到 `AddOnDecoratedBox`；它不能覆盖 `Status`，也不能绕过 `DataValidationErrors` 另建 native error。`AddOnDecoratedBox` 通过共享 `EffectiveStatus` 负责 warning/error 视觉投影。
-- Form 值变化通知可以由展示值变化触发，但真实表单值 owner 始终是 `SelectedItem`，不能使用 `SelectionBoxItem` 或 `ToString()` 作为替代状态。
+- 表单的读写与变化通知统一使用 `SelectedItem`。`SelectionBoxItem` 只负责展示。表单设置和清空使用 `SetCurrentValue`，保留调用方绑定。
 
 当前没有抽取到控件专属 public 事件；交互语义主要通过继承事件、命令、属性变化和 Gallery 可观察行为体现。
 
 ### 清除状态与模板接线
 
-`SelectedIndex`、`Text`、`IsEditable` 是可清除状态的输入；内部只投影 `CanClearValue`，不保存第二份选择。ControlTheme 根据 `IsAllowClear`、可清除值、有效禁用态及 hover / focus 设置内部样式属性 `IsEffectiveShowClearButton`，按钮通过编译绑定消费该值。后缀内容不带 ComboBox 的 TemplatedParent，普通 `/template/` 子选择器不能到达该节点；显隐仍由根主题负责，不在代码中建立绑定。此编译绑定显式使用 Template 优先级，使专用语义 Style 可以声明式覆盖预览可见性。后缀 StackPanel 对用户内容、Form 反馈和操作组保留 SpacingXS；清除按钮与箭头在独立操作组内使用 SpacingXXS，避免不同语义层级共用间距。按钮可聚焦并是键盘停靠点：外框 `PART_AddOnDecoratedBox` 是 `TabNavigation=Local` 的分组且本身不作停靠点，组内按视觉顺序排列 `TabIndex`：左附加（`AddOnDecoratedBoxTheme` 在外框为 `Local` 分组时把该 presenter 设为最小 `TabIndex` 的分组）、内左附加 presenter 分组 0、文本框 1、内右附加 presenter 分组 2、清除按钮 3、右附加（最大 `TabIndex` 的分组），使 Tab 顺序为输入、清除、离开，附加内容中的可聚焦控件按所在位置参与；可编辑模式下宿主不作停靠点，`OnGotFocus` 对清除按钮和四个附加 presenter 内的焦点不调用基类，避免 Avalonia 把焦点转回文本框；清除后按触发方式（键盘为 Tab，指针为 Pointer）把焦点还给宿主或文本框。下拉打开时若焦点仍在清除按钮或附加内容上，`MoveFocusToInputForDropDown` 把焦点移到输入，使 Up / Down / Enter / Escape 由下拉处理，而不是被按钮先处理。按钮位于操作组的清除入口槽，复用 `InputClearIconButton`；启用 `IsAllowClear` 时槽位预留 SharedToken.IconSize 的最小宽度，避免 Auto Width 在 hover / focus 时伸缩并移动箭头。关闭该属性时槽位退出布局，下拉 handle 保持原结构和交互。
+`SelectedIndex`、`Text`、`IsEditable` 是可清除状态的输入；内部只投影 `IsClearAvailable`，不保存第二份选择。ControlTheme 根据 `IsAllowClear`、可清除值、有效禁用态及 hover / focus 设置内部样式属性 `IsEffectiveShowClearButton`，按钮通过编译绑定消费该值。后缀内容不带 ComboBox 的 TemplatedParent，普通 `/template/` 子选择器不能到达该节点；显隐仍由根主题负责，不在代码中建立绑定。此编译绑定显式使用 Template 优先级，使专用语义 Style 可以声明式覆盖预览可见性。后缀 StackPanel 对用户内容、Form 反馈和操作组保留 SpacingXS；清除按钮与箭头在独立操作组内使用 SpacingXXS，避免不同语义层级共用间距。按钮可聚焦并是键盘停靠点：外框 `PART_AddOnDecoratedBox` 是 `TabNavigation=Local` 的分组且本身不作停靠点，组内按视觉顺序排列 `TabIndex`：左附加（`AddOnDecoratedBoxTheme` 在外框为 `Local` 分组时把该 presenter 设为最小 `TabIndex` 的分组）、内左附加 presenter 分组 0、文本框 1、内右附加 presenter 分组 2、清除按钮 3、右附加（最大 `TabIndex` 的分组），使 Tab 顺序为输入、清除、离开，附加内容中的可聚焦控件按所在位置参与；可编辑模式下宿主不作停靠点，`OnGotFocus` 对清除按钮和四个附加 presenter 内的焦点不调用基类，避免 Avalonia 把焦点转回文本框；清除后按触发方式（键盘为 Tab，指针为 Pointer）把焦点还给宿主或文本框。下拉打开时若焦点仍在清除按钮或附加内容上，`MoveFocusToInputForDropDown` 把焦点移到输入，使 Up / Down / Enter / Escape 由下拉处理，而不是被按钮先处理。按钮位于操作组的清除入口槽，复用 `InputClearIconButton`；启用 `IsAllowClear` 时槽位预留 SharedToken.IconSize 的最小宽度，避免 Auto Width 在 hover / focus 时伸缩并移动箭头。关闭该属性时槽位退出布局，下拉 handle 保持原结构和交互。
 
 Small 规格的选中内容与占位符使用相同的纵向 margin，清除切换内容时保持输入框高度，不以固定高度裁剪自定义内容。
 
@@ -256,29 +248,23 @@ Small 规格的选中内容与占位符使用相同的纵向 margin，清除切�
 
 提交结束后，若物理关闭仍在播放则继续保持投影；收到实际 Popup.Closed 后应用最新查询，即使业务 IsDropDownOpen 已为 false 也要收尾。无动效和零时长关闭由提交调用栈同步收敛。重新打开会在打开前按最新查询准备视图，取消的旧离场不再阻挡刷新。钉住弹层和独立输入/外部查询仍实时过滤。
 
-已呈现的过滤条件以轻量值快照保留；离场期间虚拟化新建/回收的容器仍按旧条件判断，不会闪现不匹配行。默认虚拟化面板复用 Avalonia VirtualizingStackPanel，只在提交/离场期间阻止基类为选中项发起的自动 ScrollIntoView；平时导航与滚动继续由基类处理，并保留原 StyleKey。用户指定 ItemsPanel 的优先级不变；这一保护挂在内置面板上，调用方显式换成标准 VirtualizingStackPanel 等其他面板时，离场期间不再阻止自动定位，选中未实现的远端项可能出现闪行。这是已知边界：Avalonia 的自动定位不提供与面板无关的挂接点，临时覆盖 `AutoScrollToSelectedItem` 又会经双向绑定写回调用方数据源。
+已呈现的过滤条件和对应的索引匹配结果保留到离场结束；离场期间虚拟化新建/回收的容器仍按旧条件判断，不会闪现不匹配行。默认虚拟化面板复用 Avalonia VirtualizingStackPanel，只在提交/离场期间阻止基类为选中项发起的自动 ScrollIntoView；平时导航与滚动继续由基类处理，并保留原 StyleKey。用户指定 ItemsPanel 的优先级不变；这一保护挂在内置面板上，调用方显式换成标准 VirtualizingStackPanel 等其他面板时，离场期间不再阻止自动定位，选中未实现的远端项可能出现闪行。这是已知边界：Avalonia 的自动定位不提供与面板无关的挂接点，临时覆盖 `AutoScrollToSelectedItem` 又会经双向绑定写回调用方数据源。
 
 这一边界不锁定固定高度、不复制视觉树，也不改变通用 Popup 的动画定义。限高、滚动条、viewport/extent/offset 与当前行可见性在正常选中离场过程中保持。
 
 ## 7. 内部算法与关键流程
 
-维护者需要重点关注以下流程：
+默认最大高度为 `DropDownDisplayPageSize × ItemHeight + PopupContentPadding.Top + PopupContentPadding.Bottom`。控件计算候选值，主题 Setter 提供默认值。应用的绑定或本地上限不会被模板重建、密度切换或行数变化覆盖。
 
-- API 默认值到 effective state 的归一。
-- Template part 重新应用时的状态回放。
-- 主题资源、Token 和 SharedToken 计算后的视觉更新。
-- ItemsSource、selection、checked、expanded、filter、paging 或 upload task 的集合同步。
-- 动效启停、初始加载阶段 transition 抑制和卸载取消。
-
-实现文档不逐行解释私有方法。若某个私有算法成为稳定维护入口，应在本节补充算法不变量，而不是把代码复述为说明书。
+输入、候选与选择各自负责一种状态。编辑框保留插入点，方向键和指针更新候选，Enter 直接提交候选索引。指针走 Avalonia 选择入口。两者共享选中回填及离场边界，过滤期间由组合框接管编辑焦点，避免基类全选输入内容。
 
 ## 8. 资源、性能与 AOT 边界
 
 资源和 AOT 约束：
 
-- 不通过运行时反射扫描 public API、Token 或 Gallery 示例数据。
+- 基类通过模板取得弹层和编辑框。控件只使用公开或受保护的选择、焦点和模板入口，无需读写 Avalonia 私有字段。
 - 不把可静态声明的模板结构迁移到 C# 动态创建。
-- 异步加载、上传、弹层和窗口生命周期必须能取消或释放。
+- 弹层和窗口的事件订阅由各自的模板及挂载周期管理。
 - 缓存对象必须与控件、窗口、弹层或数据 owner 生命周期一致。
 - Source generator 生成文件不手工编辑；需要修改时改输入源或 generator。
 
@@ -297,8 +283,7 @@ Small 规格的选中内容与占位符使用相同的纵向 margin，清除切�
 - Public API、默认值、事件顺序和 Gallery 可观察行为。
 - Template part 名称、ControlTheme key、伪类和资源 key。
 - Semantic Part 的 selector class、route、`ContractType`、cardinality 与 marker 归属；静态 marker 与运行时 marker 的
-  注入点必须与 [ComboBox Semantic Part 契约](semantic-part.md) 一致（含 `popup.listItem` 打在容器实例上、在两条容器路径
-  幂等注入的约束）。
+  注入点必须与 [ComboBox Semantic Part 契约](semantic-part.md) 一致（含 `popup.listItem` 打在容器实例上、在共同的准备入口幂等注入的约束）。
 - 旧 template part、事件订阅、Popup/Flyout/Window host 和 collection view 的释放路径。
 - Light/Dark、Browser/Desktop 和不同 SizeType 下的主题一致性。
 - 控件文档、源码 public surface、Token 类型或生成数据与源码契约的一致性。

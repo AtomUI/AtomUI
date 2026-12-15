@@ -10,7 +10,7 @@ internal class ComboBoxVirtualizingStackPanel : VirtualizingStackPanel
     {
         // Avalonia's selected-item handler requests this before filling Text.
         // A selection being committed must not recycle or scroll the leaving view.
-        if (ItemsControl is ComboBox { ShouldDeferFilterProjection: true })
+        if (ItemsControl is ComboBox { IsFilterProjectionDeferred: true })
         {
             return ContainerFromIndex(index);
         }

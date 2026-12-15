@@ -2,7 +2,6 @@
 using System.Collections.Specialized;
 using AtomUI.Controls;
 using AtomUI.Controls.Utils;
-using AtomUI.Data;
 using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Desktop.Controls.Primitives.Themes;
 using AtomUI.Generated.AtomUIDesktopControls;
@@ -323,8 +322,8 @@ public partial class ComboBox : AvaloniaComboBox,
     }
 
     /// <summary>
-    /// Size of the control. The template passes it to the input frame, and every option item container
-    /// follows it. <see cref="CustomizableSizeType.Large" /> and <see cref="CustomizableSizeType.Small" />
+    /// Size of the control. The template passes it to the input frame, and it controls the font size of
+    /// the selection. <see cref="CustomizableSizeType.Large" /> and <see cref="CustomizableSizeType.Small" />
     /// use the large and small font sizes; <see cref="CustomizableSizeType.Middle" /> and
     /// <see cref="CustomizableSizeType.Custom" /> use the middle font size.
     /// </summary>
@@ -335,7 +334,7 @@ public partial class ComboBox : AvaloniaComboBox,
     }
 
     /// <summary>
-    /// Visual style of the input frame: outlined, filled or borderless. The template passes it to the
+    /// Visual style of the input frame: outlined, filled, borderless or underlined. The template passes it to the
     /// frame. With the filled and borderless styles, the selected text takes the error or warning color
     /// under the <c>:error</c> or <c>:warning</c> state.
     /// </summary>
@@ -389,9 +388,9 @@ public partial class ComboBox : AvaloniaComboBox,
     }
     
     /// <summary>
-    /// Number of option rows the drop-down shows before it scrolls; the default is 10. The maximum
+    /// Number of option rows the drop-down shows before it scrolls; the default is 10. The default maximum
     /// drop-down height is this number times <c>ItemHeight</c>, plus the top and bottom padding of the
-    /// popup content.
+    /// popup content. Setting <c>MaxDropDownHeight</c> explicitly overrides this calculation.
     /// </summary>
     public int DropDownDisplayPageSize
     {
@@ -546,14 +545,17 @@ public partial class ComboBox : AvaloniaComboBox,
             o => o.EffectivePopupWidth,
             (o, v) => o.EffectivePopupWidth = v);
     
+    internal static readonly DirectProperty<ComboBox, double> DefaultMaxDropDownHeightProperty =
+        AvaloniaProperty.RegisterDirect<ComboBox, double>(nameof(DefaultMaxDropDownHeight), o => o.DefaultMaxDropDownHeight);
+
     internal static readonly StyledProperty<double> ItemHeightProperty =
         AvaloniaProperty.Register<ComboBox, double>(nameof(ItemHeight));
     
     internal static readonly StyledProperty<Thickness> PopupContentPaddingProperty =
         AvaloniaProperty.Register<ComboBox, Thickness>(nameof(PopupContentPadding));
 
-    internal static readonly StyledProperty<bool> UsePopupLayoutTokenResourcesProperty =
-        AvaloniaProperty.Register<ComboBox, bool>(nameof(UsePopupLayoutTokenResources));
+    internal static readonly StyledProperty<bool> IsPopupLayoutTokenEnabledProperty =
+        AvaloniaProperty.Register<ComboBox, bool>(nameof(IsPopupLayoutTokenEnabled));
     
     internal static readonly StyledProperty<FormValidateFeedback?> FormFeedbackProperty =
         AvaloniaProperty.Register<ComboBox, FormValidateFeedback?>(nameof(FormFeedback));
@@ -586,10 +588,10 @@ public partial class ComboBox : AvaloniaComboBox,
             nameof(IsDefaultEmptyIndicatorVisible),
             o => o.IsDefaultEmptyIndicatorVisible);
 
-    internal static readonly DirectProperty<ComboBox, bool> CanClearValueProperty =
+    internal static readonly DirectProperty<ComboBox, bool> IsClearAvailableProperty =
         AvaloniaProperty.RegisterDirect<ComboBox, bool>(
-            nameof(CanClearValue),
-            o => o.CanClearValue);
+            nameof(IsClearAvailable),
+            o => o.IsClearAvailable);
 
     internal static readonly StyledProperty<bool> IsEffectiveShowClearButtonProperty =
         AvaloniaProperty.Register<ComboBox, bool>(nameof(IsEffectiveShowClearButton));
@@ -602,6 +604,14 @@ public partial class ComboBox : AvaloniaComboBox,
         set => SetAndRaise(EffectivePopupWidthProperty, ref _effectivePopupWidth, value);
     }
     
+    private double _defaultMaxDropDownHeight;
+
+    internal double DefaultMaxDropDownHeight
+    {
+        get => _defaultMaxDropDownHeight;
+        private set => SetAndRaise(DefaultMaxDropDownHeightProperty, ref _defaultMaxDropDownHeight, value);
+    }
+
     internal double ItemHeight
     {
         get => GetValue(ItemHeightProperty);
@@ -614,10 +624,10 @@ public partial class ComboBox : AvaloniaComboBox,
         set => SetValue(PopupContentPaddingProperty, value);
     }
 
-    internal bool UsePopupLayoutTokenResources
+    internal bool IsPopupLayoutTokenEnabled
     {
-        get => GetValue(UsePopupLayoutTokenResourcesProperty);
-        set => SetValue(UsePopupLayoutTokenResourcesProperty, value);
+        get => GetValue(IsPopupLayoutTokenEnabledProperty);
+        set => SetValue(IsPopupLayoutTokenEnabledProperty, value);
     }
 
     internal FormValidateFeedback? FormFeedback
@@ -677,12 +687,12 @@ public partial class ComboBox : AvaloniaComboBox,
         private set => SetAndRaise(IsDefaultEmptyIndicatorVisibleProperty, ref _isDefaultEmptyIndicatorVisible, value);
     }
 
-    private bool _canClearValue;
+    private bool _isClearAvailable;
 
-    internal bool CanClearValue
+    internal bool IsClearAvailable
     {
-        get => _canClearValue;
-        private set => SetAndRaise(CanClearValueProperty, ref _canClearValue, value);
+        get => _isClearAvailable;
+        private set => SetAndRaise(IsClearAvailableProperty, ref _isClearAvailable, value);
     }
 
     internal bool IsEffectiveShowClearButton
@@ -691,7 +701,7 @@ public partial class ComboBox : AvaloniaComboBox,
         set => SetValue(IsEffectiveShowClearButtonProperty, value);
     }
 
-    internal bool ShouldDeferFilterProjection =>
+    internal bool IsFilterProjectionDeferred =>
         !IsPopupPinnedOpen &&
         (_selectionCommitDepth > 0 ||
          (!IsDropDownOpen && _popup?.IsPlayingCloseMotion == true));
@@ -713,24 +723,17 @@ public partial class ComboBox : AvaloniaComboBox,
 
     private Popup? _popup;
     private IDisposable? _deactivationSubscription;
-    private IDisposable? _popupPinnedOpenBinding;
     private ComboBoxHandle? _comboBoxHandle;
     private IconButton? _clearButton;
-    private AddOnDecoratedBox? _addOnDecoratedBox;
     private AvaloniaTextBox? _editableTextBox;
-    private IDisposable? _editableTextBoxTextSubscription;
-    private TextBlock? _editableTextBoxPlaceholder;
     private int _popupLifecycleCloseDepth;
-    private TextPresenter? _editableTextBoxPresenter;
-    private IDisposable? _editableTextBoxPreeditTextSubscription;
     private string? _editableTextBeforeUserEditKeyDown;
     private IDisposable? _feedbackStatusSubscription;
     private int _candidateSelectedIndex = -1;
     private ComboBoxItem? _candidateSelectedItem;
-    private readonly Dictionary<ComboBoxItem, FilterVisibilityState> _filterItemVisibilityContext = new();
+    private bool[]? _filterMatches;
     private FilterProjection _presentedFilterProjection;
-    // A refresh requested while the leaving view was frozen; Popup.Closed publishes it.
-    private bool _hasDeferredFilterRefresh;
+    private FilterPass _filterPass;
     private EventHandler? _formValueChanged;
     // Selection commits include nested display-text updates; their view projection
     // is published after callbacks and the popup's physical closing boundary.
@@ -757,14 +760,11 @@ public partial class ComboBox : AvaloniaComboBox,
 
     public ComboBox()
     {
-        SelectionBoxItemProperty.Changed.AddClassHandler<ComboBox>((box, args) => box.NotifyFormValueChanged(args.NewValue));
         Items.CollectionChanged += HandleItemsCollectionChanged;
-        ContainerPrepared       += HandleContainerPrepared;
 
-        // Stop BringIntoView requests raised while the drop-down is open; they would scroll the page.
+        // Keep popup navigation from scrolling the page that hosts this control.
         AddHandler(RequestBringIntoViewEvent, (sender, e) =>
         {
-            // Cancel the request when the drop-down is open and its target is not the control itself.
             if (IsDropDownOpen && e.TargetObject != this)
             {
                 e.Handled = true;
@@ -785,94 +785,36 @@ public partial class ComboBox : AvaloniaComboBox,
         }
 
         ConfigureEffectiveFilterEnabled();
-        RefreshFilteredItemVisibility();
+        RefreshStaleFilteredItemVisibility();
     }
 
     /// <summary>
-    /// Detaches the clear button handler of the previous template before the base method runs.
+    /// Releases the retired parts even when the replacement template is null.
     /// </summary>
     protected override void OnTemplateChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        DetachClearButton();
+        ReleaseTemplateParts();
         base.OnTemplateChanged(change);
     }
     
     /// <summary>
     /// Resolves the template parts and connects them: the frame, the editable text box, the drop-down popup
-    /// (pin relay, open and close handlers), the arrow handle and the clear button. Handlers and subscriptions
+    /// (open and close handlers), the arrow handle and the clear button. Handlers and subscriptions
     /// of the previous template are released first. When <c>IsDropDownOpen</c> is already
     /// <see langword="true" />, the popup is opened here, after the base method has run.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        if (_popup != null)
-        {
-            // Restore the previous template popup so Avalonia's base ComboBox detaches its
-            // Opened/Closed subscriptions before replacing the template part.
-            this.SetPopup(_popup);
-            _popup.Closed -= HandlePopupClosedBeforeBase;
-        }
-
-        var nextPopup = e.NameScope.Find<Popup>("PART_Popup");
-        if (nextPopup != null)
-        {
-            // Runs immediately before Avalonia's base ComboBox.PopupClosed so OnGettingFocus
-            // can prevent the base handler from stealing focus back after light-dismiss or Tab.
-            nextPopup.Closed += HandlePopupClosedBeforeBase;
-        }
-
+        ReleaseTemplateParts();
+        _popup = e.NameScope.Get<Popup>("PART_Popup");
+        // Bracket Avalonia's close handler so only its focus request can be cancelled.
+        _popup.Closed += HandlePopupClosedBeforeBase;
         base.OnApplyTemplate(e);
-        this.SetPopup(null); // Clears the base class popup to stop its pointer click handling.
 
-        if (_popup != null)
-        {
-            _popupPinnedOpenBinding?.Dispose();
-            _popupPinnedOpenBinding               =  null;
-            _popup.Opened                         -= HandlePopupOpened;
-            _popup.Closed                         -= HandlePopupClosed;
-            _popup.OverlayInputPassThroughElement =  null;
-        }
-
-        if (_editableTextBox != null)
-        {
-            _editableTextBox.TemplateApplied -= HandleEditableTextBoxTemplateApplied;
-        }
-        _editableTextBoxTextSubscription?.Dispose();
-        _editableTextBoxTextSubscription = null;
-        ClearEditableTextBoxPlaceholderParts();
-
-        _addOnDecoratedBox = e.NameScope.Find<AddOnDecoratedBox>(AddOnDecoratedBox.AddOnDecoratedBoxPart);
-        _editableTextBox   = e.NameScope.Find<AvaloniaTextBox>("PART_EditableTextBox");
-        _popup             = e.NameScope.Find<Popup>("PART_Popup");
-        // Root BorderBrush / Background reach the input frame through the template's HostBorderBrush / HostBackground
-        // bindings, which the frame theme projects over its state brushes (antd styles.root).
-        if (_popup != null)
-        {
-            // Popup.IsPopupPinnedOpen is internal and cannot be targeted by compiled AXAML.
-            // This relay is disposed and recreated with the template Popup.
-            _popupPinnedOpenBinding = BindUtils.RelayBind(
-                this,
-                IsPopupPinnedOpenProperty,
-                _popup,
-                Popup.IsPopupPinnedOpenProperty);
-            _popup.Opened += HandlePopupOpened;
-            _popup.Closed += HandlePopupClosed;
-            // The shared Popup owns effective light-dismiss and its registration.
-        }
-        if (_editableTextBox != null)
-        {
-            _editableTextBox.TemplateApplied += HandleEditableTextBoxTemplateApplied;
-            _editableTextBoxTextSubscription = _editableTextBox.GetObservable(AvaloniaTextBox.TextProperty)
-                                                               .Subscribe(_ => ConfigureEditableTextBoxPlaceholderVisibility());
-        }
-        ConfigureOverlayInputPassThroughElement();
-        ConfigureBaseEditableTextBoxFocusBehavior();
-
-        if (_comboBoxHandle != null)
-        {
-            _comboBoxHandle.HandleClick -= HandleOpenPopupClicked;
-        }
-
+        _popup.Opened += HandlePopupOpened;
+        _popup.Closed += HandlePopupClosed;
+        _popup.OverlayInputPassThroughElement = e.NameScope.Find<AddOnDecoratedBox>(AddOnDecoratedBox.AddOnDecoratedBoxPart);
+        _editableTextBox = e.NameScope.Find<AvaloniaTextBox>("PART_EditableTextBox");
         _comboBoxHandle = e.NameScope.Find<ComboBoxHandle>("PART_ComboBoxHandle");
 
         if (_comboBoxHandle != null)
@@ -880,28 +822,25 @@ public partial class ComboBox : AvaloniaComboBox,
             _comboBoxHandle.HandleClick += HandleOpenPopupClicked;
         }
 
-        DetachClearButton();
         _clearButton = e.NameScope.Find<IconButton>("PART_ClearButton");
         if (_clearButton is not null)
         {
             _clearButton.Click += HandleClearButtonClicked;
         }
 
-        UpdateCanClearValue();
+        UpdateClearAvailability();
 
         UpdatePseudoClasses();
         ConfigureMaxDropdownHeight();
-        RefreshFilteredItemVisibility();
+        RefreshStaleFilteredItemVisibility();
 
-        // The business state may already be open when the template is applied, for example when a preview
-        // declares IsDropDownOpen="True" in AXAML. The popup is opened only here, after the mask has been
-        // suppressed; no template binding opens it any more, so this step is required.
-        if (IsDropDownOpen && _popup is { IsOpen: false })
+        // The template must apply the pin before the first open creates the light-dismiss layer.
+        if (IsDropDownOpen)
         {
-            _popup.IsOpen = true;
+            OpenPopup();
         }
     }
-    
+
     /// <summary>
     /// Subscribes to the deactivation of the hosting window, and opens the drop-down when
     /// <see cref="IsPopupPinnedOpen" /> is set while the drop-down is closed. The base method runs first.
@@ -909,6 +848,7 @@ public partial class ComboBox : AvaloniaComboBox,
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        RefreshStaleFilteredItemVisibility();
         _deactivationSubscription =
             TopLevelDeactivation.Subscribe(TopLevel.GetTopLevel(this), HandleWindowDeactivated);
         if (IsPopupPinnedOpen && !IsDropDownOpen)
@@ -949,7 +889,7 @@ public partial class ComboBox : AvaloniaComboBox,
         _deactivationSubscription?.Dispose();
         _deactivationSubscription = null;
         ClearCandidateItemSelection();
-        ClearFilteredItemVisibility();
+        ResetFilterPresentation();
     }
 
     /// <summary>
@@ -963,16 +903,13 @@ public partial class ComboBox : AvaloniaComboBox,
     }
 
     /// <summary>
-    /// Returns a new <see cref="ComboBoxItem" /> with the semantic item marker for an item that needs a
-    /// container.
+    /// Creates a container for a data item. Supplied and generated rows share the same preparation path.
     /// </summary>
     protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
     {
-        var comboBoxItem = new ComboBoxItem();
-        ApplySemanticItemMarker(comboBoxItem);
-        return comboBoxItem;
+        return new ComboBoxItem();
     }
-    
+
     /// <summary>
     /// Returns <see langword="true" /> for an item that is not a <see cref="ComboBoxItem" />, with
     /// <paramref name="recycleKey" /> set to <c>DefaultRecycleKey</c>. For a <see cref="ComboBoxItem" /> the
@@ -991,39 +928,26 @@ public partial class ComboBox : AvaloniaComboBox,
     }
 
     /// <summary>
-    /// Prepares a <see cref="ComboBoxItem" /> container after the base method: a non-visual item
-    /// becomes the content when the container has none; <c>ItemTemplate</c>, <see cref="SizeType" />,
-    /// <see cref="OptionFontSize" />, <see cref="IsMotionEnabled" /> and <c>ItemHeight</c> are bound to the
-    /// container; then the current filter state and the semantic item marker are applied.
+    /// Lets the base prepare the content and template, then projects the current filter and candidate onto the row.
     /// </summary>
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
         base.PrepareContainerForItemOverride(container, item, index);
-        if (container is ComboBoxItem comboBoxItem)
+        if (container is ComboBoxItem row)
         {
-            if (item != null && item is not Visual)
-            {
-                if (!comboBoxItem.IsSet(ComboBoxItem.ContentProperty))
-                {
-                    comboBoxItem.SetCurrentValue(ComboBoxItem.ContentProperty, item);
-                }
-            }
-            
-            if (ItemTemplate != null)
-            {
-                comboBoxItem[!ComboBoxItem.ContentTemplateProperty] = this[!ItemTemplateProperty];
-            }
-            
-            comboBoxItem[!ComboBoxItem.SizeTypeProperty]        = this[!SizeTypeProperty];
-            comboBoxItem[!ComboBoxItem.FontSizeProperty]        = this[!OptionFontSizeProperty];
-            comboBoxItem[!ComboBoxItem.IsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
-            comboBoxItem[!ComboBoxItem.HeightProperty]          = this[!ItemHeightProperty];
+            row.PrepareForOwner(this, item);
+            row.Classes.Add(ComboBoxSemanticParts.PopupListItemClass);
+            ApplyRowState(row, index);
+        }
+    }
 
-            ApplyCurrentFilterState(comboBoxItem, item);
-            // NeedsContainerOverride returns false for an explicitly supplied ComboBoxItem, so that container
-            // never goes through CreateContainerForItemOverride. The same marker is injected here as a
-            // fallback; adding it twice is idempotent.
-            ApplySemanticItemMarker(comboBoxItem);
+    /// <inheritdoc />
+    protected override void ContainerIndexChangedOverride(Control container, int oldIndex, int newIndex)
+    {
+        base.ContainerIndexChangedOverride(container, oldIndex, newIndex);
+        if (container is ComboBoxItem row)
+        {
+            ApplyRowState(row, newIndex);
         }
     }
 
@@ -1046,8 +970,7 @@ public partial class ComboBox : AvaloniaComboBox,
                 _candidateSelectedItem = null;
             }
 
-            SetCandidateItemSelectedIfChanged(comboBoxItem, false);
-            ClearFilterState(comboBoxItem);
+            comboBoxItem.ResetRowState();
         }
 
         base.ClearContainerForItemOverride(element);
@@ -1075,11 +998,16 @@ public partial class ComboBox : AvaloniaComboBox,
         {
             base.OnPropertyChanged(change);
 
+            if (change.Property == SelectedItemProperty)
+            {
+                NotifyFormValueChanged(change.NewValue);
+            }
+
             if (change.Property == SelectedIndexProperty ||
                 change.Property == TextProperty ||
                 change.Property == IsEditableProperty)
             {
-                UpdateCanClearValue();
+                UpdateClearAvailability();
             }
 
             if (change.Property == IsDropDownOpenProperty &&
@@ -1098,7 +1026,7 @@ public partial class ComboBox : AvaloniaComboBox,
             {
                 UpdatePseudoClasses();
             }
-            else if (change.Property == UsePopupLayoutTokenResourcesProperty)
+            else if (change.Property == IsPopupLayoutTokenEnabledProperty)
             {
                 UpdatePopupLayoutTokenSubscription();
             }
@@ -1150,16 +1078,13 @@ public partial class ComboBox : AvaloniaComboBox,
                      change.Property == IsFilterEnabledProperty)
             {
                 ConfigureEffectiveFilterEnabled();
-                ConfigureBaseEditableTextBoxFocusBehavior();
                 SyncFilterValueFromText();
                 ClearCandidateItemSelection();
-                RefreshFilteredItemVisibility();
-                ConfigureOverlayInputPassThroughElement();
+                RefreshStaleFilteredItemVisibility();
             }
             else if (change.Property == TextProperty)
             {
                 SyncFilterValueFromText();
-                ConfigureEditableTextBoxPlaceholderVisibility();
                 ClearCandidateItemSelection();
                 RefreshStaleFilteredItemVisibility();
             }
@@ -1172,11 +1097,8 @@ public partial class ComboBox : AvaloniaComboBox,
                 ClearCandidateItemSelection();
                 RefreshFilteredItemVisibility();
             }
-            else if (change.Property == IsShowEmptyIndicatorProperty)
-            {
-                RefreshFilteredItemVisibility();
-            }
-            else if (change.Property == EmptyIndicatorProperty ||
+            else if (change.Property == IsShowEmptyIndicatorProperty ||
+                     change.Property == EmptyIndicatorProperty ||
                      change.Property == EmptyIndicatorTemplateProperty)
             {
                 ConfigureEmptyIndicator();
@@ -1228,7 +1150,11 @@ public partial class ComboBox : AvaloniaComboBox,
             return;
         }
 
-        base.OnGotFocus(e);
+        // Avalonia selects the entire edit buffer on every focus transfer. Filtering keeps the user's caret.
+        if (!IsEffectiveFilterEnabled)
+        {
+            base.OnGotFocus(e);
+        }
         if (e.NewFocusedElement is Visual focusedVisual &&
             _popup?.IsInsidePopup(focusedVisual) == true)
         {
@@ -1274,7 +1200,7 @@ public partial class ComboBox : AvaloniaComboBox,
         if (IsDropDownOpen && e.Pointer.Type == PointerType.Mouse &&
             GetContainerFromEventSource(e.Source) is ComboBoxItem comboBoxItem)
         {
-            TrySetCandidateFromContainer(comboBoxItem);
+            UpdatePointerCandidate(comboBoxItem);
         }
     }
     
@@ -1360,8 +1286,8 @@ public partial class ComboBox : AvaloniaComboBox,
     void IFormItemFeedbackAware.SetFeedbackControl(FormValidateFeedback? value) => NotifySetFeedBackControl(value);
     
     /// <summary>
-    /// Notifies the form that the value of the control changed. It runs whenever <c>SelectionBoxItem</c>
-    /// changes, after the new value is stored; <paramref name="value" /> is that new item.
+    /// Notifies the form once per change of <c>SelectedItem</c>. The new item is already readable
+    /// through the form even when two different rows have identical display text.
     /// </summary>
     protected virtual void NotifyFormValueChanged(object? value)
     {
@@ -1374,7 +1300,7 @@ public partial class ComboBox : AvaloniaComboBox,
     /// </summary>
     protected virtual void NotifySetFormValue(object? value)
     {
-        SelectedItem = value;
+        SetCurrentValue(SelectedItemProperty, value);
     }
 
     /// <summary>
@@ -1391,7 +1317,7 @@ public partial class ComboBox : AvaloniaComboBox,
     /// </summary>
     protected virtual void NotifyClearFormValue()
     {
-        SelectedItem = null;
+        SetCurrentValue(SelectedItemProperty, null);
     }
 
     /// <summary>
@@ -1416,11 +1342,6 @@ public partial class ComboBox : AvaloniaComboBox,
     }
     #endregion
 
-    private static void ApplySemanticItemMarker(ComboBoxItem comboBoxItem)
-    {
-        comboBoxItem.Classes.Add(ComboBoxSemanticParts.PopupListItemClass);
-    }
-
     private void HandleOpenPopupClicked(object? sender, EventArgs e)
     {
         var shouldOpen = !IsDropDownOpen;
@@ -1431,9 +1352,9 @@ public partial class ComboBox : AvaloniaComboBox,
         }
     }
 
-    private void UpdateCanClearValue()
+    private void UpdateClearAvailability()
     {
-        CanClearValue = SelectedIndex >= 0 || (IsEditable && !string.IsNullOrEmpty(Text));
+        IsClearAvailable = SelectedIndex >= 0 || (IsEditable && !string.IsNullOrEmpty(Text));
     }
 
     // Keyboard stops inside the control that are not its input: the clear button and add-on content.
@@ -1491,8 +1412,28 @@ public partial class ComboBox : AvaloniaComboBox,
         }
     }
 
-    private void DetachClearButton()
+    private void ReleaseTemplateParts()
     {
+        ClearCandidateItemSelection();
+        if (_popup is { } popup)
+        {
+            _popup = null;
+            popup.Opened -= HandlePopupOpened;
+            popup.Closed -= HandlePopupClosed;
+            popup.OverlayInputPassThroughElement = null;
+            popup.CloseForLifecycle();
+            popup.Closed -= HandlePopupClosedBeforeBase;
+            _suppressBasePopupClosedFocusSteal = false;
+        }
+
+        _editableTextBox = null;
+        _editableTextBeforeUserEditKeyDown = null;
+        if (_comboBoxHandle is not null)
+        {
+            _comboBoxHandle.HandleClick -= HandleOpenPopupClicked;
+            _comboBoxHandle = null;
+        }
+
         if (_clearButton is not null)
         {
             _clearButton.Click -= HandleClearButtonClicked;
@@ -1503,7 +1444,7 @@ public partial class ComboBox : AvaloniaComboBox,
     private void HandleClearButtonClicked(object? sender, RoutedEventArgs e)
     {
         e.Handled = true;
-        if (!IsAllowClear || !IsEffectivelyEnabled || !CanClearValue)
+        if (!IsAllowClear || !IsEffectivelyEnabled || !IsClearAvailable)
         {
             return;
         }
@@ -1562,14 +1503,13 @@ public partial class ComboBox : AvaloniaComboBox,
 
     private void ConfigureMaxDropdownHeight()
     {
-        SetCurrentValue(MaxDropDownHeightProperty,
-            DropDownDisplayPageSize * ItemHeight + PopupContentPadding.Top + PopupContentPadding.Bottom);
+        DefaultMaxDropDownHeight = DropDownDisplayPageSize * ItemHeight + PopupContentPadding.Top + PopupContentPadding.Bottom;
     }
 
     private void UpdatePopupLayoutTokenSubscription()
     {
         _popupLayoutTokens?.Dispose();
-        _popupLayoutTokens = UsePopupLayoutTokenResources ? s_popupLayoutTokenResourceKeys.Observe(this, RefreshPopupLayout) : null;
+        _popupLayoutTokens = IsPopupLayoutTokenEnabled ? s_popupLayoutTokenResourceKeys.Observe(this, RefreshPopupLayout) : null;
         RefreshPopupLayout();
     }
 
@@ -1610,14 +1550,6 @@ public partial class ComboBox : AvaloniaComboBox,
         styleValue = value is { } resolved ? SetValue(property, resolved, BindingPriority.Style) : null;
         previous = value;
         oldStyleValue?.Dispose();
-    }
-
-    private void ConfigureOverlayInputPassThroughElement()
-    {
-        if (_popup != null)
-        {
-            _popup.OverlayInputPassThroughElement = _addOnDecoratedBox;
-        }
     }
 
     /// <summary>
@@ -1674,64 +1606,6 @@ public partial class ComboBox : AvaloniaComboBox,
         }
 
         SetCurrentValue(IsDropDownOpenProperty, false);
-    }
-
-    private void ConfigureBaseEditableTextBoxFocusBehavior()
-    {
-        if (_editableTextBox == null)
-        {
-            return;
-        }
-
-        this.SetInputTextBox(IsEffectiveFilterEnabled ? null : _editableTextBox);
-    }
-
-    private void HandleEditableTextBoxTemplateApplied(object? sender, TemplateAppliedEventArgs e)
-    {
-        ClearEditableTextBoxPlaceholderParts();
-
-        _editableTextBoxPlaceholder = e.NameScope.Find<TextBlock>("Placeholder");
-        _editableTextBoxPresenter   = e.NameScope.Find<TextPresenter>("PART_TextPresenter");
-
-        if (_editableTextBoxPresenter is not null)
-        {
-            _editableTextBoxPreeditTextSubscription =
-                _editableTextBoxPresenter.GetObservable(TextPresenter.PreeditTextProperty)
-                                         .Subscribe(text =>
-                                         {
-                                             if (_editableTextBox is { } editor)
-                                             {
-                                                 AtomUI.Theme.ThemeCompositionProtection.Track(editor, !string.IsNullOrEmpty(text));
-                                             }
-                                             ConfigureEditableTextBoxPlaceholderVisibility();
-                                         });
-        }
-
-        ConfigureEditableTextBoxPlaceholderVisibility();
-    }
-
-    private void ClearEditableTextBoxPlaceholderParts()
-    {
-        if (_editableTextBox is { } editor)
-        {
-            AtomUI.Theme.ThemeCompositionProtection.Track(editor, false);
-        }
-        _editableTextBoxPreeditTextSubscription?.Dispose();
-        _editableTextBoxPreeditTextSubscription = null;
-        _editableTextBoxPlaceholder             = null;
-        _editableTextBoxPresenter               = null;
-    }
-
-    private void ConfigureEditableTextBoxPlaceholderVisibility()
-    {
-        if (_editableTextBoxPlaceholder is null)
-        {
-            return;
-        }
-
-        _editableTextBoxPlaceholder.SetCurrentValue(Visual.IsVisibleProperty,
-            string.IsNullOrEmpty(_editableTextBox?.Text) &&
-            string.IsNullOrEmpty(_editableTextBoxPresenter?.PreeditText));
     }
 
     private void FocusEditableTextBox(NavigationMethod navigationMethod)
@@ -1822,7 +1696,7 @@ public partial class ComboBox : AvaloniaComboBox,
 
     private void HandlePopupOpened(object? sender, EventArgs e)
     {
-        RefreshFilteredItemVisibility();
+        RefreshStaleFilteredItemVisibility();
 
         if (IsEditable)
         {
@@ -1910,514 +1784,4 @@ public partial class ComboBox : AvaloniaComboBox,
         return modifiers.HasFlag(KeyModifiers.Control) ||
                modifiers.HasFlag(KeyModifiers.Meta);
     }
-
-    private bool HandleOpenDropDownKeyDown(KeyEventArgs e)
-    {
-        switch (e.Key)
-        {
-            case Key.Down:
-                SelectNextCandidateItem();
-                e.Handled = true;
-                return true;
-
-            case Key.Up:
-                SelectPreviousCandidateItem();
-                e.Handled = true;
-                return true;
-
-            case Key.Enter:
-                CommitCandidateSelection();
-                e.Handled = true;
-                return true;
-
-            case Key.Escape:
-                ClearCandidateItemSelection();
-                SetCurrentValue(IsDropDownOpenProperty, false);
-                e.Handled = true;
-                return true;
-
-            default:
-                return false;
-        }
-    }
-
-    private void SelectNextCandidateItem()
-    {
-        SelectCandidateItem(1);
-    }
-
-    private void SelectPreviousCandidateItem()
-    {
-        SelectCandidateItem(-1);
-    }
-
-    private void SelectCandidateItem(int delta)
-    {
-        if (Items.Count == 0)
-        {
-            ClearCandidateItemSelection();
-            return;
-        }
-
-        var startIndex = _candidateSelectedIndex;
-        if (startIndex == -1)
-        {
-            startIndex = SelectedIndex != -1
-                ? SelectedIndex
-                : (delta > 0 ? -1 : Items.Count);
-        }
-
-        SetCandidateSelectedIndex(FindNextCandidateIndex(startIndex, delta));
-    }
-
-    private int FindNextCandidateIndex(int startIndex, int delta)
-    {
-        if (Items.Count == 0)
-        {
-            return -1;
-        }
-
-        var index = startIndex;
-        for (var scanned = 0; scanned < Items.Count; scanned++)
-        {
-            index += delta;
-            if (index >= Items.Count)
-            {
-                index = 0;
-            }
-            else if (index < 0)
-            {
-                index = Items.Count - 1;
-            }
-
-            if (IsCandidateItemSelectable(index))
-            {
-                return index;
-            }
-        }
-
-        return -1;
-    }
-
-    private void SetCandidateSelectedIndex(int index)
-    {
-        if (SetCandidateSelectedIndexCore(index) && index != -1)
-        {
-            ScrollIntoView(index);
-        }
-    }
-
-    private void SetCandidateSelectedIndexWithoutScroll(int index)
-    {
-        SetCandidateSelectedIndexCore(index);
-    }
-
-    private bool SetCandidateSelectedIndexCore(int index)
-    {
-        if (_candidateSelectedIndex == index)
-        {
-            if (index == -1)
-            {
-                ClearCandidateItemVisualSelection();
-            }
-            else
-            {
-                SelectCandidateItemVisual(index);
-            }
-            return false;
-        }
-
-        ClearCandidateItemVisualSelection();
-        _candidateSelectedIndex = index;
-        SelectCandidateItemVisual(_candidateSelectedIndex);
-
-        return true;
-    }
-
-    private bool TrySetCandidateFromContainer(ComboBoxItem comboBoxItem)
-    {
-        var index = IndexFromContainer(comboBoxItem);
-        if (index < 0 || !IsCandidateItemSelectable(index))
-        {
-            return false;
-        }
-
-        SetCandidateSelectedIndexWithoutScroll(index);
-        return true;
-    }
-
-    private void ClearCandidateItemSelection()
-    {
-        SetCandidateSelectedIndex(-1);
-    }
-
-    private void SetCandidateItemSelected(int index, bool isSelected)
-    {
-        if (index < 0 || index >= Items.Count)
-        {
-            return;
-        }
-
-        if (GetCandidateItemContainer(index) is { } comboBoxItem)
-        {
-            SetCandidateItemSelectedIfChanged(comboBoxItem, isSelected);
-        }
-    }
-
-    private void ClearCandidateItemVisualSelection()
-    {
-        if (_candidateSelectedItem != null)
-        {
-            SetCandidateItemSelectedIfChanged(_candidateSelectedItem, false);
-            _candidateSelectedItem = null;
-            return;
-        }
-
-        SetCandidateItemSelected(_candidateSelectedIndex, false);
-    }
-
-    private void SelectCandidateItemVisual(int index)
-    {
-        if (index < 0 || index >= Items.Count)
-        {
-            _candidateSelectedItem = null;
-            return;
-        }
-
-        _candidateSelectedItem = GetCandidateItemContainer(index);
-        if (_candidateSelectedItem != null)
-        {
-            SetCandidateItemSelectedIfChanged(_candidateSelectedItem, true);
-        }
-    }
-
-    private static void SetCandidateItemSelectedIfChanged(ComboBoxItem comboBoxItem, bool isSelected)
-    {
-        if (comboBoxItem.IsCandidateSelected != isSelected)
-        {
-            comboBoxItem.SetCurrentValue(ComboBoxItem.IsCandidateSelectedProperty, isSelected);
-        }
-    }
-
-    private void CommitCandidateSelection()
-    {
-        var index = _candidateSelectedIndex;
-        if (index == -1 || !IsCandidateItemSelectable(index))
-        {
-            return;
-        }
-
-        _selectionCommitDepth++;
-        try
-        {
-            var handled = false;
-            if (GetCandidateItemContainer(index) is { } comboBoxItem)
-            {
-                handled = UpdateSelectionFromEvent(comboBoxItem, new RoutedEventArgs());
-            }
-
-            if (!handled)
-            {
-                SetCurrentValue(SelectedIndexProperty, index);
-                if (IsDropDownOpen)
-                {
-                    SetCurrentValue(IsDropDownOpenProperty, false);
-                }
-            }
-        }
-        finally
-        {
-            _selectionCommitDepth--;
-            RefreshStaleFilteredItemVisibility();
-        }
-    }
-
-    private void EnsureCandidateItemSelectionIsValid()
-    {
-        if (_candidateSelectedIndex != -1 &&
-            !IsCandidateItemSelectable(_candidateSelectedIndex))
-        {
-            ClearCandidateItemSelection();
-        }
-    }
-
-    private bool IsCandidateItemSelectable(int index)
-    {
-        if (index < 0 || index >= Items.Count)
-        {
-            return false;
-        }
-
-        var item         = Items[index];
-        var comboBoxItem = GetCandidateItemContainer(index);
-        if (comboBoxItem != null)
-        {
-            // A virtualizing panel hides the ComboBoxItem items it recycles and shows them again when it realizes
-            // them (ContainerFromIndex still returns such an item), so visibility only describes a realized
-            // container; filtering is checked from the item.
-            return (comboBoxItem.IsVisible || !IsRealizedContainer(comboBoxItem)) &&
-                   comboBoxItem.IsEnabled &&
-                   IsCurrentFilterMatched(item);
-        }
-
-        return item is not Control control
-            ? IsCurrentFilterMatched(item)
-            : control.IsVisible && control.IsEnabled && IsCurrentFilterMatched(item);
-    }
-
-    // Only a container the panel has realized has an index; a recycled ComboBoxItem item has none.
-    private bool IsRealizedContainer(Control container) => IndexFromContainer(container) >= 0;
-
-    private bool IsCurrentFilterMatched(object? item)
-    {
-        var filterValue    = FilterValue;
-        var hasFilterValue = !string.IsNullOrEmpty(filterValue?.ToString());
-
-        if (!IsEffectiveFilterEnabled || !hasFilterValue || Filter == null)
-        {
-            return true;
-        }
-
-        var       textBinding = TextSearch.GetTextBinding(this) ?? DisplayMemberBinding;
-        using var evaluator   = BindingEvaluator<string?>.TryCreate(textBinding);
-        return Filter.Filter(SelectFilterValue(item, evaluator, FilterValueSelector), filterValue);
-    }
-
-    private ComboBoxItem? GetCandidateItemContainer(int index)
-    {
-        return GetFilterItemContainer(index);
-    }
-
-    private void HandleContainerPrepared(object? sender, ContainerPreparedEventArgs args)
-    {
-        if (args.Container is ComboBoxItem comboBoxItem)
-        {
-            ApplyCurrentFilterState(comboBoxItem, Items[args.Index]);
-            if (args.Index == _candidateSelectedIndex)
-            {
-                _candidateSelectedItem = comboBoxItem;
-            }
-
-            SetCandidateItemSelectedIfChanged(comboBoxItem, args.Index == _candidateSelectedIndex);
-        }
-    }
-
-    private void ConfigureEffectiveFilterEnabled()
-    {
-        IsEffectiveFilterEnabled = IsEditable && IsFilterEnabled;
-    }
-
-    private void SyncFilterValueFromText()
-    {
-        if (!IsEffectiveFilterEnabled)
-        {
-            return;
-        }
-
-        var text = Text;
-        SetCurrentValue(FilterValueProperty, string.IsNullOrEmpty(text) ? null : text);
-    }
-
-    private void RefreshFilteredItemVisibility()
-    {
-        if (ShouldDeferFilterProjection)
-        {
-            _hasDeferredFilterRefresh = true;
-            return;
-        }
-
-        _hasDeferredFilterRefresh = false;
-        var projection = GetCurrentFilterProjection();
-        _presentedFilterProjection = projection;
-        var hasVisibleMatch = Items.Count > 0;
-
-        if (!projection.IsActive)
-        {
-            ClearFilteredItemVisibility();
-            // Clearing forgets the projection; keep the inactive one as presented so an unchanged query is not stale.
-            _presentedFilterProjection = projection;
-        }
-        else
-        {
-            using var evaluator = BindingEvaluator<string?>.TryCreate(projection.TextBinding);
-            hasVisibleMatch = false;
-
-            for (var index = 0; index < Items.Count; index++)
-            {
-                var item         = Items[index];
-                var matched      = projection.Filter!.Filter(SelectFilterValue(item, evaluator, projection.ValueSelector), projection.Value);
-                var comboBoxItem = GetFilterItemContainer(index);
-                if (comboBoxItem != null)
-                {
-                    ApplyFilterState(comboBoxItem, matched);
-                }
-
-                hasVisibleMatch |= IsVisibleFilterMatch(item, comboBoxItem, matched);
-            }
-        }
-
-        IsEffectiveEmptyVisible = IsShowEmptyIndicator && !hasVisibleMatch;
-        ConfigureEmptyIndicator();
-        EnsureCandidateItemSelectionIsValid();
-    }
-
-    // Selection commits, text echoes and popup open / close re-check the view after the query may have changed.
-    // Re-running an unchanged query would call the filter for every item again (a pinned popup does not defer and
-    // reopens after each selection, so every selection would pay for it several times); only a deferred or changed
-    // query is published.
-    private void RefreshStaleFilteredItemVisibility()
-    {
-        if (_hasDeferredFilterRefresh || GetCurrentFilterProjection() != _presentedFilterProjection)
-        {
-            RefreshFilteredItemVisibility();
-        }
-    }
-
-    private void ConfigureEmptyIndicator()
-    {
-        IsDefaultEmptyIndicatorVisible = IsEffectiveEmptyVisible && EmptyIndicator is null && EmptyIndicatorTemplate is null;
-    }
-
-    private FilterProjection GetCurrentFilterProjection() => new(
-        IsEffectiveFilterEnabled,
-        FilterValue,
-        Filter,
-        FilterValueSelector,
-        TextSearch.GetTextBinding(this) ?? DisplayMemberBinding);
-
-    private void ApplyCurrentFilterState(ComboBoxItem comboBoxItem, object? item)
-    {
-        // Virtualization can prepare containers during a selection commit. They
-        // still belong to the presented query, not to its pending replacement.
-        var projection = ShouldDeferFilterProjection
-            ? _presentedFilterProjection
-            : GetCurrentFilterProjection();
-        if (!projection.IsActive)
-        {
-            ClearFilterState(comboBoxItem);
-            return;
-        }
-
-        using var evaluator = BindingEvaluator<string?>.TryCreate(projection.TextBinding);
-        var matched = projection.Filter!.Filter(
-            SelectFilterValue(item, evaluator, projection.ValueSelector), projection.Value);
-        ApplyFilterState(comboBoxItem, matched);
-    }
-
-    private void ApplyFilterState(ComboBoxItem comboBoxItem, bool matched)
-    {
-        if (!_filterItemVisibilityContext.TryGetValue(comboBoxItem, out var originalVisibility))
-        {
-            originalVisibility = new FilterVisibilityState(
-                comboBoxItem.IsSet(IsVisibleProperty),
-                comboBoxItem.IsVisible);
-            _filterItemVisibilityContext[comboBoxItem] = originalVisibility;
-        }
-
-        comboBoxItem.SetValue(IsVisibleProperty, matched && originalVisibility.Value);
-    }
-
-    private void ClearFilteredItemVisibility()
-    {
-        _presentedFilterProjection = default;
-        var items = new List<ComboBoxItem>(_filterItemVisibilityContext.Keys);
-        foreach (var item in items)
-        {
-            ClearFilterState(item);
-        }
-    }
-
-    private void ClearFilterState(ComboBoxItem comboBoxItem)
-    {
-        if (_filterItemVisibilityContext.TryGetValue(comboBoxItem, out var originalVisibility))
-        {
-            if (originalVisibility.IsSet)
-            {
-                comboBoxItem.SetValue(IsVisibleProperty, originalVisibility.Value);
-            }
-            else
-            {
-                comboBoxItem.ClearValue(IsVisibleProperty);
-            }
-            _filterItemVisibilityContext.Remove(comboBoxItem);
-        }
-    }
-
-    private ComboBoxItem? GetFilterItemContainer(int index)
-    {
-        if (ContainerFromIndex(index) is ComboBoxItem comboBoxItem)
-        {
-            return comboBoxItem;
-        }
-
-        return Items[index] as ComboBoxItem;
-    }
-
-    private static object? SelectFilterValue(
-        object? item,
-        BindingEvaluator<string?>? textBindingEvaluator,
-        DefaultFilterValueSelector? selector)
-    {
-        if (selector != null)
-        {
-            return selector(item);
-        }
-
-        if (item is AvaloniaObject avaloniaObject)
-        {
-            var text = TextSearch.GetText(avaloniaObject);
-            if (!string.IsNullOrEmpty(text))
-            {
-                return text;
-            }
-        }
-
-        if (textBindingEvaluator != null)
-        {
-            var text = textBindingEvaluator.Evaluate(item);
-            if (!string.IsNullOrEmpty(text))
-            {
-                return text;
-            }
-        }
-
-        if (item is ContentControl contentControl)
-        {
-            return contentControl.Content?.ToString();
-        }
-
-        return item?.ToString();
-    }
-
-    private bool IsVisibleFilterMatch(object? item, ComboBoxItem? comboBoxItem, bool matched)
-    {
-        if (!matched)
-        {
-            return false;
-        }
-
-        if (comboBoxItem != null)
-        {
-            if (_filterItemVisibilityContext.TryGetValue(comboBoxItem, out var originalVisibility))
-            {
-                return originalVisibility.Value;
-            }
-
-            return comboBoxItem.IsVisible;
-        }
-
-        return item is not Control control || control.IsVisible;
-    }
-
-    private readonly record struct FilterProjection(
-        bool IsEnabled,
-        object? Value,
-        IValueFilter? Filter,
-        DefaultFilterValueSelector? ValueSelector,
-        BindingBase? TextBinding)
-    {
-        public bool IsActive => IsEnabled && Filter is not null && !string.IsNullOrEmpty(Value?.ToString());
-    }
-
-    private readonly record struct FilterVisibilityState(bool IsSet, bool Value);
 }

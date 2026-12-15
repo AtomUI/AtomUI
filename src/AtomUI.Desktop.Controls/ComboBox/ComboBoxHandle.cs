@@ -31,17 +31,28 @@ internal class ComboBoxHandle : TemplatedControl
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
+        DetachButton();
         base.OnApplyTemplate(e);
-        if (_iconButton is not null)
-        {
-            _iconButton.Click -= HandleIconButtonClicked;
-        }
 
         _iconButton = e.NameScope.Find<IconButton>("PART_OpenIndicatorButton");
         if (_iconButton != null)
         {
-            _iconButton.Click -= HandleIconButtonClicked;
             _iconButton.Click += HandleIconButtonClicked;
+        }
+    }
+
+    protected override void OnTemplateChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        DetachButton();
+        base.OnTemplateChanged(change);
+    }
+
+    private void DetachButton()
+    {
+        if (_iconButton is not null)
+        {
+            _iconButton.Click -= HandleIconButtonClicked;
+            _iconButton = null;
         }
     }
 

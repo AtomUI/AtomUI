@@ -6,7 +6,7 @@ using Avalonia.Controls.Presenters;
 namespace AtomUI.Desktop.Controls;
 
 // The clear button at the right end of the field, just before the dropdown arrow. It is visible only while
-// IsAllowClear and CanClearValue are true, the control is enabled, and the pointer is over the control or
+// IsAllowClear and IsClearAvailable are true, the control is enabled, and the pointer is over the control or
 // focus is within it. ComboBoxClearStyle applies to the button.
 [SemanticPart(
     "clear",
@@ -109,12 +109,12 @@ namespace AtomUI.Desktop.Controls;
     CrossVisualRoot = true,
     ContractType = typeof(Border),
     Since = "6.2.0")]
-// One option row of the dropdown list. The list creates one part per option at run time, in the popup's
-// visual root, which is separate from the ComboBox template. ComboBoxPopupListItemStyle applies to every row.
+// Rows render inside the popup but are direct logical children of the owning ComboBox.
+// ComboBoxPopupListItemStyle follows that logical parent for supplied and generated rows.
 [SemanticPart(
     "popup.listItem",
     SelectorClass = "semantic-popup-list-item",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-popup-list-item",
+    SelectorRoute = "> .semantic-popup-list-item",
     CrossVisualRoot = true,
     RuntimeCreated = true,
     Cardinality = SemanticPartCardinality.Multiple,

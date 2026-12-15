@@ -274,7 +274,7 @@ internal `ComboBoxHandle` 模板内，经宿主模板的 `.semantic-scope-handle
 | Owner | `ComboBox` |
 | Part | `popup.listItem` |
 | Selector | `.semantic-popup-list-item` |
-| SelectorRoute | `/template/ .semantic-popup-root >> .semantic-popup-list-item` |
+| SelectorRoute | `> .semantic-popup-list-item` |
 | Style Type | `ComboBoxPopupListItemStyle` |
 | ContractType | `ComboBoxItem` |
 | Cardinality | `Multiple` |
@@ -320,17 +320,13 @@ internal `ComboBoxHandle` 模板内，经宿主模板的 `.semantic-scope-handle
   这与 `ToolTip` 的 `container` / `arrow` 由共享 `ArrowDecoratedBoxTheme` 承载是同一形态（先例）。共享主题中的 marker
   不新增任何节点，只标注既有 `PART_ContentFrame`，因此 `Select` / `LineEdit` 等复用同一主题的控件也会带上该 class；
   它们各自的 `frame` 契约（是否发布、route 如何写）由各自控件决定，互不冲突（见下方定制边界）。
-- `indicator` 的路由首段所需的 `.semantic-scope-handle` 必须由 ComboBox 在自身 `PART_ComboBoxHandle` 节点上新增
-  （当前没有）；该锚点节点被赋给 `AddOnDecoratedBox.ContentRightAddOn` 属性值子树，不参与 `TemplatedParent` 传播，
+- `indicator` 的路由首段所需的 `.semantic-scope-handle` 由 ComboBox 在自身 `PART_ComboBoxHandle` 节点上声明；该锚点节点被赋给 `AddOnDecoratedBox.ContentRightAddOn` 属性值子树，不参与 `TemplatedParent` 传播，
   所以路由以 `>>` 起步。
 - `prefix` 要求宿主模板把 `ContentLeftAddOn` 从属性 `TemplateBinding` 投影为元素形式的
   `AddOnContentPresenter`（marker 挂在该 presenter 上），与 `Select` / `LineEdit` / `InfoPickerInput` 的既有写法一致；
   `suffix` 的 `ContentRightAddOn` 已是元素形式（`StackPanel`），无需改造。详见
   [实现原理 §5.1](implementation.md) 的 marker 归属表与新增锚点清单。
-- `popup.listItem` 是 `RuntimeCreated=true`：marker 在容器创建路径注入。ComboBox 的
-  `NeedsContainerOverride` 对用户显式提供的 `ComboBoxItem` 返回 `false`，因此必须在
-  `CreateContainerForItemOverride`（新建路径）与 `PrepareContainerForItemOverride`（复用/外部提供路径）两处
-  幂等注入，`ClearContainerForItemOverride` 不摘除 marker（与 `TabStrip`、`Breadcrumb`、`TreeView` 同型）。
+- `popup.listItem` 是 `RuntimeCreated=true`。生成、复用和显式提供的行统一在 `PrepareContainerForItemOverride` 注入 marker。清理行状态时保留 marker。
 - `placeholder` / `input` / `popup.list` / `popup.empty` 的存在条件是**状态性隐藏而非节点缺失**：`IsVisible` 在
   `IsEditable` / `IsEffectiveEmptyVisible` 变化时切换，节点与 marker 本身常驻，因此数量语义为 `Single`。
   `IsEffectiveEmptyVisible` 按[候选与空态模型](overview.md#41-候选与空态)推导；集合为空时不依赖过滤模式，
@@ -456,8 +452,7 @@ Semantic Style 服从 Avalonia 原生属性优先级。
   `popup.list` / `popup.empty` 的静态 marker，以及 `indicator` 路由所需的 `.semantic-scope-input`、
   `.semantic-scope-suffix`、`.semantic-scope-handle` scope 锚点；`ComboBoxHandleTheme.axaml` 携带
   `indicator` marker；共享 `AddOnDecoratedBoxTheme.axaml` 携带 `frame` marker。
-- `popup.listItem` 的 marker 在运行时容器创建路径注入，`CreateContainerForItemOverride` 与
-  `PrepareContainerForItemOverride` 一致，prepare/clear/recycle 后 marker 不丢失、不重复。
+- 生成、复用和显式提供的选项都应命中 `ComboBoxPopupListItemStyle`，回收和重新准备后 marker 不丢失、不重复。
 - 生成的 `ComboBox*Style` 可编译并恰好命中一个目标节点；`root` 不生成 Style。
 - 弹层打开、关闭、重新打开后 `popup.*` 四部件 marker 保持；模板重应用后所有 marker 保持。
 - `IsPopupPinnedOpen` 可钉住弹层且自动抑制 light-dismiss（`IsLightDismissEnabled=false`）；**属性被抑制不等于遮罩未创建**：

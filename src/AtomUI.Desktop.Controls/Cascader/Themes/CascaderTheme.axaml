@@ -177,7 +177,7 @@
                                                HorizontalAlignment="Stretch"
                                                VerticalAlignment="Stretch"
                                                IsCheckable="{TemplateBinding IsMultiple}"
-                                               FilterValue="{TemplateBinding FilterValue}"
+                                               FilterValue="{TemplateBinding FilterValue, Mode=TwoWay}"
                                                Filter="{TemplateBinding Filter}"
                                                BorderThickness="0"
                                                FilterHighlightMode="{TemplateBinding FilterHighlightMode}"

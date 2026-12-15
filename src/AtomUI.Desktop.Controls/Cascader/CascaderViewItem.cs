@@ -55,27 +55,6 @@ public class CascaderViewItem : TemplatedControl, ISelectable, IListItemVirtuali
             defaultBindingMode: BindingMode.TwoWay);
 
     /// <summary>
-    /// Gets or sets the content presented in the header area of the item. When the item is prepared, the value is
-    /// the <see cref="ICascaderOption" /> itself, not its text; <see cref="HeaderTemplate" /> builds the visuals.
-    /// </summary>
-    public object? Header
-    {
-        get => GetValue(HeaderProperty);
-        set => SetValue(HeaderProperty, value);
-    }
-
-    /// <summary>
-    /// Gets or sets the template that builds the visuals of <see cref="Header" />. When the item is prepared and
-    /// its level has an item template, that template is bound to this property; the item template of the level
-    /// follows <see cref="CascaderView.OptionTemplate" />.
-    /// </summary>
-    public IDataTemplate? HeaderTemplate
-    {
-        get => GetValue(HeaderTemplateProperty);
-        set => SetValue(HeaderTemplateProperty, value);
-    }
-
-    /// <summary>
     /// Identifies the <see cref="Icon" /> property.
     /// </summary>
     public static readonly StyledProperty<PathIcon?> IconProperty =
@@ -115,10 +94,29 @@ public class CascaderViewItem : TemplatedControl, ISelectable, IListItemVirtuali
         AvaloniaProperty.Register<CascaderViewItem, bool>(nameof(IsCheckBoxEnabled), true);
 
     /// <summary>
-    /// Gets or sets whether the option is the selected option of the <see cref="CascaderView" />, apart from its
-    /// checked state. The level list changes the value when the user activates the item. Once the value is
-    /// <see langword="true" />, the view stores the option as its <c>SelectedOption</c> and raises
-    /// <see cref="CascaderView.OptionSelected" />.
+    /// Gets or sets the content presented in the header area of the item. When the item is prepared, the value is
+    /// the <see cref="ICascaderOption" /> itself, not its text; <see cref="HeaderTemplate" /> builds the visuals.
+    /// </summary>
+    public object? Header
+    {
+        get => GetValue(HeaderProperty);
+        set => SetValue(HeaderProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the template that builds the visuals of <see cref="Header" />. When the item is prepared and
+    /// its level has an item template, that template is bound to this property; the item template of the level
+    /// follows <see cref="CascaderView.OptionTemplate" />.
+    /// </summary>
+    public IDataTemplate? HeaderTemplate
+    {
+        get => GetValue(HeaderTemplateProperty);
+        set => SetValue(HeaderTemplateProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the row selection in its level. Recycling a row or moving the list selection does not
+    /// commit an option to the owning view.
     /// </summary>
     public bool IsSelected
     {
@@ -179,18 +177,6 @@ public class CascaderViewItem : TemplatedControl, ISelectable, IListItemVirtuali
         internal set => SetAndRaise(IsLeafProperty, ref _isLeaf, value);
     }
 
-    private object? _value;
-
-    /// <summary>
-    /// Gets or sets the value of the option. When the view resolves a path of segments, an option matches a
-    /// segment by the string form of this value when its <see cref="ItemKey" /> does not match.
-    /// </summary>
-    public object? Value
-    {
-        get => _value;
-        set => SetAndRaise(ValueProperty, ref _value, value);
-    }
-
     /// <summary>
     /// Gets or sets whether the children of the option are being loaded asynchronously. While
     /// <see langword="true" />, the item shows its loading icon and the option cannot be picked as the selection.
@@ -199,6 +185,18 @@ public class CascaderViewItem : TemplatedControl, ISelectable, IListItemVirtuali
     {
         get => GetValue(IsLoadingProperty);
         set => SetValue(IsLoadingProperty, value);
+    }
+
+    private object? _value;
+
+    /// <summary>
+    /// Gets or sets the value of the option. When the view resolves a path of segments, an option matches a
+    /// segment by the string form of this value when its <see cref="ItemKey" /> is null.
+    /// </summary>
+    public object? Value
+    {
+        get => _value;
+        set => SetAndRaise(ValueProperty, ref _value, value);
     }
 
     /// <summary>
@@ -213,9 +211,27 @@ public class CascaderViewItem : TemplatedControl, ISelectable, IListItemVirtuali
 
     /// <summary>
     /// Gets or sets the key that identifies the option when the view resolves a path of segments. A segment
-    /// matches this key first and the string form of <see cref="Value" /> second.
+    /// matches the string form of <see cref="Value" /> only when this key is null.
     /// </summary>
     public EntityKey? ItemKey { get; set; }
+
+    /// <summary>
+    /// Gets or sets the toggle marker shown in front of the option's header. With
+    /// <see cref="ItemToggleType.CheckBox" /> the item shows a check box bound two-way to
+    /// <see cref="IsChecked" />; with <see cref="ItemToggleType.None" /> it shows none. The item template draws
+    /// nothing for <see cref="ItemToggleType.Radio" />.
+    /// </summary>
+    public ItemToggleType ToggleType
+    {
+        get => GetValue(ToggleTypeProperty);
+        set => SetValue(ToggleTypeProperty, value);
+    }
+
+    /// <summary>
+    /// Gets the depth of the option in the option tree: 1 for an option of the root level and one more for each
+    /// ancestor. The value is 0 when the data context of the item is not an <see cref="ICascaderOption" />.
+    /// </summary>
+    public int Level => AttachedOption is { } option ? CascaderView.CountPathDepth(option) : 0;
 
     #endregion
 
@@ -232,10 +248,6 @@ public class CascaderViewItem : TemplatedControl, ISelectable, IListItemVirtuali
         RoutedEvent.Register<CascaderViewItem, RoutedEventArgs>(nameof(Checked), 
             RoutingStrategies.Bubble | RoutingStrategies.Tunnel);
     
-    internal static readonly RoutedEvent<RoutedEventArgs> SelectedEvent =
-        RoutedEvent.Register<CascaderViewItem, RoutedEventArgs>(nameof(Selected), 
-            RoutingStrategies.Bubble | RoutingStrategies.Tunnel);
-
     internal static readonly RoutedEvent<RoutedEventArgs> ClickedEvent =
         RoutedEvent.Register<CascaderViewItem, RoutedEventArgs>(
             nameof(Clicked),
@@ -267,12 +279,6 @@ public class CascaderViewItem : TemplatedControl, ISelectable, IListItemVirtuali
     {
         add => AddHandler(CheckedEvent, value);
         remove => RemoveHandler(CheckedEvent, value);
-    }
-    
-    internal event EventHandler<RoutedEventArgs>? Selected
-    {
-        add => AddHandler(SelectedEvent, value);
-        remove => RemoveHandler(SelectedEvent, value);
     }
     
     internal event EventHandler<RoutedEventArgs>? ClearDescendantExpanded
@@ -326,18 +332,6 @@ public class CascaderViewItem : TemplatedControl, ISelectable, IListItemVirtuali
         set => SetValue(IsMotionEnabledProperty, value);
     }
     
-    /// <summary>
-    /// Gets or sets the toggle marker shown in front of the option's header. With
-    /// <see cref="ItemToggleType.CheckBox" /> the item shows a check box bound two-way to
-    /// <see cref="IsChecked" />; with <see cref="ItemToggleType.None" /> it shows none. The item template draws
-    /// nothing for <see cref="ItemToggleType.Radio" />.
-    /// </summary>
-    public ItemToggleType ToggleType
-    {
-        get => GetValue(ToggleTypeProperty);
-        set => SetValue(ToggleTypeProperty, value);
-    }
-    
     private bool _hasItemAsyncDataLoader;
 
     internal bool HasItemAsyncDataLoader
@@ -360,39 +354,17 @@ public class CascaderViewItem : TemplatedControl, ISelectable, IListItemVirtuali
         set => SetValue(IsCandidateSelectedProperty, value);
     }
 
-    /// <summary>
-    /// Gets the depth of the option in the option tree: 1 for an option of the root level and one more for each
-    /// ancestor. The value is 0 when the data context of the item is not an <see cref="ICascaderOption" />.
-    /// </summary>
-    public int Level => GetLevel();
-    internal ICascaderOption? AttachedOption => DataContext as ICascaderOption;
-    
-    int IListItemVirtualizingContextAware.VirtualIndex { get; set; } = -1;
-    bool IListItemVirtualizingContextAware.VirtualContextOperating { get; set; }
     #endregion
-    
-    internal IDisposable? LevelBindings { get; set; }
-    internal bool AsyncLoaded;
-    private static readonly Point s_invalidPoint = new (double.NaN, double.NaN);
-    private Point _pointerDownPoint = s_invalidPoint;
-    private CompositeDisposable? _cascaderOptionBindingDisposables;
 
-    static CascaderViewItem()
-    {
-        SelectableMixin.Attach<CascaderViewItem>(IsSelectedProperty);
-        PressedMixin.Attach<CascaderViewItem>();
-        FocusableProperty.OverrideDefaultValue<CascaderViewItem>(true);
-        IsExpandedProperty.Changed.AddClassHandler<CascaderViewItem, bool>((item, e) => item.HandleIsExpandedChanged(e));
-        IsSelectedProperty.Changed.AddClassHandler<CascaderViewItem, bool>((item, e) => item.HandleIsSelectedChanged(e));
-        IsCheckedProperty.Changed.AddClassHandler<CascaderViewItem, bool?>((item, e) => item.HandleIsCheckedChanged(e));
-        AffectsRender<CascaderViewItem>(BorderBrushProperty,
-            BorderThicknessProperty,
-            BackgroundProperty);
-    }
+    #region 内部协作 API
+
+    internal ICascaderOption? AttachedOption => DataContext as ICascaderOption;
+    internal IDisposable? LevelBindings { get; set; }
+    internal CascaderView? OwnerView { get; set; }
 
     internal void PrepareCascaderOptionData(ICascaderOption option, IResourceHost resourceHost)
     {
-        ClearCascaderOptionBindingDisposables();
+        ClearPreparedCascaderOptionData();
 
         if (option is BindableCascaderOption bindableOption)
         {
@@ -409,34 +381,62 @@ public class CascaderViewItem : TemplatedControl, ISelectable, IListItemVirtuali
         }
     }
 
-    internal void ClearCascaderOptionBindingDisposables()
+    internal void ClearPreparedCascaderOptionData()
     {
         _cascaderOptionBindingDisposables?.Dispose();
         _cascaderOptionBindingDisposables = null;
     }
 
-    internal void ClearPreparedCascaderOptionData()
+    internal bool IsEffectiveCheckable()
     {
-        ClearCascaderOptionBindingDisposables();
+        return IsEnabled && IsCheckBoxEnabled && ToggleType != ItemToggleType.None;
     }
-    
-    private void HandleIsExpandedChanged(AvaloniaPropertyChangedEventArgs<bool> args)
+
+    internal void RaiseClick()
     {
-        if (this is IListItemVirtualizingContextAware virtualListItem && 
-            virtualListItem.VirtualContextOperating)
+        RaiseEvent(new RoutedEventArgs(ClickedEvent));
+    }
+
+    internal void ConfigureIsLeaf()
+    {
+        IsLeaf = AttachedOption is { } option && (option.IsLeaf ||
+            (!option.HasChildren() && (!HasItemAsyncDataLoader || OwnerView?.HasLoadedEmpty(option) == true)));
+    }
+
+    internal void NotifyClearDescendantExpanded()
+    {
+        RaiseEvent(new RoutedEventArgs(ClearDescendantExpandedEvent, this));
+    }
+
+    #endregion
+
+    private CompositeDisposable? _cascaderOptionBindingDisposables;
+
+    static CascaderViewItem()
+    {
+        SelectableMixin.Attach<CascaderViewItem>(IsSelectedProperty);
+        PressedMixin.Attach<CascaderViewItem>();
+        FocusableProperty.OverrideDefaultValue<CascaderViewItem>(true);
+        IsExpandedProperty.Changed.AddClassHandler<CascaderViewItem, bool>((item, e) => item.HandleIsExpandedChanged(e));
+        IsCheckedProperty.Changed.AddClassHandler<CascaderViewItem, bool?>((item, e) => item.HandleIsCheckedChanged(e));
+        AffectsRender<CascaderViewItem>(BorderBrushProperty,
+            BorderThicknessProperty,
+            BackgroundProperty);
+    }
+
+    /// <summary>
+    /// Restores a retained row's option subscriptions when the popup opens again.
+    /// </summary>
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        if (_cascaderOptionBindingDisposables == null && OwnerView != null &&
+            AttachedOption is BindableCascaderOption option)
         {
-            return;
+            PrepareCascaderOptionData(option, OwnerView);
         }
-        var routedEvent = args.NewValue.Value ? ExpandedEvent : CollapsedEvent;
-        var eventArgs   = new RoutedEventArgs { RoutedEvent = routedEvent, Source = this };
-        RaiseEvent(eventArgs);
     }
-    
-    private void HandleIsSelectedChanged(AvaloniaPropertyChangedEventArgs<bool> args)
-    {
-        RaiseEvent(new RoutedEventArgs(SelectedEvent, this));
-    }
-    
+
     /// <summary>
     /// Calls the base member first, then keeps the item in step with the changed property: recomputes
     /// <see cref="IsLeaf" /> when <see cref="HasItemAsyncDataLoader" /> or the data context changes, and updates
@@ -451,10 +451,6 @@ public class CascaderViewItem : TemplatedControl, ISelectable, IListItemVirtuali
             change.Property == DataContextProperty)
         {
             ConfigureIsLeaf();
-        }
-        else if (change.Property == ToggleTypeProperty)
-        {
-            HandleToggleTypeChanged(change);
         }
 
         if (change.Property == IsCheckedProperty ||
@@ -475,58 +471,6 @@ public class CascaderViewItem : TemplatedControl, ISelectable, IListItemVirtuali
         ClearPreparedCascaderOptionData();
         base.OnDetachedFromVisualTree(e);
     }
-    
-    private void HandleToggleTypeChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-    }
-    
-    private void HandleIsCheckedChanged(AvaloniaPropertyChangedEventArgs<bool?> change)
-    {
-        if (this is IListItemVirtualizingContextAware virtualListItem && 
-            virtualListItem.VirtualContextOperating)
-        {
-            return;
-        }
-        RaiseEvent(new RoutedEventArgs(CheckedEvent, this));
-    }
-    
-    internal bool IsEffectiveCheckable()
-    {
-        if (!IsEnabled || !IsCheckBoxEnabled || ToggleType == ItemToggleType.None)
-        {
-            return false;
-        }
-
-        return true;
-    }
-
-    internal void RaiseClick()
-    {
-        RaiseEvent(new RoutedEventArgs(ClickedEvent));
-    }
- 
-    private void ConfigureIsLeaf()
-    {
-        if (HasItemAsyncDataLoader)
-        {
-            if (AttachedOption != null && AttachedOption.HasChildren())
-            {
-                IsLeaf = false;
-            }
-            else if (AttachedOption?.IsLeaf == true || AsyncLoaded)
-            {
-                IsLeaf = true;
-            }
-            else
-            {
-                IsLeaf = false;
-            }
-        }
-        else
-        {
-            IsLeaf = AttachedOption != null && !AttachedOption.HasChildren();
-        }
-    }
 
     /// <summary>
     /// Calls the base member, then recomputes <see cref="IsLeaf" /> from the option that is the data context of
@@ -538,21 +482,34 @@ public class CascaderViewItem : TemplatedControl, ISelectable, IListItemVirtuali
 
         ConfigureIsLeaf();
     }
-    
-    private int GetLevel()
+
+    #region 实现 IListItemVirtualizingContextAware 接口
+
+    int IListItemVirtualizingContextAware.VirtualIndex { get; set; } = -1;
+    bool IListItemVirtualizingContextAware.VirtualContextOperating { get; set; }
+
+    #endregion
+
+    private void HandleIsExpandedChanged(AvaloniaPropertyChangedEventArgs<bool> args)
     {
-        var level = 0;
-        // The level is counted along the parent chain of the option in the data context.
-        if (DataContext is ICascaderOption option)
+        if (this is IListItemVirtualizingContextAware virtualListItem &&
+            virtualListItem.VirtualContextOperating)
         {
-            var current = option;
-            while (current != null)
-            {
-                ++level;
-                current = current.ParentNode as ICascaderOption;
-            }
+            return;
         }
-        return level;
+        var routedEvent = args.NewValue.Value ? ExpandedEvent : CollapsedEvent;
+        var eventArgs   = new RoutedEventArgs { RoutedEvent = routedEvent, Source = this };
+        RaiseEvent(eventArgs);
+    }
+
+    private void HandleIsCheckedChanged(AvaloniaPropertyChangedEventArgs<bool?> change)
+    {
+        if (this is IListItemVirtualizingContextAware virtualListItem &&
+            virtualListItem.VirtualContextOperating)
+        {
+            return;
+        }
+        RaiseEvent(new RoutedEventArgs(CheckedEvent, this));
     }
     
     private void UpdatePseudoClasses()
@@ -562,12 +519,7 @@ public class CascaderViewItem : TemplatedControl, ISelectable, IListItemVirtuali
         PseudoClasses.Set(StdPseudoClass.Checked, IsChecked == true);
     }
 
-    internal void NotifyClearDescendantExpanded()
-    {
-        RaiseEvent(new RoutedEventArgs(ClearDescendantExpandedEvent, this));
-    }
-
-    internal static void ApplyOptionData(CascaderViewItem item, ICascaderOption option)
+    private static void ApplyOptionData(CascaderViewItem item, ICascaderOption option)
     {
         item.SetCurrentValue(HeaderProperty, option);
         item.ItemKey = option.ItemKey;
@@ -577,7 +529,6 @@ public class CascaderViewItem : TemplatedControl, ISelectable, IListItemVirtuali
         item.SetCurrentValue(IsEnabledProperty, option.IsEnabled);
         item.SetCurrentValue(IsExpandedProperty, option.IsExpanded);
         item.SetCurrentValue(IsCheckBoxEnabledProperty, option.IsCheckBoxEnabled);
-        item.AsyncLoaded = false;
         item.ConfigureIsLeaf();
     }
 

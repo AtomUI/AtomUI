@@ -1,3 +1,4 @@
+using System.Collections.Specialized;
 using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
@@ -38,6 +39,8 @@ public partial class CascaderView
 
     private List<CascaderViewFilterListItemData>? _allPathInfos;
     private CascaderViewFilterList? _filterList;
+    private List<INotifyCollectionChanged>? _filterBranches;
+    private List<BindableCascaderOption>? _filterNodes;
     
     /// <summary>
     /// Runs the candidate option paths through <see cref="Filter" /> with the current <see cref="FilterValue" /> and
@@ -48,7 +51,7 @@ public partial class CascaderView
     /// <remarks>
     /// A path is the chain of headers from a root option down to an option, joined with "/". Only leaves are
     /// candidates; when <see cref="IsAllowSelectParent" /> or <see cref="IsCheckable" /> is set, every option is.
-    /// The candidate paths are collected on the first call after <see cref="ClearFilter" /> and reused afterwards.
+    /// The view reuses the candidate paths across queries and rebuilds them when the observable tree changes.
     /// </remarks>
     public void FilterItems()
     {
@@ -74,7 +77,7 @@ public partial class CascaderView
                 {
                     if (item is ICascaderOption viewOption)
                     {
-                        CollectionPaths(viewOption, result);
+                        CollectPaths(viewOption, result);
                     }
                 }
                 result.Sort((lhs, rhs) =>
@@ -132,29 +135,26 @@ public partial class CascaderView
         };
     }
 
-    private static int CountPathDepth(ICascaderOption option)
-    {
-        var count   = 0;
-        var current = option;
-        while (current != null)
-        {
-            count++;
-            current = current.ParentNode as ICascaderOption;
-        }
-
-        return count;
-    }
-    
-    private void CollectionPaths(ICascaderOption option, List<CascaderViewFilterListItemData> result)
+    private void CollectPaths(ICascaderOption option, List<CascaderViewFilterListItemData> result)
     {
         Debug.Assert(Filter != null);
-        if (!option.HasChildren() || IsAllowSelectParent || IsCheckable)
+        if (option.Children is INotifyCollectionChanged branch)
+        {
+            (_filterBranches ??= []).Add(branch);
+            branch.CollectionChanged += HandleFilterBranchChanged;
+        }
+        if (option is BindableCascaderOption bindable)
+        {
+            (_filterNodes ??= []).Add(bindable);
+            bindable.PropertyChanged += HandleFilterNodeChanged;
+        }
+        if (IsSelectableLeaf(option) || IsAllowSelectParent || IsCheckable)
         {
             result.Add(GetFullPath(option));
         }
         foreach (var childItem in option.Children)
         {
-            CollectionPaths(childItem, result);
+            CollectPaths(childItem, result);
         }
     }
     
@@ -226,7 +226,7 @@ public partial class CascaderView
             SetKeyboardCandidateOption(target);
             return true;
         }
-        if (!target.IsEffectiveLeaf() && !IsAllowSelectParent)
+        if (!IsSelectableLeaf(target) && !IsAllowSelectParent)
         {
             return false;
         }
@@ -239,12 +239,51 @@ public partial class CascaderView
         return true;
     }
 
+    private void HandleFilterNodeChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
+    {
+        if (change.Property == BindableCascaderOption.HeaderProperty ||
+            change.Property == BindableCascaderOption.IsEnabledProperty ||
+            change.Property == BindableCascaderOption.IsLeafProperty ||
+            change.Property == BindableCascaderOption.ChildrenProperty)
+        {
+            InvalidateFilterPaths();
+            FilterItems();
+        }
+    }
+
+    private void HandleFilterBranchChanged(object? sender, NotifyCollectionChangedEventArgs args)
+    {
+        InvalidateFilterPaths();
+        FilterItems();
+    }
+
+    private void InvalidateFilterPaths()
+    {
+        if (_filterBranches != null)
+        {
+            foreach (var branch in _filterBranches)
+            {
+                branch.CollectionChanged -= HandleFilterBranchChanged;
+            }
+            _filterBranches.Clear();
+        }
+        if (_filterNodes != null)
+        {
+            foreach (var node in _filterNodes)
+            {
+                node.PropertyChanged -= HandleFilterNodeChanged;
+            }
+            _filterNodes.Clear();
+        }
+        _allPathInfos = null;
+    }
+
     private void ClearFilterResults()
     {
         _filterList?.ClearCandidate();
         IsFiltering       = false;
         FilterResultCount = 0;
         FilteredPathInfos = null;
-        _allPathInfos     = null;
+        InvalidateFilterPaths();
     }
 }

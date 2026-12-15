@@ -54,11 +54,13 @@ Cascader 通过 `OptionsSource` 和 `Options` 接收 `ICascaderOption` 数据。
 
 `ICascaderOption.Header` 是默认显示内容；`ItemKey` 优先作为稳定 identity；`Value` 是 identity 兜底和业务值承载；`Children` 是层级结构入口；`ParentNode` 用于路径回溯、展开路径和显示路径计算。
 
+自定义节点必须实现 `ICascaderOption.UpdateParentNode`。添加子节点时维护父引用，替换或移除时只解除仍指向原父节点的引用。按需加载需要可写的 `IList<ICascaderOption>` 子集合。
+
 ### 3.2 选项与选择 API
 
 | API | 类型 | 语义 |
 | --- | --- | --- |
-| `OptionsSource` | `IEnumerable<ICascaderOption>?` | 外部选项集合。变化时同步到内部 `Options`。 |
+| `OptionsSource` | `IEnumerable<ICascaderOption>?` | 外部根选项集合。换源后保留仍有效的选择，移除失效项。 |
 | `Options` | `ItemCollection` | XAML 内容子项入口，也是 CascaderView 实际数据入口。 |
 | `OptionTemplate` | `IDataTemplate?` | 选项显示模板，默认显示 `ICascaderOption.Header` 并继续以 option 为 DataContext。 |
 | `SelectedOption` | `ICascaderOption?` | 单选当前选项，默认 `TwoWay` binding，并启用 Avalonia data validation。 |
@@ -73,7 +75,7 @@ Cascader 通过 `OptionsSource` 和 `Options` 接收 `ICascaderOption` 数据。
 | --- | --- | --- |
 | `IsMultiple` | `bool` | 是否启用多选勾选。启用后 `CascaderView.IsCheckable=true`。 |
 | `ShowCheckedStrategy` | `TreeSelectCheckedStrategy` | 多选 tag 展示策略，不改变真实 `SelectedOptions`。 |
-| `MaxCount` | inherited `int` | 多选最大可选数量。达到上限后未选项进入最大数限制状态。 |
+| `MaxCount` | inherited `int` | 多选最大可选数量。达到上限后限制继续选择。一次级联勾选会超限时整次拒绝。 |
 | `IsAllowSelectParent` | `bool` | 是否允许非叶子节点作为选择结果。 |
 | `ExpandTrigger` | `CascaderViewExpandTrigger` | 级联展开触发方式，默认 `Click`。 |
 | `DataLoader` | `ICascaderItemDataLoader?` | 展开未加载节点时的异步数据加载器。 |
@@ -172,7 +174,8 @@ input display + Form value
 - 叶子节点点击后提交选择并关闭 popup。
 - `IsAllowSelectParent=true` 时，非叶子节点也可提交为选择结果。
 - `SelectedOptionPath` 根据当前选项的 parent 链生成 header 路径，用于输入框展示。
-- `DefaultSelectOptionPath` 只在当前选择为空或强制刷新路径时应用。
+- `DefaultSelectOptionPath` 只提供单选展示文本和初始展开路径。未选中选项时，表单值仍为 `null`。
+- 整体换源先检查原节点是否仍在树中，再按完整路径匹配新实例。没有匹配项时清空实际选择。原地删除已选节点或其祖先也会移除失效选择。
 
 多选模式：
 
@@ -187,7 +190,7 @@ input display + Form value
 - 展开按节点 parent 链从 root 到目标逐级执行。
 - 同一级只保持一个已展开分支，展开新分支会折叠同级旧分支。
 - 未加载且非 leaf 的节点在有 `DataLoader` 时进入 loading，加载完成后把返回子项加入目标 `Children`。
-- 控件 detached 时取消待处理异步加载，避免离开视觉树后继续处理结果。
+- 加载失败后可再次展开重试。成功返回空集合时当前节点成为叶子。视图换源、卸载或更换加载器后取消待处理请求，忽略过期结果。
 
 过滤：
 
@@ -292,7 +295,7 @@ Cascader 属于 Data Entry 选择控件家族，与 Select、TreeSelect、DatePi
 
 ### 8.2 路径 identity
 
-Cascader 使用 `ItemKey` 或 `Value` 组成 `TreeNodePath`，用于默认选择、默认展开和 `OptionsSource` 替换后的选择恢复。路径显示文本使用 `Header` 链接，不参与 identity 匹配。
+Cascader 的默认选择、默认展开和换源重映射共用 `TreeNodePath` 解析规则。每个节点有 `ItemKey` 时只比较键，无键时使用 `Value` 的字符串表示。同级出现相同标识时选取第一个匹配项。路径显示文本使用 `Header` 链接，不参与 identity 匹配。
 
 缺少稳定 identity 时，控件无法可靠跨数据源替换保留选择。维护时不能把 header 文本作为 identity 兜底，否则会把展示内容变化误认为业务节点变化。
 

@@ -196,9 +196,8 @@ public partial class CascaderView : TemplatedControl,
     
     /// <summary>
     /// The root options; each option provides the next level through its children. Assigning it replaces the items of
-    /// <see cref="Options" />, closes the open levels and, once the view is loaded, applies a set
-    /// <see cref="DefaultExpandedPath" /> again. <see langword="null" /> or an empty source leaves the view without
-    /// options.
+    /// <see cref="Options" /> and clears selections outside the new tree. A loaded view restores the surviving
+    /// <see cref="SelectedOption" /> or applies <see cref="DefaultExpandedPath" /> when no selection remains.
     /// </summary>
     /// <exception cref="InvalidOperationException">
     /// <see cref="Options" /> already holds items that were added directly.
@@ -273,8 +272,8 @@ public partial class CascaderView : TemplatedControl,
     }
     
     /// <summary>
-    /// The option that is expanded, together with its ancestors, the first time the view loads; the option is not
-    /// selected. Each segment of the path matches an option by its <c>ItemKey</c> or by the string form of its value.
+    /// The path to expand when the view loads without a selected option. Expanding this path leaves the selection
+    /// unchanged. A segment matches <c>ItemKey</c> or, when the key is null, the string form of <c>Value</c>.
     /// <see langword="null" /> (the default) expands nothing. The path is applied again after
     /// <see cref="OptionsSource" /> changes while the view is loaded; a later change of the path alone has no effect.
     /// </summary>
@@ -451,7 +450,7 @@ public partial class CascaderView : TemplatedControl,
     public IList<ICascaderOption>? SelectedOptions
     {
         get => _checkedOptions;
-        set => SetAndRaise(SelectedOptionsProperty, ref _checkedOptions, value);
+        set => ApplySelectedOptions(value);
     }
     
     /// <summary>
@@ -473,14 +472,13 @@ public partial class CascaderView : TemplatedControl,
     /// <summary>
     /// Raised after <see cref="SelectedOptions" /> was replaced with a different list, both when the property was
     /// assigned and when the view replaced the list after a check or uncheck made through the UI. The event data
-    /// carries the previous and the new list. For an assignment from outside, the items are updated to match the
-    /// new list after the event. Modifying the current list in place raises nothing.
+    /// carries the previous and new lists after the check states have been updated. Modifying the current list
+    /// in place raises nothing.
     /// </summary>
     public event EventHandler<CascaderOptionsSelectedChangedEventArgs>? SelectedOptionsChanged;
     /// <summary>
-    /// Raised when a load started through <see cref="DataLoader" /> for an expanded option has ended. The event data
-    /// carries the item of the option and a <c>CascaderItemLoadResult</c> that states the outcome: the loaded
-    /// children, a failure, or a timeout after <see cref="AsyncLoadTimeout" />.
+    /// Reports a completed load before the view appends any returned children. The view ignores results
+    /// from a previous source, loader or recycled row. Failed loads can be retried by expanding the option again.
     /// </summary>
     public event EventHandler<CascaderViewItemLoadedEventArgs>? ItemAsyncLoaded;
     /// <summary>
@@ -571,7 +569,18 @@ public partial class CascaderView : TemplatedControl,
     #region 内部协作 API
 
     internal event EventHandler? CloseRequested;
+    internal event EventHandler? CheckSelectionCommitted;
 
+
+    // A list can move its selection when a row disappears. Only explicit input commits a value.
+    internal void SelectOptionFromInteraction(ICascaderOption option)
+    {
+        if (!IsCheckable && IsOptionInSource(option) && IsOptionEnabled(option))
+        {
+            SetCurrentValue(SelectedOptionProperty, option);
+            OptionSelected?.Invoke(this, new CascaderOptionSelectedEventArgs(option));
+        }
+    }
 
     internal void HandleKeyUp(KeyEventArgs e)
     {
@@ -604,44 +613,68 @@ public partial class CascaderView : TemplatedControl,
 
     internal void RestoreSelectedOptionPath()
     {
-        if (SelectedOption is { } option)
+        if (SelectedOption is { } option && IsOptionInSource(option))
         {
             SelectTargetOption(option);
             SetKeyboardCandidateOption(IsOptionEnabled(option) ? option : null);
         }
     }
 
-    internal bool TryParseSelectPath(TreeNodePath path, out IList<ICascaderOption> pathNodes)
+    internal static int CountPathDepth(ICascaderOption option)
     {
-        var                    segments     = path.Segments;
-        var                    count        = path.Segments.Count;
-        var                    isPathValid  = true;
-        IEnumerable<ICascaderOption> currentItems = BuildOptionList(_options);
-
-        var                          options    = new List<ICascaderOption>(count);
-        for (var i = 0; i < count; i++)
+        var count   = 0;
+        var current = option;
+        while (current != null)
         {
-            var segment = segments[i];
-            var found   = false;
-            foreach (var currentItem in currentItems)
+            count++;
+            current = current.ParentNode as ICascaderOption;
+        }
+
+        return count;
+    }
+
+    internal static ICascaderOption? FindOption(IEnumerable roots, TreeNodePath path)
+    {
+        ICascaderOption? match = null;
+        var level = roots;
+        foreach (var segment in path.Segments)
+        {
+            match = null;
+            foreach (ICascaderOption option in level)
             {
-                if (segment == currentItem.ItemKey || segment == currentItem.Value?.ToString())
+                if (segment == (option.ItemKey?.ToString() ?? option.Value?.ToString()))
                 {
-                    options.Add(currentItem);
-                    currentItems = currentItem.Children;
-                    found        = true;
+                    match = option;
+                    break;
                 }
             }
-
-            if (!found)
+            if (match == null)
             {
-                isPathValid = false;
-                break;
+                return null;
+            }
+            level = match.Children;
+        }
+        return match;
+    }
+
+    internal static bool ContainsOption(ItemCollection roots, ICascaderOption option)
+    {
+        while (option.ParentNode is ICascaderOption parent)
+        {
+            if (!parent.Children.Contains(option, ReferenceEqualityComparer.Instance))
+            {
+                return false;
+            }
+            option = parent;
+        }
+        for (var i = 0; i < roots.Count; i++)
+        {
+            if (ReferenceEquals(roots[i], option))
+            {
+                return true;
             }
         }
-        pathNodes = options;
-
-        return isPathValid;
+        return false;
     }
 
     #endregion
@@ -683,11 +716,9 @@ public partial class CascaderView : TemplatedControl,
     #endregion
 
     private readonly ItemCollection _options = new();
-    private bool _ignoreSyncSelectedOptions;
     private StackPanel? _itemsPanel;
     private int _ignoreExpandAndCollapseLevel;
     private bool _defaultExpandPathApplied;
-    private bool _isSynchronizingSelectedOptionToView;
     private CascaderViewLevelList? _rootLevelList;
     private ICascaderOption? _keyboardCandidateOption;
     private bool _isEnterKeyPressed;
@@ -697,10 +728,9 @@ public partial class CascaderView : TemplatedControl,
     {
         FocusableProperty.OverrideDefaultValue<CascaderView>(true);
         SetupExpandAndCollapse();
-        SetupChecked();
+        CascaderViewItem.CheckedEvent.AddClassHandler<CascaderView>((view, e) => view.HandleCascaderItemCheckedChanged(e));
         CascaderViewItem.DoubleTappedEvent.AddClassHandler<CascaderView>((view, args) => view.HandleCascaderItemDoubleClicked(args));
         CascaderViewItem.ClickedEvent.AddClassHandler<CascaderView>((view, args) => view.HandleCascaderItemClicked(args));
-        CascaderViewItem.SelectedEvent.AddClassHandler<CascaderView>((view, args) => view.HandleCascaderOptionSelected(args));
         OptionsSourceProperty.Changed.AddClassHandler<CascaderView>((view, args) => view.HandleCascaderSourceChanged(args));
     }
     
@@ -738,8 +768,17 @@ public partial class CascaderView : TemplatedControl,
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
+        var root = e.NameScope.Find<CascaderViewLevelList>("PART_RootLevelList");
+        if (_rootLevelList != null && !ReferenceEquals(_rootLevelList, root))
+        {
+            CancelPendingLoads();
+            CancelPendingSelectedOptionPresentation();
+            RemoveLevelListsFrom(1);
+            _rootLevelList.OwnerView = null;
+            _rootLevelList.ItemsSource = null;
+        }
         _itemsPanel    = e.NameScope.Find<StackPanel>("PART_ItemsPanel");
-        _rootLevelList = e.NameScope.Find<CascaderViewLevelList>("PART_RootLevelList");
+        _rootLevelList = root;
         if (_rootLevelList != null)
         {
             _rootLevelList.Level     = 1;
@@ -760,15 +799,14 @@ public partial class CascaderView : TemplatedControl,
     }
 
     /// <summary>
-    /// Calls the base member first. On every load it runs the filter; on the first load it also applies
-    /// <see cref="DefaultExpandedPath" />. Then it presents <see cref="SelectedOption" />: the option's path is
-    /// expanded, the option is selected in its level, and it becomes the keyboard candidate when it is enabled.
+    /// Calls the base member first, then runs the filter and restores the selected path and keyboard candidate.
+    /// The view applies <see cref="DefaultExpandedPath" /> only when no option is selected.
     /// </summary>
     protected override void OnLoaded(RoutedEventArgs e)
     {
         base.OnLoaded(e);
         FilterItems();
-        if (DefaultExpandedPath != null && !_defaultExpandPathApplied)
+        if (DefaultExpandedPath != null && SelectedOption == null && !_defaultExpandPathApplied)
         {
             ApplyDefaultExpandPath();
             _defaultExpandPathApplied = true;
@@ -777,37 +815,17 @@ public partial class CascaderView : TemplatedControl,
         RestoreSelectedOptionPath();
     }
 
-        
-    
-    
-
-    private static List<ICascaderOption> BuildOptionList(IEnumerable source)
-    {
-        var options = source switch
-        {
-            ICollection collection => new List<ICascaderOption>(collection.Count),
-            IReadOnlyCollection<ICascaderOption> collection => new List<ICascaderOption>(collection.Count),
-            _ => new List<ICascaderOption>()
-        };
-        foreach (var item in source)
-        {
-            options.Add((ICascaderOption)item!);
-        }
-        return options;
-    }
-    
     private void ApplyDefaultExpandPath()
     {
-        Debug.Assert(DefaultExpandedPath != null);
-        if (TryParseSelectPath(DefaultExpandedPath, out IList<ICascaderOption> pathNodes))
+        if (DefaultExpandedPath != null && FindOption(_options, DefaultExpandedPath) is { } target)
         {
-            if (pathNodes.Count > 0)
+            Dispatcher.InvokeAsync(async () =>
             {
-                Dispatcher.InvokeAsync(async () =>
+                if (IsLoaded && SelectedOption == null && IsOptionInSource(target))
                 {
-                    await ExpandItemAsync(pathNodes[^1]);
-                });
-            }
+                    await ExpandItemAsync(target);
+                }
+            });
         }
     }
 
@@ -816,12 +834,27 @@ public partial class CascaderView : TemplatedControl,
         CancelPendingSelectedOptionPresentation();
         SetKeyboardCandidateOption(null);
         _filterList?.ClearCandidate();
-        _allPathInfos = null;
-        _asyncLoadCoordinator.CancelAll();
+        InvalidateFilterPaths();
+        CancelPendingLoads();
+        _loadedEmptyOptions?.Clear();
         ResetLevelListsForOptionsSourceChanging();
-        _options.SetItemsSource(args.GetNewValue<IEnumerable<ICascaderOption>?>());
-        RestoreRootLevelListItemsSource();
-        if (DefaultExpandedPath != null && IsLoaded)
+        _options.CollectionChanged -= HandleCollectionChanged;
+        try
+        {
+            _options.SetItemsSource(args.GetNewValue<IEnumerable<ICascaderOption>?>());
+        }
+        finally
+        {
+            _options.CollectionChanged += HandleCollectionChanged;
+        }
+        PruneDetachedOptions();
+        FilterItems();
+        ConfigureEmptyIndicator();
+        if (IsLoaded && SelectedOption != null)
+        {
+            RestoreSelectedOptionPath();
+        }
+        else if (DefaultExpandedPath != null && IsLoaded)
         {
             _defaultExpandPathApplied = false;
             ApplyDefaultExpandPath();
@@ -836,43 +869,17 @@ public partial class CascaderView : TemplatedControl,
             return;
         }
 
-        for (var i = _itemsPanel.Children.Count - 1; i >= 0; i--)
+        RemoveLevelListsFrom(1);
+        if (_rootLevelList != null)
         {
-            if (_itemsPanel.Children[i] is CascaderViewLevelList levelList)
-            {
-                levelList.ResetVirtualizingContext();
-                levelList.SelectedIndex = -1;
-                levelList.SelectedItem = null;
-                levelList.ItemsSource  = null;
-                if (i > 0)
-                {
-                    levelList.Items.Clear();
-                    _itemsPanel.Children.RemoveAt(i);
-                }
-                levelList.ResetVirtualizingContext();
-            }
+            _rootLevelList.SelectedIndex = -1;
         }
     }
 
-    private void RestoreRootLevelListItemsSource()
-    {
-        if (_rootLevelList == null)
-        {
-            return;
-        }
-
-        _rootLevelList.ItemsSource = Options;
-    }
-    
     /// <summary>
-    /// Calls the base member first, then keeps the view in step with the changed property: runs the filter again for
-    /// <see cref="Filter" />, <see cref="FilterValue" />,
-    /// <see cref="OptionsSource" />, <see cref="IsCheckable" /> and <see cref="IsAllowSelectParent" />; refreshes the
-    /// empty indicator for <see cref="IsShowEmptyIndicator" />, <see cref="OptionsSource" />,
-    /// <see cref="FilterResultCount" />, <see cref="EmptyIndicator" /> and <see cref="EmptyIndicatorTemplate" />;
-    /// recalculates the item toggle type for <see cref="IsCheckable" /> and <see cref="IsAllowSelectParent" />;
-    /// updates the loading state of the items from <see cref="DataLoader" />; and presents a changed
-    /// <see cref="SelectedOption" />, or collapses every level when it is cleared.
+    /// Calls the base member first, then updates the filter results, empty indicator, check boxes or selected
+    /// path affected by the change. Replacing <see cref="DataLoader" /> cancels outstanding loads and clears
+    /// the record of options that loaded without children.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -880,17 +887,21 @@ public partial class CascaderView : TemplatedControl,
                 
         if (change.Property == DataLoaderProperty)
         {
+            CancelPendingLoads();
+            _loadedEmptyOptions?.Clear();
             HasItemAsyncDataLoader = DataLoader != null;
+            InvalidateFilterPaths();
+            FilterItems();
         }
         else if (change.Property == FilterProperty ||
-                 change.Property == OptionsSourceProperty ||
+                 change.Property == FilterValueSelectorProperty ||
                  change.Property == FilterValueProperty)
         {
             FilterItems();
         }
     
         if (change.Property == IsShowEmptyIndicatorProperty ||
-            change.Property == OptionsSourceProperty ||
+            change.Property == IsFilteringProperty ||
             change.Property == FilterResultCountProperty ||
             change.Property == EmptyIndicatorProperty ||
             change.Property == EmptyIndicatorTemplateProperty)
@@ -900,7 +911,7 @@ public partial class CascaderView : TemplatedControl,
         else if (change.Property == IsCheckableProperty || change.Property == IsAllowSelectParentProperty)
         {
             ConfigureEffectiveToggleType();
-            _allPathInfos = null;
+            InvalidateFilterPaths();
             FilterItems();
         }
         else if (change.Property == SelectedOptionProperty)
@@ -922,7 +933,7 @@ public partial class CascaderView : TemplatedControl,
     
     private void SelectTargetOption(ICascaderOption option)
     {
-        var isLeaf = option.IsLeaf || !option.HasChildren();
+        var isLeaf = option.IsEffectiveLeaf();
     
         if (!isLeaf && !IsAllowSelectParent)
         {
@@ -932,19 +943,19 @@ public partial class CascaderView : TemplatedControl,
         CancelPendingSelectedOptionPresentation();
         _pendingSelectedOptionPresentation = Dispatcher.InvokeAsync<Task>(async () =>
         {
+            if (!IsLoaded || !ReferenceEquals(option, SelectedOption) || !IsOptionInSource(option))
+            {
+                return;
+            }
             await ExpandItemAsync(option);
+            if (!IsLoaded || !ReferenceEquals(option, SelectedOption) || !IsOptionInSource(option))
+            {
+                return;
+            }
             var targetLevelList = GetLevelListForOption(option);
             if (targetLevelList != null)
             {
-                try
-                {
-                    _isSynchronizingSelectedOptionToView = true;
-                    targetLevelList.SelectedItem          = option;
-                }
-                finally
-                {
-                    _isSynchronizingSelectedOptionToView = false;
-                }
+                targetLevelList.SelectedItem = option;
             }
         });
     }
@@ -955,47 +966,15 @@ public partial class CascaderView : TemplatedControl,
         _pendingSelectedOptionPresentation = null;
     }
 
-    private void SelectOptionFromInteraction(ICascaderOption option)
-    {
-        SetCurrentValue(SelectedOptionProperty, option);
-        OptionSelected?.Invoke(this, new CascaderOptionSelectedEventArgs(option));
-    }
-    
     private void HandleCascaderItemClicked(RoutedEventArgs args)
     {
         if (args.Source is CascaderViewItem item)
         {
             NotifyCascaderItemClicked(item);
             ItemClicked?.Invoke(this, new CascaderItemClickedEventArgs(item));
-            if (IsCheckable)
+            if (IsCheckable && item.IsLeaf && item.AttachedOption is { } option)
             {
-                if (item.IsLeaf && item.IsCheckBoxEnabled)
-                {
-                    if (item.IsChecked == true)
-                    {
-                        item.IsChecked = false;
-                    }
-                    else
-                    {
-                        item.IsChecked = true;
-                    }
-                }
-            }
-        }
-    }
-
-    private void HandleCascaderOptionSelected(RoutedEventArgs args)
-    {
-        if (args.Source is CascaderViewItem item)
-        {
-            if (_isSynchronizingSelectedOptionToView)
-            {
-                return;
-            }
-            if (item.IsSelected)
-            {
-                var option = item.AttachedOption!;
-                SelectOptionFromInteraction(option);
+                TryCommitOption(option);
             }
         }
     }
@@ -1020,27 +999,7 @@ public partial class CascaderView : TemplatedControl,
     /// </summary>
     protected virtual void ConfigureEmptyIndicator()
     {
-        var isEmpty = false;
-        if (IsFiltering)
-        {
-            isEmpty = FilterResultCount == 0;
-        }
-        else
-        {
-            if (OptionsSource != null)
-            {
-                var enumerator = OptionsSource.GetEnumerator();
-                isEmpty = !enumerator.MoveNext();
-                if (enumerator is IDisposable disposable)
-                {
-                    disposable.Dispose();
-                }
-            }
-            else
-            {
-                isEmpty = _options.Count == 0;
-            }
-        }
+        var isEmpty = IsFiltering ? FilterResultCount == 0 : _options.Count == 0;
         IsEffectiveEmptyVisible        = IsShowEmptyIndicator && isEmpty;
         IsDefaultEmptyIndicatorVisible = IsEffectiveEmptyVisible && EmptyIndicator is null && EmptyIndicatorTemplate is null;
     }
@@ -1223,9 +1182,9 @@ public partial class CascaderView : TemplatedControl,
     private bool TryMoveKeyboardCandidate(int delta)
     {
         var candidate = GetKeyboardCandidate();
-        var siblings = candidate?.ParentNode is ICascaderOption parent
-            ? parent.Children.ToList()
-            : BuildOptionList(_options);
+        IList siblings = candidate?.ParentNode is ICascaderOption parent
+            ? parent.Children as IList ?? parent.Children.ToList()
+            : _options;
         if (siblings.Count == 0)
         {
             return false;
@@ -1239,9 +1198,9 @@ public partial class CascaderView : TemplatedControl,
         for (var i = 0; i < siblings.Count; i++)
         {
             index = (index + delta + siblings.Count) % siblings.Count;
-            if (IsOptionEnabled(siblings[index]))
+            if (siblings[index] is ICascaderOption sibling && IsOptionEnabled(sibling))
             {
-                ActivateKeyboardCandidate(siblings[index]);
+                ActivateKeyboardCandidate(sibling);
                 return true;
             }
         }
@@ -1310,11 +1269,11 @@ public partial class CascaderView : TemplatedControl,
             }
             else
             {
-                CheckedSubTree(option);
+                return TryCheckSubTree(option);
             }
             return true;
         }
-        if (!option.IsEffectiveLeaf() && !IsAllowSelectParent)
+        if (!IsSelectableLeaf(option) && !IsAllowSelectParent)
         {
             return false;
         }
@@ -1334,15 +1293,7 @@ public partial class CascaderView : TemplatedControl,
 
     private bool IsOptionInSource(ICascaderOption option)
     {
-        while (option.ParentNode is ICascaderOption parent)
-        {
-            if (!parent.Children.Contains(option))
-            {
-                return false;
-            }
-            option = parent;
-        }
-        return _options.Contains(option);
+        return ContainsOption(_options, option);
     }
 
     private static bool IsOptionEnabled(ICascaderOption option)
@@ -1419,8 +1370,7 @@ public partial class CascaderView : TemplatedControl,
         CancelPendingSelectedOptionPresentation();
         SetKeyboardCandidateOption(null);
         _isEnterKeyPressed = false;
-        
-        // Cancel the asynchronous loads that are still pending.
-        _asyncLoadCoordinator.CancelAll();
+        ClearFilterResults();
+        CancelPendingLoads();
     }
 }

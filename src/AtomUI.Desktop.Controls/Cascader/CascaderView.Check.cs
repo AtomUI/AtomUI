@@ -1,179 +1,34 @@
 using System.Collections.Specialized;
-using Avalonia;
 using Avalonia.Interactivity;
 
 namespace AtomUI.Desktop.Controls;
 
 public partial class CascaderView
 {
-    private static void SetupChecked()
-    {
-        SelectedOptionsProperty.Changed.AddClassHandler<CascaderView>((view, e) => view.HandleSelectedOptionsChanged(e));
-        CascaderViewItem.CheckedEvent.AddClassHandler<CascaderView>((view, e) => view.HandleCascaderItemCheckedChanged(e));
-    }
-
-    private void HandleCascaderItemCheckedChanged(RoutedEventArgs e)
-    {
-        if (e.Source is CascaderViewItem cascaderViewItem)
-        {
-            if (cascaderViewItem.IsChecked == true)
-            {
-                CheckedSubTree(cascaderViewItem);
-            }
-            else if (cascaderViewItem.IsChecked == false)
-            {
-                UnCheckedSubTree(cascaderViewItem);
-            }
-        }
-    }
-
-    private void HandleSelectedOptionsChanged(AvaloniaPropertyChangedEventArgs args)
-    {
-        var oldSelectedOptions = args.OldValue as IList<ICascaderOption>;
-        var newSelectedOptions = args.NewValue as IList<ICascaderOption>;
-        SelectedOptionsChanged?.Invoke(this, new CascaderOptionsSelectedChangedEventArgs(
-            oldSelectedOptions,
-            newSelectedOptions));
-        
-        if (_ignoreSyncSelectedOptions)
-        {
-            _ignoreSyncSelectedOptions = false;
-            return;
-        }
-
-        var oldSelectedOptionSet = BuildSelectedOptionSet(oldSelectedOptions);
-        var newSelectedOptionSet = BuildSelectedOptionSet(newSelectedOptions);
-
-        if (oldSelectedOptions != null)
-        {
-            foreach (var oldItem in oldSelectedOptions)
-            {
-                if (!newSelectedOptionSet.Contains(oldItem))
-                {
-                    DoUnCheckedSubTree(oldItem);
-                }
-            }
-        }
-
-        if (newSelectedOptions != null)
-        {
-            foreach (var newItem in newSelectedOptions)
-            {
-                if (!oldSelectedOptionSet.Contains(newItem))
-                {
-                    DoCheckedSubTree(newItem);
-                }
-            }
-        }
-    }
-    
     /// <summary>
     /// Checks the option attached to <paramref name="item" /> with its subtree and adds the checked options to
     /// <see cref="SelectedOptions" />. Does nothing when the item is not checkable or has no attached option.
     /// </summary>
     public void CheckedSubTree(CascaderViewItem item)
     {
-        if (!item.IsEffectiveCheckable() || item.AttachedOption == null)
+        if (item.IsEffectiveCheckable() && item.AttachedOption is { } option)
         {
-            return;
+            CheckedSubTree(option);
         }
-
-        CheckedSubTree(item.AttachedOption);
     }
-    
+
     /// <summary>
     /// Checks the option, its checkable descendants and every ancestor whose children are then all checked, and adds
     /// those options to <see cref="SelectedOptions" />.
     /// </summary>
     /// <remarks>
-    /// Does nothing when the option is not checkable. The check state is written to the option data and to the item
-    /// containers that are realized. <see cref="SelectedOptions" /> is replaced by a new list only when an option
-    /// that was not selected before became checked; that change raises <see cref="SelectedOptionsChanged" /> without
-    /// syncing the item states again.
+    /// Leaves the selection unchanged if the option cannot be checked or the whole change would exceed the
+    /// hosting Cascader's <c>MaxCount</c>. Newly checked ancestors also count toward the limit.
+    /// A changed selection raises <see cref="SelectedOptionsChanged" /> after the check states are updated.
     /// </remarks>
     public void CheckedSubTree(ICascaderOption viewOption)
     {
-        var container = GetCascaderViewItem(viewOption);
-        if (!container?.IsEffectiveCheckable() ?? viewOption.IsEnabled && viewOption.IsCheckBoxEnabled == false)
-        {
-            return;
-        }
-
-        ISet<ICascaderOption> checkedOptions = DoCheckedSubTree(viewOption);
-        var originSelectedOptions = new HashSet<ICascaderOption>(SelectedOptions?.Count ?? 0);
-        if (SelectedOptions != null)
-        {
-            foreach (var checkedItem in SelectedOptions)
-            {
-                originSelectedOptions.Add(checkedItem);
-            }
-        }
-        var newSelectedOptions = new HashSet<ICascaderOption>(originSelectedOptions.Count + checkedOptions.Count);
-        foreach (var checkedItem in originSelectedOptions)
-        {
-            newSelectedOptions.Add(checkedItem);
-        }
-        foreach (var checkedItem in checkedOptions)
-        {
-            newSelectedOptions.Add(checkedItem);
-        }
-
-        if (!newSelectedOptions.SetEquals(originSelectedOptions))
-        {
-            _ignoreSyncSelectedOptions = true;
-            SelectedOptions            = BuildSelectedOptionsList(newSelectedOptions);
-        }
-    }
-    
-    private ISet<ICascaderOption> DoCheckedSubTree(ICascaderOption viewOption)
-    {
-        var checkedOptions = new HashSet<ICascaderOption>();
-        DoCheckedSubTreeCore(viewOption, checkedOptions);
-        return checkedOptions;
-    }
-
-    private void DoCheckedSubTreeCore(ICascaderOption viewOption, HashSet<ICascaderOption> checkedOptions)
-    {
-        MarkViewOptionChecked(viewOption, true);
-        checkedOptions.Add(viewOption);
-        foreach (var childItem in viewOption.Children)
-        {
-            var container = GetCascaderViewItem(childItem);
-            if ((container != null && container.IsEffectiveCheckable()) || 
-                (childItem.IsEnabled && childItem.IsCheckBoxEnabled))
-            {
-                DoCheckedSubTreeCore(childItem, checkedOptions);
-            }
-        }
-        
-        var (checkedParentItems, _) = SetupParentNodeCheckedStatus(viewOption);
-        checkedOptions.UnionWith(checkedParentItems);
-    }
-
-    private void MarkViewOptionChecked(ICascaderOption option, bool? value)
-    {
-        option.IsChecked = value;
-        var container = GetCascaderViewItem(option);
-        if (container != null)
-        {
-            container.SetCurrentValue(CascaderViewItem.IsCheckedProperty, value);
-        }
-    }
-
-    private CascaderViewItem? GetCascaderViewItem(ICascaderOption option)
-    {
-        if (_itemsPanel == null)
-        {
-            return null;
-        }
-        var level          = GetViewOptionLevel(option);
-        var levelListIndex = level - 1;
-        if (levelListIndex < 0 || levelListIndex > _itemsPanel.Children.Count - 1)
-        {
-            return null;
-        }
-        var selfLevelList  = _itemsPanel.Children[levelListIndex] as CascaderViewLevelList;
-        return selfLevelList?.ContainerFromItem(option) as CascaderViewItem;
+        TryCheckSubTree(viewOption);
     }
 
     /// <summary>
@@ -182,13 +37,12 @@ public partial class CascaderView
     /// </summary>
     public void UnCheckedSubTree(CascaderViewItem item)
     {
-        if (!item.IsEffectiveCheckable() || item.AttachedOption == null)
+        if (item.IsEffectiveCheckable() && item.AttachedOption is { } option)
         {
-            return;
+            UnCheckedSubTree(option);
         }
-        UnCheckedSubTree(item.AttachedOption);
     }
-    
+
     /// <summary>
     /// Unchecks the option and its checkable descendants, updates the check state of their ancestors, and removes the
     /// options that are no longer checked from <see cref="SelectedOptions" />.
@@ -201,40 +55,20 @@ public partial class CascaderView
     /// </remarks>
     public void UnCheckedSubTree(ICascaderOption viewOption)
     {
-        var container = GetCascaderViewItem(viewOption);
-        if (!container?.IsEffectiveCheckable() ?? viewOption.IsEnabled && viewOption.IsCheckBoxEnabled == false)
+        if (!CanCheckOption(viewOption))
         {
             return;
         }
-        
-        ISet<ICascaderOption> unSelectedOptions = DoUnCheckedSubTree(viewOption);
-            
-        var originSelectedOptions = new HashSet<ICascaderOption>(SelectedOptions?.Count ?? 0);
-        if (SelectedOptions != null)
+        var selected = CreateSelectionSet(SelectedOptions);
+        var count = selected.Count;
+        UncheckBranch(viewOption, selected);
+        UpdateAncestors(viewOption, selected);
+        if (selected.Count != count)
         {
-            foreach (var checkedItem in SelectedOptions)
-            {
-                originSelectedOptions.Add(checkedItem);
-            }
-        }
-        var newSelectedOptions = new HashSet<ICascaderOption>(originSelectedOptions.Count);
-        foreach (var checkedItem in originSelectedOptions)
-        {
-            newSelectedOptions.Add(checkedItem);
-        }
-        
-        foreach (var unCheckedItem in unSelectedOptions)
-        {
-            newSelectedOptions.Remove(unCheckedItem);
-        }
-
-        if (!newSelectedOptions.SetEquals(originSelectedOptions))
-        {
-            _ignoreSyncSelectedOptions = true;
-            SelectedOptions            = BuildSelectedOptionsList(newSelectedOptions);
+            CommitChecks(selected);
         }
     }
-    
+
     /// <summary>
     /// Unchecks the option and its checkable descendants, updates the check state of their ancestors on the option
     /// data and on the realized item containers, and returns those options without changing
@@ -242,192 +76,269 @@ public partial class CascaderView
     /// </summary>
     public ISet<ICascaderOption> DoUnCheckedSubTree(ICascaderOption viewOption)
     {
-        var unSelectedOptions = new HashSet<ICascaderOption>();
-        DoUnCheckedSubTreeCore(viewOption, unSelectedOptions);
-        return unSelectedOptions;
+        var removed = new HashSet<ICascaderOption>(ReferenceEqualityComparer.Instance);
+        if (CanCheckOption(viewOption))
+        {
+            UncheckBranch(viewOption, null, removed);
+            UpdateAncestors(viewOption, null, removed);
+        }
+        return removed;
     }
 
-    private void DoUnCheckedSubTreeCore(ICascaderOption viewOption, HashSet<ICascaderOption> unSelectedOptions)
+    private bool TryCheckSubTree(ICascaderOption option)
     {
-        MarkViewOptionChecked(viewOption, false);
-        unSelectedOptions.Add(viewOption);
-    
-        foreach (var childItem in viewOption.Children)
+        if (IsMaxSelectReached || !CanCheckOption(option))
         {
-            var container = GetCascaderViewItem(childItem);
-            if ((container != null && container.IsEffectiveCheckable()) || 
-                (childItem.IsEnabled && childItem.IsCheckBoxEnabled))
+            return false;
+        }
+
+        var selected = CreateSelectionSet(SelectedOptions);
+        var count = selected.Count;
+        if (TemplatedParent is Cascader { MaxCount: < int.MaxValue } owner &&
+            !FitsSelectionLimit(option, selected, owner.MaxCount))
+        {
+            return false;
+        }
+        CheckBranch(option, selected);
+        UpdateAncestors(option, selected);
+        if (selected.Count != count)
+        {
+            CommitChecks(selected);
+        }
+        return true;
+    }
+
+    // A parent toggle must fit as a whole, including ancestors that become fully checked.
+    private static bool FitsSelectionLimit(ICascaderOption option, HashSet<ICascaderOption> selected, int limit)
+    {
+        var remaining = limit - selected.Count;
+        void CountNewOptions(ICascaderOption node)
+        {
+            if (!selected.Contains(node))
             {
-                DoUnCheckedSubTreeCore(childItem, unSelectedOptions);
+                remaining--;
+            }
+            foreach (var child in node.Children)
+            {
+                if (remaining < 0)
+                {
+                    return;
+                }
+                if (child.IsEnabled && child.IsCheckBoxEnabled)
+                {
+                    CountNewOptions(child);
+                }
             }
         }
-        var (_, unCheckedParentItems) = SetupParentNodeCheckedStatus(viewOption);
-        unSelectedOptions.UnionWith(unCheckedParentItems);
-    }
-    
-    private (ISet<ICascaderOption>, ISet<ICascaderOption>) SetupParentNodeCheckedStatus(ICascaderOption viewOption)
-    {
-        var parent           = viewOption.ParentNode;
-        var parentDepth      = Math.Max(0, CountPathDepth(viewOption) - 1);
-        var checkedParents   =  new HashSet<ICascaderOption>(parentDepth);
-        var unCheckedParents =  new HashSet<ICascaderOption>(parentDepth);
-        while (parent is ICascaderOption parentViewOption)
+
+        CountNewOptions(option);
+        while (remaining >= 0 && option.ParentNode is ICascaderOption { IsEnabled: true, IsCheckBoxEnabled: true } parent)
         {
-            var parentContainer = GetCascaderViewItem(parentViewOption);
-            if ((parentContainer?.IsEnabled ?? parentViewOption.IsEnabled) == false)
+            foreach (var sibling in parent.Children)
             {
-                break;
-            }
-            var (isAllChecked, isAnyChecked) = GetChildCheckedStatus(parentViewOption);
-    
-            if (parentContainer?.IsChecked ?? parentViewOption.IsChecked == true && !isAllChecked)
-            {
-                unCheckedParents.Add(parentViewOption);
-            }
-            
-            if (isAllChecked)
-            {
-                parentViewOption.IsChecked = true;
-                if (parentContainer != null)
+                if (!ReferenceEquals(sibling, option) && sibling.IsEnabled && sibling.IsCheckBoxEnabled &&
+                    sibling.IsChecked != true)
                 {
-                    parentContainer.SetCurrentValue(CascaderViewItem.IsCheckedProperty, true);
+                    return true;
                 }
             }
-            else if (isAnyChecked)
+            if (!selected.Contains(parent))
             {
-                parentViewOption.IsChecked = null;
-                if (parentContainer != null)
+                remaining--;
+            }
+            option = parent;
+        }
+        return remaining >= 0;
+    }
+
+    private void HandleCascaderItemCheckedChanged(RoutedEventArgs e)
+    {
+        if (e.Source is not CascaderViewItem { AttachedOption: { } option } item || item.IsChecked == option.IsChecked)
+        {
+            return;
+        }
+        if (item.IsChecked == true)
+        {
+            if (!item.IsEffectiveCheckable() || !TryCheckSubTree(option))
+            {
+                item.SetCurrentValue(CascaderViewItem.IsCheckedProperty, option.IsChecked);
+            }
+        }
+        else if (item.IsChecked == false)
+        {
+            UnCheckedSubTree(item);
+        }
+    }
+
+    private static HashSet<ICascaderOption> CreateSelectionSet(IList<ICascaderOption>? source)
+    {
+        return source == null
+            ? new HashSet<ICascaderOption>(ReferenceEqualityComparer.Instance)
+            : new HashSet<ICascaderOption>(source, ReferenceEqualityComparer.Instance);
+    }
+
+    private void ApplySelectedOptions(IList<ICascaderOption>? value)
+    {
+        var previous = _checkedOptions;
+        if (ReferenceEquals(previous, value))
+        {
+            return;
+        }
+
+        if (previous is { Count: > 0 })
+        {
+            var retained = CreateSelectionSet(value);
+            foreach (var option in previous)
+            {
+                if (!retained.Contains(option) && option.IsChecked != false)
                 {
-                    parentContainer.SetCurrentValue(CascaderViewItem.IsCheckedProperty, null);
+                    UncheckBranch(option, null);
+                    UpdateAncestors(option, null);
                 }
+            }
+        }
+        if (value != null)
+        {
+            foreach (var option in value)
+            {
+                if (option.IsChecked != true && CanCheckOption(option))
+                {
+                    CheckBranch(option, null);
+                    UpdateAncestors(option, null);
+                }
+            }
+        }
+        PublishChecks(value);
+    }
+
+    private void CommitChecks(HashSet<ICascaderOption> selected)
+    {
+        var next = selected.ToList();
+        PublishChecks(next);
+        if (ReferenceEquals(SelectedOptions, next))
+        {
+            CheckSelectionCommitted?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private void PublishChecks(IList<ICascaderOption>? value)
+    {
+        var previous = _checkedOptions;
+        if (SetAndRaise(SelectedOptionsProperty, ref _checkedOptions, value) && ReferenceEquals(value, _checkedOptions))
+        {
+            SelectedOptionsChanged?.Invoke(this, new CascaderOptionsSelectedChangedEventArgs(previous, value));
+        }
+    }
+
+    private static bool CanCheckOption(ICascaderOption option)
+    {
+        return option.IsCheckBoxEnabled && IsOptionEnabled(option);
+    }
+
+    private void CheckBranch(ICascaderOption option, HashSet<ICascaderOption>? selected)
+    {
+        SetCheckState(option, true);
+        selected?.Add(option);
+        foreach (var child in option.Children)
+        {
+            if (child.IsEnabled && child.IsCheckBoxEnabled)
+            {
+                CheckBranch(child, selected);
+            }
+        }
+    }
+
+    private void UncheckBranch(ICascaderOption option, HashSet<ICascaderOption>? selected,
+                               HashSet<ICascaderOption>? removed = null)
+    {
+        SetCheckState(option, false);
+        selected?.Remove(option);
+        removed?.Add(option);
+        foreach (var child in option.Children)
+        {
+            if (child.IsEnabled && child.IsCheckBoxEnabled)
+            {
+                UncheckBranch(child, selected, removed);
+            }
+        }
+    }
+
+    private void SetCheckState(ICascaderOption option, bool? state)
+    {
+        option.IsChecked = state;
+        if (GetCascaderViewItem(option) is { } item && item.IsChecked != state)
+        {
+            item.SetCurrentValue(CascaderViewItem.IsCheckedProperty, state);
+        }
+    }
+
+    private CascaderViewItem? GetCascaderViewItem(ICascaderOption option)
+    {
+        return _itemsPanel == null ? null : GetLevelListForOption(option)?.ContainerFromItem(option) as CascaderViewItem;
+    }
+
+    private void UpdateAncestors(ICascaderOption option, HashSet<ICascaderOption>? selected,
+                                 HashSet<ICascaderOption>? removed = null)
+    {
+        for (var parent = option.ParentNode as ICascaderOption; parent is { IsEnabled: true, IsCheckBoxEnabled: true };
+             parent = parent.ParentNode as ICascaderOption)
+        {
+            var all = true;
+            var any = false;
+            foreach (var child in parent.Children)
+            {
+                if (!child.IsEnabled || !child.IsCheckBoxEnabled)
+                {
+                    continue;
+                }
+                all &= child.IsChecked == true;
+                any |= child.IsChecked != false;
+                if (any && !all)
+                {
+                    break;
+                }
+            }
+            if (all && any)
+            {
+                selected?.Add(parent);
             }
             else
             {
-                parentViewOption.IsChecked = false;
-                if (parentContainer != null)
+                selected?.Remove(parent);
+                if (parent.IsChecked == true)
                 {
-                    parentContainer.SetCurrentValue(CascaderViewItem.IsCheckedProperty, false);
+                    removed?.Add(parent);
                 }
             }
-       
-            if (parentViewOption.IsChecked == true)
-            {
-                checkedParents.Add(parentViewOption);
-            }
-            parent = parent.ParentNode;
+            SetCheckState(parent, !any ? false : all ? true : null);
         }
-    
-        return (checkedParents, unCheckedParents);
     }
 
-    private (bool IsAllChecked, bool IsAnyChecked) GetChildCheckedStatus(ICascaderOption parentViewOption)
-    {
-        var hasChildren  = false;
-        var isAllChecked = true;
-        var isAnyChecked = false;
-
-        foreach (var childItem in parentViewOption.Children)
-        {
-            hasChildren = true;
-            var childContainer       = GetCascaderViewItem(childItem);
-            var childIsEnabled       = childContainer?.IsEnabled ?? childItem.IsEnabled;
-            var childIsCheckable     = childContainer?.IsCheckBoxEnabled ?? childItem.IsCheckBoxEnabled;
-            var childIsChecked       = childContainer?.IsChecked ?? childItem.IsChecked;
-            var isEffectiveCheckable = childIsEnabled && childIsCheckable;
-            if (!isEffectiveCheckable)
-            {
-                continue;
-            }
-
-            if (childIsChecked != true)
-            {
-                isAllChecked = false;
-            }
-
-            if (childIsChecked != false)
-            {
-                isAnyChecked = true;
-            }
-        }
-
-        return hasChildren
-            ? (isAllChecked, isAnyChecked)
-            : (false, false);
-    }
-    
     private void HandleCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        ConfigureEmptyIndicator();
-        switch (e.Action)
+        if (e.Action is NotifyCollectionChangedAction.Remove or NotifyCollectionChangedAction.Replace
+            or NotifyCollectionChangedAction.Reset)
         {
-            case NotifyCollectionChangedAction.Remove:
-            case NotifyCollectionChangedAction.Replace:
-                if (SelectedOptions != null)
-                {
-                    if (e.OldItems != null)
-                    {
-                        var removedItemsClosure = new HashSet<ICascaderOption>(e.OldItems.Count);
-                        foreach (var item in e.OldItems)
-                        {
-                            if (item is ICascaderOption viewOption)
-                            {
-                                CollectSubTreeOptions(viewOption, removedItemsClosure);
-                            }
-                        }
-                        var tobeRemoved = new List<ICascaderOption>(SelectedOptions.Count);
-                        foreach (var checkedItem in SelectedOptions)
-                        {
-                            if (removedItemsClosure.Contains(checkedItem))
-                            {
-                                tobeRemoved.Add(checkedItem);
-                            }
-                        }
-
-                        foreach (var removedItem in tobeRemoved)
-                        {
-                            SelectedOptions.Remove(removedItem);
-                        }
-                    }
-                }
-                break;
-            case NotifyCollectionChangedAction.Reset:
-                SelectedOptions = null;
-                break;
+            PruneDetachedOptions();
         }
+        InvalidateFilterPaths();
         FilterItems();
+        ConfigureEmptyIndicator();
     }
 
-    private void CollectSubTreeOptions(ICascaderOption viewOption, ISet<ICascaderOption> options)
+    private void PruneDetachedOptions()
     {
-        options.Add(viewOption);
-        foreach (var childItem in viewOption.Children)
+        if (SelectedOption != null && !IsOptionInSource(SelectedOption))
         {
-            CollectSubTreeOptions(childItem, options);
+            SelectedOption = null;
         }
-    }
-
-    private static List<ICascaderOption> BuildSelectedOptionsList(ICollection<ICascaderOption> options)
-    {
-        var selectedOptions = new List<ICascaderOption>(options.Count);
-        foreach (var option in options)
+        if (SelectedOptions is { Count: > 0 } selected)
         {
-            selectedOptions.Add(option);
-        }
-        return selectedOptions;
-    }
-
-    private static HashSet<ICascaderOption> BuildSelectedOptionSet(ICollection<ICascaderOption>? options)
-    {
-        var selectedOptions = options == null
-            ? new HashSet<ICascaderOption>()
-            : new HashSet<ICascaderOption>(options.Count);
-        if (options != null)
-        {
-            foreach (var option in options)
+            var kept = selected.Where(IsOptionInSource).ToList();
+            if (kept.Count != selected.Count)
             {
-                selectedOptions.Add(option);
+                SelectedOptions = kept.Count == 0 ? null : kept;
             }
         }
-        return selectedOptions;
     }
 }

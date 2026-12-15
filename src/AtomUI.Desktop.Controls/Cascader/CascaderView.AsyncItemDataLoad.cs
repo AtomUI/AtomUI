@@ -1,15 +1,12 @@
-using System.Diagnostics;
 using AtomUI.Controls;
 using AtomUI.Controls.AsyncLoad;
 using Avalonia;
-using Avalonia.Threading;
-using DynamicData;
 
 namespace AtomUI.Desktop.Controls;
 
 public partial class CascaderView
 {
-    #region 公开属性定义
+    #region 公共属性定义
     /// <summary>
     /// Identifies the <see cref="AsyncLoadTimeout" /> property.
     /// </summary>
@@ -44,67 +41,118 @@ public partial class CascaderView
     }
     #endregion
 
-    private readonly AsyncExpandLoadCoordinator<ICascaderOption, CascaderItemLoadResult> _asyncLoadCoordinator
-        = new(ReferenceEqualityComparer<ICascaderOption>.Instance);
+    #region 内部协作 API
+
+    internal bool HasLoadedEmpty(ICascaderOption option)
+    {
+        return _loadedEmptyOptions?.Contains(option) == true;
+    }
+
+    #endregion
+
+    private AsyncExpandLoadCoordinator<ICascaderOption, CascaderItemLoadResult>? _asyncLoadCoordinator;
+    private HashSet<ICascaderOption>? _loadedEmptyOptions;
+
+    private bool IsSelectableLeaf(ICascaderOption option)
+    {
+        return option.IsLeaf || (!option.HasChildren() && (DataLoader == null || HasLoadedEmpty(option)));
+    }
+
+    private void CancelPendingLoads()
+    {
+        var coordinator = _asyncLoadCoordinator;
+        _asyncLoadCoordinator = null;
+        if (coordinator != null)
+        {
+            coordinator.CancelAll();
+            if (_itemsPanel != null)
+            {
+                foreach (var level in _itemsPanel.Children.OfType<CascaderViewLevelList>())
+                {
+                    foreach (var row in level.GetRealizedContainers().OfType<CascaderViewItem>())
+                    {
+                        if (row.IsLoading)
+                        {
+                            row.SetCurrentValue(CascaderViewItem.IsLoadingProperty, false);
+                            row.SetCurrentValue(CascaderViewItem.IsExpandedProperty, false);
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     private async Task LoadItemDataAsync(CascaderViewItem item)
     {
-        if (DataLoader == null)
+        if (DataLoader is not { } loader || item.AttachedOption is not { } option || item.IsLoading)
         {
             return;
         }
 
-        var option = item.AttachedOption;
-        if (option == null)
+        var coordinator = _asyncLoadCoordinator ??= new(ReferenceEqualityComparer.Instance);
+        coordinator.Timeout = AsyncLoadTimeout;
+        item.SetCurrentValue(CascaderViewItem.IsLoadingProperty, true);
+        var outcome = await coordinator.LoadOrJoinAsync(option, loader.LoadAsync);
+
+        // A loader may ignore cancellation. Only its original source and row may consume the result.
+        if (!ReferenceEquals(coordinator, _asyncLoadCoordinator) ||
+            !ReferenceEquals(item.AttachedOption, option) || !IsOptionInSource(option))
         {
             return;
         }
-
-        _asyncLoadCoordinator.Timeout = AsyncLoadTimeout;
-        item.IsLoading = true;
-
-        var outcome = await _asyncLoadCoordinator.LoadOrJoinAsync(
-            option,
-            (ctx, token) =>
-            {
-                Debug.Assert(DataLoader != null);
-                return DataLoader!.LoadAsync(ctx, token);
-            });
-
-        await Dispatcher.InvokeAsync(() =>
+        item.SetCurrentValue(CascaderViewItem.IsLoadingProperty, false);
+        var result = outcome.Result ?? new CascaderItemLoadResult
         {
-            item.IsLoading = false;
-
-            if (outcome.IsSuccess && outcome.Result != null)
-            {
-                var result = outcome.Result;
-                item.AsyncLoaded = true;
-                ItemAsyncLoaded?.Invoke(this, new CascaderViewItemLoadedEventArgs(item, result));
-
-                if (result.IsSuccess && result.Data?.Count > 0)
-                {
-                    foreach (var child in result.Data)
-                    {
-                        child.UpdateParentNode(option);
-                    }
-                    ((IList<ICascaderOption>)option.Children).AddRange(result.Data);
-                }
-                return;
-            }
-
-            var statusCode = outcome.Status switch
+            IsSuccess = false,
+            StatusCode = outcome.Status switch
             {
                 AsyncLoadStatus.TimedOut  => RpcStatusCode.Timeout,
                 AsyncLoadStatus.Cancelled => RpcStatusCode.Cancelled,
                 _                         => RpcStatusCode.Unknown
-            };
-
-            ItemAsyncLoaded?.Invoke(this, new CascaderViewItemLoadedEventArgs(item, new CascaderItemLoadResult()
+            },
+            UserFriendlyMessage = outcome.Error?.Message
+        };
+        if (result.IsSuccess && result.Data is { Count: > 0 } &&
+            option.Children is not IList<ICascaderOption> { IsReadOnly: false })
+        {
+            result = new CascaderItemLoadResult
             {
-                IsSuccess           = false,
-                StatusCode          = statusCode,
-                UserFriendlyMessage = outcome.Error?.Message
-            }));
-        });
+                IsSuccess = false,
+                UserFriendlyMessage = "Loading children requires a writable option list."
+            };
+        }
+        ItemAsyncLoaded?.Invoke(this, new CascaderViewItemLoadedEventArgs(item, result));
+        if (!ReferenceEquals(coordinator, _asyncLoadCoordinator) ||
+            !ReferenceEquals(item.AttachedOption, option) || !IsOptionInSource(option))
+        {
+            return;
+        }
+
+        if (!result.IsSuccess)
+        {
+            item.SetCurrentValue(CascaderViewItem.IsExpandedProperty, false);
+            return;
+        }
+        if (result.Data is { Count: > 0 } children && option.Children is IList<ICascaderOption> target)
+        {
+            foreach (var child in children)
+            {
+                target.Add(child);
+                if (!ReferenceEquals(child.ParentNode, option))
+                {
+                    child.UpdateParentNode(option);
+                }
+            }
+        }
+        else
+        {
+            (_loadedEmptyOptions ??= new(ReferenceEqualityComparer.Instance)).Add(option);
+        }
+        item.ConfigureIsLeaf();
+        if (IsFiltering)
+        {
+            InvalidateFilterPaths();
+            FilterItems();
+        }
     }
 }

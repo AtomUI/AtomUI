@@ -221,7 +221,6 @@ public partial class BindableCascaderOption : AvaloniaObject, ICascaderOption, I
     }
 
     private IList<ICascaderOption> _children = new AvaloniaList<ICascaderOption>();
-    private readonly List<ICascaderOption> _attachedChildren = [];
 
     /// <summary>
     /// The options one level below this option. It is the XAML content property, so child options can be written
@@ -245,9 +244,7 @@ public partial class BindableCascaderOption : AvaloniaObject, ICascaderOption, I
     /// </summary>
     public ITreeNode<ICascaderOption>? ParentNode { get; private set; }
 
-    string? ISelectTagTextProvider.TagText => Header?.ToString();
-
-    IEnumerable<ICascaderOption> ITreeNode<ICascaderOption>.Children => Children;
+    private readonly HashSet<ICascaderOption> _attachedChildren = new(ReferenceEqualityComparer.Instance);
 
     public BindableCascaderOption()
     {
@@ -264,6 +261,18 @@ public partial class BindableCascaderOption : AvaloniaObject, ICascaderOption, I
         ParentNode = parentNode;
     }
 
+    #region 实现 ISelectTagTextProvider 接口
+
+    string? ISelectTagTextProvider.TagText => Header?.ToString();
+
+    #endregion
+
+    #region 实现 ITreeNode 接口
+
+    IEnumerable<ICascaderOption> ITreeNode<ICascaderOption>.Children => Children;
+
+    #endregion
+
     private void SetChildren(IList<ICascaderOption>? children)
     {
         children ??= new AvaloniaList<ICascaderOption>();
@@ -273,8 +282,8 @@ public partial class BindableCascaderOption : AvaloniaObject, ICascaderOption, I
         }
 
         DetachChildren(_children);
+        AttachChildren(children);
         SetAndRaise(ChildrenProperty, ref _children, children);
-        AttachChildren(_children);
     }
 
     private void AttachChildren(IList<ICascaderOption> children)
@@ -303,10 +312,7 @@ public partial class BindableCascaderOption : AvaloniaObject, ICascaderOption, I
     private void AttachChild(ICascaderOption child)
     {
         child.UpdateParentNode(this);
-        if (!_attachedChildren.Contains(child))
-        {
-            _attachedChildren.Add(child);
-        }
+        _attachedChildren.Add(child);
     }
 
     private void DetachChild(ICascaderOption child)
@@ -321,11 +327,11 @@ public partial class BindableCascaderOption : AvaloniaObject, ICascaderOption, I
 
     private void DetachAttachedChildren()
     {
-        for (var i = 0; i < _attachedChildren.Count; i++)
+        foreach (var child in _attachedChildren)
         {
-            if (ReferenceEquals(_attachedChildren[i].ParentNode, this))
+            if (ReferenceEquals(child.ParentNode, this))
             {
-                _attachedChildren[i].UpdateParentNode(null);
+                child.UpdateParentNode(null);
             }
         }
 
@@ -334,6 +340,10 @@ public partial class BindableCascaderOption : AvaloniaObject, ICascaderOption, I
 
     private void HandleChildrenCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
+        if (e.Action == NotifyCollectionChangedAction.Move)
+        {
+            return;
+        }
         if (e.OldItems != null)
         {
             for (var i = 0; i < e.OldItems.Count; i++)

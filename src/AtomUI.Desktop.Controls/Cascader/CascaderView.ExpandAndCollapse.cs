@@ -61,30 +61,14 @@ public partial class CascaderView
         try
         {
             ++_ignoreExpandAndCollapseLevel;
+            if (!IsOptionInSource(cascaderViewOption))
+            {
+                return null;
+            }
             var pathNodes = BuildOptionPath(cascaderViewOption);
-            
-            Debug.Assert(pathNodes.Count > 0);
-            // An option is "wild" when its parent chain does not end at one of the root options, which means it does
-            // not belong to this option tree. Expanding such an option is rejected.
-            var rootNode  = pathNodes[0];
-            var foundRoot = false;
-            foreach (var root in _options)
-            {
-                if (rootNode == root)
-                {
-                    foundRoot = true;
-                    break;
-                }
-            }
-            
-            if (!foundRoot || cascaderViewOption != pathNodes[^1])
-            {
-                throw new ArgumentOutOfRangeException(nameof(cascaderViewOption), "Wild CascaderOption, Only part of the path was found");
-            }
-            
             CascaderViewLevelList? currentLevelList    = null;
             CascaderViewItem?      currentCascaderItem = null;
-            for (var i = 0; i < pathNodes.Count; i++)
+            for (var i = 0; i < pathNodes.Length; i++)
             {
                 currentLevelList = GetLevelList(i);
                 if (currentLevelList == null)
@@ -101,7 +85,9 @@ public partial class CascaderView
                     if (!IsReallyExpanded(currentCascaderItem))
                     {
                         await DoExpandItemAsync(currentCascaderItem);
-                        if (!currentCascaderItem.IsExpanded || !IsOptionInSource(currentNode))
+                        if (!currentCascaderItem.IsExpanded || currentCascaderItem.IsLoading ||
+                            !ReferenceEquals(currentCascaderItem.AttachedOption, currentNode) ||
+                            !IsOptionInSource(currentNode))
                         {
                             return null;
                         }
@@ -118,7 +104,7 @@ public partial class CascaderView
             }
             if (!cascaderViewOption.HasChildren())
             {
-                RemoveLevelListsFrom(pathNodes.Count);
+                RemoveLevelListsFrom(pathNodes.Length);
             }
             if (currentCascaderItem != null)
             {
@@ -175,21 +161,22 @@ public partial class CascaderView
         Debug.Assert(attachedOption != null);
         // Mark the path open before awaiting data; another branch can collapse it while loading.
         cascaderViewItem.SetCurrentValue(CascaderViewItem.IsExpandedProperty, true);
-        if (!attachedOption.HasChildren() && !cascaderViewItem.AsyncLoaded && !attachedOption.IsLeaf)
+        if (!attachedOption.HasChildren() && !HasLoadedEmpty(attachedOption) && !attachedOption.IsLeaf)
         {
             if (DataLoader != null)
             {
                 try
                 {
                     --_ignoreExpandAndCollapseLevel;
-                    await Dispatcher.InvokeAsync(async () => { await LoadItemDataAsync(cascaderViewItem); });
+                    await LoadItemDataAsync(cascaderViewItem);
                 }
                 finally
                 {
                     ++_ignoreExpandAndCollapseLevel;
                 }
                 
-                if (!cascaderViewItem.IsExpanded)
+                if (!cascaderViewItem.IsExpanded || cascaderViewItem.IsLoading || !IsLoaded ||
+                    !ReferenceEquals(cascaderViewItem.AttachedOption, attachedOption) || !IsOptionInSource(attachedOption))
                 {
                     return;
                 }
@@ -204,15 +191,10 @@ public partial class CascaderView
         cascaderViewItem.SetCurrentValue(CascaderViewItem.IsExpandedProperty, true);
     }
 
-    private List<ICascaderOption> BuildOptionPath(ICascaderOption cascaderViewOption)
+    private static ICascaderOption[] BuildOptionPath(ICascaderOption cascaderViewOption)
     {
         var pathCount = CountPathDepth(cascaderViewOption);
-        var pathNodes = new List<ICascaderOption>(pathCount);
-        for (var i = 0; i < pathCount; i++)
-        {
-            pathNodes.Add(null!);
-        }
-
+        var pathNodes = new ICascaderOption[pathCount];
         var current = cascaderViewOption;
         for (var i = pathCount - 1; current != null; i--)
         {
@@ -235,7 +217,7 @@ public partial class CascaderView
 
     private CascaderViewLevelList? GetLevelListForOption(ICascaderOption option)
     {
-        return GetLevelList(GetViewOptionLevel(option) - 1);
+        return GetLevelList(CountPathDepth(option) - 1);
     }
 
     private CascaderViewItem? TryGetRealizedCascaderViewItem(
@@ -301,7 +283,7 @@ public partial class CascaderView
             return;
         }
 
-        var childLevelIndex = GetViewOptionLevel(option);
+        var childLevelIndex = CountPathDepth(option);
         if (_itemsPanel.Children.Count > childLevelIndex &&
             _itemsPanel.Children[childLevelIndex] is CascaderViewLevelList existingLevelList &&
             ReferenceEquals(existingLevelList.ItemsSource, option.Children))
@@ -317,6 +299,8 @@ public partial class CascaderView
             ItemsSource            = option.Children,
             ParentCascaderViewItem = parentItem
         };
+        // Child levels are created at runtime outside the root list's template. Release these
+        // owner bindings when the level leaves the panel.
         childLevelList[!CascaderViewLevelList.ItemTemplateProperty]        = this[!OptionTemplateProperty];
         childLevelList[!CascaderViewLevelList.IsAllowSelectParentProperty] = this[!IsAllowSelectParentProperty];
         childLevelList[!CascaderViewLevelList.ExpandTriggerProperty]       = this[!ExpandTriggerProperty];
@@ -340,7 +324,11 @@ public partial class CascaderView
             if (_itemsPanel.Children[count] is CascaderViewLevelList levelList)
             {
                 levelList.ItemsSource = null;
-                levelList.Items.Clear();
+                levelList.ParentCascaderViewItem = null;
+                levelList.OwnerView = null;
+                levelList.ClearValue(CascaderViewLevelList.ItemTemplateProperty);
+                levelList.ClearValue(CascaderViewLevelList.ExpandTriggerProperty);
+                levelList.ClearValue(CascaderViewLevelList.IsAllowSelectParentProperty);
             }
 
             _itemsPanel.Children.RemoveAt(count);
@@ -371,47 +359,21 @@ public partial class CascaderView
         {
             return;
         }
-        var level = GetViewOptionLevel(cascaderViewOption);
+        var level = CountPathDepth(cascaderViewOption);
 
         if (!cascaderViewOption.IsLeaf)
         {
-            ClearExpandedStateForLevel(level + 1);
-        
-            var targetIndex = level;
-            var count       = _itemsPanel.Children.Count;
-            while (count > targetIndex)
-            {
-                --count;
-                if (_itemsPanel.Children[count] is CascaderViewLevelList levelList)
-                {
-                    levelList.ItemsSource = null;
-                }
-        
-                _itemsPanel.Children.RemoveAt(count);
-            }
+            RemoveLevelListsFrom(level);
         }
 
         cascaderViewOption.IsExpanded = false;
-        var selfLevelList = _itemsPanel.Children[level - 1] as CascaderViewLevelList;
-        Debug.Assert(selfLevelList != null);
-        var cascaderViewItem = selfLevelList.ContainerFromItem(cascaderViewOption) as CascaderViewItem;
-        Debug.Assert(cascaderViewItem != null);
-        cascaderViewItem.SetCurrentValue(CascaderViewItem.IsExpandedProperty, false);
-        ItemCollapsed?.Invoke(this, new CascaderItemCollapsedEventArgs(cascaderViewItem));
+        if (GetCascaderViewItem(cascaderViewOption) is { } item)
+        {
+            item.SetCurrentValue(CascaderViewItem.IsExpandedProperty, false);
+            ItemCollapsed?.Invoke(this, new CascaderItemCollapsedEventArgs(item));
+        }
     }
 
-    private int GetViewOptionLevel(ICascaderOption cascaderViewOption)
-    {
-        var level   = 0;
-        var current = cascaderViewOption;
-        while (current != null)
-        {
-            level++;
-            current = current.ParentNode as ICascaderOption;
-        }
-        return level;
-    }
-    
     /// <summary>
     /// Collapses every expanded option: clears the expanded state of all options and removes every level list except
     /// the root list.
@@ -431,18 +393,7 @@ public partial class CascaderView
         {
             ++_ignoreExpandAndCollapseLevel;
             ClearExpandedStateForLevel();
-            var count       = _itemsPanel.Children.Count;
-            while (count > 1)
-            {
-                --count;
-                if (_itemsPanel.Children[count] is CascaderViewLevelList levelList)
-                {
-                    levelList.ItemsSource = null;
-                    levelList.Items.Clear();
-                }
-    
-                _itemsPanel.Children.RemoveAt(count);
-            }
+            RemoveLevelListsFrom(1);
             InvalidateMeasure();
         }
         finally
@@ -490,22 +441,10 @@ public partial class CascaderView
             try
             {
                 ++_ignoreExpandAndCollapseLevel;
-                var level = GetViewOptionLevel(option);
+                var level = CountPathDepth(option);
                 ClearExpandedStateForLevel(level + 1);
                 item.IsSelected = false;
-                var count = _itemsPanel.Children.Count;
-                while (count > level + 1)
-                {
-                    --count;
-                    if (_itemsPanel.Children[count] is CascaderViewLevelList levelList)
-                    {
-                        levelList.ItemsSource = null;
-                        levelList.Items.Clear();
-                    }
-                
-                    _itemsPanel.Children.RemoveAt(count);
-                }
-
+                RemoveLevelListsFrom(level + 1);
                 args.Handled = true;
                 InvalidateMeasure();
             }

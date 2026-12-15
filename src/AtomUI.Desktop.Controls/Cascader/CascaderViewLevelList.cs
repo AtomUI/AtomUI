@@ -10,7 +10,7 @@ using Avalonia.Input;
 
 namespace AtomUI.Desktop.Controls;
 
-internal class CascaderViewLevelList : SelectingItemsControl, IListVirtualizingContextAware
+internal class CascaderViewLevelList : SelectingItemsControl
 {
     #region 公共属性定义
 
@@ -47,7 +47,7 @@ internal class CascaderViewLevelList : SelectingItemsControl, IListVirtualizingC
     
     internal CascaderView? OwnerView { get; set; }
     internal CascaderViewItem? ParentCascaderViewItem { get; set; }
-    private readonly Dictionary<object, IDictionary<object, object?>> _virtualRestoreContext = new();
+
     
     static CascaderViewLevelList()
     {
@@ -60,10 +60,6 @@ internal class CascaderViewLevelList : SelectingItemsControl, IListVirtualizingC
     {
         var cascaderViewItem = new CascaderViewItem();
         cascaderViewItem.Classes.Add(CascaderSemanticParts.PopupListItemClass);
-        if (item is ICascaderOption option)
-        {
-            CascaderViewItem.ApplyOptionData(cascaderViewItem, option);
-        }
         return cascaderViewItem;
     }
 
@@ -76,31 +72,12 @@ internal class CascaderViewLevelList : SelectingItemsControl, IListVirtualizingC
     {
         base.ContainerForItemPreparedOverride(container, item, index);
         Debug.Assert(OwnerView != null);
-        if (container is CascaderViewItem row)
+        if (container is CascaderViewItem row && item is ICascaderOption option)
         {
-            if (this is IListVirtualizingContextAware listVirtualizingContextAwareControl && 
-                row is IListItemVirtualizingContextAware virtualListItem)
-            {
-                if (item is ICascaderOption option)
-                {
-                    NotifyRestoreDefaultContext(row, option);
-                }
-
-                if (_virtualRestoreContext.TryGetValue(index, out var context))
-                {
-                    listVirtualizingContextAwareControl.RestoreVirtualizingContext(row, context);
-                    _virtualRestoreContext.Remove(index);
-                }
-                virtualListItem.VirtualIndex = index;
-            }
-            else
-            {
-                if (item is ICascaderOption option)
-                {
-                    NotifyRestoreDefaultContext(row, option);
-                }
-            }
-            
+            row.OwnerView = OwnerView;
+            // Recycled rows can change identity at the same index. Read state from the current option.
+            ListVirtualizingContextAwareUtils.ExecuteWithinContextClosure(row,
+                target => target.PrepareCascaderOptionData(option, OwnerView));
             OwnerView.UpdateKeyboardCandidateContainer(row);
 
             // Preparation precedes attachment to the ancestor theme. These local relays
@@ -128,20 +105,6 @@ internal class CascaderViewLevelList : SelectingItemsControl, IListVirtualizingC
         }
     }
     
-    #region 内部协作 API
-
-    internal bool UpdateSelectionFromPointerEvent(Control source, PointerEventArgs e)
-    {
-        var container = GetContainerFromEventSource(e.Source);
-        if (container is CascaderViewItem cascaderViewItem && cascaderViewItem.IsLeaf)
-        {
-            return UpdateContainerSelection(cascaderViewItem, !cascaderViewItem.IsSelected);
-        }
-        return false;
-    }
-
-    #endregion
-    
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         OwnerView?.Focus(NavigationMethod.Pointer);
@@ -155,16 +118,9 @@ internal class CascaderViewLevelList : SelectingItemsControl, IListVirtualizingC
 
     protected override void ClearContainerForItemOverride(Control element)
     {
-        if (this is IListVirtualizingContextAware list && element is IListItemVirtualizingContextAware listItem)
-        {
-            var context = new Dictionary<object, object?>(5);
-            list.SaveVirtualizingContext(element, context);
-            _virtualRestoreContext[listItem.VirtualIndex] = context;
-            list.ClearContainerValues(element);
-        }
-        
         if (element is CascaderViewItem row)
         {
+            ListVirtualizingContextAwareUtils.ExecuteWithinContextClosure(row, ClearRow);
             row.LevelBindings?.Dispose();
             row.LevelBindings = null;
             CascaderView.RetireGeneratedRow(row);
@@ -172,59 +128,10 @@ internal class CascaderViewLevelList : SelectingItemsControl, IListVirtualizingC
         base.ClearContainerForItemOverride(element);
     }
 
-    protected virtual void NotifyRestoreDefaultContext(CascaderViewItem item, ICascaderOption option)
+    private static void ClearRow(CascaderViewItem item)
     {
-        item.PrepareCascaderOptionData(option, GetResourceHost());
-    }
-
-    protected void NotifySaveVirtualizingContext(CascaderViewItem item, IDictionary<object, object?> context)
-    {
-        context.Add(CascaderViewItem.IsEnabledProperty, item.IsEnabled);
-        context.Add(CascaderViewItem.IsCheckedProperty, item.IsChecked);
-        context.Add(CascaderViewItem.IsCheckBoxEnabledProperty, item.IsCheckBoxEnabled);
-        context.Add(nameof(CascaderViewItem.AsyncLoaded), item.AsyncLoaded);
-    }
-
-    protected virtual void NotifyRestoreVirtualizingContext(CascaderViewItem item, IDictionary<object, object?> context)
-    {
-        {
-            if (context.TryGetValue(CascaderViewItem.IsEnabledProperty, out var value))
-            {
-                if (value is bool isEnabled)
-                {
-                    item.SetCurrentValue(CascaderViewItem.IsEnabledProperty, isEnabled);
-                }
-            }
-        }
-        {
-            if (context.TryGetValue(CascaderViewItem.IsCheckedProperty, out var value))
-            {
-                var isChecked = (bool?)value;
-                item.SetCurrentValue(CascaderViewItem.IsCheckedProperty, isChecked);
-            }
-        }
-        {
-            if (context.TryGetValue(CascaderViewItem.IsCheckBoxEnabledProperty, out var value))
-            {
-                if (value is bool isCheckBoxEnabled)
-                {
-                    item.SetCurrentValue(CascaderViewItem.IsCheckBoxEnabledProperty, isCheckBoxEnabled);
-                }
-            }
-        }
-        {
-            if (context.TryGetValue(nameof(CascaderViewItem.AsyncLoaded), out var value))
-            {
-                if (value is bool asyncLoaded)
-                {
-                    item.AsyncLoaded = asyncLoaded;
-                }
-            }
-        }
-    }
-
-    protected virtual void NotifyClearContainerForVirtualizingContext(CascaderViewItem item)
-    {
+        item.OwnerView = null;
+        item.ClearValue(CascaderViewItem.IsLoadingProperty);
         item.ClearPreparedCascaderOptionData();
         item.ClearValue(CascaderViewItem.HeaderProperty);
         item.ClearValue(CascaderViewItem.ValueProperty);
@@ -235,145 +142,54 @@ internal class CascaderViewLevelList : SelectingItemsControl, IListVirtualizingC
         item.ClearValue(CascaderViewItem.IsExpandedProperty);
         item.ClearValue(CascaderViewItem.IsCheckBoxEnabledProperty);
         item.ClearValue(CascaderViewItem.IsCandidateSelectedProperty);
-        item.AsyncLoaded = false;
     }
 
-    #region 实现 IListVirtualizingContextAware 接口
-
-    void IListVirtualizingContextAware.SaveVirtualizingContext(Control item, IDictionary<object, object?> context)
+    private void HandlePointerPressed(Visual source, PointerPoint point)
     {
-        if (item is CascaderViewItem cascaderViewItem)
+        if ((point.Properties.IsLeftButtonPressed || point.Properties.IsRightButtonPressed) &&
+            GetContainerFromEventSource(source) is CascaderViewItem item)
         {
-            ListVirtualizingContextAwareUtils.ExecuteWithinContextClosure(cascaderViewItem, listItem => NotifySaveVirtualizingContext(listItem, context));
-        }
-    }
-
-    void IListVirtualizingContextAware.RestoreVirtualizingContext(Control item, IDictionary<object, object?> context)
-    {
-        if (item is CascaderViewItem cascaderViewItem)
-        {
-            ListVirtualizingContextAwareUtils.ExecuteWithinContextClosure(cascaderViewItem, listItem => NotifyRestoreVirtualizingContext(listItem, context));
-        }
-    }
-
-    void IListVirtualizingContextAware.RestoreDefaultContext(Control item, object defaultContext)
-    {
-        if (item is CascaderViewItem cascaderViewItem && defaultContext is ICascaderOption option)
-        {
-            ListVirtualizingContextAwareUtils.ExecuteWithinContextClosure(cascaderViewItem, listItem => NotifyRestoreDefaultContext(listItem, option));
-        }
-    }
-
-    void IListVirtualizingContextAware.ClearContainerValues(Control item)
-    {
-        if (item is CascaderViewItem cascaderViewItem)
-        {
-            ListVirtualizingContextAwareUtils.ExecuteWithinContextClosure(cascaderViewItem, NotifyClearContainerForVirtualizingContext);
-        }
-    }
-
-    #endregion
-
-    private void HandlePointerPressed(Visual item, PointerPoint point)
-    {
-        if (point.Properties.IsLeftButtonPressed || point.Properties.IsRightButtonPressed)
-        {
-            if (GetContainerFromEventSource(item) is CascaderViewItem cascaderViewItem)
-            {
-                cascaderViewItem.RaiseClick();
-                if (ExpandTrigger == CascaderViewExpandTrigger.Click && !cascaderViewItem.IsLeaf)
-                {
-                    if (cascaderViewItem.IsExpanded)
-                    {
-                        cascaderViewItem.NotifyClearDescendantExpanded();
-                    }
-                    cascaderViewItem.IsExpanded = true;
-                }
-
-                var isUpdateSelection =
-                    (cascaderViewItem.IsLeaf || IsAllowSelectParent) && !cascaderViewItem.IsLoading;
-                if (isUpdateSelection)
-                {
-                    UpdateContainerSelection(cascaderViewItem, GetNextSelectionState(cascaderViewItem));
-                }
-            }
+            item.RaiseClick();
+            ActivateItem(item);
         }
     }
 
     private void HandleCascaderItemDoubleClicked(TappedEventArgs e)
     {
-        if (e.Source is Visual source)
+        if (IsAllowSelectParent && e.Source is Visual source &&
+            GetContainerFromEventSource(source) is CascaderViewItem item)
         {
-            if (IsAllowSelectParent)
+            ActivateItem(item);
+        }
+    }
+
+    private void ActivateItem(CascaderViewItem item)
+    {
+        if (item.AttachedOption is not { } option || !item.IsEffectivelyEnabled || item.IsLoading)
+        {
+            return;
+        }
+        if (ExpandTrigger == CascaderViewExpandTrigger.Click && !item.IsLeaf)
+        {
+            if (item.IsExpanded)
             {
-                if (GetContainerFromEventSource(source) is CascaderViewItem cascaderViewItem)
-                {
-                    if (ExpandTrigger == CascaderViewExpandTrigger.Click)
-                    {
-                        if (cascaderViewItem.IsExpanded)
-                        {
-                            cascaderViewItem.NotifyClearDescendantExpanded();
-                        }
-                        cascaderViewItem.IsExpanded = true;
-                    }
-
-                    var isUpdateSelection =
-                        (cascaderViewItem.IsLeaf || IsAllowSelectParent) && !cascaderViewItem.IsLoading;
-                    if (isUpdateSelection)
-                    {
-                        UpdateContainerSelection(cascaderViewItem, GetNextSelectionState(cascaderViewItem));
-                    }
-                }
+                item.NotifyClearDescendantExpanded();
             }
+            item.SetCurrentValue(CascaderViewItem.IsExpandedProperty, true);
         }
-    }
-
-    private bool GetNextSelectionState(CascaderViewItem item)
-    {
-        if (IsAllowSelectParent && OwnerView?.IsCheckable != true)
-        {
-            return true;
-        }
-
-        return !item.IsSelected;
-    }
-
-    private bool UpdateContainerSelection(CascaderViewItem item, bool isSelected)
-    {
         var index = IndexFromContainer(item);
-        if (index == -1)
+        if ((!item.IsLeaf && !IsAllowSelectParent) || index < 0)
         {
-            return false;
+            return;
         }
-
-        if (isSelected)
-        {
-            Selection.Select(index);
-        }
-        else
+        if (OwnerView?.IsCheckable == true && item.IsSelected)
         {
             Selection.Deselect(index);
         }
-
-        return true;
-    }
-
-    #region 内部协作 API
-
-    internal void ResetVirtualizingContext()
-    {
-        _virtualRestoreContext.Clear();
-    }
-
-    #endregion
-
-    private IResourceHost GetResourceHost()
-    {
-        if (OwnerView is not null)
+        else
         {
-            return OwnerView;
+            Selection.Select(index);
+            OwnerView?.SelectOptionFromInteraction(option);
         }
-
-        return this;
     }
 }

@@ -8,6 +8,8 @@ namespace AtomUI.Desktop.Controls;
 
 internal class CascaderViewFrame : Decorator
 {
+    #region 公共属性定义
+
     public static readonly StyledProperty<IBrush?> BorderBrushProperty = 
         Border.BorderBrushProperty.AddOwner<CascaderViewFrame>();
     
@@ -16,7 +18,9 @@ internal class CascaderViewFrame : Decorator
         get => GetValue(BorderBrushProperty);
         set => SetValue(BorderBrushProperty, value);
     }
-    
+
+    #endregion
+
     private StackPanel? _itemsPanel;
     private IPen? _borderPen;
 

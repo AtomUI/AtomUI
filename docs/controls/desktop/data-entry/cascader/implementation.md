@@ -18,7 +18,7 @@ Cascader 的实现由外层 `Cascader` 和内部 `CascaderView` 组成。`Cascad
 - `src/AtomUI.Desktop.Controls/Cascader/CascaderView.Check.cs`：多选勾选、子树勾选、父级半选和 `SelectedOptions` 同步。
 - `src/AtomUI.Desktop.Controls/Cascader/CascaderView.AsyncItemDataLoad.cs`：异步加载、超时、取消、并发加载合并和 loaded 事件。
 - `src/AtomUI.Desktop.Controls/Cascader/CascaderView.Filter.cs`：过滤路径收集、过滤结果列表、过滤计数和高亮文本。
-- `src/AtomUI.Desktop.Controls/Cascader/CascaderViewLevelList.cs`：单级列表、容器准备、虚拟化上下文保存和清理。
+- `src/AtomUI.Desktop.Controls/Cascader/CascaderViewLevelList.cs`：单级列表、容器准备、虚拟化行的状态投影和清理。
 - `src/AtomUI.Desktop.Controls/Cascader/CascaderViewItem.cs`：选项容器、checked / expanded / selected 事件、leaf 判断和绑定型选项同步。
 - `src/AtomUI.Controls/Cascader/` 保存选项树、异步加载接口和结果。Desktop 程序集转发既有类型，保留原有 .NET 命名空间。
 - `src/AtomUI.Desktop.Controls/Cascader/BindableCascaderOption.cs`：绑定型选项模型，使用 scoped resource host generator。
@@ -35,7 +35,7 @@ Cascader 的实现由外层 `Cascader` 和内部 `CascaderView` 组成。`Cascad
 
 `CascaderView` 是 popup 内容控件。它把 `OptionsSource` 同步到内部 `Options`，管理 root level list、过滤结果、选项展开、选项选择、多选勾选和异步加载。
 
-`CascaderViewLevelList` 是单列选项列表。它负责创建 `CascaderViewItem`，恢复默认上下文，保存虚拟化上下文，并在容器清理时释放绑定型选项的生命周期资源。
+`CascaderViewLevelList` 是单列选项列表。它负责创建 `CascaderViewItem`，按当前选项恢复虚拟化行状态，并在容器清理时释放绑定型选项的生命周期资源。
 
 `CascaderViewItem` 是选项容器。它把 option 状态映射为 header、icon、checked、enabled、expanded、checkbox enabled、leaf 和 value。绑定型选项进入容器时，容器同时负责 resource host attach、属性订阅、children 集合订阅和 checked / expanded 反写。
 
@@ -52,7 +52,7 @@ Cascader 的实现由外层 `Cascader` 和内部 `CascaderView` 组成。`Cascad
 ```text
 Cascader.OptionsSource / Options
       ↓
-Cascader.HandleCascaderSourceChanged
+Cascader.ReplaceOptionsSource
       ↓
 _options ItemCollection
       ↓
@@ -63,7 +63,9 @@ CascaderView.Options
 PART_RootLevelList.ItemsSource
 ```
 
-`OptionsSource` 变化时，外层 Cascader 会先捕获当前选择的路径 identity，再替换内部 `_options`。单选模式下按旧路径尝试重映射 `SelectedOption`，失败时应用 `DefaultSelectOptionPath`。多选模式下按每个已选项路径重映射 `SelectedOptions`。
+整体换源时，`ItemCollection` 分别报告旧项移除和新项加入。外层和视图在各自换源期间暂时解除集合监听，在新根集合就位后统一处理一次。仍属于当前树的对象保留原引用，其他节点按完整路径重映射。多选按原顺序保留匹配项。单选失去匹配时清空实际值，再解析默认展示路径。
+
+挂载期间，外层只订阅当前选择所在的祖先分支，处理原地移除、替换、清空及绑定型父节点替换子集合。重新选择时更新监听范围，离树时释放。
 
 `SelectedOption` 和 `SelectedOptions` 是用户受控值，属性注册默认 `TwoWay` binding，并启用 Avalonia data validation。外层 `Cascader` 是 Form value owner；内部 `CascaderView` 只承载 popup 里的展开、选中和勾选视觉状态，不反向拥有外层值。
 
@@ -94,9 +96,9 @@ CascaderViewItem.IsChecked changed
       ↓
 CheckedSubTree / UnCheckedSubTree
       ↓
-MarkViewOptionChecked(option)
+SetCheckState(option, state)
       ↓
-SetupParentNodeCheckedStatus
+UpdateAncestors
       ↓
 CascaderView.SelectedOptions
       ↓
@@ -116,14 +118,14 @@ Cascader.FilterValue
       ↓
 CascaderView.FilterItems
       ↓
-collect leaf path infos
+collect eligible paths
       ↓
 Filter.Filter(selector(pathInfo), FilterValue)
       ↓
 CascaderViewFilterList
 ```
 
-过滤结果只收集叶子路径。结果项的 `Content` 是 header 路径文本，`ExpandItems` 是完整 option 路径，选择结果时回写末级 option。
+普通单选收集叶子路径，允许选父级或多选时也收集父级路径。结果项的 `Content` 是 header 路径文本，`ExpandItems` 是完整 option 路径，选择结果时回写末级 option。
 
 ### 4.5 绑定型选项同步流
 
@@ -143,7 +145,7 @@ container clear / detach -> dispose attachment and subscriptions
 
 ## 5. 生命周期与模板接入
 
-`Cascader` 静态构造注册清除、过滤输入、tag close、multiple、OptionsSource 和选择属性变化的 class handler。
+`Cascader` 静态构造注册键盘、清除、过滤输入和标签关闭事件。选项源、选择值和模式变化由 `OnPropertyChanged` 统一处理。
 
 `Cascader` 构造时注册 Cascader token scope，并监听 `Options.CollectionChanged`。`OnInitialized()` 设置默认 contains filter。`OnLoaded()` 应用 `DefaultSelectOptionPath`。
 
@@ -159,7 +161,7 @@ Semantic Part marker 的维护边界：`CascaderTheme.axaml` 承载触发区静�
 
 `CascaderViewLevelList.ContainerForItemPreparedOverride()` 对每个 `ICascaderOption` 调用 `CascaderViewItem.PrepareCascaderOptionData()`。如果 option 是 `BindableCascaderOption`，容器创建同一生命周期的 `CompositeDisposable`，用于保存 resource host attachment、属性订阅和 children 集合订阅。
 
-`ClearContainerForItemOverride()` 保存虚拟化上下文后，必须先释放绑定型选项订阅，再清空容器属性。这个顺序防止容器清理动作把空值反写到用户数据。
+容器回收时先断开绑定型选项订阅，再清空状态、级别绑定和数据上下文，防止清理动作反写到选项。复用时从当前节点读取禁用、勾选和展开状态，避免按旧索引恢复到另一行。保留的行重新挂载后恢复资源宿主和属性订阅。
 
 `CascaderViewItem.OnDetachedFromVisualTree()` 释放当前绑定型选项生命周期，防止 detached 容器继续持有 option 或 owner resource host。
 
@@ -187,21 +189,21 @@ Pointer 路径：
 
 单选路径：
 
-- leaf item selected 或 clicked 时提交 `SelectedOption`。
+- 点击选项或按 Enter 确认候选时提交 `SelectedOption`。集合移除、容器回收或恢复高亮引起的列表选择变化不提交值。
 - `IsAllowSelectParent=true` 时，非 leaf option 也可提交。
 - 单选 popup 关闭时清空过滤输入和 `FilterValue`。
 
 多选路径：
 
 - `IsMultiple=true` 时，`CascaderViewItem.CheckedEvent` 触发 subtree check / uncheck。
-- `SelectedOptionsChanged` 从内部 view 同步到外层 Cascader。
+- 视图直接接收外层快照时只更新勾选状态。交互提交才通过 `CheckSelectionCommitted` 写回外层。公开事件 `SelectedOptionsChanged` 在状态更新后报告新旧集合。
 - 多选结果使用共享 `SelectTagAwareTextBox`；刷新 tags 时保留行内搜索框节点，仅替换 tags 和剩余数量节点，避免丢失输入焦点与待释放的 KeyUp。
 - 外部 `SelectedOptions` 替换或原地集合变化同步到内部 view 时按差量更新，只勾选新增项、取消移除项，避免先清空再重选造成状态闪烁。
 - tag close 通过 `SelectTag.ClosedEvent` 移除目标 option 及其子孙。
 
 过滤路径：
 
-- `SelectFilterTextBox.TextChangedEvent` 更新 `FilterValue`。
+- `SelectFilterTextBox.TextChangedEvent` 更新 `FilterValue`。弹层与外层通过双向模板绑定保持查询一致，确认后清空查询，再次输入相同内容仍能过滤。
 - `CascaderViewFilterList.SelectionChanged` 选择过滤结果，并按模式提交单选或切换子树勾选。
 
 ## 7. 内部算法与关键流程
@@ -210,7 +212,7 @@ Pointer 路径：
 
 `BuildOptionIdentityPath()` 从当前 option 沿 `ParentNode` 回溯到 root。每一级路径段优先使用 `ItemKey`，缺失时使用 `Value?.ToString()`。任一级没有可用段时，整条路径不可用于重映射。
 
-`TryParseSelectPath()` 按路径段逐级在当前 options 中查找，匹配规则同样是 `ItemKey` 优先、`Value` 兜底。
+`CascaderView.FindOption()` 在原集合上逐级查找首个匹配节点。有键时只比较 `ItemKey`，无键时使用 `Value`。默认选择、默认展开和换源恢复使用同一入口。
 
 ### 7.2 默认选择路径
 
@@ -218,19 +220,19 @@ Pointer 路径：
 
 ### 7.3 展开路径
 
-`ExpandItemAsync(ICascaderOption)` 先从目标节点沿 `ParentNode` 回溯到 root，构造路径。只有路径 root 存在于当前 `_options` 中时才继续展开。
+`ExpandItemAsync(ICascaderOption)` 先从目标节点沿 `ParentNode` 回溯到 root，构造路径。仅当根节点和路径上的每一条父子关系都能按引用命中时才继续展开。
 
 每一级展开前会折叠同级已展开项，保证级联列只表达一条当前展开路径。子列由目标节点 `Children` 创建，`OwnerView`、`ItemTemplate`、`IsAllowSelectParent` 和 `ExpandTrigger` 从 CascaderView 继承。
 
 ### 7.4 Leaf 判断
 
-容器 leaf 状态由 `CascaderViewItem.ConfigureIsLeaf()` 统一判断。非异步模式下主要按 children 是否为空判断；异步模式下，`option.IsLeaf`、`AsyncLoaded` 和 children 状态共同决定是否显示展开入口。
+容器 leaf 状态由 `CascaderViewItem.ConfigureIsLeaf()` 统一判断。非异步模式下主要按 children 是否为空判断；按需加载时，视图按节点引用记录成功返回空集合的节点。显式叶子或已成功加载且无子项的节点不再显示展开入口，失败项允许再次加载。
 
 绑定型选项的 `IsLeaf`、`Children` 属性替换或当前 children 集合内容变化会触发容器重新执行 leaf 判断，不直接绕过 Cascader 的异步加载语义。
 
 ### 7.5 勾选父级状态
 
-父级勾选状态按有效子节点计算。有效子节点必须同时满足 enabled 和 checkbox enabled。父级结果为：
+一次勾选先检查数量限制，再处理目标子树，最后从目标的父级向根逐层汇总。父级勾选状态按有效子节点计算。有效子节点必须同时满足 enabled 和 checkbox enabled。父级结果为：
 
 - 全部有效子节点 checked：`true`。
 - 任一有效子节点 checked 或 indeterminate：`null`。
@@ -248,7 +250,7 @@ Pointer 路径：
 
 ### 7.7 过滤路径缓存
 
-`FilterItems()` 首次过滤时收集所有叶子路径到 `_allPathInfos`，按路径文本排序并缓存。过滤值、过滤器或选项源变化时会重新过滤；`ClearFilter()` 清理过滤状态、结果和缓存。
+`FilterItems()` 首次过滤时收集可选路径到 `_allPathInfos`，按路径文本排序并缓存。逐字输入只重新匹配。根集合、可观察子集合或绑定节点的标题、可用性和叶子状态变化时重建路径。结束过滤或离树时释放路径缓存和相关订阅。
 
 视图未加载时收到的查询保存在 `FilterValue`。这时更换源或查询只清除旧路径、候选和计数，待加载后按当前源执行。
 显示策略和加粗选项只影响结果中的文字。用户主动调用 `ClearFilter()` 同时清空查询词。
@@ -270,7 +272,7 @@ Pointer 路径：
 
 容器生命周期是绑定型选项的释放边界。`CascaderViewItem` 持有的 resource host attachment、option property subscription、container property subscription 和 children collection subscription 必须在容器 clear 或 detach 时释放。
 
-异步加载由 `AsyncExpandLoadCoordinator` 合并同一节点并发请求并应用超时。`CascaderView` detached 时必须调用 `CancelAll()`，避免已离开视觉树的控件继续处理加载结果。
+异步加载由 `AsyncExpandLoadCoordinator` 合并同一节点并发请求并应用超时。换源、重新套用模板、更换加载器或离树时取消并释放当前协调器。异步完成和事件回调返回后均检查协调器、行与节点的身份，避免过期结果修改已回收行和旧数据。
 
 过滤路径缓存以当前 options 为边界，清除过滤或 options source 变化时必须失效，不能跨数据源复用旧路径。
 

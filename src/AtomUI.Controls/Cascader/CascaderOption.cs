@@ -53,13 +53,9 @@ public interface ICascaderOption : ITreeNode<ICascaderOption>
     /// </param>
     /// <remarks>
     /// <see cref="CascaderOption" /> calls it for every option added to or removed from its children, and the
-    /// cascader view calls it for children that were loaded on demand. The default implementation throws
-    /// <see cref="NotImplementedException" />, so an option type must supply its own.
+    /// cascader view calls it for children that were loaded on demand.
     /// </remarks>
-    void UpdateParentNode(ICascaderOption? parentNode)
-    {
-        throw new NotImplementedException();
-    }
+    void UpdateParentNode(ICascaderOption? parentNode);
 }
 
 /// <summary>
@@ -163,7 +159,7 @@ public record CascaderOption : ICascaderOption, ISelectTagTextProvider
     public object? Value { get; set; }
     
     string? ISelectTagTextProvider.TagText => Header?.ToString();
-    private readonly AvaloniaList<ICascaderOption> _children = [];
+    private readonly AvaloniaList<ICascaderOption> _children = new() { ResetBehavior = ResetBehavior.Remove };
     
     /// <summary>
     /// The child options. The getter returns the live list, which the cascader view shows in the next column, and
@@ -200,35 +196,23 @@ public record CascaderOption : ICascaderOption, ISelectTagTextProvider
 
     private void HandleCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        if (e.Action == NotifyCollectionChangedAction.Add)
+        if (e.Action == NotifyCollectionChangedAction.Move)
         {
-            if (e.NewItems != null)
+            return;
+        }
+        if (e.OldItems is { } removed)
+        {
+            foreach (ICascaderOption child in removed)
             {
-                foreach (var child in e.NewItems)
+                if (ReferenceEquals(child.ParentNode, this))
                 {
-                    if (child is ICascaderOption option)
-                    {
-                        option.UpdateParentNode(this);
-                    }
+                    child.UpdateParentNode(null);
                 }
             }
         }
-        else if (e.Action == NotifyCollectionChangedAction.Remove)
+        if (e.NewItems is { } added)
         {
-            if (e.OldItems != null)
-            {
-                foreach (var child in e.OldItems)
-                {
-                    if (child is ICascaderOption option)
-                    {
-                        option.UpdateParentNode(null);
-                    }
-                }
-            }
-        }
-        else if (e.Action == NotifyCollectionChangedAction.Reset)
-        {
-            foreach (var child in Children)
+            foreach (ICascaderOption child in added)
             {
                 child.UpdateParentNode(this);
             }

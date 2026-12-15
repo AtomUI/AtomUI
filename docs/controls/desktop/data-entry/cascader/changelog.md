@@ -3,6 +3,13 @@
 本文档记录 Cascader 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-15
+
+- 破坏性变更。将 `Cascader.OptionsSource` 的 CLR 类型收紧为 `IEnumerable<ICascaderOption>?`，与属性注册一致。非泛型来源需提供类型化集合。自定义 `ICascaderOption` 必须实现 `UpdateParentNode`，传入 `null` 表示解除父引用。使用旧程序集编译的调用方需重新编译。
+- 统一路径解析和换源重映射，清除失效选择。修正子项替换和清空后的父引用、弹层首次打开时的预选回显、集合原地修改与行重挂后的状态同步。
+- 子树勾选统一汇总祖先状态，按有效选项处理禁用和数量限制。视图在勾选状态更新后触发 `SelectedOptionsChanged`。
+- 搜索期间跟踪可观察分支变化。异步失败可重试，空结果可结束展开，过期结果不再写入旧节点。
+
 ## 2026-12-14
 
 - Cascader 从 AbstractSelect 继承的弹层开关统一采用 `Is` 前缀。`ShouldUseOverlayPopup` → `IsOverlayPopupEnabled`。

@@ -163,10 +163,10 @@ public partial class Cascader : AbstractSelect
     /// <summary>
     /// Gets or sets the source of the options offered in the drop-down: an enumerable of
     /// <see cref="ICascaderOption" /> items, where the children of an option form the next level. A new source
-    /// replaces the items of <see cref="Options" />. The selection is then resolved again by option path
-    /// (<c>ItemKey</c> or <c>Value</c>), so it is kept when its path exists in the new source.
+    /// replaces the items of <see cref="Options" />. The control keeps selected nodes still in the tree,
+    /// resolves the others by their full paths and drops any selections it cannot resolve.
     /// </summary>
-    public IEnumerable? OptionsSource
+    public IEnumerable<ICascaderOption>? OptionsSource
     {
         get => GetValue(OptionsSourceProperty);
         set => SetValue(OptionsSourceProperty, value);
@@ -303,8 +303,8 @@ public partial class Cascader : AbstractSelect
     /// <summary>
     /// Gets or sets the option path that the drop-down expands along by default and that is shown as selected
     /// while nothing is selected in single-selection mode. Each segment names the option of one level by its
-    /// <c>ItemKey</c> or <c>Value</c>. Showing the path sets only the text of the selection box:
-    /// <see cref="SelectedOption" /> stays <see langword="null" /> until an option is picked or assigned.
+    /// <c>ItemKey</c>, falling back to <c>Value</c> only when the key is null. Displaying the path leaves
+    /// <see cref="SelectedOption" /> null until an option is picked or assigned.
     /// </summary>
     public TreeNodePath? DefaultSelectOptionPath
     {
@@ -400,7 +400,8 @@ public partial class Cascader : AbstractSelect
     private SelectFilterTextBox? _singleFilterInput;
     private CascaderView? _cascaderView;
     private INotifyCollectionChanged? _selectedOptionsCollectionChangedSource;
-    private bool _needSkipSyncSelectedOptions;
+    private HashSet<INotifyCollectionChanged>? _selectionBranches;
+    private HashSet<BindableCascaderOption>? _selectionParents;
     private bool _isDefaultSelectOptionPathApplied;
     private bool _isEnterKeyPressed;
 
@@ -411,70 +412,182 @@ public partial class Cascader : AbstractSelect
         SelectHandle.ClearRequestedEvent.AddClassHandler<Cascader>((target, args) => target.HandleClearRequest());
         SelectFilterTextBox.TextChangedEvent.AddClassHandler<Cascader>((x, e) => x.HandleSearchInputTextChanged(e));
         SelectTag.ClosedEvent.AddClassHandler<Cascader>((x, e) => x.HandleTagCloseRequest(e));
-        IsMultipleProperty.Changed.AddClassHandler<Cascader>((cascader, e) => cascader.HandleIsCheckableChanged());
-        OptionsSourceProperty.Changed.AddClassHandler<Cascader>((cascader, args) => cascader.HandleCascaderSourceChanged(args));
-        SelectedOptionProperty.Changed.AddClassHandler<Cascader>((cascader, args) =>
-            cascader.HandleSelectedOptionChanged(args));
-        SelectedOptionsProperty.Changed.AddClassHandler<Cascader>((cascader, args) =>
-            cascader.HandleSelectedOptionsChanged(args));
     }
-    
+
     public Cascader()
     {
         Options.CollectionChanged += HandleCascaderOptionsChanged;
     }
     
-    private void HandleCascaderSourceChanged(AvaloniaPropertyChangedEventArgs args)
+    private void ReplaceOptionsSource(IEnumerable<ICascaderOption>? source)
     {
-        var selectedOptionPath  = !IsMultiple ? BuildOptionIdentityPath(SelectedOption) : null;
-        var selectedOptionPaths = IsMultiple ? BuildSelectedOptionIdentityPaths(SelectedOptions) : null;
-
-        _options.SetItemsSource(args.GetNewValue<IEnumerable<ICascaderOption>?>());
-
-        if (!IsMultiple)
+        // ItemCollection reports the old and new roots separately during a swap.
+        // Resolve the selection once, against the final roots.
+        _options.CollectionChanged -= HandleCascaderOptionsChanged;
+        try
         {
-            if (selectedOptionPath != null &&
-                TryParseSelectPath(selectedOptionPath, out var selectedOptions) &&
-                selectedOptions.Count > 0)
-            {
-                SelectedOption = selectedOptions[^1];
-                _isDefaultSelectOptionPathApplied = false;
-            }
-            else
-            {
-                ApplyDefaultSelectOptionPath(_isDefaultSelectOptionPathApplied);
-            }
+            _options.SetItemsSource(source);
         }
-        else if (selectedOptionPaths != null)
+        finally
         {
-            var remappedOptions = new List<ICascaderOption>(selectedOptionPaths.Count);
-            foreach (var path in selectedOptionPaths)
+            _options.CollectionChanged += HandleCascaderOptionsChanged;
+        }
+        if (!ReferenceEquals(OptionsSource, source))
+        {
+            return;
+        }
+        ProjectOptions();
+        if (!ReferenceEquals(OptionsSource, source))
+        {
+            return;
+        }
+        if (SelectedOption is { } selected)
+        {
+            SelectedOption = ResolveReplacement(selected);
+        }
+        if (SelectedOptions is { Count: > 0 } previous)
+        {
+            var remapped = new List<ICascaderOption>(previous.Count);
+            foreach (var option in previous)
             {
-                if (TryParseSelectPath(path, out var selectedOptions) &&
-                    selectedOptions.Count > 0)
+                if (ResolveReplacement(option) is { } replacement)
                 {
-                    remappedOptions.Add(selectedOptions[^1]);
+                    remapped.Add(replacement);
                 }
             }
-
-            if (remappedOptions.Count > 0)
+            if (!previous.SequenceEqual(remapped, ReferenceEqualityComparer.Instance))
             {
-                SelectedOptions = remappedOptions;
+                SelectedOptions = remapped.Count == 0 ? null : remapped;
             }
+        }
+        ApplyDefaultSelectOptionPath();
+        ProjectSelection();
+    }
+
+    private ICascaderOption? ResolveReplacement(ICascaderOption option)
+    {
+        if (CascaderView.ContainsOption(_options, option))
+        {
+            return option;
+        }
+        var path = BuildOptionIdentityPath(option);
+        return path == null ? null : CascaderView.FindOption(_options, path);
+    }
+
+    private void ProjectOptions()
+    {
+        if (_cascaderView != null)
+        {
+            _cascaderView.OptionsSource = Options.Cast<ICascaderOption>().ToArray();
         }
     }
 
     private void HandleCascaderOptionsChanged(object? sender, NotifyCollectionChangedEventArgs args)
     {
-        if (_cascaderView != null)
+        ProjectOptions();
+        ReconcileSelection(args);
+        ApplyDefaultSelectOptionPath();
+    }
+
+    private void ReconcileSelection(NotifyCollectionChangedEventArgs args)
+    {
+        if (args.Action is NotifyCollectionChangedAction.Remove or NotifyCollectionChangedAction.Replace
+            or NotifyCollectionChangedAction.Reset)
         {
-            _cascaderView.OptionsSource = BuildOptionsList(Options);
+            if (SelectedOption != null && !CascaderView.ContainsOption(_options, SelectedOption))
+            {
+                SelectedOption = null;
+            }
+            if (SelectedOptions is { Count: > 0 } selected)
+            {
+                var kept = selected.Where(option => CascaderView.ContainsOption(_options, option)).ToList();
+                if (kept.Count != selected.Count)
+                {
+                    SelectedOptions = kept.Count == 0 ? null : kept;
+                }
+            }
+        }
+        ProjectSelection();
+    }
+
+    private void ObserveSelectionBranches()
+    {
+        ReleaseSelectionBranches();
+        if (!this.IsAttachedToVisualTree())
+        {
+            return;
+        }
+        if (IsMultiple && SelectedOptions != null)
+        {
+            foreach (var option in SelectedOptions)
+            {
+                ObserveAncestors(option);
+            }
+        }
+        else if (!IsMultiple && SelectedOption != null)
+        {
+            ObserveAncestors(SelectedOption);
+        }
+    }
+
+    private void ObserveAncestors(ICascaderOption option)
+    {
+        for (var parent = option.ParentNode as ICascaderOption; parent != null;
+             parent = parent.ParentNode as ICascaderOption)
+        {
+            if (parent is BindableCascaderOption bindable &&
+                (_selectionParents ??= []).Add(bindable))
+            {
+                bindable.PropertyChanged += HandleParentChanged;
+            }
+            if (parent.Children is INotifyCollectionChanged branch)
+            {
+                if (!(_selectionBranches ??= new(ReferenceEqualityComparer.Instance)).Add(branch))
+                {
+                    break;
+                }
+                branch.CollectionChanged += HandleBranchChanged;
+            }
+        }
+    }
+
+    private void HandleParentChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
+    {
+        if (change.Property == BindableCascaderOption.ChildrenProperty)
+        {
+            ObserveSelectionBranches();
+            ReconcileSelection(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+        }
+    }
+
+    private void HandleBranchChanged(object? sender, NotifyCollectionChangedEventArgs args)
+    {
+        ReconcileSelection(args);
+    }
+
+    private void ReleaseSelectionBranches()
+    {
+        if (_selectionBranches != null)
+        {
+            foreach (var branch in _selectionBranches)
+            {
+                branch.CollectionChanged -= HandleBranchChanged;
+            }
+            _selectionBranches.Clear();
+        }
+        if (_selectionParents != null)
+        {
+            foreach (var parent in _selectionParents)
+            {
+                parent.PropertyChanged -= HandleParentChanged;
+            }
+            _selectionParents.Clear();
         }
     }
 
     /// <summary>
-    /// Sets a default <see cref="ValueFilterMode.Contains" /> filter when <see cref="Filter" /> is still
-    /// <see langword="null" />, without replacing a binding. The base member is called first.
+    /// Calls the base member first, then supplies a <see cref="ValueFilterMode.Contains" /> filter when
+    /// <see cref="Filter" /> is null, preserving any binding.
     /// </summary>
     protected override void OnInitialized()
     {
@@ -502,6 +615,7 @@ public partial class Cascader : AbstractSelect
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        ReleaseSelectionBranches();
         ReleaseSelectedOptionsCollectionChangedSource();
         _isEnterKeyPressed = false;
         base.OnDetachedFromVisualTree(e);
@@ -647,103 +761,88 @@ public partial class Cascader : AbstractSelect
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == IsDropDownOpenProperty)
+        if (change.Property == OptionsSourceProperty)
+        {
+            ReplaceOptionsSource(OptionsSource);
+        }
+        else if (change.Property == IsDropDownOpenProperty)
         {
             ConfigureSingleFilterTextBox();
-        }
-        if (change.Property == StyleVariantProperty ||
-            change.Property == StatusProperty)
-        {
-            UpdatePseudoClasses();
         }
         else if (change.Property == IsPopupMatchSelectWidthProperty)
         {
             ConfigurePopupMinWith(DesiredSize.Width);
         }
-        else if (change.Property == SelectedOptionsProperty ||
-                 change.Property == SelectedOptionProperty ||
-                 change.Property == SelectedOptionPathProperty ||
-                 change.Property == IsMultipleProperty)
+        else if (change.Property == SelectedOptionProperty || change.Property == SelectedOptionsProperty)
         {
-            ConfigurePlaceholderVisible();
-            ConfigureSelectionIsEmpty();
-            if (IsMultiple)
+            if (change.Property == SelectedOptionsProperty)
             {
-                SetCurrentValue(SelectedCountProperty, SelectedOptions?.Count ?? 0);
+                ConfigureSelectedOptionsCollectionChangedSource(SelectedOptions);
             }
-            else
+            if (IsMultiple == (change.Property == SelectedOptionsProperty))
             {
-                SetCurrentValue(SelectedCountProperty, SelectedOption != null ? 1 : 0);
+                _isDefaultSelectOptionPathApplied = false;
+                ConfigureSelectedOptionsValueState();
+                if (ReferenceEquals(change.NewValue, NotifyGetFormValue()))
+                {
+                    NotifyFormValueChanged(change.NewValue);
+                }
             }
         }
-        
-        if (change.Property == SelectedOptionsProperty ||
-            change.Property == IsMultipleProperty)
+        else if (change.Property == IsMultipleProperty)
         {
-            SyncSelectedOptionsToCascaderView();
+            ConfigureSelectedOptionsValueState();
+            ApplyDefaultSelectOptionPath();
+            NotifyFormValueChanged(NotifyGetFormValue());
         }
-
-        if (change.Property == IsMultipleProperty ||
-            change.Property == MaxCountProperty ||
-            change.Property == EffectiveSelectedOptionsProperty ||
-            change.Property == IsMultipleProperty)
+        else if (change.Property == MaxCountProperty)
         {
             ConfigureMaxSelectReached();
         }
-        
-        if (change.Property == SelectedOptionsProperty ||
-            change.Property == ShowCheckedStrategyProperty)
+        else if (change.Property == ShowCheckedStrategyProperty)
         {
             BuildEffectiveSelectedOptions();
         }
-
-        if (change.Property == SelectedOptionProperty)
-        {
-            if (SelectedOption != null)
-            {
-                _isDefaultSelectOptionPathApplied = false;
-            }
-            ConfigureSelectedOptionPath();
-        }
         else if (change.Property == DefaultSelectOptionPathProperty)
         {
-            _isDefaultSelectOptionPathApplied = false;
-            if (SelectedOption == null)
-            {
-                ApplyDefaultSelectOptionPath(true);
-            }
+            ApplyDefaultSelectOptionPath();
+        }
+        else if (change.Property == FilterValueProperty || change.Property == SelectedOptionPathProperty)
+        {
+            ConfigurePlaceholderVisible();
         }
     }
-    
+
     /// <summary>
-    /// Binds the template parts <c>PART_SingleFilterInput</c> and <c>PART_CascaderView</c>: releases the previous
-    /// drop-down view, hooks the events of the new one, gives it <see cref="Options" /> and the selection, and
-    /// refreshes the state derived from the selection. The base member is called first.
+    /// Calls the base member first, then resolves <c>PART_SingleFilterInput</c> and <c>PART_CascaderView</c>.
+    /// When the view changes, detaches the previous view and gives the new one the current options and selection.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
 
-        if (_cascaderView != null)
-        {
-            _cascaderView.SelectedOptionsChanged -= HandleCascaderViewItemsCheckedChanged;
-            _cascaderView.ItemDoubleClicked      -= HandleCascaderViewItemDoubleClicked;
-            _cascaderView.OptionSelected         -= HandleCascaderViewItemSelected;
-            _cascaderView.CloseRequested         -= HandleCascaderViewCloseRequested;
-            _cascaderView.OptionsSource          =  null;
-        }
-
         _singleFilterInput = e.NameScope.Find<SelectFilterTextBox>("PART_SingleFilterInput");
-        _cascaderView      = e.NameScope.Find<CascaderView>("PART_CascaderView");
-
-        if (_cascaderView != null)
+        var view = e.NameScope.Find<CascaderView>("PART_CascaderView");
+        if (!ReferenceEquals(_cascaderView, view))
         {
-            _cascaderView.SelectedOptionsChanged += HandleCascaderViewItemsCheckedChanged;
-            _cascaderView.ItemDoubleClicked      += HandleCascaderViewItemDoubleClicked;
-            _cascaderView.OptionSelected         += HandleCascaderViewItemSelected;
-            _cascaderView.CloseRequested         += HandleCascaderViewCloseRequested;
-            _cascaderView.OptionsSource          =  BuildOptionsList(Options);
-            SyncSelectedOptionsToCascaderView();
+            if (_cascaderView is { } previous)
+            {
+                previous.CheckSelectionCommitted -= HandleCascaderViewItemsCheckedChanged;
+                previous.ItemDoubleClicked -= HandleCascaderViewItemDoubleClicked;
+                previous.OptionSelected -= HandleCascaderViewItemSelected;
+                previous.CloseRequested -= HandleCascaderViewCloseRequested;
+                previous.OptionsSource = null;
+            }
+            _cascaderView = view;
+            if (view != null)
+            {
+                view.CheckSelectionCommitted += HandleCascaderViewItemsCheckedChanged;
+                view.ItemDoubleClicked += HandleCascaderViewItemDoubleClicked;
+                view.OptionSelected += HandleCascaderViewItemSelected;
+                view.CloseRequested += HandleCascaderViewCloseRequested;
+                ProjectOptions();
+                ProjectSelection();
+            }
         }
 
         ConfigurePlaceholderVisible();
@@ -763,7 +862,7 @@ public partial class Cascader : AbstractSelect
         {
             _singleFilterInput.Clear();
             _singleFilterInput.Width = double.NaN;
-            FilterValue              = null;
+            SetCurrentValue(FilterValueProperty, null);
             _cascaderView?.ResetInteractionState();
         }
         base.PopupClosed(sender, e);
@@ -783,58 +882,12 @@ public partial class Cascader : AbstractSelect
         }
     }
 
-    private void HandleCascaderViewItemsCheckedChanged(object? sender, CascaderOptionsSelectedChangedEventArgs e)
+    private void HandleCascaderViewItemsCheckedChanged(object? sender, EventArgs e)
     {
-        if (_cascaderView == null)
+        if (IsMultiple && _cascaderView != null)
         {
-            return;
+            SelectedOptions = _cascaderView.SelectedOptions?.ToList();
         }
-
-        var                       needSync        = false;
-        HashSet<ICascaderOption>? cascaderViewSet = null;
-        var                       selectedOptions = _cascaderView.SelectedOptions;
-        if (_checkedOptions == null || selectedOptions == null || _checkedOptions.Count != selectedOptions.Count)
-        {
-            needSync = true;
-        }
-        else
-        {
-            var currentSet = BuildOptionSet(_checkedOptions)!;
-            cascaderViewSet = BuildOptionSet(selectedOptions)!;
-            if (!currentSet.SetEquals(cascaderViewSet))
-            {
-                needSync = true;
-            }
-        }
-        
-        if (needSync)
-        {
-            try
-            {
-                _needSkipSyncSelectedOptions =   true;
-                cascaderViewSet              ??= BuildOptionSet(_cascaderView?.SelectedOptions);
-                if (cascaderViewSet != null)
-                {
-                    SelectedOptions = BuildOptionList(cascaderViewSet);
-                }
-           
-            }
-            finally
-            {
-                _needSkipSyncSelectedOptions = false;
-            }
-        }
-    }
-
-    private void HandleSelectedOptionChanged(AvaloniaPropertyChangedEventArgs args)
-    {
-        NotifyFormValueChanged(args.NewValue);
-    }
-
-    private void HandleSelectedOptionsChanged(AvaloniaPropertyChangedEventArgs args)
-    {
-        ConfigureSelectedOptionsCollectionChangedSource(args.GetNewValue<IList<ICascaderOption>?>());
-        NotifyFormValueChanged(args.NewValue);
     }
 
     private void ConfigureSelectedOptionsCollectionChangedSource(IList<ICascaderOption>? selectedOptions)
@@ -875,23 +928,27 @@ public partial class Cascader : AbstractSelect
             return;
         }
 
-        NotifyFormValueChanged(SelectedOptions);
-        ConfigureSelectedOptionsValueState();
+        if (IsMultiple)
+        {
+            ConfigureSelectedOptionsValueState();
+            if (ReferenceEquals(sender, SelectedOptions))
+            {
+                NotifyFormValueChanged(SelectedOptions);
+            }
+        }
     }
 
     private void ConfigureSelectedOptionsValueState()
     {
+        if (!_isDefaultSelectOptionPathApplied || IsMultiple || SelectedOption != null)
+        {
+            SelectedOptionPath = !IsMultiple && SelectedOption != null ? FormatPath(SelectedOption) : null;
+        }
         ConfigurePlaceholderVisible();
         ConfigureSelectionIsEmpty();
-        if (IsMultiple)
-        {
-            SetCurrentValue(SelectedCountProperty, SelectedOptions?.Count ?? 0);
-        }
-        else
-        {
-            SetCurrentValue(SelectedCountProperty, SelectedOption != null ? 1 : 0);
-        }
-        SyncSelectedOptionsToCascaderView();
+        SetCurrentValue(SelectedCountProperty, IsMultiple ? SelectedOptions?.Count ?? 0 : SelectedOption == null ? 0 : 1);
+        ObserveSelectionBranches();
+        ProjectSelection();
         BuildEffectiveSelectedOptions();
         ConfigureMaxSelectReached();
     }
@@ -1033,7 +1090,8 @@ public partial class Cascader : AbstractSelect
         {
             if (e.Source is AbstractTextInput textInput)
             {
-                FilterValue = textInput.Text?.Trim();
+                var query = textInput.Text?.Trim();
+                SetCurrentValue(FilterValueProperty, string.IsNullOrEmpty(query) ? null : query);
             }
             ConfigurePlaceholderVisible();
         }
@@ -1043,120 +1101,49 @@ public partial class Cascader : AbstractSelect
 
     private void ConfigureMaxSelectReached()
     {
-        if (IsMultiple)
-        {
-            IsMaxSelectReached = MaxCount <= SelectedOptions?.Count;
-        }
-        else
-        {
-            IsMaxSelectReached = false;
-        }
+        IsMaxSelectReached = IsMultiple && (SelectedOptions?.Count ?? 0) >= MaxCount;
     }
 
-    private void HandleIsCheckableChanged()
-    {
-        if (_cascaderView != null)
-        {
-            try
-            {
-                _needSkipSyncSelectedOptions  = true;
-                _cascaderView.SelectedOption  = null;
-                _cascaderView.SelectedOptions = null;
-            }
-            finally
-            {
-                _needSkipSyncSelectedOptions = false;
-            }
-        }
-    }
-    
     private void HandleTagCloseRequest(RoutedEventArgs e)
     {
         if (!IsMultiple)
         {
             return;
         }
-        if (e.Source is SelectTag tag && tag.Item is ICascaderOption viewOption)
+        if (e.Source is SelectTag { Item: ICascaderOption option })
         {
-            if (SelectedOptions != null)
-            {
-                var checkedOptions = new List<ICascaderOption>(SelectedOptions.Count);
-                foreach (var option in SelectedOptions)
-                {
-                    checkedOptions.Add(option);
-                }
-                RemoveOptionRecursive(checkedOptions, viewOption);
-                SelectedOptions = checkedOptions;
-            }
+            _cascaderView?.UnCheckedSubTree(option);
         }
         e.Handled = true;
     }
-    
-    private void RemoveOptionRecursive(List<ICascaderOption> options, ICascaderOption option)
+
+    private void ProjectSelection()
     {
-        foreach (var child in option.Children)
+        if (_cascaderView is not { } view)
         {
-            RemoveOptionRecursive(options, child);
+            return;
         }
-        options.Remove(option);
-    }
-    
-    private void SyncSelectedOptionsToCascaderView()
-    {
-        if (!_needSkipSyncSelectedOptions)
+        view.SelectedOption = IsMultiple ? null : SelectedOption;
+        var selected = IsMultiple ? SelectedOptions : null;
+        if (selected == null)
         {
-            if (_cascaderView != null)
-            {
-                if (SelectedOptions != null && IsMultiple)
-                {
-                    if (_cascaderView.SelectedOptions == null)
-                    {
-                        var checkedOptions = new List<ICascaderOption>(SelectedOptions.Count);
-                        checkedOptions.AddRange(SelectedOptions);
-                        _cascaderView.SelectedOptions = checkedOptions;
-                    }
-                    else
-                    {
-                        var cascaderViewSet = BuildOptionSet(_cascaderView.SelectedOptions)!;
-                        var currentSet      = BuildOptionSet(SelectedOptions)!;
-                        
-                        var currentSelectedOptions = new List<ICascaderOption>(_cascaderView.SelectedOptions.Count);
-                        currentSelectedOptions.AddRange(_cascaderView.SelectedOptions);
-                        
-                        foreach (var option in cascaderViewSet)
-                        {
-                            if (!currentSet.Contains(option))
-                            {
-                                currentSelectedOptions.Remove(option);
-                            }
-                        }
-        
-                        foreach (var option in currentSet)
-                        {
-                            if (!cascaderViewSet.Contains(option))
-                            {
-                                currentSelectedOptions.Add(option);
-                            }
-                        }
-                        _cascaderView.SelectedOptions = currentSelectedOptions;
-                    }
-                }
-                else
-                {
-                    _cascaderView.SelectedOption  = null;
-                    _cascaderView.SelectedOptions = null;
-                }
-            }
+            view.SelectedOptions = null;
+        }
+        else if (view.SelectedOptions == null ||
+                 !selected.SequenceEqual(view.SelectedOptions, ReferenceEqualityComparer.Instance))
+        {
+            // Keep a snapshot so edits to a bound collection still have a previous check state.
+            view.SelectedOptions = selected.ToList();
         }
     }
-    
+
     private void BuildEffectiveSelectedOptions()
     {
-        if (SelectedOptions != null)
+        if (IsMultiple && SelectedOptions != null)
         {
             if (SelectedOptions.Count == 0 || ShowCheckedStrategy == TreeSelectCheckedStrategy.All)
             {
-                EffectiveSelectedOptions = BuildOptionList(SelectedOptions);
+                EffectiveSelectedOptions = SelectedOptions.ToList();
             }
             else
             {
@@ -1164,8 +1151,8 @@ public partial class Cascader : AbstractSelect
                 var showCheckedStrategy = ShowCheckedStrategy;
                 if ((showCheckedStrategy & TreeSelectCheckedStrategy.ShowParent) == TreeSelectCheckedStrategy.ShowParent)
                 {
-                    var selectedSet          = BuildOptionSet(SelectedOptions)!;
-                    var fullySelectedParents = new HashSet<ICascaderOption>(SelectedOptions.Count);
+                    var selectedSet          = new HashSet<ICascaderOption>(SelectedOptions, ReferenceEqualityComparer.Instance);
+                    var fullySelectedParents = new HashSet<ICascaderOption>(SelectedOptions.Count, ReferenceEqualityComparer.Instance);
                     foreach (var node in SelectedOptions)
                     {
                         if (AreAllChildrenSelected(node.Children, selectedSet))
@@ -1200,65 +1187,6 @@ public partial class Cascader : AbstractSelect
         }
     }
 
-    private static List<ICascaderOption> BuildOptionsList(IEnumerable source)
-    {
-        var options = source switch
-        {
-            ICollection collection => new List<ICascaderOption>(collection.Count),
-            IReadOnlyCollection<ICascaderOption> collection => new List<ICascaderOption>(collection.Count),
-            _ => new List<ICascaderOption>()
-        };
-        foreach (var item in source)
-        {
-            options.Add((ICascaderOption)item!);
-        }
-        return options;
-    }
-
-    private static List<ICascaderOption> BuildOptionList(ICollection<ICascaderOption> source)
-    {
-        var options = new List<ICascaderOption>(source.Count);
-        foreach (var item in source)
-        {
-            options.Add(item);
-        }
-        return options;
-    }
-
-    private static HashSet<ICascaderOption>? BuildOptionSet(ICollection<ICascaderOption>? source)
-    {
-        if (source == null)
-        {
-            return null;
-        }
-
-        var options = new HashSet<ICascaderOption>(source.Count);
-        foreach (var item in source)
-        {
-            options.Add(item);
-        }
-        return options;
-    }
-
-    private static List<TreeNodePath>? BuildSelectedOptionIdentityPaths(ICollection<ICascaderOption>? options)
-    {
-        if (options == null)
-        {
-            return null;
-        }
-
-        var paths = new List<TreeNodePath>(options.Count);
-        foreach (var option in options)
-        {
-            var path = BuildOptionIdentityPath(option);
-            if (path != null)
-            {
-                paths.Add(path);
-            }
-        }
-        return paths;
-    }
-
     private static TreeNodePath? BuildOptionIdentityPath(ICascaderOption? option)
     {
         if (option == null)
@@ -1266,13 +1194,13 @@ public partial class Cascader : AbstractSelect
             return null;
         }
 
-        var depth    = CountOptionPathDepth(option);
+        var depth    = CascaderView.CountPathDepth(option);
         var segments = new string[depth];
         var current  = option;
         for (var i = segments.Length - 1; current != null; i--)
         {
             var segment = current.ItemKey?.ToString() ?? current.Value?.ToString();
-            if (string.IsNullOrEmpty(segment))
+            if (string.IsNullOrEmpty(segment) || segment.Contains('/'))
             {
                 return null;
             }
@@ -1284,45 +1212,13 @@ public partial class Cascader : AbstractSelect
         return new TreeNodePath(segments);
     }
 
-    private bool TryParseSelectPath(TreeNodePath path, out IList<ICascaderOption> pathNodes)
-    {
-        var segments     = path.Segments;
-        var isPathValid  = true;
-        var currentItems = BuildOptionsList(Options);
-        var options      = new List<ICascaderOption>(segments.Count);
-        for (var i = 0; i < segments.Count; i++)
-        {
-            var segment = segments[i];
-            var found   = false;
-            foreach (var currentItem in currentItems)
-            {
-                if (segment == currentItem.ItemKey || segment == currentItem.Value?.ToString())
-                {
-                    options.Add(currentItem);
-                    currentItems = BuildOptionsList(currentItem.Children);
-                    found        = true;
-                    break;
-                }
-            }
-
-            if (!found)
-            {
-                isPathValid = false;
-                break;
-            }
-        }
-
-        pathNodes = options;
-        return isPathValid;
-    }
-
     private static bool AreAllChildrenSelected(
         IEnumerable<ICascaderOption> children,
         ISet<ICascaderOption> selected)
     {
         foreach (var child in children)
         {
-            if (!selected.Contains(child))
+            if (child.IsEnabled && child.IsCheckBoxEnabled && !selected.Contains(child))
             {
                 return false;
             }
@@ -1344,74 +1240,32 @@ public partial class Cascader : AbstractSelect
         return false;
     }
 
-    private void ConfigureSelectedOptionPath()
+    private static string FormatPath(ICascaderOption option)
     {
-        if (!IsMultiple)
-        {
-            if (SelectedOption == null)
-            {
-                SelectedOptionPath = null;
-            }
-            else
-            {
-                var current = SelectedOption;
-                var parts   = new string[CountOptionPathDepth(current)];
-                for (var i = parts.Length - 1; current != null; i--)
-                {
-                    parts[i] = current.Header?.ToString() ?? string.Empty;
-                    current = current.ParentNode as ICascaderOption;
-                }
-
-                SelectedOptionPath = string.Join('/', parts);
-            }
-
-            if (_cascaderView != null)
-            {
-                _cascaderView.SelectedOption = SelectedOption;
-            }
-        }
-    }
-
-    private static int CountOptionPathDepth(ICascaderOption option)
-    {
-        var count   = 0;
+        var parts = new string[CascaderView.CountPathDepth(option)];
         var current = option;
-        while (current != null)
+        for (var i = parts.Length - 1; current != null; i--)
         {
-            count++;
+            parts[i] = current.Header?.ToString() ?? string.Empty;
             current = current.ParentNode as ICascaderOption;
         }
-
-        return count;
+        return string.Join('/', parts);
     }
 
-    private void ApplyDefaultSelectOptionPath(bool forceRefresh = false)
+    private void ApplyDefaultSelectOptionPath()
     {
-        if (IsMultiple || DefaultSelectOptionPath == null)
+        if (IsMultiple || SelectedOption != null)
         {
             return;
         }
-
-        if (!forceRefresh && (SelectedOption != null || SelectedOptionPath != null))
-        {
-            return;
-        }
-
-        if (TryParseSelectPath(DefaultSelectOptionPath, out var options) &&
-            options.Count > 0)
-        {
-            var parts = new string[options.Count];
-            for (var i = 0; i < options.Count; i++)
-            {
-                parts[i] = options[i].Header?.ToString() ?? string.Empty;
-            }
-            SetCurrentValue(SelectedOptionPathProperty, string.Join("/", parts));
-            _isDefaultSelectOptionPathApplied = true;
-        }
+        var option = DefaultSelectOptionPath == null ? null : CascaderView.FindOption(_options, DefaultSelectOptionPath);
+        _isDefaultSelectOptionPathApplied = option != null;
+        SelectedOptionPath = option == null ? null : FormatPath(option);
     }
 
     /// <summary>
-    /// Shows the <see cref="DefaultSelectOptionPath" /> while nothing is selected. The base member is called first.
+    /// Calls the base member first, then displays <see cref="DefaultSelectOptionPath" /> in single-selection
+    /// mode when <see cref="SelectedOption" /> is null.
     /// </summary>
     protected override void OnLoaded(RoutedEventArgs e)
     {

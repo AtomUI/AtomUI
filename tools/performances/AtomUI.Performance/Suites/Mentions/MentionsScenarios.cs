@@ -3,7 +3,8 @@ using AtomUI.Controls.Utils;
 using AtomUI.Desktop.Controls;
 using AtomUI.Desktop.Controls.DataLoad;
 using Avalonia.Controls;
-using Avalonia.Interactivity;
+using Avalonia.Input;
+using Avalonia.VisualTree;
 using Avalonia.Layout;
 
 namespace AtomUI.Performance;
@@ -46,12 +47,11 @@ internal static partial class Program
                 Filter        = ValueFilterFactory.BuildFilter(ValueFilterMode.Contains),
                 OptionsSource = CreateMentionOptions()
             }),
-            new PerfScenario("Mentions.PopupMaterialized", _ => MaterializeMentionsPopupAfterLoaded(new Mentions
+            new PerfScenario("Mentions.PopupMaterialized", _ => OpenMentionsAfterLoaded(new Mentions
             {
                 Width         = 300,
-                Value         = "@a",
                 OptionsSource = CreateMentionOptions()
-            })),
+            })) { CreateWindow = static () => new AtomUI.Desktop.Controls.Window() },
             new PerfScenario("Mentions.GalleryShape", _ => CreateMentionsGalleryShape())
         ];
     }
@@ -157,24 +157,15 @@ internal static partial class Program
         return panel;
     }
 
-    private static T MaterializeMentionsPopupAfterLoaded<T>(T mentions)
-        where T : Mentions
+    private static Mentions OpenMentionsAfterLoaded(Mentions mentions)
     {
-        void HandleLoaded(object? sender, RoutedEventArgs args)
+        mentions.Loaded += static (sender, _) =>
         {
-            mentions.Loaded -= HandleLoaded;
-            MaterializeMentionsPopupContentForTest(mentions);
-        }
-
-        mentions.Loaded += HandleLoaded;
+            var input = ((Mentions)sender!).GetVisualDescendants().OfType<TextArea>().Single();
+            input.Focus();
+            input.RaiseEvent(new TextInputEventArgs { RoutedEvent = InputElement.TextInputEvent, Text = "@a" });
+        };
         return mentions;
-    }
-
-    private static void MaterializeMentionsPopupContentForTest(Mentions mentions)
-    {
-        mentions.GetType()
-                .GetMethod("EnsurePopupContent", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
-                ?.Invoke(mentions, null);
     }
 
     private sealed class ImmediateMentionOptionsAsyncLoader : IMentionOptionsAsyncLoader

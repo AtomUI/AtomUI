@@ -20,7 +20,7 @@ public interface IMentionOptionsAsyncLoader
     /// <returns>
     /// A task that completes when the load finished. The control takes <see cref="MentionOptionsLoadResult.Data" />
     /// as its candidates only when the result reports success; a request that was superseded, canceled or timed
-    /// out leaves the candidates unchanged.
+    /// out cannot supply candidates for a later query.
     /// </returns>
     Task<MentionOptionsLoadResult> LoadAsync(string? context, CancellationToken token);
 }

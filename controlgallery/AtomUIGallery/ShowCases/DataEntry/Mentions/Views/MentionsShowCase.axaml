@@ -179,7 +179,9 @@
         Description="{gallery:MentionsShowCaseLangResource AsynchronousLoadingDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:MentionsViewModel">
-        <atom:Mentions HorizontalAlignment="Stretch" OptionsAsyncLoader="{Binding MentionOptionAsyncLoader}"/>
+        <atom:Mentions HorizontalAlignment="Stretch"
+                       AsyncLoadDebounce="0:0:0.2"
+                       OptionsAsyncLoader="{Binding MentionOptionAsyncLoader}" />
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>

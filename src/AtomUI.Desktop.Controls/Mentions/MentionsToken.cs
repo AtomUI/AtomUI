@@ -17,8 +17,7 @@ public sealed partial class MentionsToken : AbstractControlDesignToken
     public partial Thickness PopupContentPadding { get; set; }
     
     /// <summary>
-    /// The height of one candidate row in the suggestion popup.
-    /// No template reads this token; the themes take the minimum row height from <c>ControlHeight</c> instead.
+    /// Minimum row height used by both the candidate list and the popup height limit.
     /// </summary>
     public partial double OptionHeight { get; set; }
     

@@ -31,7 +31,7 @@
                                           ClearIcon="{TemplateBinding ClearIcon}"
                                           SizeType="{TemplateBinding SizeType}"
                                           Focusable="{TemplateBinding IsReadOnly, Converter={x:Static BoolConverters.Not}}"
-                                          FilterValue="{TemplateBinding FilterValue, Mode=TwoWay}"
+                                          Split="{TemplateBinding Split}"
                                           FormFeedback="{TemplateBinding FormFeedback}"/>
                     <atom:Popup Name="PART_Popup"
                                 IsPopupPinnedOpen="{TemplateBinding IsPopupPinnedOpen}"
@@ -59,6 +59,9 @@
                                     SelectionMode="Single"
                                     IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                     AutoScrollToSelectedItem="True"
+                                    EmptyIndicator="{TemplateBinding EmptyIndicator}"
+                                    EmptyIndicatorTemplate="{TemplateBinding EmptyIndicatorTemplate}"
+                                    IsShowEmptyIndicator="{TemplateBinding IsShowEmptyIndicator}"
                                     ItemTemplate="{TemplateBinding OptionTemplate}"
                                     IsVisible="{TemplateBinding IsLoading, Converter={x:Static BoolConverters.Not}}"/>
                             </Panel>
@@ -89,18 +92,23 @@
             <Setter Property="Margin" Value="{atom:MentionsTokenResource MarginLG}" />
         </Style>
         
+        <Setter Property="EmptyIndicatorPadding" Value="{atom:MentionsTokenResource Padding}" />
         <Setter Property="OptionTemplate">
             <DataTemplate x:DataType="atom:IMentionOption">
                 <TextBlock Text="{Binding Header}"
                            TextTrimming="CharacterEllipsis"/>
             </DataTemplate>
         </Setter>
+        <!-- Match the priority of the list theme's size-dependent padding. -->
+        <Style Selector="^ /template/ atom|CandidateList.semantic-popup-list">
+            <Setter Property="EmptyIndicatorPadding" Value="{TemplateBinding EmptyIndicatorPadding}" />
+        </Style>
         <Style Selector="^ /template/ atom|CandidateList">
             <Setter Property="ItemColor" Value="{atom:MentionsTokenResource OptionColor}" />
             <Setter Property="ItemColorTokenKey" Value="{x:Static atom:MentionsTokenKind.OptionColor}" />
             <Setter Property="ItemSelectedColor" Value="{atom:MentionsTokenResource OptionSelectedColor}" />
             <Setter Property="ItemSelectedColorTokenKey" Value="{x:Static atom:MentionsTokenKind.OptionSelectedColor}" />
-            <Setter Property="ItemMinHeight" Value="{atom:MentionsTokenResource ControlHeight}" />
+            <Setter Property="ItemMinHeight" Value="{atom:MentionsTokenResource OptionHeight}" />
         </Style>
     </ControlTheme>
 </ResourceDictionary>

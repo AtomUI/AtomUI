@@ -10,6 +10,12 @@
 
 ## 2026-12-14
 
+- 支持多字符前缀与分隔符。触发范围随光标位置更新。提交时复用已有分隔符，保留前后文和撤销记录。
+- **迁移**。手动填充不再先改数据源再调用无参方法。处理 `Populating` 时设 `e.Cancel = true`，在 UI 线程以同一参数调用 `mentions.PopulateComplete(e, results)`。旧请求和重复完成不再生效。
+- 加载器随查询词变化重新请求。远程结果仅用于当前查询，读取原始响应使用 `OptionsLoaded.Result.Data`，读取实际候选使用 `Populated.Options`。后者改为非空的 `IReadOnlyList<IMentionOption>`。`MentionOptionsLoadedEventArgs.Predicate` 改为只读属性。
+- 移除无事件引用的 `MentionOptionClickedEventArgs` 和内部打开请求使用的 `ShowMentionCandidateRequestEventArgs`。通过 `CandidateTriggered` 读取完整触发前缀。
+- 默认主题接入空态的内容、模板、开关与内边距。候选行最小高度和弹层限高统一读取 `OptionHeight`。`DisplayCandidateCount` 必须为正数。只读、禁用或隐藏的控件不会打开候选列表。
+
 - Mentions 的候选弹层开关统一采用 `Is` 前缀。`ShouldUseOverlayPopup` → `IsOverlayPopupEnabled`。
 
 - 首次填充时才建立候选缓存。首个启用项成为初始活动候选，Enter 只提交有效目标。卸载时释放候选缓存并停止防抖计时。

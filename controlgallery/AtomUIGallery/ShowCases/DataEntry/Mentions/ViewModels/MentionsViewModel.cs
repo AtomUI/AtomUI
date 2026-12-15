@@ -96,99 +96,18 @@ public class MentionsViewModel : ReactiveObject, IRoutableViewModel
 
 }
 
-public class MentionOptionsAsyncLoader : IMentionOptionsAsyncLoader
+internal sealed class MentionOptionsAsyncLoader : IMentionOptionsAsyncLoader
 {
+    private static readonly string[] Names = ["Alex", "Alice", "Alison", "Jordan", "Morgan", "Riley", "Taylor"];
+
     public async Task<MentionOptionsLoadResult> LoadAsync(string? context, CancellationToken token)
     {
         await Task.Delay(TimeSpan.FromMilliseconds(600), token);
-        List<IMentionOption>? options = null;
-        if (!token.IsCancellationRequested)
+        return new MentionOptionsLoadResult
         {
-            var count = Random.Shared.Next(3, 8);
-            var names = RandomUsernameGenerator.GenerateBatch(count);
-            options = new List<IMentionOption>();
-            foreach (var name in names)
-            {
-                options.Add(new MentionOption()
-                {
-                    Header = name,
-                    Value  = name,
-                });
-            }
-        }
-
-        return new MentionOptionsLoadResult()
-        {
-            StatusCode = RpcStatusCode.Success,
-            Data       = options
+            Data = Names.Where(name => name.Contains(context ?? string.Empty, StringComparison.OrdinalIgnoreCase))
+                        .Select(name => new MentionOption { Header = name, Value = name })
+                        .ToArray()
         };
-    }
-}
-
-public class RandomUsernameGenerator
-{
-    private static readonly List<string> FirstNames =
-    [
-        "Alex", "Jordan", "Casey", "Riley", "Taylor", "Morgan", "Cameron",
-        "Skye", "Dakota", "Phoenix", "Rowan", "Peyton", "Quinn", "Blake"
-    ];
-
-    private static readonly List<string> LastNames =
-    [
-        "Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller",
-        "Davis", "Rodriguez", "Martinez", "Lee", "Walker", "Hall", "Allen"
-    ];
-
-    private static readonly List<string> Adjectives =
-    [
-        "Swift", "Clever", "Brave", "Silent", "Lucky", "Fierce", "Gentle",
-        "Witty", "Noble", "Calm", "Radiant", "Vivid", "Solar", "Lunar"
-    ];
-
-    private static readonly List<string> Nouns =
-    [
-        "Wolf", "Eagle", "Fox", "Lion", "Tiger", "Bear", "Hawk", "Falcon",
-        "Storm", "River", "Stone", "Mountain", "Shadow", "Flame"
-    ];
-
-    private static readonly Random _random = new();
-
-    public enum GenerationStyle
-    {
-        Simple,
-        WithNumber,
-        Creative,
-        FullName,
-        DotSeparated
-    }
-
-    public static string Generate(GenerationStyle style = GenerationStyle.WithNumber)
-    {
-        string firstName = FirstNames[_random.Next(FirstNames.Count)];
-        string lastName = LastNames[_random.Next(LastNames.Count)];
-        string adjective = Adjectives[_random.Next(Adjectives.Count)];
-        string noun = Nouns[_random.Next(Nouns.Count)];
-        int randomNumber = _random.Next(10, 9999);
-
-        return style switch
-        {
-            GenerationStyle.Simple       => $"{firstName}{lastName}",
-            GenerationStyle.WithNumber   => $"{firstName}{lastName}{randomNumber}",
-            GenerationStyle.Creative     => $"{adjective}{noun}{randomNumber}",
-            GenerationStyle.FullName     => $"{firstName}.{lastName}{randomNumber}",
-            GenerationStyle.DotSeparated => $"{firstName}.{lastName}",
-            _                            => $"{firstName}{lastName}{randomNumber}"
-        };
-    }
-
-    public static List<string> GenerateBatch(int count, GenerationStyle style = GenerationStyle.WithNumber)
-    {
-        var usernames = new HashSet<string>();
-        while (usernames.Count < count)
-        {
-            usernames.Add(Generate(style));
-        }
-
-        return usernames.ToList();
     }
 }

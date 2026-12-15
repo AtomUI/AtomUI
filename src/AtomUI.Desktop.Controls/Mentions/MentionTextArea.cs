@@ -7,27 +7,31 @@ using Avalonia.Input;
 
 namespace AtomUI.Desktop.Controls;
 
-internal class MentionTextArea : TextArea
+internal readonly record struct MentionTrigger(int Index, string Prefix, string Predicate);
+
+internal sealed class MentionTextArea : TextArea
 {
+    #region 公共属性定义
+
     public static readonly StyledProperty<IList<string>?> TriggerPrefixProperty =
-        AvaloniaProperty.Register<MentionTextArea, IList<string>?>(nameof(TriggerPrefix));
-    
-    public static readonly StyledProperty<string?> FilterValueProperty =
-        AvaloniaProperty.Register<MentionTextArea, string?>(nameof(FilterValue));
-           
+        Mentions.TriggerPrefixProperty.AddOwner<MentionTextArea>();
+
+    public static readonly StyledProperty<string?> SplitProperty =
+        Mentions.SplitProperty.AddOwner<MentionTextArea>();
+
     public static readonly StyledProperty<bool> IsDropDownOpenProperty =
-        AbstractAutoComplete.IsDropDownOpenProperty.AddOwner<MentionTextArea>();
+        Mentions.IsDropDownOpenProperty.AddOwner<MentionTextArea>();
 
     public IList<string>? TriggerPrefix
     {
         get => GetValue(TriggerPrefixProperty);
         set => SetValue(TriggerPrefixProperty, value);
     }
-    
-    public string? FilterValue
+
+    public string? Split
     {
-        get => GetValue(FilterValueProperty);
-        set => SetValue(FilterValueProperty, value);
+        get => GetValue(SplitProperty);
+        set => SetValue(SplitProperty, value);
     }
 
     public bool IsDropDownOpen
@@ -35,55 +39,65 @@ internal class MentionTextArea : TextArea
         get => GetValue(IsDropDownOpenProperty);
         set => SetValue(IsDropDownOpenProperty, value);
     }
-    
-    #region 公共事件定义
-
-    public event EventHandler<ShowMentionCandidateRequestEventArgs>? CandidateOpenRequest;
-    public event EventHandler<EventArgs>? CandidateCloseRequest;
 
     #endregion
 
-    #region 内部属性定义
+    #region 内部协作 API
 
-    internal static readonly DirectProperty<MentionTextArea, bool> TriggerStateProperty =
-        AvaloniaProperty.RegisterDirect<MentionTextArea, bool>(
-            nameof(TriggerState),
-            o => o.TriggerState,
-            (o, v) => o.TriggerState = v);
-    
-    private bool _triggerState;
-    
-    internal bool TriggerState
+    internal Mentions? Owner { get; set; }
+    internal MentionTrigger? Trigger { get; private set; }
+
+    internal Rect? GetTriggerBounds(Control relativeTo)
     {
-        get => _triggerState;
-        set => SetAndRaise(TriggerStateProperty, ref _triggerState, value);
+        if (Trigger is not { } trigger || _textPresenter is not { } presenter ||
+            presenter.Text is not { } text || trigger.Index >= text.Length)
+        {
+            return null;
+        }
+
+        var bounds = presenter.TextLayout.HitTestTextPosition(trigger.Index);
+        return presenter.TranslatePoint(bounds.Position, relativeTo) is { } point
+            ? new Rect(point, bounds.Size)
+            : null;
+    }
+
+    internal void InsertMentionOption(string value)
+    {
+        if (IsReadOnly || !IsEffectivelyEnabled || Trigger is not { } trigger || Text is not { } text)
+        {
+            return;
+        }
+
+        var separator = string.IsNullOrEmpty(Split) ? " " : Split;
+        var before = text.AsSpan(0, trigger.Index);
+        var end = CaretIndex;
+        var after = text.AsSpan(end);
+        var left = before.IsEmpty || char.IsWhiteSpace(before[^1]) || before.EndsWith(separator, StringComparison.Ordinal)
+            ? string.Empty : separator;
+        var right = separator;
+        if (after.StartsWith(separator, StringComparison.Ordinal))
+        {
+            // Include the existing separator so the caret lands beyond it in one undoable edit.
+            end += separator.Length;
+        }
+        else if (!after.IsEmpty && char.IsWhiteSpace(after[0]))
+        {
+            right = string.Empty;
+        }
+
+        this.SnapshotUndoRedo();
+        SetCurrentValue(SelectionStartProperty, trigger.Index);
+        SetCurrentValue(SelectionEndProperty, end);
+        this.HandleTextInput(string.Concat(left, trigger.Prefix, value, right));
     }
 
     #endregion
 
-
     private TextPresenter? _textPresenter;
-    internal Mentions? Owner;
-    private Rect? _currentTriggerBounds;
-    private string? _currentTriggerText;
-    private string? _currentPredicate;
 
-    private readonly record struct MentionTriggerState(
-        int TriggerIndex,
-        string TriggerText,
-        string Predicate,
-        Rect TriggerBounds);
-    
     static MentionTextArea()
     {
         LinesProperty.OverrideDefaultValue<MentionTextArea>(1);
-        CaretIndexProperty.Changed.AddClassHandler<MentionTextArea>((textArea, args) => textArea.HandleCaretIndexChanged());
-    }
-
-    protected override void OnTextInput(TextInputEventArgs e)
-    {
-        base.OnTextInput(e);
-        CheckTriggerState();
     }
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -95,124 +109,23 @@ internal class MentionTextArea : TextArea
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == TextProperty ||
-            change.Property == CaretIndexProperty)
+        if (change.Property == CaretIndexProperty || change.Property == TriggerPrefixProperty ||
+            change.Property == SplitProperty || change.Property == IsReadOnlyProperty)
         {
-            CheckTriggerState();
+            UpdateTrigger();
         }
-    }
-
-    private void CheckTriggerState()
-    {
-        if (TryGetCurrentTriggerState(out var triggerState))
+        else if (change.Property == TextProperty && CaretIndex > 0)
         {
-            _currentTriggerBounds = triggerState.TriggerBounds;
-            _currentPredicate     = triggerState.Predicate;
-            _currentTriggerText   = triggerState.TriggerText;
-            TriggerState          = true;
-        }
-        else
-        {
-            TriggerState = false;
-        }
-        
-        if (TriggerState)
-        {
-            if (!IsDropDownOpen)
+            // An insertion first changes Text at the old caret. Only a change before it can
+            // affect this query before the editor publishes the new caret position.
+            var old = change.GetOldValue<string?>().AsSpan();
+            var current = Text.AsSpan();
+            if (CaretIndex > old.Length || CaretIndex > current.Length ||
+                !old[..CaretIndex].SequenceEqual(current[..CaretIndex]))
             {
-                if (_currentTriggerBounds != null && _currentPredicate != null && _currentTriggerText != null)
-                {
-                    CandidateOpenRequest?.Invoke(this, new ShowMentionCandidateRequestEventArgs(_currentTriggerBounds.Value, _currentPredicate, _currentTriggerText));
-                }
+                UpdateTrigger();
             }
         }
-        else
-        {
-            if (IsDropDownOpen)
-            {
-                CandidateCloseRequest?.Invoke(this, EventArgs.Empty);
-            }
-            _currentPredicate     = null;
-            _currentTriggerBounds = null;
-            _currentTriggerText   = null;
-        }
-    }
-
-    private void HandleCaretIndexChanged()
-    {
-        if (TryGetCurrentTriggerState(out var triggerState))
-        {
-            SetCurrentValue(FilterValueProperty, triggerState.Predicate);
-        }
-        else
-        {
-            SetCurrentValue(FilterValueProperty, null);
-        }
-    }
-    
-    internal Rect GetTriggerBounds(Rect triggerBounds, Control? relativeControl = null)
-    {
-        if (relativeControl != null && _textPresenter != null)
-        {
-            var offset = _textPresenter.TranslatePoint(triggerBounds.Position, relativeControl) ?? triggerBounds.Position;
-            return new Rect(offset, triggerBounds.Size);
-        }
-        return triggerBounds;
-    }
-
-    private bool TryGetTriggerPrefix(char ch, out string triggerText)
-    {
-        var triggerPrefix = TriggerPrefix;
-        if (triggerPrefix != null)
-        {
-            for (var i = 0; i < triggerPrefix.Count; i++)
-            {
-                var prefix = triggerPrefix[i];
-                if (prefix?.Length == 1 && prefix[0] == ch)
-                {
-                    triggerText = prefix;
-                    return true;
-                }
-            }
-        }
-
-        triggerText = string.Empty;
-        return false;
-    }
-
-    private bool TryGetCurrentTriggerState(out MentionTriggerState state)
-    {
-        state = default;
-        var text = Text;
-        if (string.IsNullOrEmpty(text) || CaretIndex < 1 || CaretIndex > text.Length)
-        {
-            return false;
-        }
-
-        var index = CaretIndex;
-        while (index > 0)
-        {
-            var ch = text[index - 1];
-            if (char.IsControl(ch) || char.IsWhiteSpace(ch))
-            {
-                break;
-            }
-            if (TryGetTriggerPrefix(ch, out var triggerText))
-            {
-                var triggerIndex  = index - 1;
-                var presenter = _textPresenter ??
-                    throw new InvalidOperationException("PART_TextPresenter is not available for mention geometry.");
-                var textLayout    = presenter.TextLayout;
-                var triggerBounds = textLayout.HitTestTextPosition(triggerIndex);
-                var predicate     = text.Substring(index, CaretIndex - index);
-                state = new MentionTriggerState(triggerIndex, triggerText, predicate, triggerBounds);
-                return true;
-            }
-
-            index--;
-        }
-
-        return false;
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
@@ -227,76 +140,62 @@ internal class MentionTextArea : TextArea
         Owner?.NotifyTextAreaPointerReleased(e);
     }
 
-    internal void InsertMentionOption(string value, string? split)
+    protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (!TryGetCurrentTriggerState(out var triggerState))
+        if (IsDropDownOpen && e.Key is Key.Up or Key.Down or Key.Return)
         {
             return;
         }
-
-        this.SnapshotUndoRedo();
-        var  triggerIndex = triggerState.TriggerIndex;
-        var  foundSplit   = false;
-        var  foundSpace   = false;
-        var  text         = Text ?? string.Empty;
-        char triggerCh    = text[triggerIndex];
-        if (triggerIndex > 0)
-        {
-            var previousCh = text[triggerIndex - 1];
-            if (split is { Length: 1 } && previousCh == split[0])
-            {
-                foundSplit = true;
-            }
-            else if (previousCh == ' ')
-            {
-                foundSpace = true;
-            }
-        }
-
-        SetCurrentValue(SelectionStartProperty, triggerIndex);
-        SetCurrentValue(SelectionEndProperty, CaretIndex);
-        
-        if (!string.IsNullOrWhiteSpace(split))
-        {
-            if (foundSplit)
-            {
-                value = triggerCh + value + split;
-            }
-            else
-            {
-                value = split + triggerCh + value + split;
-            }
-        }
-        else
-        {
-            if (foundSpace)
-            {
-                value = triggerCh + value + " ";
-            }
-            else
-            {
-                if (triggerIndex > 0)
-                {
-                    value = " " + triggerCh + value + " ";
-                }
-                else
-                {
-                    value = triggerCh + value + " ";
-                }
-            }
-        }
-        this.HandleTextInput(value);
-    }
-    
-    protected override void OnKeyDown(KeyEventArgs e)
-    {
-        if (e.Key == Key.Up || e.Key == Key.Down || e.Key == Key.Return)
-        {
-            if (IsDropDownOpen)
-            {
-                return;
-            }
-        }
         base.OnKeyDown(e);
+    }
+
+    private void UpdateTrigger()
+    {
+        var previous = Trigger;
+        Trigger = FindTrigger();
+        if (previous != Trigger && (IsFocused || IsDropDownOpen))
+        {
+            Owner?.NotifyTriggerChanged(previous);
+        }
+    }
+
+    private MentionTrigger? FindTrigger()
+    {
+        var caret = CaretIndex;
+        if (caret < 1 || Text is not { } text || caret > text.Length || IsReadOnly ||
+            TriggerPrefix is not { Count: > 0 } prefixes)
+        {
+            return null;
+        }
+
+        var split = Split;
+        for (var end = caret; end > 0; end--)
+        {
+            if (char.IsWhiteSpace(text[end - 1]) || char.IsControl(text[end - 1]))
+            {
+                break;
+            }
+
+            var span = text.AsSpan(0, end);
+            string? match = null;
+            for (var i = 0; i < prefixes.Count; i++)
+            {
+                var prefix = prefixes[i];
+                if (!string.IsNullOrEmpty(prefix) && prefix.Length > (match?.Length ?? 0) &&
+                    prefix[^1] == text[end - 1] && span.EndsWith(prefix, StringComparison.Ordinal))
+                {
+                    match = prefix;
+                }
+            }
+            if (match != null)
+            {
+                return new MentionTrigger(end - match.Length, match, text[end..caret]);
+            }
+            if (!string.IsNullOrEmpty(split) && span.EndsWith(split, StringComparison.Ordinal))
+            {
+                break;
+            }
+        }
+        return null;
     }
 }

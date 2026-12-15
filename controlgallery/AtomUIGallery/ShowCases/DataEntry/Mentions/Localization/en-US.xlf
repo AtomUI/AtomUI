@@ -3,7 +3,7 @@
   <file id="AtomUIGallery.Localization.MentionsShowCaseLangResourceKind">
     <unit id="AsynchronousLoadingDescription">
       <segment>
-        <source>async.</source>
+        <source>Type @al to search for people. Try @zz to see the empty state.</source>
       </segment>
     </unit>
     <unit id="AsynchronousLoadingTitle">
@@ -43,7 +43,7 @@
     </unit>
     <unit id="CustomizeTriggerTokenDescription">
       <segment>
-        <source>Customize Trigger Token by prefix props. Default to @, array also supported.</source>
+        <source>Use @ for people, # for versions and :: for teams.</source>
       </segment>
     </unit>
     <unit id="CustomizeTriggerTokenTitle">
@@ -88,7 +88,7 @@
     </unit>
     <unit id="P2PlaceholderTextInputToMentionPeopleToMentionTag">
       <segment>
-        <source>input @ to mention people, # to mention tag</source>
+        <source>Try @, # or ::</source>
       </segment>
     </unit>
     <unit id="P2PlaceholderTextLarge">

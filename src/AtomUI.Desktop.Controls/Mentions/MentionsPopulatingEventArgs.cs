@@ -6,8 +6,8 @@ namespace AtomUI.Desktop.Controls;
 /// Data for the <see cref="Mentions.Populating" /> event, which the control raises before it filters its
 /// candidates for the current text; it is not raised while <see cref="Mentions.OptionsAsyncLoader" /> is set.
 /// Setting <see cref="CancelEventArgs.Cancel" /> to <see langword="true" /> keeps the control from filtering
-/// and from raising <see cref="Mentions.Populated" />. After cancelling, the handler changes the candidates
-/// itself and calls <see cref="Mentions.PopulateComplete" /> to show them.
+/// and from raising <see cref="Mentions.Populated" />. Pass these arguments and the candidates to
+/// <see cref="Mentions.PopulateComplete" /> to finish the query.
 /// </summary>
 public class MentionsPopulatingEventArgs : CancelEventArgs
 {

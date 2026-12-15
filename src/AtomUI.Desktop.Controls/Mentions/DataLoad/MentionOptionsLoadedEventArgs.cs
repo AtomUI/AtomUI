@@ -10,7 +10,7 @@ public class MentionOptionsLoadedEventArgs : EventArgs
     /// <summary>
     /// The text the candidates were loaded for; <see langword="null" /> when there was no such text.
     /// </summary>
-    public string? Predicate;
+    public string? Predicate { get; }
     /// <summary>
     /// The outcome of the load, which carries the candidates on success.
     /// </summary>

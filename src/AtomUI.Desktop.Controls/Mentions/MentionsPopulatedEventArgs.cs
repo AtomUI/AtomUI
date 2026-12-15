@@ -7,10 +7,9 @@ namespace AtomUI.Desktop.Controls;
 public class MentionsPopulatedEventArgs
 {
     /// <summary>
-    /// The candidates that passed the filter for the current text; the popup lists this same instance. It is
-    /// <see langword="null" /> when the control has no option source.
+    /// The candidates for this query. The list is empty when there are no matches.
     /// </summary>
-    public IList<IMentionOption>? Options { get; init; }
+    public IReadOnlyList<IMentionOption> Options { get; }
     
     /// <summary>
     /// Creates the arguments for a populated candidate list.
@@ -18,7 +17,7 @@ public class MentionsPopulatedEventArgs
     /// <param name="options">
     /// The filtered candidates; stored as <see cref="Options" />.
     /// </param>
-    public MentionsPopulatedEventArgs(IList<IMentionOption>? options)
+    public MentionsPopulatedEventArgs(IReadOnlyList<IMentionOption> options)
     {
         Options = options;
     }

@@ -19,7 +19,7 @@ public partial class MentionsShowCase : GalleryReactiveUserControl<MentionsViewM
                 InitBasicMentionOptions(viewModel);
                 InitSemanticPreviewOptions(viewModel);
                 InitStyleClassOptions(viewModel);
-                viewModel.MentionTriggers          = ["@", "#"];
+                viewModel.MentionTriggers          = ["@", "#", "::"];
                 viewModel.MentionOptionAsyncLoader = new MentionOptionsAsyncLoader();
 
                 Disposable.Create(() =>
@@ -77,50 +77,15 @@ public partial class MentionsShowCase : GalleryReactiveUserControl<MentionsViewM
 
     private void HandleCandidateTriggered(object? sender, MentionCandidateTriggeredEventArgs e)
     {
-        if (sender is AtomUIMentions mentions)
+        if (sender is AtomUIMentions mentions && DataContext is MentionsViewModel viewModel)
         {
-            if (e.TriggerChar == "@")
+            mentions.OptionsSource = e.TriggerChar switch
             {
-                mentions.OptionsSource =
-                [
-                    new MentionOption()
-                    {
-                        Header = "afc163",
-                        Value  = "afc163"
-                    },
-                    new MentionOption()
-                    {
-                        Header = "zombieJ",
-                        Value  = "zombieJ"
-                    },
-                    new MentionOption()
-                    {
-                        Header = "yesmeck",
-                        Value  = "yesmeck"
-                    }
-                ];
-            }
-            else if (e.TriggerChar == "#")
-            {
-                mentions.OptionsSource =
-                [
-                    new MentionOption()
-                    {
-                        Header = "1.0",
-                        Value  = "1.0"
-                    },
-                    new MentionOption()
-                    {
-                        Header = "2.0",
-                        Value  = "2.0"
-                    },
-                    new MentionOption()
-                    {
-                        Header = "3.0",
-                        Value  = "3.0"
-                    }
-                ];
-            }
+                "#" => [new MentionOption { Header = "1.0" }, new MentionOption { Header = "2.0" },
+                        new MentionOption { Header = "3.0" }],
+                "::" => [new MentionOption { Header = "design" }, new MentionOption { Header = "engineering" }],
+                _ => viewModel.BasicMentionOptions
+            };
         }
     }
 }

@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.MentionsShowCaseLangResourceKind">
     <unit id="AsynchronousLoadingDescription">
       <segment>
-        <source>async.</source>
-        <target state="translated">異步加載。</target>
+        <source>Type @al to search for people. Try @zz to see the empty state.</source>
+        <target state="translated">輸入 @al 搜尋成員，輸入 @zz 查看空狀態。</target>
       </segment>
     </unit>
     <unit id="AsynchronousLoadingTitle">
@@ -51,8 +51,8 @@
     </unit>
     <unit id="CustomizeTriggerTokenDescription">
       <segment>
-        <source>Customize Trigger Token by prefix props. Default to @, array also supported.</source>
-        <target state="translated">通過 prefix 屬性自定義觸發標記，默認為 @，也支持數組。</target>
+        <source>Use @ for people, # for versions and :: for teams.</source>
+        <target state="translated">用 @ 提及成員、# 選擇版本、:: 選擇團隊。</target>
       </segment>
     </unit>
     <unit id="CustomizeTriggerTokenTitle">
@@ -105,8 +105,8 @@
     </unit>
     <unit id="P2PlaceholderTextInputToMentionPeopleToMentionTag">
       <segment>
-        <source>input @ to mention people, # to mention tag</source>
-        <target state="translated">輸入 @ 提及成員，輸入 # 提及標籤</target>
+        <source>Try @, # or ::</source>
+        <target state="translated">輸入 @、# 或 ::</target>
       </segment>
     </unit>
     <unit id="P2PlaceholderTextLarge">

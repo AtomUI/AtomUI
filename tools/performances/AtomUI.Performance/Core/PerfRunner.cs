@@ -63,13 +63,11 @@ internal static partial class Program
                 panel.Children.Add(control);
             }
 
-            var window = new Avalonia.Controls.Window
-            {
-                Width       = MeasureSize.Width,
-                Height      = 900,
-                Content     = panel,
-                ShowInTaskbar = false
-            };
+            var window = scenario.CreateWindow();
+            window.Width         = MeasureSize.Width;
+            window.Height        = 900;
+            window.Content       = panel;
+            window.ShowInTaskbar = false;
 
             window.Show();
             PumpFrame(panel);

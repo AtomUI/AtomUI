@@ -27,7 +27,7 @@ Mentions 的设计语言来自文本区域、触发符和候选弹层的组合�
 | 维度 | 含义 | 典型表达 |
 | --- | --- | --- |
 | 文本语义 | 用户编辑包含 mention 标记的普通文本。 | `Value`、`DefaultValue`、`PlaceholderText`。 |
-| 触发语义 | 输入触发符后进入候选选择上下文。 | `TriggerPrefix`、`CandidateTriggered`、`FilterValue`。 |
+| 触发语义 | 输入触发符后进入候选选择上下文。 | `TriggerPrefix`、`CandidateTriggered`、查询词。 |
 | 候选数据 | 候选项可来自本地集合或异步 loader。 | `OptionsSource`、`OptionsAsyncLoader`、`Populating`、`Populated`。 |
 | 输入表面 | 输入框边框、背景和反馈状态。 | `StyleVariant`、`Status`、`SizeType`。 |
 | 弹层位置 | 候选弹层相对触发位置向上或向下展开。 | `Placement=Top/Bottom`。 |
@@ -57,14 +57,14 @@ Mentions 的公共 API 由文本值、触发符、候选数据、过滤、弹层
 
 | API | 类型 | 语义 |
 | --- | --- | --- |
-| `TriggerPrefix` | `IList<string>?` | mention 触发前缀。当前触发识别只支持长度为 1 的字符串。默认值为 `["@"]`。 |
-| `Split` | `string?` | 插入候选项时使用的分隔符。为空时默认用空格包裹 mention 文本。 |
+| `TriggerPrefix` | `IList<string>?` | mention 触发前缀。可同时设置单字符和多字符前缀。默认值为 `["@"]`。 |
+| `Split` | `string?` | 插入候选项时使用的分隔字符串。空字符串或 null 使用一个空格。 |
 | `OptionsSource` | `IEnumerable<IMentionOption>?` | 本地候选项集合。集合变更会同步到内部缓存和候选视图。 |
 | `OptionsAsyncLoader` | `IMentionOptionsAsyncLoader?` | 异步候选加载器。存在时，触发候选弹层会优先使用异步加载。 |
 | `OptionTemplate` | `IDataTemplate?` | 候选项显示模板。默认模板显示 `IMentionOption.Header`。 |
 | `Filter` | `IValueFilter?` | 候选过滤器。为空时使用 contains 过滤。 |
 | `FilterValueSelector` | `DefaultFilterValueSelector?` | 从候选项提取过滤文本的 selector。 |
-| `DisplayCandidateCount` | `int` | 弹层可显示的候选项数量，用于计算最大高度。默认 `10`。 |
+| `DisplayCandidateCount` | `int` | 弹层可显示的候选项数量，必须大于零，用于计算最大高度。默认 `10`。 |
 
 弹层与异步 API：
 
@@ -74,7 +74,7 @@ Mentions 的公共 API 由文本值、触发符、候选数据、过滤、弹层
 | `IsDropDownOpen` | `bool` | 候选弹层打开状态。 |
 | `IsOverlayPopupEnabled` | `bool` | 是否使用 overlay popup 宿主，默认 `true`。 |
 | `AsyncLoadDebounce` | `TimeSpan` | 异步加载前的防抖时间，默认 `TimeSpan.Zero`，值必须非负。 |
-| `AsyncLoadTimeout` | `TimeSpan` | 异步加载超时时间，默认 `10` 秒。 |
+| `AsyncLoadTimeout` | `TimeSpan` | 异步加载超时时间，默认 10 秒。零或 `Timeout.InfiniteTimeSpan` 关闭超时。 |
 | `IsLoading` | `bool` | 异步或事件填充过程中的内部 loading 状态，只读公开。 |
 
 输入表面 API：
@@ -86,7 +86,7 @@ Mentions 的公共 API 由文本值、触发符、候选数据、过滤、弹层
 | `Status` | `InputControlStatus` | 显式输入反馈状态；最终视觉由 `InputControlFrame.EffectiveStatus` 计算，native validation error 以 `DataValidationErrors` 为唯一真源。 |
 | `ContentLeftAddOn` / `ContentRightAddOn` | `object?` | 内部左右附加内容，传递给内部 `MentionTextArea`。 |
 | `ContentLeftAddOnTemplate` / `ContentRightAddOnTemplate` | `IDataTemplate?` | 内部左右附加内容模板。 |
-| `IsMotionEnabled` | `bool` | 内部输入壳体、候选列表和 popup 动效开关。 |
+| `IsMotionEnabled` | `bool` | 内部输入和候选列表的动效开关。默认弹层不播放开关动效。 |
 
 候选项契约：
 
@@ -101,8 +101,8 @@ Mentions 的公共 API 由文本值、触发符、候选数据、过滤、弹层
 
 | 事件 | 语义 |
 | --- | --- |
-| `CandidateTriggered` | 触发符被识别时触发，事件参数包含触发字符。 |
-| `Populating` | 候选弹层准备填充前触发，可取消默认填充并由业务手动更新候选集合。 |
+| `CandidateTriggered` | 新前缀或触发位置激活时触发，`TriggerChar` 返回完整前缀。 |
+| `Populating` | 候选弹层准备填充前触发，可取消默认填充并调用 `PopulateComplete(request, options)` 提交这次请求的数据。 |
 | `Populated` | 候选视图刷新后触发，事件参数包含只读候选视图。 |
 | `OptionsLoaded` | 异步 loader 完成后触发，包含加载结果或错误状态。 |
 | `DropDownOpening` / `DropDownClosing` | 弹层打开/关闭前触发，可取消。 |
@@ -118,63 +118,25 @@ Mentions 的公共 API 由文本值、触发符、候选数据、过滤、弹层
 | `PopupFrame` | `Border` | 候选弹层背景、圆角、宽度、高度和 padding。 |
 | `LoadingIndicator` | `Spin` | 异步候选加载状态展示。 |
 
-`EmptyIndicator`、`EmptyIndicatorTemplate`、`IsShowEmptyIndicator` 和 `EmptyIndicatorPadding` 是当前 public surface 的一部分；默认 `MentionsTheme` 尚未把这些属性绑定到候选弹层视觉结构中，维护时不能把它们描述为已经稳定生效的默认视觉契约。
+零匹配时，`IsShowEmptyIndicator`（默认开启）控制空态可见性。`EmptyIndicator` 和 `EmptyIndicatorTemplate` 定制内容，均为空时显示默认空态。`EmptyIndicatorPadding` 默认取主题的 `Padding`。加载期间只显示加载指示器。
 
 ## 4. 行为与状态模型
 
-Mentions 的核心状态流：
+输入框从光标向前找最近的前缀末端。同一处结束的多个前缀取最长项，例如 `@` 和 `@@` 同时存在时，`@@al` 使用 `@@`。空白、控制字符或配置的分隔符结束查询。在前缀后直接输入时，查询词由空字符串逐步变为已输入的内容。手动展开但没有前缀时查询词为 null。
 
-```text
-Value / DefaultValue
-      ↓
-MentionTextArea.Text
-      ↓
-Text input + caret position
-      ↓
-TriggerPrefix scan
-      ↓
-FilterValue + CandidateOpenRequest
-      ↓
-Populate / async load / filter
-      ↓
-CandidateList view
-      ↓
-Commit option
-      ↓
-Insert mention text back into Value
-```
+| 数据方式 | 输入变化 | 结果归属 |
+| --- | --- | --- |
+| 本地 | 从 `OptionsSource` 取得候选，经 `Filter` 过滤。 | 数据源归调用方，集合通知使本地快照失效。 |
+| 事件 | 处理 `Populating` 并设置 `e.Cancel = true`，在 UI 线程调用 `mentions.PopulateComplete(e, results)`。 | 只有当前请求的原始事件参数有效，重复完成或晚到的结果自动失效。 |
+| 异步 | 设置 `OptionsAsyncLoader` 后，每次查询经防抖调用加载器，跳过 `Populating`。 | `OptionsLoaded` 报告当前请求的结果。成功后过滤并显示，失败或超时清空候选。移除加载器后复用本地源。 |
 
-触发符识别从当前 `CaretIndex` 向前扫描，遇到空白或控制字符停止。只有长度为 1 的 `TriggerPrefix` 项会被识别。触发后，`MentionTextArea` 计算触发字符位置和过滤文本，并向外请求打开候选弹层。
-
-候选填充优先级：
-
-```text
-OptionsAsyncLoader != null
-  → async LoadAsync(FilterValue, token)
-  → OptionsLoaded
-  → OptionsSource = result.Data
-  → PopulateComplete()
-
-OptionsAsyncLoader == null
-  → Populating(FilterValue)
-  → if !Cancel PopulateComplete()
-```
-
-弹层状态优先级：
-
-```text
-Disabled / invisible / window deactivated
-> DropDownClosing cancellation
-> DropDownOpening cancellation
-> IsDropDownOpen
-> Candidate trigger state
-```
+`OptionsSource` 保留调用方的绑定。成功填充后 `Populated.Options` 给出只读列表。查询变化立即取消前一次请求，即使新请求还在防抖中。关闭、卸载和切换加载器同样会令旧请求失效。
 
 键盘行为：
 
 - 弹层打开时，按键优先交给 `CandidateList.HandleKeyDown()`。
 - `Escape` 取消候选并关闭弹层。
-- 候选视图刷新后预选第一个启用的候选项；全部禁用时不预选。
+- 首次打开时预选首个可用项。更新候选时优先保留仍可用的活动项，全部禁用时不预选。
 - `Up` / `Down` 在启用的候选项之间移动 active candidate，跨越视口与首尾回绕时跳过禁用项。
 - `Enter` 提交活动候选。未导航时目标为第一个可用项。全部禁用时按 Enter 保留当前输入和弹层，可按 Escape 退出。
 - `F4` 切换弹层打开状态。
@@ -207,7 +169,7 @@ Mentions 属于 Data Entry 文本输入控件家族，与 LineEdit/TextArea 共�
 - `CandidateList` 提供候选项展示、键盘导航、提交和取消。
 - `AsyncSearchLoadCoordinator` 协调异步加载、跳过过期结果、取消和超时。
 - `IFormItemAware` / `IFormItemFeedbackAware` 将 `Value`、Form 扩展状态和 feedback 接入 Form；error 由 `DataValidationErrors` 投射到 shared `InputControlFrame` 和内部输入框。
-- `MentionsToken` 定义候选弹层尺寸相关主题值。
+- `MentionsToken` 定义候选弹层尺寸和行文字颜色。
 
 ## 7. 兼容性不变量
 
@@ -215,7 +177,7 @@ Mentions 属于 Data Entry 文本输入控件家族，与 LineEdit/TextArea 共�
 
 - `Value` 必须继续与内部 `MentionTextArea.Text` 双向同步。
 - `DefaultValue` 只在初始化且 `Value` 为空时写入。
-- `TriggerPrefix` 默认值为 `["@"]`，当前触发识别只支持单字符前缀。
+- `TriggerPrefix` 默认值为 `["@"]`，支持多个非空字符串前缀。
 - 触发扫描不能跨越空白或控制字符。
 - `OptionsSource` 集合变化必须同步到内部缓存和候选视图。
 - `OptionsAsyncLoader` 存在时必须优先走异步加载，并通过 `OptionsLoaded` 报告结果。
@@ -229,21 +191,13 @@ Mentions 属于 Data Entry 文本输入控件家族，与 LineEdit/TextArea 共�
 
 ### 8.1 候选过滤模型
 
-Mentions 将 `OptionsSource` 缓存为 `List<IMentionOption>`，再根据 `FilterValue` 构造当前候选视图。默认过滤器是 contains。`FilterValueSelector` 存在时使用 selector 返回值；否则按 `Header`、`Value`、`Key` 的顺序选择过滤文本。
+默认按包含关系匹配。`FilterValueSelector` 存在时使用它的结果，否则依次尝试 `Header`、`Value`、`Key`。空查询保留全部候选。替换过滤器或取值函数会重新筛选已打开的列表。
 
-过滤过程通过 `_filterInAction` 和 `_cancelRequested` 避免重入时生成过期视图。刷新完成后，`CandidateList` 从当前有效视图建立 active candidate；鼠标移动和键盘导航共享同一候选状态，`Enter` 使用该状态插入 mention。过滤、异步结果替换或候选列表回收时，旧候选必须失效，不能由 pointer-over 视觉继续保留。
+### 8.2 候选插入模型
 
-### 8.2 异步加载模型
+插入值优先取 `Value`，其次取 `Header`。以当前前缀起点到光标为替换区间，保留后文。已有相同分隔符时复用它，行首不加前导空格，换行前后不重复添加空格。提交可以一次撤销或重做。
 
-`OptionsAsyncLoader` 接收当前过滤值和 cancellation token。`AsyncSearchLoadCoordinator` 负责超时、取消、跳过过期结果和错误状态归一。成功结果会写入 `OptionsSource` 并继续走 `PopulateComplete()`；失败结果只通过 `OptionsLoaded` 通知业务层。
-
-### 8.3 候选插入模型
-
-提交候选时，控件优先使用 `option.Value`，其次使用 `option.Header`。插入逻辑回溯到当前 mention 触发符位置，选中触发符到当前 caret 的文本片段，然后按 `Split` 或空格规则生成插入文本。
-
-`Split` 为单字符时，插入文本以 split 包裹；未设置 split 时，插入文本默认以空格分隔，避免 mention 与相邻普通文本粘连。
-
-### 8.4 Popup 定位模型
+### 8.3 Popup 定位模型
 
 `Placement=Bottom` 映射为 `PlacementMode.BottomEdgeAlignedLeft`，`Placement=Top` 映射为 `PlacementMode.TopEdgeAlignedLeft`。打开候选弹层时，控件根据触发字符 bounds 和 text presenter bounds 计算 popup 偏移，使候选弹层对齐当前触发位置。
 
@@ -268,4 +222,4 @@ Mentions 将 `OptionsSource` 缓存为 `List<IMentionOption>`，再根据 `Filte
 | AXAML/Theme | `PART_TextArea`、`PART_Popup`、`PART_CandidateList`、loading、popup shadow、SizeType、StyleVariant。 |
 | Token | `PopupContentPadding`、`OptionHeight`、`MinPopupWidth` 的默认值、生成 TokenKind、Token 类型、生成数据和主题引用。 |
 | Gallery | 走查基础、variant、异步加载、自定义触发符、disabled/read-only、placement、status、auto-size 和 clear 示例。 |
-| 回归测试 | `MentionsShowCasePageTests`、相关控件测试和 `git diff --check`。 |
+| 回归测试 | 以临时驱动验证真实输入、异步竞态和卸载，再执行控件专项、模块验证和 `git diff --check`。 |

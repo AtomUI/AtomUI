@@ -4,11 +4,11 @@
 
 ## 1. 定位
 
-MentionsToken 是 Mentions 的控件级 Token scope，只描述候选弹层的结构尺寸。输入框本体由内部 `MentionTextArea` 复用 TextArea / `AbstractTextInput` / `InputControlFrame` / SharedToken 体系；候选列表项的选择、hover、disabled 和文本状态由 CandidateList 主题处理。
+MentionsToken 是 Mentions 的控件级 Token scope，描述候选弹层的结构尺寸和候选文字颜色。输入框本体由内部 `MentionTextArea` 复用 TextArea / `AbstractTextInput` / `InputControlFrame` / SharedToken 体系；候选列表项的选择、hover、disabled 和文本状态由 CandidateList 主题处理。
 
 MentionsToken 不承载以下状态：
 
-- `Value`、`FilterValue`、`TriggerPrefix`、`OptionsSource`、`OptionsAsyncLoader` 等数据状态。
+- `Value`、查询词、`TriggerPrefix`、`OptionsSource`、`OptionsAsyncLoader` 等数据状态。
 - `IsDropDownOpen`、`IsLoading`、`IsReadOnly`、`IsAutoSize`、`Status` 等运行状态。
 - 候选项 selected、hover、disabled、commit、cancel 等交互状态。
 - Popup 当前 offset、placement、实际高度或异步加载结果。
@@ -25,13 +25,17 @@ MentionsToken 不承载以下状态：
 
 - `OptionHeight`
 
-该 Token 表示候选项行高基准，默认值为 `SharedToken.ControlHeight`。Mentions 使用它结合 `DisplayCandidateCount` 计算候选弹层最大高度。
+该 Token 是列表行的最小高度，默认取 `SharedToken.ControlHeight`。弹层最大高度等于 `OptionHeight × DisplayCandidateCount` 加上下内边距。自定义模板实际行高可超过最小值，这时视口内的完整行数会减少。
 
 ### 2.3 候选弹层最小宽度 Token
 
 - `MinPopupWidth`
 
 该 Token 控制候选弹层最小宽度，默认值为 `120`。实际弹层宽度仍受 popup placement、候选内容和布局约束影响。
+
+### 2.4 候选文字颜色
+
+`OptionColor` 用于普通行，`OptionSelectedColor` 用于选中行。Ant Design 和 Shadcn 使用主题次要文字与正常文字色。PrimeNG 按预设提供列表色。禁用态由共享候选列表项主题表达。空态使用 Mentions 主题的 `Padding` 作为默认值，允许实例覆盖。
 
 ## 3. 控件专项模型中的 Token 使用
 

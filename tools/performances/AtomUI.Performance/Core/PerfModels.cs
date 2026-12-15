@@ -9,7 +9,10 @@ using Avalonia.VisualTree;
 
 namespace AtomUI.Performance;
 
-internal sealed record PerfScenario(string Name, Func<int, Control> Create);
+internal sealed record PerfScenario(string Name, Func<int, Control> Create)
+{
+    public Func<Avalonia.Controls.Window> CreateWindow { get; init; } = static () => new Avalonia.Controls.Window();
+}
 
 internal sealed record PerfResult(
     string Name,

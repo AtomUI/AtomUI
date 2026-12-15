@@ -7,7 +7,7 @@ namespace AtomUI.Desktop.Controls;
 /// call: the candidates to show, or a failure status.
 /// </summary>
 /// <remarks>
-/// The control raises <see cref="Mentions.OptionsLoaded" /> with every result, but replaces its candidates
+/// The control reports the current request through <see cref="Mentions.OptionsLoaded" />. It shows candidates
 /// only when <see cref="IsSuccess" /> is <see langword="true" />.
 /// </remarks>
 public record MentionOptionsLoadResult
@@ -30,9 +30,7 @@ public record MentionOptionsLoadResult
     /// </summary>
     public string? UserFriendlyMessage { get; init; }
     /// <summary>
-    /// The loaded candidates. The control takes them over as its <see cref="Mentions.OptionsSource" /> when
-    /// <see cref="IsSuccess" /> is <see langword="true" />; <see langword="null" /> then leaves the popup without
-    /// candidates.
+    /// Candidates for the current query. Null means an empty list. The local source stays unchanged.
     /// </summary>
     public IReadOnlyList<IMentionOption>? Data { get; init; }
 }

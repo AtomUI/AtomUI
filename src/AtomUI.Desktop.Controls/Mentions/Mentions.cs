@@ -1,10 +1,6 @@
-using System.Collections;
-using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Reactive.Disposables;
-using System.Reactive.Disposables.Fluent;
 using AtomUI.Controls;
 using AtomUI.Controls.AsyncLoad;
 using AtomUI.Controls.Utils;
@@ -32,7 +28,7 @@ namespace AtomUI.Desktop.Controls;
 
 /// <summary>
 /// Multi-line text input that opens a list of candidates when one of the <see cref="TriggerPrefix" />
-/// characters is typed. Picking a candidate inserts its text into the input. The candidates come from
+/// prefixes is typed. Picking a candidate inserts its text into the input. The candidates come from
 /// <see cref="OptionsSource" />, filtered by the text typed after the trigger, or from
 /// <see cref="OptionsAsyncLoader" />. <see cref="Value" /> holds the resulting plain text.
 /// </summary>
@@ -229,7 +225,7 @@ public partial class Mentions : TemplatedControl,
     /// Identifies the <see cref="DisplayCandidateCount" /> property.
     /// </summary>
     public static readonly StyledProperty<int> DisplayCandidateCountProperty = 
-        AvaloniaProperty.Register<Mentions, int>(nameof (DisplayCandidateCount), 10);
+        AvaloniaProperty.Register<Mentions, int>(nameof(DisplayCandidateCount), 10, validate: static count => count > 0);
     
     /// <summary>
     /// Identifies the <see cref="IsReadOnly" /> property.
@@ -265,7 +261,8 @@ public partial class Mentions : TemplatedControl,
     public static readonly StyledProperty<TimeSpan> AsyncLoadTimeoutProperty =
         AvaloniaProperty.Register<Mentions, TimeSpan>(
             nameof(AsyncLoadTimeout),
-            TimeSpan.FromSeconds(10));
+            TimeSpan.FromSeconds(10),
+            validate: static value => value == Timeout.InfiniteTimeSpan || IsValidAsyncLoadDebounce(value));
     
     /// <summary>
     /// Identifies the <see cref="IsDropDownOpen" /> property.
@@ -359,8 +356,8 @@ public partial class Mentions : TemplatedControl,
     }
     
     /// <summary>
-    /// Content shown in place of the candidate list when no candidate matches. The default theme does not read
-    /// this value, so it takes effect only in a template that passes it on to the candidate list.
+    /// Content shown for an empty list. The default indicator appears when both this value and
+    /// <see cref="EmptyIndicatorTemplate" /> are null.
     /// </summary>
     [DependsOn(nameof(EmptyIndicatorTemplate))]
     public object? EmptyIndicator
@@ -370,8 +367,7 @@ public partial class Mentions : TemplatedControl,
     }
 
     /// <summary>
-    /// Template that presents <see cref="EmptyIndicator" />. The default theme does not read this value, so it
-    /// takes effect only in a template that passes it on to the candidate list.
+    /// Template for the custom empty content.
     /// </summary>
     public IDataTemplate? EmptyIndicatorTemplate
     {
@@ -380,9 +376,7 @@ public partial class Mentions : TemplatedControl,
     }
     
     /// <summary>
-    /// Whether the candidate list shows the empty indicator when no candidate matches; the default is
-    /// <see langword="true" />. The default theme does not read this value, so it takes effect only in a
-    /// template that passes it on to the candidate list.
+    /// Shows the empty indicator when no candidate matches. The default is true.
     /// </summary>
     public bool IsShowEmptyIndicator
     {
@@ -391,8 +385,7 @@ public partial class Mentions : TemplatedControl,
     }
     
     /// <summary>
-    /// Padding around the empty indicator. The default theme does not read this value, so it takes effect only
-    /// in a template that passes it on to the candidate list.
+    /// Padding around the empty indicator. Defaults to the theme padding.
     /// </summary>
     public Thickness EmptyIndicatorPadding
     {
@@ -401,9 +394,8 @@ public partial class Mentions : TemplatedControl,
     }
 
     /// <summary>
-    /// Characters that open the candidate list when one of them is typed, such as <c>@</c> or <c>#</c>. The value
-    /// is passed to the inner text area. When it is <see langword="null" /> when the control initializes, the
-    /// control uses a list that contains only <c>@</c>.
+    /// Nonempty prefixes that start a mention. The closest match ending at or before the caret wins.
+    /// Ties use the longest prefix. The initial default is a list containing only <c>@</c>.
     /// </summary>
     public IList<string>? TriggerPrefix
     {
@@ -412,8 +404,8 @@ public partial class Mentions : TemplatedControl,
     }
 
     /// <summary>
-    /// Text that is inserted after a picked candidate, for example a space. <see langword="null" /> inserts the
-    /// candidate text alone.
+    /// Separator between a mention and adjacent text. An empty or null value uses a space.
+    /// Insertion reuses a separator already present and respects line boundaries.
     /// </summary>
     public string? Split
     {
@@ -502,10 +494,8 @@ public partial class Mentions : TemplatedControl,
     }
     
     /// <summary>
-    /// The candidates filtered by the text typed after the trigger. The first filter pass caches the items.
-    /// While attached, the control tracks changes through <see cref="INotifyCollectionChanged" />.
-    /// Reassign other collections after editing them. A successful <see cref="OptionsAsyncLoader" /> load
-    /// replaces the source. Setting it to <see langword="null" /> clears the candidates.
+    /// Local candidates. Observable collection changes update an open list. Reassign other collections
+    /// after editing them. Loading remote candidates leaves this source and its binding intact.
     /// </summary>
     public IEnumerable<IMentionOption>? OptionsSource
     {
@@ -565,10 +555,8 @@ public partial class Mentions : TemplatedControl,
     }
     
     /// <summary>
-    /// Loads the candidates for the text typed after the trigger. While it is set, the control asks it for the
-    /// candidates instead of raising <see cref="Populating" />, and a successful result replaces
-    /// <see cref="OptionsSource" />. A newer request, closing the list or detaching the control cancels a
-    /// running load.
+    /// Supplies candidates for each query in place of the local source and <see cref="Populating" />.
+    /// Changing the query or loader, closing the list and detaching cancel the current request.
     /// </summary>
     public IMentionOptionsAsyncLoader? OptionsAsyncLoader
     {
@@ -579,9 +567,8 @@ public partial class Mentions : TemplatedControl,
     private bool _isLoading;
 
     /// <summary>
-    /// <see langword="true" /> while the control waits for candidates: from when <see cref="Populating" /> is
-    /// raised or an asynchronous load starts until the load finished or the pending populate was canceled.
-    /// Meanwhile the popup shows a loading indicator in place of the candidate list.
+    /// True while a query is waiting for debounce, the loader or manual completion. The popup shows
+    /// a loading indicator in place of the candidate list during this time.
     /// </summary>
     public bool IsLoading
     {
@@ -591,7 +578,7 @@ public partial class Mentions : TemplatedControl,
     
     /// <summary>
     /// Number of candidates the list shows before it scrolls. The popup is at most as high as this many candidate
-    /// rows plus the popup padding. The default is 10.
+    /// rows plus the popup padding. The default is 10. Only positive counts are valid.
     /// </summary>
     public int DisplayCandidateCount
     {
@@ -633,9 +620,8 @@ public partial class Mentions : TemplatedControl,
     }
     
     /// <summary>
-    /// Time the control waits before it populates the candidate list after the list opened. A new request that
-    /// arrives during the wait restarts it. The default, <see cref="TimeSpan.Zero" />, populates immediately.
-    /// Negative values are rejected.
+    /// Delay before each query. A new request restarts the delay. Zero, the default, starts immediately.
+    /// Valid delays range from zero to 4,294,967,294 milliseconds.
     /// </summary>
     public TimeSpan AsyncLoadDebounce
     {
@@ -644,9 +630,9 @@ public partial class Mentions : TemplatedControl,
     }
 
     /// <summary>
-    /// Time after which a load started through <see cref="OptionsAsyncLoader" /> is canceled. When it elapses,
-    /// <see cref="OptionsLoaded" /> receives a result with the timeout status and the candidates stay unchanged.
-    /// The default is 10 seconds.
+    /// Time limit for each asynchronous load, in the same range as <see cref="AsyncLoadDebounce" />.
+    /// Zero and <see cref="Timeout.InfiniteTimeSpan" /> disable the limit. The default is 10 seconds.
+    /// On timeout, <see cref="OptionsLoaded" /> reports the timeout and the list stays empty.
     /// </summary>
     public TimeSpan AsyncLoadTimeout
     {
@@ -655,11 +641,8 @@ public partial class Mentions : TemplatedControl,
     }
     
     /// <summary>
-    /// Whether the candidate list is open. Setting it to <see langword="true" /> opens the list with the
-    /// candidates that match the current filter text. The control resets it when a candidate is inserted, the
-    /// list is canceled, the window is deactivated or the control becomes invisible or disabled. While
-    /// <see cref="IsPopupPinnedOpen" /> is <see langword="true" />, setting it to <see langword="false" /> is
-    /// undone.
+    /// Opens the candidate list for the current query. A pinned popup rejects normal close requests.
+    /// A disabled, read-only or hidden control cannot keep the list open.
     /// </summary>
     public bool IsDropDownOpen
     {
@@ -693,23 +676,17 @@ public partial class Mentions : TemplatedControl,
     #region 公共事件定义
 
     /// <summary>
-    /// Raised with the outcome of each asynchronous load that was not superseded by a newer request, including
-    /// a load that timed out or failed. It is raised before a successful result replaces
-    /// <see cref="OptionsSource" />; any other outcome leaves the candidates unchanged.
+    /// Reports the current asynchronous result, including errors and timeouts, before it is displayed.
+    /// Superseded requests raise no event.
     /// </summary>
     public event EventHandler<MentionOptionsLoadedEventArgs>? OptionsLoaded;
     /// <summary>
-    /// Raised when the candidate list is about to be populated, which is when it opens and after the
-    /// <see cref="AsyncLoadDebounce" /> delay, while <see cref="OptionsAsyncLoader" /> is <see langword="null" />.
-    /// <see cref="IsLoading" /> is <see langword="true" /> while the event is raised. A handler that cancels
-    /// the arguments filters on its own and calls <see cref="PopulateComplete" /> to show the result;
-    /// otherwise the control filters and raises <see cref="Populated" /> itself.
+    /// Raised for each local query. Set <c>Cancel</c> to take ownership of the request, then pass these
+    /// arguments and the results to <see cref="PopulateComplete" /> on the UI thread.
     /// </summary>
     public event EventHandler<MentionsPopulatingEventArgs>? Populating;
     /// <summary>
-    /// Raised after the filtered candidates were given to the candidate list, at the end of
-    /// <see cref="PopulateComplete" />. <see cref="IsLoading" /> is <see langword="false" /> by then. The
-    /// arguments carry the filtered candidates.
+    /// Reports the filtered candidates after a successful query, once loading has ended.
     /// </summary>
     public event EventHandler<MentionsPopulatedEventArgs>? Populated;
     /// <summary>
@@ -731,20 +708,13 @@ public partial class Mentions : TemplatedControl,
     /// </summary>
     public event EventHandler? DropDownClosed;
     /// <summary>
-    /// Raised when a trigger character was typed in the text area, right before the control places and opens
-    /// the candidate list. The arguments carry the trigger character.
+    /// Raised when a different mention prefix or position becomes active, before loading its candidates.
     /// </summary>
     public event EventHandler<MentionCandidateTriggeredEventArgs>? CandidateTriggered;
     #endregion
 
     #region 内部属性定义
 
-    internal static readonly DirectProperty<Mentions, string?> FilterValueProperty =
-        AvaloniaProperty.RegisterDirect<Mentions, string?>(
-            nameof(FilterValue),
-            o => o.FilterValue,
-            (o, v) => o.FilterValue = v);
-    
     internal static readonly StyledProperty<bool> UsePopupLayoutTokenResourcesProperty =
         AvaloniaProperty.Register<Mentions, bool>(nameof(UsePopupLayoutTokenResources));
     
@@ -769,14 +739,6 @@ public partial class Mentions : TemplatedControl,
 
     internal static readonly StyledProperty<FormValidateStatus> FormStatusProperty =
         InputControlState.FormStatusProperty.AddOwner<Mentions>();
-    
-    private string? _filterValue;
-
-    internal string? FilterValue
-    {
-        get => _filterValue;
-        set => SetAndRaise(FilterValueProperty, ref _filterValue, value);
-    }
     
     internal bool UsePopupLayoutTokenResources
     {
@@ -839,7 +801,7 @@ public partial class Mentions : TemplatedControl,
                 {
                     newCandidateList.ItemEnabledResolver = IsOptionEnabled;
                 }
-                _candidateList.ItemsSource =  _view;
+                ApplyView(null);
             }
         }
     }
@@ -858,6 +820,41 @@ public partial class Mentions : TemplatedControl,
     #endregion
     
     #region 内部协作 API
+
+    internal void NotifyTriggerChanged(MentionTrigger? previous)
+    {
+        if (_textArea?.Trigger is not { } current)
+        {
+            if (IsDropDownOpen)
+            {
+                SetCurrentValue(IsDropDownOpenProperty, false);
+            }
+            return;
+        }
+        if (!CanOpen())
+        {
+            return;
+        }
+
+        if (!IsDropDownOpen || previous?.Index != current.Index || previous?.Prefix != current.Prefix)
+        {
+            CandidateTriggered?.Invoke(this, new MentionCandidateTriggeredEventArgs(current.Prefix));
+            if (_textArea?.Trigger != current)
+            {
+                return;
+            }
+        }
+
+        if (IsDropDownOpen)
+        {
+            UpdatePopupAnchor();
+            SchedulePopulateDropDown();
+        }
+        else
+        {
+            SetCurrentValue(IsDropDownOpenProperty, true);
+        }
+    }
 
     internal void NotifyTextAreaPointerPressed(PointerPressedEventArgs e)
     {
@@ -909,13 +906,13 @@ public partial class Mentions : TemplatedControl,
 
     #endregion
 
-    private static readonly CandidatePopupLayoutTokenResourceKeys s_popupLayoutTokenResourceKeys =
+    private static readonly IValueFilter DefaultFilter = ValueFilterFactory.BuildFilter(ValueFilterMode.Contains)!;
+    private static readonly CandidatePopupLayoutTokenResourceKeys PopupLayoutTokenResourceKeys =
         new(MentionsTokenKind.OptionHeight, MentionsTokenKind.PopupContentPadding);
     private OwnerTokenSet? _popupLayoutTokens;
     private double _itemHeight;
 
     private EventHandler? _formValueChanged;
-
 
     // Shared by the candidate list (availability and container IsEnabled) and the open-time pre-selection.
     private static readonly Func<object?, bool> IsOptionEnabled = item => item is not IMentionOption { IsEnabled: false };
@@ -925,12 +922,14 @@ public partial class Mentions : TemplatedControl,
     private CompositeDisposable? _subscriptionsOnOpen;
     private ICandidateList? _candidateList;
     private DispatcherTimer? _delayTimer;
-    private List<IMentionOption>? _items;
-    private IList<IMentionOption>? _view;
+    private IReadOnlyList<IMentionOption>? _items;
+    private IReadOnlyList<IMentionOption>? _queryResults;
+    private IReadOnlyList<IMentionOption>? _view;
+    private MentionsPopulatingEventArgs? _pendingPopulate;
     private DropDownOpenChangeReason _dropDownOpenChangeReason;
     private long _populateRequestId;
     private IDisposable? _collectionChangeSubscription;
-    private readonly AsyncSearchLoadCoordinator<string?, MentionOptionsLoadResult> _asyncLoadCoordinator = new();
+    private AsyncSearchLoadCoordinator<string?, MentionOptionsLoadResult>? _asyncLoadCoordinator;
     private IDisposable? _deactivationSubscription;
 
     private enum DropDownOpenChangeReason
@@ -948,16 +947,11 @@ public partial class Mentions : TemplatedControl,
         LinesProperty.OverrideDefaultValue<Mentions>(1);
         
         IsDropDownOpenProperty.Changed.AddClassHandler<Mentions>((mentions,e) => mentions.HandleIsDropDownOpenChanged(e));
-        AsyncLoadDebounceProperty.Changed.AddClassHandler<Mentions>((mentions, e) => mentions.ConfigureDebounce(e.GetNewValue<TimeSpan>()));
-        PlacementProperty.Changed.AddClassHandler<Mentions>((mentions,e) => mentions.ConfigurePopupPlacement());
-        OptionsSourceProperty.Changed.AddClassHandler<Mentions>((mentions,e) => mentions.HandleItemsSourceChanged((IEnumerable?)e.NewValue));
-        FilterValueProperty.Changed.AddClassHandler<Mentions>((mentions,e) => mentions.HandleFilterValueChanged());
+        PlacementProperty.Changed.AddClassHandler<Mentions>((mentions, _) => mentions.ConfigurePopupPlacement());
+        OptionsSourceProperty.Changed.AddClassHandler<Mentions>((mentions, _) => mentions.HandleItemsSourceChanged());
         ValueProperty.Changed.AddClassHandler<Mentions>((mentions, args) => mentions.HandleValueChanged());
     }
     
-    public Mentions()
-    {
-    }
 
     #region 生命周期
 
@@ -1002,47 +996,38 @@ public partial class Mentions : TemplatedControl,
         base.OnApplyTemplate(e);
         if (_textArea != null)
         {
-            _textArea.CandidateOpenRequest  -= HandleCandidateOpenRequest;
-            _textArea.CandidateCloseRequest -= HandleCandidateCloseRequest;
-            _textArea.Owner                 =  null;
+            _textArea.Owner = null;
         }
-
         if (_popup != null)
         {
+            ReleaseOpenSubscriptions();
+            CancelPendingPopulate();
             _popup.Opened -= HandlePopupOpened;
             _popup.Closed -= HandlePopupClosed;
+            _popup.OverlayInputPassThroughElement = null;
+            _popup.CloseForLifecycle();
+            ClearView();
         }
-        
+
         _textArea     = e.NameScope.Find<MentionTextArea>("PART_TextArea");
         _popup        = e.NameScope.Find<Popup>("PART_Popup");
         CandidateList = e.NameScope.Find<ICandidateList>("PART_CandidateList");
 
         if (_textArea != null)
         {
-            _textArea.CandidateOpenRequest  += HandleCandidateOpenRequest;
-            _textArea.CandidateCloseRequest += HandleCandidateCloseRequest;
-            _textArea.Owner                 =  this;
+            _textArea.Owner = this;
         }
-
         if (_popup != null)
         {
-            _popup.Opened              += HandlePopupOpened;
-            _popup.Closed              += HandlePopupClosed;
-            if (!IsPopupPinnedOpen)
-            {
-                _popup.OverlayInputPassThroughElement = _textArea;
-            }
-
+            _popup.Opened += HandlePopupOpened;
+            _popup.Closed += HandlePopupClosed;
+            UpdateInputPassThrough();
         }
-        
+
         ConfigurePopupPlacement();
-        if (IsDropDownOpen)
+        if (IsDropDownOpen && this.IsAttachedToVisualTree())
         {
             OpenDropDown();
-            if (_view == null && !IsLoading)
-            {
-                SchedulePopulateDropDown();
-            }
         }
     }
 
@@ -1057,17 +1042,17 @@ public partial class Mentions : TemplatedControl,
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        if (_delayTimer is null && AsyncLoadDebounce > TimeSpan.Zero)
-        {
-            ConfigureDebounce(AsyncLoadDebounce);
-        }
         if (_collectionChangeSubscription == null && OptionsSource is INotifyCollectionChanged notifyCollectionChanged)
         {
             _collectionChangeSubscription = notifyCollectionChanged.WeakSubscribe(ItemsCollectionChanged);
         }
         _deactivationSubscription =
             TopLevelDeactivation.Subscribe(TopLevel.GetTopLevel(this), HandleWindowDeactivated);
-        if (IsPopupPinnedOpen && !IsDropDownOpen)
+        if (IsDropDownOpen && _popup is { IsOpen: false })
+        {
+            OpenDropDown();
+        }
+        else if (IsPopupPinnedOpen && !IsDropDownOpen)
         {
             SetCurrentValue(IsDropDownOpenProperty, true);
         }
@@ -1083,11 +1068,9 @@ public partial class Mentions : TemplatedControl,
     /// </param>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        ConfigureDebounce(TimeSpan.Zero);
         base.OnDetachedFromVisualTree(e);
         CancelPendingPopulate();
-        _subscriptionsOnOpen?.Dispose();
-        _subscriptionsOnOpen = null;
+        ReleaseOpenSubscriptions();
         _collectionChangeSubscription?.Dispose();
         _collectionChangeSubscription = null;
         _deactivationSubscription?.Dispose();
@@ -1130,17 +1113,21 @@ public partial class Mentions : TemplatedControl,
         base.OnLoaded(e);
         if (IsAutoFocus)
         {
-            Dispatcher.Post(() => _textArea?.Focus());
+            Dispatcher.Post(() =>
+            {
+                if (IsLoaded && !IsReadOnly)
+                {
+                    _textArea?.Focus();
+                }
+            });
         }
 
         UpdatePseudoClasses();
     }
 
     /// <summary>
-    /// Reacts to property changes that affect derived state: a changed <c>UsePopupLayoutTokenResources</c>
-    /// refreshes the popup layout tokens, a changed <see cref="DisplayCandidateCount" /> or
-    /// <c>PopupContentPadding</c> recalculates the maximum popup height, and <see cref="IsPopupPinnedOpen" />
-    /// changing to <see langword="true" /> opens the candidate list.
+    /// Updates the popup layout and pin state, closes an unavailable input's popup and reapplies
+    /// filtering or starts a new query when its settings change.
     /// </summary>
     /// <param name="change">
     /// The arguments of the property change.
@@ -1159,13 +1146,36 @@ public partial class Mentions : TemplatedControl,
         }
         else if (change.Property == IsPopupPinnedOpenProperty)
         {
+            UpdateInputPassThrough();
             if (change.GetNewValue<bool>() && !IsDropDownOpen)
             {
                 SetCurrentValue(IsDropDownOpenProperty, true);
             }
         }
+        else if (change.Property == IsReadOnlyProperty || change.Property == IsEffectivelyEnabledProperty ||
+                 change.Property == IsVisibleProperty)
+        {
+            if (IsDropDownOpen && !CanOpen())
+            {
+                CloseForLifecycle();
+            }
+        }
+        else if (change.Property == OptionsAsyncLoaderProperty || change.Property == AsyncLoadDebounceProperty ||
+                 change.Property == AsyncLoadTimeoutProperty)
+        {
+            if (_popup?.IsOpen == true)
+            {
+                SchedulePopulateDropDown();
+            }
+        }
+        else if (change.Property == FilterProperty || change.Property == FilterValueSelectorProperty)
+        {
+            if (IsDropDownOpen && !IsLoading)
+            {
+                RefreshView();
+            }
+        }
     }
-
 
     #endregion
 
@@ -1230,116 +1240,80 @@ public partial class Mentions : TemplatedControl,
     }
 
     /// <summary>
-    /// Handles keys that reach the control unhandled while it is enabled. While the candidate list is open, the
-    /// list gets the key first, Escape cancels it and Enter inserts the selected candidate. While the list is
-    /// closed, Down opens it unless the key is in use for directional focus navigation. F4 toggles the list.
+    /// Escape requests closure and F4 toggles the list. While the list is open and ready, it handles
+    /// navigation and commits the active candidate on Enter. When closed, an unhandled Down key
+    /// opens the list unless directional focus navigation needs it.
     /// </summary>
     /// <param name="e">
     /// The arguments of the key event.
     /// </param>
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        _ = e ?? throw new ArgumentNullException(nameof(e));
         base.OnKeyDown(e);
-        if (e.Handled || !IsEnabled)
+        if (e.Handled || !CanOpen())
         {
             return;
         }
 
-        // The drop down is open, pass the key event arguments to the candidate list. If the list does not handle
-        // the key, the code below handles the simple navigation that controls the drop down.
-        if (IsDropDownOpen)
+        if (IsDropDownOpen && e.Key == Key.Escape)
         {
-            if (CandidateList != null)
-            {
-                CandidateList.HandleKeyDown(e);
-                if (e.Handled)
-                {
-                    return;
-                }
-            }
-
-            if (e.Key == Key.Escape)
-            {
-                HandleCandidateListCanceled(this, new RoutedEventArgs());
-                e.Handled = true;
-            }
+            SetCurrentValue(IsDropDownOpenProperty, false);
+            e.Handled = true;
         }
-        else
+        else if (e.Key == Key.F4 || (!IsDropDownOpen && e.Key == Key.Down &&
+                 !this.IsAllowedXYNavigationMode(e.KeyDeviceType)))
         {
-            // The drop down is not open, the Down key will toggle it open.
-            // Ignore key buttons, if they are used for XY focus.
-            if (e.Key == Key.Down
-                && !this.IsAllowedXYNavigationMode(e.KeyDeviceType))
-            {
-                SetCurrentValue(IsDropDownOpenProperty, true);
-                e.Handled = true;
-            }
+            SetCurrentValue(IsDropDownOpenProperty, !IsDropDownOpen);
+            e.Handled = true;
         }
-
-        // Standard drop down navigation
-        switch (e.Key)
+        else if (IsDropDownOpen && !IsLoading)
         {
-            case Key.F4:
-                SetCurrentValue(IsDropDownOpenProperty, !IsDropDownOpen);
-                e.Handled = true;
-                break;
-
-            case Key.Enter:
-                if (IsDropDownOpen)
-                {
-                    HandleCandidateListComplete(this, new RoutedEventArgs());
-                    e.Handled = true;
-                }
-                break;
-
-            default:
-                break;
+            CandidateList?.HandleKeyDown(e);
         }
     }
 
     /// <summary>
-    /// Finishes a populate sequence: it filters <see cref="OptionsSource" /> with <see cref="Filter" /> and the
-    /// text typed after the trigger, gives the result to the candidate list and raises <see cref="Populated" />.
-    /// The control calls it itself after <see cref="Populating" /> when that was not canceled, and after a
-    /// successful asynchronous load. A handler that cancels <see cref="Populating" /> calls it after providing
-    /// the candidates, for example through <see cref="OptionsSource" />.
+    /// Completes a manually handled local query on the UI thread. A result for an older query or an
+    /// already completed request is ignored. This leaves <see cref="OptionsSource" /> unchanged.
     /// </summary>
-    public void PopulateComplete()
+    /// <param name="request">
+    /// The original <see cref="Populating" /> arguments whose <c>Cancel</c> was set to true.
+    /// </param>
+    /// <param name="options">
+    /// Candidates to filter and show for this request. Null means no candidates.
+    /// </param>
+    public void PopulateComplete(MentionsPopulatingEventArgs request, IReadOnlyList<IMentionOption>? options)
     {
-        // Apply the search filter
-        RefreshView();
-
-        // Fire the Populated event containing the read-only view data.
-        var populated = new MentionsPopulatedEventArgs(_view);
-        NotifyPopulated(populated);
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(request);
+        if (request.Cancel && ReferenceEquals(_pendingPopulate, request))
+        {
+            _pendingPopulate = null;
+            _queryResults = options?.ToArray() ?? Array.Empty<IMentionOption>();
+            PublishResults(_populateRequestId);
+        }
     }
 
     /// <summary>
-    /// Raises the <see cref="Populating" /> event and sets <see cref="IsLoading" /> to <see langword="true" />
-    /// before doing so. The control calls it when the candidate list is populated and
-    /// <see cref="OptionsAsyncLoader" /> is <see langword="null" />. Call the base method to raise the event.
+    /// Called before local filtering, while the query can still be taken over by a handler.
+    /// Call the base method to raise <see cref="Populating" />.
     /// </summary>
     /// <param name="e">
     /// The arguments that a handler can cancel.
     /// </param>
     protected virtual void NotifyPopulating(MentionsPopulatingEventArgs e)
     {
-        IsLoading = true;
         Populating?.Invoke(this, e);
     }
 
     /// <summary>
-    /// Resets <see cref="IsLoading" /> to <see langword="false" /> and then raises the <see cref="Populated" />
-    /// event. The control calls it from <see cref="PopulateComplete" />.
-    /// Call the base method to raise the event.
+    /// Called after publishing the filtered list. Call the base method to raise <see cref="Populated" />.
     /// </summary>
     /// <param name="e">
     /// The arguments that carry the filtered candidates.
     /// </param>
     protected virtual void NotifyPopulated(MentionsPopulatedEventArgs e)
     {
-        IsLoading = false;
         Populated?.Invoke(this, e);
     }
 
@@ -1423,7 +1397,7 @@ public partial class Mentions : TemplatedControl,
 
     #region 属性变更处理
 
-    private static bool IsValidAsyncLoadDebounce(TimeSpan value) => value.TotalMilliseconds >= 0.0;
+    private static bool IsValidAsyncLoadDebounce(TimeSpan value) => value >= TimeSpan.Zero && value.TotalMilliseconds <= uint.MaxValue - 1;
 
     private void HandleValueChanged()
     {
@@ -1441,66 +1415,56 @@ public partial class Mentions : TemplatedControl,
             return;
         }
 
-        if (!newValue && IsPopupPinnedOpen)
+        if ((newValue && !CanOpen()) || (!newValue && IsPopupPinnedOpen))
         {
             SetDropDownOpenFromInternalSync(oldValue);
             return;
         }
 
+        var args = new CancelEventArgs();
         if (newValue)
         {
-            if (OpeningDropDown(oldValue))
-            {
-                SchedulePopulateDropDown();
-            }
+            NotifyDropDownOpening(args);
         }
         else
         {
-            ClosingDropDown(oldValue);
+            NotifyDropDownClosing(args);
         }
 
+        if (IsDropDownOpen != newValue)
+        {
+            return;
+        }
+        if (args.Cancel)
+        {
+            SetDropDownOpenFromInternalSync(oldValue);
+        }
+        else if (newValue)
+        {
+            OpenDropDown();
+        }
+        else
+        {
+            CancelPendingPopulate();
+            if (_popup?.IsOpen == true)
+            {
+                _popup.IsOpen = false;
+            }
+        }
         UpdatePseudoClasses();
     }
 
-    private void ConfigureDebounce(TimeSpan delay)
+    private void HandleItemsSourceChanged()
     {
-        if (_delayTimer != null)
-        {
-            _delayTimer.Stop();
-            _delayTimer.Tick -= PopulateDropDown;
-            _delayTimer = null;
-        }
-
-        if (delay > TimeSpan.Zero)
-        {
-            _delayTimer = new DispatcherTimer { Interval = delay };
-            _delayTimer.Tick += PopulateDropDown;
-        }
-    }
-
-    private void HandleItemsSourceChanged(IEnumerable? newValue)
-    {
-        // Remove handler for oldValue.CollectionChanged (if present)
         _collectionChangeSubscription?.Dispose();
         _collectionChangeSubscription = null;
-
-        // Add handler for newValue.CollectionChanged (if possible)
-        if (this.IsAttachedToVisualTree() && newValue is INotifyCollectionChanged newValueINotifyCollectionChanged)
+        if (this.IsAttachedToVisualTree() && OptionsSource is INotifyCollectionChanged source)
         {
-            _collectionChangeSubscription = newValueINotifyCollectionChanged.WeakSubscribe(ItemsCollectionChanged);
+            _collectionChangeSubscription = source.WeakSubscribe(ItemsCollectionChanged);
         }
 
         _items = null;
-        ClearView();
-        if (IsDropDownOpen)
-        {
-            RefreshView();
-        }
-    }
-
-    private void HandleFilterValueChanged()
-    {
-        if (IsDropDownOpen)
+        if (IsDropDownOpen && OptionsAsyncLoader == null && !IsLoading && _queryResults == null)
         {
             RefreshView();
         }
@@ -1520,12 +1484,13 @@ public partial class Mentions : TemplatedControl,
         {
             PopupPlacement = PlacementMode.TopEdgeAlignedLeft;
         }
+        UpdatePopupAnchor();
     }
 
     private void UpdatePopupLayoutTokenSubscription()
     {
         _popupLayoutTokens?.Dispose();
-        _popupLayoutTokens = UsePopupLayoutTokenResources ? s_popupLayoutTokenResourceKeys.Observe(this, RefreshPopupLayout) : null;
+        _popupLayoutTokens = UsePopupLayoutTokenResources ? PopupLayoutTokenResourceKeys.Observe(this, RefreshPopupLayout) : null;
         RefreshPopupLayout();
     }
 
@@ -1573,106 +1538,80 @@ public partial class Mentions : TemplatedControl,
         UpdatePseudoClasses();
     }
 
-    private void CancelPendingPopulate()
-    {
-        _delayTimer?.Stop();
-        Interlocked.Increment(ref _populateRequestId);
-        _asyncLoadCoordinator.Cancel();
-        IsLoading = false;
-    }
-
-    private bool OpeningDropDown(bool oldValue)
-    {
-        var args = new CancelEventArgs();
-
-        // Opening
-        NotifyDropDownOpening(args);
-
-        if (args.Cancel)
-        {
-            SetDropDownOpenFromInternalSync(oldValue);
-            UpdatePseudoClasses();
-            return false;
-        }
-
-        OpenDropDown();
-
-        UpdatePseudoClasses();
-        return true;
-    }
+    private bool CanOpen() => IsEffectivelyEnabled && IsVisible && IsEffectivelyVisible && !IsReadOnly;
 
     private void OpenDropDown()
     {
-        if (_popup is { } popup)
+        if (_popup is not { } popup || !this.IsAttachedToVisualTree())
         {
-            popup.CancelCloseAnimation();
-            popup.IsOpen = true;
+            return;
         }
+        if (!CanOpen())
+        {
+            CloseForLifecycle();
+            return;
+        }
+
+        UpdatePopupAnchor();
+        popup.CancelCloseAnimation();
+        popup.IsOpen = true;
     }
 
-    private void ClosingDropDown(bool oldValue)
-    {
-        var args = new CancelEventArgs();
-        NotifyDropDownClosing(args);
-
-        if (args.Cancel)
-        {
-            SetDropDownOpenFromInternalSync(oldValue);
-        }
-        else
-        {
-            CloseDropDown();
-        }
-
-        UpdatePseudoClasses();
-    }
-
-    private void CloseDropDown()
+    private void CloseForLifecycle()
     {
         CancelPendingPopulate();
-        if (_popup?.IsOpen == true)
+        _popup?.CloseForLifecycle();
+        if (IsDropDownOpen)
         {
-            _popup.IsOpen = false;
+            SetDropDownOpenFromInternalSync(false);
         }
     }
 
     private void HandlePopupOpened(object? sender, EventArgs e)
     {
-        _subscriptionsOnOpen?.Dispose();
-        _subscriptionsOnOpen = new CompositeDisposable(2);
-        this.GetObservable(IsVisibleProperty).Subscribe(HandleIsVisibleChanged).DisposeWith(_subscriptionsOnOpen);
-        this.GetObservable(IsEnabledProperty).Subscribe(HandleIsEnabledChanged).DisposeWith(_subscriptionsOnOpen);
-        this.SubscribeAncestorIsVisible(HandleIsVisibleChanged, _subscriptionsOnOpen);
+        ReleaseOpenSubscriptions();
+        var subscriptions = new CompositeDisposable();
+        _subscriptionsOnOpen = subscriptions;
+        LayoutUpdated += HandleOpenLayoutUpdated;
+        this.SubscribeAncestorIsVisible(HandleAncestorVisibility, subscriptions);
+        if (!ReferenceEquals(subscriptions, _subscriptionsOnOpen))
+        {
+            return;
+        }
+
+        var request = _populateRequestId;
         NotifyDropDownOpened(EventArgs.Empty);
-        _textArea?.Focus();
+        if (IsDropDownOpen && request == _populateRequestId)
+        {
+            _textArea?.Focus();
+            SchedulePopulateDropDown();
+        }
+    }
+
+    private void ReleaseOpenSubscriptions()
+    {
+        LayoutUpdated -= HandleOpenLayoutUpdated;
+        _subscriptionsOnOpen?.Dispose();
+        _subscriptionsOnOpen = null;
     }
 
     private void HandlePopupClosed(object? sender, EventArgs e)
     {
-        _subscriptionsOnOpen?.Dispose();
-        _subscriptionsOnOpen = null;
+        ReleaseOpenSubscriptions();
         CancelPendingPopulate();
+        ClearView();
         if (IsDropDownOpen)
         {
             SetDropDownOpenFromInternalSync(false);
         }
-
         NotifyDropDownClosed(EventArgs.Empty);
     }
 
-    private void HandleIsVisibleChanged(bool isVisible)
+    private void HandleAncestorVisibility(bool visible)
     {
-        if (!isVisible && IsDropDownOpen)
+        if (!visible && IsDropDownOpen)
         {
-            SetCurrentValue(IsDropDownOpenProperty, false);
-        }
-    }
-
-    private void HandleIsEnabledChanged(bool isEnabled)
-    {
-        if (!isEnabled && IsDropDownOpen)
-        {
-            SetCurrentValue(IsDropDownOpenProperty, false);
+            CloseForLifecycle();
         }
     }
 
@@ -1681,70 +1620,113 @@ public partial class Mentions : TemplatedControl,
         SetCurrentValue(IsDropDownOpenProperty, false);
     }
 
+    private void UpdateInputPassThrough()
+    {
+        if (_popup != null)
+        {
+            _popup.OverlayInputPassThroughElement = IsPopupPinnedOpen ? null : _textArea;
+        }
+    }
+
+    private void HandleOpenLayoutUpdated(object? sender, EventArgs e) => UpdatePopupAnchor();
+
+    private void UpdatePopupAnchor()
+    {
+        if (_popup is not { } popup || !IsDropDownOpen)
+        {
+            return;
+        }
+
+        var bounds = _textArea?.GetTriggerBounds(this);
+        var x = bounds?.X ?? 0;
+        var y = bounds is { } anchor
+            ? Placement == MentionsPlacementMode.Bottom ? Math.Min(anchor.Bottom - Bounds.Height, 0) : anchor.Y
+            : 0;
+        if (!popup.HorizontalOffset.Equals(x))
+        {
+            popup.HorizontalOffset = x;
+        }
+        if (!popup.VerticalOffset.Equals(y))
+        {
+            popup.VerticalOffset = y;
+        }
+    }
+
     #endregion
 
     #region 候选交互
 
-    private void HandleCandidateOpenRequest(object? sender, ShowMentionCandidateRequestEventArgs eventArgs)
-    {
-        CandidateTriggered?.Invoke(this, new MentionCandidateTriggeredEventArgs(eventArgs.TriggerChar));
-        if (_popup != null && _textArea != null)
-        {
-            var triggerBounds       = _textArea.GetTriggerBounds(eventArgs.TriggerBounds, this);
-            _popup.HorizontalOffset = triggerBounds.X;
-            if (Placement == MentionsPlacementMode.Bottom)
-            {
-                _popup.VerticalOffset = Math.Min(-(DesiredSize.Height - triggerBounds.Y) + triggerBounds.Height, 0);
-            }
-            else
-            {
-                _popup.VerticalOffset = triggerBounds.Y;
-            }
-        }
-
-        SetCurrentValue(IsDropDownOpenProperty, true);
-    }
-
-    private void HandleCandidateCloseRequest(object? sender, EventArgs eventArgs)
-    {
-        FilterValue = null;
-        SetCurrentValue(IsDropDownOpenProperty, false);
-        _textArea!.Focus();
-    }
-
     private void HandleCandidateListComplete(object? sender, RoutedEventArgs e)
     {
-        if (CandidateList!.SelectedItem is IMentionOption option)
+        if (!IsDropDownOpen || IsLoading || !CanOpen() ||
+            CandidateList?.SelectedItem is not IMentionOption { IsEnabled: true } option)
         {
-            InsertCandidateOption(option);
+            return;
         }
+
+        _textArea?.InsertMentionOption(option.Value?.ToString() ?? option.Header?.ToString() ?? string.Empty);
         SetCurrentValue(IsDropDownOpenProperty, false);
-        _textArea!.Focus();
+        _textArea?.Focus();
     }
 
     private void HandleCandidateListCanceled(object? sender, RoutedEventArgs e)
     {
-        FilterValue = null;
         SetCurrentValue(IsDropDownOpenProperty, false);
-        _textArea!.Focus();
-    }
-
-    private void InsertCandidateOption(IMentionOption option)
-    {
-        Debug.Assert(_textArea != null);
-        var value = option.Value?.ToString() ?? option.Header?.ToString() ?? string.Empty;
-        _textArea?.InsertMentionOption(value, Split);
+        _textArea?.Focus();
     }
 
     #endregion
 
-    #region 异步加载
+    #region 候选填充
 
-    private void SchedulePopulateDropDown()
+    private void CancelPendingPopulate()
     {
+        InvalidateQuery();
+        IsLoading = false;
         if (_delayTimer != null)
         {
             _delayTimer.Stop();
+            _delayTimer.Tick -= PopulateDropDown;
+            _delayTimer = null;
+        }
+    }
+
+    private void InvalidateQuery()
+    {
+        _populateRequestId++;
+        _pendingPopulate = null;
+        _delayTimer?.Stop();
+        _asyncLoadCoordinator?.Cancel();
+    }
+
+    private void SchedulePopulateDropDown()
+    {
+        if (!IsDropDownOpen || _popup?.IsOpen != true)
+        {
+            return;
+        }
+
+        InvalidateQuery();
+        var request = _populateRequestId;
+        _queryResults = null;
+        var delay = AsyncLoadDebounce;
+        if (OptionsAsyncLoader != null || delay > TimeSpan.Zero)
+        {
+            ClearView();
+            IsLoading = true;
+        }
+        if (request != _populateRequestId)
+        {
+            return;
+        }
+        if (delay > TimeSpan.Zero)
+        {
+            if (_delayTimer == null)
+            {
+                _delayTimer = new DispatcherTimer();
+                _delayTimer.Tick += PopulateDropDown;
+            }
+            _delayTimer.Interval = delay;
             _delayTimer.Start();
         }
         else
@@ -1756,90 +1738,86 @@ public partial class Mentions : TemplatedControl,
     private void PopulateDropDown(object? sender, EventArgs e)
     {
         _delayTimer?.Stop();
-
-        if (TryPopulateAsync(FilterValue))
+        var request = _populateRequestId;
+        var predicate = _textArea?.Trigger?.Predicate;
+        if (OptionsAsyncLoader is { } loader)
         {
+            _asyncLoadCoordinator ??= new();
+            _asyncLoadCoordinator.Timeout = AsyncLoadTimeout;
+            _ = PopulateAsync(predicate, loader, request);
             return;
         }
 
-        // A handler of Populating can cancel it and filter on its own: it assigns OptionsSource and calls
-        // PopulateComplete to show the result.
-        var populating = new MentionsPopulatingEventArgs(FilterValue);
-        NotifyPopulating(populating);
-        if (!populating.Cancel)
+        if (Populating != null || GetType() != typeof(Mentions))
         {
-            PopulateComplete();
-        }
-    }
-
-    private bool TryPopulateAsync(string? searchText)
-    {
-        var loader = OptionsAsyncLoader;
-        if (loader == null)
-        {
-            return false;
-        }
-
-        var requestId = Interlocked.Increment(ref _populateRequestId);
-        _asyncLoadCoordinator.Timeout = AsyncLoadTimeout;
-        IsLoading = true;
-        _ = PopulateAsync(searchText, loader, requestId);
-        return true;
-    }
-
-    private async Task PopulateAsync(string? filterValue, IMentionOptionsAsyncLoader loader, long requestId)
-    {
-        var outcome = await _asyncLoadCoordinator.LoadAsync(
-            filterValue,
-            (ctx, token) => loader.LoadAsync(ctx, token));
-
-        if (outcome.IsSkipped)
-        {
-            return;
-        }
-
-        await Dispatcher.InvokeAsync(() => CompleteAsyncPopulate(filterValue, loader, requestId, outcome));
-    }
-
-    private void CompleteAsyncPopulate(
-        string? filterValue,
-        IMentionOptionsAsyncLoader loader,
-        long requestId,
-        AsyncLoadOutcome<MentionOptionsLoadResult> outcome)
-    {
-        if (Interlocked.Read(ref _populateRequestId) != requestId ||
-            !ReferenceEquals(OptionsAsyncLoader, loader))
-        {
-            return;
-        }
-
-        IsLoading = false;
-
-        if (outcome.IsSuccess && outcome.Result != null)
-        {
-            var result = outcome.Result;
-            OptionsLoaded?.Invoke(this, new MentionOptionsLoadedEventArgs(filterValue, result));
-
-            if (result.IsSuccess)
+            var args = new MentionsPopulatingEventArgs(predicate);
+            _pendingPopulate = args;
+            IsLoading = true;
+            if (request != _populateRequestId)
             {
-                SetCurrentValue(OptionsSourceProperty, result.Data);
-                PopulateComplete();
+                return;
             }
+            NotifyPopulating(args);
+            if (!ReferenceEquals(_pendingPopulate, args))
+            {
+                return;
+            }
+            if (args.Cancel)
+            {
+                ClearView();
+                return;
+            }
+            _pendingPopulate = null;
+        }
+
+        PublishResults(request);
+    }
+
+    private async Task PopulateAsync(string? predicate, IMentionOptionsAsyncLoader loader, long request)
+    {
+        var outcome = await _asyncLoadCoordinator!.LoadAsync(predicate,
+            (query, token) => loader.LoadAsync(query, token).WaitAsync(token));
+        if (outcome.IsSkipped || request != _populateRequestId)
+        {
             return;
         }
 
-        var statusCode = outcome.Status switch
-        {
-            AsyncLoadStatus.TimedOut  => RpcStatusCode.Timeout,
-            AsyncLoadStatus.Cancelled => RpcStatusCode.Cancelled,
-            _                         => RpcStatusCode.Unknown
-        };
-
-        OptionsLoaded?.Invoke(this, new MentionOptionsLoadedEventArgs(filterValue, new MentionOptionsLoadResult()
+        var result = outcome.Result ?? new MentionOptionsLoadResult
         {
             UserFriendlyMessage = outcome.Error?.Message,
-            StatusCode          = statusCode
-        }));
+            StatusCode = outcome.Status switch
+            {
+                AsyncLoadStatus.TimedOut  => RpcStatusCode.Timeout,
+                AsyncLoadStatus.Cancelled => RpcStatusCode.Cancelled,
+                _                         => RpcStatusCode.Unknown
+            }
+        };
+
+        IsLoading = false;
+        if (request == _populateRequestId)
+        {
+            OptionsLoaded?.Invoke(this, new MentionOptionsLoadedEventArgs(predicate, result));
+        }
+        if (request == _populateRequestId && result.IsSuccess)
+        {
+            _queryResults = result.Data?.ToArray() ?? Array.Empty<IMentionOption>();
+            PublishResults(request);
+        }
+    }
+
+    private void PublishResults(long request)
+    {
+        RefreshView();
+        if (request != _populateRequestId)
+        {
+            return;
+        }
+        IsLoading = false;
+        if (request == _populateRequestId)
+        {
+            var options = _view is IMentionOption[] array ? Array.AsReadOnly(array) : _view;
+            NotifyPopulated(new MentionsPopulatedEventArgs(options ?? Array.Empty<IMentionOption>()));
+        }
     }
 
     #endregion
@@ -1848,131 +1826,108 @@ public partial class Mentions : TemplatedControl,
 
     private void ItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        if (_items is null)
+        _items = null;
+        if (IsDropDownOpen && OptionsAsyncLoader == null && _queryResults == null && !IsLoading)
         {
-            if (IsDropDownOpen)
-            {
-                RefreshView();
-            }
-            return;
+            RefreshView();
         }
-
-        switch (e.Action)
-        {
-            case NotifyCollectionChangedAction.Remove when e.OldItems != null:
-                for (var index = 0; index < e.OldItems.Count; index++)
-                {
-                    _items.RemoveAt(e.OldStartingIndex);
-                }
-                break;
-            case NotifyCollectionChangedAction.Add when e.NewItems != null:
-                for (var index = 0; index < e.NewItems.Count; index++)
-                {
-                    _items.Insert(e.NewStartingIndex + index, (IMentionOption)e.NewItems[index]!);
-                }
-                break;
-            case NotifyCollectionChangedAction.Replace when e.NewItems != null:
-                for (var index = 0; index < e.NewItems.Count; index++)
-                {
-                    _items[e.NewStartingIndex + index] = (IMentionOption)e.NewItems[index]!;
-                }
-                break;
-            case NotifyCollectionChangedAction.Move when e.OldItems != null:
-                var movedItems = e.OldItems.Cast<IMentionOption>().ToList();
-                for (var index = 0; index < movedItems.Count; index++)
-                {
-                    _items.RemoveAt(e.OldStartingIndex);
-                }
-                for (var index = 0; index < movedItems.Count; index++)
-                {
-                    _items.Insert(e.NewStartingIndex + index, movedItems[index]);
-                }
-                break;
-            case NotifyCollectionChangedAction.Reset:
-                _items = null;
-                break;
-        }
-
-        // Refresh the collection shown in the candidate list.
-        RefreshView();
     }
 
     private void ClearView()
     {
+        _queryResults = null;
         _view = null;
         if (_candidateList != null)
         {
             _candidateList.ItemsSource = null;
+            _candidateList.CandidateSelectedItem = null;
             _candidateList.SelectedItem = null;
         }
     }
 
     private void RefreshView()
     {
-        _items ??= OptionsSource?.ToList();
-        if (_items is null)
+        var source = _queryResults;
+        if (source == null && OptionsAsyncLoader == null)
+        {
+            source = _items ??= OptionsSource?.ToArray();
+        }
+        if (source == null)
         {
             ClearView();
             return;
         }
 
-        // Determine if any filtering mode is on
-        var filter = Filter ?? ValueFilterFactory.BuildFilter(ValueFilterMode.Contains);
-        Debug.Assert(filter != null);
-        var items = _items;
-
-        // cache properties
-        var newViewItems = new Collection<IMentionOption>();
-
-        foreach (var item in items)
+        var predicate = _textArea?.Trigger?.Predicate;
+        if (string.IsNullOrEmpty(predicate))
         {
-            bool inResults = string.IsNullOrWhiteSpace(FilterValue) || filter.Filter(GetValueByOption(item), FilterValue);
-
-            if (inResults)
-            {
-                newViewItems.Add(item);
-            }
-        }
-
-        _view = newViewItems;
-
-        if (_candidateList != null)
-        {
-            if (_candidateList.ItemsSource != _view)
-            {
-                _candidateList.ItemsSource = _view;
-            }
-            var first = FindFirstEnabledOption(_view);
-            _candidateList.CandidateSelectedItem = first;
-            _candidateList.SelectedItem = _candidateList.CandidateSelectedItem;
-        }
-    }
-
-    private static IMentionOption? FindFirstEnabledOption(IList<IMentionOption> options)
-    {
-        foreach (var option in options)
-        {
-            if (IsOptionEnabled(option))
-            {
-                return option;
-            }
-        }
-
-        return null;
-    }
-
-    private string? GetValueByOption(IMentionOption option)
-    {
-        string? value = null;
-        if (FilterValueSelector != null)
-        {
-            value = FilterValueSelector(option)?.ToString();
+            _view = source;
         }
         else
         {
-            value = option.Header?.ToString() ?? option.Value?.ToString() ?? option.Key;
+            var filter = Filter ?? DefaultFilter;
+            var selector = FilterValueSelector;
+            var request = _populateRequestId;
+            List<IMentionOption>? matches = null;
+            for (var i = 0; i < source.Count; i++)
+            {
+                var item = source[i];
+                var key = selector == null
+                    ? item.Header?.ToString() ?? item.Value?.ToString() ?? item.Key
+                    : selector(item)?.ToString();
+                if (filter.Filter(key, predicate))
+                {
+                    matches?.Add(item);
+                }
+                else if (matches == null)
+                {
+                    // If every item matches, reuse the snapshot and the realized rows.
+                    matches = new List<IMentionOption>(i);
+                    for (var before = 0; before < i; before++)
+                    {
+                        matches.Add(source[before]);
+                    }
+                }
+            }
+            if (request != _populateRequestId || !ReferenceEquals(source, _queryResults ?? _items))
+            {
+                return;
+            }
+            _view = matches == null ? source : matches.AsReadOnly();
         }
-        return value;
+
+        ApplyView(_candidateList?.CandidateSelectedItem);
+    }
+
+    private void ApplyView(object? previous)
+    {
+        if (_candidateList is not { } list || _view == null)
+        {
+            return;
+        }
+
+        if (ReferenceEquals(list.ItemsSource, _view) && previous is IMentionOption { IsEnabled: true })
+        {
+            return;
+        }
+
+        IMentionOption? active = null;
+        for (var i = 0; i < _view.Count; i++)
+        {
+            var item = _view[i];
+            if (item.IsEnabled)
+            {
+                active ??= item;
+                if (previous == null || ReferenceEquals(previous, item))
+                {
+                    active = item;
+                    break;
+                }
+            }
+        }
+        list.ItemsSource = _view;
+        list.CandidateSelectedItem = active;
+        list.SelectedItem = list.CandidateSelectedItem;
     }
 
     #endregion

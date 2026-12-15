@@ -81,7 +81,7 @@ Group 内的子项按钮是独立的 `FloatButton` owner，可以在 group-scope
 - `BackTopFloatButton` 的模板在 `Panel#PART_VisibilityRoot` 上声明 Motion；`IsActive` 驱动该表面的可见性，marker 身份和
   数量保持不变。
 - `FloatButtonGroup` 的 Default 模板只有 `list`；Click/Hover 模板中 `trigger` 与包裹 list 的静态菜单表面是
-  Canvas 下的 sibling。`IsOpen` 驱动 `PART_MenuSurface` 可见性与位移动画，不增删 marker 节点。
+  `FloatButtonMenuPanel` 下的两个子节点。`IsOpen` 驱动 `PART_MenuSurface` 可见性与位移动画，不增删 marker 节点。
   list 由模板直接创建，关闭时随祖先表面隐藏，开关切换保持同一实例。
 - `trigger` Part 的契约边界止于公开 `FloatButton` 控件本身；其模板内的 `icon`/`content` 由 `FloatButton` owner 的
   descriptor 负责，不由 `FloatButtonGroup` 重复公开。

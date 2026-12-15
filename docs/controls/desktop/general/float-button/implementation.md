@@ -17,6 +17,7 @@
 - `src/AtomUI.Desktop.Controls/FloatButton/FloatButtonGroupHost.cs`
 - `src/AtomUI.Desktop.Controls/FloatButton/FloatButtonHost.cs`
 - `src/AtomUI.Desktop.Controls/FloatButton/FloatButtonItemsControl.cs`
+- `src/AtomUI.Desktop.Controls/FloatButton/FloatButtonMenuPanel.cs`
 - `src/AtomUI.Desktop.Controls/FloatButton/FloatButtonToken.cs`
 - `src/AtomUI.Desktop.Controls/FloatButton/FloatButton.SemanticParts.cs`
 - `src/AtomUI.Desktop.Controls/FloatButton/BackTopFloatButton.SemanticParts.cs`
@@ -59,11 +60,11 @@
 - `BackTopFloatButton`：动作触发类型，负责点击、导航或局部操作状态。
 - `BackTopFloatButtonHost`：模板协作类型，承载内容展示、宿主或视觉边界。
 - `FloatButton`：动作触发类型，负责点击、导航或局部操作状态。
-- `FloatButtonGroup`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
+- `FloatButtonGroup` 负责子项归属、触发方式、菜单开关与事件。
 - `FloatButtonGroupHost`：overlay group host，负责把 group 公共属性、打开状态和 `DataContext` 投影给运行时创建的 `FloatButtonGroup`。
 - `FloatButtonHost`：模板协作类型，承载内容展示、宿主或视觉边界。
-- `FloatButtonItemsControl`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `FloatButtonSeparatorLayer`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
+- `FloatButtonItemsControl` 提供当前模板中的 `PART_ItemsLayout`，供组直接排列子项。
+- `FloatButtonSeparatorLayer` 装饰组内的 `StackPanel`，在相邻可见子项间绘制分隔线。
 - `FloatButtonToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
 
 核心协作规则：
@@ -76,32 +77,16 @@
 
 ## 4. 状态与数据流
 
-FloatButton 的状态流遵循下面路径：
+`FloatButtonGroup.Children` 是当前组的子项来源。宿主模式下，`FloatButtonGroupHost` 将集合变更投影到实际组。组把变更应用到当前面板，`FloatButtonItemsControl` 只提供面板引用。重套任一层模板时，先释放旧面板上的子项，再从当前集合填充新面板。
 
-```text
-Public API / ItemsSource / Command / Event
-  -> 控件实例状态
-  -> internal state / effective state / pseudo-class
-  -> template part property / AXAML selector
-  -> renderer / popup / adorner / Gallery observable behavior
-```
-
-源码中的状态入口按以下语义维护：
-
-- 内容与数据：`CloseIcon`、`Description`、`DescriptionTemplate`、`Icon`。
-- 选择与集合：`BadgeCount`、`BadgeOverflowCount`、`IsTriggerMode`。
-- 交互与状态：`IsBadgeEnabled`、`IsDotBadge`、`IsMotionEnabled`、`IsOpen`、`IsShowProgress`。`FloatButtonGroup.IsOpen` 与 `FloatButtonGroupHost.IsOpen` 默认双向绑定。
-- 命令与动作：`Command`、`CommandParameter`、`Href`。普通按钮直接继承 Avalonia Button 语义；host 类型只把命令投影给 overlay 中的真实按钮。
-- 视觉与布局：`BadgeColor`、`BadgeOffset`、`BoxShadow`、`FloatOffsetX`、`FloatOffsetY`、`MenuPlacement`、`Orientation`、`Placement`、`SeparatorBrush`、`Shape` 等 12 项。
-- 动效与异步：`MenuOpenMotion`、`MenuCloseMotion`、`ShowMotion`、`HideMotion`、`MenuMotionDuration`、`MotionDuration`、`ToTopDuration`。
-- 其他稳定入口：`ButtonType`、`Target`、`Tooltip`、`Trigger`。
+组内按钮通过属性强制取值跟随组的 `Shape` 和 `IsMotionEnabled`。基础值仍由各自的样式、本地值或绑定提供。移除或替换时解除组设置并重新求值。移动子项保留其成员身份。
 
 维护要求：
 
 - 外部设置的 Avalonia 属性必须在模板应用前后保持一致。
-- 集合、选择、展开、过滤、分页、上传任务或异步 loader 必须能处理 reset、replace 和 clear。
+- 组和面板对新增、移动、移除、替换与重置使用相同的集合变更规则。
 - `IsOpen` 由 group 与 host 共享为受控打开状态；group 是唯一写入方，hover/click 一律以 current value 语义写入 group `IsOpen`，经 host 的 TwoWay relay 回到 host 与用户绑定，不得以 style priority 覆盖绑定或本地值，也不得按值来源（本地值、绑定、host relay）分叉。
-- 打开请求在 group 不可用（`IsEffectivelyEnabled == false`）或目标值与当前值相同时直接忽略，对齐 Ant Design `triggerOpen` 的 disabled 与去重判断；click 模式经原始输入订阅，不依赖 Avalonia 的禁用路由，因此必须在请求入口判断。
+- 触发按钮的原生 `Click` 统一处理鼠标、Enter 和空格。仅在点击菜单已展开并且组已挂载时订阅外部释放事件，在按钮更换图标前判定命中。禁用状态下忽略交互请求。
 - `Hover` 模式下点击 trigger 不切换打开状态，只经 hover 进出开合，与 Ant Design `trigger="hover"` 一致。
 - `Command`、`CommandParameter` 和 `CanExecute` 不建立 host 私有状态机；`FloatButtonHost`、`BackTopFloatButtonHost` 创建的真实按钮通过属性投影接收命令契约。
 - `IsShowProgress` 只控制进度环显隐；`ScrollProgress` 是从 `Target` 派生的 internal 状态，`BackTopFloatButtonHost` 通过 `AddOwner` 把开关投影给 overlay 中的真实按钮，不建立第二份滚动状态。
@@ -133,7 +118,7 @@ FloatButtonGroupHost.DataContext
 BackTop 进度流：
 
 ```text
-Target ScrollViewer (ScrollChanged / OnLoaded)
+Target ScrollViewer (attach / Target / VisibilityHeight / ScrollChanged)
   -> ScrollProgress (internal, 0~1, 由 AbstractBackTopFloatButton 推导)
   -> TemplateBinding Progress -> BackTopProgressRing#ProgressRing
   -> 轨道描边 + 进度扇形填充 Render
@@ -148,7 +133,7 @@ Target ScrollViewer (ScrollChanged / OnLoaded)
 - 控件卸载、弹层关闭、窗口关闭、集合替换或 container recycle 时释放事件订阅和资源宿主。
 - DynamicResource、TokenResourceBinder 或 C# binding 必须有明确 owner 和释放点。
 - Browser 和 Desktop 宿主下的主题加载顺序不得影响 public API 语义。
-- Host 到 overlay 真实按钮或 group 的属性投影属于运行时动态目标绑定，AXAML 无法通过 `TemplateBinding` 表达；允许使用 C# binding 或 `BindUtils.RelayBind`，但必须挂到当前 overlay 生命周期的 `CompositeDisposable`。
+- Host 的模板无法访问覆盖层中的运行时控件。共用同一属性注册的单向配置按组订阅并按本地值优先级转发。说明内容、目标解析与双向 `IsOpen` 由专用绑定处理。订阅和绑定由当次挂载的 `CompositeDisposable` 释放。
 - `PrepareScopedOverlayLayer` 创建 overlay 目标时建立属性投影；`CleanupScopedOverlayLayer` 移除 overlay 目标并释放同一批投影绑定。
 - FloatButton 属于 T4 内容浮动角色，经 `ScopeAwareOverlayLayer.GetLayer` 解析（接口不变），号码为 `int.MaxValue - 800`，高于共享 `AdornerLayer`（Badge、焦点描边不再画在 FloatButton 之上）与 Watermark / 吸顶 Tab，低于同宿主的作用域 Drawer 与作用域 Dialog。`ScopeAwareOverlayLayer` 不再承载 Dialog。浮动状态下的 FloatButton / FloatButtonGroup 自带表面宿主（`LayerLadder.IsSurfaceHost`，只启用 `AdornerLayer`），其焦点描边与 Badge 画在 FloatButton 表面之上。层归属见 [视觉层规范](../../../../architecture/systems/rendering/visual-layers.md)。
 - Group host 搬移 `Children` 到 overlay group 时必须保持逻辑继承路径；释放 overlay group 前应先解除子项挂载，避免同一 child 被旧 group 保留。
@@ -164,14 +149,13 @@ Semantic marker 与模板结构的真实映射：
   `ContentPresenter.semantic-content` 只在 Square 模板存在。`BackTopFloatButtonTheme` 在既有 Panel 上声明 `atom:Motion`，
   由 `IsActive` 驱动 `ShowMotion` / `HideMotion`，提供同一组 marker；不持有方向 guard、显隐执行器或 Actor。
 - `FloatButtonGroupTheme` 的 Default 模板只有 `FloatButtonItemsControl.semantic-list`；Click/Hover 模板中
-  `FloatButton.semantic-trigger` 与 `Border#PART_MenuSurface` 是 Canvas 下的 sibling，`semantic-list` 位于该静态表面内。
+  `FloatButton.semantic-trigger` 与 `Border#PART_MenuSurface` 是 `FloatButtonMenuPanel` 的两个子节点，`semantic-list` 位于该静态表面内。
   表面隔离菜单位移与 list 自定义变换；启用状态和时长覆盖由主题绑定。`MenuOpenMotion` / `MenuCloseMotion` 实现
   `IPlacementAwareMotion` 时，控件在提交可见性前以 `MenuPlacement` 与 trigger 当前 DIP 尺寸解析出动效快照，播放与替代由 Core 负责。
-- Badge adorner 由 `ConfigureBadge` 在运行时创建并加入 `PART_BadgeLayout`，属于 Badge 家族 descriptor 的范围；
-  FloatButton 不为其声明 marker。
-- 已知不一致：`BackTopFloatButtonTheme` 的模板把徽标画布命名为 `BadgeLayout`（缺少 `PART_` 前缀），而
-  `AbstractFloatButton.OnApplyTemplate` 查找 `PART_BadgeLayout`，因此 BackTop 的徽标属性当前不会投影到模板；
-  该问题属于既有缺陷，修复需单独评审，不随 Semantic Part 改造变更。
+- `FloatButtonMenuPanel` 在同一次布局中测量触发按钮和可见菜单，按触发按钮报告期望尺寸。上、左方向分别减去菜单高度、宽度，下、右方向分别使用触发按钮的底边、右边。隐藏菜单无需临时显示或预测量。
+- `FloatButtonSeparatorLayer` 在面板重排后按相邻可见子项的实际边界绘制，不保存线段数组。圆形组没有分隔画刷。
+- 两类按钮共用 `PART_BadgeLayout`。关闭、切换徽标或重新套用模板时先移出旧节点。徽标使用实际按钮宽度和 `BadgeOffset` 定位，外边距不计入宽度。
+- 图标画刷通过 `TemplateBinding` 跟随按钮前景。提示文本或颜色存在时，主题才建立到 `ToolTip` 附加属性的绑定。
 
 ## 6. 交互与事件处理
 
@@ -202,11 +186,11 @@ FloatButton 的交互事件应从输入源收敛到控件级语义事件：
 
 ### 回到顶部进度环
 
-- 进度计算：`maxScroll = max(Extent.Height - Viewport.Height, 0)`，`ScrollProgress = maxScroll > 0 ? Clamp(Offset.Y / maxScroll, 0, 1) : 0`。进度只在 `Target` 的 `ScrollChanged` 与控件 `OnLoaded` 两个入口更新；Avalonia `ScrollChanged` 在 extent/viewport 变化时同样触发，内容尺寸变化（等效 resize 场景）已被覆盖，不引入额外的 SizeChanged 监听。
-- 绘制实现：`BackTopProgressRing` 自定义 `Render` 绘制轨道与进度指示。轨道是圆角矩形描边，`CornerRadius` 为高度一半（Circle 形状由基类尺寸同步设置）时即为整圆；进度指示是以环中心为顶点、半径取环矩形半对角线的扇形填充，从 12 点方向（-90°）顺时针扫 `360 × progress` 度（进度满 100% 时扇形退化，直接用进度色填充整个环带），再裁剪到环带。
+- 挂载、切换目标、修改阈值或目标发出 `ScrollChanged` 时，按 `Offset.Y >= VisibilityHeight` 决定可见性。进度为 `Offset.Y / (Extent.Height - Viewport.Height)`，限制在 0 到 1 之间。无可滚动范围时取零。仅挂载期间订阅当前目标，忽略嵌套滚动容器冒泡的事件。
+- 绘制实现：`BackTopProgressRing` 自定义 `Render` 绘制轨道与进度指示。轨道是圆角矩形描边，`CornerRadius` 为高度一半（Circle 形状由主题绑定实际高度）时即为整圆；进度指示是以环中心为顶点、半径取环矩形半对角线的扇形填充，从 12 点方向（-90°）顺时针扫 `360 × progress` 度（进度满 100% 时扇形退化，直接用进度色填充整个环带），再裁剪到环带。
 - 环几何不变量：`CalculateRingMetrics` 统一推导三个边界——外边界半径等于按钮自身圆角半径（与按钮轮廓完全重合，圆角处不留缝隙），中心线半径 = 外边界半径 − 半线宽，内边界半径 = 外边界半径 − 线宽；对应矩形依次为 `bounds`、`bounds.Deflate(半线宽)`、`bounds.Deflate(线宽)`。`CornerRadius` 是**外边界**的半径语义，不是中心线半径：把它当中心线使用会让外缘比按钮轮廓大出半线宽，在四个圆角处露出背景与环之间的缝隙（圆形因半径被 clamp 到尺寸一半而恰好不暴露）。
 - 扇形的连续角度在 Render 中计算。模板给进度环指定线宽和两项颜色的资源键，进度环成组读取并重绘。显隐由 `IsShowProgress` 的模板选择器控制。
-- 回顶动画正常完成后将目标的纵向 Offset 精确提交为零。重复点击、换目标或卸载时取消之前的动画。
+- 回顶使用 `MotionFrameDriver` 和 `CubicEaseInOut` 采样纵向位置。每帧以 `SetCurrentValue` 保留横向偏移和已有绑定，结束时精确写入零。重复点击、换目标或卸载时停止旧驱动，避免动画优先级阻止后续滚动。
 - Square 环带裁剪：进度扇形通过 `PushGeometryClip` 裁剪到「外圆角矩形 − 内圆角矩形」的 `CombinedGeometry`（`Exclude`）环带，Circle 与 Square 复用同一渲染路径。扇形半径取半对角线以保证覆盖环带最外点。Circle 形状下环带为同心圆环，扇形与环带的交集即原圆弧进度带。
 
 实现文档不逐行解释私有方法。若某个私有算法成为稳定维护入口，应在本节补充算法不变量，而不是把代码复述为说明书。
@@ -258,4 +242,4 @@ FloatButton 的交互事件应从输入源收敛到控件级语义事件：
 
 ## 配色与对比度
 
-徽标计数按 `SolidLabel` 求值：`BadgeColor` 的底色与数字颜色由控件路径一起求出（`BadgeEffectiveColor`、`BadgeEffectiveLabelColor`），交给计数徽标的 Adorner。点状徽标不承载文字，使用 `BadgeEffectiveDotColor`，按原色绘制。没有 `BadgeColor`（或无法解析）时，计数徽标保留其自身主题的 `IndicatorColor` 与 `TextColor` 配对，FloatButton 不替换该底色；点状徽标取主题的 `ColorError`；均不跟踪主题。计数徽标的文字 Token 从徽标部位读取，部位创建后重新求值。`TooltipColor` 经 ToolTip 的 `SolidLabel` 规则求值。[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)
+徽标计数按 `SolidLabel` 求值：`BadgeColor` 的底色与数字颜色由控件路径一起求出，直接写入当前计数徽标的填充和文字属性。点状徽标不承载文字，使用 `BadgeEffectiveDotColor`，按原色绘制。没有 `BadgeColor`（或无法解析）时，计数徽标保留其自身主题的 `IndicatorColor` 与 `TextColor` 配对，FloatButton 不替换该底色；点状徽标取主题的 `ColorError`；均不跟踪主题。计数徽标的文字 Token 从徽标部位读取，部位创建后重新求值。`TooltipColor` 经 ToolTip 的 `SolidLabel` 规则求值。[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)

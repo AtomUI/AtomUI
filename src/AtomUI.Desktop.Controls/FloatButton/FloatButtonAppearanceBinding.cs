@@ -101,9 +101,23 @@ internal sealed class FloatButtonAppearanceBinding : IDisposable
     public void Dispose()
     {
         _subscription.Dispose();
-        _buttonTokens?.Dispose();
-        _buttonTokens = null;
+        ClearAppearance();
+    }
+
+    private void ClearAppearance()
+    {
+        if (_appearance is null)
+        {
+            return;
+        }
+        _appearance = null;
         _control.ClearValue(HasOutlineProperty);
+        if (_buttonTokens is null)
+        {
+            return;
+        }
+        _buttonTokens.Dispose();
+        _buttonTokens = null;
         _control.ClearValue(UseExplicitPrimaryShadowProperty);
         _control.ClearValue(ExplicitPrimaryShadowProperty);
         _control.ClearValue(CapsuleDescriptionProperty);
@@ -114,35 +128,30 @@ internal sealed class FloatButtonAppearanceBinding : IDisposable
 
     private void Update(ThemeSnapshot? snapshot)
     {
-        var appearance = FloatButtonOutlineAppearance.Read(snapshot);
-        var useExplicitPrimaryShadow = _control is AbstractFloatButton &&
-                                       appearance is { OutlineOnlyShadow: true };
-        _appearance = appearance;
-        if (_control is AbstractFloatButton && appearance is not null)
+        if (FloatButtonOutlineAppearance.Read(snapshot) is not { } appearance)
         {
-            // Plain resource bindings cannot distinguish theme defaults from application overrides.
-            _buttonTokens ??= new OwnerTokenSet(_control, 2, (index, _, value) => UpdateToken(index, value));
-            _buttonTokens.SetResourceKey(0, useExplicitPrimaryShadow ? s_explicitShadowKey : null);
-            _buttonTokens.SetResourceKey(1, s_explicitLineHeightKey);
-            UpdateToken(0, _buttonTokens.GetValue(0));
-            UpdateToken(1, _buttonTokens.GetValue(1));
-        }
-        else if (_buttonTokens is not null)
-        {
-            _buttonTokens.Dispose();
-            _buttonTokens = null;
-            _control.ClearValue(ExplicitPrimaryShadowProperty);
-            _control.ClearValue(DescriptionLineHeightProperty);
+            ClearAppearance();
+            return;
         }
 
-        _control.SetValue(HasOutlineProperty, appearance is not null);
-        _control.SetValue(UseExplicitPrimaryShadowProperty, useExplicitPrimaryShadow);
-        if (_control is AbstractFloatButton)
+        _appearance = appearance;
+        _control.SetValue(HasOutlineProperty, true);
+        if (_control is not AbstractFloatButton)
         {
-            _control.SetValue(CapsuleDescriptionProperty, appearance?.CapsuleDescription ?? false);
-            _control.SetValue(UppercaseDescriptionProperty, appearance?.UppercaseDescription ?? false);
-            _control.SetValue(DescriptionWeightProperty, appearance?.DescriptionWeight ?? FontWeight.Normal);
+            return;
         }
+
+        // Plain resource bindings cannot distinguish theme defaults from application overrides.
+        _buttonTokens ??= new OwnerTokenSet(_control, 2, (index, _, value) => UpdateToken(index, value));
+        _buttonTokens.SetResourceKey(0, appearance.OutlineOnlyShadow ? s_explicitShadowKey : null);
+        _buttonTokens.SetResourceKey(1, s_explicitLineHeightKey);
+        UpdateToken(0, _buttonTokens.GetValue(0));
+        UpdateToken(1, _buttonTokens.GetValue(1));
+
+        _control.SetValue(UseExplicitPrimaryShadowProperty, appearance.OutlineOnlyShadow);
+        _control.SetValue(CapsuleDescriptionProperty, appearance.CapsuleDescription);
+        _control.SetValue(UppercaseDescriptionProperty, appearance.UppercaseDescription);
+        _control.SetValue(DescriptionWeightProperty, appearance.DescriptionWeight);
     }
 
     private void UpdateToken(int index, object? value)

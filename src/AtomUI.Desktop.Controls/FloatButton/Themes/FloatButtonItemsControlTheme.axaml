@@ -16,9 +16,9 @@
                                     BoxShadow="{TemplateBinding BoxShadow}"
                                     Background="{TemplateBinding Background}">
                                 <Panel>
-                                    <atomc:FloatButtonSeparatorLayer Orientation="{TemplateBinding Orientation}"
-                                                                     Lines="{TemplateBinding Lines}" />
-                                    <StackPanel Name="PART_ItemsLayout" Orientation="{TemplateBinding Orientation}" />
+                                    <atomc:FloatButtonSeparatorLayer>
+                                        <StackPanel Name="PART_ItemsLayout" Orientation="{TemplateBinding Orientation}" />
+                                    </atomc:FloatButtonSeparatorLayer>
                                     <Border Name="OutlineFrame" IsHitTestVisible="False" IsVisible="False"
                                             CornerRadius="{TemplateBinding CornerRadius}" />
                                 </Panel>
@@ -37,9 +37,9 @@
                             BoxShadow="{TemplateBinding BoxShadow}"
                             Background="{TemplateBinding Background}">
                         <Panel>
-                            <atomc:FloatButtonSeparatorLayer Orientation="{TemplateBinding Orientation}"
-                                                             Lines="{TemplateBinding Lines}" />
-                            <StackPanel Name="PART_ItemsLayout" Orientation="{TemplateBinding Orientation}" />
+                            <atomc:FloatButtonSeparatorLayer>
+                                <StackPanel Name="PART_ItemsLayout" Orientation="{TemplateBinding Orientation}" />
+                            </atomc:FloatButtonSeparatorLayer>
                             <Border Name="OutlineFrame" IsHitTestVisible="False" IsVisible="False"
                                     CornerRadius="{TemplateBinding CornerRadius}" />
                         </Panel>
@@ -56,7 +56,7 @@
             <Setter Property="Background" Value="{atom:FloatButtonTokenResource DefaultBg}" />
             <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusLG}" />
         </Style>
-        <Style Selector="^ /template/ atomc|FloatButtonSeparatorLayer">
+        <Style Selector="^[Shape=Square] /template/ atomc|FloatButtonSeparatorLayer">
             <Setter Property="SeparatorBrush" Value="{atom:OwnerTokenResource ColorSplit}" />
         </Style>
 
@@ -69,9 +69,6 @@
         <Style Selector="^[Shape=Circle]">
             <Style Selector="^ /template/ StackPanel#PART_ItemsLayout">
                 <Setter Property="Spacing" Value="{atom:OwnerTokenResource Spacing}" />
-            </Style>
-            <Style Selector="^ /template/ atomc|FloatButtonSeparatorLayer">
-                <Setter Property="IsVisible" Value="False" />
             </Style>
         </Style>
 

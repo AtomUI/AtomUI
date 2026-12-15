@@ -6,16 +6,15 @@ using AtomUI.Controls.Utils;
 using AtomUI.Icons.AntDesign;
 using AtomUI.Animations;
 using Avalonia;
-using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Input.Raw;
 using Avalonia.Interactivity;
-using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Metadata;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -237,7 +236,7 @@ public partial class FloatButtonGroup : TemplatedControl, IMotionAwareControl
     
     /// <summary>
     /// Gets or sets the shape of the group. The trigger button and the list of items take this value, and each
-    /// float button added to <see cref="Children" /> is bound to it. Unset means
+    /// float button added to <see cref="Children" /> follows it. Unset means
     /// <see cref="FloatButtonShape.Circle" />.
     /// </summary>
     public FloatButtonShape Shape
@@ -258,7 +257,7 @@ public partial class FloatButtonGroup : TemplatedControl, IMotionAwareControl
     
     /// <summary>
     /// Gets or sets whether the menu of the group animates when it opens and closes. Each float button added to
-    /// <see cref="Children" /> is bound to this value as well. When unset, the theme sets it from the
+    /// <see cref="Children" /> follows this value as well. When unset, the theme sets it from the
     /// <c>EnableMotion</c> Token of the float button group.
     /// </summary>
     public bool IsMotionEnabled
@@ -341,8 +340,7 @@ public partial class FloatButtonGroup : TemplatedControl, IMotionAwareControl
     /// <summary>
     /// Gets the items of the group. Once the template is applied, changes of this collection are forwarded to the
     /// list of items in the template. Each float button added to the collection follows the <see cref="Shape" />
-    /// and <see cref="IsMotionEnabled" /> of the group. A reset of the collection is not supported once the template
-    /// is applied and throws <see cref="NotSupportedException" />.
+    /// and <see cref="IsMotionEnabled" /> of the group while presented and resumes its own settings on removal.
     /// </summary>
     [Content] 
     public ControlList Children { get; } = new ();
@@ -370,8 +368,7 @@ public partial class FloatButtonGroup : TemplatedControl, IMotionAwareControl
     
     /// <summary>
     /// Raised when the trigger button of the group is clicked, so only when <see cref="Trigger" /> is <c>Click</c>
-    /// or <c>Hover</c>. The menu is toggled by the pointer input itself rather than by this event, so handling the
-    /// event does not keep the menu from opening or closing.
+    /// or <c>Hover</c>. Handling the event does not cancel the toggle in <c>Click</c> mode.
     /// </summary>
     public event EventHandler<RoutedEventArgs>? Clicked
     {
@@ -401,21 +398,28 @@ public partial class FloatButtonGroup : TemplatedControl, IMotionAwareControl
 
     #endregion
 
-    private FloatButtonItemsControl? _itemsControl;
-    private bool _initPressed;
-    private bool _wasOpenOnPointerPressed;
-    private IDisposable? _clickTriggerDisposable;
-    private FloatButton? _triggerButton;
-    private FloatButton? _clickTriggerKeyboardButton;
-    ScopeAwareOverlayLayer? _overlayLayer;
-    private Border? _menuSurface;
-    private bool _isAttachedToVisualTree;
-    
-    static FloatButtonGroup()
+    #region 内部协作 API
+
+    internal void AttachItemsLayout(FloatButtonItemsControl presenter)
     {
-        AffectsMeasure<FloatButtonGroup>(IsOpenProperty);
+        if (ReferenceEquals(presenter, _itemsControl))
+        {
+            SetItemsLayout(presenter.ItemsLayout);
+        }
     }
 
+    #endregion
+
+    private FloatButtonItemsControl? _itemsControl;
+    private StackPanel? _itemsLayout;
+    private FloatButton? _triggerButton;
+    private ScopeAwareOverlayLayer? _overlayLayer;
+    private Border? _menuSurface;
+    private IDisposable? _outsideClickSubscription;
+
+    /// <summary>
+    /// Creates a group that presents the controls added to <see cref="Children" />.
+    /// </summary>
     public FloatButtonGroup()
     {
         Children.CollectionChanged += NotifyChildrenChanged;
@@ -440,164 +444,124 @@ public partial class FloatButtonGroup : TemplatedControl, IMotionAwareControl
     }
 
     /// <summary>
-    /// Called when the value of a property of the group changes. It sets up the input handling when
-    /// <see cref="Trigger" /> changes, recalculates the position in the scoped overlay layer when
-    /// <see cref="Placement" />, a float offset or the parent changes, and recalculates the position of the menu
-    /// when <see cref="Trigger" /> or <see cref="MenuPlacement" /> changes. A change of <see cref="IsOpen" /> shows
-    /// or hides the menu and then raises <see cref="Opened" /> or <see cref="Closed" />. Call the base member first.
+    /// Updates the group position, child settings and menu when their inputs change. The open or closed
+    /// event follows the change to <see cref="IsOpen" />. Overrides must call the base implementation.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == TriggerProperty)
-        {
-            ConfigureTriggerType();
-        }
-        else if (change.Property == ParentProperty)
+        var property = change.Property;
+        if (property == ParentProperty)
         {
             SetupParentLayer(Parent);
-            if (_overlayLayer != null)
+        }
+        if (property == ParentProperty || property == FloatOffsetXProperty ||
+            property == FloatOffsetYProperty || property == PlacementProperty)
+        {
+            UpdatePosition();
+        }
+        else if (property == ShapeProperty || property == IsMotionEnabledProperty)
+        {
+            if (_itemsLayout is not null)
             {
-                AbstractFloatButton.CalculatePosition(this, _overlayLayer.Bounds.Size, Placement, FloatOffsetX, FloatOffsetY);
+                foreach (var child in _itemsLayout.Children)
+                {
+                    if (child is AbstractFloatButton button)
+                    {
+                        NotifyAddItem(button);
+                    }
+                }
             }
         }
-        else if (change.Property == FloatOffsetXProperty ||
-                 change.Property == FloatOffsetYProperty ||
-                 change.Property == PlacementProperty)
+        else if (property == TriggerProperty || property == IsOpenProperty)
         {
-            if (_overlayLayer != null)
+            UpdateOutsideClickSubscription();
+            if (property == IsOpenProperty)
             {
-                AbstractFloatButton.CalculatePosition(this, _overlayLayer.Bounds.Size, Placement, FloatOffsetX, FloatOffsetY);
+                UpdateMenuMotion();
+                RaiseEvent(new RoutedEventArgs(IsOpen ? OpenedEvent : ClosedEvent));
             }
         }
-        else if (change.Property == IsOpenProperty)
-        {
-            CalculateItemsControlPosition();
-            UpdateMenuMotion();
-            RaiseEvent(new RoutedEventArgs(change.GetNewValue<bool>() ? OpenedEvent : ClosedEvent));
-        }
-        if (change.Property == TriggerProperty ||
-            change.Property == MenuPlacementProperty)
-        {
-            CalculateItemsControlPosition();
-        }
-        if (change.Property == MenuOpenMotionProperty || change.Property == MenuCloseMotionProperty)
+        else if (property == MenuOpenMotionProperty || property == MenuCloseMotionProperty)
         {
             UpdateMenuMotion();
         }
     }
 
     /// <summary>
-    /// Called when the template of the group is applied. It looks up the list of items, the trigger button and the
-    /// menu surface in the new template, empties the list of the previous template, moves <see cref="Children" />
-    /// into the new list and sets up the trigger input. Call the base member first.
+    /// Transfers the children and the trigger handler to the new template. Overrides must call the base
+    /// implementation to release the previous parts.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        DetachItemsControlChildren();
-        if (_triggerButton != null)
+        SetItemsLayout(null);
+        if (_triggerButton is not null)
         {
             _triggerButton.Click -= HandleTriggerButtonClick;
         }
-        _itemsControl  = e.NameScope.Find<FloatButtonItemsControl>("ItemsControl");
+        _itemsControl = e.NameScope.Find<FloatButtonItemsControl>("ItemsControl");
         _triggerButton = e.NameScope.Find<FloatButton>("Trigger");
-        _menuSurface   = e.NameScope.Find<Border>("PART_MenuSurface");
-        if (_triggerButton != null)
+        _menuSurface = e.NameScope.Find<Border>("PART_MenuSurface");
+        if (_triggerButton is not null)
         {
             _triggerButton.Click += HandleTriggerButtonClick;
         }
-
-        if (_menuSurface != null)
+        SetItemsLayout(_itemsControl?.ItemsLayout);
+        if (_menuSurface is not null)
         {
-            UpdateMenuMotion(initialize: true);
-        }
-        
-        if (_itemsControl != null)
-        {
-            _itemsControl.IsTriggerMode = Trigger != FloatButtonGroupTrigger.Default;
-        }
-        
-        _itemsControl?.Children.AddRange(Children);
-        ConfigureTriggerType();
-        foreach (var item in Children)
-        {
-            if (item is AbstractFloatButton floatButton)
-            {
-                NotifyAddItem(floatButton);
-            }
+            UpdateMenuMotion();
+            Motion.SnapVisibility(_menuSurface);
         }
     }
 
     /// <summary>
-    /// Called when <see cref="Children" /> changes. Once the template has supplied the list of items, it mirrors
-    /// the change on that list: a float button that is added follows the <see cref="Shape" /> and
-    /// <see cref="IsMotionEnabled" /> of the group, one that is removed leaves embedded mode, and a reset of the
-    /// collection throws <see cref="NotSupportedException" />. An override must call the base member to keep both
-    /// lists in step.
+    /// Keeps the active list in step with <see cref="Children" /> and releases the settings of removed buttons.
+    /// Overrides must call the base implementation.
     /// </summary>
     protected virtual void NotifyChildrenChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        if (_itemsControl != null)
+        if (_itemsLayout is not { } layout)
         {
-            switch (e.Action)
+            return;
+        }
+
+        if (e.Action == NotifyCollectionChangedAction.Reset)
+        {
+            SetItemsLayout(null);
+            SetItemsLayout(layout);
+            return;
+        }
+
+        if (e.Action != NotifyCollectionChangedAction.Move && e.NewItems is { } added)
+        {
+            foreach (var child in added)
             {
-                case NotifyCollectionChangedAction.Add:
-                    var newChildren = ControlCollectionChangedUtils.CollectControls(e.NewItems!);
-                    if (newChildren is not null)
-                    {
-                        foreach (var child in newChildren)
-                        {
-                            if (child is AbstractFloatButton floatButton)
-                            {
-                                NotifyAddItem(floatButton);
-                            }
-                        }
-
-                        _itemsControl.Children.InsertRange(e.NewStartingIndex, newChildren);
-                    }
-                    break;
-
-                case NotifyCollectionChangedAction.Move:
-                    _itemsControl.Children.MoveRange(e.OldStartingIndex, e.OldItems!.Count, e.NewStartingIndex);
-                    break;
-
-                case NotifyCollectionChangedAction.Remove:
-                    for (var i = 0; i < e.OldItems!.Count; ++i)
-                    {
-                        if (e.OldItems[i] is AbstractFloatButton floatButton)
-                        {
-                            floatButton.SetCurrentValue(AbstractFloatButton.IsEmbedModeProperty, false);
-                        }
-                    }
-                    _itemsControl.Children.RemoveRange(e.OldStartingIndex, e.OldItems!.Count);
-                    break;
-
-                case NotifyCollectionChangedAction.Replace:
-                    for (var i = 0; i < e.OldItems!.Count; ++i)
-                    {
-                        var index = i + e.OldStartingIndex;
-                        var child = (Control)e.NewItems![i]!;
-                        _itemsControl.Children[index] = child;
-                    }
-                    break;
-
-                case NotifyCollectionChangedAction.Reset:
-                    throw new NotSupportedException();
+                if (child is AbstractFloatButton button)
+                {
+                    NotifyAddItem(button);
+                }
+            }
+        }
+        FloatButtonItemsControl.ApplyChange(layout.Children, Children, e);
+        if (e.Action != NotifyCollectionChangedAction.Move && e.OldItems is { } removed)
+        {
+            foreach (var child in removed)
+            {
+                if (child is AbstractFloatButton button)
+                {
+                    button.SetGroupOptions(null);
+                }
             }
         }
     }
 
     /// <summary>
-    /// Makes a float button an item of the group: its shape and motion setting are bound to <see cref="Shape" />
-    /// and <see cref="IsMotionEnabled" />, and it is switched to embedded mode, so that it is laid out by the list
-    /// of items instead of positioning itself in an overlay layer.
+    /// Applies the group's shape and motion to a presented button without replacing its own bindings.
     /// </summary>
     protected void NotifyAddItem(AbstractFloatButton floatButton)
     {
-        floatButton[!AbstractFloatButton.ShapeProperty]           = this[!ShapeProperty];
-        floatButton[!AbstractFloatButton.IsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
-        floatButton.SetCurrentValue(AbstractFloatButton.IsEmbedModeProperty, true);
+        floatButton.SetGroupOptions((Shape, IsMotionEnabled));
     }
 
     /// <summary>
@@ -629,177 +593,113 @@ public partial class FloatButtonGroup : TemplatedControl, IMotionAwareControl
         }
     }
 
-    // Interactions write IsOpen with current-value semantics so a TwoWay binding (the
-    // equivalent of Ant Design's open + onOpenChange) receives the new state, while a
-    // disabled group ignores open requests like Ant Design's triggerOpen guard. The
-    // raw click-trigger input subscription bypasses Avalonia's disabled routing, so
-    // the guard must live here rather than rely on the trigger button being disabled.
-    private void RequestOpenStateChange(bool isOpen)
+    /// <summary>
+    /// Restores outside-click handling for an open menu. Overrides must call the base implementation.
+    /// </summary>
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        if (!IsEffectivelyEnabled || IsOpen == isOpen)
+        base.OnAttachedToVisualTree(e);
+        UpdateOutsideClickSubscription();
+    }
+
+    /// <summary>
+    /// Releases the outside-click subscription. Overrides must call the base implementation.
+    /// </summary>
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _outsideClickSubscription?.Dispose();
+        _outsideClickSubscription = null;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    /// <summary>
+    /// Keeps the group anchored when its size changes. Overrides must call the base implementation.
+    /// </summary>
+    protected override void OnSizeChanged(SizeChangedEventArgs e)
+    {
+        base.OnSizeChanged(e);
+        UpdatePosition();
+    }
+
+    private void SetItemsLayout(StackPanel? layout)
+    {
+        if (ReferenceEquals(layout, _itemsLayout))
         {
             return;
         }
+        if (_itemsLayout is { } previous)
+        {
+            foreach (var child in previous.Children)
+            {
+                if (child is AbstractFloatButton button)
+                {
+                    button.SetGroupOptions(null);
+                }
+            }
+            previous.Children.Clear();
+        }
 
-        SetCurrentValue(IsOpenProperty, isOpen);
+        _itemsLayout = layout;
+        if (layout is not null)
+        {
+            foreach (var child in Children)
+            {
+                if (child is AbstractFloatButton button)
+                {
+                    NotifyAddItem(button);
+                }
+            }
+            layout.Children.AddRange(Children);
+        }
+    }
+
+    private void RequestOpenStateChange(bool isOpen)
+    {
+        if (IsEffectivelyEnabled && IsOpen != isOpen)
+        {
+            SetCurrentValue(IsOpenProperty, isOpen);
+        }
     }
 
     private void HandleTriggerButtonClick(object? sender, RoutedEventArgs e)
     {
         RaiseEvent(new RoutedEventArgs(ClickedEvent));
-    }
-
-    /// <summary>
-    /// Called when the group is attached to the visual tree. It marks the group as attached and sets up the input
-    /// handling that belongs to <see cref="Trigger" />. Call the base member first.
-    /// </summary>
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e);
-        _isAttachedToVisualTree = true;
-        ConfigureTriggerType();
-    }
-
-    /// <summary>
-    /// Called when the group is detached from the visual tree. It disposes the input handling of
-    /// <see cref="Trigger" />, which is set up again when the group is attached again. Call the base member first.
-    /// which is set up again when the group is attached again. Call the base member first.
-    /// </summary>
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnDetachedFromVisualTree(e);
-        _isAttachedToVisualTree = false;
-        DisposeClickTrigger();
-
-    }
-
-    private void ConfigureTriggerType()
-    {
-        DisposeClickTrigger();
-        if (_isAttachedToVisualTree && Trigger == FloatButtonGroupTrigger.Click)
+        if (Trigger == FloatButtonGroupTrigger.Click)
         {
-            var inputManager = AvaloniaLocator.Current.GetService(typeof(IInputManager)) as IInputManager;
-            _clickTriggerDisposable = inputManager?.Process.Subscribe(HandleMouseClick);
-            AttachClickTriggerKeyboardHandler();
-        }
-
-        if (_itemsControl != null)
-        {
-            _itemsControl.IsTriggerMode = Trigger != FloatButtonGroupTrigger.Default;
+            RequestOpenStateChange(!IsOpen);
         }
     }
 
-    private void DisposeClickTrigger()
+    private void UpdateOutsideClickSubscription()
     {
-        _clickTriggerDisposable?.Dispose();
-        _clickTriggerDisposable = null;
-        DetachClickTriggerKeyboardHandler();
-    }
-
-    private void AttachClickTriggerKeyboardHandler()
-    {
-        if (_triggerButton is null || ReferenceEquals(_clickTriggerKeyboardButton, _triggerButton))
+        _outsideClickSubscription?.Dispose();
+        _outsideClickSubscription = null;
+        if (IsOpen && Trigger == FloatButtonGroupTrigger.Click && this.IsAttachedToVisualTree())
         {
-            return;
-        }
-
-        DetachClickTriggerKeyboardHandler();
-        _triggerButton.AddHandler(KeyDownEvent, HandleClickTriggerKeyDown, handledEventsToo: true);
-        _clickTriggerKeyboardButton = _triggerButton;
-    }
-
-    private void DetachClickTriggerKeyboardHandler()
-    {
-        if (_clickTriggerKeyboardButton is null)
-        {
-            return;
-        }
-
-        _clickTriggerKeyboardButton.RemoveHandler(KeyDownEvent, HandleClickTriggerKeyDown);
-        _clickTriggerKeyboardButton = null;
-    }
-
-    private void DetachItemsControlChildren()
-    {
-        if (_itemsControl is { Children.Count: > 0 } itemsControl)
-        {
-            itemsControl.Children.RemoveRange(0, itemsControl.Children.Count);
+            // Inspect the hit before Button.Click can change IsOpen and replace the trigger icon.
+            // The release that opens the menu must not also dismiss it.
+            var input = AvaloniaLocator.Current.GetService(typeof(IInputManager)) as IInputManager;
+            _outsideClickSubscription = input?.PreProcess.Subscribe(HandleOutsideClick);
         }
     }
 
-    private void HandleMouseClick(RawInputEventArgs args)
+    private void HandleOutsideClick(RawInputEventArgs args)
     {
-        if (args is RawPointerEventArgs pointerEventArgs)
+        if (args is RawPointerEventArgs { Type: RawPointerEventType.LeftButtonUp } pointer &&
+            !pointer.IsPointLogicalIn(this) && !pointer.IsPointLogicalIn(_itemsControl))
         {
-            if (pointerEventArgs.Type == RawPointerEventType.LeftButtonDown)
-            {
-                _wasOpenOnPointerPressed = IsOpen;
-                _initPressed             = pointerEventArgs.IsPointLogicalIn(this);
-            }
-            else if (pointerEventArgs.Type == RawPointerEventType.LeftButtonUp)
-            {
-                if (pointerEventArgs.IsPointLogicalIn(this) || pointerEventArgs.IsPointLogicalIn(_itemsControl))
-                {
-                    if (_initPressed && pointerEventArgs.IsPointLogicalIn(_triggerButton))
-                    {
-                        RequestOpenStateChange(!IsOpen);
-                    }
-                }
-                else
-                {
-                    if (_wasOpenOnPointerPressed)
-                    {
-                        RequestOpenStateChange(false);
-                    }
-                }
-                _initPressed = false;
-                _wasOpenOnPointerPressed = false;
-            }
+            RequestOpenStateChange(false);
         }
     }
 
-    private void HandleClickTriggerKeyDown(object? sender, KeyEventArgs e)
+    private void UpdatePosition()
     {
-        if (e.Key is not (Key.Enter or Key.Space) ||
-            Trigger != FloatButtonGroupTrigger.Click ||
-            !IsTriggerButtonKeyboardFocused())
-        {
-            return;
-        }
-
-        RequestOpenStateChange(!IsOpen);
-        e.Handled = true;
-    }
-
-    private bool IsTriggerButtonKeyboardFocused()
-    {
-        if (_triggerButton is null)
-        {
-            return false;
-        }
-
-        var topLevel = TopLevel.GetTopLevel(_triggerButton);
-        return ReferenceEquals(topLevel?.FocusManager?.GetFocusedElement(), _triggerButton);
-    }
-    
-    /// <summary>
-    /// Called when the size of the group changes. It sets the corner radius of a circular group to half of its new
-    /// height and recalculates the position in the scoped overlay layer. Call the base member first.
-    /// </summary>
-    protected override void OnSizeChanged(SizeChangedEventArgs e)
-    {
-        base.OnSizeChanged(e);
-        if (Shape == FloatButtonShape.Circle)
-        {
-            SetValue(CornerRadiusProperty, new CornerRadius(e.NewSize.Height / 2), BindingPriority.Template);
-        }
-
-        if (_overlayLayer != null)
+        if (_overlayLayer is not null)
         {
             AbstractFloatButton.CalculatePosition(this, _overlayLayer.Bounds.Size, Placement, FloatOffsetX, FloatOffsetY);
         }
     }
-    
+
     private void SetupParentLayer(StyledElement? parent)
     {
         if (_overlayLayer != null)
@@ -822,82 +722,10 @@ public partial class FloatButtonGroup : TemplatedControl, IMotionAwareControl
         AbstractFloatButton.CalculatePosition(this, e.NewSize, Placement, FloatOffsetX, FloatOffsetY);
     }
 
-    /// <summary>
-    /// Measures the group so that the menu overlays the content that follows it instead of taking up layout space.
-    /// Call the base member first.
-    /// </summary>
-    /// <returns>
-    /// With <see cref="Trigger" /> set to <c>Click</c> or <c>Hover</c>, the desired size of the trigger button, or the
-    /// measured size of the whole group while the trigger button has not been found; otherwise the measured size.
-    /// </returns>
-    protected override Size MeasureOverride(Size availableSize)
-    {
-        if (Trigger == FloatButtonGroupTrigger.Default)
-        {
-            return base.MeasureOverride(availableSize);
-        }
-        var size = base.MeasureOverride(availableSize);
-        return _triggerButton?.DesiredSize ?? size; 
-    }
-
-    private void CalculateItemsControlPosition()
-    {
-        if (Trigger == FloatButtonGroupTrigger.Default)
-        {
-            return;
-        }
-        if (!IsOpen)
-        {
-            return;
-        }
-        if (_menuSurface == null || _triggerButton == null)
-        {
-            return;
-        }
-
-        var  offsetX         = 0.0d;
-        var  offsetY         = 0.0d;
-        var  width           = DesiredSize.Width;
-        var  height          = DesiredSize.Height;
-        var  originVisible   = _menuSurface.IsVisible;
-        Size motionActorSize = default;
-        try
-        {
-            _menuSurface.SetCurrentValue(IsVisibleProperty, true);
-            using var preparation = _menuSurface.SetValue(OpacityProperty, 0.0d, BindingPriority.Animation);
-            LayoutHelper.MeasureChild(_menuSurface, new Size(double.PositiveInfinity, double.PositiveInfinity),
-                new Thickness(0));
-            motionActorSize = _menuSurface.DesiredSize;
-        }
-        finally
-        {
-            _menuSurface.SetCurrentValue(IsVisibleProperty, originVisible);
-        }
-     
-        if (MenuPlacement == FloatButtonGroupMenuPlacement.Top)
-        {
-            offsetY = -motionActorSize.Height;
-        }
-        else if (MenuPlacement == FloatButtonGroupMenuPlacement.Bottom)
-        {
-            offsetY = height;
-        }
-        else if (MenuPlacement == FloatButtonGroupMenuPlacement.Left)
-        {
-            offsetX = -motionActorSize.Width;
-        }
-        else if (MenuPlacement == FloatButtonGroupMenuPlacement.Right)
-        {
-            offsetX = width;
-        }
-        Canvas.SetLeft(_menuSurface, offsetX);
-        Canvas.SetTop(_menuSurface, offsetY);
-    }
-
     private static AbstractMotion? ResolveMenuMotion(AbstractMotion? motion, in PlacementMotionContext geometry) =>
         motion is IPlacementAwareMotion placementAware ? placementAware.Resolve(geometry, null) : motion;
 
-    private void UpdateMenuMotion(bool initialize = false)
+    private void UpdateMenuMotion()
     {
         if (_menuSurface is not { } surface || Trigger == FloatButtonGroupTrigger.Default)
         {
@@ -915,24 +743,9 @@ public partial class FloatButtonGroup : TemplatedControl, IMotionAwareControl
             _ => PlacementMode.Right
         };
         var geometry = new PlacementMotionContext(placement, false, false, FlowDirection, new Rect(surface.Bounds.Size),
-            new Rect(DesiredSize), true, 0);
+            new Rect(_triggerButton?.Bounds.Size ?? Bounds.Size), true, 0);
         Motion.SetEnter(surface, ResolveMenuMotion(MenuOpenMotion, geometry));
         Motion.SetLeave(surface, ResolveMenuMotion(MenuCloseMotion, geometry));
         Motion.SetIsVisible(surface, IsOpen);
-        if (initialize)
-        {
-            Motion.SnapVisibility(surface);
-        }
-    }
-
-    /// <summary>
-    /// Called when the group is loaded. It positions the menu for the current <see cref="MenuPlacement" /> and
-    /// initializes the motion of the menu. Call the base member first.
-    /// </summary>
-    protected override void OnLoaded(RoutedEventArgs e)
-    {
-        base.OnLoaded(e);
-        CalculateItemsControlPosition();
-        UpdateMenuMotion(initialize: true);
     }
 }

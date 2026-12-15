@@ -23,30 +23,26 @@ FloatButton 不负责普通表单提交按钮、菜单导航或复杂工具栏�
 
 ## 2. 设计语言
 
-FloatButton 的设计语言围绕控件职责、可观察状态和主题契约组织，而不是围绕模板节点组织。
+三种设计语言共用按钮、分组、回顶与 Host 的交互契约。主题决定尺寸、颜色、阴影、描边与动效。
 
-| 维度 | 含义 | FloatButton 中的表达 |
-| --- | --- | --- |
-| 产品语义 | 控件在界面中承担的稳定职责。 | FloatButton 是 AtomUI 桌面控件体系中的悬浮动作按钮，用于页面或窗口边缘提供全局快捷操作、回到顶部、帮助和工具入口。 |
-| 内容承载 | 用户数据、展示内容、集合项或操作入口如何进入控件。 | `CloseIcon`、`Description`、`DescriptionTemplate`、`Icon`。 |
-| 状态反馈 | public API、内部状态和伪类如何形成用户可感知反馈。 | open/close、motion、visual option。 |
-| 主题语义 | ControlTheme、SharedToken、控件 Token 和模板绑定如何表达视觉。 | FloatButton Token + ControlTheme。 |
+| 设计语言 | 视觉规则 |
+| --- | --- |
+| AntDesign | 默认按钮使用浮层底色和阴影，方形说明文字位于图标下方。 |
+| PrimeNG | Aura、Lara、Nora 采用各自的次级按钮底色和悬停、按下反馈，静止时无阴影。 |
+| Shadcn | 默认按钮使用描边。Vega 保留轻阴影，Maia 和 Luma 的独立说明按钮使用胶囊圆角，Sera 将纯文本说明转成大写。 |
 
 ## 3. API 与契约模型
 
 FloatButton 的公共契约由 public/protected 类型成员、Avalonia 属性、事件、命令、template part、伪类、ControlTheme key 和资源 key 共同组成。维护时应先确认这些契约是否已经被源码、Gallery 示例或文档暴露。
 
-核心 public surface 按语义分组维护：
-
-| 契约组 | 代表成员 | 维护含义 |
+| 场景 | 入口 | 行为 |
 | --- | --- | --- |
-| 内容与数据 | `CloseIcon`、`Description`、`DescriptionTemplate`、`Icon` | 定义控件展示内容、输入数据、模板或业务对象入口。 |
-| 选择与集合 | `BadgeCount`、`BadgeOverflowCount`、`IsTriggerMode` | 维护选择、展开、过滤、分页、分组或集合状态。 |
-| 命令与动作 | `Command`、`CommandParameter`、`Href` | 通过 Avalonia `Button` 命令语义触发业务动作；host 只做投影转发，不自行执行命令。 |
-| 交互与状态 | `IsBadgeEnabled`、`IsDotBadge`、`IsMotionEnabled`、`IsOpen`、`IsShowProgress` | 表达用户可观察状态、可用性、清除、加载或反馈语义；`FloatButtonGroup.IsOpen` 与 `FloatButtonGroupHost.IsOpen` 默认双向绑定；`IsShowProgress` 是 BackTop 进度环显示开关。 |
-| 视觉与布局 | `BadgeColor`、`BadgeOffset`、`BoxShadow`、`FloatOffsetX`、`FloatOffsetY`、`MenuPlacement`、`Orientation`、`Placement`、`SeparatorBrush`、`Shape` 等 12 项 | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
-| 动效与异步 | `MenuOpenMotion`、`MenuCloseMotion`、`ShowMotion`、`HideMotion`、`MenuMotionDuration`、`MotionDuration`、`ToTopDuration` | 约束动效定义、动效开关、异步加载、播放速度、超时和任务边界。 |
-| 其他稳定入口 | `ButtonType`、`Target`、`Tooltip`、`Trigger` | 保留为 public surface，变更前需确认 Gallery 和用户 XAML 依赖。 |
+| 图标和说明 | `Icon`、`Content`、`ContentTemplate`、`Tooltip`、`TooltipColor` | 圆形显示图标，方形可显示说明。Host 用 `Description` 和 `DescriptionTemplate` 提供内容。 |
+| 徽标 | `IsBadgeEnabled`、`IsDotBadge`、`BadgeCount`、`BadgeOverflowCount`、`BadgeColor`、`BadgeOffset` | 数字和圆点互斥。偏移相对按钮实际右上角计算，计数上限默认为 99。 |
+| 命令 | `Command`、`CommandParameter` | 由实际按钮检查可执行状态并执行。 |
+| 悬浮定位 | `Placement`、`FloatOffsetX`、`FloatOffsetY` | 支持九个锚点。右侧和下侧的正偏移朝向内部。按钮可用 `DragTranslation` 暂移，通过 `CommitDragTranslation()` 提交。 |
+| 分组 | `Children`、`Shape`、`Trigger`、`IsOpen`、`MenuPlacement`、`CloseIcon` | 默认直接排列子项，也可点击或悬停展开四向菜单。 |
+| 回顶 | `Target`、`VisibilityHeight`、`IsShowProgress`、`ToTopDuration` | 默认阈值为 400 DIP，滚动用时 450 毫秒，进度环默认关闭。 |
 
 稳定事件包括 `Clicked`、`Closed`、`Opened`。事件触发顺序属于兼容契约，不能因内部状态重排而改变。`FloatButtonGroup.Opened`/`Closed` 在 `IsOpen` 实际变化后触发；`Clicked` 在点击 trigger 按钮时触发（`Click` 与 `Hover` 模式均触发），对应 Ant Design 的 `onClick`。
 
@@ -60,7 +56,7 @@ FloatButton 的公共契约由 public/protected 类型成员、Avalonia 属性�
 
 主要公开类型与枚举：
 
-- 类型：`AbstractBackTopFloatButton`、`AbstractBackTopFloatButtonHost`、`AbstractFloatButton`、`AbstractFloatButtonHost`、`BackTopFloatButton`、`BackTopFloatButtonHost`、`FloatButton`、`FloatButtonGroup`、`FloatButtonGroupHost`、`FloatButtonHost`、`FloatButtonItemsControl`、`FloatButtonSeparatorLayer`。
+- 类型：`AbstractBackTopFloatButton`、`AbstractBackTopFloatButtonHost`、`AbstractFloatButton`、`AbstractFloatButtonHost`、`BackTopFloatButton`、`BackTopFloatButtonHost`、`FloatButton`、`FloatButtonGroup`、`FloatButtonGroupHost`、`FloatButtonHost`。
 - 枚举：`FloatButtonGroupMenuPlacement`、`FloatButtonGroupTrigger`、`FloatButtonPlacement`、`FloatButtonShape`、`FloatButtonType`。
 
 稳定 template part：
@@ -68,9 +64,10 @@ FloatButton 的公共契约由 public/protected 类型成员、Avalonia 属性�
 | Template Part | 类型 | 职责 |
 | --- | --- | --- |
 | `PART_BadgeLayout` | `Canvas` | 稳定模板协作入口，重命名前必须同步主题和实现。 |
-| `PART_ItemsLayout` | `?` | 承载集合项、布局面板或虚拟化内容。 |
+| `PART_ItemsLayout` | `StackPanel` | 按组内顺序排列子按钮。 |
+| `PART_MenuSurface` | `Border` | 在触发模式下承载菜单动效。 |
 
-控件专属或内部伪类包括 `ButtonPseudoClass.IconOnly`。这些伪类属于主题 selector 可观察契约，不能在未同步主题和 Gallery 的情况下重命名或删除。
+按钮通过 `ButtonPseudoClass.IconOnly`、`:description` 和 `:plain-description` 区分内容形式。设置提示文本或颜色后，`:tooltip-configured` 启用提示绑定。这些伪类属于主题 selector 可观察契约，不能在未同步主题和 Gallery 的情况下重命名或删除。
 
 ## 4. 行为与状态模型
 
@@ -126,29 +123,13 @@ BackTop 进度环不使用控件专属 Token：`BackTopFloatButtonTheme.axaml` �
 
 FloatButton 与同分类控件共享尺寸、状态、Token、Gallery 展示和验证规则。组合或派生控件应显式说明哪些 API 被继承、覆盖或不支持。
 
-主要协作类型：
+| 直接使用 | 宿主入口 | 适用范围 |
+| --- | --- | --- |
+| `FloatButton` | `FloatButtonHost` | 普通动作按钮。 |
+| `BackTopFloatButton` | `BackTopFloatButtonHost` | 观察滚动位置并回到顶部。 |
+| `FloatButtonGroup` | `FloatButtonGroupHost` | 组合普通按钮和回顶按钮。 |
 
-- `AbstractBackTopFloatButton`：跨平台或共享基类，承载公共 API、状态归一和模板生命周期。
-- `AbstractBackTopFloatButtonHost`：跨平台或共享基类，承载公共 API、状态归一和模板生命周期。
-- `AbstractFloatButton`：跨平台或共享基类，承载公共 API、状态归一和模板生命周期。
-- `AbstractFloatButtonHost`：跨平台或共享基类，承载公共 API、状态归一和模板生命周期。
-- `AbstractFloatButtonTheme`：ControlTheme 类型入口，连接主题资源和控件类型。
-- `BackTopFloatButton`：动作触发类型，负责点击、导航或局部操作状态。
-- `BackTopFloatButtonHost`：模板协作类型，承载内容展示、宿主或视觉边界。
-- `FloatButton`：动作触发类型，负责点击、导航或局部操作状态。
-- `FloatButtonGroup`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `FloatButtonGroupHost`：模板协作类型，承载内容展示、宿主或视觉边界。
-- `FloatButtonHost`：模板协作类型，承载内容展示、宿主或视觉边界。
-- `FloatButtonItemsControl`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `FloatButtonSeparatorLayer`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `FloatButtonToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
-
-集成关系：
-
-- 与 ThemeManager、SharedToken、ControlTheme、控件文档和 Gallery ShowCase 示例保持一致。
-- 涉及 ItemsSource、Popup、Flyout、Window、Form 或 CompactSpace 的路径必须保持生命周期释放和数据状态同步。
-- 源码目录中的共享基类和内部协作类型形成维护边界，不能只修改桌面包装类而忽略共享状态 owner。
-- Host 家族负责把 public API 投影到 overlay 中真实交互控件；交互控件本体仍是命令、点击、禁用和焦点语义 owner。
+直接使用时，按钮参与父容器布局。Host 将真实控件放在最近的作用域覆盖层中，转发数据上下文和配置，并在脱离时移除浮动表面。隐藏或禁用 Host 及其祖先会同步影响浮动表面，恢复后仍由按钮的命令决定能否执行。
 
 ## 7. 兼容性不变量
 
@@ -166,13 +147,13 @@ FloatButton 与同分类控件共享尺寸、状态、Token、Gallery 展示和�
 
 ## 8. 专项模型
 
-### 8.1 选择与当前项模型
+### 8.1 分组子项
 
-FloatButton 的当前项状态必须由单一 owner 推导。public 选择属性、集合项容器和伪类之间只能做单向同步，集合替换、清空和模板重套用时必须回放当前状态。
+组内按钮跟随组的形状和动效开关。子项的本地值及绑定保持有效，移出、替换或清空后恢复自身的最新值。调整集合顺序会同步更新菜单与分隔线。
 
-### 8.2 弹层与宿主模型
+### 8.2 菜单定位
 
-FloatButton 涉及弹层、窗口或 overlay 宿主时，打开状态、取消事件、定位和宿主释放必须保持一致。重复打开、关闭、窗口失活和 template reapply 都必须释放旧宿主引用。
+点击或悬停模式只为触发按钮保留布局空间，菜单向上、下、左或右展开。方向切换和增删子项均使用当前布局的尺寸，左右方向在 RTL 下仍对应物理左右。普通列表模式直接占用子项所需空间。
 
 ### 8.3 动效模型
 
@@ -196,6 +177,10 @@ FloatButton 家族的业务命令只属于真实交互按钮。普通 `FloatButt
 该模型保证 host、overlay 和 group 搬移不会形成第二套命令系统，也不会让 `CanExecute`、禁用状态、点击事件顺序和 BackTop 行为出现分裂。
 
 ### 8.6 回到顶部进度环模型
+
+`BackTopFloatButtonHost` 优先使用显式 `Target`。值为空时，实际按钮使用 Host 最近的祖先滚动容器，Host 的属性值和绑定保持不变。重新挂载时重新查找祖先。独立按钮没有目标时按主题显示，进度为零。改变目标或阈值后立即重算，无需额外滚动。
+
+回顶只改变纵向位置。动画中再次激活会从当前位置重新开始。切换目标或卸载按钮会立即停止写入旧容器。将 `ToTopDuration` 设为零或负值可立即回顶。
 
 `IsShowProgress` 开启后，`BackTopFloatButton` 在按钮边缘显示滚动进度环：进度从 `Target` 的滚动几何派生为 0~1 的 internal 状态，视觉由 `BackTopFloatButtonTheme.axaml` 中的进度环节点表达，线宽与颜色取全局 Token。该模型对齐 antd 6.6.0 `FloatButton.BackTop` 的 `showProgress`。进度环只提供滚动反馈，不改变 `VisibilityHeight` 显隐阈值、命令语义和动效模型；开关关闭时进度环默认隐藏。
 

@@ -1,11 +1,8 @@
+using AtomUI.Animations;
 using AtomUI.Icons.AntDesign;
 using Avalonia;
-using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
-using Avalonia.Interactivity;
-using Avalonia.Styling;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Controls.Commons;
@@ -56,6 +53,7 @@ public abstract class AbstractBackTopFloatButton : AbstractFloatButton
     /// <summary>
     /// Gets or sets how long the animated scroll to the top takes when the button is clicked. A click while a
     /// scroll animation is still running restarts it from the current offset. Unset means 450 milliseconds.
+    /// A nonpositive duration scrolls immediately.
     /// </summary>
     public TimeSpan ToTopDuration
     {
@@ -118,10 +116,8 @@ public abstract class AbstractBackTopFloatButton : AbstractFloatButton
         AvaloniaProperty.Register<AbstractBackTopFloatButton, double>(nameof(ScrollProgress));
 
     /// <summary>
-    /// Whether the back-top button is shown. The button sets it when <see cref="Target" /> is scrolled and when the
-    /// button is loaded: it is <see langword="true" /> while the vertical offset of the target has reached
-    /// <see cref="VisibilityHeight" />. The theme binds the animated visibility of the root panel to it; until the
-    /// button sets the value, the <see langword="true" /> of the theme applies.
+    /// The root panel follows the scroll threshold while a target is available. Without one it uses the
+    /// visibility supplied by the theme.
     /// </summary>
     internal bool IsActive
     {
@@ -142,7 +138,7 @@ public abstract class AbstractBackTopFloatButton : AbstractFloatButton
 
     #endregion
 
-    private CancellationTokenSource? _cancellationTokenSource;
+    private MotionFrameDriver? _scrollFrames;
 
     /// <summary>
     /// Called when the button is attached to a visual tree. It starts listening to the scroll events of
@@ -152,11 +148,7 @@ public abstract class AbstractBackTopFloatButton : AbstractFloatButton
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        if (Target != null)
-        {
-            Target.ScrollChanged -= HandleScrollChanged;
-            Target.ScrollChanged += HandleScrollChanged;
-        }
+        ObserveTarget();
     }
 
     /// <summary>
@@ -167,9 +159,9 @@ public abstract class AbstractBackTopFloatButton : AbstractFloatButton
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
-        if (Target != null)
+        if (Target is { } target)
         {
-            Target?.ScrollChanged -= HandleScrollChanged;
+            target.ScrollChanged -= HandleScrollChanged;
         }
         CancelScrollAnimation();
     }
@@ -196,54 +188,52 @@ public abstract class AbstractBackTopFloatButton : AbstractFloatButton
         if (change.Property == TargetProperty)
         {
             CancelScrollAnimation();
-            ConfigureTarget(change.OldValue as AvaScrollViewer, change.NewValue as AvaScrollViewer);
+            if (this.IsAttachedToVisualTree())
+            {
+                if (change.OldValue is AvaScrollViewer previous)
+                {
+                    previous.ScrollChanged -= HandleScrollChanged;
+                }
+                ObserveTarget();
+            }
+        }
+        else if (change.Property == VisibilityHeightProperty)
+        {
+            UpdateScrollState();
         }
     }
 
-    private void ConfigureTarget(AvaScrollViewer? oldScrollViewer, AvaScrollViewer? newScrollViewer)
+    private void ObserveTarget()
     {
-        if (oldScrollViewer != null)
+        if (Target is { } target)
         {
-            oldScrollViewer.ScrollChanged -= HandleScrollChanged;
+            target.ScrollChanged += HandleScrollChanged;
         }
-
-        if (newScrollViewer != null)
-        {
-            newScrollViewer.ScrollChanged += HandleScrollChanged;
-        }
+        UpdateScrollState();
     }
 
     private void HandleScrollChanged(object? sender, ScrollChangedEventArgs e)
     {
-        if (sender is AvaScrollViewer scrollViewer)
+        if (ReferenceEquals(e.Source, Target))
         {
-            SetCurrentValue(IsActiveProperty, scrollViewer.Offset.Y >= VisibilityHeight);
-            UpdateScrollProgress(scrollViewer);
+            UpdateScrollState();
         }
     }
 
-    private void UpdateScrollProgress(AvaScrollViewer scrollViewer)
+    private void UpdateScrollState()
     {
-        var maxScroll = Math.Max(scrollViewer.Extent.Height - scrollViewer.Viewport.Height, 0d);
-        var progress  = maxScroll > 0d
-            ? Math.Clamp(scrollViewer.Offset.Y / maxScroll, 0d, 1d)
-            : 0d;
-        SetCurrentValue(ScrollProgressProperty, progress);
-    }
-
-    /// <summary>
-    /// Called when the button is loaded. It updates the visibility and the progress ring from the current scroll
-    /// position of <see cref="Target" />. Overrides must call the base implementation, otherwise the button does
-    /// not reflect the initial scroll position.
-    /// </summary>
-    protected override void OnLoaded(RoutedEventArgs e)
-    {
-        base.OnLoaded(e);
-        if (Target != null)
+        var target = Target;
+        if (target is null)
         {
-            SetCurrentValue(IsActiveProperty, Target.Offset.Y >= VisibilityHeight);
-            UpdateScrollProgress(Target);
+            ClearValue(IsActiveProperty);
+            ClearValue(ScrollProgressProperty);
+            return;
         }
+
+        var offset = target.Offset.Y;
+        var range = target.Extent.Height - target.Viewport.Height;
+        SetCurrentValue(IsActiveProperty, offset >= VisibilityHeight);
+        SetCurrentValue(ScrollProgressProperty, range > 0 ? Math.Clamp(offset / range, 0d, 1d) : 0d);
     }
 
     /// <summary>
@@ -257,63 +247,53 @@ public abstract class AbstractBackTopFloatButton : AbstractFloatButton
         if (IsEffectivelyEnabled && Target is { } target)
         {
             CancelScrollAnimation();
-            var cancellation = new CancellationTokenSource();
-            _cancellationTokenSource = cancellation;
-            _ = ScrollToTopAsync(target, cancellation);
+            if (ToTopDuration <= TimeSpan.Zero)
+            {
+                target.SetCurrentValue(AvaScrollViewer.OffsetProperty, target.Offset.WithY(0));
+            }
+            else if (target.Offset.Y != 0)
+            {
+                _ = ScrollToTopAsync(target, ToTopDuration);
+            }
         }
         base.OnClick();
     }
 
     private void CancelScrollAnimation()
     {
-        var cancellation = _cancellationTokenSource;
-        _cancellationTokenSource = null;
-        cancellation?.Cancel();
-        cancellation?.Dispose();
+        _scrollFrames?.Stop();
+        _scrollFrames = null;
     }
 
-    private async Task ScrollToTopAsync(AvaScrollViewer target, CancellationTokenSource cancellation)
+    private async Task ScrollToTopAsync(AvaScrollViewer target, TimeSpan duration)
     {
-        var token = cancellation.Token;
-        var currentOffset = target.Offset;
-        var destination = currentOffset.WithY(0);
-        var animation = new Animation
+        // Animating Offset itself can leave an animation-priority value on the old viewer after
+        // cancellation. Sample the curve into its current value so a binding or a new scroll can take over.
+        var start = target.Offset.Y;
+        var easing = new CubicEaseInOut();
+        var frames = new MotionFrameDriver(target, duration, elapsed =>
         {
-            Easing = new CubicEaseInOut(),
-            Duration = ToTopDuration,
-            Children =
+            if (!target.IsAttachedToVisualTree())
             {
-                new KeyFrame
-                {
-                    Setters = { new Setter(AvaScrollViewer.OffsetProperty, currentOffset) },
-                    Cue = new Cue(0d)
-                },
-                new KeyFrame
-                {
-                    Setters = { new Setter(AvaScrollViewer.OffsetProperty, destination) },
-                    Cue = new Cue(1d)
-                }
+                CancelScrollAnimation();
+                return;
             }
-        };
+            var progress = elapsed.Ticks / (double)duration.Ticks;
+            var y = elapsed >= duration ? 0d : start * (1d - easing.Ease(progress));
+            target.SetCurrentValue(AvaScrollViewer.OffsetProperty, target.Offset.WithY(y));
+        });
+
+        _scrollFrames = frames;
         try
         {
-            await animation.RunAsync(target, token);
-            // Commit after the animation priority value is released so the scroll viewer keeps the exact end
-            // position even when the final render tick passed the last keyframe. Keep the target's Offset binding.
-            await Dispatcher.UIThread.InvokeAsync(() =>
-            {
-                if (!token.IsCancellationRequested && ReferenceEquals(Target, target) && target.IsAttachedToVisualTree())
-                {
-                    target.SetCurrentValue(AvaScrollViewer.OffsetProperty, destination);
-                }
-            }, DispatcherPriority.Background);
+            frames.Start();
+            await frames.Completion;
         }
         finally
         {
-            if (ReferenceEquals(_cancellationTokenSource, cancellation))
+            if (ReferenceEquals(_scrollFrames, frames))
             {
-                _cancellationTokenSource = null;
-                cancellation.Dispose();
+                _scrollFrames = null;
             }
         }
     }

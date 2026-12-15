@@ -23,11 +23,10 @@ namespace AtomUI.Controls.Commons;
 /// </summary>
 internal class BackTopProgressRing : Control
 {
+    #region 公共属性定义
+
     public static readonly StyledProperty<double> ProgressProperty =
         AvaloniaProperty.Register<BackTopProgressRing, double>(nameof(Progress));
-
-    internal static readonly StyledProperty<BackTopProgressRingTokenResourceKeys?> ProgressRingTokenResourceKeysProperty =
-        AvaloniaProperty.Register<BackTopProgressRing, BackTopProgressRingTokenResourceKeys?>(nameof(ProgressRingTokenResourceKeys));
 
     public static readonly StyledProperty<CornerRadius> CornerRadiusProperty =
         AvaloniaProperty.Register<BackTopProgressRing, CornerRadius>(nameof(CornerRadius));
@@ -37,6 +36,19 @@ internal class BackTopProgressRing : Control
         get => GetValue(ProgressProperty);
         set => SetValue(ProgressProperty, value);
     }
+
+    public CornerRadius CornerRadius
+    {
+        get => GetValue(CornerRadiusProperty);
+        set => SetValue(CornerRadiusProperty, value);
+    }
+
+    #endregion
+
+    #region 内部属性定义
+
+    internal static readonly StyledProperty<BackTopProgressRingTokenResourceKeys?> ProgressRingTokenResourceKeysProperty =
+        AvaloniaProperty.Register<BackTopProgressRing, BackTopProgressRingTokenResourceKeys?>(nameof(ProgressRingTokenResourceKeys));
 
     /// <summary>
     /// Resource keys of the stroke thickness, the track brush and the indicator brush of the ring. While the ring is
@@ -50,22 +62,43 @@ internal class BackTopProgressRing : Control
         set => SetValue(ProgressRingTokenResourceKeysProperty, value);
     }
 
-    public CornerRadius CornerRadius
+    #endregion
+
+    #region 内部协作 API
+
+    /// <summary>
+    /// Computes the geometry of the ring: the outer, centerline and inner boundary rectangles with their corner
+    /// radii. The outer radius must equal the corner radius of the button itself so that the outer edge of the
+    /// ring coincides exactly with the outline of the button; the centerline radius is the outer radius minus half
+    /// the stroke thickness, and the inner radius is the outer radius minus the stroke thickness.
+    /// </summary>
+    internal static BackTopProgressRingMetrics CalculateRingMetrics(
+        Size size, double cornerRadius, double thickness)
     {
-        get => GetValue(CornerRadiusProperty);
-        set => SetValue(CornerRadiusProperty, value);
+        var outerRect      = new Rect(size);
+        var centerlineRect = outerRect.Deflate(thickness / 2);
+        var innerRect      = outerRect.Deflate(thickness);
+        var halfThickness  = thickness / 2;
+
+        var outerLimit    = Math.Min(outerRect.Width, outerRect.Height) / 2;
+        var outerRadius   = Math.Clamp(cornerRadius, 0d, outerLimit);
+        var centerlineRadius = Math.Max(0d, outerRadius - halfThickness);
+        var innerRadius      = Math.Max(0d, outerRadius - thickness);
+
+        return new BackTopProgressRingMetrics(outerRect, centerlineRect, innerRect,
+            outerRadius, centerlineRadius, innerRadius);
     }
 
-    static BackTopProgressRing()
-    {
-        AffectsRender<BackTopProgressRing>(ProgressProperty, CornerRadiusProperty);
-    }
+    #endregion
 
     private IPen? _trackPen;
     private OwnerTokenSet? _paintTokens;
     private (double Thickness, IBrush? Track, IBrush? Indicator) _paint = (2d, null, null);
 
-    internal (double Thickness, IBrush? Track, IBrush? Indicator) Paint => _paint;
+    static BackTopProgressRing()
+    {
+        AffectsRender<BackTopProgressRing>(ProgressProperty, CornerRadiusProperty);
+    }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -83,7 +116,8 @@ internal class BackTopProgressRing : Control
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == ProgressRingTokenResourceKeysProperty && this.IsAttachedToVisualTree())
+        if ((change.Property == ProgressRingTokenResourceKeysProperty || change.Property == IsVisibleProperty) &&
+            this.IsAttachedToVisualTree())
         {
             UpdatePaintTokenSubscription();
         }
@@ -93,7 +127,7 @@ internal class BackTopProgressRing : Control
     {
         _paintTokens?.Dispose();
         _paintTokens = null;
-        if (ProgressRingTokenResourceKeys is { } keys)
+        if (IsVisible && ProgressRingTokenResourceKeys is { } keys)
         {
             _paintTokens = new OwnerTokenSet(this, 3, RefreshPaint);
             _paintTokens.SetResourceKey(0, keys.Thickness);
@@ -145,33 +179,10 @@ internal class BackTopProgressRing : Control
         }
     }
 
-    /// <summary>
-    /// Computes the geometry of the ring: the outer, centerline and inner boundary rectangles with their corner
-    /// radii. The outer radius must equal the corner radius of the button itself so that the outer edge of the
-    /// ring coincides exactly with the outline of the button; the centerline radius is the outer radius minus half
-    /// the stroke thickness, and the inner radius is the outer radius minus the stroke thickness.
-    /// </summary>
-    internal static BackTopProgressRingMetrics CalculateRingMetrics(
-        Size size, double cornerRadius, double thickness)
-    {
-        var outerRect      = new Rect(size);
-        var centerlineRect = outerRect.Deflate(thickness / 2);
-        var innerRect      = outerRect.Deflate(thickness);
-        var halfThickness  = thickness / 2;
-
-        var outerLimit    = Math.Min(outerRect.Width, outerRect.Height) / 2;
-        var outerRadius   = Math.Clamp(cornerRadius, 0d, outerLimit);
-        var centerlineRadius = Math.Max(0d, outerRadius - halfThickness);
-        var innerRadius      = Math.Max(0d, outerRadius - thickness);
-
-        return new BackTopProgressRingMetrics(outerRect, centerlineRect, innerRect,
-            outerRadius, centerlineRadius, innerRadius);
-    }
-
     public override void Render(DrawingContext context)
     {
         var bounds    = new Rect(Bounds.Size);
-        var (thickness, track, indicator) = Paint;
+        var (thickness, track, indicator) = _paint;
         if (bounds.Width <= 0 || bounds.Height <= 0 || thickness <= 0)
         {
             return;

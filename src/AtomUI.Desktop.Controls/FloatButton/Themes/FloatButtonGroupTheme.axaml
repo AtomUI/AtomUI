@@ -20,11 +20,12 @@
             <Setter Property="Template">
                 <ControlTemplate>
                     <Border Background="{TemplateBinding Background}">
-                        <Canvas FlowDirection="LeftToRight">
+                        <atom:FloatButtonMenuPanel FlowDirection="LeftToRight" MenuPlacement="{TemplateBinding MenuPlacement}">
                             <atom:FloatButton Name="Trigger"
                                               FlowDirection="{TemplateBinding FlowDirection}"
                                               Classes.semantic-trigger="True"
                                               Icon="{TemplateBinding Icon}"
+                                              IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                               Shape="{TemplateBinding Shape}"
                                               ButtonType="{TemplateBinding ButtonType}" />
                             <Border Name="PART_MenuSurface" ClipToBounds="False"
@@ -35,9 +36,10 @@
                                                               Classes.semantic-list="True"
                                                               BoxShadow="{TemplateBinding BoxShadow}"
                                                               Shape="{TemplateBinding Shape}"
+                                                              IsTriggerMode="True"
                                                               MenuPlacement="{TemplateBinding MenuPlacement}" />
                             </Border>
-                        </Canvas>
+                        </atom:FloatButtonMenuPanel>
                     </Border>
                 </ControlTemplate>
             </Setter>
@@ -49,6 +51,10 @@
         <!-- The menu motions of the design language. -->
         <Setter Property="MenuOpenMotion" Value="{atom:MotionResource FloatButtonMenuOpen}" />
         <Setter Property="MenuCloseMotion" Value="{atom:MotionResource FloatButtonMenuClose}" />
+
+        <Style Selector="^[Shape=Circle]">
+            <Setter Property="CornerRadius" Value="{CompiledBinding $self.Bounds.Height, Converter={x:Static atom:FloatButtonAppearanceBinding.CapsuleRadius}}" />
+        </Style>
 
         <Style Selector="^[Shape=Square]">
             <Setter Property="BoxShadow" Value="{atom:FloatButtonTokenResource FloatButtonShadows}" />

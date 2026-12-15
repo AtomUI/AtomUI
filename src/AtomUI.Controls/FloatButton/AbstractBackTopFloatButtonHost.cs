@@ -1,5 +1,4 @@
 using Avalonia;
-using Avalonia.VisualTree;
 
 namespace AtomUI.Controls.Commons;
 
@@ -56,7 +55,7 @@ public abstract class AbstractBackTopFloatButtonHost : AbstractFloatButtonHost
     /// <summary>
     /// Gets or sets the scroll viewer that the button watches and scrolls to the top. The value is forwarded to
     /// the button. When the host is attached and <see cref="Target" /> is <see langword="null" />, the nearest
-    /// ancestor scroll viewer is used.
+    /// ancestor scroll viewer is used without assigning it to this property.
     /// </summary>
     public AvaScrollViewer? Target
     {
@@ -96,15 +95,4 @@ public abstract class AbstractBackTopFloatButtonHost : AbstractFloatButtonHost
     }
 
     #endregion
-
-    /// <summary>
-    /// Called when the host is attached to a visual tree. It creates the button, and when
-    /// <see cref="Target" /> is <see langword="null" />, resolves the target to the nearest ancestor scroll viewer.
-    /// Overrides must call the base implementation, otherwise no button is created.
-    /// </summary>
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e);
-        Target ??= this.FindAncestorOfType<AvaScrollViewer>();
-    }
 }

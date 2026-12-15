@@ -81,12 +81,6 @@ public abstract class AbstractFloatButtonHost : TemplatedControl, IMotionAwareCo
         AbstractFloatButton.ShapeProperty.AddOwner<AbstractFloatButtonHost>();
     
     /// <summary>
-    /// Identifies the <see cref="Href" /> property.
-    /// </summary>
-    public static readonly StyledProperty<Uri?> HrefProperty =
-        AbstractFloatButton.HrefProperty.AddOwner<AbstractFloatButtonHost>();
-
-    /// <summary>
     /// Identifies the <see cref="Command" /> property.
     /// </summary>
     public static readonly StyledProperty<ICommand?> CommandProperty =
@@ -258,16 +252,6 @@ public abstract class AbstractFloatButtonHost : TemplatedControl, IMotionAwareCo
     }
     
     /// <summary>
-    /// Gets or sets a uniform resource identifier. The value is forwarded to the hosted button, which does not read
-    /// it, so setting it has no effect on rendering or on the click behavior.
-    /// </summary>
-    public Uri? Href
-    {
-        get => GetValue(HrefProperty);
-        set => SetValue(HrefProperty, value);
-    }
-
-    /// <summary>
     /// Gets or sets the command that runs when the hosted button is clicked. The value is forwarded to the button.
     /// </summary>
     public ICommand? Command
@@ -366,6 +350,14 @@ public abstract class AbstractFloatButtonHost : TemplatedControl, IMotionAwareCo
     }
     #endregion
 
+    private static readonly AvaloniaProperty[] ForwardedProperties =
+    [
+        IconProperty, TooltipProperty, TooltipColorProperty, ButtonTypeProperty, ShapeProperty, CommandProperty,
+        CommandParameterProperty, DataContextProperty, IsMotionEnabledProperty, PlacementProperty,
+        FloatOffsetXProperty, FloatOffsetYProperty, IsBadgeEnabledProperty, IsDotBadgeProperty,
+        BadgeCountProperty, BadgeColorProperty, BadgeOffsetProperty, BadgeOverflowCountProperty
+    ];
+
     private protected AbstractFloatButton? FloatButton;
     private protected CompositeDisposable? Disposables;
     private ScopeAwareOverlayLayer? _overlayLayer;
@@ -404,7 +396,7 @@ public abstract class AbstractFloatButtonHost : TemplatedControl, IMotionAwareCo
             // The float button enters the T4 layer wrapped in its own surface host. The surface host is created in
             // code because the template of the host cannot reach that layer. FloatingSurfaceHost explains why a
             // ControlTheme is not viable.
-            _surfaceHost = FloatingSurfaceHost.Attach(_overlayLayer, FloatButton, Disposables);
+            _surfaceHost = FloatingSurfaceHost.Attach(this, _overlayLayer, FloatButton, Disposables);
         }
     }
 
@@ -435,7 +427,7 @@ public abstract class AbstractFloatButtonHost : TemplatedControl, IMotionAwareCo
 
     /// <summary>
     /// Forwards the properties declared on this class, and the data context, from the host to the given button:
-    /// icon, tooltip and its color, type, shape, link, command and its parameter, description and its template,
+    /// icon, tooltip and its color, type, shape, command and its parameter, description and its template,
     /// motion switch, placement, float offsets and the badge settings. Call it from <see cref="CreateFloatButton" />
     /// with the disposables received there; the bindings are disposed together with them. Properties declared by a
     /// derived host are not included.
@@ -448,26 +440,9 @@ public abstract class AbstractFloatButtonHost : TemplatedControl, IMotionAwareCo
     /// </param>
     protected void BindFloatButtonProperties(AbstractFloatButton floatButton, CompositeDisposable disposables)
     {
-        disposables.Add(BindUtils.RelayBind(this, IconProperty, floatButton, AbstractFloatButton.IconProperty));
-        disposables.Add(BindUtils.RelayBind(this, TooltipProperty, floatButton, AbstractFloatButton.TooltipProperty));
-        disposables.Add(BindUtils.RelayBind(this, TooltipColorProperty, floatButton, AbstractFloatButton.TooltipColorProperty));
-        disposables.Add(BindUtils.RelayBind(this, ButtonTypeProperty, floatButton, AbstractFloatButton.ButtonTypeProperty));
-        disposables.Add(BindUtils.RelayBind(this, ShapeProperty, floatButton, AbstractFloatButton.ShapeProperty));
-        disposables.Add(BindUtils.RelayBind(this, HrefProperty, floatButton, AbstractFloatButton.HrefProperty));
-        disposables.Add(BindUtils.RelayBind(this, CommandProperty, floatButton, Avalonia.Controls.Button.CommandProperty));
-        disposables.Add(BindUtils.RelayBind(this, CommandParameterProperty, floatButton, Avalonia.Controls.Button.CommandParameterProperty));
-        disposables.Add(BindUtils.RelayBind(this, DataContextProperty, floatButton, DataContextProperty));
-        disposables.Add(BindUtils.RelayBind(this, IsMotionEnabledProperty, floatButton, AbstractFloatButton.IsMotionEnabledProperty));
-        disposables.Add(BindUtils.RelayBind(this, PlacementProperty, floatButton, AbstractFloatButton.PlacementProperty));
-        disposables.Add(BindUtils.RelayBind(this, FloatOffsetXProperty, floatButton, AbstractFloatButton.FloatOffsetXProperty));
-        disposables.Add(BindUtils.RelayBind(this, FloatOffsetYProperty, floatButton, AbstractFloatButton.FloatOffsetYProperty));
+        disposables.Add(FloatingSurfaceHost.ForwardProperties(this, floatButton, ForwardedProperties));
+        // The button lives on a different surface outside the host template. Its relays end with this attachment.
         disposables.Add(BindUtils.RelayBind(this, DescriptionProperty, floatButton, ContentControl.ContentProperty));
         disposables.Add(BindUtils.RelayBind(this, DescriptionTemplateProperty, floatButton, ContentControl.ContentTemplateProperty));
-        disposables.Add(BindUtils.RelayBind(this, IsBadgeEnabledProperty, floatButton, AbstractFloatButton.IsBadgeEnabledProperty));
-        disposables.Add(BindUtils.RelayBind(this, IsDotBadgeProperty, floatButton, AbstractFloatButton.IsDotBadgeProperty));
-        disposables.Add(BindUtils.RelayBind(this, BadgeCountProperty, floatButton, AbstractFloatButton.BadgeCountProperty));
-        disposables.Add(BindUtils.RelayBind(this, BadgeColorProperty, floatButton, AbstractFloatButton.BadgeColorProperty));
-        disposables.Add(BindUtils.RelayBind(this, BadgeOffsetProperty, floatButton, AbstractFloatButton.BadgeOffsetProperty));
-        disposables.Add(BindUtils.RelayBind(this, BadgeOverflowCountProperty, floatButton, AbstractFloatButton.BadgeOverflowCountProperty));
     }
 }

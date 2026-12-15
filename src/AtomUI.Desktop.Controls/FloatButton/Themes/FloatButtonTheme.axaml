@@ -24,6 +24,7 @@
                                 Cursor="{TemplateBinding Cursor}">
                             <DockPanel Name="RootLayout" LastChildFill="True">
                                 <atom:IconPresenter Name="IconPresenter" Icon="{TemplateBinding Icon}"
+                                                    IconBrush="{TemplateBinding Foreground}"
                                                     Classes.semantic-icon="True" DockPanel.Dock="Top"
                                                     IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                 <ContentPresenter Name="Description" Content="{TemplateBinding Content}"
@@ -59,6 +60,7 @@
                                 CornerRadius="{TemplateBinding CornerRadius}"
                                 Cursor="{TemplateBinding Cursor}">
                             <atom:IconPresenter Name="IconPresenter"
+                                                IconBrush="{TemplateBinding Foreground}"
                                                 Classes.semantic-icon="True"
                                                 Icon="{TemplateBinding Icon}"
                                                 HorizontalAlignment="Center"

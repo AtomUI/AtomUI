@@ -229,20 +229,23 @@ public class FloatButtonGroupHost : TemplatedControl, IMotionAwareControl
         get => GetValue(IsOpenProperty);
         set => SetValue(IsOpenProperty, value);
     }
-    #endregion
-    
-    #region 内部属性定义
-    
+
     /// <summary>
     /// Gets the controls that become the items of the group; the XAML content of the host is added here. A change of
-    /// the collection is copied into the group while the host is attached to a visual tree, except a reset, which is
-    /// not supported and throws <see cref="NotSupportedException" />.
+    /// the collection is copied into the group while the host is attached to a visual tree.
     /// </summary>
     [Content] 
     public ControlList Children { get; } = new ();
 
     #endregion
     
+    private static readonly AvaloniaProperty[] ForwardedProperties =
+    [
+        DataContextProperty, IsMotionEnabledProperty, PlacementProperty, FloatOffsetXProperty,
+        FloatOffsetYProperty, IconProperty, CloseIconProperty, ButtonTypeProperty, ShapeProperty,
+        BoxShadowProperty, MenuPlacementProperty, TriggerProperty
+    ];
+
     private protected FloatButtonGroup? FloatButtonGroup;
     private protected CompositeDisposable? Disposables;
     private ScopeAwareOverlayLayer? _overlayLayer;
@@ -287,7 +290,7 @@ public class FloatButtonGroupHost : TemplatedControl, IMotionAwareControl
             // code: the group is created at run time and placed in the scoped overlay layer of another
             // visual root, which the template of this host cannot reach, so a ControlTheme of the host
             // cannot declare that host.
-            _surfaceHost = FloatingSurfaceHost.Attach(_overlayLayer, FloatButtonGroup, Disposables);
+            _surfaceHost = FloatingSurfaceHost.Attach(this, _overlayLayer, FloatButtonGroup, Disposables);
         }
     }
 
@@ -328,19 +331,9 @@ public class FloatButtonGroupHost : TemplatedControl, IMotionAwareControl
     /// </returns>
     protected virtual FloatButtonGroup NotifyCreateFloatButtonGroup(CompositeDisposable disposables)
     {
+        // The runtime group belongs to the overlay, outside the host template. Its relays end on detach.
         var floatButtonGroup = new FloatButtonGroup();
-        disposables.Add(BindUtils.RelayBind(this, DataContextProperty, floatButtonGroup, DataContextProperty));
-        disposables.Add(BindUtils.RelayBind(this, IsMotionEnabledProperty, floatButtonGroup, IsMotionEnabledProperty));
-        disposables.Add(BindUtils.RelayBind(this, PlacementProperty, floatButtonGroup, PlacementProperty));
-        disposables.Add(BindUtils.RelayBind(this, FloatOffsetXProperty, floatButtonGroup, FloatOffsetXProperty));
-        disposables.Add(BindUtils.RelayBind(this, FloatOffsetYProperty, floatButtonGroup, FloatOffsetYProperty));
-        disposables.Add(BindUtils.RelayBind(this, IconProperty, floatButtonGroup, IconProperty));
-        disposables.Add(BindUtils.RelayBind(this, CloseIconProperty, floatButtonGroup, CloseIconProperty));
-        disposables.Add(BindUtils.RelayBind(this, ButtonTypeProperty, floatButtonGroup, ButtonTypeProperty));
-        disposables.Add(BindUtils.RelayBind(this, ShapeProperty, floatButtonGroup, ShapeProperty));
-        disposables.Add(BindUtils.RelayBind(this, BoxShadowProperty, floatButtonGroup, BoxShadowProperty));
-        disposables.Add(BindUtils.RelayBind(this, MenuPlacementProperty, floatButtonGroup, MenuPlacementProperty));
-        disposables.Add(BindUtils.RelayBind(this, TriggerProperty, floatButtonGroup, TriggerProperty));
+        disposables.Add(FloatingSurfaceHost.ForwardProperties(this, floatButtonGroup, ForwardedProperties));
         disposables.Add(BindUtils.RelayBind(this, IsOpenProperty, floatButtonGroup, IsOpenProperty));
         
         floatButtonGroup.Children.AddRange(Children);
@@ -348,41 +341,14 @@ public class FloatButtonGroupHost : TemplatedControl, IMotionAwareControl
     }
 
     /// <summary>
-    /// Copies a change of <see cref="Children" /> into the items of the group while the host is attached to a visual
-    /// tree: an add, move, remove or replace is applied to the group at the same index. A reset of the collection is
-    /// not supported and throws <see cref="NotSupportedException" />. Before the group exists nothing is copied; the
-    /// group receives all items when it is created.
+    /// Forwards changes to the group while attached. Overrides must call the base implementation to keep
+    /// the order and membership in sync.
     /// </summary>
     protected virtual void NotifyChildrenChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        if (FloatButtonGroup != null)
+        if (FloatButtonGroup is { } group)
         {
-            switch (e.Action)
-            {
-                case NotifyCollectionChangedAction.Add:
-                    ControlCollectionChangedUtils.InsertControls(FloatButtonGroup.Children, e.NewStartingIndex, e.NewItems!);
-                    break;
-
-                case NotifyCollectionChangedAction.Move:
-                    FloatButtonGroup.Children.MoveRange(e.OldStartingIndex, e.OldItems!.Count, e.NewStartingIndex);
-                    break;
-
-                case NotifyCollectionChangedAction.Remove:
-                    FloatButtonGroup.Children.RemoveRange(e.OldStartingIndex, e.OldItems!.Count);
-                    break;
-
-                case NotifyCollectionChangedAction.Replace:
-                    for (var i = 0; i < e.OldItems!.Count; ++i)
-                    {
-                        var index = i + e.OldStartingIndex;
-                        var child = (Control)e.NewItems![i]!;
-                        FloatButtonGroup.Children[index] = child;
-                    }
-                    break;
-
-                case NotifyCollectionChangedAction.Reset:
-                    throw new NotSupportedException();
-            }
+            FloatButtonItemsControl.ApplyChange(group.Children, Children, e);
         }
     }
 }

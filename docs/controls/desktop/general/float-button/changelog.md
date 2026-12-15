@@ -2,6 +2,17 @@
 
 本文档记录 FloatButton 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-15
+
+- API
+  - 移除 `AbstractFloatButton` 和 `AbstractFloatButtonHost` 的 `Href` 与 `HrefProperty`。旧属性未执行导航。需要打开链接时，改用 `Command` 执行业务导航，通过 `CommandParameter` 传入地址。
+  - 回顶 Host 的隐式目标随挂载位置解析，读取 `Target` 只得到显式配置。需要固定滚动容器时直接绑定 `Target`。
+- 行为
+  - 徽标切换时替换旧节点。分组子项移除后恢复自己的形状和动效设置。菜单响应方向及内容变化，指针和键盘激活均走原生点击路径。
+  - 浮动表面跟随 Host 的有效可见与可用状态。回顶响应阈值及目标替换，取消后旧容器可立即滚动。
+- Theme
+  - 触发按钮与菜单由 `FloatButtonMenuPanel` 排列。图标使用模板绑定，`:tooltip-configured` 按需启用提示绑定。语义部件及设计语言 Token 保持原有含义。
+
 ## 2026-12-01
 
 - 悬浮按钮组的 Left/Right 展开位置在 LTR 与 RTL 均保持指定物理边，组内控件继续继承方向。

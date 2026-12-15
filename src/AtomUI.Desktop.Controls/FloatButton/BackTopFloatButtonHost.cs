@@ -3,6 +3,7 @@ using AtomUI.Animations;
 using AtomUI.Controls.Commons;
 using AtomUI.Data;
 using Avalonia;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -13,6 +14,8 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 public class BackTopFloatButtonHost : AbstractBackTopFloatButtonHost
 {
+    #region 公共属性定义
+
     /// <summary>
     /// Identifies the <see cref="ShowMotion" /> property.
     /// </summary>
@@ -45,6 +48,14 @@ public class BackTopFloatButtonHost : AbstractBackTopFloatButtonHost
         set => SetValue(HideMotionProperty, value);
     }
 
+    #endregion
+
+    private static readonly AvaloniaProperty[] ForwardedProperties =
+    [
+        ToTopDurationProperty, VisibilityHeightProperty, MotionDurationProperty, IsShowProgressProperty,
+        ShowMotionProperty, HideMotionProperty
+    ];
+
     /// <summary>
     /// Creates a <see cref="BackTopFloatButton" /> and binds the properties of the host to it: those that
     /// <c>BindFloatButtonProperties</c> forwards, plus <c>ToTopDuration</c>,
@@ -56,13 +67,11 @@ public class BackTopFloatButtonHost : AbstractBackTopFloatButtonHost
         var floatButton = new BackTopFloatButton();
 
         BindFloatButtonProperties(floatButton, disposables);
-        disposables.Add(BindUtils.RelayBind(this, ToTopDurationProperty, floatButton, BackTopFloatButton.ToTopDurationProperty));
-        disposables.Add(BindUtils.RelayBind(this, TargetProperty, floatButton, BackTopFloatButton.TargetProperty));
-        disposables.Add(BindUtils.RelayBind(this, VisibilityHeightProperty, floatButton, BackTopFloatButton.VisibilityHeightProperty));
-        disposables.Add(BindUtils.RelayBind(this, MotionDurationProperty, floatButton, BackTopFloatButton.MotionDurationProperty));
-        disposables.Add(BindUtils.RelayBind(this, IsShowProgressProperty, floatButton, BackTopFloatButton.IsShowProgressProperty));
-        disposables.Add(BindUtils.RelayBind(this, ShowMotionProperty, floatButton, BackTopFloatButton.ShowMotionProperty));
-        disposables.Add(BindUtils.RelayBind(this, HideMotionProperty, floatButton, BackTopFloatButton.HideMotionProperty));
+        disposables.Add(FloatingSurfaceHost.ForwardProperties(this, floatButton, ForwardedProperties));
+        // The button is created outside this template. Resolve the fallback in the host tree for this
+        // attachment only, so a null binding can later acquire an explicit target or follow a new ancestor.
+        disposables.Add(BindUtils.RelayBind(this, TargetProperty, floatButton, BackTopFloatButton.TargetProperty,
+            target => target ?? this.FindAncestorOfType<Avalonia.Controls.ScrollViewer>()));
         
         return floatButton;
     }

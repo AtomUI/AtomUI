@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
+using Avalonia.Input;
 
 namespace AtomUI.Controls.Commons;
 
@@ -27,9 +28,40 @@ namespace AtomUI.Controls.Commons;
 /// </summary>
 internal static class FloatingSurfaceHost
 {
+    // A host forwards a fixed set of shared one-way properties to a newly created overlay child.
+    // TemplateBinding cannot reach this child. One subscription covers the whole attachment.
+    internal static IDisposable ForwardProperties(Control owner, Control target, AvaloniaProperty[] properties)
+    {
+        foreach (var property in properties)
+        {
+            target.SetValue(property, owner.GetValue(property));
+        }
+
+        void ForwardChange(object? sender, AvaloniaPropertyChangedEventArgs change)
+        {
+            if (Array.IndexOf(properties, change.Property) >= 0)
+            {
+                target.SetValue(change.Property, change.NewValue);
+            }
+        }
+
+        owner.PropertyChanged += ForwardChange;
+        return Disposable.Create(() =>
+        {
+            owner.PropertyChanged -= ForwardChange;
+            foreach (var property in properties)
+            {
+                target.ClearValue(property);
+            }
+        });
+    }
+
     /// <summary>
     /// Wraps a floating control in a new surface host, adds the host to the layer and returns the host.
     /// </summary>
+    /// <param name="owner">
+    /// The placeholder whose effective visibility and enabled state apply across the overlay boundary.
+    /// </param>
     /// <param name="layer">
     /// The layer that receives the surface host.
     /// </param>
@@ -37,16 +69,21 @@ internal static class FloatingSurfaceHost
     /// The control to wrap.
     /// </param>
     /// <param name="disposables">
-    /// Receives the two one-way bindings through which the surface host follows the position of the floating control.
+    /// Releases the surface bindings and visibility tracking when the placeholder detaches.
     /// </param>
     /// <returns>
     /// The surface host, which <see cref="Detach" /> takes to remove the control from the layer.
     /// </returns>
-    internal static VisualLayerManager Attach(ScopeAwareOverlayLayer layer,
+    internal static VisualLayerManager Attach(Control owner,
+                                              ScopeAwareOverlayLayer layer,
                                               Control floating,
                                               CompositeDisposable disposables)
     {
         var host = LayerLadder.CreateSurfaceHost();
+        // The overlay is outside the placeholder's visual ancestry. Gate the whole surface without
+        // overwriting the button's own visibility or the enabled state supplied by its command.
+        owner.TrackEffectiveVisibility(visible => host.IsVisible = visible, disposables);
+        disposables.Add(BindUtils.RelayBind(owner, InputElement.IsEffectivelyEnabledProperty, host, InputElement.IsEnabledProperty));
         disposables.Add(BindUtils.RelayBind(floating, Canvas.LeftProperty, host, Canvas.LeftProperty, BindingMode.OneWay));
         disposables.Add(BindUtils.RelayBind(floating, Canvas.TopProperty, host, Canvas.TopProperty, BindingMode.OneWay));
         // Add the host to the layer before attaching the child: when the parent of the floating control changes, the

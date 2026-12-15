@@ -1,4 +1,3 @@
-using System.Reactive.Linq;
 using Avalonia.VisualTree;
 using AtomUI.Controls.Primitives;
 using AtomUI.Icons.AntDesign;
@@ -7,7 +6,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
-using Avalonia.Data;
 using Avalonia.Media;
 using Avalonia.Rendering.Composition;
 
@@ -22,7 +20,7 @@ using AvaloniaButton = Avalonia.Controls.Button;
 /// by its parent instead.
 /// </summary>
 [TemplatePart("PART_BadgeLayout", typeof(Canvas))]
-[PseudoClasses(ButtonPseudoClass.IconOnly, ":description", ":plain-description")]
+[PseudoClasses(ButtonPseudoClass.IconOnly, ":description", ":plain-description", ":tooltip-configured")]
 public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
 {
     #region 公共属性定义
@@ -79,13 +77,8 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
     /// Identifies the <see cref="Shape" /> property.
     /// </summary>
     public static readonly StyledProperty<FloatButtonShape> ShapeProperty =
-        AvaloniaProperty.Register<AbstractFloatButton, FloatButtonShape>(nameof(Shape), FloatButtonShape.Circle);
-    
-    /// <summary>
-    /// Identifies the <see cref="Href" /> property.
-    /// </summary>
-    public static readonly StyledProperty<Uri?> HrefProperty =
-        AvaloniaProperty.Register<AbstractFloatButton, Uri?>(nameof(Href));
+        AvaloniaProperty.Register<AbstractFloatButton, FloatButtonShape>(nameof(Shape), FloatButtonShape.Circle,
+            coerce: static (owner, value) => (owner as AbstractFloatButton)?._groupOptions?.Shape ?? value);
     
     /// <summary>
     /// Identifies the <see cref="BoxShadow" /> property.
@@ -97,7 +90,9 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
     /// Identifies the <see cref="IsMotionEnabled" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
-        MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractFloatButton>();
+        MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractFloatButton>(
+            new StyledPropertyMetadata<bool>(coerce: static (owner, value) =>
+                (owner as AbstractFloatButton)?._groupOptions?.IsMotionEnabled ?? value));
     
     /// <summary>
     /// Identifies the <see cref="IsBadgeEnabled" /> property.
@@ -243,16 +238,6 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
     }
     
     /// <summary>
-    /// Gets or sets a uniform resource identifier. Nothing in this library reads the value, so setting it has no
-    /// effect on rendering or on the click behavior.
-    /// </summary>
-    public Uri? Href
-    {
-        get => GetValue(HrefProperty);
-        set => SetValue(HrefProperty, value);
-    }
-    
-    /// <summary>
     /// Gets or sets the shadow painted around the button face. When unset, a square button embedded in a group gets
     /// no shadow; any other button takes the explicit primary shadow of the theme when it is a primary button and the
     /// theme provides one, and otherwise the float button shadow token.
@@ -342,36 +327,15 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
     internal static readonly DirectProperty<AbstractFloatButton, bool> IsEmbedModeProperty =
         AvaloniaProperty.RegisterDirect<AbstractFloatButton, bool>(
             nameof(IsEmbedMode),
-            o => o.IsEmbedMode,
-            (o, v) => o.IsEmbedMode = v);
+            o => o.IsEmbedMode);
     
-    internal static readonly StyledProperty<IBrush?> BadgeEffectiveColorProperty =
-        AvaloniaProperty.Register<AbstractFloatButton, IBrush?>(
-            nameof(BadgeEffectiveColor));
-
-    /// <summary>
-    /// The badge label fitted together with <see cref="BadgeEffectiveColor" />, or <see langword="null" /> for the
-    /// theme foreground.
-    /// </summary>
-    /// <summary>
-    /// The color of a dot badge: <see cref="BadgeColor" /> as named, since a dot carries no label to fit it for.
-    /// </summary>
     internal static readonly StyledProperty<IBrush?> BadgeEffectiveDotColorProperty =
         AvaloniaProperty.Register<AbstractFloatButton, IBrush?>(nameof(BadgeEffectiveDotColor));
 
-    internal IBrush? BadgeEffectiveDotColor
-    {
-        get => GetValue(BadgeEffectiveDotColorProperty);
-        set => SetValue(BadgeEffectiveDotColorProperty, value);
-    }
+    internal static readonly StyledProperty<bool> IsContentMeasuredProperty =
+        AvaloniaProperty.Register<AbstractFloatButton, bool>(nameof(IsContentMeasured));
 
-    internal static readonly StyledProperty<IBrush?> BadgeEffectiveLabelColorProperty =
-        AvaloniaProperty.Register<AbstractFloatButton, IBrush?>(nameof(BadgeEffectiveLabelColor));
-
-    internal static readonly StyledProperty<bool> UseContentMeasureProperty =
-        AvaloniaProperty.Register<AbstractFloatButton, bool>(nameof(UseContentMeasure));
-
-    private bool _isEmbedMode;
+    private (FloatButtonShape Shape, bool IsMotionEnabled)? _groupOptions;
 
     /// <summary>
     /// Whether the button is laid out inside a float button group instead of floating over its scope. The group sets
@@ -380,27 +344,12 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
     /// drops the floating shadow and adjusts the background and the outline of a square button; a circle keeps the
     /// shadow and the background of a floating button.
     /// </summary>
-    internal bool IsEmbedMode
-    {
-        get => _isEmbedMode;
-        set => SetAndRaise(IsEmbedModeProperty, ref _isEmbedMode, value);
-    }
+    internal bool IsEmbedMode => _groupOptions.HasValue;
     
-    /// <summary>
-    /// Color the badge of the button is painted with. The button writes the brush resolved from
-    /// <see cref="BadgeColor" /> into it, and clears it when <see cref="BadgeColor" /> is unset, invalid or a status
-    /// name without a theme, so that the <c>ColorError</c> of the theme applies then.
-    /// </summary>
-    internal IBrush? BadgeEffectiveLabelColor
+    internal IBrush? BadgeEffectiveDotColor
     {
-        get => GetValue(BadgeEffectiveLabelColorProperty);
-        set => SetValue(BadgeEffectiveLabelColorProperty, value);
-    }
-
-    internal IBrush? BadgeEffectiveColor
-    {
-        get => GetValue(BadgeEffectiveColorProperty);
-        set => SetValue(BadgeEffectiveColorProperty, value);
+        get => GetValue(BadgeEffectiveDotColorProperty);
+        set => SetValue(BadgeEffectiveDotColorProperty, value);
     }
 
     /// <summary>
@@ -409,26 +358,63 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
     /// available width is limited so that the description fits into the overlay layer. The theme sets it for a
     /// square button with an outline that shows a description.
     /// </summary>
-    internal bool UseContentMeasure
+    internal bool IsContentMeasured
     {
-        get => GetValue(UseContentMeasureProperty);
-        set => SetValue(UseContentMeasureProperty, value);
+        get => GetValue(IsContentMeasuredProperty);
+        set => SetValue(IsContentMeasuredProperty, value);
     }
 
     #endregion
     
+    #region 内部协作 API
+
+    // A group owns the effective values only while the button is presented. Coercion keeps its local
+    // values and bindings live, including new source values received while embedded.
+    internal void SetGroupOptions((FloatButtonShape Shape, bool IsMotionEnabled)? options)
+    {
+        var wasEmbedded = IsEmbedMode;
+        _groupOptions = options;
+        if (wasEmbedded != IsEmbedMode)
+        {
+            RaisePropertyChanged(IsEmbedModeProperty, wasEmbedded, IsEmbedMode);
+        }
+        CoerceValue(ShapeProperty);
+        CoerceValue(IsMotionEnabledProperty);
+    }
+
+    internal static void CalculatePosition(Control control, Size layer, FloatButtonPlacement placement,
+                                           double offsetX, double offsetY)
+    {
+        var remainingWidth = layer.Width - control.DesiredSize.Width;
+        var remainingHeight = layer.Height - control.DesiredSize.Height;
+        var x = placement switch
+        {
+            FloatButtonPlacement.Left or FloatButtonPlacement.TopLeft or FloatButtonPlacement.BottomLeft => offsetX,
+            FloatButtonPlacement.Right or FloatButtonPlacement.TopRight or FloatButtonPlacement.BottomRight => remainingWidth - offsetX,
+            _ => remainingWidth / 2 + offsetX
+        };
+        var y = placement switch
+        {
+            FloatButtonPlacement.Top or FloatButtonPlacement.TopLeft or FloatButtonPlacement.TopRight => offsetY,
+            FloatButtonPlacement.Bottom or FloatButtonPlacement.BottomLeft or FloatButtonPlacement.BottomRight => remainingHeight - offsetY,
+            _ => remainingHeight / 2 + offsetY
+        };
+        Canvas.SetLeft(control, x);
+        Canvas.SetTop(control, y);
+    }
+
+    #endregion
+
     private bool _isCommittingDrag;
-    private protected ScopeAwareOverlayLayer? _overlayLayer;
-    private protected Canvas? _badgeLayout;
-    private protected Control? _badge;
+    private ScopeAwareOverlayLayer? _overlayLayer;
+    private Canvas? _badgeLayout;
+    private Control? _badge;
     private InstanceSurfaceTracker? _colorTracker;
 
     static AbstractFloatButton()
     {
-        AffectsMeasure<AbstractFloatButton>(UseContentMeasureProperty);
+        AffectsMeasure<AbstractFloatButton>(IsContentMeasuredProperty);
     }
-
-    internal Size? OverlayAvailableSize => _overlayLayer?.Bounds.Size;
 
     /// <summary>
     /// Folds the temporary render translation into the anchored position and clears the translation.
@@ -473,18 +459,12 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
     }
 
     /// <summary>
-    /// Called when the size of the button changes. A circle gets half of its height as corner radius, and the
-    /// position in the scoped overlay layer and the badge position are recalculated. Overrides must call the base
-    /// implementation to keep the SizeChanged event and these updates working.
+    /// Repositions the button within its layer and the badge within the button. Overrides must
+    /// call the base implementation to update both positions.
     /// </summary>
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
         base.OnSizeChanged(e);
-        if (Shape == FloatButtonShape.Circle)
-        {
-            SetValue(CornerRadiusProperty, new CornerRadius(e.NewSize.Height / 2), BindingPriority.Template);
-        }
-
         if (_overlayLayer != null)
         {
             CalculatePosition(this, _overlayLayer.Bounds.Size, Placement, FloatOffsetX, FloatOffsetY);
@@ -500,21 +480,18 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        _badgeLayout = e.NameScope.Find<Canvas>("PART_BadgeLayout");
-        ConfigureBadge();
-        // The label token is read from the new badge part first.
-        ConfigureBadgeColor();
+        ReplaceBadge(e.NameScope.Find<Canvas>("PART_BadgeLayout"));
     }
 
     /// <summary>
     /// Measures the button and returns a square whose side is the larger of the measured width and height.
-    /// When the theme switches the button to content measurement, through the internal <c>UseContentMeasure</c>
+    /// When the theme switches the button to content measurement, through the internal <c>IsContentMeasured</c>
     /// flag, the natural size is returned instead and the available width is limited so that the description fits
     /// into the scoped overlay layer. Overrides must call the base implementation to keep this behavior.
     /// </summary>
     protected override Size MeasureOverride(Size availableSize)
     {
-        if (UseContentMeasure)
+        if (IsContentMeasured)
         {
             if (!double.IsFinite(Width))
             {
@@ -553,10 +530,12 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
         {
             ConfigureBadgeColor();
         }
-        if (change.Property == IconProperty ||
-            change.Property == ContentProperty ||
-            change.Property == ContentTemplateProperty ||
-            change.Property == ShapeProperty)
+        else if (change.Property == TooltipProperty || change.Property == TooltipColorProperty)
+        {
+            PseudoClasses.Set(":tooltip-configured", Tooltip is not null || TooltipColor.HasValue);
+        }
+        else if (change.Property == IconProperty || change.Property == ContentProperty ||
+                 change.Property == ContentTemplateProperty || change.Property == ShapeProperty)
         {
             UpdatePseudoClasses();
         }
@@ -574,7 +553,7 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
                  change.Property == FloatOffsetYProperty ||
                  change.Property == PlacementProperty)
         {
-            if (UseContentMeasure &&
+            if (IsContentMeasured &&
                 (change.Property == FloatOffsetXProperty || change.Property == PlacementProperty))
             {
                 InvalidateMeasure();
@@ -592,8 +571,12 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
                  change.Property == IsDotBadgeProperty)
 
         {
-            ConfigureBadge();
-            ConfigureBadgeColor();
+            ReplaceBadge(_badgeLayout);
+        }
+        else if (change.Property == BadgeCountProperty || change.Property == BadgeOverflowCountProperty ||
+                 change.Property == IsMotionEnabledProperty || change.Property == BadgeEffectiveDotColorProperty)
+        {
+            UpdateBadgeProperties();
         }
         else if (change.Property == BadgeOffsetProperty)
         {
@@ -633,23 +616,53 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
         base.OnDetachedFromVisualTree(e);
     }
 
-    /// <summary>
-    /// Writes the resolved <see cref="BadgeColor" /> into the internal <see cref="BadgeEffectiveColor" /> the badge
-    /// binds, or clears it so the badge part keeps its own default fill when the color is unset, invalid or a status
-    /// name without a theme.
-    /// </summary>
+    private void ReplaceBadge(Canvas? layout)
+    {
+        if (_badge is not null)
+        {
+            _badgeLayout?.Children.Remove(_badge);
+            _badge = null;
+        }
+
+        _badgeLayout = layout;
+        if (layout is not null && IsBadgeEnabled)
+        {
+            _badge = CreateBadge();
+            UpdateBadgeProperties();
+            layout.Children.Add(_badge);
+            CalculateBadgePosition();
+        }
+        // The label token belongs to the new part and can only be resolved once it has a parent.
+        UpdateBadgeColorTracking();
+    }
+
+    // Only the active adorner exists. It is a runtime child of the canvas, outside the template binding scope.
+    private void UpdateBadgeProperties()
+    {
+        if (_badge is AbstractCountBadgeAdorner count)
+        {
+            count.IsMotionEnabled = IsMotionEnabled;
+            count.OverflowCount = BadgeOverflowCount;
+            count.Count = BadgeCount;
+        }
+        else if (_badge is AbstractDotBadgeAdorner dot)
+        {
+            dot.IsMotionEnabled = IsMotionEnabled;
+            dot.BadgeDotColor = BadgeEffectiveDotColor;
+        }
+    }
+
     private void ConfigureBadgeColor()
     {
-        var (fill, label) = BadgeColorUtils.CalculateSolidLabel(this, BadgeColor, BadgeLabelTokenKey, _badge);
-        BadgeColorUtils.SetSolidIfChanged(this, BadgeEffectiveLabelColorProperty, label);
-        BadgeColorUtils.SetSolidIfChanged(this, BadgeEffectiveDotColorProperty, BadgeColorUtils.CalculateColor(this, BadgeColor));
-        if (fill is { } brush)
+        if (_badge is AbstractCountBadgeAdorner count)
         {
-            BadgeColorUtils.SetSolidIfChanged(this, BadgeEffectiveColorProperty, brush);
+            var (fill, label) = BadgeColorUtils.CalculateSolidLabel(this, BadgeColor, BadgeLabelTokenKey, count);
+            BadgeColorUtils.SetSolidIfChanged(count, AbstractCountBadgeAdorner.InstanceLabelColorProperty, label);
+            BadgeColorUtils.SetSolidIfChanged(count, AbstractCountBadgeAdorner.BadgeColorProperty, fill);
         }
-        else
+        else if (_badge is AbstractDotBadgeAdorner)
         {
-            ClearValue(BadgeEffectiveColorProperty);
+            BadgeColorUtils.SetSolidIfChanged(this, BadgeEffectiveDotColorProperty, BadgeColorUtils.CalculateColor(this, BadgeColor));
         }
     }
 
@@ -659,40 +672,22 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
     /// </summary>
     private protected virtual object? BadgeLabelTokenKey => null;
 
-    /// <summary>
-    /// Writes the fill of an instance <see cref="BadgeColor" /> into <paramref name="property" /> of the count badge
-    /// part, and clears it without one, so the part keeps the default fill its own theme pairs with its label.
-    /// </summary>
-    private protected IDisposable LinkInstanceBadgeFill(AvaloniaObject badge, StyledProperty<IBrush?> property) =>
-        this.GetObservable(BadgeEffectiveColorProperty).Subscribe(brush =>
-        {
-            if (brush is null)
-            {
-                badge.ClearValue(property);
-            }
-            else
-            {
-                badge.SetValue(property, brush);
-            }
-        });
-
-    // Only an instance badge color depends on the theme snapshot here; the default badge takes its colors from the theme.
     private void UpdateBadgeColorTracking()
     {
-        _colorTracker ??= new InstanceSurfaceTracker(this, ConfigureBadgeColor);
-        if (this.IsAttachedToVisualTree() && BadgeColorUtils.IsInstanceColor(BadgeColor))
+        if (_badge is not null && this.IsAttachedToVisualTree() && BadgeColorUtils.IsInstanceColor(BadgeColor))
         {
-            if (_colorTracker.IsTracking)
+            _colorTracker ??= new InstanceSurfaceTracker(this, ConfigureBadgeColor);
+            if (!_colorTracker.IsTracking)
             {
-                ConfigureBadgeColor();
+                _colorTracker.Track(true);
+                return;
             }
-            _colorTracker.Track(true);
         }
         else
         {
-            _colorTracker.Track(false);
-            ConfigureBadgeColor();
+            _colorTracker?.Dispose();
         }
+        ConfigureBadgeColor();
     }
 
     /// <summary>
@@ -752,7 +747,7 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
         {
             _overlayLayer.SizeChanged += HandleLayerSizeChanged;
         }
-        if (UseContentMeasure)
+        if (IsContentMeasured)
         {
             InvalidateMeasure();
         }
@@ -760,7 +755,7 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
 
     private void HandleLayerSizeChanged(object? sender, SizeChangedEventArgs e)
     {
-        if (UseContentMeasure && e.PreviousSize.Width != e.NewSize.Width)
+        if (IsContentMeasured && e.PreviousSize.Width != e.NewSize.Width)
         {
             InvalidateMeasure();
         }
@@ -768,111 +763,16 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
     }
 
     /// <summary>
-    /// Creates, updates or removes the badge of the button so that it matches <c>IsBadgeEnabled</c> and
-    /// <c>IsDotBadge</c>; <c>FloatButton</c> and <c>BackTopFloatButton</c> of AtomUI.Desktop.Controls
-    /// override it.
+    /// Creates the desktop or platform-specific dot or count adorner for the current badge kind.
     /// </summary>
-    /// <remarks>
-    /// The base class calls it after the control template is applied, once <c>PART_BadgeLayout</c> has been looked
-    /// up, and whenever <c>IsBadgeEnabled</c> or <c>IsDotBadge</c> changes. The color of the badge is refreshed
-    /// separately through <c>ConfigureBadgeColor</c>.
-    /// </remarks>
-    private protected abstract void ConfigureBadge();
-    /// <summary>
-    /// Positions the badge at the top-right corner of the button, moved by <see cref="BadgeOffset" />. It does
-    /// nothing while the badge is disabled or absent. This class calls it when the size of the button or the badge
-    /// offset changes. The base implementation only sets the position of the badge in its canvas, so an override
-    /// that positions the badge itself need not call it.
-    /// </summary>
-    private protected virtual void CalculateBadgePosition()
+    private protected abstract Control CreateBadge();
+
+    private void CalculateBadgePosition()
     {
-        if (IsBadgeEnabled && _badge != null)
+        if (_badge is not null)
         {
-            var targetOffsetX = DesiredSize.Width;
-            var targetOffsetY = 0.0d;
-            targetOffsetX += BadgeOffset.X;
-            targetOffsetY += BadgeOffset.Y;
-            Canvas.SetLeft(_badge, targetOffsetX);
-            Canvas.SetTop(_badge, targetOffsetY);
+            Canvas.SetLeft(_badge, Bounds.Width + BadgeOffset.X);
+            Canvas.SetTop(_badge, BadgeOffset.Y);
         }
     }
-
-    #region 内部协作 API
-
-    internal static void CalculatePosition(Control floatControl, 
-                                           Size layerSize, 
-                                           FloatButtonPlacement placement,
-                                           double offsetX,
-                                           double offsetY)
-    {
-        var width         = floatControl.DesiredSize.Width;
-        var height        = floatControl.DesiredSize.Height;
-        var targetOffsetX = 0.0d;
-        var targetOffsetY = 0.0d;
-        if (placement == FloatButtonPlacement.Left)
-        {
-            targetOffsetY =  (layerSize.Height - height) / 2;
-            targetOffsetX += offsetX;
-            targetOffsetY += offsetY;
-        }
-        else if (placement == FloatButtonPlacement.Right)
-        {
-            targetOffsetX =  (layerSize.Width - width);
-            targetOffsetY =  (layerSize.Height - height) / 2;
-            targetOffsetX -= offsetX;
-            targetOffsetY += offsetY;
-        }
-        else if (placement == FloatButtonPlacement.Top)
-        {
-            targetOffsetX =  (layerSize.Width - width) / 2;
-            targetOffsetX += offsetX;
-            targetOffsetY += offsetY;
-        }
-        else if (placement == FloatButtonPlacement.Bottom)
-        {
-            targetOffsetX =  (layerSize.Width - width) / 2;
-            targetOffsetY =  (layerSize.Height - height);
-            targetOffsetX += offsetX;
-            targetOffsetY -= offsetY;
-        }
-        else if (placement == FloatButtonPlacement.TopLeft)
-        {
-            targetOffsetX =  0.0d;
-            targetOffsetY =  0.0d;
-            targetOffsetX += offsetX;
-            targetOffsetY += offsetY;
-        }
-        else if (placement == FloatButtonPlacement.TopRight)
-        {
-            targetOffsetX =  (layerSize.Width - width);
-            targetOffsetY =  0.0d;
-            targetOffsetX -= offsetX;
-            targetOffsetY += offsetY;
-        }
-        else if (placement == FloatButtonPlacement.BottomLeft)
-        {
-            targetOffsetX =  0.0d;
-            targetOffsetY =  (layerSize.Height - height);
-            targetOffsetX += offsetX;
-            targetOffsetY -= offsetY;
-        }
-        else if (placement == FloatButtonPlacement.BottomRight)
-        {
-            targetOffsetX =  (layerSize.Width - width);
-            targetOffsetY =  (layerSize.Height - height);
-            targetOffsetX -= offsetX;
-            targetOffsetY -= offsetY;
-        }
-        else if (placement == FloatButtonPlacement.Center)
-        {
-            targetOffsetX =  (layerSize.Width - width) / 2;
-            targetOffsetY =  (layerSize.Height - height) / 2;
-            targetOffsetX += offsetX;
-            targetOffsetY += offsetY;
-        }
-        Canvas.SetLeft(floatControl, targetOffsetX);
-        Canvas.SetTop(floatControl, targetOffsetY);
-    }
-
-    #endregion
 }

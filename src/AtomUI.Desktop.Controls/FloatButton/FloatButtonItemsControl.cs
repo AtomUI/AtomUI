@@ -6,7 +6,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
-using Avalonia.Metadata;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -61,43 +60,50 @@ internal class FloatButtonItemsControl : TemplatedControl
         set => SetValue(IsTriggerModeProperty, value);
     }
     
-    [Content] 
-    public ControlList Children { get; } = new ();
- 
     #endregion
 
-    #region 内部属性定义
+    #region 内部协作 API
 
-    internal static readonly StyledProperty<IList<(Point, Point)>?> LinesProperty =
-        AvaloniaProperty.Register<FloatButtonItemsControl, IList<(Point, Point)>?>(nameof(Lines));
-    
-    internal IList<(Point, Point)>? Lines
+    internal StackPanel? ItemsLayout { get; private set; }
+
+    internal static void ApplyChange(ControlList target, ControlList source, NotifyCollectionChangedEventArgs args)
     {
-        get => GetValue(LinesProperty);
-        set => SetValue(LinesProperty, value);
+        switch (args.Action)
+        {
+            case NotifyCollectionChangedAction.Add:
+                ControlCollectionChangedUtils.InsertControls(target, args.NewStartingIndex, args.NewItems!);
+                break;
+            case NotifyCollectionChangedAction.Move:
+                target.MoveRange(args.OldStartingIndex, args.OldItems!.Count, args.NewStartingIndex);
+                break;
+            case NotifyCollectionChangedAction.Remove:
+                target.RemoveRange(args.OldStartingIndex, args.OldItems!.Count);
+                break;
+            case NotifyCollectionChangedAction.Replace:
+                for (var i = 0; i < args.NewItems!.Count; ++i)
+                {
+                    target[args.NewStartingIndex + i] = (Control)args.NewItems[i]!;
+                }
+                break;
+            case NotifyCollectionChangedAction.Reset:
+                target.Clear();
+                target.AddRange(source);
+                break;
+        }
     }
 
     #endregion
-    
-    private StackPanel? _itemsLayout;
+
     private FloatButtonAppearanceBinding? _themeInputs;
 
-    static FloatButtonItemsControl()
-    {
-        AffectsMeasure<FloatButtonItemsControl>(ShapeProperty, OrientationProperty);
-    }
-    
-    public FloatButtonItemsControl()
-    {
-        Children.CollectionChanged += NotifyChildrenChanged;
-    }
-    
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        DetachItemsLayoutChildren();
-        _itemsLayout = e.NameScope.Find<StackPanel>("PART_ItemsLayout");
-        _itemsLayout?.Children.AddRange(Children);
+        ItemsLayout = e.NameScope.Find<StackPanel>("PART_ItemsLayout");
+        if (TemplatedParent is FloatButtonGroup group)
+        {
+            group.AttachItemsLayout(this);
+        }
     }
 
     protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
@@ -111,117 +117,5 @@ internal class FloatButtonItemsControl : TemplatedControl
         _themeInputs?.Dispose();
         _themeInputs = null;
         base.OnDetachedFromLogicalTree(e);
-    }
-
-    private void DetachItemsLayoutChildren()
-    {
-        if (_itemsLayout is { Children.Count: > 0 } itemsLayout)
-        {
-            itemsLayout.Children.RemoveRange(0, itemsLayout.Children.Count);
-        }
-    }
-    
-    protected virtual void NotifyChildrenChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        if (_itemsLayout != null)
-        {
-            switch (e.Action)
-            {
-                case NotifyCollectionChangedAction.Add:
-                    ControlCollectionChangedUtils.InsertControls(_itemsLayout.Children, e.NewStartingIndex, e.NewItems!);
-                    break;
-
-                case NotifyCollectionChangedAction.Move:
-                    _itemsLayout.Children.MoveRange(e.OldStartingIndex, e.OldItems!.Count, e.NewStartingIndex);
-                    break;
-
-                case NotifyCollectionChangedAction.Remove:
-                    _itemsLayout.Children.RemoveRange(e.OldStartingIndex, e.OldItems!.Count);
-                    break;
-
-                case NotifyCollectionChangedAction.Replace:
-                    for (var i = 0; i < e.OldItems!.Count; ++i)
-                    {
-                        var index = i + e.OldStartingIndex;
-                        var child = (Control)e.NewItems![i]!;
-                        _itemsLayout.Children[index] = child;
-                    }
-                    break;
-
-                case NotifyCollectionChangedAction.Reset:
-                    throw new NotSupportedException();
-            }
-        }
-    }
-
-    protected override Size ArrangeOverride(Size finalSize)
-    {
-        var size     = base.ArrangeOverride(finalSize);
-        if (Shape == FloatButtonShape.Square)
-        {
-            var count    = CountVisibleChildren();
-            if (count <= 1)
-            {
-                Lines = Array.Empty<(Point, Point)>();
-                return size;
-            }
-
-            var lines        = new (Point, Point)[count - 1];
-            var lineIndex    = 0;
-            var visibleIndex = 0;
-            Point startPoint = default;
-            Point endPoint   = default;
-            for (var i = 0; i < Children.Count; ++i)
-            {
-                var child = Children[i];
-                if (!child.IsVisible)
-                {
-                    continue;
-                }
-
-                if (visibleIndex != count - 1)
-                {
-                    var childPos = child.TranslatePoint(new Point(0, 0), this);
-                    if (childPos != null)
-                    {
-                        var childBounds = child.Bounds;
-                        if (Orientation == Orientation.Horizontal)
-                        {
-                            startPoint = new Point(childPos.Value.X + childBounds.Width, 0);
-                            endPoint   = new Point(childPos.Value.X + childBounds.Width, DesiredSize.Height);
-                        }
-                        else
-                        {
-                            startPoint = new Point(0, childPos.Value.Y + childBounds.Height);
-                            endPoint   = new Point(DesiredSize.Width, childPos.Value.Y + childBounds.Height);
-                        }
-                        lines[lineIndex++] = (startPoint, endPoint);
-                    }
-                }
-
-                visibleIndex++;
-            }
-
-            if (lineIndex != lines.Length)
-            {
-                Array.Resize(ref lines, lineIndex);
-            }
-            Lines = lines;
-        }
-        return size;
-    }
-
-    private int CountVisibleChildren()
-    {
-        var count = 0;
-        foreach (var child in Children)
-        {
-            if (child.IsVisible)
-            {
-                count++;
-            }
-        }
-
-        return count;
     }
 }

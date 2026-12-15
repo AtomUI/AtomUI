@@ -2,12 +2,11 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atom="https://atomui.net"
+    xmlns:icons="https://atomui.net/icons/antdesign"
     x:ClassModifier="internal">
-    <atom:StringToTextBlockConverter x:Key="StringToTextBlockConverter" VerticalAlignment="Center" />
     <atom:CornerRadiusFilterConverter x:Key="HeaderTopCorners" BottomLeft="False" BottomRight="False" />
     <ControlTheme x:Key="{x:Type atom:CollapseItem}" TargetType="atom:CollapseItem">
         <Setter Property="Template">
-            
             <ControlTemplate TargetType="atom:CollapseItem">
                 <atom:PixelAlignedBorder
                     BorderThickness="{TemplateBinding ItemBorderThickness}"
@@ -19,40 +18,40 @@
                                                  Classes.semantic-header="True"
                                                  Classes.content-visible="{CompiledBinding IsVisible, ElementName=PART_ContentViewport}"
                                                  DockPanel.Dock="Top"
-                                                 CornerRadius="{TemplateBinding HeaderCornerRadius}"
-                                                 Padding="{TemplateBinding EffectiveHeaderPadding}">
-                        <Grid ColumnDefinitions="Auto, *, Auto, Auto">
-                            <atom:IconButton
-                                Name="PART_ExpandButton"
-                                Classes.semantic-icon="True"
-                                Grid.Column="0"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                Icon="{TemplateBinding ExpandIcon}"
-                                IsVisible="{TemplateBinding IsShowExpandIcon}"
-                                IsEnabled="{TemplateBinding IsEnabled}"/>
-                            <!-- layout: one pixel optical nudge that centres the title text on the expand icon -->
-                            <ContentPresenter Name="PART_HeaderPresenter"
-                                              Classes.semantic-title="True"
-                                              HorizontalAlignment="Stretch"
-                                              VerticalAlignment="Center"
-                                              HorizontalContentAlignment="Left"
-                                              VerticalContentAlignment="Center"
-                                              Margin="0, 1, 0, 0"
-                                              Content="{TemplateBinding Header}"
-                                              ContentTemplate="{TemplateBinding HeaderTemplate}"
-                                              Grid.Column="1" />
-                            <ContentPresenter
-                                Name="PART_AddOnContentPresenter"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
-                                HorizontalContentAlignment="Left"
-                                VerticalContentAlignment="Center"
-                                Content="{TemplateBinding AddOnContent}"
-                                ContentTemplate="{TemplateBinding AddOnContentTemplate}"
-                                Grid.Column="2" />
-                        </Grid>
+                                                 CornerRadius="{TemplateBinding HeaderCornerRadius}">
+                            <Grid Name="PART_HeaderLayout" ColumnDefinitions="Auto, *, Auto, Auto">
+                                <atom:IconButton
+                                    Name="PART_ExpandButton"
+                                    Classes.semantic-icon="True"
+                                    Grid.Column="0"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                                    Icon="{CompiledBinding ExpandIcon, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue={icons:AntDesignIconProvider Kind=RightOutlined}}"
+                                    IsVisible="{TemplateBinding IsShowExpandIcon}" />
+                                <!-- layout: one pixel optical nudge that centres the title text on the expand icon -->
+                                <ContentPresenter Name="PART_HeaderPresenter"
+                                                  Classes.semantic-title="True"
+                                                  HorizontalAlignment="Stretch"
+                                                  VerticalAlignment="Center"
+                                                  HorizontalContentAlignment="Left"
+                                                  VerticalContentAlignment="Center"
+                                                  Margin="0, 1, 0, 0"
+                                                  Content="{TemplateBinding Header}"
+                                                  ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                                  TextTrimming="CharacterEllipsis"
+                                                  Grid.Column="1" />
+                                <ContentPresenter
+                                    Name="PART_AddOnContentPresenter"
+                                    Background="Transparent"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Center"
+                                    HorizontalContentAlignment="Left"
+                                    VerticalContentAlignment="Center"
+                                    Content="{TemplateBinding AddOnContent}"
+                                    ContentTemplate="{TemplateBinding AddOnContentTemplate}"
+                                    Grid.Column="2" />
+                            </Grid>
                         </atom:PixelAlignedBorder>
                         <atom:ContentViewport
                             x:Name="PART_ContentViewport"
@@ -65,11 +64,13 @@
                             <atom:PixelAlignedBorder Name="PART_ContentFrame"
                                                      Classes.semantic-body="True"
                                                      CornerRadius="{TemplateBinding ContentCornerRadius}"
-                                                     BorderThickness="{TemplateBinding ContentBorderThickness}"
-                                                     Padding="{TemplateBinding EffectiveContentPadding}">
+                                                     BorderThickness="{TemplateBinding ContentBorderThickness}">
                                 <ContentPresenter Name="PART_ContentPresenter"
-                                                  Content="{TemplateBinding Content, Converter={StaticResource StringToTextBlockConverter}}"
-                                                  ContentTemplate="{TemplateBinding ContentTemplate}"/>
+                                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                  TextWrapping="Wrap"
+                                                  Content="{TemplateBinding Content}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}" />
                             </atom:PixelAlignedBorder>
                         </atom:ContentViewport>
                     </DockPanel>
@@ -79,6 +80,8 @@
 
         <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_HeaderDecorator">
             <Setter Property="Background" Value="{atom:CollapseTokenResource HeaderBg}" />
+            <Setter Property="Padding" Value="{atom:CollapseTokenResource HeaderPadding}" />
+            <Setter Property="TextElement.FontWeight" Value="{atom:CollapseTokenResource HeaderFontWeight}" />
             <Setter Property="BorderBrush" Value="{atom:CollapseTokenResource ColorBorder}" />
         </Style>
         <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_HeaderDecorator.content-visible">
@@ -90,12 +93,9 @@
         <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_ContentFrame">
             <Setter Property="BorderBrush" Value="{atom:CollapseTokenResource ColorBorder}" />
             <Setter Property="Background" Value="{atom:CollapseTokenResource ContentBg}" />
+            <Setter Property="Padding" Value="{atom:CollapseTokenResource ContentPadding}" />
         </Style>
 
-        <!-- The header weight sits on the semantic header, so header and title semantic styles still override it. -->
-        <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_HeaderDecorator">
-            <Setter Property="TextElement.FontWeight" Value="{atom:CollapseTokenResource HeaderFontWeight}" />
-        </Style>
         <Style Selector="^ /template/ ContentPresenter#PART_HeaderPresenter">
             <Setter Property="Foreground" Value="{atom:CollapseTokenResource HeaderColor}" />
         </Style>
@@ -111,33 +111,6 @@
             </Style>
             <Style Selector="^ /template/ ContentPresenter#PART_HeaderPresenter">
                 <Setter Property="Foreground" Value="{atom:CollapseTokenResource HeaderActiveColor}" />
-            </Style>
-        </Style>
-
-        <Setter Property="UseItemPaddingTokenResources" Value="True" />
-
-        <Style Selector="^[SizeType=Large]">
-            <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_HeaderDecorator">
-                <Setter Property="TextElement.FontSize"
-                        Value="{atom:CollapseTokenResource FontSizeLG}" />
-                <Setter Property="TextBlock.LineHeight"
-                        Value="{atom:CollapseTokenResource FontHeightLG}" />
-            </Style>
-        </Style>
-        <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-            <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_HeaderDecorator">
-                <Setter Property="TextElement.FontSize"
-                        Value="{atom:CollapseTokenResource FontSize}" />
-                <Setter Property="TextBlock.LineHeight"
-                        Value="{atom:CollapseTokenResource FontHeight}" />
-            </Style>
-        </Style>
-        <Style Selector="^[SizeType=Small]">
-            <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_HeaderDecorator">
-                <Setter Property="TextElement.FontSize"
-                        Value="{atom:CollapseTokenResource FontSize}" />
-                <Setter Property="TextBlock.LineHeight"
-                        Value="{atom:CollapseTokenResource FontHeight}" />
             </Style>
         </Style>
 
@@ -159,63 +132,71 @@
             </Style>
         </Style>
 
-        <Style Selector="^[ExpandIconPosition=Start]">
-            
-            <Style Selector="^[SizeType=Large]">
-                <Style Selector="^ /template/ atom|IconButton#PART_ExpandButton">
-                    <Setter Property="Grid.Column" Value="0" />
-                    <Setter Property="Margin"
-                            Value="{atom:CollapseTokenResource LeftExpandButtonMarginLG}" />
-                </Style>
-            </Style>
-            <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-                <Style Selector="^ /template/ atom|IconButton#PART_ExpandButton">
-                    <Setter Property="Grid.Column" Value="0" />
-                    <Setter Property="Margin"
-                            Value="{atom:CollapseTokenResource LeftExpandButtonMargin}" />
-                </Style>
-            </Style>
-            <Style Selector="^[SizeType=Small]">
-                <Style Selector="^ /template/ atom|IconButton#PART_ExpandButton">
-                    <Setter Property="Grid.Column" Value="0" />
-                    <Setter Property="Margin"
-                            Value="{atom:CollapseTokenResource LeftExpandButtonMarginSM}" />
-                </Style>
-            </Style>
-           
+        <Style Selector="^[ExpandIconPosition=Start] /template/ atom|IconButton#PART_ExpandButton">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Margin" Value="{atom:CollapseTokenResource LeftExpandButtonMargin}" />
         </Style>
 
-        <Style Selector="^[ExpandIconPosition=End]">
-            <Style Selector="^[SizeType=Large]">
-                <Style Selector="^ /template/ atom|IconButton#PART_ExpandButton">
-                    <Setter Property="Grid.Column" Value="3" />
-                    <Setter Property="Margin"
-                            Value="{atom:CollapseTokenResource RightExpandButtonMarginLG}" />
-                </Style>
+        <Style Selector="^[ExpandIconPosition=End] /template/ atom|IconButton#PART_ExpandButton">
+            <Setter Property="Grid.Column" Value="3" />
+            <Setter Property="Margin" Value="{atom:CollapseTokenResource RightExpandButtonMargin}" />
+        </Style>
+
+        <Style Selector="^[SizeType=Small]">
+            <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_HeaderDecorator">
+                <Setter Property="TextElement.FontSize" Value="{atom:CollapseTokenResource FontSize}" />
+                <Setter Property="TextBlock.LineHeight" Value="{atom:CollapseTokenResource FontHeight}" />
+                <Setter Property="Padding" Value="{atom:CollapseTokenResource CollapseHeaderPaddingSM}" />
             </Style>
-            <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-                <Style Selector="^ /template/ atom|IconButton#PART_ExpandButton">
-                    <Setter Property="Grid.Column" Value="3" />
-                    <Setter Property="Margin"
-                            Value="{atom:CollapseTokenResource RightExpandButtonMargin}" />
-                </Style>
+            <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_ContentFrame">
+                <Setter Property="Padding" Value="{atom:CollapseTokenResource CollapseContentPaddingSM}" />
             </Style>
-            <Style Selector="^[SizeType=Small]">
-                <Style Selector="^ /template/ atom|IconButton#PART_ExpandButton">
-                    <Setter Property="Grid.Column" Value="3" />
-                    <Setter Property="Margin"
-                            Value="{atom:CollapseTokenResource RightExpandButtonMarginSM}" />
-                </Style>
+            <Style Selector="^[ExpandIconPosition=Start] /template/ atom|IconButton#PART_ExpandButton">
+                <Setter Property="Margin" Value="{atom:CollapseTokenResource LeftExpandButtonMarginSM}" />
+            </Style>
+            <Style Selector="^[ExpandIconPosition=End] /template/ atom|IconButton#PART_ExpandButton">
+                <Setter Property="Margin" Value="{atom:CollapseTokenResource RightExpandButtonMarginSM}" />
             </Style>
         </Style>
 
-        <Style Selector="^[IsBorderless=True]">
+        <Style Selector="^[SizeType=Middle]">
+            <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_HeaderDecorator">
+                <Setter Property="TextElement.FontSize" Value="{atom:CollapseTokenResource FontSize}" />
+                <Setter Property="TextBlock.LineHeight" Value="{atom:CollapseTokenResource FontHeight}" />
+            </Style>
+        </Style>
+
+        <Style Selector="^[SizeType=Large]">
+            <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_HeaderDecorator">
+                <Setter Property="TextElement.FontSize" Value="{atom:CollapseTokenResource FontSizeLG}" />
+                <Setter Property="TextBlock.LineHeight" Value="{atom:CollapseTokenResource FontHeightLG}" />
+                <Setter Property="Padding" Value="{atom:CollapseTokenResource CollapseHeaderPaddingLG}" />
+            </Style>
+            <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_ContentFrame">
+                <Setter Property="Padding" Value="{atom:CollapseTokenResource CollapseContentPaddingLG}" />
+            </Style>
+            <Style Selector="^[ExpandIconPosition=Start] /template/ atom|IconButton#PART_ExpandButton">
+                <Setter Property="Margin" Value="{atom:CollapseTokenResource LeftExpandButtonMarginLG}" />
+            </Style>
+            <Style Selector="^[ExpandIconPosition=End] /template/ atom|IconButton#PART_ExpandButton">
+                <Setter Property="Margin" Value="{atom:CollapseTokenResource RightExpandButtonMarginLG}" />
+            </Style>
+        </Style>
+
+        <Style Selector="^:custom-header-padding /template/ atom|PixelAlignedBorder#PART_HeaderDecorator">
+            <Setter Property="Padding" Value="{TemplateBinding EffectiveHeaderPadding}" />
+        </Style>
+        <Style Selector="^:custom-content-padding /template/ atom|PixelAlignedBorder#PART_ContentFrame">
+            <Setter Property="Padding" Value="{TemplateBinding EffectiveContentPadding}" />
+        </Style>
+
+        <Style Selector="^[StyleVariant=Borderless]">
             <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_ContentFrame">
                 <Setter Property="Background" Value="{atom:CollapseTokenResource HeaderBg}" />
             </Style>
         </Style>
 
-        <Style Selector="^[IsGhostStyle=True]">
+        <Style Selector="^[StyleVariant=Ghost]">
             <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_HeaderDecorator">
                 <Setter Property="Background" Value="{atom:CollapseTokenResource ColorTransparent}" />
             </Style>

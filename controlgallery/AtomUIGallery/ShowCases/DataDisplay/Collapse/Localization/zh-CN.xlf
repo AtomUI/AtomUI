@@ -13,10 +13,16 @@
         <target state="translated">手风琴</target>
       </segment>
     </unit>
+    <unit id="AddPanel">
+      <segment>
+        <source>Add panel</source>
+        <target state="translated">添加面板</target>
+      </segment>
+    </unit>
     <unit id="BorderlessDescription">
       <segment>
-        <source>A borderless style of Collapse.</source>
-        <target state="translated">无边框样式的 Collapse。</target>
+        <source>Only the lines between panels remain.</source>
+        <target state="translated">仅保留面板之间的分隔线。</target>
       </segment>
     </unit>
     <unit id="BorderlessTitle">
@@ -27,8 +33,8 @@
     </unit>
     <unit id="CollapseDescription">
       <segment>
-        <source>By default, any number of panels can be expanded at a time. The first panel is expanded in this example.</source>
-        <target state="translated">默认情况下，可以同时展开任意数量的面板。本示例中第一个面板处于展开状态。</target>
+        <source>The first panel starts open. Expand another panel to keep both visible.</source>
+        <target state="translated">默认展开第一项。再展开另一项，两个面板会同时保持打开。</target>
       </segment>
     </unit>
     <unit id="CollapseTitle">
@@ -39,14 +45,14 @@
     </unit>
     <unit id="CollapsibleDescription">
       <segment>
-        <source>Specify the trigger area of collapsible by collapsible.</source>
-        <target state="translated">通过 collapsible 指定折叠触发区域。</target>
+        <source>Try the header and arrow. The disabled panels keep their current state.</source>
+        <target state="translated">分别点击标题栏和箭头。禁用的面板保持原有状态。</target>
       </segment>
     </unit>
     <unit id="CollapsibleTitle">
       <segment>
-        <source>Collapsible</source>
-        <target state="translated">可折叠触发区域</target>
+        <source>Trigger area</source>
+        <target state="translated">触发区域</target>
       </segment>
     </unit>
     <unit id="ComponentCategory">
@@ -63,14 +69,26 @@
     </unit>
     <unit id="CustomPaddingDescription">
       <segment>
-        <source>Please set custom header margins and content spacing.</source>
-        <target state="translated">请设置自定义标题边距和内容间距。</target>
+        <source>The first group uses 5 DIP of padding. The second sets both paddings to zero.</source>
+        <target state="translated">第一组的标题和正文内边距为 5 DIP，第二组均为零。</target>
       </segment>
     </unit>
     <unit id="CustomPaddingTitle">
       <segment>
-        <source>Custom Header And Content Padding</source>
-        <target state="translated">自定义标题和内容间距</target>
+        <source>Custom padding</source>
+        <target state="translated">自定义内边距</target>
+      </segment>
+    </unit>
+    <unit id="DataDescription">
+      <segment>
+        <source>Expand the second panel, then remove the first. The remaining panel stays open.</source>
+        <target state="translated">展开第二个面板，再移除第一项。剩下的面板保持展开。</target>
+      </segment>
+    </unit>
+    <unit id="DataTitle">
+      <segment>
+        <source>Dynamic panels</source>
+        <target state="translated">动态面板</target>
       </segment>
     </unit>
     <unit id="ExpandIconLocationDescription">
@@ -85,10 +103,28 @@
         <target state="translated">展开图标位置</target>
       </segment>
     </unit>
+    <unit id="ExtraDescription">
+      <segment>
+        <source>Select the checkbox to mark a favorite without toggling the panel.</source>
+        <target state="translated">勾选收藏时，面板保持当前展开或收起状态。</target>
+      </segment>
+    </unit>
+    <unit id="ExtraTitle">
+      <segment>
+        <source>Header actions</source>
+        <target state="translated">标题栏操作</target>
+      </segment>
+    </unit>
+    <unit id="Favorite">
+      <segment>
+        <source>Favorite</source>
+        <target state="translated">收藏</target>
+      </segment>
+    </unit>
     <unit id="GhostCollapseDescription">
       <segment>
-        <source>Making collapse's background to transparent.</source>
-        <target state="translated">让 Collapse 的背景透明。</target>
+        <source>The panels have transparent backgrounds and no dividers.</source>
+        <target state="translated">面板背景透明，不显示分隔线。</target>
       </segment>
     </unit>
     <unit id="GhostCollapseTitle">
@@ -99,8 +135,8 @@
     </unit>
     <unit id="NestedPanelDescription">
       <segment>
-        <source>Collapse is nested inside the Collapse.</source>
-        <target state="translated">在 Collapse 内嵌套 Collapse。</target>
+        <source>Expand the first panel to reveal another group inside it.</source>
+        <target state="translated">展开第一项，查看嵌套的面板组。</target>
       </segment>
     </unit>
     <unit id="NestedPanelTitle">
@@ -111,8 +147,8 @@
     </unit>
     <unit id="NoArrowDescription">
       <segment>
-        <source>You can hide the arrow icon by passing IsShowExpandIcon={False} to CollapsePanel component.</source>
-        <target state="translated">可以向 CollapsePanel 传入 IsShowExpandIcon={False} 来隐藏箭头图标。</target>
+        <source>Set IsShowExpandIcon to False on a CollapseItem to hide its arrow.</source>
+        <target state="translated">将 CollapseItem 的 IsShowExpandIcon 设为 False 可隐藏箭头。</target>
       </segment>
     </unit>
     <unit id="NoArrowTitle">
@@ -171,20 +207,20 @@
     </unit>
     <unit id="P2HeaderThisPanelCanOnlyBeCollapsedByClicking">
       <segment>
-        <source>This panel can only be collapsed by clicking text</source>
-        <target state="translated">只能点击文字折叠此面板</target>
+        <source>Click anywhere on the header</source>
+        <target state="translated">点击标题栏任意位置</target>
       </segment>
     </unit>
     <unit id="P2HeaderThisPanelCanOnlyBeCollapsedByClicking2">
       <segment>
-        <source>This panel can only be collapsed by clicking icon</source>
-        <target state="translated">只能点击图标折叠此面板</target>
+        <source>Click the arrow to toggle this panel</source>
+        <target state="translated">仅点击箭头可切换面板</target>
       </segment>
     </unit>
     <unit id="P2HeaderThisPanelCanTBeCollapsed">
       <segment>
-        <source>This panel can't be collapsed</source>
-        <target state="translated">此面板不能折叠</target>
+        <source>Disabled panel</source>
+        <target state="translated">禁用面板</target>
       </segment>
     </unit>
     <unit id="P2TextADogIsATypeOfDomesticatedAnimal">
@@ -227,6 +263,12 @@
       <segment>
         <source>Stack related content sections that can expand or collapse independently.</source>
         <target state="translated">将相关内容组织成可独立展开和收起的面板。</target>
+      </segment>
+    </unit>
+    <unit id="RemovePanel">
+      <segment>
+        <source>Remove first</source>
+        <target state="translated">移除首项</target>
       </segment>
     </unit>
     <unit id="ScenarioAppearance">
@@ -273,8 +315,8 @@
     </unit>
     <unit id="SemanticPartStyleDescription">
       <segment>
-        <source>Use owner-scoped selectors and Collapse property selectors to customize the published Semantic Parts.</source>
-        <target state="translated">使用 owner 作用域选择器和 Collapse 属性选择器定制已发布的 Semantic Part。</target>
+        <source>Use dedicated styles to customize each panel’s header, title, icon and body.</source>
+        <target state="translated">通过专用样式定制面板的标题栏、标题、图标和正文。</target>
       </segment>
     </unit>
     <unit id="SemanticPartStyleTitle">
@@ -297,8 +339,8 @@
     </unit>
     <unit id="SizeDescription">
       <segment>
-        <source>Ant Design supports a default collapse size as well as a large and small size. If a large or small collapse is desired, set the size property to either large or small respectively. Omit the size property for a collapse with the default size.</source>
-        <target state="translated">Ant Design 支持默认、大号和小号三种折叠面板尺寸。需要大号或小号时分别设置 size 属性；省略 size 属性时使用默认尺寸。</target>
+        <source>Compare the default, small and large sizes.</source>
+        <target state="translated">对比默认、小号和大号面板的标题与间距。</target>
       </segment>
     </unit>
     <unit id="SizeTitle">

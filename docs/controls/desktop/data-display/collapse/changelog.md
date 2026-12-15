@@ -2,6 +2,20 @@
 
 本文档记录 Collapse 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-15
+
+- 删除 `IsBorderless` 和 `IsGhostStyle`。改用 `StyleVariant="Borderless"` 或 `StyleVariant="Ghost"`。
+  默认外观为 `Outlined`。原来同时开启两个选项的实例迁移到 `Ghost`。
+- 组和面板的四个间距属性改用 `Thickness?`。需要主题回退时使用 null 或清除本地值。
+  `Custom` 不再进入 Middle 的字号与行高选择器。
+- `ICollapseItemData` 移至 `AtomUI.Controls`，移除旧类型转发。`CollapseItemData` 仍在桌面包。
+  生成项读取标题、禁用状态和箭头可见性。数据的初始展开仅在加入集合时应用。
+- `IsAccordion`、`IsSelected`、箭头和附加内容属性直接继承共享基类。
+  自定义共享控件需实现 `CreateCollapseItem`。原先在 `PrepareCollapseItem` 写初始选择的派生控件改写
+  `IsItemInitiallySelected`，其他准备工作使用 `PrepareContainerForItemOverride`。
+- 默认图标由模板提供，读取空的 `ExpandIcon` 仍得到 null。字符串正文模板接收原始字符串。
+  触摸或笔的拖动不再作为标题点击。面板自动化支持展开和折叠。
+
 ## 2026-11-21
 
 - PrimeNG：面板标题内边距改为与 Expander 相同（6px 16px，Lara 4px 16px），两者标题等高。官方 `accordion.header.padding` 为 16

@@ -14,7 +14,7 @@ from affected.repository import Repository
 SHARED_PERFORMANCE_CHECKS = {
     "performance", "performance-form", "performance-transfer", "performance-listview", "performance-dropdownbutton",
     "performance-buttonspinner", "performance-empty", "performance-imagepreviewer", "performance-lineedit", "performance-dialog", "performance-menu",
-    "performance-mentions", "performance-expander", "performance-carousel", "performance-groupbox", "performance-numericupdown", "performance-message",
+    "performance-mentions", "performance-collapse", "performance-expander", "performance-carousel", "performance-groupbox", "performance-numericupdown", "performance-message",
     "performance-notification", "performance-control-properties", "performance-icon", "performance-gallery",
 }
 
@@ -269,6 +269,24 @@ class RealPolicyContracts(unittest.TestCase):
         checks = {o["id"]: o for o in mixed["obligations"]}
         self.assertEqual({"performance-dropdownbutton", "performance"}, set(checks))
         self.assertNotIn("verifier", checks["performance"])
+
+    def test_collapse_comparison_matches_the_two_style_contracts(self):
+        root = "tools/performances/AtomUI.Performance/Suites/Collapse/"
+        scenarios = root + "CollapseScenarios.cs"
+        verifier = "scripts/verification/performance/verify_collapse.py"
+        for path in (scenarios, root + "CollapseStateVerification.cs", verifier):
+            with self.subTest(path=path):
+                plan = self.planner.plan([path], scope="iterate")
+                self.assertEqual([], plan["gaps"])
+                check, = plan["obligations"]
+                self.assertEqual("performance-collapse", check["id"])
+                self.assertEqual(["python3", verifier], check.get("verifier"))
+        profile = check["measurement"]
+        self.assertEqual("c5f9ed08ab05818267d242ae172802e8a2281e3b", profile["baseline"])
+        self.assertEqual("ATOMUI_COLLAPSE_STYLE_BASELINE", profile["products"][-1]["baselineDefine"])
+        self.assertEqual(re.findall(r'new PerfScenario\("([^"]+)"', (self.root / scenarios).read_text()),
+                         profile["scenarios"])
+        self.assertEqual(set(profile["scenarios"]), set(profile["visualNodesPerRoot"]))
 
     def test_expander_comparison_matches_the_two_style_contracts(self):
         root = "tools/performances/AtomUI.Performance/Suites/Expander/"

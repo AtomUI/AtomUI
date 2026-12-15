@@ -1110,6 +1110,66 @@
       }
     },
     {
+      "id": "performance-collapse",
+      "changes": [
+        "tools/performances/AtomUI.Performance/Suites/Collapse/CollapseScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Collapse/CollapseStateVerification.cs",
+        "scripts/verification/performance/verify_collapse.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
+      ],
+      "description": "Verify Collapse slots, layout and state changes and compare the ten equivalent workloads.",
+      "verifier": ["python3", "scripts/verification/performance/verify_collapse.py"],
+      "measurement": {
+        "mode": "compare-workload",
+        "coverage": [
+          "tools/performances/AtomUI.Performance/Suites/Collapse/CollapseScenarios.cs",
+          "tools/performances/AtomUI.Performance/Suites/Collapse/CollapseStateVerification.cs",
+          "scripts/verification/performance/verify_collapse.py",
+          "scripts/verification/performance/paired.py",
+          "scripts/verification/affected/performance.py"
+        ],
+        "baseline": "c5f9ed08ab05818267d242ae172802e8a2281e3b",
+        "configuration": "Debug",
+        "configurations": ["Debug", "Release"],
+        "framework": "net10.0",
+        "suite": "collapse",
+        "control": "Collapse",
+        "stateChecks": {"--verify-collapse-states": "Collapse state verification passed."},
+        "products": [
+          {"project": "AtomUI.Controls", "inputs": ["Collapse"]},
+          {"project": "AtomUI.Desktop.Controls", "inputs": ["Collapse", "Properties/AssemblyInfo.cs"],
+           "references": ["AtomUI.Controls"]},
+          {"project": "AtomUI.Desktop.Controls.ColorPicker",
+           "inputs": ["ColorPickerCollapse.cs", "Themes/ColorPickerPaletteGroupTheme.axaml"],
+           "references": ["AtomUI.Desktop.Controls"]},
+          {"project": "AtomUI.Performance", "directory": "tools/performances/AtomUI.Performance",
+           "inputs": [], "references": ["AtomUI.Desktop.Controls"],
+           "baselineDefine": "ATOMUI_COLLAPSE_STYLE_BASELINE"}
+        ],
+        "count": 60,
+        "rounds": 3,
+        "scenarios": [
+          "Collapse.SingleClosed", "Collapse.SingleOpen", "Collapse.Basic3Closed",
+          "Collapse.Basic3FirstOpen", "Collapse.Accordion3Closed", "Collapse.NoArrow2",
+          "Collapse.AddOn3", "Collapse.Nested", "Collapse.CustomPadding3",
+          "Collapse.GalleryShape"
+        ],
+        "visualNodesPerRoot": {
+          "Collapse.SingleClosed": {"baseline": 17, "candidate": 17},
+          "Collapse.SingleOpen": {"baseline": 21, "candidate": 21},
+          "Collapse.Basic3Closed": {"baseline": 43, "candidate": 43},
+          "Collapse.Basic3FirstOpen": {"baseline": 47, "candidate": 47},
+          "Collapse.Accordion3Closed": {"baseline": 43, "candidate": 43},
+          "Collapse.NoArrow2": {"baseline": 27, "candidate": 27},
+          "Collapse.AddOn3": {"baseline": 46, "candidate": 46},
+          "Collapse.Nested": {"baseline": 43, "candidate": 43},
+          "Collapse.CustomPadding3": {"baseline": 43, "candidate": 43},
+          "Collapse.GalleryShape": {"baseline": 520, "candidate": 520}
+        }
+      }
+    },
+    {
       "id": "performance-expander",
       "changes": [
         "tools/performances/AtomUI.Performance/Suites/Expander/ExpanderScenarios.cs",
@@ -1818,6 +1878,8 @@
         "tools/performances/AtomUI.Performance/Suites/ButtonSpinner/ButtonSpinnerStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/Carousel/CarouselScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/Carousel/CarouselStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/Collapse/CollapseScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Collapse/CollapseStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/Expander/ExpanderScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/Expander/ExpanderStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/GroupBox/GroupBoxScenarios.cs",

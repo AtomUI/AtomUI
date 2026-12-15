@@ -13,10 +13,16 @@
         <target state="translated">Accordion</target>
       </segment>
     </unit>
+    <unit id="AddPanel">
+      <segment>
+        <source>Add panel</source>
+        <target state="translated">Adicionar painel</target>
+      </segment>
+    </unit>
     <unit id="BorderlessDescription">
       <segment>
-        <source>A borderless style of Collapse.</source>
-        <target state="translated">A sem borda estilo de Recolhimento.</target>
+        <source>Only the lines between panels remain.</source>
+        <target state="translated">Mantém apenas as linhas entre os painéis.</target>
       </segment>
     </unit>
     <unit id="BorderlessTitle">
@@ -27,8 +33,8 @@
     </unit>
     <unit id="CollapseDescription">
       <segment>
-        <source>By default, any number of panels can be expanded at a time. The first panel is expanded in this example.</source>
-        <target state="translated">Por padrão, any number de painéis pode ser expanded at a hora. O primeiro painel é expanded em este exemplo.</target>
+        <source>The first panel starts open. Expand another panel to keep both visible.</source>
+        <target state="translated">O primeiro painel começa aberto. Expanda outro para manter os dois visíveis.</target>
       </segment>
     </unit>
     <unit id="CollapseTitle">
@@ -39,14 +45,14 @@
     </unit>
     <unit id="CollapsibleDescription">
       <segment>
-        <source>Specify the trigger area of collapsible by collapsible.</source>
-        <target state="translated">Specify o gatilho area de collapsible por collapsible.</target>
+        <source>Try the header and arrow. The disabled panels keep their current state.</source>
+        <target state="translated">Clique no cabeçalho e na seta. Os painéis desativados mantêm o estado atual.</target>
       </segment>
     </unit>
     <unit id="CollapsibleTitle">
       <segment>
-        <source>Collapsible</source>
-        <target state="translated">Collapsible</target>
+        <source>Trigger area</source>
+        <target state="translated">Área de acionamento</target>
       </segment>
     </unit>
     <unit id="ComponentCategory">
@@ -63,14 +69,26 @@
     </unit>
     <unit id="CustomPaddingDescription">
       <segment>
-        <source>Please set custom header margins and content spacing.</source>
-        <target state="translated">Por favor definir personalizado cabeçalho margins e conteúdo espaçamento.</target>
+        <source>The first group uses 5 DIP of padding. The second sets both paddings to zero.</source>
+        <target state="translated">O primeiro grupo usa 5 DIP de espaço interno. O segundo usa zero no título e no conteúdo.</target>
       </segment>
     </unit>
     <unit id="CustomPaddingTitle">
       <segment>
-        <source>Custom Header And Content Padding</source>
-        <target state="translated">Personalizado Cabeçalho E Conteúdo Padding</target>
+        <source>Custom padding</source>
+        <target state="translated">Espaçamento interno</target>
+      </segment>
+    </unit>
+    <unit id="DataDescription">
+      <segment>
+        <source>Expand the second panel, then remove the first. The remaining panel stays open.</source>
+        <target state="translated">Expanda o segundo painel e remova o primeiro. O painel restante continua aberto.</target>
+      </segment>
+    </unit>
+    <unit id="DataTitle">
+      <segment>
+        <source>Dynamic panels</source>
+        <target state="translated">Painéis dinâmicos</target>
       </segment>
     </unit>
     <unit id="ExpandIconLocationDescription">
@@ -85,10 +103,28 @@
         <target state="translated">Expand ícone location</target>
       </segment>
     </unit>
+    <unit id="ExtraDescription">
+      <segment>
+        <source>Select the checkbox to mark a favorite without toggling the panel.</source>
+        <target state="translated">Marque a caixa de favoritos sem abrir ou fechar o painel.</target>
+      </segment>
+    </unit>
+    <unit id="ExtraTitle">
+      <segment>
+        <source>Header actions</source>
+        <target state="translated">Ações no cabeçalho</target>
+      </segment>
+    </unit>
+    <unit id="Favorite">
+      <segment>
+        <source>Favorite</source>
+        <target state="translated">Favorito</target>
+      </segment>
+    </unit>
     <unit id="GhostCollapseDescription">
       <segment>
-        <source>Making collapse's background to transparent.</source>
-        <target state="translated">Making recolhimento's background para transparent.</target>
+        <source>The panels have transparent backgrounds and no dividers.</source>
+        <target state="translated">Os painéis têm fundo transparente e não têm divisórias.</target>
       </segment>
     </unit>
     <unit id="GhostCollapseTitle">
@@ -99,8 +135,8 @@
     </unit>
     <unit id="NestedPanelDescription">
       <segment>
-        <source>Collapse is nested inside the Collapse.</source>
-        <target state="translated">Recolhimento é nested inside o Recolhimento.</target>
+        <source>Expand the first panel to reveal another group inside it.</source>
+        <target state="translated">Expanda o primeiro painel para ver o grupo interno.</target>
       </segment>
     </unit>
     <unit id="NestedPanelTitle">
@@ -111,8 +147,8 @@
     </unit>
     <unit id="NoArrowDescription">
       <segment>
-        <source>You can hide the arrow icon by passing IsShowExpandIcon={False} to CollapsePanel component.</source>
-        <target state="translated">Você pode hide o arrow ícone por passing IsShowExpandIcon={False} para CollapsePanel component.</target>
+        <source>Set IsShowExpandIcon to False on a CollapseItem to hide its arrow.</source>
+        <target state="translated">Defina IsShowExpandIcon como False no CollapseItem para ocultar a seta.</target>
       </segment>
     </unit>
     <unit id="NoArrowTitle">
@@ -171,20 +207,20 @@
     </unit>
     <unit id="P2HeaderThisPanelCanOnlyBeCollapsedByClicking">
       <segment>
-        <source>This panel can only be collapsed by clicking text</source>
-        <target state="translated">Este painel pode somente ser collapsed por clicar texto</target>
+        <source>Click anywhere on the header</source>
+        <target state="translated">Clique em qualquer parte do cabeçalho</target>
       </segment>
     </unit>
     <unit id="P2HeaderThisPanelCanOnlyBeCollapsedByClicking2">
       <segment>
-        <source>This panel can only be collapsed by clicking icon</source>
-        <target state="translated">Este painel pode somente ser collapsed por clicar ícone</target>
+        <source>Click the arrow to toggle this panel</source>
+        <target state="translated">Clique na seta para abrir ou fechar</target>
       </segment>
     </unit>
     <unit id="P2HeaderThisPanelCanTBeCollapsed">
       <segment>
-        <source>This panel can't be collapsed</source>
-        <target state="translated">Este painel pode't ser collapsed</target>
+        <source>Disabled panel</source>
+        <target state="translated">Painel desativado</target>
       </segment>
     </unit>
     <unit id="P2TextADogIsATypeOfDomesticatedAnimal">
@@ -227,6 +263,12 @@
       <segment>
         <source>Stack related content sections that can expand or collapse independently.</source>
         <target state="translated">Stack related conteúdo sections que pode expand ou recolhimento independently.</target>
+      </segment>
+    </unit>
+    <unit id="RemovePanel">
+      <segment>
+        <source>Remove first</source>
+        <target state="translated">Remover primeiro</target>
       </segment>
     </unit>
     <unit id="ScenarioAppearance">
@@ -273,8 +315,8 @@
     </unit>
     <unit id="SemanticPartStyleDescription">
       <segment>
-        <source>Use owner-scoped selectors and Collapse property selectors to customize the published Semantic Parts.</source>
-        <target state="translated">Use owner-scoped selectors e Collapse property selectors para customize o published Semantic Parts.</target>
+        <source>Use dedicated styles to customize each panel’s header, title, icon and body.</source>
+        <target state="translated">Use estilos específicos para personalizar o cabeçalho, título, ícone e conteúdo.</target>
       </segment>
     </unit>
     <unit id="SemanticPartStyleTitle">
@@ -297,8 +339,8 @@
     </unit>
     <unit id="SizeDescription">
       <segment>
-        <source>Ant Design supports a default collapse size as well as a large and small size. If a large or small collapse is desired, set the size property to either large or small respectively. Omit the size property for a collapse with the default size.</source>
-        <target state="translated">Ant Design oferece suporte a padrão recolhimento tamanho as well as a grande e pequeno tamanho. Se a grande ou pequeno recolhimento é desired, definir o tamanho propriedade para either grande ou pequeno respectively. Omit o tamanho propriedade para a recolhimento com o padrão tamanho.</target>
+        <source>Compare the default, small and large sizes.</source>
+        <target state="translated">Compare os tamanhos padrão, pequeno e grande.</target>
       </segment>
     </unit>
     <unit id="SizeTitle">

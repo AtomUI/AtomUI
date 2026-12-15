@@ -1,3 +1,4 @@
+using AtomUI.Controls.Primitives;
 using AtomUI.Desktop.Controls;
 using AtomUI.Icons.AntDesign;
 using Avalonia;
@@ -12,7 +13,7 @@ internal static partial class Program
     private static bool RunCollapseStateVerification()
     {
         var failures = new List<string>();
-        VerifyCollapseClosedSlotsAreLazy(failures);
+        VerifyCollapseClosedTemplate(failures);
         VerifyCollapseNoArrowLifecycle(failures);
         VerifyCollapseAddOnLifecycle(failures);
         VerifyCollapseContentMotionLifecycle(failures);
@@ -33,7 +34,7 @@ internal static partial class Program
         return false;
     }
 
-    private static void VerifyCollapseClosedSlotsAreLazy(ICollection<string> failures)
+    private static void VerifyCollapseClosedTemplate(ICollection<string> failures)
     {
         var item = CreateVerificationItem();
         var collapse = CreateVerificationCollapse(item);
@@ -46,8 +47,9 @@ internal static partial class Program
         Expect(viewport?.IsVisible == false,
             "Closed CollapseItem should hide PART_ContentViewport before first expand.",
             failures);
-        var contentPresenter = (viewport as ContentControl)?.Content as ContentPresenter;
-        Expect(contentPresenter != null,
+        var frame = (viewport as ContentViewport)?.Content as PixelAlignedBorder;
+        var contentPresenter = frame?.Child as ContentPresenter;
+        Expect(contentPresenter?.Name == "PART_ContentPresenter",
             "Closed CollapseItem should keep static PART_ContentPresenter in the template.",
             failures);
         Expect(contentPresenter == null || contentPresenter.TemplatedParent == item,
@@ -79,7 +81,7 @@ internal static partial class Program
         Expect(firstButton?.IsVisible == false,
             "No-arrow CollapseItem should hide PART_ExpandButton.",
             failures);
-        Expect(item.ExpandIcon is RightOutlined,
+        Expect(firstButton?.Icon is not null,
             "No-arrow CollapseItem keeps the default expand icon for static template reuse.",
             failures);
 
@@ -91,8 +93,8 @@ internal static partial class Program
         Expect(firstButton?.IsVisible == true,
             "CollapseItem should show PART_ExpandButton when IsShowExpandIcon becomes true.",
             failures);
-        Expect(item.ExpandIcon is RightOutlined,
-            "CollapseItem should keep the default RightOutlined icon when expand button is visible.",
+        Expect(firstButton?.Icon is not null,
+            "CollapseItem should keep the default icon when expand button is visible.",
             failures);
 
         item.IsShowExpandIcon = false;
@@ -103,7 +105,7 @@ internal static partial class Program
         Expect(firstButton?.IsVisible == false,
             "CollapseItem should hide PART_ExpandButton when IsShowExpandIcon becomes false.",
             failures);
-        Expect(item.ExpandIcon is RightOutlined,
+        Expect(firstButton?.Icon is not null,
             "CollapseItem should keep the default expand icon for static template reuse.",
             failures);
 
@@ -168,23 +170,23 @@ internal static partial class Program
 
         var firstViewport = FindCollapseItemTemplatePart<Control>(item, "PART_ContentViewport");
         Expect(firstViewport != null,
-            "Closed CollapseItem should keep static content content viewport.",
+            "Closed CollapseItem should keep static content viewport.",
             failures);
         Expect(firstViewport?.IsVisible == false,
-            "Closed CollapseItem should hide content content viewport before first expand.",
+            "Closed CollapseItem should hide content viewport before first expand.",
             failures);
 
         item.IsSelected = true;
         RefreshLayout(realized.Window);
         var firstPresenter = FindCollapseItemTemplatePart<ContentPresenter>(item, "PART_ContentPresenter");
         Expect(firstViewport != null,
-            "CollapseItem should keep content content viewport on first expand.",
+            "CollapseItem should keep content viewport on first expand.",
             failures);
         Expect(firstPresenter != null,
             "CollapseItem should keep content presenter on first expand.",
             failures);
         Expect(firstViewport?.IsVisible == true,
-            "Expanded CollapseItem should show content content viewport.",
+            "Expanded CollapseItem should show content viewport.",
             failures);
 
         item.IsSelected = false;
@@ -223,21 +225,18 @@ internal static partial class Program
         collapse.ItemHeaderPadding = new Thickness(7);
         collapse.ItemContentPadding = new Thickness(9);
         RefreshLayout(realized.Window);
-        Expect(normalItem.EffectiveHeaderPadding == new Thickness(7),
+        Expect(FindCollapseItemTemplatePart<PixelAlignedBorder>(normalItem, "PART_HeaderDecorator")?.Padding == new Thickness(7),
             "Collapse.ItemHeaderPadding should update prepared items dynamically.",
             failures);
-        Expect(normalItem.EffectiveContentPadding == new Thickness(9),
+        Expect(GetCollapseBody(normalItem)?.Padding == new Thickness(9),
             "Collapse.ItemContentPadding should update prepared items dynamically.",
             failures);
-        Expect(explicitItem.EffectiveHeaderPadding == new Thickness(3),
+        Expect(FindCollapseItemTemplatePart<PixelAlignedBorder>(explicitItem, "PART_HeaderDecorator")?.Padding == new Thickness(3),
             "Collapse should not override an item-level HeaderPadding local value.",
             failures);
-        Expect(explicitItem.EffectiveContentPadding == new Thickness(4),
+        Expect(GetCollapseBody(explicitItem)?.Padding == new Thickness(4),
             "Collapse should not override an item-level ContentPadding local value.",
             failures);
-        // CollapseItem 边框 API 演进：旧 HeaderBorderThickness 由 ItemBorderThickness 取代
-        // （分隔线移到包裹整个 item 的 shell 边框，不再区分展开/收起状态）；
-        // ContentBorderThickness 恒为顶部单边分隔线 (0, line, 0, 0)。
         Expect(normalItem.ItemBorderThickness == new Thickness(0, 0, 0, 1),
             $"Collapsed non-last CollapseItem should keep an item shell bottom separator, actual {DescribeThickness(normalItem.ItemBorderThickness)}.",
             failures);
@@ -257,32 +256,32 @@ internal static partial class Program
             $"Expanded last CollapseItem should keep only the content top separator, actual {DescribeThickness(lastItem.ContentBorderThickness)}.",
             failures);
 
+        normalItem.IsSelected = true;
         collapse.ItemHeaderPadding = new Thickness(11);
         collapse.ItemContentPadding = new Thickness(13);
         RefreshLayout(realized.Window);
-        Expect(normalItem.EffectiveHeaderPadding == new Thickness(11),
+        Expect(FindCollapseItemTemplatePart<PixelAlignedBorder>(normalItem, "PART_HeaderDecorator")?.Padding == new Thickness(11),
             "Collapse.ItemHeaderPadding binding should update after the first assignment.",
             failures);
-        Expect(normalItem.EffectiveContentPadding == new Thickness(13),
+        Expect(GetCollapseBody(normalItem)?.Padding == new Thickness(13),
             "Collapse.ItemContentPadding binding should update after the first assignment.",
             failures);
 
-        var frame = FindVisualByName<Border>(collapse, "PART_Frame");
+        var frame = FindVisualByName<PixelAlignedBorder>(collapse, "PART_Frame");
         collapse.BorderThickness = new Thickness(5);
-        collapse.IsGhostStyle = true;
+        SetMeasuredCollapseStyle(collapse, CollapseStyleVariant.Ghost);
         RefreshLayout(realized.Window);
         Expect(frame?.BorderThickness == new Thickness(0),
-            $"Collapse.IsGhostStyle should update effective frame border at runtime, actual {DescribeThickness(frame?.BorderThickness)}.",
+            $"Ghost style should update effective frame border at runtime, actual {DescribeThickness(frame?.BorderThickness)}.",
             failures);
 
-        collapse.IsGhostStyle = false;
-        collapse.IsBorderless = true;
+        SetMeasuredCollapseStyle(collapse, CollapseStyleVariant.Borderless);
         RefreshLayout(realized.Window);
         Expect(frame?.BorderThickness == new Thickness(0),
-            $"Collapse.IsBorderless should update effective frame border at runtime, actual {DescribeThickness(frame?.BorderThickness)}.",
+            $"Borderless style should update effective frame border at runtime, actual {DescribeThickness(frame?.BorderThickness)}.",
             failures);
 
-        collapse.IsBorderless = false;
+        SetMeasuredCollapseStyle(collapse, CollapseStyleVariant.Outlined);
         RefreshLayout(realized.Window);
         Expect(frame?.BorderThickness == new Thickness(5),
             $"Collapse should restore effective frame border when ghost/borderless are cleared, actual {DescribeThickness(frame?.BorderThickness)}.",
@@ -292,31 +291,34 @@ internal static partial class Program
     private static void VerifyCollapsePaddingBindingsReleaseOnRemove(ICollection<string> failures)
     {
         var item = CreateVerificationItem();
+        item.IsSelected = true;
         var collapse = CreateVerificationCollapse(item);
         using var realized = RealizeControl(collapse);
 
         collapse.ItemHeaderPadding = new Thickness(7);
         collapse.ItemContentPadding = new Thickness(9);
         RefreshLayout(realized.Window);
-        Expect(item.EffectiveHeaderPadding == new Thickness(7),
+        Expect(FindCollapseItemTemplatePart<PixelAlignedBorder>(item, "PART_HeaderDecorator")?.Padding == new Thickness(7),
             "Collapse.ItemHeaderPadding should bind to a realized item before removal.",
             failures);
-        Expect(item.EffectiveContentPadding == new Thickness(9),
+        Expect(GetCollapseBody(item)?.Padding == new Thickness(9),
             "Collapse.ItemContentPadding should bind to a realized item before removal.",
             failures);
 
         collapse.Items.Remove(item);
         RefreshLayout(realized.Window);
-        var detachedHeaderPadding  = item.EffectiveHeaderPadding;
-        var detachedContentPadding = item.EffectiveContentPadding;
+        var next = CreateVerificationCollapse(item);
+        next.ItemHeaderPadding = new Thickness(4);
+        next.ItemContentPadding = new Thickness(6);
+        using var mounted = RealizeControl(next);
 
         collapse.ItemHeaderPadding = new Thickness(21);
         collapse.ItemContentPadding = new Thickness(23);
-        RefreshLayout(realized.Window);
-        Expect(item.EffectiveHeaderPadding == detachedHeaderPadding,
+        RefreshLayout(mounted.Window);
+        Expect(FindCollapseItemTemplatePart<PixelAlignedBorder>(item, "PART_HeaderDecorator")?.Padding == new Thickness(4),
             "Removed CollapseItem should not keep a live ItemHeaderPadding binding.",
             failures);
-        Expect(item.EffectiveContentPadding == detachedContentPadding,
+        Expect(GetCollapseBody(item)?.Padding == new Thickness(6),
             "Removed CollapseItem should not keep a live ItemContentPadding binding.",
             failures);
     }
@@ -339,6 +341,10 @@ internal static partial class Program
             Content = "Content"
         };
     }
+
+    // A closed viewport can own the body before it joins the visual tree.
+    private static PixelAlignedBorder? GetCollapseBody(CollapseItem item) =>
+        FindCollapseItemTemplatePart<ContentViewport>(item, "PART_ContentViewport")?.Content as PixelAlignedBorder;
 
     private static int CountCollapseVisualsByName(Control root, string name)
     {

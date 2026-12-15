@@ -33,8 +33,7 @@ internal static partial class Program
         int itemCount,
         IReadOnlySet<int>? selectedIndexes = null,
         bool isAccordion = false,
-        bool isBorderless = false,
-        bool isGhostStyle = false,
+        CollapseStyleVariant styleVariant = CollapseStyleVariant.Outlined,
         bool hasAddOn = false,
         Avalonia.Thickness? itemHeaderPadding = null,
         Avalonia.Thickness? itemContentPadding = null,
@@ -47,14 +46,13 @@ internal static partial class Program
         {
             HorizontalAlignment  = HorizontalAlignment.Stretch,
             IsAccordion          = isAccordion,
-            IsBorderless         = isBorderless,
-            IsGhostStyle         = isGhostStyle,
             SizeType             = sizeType,
             ExpandIconPosition   = expandIconPosition,
             TriggerType          = triggerType,
             IsEnabled            = isEnabled
         };
 
+        SetMeasuredCollapseStyle(collapse, styleVariant);
         if (itemHeaderPadding is { } headerPadding)
         {
             collapse.ItemHeaderPadding = headerPadding;
@@ -72,6 +70,25 @@ internal static partial class Program
                 hasAddOn));
         }
         return collapse;
+    }
+
+#if ATOMUI_COLLAPSE_STYLE_BASELINE
+    private enum CollapseStyleVariant
+    {
+        Outlined,
+        Borderless,
+        Ghost
+    }
+#endif
+
+    private static void SetMeasuredCollapseStyle(Collapse collapse, CollapseStyleVariant variant)
+    {
+#if ATOMUI_COLLAPSE_STYLE_BASELINE
+        collapse.IsBorderless = variant == CollapseStyleVariant.Borderless;
+        collapse.IsGhostStyle = variant == CollapseStyleVariant.Ghost;
+#else
+        collapse.StyleVariant = variant;
+#endif
     }
 
     private static CollapseItem CreateCollapseItem(string header, bool isSelected = false, bool hasAddOn = false)
@@ -141,10 +158,10 @@ internal static partial class Program
                 CreateCollapseSizeExamples(),
                 CreateCollapse(itemCount: 3, isAccordion: true),
                 CreateNestedCollapse(),
-                CreateCollapse(itemCount: 3, isBorderless: true),
+                CreateCollapse(itemCount: 3, styleVariant: CollapseStyleVariant.Borderless),
                 CreateNoArrowCollapse(),
                 CreateExpandIconPositionExample(),
-                CreateCollapse(itemCount: 3, isGhostStyle: true),
+                CreateCollapse(itemCount: 3, styleVariant: CollapseStyleVariant.Ghost),
                 CreateCollapsibleExamples(),
                 new StackPanel
                 {
@@ -160,7 +177,7 @@ internal static partial class Program
                             itemCount: 3,
                             itemHeaderPadding: new Avalonia.Thickness(0),
                             itemContentPadding: new Avalonia.Thickness(0),
-                            isGhostStyle: true)
+                            styleVariant: CollapseStyleVariant.Ghost)
                     }
                 }
             }

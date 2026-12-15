@@ -1,14 +1,16 @@
-using System.Diagnostics;
+using System.Collections.Specialized;
 using AtomUI.Controls;
-using AtomUI.Desktop.Controls.DesignTokens;
-using AtomUI.Icons.AntDesign;
+using AtomUI.Controls.Primitives;
+using AtomUI.Reflection;
 using AtomUI.Theme;
-using AtomUI.Theme.Resources;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Automation.Peers;
+using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Mixins;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
@@ -18,259 +20,122 @@ using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
-// A Token-owner transparent part: a CollapseItem is an item of Collapse only and has no Own Tokens, so its theme reads the
-// Collapse TokenResource and Controls[Collapse] reaches the item headers, bodies, separators and motion.
 /// <summary>
-/// The panel of a <see cref="Collapse" />: a header with an expand icon, the header content and an optional add-on,
-/// above the content that is shown while the panel is expanded.
-/// A collapse uses an item of this type as the panel of its data entry and creates one for every other entry.
+/// A panel whose header or arrow toggles its selection in a <see cref="Collapse" />.
 /// </summary>
 [TokenOwnerTransparent]
-[PseudoClasses(StdPseudoClass.Pressed, StdPseudoClass.Selected)]
-public class CollapseItem : AbstractCollapseItem, ISelectable
+[TemplatePart("PART_HeaderDecorator", typeof(Control))]
+[TemplatePart("PART_ExpandButton", typeof(IconButton))]
+[TemplatePart("PART_ContentViewport", typeof(ContentViewport))]
+[TemplatePart("PART_ContentFrame", typeof(PixelAlignedBorder))]
+[PseudoClasses(StdPseudoClass.Pressed, StdPseudoClass.Selected, ":custom-header-padding", ":custom-content-padding")]
+public class CollapseItem : AbstractCollapseItem
 {
     #region 公共属性定义
 
     /// <summary>
-    /// Identifies the <see cref="IsSelected" /> property.
-    /// </summary>
-    public new static readonly StyledProperty<bool> IsSelectedProperty =
-        AbstractCollapseItem.IsSelectedProperty.AddOwner<CollapseItem>();
-
-    /// <summary>
-    /// Identifies the <see cref="IsShowExpandIcon" /> property.
-    /// </summary>
-    public new static readonly StyledProperty<bool> IsShowExpandIconProperty =
-        AbstractCollapseItem.IsShowExpandIconProperty.AddOwner<CollapseItem>();
-
-    /// <summary>
-    /// Identifies the <see cref="ExpandIcon" /> property.
-    /// </summary>
-    public new static readonly StyledProperty<PathIcon?> ExpandIconProperty =
-        AbstractCollapseItem.ExpandIconProperty.AddOwner<CollapseItem>();
-
-    /// <summary>
-    /// Identifies the <see cref="AddOnContent" /> property.
-    /// </summary>
-    public new static readonly StyledProperty<object?> AddOnContentProperty =
-        AbstractCollapseItem.AddOnContentProperty.AddOwner<CollapseItem>();
-
-    /// <summary>
-    /// Identifies the <see cref="AddOnContentTemplate" /> property.
-    /// </summary>
-    public new static readonly StyledProperty<IDataTemplate?> AddOnContentTemplateProperty =
-        AbstractCollapseItem.AddOnContentTemplateProperty.AddOwner<CollapseItem>();
-    
-    /// <summary>
     /// Identifies the <see cref="HeaderPadding" /> property.
     /// </summary>
-    public static readonly StyledProperty<Thickness> HeaderPaddingProperty =
-        AvaloniaProperty.Register<CollapseItem, Thickness>(nameof(HeaderPadding));
+    public static readonly StyledProperty<Thickness?> HeaderPaddingProperty =
+        AvaloniaProperty.Register<CollapseItem, Thickness?>(nameof(HeaderPadding));
 
     /// <summary>
     /// Identifies the <see cref="ContentPadding" /> property.
     /// </summary>
-    public static readonly StyledProperty<Thickness> ContentPaddingProperty =
-        AvaloniaProperty.Register<CollapseItem, Thickness>(nameof(ContentPadding));
+    public static readonly StyledProperty<Thickness?> ContentPaddingProperty =
+        AvaloniaProperty.Register<CollapseItem, Thickness?>(nameof(ContentPadding));
 
     /// <summary>
-    /// Gets or sets whether the panel is expanded. It is the base property registered on
-    /// <see cref="CollapseItem" />, so it exposes the same value as <see cref="AbstractCollapseItem.IsSelected" />.
-    /// While <see langword="true" />, the theme shows the panel content, rotates the expand icon by 90 degrees,
-    /// shows the header text in the active color and sets the <c>:selected</c> pseudo-class. A collapse sets the
-    /// value from the <c>IsSelected</c> of its data entry.
-    /// A click on the expand button is passed to the owning <see cref="Collapse" />, which updates its selection;
-    /// an item that belongs to no collapse toggles the value itself.
+    /// Padding inside this panel's header. A null value uses <see cref="Collapse.ItemHeaderPadding" />
+    /// and then the active theme. Zero removes the padding.
     /// </summary>
-    public new bool IsSelected
-    {
-        get => GetValue(IsSelectedProperty);
-        set => SetValue(IsSelectedProperty, value);
-    }
-
-    /// <summary>
-    /// Gets or sets whether the expand icon is shown in the header. It is the base property registered on
-    /// <see cref="CollapseItem" /> and exposes the same value as
-    /// <see cref="AbstractCollapseItem.IsShowExpandIcon" />. A collapse sets the value from the
-    /// <c>IsShowExpandIcon</c> of its data entry.
-    /// </summary>
-    public new bool IsShowExpandIcon
-    {
-        get => GetValue(IsShowExpandIconProperty);
-        set => SetValue(IsShowExpandIconProperty, value);
-    }
-
-    /// <summary>
-    /// Gets or sets the icon shown beside the header text. It is the base property registered on
-    /// <see cref="CollapseItem" /> and exposes the same value as <see cref="AbstractCollapseItem.ExpandIcon" />.
-    /// The icon is visible only while <see cref="IsShowExpandIcon" /> is <see langword="true" />, and the theme
-    /// rotates it by 90 degrees while the panel is expanded.
-    /// When the icon is <see langword="null" /> as the item attaches to the visual tree, the item installs a
-    /// right-pointing arrow at template priority, which a value set by a style or on the item replaces. A null
-    /// icon is replaced again on every attach, so hide the icon with <see cref="IsShowExpandIcon" /> instead.
-    /// </summary>
-    public new PathIcon? ExpandIcon
-    {
-        get => GetValue(ExpandIconProperty);
-        set => SetValue(ExpandIconProperty, value);
-    }
-
-    /// <summary>
-    /// Gets or sets extra content shown in the header after the header content; <see langword="null" /> shows
-    /// nothing. It is the base property registered on <see cref="CollapseItem" /> and exposes the same value as
-    /// <see cref="AbstractCollapseItem.AddOnContent" />.
-    /// </summary>
-    public new object? AddOnContent
-    {
-        get => GetValue(AddOnContentProperty);
-        set => SetValue(AddOnContentProperty, value);
-    }
-
-    /// <summary>
-    /// Gets or sets the template used to display <see cref="AddOnContent" />. When <see langword="null" />, the
-    /// add-on content is displayed with the data template found for its type. It is the base property registered
-    /// on <see cref="CollapseItem" /> and exposes the same value as
-    /// <see cref="AbstractCollapseItem.AddOnContentTemplate" />.
-    /// </summary>
-    public new IDataTemplate? AddOnContentTemplate
-    {
-        get => GetValue(AddOnContentTemplateProperty);
-        set => SetValue(AddOnContentTemplateProperty, value);
-    }
-    
-    /// <summary>
-    /// Insets the header area, which holds the expand button, the header text and the add-on, from the edge of
-    /// the header. A value set here takes precedence over the <c>ItemHeaderPadding</c> of the owning
-    /// <see cref="Collapse" />. When the value is cleared, the item falls back to that collapse padding, or to
-    /// the header padding token of its size when the collapse sets none.
-    /// </summary>
-    public Thickness HeaderPadding
+    public Thickness? HeaderPadding
     {
         get => GetValue(HeaderPaddingProperty);
         set => SetValue(HeaderPaddingProperty, value);
     }
 
     /// <summary>
-    /// Insets the panel content from the edge of the content area below the header. A value set here takes
-    /// precedence over the <c>ItemContentPadding</c> of the owning <see cref="Collapse" />. When the value is
-    /// cleared, the item falls back to that collapse padding, or to the content padding token of its size when
-    /// the collapse sets none.
+    /// Padding inside this panel's content. A null value uses <see cref="Collapse.ItemContentPadding" />
+    /// and then the active theme. Zero removes the padding.
     /// </summary>
-    public Thickness ContentPadding
+    public Thickness? ContentPadding
     {
         get => GetValue(ContentPaddingProperty);
         set => SetValue(ContentPaddingProperty, value);
     }
+
     #endregion
 
     #region 内部属性定义
 
-    internal static readonly StyledProperty<CustomizableSizeType> SizeTypeProperty =
-        CustomizableSizeTypeControlProperty.SizeTypeProperty.AddOwner<CollapseItem>();
+    internal static readonly DirectProperty<CollapseItem, CustomizableSizeType> SizeTypeProperty =
+        AvaloniaProperty.RegisterDirect<CollapseItem, CustomizableSizeType>(nameof(SizeType), o => o.SizeType);
 
-    internal static readonly StyledProperty<bool> UseItemPaddingTokenResourcesProperty =
-        AvaloniaProperty.Register<CollapseItem, bool>(nameof(UseItemPaddingTokenResources));
-
-    internal static readonly DirectProperty<CollapseItem, Thickness?> OwnerHeaderPaddingProperty =
-        AvaloniaProperty.RegisterDirect<CollapseItem, Thickness?>(nameof(OwnerHeaderPadding),
-            o => o.OwnerHeaderPadding,
-            (o, v) => o.OwnerHeaderPadding = v);
-
-    internal static readonly DirectProperty<CollapseItem, Thickness?> OwnerContentPaddingProperty =
-        AvaloniaProperty.RegisterDirect<CollapseItem, Thickness?>(nameof(OwnerContentPadding),
-            o => o.OwnerContentPadding,
-            (o, v) => o.OwnerContentPadding = v);
-
-    internal static readonly DirectProperty<CollapseItem, Thickness> EffectiveHeaderPaddingProperty =
-        AvaloniaProperty.RegisterDirect<CollapseItem, Thickness>(nameof(EffectiveHeaderPadding),
-            o => o.EffectiveHeaderPadding,
-            (o, v) => o.EffectiveHeaderPadding = v);
-
-    internal static readonly DirectProperty<CollapseItem, Thickness> EffectiveContentPaddingProperty =
-        AvaloniaProperty.RegisterDirect<CollapseItem, Thickness>(nameof(EffectiveContentPadding),
-            o => o.EffectiveContentPadding,
-            (o, v) => o.EffectiveContentPadding = v);
-
-    internal static readonly DirectProperty<CollapseItem, bool> IsGhostStyleProperty =
-        AvaloniaProperty.RegisterDirect<CollapseItem, bool>(nameof(IsGhostStyle),
-            o => o.IsGhostStyle,
-            (o, v) => o.IsGhostStyle = v);
-
-    internal static readonly DirectProperty<CollapseItem, bool> IsBorderlessProperty =
-        AvaloniaProperty.RegisterDirect<CollapseItem, bool>(nameof(IsBorderless),
-            o => o.IsBorderless,
-            (o, v) => o.IsBorderless = v);
+    internal static readonly DirectProperty<CollapseItem, CollapseStyleVariant> StyleVariantProperty =
+        AvaloniaProperty.RegisterDirect<CollapseItem, CollapseStyleVariant>(nameof(StyleVariant), o => o.StyleVariant);
 
     internal static readonly DirectProperty<CollapseItem, CollapseTriggerType> TriggerTypeProperty =
-        AvaloniaProperty.RegisterDirect<CollapseItem, CollapseTriggerType>(nameof(TriggerType),
-            o => o.TriggerType,
-            (o, v) => o.TriggerType = v);
+        AvaloniaProperty.RegisterDirect<CollapseItem, CollapseTriggerType>(nameof(TriggerType), o => o.TriggerType);
 
     internal static readonly DirectProperty<CollapseItem, CollapseExpandIconPosition> ExpandIconPositionProperty =
-        AvaloniaProperty.RegisterDirect<CollapseItem, CollapseExpandIconPosition>(nameof(ExpandIconPosition),
-            o => o.ExpandIconPosition,
-            (o, v) => o.ExpandIconPosition = v);
-    
-    internal static readonly StyledProperty<Thickness> ItemBorderThicknessProperty =
-        AvaloniaProperty.Register<CollapseItem, Thickness>(nameof(ItemBorderThickness));
+        AvaloniaProperty.RegisterDirect<CollapseItem, CollapseExpandIconPosition>(nameof(ExpandIconPosition), o => o.ExpandIconPosition);
 
-    internal static readonly StyledProperty<Thickness> ContentBorderThicknessProperty =
-        AvaloniaProperty.Register<CollapseItem, Thickness>(nameof(ContentBorderThickness));
+    internal static readonly DirectProperty<CollapseItem, Thickness> EffectiveHeaderPaddingProperty =
+        AvaloniaProperty.RegisterDirect<CollapseItem, Thickness>(nameof(EffectiveHeaderPadding), o => o.EffectiveHeaderPadding);
 
-    internal static readonly StyledProperty<CornerRadius> HeaderCornerRadiusProperty =
-        AvaloniaProperty.Register<CollapseItem, CornerRadius>(nameof(HeaderCornerRadius));
+    internal static readonly DirectProperty<CollapseItem, Thickness> EffectiveContentPaddingProperty =
+        AvaloniaProperty.RegisterDirect<CollapseItem, Thickness>(nameof(EffectiveContentPadding), o => o.EffectiveContentPadding);
 
-    internal static readonly StyledProperty<CornerRadius> ContentCornerRadiusProperty =
-        AvaloniaProperty.Register<CollapseItem, CornerRadius>(nameof(ContentCornerRadius));
+    internal static readonly DirectProperty<CollapseItem, Thickness> ItemBorderThicknessProperty =
+        AvaloniaProperty.RegisterDirect<CollapseItem, Thickness>(nameof(ItemBorderThickness), o => o.ItemBorderThickness);
+
+    internal static readonly DirectProperty<CollapseItem, Thickness> ContentBorderThicknessProperty =
+        AvaloniaProperty.RegisterDirect<CollapseItem, Thickness>(nameof(ContentBorderThickness), o => o.ContentBorderThickness);
+
+    internal static readonly DirectProperty<CollapseItem, CornerRadius> HeaderCornerRadiusProperty =
+        AvaloniaProperty.RegisterDirect<CollapseItem, CornerRadius>(nameof(HeaderCornerRadius), o => o.HeaderCornerRadius);
+
+    internal static readonly DirectProperty<CollapseItem, CornerRadius> ContentCornerRadiusProperty =
+        AvaloniaProperty.RegisterDirect<CollapseItem, CornerRadius>(nameof(ContentCornerRadius), o => o.ContentCornerRadius);
 
     internal static readonly StyledProperty<TimeSpan> MotionDurationProperty =
-        // Zero leaves the duration to the expand and collapse motions of the design language; a positive value
-        // replaces it.
         MotionAwareControlProperty.MotionDurationProperty.AddOwner<CollapseItem>(
             new StyledPropertyMetadata<TimeSpan>(TimeSpan.Zero));
 
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<CollapseItem>();
-    
+
+    private CustomizableSizeType _sizeType = CustomizableSizeType.Middle;
+
     internal CustomizableSizeType SizeType
     {
-        get => GetValue(SizeTypeProperty);
-        set => SetValue(SizeTypeProperty, value);
+        get => _sizeType;
+        private set => SetAndRaise(SizeTypeProperty, ref _sizeType, value);
     }
 
-    internal bool UseItemPaddingTokenResources
+    private CollapseStyleVariant _styleVariant;
+
+    internal CollapseStyleVariant StyleVariant
     {
-        get => GetValue(UseItemPaddingTokenResourcesProperty);
-        set => SetValue(UseItemPaddingTokenResourcesProperty, value);
+        get => _styleVariant;
+        set => SetAndRaise(StyleVariantProperty, ref _styleVariant, value);
     }
 
-    private static readonly object[] s_paddingKeys =
-    [
-        CollapseTokenKind.CollapseHeaderPaddingSM,
-        CollapseTokenKind.CollapseContentPaddingSM,
-        CollapseTokenKind.HeaderPadding,
-        CollapseTokenKind.ContentPadding,
-        CollapseTokenKind.CollapseHeaderPaddingLG,
-        CollapseTokenKind.CollapseContentPaddingLG
-    ];
+    private CollapseTriggerType _triggerType;
 
-    private OwnerTokenSet? _paddingTokens;
-    private (Thickness Header, Thickness Content) _defaultPaddings;
-
-    private Thickness? _ownerHeaderPadding;
-
-    internal Thickness? OwnerHeaderPadding
+    internal CollapseTriggerType TriggerType
     {
-        get => _ownerHeaderPadding;
-        set => SetAndRaise(OwnerHeaderPaddingProperty, ref _ownerHeaderPadding, value);
+        get => _triggerType;
+        private set => SetAndRaise(TriggerTypeProperty, ref _triggerType, value);
     }
 
-    private Thickness? _ownerContentPadding;
+    private CollapseExpandIconPosition _expandIconPosition;
 
-    internal Thickness? OwnerContentPadding
+    internal CollapseExpandIconPosition ExpandIconPosition
     {
-        get => _ownerContentPadding;
-        set => SetAndRaise(OwnerContentPaddingProperty, ref _ownerContentPadding, value);
+        get => _expandIconPosition;
+        private set => SetAndRaise(ExpandIconPositionProperty, ref _expandIconPosition, value);
     }
 
     private Thickness _effectiveHeaderPadding;
@@ -278,7 +143,7 @@ public class CollapseItem : AbstractCollapseItem, ISelectable
     internal Thickness EffectiveHeaderPadding
     {
         get => _effectiveHeaderPadding;
-        set => SetAndRaise(EffectiveHeaderPaddingProperty, ref _effectiveHeaderPadding, value);
+        private set => SetAndRaise(EffectiveHeaderPaddingProperty, ref _effectiveHeaderPadding, value);
     }
 
     private Thickness _effectiveContentPadding;
@@ -286,63 +151,39 @@ public class CollapseItem : AbstractCollapseItem, ISelectable
     internal Thickness EffectiveContentPadding
     {
         get => _effectiveContentPadding;
-        set => SetAndRaise(EffectiveContentPaddingProperty, ref _effectiveContentPadding, value);
+        private set => SetAndRaise(EffectiveContentPaddingProperty, ref _effectiveContentPadding, value);
     }
 
-    private bool _isGhostStyle;
+    private Thickness _itemBorderThickness;
 
-    internal bool IsGhostStyle
-    {
-        get => _isGhostStyle;
-        set => SetAndRaise(IsGhostStyleProperty, ref _isGhostStyle, value);
-    }
-
-    private bool _isBorderless;
-
-    internal bool IsBorderless
-    {
-        get => _isBorderless;
-        set => SetAndRaise(IsBorderlessProperty, ref _isBorderless, value);
-    }
-
-    private CollapseTriggerType _triggerType = CollapseTriggerType.Header;
-
-    internal CollapseTriggerType TriggerType
-    {
-        get => _triggerType;
-        set => SetAndRaise(TriggerTypeProperty, ref _triggerType, value);
-    }
-
-    private CollapseExpandIconPosition _expandIconPosition = CollapseExpandIconPosition.Start;
-
-    internal CollapseExpandIconPosition ExpandIconPosition
-    {
-        get => _expandIconPosition;
-        set => SetAndRaise(ExpandIconPositionProperty, ref _expandIconPosition, value);
-    }
-    
     internal Thickness ItemBorderThickness
     {
-        get => GetValue(ItemBorderThicknessProperty);
-        set => SetValue(ItemBorderThicknessProperty, value);
+        get => _itemBorderThickness;
+        set => SetAndRaise(ItemBorderThicknessProperty, ref _itemBorderThickness, value);
     }
+
+    private Thickness _contentBorderThickness;
 
     internal Thickness ContentBorderThickness
     {
-        get => GetValue(ContentBorderThicknessProperty);
-        set => SetValue(ContentBorderThicknessProperty, value);
+        get => _contentBorderThickness;
+        set => SetAndRaise(ContentBorderThicknessProperty, ref _contentBorderThickness, value);
     }
+
+    private CornerRadius _headerCornerRadius;
 
     internal CornerRadius HeaderCornerRadius
     {
-        get => GetValue(HeaderCornerRadiusProperty);
-        set => SetValue(HeaderCornerRadiusProperty, value);
+        get => _headerCornerRadius;
+        set => SetAndRaise(HeaderCornerRadiusProperty, ref _headerCornerRadius, value);
     }
+
+    private CornerRadius _contentCornerRadius;
 
     internal CornerRadius ContentCornerRadius
     {
-        get => GetValue(ContentCornerRadiusProperty);
-        set => SetValue(ContentCornerRadiusProperty, value);
+        get => _contentCornerRadius;
+        set => SetAndRaise(ContentCornerRadiusProperty, ref _contentCornerRadius, value);
     }
 
     internal TimeSpan MotionDuration
@@ -356,280 +197,258 @@ public class CollapseItem : AbstractCollapseItem, ISelectable
         get => GetValue(IsMotionEnabledProperty);
         set => SetValue(IsMotionEnabledProperty, value);
     }
-    
+
     #endregion
 
-    private Control? _headerDecorator;
-    private IconButton? _expandButton;
-    // Avalonia focuses the nearest focusable ancestor of a pressed element, so a press on plain content gives
-    // the item focus; Ant Design only toggles from the header, so toggle keys stay off until focus comes
-    // from the keyboard or a header press.
-    private bool _isToggleKeySuppressed;
+    #region 内部协作 API
+
+    internal void ApplyItemTemplate(IDataTemplate? template)
+    {
+        // ItemTemplate belongs to the runtime container owner outside the item template. Keep
+        // the caller's ContentTemplate at local priority and release only the owner's default.
+        _itemTemplate?.Dispose();
+        _itemTemplate = template is null ? null : SetValue(ContentTemplateProperty, template, BindingPriority.Template);
+    }
+
+    internal void ApplyOwnerSettings(Collapse owner)
+    {
+        SizeType = owner.SizeType;
+        TriggerType = owner.TriggerType;
+        ExpandIconPosition = owner.ExpandIconPosition;
+        IsMotionEnabled = owner.IsMotionEnabled;
+        UpdatePaddings(owner);
+    }
+
+    #endregion
+
+    private INameScope? _parts;
+    private bool _isContentFocus;
+    private IDisposable? _itemTemplate;
 
     static CollapseItem()
     {
         PressedMixin.Attach<CollapseItem>();
-        DataContextProperty.Changed.AddClassHandler<CollapseItem>((x, e) => x.UpdateHeader(e));
+        IconButton.ClickEvent.AddClassHandler<CollapseItem>(static (panel, e) => panel.HandleExpandClick(e));
+        PointerPressedEvent.AddClassHandler<CollapseItem>(static (panel, e) => panel.TrackPointerFocus(e),
+            RoutingStrategies.Tunnel, handledEventsToo: true);
     }
 
-    public CollapseItem()
-    {
-        AddHandler(PointerPressedEvent, HandlePreviewPointerPressed, RoutingStrategies.Tunnel, true);
-    }
+    /// <inheritdoc />
+    protected override AutomationPeer OnCreateAutomationPeer() => new PanelAutomationPeer(this);
 
-    /// <summary>
-    /// Returns a <see cref="ListItemAutomationPeer" />, so UI Automation exposes the panel as a list item.
-    /// </summary>
-    protected override AutomationPeer OnCreateAutomationPeer()
-    {
-        return new ListItemAutomationPeer(this);
-    }
-
-    /// <summary>
-    /// Resolves the header and the expand button of the new template, refreshes the effective paddings and
-    /// subscribes to the click of the expand button; the button of the previous template is unsubscribed first.
-    /// A derived override must call the base member, or the expand button does not toggle the panel.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-
-        if (_expandButton is not null)
-        {
-            _expandButton.Click -= HandleExpandButtonClick;
-        }
-        _headerDecorator       = e.NameScope.Find<Control>("PART_HeaderDecorator");
-        _expandButton          = e.NameScope.Find<IconButton>("PART_ExpandButton");
-
-        UpdateEffectivePaddings();
-        if (_expandButton is not null)
-        {
-            _expandButton.Click += HandleExpandButtonClick;
-        }
+        _parts = e.NameScope;
+        VisualChildren.CollectionChanged += HandleTemplateRemoved;
     }
 
-    /// <summary>
-    /// Installs the default expand icon and subscribes the item to the padding tokens while it is attached. A
-    /// derived override must call the base member, or the item shows no expand icon and reads no padding token.
-    /// </summary>
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        base.OnAttachedToVisualTree(e);
-        SetupDefaultExpandIcon();
-        UpdatePaddingTokenSubscription();
+        base.OnPropertyChanged(change);
+        if (change.Property == ParentProperty && change.OldValue is Collapse)
+        {
+            // Inline panels can leave the collection without a container clearing callback.
+            _itemTemplate?.Dispose();
+            _itemTemplate = null;
+            Classes.Set("semantic-scope-item", false);
+            SizeType = CustomizableSizeType.Middle;
+            StyleVariant = CollapseStyleVariant.Outlined;
+            TriggerType = CollapseTriggerType.Header;
+            ExpandIconPosition = CollapseExpandIconPosition.Start;
+            ClearValue(IsMotionEnabledProperty);
+            ItemBorderThickness = default;
+            ContentBorderThickness = default;
+            HeaderCornerRadius = default;
+            ContentCornerRadius = default;
+            UpdatePaddings(null);
+        }
+        else if (change.Property == HeaderPaddingProperty || change.Property == ContentPaddingProperty)
+        {
+            UpdatePaddings(Parent as Collapse);
+        }
     }
 
-    /// <summary>
-    /// Disposes the padding token subscription so that a detached item holds no resource subscriptions; the
-    /// subscription is created again when the item attaches. A derived override must call the base member to
-    /// release the subscription.
-    /// </summary>
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    /// <inheritdoc />
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
-        _paddingTokens?.Dispose();
-        _paddingTokens = null;
-        base.OnDetachedFromVisualTree(e);
+        base.OnPointerPressed(e);
+        if (!e.Handled && TriggerType == CollapseTriggerType.Header && e.Pointer.Type == PointerType.Mouse &&
+            e.GetCurrentPoint(this).Properties.PointerUpdateKind == PointerUpdateKind.LeftButtonPressed &&
+            IsHeaderSource(e.Source))
+        {
+            Toggle(e);
+        }
     }
 
-    /// <summary>
-    /// Lifts the suppression of the toggle keys when the item itself receives focus by keyboard or programmatic
-    /// navigation. Focus that follows a pointer press leaves the suppression as the press set it: lifted for a
-    /// press on the header, and kept for a press anywhere else.
-    /// </summary>
+    /// <inheritdoc />
+    protected override void OnTapped(TappedEventArgs e)
+    {
+        base.OnTapped(e);
+        if (!e.Handled && TriggerType == CollapseTriggerType.Header && e.Pointer.Type != PointerType.Mouse &&
+            IsHeaderSource(e.Source))
+        {
+            Toggle(e);
+        }
+    }
+
+    /// <inheritdoc />
     protected override void OnGotFocus(FocusChangedEventArgs e)
     {
         base.OnGotFocus(e);
         if (ReferenceEquals(e.Source, this) && e.NavigationMethod != NavigationMethod.Pointer)
         {
-            _isToggleKeySuppressed = false;
+            _isContentFocus = false;
         }
     }
 
-    /// <summary>
-    /// In header trigger mode, passes a key to the owning <see cref="Collapse" /> so that it updates its selection
-    /// from the key, unless toggle keys are suppressed after a press on the panel content. The key is marked
-    /// handled when the collapse used it.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (!_isToggleKeySuppressed &&
-            TriggerType == CollapseTriggerType.Header &&
-            SelectingItemsControl.ItemsControlFromItemContainer(this) is Collapse collapse)
+        if (!e.Handled && !_isContentFocus && ReferenceEquals(e.Source, this) &&
+            TriggerType == CollapseTriggerType.Header && e.KeyModifiers == KeyModifiers.None &&
+            e.Key is Key.Enter or Key.Space)
         {
-            e.Handled = collapse.UpdateSelectionFromEvent(this, e);
+            Toggle(e);
         }
     }
 
-    /// <summary>
-    /// Keeps the paddings in step with property changes: switching the token subscription on or off re-creates it
-    /// while the item is attached, a change of the size refreshes the token paddings, and a change of the item's
-    /// or the owning collapse's padding recomputes the effective paddings.
-    /// </summary>
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    private void HandleTemplateRemoved(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        base.OnPropertyChanged(change);
+        // A temporary detach can reuse the entire template. Release its selectors only when
+        // Avalonia actually removes the root, including when there is no replacement template.
+        if (e.Action != NotifyCollectionChangedAction.Remove || _parts is null)
+        {
+            return;
+        }
+        VisualChildren.CollectionChanged -= HandleTemplateRemoved;
+        _parts.Find<Control>("PART_HeaderDecorator")?.ReleaseTemplatedParentTheme();
+        _parts.Find<Control>("PART_HeaderPresenter")?.ReleaseTemplatedParentTheme();
+        _parts.Find<Control>("PART_AddOnContentPresenter")?.ReleaseTemplatedParentTheme();
+        _parts.Find<Control>("PART_ExpandButton")?.ReleaseTemplatedParentTheme();
+        _parts.Find<Control>("PART_ContentViewport")?.ReleaseTemplatedParentTheme();
+        _parts.Find<Control>("PART_ContentFrame")?.ReleaseTemplatedParentTheme();
 
-        if (change.Property == UseItemPaddingTokenResourcesProperty && this.IsAttachedToVisualTree())
+        // HeaderedContentControl keeps its latest presenters until new ones register.
+        if (HeaderPresenter is { } title && _parts.Find<Panel>("PART_HeaderLayout") is { } layout)
         {
-            UpdatePaddingTokenSubscription();
+            layout.Children.Remove(title);
         }
-        else if (change.Property == SizeTypeProperty && _paddingTokens is not null)
+        if (_parts.Find<PixelAlignedBorder>("PART_ContentFrame") is { } body &&
+            ReferenceEquals(body.Child, Presenter))
         {
-            RefreshDefaultPaddings();
+            body.Child = null;
         }
-        else if (change.Property == HeaderPaddingProperty ||
-            change.Property == ContentPaddingProperty ||
-            change.Property == OwnerHeaderPaddingProperty ||
-            change.Property == OwnerContentPaddingProperty)
+        _parts = null;
+    }
+
+    private void HandleExpandClick(RoutedEventArgs e)
+    {
+        if (e.Source is IconButton { IsEffectivelyVisible: true, IsEffectivelyEnabled: true } button &&
+            ReferenceEquals(button, _parts?.Find<IconButton>("PART_ExpandButton")))
         {
-            UpdateEffectivePaddings();
+            Toggle(e);
         }
     }
 
-    // Runs in the tunnel phase, before the focus manager focuses the item for a content press.
-    private void HandlePreviewPointerPressed(object? sender, PointerPressedEventArgs e)
+    private void TrackPointerFocus(PointerPressedEventArgs e)
     {
+        // A body press can leave focus on the same panel without another GotFocus.
         if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
-            _isToggleKeySuppressed = _headerDecorator is null ||
-                                     !new Rect(_headerDecorator.Bounds.Size).Contains(e.GetPosition(_headerDecorator));
+            _isContentFocus = !IsHeaderSource(e.Source);
         }
     }
 
-    internal bool IsPointInHeaderBounds(Point position)
+    private bool IsHeaderSource(object? source)
     {
-        if (_headerDecorator is not null && TriggerType != CollapseTriggerType.Icon)
+        // A button or checkbox can leave gaps between its painted children. The transparent
+        // presenter catches those gaps so they cannot activate the header behind the action.
+        if (source is ContentPresenter { Child: InputElement { Focusable: true } } presenter &&
+            ReferenceEquals(presenter, _parts?.Find<ContentPresenter>("PART_AddOnContentPresenter")))
         {
-            return _headerDecorator.Bounds.Contains(position);
+            return false;
         }
 
+        var header = _parts?.Find<Control>("PART_HeaderDecorator");
+        for (var current = source as Visual; current is not null && current != this; current = current.GetVisualParent())
+        {
+            if (current == header)
+            {
+                return true;
+            }
+            if (current is InputElement { Focusable: true } or IconButton)
+            {
+                return false;
+            }
+        }
         return false;
     }
 
-    private void UpdateHeader(AvaloniaPropertyChangedEventArgs obj)
+    private void Toggle(RoutedEventArgs e)
     {
-        if (Header == null)
+        if (IsEffectivelyEnabled)
         {
-            if (obj.NewValue is IHeadered headered)
-            {
-                if (Header != headered.Header)
-                {
-                    SetCurrentValue(HeaderProperty, headered.Header);
-                }
-            }
-            else if (obj.NewValue is IReadOnlyHeadered readOnlyHeadered)
-            {
-                if (Header != readOnlyHeadered.Header)
-                {
-                    SetCurrentValue(HeaderProperty, readOnlyHeadered.Header);
-                }
-            }
-            else
-            {
-                if (!(obj.NewValue is Control))
-                {
-                    SetCurrentValue(HeaderProperty, obj.NewValue);
-                }
-            }
-        }
-        else
-        {
-            if (Header == obj.OldValue)
-            {
-                SetCurrentValue(HeaderProperty, obj.NewValue);
-            }
+            SetCurrentValue(IsSelectedProperty, !IsSelected);
+            e.Handled = true;
         }
     }
 
-    private void HandleExpandButtonClick(object? sender, RoutedEventArgs args)
+    private void UpdatePaddings(Collapse? owner)
     {
-        if (SelectingItemsControl.ItemsControlFromItemContainer(this) is Collapse collapse)
-        {
-            args.Handled = collapse.UpdateSelectionFromEvent(this, args);
-        }
-        else
-        {
-            IsSelected = !IsSelected;
-        }
+        var header = HeaderPadding ?? owner?.ItemHeaderPadding;
+        var content = ContentPadding ?? owner?.ItemContentPadding;
+        EffectiveHeaderPadding = header.GetValueOrDefault();
+        EffectiveContentPadding = content.GetValueOrDefault();
+        PseudoClasses.Set(":custom-header-padding", header.HasValue);
+        PseudoClasses.Set(":custom-content-padding", content.HasValue);
     }
 
-    private void SetupDefaultExpandIcon()
+    private sealed class PanelAutomationPeer : ListItemAutomationPeer, IExpandCollapseProvider
     {
-        if (ExpandIcon is null)
+        public PanelAutomationPeer(CollapseItem owner) : base(owner)
         {
-            ClearValue(ExpandIconProperty);
-            SetValue(ExpandIconProperty, new RightOutlined(), BindingPriority.Template);
+            owner.PropertyChanged += HandlePanelChanged;
         }
-        Debug.Assert(ExpandIcon != null);
-    }
 
-    private void UpdatePaddingTokenSubscription()
-    {
-        if (UseItemPaddingTokenResources && _paddingTokens is null)
+        public ExpandCollapseState ExpandCollapseState => State(IsSelected);
+        bool IExpandCollapseProvider.ShowsMenu => false;
+
+        public void Expand()
         {
-            _paddingTokens = new OwnerTokenSet(this, s_paddingKeys.Length, RefreshDefaultPaddings);
-            for (var index = 0; index < s_paddingKeys.Length; ++index)
+            EnsureEnabled();
+            Owner.SetCurrentValue(IsSelectedProperty, true);
+        }
+
+        public void Collapse()
+        {
+            EnsureEnabled();
+            Owner.SetCurrentValue(IsSelectedProperty, false);
+        }
+
+        protected override string? GetNameCore()
+        {
+            if (string.IsNullOrWhiteSpace(AutomationProperties.GetName(Owner)) && GetLabeledBy() is null &&
+                Owner is CollapseItem { Header: string title })
             {
-                _paddingTokens.SetResourceKey(index, s_paddingKeys[index]);
+                return title;
+            }
+            return base.GetNameCore();
+        }
+
+        private void HandlePanelChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (e.Property == IsSelectedProperty)
+            {
+                RaisePropertyChangedEvent(ExpandCollapsePatternIdentifiers.ExpandCollapseStateProperty,
+                    State(e.GetOldValue<bool>()), State(e.GetNewValue<bool>()));
             }
         }
-        else if (!UseItemPaddingTokenResources && _paddingTokens is not null)
-        {
-            _paddingTokens.Dispose();
-            _paddingTokens = null;
-        }
-        RefreshDefaultPaddings();
-    }
 
-    private void RefreshDefaultPaddings()
-    {
-        var index = SizeType switch
-        {
-            CustomizableSizeType.Small => 0,
-            CustomizableSizeType.Middle or CustomizableSizeType.Custom => 2,
-            CustomizableSizeType.Large => 4,
-            _ => -1
-        };
-        _defaultPaddings = index < 0
-            ? default
-            : (ReadPadding(_paddingTokens?.GetValue(index), _defaultPaddings.Header),
-               ReadPadding(_paddingTokens?.GetValue(index + 1), _defaultPaddings.Content));
-        UpdateEffectivePaddings();
+        private static ExpandCollapseState State(bool selected) =>
+            selected ? ExpandCollapseState.Expanded : ExpandCollapseState.Collapsed;
     }
-
-    private static Thickness ReadPadding(object? value, Thickness previous)
-    {
-        if (value is Thickness padding)
-        {
-            return padding;
-        }
-        if (ReferenceEquals(value, BindingOperations.DoNothing))
-        {
-            return previous;
-        }
-        if (value is string text)
-        {
-            try
-            {
-                return Thickness.Parse(text);
-            }
-            catch (FormatException)
-            {
-                return default;
-            }
-        }
-        return default;
-    }
-
-    private void UpdateEffectivePaddings()
-    {
-        EffectiveHeaderPadding = IsSet(HeaderPaddingProperty)
-            ? HeaderPadding
-            : OwnerHeaderPadding ?? _defaultPaddings.Header;
-        EffectiveContentPadding = IsSet(ContentPaddingProperty)
-            ? ContentPadding
-            : OwnerContentPadding ?? _defaultPaddings.Content;
-    }
-
 }

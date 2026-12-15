@@ -1,21 +1,19 @@
-// Keep the CLR name used by existing Desktop clients.
-namespace AtomUI.Desktop.Controls;
+namespace AtomUI.Controls;
 
 /// <summary>
-/// Lets an item of a collapse supply the header, the selected state and the expand icon visibility of the panel
-/// that displays it. A collapse copies these values to the panel when the panel does not have the
-/// corresponding property set.
+/// Supplies the title, availability, initial expansion and arrow visibility of a generated panel.
+/// The selection model reads the initial expansion when the entry joins the collection.
 /// </summary>
 public interface ICollapseItemData
 {
     /// <summary>
-    /// Whether the panel that displays the item is selected, which shows the panel content below the header.
+    /// Whether the panel starts expanded when the entry joins the collection.
     /// In accordion mode only one panel stays selected, so a panel that arrives selected does not take the
     /// selection away from an earlier selected panel.
     /// </summary>
     bool IsSelected { get; }
     /// <summary>
-    /// Whether the panel that displays the item is enabled. A collapse does not copy this value to the panel.
+    /// Whether the generated panel accepts user input.
     /// </summary>
     bool IsEnabled { get; }
     /// <summary>

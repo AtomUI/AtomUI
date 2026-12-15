@@ -15,6 +15,8 @@ namespace AtomUI.Controls;
 [PseudoClasses(":selected")]
 public abstract class AbstractCollapseItem : HeaderedContentControl, ISelectable
 {
+    #region 公共属性定义
+
     /// <summary>
     /// Identifies the <see cref="IsSelected" /> property.
     /// </summary>
@@ -48,7 +50,7 @@ public abstract class AbstractCollapseItem : HeaderedContentControl, ISelectable
     /// <summary>
     /// Gets or sets whether the panel is expanded. While <see langword="true" />, the theme shows the panel content
     /// and sets the <c>:selected</c> pseudo-class; a change shows or hides the content with a motion.
-    /// A collapse sets the value on the panel from the <c>IsSelected</c> of its data entry.
+    /// The selection model initializes this state from the data when the entry is added.
     /// </summary>
     public bool IsSelected
     {
@@ -57,7 +59,7 @@ public abstract class AbstractCollapseItem : HeaderedContentControl, ISelectable
     }
 
     /// <summary>
-    /// Gets or sets whether the expand icon is shown at the start of the header.
+    /// Gets or sets whether the expand icon is shown in the header.
     /// A collapse sets the value on the panel from the <c>IsShowExpandIcon</c> of its data entry.
     /// </summary>
     public bool IsShowExpandIcon
@@ -67,11 +69,10 @@ public abstract class AbstractCollapseItem : HeaderedContentControl, ISelectable
     }
 
     /// <summary>
-    /// Gets or sets the icon shown at the start of the header. It is visible only while
+    /// Gets or sets the icon shown beside the title. It is visible only while
     /// <see cref="IsShowExpandIcon" /> is <see langword="true" />, and the theme rotates it by 90 degrees while the
     /// panel is expanded.
-    /// When <see langword="null" />, <c>CollapseItem</c> installs its default icon at template priority, which a
-    /// value set by a style or on the item replaces.
+    /// A null value lets the template display its default icon while preserving the binding.
     /// </summary>
     public PathIcon? ExpandIcon
     {
@@ -97,6 +98,8 @@ public abstract class AbstractCollapseItem : HeaderedContentControl, ISelectable
         get => GetValue(AddOnContentTemplateProperty);
         set => SetValue(AddOnContentTemplateProperty, value);
     }
+
+    #endregion
 
     static AbstractCollapseItem()
     {

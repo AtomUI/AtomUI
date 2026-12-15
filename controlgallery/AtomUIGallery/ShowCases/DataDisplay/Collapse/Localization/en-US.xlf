@@ -11,9 +11,14 @@
         <source>Accordion</source>
       </segment>
     </unit>
+    <unit id="AddPanel">
+      <segment>
+        <source>Add panel</source>
+      </segment>
+    </unit>
     <unit id="BorderlessDescription">
       <segment>
-        <source>A borderless style of Collapse.</source>
+        <source>Only the lines between panels remain.</source>
       </segment>
     </unit>
     <unit id="BorderlessTitle">
@@ -23,7 +28,7 @@
     </unit>
     <unit id="CollapseDescription">
       <segment>
-        <source>By default, any number of panels can be expanded at a time. The first panel is expanded in this example.</source>
+        <source>The first panel starts open. Expand another panel to keep both visible.</source>
       </segment>
     </unit>
     <unit id="CollapseTitle">
@@ -33,12 +38,12 @@
     </unit>
     <unit id="CollapsibleDescription">
       <segment>
-        <source>Specify the trigger area of collapsible by collapsible.</source>
+        <source>Try the header and arrow. The disabled panels keep their current state.</source>
       </segment>
     </unit>
     <unit id="CollapsibleTitle">
       <segment>
-        <source>Collapsible</source>
+        <source>Trigger area</source>
       </segment>
     </unit>
     <unit id="ComponentCategory">
@@ -53,12 +58,22 @@
     </unit>
     <unit id="CustomPaddingDescription">
       <segment>
-        <source>Please set custom header margins and content spacing.</source>
+        <source>The first group uses 5 DIP of padding. The second sets both paddings to zero.</source>
       </segment>
     </unit>
     <unit id="CustomPaddingTitle">
       <segment>
-        <source>Custom Header And Content Padding</source>
+        <source>Custom padding</source>
+      </segment>
+    </unit>
+    <unit id="DataDescription">
+      <segment>
+        <source>Expand the second panel, then remove the first. The remaining panel stays open.</source>
+      </segment>
+    </unit>
+    <unit id="DataTitle">
+      <segment>
+        <source>Dynamic panels</source>
       </segment>
     </unit>
     <unit id="ExpandIconLocationDescription">
@@ -71,9 +86,24 @@
         <source>Expand icon location</source>
       </segment>
     </unit>
+    <unit id="ExtraDescription">
+      <segment>
+        <source>Select the checkbox to mark a favorite without toggling the panel.</source>
+      </segment>
+    </unit>
+    <unit id="ExtraTitle">
+      <segment>
+        <source>Header actions</source>
+      </segment>
+    </unit>
+    <unit id="Favorite">
+      <segment>
+        <source>Favorite</source>
+      </segment>
+    </unit>
     <unit id="GhostCollapseDescription">
       <segment>
-        <source>Making collapse's background to transparent.</source>
+        <source>The panels have transparent backgrounds and no dividers.</source>
       </segment>
     </unit>
     <unit id="GhostCollapseTitle">
@@ -83,7 +113,7 @@
     </unit>
     <unit id="NestedPanelDescription">
       <segment>
-        <source>Collapse is nested inside the Collapse.</source>
+        <source>Expand the first panel to reveal another group inside it.</source>
       </segment>
     </unit>
     <unit id="NestedPanelTitle">
@@ -93,7 +123,7 @@
     </unit>
     <unit id="NoArrowDescription">
       <segment>
-        <source>You can hide the arrow icon by passing IsShowExpandIcon={False} to CollapsePanel component.</source>
+        <source>Set IsShowExpandIcon to False on a CollapseItem to hide its arrow.</source>
       </segment>
     </unit>
     <unit id="NoArrowTitle">
@@ -143,17 +173,17 @@
     </unit>
     <unit id="P2HeaderThisPanelCanOnlyBeCollapsedByClicking">
       <segment>
-        <source>This panel can only be collapsed by clicking text</source>
+        <source>Click anywhere on the header</source>
       </segment>
     </unit>
     <unit id="P2HeaderThisPanelCanOnlyBeCollapsedByClicking2">
       <segment>
-        <source>This panel can only be collapsed by clicking icon</source>
+        <source>Click the arrow to toggle this panel</source>
       </segment>
     </unit>
     <unit id="P2HeaderThisPanelCanTBeCollapsed">
       <segment>
-        <source>This panel can't be collapsed</source>
+        <source>Disabled panel</source>
       </segment>
     </unit>
     <unit id="P2TextADogIsATypeOfDomesticatedAnimal">
@@ -189,6 +219,11 @@
     <unit id="PageSubtitle">
       <segment>
         <source>Stack related content sections that can expand or collapse independently.</source>
+      </segment>
+    </unit>
+    <unit id="RemovePanel">
+      <segment>
+        <source>Remove first</source>
       </segment>
     </unit>
     <unit id="ScenarioAppearance">
@@ -228,7 +263,7 @@
     </unit>
     <unit id="SemanticPartStyleDescription">
       <segment>
-        <source>Use owner-scoped selectors and Collapse property selectors to customize the published Semantic Parts.</source>
+        <source>Use dedicated styles to customize each panel’s header, title, icon and body.</source>
       </segment>
     </unit>
     <unit id="SemanticPartStyleTitle">
@@ -248,7 +283,7 @@
     </unit>
     <unit id="SizeDescription">
       <segment>
-        <source>Ant Design supports a default collapse size as well as a large and small size. If a large or small collapse is desired, set the size property to either large or small respectively. Omit the size property for a collapse with the default size.</source>
+        <source>Compare the default, small and large sizes.</source>
       </segment>
     </unit>
     <unit id="SizeTitle">

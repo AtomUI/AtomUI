@@ -25,7 +25,9 @@ Token 按控件语义分类维护：
 
 ## 3. 控件专项模型中的 Token 使用
 
-折叠项在自身作用域按尺寸档成组读标题和内容内边距。`Custom` 使用 `Middle` 的默认值。实例值优先于 owner 值，owner 值优先于 Token 默认值。
+面板项主题根据尺寸读取内边距。基础值使用 `HeaderPadding` 与 `ContentPadding`，小、大两档选择相应的 SM、LG 值。
+`Custom` 沿用基础间距和图标边距，字号与行高由应用设置或继承。面板显式值优先，其次是组设置。
+主题 Setter 提供基础值和预设尺寸值。两级都为 null 时使用当前主题值。显式零值会移除内边距。
 
 Collapse 的控件专项模型通过 Theme 消费 Token：
 

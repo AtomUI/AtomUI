@@ -40,7 +40,7 @@
 | RuntimeCreated | `false` |
 | AtomUI 节点 | Collapse owner（表面投影到 `PART_Frame`） |
 | 职责 | Collapse root 是面板集合状态、视觉模式与根表面样式（背景、边框、圆角、内边距）的统一 owner。 |
-| 相关 API | `IsAccordion`、`IsBorderless`、`IsGhostStyle`、`TriggerType`、`ExpandIconPosition`、`SizeType`、`IsMotionEnabled`、`ItemHeaderPadding`、`ItemContentPadding`、`Items`、`SelectedItems` |
+| 相关 API | `IsAccordion`、`StyleVariant`、`TriggerType`、`ExpandIconPosition`、`SizeType`、`IsMotionEnabled`、`ItemHeaderPadding`、`ItemContentPadding`、`Items`、`ItemsSource`、`SelectedIndex` |
 | 相关 Token | CollapseToken、SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -60,7 +60,7 @@
 | RuntimeCreated | `true` |
 | AtomUI 节点 | 每个 `CollapseItem` 模板中的 `PixelAlignedBorder#PART_HeaderDecorator` |
 | 职责 | 统一表示每个面板头部的背景、内边距、字体/行高、光标与交互视觉；对应上游 `.ant-collapse-header` 的 flex 布局、内边距、颜色、行高、光标与过渡动画职责。 |
-| 相关 API | `SizeType`、`ItemHeaderPadding`、`TriggerType`、`IsGhostStyle`、`IsEnabled` |
+| 相关 API | `SizeType`、`ItemHeaderPadding`、`TriggerType`、`StyleVariant`、`IsEnabled` |
 | 相关 Token | `HeaderBg`、`HeaderPadding`、`CollapseHeaderPaddingSM`、`CollapseHeaderPaddingLG`、SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -120,7 +120,7 @@
 | RuntimeCreated | `true` |
 | AtomUI 节点 | 每个 `CollapseItem` 模板中的 `PixelAlignedBorder#PART_ContentFrame` |
 | 职责 | 统一表示每个面板内容区域的内边距、颜色、背景与内容顶部分隔线；对应上游 `.ant-collapse-body` 的内边距、颜色与背景职责。 |
-| 相关 API | `Content`、`ContentTemplate`、`ItemContentPadding`、`IsBorderless`、`IsGhostStyle` |
+| 相关 API | `Content`、`ContentTemplate`、`ItemContentPadding`、`StyleVariant` |
 | 相关 Token | `ContentPadding`、`ContentBg`、`HeaderBg`、SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -145,7 +145,7 @@ owner 本身（并非运行时 ItemsPanel），所以路由从 owner 出发经�
 
 它负责：
 
-- 承载 `IsAccordion`、`IsBorderless`、`IsGhostStyle`、`TriggerType`、`ExpandIconPosition`、`SizeType`、`IsMotionEnabled`、
+- 承载 `IsAccordion`、`StyleVariant`、`TriggerType`、`ExpandIconPosition`、`SizeType`、`IsMotionEnabled`、
   `ItemHeaderPadding`、`ItemContentPadding` 等公共状态与面板集合。
 - 承载 selection model 的 owner 职责；普通/手风琴模式的展开状态都由 owner 表达。
 - 提供背景、边框、圆角、整体内边距与整体前景色，并作为全部 Part 的 owner-scoped Selector 作用域边界。
@@ -154,7 +154,7 @@ root 的表面样式经主题模板投影到根视觉 `PART_Frame`：`Background
 `Padding` 都作用于该表面。当前默认主题不设置根背景（默认透明），保持与既有外观一致；上游 antd 根背景默认为
 `headerBg`（AtomUI `HeaderBg`），需要根背景默认值时通过 Semantic Setter、应用级样式或主题分支提供。适合通过 root 定制
 整体背景、边框、圆角、对齐与整体内边距；需要按状态分支改变根样式时，在 owner Selector 上组合公开属性或伪类
-（例如 `atom|Collapse[IsBorderless=True]`、`atom|Collapse[IsGhostStyle=True]`）。
+（例如 `atom|Collapse[StyleVariant=Borderless]`、`atom|Collapse[StyleVariant=Ghost]`）。
 
 root 不表示模板中的 `PART_Frame`、`PART_ItemsPresenter` 等任何内部节点；这些节点的名称、数量和层级不属于 root 契约。
 Item 之间的分隔线由 item shell 的 `ItemBorderThickness` 承载，也不属于 root 契约。
@@ -167,8 +167,7 @@ Item 之间的分隔线由 item shell 的 `ItemBorderThickness` 承载，也不�
 它负责：
 
 - 承载头部区域的背景、内边距、字体/行高与光标视觉；`TriggerType=Header` 时主题把光标设为 `Hand`。
-- 把 `SizeType` 三档的 `DefaultHeaderPadding`（`CollapseHeaderPaddingSM` / `HeaderPadding` /
-  `CollapseHeaderPaddingLG`）与 `OwnerHeaderPadding`（`ItemHeaderPadding`）经 `EffectiveHeaderPadding` 投影到 `Padding`。
+- 标题内边距依次读取 `HeaderPadding`、`ItemHeaderPadding` 和主题尺寸值。显式零值有效。
 - 把 `SizeType` 三档的字体与行高（`FontSizeLG`/`FontHeightLG`、`FontSize`/`FontHeight`）施加在头部文本上。
 
 适合定制头部区域的 `Background`、`Padding`、`Cursor`、`TextElement.FontSize` / `TextBlock.LineHeight` 与 `BorderBrush`。
@@ -217,9 +216,7 @@ body 节点自身的 Part 身份与数量不变。
 它负责：
 
 - 承载 `Content` / `ContentTemplate` 生成的面板内容，并提供内容区域的内边距、颜色、背景与文字样式。
-- 把 `SizeType` 三档的 `DefaultContentPadding`（`CollapseContentPaddingSM` / `ContentPadding` /
-  `CollapseContentPaddingLG`）与 `OwnerContentPadding`（`ItemContentPadding`）经 `EffectiveContentPadding` 投影到
-  `Padding`。
+- 正文内边距依次读取 `ContentPadding`、`ItemContentPadding` 和主题尺寸值。显式零值有效。
 - 默认 bordered 模式绘制内容顶部分隔线（`ContentBorderThickness`），Borderless 模式把背景设为 `HeaderBg`，Ghost 模式
   不绘制分隔线。
 
@@ -295,16 +292,15 @@ marker 身份不随任何运行时状态切换增删；Part 节点数量只随�
 | `ExpandIconPosition` Start/End | 1 | N | N | N | N | 只切换 `Grid.Column` 与边距，marker 不变。 |
 | `SizeType` Large/Middle/Small/Custom | 1 | N | N | N | N | 只改变 Padding/字体/边距 Token 档位。 |
 | `IsAccordion` 切换 | 1 | N | N | N | N | 只改变 selection mode，不增删节点。 |
-| `IsBorderless` / `IsGhostStyle` | 1 | N | N | N | N | 只改变分隔线与背景的主题视觉。 |
+| `StyleVariant` | 1 | N | N | N | N | 只改变分隔线与背景的主题视觉。 |
 | Item disabled | 1 | N | N | N | N | 只改变禁用态前景色，节点不变。 |
 | 空集合 | 1 | 0 | 0 | 0 | 0 | 没有容器就没有 Part 节点，`Multiple` 的 0 是合法运行时状态。 |
 | items reset/replace/clear | 1 | 随集合 | 随集合 | 随集合 | 随集合 | 节点数量跟随容器增删；容器复用/回收不增删 marker。 |
-| 模板重应用 | 1 | N | N | N | N | 静态 marker 随模板重建；容器上的 scope marker 一次性建立后保留。 |
+| 模板重应用 | 1 | N | N | N | N | 静态 marker 随模板重建；容器在当前组内保留 scope marker。 |
 
-容器由 `SelectingItemsControl` 的 ItemsControl 生命周期创建。`.semantic-scope-item` 在容器创建路径与
-`PrepareContainerForItemOverride` 幂等添加（覆盖 item 本身即为容器、不经过 `CreateContainerForItemOverride` 的路径），
-`.semantic-scope-panel` 在默认 ItemsPanel 创建时一次性建立；prepare、clear、recycle、items 集合变化与模板重应用都不
-增删这些 marker，保证复用容器重新进入面板时 Part 身份不变。
+直接面板与自动生成的面板都在准备时获得 `.semantic-scope-item`，离开该组时清除，重新加入时恢复。
+默认面板创建时建立 `.semantic-scope-panel`。部件 marker 随模板建立。正文收起时，视口可以持有正文框，
+此时查询视口的 Content 能区分未进入视觉树的部件与模板缺失。
 
 ## 5. 尺寸基线
 
@@ -314,9 +310,9 @@ Collapse 的尺寸链与 Semantic Setter 的关系：
 | --- | --- |
 | 完整尺寸分支 | `Large`、`Middle`、`Small`、`Custom` 四档（`CustomizableSizeType`），默认 `Middle`；`Collapse.SizeType` 是 public 属性（`ICustomizableSizeTypeAware`），经 `PrepareContainerForItemOverride` 投影到每个 `CollapseItem`。 |
 | 布局 owner | 头部 `PART_HeaderDecorator`（`Padding=EffectiveHeaderPadding` + `TextElement.FontSize`/`TextBlock.LineHeight`）、内容 `PART_ContentFrame`（`Padding=EffectiveContentPadding`）、箭头 `PART_ExpandButton`（`IconSizeSM` 图标 + 按位置/尺寸档的边距）。面板总高度由内容自然测量 + `PART_ContentViewport` 的动效（Core `Motion` 的尺寸/透明度进度）拥有。 |
-| Token 映射 | Middle/Custom → `HeaderPadding`、`ContentPadding`、`FontSize`/`FontHeight`、`Left/RightExpandButtonMargin`；Large → `CollapseHeaderPaddingLG`、`CollapseContentPaddingLG`、`FontSizeLG`/`FontHeightLG`、`*MarginLG`；Small → `CollapseHeaderPaddingSM`、`CollapseContentPaddingSM`、`FontSize`/`FontHeight`（Small 与 Middle 同字号）、`*MarginSM`。 |
+| Token 映射 | Middle → `HeaderPadding`、`ContentPadding`、`FontSize`/`FontHeight`、`Left/RightExpandButtonMargin`；Large → `CollapseHeaderPaddingLG`、`CollapseContentPaddingLG`、`FontSizeLG`/`FontHeightLG`、`*MarginLG`；Small → `CollapseHeaderPaddingSM`、`CollapseContentPaddingSM`、`FontSize`/`FontHeight`（Small 与 Middle 同字号）、`*MarginSM`。 |
 | 状态矩阵 | 展开/收起、disabled、ghost、borderless、TriggerType、ExpandIconPosition 只切换主题 selector 视觉，不改变 marker 与节点数量，见 [§4](#4-状态与数量语义)。 |
-| 外部映射 | antd `size="small"` → `Small`；antd 默认（middle）→ `Middle`（及 `Custom`）；antd `size="large"` → `Large`。依据：antd Collapse 的 `size` 三档驱动 `headerPadding*`、`contentPadding*`、`fontSize*` 与图标尺寸；AtomUI 用同构三档 Token 表达，`Custom` 复用 Middle 基线并把完整控制权交给用户。 |
+| 外部映射 | antd `size="small"` → `Small`；antd 默认（middle）→ `Middle`（及 `Custom`）；antd `size="large"` → `Large`。依据：antd Collapse 的 `size` 三档驱动 `headerPadding*`、`contentPadding*`、`fontSize*` 与图标尺寸；AtomUI 用同构三档 Token 表达，`Custom` 退出预设字号与行高分支，间距使用基础主题值或显式覆盖。 |
 | 失败回归 | 给 `header` 设置固定 `Height`/`MinHeight` 会绕过 Padding + 字体自然测量，多行标题与三档尺寸基线失效。展开/收起动效由 Core 共享的 `Motion` 拥有：动效期间以尺寸/透明度进度驱动内容视口，固定 `body` Height 会与该进度竞争，因为 actor 的视口尺寸覆盖内容测量。Semantic Setter 中不应设置固定 `Height`/`Width`/Min/Max 布局值；改变头部/内容间距应通过 `ItemHeaderPadding`/`ItemContentPadding`、Token 或主题分支实现。 |
 
 `header` / `body` 的 `Background`、`Padding`、字体与边框 Setter 是公共定制路径（Semantic Setter 优先级高于主题尺寸档
@@ -354,11 +350,11 @@ Semantic Style 服从 Avalonia 原生属性优先级。Part Setter 命中只证�
   `ContentPresenter`）。
 - `CollapseItemTheme.axaml` 的 `semantic-header`、`semantic-icon`、`semantic-title`、`semantic-body` 静态 marker 各一个；
   `CollapseTheme.axaml` 的 `semantic-scope-items` 静态存在；`.semantic-scope-panel` 在默认 ItemsPanel 创建时建立，
-  `.semantic-scope-item` 在容器创建与 prepare 路径幂等建立。
+  `.semantic-scope-item` 在准备容器时建立。
 - N 个面板时四个 Part 各 N 个节点；空集合为 0；items reset/replace/clear 后数量跟随容器；容器复用/回收与模板重应用
   不增删 marker。
 - `IsShowExpandIcon=False` 时 `semantic-icon` 节点隐藏但存在；`TriggerType`、`ExpandIconPosition`、`SizeType`、
-  `IsAccordion`、`IsBorderless`、`IsGhostStyle`、disabled 与展开/收起切换不改变 marker 数量。
+  `IsAccordion`、`StyleVariant`、disabled 与展开/收起切换不改变 marker 数量。
 - root 表面投影生效：`Background`、`BorderBrush`、`BorderThickness`、`CornerRadius`、`Padding` 作用于 `PART_Frame`。
 - `header` / `body` 的背景与 Padding、`title` 的前景色、`icon` 的图标尺寸在 Light/Dark 下保持有效；Semantic Style 覆盖
   不与默认主题（不消费 `.semantic-*`）产生 selector activator 开销。

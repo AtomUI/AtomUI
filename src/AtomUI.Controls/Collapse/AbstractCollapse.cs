@@ -1,20 +1,19 @@
-using AtomUI.Desktop.Controls;
+using System.Collections;
+using System.Collections.Specialized;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Selection;
 
 namespace AtomUI.Controls;
 
 /// <summary>
-/// Base class of controls that show a list of collapsible panels, each of which is expanded while it is selected.
+/// Presents a panel for each item. Selection determines which panels are expanded.
 /// </summary>
-/// <remarks>
-/// An item that is itself an <see cref="AbstractCollapseItem" /> is used as its own panel. Any other item gets a
-/// panel from <see cref="CreateCollapseItem" />, which <see cref="PrepareContainerForItemOverride" /> fills with
-/// the data of the item.
-/// </remarks>
 public abstract class AbstractCollapse : SelectingItemsControl
 {
+    #region 公共属性定义
+
     /// <summary>
     /// Identifies the <see cref="IsAccordion" /> property.
     /// </summary>
@@ -22,19 +21,16 @@ public abstract class AbstractCollapse : SelectingItemsControl
         AvaloniaProperty.Register<AbstractCollapse, bool>(nameof(IsAccordion));
 
     /// <summary>
-    /// Whether the panels work as an accordion, so that at most one panel is expanded at a time. The default is
-    /// <see langword="false" />, which allows several panels to be expanded at once.
+    /// Whether at most one panel may be open. Enabling this keeps the first expanded panel in display
+    /// order. The open panel can still be closed. The default allows multiple open panels.
     /// </summary>
-    /// <remarks>
-    /// Changing the value switches the control between single and multiple selection. In accordion mode a selection
-    /// of several panels is reduced to the first one when containers are prepared and when the control is attached
-    /// to the visual tree.
-    /// </remarks>
     public bool IsAccordion
     {
         get => GetValue(IsAccordionProperty);
         set => SetValue(IsAccordionProperty, value);
     }
+
+    #endregion
 
     static AbstractCollapse()
     {
@@ -44,194 +40,170 @@ public abstract class AbstractCollapse : SelectingItemsControl
 
     protected AbstractCollapse()
     {
-        SetupSelectionMode();
+        Selection = new CollapseSelectionModel(this) { SingleSelect = IsAccordion };
     }
 
     /// <summary>
-    /// Creates a panel for an item that is not an <see cref="AbstractCollapseItem" /> itself.
+    /// Creates the panel for an entry supplied as data.
     /// </summary>
-    /// <returns>
-    /// A new, empty panel. The default is a bare <see cref="AbstractCollapseItem" />; a derived class overrides
-    /// this to return its own panel type.
-    /// </returns>
-    protected virtual AbstractCollapseItem CreateCollapseItem() => new DefaultCollapseItem();
+    protected abstract AbstractCollapseItem CreateCollapseItem();
 
     /// <summary>
-    /// Creates the panel for an item that needs one by calling <see cref="CreateCollapseItem" />.
+    /// Determines initial expansion when data enters the collection. Recreating a container preserves
+    /// the selection made since the item was added.
     /// </summary>
-    /// <param name="item">
-    /// The item to display.
-    /// </param>
-    /// <param name="index">
-    /// The index of the item.
-    /// </param>
-    /// <param name="recycleKey">
-    /// The recycle key of the item, see <see cref="NeedsContainerOverride" />.
-    /// </param>
-    /// <returns>
-    /// The panel that displays the item.
-    /// </returns>
-    protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey) => CreateCollapseItem();
+    protected virtual bool IsItemInitiallySelected(object? item) => item is ICollapseItemData { IsSelected: true };
 
-    /// <summary>
-    /// Decides whether an item needs a panel. An item that is itself an <see cref="AbstractCollapseItem" /> is used
-    /// as its own container; every other item needs one.
-    /// </summary>
-    /// <param name="item">
-    /// The item to check.
-    /// </param>
-    /// <param name="index">
-    /// The index of the item.
-    /// </param>
-    /// <param name="recycleKey">
-    /// <see langword="null" /> when the item is its own container; otherwise
-    /// <see cref="ItemsControl.DefaultRecycleKey" />.
-    /// </param>
-    /// <returns>
-    /// <see langword="true" /> when the item needs a container; otherwise <see langword="false" />.
-    /// </returns>
+    /// <inheritdoc />
+    protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey) =>
+        CreateCollapseItem();
+
+    /// <inheritdoc />
     protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey) =>
         NeedsContainer<AbstractCollapseItem>(item, out recycleKey);
 
     /// <summary>
-    /// Fills a panel with the data of its item: the item becomes the content of the panel, and an
-    /// <see cref="ICollapseItemData" /> also supplies its header, its selected state and whether it shows the
-    /// expand icon.
+    /// Maps data to the title and body. An item supplied as a panel keeps its own content and bindings.
     /// </summary>
-    /// <param name="container">
-    /// The panel that displays the item.
-    /// </param>
-    /// <param name="item">
-    /// The item to display.
-    /// </param>
-    /// <param name="index">
-    /// The index of the item.
-    /// </param>
-    /// <remarks>
-    /// Only a panel that is an <see cref="AbstractCollapseItem" /> and an item that is neither
-    /// <see langword="null" /> nor a <c>Visual</c> are handled. Each value is applied with <c>SetCurrentValue</c>
-    /// and only when the panel does not have that property set.
-    /// </remarks>
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
-        if (container is not AbstractCollapseItem collapseItem)
+        if (container is not AbstractCollapseItem panel || ReferenceEquals(container, item))
         {
             return;
         }
 
-        if (item != null && item is not Visual)
+        // ItemsControl applies ItemTemplate to the header of a HeaderedContentControl. Here it renders
+        // the body, and the title comes from the data contract even when DataContext was assigned first.
+        if (!panel.IsSet(ContentControl.ContentProperty))
         {
-            if (!collapseItem.IsSet(AbstractCollapseItem.ContentProperty))
+            panel.SetCurrentValue(ContentControl.ContentProperty, item);
+        }
+        if (!panel.IsSet(HeaderedContentControl.HeaderProperty))
+        {
+            var title = item switch
             {
-                collapseItem.SetCurrentValue(AbstractCollapseItem.ContentProperty, item);
+                ICollapseItemData data => data.Header,
+                IHeadered headered => headered.Header,
+                IReadOnlyHeadered headered => headered.Header,
+                Visual => null,
+                _ => item
+            };
+            panel.SetCurrentValue(HeaderedContentControl.HeaderProperty, title);
+        }
+        if (item is ICollapseItemData dataItem)
+        {
+            if (!panel.IsSet(IsEnabledProperty))
+            {
+                panel.SetCurrentValue(IsEnabledProperty, dataItem.IsEnabled);
             }
-
-            if (item is ICollapseItemData itemData)
+            if (!panel.IsSet(AbstractCollapseItem.IsShowExpandIconProperty))
             {
-                if (!collapseItem.IsSet(AbstractCollapseItem.HeaderProperty))
-                {
-                    collapseItem.SetCurrentValue(AbstractCollapseItem.HeaderProperty, itemData.Header);
-                }
-                if (!collapseItem.IsSet(AbstractCollapseItem.IsSelectedProperty))
-                {
-                    collapseItem.SetCurrentValue(AbstractCollapseItem.IsSelectedProperty, itemData.IsSelected);
-                }
-                if (!collapseItem.IsSet(AbstractCollapseItem.IsShowExpandIconProperty))
-                {
-                    collapseItem.SetCurrentValue(AbstractCollapseItem.IsShowExpandIconProperty, itemData.IsShowExpandIcon);
-                }
+                panel.SetCurrentValue(AbstractCollapseItem.IsShowExpandIconProperty, dataItem.IsShowExpandIcon);
             }
         }
     }
 
-    /// <summary>
-    /// Calls the base member, then keeps the earliest selected panel when the control is in accordion mode: a panel
-    /// that arrives already selected does not take the selection away from an earlier selected panel, and of several
-    /// selected panels only the first one stays selected.
-    /// </summary>
-    /// <param name="container">
-    /// The panel that has been prepared.
-    /// </param>
-    /// <param name="item">
-    /// The item being displayed.
-    /// </param>
-    /// <param name="index">
-    /// The index of the item being displayed.
-    /// </param>
-    /// <remarks>
-    /// A derived class must call the base member; otherwise accordion mode is not enforced.
-    /// </remarks>
+    /// <inheritdoc />
     protected override void ContainerForItemPreparedOverride(Control container, object? item, int index)
     {
-        var containerWasSelected = container.GetValue(AbstractCollapseItem.IsSelectedProperty);
-        var previousSelectedIndex = IsAccordion ? Selection.SelectedIndex : -1;
-
-        base.ContainerForItemPreparedOverride(container, item, index);
-
-        if (IsAccordion &&
-            containerWasSelected &&
-            previousSelectedIndex >= 0 &&
-            previousSelectedIndex < index &&
-            Selection.SelectedIndex == index)
+        // Resolve competing inline declarations before the base class publishes a selection change.
+        if (IsAccordion && Selection.SelectedIndex is >= 0 and var current && current < index &&
+            container.GetValue(IsSelectedProperty))
         {
-            Selection.SelectedIndex = previousSelectedIndex;
+            container.SetCurrentValue(IsSelectedProperty, false);
         }
-
-        NormalizeAccordionSelection();
+        base.ContainerForItemPreparedOverride(container, item, index);
     }
 
-    /// <summary>
-    /// Calls the base member, then switches the control between single and multiple selection when
-    /// <see cref="IsAccordion" /> changes.
-    /// </summary>
-    /// <param name="change">
-    /// The property change.
-    /// </param>
-    /// <remarks>
-    /// A derived class must call the base member. Otherwise changing <see cref="IsAccordion" /> leaves the
-    /// selection mode unchanged.
-    /// </remarks>
+    /// <inheritdoc />
+    protected override void ClearContainerForItemOverride(Control container)
+    {
+        if (!ReferenceEquals(container, ItemFromContainer(container)))
+        {
+            base.ClearContainerForItemOverride(container);
+            container.ClearValue(IsEnabledProperty);
+            container.ClearValue(AbstractCollapseItem.IsShowExpandIconProperty);
+        }
+    }
+
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         if (change.Property == IsAccordionProperty)
         {
-            SetupSelectionMode();
+            // SingleSelect keeps SelectedIndex, which can differ from the first expanded panel in display order.
+            if (IsAccordion && Selection.Count > 1)
+            {
+                Selection.SelectedIndex = Selection.SelectedIndexes.Min();
+            }
+            SelectionMode = IsAccordion
+                ? SelectionMode.Single | SelectionMode.Toggle
+                : SelectionMode.Multiple | SelectionMode.Toggle;
         }
     }
 
-    /// <summary>
-    /// Calls the base member, then reduces a selection of several panels to the first one when the control is in
-    /// accordion mode.
-    /// </summary>
-    /// <param name="e">
-    /// The arguments of the event.
-    /// </param>
-    /// <remarks>
-    /// A derived class must call the base member; otherwise accordion mode is not enforced on attachment.
-    /// </remarks>
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    // Container preparation repeats on template changes. Only a source change can introduce new
+    // initial selections. A move preserves the expanded positions even for equal-valued entries.
+    private sealed class CollapseSelectionModel(AbstractCollapse owner) : SelectionModel<object?>, ISelectionModel
     {
-        base.OnAttachedToVisualTree(e);
-        NormalizeAccordionSelection();
-    }
-
-    private void NormalizeAccordionSelection()
-    {
-        if (!IsAccordion || Selection.SelectedIndexes.Count <= 1)
+        IEnumerable? ISelectionModel.Source
         {
-            return;
+            get => Source;
+            set
+            {
+                if (ReferenceEquals(Source, value))
+                {
+                    return;
+                }
+                Source = value;
+                SelectInitialItems(0, ItemsView?.Count ?? 0);
+            }
         }
 
-        Selection.SelectedIndex = Selection.SelectedIndexes.Min();
-    }
+        protected override void OnSourceCollectionChanged(NotifyCollectionChangedEventArgs e)
+        {
+            if (e.Action == NotifyCollectionChangedAction.Move && e.OldItems is { } moved &&
+                e.OldStartingIndex >= 0 && e.NewStartingIndex >= 0)
+            {
+                var selected = SelectedIndexes.Where(i => i >= e.OldStartingIndex &&
+                    i < e.OldStartingIndex + moved.Count).ToArray();
+                base.OnSourceCollectionChanged(e);
+                foreach (var index in selected)
+                {
+                    Select(e.NewStartingIndex + index - e.OldStartingIndex);
+                }
+                return;
+            }
 
-    private void SetupSelectionMode()
-    {
-        SelectionMode = IsAccordion
-            ? SelectionMode.Single | SelectionMode.Toggle
-            : SelectionMode.Multiple | SelectionMode.Toggle;
-    }
+            base.OnSourceCollectionChanged(e);
+            if (e.Action == NotifyCollectionChangedAction.Reset)
+            {
+                SelectInitialItems(0, ItemsView?.Count ?? 0);
+            }
+            else if (e.NewStartingIndex >= 0 && e.NewItems is { } added)
+            {
+                SelectInitialItems(e.NewStartingIndex, added.Count);
+            }
+        }
 
-    private sealed class DefaultCollapseItem : AbstractCollapseItem;
+        private void SelectInitialItems(int start, int count)
+        {
+            for (var i = start; i < start + count; ++i)
+            {
+                if (SingleSelect && SelectedIndex >= 0)
+                {
+                    return;
+                }
+                if (owner.IsItemInitiallySelected(ItemsView![i]))
+                {
+                    Select(i);
+                    if (SingleSelect)
+                    {
+                        return;
+                    }
+                }
+            }
+        }
+    }
 }

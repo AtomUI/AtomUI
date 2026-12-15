@@ -67,7 +67,7 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CollapseViewModel">
                     <atom:Collapse>
-                        <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
+                        <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}" IsSelected="True">
                             <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                         </atom:CollapseItem>
                         <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN2}">
@@ -138,7 +138,7 @@
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CollapseViewModel">
-                    <atom:Collapse IsBorderless="True">
+                    <atom:Collapse StyleVariant="Borderless">
                         <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
                             <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                         </atom:CollapseItem>
@@ -159,7 +159,7 @@
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CollapseViewModel">
-                    <atom:Collapse IsGhostStyle="True">
+                    <atom:Collapse StyleVariant="Ghost">
                         <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
                             <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                         </atom:CollapseItem>
@@ -181,7 +181,7 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CollapseViewModel">
                     <StackPanel Orientation="Vertical" Spacing="20">
-                        <atom:Collapse ItemHeaderPadding="5" ItemContentPadding="5">
+                        <atom:Collapse SizeType="Custom" ItemHeaderPadding="5" ItemContentPadding="5">
                             <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
                                 <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                             </atom:CollapseItem>
@@ -193,7 +193,7 @@
                             </atom:CollapseItem>
                         </atom:Collapse>
 
-                        <atom:Collapse ItemHeaderPadding="0" ItemContentPadding="0" IsGhostStyle="True">
+                        <atom:Collapse ItemHeaderPadding="0" ItemContentPadding="0" StyleVariant="Ghost">
                             <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
                                 <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                             </atom:CollapseItem>
@@ -321,11 +321,54 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
                 <gallery:ShowCaseItem
+                    Title="{gallery:CollapseShowCaseLangResource DataTitle}"
+                    Description="{gallery:CollapseShowCaseLangResource DataDescription}"
+                    IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:CollapseViewModel">
+                            <StackPanel Spacing="12">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <atom:Button Content="{gallery:CollapseShowCaseLangResource AddPanel}"
+                                                 Click="HandleAddPanel" />
+                                    <atom:Button Content="{gallery:CollapseShowCaseLangResource RemovePanel}"
+                                                 Click="HandleRemovePanel" />
+                                </StackPanel>
+                                <atom:Collapse ItemsSource="{Binding Panels}">
+                                    <atom:Collapse.ItemTemplate>
+                                        <DataTemplate x:DataType="atom:CollapseItemData">
+                                            <atom:TextBlock TextWrapping="Wrap"
+                                                            Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                                        </DataTemplate>
+                                    </atom:Collapse.ItemTemplate>
+                                </atom:Collapse>
+                            </StackPanel>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+                <gallery:ShowCaseItem
+                    Title="{gallery:CollapseShowCaseLangResource ExtraTitle}"
+                    Description="{gallery:CollapseShowCaseLangResource ExtraDescription}"
+                    IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:CollapseViewModel">
+                            <atom:Collapse>
+                                <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
+                                    <atom:CollapseItem.AddOnContent>
+                                        <atom:CheckBox Content="{gallery:CollapseShowCaseLangResource Favorite}" />
+                                    </atom:CollapseItem.AddOnContent>
+                                    <atom:TextBlock TextWrapping="Wrap"
+                                                    Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                                </atom:CollapseItem>
+                            </atom:Collapse>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+                <gallery:ShowCaseItem
                     Title="{gallery:CollapseShowCaseLangResource SemanticPartStyleTitle}"
                     Description="{gallery:CollapseShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="collapse-semantic-part"
                     BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
-                    Span="Full"
+                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CollapseViewModel">
@@ -342,6 +385,13 @@
                                             <Setter Property="Background" Value="{atom:SharedTokenResource ColorFillTertiary}" />
                                             <Setter Property="Padding" Value="16,12" />
                                         </atom:CollapseHeaderStyle>
+                                        <atom:CollapseIconStyle x:SetterTargetType="atom:IconButton">
+                                            <Setter Property="IconWidth" Value="16" />
+                                            <Setter Property="IconHeight" Value="16" />
+                                        </atom:CollapseIconStyle>
+                                        <atom:CollapseBodyStyle x:SetterTargetType="atom:PixelAlignedBorder">
+                                            <Setter Property="Padding" Value="20,16" />
+                                        </atom:CollapseBodyStyle>
                                         <atom:CollapseTitleStyle x:SetterTargetType="ContentPresenter">
                                             <Setter Property="Foreground" Value="{atom:SharedTokenResource ColorText}" />
                                         </atom:CollapseTitleStyle>

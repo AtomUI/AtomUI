@@ -11,7 +11,7 @@
                                           ItemContentPadding="{CompiledBinding $self.(atom:ColorPickerAttachedProperties.PresetColorGroupPadding)}"
                                           ItemHeaderPadding="0"
                                           SizeType="Small"
-                                          IsGhostStyle="True"
+                                          StyleVariant="Ghost"
                                           IsMotionEnabled="{TemplateBinding IsMotionEnabled}">
                     <atom:ColorPickerCollapse.ItemTemplate>
                         <DataTemplate x:DataType="atom:ColorPickerPalette">

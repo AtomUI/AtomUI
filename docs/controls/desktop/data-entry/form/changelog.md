@@ -3,6 +3,22 @@
 本文档记录 Form 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-15
+
+- `IsValueItem` 决定字段是否参与表单操作。无名值项的错误也会阻止提交。仅供展示的行使用 `FormActionsItem` 或显式设置 `IsValueItem="False"`。
+- 提交、校验从排队开始即可取消。校验规则或先前已完成字段的错误变化会取消过期请求。装饰器内部的原生错误参与校验。
+- 直接声明项不再因挂载重复发布值快照。隐藏标签同时隐藏标记和提示，切换宿主后按当前断点计算列宽。删除按钮和图标按需创建。
+
+以下改动需要更新调用方并重新编译。
+
+| 原用法 | 迁移方式 |
+| --- | --- |
+| `IFormValidator.WarningOnly`、`AbstractFormValidator.WarningOnly` | 改用 `IsWarningOnly`，同步自定义验证器实现和 AXAML 属性。 |
+| `FormAssertValidator.AssertResult` | 改用 `IsAssertResult`。 |
+| 重写 `AbstractForm.ShouldValidateHiddenItems` | 改为重写 `IsHiddenItemValidationEnabled`，默认仍跳过隐藏项。 |
+| `FormItem.ChildrenSpacing` | 删除该赋值。该属性原来没有布局效果。字段间距由 `FormItemSpacing` 控制。 |
+| 对 `Form.IsShowItemDeleteButton`、`Form.IsHideItemLabel`、`FormItem.IsHideItemLabel` 引用 `DirectProperty` | 改为 `StyledProperty<bool>`，普通属性赋值方式不变，支持 Style Setter。 |
+
 ## 2026-12-14
 
 - 字段按标记模式绑定必填、可选文案和自定义模板，减少默认模式下隐藏标记的分配。

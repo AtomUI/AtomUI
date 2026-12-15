@@ -12,9 +12,9 @@ public class FormStringNotEmptyValidator : AbstractFormValidator
     /// <returns>
     /// <see langword="true" /> when the value is a non-blank string, otherwise <see langword="false" />.
     /// </returns>
-    protected override async Task<bool> ValidateCoreAsync(string fieldName, object? value, CancellationToken cancellationToken)
+    protected override Task<bool> ValidateCoreAsync(string fieldName, object? value, CancellationToken cancellationToken)
     {
         var strValue = value as string;
-        return await Task.FromResult(!string.IsNullOrWhiteSpace(strValue));
+        return Task.FromResult(!string.IsNullOrWhiteSpace(strValue));
     }
 }

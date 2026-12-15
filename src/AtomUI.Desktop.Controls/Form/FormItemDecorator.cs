@@ -1,6 +1,4 @@
-using System.Reactive.Disposables;
 using AtomUI.Controls;
-using AtomUI.Data;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -26,6 +24,7 @@ public class FormItemDecorator : TemplatedControl,
                                  IMotionAwareControl,
                                  ICustomizableSizeTypeAware,
                                  IFormItemAware,
+                                 IFormItemWrapper,
                                  IFormItemFeedbackAware
 {
     #region 公共属性定义
@@ -181,7 +180,7 @@ public class FormItemDecorator : TemplatedControl,
 
     #endregion
 
-    private CompositeDisposable? _disposables;
+    private IDisposable? _contentBindings;
     private FormValidateStatus _validateStatus;
 
     private EventHandler? _formValueChanged;
@@ -211,7 +210,13 @@ public class FormItemDecorator : TemplatedControl,
         base.OnDetachedFromVisualTree(e);
     }
 
-    #region 实现 FormItem 接口
+    #region 实现 IFormItemWrapper 接口
+
+    StyledProperty<Control?> IFormItemWrapper.ValidationChildProperty => ChildProperty;
+
+    #endregion
+
+    #region 实现 IFormItemAware 接口
 
     event EventHandler? IFormItemAware.ValueChanged
     {
@@ -338,9 +343,13 @@ public class FormItemDecorator : TemplatedControl,
 
     private void HandleChildChanged(AvaloniaPropertyChangedEventArgs e)
     {
-        if (e.OldValue is IFormItemAware oldChild && _formValueChanged is not null)
+        if (e.OldValue is IFormItemAware oldChild)
         {
-            oldChild.ValueChanged -= HandleContentValueChanged;
+            if (_formValueChanged is not null)
+            {
+                oldChild.ValueChanged -= HandleContentValueChanged;
+            }
+            oldChild.NotifyValidateStatus(FormValidateStatus.Default);
         }
         ReleaseChild(e.OldValue);
         if (e.NewValue is Control child)
@@ -365,19 +374,7 @@ public class FormItemDecorator : TemplatedControl,
 
     private void AttachChild(Control child)
     {
-        _disposables = new CompositeDisposable();
-        // Child is runtime user content outside the decorator's template. ControlTheme cannot reach interface-selected
-        // child properties; the child-change lifecycle disposes the previous bindings.
-        _disposables.Add(FormSizeTypeBindingHelper.RelaySizeType(this, SizeTypeProperty, child));
-        if (child is IMotionAwareControl)
-        {
-            _disposables.Add(BindUtils.RelayBind(this, IsMotionEnabledProperty, child, IsMotionEnabledProperty));
-        }
-        if (child is IInputControlStyleVariantAware)
-        {
-            _disposables.Add(BindUtils.RelayBind(this, StyleVariantProperty, child, StyleVariantProperty));
-        }
-
+        _contentBindings = FormContentBinding.Bind(this, child);
         if (child is IFormItemFeedbackAware feedbackAware)
         {
             feedbackAware.SetFeedbackControl(FormFeedback);
@@ -386,8 +383,8 @@ public class FormItemDecorator : TemplatedControl,
 
     private void ReleaseChild(object? child)
     {
-        _disposables?.Dispose();
-        _disposables = null;
+        _contentBindings?.Dispose();
+        _contentBindings = null;
 
         if (child is IFormItemFeedbackAware feedbackAware)
         {

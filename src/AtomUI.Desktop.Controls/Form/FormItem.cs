@@ -1,6 +1,5 @@
 ﻿using AtomUI.Reflection;
 using Avalonia.VisualTree;
-using System.Reactive.Disposables;
 using AtomUI.Controls;
 using AtomUI.Data;
 using AtomUI.Icons.AntDesign;
@@ -66,19 +65,10 @@ public partial class FormItem : AbstractFormItem
         AvaloniaProperty.Register<FormItem, PathIcon?>(nameof(TooltipIcon));
 
     /// <summary>
-    /// Identifies the <see cref="ChildrenSpacing" /> property.
-    /// </summary>
-    public static readonly StyledProperty<double> ChildrenSpacingProperty =
-        AvaloniaProperty.Register<FormItem, double>(nameof(ChildrenSpacing));
-
-    /// <summary>
     /// Identifies the <see cref="IsHideItemLabel" /> property.
     /// </summary>
-    public static readonly DirectProperty<FormItem, bool> IsHideItemLabelProperty =
-        AvaloniaProperty.RegisterDirect<FormItem, bool>(
-            nameof(IsHideItemLabel),
-            o => o.IsHideItemLabel,
-            (o, v) => o.IsHideItemLabel = v);
+    public static readonly StyledProperty<bool> IsHideItemLabelProperty =
+        Form.IsHideItemLabelProperty.AddOwner<FormItem>();
 
     /// <summary>
     /// Alignment of the label in the horizontal layout; a vertical layout is styled like
@@ -146,26 +136,15 @@ public partial class FormItem : AbstractFormItem
     }
 
     /// <summary>
-    /// Spacing between the children of the item. The default is <c>0</c>. Nothing reads this property at present, so
-    /// setting it has no effect.
-    /// </summary>
-    public double ChildrenSpacing
-    {
-        get => GetValue(ChildrenSpacingProperty);
-        set => SetValue(ChildrenSpacingProperty, value);
-    }
-
-    private bool _isHideItemLabel;
-
-    /// <summary>
-    /// Places <see cref="Content" /> across the full width of the item instead of in the column next to the label.
+    /// Hides the label and places <see cref="Content" /> across the full width of the item.
+    /// Defaults to the form setting, or <see langword="false" /> without a form.
     /// While it is <see langword="true" />, <see cref="Layout" />, <see cref="LabelColInfo" /> and
     /// <see cref="WrapperColInfo" /> have no effect on the grid of the item.
     /// </summary>
     public bool IsHideItemLabel
     {
-        get => _isHideItemLabel;
-        set => SetAndRaise(IsHideItemLabelProperty, ref _isHideItemLabel, value);
+        get => GetValue(IsHideItemLabelProperty);
+        set => SetValue(IsHideItemLabelProperty, value);
     }
 
     #endregion
@@ -205,35 +184,23 @@ public partial class FormItem : AbstractFormItem
     internal static readonly StyledProperty<IDataTemplate?> CustomOptionalMarkTemplateProperty =
         Form.CustomOptionalMarkTemplateProperty.AddOwner<FormItem>();
 
-    internal static readonly DirectProperty<FormItem, bool> HasCustomRequireMarkProperty =
+    internal static readonly DirectProperty<FormItem, bool> IsCustomRequireMarkSetProperty =
         AvaloniaProperty.RegisterDirect<FormItem, bool>(
-            nameof(HasCustomRequireMark),
-            o => o.HasCustomRequireMark,
-            (o, v) => o.HasCustomRequireMark = v);
+            nameof(IsCustomRequireMarkSet),
+            o => o.IsCustomRequireMarkSet,
+            (o, v) => o.IsCustomRequireMarkSet = v);
 
-    internal static readonly DirectProperty<FormItem, bool> HasCustomOptionalMarkProperty =
+    internal static readonly DirectProperty<FormItem, bool> IsCustomOptionalMarkSetProperty =
         AvaloniaProperty.RegisterDirect<FormItem, bool>(
-            nameof(HasCustomOptionalMark),
-            o => o.HasCustomOptionalMark,
-            (o, v) => o.HasCustomOptionalMark = v);
+            nameof(IsCustomOptionalMarkSet),
+            o => o.IsCustomOptionalMarkSet,
+            (o, v) => o.IsCustomOptionalMarkSet = v);
 
-    internal static readonly DirectProperty<FormItem, double> LabelMaxWidthProperty =
-        AvaloniaProperty.RegisterDirect<FormItem, double>(
-            nameof(LabelMaxWidth),
-            o => o.LabelMaxWidth,
-            (o, v) => o.LabelMaxWidth = v);
-
-    internal static readonly DirectProperty<FormItem, double> ContentPresenterMaxWidthProperty =
-        AvaloniaProperty.RegisterDirect<FormItem, double>(
-            nameof(ContentPresenterMaxWidth),
-            o => o.ContentPresenterMaxWidth,
-            (o, v) => o.ContentPresenterMaxWidth = v);
-
-    internal static readonly DirectProperty<FormItem, bool> HasErrorOrWarningMsgProperty =
+    internal static readonly DirectProperty<FormItem, bool> IsHelpVisibleProperty =
         AvaloniaProperty.RegisterDirect<FormItem, bool>(
-            nameof(HasErrorOrWarningMsg),
-            o => o.HasErrorOrWarningMsg,
-            (o, v) => o.HasErrorOrWarningMsg = v);
+            nameof(IsHelpVisible),
+            o => o.IsHelpVisible,
+            (o, v) => o.IsHelpVisible = v);
 
     internal static readonly StyledProperty<IBrush?> ErrorMessageForegroundProperty =
         Form.ErrorMessageForegroundProperty.AddOwner<FormItem>();
@@ -244,26 +211,11 @@ public partial class FormItem : AbstractFormItem
     internal static readonly StyledProperty<IDataTemplate?> FeedbackTemplateProperty =
         Form.FeedbackTemplateProperty.AddOwner<FormItem>();
 
-    internal static readonly DirectProperty<FormItem, bool> IsShowItemDeleteButtonProperty =
-        AvaloniaProperty.RegisterDirect<FormItem, bool>(
-            nameof(IsShowItemDeleteButton),
-            o => o.IsShowItemDeleteButton,
-            (o, v) => o.IsShowItemDeleteButton = v);
+    internal static readonly StyledProperty<bool> IsShowItemDeleteButtonProperty =
+        Form.IsShowItemDeleteButtonProperty.AddOwner<FormItem>();
 
     internal static readonly StyledProperty<bool> IsEffectiveShowItemDeleteButtonProperty =
         AvaloniaProperty.Register<FormItem, bool>(nameof(IsEffectiveShowItemDeleteButton));
-
-    internal static readonly DirectProperty<FormItem, PathIcon?> ItemDeleteButtonIconProperty =
-        AvaloniaProperty.RegisterDirect<FormItem, PathIcon?>(
-            nameof(ItemDeleteButtonIcon),
-            o => o.ItemDeleteButtonIcon,
-            (o, v) => o.ItemDeleteButtonIcon = v);
-
-    internal static readonly DirectProperty<FormItem, IIconTemplate?> ItemDeleteButtonIconTemplateProperty =
-        AvaloniaProperty.RegisterDirect<FormItem, IIconTemplate?>(
-            nameof(ItemDeleteButtonIconTemplate),
-            o => o.ItemDeleteButtonIconTemplate,
-            (o, v) => o.ItemDeleteButtonIconTemplate = v);
 
     internal new Form? OwnerForm => base.OwnerForm as Form;
 
@@ -324,44 +276,28 @@ public partial class FormItem : AbstractFormItem
         set => SetValue(CustomOptionalMarkTemplateProperty, value);
     }
 
-    private bool _hasCustomRequireMark;
+    private bool _isCustomRequireMarkSet;
 
-    internal bool HasCustomRequireMark
+    internal bool IsCustomRequireMarkSet
     {
-        get => _hasCustomRequireMark;
-        set => SetAndRaise(HasCustomRequireMarkProperty, ref _hasCustomRequireMark, value);
+        get => _isCustomRequireMarkSet;
+        set => SetAndRaise(IsCustomRequireMarkSetProperty, ref _isCustomRequireMarkSet, value);
     }
 
-    private bool _hasCustomOptionalMark;
+    private bool _isCustomOptionalMarkSet;
 
-    internal bool HasCustomOptionalMark
+    internal bool IsCustomOptionalMarkSet
     {
-        get => _hasCustomOptionalMark;
-        set => SetAndRaise(HasCustomOptionalMarkProperty, ref _hasCustomOptionalMark, value);
+        get => _isCustomOptionalMarkSet;
+        set => SetAndRaise(IsCustomOptionalMarkSetProperty, ref _isCustomOptionalMarkSet, value);
     }
 
-    private double _labelMaxWidth = double.PositiveInfinity;
+    private bool _isHelpVisible;
 
-    internal double LabelMaxWidth
+    internal bool IsHelpVisible
     {
-        get => _labelMaxWidth;
-        set => SetAndRaise(LabelMaxWidthProperty, ref _labelMaxWidth, value);
-    }
-
-    private double _contentPresenterMaxWidth = double.PositiveInfinity;
-
-    internal double ContentPresenterMaxWidth
-    {
-        get => _contentPresenterMaxWidth;
-        set => SetAndRaise(ContentPresenterMaxWidthProperty, ref _contentPresenterMaxWidth, value);
-    }
-
-    private bool _hasErrorOrWarningMsg;
-
-    internal bool HasErrorOrWarningMsg
-    {
-        get => _hasErrorOrWarningMsg;
-        set => SetAndRaise(HasErrorOrWarningMsgProperty, ref _hasErrorOrWarningMsg, value);
+        get => _isHelpVisible;
+        set => SetAndRaise(IsHelpVisibleProperty, ref _isHelpVisible, value);
     }
 
     internal IBrush? ErrorMessageForeground
@@ -382,12 +318,10 @@ public partial class FormItem : AbstractFormItem
         set => SetValue(FeedbackTemplateProperty, value);
     }
 
-    private bool _isShowItemDeleteButton;
-
     internal bool IsShowItemDeleteButton
     {
-        get => _isShowItemDeleteButton;
-        set => SetAndRaise(IsShowItemDeleteButtonProperty, ref _isShowItemDeleteButton, value);
+        get => GetValue(IsShowItemDeleteButtonProperty);
+        set => SetValue(IsShowItemDeleteButtonProperty, value);
     }
 
     internal bool IsEffectiveShowItemDeleteButton
@@ -396,29 +330,11 @@ public partial class FormItem : AbstractFormItem
         set => SetValue(IsEffectiveShowItemDeleteButtonProperty, value);
     }
 
-    private PathIcon? _itemDeleteButtonIcon;
-
-    internal PathIcon? ItemDeleteButtonIcon
-    {
-        get => _itemDeleteButtonIcon;
-        set => SetAndRaise(ItemDeleteButtonIconProperty, ref _itemDeleteButtonIcon, value);
-    }
-
-    private IIconTemplate? _itemDeleteButtonIconTemplate;
-
-    internal IIconTemplate? ItemDeleteButtonIconTemplate
-    {
-        get => _itemDeleteButtonIconTemplate;
-        set => SetAndRaise(ItemDeleteButtonIconTemplateProperty, ref _itemDeleteButtonIconTemplate, value);
-    }
-
     #endregion
 
     private Grid? _bodyLayout;
 
     private Panel? _contentLayout;
-
-    private Panel? _labelLayout;
 
     private StackPanel? _extraInfoLayout;
 
@@ -426,9 +342,7 @@ public partial class FormItem : AbstractFormItem
 
     private readonly List<Avalonia.Controls.TextBlock> _messageItems = new();
 
-    private MediaBreakPoint? _breakPoint;
-
-    private CompositeDisposable? _disposables;
+    private IDisposable? _contentBindings;
 
     private FormValidateFeedback? _feedback;
 
@@ -442,11 +356,6 @@ public partial class FormItem : AbstractFormItem
     {
         AffectsMeasure<FormItem>(SizeTypeProperty);
         IconButton.ClickEvent.AddClassHandler<FormItem>((formItem, args) => formItem.HandleDeleteButtonClicked(args));
-    }
-
-    public FormItem()
-    {
-        LayoutUpdated += HandleLayoutUpdated;
     }
 
     /// <summary>
@@ -522,11 +431,11 @@ public partial class FormItem : AbstractFormItem
 
         if (change.Property == CustomRequireMarkProperty)
         {
-            HasCustomRequireMark = CustomRequireMark != null;
+            IsCustomRequireMarkSet = CustomRequireMark != null;
         }
         else if (change.Property == CustomOptionalMarkProperty)
         {
-            HasCustomOptionalMark = CustomOptionalMark != null;
+            IsCustomOptionalMarkSet = CustomOptionalMark != null;
         }
         else if (change.Property == ErrorMessageForegroundProperty ||
                  change.Property == WarningMessageForegroundProperty)
@@ -540,20 +449,9 @@ public partial class FormItem : AbstractFormItem
             ReleaseFeedback();
             RefreshFeedback();
         }
-        else if (change.Property == ItemDeleteButtonIconTemplateProperty)
-        {
-            if (ItemDeleteButtonIconTemplate == null)
-            {
-                ItemDeleteButtonIcon = null;
-            }
-            else
-            {
-                ItemDeleteButtonIcon = ItemDeleteButtonIconTemplate.Build();
-            }
-        }
         else if (change.Property == HelpProperty)
         {
-            HasErrorOrWarningMsg = ValidateErrorMessages?.Count > 0 || ValidateWarningMessages?.Count > 0 || !string.IsNullOrWhiteSpace(Help);
+            UpdateHelpVisibility();
         }
     }
 
@@ -564,7 +462,6 @@ public partial class FormItem : AbstractFormItem
         {
             _messageItems.Clear();
             _bodyLayout = null;
-            _labelLayout = null;
             _contentLayout = null;
             _extraInfoLayout = null;
             _helpText = null;
@@ -590,7 +487,6 @@ public partial class FormItem : AbstractFormItem
     {
         base.OnApplyTemplate(e);
         _bodyLayout      = e.NameScope.Find<Grid>("PART_BodyLayout");
-        _labelLayout     = e.NameScope.Find<Panel>("PART_LabelLayout");
         _contentLayout   = e.NameScope.Find<Panel>("PART_ContentLayout");
         _extraInfoLayout = e.NameScope.Find<StackPanel>("ExtraInfoLayout");
         _helpText        = e.NameScope.Find<Avalonia.Controls.TextBlock>("HelpText");
@@ -615,9 +511,9 @@ public partial class FormItem : AbstractFormItem
         if (MediaQueryHost.FindOwner(this) is { } mediaOwner)
         {
             _mediaOwner = mediaOwner;
-            _breakPoint = mediaOwner.MediaBreakPoint;
             mediaOwner.MediaBreakPointChanged += HandleMediaBreakChanged;
         }
+        ConfigureLayout();
     }
 
     /// <summary>
@@ -629,8 +525,8 @@ public partial class FormItem : AbstractFormItem
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         PseudoClasses.Set(":detached", true);
-        _disposables?.Dispose();
-        _disposables = null;
+        _contentBindings?.Dispose();
+        _contentBindings = null;
         ReleaseFeedback();
         base.OnDetachedFromVisualTree(e);
         if (_mediaOwner != null)
@@ -650,7 +546,7 @@ public partial class FormItem : AbstractFormItem
     /// </remarks>
     protected override void OnValidationMessagesChanged()
     {
-        HasErrorOrWarningMsg = ValidateErrorMessages?.Count > 0 || ValidateWarningMessages?.Count > 0 || !string.IsNullOrWhiteSpace(Help);
+        UpdateHelpVisibility();
         BuildMessageItems();
     }
 
@@ -693,22 +589,13 @@ public partial class FormItem : AbstractFormItem
 
     private void BindContentAppearance()
     {
-        _disposables?.Dispose();
-        _disposables = null;
+        _contentBindings?.Dispose();
+        _contentBindings = null;
         if (Content is not { } content || !this.IsAttachedToVisualTree())
         {
             return;
         }
-        // The user supplies this input outside the template. Its supported interfaces select the relay targets.
-        _disposables = new CompositeDisposable { FormSizeTypeBindingHelper.RelaySizeType(this, SizeTypeProperty, content) };
-        if (content is IMotionAwareControl)
-        {
-            _disposables.Add(BindUtils.RelayBind(this, IsMotionEnabledProperty, content, IsMotionEnabledProperty));
-        }
-        if (content is IInputControlStyleVariantAware)
-        {
-            _disposables.Add(BindUtils.RelayBind(this, StyleVariantProperty, content, StyleVariantProperty));
-        }
+        _contentBindings = FormContentBinding.Bind(this, content);
     }
 
     private void RefreshFeedback()
@@ -729,43 +616,11 @@ public partial class FormItem : AbstractFormItem
         target.SetFeedbackControl(_feedback);
     }
 
-    private void HandleLayoutUpdated(object? sender, EventArgs e)
-    {
-        if (_contentLayout != null)
-        {
-            if (FormLayout != FormLayout.Inline)
-            {
-                ContentPresenterMaxWidth = _contentLayout.Bounds.Width;
-            }
-            else
-            {
-                ContentPresenterMaxWidth = double.PositiveInfinity;
-            }
-
-        }
-
-        if (_labelLayout != null)
-        {
-            if (Layout == FormItemLayout.Horizontal)
-            {
-                LabelMaxWidth = _labelLayout.Bounds.Width;
-            }
-            else
-            {
-                LabelMaxWidth = double.PositiveInfinity;
-            }
-        }
-    }
-
     private void HandleMediaBreakChanged(object? sender, MediaBreakPointChangedEventArgs args)
     {
-        _breakPoint = args.MediaBreakPoint;
-        if (_breakPoint != null)
+        if (!IsHideItemLabel && Layout == FormItemLayout.Horizontal)
         {
-            if (Layout == FormItemLayout.Horizontal)
-            {
-                ConfigureLayout();
-            }
+            ConfigureLayout();
         }
     }
 
@@ -776,46 +631,49 @@ public partial class FormItem : AbstractFormItem
 
     private void ConfigureLayout()
     {
-        if (_bodyLayout == null || _labelLayout == null || _contentLayout == null)
+        if (_bodyLayout == null || _contentLayout == null)
         {
             return;
         }
 
-        _bodyLayout.RowDefinitions.Clear();
-        _bodyLayout.ColumnDefinitions.Clear();
-        if (!IsHideItemLabel)
+        var columns = _bodyLayout.ColumnDefinitions;
+        var rows = _bodyLayout.RowDefinitions;
+        if (!IsHideItemLabel && Layout == FormItemLayout.Horizontal)
         {
-            if (Layout == FormItemLayout.Horizontal)
+            var breakpoint = _mediaOwner?.MediaBreakPoint ?? MediaBreakPoint.Large;
+            var label = LabelColInfo is { } labelInfo ? GetGridLengthForMediaBreak(breakpoint, labelInfo) : GridLength.Star;
+            var content = WrapperColInfo is { } wrapperInfo ? GetGridLengthForMediaBreak(breakpoint, wrapperInfo) : new GridLength(3, GridUnitType.Star);
+            if (columns.Count == 2 && rows.Count == 1)
             {
-                _bodyLayout.ColumnDefinitions.Add(new ColumnDefinition(GetGridLengthForMediaBreak(_breakPoint ?? MediaBreakPoint.Large,
-                    LabelColInfo ?? new MediaBreakGridLength(new GridLength(1, GridUnitType.Star)))));
-                _bodyLayout.ColumnDefinitions.Add(new ColumnDefinition(GetGridLengthForMediaBreak(_breakPoint ?? MediaBreakPoint.Large,
-                    WrapperColInfo ?? new MediaBreakGridLength(new GridLength(3, GridUnitType.Star)))));
-                _bodyLayout.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-                Grid.SetRow(_labelLayout, 0);
-                Grid.SetRow(_contentLayout, 0);
-                Grid.SetColumn(_labelLayout, 0);
-                Grid.SetColumn(_contentLayout, 1);
+                columns[0].Width = label;
+                columns[1].Width = content;
+                return;
             }
-            else if (Layout == FormItemLayout.Vertical)
-            {
-                _bodyLayout.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
-                _bodyLayout.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-                _bodyLayout.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-                Grid.SetRow(_labelLayout, 0);
-                Grid.SetRow(_contentLayout, 1);
-                Grid.SetColumn(_labelLayout, 0);
-                Grid.SetColumn(_contentLayout, 0);
-            }
-        }
-        else
-        {
-            _bodyLayout.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
-            _bodyLayout.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            columns.Clear();
+            rows.Clear();
+            columns.Add(new ColumnDefinition(label));
+            columns.Add(new ColumnDefinition(content));
+            rows.Add(new RowDefinition(GridLength.Auto));
             Grid.SetRow(_contentLayout, 0);
-            Grid.SetColumn(_contentLayout, 0);
+            Grid.SetColumn(_contentLayout, 1);
+            return;
         }
 
+        var contentRow = IsHideItemLabel ? 0 : 1;
+        if (columns.Count == 1 && rows.Count == contentRow + 1)
+        {
+            return;
+        }
+        columns.Clear();
+        rows.Clear();
+        columns.Add(new ColumnDefinition(GridLength.Star));
+        rows.Add(new RowDefinition(GridLength.Auto));
+        if (contentRow == 1)
+        {
+            rows.Add(new RowDefinition(GridLength.Auto));
+        }
+        Grid.SetRow(_contentLayout, contentRow);
+        Grid.SetColumn(_contentLayout, 0);
     }
 
     private static GridLength GetGridLengthForMediaBreak(MediaBreakPoint breakPoint, MediaBreakGridLength info) => breakPoint switch
@@ -828,6 +686,11 @@ public partial class FormItem : AbstractFormItem
         MediaBreakPoint.ExtraExtraLarge or MediaBreakPoint.ExtraExtraExtraLarge => info.ExtraExtraLarge,
         _ => GridLength.Auto
     };
+
+    private void UpdateHelpVisibility()
+    {
+        IsHelpVisible = ValidateErrorMessages?.Count > 0 || ValidateWarningMessages?.Count > 0 || !string.IsNullOrWhiteSpace(Help);
+    }
 
     private void BuildMessageItems()
     {

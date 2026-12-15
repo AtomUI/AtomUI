@@ -36,7 +36,7 @@ public interface IFormValidator
     /// <see cref="FormValidateResult.Error" />. A warning does not make the item invalid for the form.
     /// The form item takes the outcome from <see cref="ValidateAsync" /> and does not read this property itself.
     /// </summary>
-    bool WarningOnly { get; }
+    bool IsWarningOnly { get; }
     /// <summary>
     /// Checks a value and reports the outcome. A form item calls it each time the item is validated.
     /// </summary>

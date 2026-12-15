@@ -77,7 +77,7 @@ SharedToken
 运行状态与 Token 分离：
 
 ```text
-ValidateStatus / Help / ErrorMessageInlines
+ValidateStatus / Help / ValidateErrorMessages / ValidateWarningMessages
   → select visual state and message visibility
   → use SharedToken status colors or FormToken spacing
   → do not create per-state FormToken values

@@ -1,8 +1,10 @@
+using System.Collections.Specialized;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using AtomUI.Desktop.Controls;
 using AtomUI.Input;
 using Avalonia;
+using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
@@ -354,7 +356,8 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
 
     /// <summary>
     /// Gets or sets the validators that the item runs on the value of <see cref="Content" />.
-    /// When it is <see langword="null" /> or empty, the default, a validation reports success.
+    /// Replacing the list or changing an observable list cancels pending validation and clears its result.
+    /// An empty list, the default, contributes no errors. Native and external errors still apply.
     /// </summary>
     public IList<IFormValidator>? Validators
     {
@@ -442,10 +445,9 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
     }
 
     /// <summary>
-    /// Gets or sets whether the item is a field that the owner form takes into account.
-    /// The owner form judges its validity by such items only, and the theme shows required marks only on them.
-    /// The item updates this value from <see cref="IsField" /> whenever <see cref="Content" />,
-    /// <see cref="FieldName" /> or <see cref="LabelText" /> changes.
+    /// Gets or sets whether the item participates in form values, validation, reset and deletion.
+    /// A value item without a field name can be validated but has no entry in the value snapshot.
+    /// The default is <see langword="true" />. Changing the content or name preserves the setting.
     /// </summary>
     public bool IsValueItem
     {
@@ -516,6 +518,8 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
 
     private string[]? _validationErrors;
 
+    private IDisposable? _validatorSubscription;
+
     private IDisposable? _validationDebounce;
 
     private CancellationTokenSource? _validationRun;
@@ -533,7 +537,7 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
     /// <see langword="null" /> nor blank.
     /// </summary>
     /// <remarks>
-    /// The result is copied into <see cref="IsValueItem" /> when the content or field name changes.
+    /// The form uses the field name as a key only for a value item that satisfies this condition.
     /// An override should call the base getter to keep requiring a field name.
     /// </remarks>
     protected virtual bool IsField => !string.IsNullOrWhiteSpace(FieldName);
@@ -585,6 +589,9 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
         {
             StopObservingContent(oldControl);
             FormDataValidationErrors.ClearFormErrors(oldControl);
+            (oldControl as IFormItemAware)?.NotifyValidateStatus(FormValidateStatus.Default);
+            ClearValidationResult();
+            SetAndRaise(IsTouchedProperty, ref _isTouched, false);
             if (oldControl is IFormItemFeedbackAware feedbackAware)
             {
                 feedbackAware.SetFeedbackControl(null);
@@ -608,9 +615,8 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
             SetStoredErrors(content);
         }
 
-        SetCurrentValue(IsValueItemProperty, IsField);
         RefreshEffectiveState();
-        OwnerForm?.OnFieldIdentityChanged(this);
+        UpdateFieldIdentity();
     }
 
     /// <summary>
@@ -618,8 +624,8 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
     /// </summary>
     /// <remarks>
     /// An override must call the base member. Besides what the base class does, it hands a change of
-    /// <see cref="Content" /> to <see cref="NotifyContentAdded" />, and updates <see cref="IsValueItem" /> and
-    /// informs the owner form when <see cref="FieldName" /> or <see cref="LabelText" /> changes.
+    /// <see cref="Content" /> to <see cref="NotifyContentAdded" /> and invalidates obsolete validation
+    /// when the field identity or its rules change.
     /// </remarks>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -628,13 +634,27 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
         {
             NotifyContentAdded(change);
         }
-        else if (change.Property == FieldNameProperty)
+        else if (change.Property == FieldNameProperty || change.Property == IsValueItemProperty)
         {
             CancelValidation();
-            SetCurrentValue(IsValueItemProperty, IsField);
-            OwnerForm?.OnFieldIdentityChanged(this);
+            ClearValidationResult();
+            SetAndRaise(IsTouchedProperty, ref _isTouched, false);
+            _externalErrors = null;
+            UpdateFieldIdentity();
+            RefreshStoredErrors();
         }
-        else if (change.Property == IsValueItemProperty || change.Property == IsVisibleProperty)
+        else if (change.Property == ValidatorsProperty)
+        {
+            // A shared rule collection can outlive the field, including fields validated before attachment.
+            _validatorSubscription?.Dispose();
+            _validatorSubscription = (Validators as INotifyCollectionChanged)?.WeakSubscribe(_ => InvalidateRules());
+            InvalidateRules();
+        }
+        else if (change.Property == ValidateStrategyProperty)
+        {
+            InvalidateRules();
+        }
+        else if (change.Property == IsVisibleProperty)
         {
             OwnerForm?.InvalidateFieldValidation(this);
             OwnerForm?.OnFieldsChanged();
@@ -653,9 +673,19 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
         base.OnAttachedToVisualTree(e);
         if (Content is { } content)
         {
-            ObserveContent(content);
-            SetStoredErrors(content);
-            RefreshEffectiveState();
+            if (!_observesContent)
+            {
+                ObserveContent(content);
+                // Direct fields stay registered while detached. The editor may have changed
+                // without sending a notification while the form was off the visual tree.
+                if (OwnerForm is { } owner && ValueKey is { } key &&
+                    owner.Values?.TryGetValue(key, out var published) == true && !Equals(published, _lastValue))
+                {
+                    ClearValidationResult();
+                    owner.PublishValues();
+                }
+            }
+            RefreshStoredErrors();
         }
     }
 
@@ -688,7 +718,7 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
     protected override void OnLostFocus(FocusChangedEventArgs e)
     {
         base.OnLostFocus(e);
-        if (OwnerForm is { IsWritingValues: false } && _writeDepth == 0 &&
+        if (IsValueItem && OwnerForm is { IsWritingValues: false } && _writeDepth == 0 &&
             ValidateTrigger == FormValidateTrigger.OnBlur &&
             !IsKeyboardFocusWithin &&
             !LogicalFocusWithin.IsElementWithinScope(this, e.NewFocusedElement))
@@ -766,17 +796,11 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
 
     internal AbstractForm? OwnerForm { get; private set; }
 
-    internal bool CanValidate => Content is IFormItemAware || Validators is { Count: > 0 };
+    // The registration key is shared by value snapshots, writes and external errors.
+    internal string? ValueKey { get; private set; }
 
-    /// <summary>
-    /// Determines whether <c>AbstractForm</c> skips this item when it validates its items; <c>FormItem</c> in
-    /// AtomUI.Desktop.Controls overrides it.
-    /// </summary>
-    /// <remarks>
-    /// The form skips the item when this returns <see langword="true" /> and the form does not validate hidden
-    /// items. The base implementation returns <see langword="true" /> while the item is not visible.
-    /// </remarks>
-    internal virtual bool IsSkipValidate() => !IsVisible;
+    internal bool IsValidationParticipant(bool includeHidden) =>
+        IsValueItem && (includeHidden || IsVisible) && (Content is IFormItemAware || Validators is { Count: > 0 });
 
     internal void SetOwner(AbstractForm? owner)
     {
@@ -790,6 +814,7 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
         }
         var oldOwner = OwnerForm;
         OwnerForm = owner;
+        ValueKey = owner is not null && IsValueItem && IsField ? FieldName : null;
         if (Content is { } content)
         {
             if (owner is null)
@@ -800,6 +825,10 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
             {
                 ObserveContent(content);
             }
+        }
+        if (oldOwner is not null)
+        {
+            SetExternalErrors(null);
         }
         _ownerBindings?.Dispose();
         _ownerBindings = null;
@@ -827,7 +856,8 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
     internal void NotifyOwnerFieldChanged(AbstractFormItem item, bool userChange)
     {
         NotifyFormItemChanged(item);
-        if (userChange && _hasValidated && item.FieldName is { } field && Dependencies?.Contains(field) == true)
+        if (userChange && _hasValidated && Dependencies is { Count: > 0 } dependencies &&
+            IsValueItem && item.FieldName is { } field && dependencies.Contains(field))
         {
             ScheduleValidation(TimeSpan.Zero);
         }
@@ -840,16 +870,10 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
         {
             WriteContentValue(content, hasInitial ? initial : InitialValue, clear: !hasInitial && !IsSet(InitialValueProperty));
         }
-        _hasValidated = false;
+        ClearValidationResult();
         SetAndRaise(IsTouchedProperty, ref _isTouched, false);
-        _externalErrors = _validationErrors = null;
-        if (Content is { } target)
-        {
-            SetStoredErrors(target);
-        }
-        ValidateWarningMessages = null;
-        _settledStatus = FormValidateStatus.Default;
-        RefreshEffectiveState();
+        _externalErrors = null;
+        RefreshStoredErrors();
     }
 
     internal void SetExternalErrors(string[]? messages)
@@ -858,12 +882,11 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
         {
             return;
         }
+        // A sibling may still be validating after this field contributed its result.
+        // A changed error set invalidates that snapshot for both submit and silent reports.
+        OwnerForm?.InvalidateFieldValidation(this);
         _externalErrors = messages;
-        if (Content is { } target)
-        {
-            SetStoredErrors(target);
-        }
-        RefreshEffectiveState();
+        RefreshStoredErrors();
     }
 
     internal Task<FormFieldValidateResult> ValidateFieldAsync(bool isSilent, CancellationToken cancellationToken)
@@ -886,6 +909,44 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
 
     #endregion
 
+    private void UpdateFieldIdentity()
+    {
+        if (OwnerForm is { } owner)
+        {
+            ValueKey = IsValueItem && IsField ? FieldName : null;
+            owner.OnFieldIdentityChanged(this);
+        }
+    }
+
+    private void ClearValidationResult()
+    {
+        _hasValidated = false;
+        _validationErrors = null;
+        ValidateWarningMessages = null;
+        _settledStatus = FormValidateStatus.Default;
+    }
+
+    private void InvalidateRules()
+    {
+        OwnerForm?.InvalidateFieldValidation(this);
+        CancelValidation();
+        if (_hasValidated)
+        {
+            ClearValidationResult();
+            RefreshStoredErrors();
+        }
+        OwnerForm?.OnFieldsChanged();
+    }
+
+    private void RefreshStoredErrors()
+    {
+        if (Content is { } target)
+        {
+            SetStoredErrors(target);
+        }
+        RefreshEffectiveState();
+    }
+
     private void WriteContentValue(IFormItemAware content, object? value, bool clear)
     {
         var before = content.GetFormValue();
@@ -905,7 +966,8 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
         {
             --_writeDepth;
             var current = content.GetFormValue();
-            if (_observesContent && ReferenceEquals(content, Content) && !Equals(before, current) && !Equals(_lastValue, current))
+            if (_observesContent && ReferenceEquals(content, Content) && !Equals(before, current) &&
+                !Equals(_lastValue, current) && IsValueItem)
             {
                 // Text input updates its value immediately but raises TextChanged on the dispatcher.
                 // Publish the write now and deliver the later notification without validating it as an edit.
@@ -925,7 +987,7 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
         }
         _observesContent = true;
         _lastValue = GetItemValue();
-        content.PropertyChanged += HandleContentPropertyChanged;
+        ObserveValidationErrors(content);
         if (content is IFormItemAware aware)
         {
             aware.ValueChanged += HandleContentValueChanged;
@@ -937,28 +999,58 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
         _observesContent = false;
         _lastValue = null;
         _awaitingWriteNotification = false;
-        content.PropertyChanged -= HandleContentPropertyChanged;
+        StopObservingValidationErrors(content);
         if (content is IFormItemAware aware)
         {
             aware.ValueChanged -= HandleContentValueChanged;
         }
     }
 
+    private void ObserveValidationErrors(Control? target)
+    {
+        while (target is not null)
+        {
+            target.PropertyChanged += HandleContentPropertyChanged;
+            target = FormDataValidationErrors.GetChild(target);
+        }
+    }
+
+    private void StopObservingValidationErrors(Control? target)
+    {
+        while (target is not null)
+        {
+            target.PropertyChanged -= HandleContentPropertyChanged;
+            target = FormDataValidationErrors.GetChild(target);
+        }
+    }
+
     private void HandleContentPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs args)
     {
-        if (args.Property != DataValidationErrors.ErrorsProperty || _isUpdatingErrors || _hasPendingErrorRefresh)
+        if (sender is IFormItemWrapper wrapper && args.Property == wrapper.ValidationChildProperty)
+        {
+            OwnerForm?.InvalidateFieldValidation(this);
+            StopObservingValidationErrors(args.OldValue as Control);
+            ObserveValidationErrors(args.NewValue as Control);
+            RefreshEffectiveState();
+            return;
+        }
+        if (args.Property != DataValidationErrors.ErrorsProperty || _isUpdatingErrors)
         {
             return;
         }
 
+        OwnerForm?.InvalidateFieldValidation(this);
+        if (_hasPendingErrorRefresh)
+        {
+            return;
+        }
         _hasPendingErrorRefresh = true;
         Dispatcher.Post(() =>
         {
             _hasPendingErrorRefresh = false;
-            if (_observesContent && Content is { } target)
+            if (_observesContent)
             {
-                SetStoredErrors(target);
-                RefreshEffectiveState();
+                RefreshStoredErrors();
             }
         });
     }
@@ -968,7 +1060,7 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
         var value = GetItemValue();
         var changed = !Equals(_lastValue, value);
         _lastValue = value;
-        if (OwnerForm is not { } owner)
+        if (!IsValueItem || OwnerForm is not { } owner)
         {
             return;
         }
@@ -1112,11 +1204,7 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
             ValidateWarningMessages = warningList.Length > 0 ? warningList : null;
             _settledStatus = status;
             SetAndRaise(IsValidatingProperty, ref _isValidating, false);
-            if (Content is { } target)
-            {
-                SetStoredErrors(target);
-            }
-            RefreshEffectiveState();
+            RefreshStoredErrors();
             token.ThrowIfCancellationRequested();
             RaiseEvent(new FormItemValidateChangedEventArgs(ValidateStatus) { RoutedEvent = ValidateChangedEvent, Source = this });
             token.ThrowIfCancellationRequested();

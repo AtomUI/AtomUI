@@ -50,9 +50,11 @@ Form 的公共契约由 Form、FormItem、FormItemDecorator、FormValidateFeedba
 | `ValidateTrigger` | 表单默认验证触发时机，默认 `OnChanged`，即字段值变化时触发验证。 |
 | `IsValidateFeedbackEnabled` | 是否创建并传递验证反馈控件。 |
 | `InitialValues` | 字段登记后按名称写入初始值，重置时重新读取。 |
-| `IsFormValid` | 按具名可校验值字段汇总，字段可以没有标签。 |
+| `IsFormValid` | 汇总参与校验的值项，含无名项。仅有警告时仍可提交。 |
+| `IsHideItemLabel` | 隐藏标签及其标记，内容使用整行。单项设置优先。 |
+| `IsShowItemDeleteButton` / `MinItemCount` | 开启时预留操作列。值项数超过下限才显示删除按钮。 |
 | `Validate()` / `ValidateAsync()` | 手动验证当前可验证表单项。 |
-| `Submit()` | 验证成功后收集 `FormValues` 并触发提交。 |
+| `Submit()` | 先捕获字段值，验证成功后提交该快照。 |
 | `Reset()` | 取消未完成校验、恢复初始值并发布最终快照。 |
 | `SetFormValues()` | 按 `FieldName` 批量写入，先发布完整值快照，再派发字段通知。 |
 | `DeleteFormItem()` | 删除指定表单项。 |
@@ -64,10 +66,15 @@ Form 的公共契约由 Form、FormItem、FormItemDecorator、FormValidateFeedba
 | `AboutToValidate` | 表单验证开始前触发。 |
 | `Validated` | 验证结果需要对外通知时触发；独立验证失败时携带消息，提交成功时携带 values。 |
 | `Submitted` | 提交成功后触发，携带收集到的 `FormValues`。 |
-| `ItemValueChanged` | 任一表单项值变化后触发，并通知其他表单项。 |
+| `ItemValueChanged` | 值项通知变更后触发，再按当前顺序通知其他表单项。 |
+| `SubmitFailed` | 提交校验失败时携带报告，在定位首个错误之前触发。 |
 | `ResetCompleted` | 重置流程完成后触发。 |
 
-普通校验与静默校验独立运行。提交只使用本次校验的值快照；参与字段改值、改名、更换内容、移出或表单卸载都会取消旧提交。回调中取消同样生效。`FormItemDecorator.Child` 可以清空；替换导致字段值变化时，Form 同步一次。
+普通校验和静默校验各自独立。调用 `Submit()` 或 `Validate()` 时立即登记请求，在调度器上执行校验。
+排队期间重置、取消、卸载或发起新的普通请求会终止旧请求。校验开始后，参与字段改值、改名、更换内容、修改规则、更改外部错误或移出都会使本次提交失效。
+提交事件使用本次校验的值快照，回调中取消同样生效。
+
+`FormItemDecorator.Child` 可以清空；替换导致字段值变化时，Form 同步一次。
 
 ### 3.2 FormItem 契约
 
@@ -75,7 +82,9 @@ Form 的公共契约由 Form、FormItem、FormItemDecorator、FormValidateFeedba
 
 稳定契约：
 
-- `FieldName` 是表单值读写和验证消息聚合的字段键。
+- `IsValueItem` 控制表单读写、重置、校验和删除按钮的显示。普通项默认开启，`FormActionsItem` 默认关闭。设置名称或替换内容会保留显式配置。
+- `FieldName` 是表单值读写和外部错误的键。无名值项可参与校验，值快照只收录名称非空且非纯空白的值项。
+- 规则返回警告时，`ValidateStatus` 为 `Warning`。内置验证器可设 `IsWarningOnly=True` 将失败转为警告。
 - `Content` 必须实现 `IFormItemAware`，除非该表单项显式关闭内容类型验证。
 - `Validators` 按 `ValidateStrategy` 执行；error 结果写入内容控件的 `DataValidationErrors`，并同步投射到 `ValidateStatus`、`ValidateResult`、错误消息和 feedback。
 - `Warning`、`Validating` 和 `Success` 是 Form 扩展状态，写入内容控件的 `FormStatus`；它们不写成 `DataValidationErrors` error。
@@ -104,7 +113,8 @@ Form 的公共契约由 Form、FormItem、FormItemDecorator、FormValidateFeedba
 | `IInputControlStyleVariantAware` | 接收 Form 的 `StyleVariant`。 |
 | `IMotionAwareControl` | 接收 Form 的 `IsMotionEnabled`。 |
 
-`FormItemDecorator` 用于把一个或多个输入控件组合成单个表单项内容。它自身实现 Form 接入接口，并把 value、`FormStatus`、feedback、size、motion 和 style variant 转发给子控件；涉及 error 时必须保持 Form-owned `DataValidationErrors` 与子控件 `NativeValidationStatus` 目标一致。
+`FormItemDecorator` 包装一个 `Child`，用 `Extra` 展示旁侧内容。它转发字段值、校验状态、反馈、尺寸、动效和外观。
+装饰器和内部输入的原生错误均参与普通及静默校验。Form 只向最外层内容写入自己管理的错误。
 
 ### 3.4 按钮契约
 
@@ -130,7 +140,7 @@ Form config
 
 - `OnChanged` 是 Form 的默认触发时机；内容控件触发 `IFormItemAware.ValueChanged` 后按 `ValidateDebounce` 延迟验证，使提交后或编辑中的错误能够随输入及时更新。
 - `OnSubmit` 仅在手动验证或提交时验证，适合显式要求只在提交入口展示错误的表单。
-- `OnBlur` 在 FormItem 失去焦点时按 `ValidateDebounce` 延迟验证。
+- `OnBlur` 在焦点离开字段及其关联弹层时立即验证。`ValidateDebounce` 只用于 `OnChanged`。
 - 手动 `Validate()`、`ValidateAsync()` 和 `Submit()` 直接进入验证流程，不依赖输入变化触发。
 
 验证策略模型：
@@ -201,7 +211,7 @@ Form 属于 Data Entry 容器控件，和 LineEdit、SearchEdit、Select、TreeS
 - `Form`：表单配置、表单项容器、验证和提交编排。
 - `FormItem`：字段级布局、验证和内容接入。
 - `FormActionsItem`：操作区表单项，默认不参与验证和值模型。
-- `FormItemDecorator`：组合多个输入控件并转发表单能力。
+- `FormItemDecorator`：包装输入控件，转发表单能力并承载旁侧内容。
 - `FormValidateFeedback`：状态反馈内容承载。
 - `SubmitButton` / `ResetButton`：通过路由事件进入 Form 行为。
 - `FormValidatorProvider` 和内置 validators：XAML 中组织验证器集合。
@@ -241,6 +251,7 @@ Form 属于 Data Entry 容器控件，和 LineEdit、SearchEdit、Select、TreeS
 `RequiredMark` 定义表单项必填或可选标记显示策略：
 
 - `Default`：必填 value item 显示默认星号。
+- `RequiredText` 显示本地化的必填文字。
 - `Hidden`：不显示必填或可选标记。
 - `Optional`：非必填 value item 显示可选文案。
 - `Customize`：使用 `CustomRequireMark` 或 `CustomOptionalMark` 及其模板。

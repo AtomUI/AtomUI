@@ -1,5 +1,3 @@
-using System.Diagnostics;
-
 namespace AtomUI.Controls;
 
 /// <summary>
@@ -30,19 +28,11 @@ public class FormStringLengthValidator : AbstractFormValidator
     /// <returns>
     /// <see langword="true" /> when the value passes, otherwise <see langword="false" />.
     /// </returns>
-    protected override async Task<bool> ValidateCoreAsync(string fieldName, object? value, CancellationToken cancellationToken)
+    protected override Task<bool> ValidateCoreAsync(string fieldName, object? value, CancellationToken cancellationToken)
     {
-        var strValue = value as string;
-        var isValid = true;
-        if (string.IsNullOrWhiteSpace(strValue))
-        {
-            isValid = MinimumLength == 0;
-        }
-        else
-        {
-            Debug.Assert(strValue != null);
-            isValid = strValue.Length >= MinimumLength && strValue.Length <= MaximumLength;
-        }
-        return await Task.FromResult(isValid);
+        var text = value as string;
+        return Task.FromResult(string.IsNullOrWhiteSpace(text)
+            ? MinimumLength == 0
+            : text.Length >= MinimumLength && text.Length <= MaximumLength);
     }
 }

@@ -18,7 +18,7 @@ public abstract class AbstractFormValidator : IFormValidator
     /// Whether a failed check is reported as <see cref="FormValidateResult.Warning" /> instead of
     /// <see cref="FormValidateResult.Error" />. A warning does not make the item invalid for the form.
     /// </summary>
-    public bool WarningOnly { get; set; }
+    public bool IsWarningOnly { get; set; }
     
     /// <summary>
     /// Runs <see cref="ValidateCoreAsync" /> and reports its verdict as the outcome of this validator.
@@ -34,13 +34,13 @@ public abstract class AbstractFormValidator : IFormValidator
     /// </param>
     /// <returns>
     /// <see cref="FormValidateResult.Success" /> when the rule returns <see langword="true" />. Otherwise
-    /// <see cref="FormValidateResult.Warning" /> when <see cref="WarningOnly" /> is <see langword="true" />, and
+    /// <see cref="FormValidateResult.Warning" /> when <see cref="IsWarningOnly" /> is <see langword="true" />, and
     /// <see cref="FormValidateResult.Error" /> when it is not.
     /// </returns>
     public async Task<FormValidateResult> ValidateAsync(string fieldName, object? value, CancellationToken cancellationToken)
     {
         var isValid = await ValidateCoreAsync(fieldName, value, cancellationToken);
-        return isValid ? FormValidateResult.Success : WarningOnly ? FormValidateResult.Warning : FormValidateResult.Error;
+        return isValid ? FormValidateResult.Success : IsWarningOnly ? FormValidateResult.Warning : FormValidateResult.Error;
     }
 
     /// <summary>

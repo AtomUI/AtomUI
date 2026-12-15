@@ -66,9 +66,8 @@ mark）拥有各自的 token 驱动样式，不属于 `label` Part。它适合�
 `Opacity` 和 `Margin`；默认主题的 `LabelColor`、`LabelFontSize` 和 `LabelAlign` selector 可以被同优先级的用户
 Semantic Style 覆盖。
 
-布局边界：水平布局下 `PART_Label` 的 `MaxWidth` 通过 `TemplateBinding` 投影自 `LabelMaxWidth`（由
-`LayoutUpdated` 测量标签列宽后写入）。用户 Setter 覆盖 `Width` / `MaxWidth` 会中断该测量闭环，导致换行与
-裁剪行为退化；这两个属性槽不推荐定制，标签列宽度应通过 `LabelColInfo` API 控制。
+水平布局下，标签在 `LabelColInfo` 分配的列宽内测量，换行由 `LabelWrapping` 决定。
+开启 `IsHideItemLabel` 后，标签、冒号、必填标记和提示图标一起隐藏。
 
 ### 1.3 `content`
 
@@ -86,7 +85,7 @@ Semantic Style 覆盖。
 | RuntimeCreated | `false` |
 | AtomUI 节点 | `ContentPresenter#ContentPresenter`（`ContentFrame` 内主内容 presenter） |
 | 职责 | 承载 `Content` 输入控件的最终呈现位置。 |
-| 相关 API | `Content`、`IsValidateContentType`、`ChildrenSpacing` |
+| 相关 API | `Content`、`IsValidateContentType` |
 | 相关 Token | `FormItemSpacing`、SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -95,9 +94,7 @@ Semantic Style 覆盖。
 `Content` 创建的输入控件子树（LineEdit、Select 等自身的模板与 Semantic Part）不属于本 Part，继续由各自
 owner 契约拥有。
 
-布局边界：presenter 的 `MaxWidth` 投影自 `ContentPresenterMaxWidth`（`LayoutUpdated` 测量内容列宽后写入，
-`FormLayout=Inline` 时为正无穷）。用户 Setter 覆盖 `Width` / `MaxWidth` 会中断测量闭环；内容列宽度应通过
-`WrapperColInfo` API 控制。`ContentFrame` 的最小高度与标签列对齐，属于布局算法内部节点。
+内容列宽度由 `WrapperColInfo` 控制。隐藏标签后，输入占用整行。显式设置呈现器的宽度时应检查窄窗口下的裁剪。
 
 ### 1.4 `extra`
 
@@ -146,7 +143,7 @@ owner 契约拥有。
 | 稳定性 | stable since 6.2.0 |
 
 `help` 对齐上游 `classNames.help`（ErrorList 根节点）语义，覆盖同一段视觉职责：验证错误消息、警告
-消息和 `Help` 帮助文案共同居住在该区域，逐条内容以 `helpItem` 节点呈现（§1.6）。`HasErrorOrWarningMsg=False`
+消息和 `Help` 帮助文案共同居住在该区域，逐条内容以 `helpItem` 节点呈现（§1.6）。`IsHelpVisible=False`
 时默认主题把该区域折叠为 `MaxHeight=0` 并由 `PART_ContentLayout` 的 `FormItemSpacing` 收紧间距；容器节点与
 marker 始终存在，数量语义为 `Single`。
 
@@ -246,7 +243,7 @@ selector 拥有；Semantic Style 服从 Avalonia 原生优先级，可以按需�
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 默认水平 / 垂直布局 | 1 | 1 | 1 | 1 | 1（折叠） | 0 | 静态节点均已实例化。 |
 | `FormLayout=Inline` | 1 | 1 | 1 | 1 | 1 | 0 | 只改变 Form 根排列方向。 |
-| `IsHideItemLabel=true` | 1 | 1（标签列不布局） | 1 | 1 | 1 | 0 | `PART_LabelLayout` 节点保留，仅不参与 Grid 布局。 |
+| `IsHideItemLabel=true` | 1 | 1（标签隐藏） | 1 | 1 | 1 | 0 | 保留标签节点，隐藏标签区域。 |
 | `LabelText=null` | 1 | 1（隐藏） | 1 | 1 | 1 | 0 | 可见性由 `IsNotNull` converter 切换。 |
 | `Extra=null` | 1 | 1 | 1 | 1（空） | 1 | 0 | presenter 保持存在。 |
 | 验证 Error / Warning（N 条消息） | 1 | 1 | 1 | 1 | 1（展开、着色） | N | 消息节点随结果重建。 |
@@ -278,8 +275,7 @@ selector 拥有；Semantic Style 服从 Avalonia 原生优先级，可以按需�
 - `PART_*` 名称、internal 类型、模板层级与 `PART_ItemsPresenter`。
 
 默认主题不消费 `.semantic-*` selector；静态 marker 只提供应用样式命中点，不改变默认属性优先级或增加状态
-订阅。Semantic Style 服从 Avalonia 原生属性优先级；`label` 与 `content` 的 `Width` / `MaxWidth` 属性槽受
-测量闭环约束（§1.2、§1.3），覆盖前必须验证换行、裁剪和布局结果。
+订阅。Semantic Style 遵守 Avalonia 属性优先级。调整列宽后需要验证换行、裁剪和布局结果。
 
 ## 6. 兼容性与验证
 

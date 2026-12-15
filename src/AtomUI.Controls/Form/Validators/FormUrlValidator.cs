@@ -7,9 +7,9 @@ namespace AtomUI.Controls;
 /// <c>ftp</c> scheme, a dotted domain name whose last label has at least two letters, and an optional port, path,
 /// query and fragment. <c>localhost</c> and IP addresses do not match, and a missing or blank value fails.
 /// </summary>
-public class FormUrlValidator : AbstractFormValidator
+public partial class FormUrlValidator : AbstractFormValidator
 {
-    private static readonly Regex UrlRegex = new Regex(
+    [GeneratedRegex(
         @"^(https?|ftp)://" +                              // Scheme
         @"(([a-zA-Z0-9\-]+\.)+[a-zA-Z]{2,})" +              // Domain name with any number of subdomain levels
         @"(:\d+)?" +                                        // Optional port
@@ -17,8 +17,8 @@ public class FormUrlValidator : AbstractFormValidator
         @"(\?[^\s#]*)?" +                                   // Optional query
         @"(#[^\s]*)?" +                                     // Optional fragment
         @"$",
-        RegexOptions.Compiled | RegexOptions.IgnoreCase,
-        TimeSpan.FromMilliseconds(250));
+        RegexOptions.IgnoreCase, 250)]
+    private static partial Regex UrlRegex();
     
     /// <summary>
     /// Matches the value against the URL pattern when it is a string that is not null, empty or white space only;
@@ -28,26 +28,15 @@ public class FormUrlValidator : AbstractFormValidator
     /// <see langword="true" /> when the value matches the pattern, otherwise <see langword="false" />. A match that
     /// exceeds the 250 ms limit of the pattern also gives <see langword="false" />.
     /// </returns>
-    protected override async Task<bool> ValidateCoreAsync(string fieldName, object? value, CancellationToken cancellationToken)
+    protected override Task<bool> ValidateCoreAsync(string fieldName, object? value, CancellationToken cancellationToken)
     {
-        var isValid  = true;
-        var strValue = value as string;
-        if (string.IsNullOrWhiteSpace(strValue))
+        try
         {
-            isValid = false;
+            return Task.FromResult(value is string text && UrlRegex().IsMatch(text));
         }
-        else
+        catch (RegexMatchTimeoutException)
         {
-            try
-            {
-                isValid = UrlRegex.IsMatch(strValue);
-            }
-            catch (RegexMatchTimeoutException)
-            {
-                isValid = false;
-            }
+            return Task.FromResult(false);
         }
-        
-        return await Task.FromResult(isValid);
     }
 }

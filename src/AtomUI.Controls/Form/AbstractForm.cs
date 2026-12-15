@@ -1,9 +1,11 @@
 using System.Collections;
+using System.Collections.Specialized;
 using AtomUI.Desktop.Controls;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 
 namespace AtomUI.Controls;
 
@@ -134,7 +136,7 @@ public abstract class AbstractForm : ItemsControl, IForm
 
     /// <summary>
     /// Gets the current values of the items keyed by field name. The property is replaced by a new snapshot whenever
-    /// an item value changes or an item is added, removed or reordered. Items with a null or blank field name are
+    /// an item value changes or an item is added, removed or reordered. Non-value items and items with a null or blank field name are
     /// left out.
     /// </summary>
     public IFormValues? Values => _values;
@@ -235,7 +237,7 @@ public abstract class AbstractForm : ItemsControl, IForm
 
     protected AbstractForm()
     {
-        ItemsView.CollectionChanged += (_, _) => ReconcileItems();
+        ItemsView.CollectionChanged += HandleItemsChanged;
     }
 
     /// <summary>
@@ -244,7 +246,7 @@ public abstract class AbstractForm : ItemsControl, IForm
     /// left out of <see cref="ValidateAsync(FormValidateOptions, CancellationToken)" /> and their errors do not
     /// block <see cref="Submit" />.
     /// </summary>
-    protected virtual bool ShouldValidateHiddenItems => false;
+    protected virtual bool IsHiddenItemValidationEnabled => false;
 
     /// <summary>
     /// Creates the form item that wraps an item which is not itself an <see cref="AbstractFormItem" />. It is called
@@ -276,78 +278,61 @@ public abstract class AbstractForm : ItemsControl, IForm
         NeedsContainer<AbstractFormItem>(item, out recycleKey);
 
     /// <summary>
-    /// Attaches a container that is an <see cref="AbstractFormItem" /> to the form after the base class prepared it.
-    /// An attached item takes part in values, validation and submit. An override must call the base method;
-    /// otherwise the form item stays detached.
+    /// Registers generated fields after preparation. Declared fields are already registered by the collection.
+    /// An override must call the base method.
     /// </summary>
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
         base.PrepareContainerForItemOverride(container, item, index);
-        if (container is AbstractFormItem field)
+        if (container is AbstractFormItem field && !ReferenceEquals(field, item))
         {
-            if (!ReferenceEquals(field, item))
-            {
-                _realizedItems.Add(field);
-            }
+            _realizedItems.Add(field);
             AttachItem(field);
         }
     }
 
     /// <summary>
-    /// Refreshes <see cref="Values" /> after the base class prepared the container, so that the values include the
+    /// Refreshes <see cref="Values" /> after the base class prepared a generated container so the values include the
     /// item. An override must call the base method.
     /// </summary>
     protected override void ContainerForItemPreparedOverride(Control container, object? item, int index)
     {
         base.ContainerForItemPreparedOverride(container, item, index);
-        PublishValues();
-        OnFieldsChanged();
+        if (!ReferenceEquals(container, item))
+        {
+            PublishValues();
+            OnFieldsChanged();
+        }
     }
 
     /// <summary>
-    /// Refreshes <see cref="Values" /> after the base class moved the container to another index. An override must
+    /// Refreshes <see cref="Values" /> after the base class moved a generated container to another index. An override must
     /// call the base method.
     /// </summary>
     protected override void ContainerIndexChangedOverride(Control container, int oldIndex, int newIndex)
     {
         base.ContainerIndexChangedOverride(container, oldIndex, newIndex);
-        PublishValues();
+        if (container is AbstractFormItem field && _realizedItems.Contains(field))
+        {
+            PublishValues();
+        }
     }
 
     /// <summary>
-    /// Detaches a container that is an <see cref="AbstractFormItem" /> from the form before the base class clears it,
-    /// and refreshes <see cref="Values" /> afterwards so that the item's value is left out. An override must call the
-    /// base method to keep the items and values of the form current.
+    /// Unregisters a generated container before the base class clears it and refreshes <see cref="Values" />.
+    /// An override must call the base method.
     /// </summary>
     protected override void ClearContainerForItemOverride(Control container)
     {
-        if (container is AbstractFormItem field)
+        if (container is AbstractFormItem field && _realizedItems.Contains(field))
         {
             DetachItem(field);
+            base.ClearContainerForItemOverride(container);
+            PublishValues();
+            OnFieldsChanged();
+            return;
         }
         base.ClearContainerForItemOverride(container);
-        PublishValues();
-        OnFieldsChanged();
-    }
-
-    /// <summary>
-    /// After the base class applied the template, synchronizes the form items with the current items: items that are
-    /// not attached are attached and items that were removed are dropped. An override must call the base method.
-    /// </summary>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-        ReconcileItems();
-    }
-
-    /// <summary>
-    /// After the base class handled loading, synchronizes the form items with the current items in the same way as
-    /// <see cref="OnApplyTemplate" />. An override must call the base method.
-    /// </summary>
-    protected override void OnLoaded(RoutedEventArgs e)
-    {
-        base.OnLoaded(e);
-        ReconcileItems();
     }
 
     /// <summary>
@@ -366,20 +351,7 @@ public abstract class AbstractForm : ItemsControl, IForm
     /// A run canceled by a newer validation that is not silent, by <see cref="CancelValidation" /> or by detaching the
     /// form ends without raising an event.
     /// </summary>
-    public void Validate()
-    {
-        Dispatcher.InvokeAsync(async () =>
-        {
-            try
-            {
-                await ValidateAsync(CancellationToken.None);
-            }
-            catch (OperationCanceledException)
-            {
-                // A newer request or detach canceled validation.
-            }
-        });
-    }
+    public void Validate() => QueueValidation(ValidationRequest.Validate);
 
     /// <summary>
     /// Validates every item and shows the result on the items. The task completes when the validation finished; it
@@ -399,7 +371,7 @@ public abstract class AbstractForm : ItemsControl, IForm
     /// Validates the selected items, all at the same time, and returns a report with the values and the result of
     /// every validated item.
     /// The task completes when the validation finished and, for a run that is not silent, the item states and
-    /// <see cref="IsFormValid" /> are updated; <see cref="Validated" /> is raised before the task completes.
+    /// <see cref="IsFormValid" /> are updated. A failed non-silent run raises <see cref="Validated" /> before completion.
     /// </summary>
     /// <param name="options">
     /// Narrows the run to the given field names and decides whether it is silent. A silent run
@@ -422,15 +394,15 @@ public abstract class AbstractForm : ItemsControl, IForm
     /// setting, or by <see cref="CancelValidation" />.
     /// </exception>
     /// <remarks>
-    /// An item takes part when its content implements <see cref="IFormItemAware" /> or it has validators, when it is
-    /// not skipped as a hidden item (see <see cref="ShouldValidateHiddenItems" />), and when
+    /// A value item takes part when its content implements <see cref="IFormItemAware" /> or it has validators, when it is
+    /// not skipped as a hidden item (see <see cref="IsHiddenItemValidationEnabled" />), and when
     /// <see cref="FormValidateOptions.FieldNames" /> is <see langword="null" /> or contains its field name; an empty
     /// list selects no item.
     /// </remarks>
     public Task<FormValidateReport> ValidateAsync(FormValidateOptions options, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(options);
-        return RunValidationAsync(options, cancellationToken, submit: false);
+        return RunValidationAsync(options, cancellationToken, ValidationRequest.Immediate);
     }
 
     /// <summary>
@@ -439,23 +411,11 @@ public abstract class AbstractForm : ItemsControl, IForm
     /// is raised with the values that were validated. When it fails, <see cref="Validated" /> and
     /// <see cref="SubmitFailed" /> are raised, and <see cref="RevealFirstError" /> is called when
     /// <see cref="IsScrollToFirstErrorEnabled" /> is enabled.
-    /// A submission canceled by <see cref="CancelValidation" />, by a newer validation that is not silent or by
-    /// detaching the form raises neither <see cref="Submitted" /> nor <see cref="SubmitFailed" />.
+    /// Cancellation applies as soon as the request is queued. A reset, a newer non-silent request, detaching
+    /// the form or a change to the captured fields, rules or errors cancels the pending submission.
+    /// A canceled submission raises neither <see cref="Submitted" /> nor <see cref="SubmitFailed" />.
     /// </summary>
-    public void Submit()
-    {
-        Dispatcher.InvokeAsync(async () =>
-        {
-            try
-            {
-                await RunValidationAsync(new FormValidateOptions(), CancellationToken.None, submit: true);
-            }
-            catch (OperationCanceledException)
-            {
-                // A superseding request or detach ends submission without emitting results.
-            }
-        });
-    }
+    public void Submit() => QueueValidation(ValidationRequest.Submit);
 
     /// <summary>
     /// Called by <see cref="Submit" /> after the validation passed and before <see cref="Submitted" /> is raised,
@@ -480,7 +440,7 @@ public abstract class AbstractForm : ItemsControl, IForm
         using var write = BeginFormWrite();
         foreach (var item in GetFormItems())
         {
-            if (item.FieldName is { Length: > 0 } field && formValues.TryGetValue(field, out var value))
+            if (item.ValueKey is { } field && formValues.TryGetValue(field, out var value))
             {
                 item.SetItemValue(value);
             }
@@ -488,7 +448,7 @@ public abstract class AbstractForm : ItemsControl, IForm
     }
 
     /// <summary>
-    /// Cancels the pending validations and restores every item to its initial value: the value from
+    /// Cancels queued and active validations and restores every value item to its initial value: the value from
     /// <see cref="InitialValues" /> when the item's field name is a key there, otherwise the item's own initial value;
     /// an item that has neither is cleared. The validation state of the items and the errors set with
     /// <see cref="SetFieldErrors" /> are cleared.
@@ -503,8 +463,12 @@ public abstract class AbstractForm : ItemsControl, IForm
             _externalErrors.Clear();
             foreach (var item in GetFormItems())
             {
+                if (!item.IsValueItem)
+                {
+                    continue;
+                }
                 var initial = default(object);
-                var hasInitial = item.FieldName is { } name && InitialValues?.TryGetValue(name, out initial) == true;
+                var hasInitial = item.ValueKey is { } name && InitialValues?.TryGetValue(name, out initial) == true;
                 item.ResetItemValue(hasInitial, initial);
             }
         }
@@ -539,7 +503,7 @@ public abstract class AbstractForm : ItemsControl, IForm
     }
 
     /// <summary>
-    /// Shows the messages as validation errors on every item with the field name and stores them on the form. Such
+    /// Shows the messages as validation errors on every value item with this name and stores them on the form. Such
     /// an item fails validation until the errors are removed, which blocks <see cref="Submit" />.
     /// The errors stay until <see cref="ClearFieldErrors" /> is called, the user changes the item's value or
     /// <see cref="Reset" /> is called; they are shown again on an item with that field name that is attached later.
@@ -562,7 +526,7 @@ public abstract class AbstractForm : ItemsControl, IForm
             return;
         }
         _externalErrors[fieldName] = supplied;
-        foreach (var item in GetFormItems().Where(item => item.FieldName == fieldName))
+        foreach (var item in GetFormItems().Where(item => item.ValueKey == fieldName))
         {
             item.SetExternalErrors(supplied);
         }
@@ -581,7 +545,7 @@ public abstract class AbstractForm : ItemsControl, IForm
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(fieldName);
         _externalErrors.Remove(fieldName);
-        foreach (var item in GetFormItems().Where(item => item.FieldName == fieldName))
+        foreach (var item in GetFormItems().Where(item => item.ValueKey == fieldName))
         {
             item.SetExternalErrors(null);
         }
@@ -643,7 +607,7 @@ public abstract class AbstractForm : ItemsControl, IForm
 
     internal void OnFieldValueChanged(AbstractFormItem item, object? value, bool userChange)
     {
-        if (userChange && item.FieldName is { Length: > 0 } name && _externalErrors.ContainsKey(name))
+        if (userChange && item.ValueKey is { } name && _externalErrors.ContainsKey(name))
         {
             ClearFieldErrors(name);
         }
@@ -659,9 +623,11 @@ public abstract class AbstractForm : ItemsControl, IForm
     internal void NotifyFieldValueChanged(AbstractFormItem item, object? value, bool userChange)
     {
         ItemValueChanged?.Invoke(this, new FormItemValueChangedEventArgs(item, value));
-        foreach (var other in GetFormItems())
+        // Batch writes deliver one notification per changed field. Walk the current order directly
+        // so a callback that edits the collection is visible to the following notification.
+        for (var index = 0; index < ItemCount; index++)
         {
-            if (!ReferenceEquals(item, other))
+            if (GetFormItemAt(index) is { } other && !ReferenceEquals(item, other))
             {
                 other.NotifyOwnerFieldChanged(item, userChange);
             }
@@ -678,8 +644,16 @@ public abstract class AbstractForm : ItemsControl, IForm
 
     internal void UpdateFormValidity()
     {
-        var fields = GetFormItems().Where(item => item.IsValueItem && item.CanValidate && (ShouldValidateHiddenItems || !item.IsSkipValidate()));
-        IsFormValid = fields.All(item => item.ValidateStatus is FormValidateStatus.Success or FormValidateStatus.Warning);
+        foreach (var item in GetFormItems())
+        {
+            if (item.ValidateStatus is not (FormValidateStatus.Success or FormValidateStatus.Warning) &&
+                item.IsValidationParticipant(IsHiddenItemValidationEnabled))
+            {
+                IsFormValid = false;
+                return;
+            }
+        }
+        IsFormValid = true;
     }
 
     internal void PublishValues()
@@ -694,11 +668,7 @@ public abstract class AbstractForm : ItemsControl, IForm
     {
         for (var index = 0; index < ItemCount; index++)
         {
-            if (ItemsView[index] is AbstractFormItem direct)
-            {
-                yield return direct;
-            }
-            else if (ContainerFromIndex(index) is AbstractFormItem item && _realizedItems.Contains(item))
+            if (GetFormItemAt(index) is { } item)
             {
                 yield return item;
             }
@@ -707,9 +677,32 @@ public abstract class AbstractForm : ItemsControl, IForm
 
     #endregion
 
-    private async Task<FormValidateReport> RunValidationAsync(FormValidateOptions options, CancellationToken cancellationToken, bool submit)
+    private AbstractFormItem? GetFormItemAt(int index)
     {
-        using var run = new ValidationRun(options.FieldNames, ShouldValidateHiddenItems, cancellationToken);
+        if (ItemsView[index] is AbstractFormItem field)
+        {
+            return field;
+        }
+        return ContainerFromIndex(index) is AbstractFormItem container && _realizedItems.Contains(container)
+            ? container : null;
+    }
+
+    private async void QueueValidation(ValidationRequest request)
+    {
+        try
+        {
+            await RunValidationAsync(new FormValidateOptions(), CancellationToken.None, request);
+        }
+        catch (OperationCanceledException)
+        {
+            // Superseded requests have no completion events.
+        }
+    }
+
+    private async Task<FormValidateReport> RunValidationAsync(FormValidateOptions options, CancellationToken cancellationToken,
+                                                             ValidationRequest request)
+    {
+        using var run = new ValidationRun(options.FieldNames, IsHiddenItemValidationEnabled, cancellationToken);
         var previous = options.IsSilent ? _silentValidation : _validation;
         if (options.IsSilent)
         {
@@ -723,6 +716,11 @@ public abstract class AbstractForm : ItemsControl, IForm
         try
         {
             previous?.Cancellation.Cancel();
+            if (request != ValidationRequest.Immediate)
+            {
+                // Register before yielding so reset, detach and newer requests also cancel queued work.
+                await Dispatcher.Yield(DispatcherPriority.Normal);
+            }
             token.ThrowIfCancellationRequested();
             if (!options.IsSilent)
             {
@@ -746,7 +744,7 @@ public abstract class AbstractForm : ItemsControl, IForm
             {
                 Validated?.Invoke(this, new FormValidatedEventArgs(report.Result, null, report.Messages.ToList()));
                 token.ThrowIfCancellationRequested();
-                if (submit)
+                if (request == ValidationRequest.Submit)
                 {
                     SubmitFailed?.Invoke(this, report);
                     token.ThrowIfCancellationRequested();
@@ -757,7 +755,7 @@ public abstract class AbstractForm : ItemsControl, IForm
                     }
                 }
             }
-            else if (submit)
+            else if (request == ValidationRequest.Submit)
             {
                 Validated?.Invoke(this, new FormValidatedEventArgs(report.Result, values, null));
                 token.ThrowIfCancellationRequested();
@@ -785,7 +783,7 @@ public abstract class AbstractForm : ItemsControl, IForm
         var snapshot = new FormValues();
         foreach (var item in GetFormItems())
         {
-            if (item.FieldName is { Length: > 0 } name && !string.IsNullOrWhiteSpace(name))
+            if (item.ValueKey is { } name)
             {
                 snapshot[name] = item.GetItemValue();
             }
@@ -793,10 +791,45 @@ public abstract class AbstractForm : ItemsControl, IForm
         return snapshot;
     }
 
+    private void HandleItemsChanged(object? sender, NotifyCollectionChangedEventArgs change)
+    {
+        // Declared items belong to ItemsView even before a template exists. Only generated
+        // containers depend on realization, which can happen after this notification.
+        using (BeginFormWrite())
+        {
+            if (change.Action == NotifyCollectionChangedAction.Reset)
+            {
+                ReconcileItems();
+            }
+            else if (change.Action != NotifyCollectionChangedAction.Move)
+            {
+                if (change.OldItems is { } removed)
+                {
+                    foreach (var item in removed)
+                    {
+                        if (item is AbstractFormItem field && !ItemsView.Contains(field))
+                        {
+                            DetachItem(field);
+                        }
+                    }
+                }
+                if (change.NewItems is { } added)
+                {
+                    foreach (var item in added)
+                    {
+                        if (item is AbstractFormItem field)
+                        {
+                            AttachItem(field);
+                        }
+                    }
+                }
+            }
+        }
+        OnFieldsChanged();
+    }
+
     private void ReconcileItems()
     {
-        // A collection notification arrives before the generator remaps shifted indexes.
-        // Declared fields follow ItemsView membership. Generated fields leave only on container clear.
         var direct = ItemsView.OfType<AbstractFormItem>().ToHashSet(ReferenceEqualityComparer.Instance);
         foreach (var field in _attachedItems.Keys.Where(field => !_realizedItems.Contains(field) && !direct.Contains(field)).ToArray())
         {
@@ -809,8 +842,6 @@ public abstract class AbstractForm : ItemsControl, IForm
                 AttachItem(field);
             }
         }
-        PublishValues();
-        OnFieldsChanged();
     }
 
     private void AttachItem(AbstractFormItem item)
@@ -820,10 +851,10 @@ public abstract class AbstractForm : ItemsControl, IForm
             item.SetOwner(this);
             InvalidateFieldValidation(item);
         }
-        if (_attachedItems.TryGetValue(item, out var initialized) && !initialized && item.Content is not null && !string.IsNullOrWhiteSpace(item.FieldName))
+        if (_attachedItems.TryGetValue(item, out var initialized) && !initialized && item.Content is not null && item.ValueKey is { } key)
         {
             _attachedItems[item] = true;
-            if (InitialValues?.TryGetValue(item.FieldName, out var value) == true)
+            if (InitialValues?.TryGetValue(key, out var value) == true)
             {
                 using var write = BeginFormWrite();
                 item.SetItemValue(value);
@@ -831,7 +862,7 @@ public abstract class AbstractForm : ItemsControl, IForm
         }
         if (ReferenceEquals(item.OwnerForm, this))
         {
-            item.SetExternalErrors(item.FieldName is { Length: > 0 } name && _externalErrors.TryGetValue(name, out var errors)
+            item.SetExternalErrors(item.ValueKey is { } name && _externalErrors.TryGetValue(name, out var errors)
                 ? errors : null);
         }
     }
@@ -871,6 +902,13 @@ public abstract class AbstractForm : ItemsControl, IForm
         }
     }
 
+    private enum ValidationRequest
+    {
+        Immediate,
+        Validate,
+        Submit
+    }
+
     private sealed class ValidationRun(IReadOnlyList<string>? names, bool includeHidden, CancellationToken token) : IDisposable
     {
         private readonly HashSet<string>? _names = names?.ToHashSet(StringComparer.Ordinal);
@@ -893,8 +931,8 @@ public abstract class AbstractForm : ItemsControl, IForm
             }
         }
 
-        private bool Includes(AbstractFormItem item) => item.CanValidate &&
-            (includeHidden || !item.IsSkipValidate()) && (_names is null || _names.Contains(item.FieldName ?? string.Empty));
+        private bool Includes(AbstractFormItem item) => item.IsValidationParticipant(includeHidden) &&
+            (_names is null || _names.Contains(item.FieldName ?? string.Empty));
 
         public void Dispose() => Cancellation.Dispose();
     }

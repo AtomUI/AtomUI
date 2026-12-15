@@ -21,8 +21,8 @@ Form 的实现以 `ItemsControl` 为容器基础，`FormItem` 作为字段级容
 - `src/AtomUI.Desktop.Controls/Form/FormItem.cs`：字段级布局、模板接入、内容接入、Form 配置接收、反馈创建和响应式列宽。
 - `src/AtomUI.Controls/Form/AbstractFormItem.Validation.cs`：按字段配置执行校验器，按声明顺序收集错误和警告。
 - `src/AtomUI.Desktop.Controls/Form/FormItemDecorator.cs`：组合输入控件的表单能力转发。
-- `src/AtomUI.Desktop.Controls/Form/FormItem.SemanticParts.cs`：FormItem Semantic Part 声明（`label`、`content`、`extra`、`help`）。
-- `src/AtomUI.Desktop.Controls/Form/FormSizeTypeBindingHelper.cs`：`CustomizableSizeType` 到新旧尺寸接口的转发规则。
+- `src/AtomUI.Desktop.Controls/Form/FormItem.SemanticParts.cs`：FormItem Semantic Part 声明（`label`、`content`、`extra`、`help`、`helpItem`）。
+- `src/AtomUI.Desktop.Controls/Form/FormContentBinding.cs` 统一转发输入尺寸、外观和动效配置。
 - `src/AtomUI.Desktop.Controls/Form/SubmitButton.cs`、`ResetButton.cs`：表单操作按钮和路由事件。
 - `src/AtomUI.Desktop.Controls/Form/FormToken.cs`：Form 控件 Token。
 - `src/AtomUI.Desktop.Controls/Form/Themes/*.axaml`：Form、FormItem、Decorator、Feedback 和操作按钮主题。
@@ -31,13 +31,15 @@ Form 的实现以 `ItemsControl` 为容器基础，`FormItem` 作为字段级容
 
 `AbstractForm` 持有已登记字段、有序值快照、外部错误和整表校验请求。`AbstractFormItem` 观察输入值，管理字段校验、触发方式和错误状态。`Form` 创建桌面字段容器，处理提交、重置和删除按钮的路由事件。`FormItem` 管理标签布局、响应式列宽、帮助消息和反馈控件。
 
-`FormItemDecorator` 是组合控件适配器。它自身作为一个 `IFormItemAware` 暴露给 FormItem，并把表单值、清空、Form 扩展状态和 feedback 转发给内部 `Child`；error 仍以子控件 `DataValidationErrors` 为目标。
+`FormItemDecorator` 是组合控件适配器。它自身作为一个 `IFormItemAware` 暴露给 FormItem，并把表单值、清空、Form 扩展状态和 feedback 转发给内部 `Child`。字段沿 `IFormItemWrapper` 观察各层 `DataValidationErrors`。替换 `Child` 时解除旧输入的订阅，读取新输入已有的错误，即便两个输入的值相同也更新反馈。
 
 `SubmitButton` 和 `ResetButton` 不直接调用父 Form 方法，而是通过冒泡路由事件交给 Form 类处理。`SubmitButton` 在 watch 模式下额外订阅 owner Form 的 `IsFormValid`。
 
 ## 4. 状态与数据流
 
-声明项可以在模板应用前登记；生成容器在准备时登记。共享层以样式优先级绑定宿主的校验触发方式、反馈开关和布局，字段退出时解除绑定。桌面主题的展示属性绑定读取字段登记的 `OwnerForm`。字段移入另一个 Form 时，这些绑定切换到新宿主，字段上的局部值优先。
+声明项随 `ItemsView` 的增删与替换登记，移动只改变顺序，集合重置时重新核对成员。模板应用不会再次逐项发布值快照。
+生成容器在准备时登记，在清理时移出。重新挂载时，字段恢复内容订阅并核对离线期间的值变化。
+共享层以样式优先级绑定宿主的校验触发方式、反馈开关和布局，字段退出时解除绑定。桌面主题的展示属性绑定读取字段登记的 `OwnerForm`。字段移入另一个 Form 时，这些绑定切换到新宿主，字段上的局部值优先。
 
 用户输入先更新字段状态和值快照，再通知 Form 和其他字段。`SetFormValues`、`Reset` 在批量写入结束时发布一次完整快照，随后按输入控件的回报顺序派发 `ItemValueChanged`。文本输入可能稍后才通知已经写入的值；这类回报使用已有快照。紧随其后的不同值按新编辑处理。
 
@@ -50,7 +52,9 @@ Form 的实现以 `ItemsControl` 为容器基础，`FormItem` 作为字段级容
 字段只在 `RequiredMark=Customize` 且为取值项时订阅表单的自定义标记及模板。
 可选、必填文案和自定义内容只在各自的显示条件成立时绑定，切换模式时按当前语言和字段状态重新取值。
 
-直接声明项按当前集合成员登记，数据项由已生成的容器参加。字段移出时释放宿主引用和配置订阅，即使字段从未显示或没有内容也走同一条解除路径。桌面 Form 依据当前值字段数和 `MinItemCount` 决定删除按钮是否显示。
+直接声明项按当前集合成员登记，数据项由已生成的容器参加。字段移出时释放宿主引用和配置订阅，即使字段从未显示或没有内容也走同一条解除路径。桌面 Form 依据值项数和 `MinItemCount` 决定删除按钮是否显示。
+启用删除时，模板用 `Decorator` 保留列宽。满足删除条件的行才通过 AXAML 的 `Template` 创建按钮。
+图标按对应表单的 `ItemDeleteButtonIcon` 创建，切换模板或主题时重新求值。
 
 FormItem 进入视觉树时接入内容外观、反馈和媒体断点，退出时解除订阅并取消校验。替换内容会清掉旧输入上的 Form 错误、反馈及缓存值。替换模板会释放旧消息控件、模板部件及其对字段的样式订阅。FormItem 初始化完成后才为已有 Tooltip 补默认图标，此时声明的自定义图标已经可用。之后按 Tooltip 变化创建或释放默认问号，换成自定义图标时释放旧默认图标。
 
@@ -64,11 +68,11 @@ Semantic Part marker 映射（契约定义见 [Form Semantic Part 契约](semant
 
 | Part | marker 节点 | 声明方式 |
 | --- | --- | --- |
-| `label` | `FormItemTheme.axaml` 模板内 `TextBlock#PART_Label` | `Classes="semantic-label"` 静态 marker。 |
-| `content` | `FormItemTheme.axaml` 模板内 `ContentPresenter#ContentPresenter` | `Classes="semantic-content"` 静态 marker。 |
-| `extra` | `FormItemTheme.axaml` 模板内 `ContentPresenter#ExtraPresenter` | `Classes="semantic-extra"` 静态 marker。 |
-| `help` | `FormItemTheme.axaml` 模板内 `StackPanel#ExtraInfoLayout` | `Classes="semantic-help"` 静态 marker。 |
-| `helpItem` | `ExtraInfoLayout` 内逐条消息 `TextBlock` 与静态 `TextBlock#HelpText` | 消息节点在代码中用生成的 semantic class 常量添加 marker；`HelpText` 用 `Classes="semantic-help-item"` 静态 marker。 |
+| `label` | `FormItemTheme.axaml` 模板内 `TextBlock#PART_Label` | `Classes.semantic-label="True"` 静态 marker。 |
+| `content` | `FormItemTheme.axaml` 模板内 `ContentPresenter#ContentPresenter` | `Classes.semantic-content="True"` 静态 marker。 |
+| `extra` | `FormItemTheme.axaml` 模板内 `ContentPresenter#ExtraPresenter` | `Classes.semantic-extra="True"` 静态 marker。 |
+| `help` | `FormItemTheme.axaml` 模板内 `StackPanel#ExtraInfoLayout` | `Classes.semantic-help="True"` 静态 marker。 |
+| `helpItem` | `ExtraInfoLayout` 内逐条消息 `TextBlock` 与静态 `TextBlock#HelpText` | 消息节点在代码中用生成的 semantic class 常量添加 marker；`HelpText` 用 `Classes.semantic-help-item="True"` 静态 marker。 |
 
 descriptor 由 `FormItem.SemanticParts.cs` 的 `[SemanticPart]` 声明经生成器产出；`root` 隐式加入。前四个 Part 均为
 静态模板节点，`RuntimeCreated=false`；`helpItem` 是 `Multiple` Part，消息节点由验证结果应用的统一写入点在
@@ -116,7 +120,8 @@ FormItem.OnLostFocus()
 
 ### 7.1 响应式布局计算
 
-`FormItem.ConfigureLayout()` 根据 `Layout`、`LabelColInfo`、`WrapperColInfo` 和 `IsHideItemLabel` 重建 `PART_BodyLayout` 的行列定义。
+`FormItem.ConfigureLayout()` 按布局方向和标签可见性配置 `PART_BodyLayout`。行列结构相同时只改列宽。
+每次挂载都读取当前媒体宿主的断点。标签和输入各自在分配到的列内测量，布局完成后无需回写 `MaxWidth`。
 
 水平布局：
 
@@ -143,7 +148,10 @@ Content occupies row 0 / column 0
 
 ### 7.2 验证运行与取消
 
-普通和静默校验各自持有一份请求，新请求取代同通道的旧请求。字段输入、内容或身份变化会使依赖该字段的在途请求失效。普通校验更新可见状态；静默校验只返回报告。串行等待单个校验器、并行等待所有校验器时都响应取消，即使第三方任务继续运行也能结束 Form 的等待。
+普通和静默校验各自持有一份请求，新请求取代同通道的旧请求。`Submit` 和 `Validate` 在让出 UI 线程前登记请求，调度器恢复执行时先检查取消令牌。
+替换验证器列表、修改可观察集合或变更策略会撤销原校验结果。普通列表原地修改不发通知，调用方应替换列表。
+在等待其他字段期间，已完成字段的外部错误或原生错误发生变化同样会取消过期请求。
+字段输入、内容或身份变化会使依赖该字段的在途请求失效。普通校验更新可见状态；静默校验只返回报告。串行等待单个校验器、并行等待所有校验器时都响应取消，即使第三方任务继续运行也能结束 Form 的等待。
 
 ### 7.3 验证策略执行
 
@@ -163,7 +171,7 @@ Content occupies row 0 / column 0
 - `ValidateResult`
 - 内容控件 `DataValidationErrors` 中由 Form 拥有的 error
 - 内容控件 `NotifyValidateStatus(status)` 扩展状态
-- `HasErrorOrWarningMsg`
+- `IsHelpVisible`
 - 逐条消息 items（`helpItem` 运行时节点）
 - `ValidateChangedEvent`
 
@@ -176,11 +184,12 @@ Form validator 产生的 error 必须写入内容控件的 `DataValidationErrors
 
 ### 7.5 Form 有效性聚合
 
-具名、可校验的值字段参与汇总，标签用于显示。隐藏字段遵循表单的隐藏项校验策略。`Success` 和 `Warning` 满足有效性条件，`Default`、`Validating`、`Error` 会使表单无效。字段开始或结束校验以及字段移出时重新汇总。提交按钮开启监听后，把有效性叠加到实际启用状态，业务设置的 `IsEnabled` 仍然有效。
+`IsValidationParticipant` 统一决定校验和有效性汇总的范围。值项需要具备表单感知内容或至少一条规则。
+无名值项也参与汇总。`ValueKey` 只为具名值项保存登记键，换宿主、改名、替换内容或切换 `IsValueItem` 时更新。隐藏字段遵循表单的隐藏项校验策略。`Success` 和 `Warning` 满足有效性条件，`Default`、`Validating`、`Error` 会使表单无效。字段开始或结束校验以及字段移出时重新汇总。提交按钮开启监听后，把有效性叠加到实际启用状态，业务设置的 `IsEnabled` 仍然有效。
 
 ### 7.6 尺寸转发
 
-`FormSizeTypeBindingHelper.RelaySizeType()` 处理新旧尺寸接口：
+`FormContentBinding.Bind()` 处理新旧尺寸接口：
 
 ```text
 ICustomizableSizeTypeAware target
@@ -209,7 +218,7 @@ AOT 边界：
 
 - `FormToken` 通过 token generator 显式注册，生成 token kind 和资源扩展。
 - API 与 Token 契约由控件文档、源码 public surface、Token 类型或生成数据维护。
-- Form 验证器是显式类型和接口调用，不依赖动态成员发现。
+- Form 验证器通过显式接口调用。`FormUrlValidator` 使用生成式正则表达式并限制匹配时间为 250 毫秒。
 - AXAML 模板、DataTemplate 和 Form validator provider 是显式 XAML 入口，不依赖运行时 API 扫描。
 
 ## 9. 维护不变量

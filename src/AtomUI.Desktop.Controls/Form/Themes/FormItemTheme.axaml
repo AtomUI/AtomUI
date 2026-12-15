@@ -16,20 +16,14 @@
         <Setter Property="FeedbackTemplate" Value="{CompiledBinding $self.OwnerForm.FeedbackTemplate}" />
         <Setter Property="IsShowItemDeleteButton" Value="{CompiledBinding $self.OwnerForm.IsShowItemDeleteButton}" />
         <Setter Property="IsEffectiveShowItemDeleteButton" Value="{CompiledBinding $self.OwnerForm.IsEffectiveShowItemDeleteButton}" />
-        <Setter Property="ItemDeleteButtonIconTemplate" Value="{CompiledBinding $self.OwnerForm.ItemDeleteButtonIcon}" />
         <Setter Property="IsHideItemLabel" Value="{CompiledBinding $self.OwnerForm.IsHideItemLabel}" />
         <Setter Property="LabelAlign" Value="{CompiledBinding $self.OwnerForm.LabelAlign}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <DockPanel LastChildFill="True" Name="PART_RootLayout">
-                    <Panel DockPanel.Dock="Right" Name="ItemDeleteButtonLayout"
-                           VerticalAlignment="Top"
-                           IsVisible="False">
-                        <atom:ItemDeleteButton Name="ItemDeleteButton"
-                                               Icon="{TemplateBinding ItemDeleteButtonIcon}"
-                                               VerticalAlignment="Center"
-                                               IsVisible="False" />
-                    </Panel>
+                    <Decorator DockPanel.Dock="Right" Name="ItemDeleteButtonLayout"
+                               VerticalAlignment="Top"
+                               IsVisible="False" />
                     <Grid Name="PART_BodyLayout">
                         <Panel x:Name="PART_LabelLayout"
                                VerticalAlignment="Top"
@@ -75,8 +69,7 @@
                                            DockPanel.Dock="Left"
                                            Text="{TemplateBinding LabelText}"
                                            VerticalAlignment="Center"
-                                           TextWrapping="{TemplateBinding LabelWrapping}"
-                                           MaxWidth="{TemplateBinding LabelMaxWidth}" />
+                                           TextWrapping="{TemplateBinding LabelWrapping}" />
                             </DockPanel>
                         </Panel>
 
@@ -87,8 +80,7 @@
                                 <ContentPresenter Name="ContentPresenter"
                                                   Classes.semantic-content="True"
                                                   Content="{TemplateBinding Content}"
-                                                  VerticalAlignment="Center"
-                                                  MaxWidth="{TemplateBinding ContentPresenterMaxWidth}" />
+                                                  VerticalAlignment="Center" />
                             </Border>
                             <StackPanel Name="ExtraInfoLayout"
                                         Classes.semantic-help="True"
@@ -169,26 +161,29 @@
             </Style>
         </Style>
 
-        <Style Selector="^ /template/ Panel#ItemDeleteButtonLayout">
+        <Style Selector="^ /template/ Decorator#ItemDeleteButtonLayout">
             <Setter Property="Width"
                     Value="{atom:FormTokenResource IconSize}" />
         </Style>
-        <Style Selector="^ /template/ atom|IconButton#ItemDeleteButton">
-            <Setter Property="IconWidth"
-                    Value="{atom:FormTokenResource IconSize}" />
-            <Setter Property="IconHeight"
-                    Value="{atom:FormTokenResource IconSize}" />
+        <!-- Keep the column aligned at the minimum count. Only deletable rows need a button and icon. -->
+        <Style Selector="^[IsValueItem=True][IsEffectiveShowItemDeleteButton=True] /template/ Decorator#ItemDeleteButtonLayout">
+            <Setter Property="Child">
+                <Template>
+                    <atom:ItemDeleteButton Name="ItemDeleteButton"
+                                           Icon="{CompiledBinding $parent[atom:FormItem].OwnerForm.ItemDeleteButtonIcon, Converter={x:Static atom:ItemDeleteButton.BuildIcon}}"
+                                           IconWidth="{atom:FormTokenResource IconSize}"
+                                           IconHeight="{atom:FormTokenResource IconSize}"
+                                           VerticalAlignment="Center" />
+                </Template>
+            </Setter>
         </Style>
 
-        <Style Selector="^[IsValueItem=True][IsEffectiveShowItemDeleteButton=True]">
-            <Style Selector="^ /template/ atom|IconButton#ItemDeleteButton">
-                <Setter Property="IsVisible"
-                        Value="True" />
-            </Style>
+        <Style Selector="^[IsHideItemLabel=True] /template/ Panel#PART_LabelLayout">
+            <Setter Property="IsVisible" Value="False" />
         </Style>
 
         <Style Selector="^[IsShowItemDeleteButton=True]">
-            <Style Selector="^ /template/ Panel#ItemDeleteButtonLayout">
+            <Style Selector="^ /template/ Decorator#ItemDeleteButtonLayout">
                 <Setter Property="IsVisible"
                         Value="True" />
             </Style>
@@ -205,7 +200,7 @@
                 <Setter Property="MinHeight"
                         Value="{atom:FormTokenResource ControlHeightLG}" />
             </Style>
-            <Style Selector="^ /template/ Panel#ItemDeleteButtonLayout">
+            <Style Selector="^ /template/ Decorator#ItemDeleteButtonLayout">
                 <Setter Property="Height"
                         Value="{atom:FormTokenResource ControlHeightLG}" />
             </Style>
@@ -215,7 +210,7 @@
                 <Setter Property="MinHeight"
                         Value="{atom:FormTokenResource ControlHeight}" />
             </Style>
-            <Style Selector="^ /template/ Panel#ItemDeleteButtonLayout">
+            <Style Selector="^ /template/ Decorator#ItemDeleteButtonLayout">
                 <Setter Property="Height"
                         Value="{atom:FormTokenResource ControlHeight}" />
             </Style>
@@ -225,7 +220,7 @@
                 <Setter Property="MinHeight"
                         Value="{atom:FormTokenResource ControlHeightSM}" />
             </Style>
-            <Style Selector="^ /template/ Panel#ItemDeleteButtonLayout">
+            <Style Selector="^ /template/ Decorator#ItemDeleteButtonLayout">
                 <Setter Property="Height"
                         Value="{atom:FormTokenResource ControlHeightSM}" />
             </Style>
@@ -263,7 +258,7 @@
             <Setter Property="CustomOptionalMarkTemplate" Value="{CompiledBinding $self.OwnerForm.CustomOptionalMarkTemplate}" />
         </Style>
 
-        <Style Selector="^[RequiredMark=Customize][HasCustomRequireMark=True][IsValueItem=True][IsRequired=True]">
+        <Style Selector="^[RequiredMark=Customize][IsCustomRequireMarkSet=True][IsValueItem=True][IsRequired=True]">
             <Style Selector="^ /template/ ContentPresenter#CustomRequiredMarkPresenter">
                 <Setter Property="ContentTemplate" Value="{TemplateBinding CustomRequireMarkTemplate}" />
                 <Setter Property="Content" Value="{TemplateBinding CustomRequireMark}" />
@@ -271,7 +266,7 @@
             </Style>
         </Style>
 
-        <Style Selector="^[RequiredMark=Customize][HasCustomOptionalMark=True][IsValueItem=True][IsRequired=False]">
+        <Style Selector="^[RequiredMark=Customize][IsCustomOptionalMarkSet=True][IsValueItem=True][IsRequired=False]">
             <Style Selector="^ /template/ ContentPresenter#CustomOptionalMarkPresenter">
                 <Setter Property="ContentTemplate" Value="{TemplateBinding CustomOptionalMarkTemplate}" />
                 <Setter Property="Content" Value="{TemplateBinding CustomOptionalMark}" />
@@ -279,7 +274,7 @@
             </Style>
         </Style>
 
-        <Style Selector="^[HasErrorOrWarningMsg=False]">
+        <Style Selector="^[IsHelpVisible=False]">
             <Style Selector="^ /template/ StackPanel#PART_ContentLayout">
                 <Setter Property="Spacing"
                         Value="{atom:FormTokenResource FormItemSpacing}" />
@@ -289,7 +284,7 @@
             </Style>
         </Style>
 
-        <Style Selector="^[HasErrorOrWarningMsg=True]">
+        <Style Selector="^[IsHelpVisible=True]">
             <Style Selector="^ /template/ StackPanel#ExtraInfoLayout">
                 <Setter Property="MinHeight" Value="{atom:FormTokenResource FormItemSpacing}" />
             </Style>

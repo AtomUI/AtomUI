@@ -12,8 +12,8 @@ public class FormNotNullValidator : AbstractFormValidator
     /// <returns>
     /// <see langword="true" /> when the value is not <see langword="null" />, otherwise <see langword="false" />.
     /// </returns>
-    protected override async Task<bool> ValidateCoreAsync(string fieldName, object? value, CancellationToken cancellationToken)
+    protected override Task<bool> ValidateCoreAsync(string fieldName, object? value, CancellationToken cancellationToken)
     {
-        return await Task.FromResult(value != null);
+        return Task.FromResult(value != null);
     }
 }

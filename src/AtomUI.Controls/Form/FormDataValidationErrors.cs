@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 
 namespace AtomUI.Controls;
@@ -47,8 +48,32 @@ public sealed class FormDataValidationError : Exception
     public FormDataValidationErrorKind Kind { get; }
 }
 
+// A wrapper and its editor can both receive native binding errors. The form owns only the
+// tagged errors on the outer control and observes the editor for the lifetime of the content.
+internal interface IFormItemWrapper
+{
+    StyledProperty<Control?> ValidationChildProperty { get; }
+}
+
 internal static class FormDataValidationErrors
 {
+    internal static Control? GetChild(Control control) =>
+        control is IFormItemWrapper wrapper ? control.GetValue(wrapper.ValidationChildProperty) : null;
+
+    private static IEnumerable<object>? ReadErrors(Control control)
+    {
+        var errors = DataValidationErrors.GetErrors(control);
+        while (GetChild(control) is { } child)
+        {
+            if (DataValidationErrors.GetErrors(child) is { } native)
+            {
+                errors = errors?.Concat(native) ?? native;
+            }
+            control = child;
+        }
+        return errors;
+    }
+
     internal static void Write(Control control, IReadOnlyList<string>? external, IReadOnlyList<string>? validation)
     {
         var current = DataValidationErrors.GetErrors(control);
@@ -79,7 +104,7 @@ internal static class FormDataValidationErrors
     internal static void ClearFormErrors(Control control) => Write(control, null, null);
 
     internal static IList<string> GetErrorMessages(Control control) =>
-        ResolveMessages(DataValidationErrors.GetErrors(control)?.OrderBy(error => error switch
+        ResolveMessages(ReadErrors(control)?.OrderBy(error => error switch
         {
             FormDataValidationError { Kind: FormDataValidationErrorKind.External } => 1,
             FormDataValidationError => 2,
@@ -87,7 +112,7 @@ internal static class FormDataValidationErrors
         }));
 
     internal static IList<string> GetOtherErrorMessages(Control? control) =>
-        ResolveMessages(control is null ? null : DataValidationErrors.GetErrors(control)?.Where(error =>
+        ResolveMessages(control is null ? null : ReadErrors(control)?.Where(error =>
             error is not FormDataValidationError { Kind: FormDataValidationErrorKind.Validation }));
 
     private static bool HasSameMessages(IEnumerable<object>? errors, IReadOnlyList<string>? messages, FormDataValidationErrorKind kind)

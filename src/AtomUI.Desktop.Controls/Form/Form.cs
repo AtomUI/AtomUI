@@ -185,20 +185,14 @@ public class Form : AbstractForm,
     /// <summary>
     /// Identifies the <see cref="IsShowItemDeleteButton" /> property.
     /// </summary>
-    public static readonly DirectProperty<Form, bool> IsShowItemDeleteButtonProperty =
-        AvaloniaProperty.RegisterDirect<Form, bool>(
-            nameof(IsShowItemDeleteButton),
-            o => o.IsShowItemDeleteButton,
-            (o, v) => o.IsShowItemDeleteButton = v);
+    public static readonly StyledProperty<bool> IsShowItemDeleteButtonProperty =
+        AvaloniaProperty.Register<Form, bool>(nameof(IsShowItemDeleteButton));
 
     /// <summary>
     /// Identifies the <see cref="IsHideItemLabel" /> property.
     /// </summary>
-    public static readonly DirectProperty<Form, bool> IsHideItemLabelProperty =
-        AvaloniaProperty.RegisterDirect<Form, bool>(
-            nameof(IsHideItemLabel),
-            o => o.IsHideItemLabel,
-            (o, v) => o.IsHideItemLabel = v);
+    public static readonly StyledProperty<bool> IsHideItemLabelProperty =
+        AvaloniaProperty.Register<Form, bool>(nameof(IsHideItemLabel));
 
     /// <summary>
     /// Gets or sets whether a colon is shown after the label text of an item, which applies only in the horizontal
@@ -471,8 +465,7 @@ public class Form : AbstractForm,
     /// <summary>
     /// Gets or sets the number of value items the form must exceed for the delete button to be shown on an item
     /// while <see cref="IsShowItemDeleteButton" /> is set. The default is <c>1</c>.
-    /// The buttons are re-evaluated only when <see cref="IsShowItemDeleteButton" /> or the items change, so a change
-    /// of this value alone takes effect after the next of those.
+    /// Changes take effect immediately. The action column remains reserved while deletion is enabled.
     /// </summary>
     public int MinItemCount
     {
@@ -490,8 +483,6 @@ public class Form : AbstractForm,
         set => SetValue(ItemDeleteButtonIconProperty, value);
     }
 
-    private bool _isShowItemDeleteButton;
-
     /// <summary>
     /// Gets or sets whether the items of the form show a delete button that removes the item from the form. The
     /// default is <see langword="false" />.
@@ -500,22 +491,20 @@ public class Form : AbstractForm,
     /// </summary>
     public bool IsShowItemDeleteButton
     {
-        get => _isShowItemDeleteButton;
-        set => SetAndRaise(IsShowItemDeleteButtonProperty, ref _isShowItemDeleteButton, value);
+        get => GetValue(IsShowItemDeleteButtonProperty);
+        set => SetValue(IsShowItemDeleteButtonProperty, value);
     }
 
-    private bool _isHideItemLabel;
-
     /// <summary>
-    /// Gets or sets whether the content of every item is placed across the full width of the item instead of in the
-    /// column next to the label. While it is set, <see cref="FormLayout" />, <see cref="LabelColInfo" /> and
-    /// <see cref="WrapperColInfo" /> have no effect on the grid of the item. The default is <see langword="false" />.
-    /// The value is set on the form and bound to every item.
+    /// Gets or sets whether items hide their label and use the full width for their content.
+    /// While enabled, <see cref="FormLayout" />, <see cref="LabelColInfo" /> and <see cref="WrapperColInfo" />
+    /// have no effect on the grid of the item. The default is <see langword="false" />.
+    /// A value set on an individual item takes precedence.
     /// </summary>
     public bool IsHideItemLabel
     {
-        get => _isHideItemLabel;
-        set => SetAndRaise(IsHideItemLabelProperty, ref _isHideItemLabel, value);
+        get => GetValue(IsHideItemLabelProperty);
+        set => SetValue(IsHideItemLabelProperty, value);
     }
 
     #endregion
@@ -675,6 +664,18 @@ public class Form : AbstractForm,
 
     private void ConfigureShowItemDeleteButton()
     {
-        IsEffectiveShowItemDeleteButton = IsShowItemDeleteButton && GetFormItems().Count(item => item.IsValueItem) > MinItemCount;
+        if (IsShowItemDeleteButton)
+        {
+            var count = 0;
+            foreach (var item in GetFormItems())
+            {
+                if (item.IsValueItem && ++count > MinItemCount)
+                {
+                    IsEffectiveShowItemDeleteButton = true;
+                    return;
+                }
+            }
+        }
+        IsEffectiveShowItemDeleteButton = false;
     }
 }

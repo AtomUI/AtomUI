@@ -14,8 +14,8 @@ Alert 只有一个 public descriptor owner：`Alert`。
 | `root` | Alert 本身 | 不适用 | `Alert` | `Single` | owner | stable since 6.2.0 |
 | `icon` | `.semantic-icon` | `AlertIconStyle` | `Icon` | `Multiple` | 四个 `AlertType` 图标 | stable since 6.2.0 |
 | `section` | `.semantic-section` | `AlertSectionStyle` | `StackPanel` | `Single` | 消息与描述布局 | stable since 6.2.0 |
-| `title` | `.semantic-title` | `AlertTitleStyle` | `Control` | `Multiple` | `MessageLabel` 与 `MarqueeLabel` | stable since 6.2.0 |
-| `description` | `.semantic-description` | `AlertDescriptionStyle` | `Label` | `Single` | `DescriptionLabel` | stable since 6.2.0 |
+| `title` | `.semantic-title` | `AlertTitleStyle` | `MarqueeLabel` | `Single` | 标题 | 当前契约 |
+| `description` | `.semantic-description` | `AlertDescriptionStyle` | `Avalonia.Controls.TextBlock` | `Single` | 描述 | 当前契约 |
 | `actions` | `.semantic-actions` | `AlertActionsStyle` | `ContentPresenter` | `Single` | `ExtraActionPresenter` | stable since 6.2.0 |
 | `close` | `.semantic-close` | `AlertCloseStyle` | `IconButton` | `Single` | `PART_CloseBtn` | stable since 6.2.0 |
 
@@ -45,22 +45,29 @@ section 是纵向组织 title 与 description 的唯一 `StackPanel`。它始终
 
 ### 2.4 `title`
 
-title 由普通 `Label` 和 `MarqueeLabel` 两个静态替代 target 实现。`IsMessageMarqueeEnabled` 在两者之间切换可见性，两个节点都
-消费 `Message`，所以 cardinality 为 `Multiple`，最低稳定 `ContractType` 为 `Control`。
-
-适合通过 `TextElement` attached property 定制字体、前景色和排版，也可以调整 Background、Padding、Margin、Opacity 与对齐。
-Semantic Style 不负责切换跑马灯状态或修改 `Message` ownership。
+标题只有一个 `MarqueeLabel`。切换 `IsMessageMarqueeEnabled` 改变换行方式，保留样式目标、文本绑定和字重。
+通过 `AlertTitleStyle` 设置字体、前景或内边距。换行方式由控件的标题模式决定。
 
 ### 2.5 `description`
 
-description 是唯一 `Label` target。`Description` 为 null 或空字符串时节点隐藏但不销毁。适合定制字体、Foreground、
-Background、Margin、Padding、Opacity、换行和对齐；不包含用户消息或其他 Part。
+描述直接使用 Avalonia 的 `TextBlock`。描述为空时保留节点并折叠其布局。使用 `AlertDescriptionStyle` 调整字号、前景、
+外边距与行高。
 
 ### 2.6 `actions`
 
 actions 是承载 `ExtraAction` 的唯一 `ContentPresenter`。`ExtraAction=null` 时 presenter 隐藏，重新赋值时复用同一 target。
-适合定制 Background、Padding、Margin、CornerRadius、Opacity 和对齐。调用方提供的 `Control` 子树不属于 Alert 的
-Semantic Part，不能继续依赖其内部结构。
+适合定制 Background、Padding、Margin、CornerRadius、Opacity 和对齐。调用方负责操作内容的配色。若按钮依赖透明底色，
+可像 Gallery 一样用 `AlertActionsStyle` 为操作区提供容器背景，避免在实色提示上直接叠加按钮文字。
+
+```xml
+<Style Selector="atom|Alert:has-extra-action">
+    <atom:AlertActionsStyle x:SetterTargetType="ContentPresenter">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{atom:SharedTokenResource ColorBgContainer}" />
+        <Setter Property="CornerRadius" Value="{atom:SharedTokenResource BorderRadiusSM}" />
+    </atom:AlertActionsStyle>
+</Style>
+```
 
 ### 2.7 `close`
 
@@ -70,62 +77,39 @@ CornerRadius、Opacity、对齐以及 `IconButton` 的图标尺寸。点击只�
 
 ## 3. Selector 用法
 
-生成的 Style Type 封装 owner-relative route，应用不直接复制 `/template/` selector：
+把生成的专用 Style 放在 Alert 的作用域内。下例定制一组提示的标题和描述。
 
 ```xml
-<Style Selector="atom|Alert.semantic-style-demo">
-    <Setter Property="BorderBrush" Value="#CCCCCC" />
-    <Setter Property="BorderThickness" Value="2" />
-    <Setter Property="StrokeDashArray" Value="4,2" />
-    <Setter Property="CornerRadius" Value="8" />
-    <Setter Property="Padding" Value="12" />
-</Style>
-
-<Style Selector="atom|Alert.semantic-object-demo">
-    <atom:AlertIconStyle x:SetterTargetType="atom:Icon">
-        <Setter Property="Width" Value="18" />
-        <Setter Property="Height" Value="18" />
-    </atom:AlertIconStyle>
-    <atom:AlertSectionStyle x:SetterTargetType="StackPanel">
-        <Setter Property="TextElement.FontWeight" Value="Medium" />
-    </atom:AlertSectionStyle>
-</Style>
-
-<Style Selector="atom|Alert.semantic-function-demo">
-    <Setter Property="Background" Value="#1A52C41A" />
-    <Setter Property="BorderBrush" Value="#B7EB8F" />
-    <atom:AlertIconStyle x:SetterTargetType="atom:Icon">
-        <Setter Property="FillBrush" Value="#52C41A" />
-    </atom:AlertIconStyle>
-</Style>
+<StackPanel>
+    <StackPanel.Styles>
+        <Style Selector="atom|Alert.summary">
+            <atom:AlertTitleStyle x:SetterTargetType="atom:MarqueeLabel">
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </atom:AlertTitleStyle>
+            <atom:AlertDescriptionStyle x:SetterTargetType="TextBlock">
+                <Setter Property="Margin" Value="0,4,0,0" />
+            </atom:AlertDescriptionStyle>
+        </Style>
+    </StackPanel.Styles>
+    <atom:Alert Classes="summary" Type="Info"
+                Message="同步完成" Description="三个文件已更新。" />
+</StackPanel>
 ```
 
-Gallery 的 `Object styles` 与 `Function styles` 两条示例按 Ant Design Alert Semantic DOM 示例的内容和视觉值映射；AtomUI
-使用 owner-scoped AXAML Style 表达相同结果，不引入 React `classNames` / `styles` API。
-
-不得使用以下写法：
-
-- `.semantic-root`、`DockPanel#RootLayout`、`#SuccessIcon`、`#MessageLabel` 或其他 Name selector 作为应用主题契约。
-- 为 icon 的四种 `AlertType` 或 title 的两种呈现建立第二套 semantic alias。
-- 复制 `/template/ .semantic-*` 完整 route 作为主要用户写法。
-- 穿过 actions 的用户内容继续匹配其内部 Visual。
-- 用 Semantic Style 改写 `Type`、`Message`、`Description`、`ExtraAction`、`IsClosable` 或跑马灯状态 ownership。
+[Gallery 示例](../../../../../controlgallery/AtomUIGallery/ShowCases/Feedback/Alert/Views/AlertShowCase.axaml) 展示全部六种专用 Style。根节点使用普通 Alert 样式。应用应按语义区域定制，避免依赖模板节点名称或穿透操作区内调用方提供的子树。
 
 ## 4. 状态与数量语义
 
-| 状态 | icon | section | title | description | actions | close |
-| --- | --- | --- | --- | --- | --- | --- |
-| 默认无可选内容 | 4 个 target，父容器隐藏 | 1 | 2，普通标题可见 | 1，隐藏 | 1，隐藏 | 1，隐藏 |
-| `IsShowIcon=true` | 4 个 target，仅当前 `Type` 可见 | 1 | 2 | 不变 | 不变 | 不变 |
-| `IsMessageMarqueeEnabled=true` | 不变 | 1 | 2，跑马灯可见 | 不变 | 不变 | 不变 |
-| Description 非空 | 不变 | 1 | 2 | 1，可见 | 不变 | 不变 |
-| ExtraAction 非 null | 不变 | 1 | 2 | 不变 | 1，可见 | 不变 |
-| `IsClosable=true` | 不变 | 1 | 2 | 不变 | 不变 | 1，可见 |
-| `Type` 切换 | target 身份不变，仅可见图标变化 | 1 | 2 | 1 | 1 | 1 |
-| 模板重套用 | 4 个新 target | 1 个新 target | 2 个新 target | 1 个新 target | 1 个新 target | 1 个新 target |
+一份模板包含九个静态标记。四个图标共享 `icon`，其余五个区域各有一个标记。切换状态时标记身份保持不变。
 
-隐藏状态通过 `IsVisible` 表达，不改变 descriptor 或 marker 数量。模板重套用时旧 close button 事件订阅必须解除，新 close button
-重新订阅；其余 Part 不创建 C# binding、订阅或运行时 marker。
+| 状态变化 | 作用 |
+| --- | --- |
+| 显示图标、切换类型 | 图标区只展示与类型相符的图标。 |
+| 开关跑马灯 | 同一标题切换换行方式。 |
+| 设置或清空描述 | 切换描述的可见性，同时更新图标与文字布局。 |
+| 替换操作内容 | 操作区复用原有内容呈现器，空值隐藏。 |
+| 开关关闭按钮、切换自定义图标 | 保留按钮，按输入选择图标。 |
+| 移除模板、套用新模板 | 释放旧部件的状态监听。新模板建立自己的样式目标。 |
 
 ## 5. 定制边界
 
@@ -149,10 +133,10 @@ Gallery 的 `Object styles` 与 `Function styles` 两条示例按 Ant Design Ale
 
 - descriptor 中只有七个已批准 Part，字段值与本文一致。
 - 六个生成 Style Type 可以在 AXAML 中编译并命中全部真实 target。
-- 内置模板存在十个静态 marker target，不出现 `.semantic-root`。
+- 内置模板存在九个静态 marker target，不出现 `.semantic-root`。
 - 四种 `Type`、icon/description/actions/close 显隐和跑马灯切换不改变 target 身份。
 - 模板应用后增删 `ExtraAction` 会同步更新 actions 可见性和 `:has-extra-action`。
-- 模板重套用释放旧 close button 订阅，并恢复全部 marker。
+- 模板移除后旧按钮失效，重套时恢复全部标记。
 - 默认主题不消费 `.semantic-*`，未声明用户 Style 时不增加反射、VisualTree 搜索或运行时 selector 组装。
 - Gallery Semantic Preview 只在首次选择 Semantic Parts Tab 后创建，并展示七项 Part 描述。
 - Gallery 样式示例只使用 owner-scoped 生成 Style，不依赖内部 Name、原始 route 或固定高度。

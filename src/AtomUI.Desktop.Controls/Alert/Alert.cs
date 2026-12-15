@@ -1,9 +1,9 @@
-﻿using AtomUI.Icons.AntDesign;
+﻿using System.Collections.Specialized;
+using AtomUI.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
-using Avalonia.Data;
 using Avalonia.Interactivity;
 using Avalonia.Metadata;
 using Avalonia.VisualTree;
@@ -47,6 +47,11 @@ public static class AlertPseudoClass
     /// Set on an <see cref="Alert" /> while its <see cref="Alert.ExtraAction" /> is not <see langword="null" />.
     /// </summary>
     public const string HasExtraAction = ":has-extra-action";
+
+    /// <summary>
+    /// Set when the caller supplies a <see cref="Alert.CloseIcon" />.
+    /// </summary>
+    public const string HasCloseIcon = ":has-close-icon";
 }
 
 /// <summary>
@@ -54,7 +59,8 @@ public static class AlertPseudoClass
 /// description, action content and close button.
 /// The control never hides itself: the close button only raises <see cref="CloseRequest" />.
 /// </summary>
-[PseudoClasses(AlertPseudoClass.HasDescription, AlertPseudoClass.HasExtraAction)]
+[TemplatePart("PART_CloseBtn", typeof(IconButton))]
+[PseudoClasses(AlertPseudoClass.HasDescription, AlertPseudoClass.HasExtraAction, AlertPseudoClass.HasCloseIcon)]
 public partial class Alert : TemplatedControl
 {
     #region 公共属性定义
@@ -92,8 +98,8 @@ public partial class Alert : TemplatedControl
     /// <summary>
     /// Identifies the <see cref="Message" /> property.
     /// </summary>
-    public static readonly StyledProperty<string> MessageProperty =
-        AvaloniaProperty.Register<Alert, string>(nameof(Message));
+    public static readonly StyledProperty<string?> MessageProperty =
+        AvaloniaProperty.Register<Alert, string?>(nameof(Message));
 
     /// <summary>
     /// Identifies the <see cref="Description" /> property.
@@ -155,9 +161,8 @@ public partial class Alert : TemplatedControl
     }
 
     /// <summary>
-    /// The icon of the close button. When the value is <see langword="null" /> at template application, or when
-    /// <see cref="IsClosable" /> changes while the control is attached to the visual tree, the control installs
-    /// <see cref="CloseOutlined" /> at template priority in its place, so that a local value still overrides it.
+    /// The caller's close icon. When this is <see langword="null" />, the template supplies the default
+    /// icon on the visible button without changing this property or its binding.
     /// </summary>
     public PathIcon? CloseIcon
     {
@@ -166,12 +171,12 @@ public partial class Alert : TemplatedControl
     }
 
     /// <summary>
-    /// The title text of the alert, in the first row of the content section. It wraps, unless
+    /// The title text, initially <see langword="null" />. It wraps unless
     /// <see cref="IsMessageMarqueeEnabled" /> is <see langword="true" />.
     /// It is the XAML content property: a bare text child of an <see cref="Alert" /> element is assigned to it.
     /// </summary>
     [Content]
-    public string Message
+    public string? Message
     {
         get => GetValue(MessageProperty);
         set => SetValue(MessageProperty, value);
@@ -219,91 +224,71 @@ public partial class Alert : TemplatedControl
     public event EventHandler? CloseRequest;
 
     #endregion
-    
-    private IconButton? _closeButton;
+
+    private INameScope? _parts;
 
     static Alert()
     {
-        AffectsMeasure<Alert>(IsClosableProperty,
-            IsShowIconProperty,
-            MessageProperty,
-            DescriptionProperty,
-            IsMessageMarqueeEnabledProperty,
-            PaddingProperty,
-            ExtraActionProperty,
-            IsMessageMarqueeEnabledProperty);
-        AffectsRender<Alert>(TypeProperty);
-    }
-
-    public Alert()
-    {
+        IconButton.ClickEvent.AddClassHandler<Alert>(static (alert, e) => alert.HandleButtonClick(e));
     }
 
     /// <summary>
-    /// Called when a styled property changes. It updates the
-    /// <see cref="AlertPseudoClass.HasDescription" /> and <see cref="AlertPseudoClass.HasExtraAction" />
-    /// pseudo-classes when <see cref="Description" /> or <see cref="ExtraAction" /> changes, and applies the
-    /// default close icon in place of a <see langword="null" /> <see cref="CloseIcon" /> when
-    /// <see cref="IsClosable" /> changes while the control is attached to the visual tree.
-    /// Overrides must call the base member first.
-    /// </summary>
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if (this.IsAttachedToVisualTree())
-        {
-            if (change.Property == IsClosableProperty)
-            {
-                SetupCloseButton();
-            }
-        }
-        
-        if (change.Property == DescriptionProperty ||
-            change.Property == ExtraActionProperty)
-        {
-            UpdatePseudoClasses();
-        }
-    }
-
-    /// <summary>
-    /// Locates the close button of the new template and subscribes to its click, after detaching the button of
-    /// the previous template. Then it updates the pseudo-classes and applies the default close icon in place of a
-    /// <see langword="null" /> <see cref="CloseIcon" />.
-    /// Overrides must call the base member first.
+    /// Keeps the current part names until the template root is removed. Overrides must call the base method.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        if (_closeButton != null)
-        {
-            _closeButton.Click -= HandleCloseBtnClick;
-        }
-        _closeButton = e.NameScope.Find<IconButton>("PART_CloseBtn");
-        if (_closeButton != null)
-        {
-            _closeButton.Click += HandleCloseBtnClick;
-        }
-        UpdatePseudoClasses();
-        SetupCloseButton();
+        _parts = e.NameScope;
+        VisualChildren.CollectionChanged += HandleTemplateRemoved;
     }
 
-    private void HandleCloseBtnClick(object? sender, RoutedEventArgs e)
+    /// <summary>
+    /// Updates the pseudo-class for the changed content. Overrides must call the base method first.
+    /// </summary>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        CloseRequest?.Invoke(this, EventArgs.Empty);
-    }
-
-    private void SetupCloseButton()
-    {
-        if (CloseIcon == null)
+        base.OnPropertyChanged(change);
+        if (change.Property == DescriptionProperty)
         {
-            ClearValue(CloseIconProperty);
-            SetValue(CloseIconProperty, new CloseOutlined(), BindingPriority.Template);
+            PseudoClasses.Set(AlertPseudoClass.HasDescription, !string.IsNullOrEmpty(Description));
+        }
+        else if (change.Property == ExtraActionProperty)
+        {
+            PseudoClasses.Set(AlertPseudoClass.HasExtraAction, ExtraAction is not null);
+        }
+        else if (change.Property == CloseIconProperty)
+        {
+            PseudoClasses.Set(AlertPseudoClass.HasCloseIcon, CloseIcon is not null);
         }
     }
-    
-    private void UpdatePseudoClasses()
+
+    private void HandleTemplateRemoved(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        PseudoClasses.Set(AlertPseudoClass.HasDescription, !string.IsNullOrEmpty(Description));
-        PseudoClasses.Set(AlertPseudoClass.HasExtraAction, ExtraAction != null);
+        // Detaching can reuse the same template. Only a removed root retires its owner selectors.
+        if (e.Action != NotifyCollectionChangedAction.Remove || _parts is null)
+        {
+            return;
+        }
+
+        VisualChildren.CollectionChanged -= HandleTemplateRemoved;
+        _parts.Find<Control>("SuccessIcon")?.ReleaseTemplatedParentTheme();
+        _parts.Find<Control>("InfoIcon")?.ReleaseTemplatedParentTheme();
+        _parts.Find<Control>("WarningIcon")?.ReleaseTemplatedParentTheme();
+        _parts.Find<Control>("ErrorIcon")?.ReleaseTemplatedParentTheme();
+        _parts.Find<Control>("MessageLabel")?.ReleaseTemplatedParentTheme();
+        _parts.Find<Control>("DescriptionLabel")?.ReleaseTemplatedParentTheme();
+        _parts.Find<Control>("ExtraActionPresenter")?.ReleaseTemplatedParentTheme();
+        _parts.Find<Control>("PART_CloseBtn")?.ReleaseTemplatedParentTheme();
+        _parts = null;
+    }
+
+    private void HandleButtonClick(RoutedEventArgs e)
+    {
+        if (e.Source is IconButton { IsEffectivelyVisible: true, IsEffectivelyEnabled: true } button &&
+            IsClosable && this.IsAttachedToVisualTree() &&
+            ReferenceEquals(button, _parts?.Find<IconButton>("PART_CloseBtn")))
+        {
+            CloseRequest?.Invoke(this, EventArgs.Empty);
+        }
     }
 }

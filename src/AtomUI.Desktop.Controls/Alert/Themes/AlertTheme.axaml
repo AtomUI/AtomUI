@@ -19,199 +19,158 @@
                             <antdicons:CheckCircleFilled Name="SuccessIcon"
                                                          Classes.semantic-icon="True"
                                                          FillBrush="{atom:AlertTokenResource SuccessIconColor}"
-                                                         IsVisible="False"/>
+                                                         IsVisible="False" />
                             <antdicons:InfoCircleFilled Name="InfoIcon"
                                                         Classes.semantic-icon="True"
                                                         FillBrush="{atom:AlertTokenResource InfoIconColor}"
-                                                        IsVisible="False"/>
+                                                        IsVisible="False" />
                             <antdicons:ExclamationCircleFilled Name="WarningIcon"
                                                                Classes.semantic-icon="True"
                                                                FillBrush="{atom:AlertTokenResource WarningIconColor}"
-                                                               IsVisible="False"/>
+                                                               IsVisible="False" />
                             <antdicons:CloseCircleFilled Name="ErrorIcon"
                                                          Classes.semantic-icon="True"
                                                          FillBrush="{atom:AlertTokenResource ErrorIconColor}"
-                                                         IsVisible="False"/>
+                                                         IsVisible="False" />
                         </Panel>
-                        
-                        <atom:IconButton
-                            Name="PART_CloseBtn"
-                            Classes.semantic-close="True"
-                            IsVisible="{TemplateBinding IsClosable}"
-                            Icon="{TemplateBinding CloseIcon}"
-                            DockPanel.Dock="Right" />
+
+                        <atom:IconButton Name="PART_CloseBtn"
+                                         Classes.semantic-close="True"
+                                         DockPanel.Dock="Right"
+                                         AutomationProperties.Name="{atom:DialogLangResource Close}"
+                                         IsVisible="{TemplateBinding IsClosable}"
+                                         Icon="{TemplateBinding CloseIcon}" />
                         <ContentPresenter Name="ExtraActionPresenter"
                                           Classes.semantic-actions="True"
-                                          DockPanel.Dock="Right" 
-                                          IsVisible="{TemplateBinding ExtraAction, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                          DockPanel.Dock="Right"
+                                          IsVisible="False"
                                           Content="{TemplateBinding ExtraAction}" />
-                        <StackPanel Orientation="Vertical"
-                                    Classes.semantic-section="True"
+                        <StackPanel Classes.semantic-section="True"
                                     VerticalAlignment="Center"
                                     ClipToBounds="True">
-                            <Label Name="MessageLabel"
-                                   Classes.semantic-title="True"
-                                   HorizontalAlignment="Stretch"
-                                   HorizontalContentAlignment="Left"
-                                   VerticalContentAlignment="Center"
-                                   Padding="0"
-                                   TextBlock.TextWrapping="Wrap"
-                                   Content="{TemplateBinding Message}" />
-                            <atom:MarqueeLabel
-                                Name="MarqueeLabel"
-                                Classes.semantic-title="True"
-                                HorizontalAlignment="Stretch"
-                                Padding="0"
-                                IsVisible="{TemplateBinding IsMessageMarqueeEnabled}"
-                                Text="{TemplateBinding Message}" />
-                            <Label Name="DescriptionLabel"
-                                   Classes.semantic-description="True"
-                                   HorizontalAlignment="Stretch"
-                                   HorizontalContentAlignment="Left"
-                                   VerticalContentAlignment="Center"
-                                   Padding="0"
-                                   IsVisible="{TemplateBinding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                   TextBlock.TextWrapping="Wrap"
-                                   Content="{TemplateBinding Description}" />
+                            <atom:MarqueeLabel Name="MessageLabel"
+                                               Classes.semantic-title="True"
+                                               HorizontalAlignment="Stretch"
+                                               TextWrapping="Wrap"
+                                               Text="{TemplateBinding Message}" />
+                            <TextBlock Name="DescriptionLabel"
+                                       Classes.semantic-description="True"
+                                       IsVisible="False"
+                                       TextWrapping="Wrap"
+                                       Text="{TemplateBinding Description}" />
                         </StackPanel>
                     </DockPanel>
                 </atom:PixelAlignedBorder>
             </ControlTemplate>
         </Setter>
-        
+
         <Setter Property="CornerRadius" Value="{atom:AlertTokenResource BorderRadiusLG}" />
-        
         <Setter Property="BorderThickness" Value="{atom:AlertTokenResource BorderThickness}" />
-        <!-- On the Alert itself, so a local FontWeight and semantic section styles keep their precedence. -->
         <Setter Property="FontWeight" Value="{atom:AlertTokenResource TextFontWeight}" />
-        <Setter Property="HorizontalAlignment" Value="Stretch"/>
-        <Setter Property="VerticalAlignment" Value="Top"/>
-        
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Padding" Value="{atom:AlertTokenResource DefaultPadding}" />
+
         <Style Selector="^ /template/ DockPanel#RootLayout">
             <Setter Property="HorizontalSpacing" Value="{atom:AlertTokenResource SpacingXXS}" />
         </Style>
- 
-        <Style Selector="^[Type=Success]">
-            <Setter Property="Background" Value="{atom:AlertTokenResource ColorSuccessBg}" />
-            <Setter Property="BorderBrush" Value="{atom:AlertTokenResource ColorSuccessBorder}" />
-            <Setter Property="Foreground" Value="{atom:AlertTokenResource SuccessMessageColor}" />
+        <Style Selector="^ /template/ atom|Icon">
+            <Setter Property="Width" Value="{atom:AlertTokenResource DefaultIconSize}" />
+            <Setter Property="Height" Value="{atom:AlertTokenResource DefaultIconSize}" />
+            <Setter Property="Margin" Value="{atom:AlertTokenResource IconDefaultMargin}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="^ /template/ atom|MarqueeLabel#MessageLabel">
+            <Setter Property="FontSize" Value="{atom:AlertTokenResource FontSize}" />
+            <Setter Property="LineHeight" Value="{atom:AlertTokenResource FontHeight}" />
+        </Style>
+        <Style Selector="^ /template/ atom|IconButton#PART_CloseBtn">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="IconWidth" Value="{atom:AlertTokenResource CloseIconSize}" />
+            <Setter Property="IconHeight" Value="{atom:AlertTokenResource CloseIconSize}" />
+            <Setter Property="Margin" Value="{atom:AlertTokenResource ExtraElementMargin}" />
+        </Style>
+        <Style Selector="^ /template/ atom|IconButton#PART_CloseBtn:not(:disabled)">
+            <Setter Property="IconBrush" Value="{TemplateBinding Foreground}" />
+            <!-- The language can replace the status surface with an opaque interaction fill. -->
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="{atom:AlertTokenResource ColorBgTextHover}" />
+                <Setter Property="IconBrush" Value="{atom:AlertTokenResource ColorText}" />
+            </Style>
+            <Style Selector="^:pressed">
+                <Setter Property="Background" Value="{atom:AlertTokenResource ColorBgTextActive}" />
+                <Setter Property="IconBrush" Value="{atom:AlertTokenResource ColorText}" />
+            </Style>
+        </Style>
+        <Style Selector="^[IsClosable=True]:not(:has-close-icon) /template/ atom|IconButton#PART_CloseBtn">
+            <Setter Property="Icon">
+                <Template>
+                    <antdicons:CloseOutlined />
+                </Template>
+            </Setter>
         </Style>
 
-        <Style Selector="^[Type=Info]">
-            <Setter Property="Background" Value="{atom:AlertTokenResource ColorInfoBg}" />
-            <Setter Property="BorderBrush" Value="{atom:AlertTokenResource ColorInfoBorder}" />
-            <Setter Property="Foreground" Value="{atom:AlertTokenResource InfoMessageColor}" />
+        <Style Selector="^:has-extra-action /template/ ContentPresenter#ExtraActionPresenter">
+            <Setter Property="IsVisible" Value="True" />
         </Style>
-
-        <Style Selector="^[Type=Warning]">
-            <Setter Property="Background" Value="{atom:AlertTokenResource ColorWarningBg}" />
-            <Setter Property="BorderBrush" Value="{atom:AlertTokenResource ColorWarningBorder}" />
-            <Setter Property="Foreground" Value="{atom:AlertTokenResource WarningMessageColor}" />
+        <Style Selector="^[IsMessageMarqueeEnabled=True] /template/ atom|MarqueeLabel#MessageLabel">
+            <Setter Property="TextWrapping" Value="NoWrap" />
         </Style>
-
-        <Style Selector="^[Type=Error]">
-            <Setter Property="Background" Value="{atom:AlertTokenResource ColorErrorBg}" />
-            <Setter Property="BorderBrush" Value="{atom:AlertTokenResource ColorErrorBorder}" />
-            <Setter Property="Foreground" Value="{atom:AlertTokenResource ErrorMessageColor}" />
-        </Style>
-
-        <Style Selector="^:not(:has-description)">
-            <Setter Property="Padding" Value="{atom:AlertTokenResource DefaultPadding}" />
-        </Style>
-
         <Style Selector="^:has-description">
             <Setter Property="Padding" Value="{atom:AlertTokenResource WithDescriptionPadding}" />
-        </Style>
-        
-        <Style Selector="^:has-description">
-            <Style Selector="^ /template/ Label#MessageLabel, ^ /template/ atom|MarqueeLabel#MarqueeLabel">
-                <Setter Property="TemplatedControl.FontSize"
-                        Value="{atom:AlertTokenResource FontSizeLG}" />
-                <Setter Property="TemplatedControl.VerticalAlignment" Value="Top" />
+            <Style Selector="^ /template/ atom|Icon">
+                <Setter Property="Width" Value="{atom:AlertTokenResource WithDescriptionIconSize}" />
+                <Setter Property="Height" Value="{atom:AlertTokenResource WithDescriptionIconSize}" />
+                <Setter Property="Margin" Value="{atom:AlertTokenResource IconWithDescriptionMargin}" />
+                <Setter Property="VerticalAlignment" Value="Top" />
             </Style>
-        </Style>
-        <Style Selector="^:not(:has-description)">
-            <Style Selector="^ /template/ Label#MessageLabel, ^ /template/ atom|MarqueeLabel#MarqueeLabel">
-                <Setter Property="TemplatedControl.FontSize"
-                        Value="{atom:AlertTokenResource FontSize}" />
-                <Setter Property="TemplatedControl.VerticalAlignment" Value="Stretch" />
+            <Style Selector="^ /template/ atom|MarqueeLabel#MessageLabel">
+                <Setter Property="FontSize" Value="{atom:AlertTokenResource FontSizeLG}" />
             </Style>
-        </Style>
-        <Style Selector="^ /template/ Label#MessageLabel">
-            <Setter Property="TextBox.LineHeight" Value="{atom:AlertTokenResource FontHeight}" />
-        </Style>
-         <!-- Selects the matching style depending on whether the MarqueeLabel is shown. -->
-         <Style Selector="^[IsMessageMarqueeEnabled=True]">
-             <Style Selector="^ /template/ Label#MessageLabel">
-                 <Setter Property="IsVisible" Value="False" />
-             </Style>
-         </Style>
-        
-        <Style Selector="^ /template/ Label#DescriptionLabel">
-            <Setter Property="TextBox.LineHeight" Value="{atom:AlertTokenResource FontHeight}" />
-            <Setter Property="Margin" Value="{atom:AlertTokenResource DescriptionLabelMargin}" />
-        </Style>
- 
-        <Style Selector="^:has-description">
+            <Style Selector="^ /template/ TextBlock#DescriptionLabel">
+                <Setter Property="IsVisible" Value="True" />
+                <Setter Property="LineHeight" Value="{atom:AlertTokenResource FontHeight}" />
+                <Setter Property="Margin" Value="{atom:AlertTokenResource DescriptionLabelMargin}" />
+            </Style>
             <Style Selector="^ /template/ atom|IconButton#PART_CloseBtn">
                 <Setter Property="VerticalAlignment" Value="Top" />
             </Style>
         </Style>
 
-        <Style Selector="^:not(:has-description)">
-            <Style Selector="^ /template/ atom|IconButton#PART_CloseBtn">
-                <Setter Property="VerticalAlignment" Value="Center" />
-            </Style>
-        </Style>
-        <Style Selector="^ /template/ atom|IconButton#PART_CloseBtn">
-            <Setter Property="IconWidth" Value="{atom:AlertTokenResource CloseIconSize}" />
-            <Setter Property="IconHeight" Value="{atom:AlertTokenResource CloseIconSize}" />
-            <Setter Property="Margin" Value="{atom:AlertTokenResource ExtraElementMargin}" />
-        </Style>
-
         <Style Selector="^[Type=Success]">
+            <Setter Property="Background" Value="{atom:AlertTokenResource ColorSuccessBg}" />
+            <Setter Property="BorderBrush" Value="{atom:AlertTokenResource ColorSuccessBorder}" />
+            <Setter Property="Foreground" Value="{atom:AlertTokenResource SuccessMessageColor}" />
             <Style Selector="^ /template/ atom|Icon#SuccessIcon">
                 <Setter Property="IsVisible" Value="True" />
             </Style>
         </Style>
 
         <Style Selector="^[Type=Info]">
+            <Setter Property="Background" Value="{atom:AlertTokenResource ColorInfoBg}" />
+            <Setter Property="BorderBrush" Value="{atom:AlertTokenResource ColorInfoBorder}" />
+            <Setter Property="Foreground" Value="{atom:AlertTokenResource InfoMessageColor}" />
             <Style Selector="^ /template/ atom|Icon#InfoIcon">
                 <Setter Property="IsVisible" Value="True" />
             </Style>
         </Style>
 
         <Style Selector="^[Type=Warning]">
+            <Setter Property="Background" Value="{atom:AlertTokenResource ColorWarningBg}" />
+            <Setter Property="BorderBrush" Value="{atom:AlertTokenResource ColorWarningBorder}" />
+            <Setter Property="Foreground" Value="{atom:AlertTokenResource WarningMessageColor}" />
             <Style Selector="^ /template/ atom|Icon#WarningIcon">
-                <Setter Property="IsVisible" Value="True" /> 
+                <Setter Property="IsVisible" Value="True" />
             </Style>
         </Style>
 
         <Style Selector="^[Type=Error]">
+            <Setter Property="Background" Value="{atom:AlertTokenResource ColorErrorBg}" />
+            <Setter Property="BorderBrush" Value="{atom:AlertTokenResource ColorErrorBorder}" />
+            <Setter Property="Foreground" Value="{atom:AlertTokenResource ErrorMessageColor}" />
             <Style Selector="^ /template/ atom|Icon#ErrorIcon">
                 <Setter Property="IsVisible" Value="True" />
             </Style>
         </Style>
-        <Style Selector="^:has-description">
-            <Style Selector="^ /template/ atom|Icon">
-                <Setter Property="Width"
-                        Value="{atom:AlertTokenResource WithDescriptionIconSize}" />
-                <Setter Property="Height"
-                        Value="{atom:AlertTokenResource WithDescriptionIconSize}" />
-                <Setter Property="Margin"
-                        Value="{atom:AlertTokenResource IconWithDescriptionMargin}" />
-                <Setter Property="VerticalAlignment" Value="Top" />
-            </Style>
-        </Style>
-
-        <Style Selector="^:not(:has-description)">
-            <Style Selector="^ /template/ atom|Icon">
-                <Setter Property="Width" Value="{atom:AlertTokenResource DefaultIconSize}" />
-                <Setter Property="Height" Value="{atom:AlertTokenResource DefaultIconSize}" />
-                <Setter Property="Margin" Value="{atom:AlertTokenResource IconDefaultMargin}" />
-                <Setter Property="VerticalAlignment" Value="Center" />
-            </Style>
-        </Style>
-
     </ControlTheme>
 </ResourceDictionary>

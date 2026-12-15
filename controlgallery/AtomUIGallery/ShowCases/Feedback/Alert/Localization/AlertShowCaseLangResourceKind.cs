@@ -9,6 +9,10 @@ public enum AlertShowCaseLangResourceKind
     MoreTypesDescription,
     ClosableTitle,
     ClosableDescription,
+    /// <summary>
+    /// Caption of the button that shows dismissed examples again.
+    /// </summary>
+    RestoreAlerts,
     DescriptionTitle,
     DescriptionDescription,
     IconTitle,

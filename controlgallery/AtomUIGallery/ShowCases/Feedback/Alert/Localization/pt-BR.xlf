@@ -21,8 +21,8 @@
     </unit>
     <unit id="ClosableDescription">
       <segment>
-        <source>To show close button.</source>
-        <target state="translated">Para mostrar fechar botão.</target>
+        <source>Close an alert to hide it. Restore the alerts to try again.</source>
+        <target state="translated">Feche um alerta para ocultá-lo. Restaure os alertas para tentar novamente.</target>
       </segment>
     </unit>
     <unit id="ClosableTitle">
@@ -281,6 +281,12 @@
       <segment>
         <source>Prominent contextual feedback message.</source>
         <target state="translated">Prominent contextual feedback mensagem.</target>
+      </segment>
+    </unit>
+    <unit id="RestoreAlerts">
+      <segment>
+        <source>Restore alerts</source>
+        <target state="translated">Restaurar alertas</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">

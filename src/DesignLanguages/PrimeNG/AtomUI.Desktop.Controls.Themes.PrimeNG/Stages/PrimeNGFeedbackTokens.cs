@@ -1,4 +1,5 @@
 using AtomUI.DesignLanguages.PrimeNG;
+using AtomUI.Media;
 using AtomUI.Theme.Languages;
 using AtomUI.Theme;
 using AtomUI.Theme.DesignTokens;
@@ -126,16 +127,16 @@ internal static class PrimeNGAlertTokens
         token.DefaultPadding  = lara ? new Thickness(14, 10) : new Thickness(10, 6);
         token.DefaultIconSize = lara ? 18 : 16;
         token.CloseIconSize   = 14;
-        // text.color is the severity color, text.font.weight 500 (Nora 700).
-        token.SuccessMessageColor = statuses.Success;
-        token.InfoMessageColor    = statuses.Info;
-        token.WarningMessageColor = statuses.Warning;
-        token.ErrorMessageColor   = statuses.Error;
-        // The icons take the severity color (the info icon is the info color).
-        token.SuccessIconColor = statuses.Success;
-        token.InfoIconColor    = statuses.Primary;
-        token.WarningIconColor = statuses.Warning;
-        token.ErrorIconColor   = statuses.Error;
+        // Aura and Lara tint the container. Nora uses an opaque fill. Each pair shares the
+        // same preferred ink, with explicit token overrides preserved independently.
+        token.SuccessMessageColor = token.SuccessIconColor = ColorContrast.OnSurface(
+            statuses.Success, effectiveGlobal.ColorSuccessBg, effectiveGlobal.ColorBgContainer);
+        token.InfoMessageColor = token.InfoIconColor = ColorContrast.OnSurface(
+            statuses.Info, effectiveGlobal.ColorInfoBg, effectiveGlobal.ColorBgContainer);
+        token.WarningMessageColor = token.WarningIconColor = ColorContrast.OnSurface(
+            statuses.Warning, effectiveGlobal.ColorWarningBg, effectiveGlobal.ColorBgContainer);
+        token.ErrorMessageColor = token.ErrorIconColor = ColorContrast.OnSurface(
+            statuses.Error, effectiveGlobal.ColorErrorBg, effectiveGlobal.ColorBgContainer);
         token.TextFontWeight      = context.Variant.Style == PrimeNGLanguage.Nora
             ? FontWeight.Bold
             : FontWeight.Medium;

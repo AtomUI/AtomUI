@@ -20,30 +20,26 @@ namespace AtomUI.Desktop.Controls;
     SelectorClass = "semantic-section",
     ContractType = typeof(StackPanel),
     Since = "6.2.0")]
-// The title text. The template holds two title nodes for the same message, a wrapping label and a marquee label,
-// and shows only one of them, chosen by IsMessageMarqueeEnabled.
-// AlertTitleStyle applies to both.
+// The same title wraps or scrolls, so a style survives changes to IsMessageMarqueeEnabled.
 [SemanticPart(
     "title",
     SelectorClass = "semantic-title",
-    ContractType = typeof(Control),
-    Cardinality = SemanticPartCardinality.Multiple,
+    ContractType = typeof(MarqueeLabel),
     Since = "6.2.0")]
-// The description text under the title. Present only when Description is not null or empty.
-// AlertDescriptionStyle applies to the label.
+// The secondary text below the title. An empty description takes no space.
 [SemanticPart(
     "description",
     SelectorClass = "semantic-description",
-    ContractType = typeof(Label),
+    ContractType = typeof(Avalonia.Controls.TextBlock),
     Since = "6.2.0")]
 // The action area at the trailing end of the alert, before the close button.
-// Present only when ExtraAction is not null. AlertActionsStyle applies to the area.
+// Visible only when ExtraAction is not null. AlertActionsStyle applies to the area.
 [SemanticPart(
     "actions",
     SelectorClass = "semantic-actions",
     ContractType = typeof(ContentPresenter),
     Since = "6.2.0")]
-// The close button at the trailing end of the alert. Present only when IsClosable is true.
+// The close button at the trailing end of the alert. Visible only when IsClosable is true.
 // AlertCloseStyle applies to the button.
 [SemanticPart(
     "close",

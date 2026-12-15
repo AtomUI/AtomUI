@@ -23,7 +23,7 @@
 
 ## 组合结构模型
 
-桌面标签在自己的绘制上下文中复用 TextLayout。静止内容交由 TextBlock 绘制。运行时保留整个标签的透明命中区，字形裁剪到内容区，下一份文字进入可见范围时才绘制。父级 [Alert 模板](../../../../../src/AtomUI.Desktop.Controls/Alert/Themes/AlertTheme.axaml) 独立维护两个标题的位置与可见性。
+桌面标签在自己的绘制上下文中复用 TextLayout。静止内容交由 TextBlock 绘制。运行时保留整个标签的透明命中区，字形裁剪到内容区，下一份文字进入可见范围时才绘制。父级 [Alert 模板](../../../../../src/AtomUI.Desktop.Controls/Alert/Themes/AlertTheme.axaml) 通过同一个标题的换行模式控制是否允许滚动。
 
 ## 生命周期与模板接入
 

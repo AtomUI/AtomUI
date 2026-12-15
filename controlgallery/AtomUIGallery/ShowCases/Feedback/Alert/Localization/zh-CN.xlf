@@ -21,8 +21,8 @@
     </unit>
     <unit id="ClosableDescription">
       <segment>
-        <source>To show close button.</source>
-        <target state="translated">显示关闭按钮。</target>
+        <source>Close an alert to hide it. Restore the alerts to try again.</source>
+        <target state="translated">点击关闭按钮隐藏一条提示，点击“恢复提示”可再次查看。</target>
       </segment>
     </unit>
     <unit id="ClosableTitle">
@@ -281,6 +281,12 @@
       <segment>
         <source>Prominent contextual feedback message.</source>
         <target state="translated">醒目的上下文反馈信息。</target>
+      </segment>
+    </unit>
+    <unit id="RestoreAlerts">
+      <segment>
+        <source>Restore alerts</source>
+        <target state="translated">恢复提示</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">

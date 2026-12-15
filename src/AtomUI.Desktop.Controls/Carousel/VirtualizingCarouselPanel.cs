@@ -1,446 +1,286 @@
 using System.Collections.Specialized;
-using System.Diagnostics;
-using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Logging;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
-internal class VirtualizingCarouselPanel: VirtualizingPanel, ILogicalScrollable
+// Page changes come from selection. A second scroll offset would allow layout and selection to disagree.
+internal sealed class VirtualizingCarouselPanel : VirtualizingPanel
 {
-    private static readonly AttachedProperty<object?> RecycleKeyProperty =
-        AvaloniaProperty.RegisterAttached<VirtualizingStackPanel, Control, object?>("RecycleKey");
+    private readonly record struct Page(Control Container, int Index, object? RecycleKey);
 
-    private static readonly object ItemIsItsOwnContainer = new object();
-    private Size _extent;
-    private Vector _offset;
-    private Size _viewport;
-    private Dictionary<object, Stack<Control>>? _recyclePool;
-    private Control? _realized;
-    private int _realizedIndex = -1;
-    private Control? _transitionFrom;
-    private int _transitionFromIndex = -1;
+    private static readonly object OwnContainer = new();
+    private Page? _current;
+    private Page? _outgoing;
+    private Page? _spare;
     private CancellationTokenSource? _transition;
-    private EventHandler? _scrollInvalidated;
-    private bool _isMeasureQueued;
 
-    bool ILogicalScrollable.CanHorizontallyScroll { get; set; }
-    bool ILogicalScrollable.CanVerticallyScroll { get; set; }
-    bool ILogicalScrollable.IsLogicalScrollEnabled => true;
-    Size ILogicalScrollable.ScrollSize => new(1, 1);
-    Size ILogicalScrollable.PageScrollSize => new(1, 1);
-    Size IScrollable.Extent => Extent;
-    Size IScrollable.Viewport => Viewport;
-    bool IScrollable.CanHorizontallyScroll => ((ILogicalScrollable)this).CanHorizontallyScroll;
-    bool IScrollable.CanVerticallyScroll => ((ILogicalScrollable)this).CanVerticallyScroll;
-
-    Vector IScrollable.Offset 
+    internal void EndTransition()
     {
-        get => _offset;
-        set
+        var transition = _transition;
+        _transition = null;
+        transition?.Cancel();
+        if (_outgoing is { } page)
         {
-            if (!MathUtils.AreClose(_offset.X, value.X))
-            {
-                if (!_isMeasureQueued)
-                {
-                    _isMeasureQueued = true;
-                    InvalidateMeasure();
-                }
-            }
-            _offset = value;
+            _outgoing = null;
+            Release(page);
         }
     }
 
-    private Size Extent
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        get => _extent;
-        set
-        {
-            if (_extent != value)
-            {
-                _extent = value;
-                _scrollInvalidated?.Invoke(this, EventArgs.Empty);
-            }
-        }
+        EndTransition();
+        base.OnDetachedFromVisualTree(e);
     }
 
-    private Size Viewport
+    protected override void OnItemsControlChanged(ItemsControl? oldValue)
     {
-        get => _viewport;
-        set
+        if (oldValue is not null)
         {
-            if (_viewport != value)
-            {
-                _viewport = value;
-                _scrollInvalidated?.Invoke(this, EventArgs.Empty);
-            }
+            var transition = _transition;
+            _transition = null;
+            transition?.Cancel();
+            ClearGenerated(oldValue, _outgoing);
+            ClearGenerated(oldValue, _current);
+            _current = _outgoing = _spare = null;
         }
-    }
-
-    event EventHandler? ILogicalScrollable.ScrollInvalidated
-    {
-        add => _scrollInvalidated += value;
-        remove => _scrollInvalidated -= value;
-    }
-
-    bool ILogicalScrollable.BringIntoView(Control target, Rect targetRect) => false;
-    Control? ILogicalScrollable.GetControlInDirection(NavigationDirection direction, Control? from) => null;
-    void ILogicalScrollable.RaiseScrollInvalidated(EventArgs e) => _scrollInvalidated?.Invoke(this, e);
-
-    protected override Size MeasureOverride(Size availableSize)
-    {
-        _isMeasureQueued = false;
-        var items = Items;
-        var index = (int)_offset.X;
-
-        if (index != _realizedIndex)
-        {
-            if (_realized is not null)
-            {
-                var cancelTransition = _transition is not null;
-
-                // Cancel any already running transition, and recycle the element we're transitioning from.
-                if (cancelTransition)
-                {
-                    _transition?.Cancel();
-                    _transition?.Dispose();
-                    _transition = null;
-                    if (_transitionFrom is not null)
-                    {
-                        RecycleElement(_transitionFrom);
-                    }
-                    _transitionFrom      = null;
-                    _transitionFromIndex = -1;
-                }
-
-                if (cancelTransition || GetTransition() is null)
-                {
-                    // If don't have a transition or we've just canceled a transition then recycle the element
-                    // we're moving from.
-                    RecycleElement(_realized);
-                }
-                else
-                {
-                    // We have a transition to do: record the current element as the element we're transitioning
-                    // from and we'll start the transition in the arrange pass.
-                    _transitionFrom      = _realized;
-                    _transitionFromIndex = _realizedIndex;
-                }
-
-                _realized      = null;
-                _realizedIndex = -1;
-            }
-                
-            // Get or create an element for the new item.
-            if (index >= 0 && index < items.Count)
-            {
-                _realized      = GetOrCreateElement(items, index);
-                _realizedIndex = index;
-            }
-        }
-
-        if (_realized is null)
-        {
-            Extent               = Viewport = new(0, 0);
-            _transitionFrom      = null;
-            _transitionFromIndex = -1;
-            return default;
-        }
-
-        _realized.Measure(availableSize);
-        Extent   = new(items.Count, 1);
-        Viewport = new(1, 1);
-
-        return _realized.DesiredSize;
-    }
-
-    protected override Size ArrangeOverride(Size finalSize)
-    {
-        var result = base.ArrangeOverride(finalSize);
-
-        if (_transition is null &&
-            _transitionFrom is not null &&
-            _realized is { } to &&
-            GetTransition() is { } transition)
-        {
-            _transition = new CancellationTokenSource();
-
-            var forward = (_realizedIndex > _transitionFromIndex);
-            if (Items.Count > 2)
-            {
-                forward = forward || (_transitionFromIndex == Items.Count - 1 && _realizedIndex == 0);
-                forward = forward && !(_transitionFromIndex == 0 && _realizedIndex == Items.Count - 1);
-            }
-
-            transition.Start(_transitionFrom, to, forward, _transition.Token)
-                      .ContinueWith(TransitionFinished, TaskScheduler.FromCurrentSynchronizationContext());
-        }
-
-        return result;
-    }
-
-    protected override IInputElement? GetControl(NavigationDirection direction, IInputElement? from, bool wrap) => null;
-
-    protected override Control? ContainerFromIndex(int index)
-    {
-        if (index < 0 || index >= Items.Count)
-        {
-            return null;
-        }
-
-        if (index == _realizedIndex)
-        {
-            return _realized;
-        }
-
-        if (Items[index] is Control c && c.GetValue(RecycleKeyProperty) == ItemIsItsOwnContainer)
-        {
-            return c;
-        }
-
-        return null;
-    }
-
-    protected override IEnumerable<Control>? GetRealizedContainers()
-    {
-        return _realized is not null ? new[] { _realized } : null;
-    }
-
-    protected override int IndexFromContainer(Control container)
-    {
-        return container == _realized ? _realizedIndex : -1;
-    }
-
-    protected override Control? ScrollIntoView(int index)
-    {
-        return null;
+        base.OnItemsControlChanged(oldValue);
     }
 
     protected override void OnItemsChanged(IReadOnlyList<object?> items, NotifyCollectionChangedEventArgs e)
     {
         base.OnItemsChanged(items, e);
-
-        void Add(int index, int count)
+        EndTransition();
+        if (_current is { } page)
         {
-            if (index <= _realizedIndex)
+            var index = page.Index;
+            var count = e.OldItems?.Count ?? 0;
+            switch (e.Action)
             {
-                _realizedIndex += count;
+                case NotifyCollectionChangedAction.Add when e.NewStartingIndex <= index:
+                    index += e.NewItems!.Count;
+                    break;
+                case NotifyCollectionChangedAction.Remove:
+                case NotifyCollectionChangedAction.Replace:
+                case NotifyCollectionChangedAction.Move:
+                    if (e.OldStartingIndex < 0)
+                    {
+                        index = -1;
+                    }
+                    else if (index >= e.OldStartingIndex && index < e.OldStartingIndex + count)
+                    {
+                        index = e.Action == NotifyCollectionChangedAction.Move
+                            ? e.NewStartingIndex + index - e.OldStartingIndex : -1;
+                    }
+                    else
+                    {
+                        if (index >= e.OldStartingIndex + count)
+                        {
+                            index -= count;
+                        }
+                        if (e.NewStartingIndex >= 0 && index >= e.NewStartingIndex)
+                        {
+                            index += e.NewItems!.Count;
+                        }
+                    }
+                    break;
+                case NotifyCollectionChangedAction.Reset:
+                    index = -1;
+                    break;
+            }
+
+            if (index < 0 || index >= items.Count)
+            {
+                _current = null;
+                Release(page);
+            }
+            else if (index != page.Index)
+            {
+                _current = page with { Index = index };
+                ItemContainerGenerator!.ItemContainerIndexChanged(page.Container, page.Index, index);
             }
         }
-
-        void Remove(int index, int count)
-        {
-            var end = index + (count - 1);
-
-            if (_realized is not null && index <= _realizedIndex && end >= _realizedIndex)
-            {
-                RecycleElement(_realized);
-                _realized      = null;
-                _realizedIndex = -1;
-            }
-            else if (index < _realizedIndex)
-            {
-                _realizedIndex -= count;
-            }
-        }
-
-        switch (e.Action)
-        {
-            case NotifyCollectionChangedAction.Add:
-                Add(e.NewStartingIndex, e.NewItems!.Count);
-                break;
-            case NotifyCollectionChangedAction.Remove:
-                Remove(e.OldStartingIndex, e.OldItems!.Count);
-                break;
-            case NotifyCollectionChangedAction.Replace:
-                if (e.OldStartingIndex < 0)
-                {
-                    goto case NotifyCollectionChangedAction.Reset;
-                }
-
-                Remove(e.OldStartingIndex, e.OldItems!.Count);
-                Add(e.NewStartingIndex, e.NewItems!.Count);
-                break;
-            case NotifyCollectionChangedAction.Move:
-                if (e.OldStartingIndex < 0)
-                {
-                    goto case NotifyCollectionChangedAction.Reset;
-                }
-
-                Remove(e.OldStartingIndex, e.OldItems!.Count);
-                var insertIndex = e.NewStartingIndex;
-
-                if (e.NewStartingIndex > e.OldStartingIndex)
-                {
-                    insertIndex -= e.OldItems.Count - 1;
-                }
-
-                Add(insertIndex, e.NewItems!.Count);
-                break;
-            case NotifyCollectionChangedAction.Reset:
-                if (_realized is not null)
-                {
-                    RecycleElement(_realized);
-                    _realized      = null;
-                    _realizedIndex = -1;
-                }
-                break;
-        }
-
-        if (!_isMeasureQueued)
-        {
-            _isMeasureQueued = true;
-            InvalidateMeasure();
-        }
+        InvalidateMeasure();
     }
 
-    private Control GetOrCreateElement(IReadOnlyList<object?> items, int index)
+    protected override Size MeasureOverride(Size availableSize)
     {
-        Debug.Assert(ItemContainerGenerator is not null);
-
-        var e = GetRealizedElement(index);
-
-        if (e is null)
+        if (ItemsControl is not Carousel owner)
         {
-            var item      = items[index];
-            var generator = ItemContainerGenerator!;
+            return default;
+        }
 
-            if (generator.NeedsContainer(item, index, out var recycleKey))
+        var index = owner.SelectedIndex;
+        if (_current?.Index != index)
+        {
+            EndTransition();
+            var hasTarget = index >= 0 && index < Items.Count;
+            if (_current is { } current)
             {
-                e = GetRecycledElement(item, index, recycleKey) ??
-                    CreateElement(item, index, recycleKey);
+                _current = null;
+                if (hasTarget && owner.IsTransitionEnabled && this.IsAttachedToVisualTree())
+                {
+                    _outgoing = current;
+                }
+                else if (hasTarget && current.RecycleKey is not null &&
+                         !ReferenceEquals(current.RecycleKey, OwnContainer) &&
+                         ItemContainerGenerator!.NeedsContainer(Items[index], index, out var key) &&
+                         Equals(current.RecycleKey, key))
+                {
+                    // Without an outgoing animation the same presentation surface can stay in its slot.
+                    // Clear its previous item before preparing the new one, retaining the visual attachment.
+                    ClearGenerated(owner, current);
+                    Prepare(current.Container, Items[index], index, key);
+                }
+                else
+                {
+                    Release(current);
+                }
+            }
+
+            if (hasTarget && _current is null)
+            {
+                Realize(index);
+            }
+        }
+
+        if (_current is not { } page)
+        {
+            return default;
+        }
+        page.Container.Measure(availableSize);
+        return page.Container.DesiredSize;
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        var result = base.ArrangeOverride(finalSize);
+        if (_transition is null && _outgoing is { } from && _current is { } to && ItemsControl is Carousel owner)
+        {
+            if (owner.GetPageTransition() is { } effect)
+            {
+                var transition = new CancellationTokenSource();
+                _transition = transition;
+                _ = RunTransitionAsync(transition, effect, from, to, owner.IsForward(from.Index, to.Index));
             }
             else
             {
-                e = GetItemAsOwnContainer(item, index);
+                EndTransition();
             }
         }
-
-        return e;
+        return result;
     }
 
-    private Control? GetRealizedElement(int index)
+    protected override Control? ContainerFromIndex(int index) =>
+        _current is { } page && page.Index == index ? page.Container : null;
+
+    protected override int IndexFromContainer(Control container) =>
+        _current is { } page && page.Container == container ? page.Index : -1;
+
+    protected override IEnumerable<Control>? GetRealizedContainers() =>
+        _current is { } page ? new[] { page.Container } : null;
+
+    protected override Control? ScrollIntoView(int index) => ContainerFromIndex(index);
+
+    protected override IInputElement? GetControl(NavigationDirection direction, IInputElement? from, bool wrap) => null;
+
+    private void Realize(int index)
     {
-        return _realizedIndex == index ? _realized : null;
-    }
-
-    private Control GetItemAsOwnContainer(object? item, int index)
-    {
-        Debug.Assert(ItemContainerGenerator is not null);
-
-        var controlItem = (Control)item!;
-        var generator   = ItemContainerGenerator!;
-
-        if (!controlItem.IsSet(RecycleKeyProperty))
-        {
-            generator.PrepareItemContainer(controlItem, controlItem, index);
-            AddInternalChild(controlItem);
-            controlItem.SetValue(RecycleKeyProperty, ItemIsItsOwnContainer);
-            generator.ItemContainerPrepared(controlItem, item, index);
-        }
-
-        controlItem.IsVisible = true;
-        return controlItem;
-    }
-
-    private Control? GetRecycledElement(object? item, int index, object? recycleKey)
-    {
-        Debug.Assert(ItemContainerGenerator is not null);
-
-        if (recycleKey is null)
-        {
-            return null;
-        }
-
         var generator = ItemContainerGenerator!;
-
-        if (_recyclePool?.TryGetValue(recycleKey, out var recyclePool) == true && recyclePool.Count > 0)
+        var item = Items[index];
+        Control container;
+        if (!generator.NeedsContainer(item, index, out var key))
         {
-            var recycled = recyclePool.Pop();
-            recycled.IsVisible = true;
-            generator.PrepareItemContainer(recycled, item, index);
-            generator.ItemContainerPrepared(recycled, item, index);
-            return recycled;
+            container = (Control)item!;
+            key = OwnContainer;
         }
-
-        return null;
-    }
-
-    private Control CreateElement(object? item, int index, object? recycleKey)
-    {
-        Debug.Assert(ItemContainerGenerator is not null);
-
-        var generator = ItemContainerGenerator!;
-        var container = generator.CreateContainer(item, index, recycleKey);
-
-        container.SetValue(RecycleKeyProperty, recycleKey);
-        generator.PrepareItemContainer(container, item, index);
-        AddInternalChild(container);
-        generator.ItemContainerPrepared(container, item, index);
-
-        return container;
-    }
-
-    private void RecycleElement(Control element)
-    {
-        Debug.Assert(ItemContainerGenerator is not null);
-
-        var recycleKey = element.GetValue(RecycleKeyProperty);
-        Debug.Assert(recycleKey is not null);
-
-        if (recycleKey == ItemIsItsOwnContainer)
+        else if (key is not null && _spare is { } spare && Equals(spare.RecycleKey, key))
         {
-            element.IsVisible = false;
+            container = spare.Container;
+            _spare = null;
         }
         else
         {
-            ItemContainerGenerator.ClearItemContainer(element);
-            _recyclePool ??= new();
+            container = generator.CreateContainer(item, index, key);
+        }
 
-            if (!_recyclePool.TryGetValue(recycleKey, out var pool))
+        Prepare(container, item, index, key);
+    }
+
+    private void Prepare(Control container, object? item, int index, object? key)
+    {
+        var generator = ItemContainerGenerator!;
+        generator.PrepareItemContainer(container, item, index);
+        if (container.GetVisualParent() != this)
+        {
+            AddInternalChild(container);
+        }
+        _current = new Page(container, index, key);
+        generator.ItemContainerPrepared(container, item, index);
+    }
+
+    private void Release(Page page)
+    {
+        if (ReferenceEquals(page.RecycleKey, OwnContainer))
+        {
+            // ItemsControl owns the logical child until removal from Items. Only retire its visual here.
+            Children.Remove(page.Container);
+            page.Container.ClearValue(Avalonia.Controls.Primitives.SelectingItemsControl.IsSelectedProperty);
+        }
+        else
+        {
+            ClearGenerated(ItemsControl!, page);
+            RemoveInternalChild(page.Container);
+            if (page.RecycleKey is not null)
             {
-                pool = new();
-                _recyclePool.Add(recycleKey, pool);
+                page.Container.ClearValue(IsVisibleProperty);
+                page.Container.ClearValue(RenderTransformProperty);
+                page.Container.ClearValue(OpacityProperty);
+                _spare = page;
             }
-
-            pool.Push(element);
-            element.IsVisible = false;
         }
     }
 
-    private IPageTransition? GetTransition()
+    private void ClearGenerated(ItemsControl owner, Page? page)
     {
-        if (ItemsControl is not Carousel { IsMotionEnabled: true } carousel)
+        if (page is { } generated && !ReferenceEquals(generated.RecycleKey, OwnContainer))
         {
-            return null;
+            owner.ItemContainerGenerator.ClearItemContainer(generated.Container);
+            generated.Container.ClearValue(DataContextProperty);
+            if (ItemsControl is null && owner is Carousel carousel)
+            {
+                carousel.RemoveRetiredContainer(generated.Container);
+            }
         }
-
-        var transition = carousel.PageTransition;
-        if (transition is CrossFade { Duration.Ticks: <= 0 } or PageSlide { Duration.Ticks: <= 0 })
-        {
-            return null;
-        }
-
-        return transition;
     }
 
-    private void TransitionFinished(Task task)
+    private async Task RunTransitionAsync(CancellationTokenSource transition, IPageTransition effect,
+                                         Page from, Page to, bool forward)
     {
-        if (task.IsCanceled)
+        try
         {
-            return;
+            await effect.Start(from.Container, to.Container, forward, transition.Token);
         }
-
-        if (_transitionFrom is not null)
+        catch (OperationCanceledException) when (transition.IsCancellationRequested)
         {
-            RecycleElement(_transitionFrom);
+            // A newer selection or a retired template already released this page.
         }
-        _transition?.Dispose();
-        _transition          = null;
-        _transitionFrom      = null;
-        _transitionFromIndex = -1;
+        catch (Exception error)
+        {
+            Logger.TryGet(LogEventLevel.Error, LogArea.Control)?.Log(this, "Carousel transition failed: {Error}", error);
+        }
+        finally
+        {
+            transition.Dispose();
+            if (ReferenceEquals(_transition, transition))
+            {
+                _transition = null;
+                EndTransition();
+            }
+        }
     }
 }

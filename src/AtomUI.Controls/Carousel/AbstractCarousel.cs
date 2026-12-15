@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -39,6 +40,8 @@ public enum CarouselChangeSource
 /// </summary>
 public abstract class AbstractCarousel : SelectingItemsControl, IMotionAwareControl
 {
+    #region 公共属性定义
+
     /// <summary>
     /// Identifies the <see cref="IsAutoPlay" /> property.
     /// </summary>
@@ -127,6 +130,20 @@ public abstract class AbstractCarousel : SelectingItemsControl, IMotionAwareCont
         set => SetValue(IsSwipeEnabledProperty, value);
     }
 
+    #endregion
+
+    #region 内部协作 API
+
+    internal bool IsAutoPlayTimerRunning => _autoPlayTimer?.IsEnabled == true;
+
+    internal TimeSpan AutoPlayElapsed => Stopwatch.GetElapsedTime(_cycleStarted);
+
+    // A desktop carousel can stop at the last page. Other hosts may choose a different direction on each tick.
+    internal virtual bool IsAutoPlayAdvanceAvailable => true;
+
+    #endregion
+
+    private long _cycleStarted;
     private DispatcherTimer? _autoPlayTimer;
     private MotionGate? _motionGate;
     private bool _isInteractionPaused;
@@ -284,8 +301,6 @@ public abstract class AbstractCarousel : SelectingItemsControl, IMotionAwareCont
         }
     }
 
-    internal bool IsAutoPlayTimerRunning => _autoPlayTimer?.IsEnabled == true;
-
     /// <summary>
     /// Called after the autoplay timer has started or stopped. It is not called when the timer restarts after a
     /// page change. The default implementation does nothing.
@@ -321,7 +336,7 @@ public abstract class AbstractCarousel : SelectingItemsControl, IMotionAwareCont
     /// <summary>
     /// Calls the base member and then keeps autoplay in step with the change. A change of the selected index
     /// restarts the autoplay timer and calls <see cref="OnPageChanged" />. A change of <see cref="IsAutoPlay" />
-    /// configures autoplay anew. A change of <see cref="AutoPlaySpeed" />, the item count or the enabled state
+    /// configures autoplay anew. A change of <see cref="AutoPlaySpeed" />, looping, the item count or the enabled state
     /// updates the timer.
     /// A derived override calls the base member, otherwise autoplay stops following these changes.
     /// </summary>
@@ -348,7 +363,8 @@ public abstract class AbstractCarousel : SelectingItemsControl, IMotionAwareCont
         {
             ConfigureAutoPlay();
         }
-        else if (change.Property == AutoPlaySpeedProperty || change.Property == ItemCountProperty ||
+        else if (change.Property == AutoPlaySpeedProperty || change.Property == IsInfiniteProperty ||
+                 change.Property == ItemCountProperty ||
                  change.Property == IsEffectivelyEnabledProperty)
         {
             UpdateAutoPlayTimer();
@@ -391,7 +407,7 @@ public abstract class AbstractCarousel : SelectingItemsControl, IMotionAwareCont
 
     private bool CanAutoPlay => _motionGate?.ShouldRun == true && IsAutoPlay &&
         IsEffectivelyEnabled && IsEffectivelyVisible && _isAutoPlayHostAvailable && !_isInteractionPaused &&
-        AutoPlaySpeed > TimeSpan.Zero && ItemCount > 1;
+        AutoPlaySpeed > TimeSpan.Zero && ItemCount > 1 && IsAutoPlayAdvanceAvailable;
 
     private void UpdateAutoPlayTimer(bool restart = false)
     {
@@ -411,11 +427,16 @@ public abstract class AbstractCarousel : SelectingItemsControl, IMotionAwareCont
             _autoPlayTimer.Tick += HandleAutoPlayTick;
         }
         var wasRunning = _autoPlayTimer.IsEnabled;
-        if (restart)
+        if (wasRunning && !restart && _autoPlayTimer.Interval == AutoPlaySpeed)
+        {
+            return;
+        }
+        if (wasRunning)
         {
             _autoPlayTimer.Stop();
         }
         _autoPlayTimer.Interval = AutoPlaySpeed;
+        _cycleStarted = Stopwatch.GetTimestamp();
         _autoPlayTimer.Start();
         if (!wasRunning)
         {

@@ -1059,6 +1059,57 @@
       }
     },
     {
+      "id": "performance-carousel",
+      "changes": [
+        "tools/performances/AtomUI.Performance/Suites/Carousel/CarouselScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Carousel/CarouselStateVerification.cs",
+        "scripts/verification/performance/verify_carousel.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
+      ],
+      "description": "Verify Carousel navigation, progress and playback and compare the eight page workloads.",
+      "verifier": ["python3", "scripts/verification/performance/verify_carousel.py"],
+      "measurement": {
+        "mode": "compare-workload",
+        "coverage": [
+          "tools/performances/AtomUI.Performance/Suites/Carousel/CarouselScenarios.cs",
+          "tools/performances/AtomUI.Performance/Suites/Carousel/CarouselStateVerification.cs",
+          "scripts/verification/performance/verify_carousel.py",
+          "scripts/verification/performance/paired.py",
+          "scripts/verification/affected/performance.py"
+        ],
+        "baseline": "c5f9ed08ab05818267d242ae172802e8a2281e3b",
+        "configuration": "Debug",
+        "configurations": ["Debug", "Release"],
+        "framework": "net10.0",
+        "suite": "carousel",
+        "control": "Carousel",
+        "stateChecks": {"--verify-carousel-states": "Carousel state verification passed."},
+        "products": [
+          {"project": "AtomUI.Controls", "inputs": ["Carousel"]},
+          {"project": "AtomUI.Desktop.Controls", "inputs": ["Carousel"], "references": ["AtomUI.Controls"]},
+          {"project": "AtomUI.Performance", "directory": "tools/performances/AtomUI.Performance",
+           "inputs": [], "references": ["AtomUI.Controls", "AtomUI.Desktop.Controls"]}
+        ],
+        "count": 60,
+        "rounds": 3,
+        "scenarios": [
+          "Carousel.Basic4", "Carousel.NoPagination4", "Carousel.NavButtons4", "Carousel.NavButtonsFiniteLeft4",
+          "Carousel.AutoPlayFinite4", "Carousel.Fade4", "Carousel.Progress4", "Carousel.GalleryShape.Batch7"
+        ],
+        "visualNodesPerRoot": {
+          "Carousel.Basic4": {"baseline": 38, "candidate": 29},
+          "Carousel.NoPagination4": {"baseline": 19, "candidate": 13},
+          "Carousel.NavButtons4": {"baseline": 44, "candidate": 35},
+          "Carousel.NavButtonsFiniteLeft4": {"baseline": 41, "candidate": 32},
+          "Carousel.AutoPlayFinite4": {"baseline": 38, "candidate": 29},
+          "Carousel.Fade4": {"baseline": 38, "candidate": 29},
+          "Carousel.Progress4": {"baseline": 38, "candidate": 29},
+          "Carousel.GalleryShape.Batch7": {"baseline": 307, "candidate": 244}
+        }
+      }
+    },
+    {
       "id": "performance-expander",
       "changes": [
         "tools/performances/AtomUI.Performance/Suites/Expander/ExpanderScenarios.cs",
@@ -1765,6 +1816,8 @@
         "tools/performances/AtomUI.Performance/Suites/DropdownButton/DropdownButtonStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/ButtonSpinner/ButtonSpinnerScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/ButtonSpinner/ButtonSpinnerStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/Carousel/CarouselScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Carousel/CarouselStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/Expander/ExpanderScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/Expander/ExpanderStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/GroupBox/GroupBoxScenarios.cs",

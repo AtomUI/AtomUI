@@ -16,17 +16,24 @@
                     <Border Name="Progress"
                             CornerRadius="{TemplateBinding CornerRadius}"
                             Height="{TemplateBinding Height}"
-                            Width="{TemplateBinding EffectiveProgressWidth}"
+                            Width="{TemplateBinding Width}"
+                            RenderTransformOrigin="0%,50%"
                             Background="{TemplateBinding Background}"
-                            IsVisible="False"
-                            HorizontalAlignment="Left" />
+                            HorizontalAlignment="Left">
+                        <Border.RenderTransform>
+                            <ScaleTransform ScaleX="0" />
+                        </Border.RenderTransform>
+                    </Border>
                 </Panel>
             </ControlTemplate>
         </Setter>
 
         <Setter Property="Height" Value="{atom:CarouselTokenResource IndicatorHeight}" />
         <Setter Property="Width" Value="{atom:CarouselTokenResource IndicatorWidth}" />
-        <Setter Property="Background" Value="{atom:CarouselTokenResource ColorBgContainer}" />
+        <Setter Property="Background" Value="{atom:CarouselTokenResource ColorWhite}" />
+        <!-- layout: the radius clamps to half the shorter side, including square indicators. -->
+        <Setter Property="CornerRadius" Value="999" />
+        <Setter Property="IsMotionEnabled" Value="{CompiledBinding $parent[atom:CarouselPagination].IsMotionEnabled}" />
         <Setter Property="Cursor" Value="Hand" />
 
         <Setter Property="FrameOpacity" Value="0.2" />
@@ -38,27 +45,22 @@
             <Setter Property="FrameOpacity" Value="0.75" />
         </Style>
 
-        <Style Selector="^[IsSelected=True]">
+        <Style Selector="^:selected">
             <Setter Property="Width" Value="{atom:CarouselTokenResource IndicatorActiveWidth}" />
         </Style>
-
-        <Style Selector="^[IsShowTransitionProgress=False]">
-            <Style Selector="^[IsSelected=True]">
-                <Setter Property="FrameOpacity" Value="1" />
-            </Style>
+        <Style Selector="^:selected:not(:progress)">
+            <Setter Property="FrameOpacity" Value="1" />
+        </Style>
+        <Style Selector="^ /template/ Border#Progress">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:progress /template/ Border#Progress">
+            <Setter Property="IsVisible" Value="True" />
         </Style>
 
-        <Style Selector="^[IsShowTransitionProgress=True]">
-            <Style Selector="^[IsSelected=True]">
-                <Style Selector="^ /template/ Border#Progress">
-                    <Setter Property="IsVisible" Value="True" />
-                </Style>
-                <Style Selector="^:pointerover">
-                    <Style Selector="^ /template/ Border#Progress">
-                        <Setter Property="IsVisible" Value="False" />
-                    </Style>
-                </Style>
-            </Style>
+        <!-- Hover hides the ink without pausing the timer-driven animation on the bar. -->
+        <Style Selector="^:progress:pointerover /template/ Border#Progress">
+            <Setter Property="Opacity" Value="0" />
         </Style>
 
         <Style Selector="^[IsMotionEnabled=True]">

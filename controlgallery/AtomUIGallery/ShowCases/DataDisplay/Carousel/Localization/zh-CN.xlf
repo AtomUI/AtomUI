@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.CarouselShowCaseLangResourceKind">
     <unit id="AutoScrollDescription">
       <segment>
-        <source>Timing of scrolling to the next card/picture.</source>
-        <target state="translated">定时滚动到下一张卡片或图片。</target>
+        <source>Playback stops on the last page. Select an earlier page to resume.</source>
+        <target state="translated">播放到末页自动停止，选择前面的页面可恢复播放。</target>
       </segment>
     </unit>
     <unit id="AutoScrollTitle">
@@ -27,14 +27,14 @@
     </unit>
     <unit id="CardShapePositionDescription">
       <segment>
-        <source>Tab's position: left, right, top or bottom. Will auto switch to top in mobile.</source>
-        <target state="translated">标签位置可为左、右、上或下。在移动端会自动切换到顶部。</target>
+        <source>Swipe horizontally for top or bottom pagination, vertically for left or right.</source>
+        <target state="translated">分页在上、下时横向滑动，在左、右时纵向滑动。</target>
       </segment>
     </unit>
     <unit id="CardShapePositionTitle">
       <segment>
-        <source>Card Shape Position</source>
-        <target state="translated">卡片形态位置</target>
+        <source>Pagination position</source>
+        <target state="translated">分页位置</target>
       </segment>
     </unit>
     <unit id="ComponentCategory">
@@ -99,8 +99,8 @@
     </unit>
     <unit id="P2TextPaginationPosition">
       <segment>
-        <source>Pagination Position:</source>
-        <target state="translated">Pagination Position:</target>
+        <source>Position</source>
+        <target state="translated">位置</target>
       </segment>
     </unit>
     <unit id="PageDescription">
@@ -131,6 +131,72 @@
       <segment>
         <source>Arrows for switching</source>
         <target state="translated">切换箭头</target>
+      </segment>
+    </unit>
+    <unit id="DynamicTitle">
+      <segment>
+        <source>Dynamic pages</source>
+        <target state="translated">动态页面</target>
+      </segment>
+    </unit>
+    <unit id="DynamicDescription">
+      <segment>
+        <source>Add or remove pages. Focus an indicator and use the arrow keys, Home or End.</source>
+        <target state="translated">增删页面。聚焦指示点后，可用方向键、Home 或 End 翻页。</target>
+      </segment>
+    </unit>
+    <unit id="AddPage">
+      <segment>
+        <source>Add page</source>
+        <target state="translated">添加页面</target>
+      </segment>
+    </unit>
+    <unit id="RemovePage">
+      <segment>
+        <source>Remove last</source>
+        <target state="translated">移除末页</target>
+      </segment>
+    </unit>
+    <unit id="CustomTitle">
+      <segment>
+        <source>Custom transitions and styles</source>
+        <target state="translated">自定义过渡与样式</target>
+      </segment>
+    </unit>
+    <unit id="CustomDescription">
+      <segment>
+        <source>A 650 ms crossfade with a rounded viewport and larger arrows.</source>
+        <target state="translated">使用 650 毫秒淡入淡出、圆角视口和大箭头。</target>
+      </segment>
+    </unit>
+    <unit id="SemanticRoot">
+      <segment>
+        <source>Carousel</source>
+        <target state="translated">轮播整体</target>
+      </segment>
+    </unit>
+    <unit id="SemanticViewport">
+      <segment>
+        <source>Clipped page area</source>
+        <target state="translated">页面裁剪区域</target>
+      </segment>
+    </unit>
+    <unit id="SemanticPrevious">
+      <segment>
+        <source>Previous page button</source>
+        <target state="translated">上一页按钮</target>
+      </segment>
+    </unit>
+    <unit id="SemanticNext">
+      <segment>
+        <source>Next page button</source>
+        <target state="translated">下一页按钮</target>
+      </segment>
+    </unit>
+    <unit id="SemanticPagination">
+      <segment>
+        <source>Page indicators</source>
+        <target state="translated">分页指示区</target>
       </segment>
     </unit>
   </file>

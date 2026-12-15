@@ -1,153 +1,100 @@
 using AtomUI.Controls;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
-internal class CarouselPagination : SelectingItemsControl
+// One button per position. A page replacement at the same index does not replace its button or its focus.
+internal sealed class CarouselPagination : StackPanel
 {
     #region 公共属性定义
 
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<CarouselPagination>();
-    
-    public static readonly StyledProperty<bool> IsShowTransitionProgressProperty = 
-        Carousel.IsShowTransitionProgressProperty.AddOwner<CarouselPagination>();
-    
-    public static readonly StyledProperty<TimeSpan> AutoPlaySpeedProperty = 
-        Carousel.AutoPlaySpeedProperty.AddOwner<CarouselPagination>();
-    
+
     public bool IsMotionEnabled
     {
         get => GetValue(IsMotionEnabledProperty);
         set => SetValue(IsMotionEnabledProperty, value);
     }
-    
-    public bool IsShowTransitionProgress
-    {
-        get => GetValue(IsShowTransitionProgressProperty);
-        set => SetValue(IsShowTransitionProgressProperty, value);
-    }
-    
-    public TimeSpan AutoPlaySpeed
-    {
-        get => GetValue(AutoPlaySpeedProperty);
-        set => SetValue(AutoPlaySpeedProperty, value);
-    }
 
     #endregion
-    
-    #region 内部属性定义
 
-    internal static readonly StyledProperty<double> ItemSpacingProperty =
-        AvaloniaProperty.Register<CarouselPagination, double>(nameof(ItemSpacing));
-    
-    internal double ItemSpacing
-    {
-        get => GetValue(ItemSpacingProperty);
-        set => SetValue(ItemSpacingProperty, value);
-    }
-    #endregion
+    #region 内部协作 API
 
-    internal Carousel? Owner { get; set; }
-
-    static CarouselPagination()
+    internal void Synchronize(Carousel owner)
     {
-        AutoScrollToSelectedItemProperty.OverrideDefaultValue<CarouselPagination>(false);
-    }
-    
-    public CarouselPagination()
-    {
-        SelectionMode = SelectionMode.Single;
-    }
-
-    protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
-    {
-        return new CarouselPageIndicator();
-    }
-
-    protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
-    {
-        return NeedsContainer<CarouselPageIndicator>(item, out recycleKey);
-    }
-    
-    protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
-    {
-        base.PrepareContainerForItemOverride(container, item, index);
-        if (container is CarouselPageIndicator pageIndicator)
+        _owner = owner;
+        var count = owner.IsShowPagination ? owner.ItemCount : 0;
+        var index = owner.SelectedIndex;
+        if (_selected is not null && (_selected.Index != index || index >= count))
         {
-            if (item != null && item is not Visual)
-            {
-                if (!pageIndicator.IsSet(CarouselPageIndicator.ContentProperty))
-                {
-                    pageIndicator.SetCurrentValue(CarouselPageIndicator.ContentProperty, item);
-                }
-            }
-            
-            if (ItemTemplate != null)
-            {
-                pageIndicator[!CarouselPageIndicator.ContentTemplateProperty] = this[!ItemTemplateProperty];
-            }
-            
-            pageIndicator[!IsMotionEnabledProperty]          = this[!IsMotionEnabledProperty];
-            pageIndicator[!IsShowTransitionProgressProperty] = this[!IsShowTransitionProgressProperty];
-            pageIndicator[!AutoPlaySpeedProperty]            = this[!AutoPlaySpeedProperty];
-        
-            PreparePageIndicator(pageIndicator, item, index);
+            _selected.SetSelected(false);
+            _selected = null;
+        }
+
+        if (count < Children.Count)
+        {
+            Children.RemoveRange(count, Children.Count - count);
+        }
+        while (Children.Count < count)
+        {
+            var indicator = new CarouselPageIndicator(Children.Count);
+            AutomationProperties.SetName(indicator, (indicator.Index + 1).ToString());
+            Children.Add(indicator);
+        }
+        if (_selected is null && index >= 0 && index < count)
+        {
+            _selected = (CarouselPageIndicator)Children[index];
+            _selected.SetSelected(true);
+            UpdateProgress();
+        }
+    }
+
+    internal void Disconnect()
+    {
+        _selected?.StopProgress();
+        _owner = null;
+    }
+
+    internal void Activate(int index) => _owner?.SelectPageFromPagination(index);
+
+    internal void FocusCurrent() => _selected?.Focus(NavigationMethod.Directional);
+
+    internal void UpdateProgress()
+    {
+        if (_selected is not { } selected)
+        {
+            return;
+        }
+        if (_owner is { IsAutoPlayTimerRunning: true, IsShowTransitionProgress: true } owner &&
+            IsEffectivelyVisible && this.IsAttachedToVisualTree() && selected.Index == owner.SelectedIndex)
+        {
+            selected.StartProgress(owner.AutoPlaySpeed, owner.AutoPlayElapsed);
         }
         else
         {
-            throw new ArgumentOutOfRangeException(nameof(container), "The container type is incorrect, it must be type CarouselPageIndicator.");
-        }
-    }
-    
-    protected virtual void PreparePageIndicator(CarouselPageIndicator pageIndicator, object? item, int index)
-    {
-    }
-    
-    protected override void OnPointerPressed(PointerPressedEventArgs e)
-    {
-        base.OnPointerPressed(e);
-
-        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && e.Pointer.Type == PointerType.Mouse)
-        {
-            var container = GetContainerFromEventSource(e.Source);
-            if (container != null)
-            {
-                e.Handled = SelectFromPointer(container, e);
-            }
+            selected.StopProgress();
         }
     }
 
-    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    #endregion
+
+    private Carousel? _owner;
+    private CarouselPageIndicator? _selected;
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        if (e.InitialPressMouseButton == MouseButton.Left && e.Pointer.Type != PointerType.Mouse)
-        {
-            var container = GetContainerFromEventSource(e.Source);
-            if (container != null
-                && container.ContainsSelfOrDescendantAt(e.GetPosition(container)))
-            {
-                e.Handled = SelectFromPointer(container, e);
-            }
-        }
+        base.OnAttachedToVisualTree(e);
+        UpdateProgress();
     }
 
-    private bool SelectFromPointer(Control container, PointerEventArgs input)
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        if (Owner is null)
-        {
-            return UpdateSelectionFromEvent(container, input);
-        }
-
-        var index = IndexFromContainer(container);
-        if (index < 0)
-        {
-            return false;
-        }
-        Owner.SelectPageFromPagination(index);
-        container.PerformFeedback(FeedbackAction.Click);
-        return true;
+        _selected?.StopProgress();
+        base.OnDetachedFromVisualTree(e);
     }
 }

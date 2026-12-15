@@ -1,70 +1,24 @@
-# Carousel Token 设计
+# Carousel 主题取值
 
-本文档定义 Carousel 相关控件 Token 的专属语义、分类、使用范围和兼容边界。控件 Token 的通用分层、命名、计算、Theme Variables 边界和预设色规则见 [AtomUI 控件 Token 设计规范](../../../../engineering/development/control-token-guidelines.md)。Carousel 整体架构见 [Carousel 桌面版架构设计](overview.md)，内部实现原理见 [Carousel 桌面版实现原理](implementation.md)，设计和契约变化记录见 [Carousel Changelog](changelog.md)。
+[CarouselToken](../../../../../src/AtomUI.Desktop.Controls/Carousel/CarouselToken.cs) 包含八个轮播专属值。
+几何值以 DIP 计，透明度为 0 到 1 的比例。页码、翻页方向和播放状态由控件维护。
 
-## 1. 定位
-
-Carousel Token 只表达组件级视觉变量，例如尺寸、间距、颜色、圆角、阴影、图标尺寸和弹层边界。Token 不承载运行时选择、展开、加载、错误、上传任务、过滤条件或业务状态。
-
-当前 Token scope：
-
-- `CarouselToken`，scope id 为 `Carousel`，源码位于 `src/AtomUI.Desktop.Controls/Carousel/CarouselToken.cs`。
-
-## 2. Token 分类
-
-Token 按控件语义分类维护：
-
-| 分类 | 语义 | 代表 Token |
+| 区域 | 取值 | 使用方式 |
 | --- | --- | --- |
-| 尺寸与密度 | 控件高度、宽度、图标尺寸、内容最小尺寸。 | `IndicatorWidth`、`IndicatorHeight`、`IndicatorActiveWidth`、`ArrowSize` |
-| 间距与布局 | padding、margin、gap、offset、popup content padding。 | `IndicatorGap`、`PaginationOffset`、`ArrowOffset` |
-| 切换箭头 | 箭头图标尺寸、与边缘的距离和静止不透明度。 | `ArrowSize`、`ArrowOffset`、`ArrowOpacity` |
-| 颜色与状态视觉 | 文本、背景、边框、hover、selected、active、disabled 视觉。 | `IndicatorActiveWidth` |
-| 结构与装饰 | 圆角、阴影、指示器、弹层和装饰线相关变量。 | `IndicatorWidth`、`IndicatorHeight`、`IndicatorGap`、`IndicatorActiveWidth` |
+| 指示点 | IndicatorWidth、IndicatorActiveWidth、IndicatorHeight | 选中只切换宽度。垂直位置由分页区域整体旋转 |
+| 分页条 | IndicatorGap、PaginationOffset | 相邻指示点的间距及分页条距所在边缘的距离 |
+| 导航 | ArrowSize、ArrowOffset、ArrowOpacity | 图标宽高、与对应边缘的距离及静止透明度，悬停时完全不透明 |
 
-未出现在上表中的 Token 仍按源码中的组件语义维护，不按代码顺序机械分类。
+Ant Design 和 Shadcn 的默认指示点为 16 × 3，选中为 24 × 3，间隔取有效全局间距。
+PrimeNG Aura 和 Nora 为 28 × 8，Lara 为 14 × 14，三者激活前后同宽，间隔为 8。
+默认箭头图标为 16，静止透明度为 0.2，箭头偏移来自 SpacingXS。分页边距为 12。
+局部覆盖和当前设计语言规则决定最终取值。
 
-## 3. 控件专项模型中的 Token 使用
+模板通过 Carousel 的有效资源获取 EnableMotion 和 MotionDurationSlow。
+PrimeNG 在轮播作用域将后者设为 500 毫秒。清除本地覆盖后应恢复当前主题值。
+指示点和箭头覆盖在页面内容上，分别读取 Carousel 和 CarouselNavButton 作用域中的 ColorWhite。
+轮播页面可能包含图片或独立的填色，选用适合深色媒体表面的前景，不用宿主背景推断图片颜色。
+CarouselPage 对 Token 所有者透明。使用图片或自定义底色时应核对浅色和深色主题下的对比度。
 
-Carousel 的控件专项模型通过 Theme 消费 Token：
-
-- C# 控件负责状态归一和伪类同步。
-- AXAML/ControlTheme 负责把 Token 映射到背景、前景、边框、padding、尺寸和动效。
-- Token 默认值从 SharedToken 派生，不直接读取控件实例状态。
-- Token 类型、生成数据和 token.md 应显式维护，不依赖运行时反射扫描。
-
-`ArrowOffset`（antd `arrowOffset`，默认 `SpacingXS` 8px）是切换箭头与 Carousel 边缘的距离；此前箭头错误地使用分页指示器的
-`PaginationOffset`（12px）。`ArrowOpacity` 是静止箭头的不透明度（AtomUI 扩展，默认 0.2；antd 固定 0.4），悬停时完全不透明。
-
-轮播成组读取 `ArrowOffset` 和 `PaginationOffset`。两项值分别计算箭头与分页边距，模板消费有效边距。分页换边时两处输出按同一方向更新。
-
-主题读法：Carousel 以 `CarouselTokenResource` 读取全局 Token，无 identity 的分页指示器同样读 Carousel；`CarouselNavButton` 保持自己的
-identity（箭头颜色跟随 `Controls[CarouselNavButton].ColorBgContainer`），箭头尺寸与不透明度读 Carousel 的 Own Token；`CarouselPage`
-是 Token owner 透明的页面容器，页面内容保持 Carousel 为 owner。
-
-## 4. 控件家族影响
-
-调整 Carousel Token 时必须评估以下范围：
-
-- `Carousel`
-- `CarouselPage`
-- `CarouselPagination`
-- 对应 Gallery ShowCase 的示例和源码片段。
-- Light/Dark 主题、Browser/Desktop 主题和 Compact/Form/Popup 集成场景。
-
-## 5. 兼容性要求
-
-- 不删除或重命名已生成的 TokenKind、TokenResource key 和 AXAML 引用。
-- 不把实例状态、交互状态或 `EffectiveXxx` 状态写成 Token。
-- 不在 Token 中展开颜色、variant 和状态的组合矩阵；组合关系应由 Theme selector 表达。
-- Token 默认值变更必须同步评估 Gallery 示例和截图可观察外观。
-- 如需引入新 Token，必须同步 Token 类型、生成资源、主题引用和本文档。
-
-## 6. 验证策略
-
-| 改动类型 | 验证要求 |
-| --- | --- |
-| Token 文档 | `git diff --check`，检查相对链接存在。 |
-| Token 默认值 | 运行对应控件测试，走查 Light/Dark 和 Browser 主题。 |
-| Token 名称或数量 | 检查 generated TokenResource key、AXAML 引用和 token.md。 |
-| 主题映射 | 走查 hover、pressed、selected、disabled、loading 等状态视觉。 |
+变更任一取值后核对三套语言、明暗和密度切换，尤其是左右分页的旋转、箭头边距与局部覆盖的恢复。
+参见[公共契约](overview.md)与[语义部件](semantic-part.md)。

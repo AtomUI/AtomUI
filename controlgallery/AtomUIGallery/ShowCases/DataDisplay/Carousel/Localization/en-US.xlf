@@ -3,7 +3,7 @@
   <file id="AtomUIGallery.Localization.CarouselShowCaseLangResourceKind">
     <unit id="AutoScrollDescription">
       <segment>
-        <source>Timing of scrolling to the next card/picture.</source>
+        <source>Playback stops on the last page. Select an earlier page to resume.</source>
       </segment>
     </unit>
     <unit id="AutoScrollTitle">
@@ -23,12 +23,12 @@
     </unit>
     <unit id="CardShapePositionDescription">
       <segment>
-        <source>Tab's position: left, right, top or bottom. Will auto switch to top in mobile.</source>
+        <source>Swipe horizontally for top or bottom pagination, vertically for left or right.</source>
       </segment>
     </unit>
     <unit id="CardShapePositionTitle">
       <segment>
-        <source>Card Shape Position</source>
+        <source>Pagination position</source>
       </segment>
     </unit>
     <unit id="ComponentCategory">
@@ -83,7 +83,7 @@
     </unit>
     <unit id="P2TextPaginationPosition">
       <segment>
-        <source>Pagination Position:</source>
+        <source>Position</source>
       </segment>
     </unit>
     <unit id="PageDescription">
@@ -109,6 +109,61 @@
     <unit id="SwitchArrowsTitle">
       <segment>
         <source>Arrows for switching</source>
+      </segment>
+    </unit>
+    <unit id="DynamicTitle">
+      <segment>
+        <source>Dynamic pages</source>
+      </segment>
+    </unit>
+    <unit id="DynamicDescription">
+      <segment>
+        <source>Add or remove pages. Focus an indicator and use the arrow keys, Home or End.</source>
+      </segment>
+    </unit>
+    <unit id="AddPage">
+      <segment>
+        <source>Add page</source>
+      </segment>
+    </unit>
+    <unit id="RemovePage">
+      <segment>
+        <source>Remove last</source>
+      </segment>
+    </unit>
+    <unit id="CustomTitle">
+      <segment>
+        <source>Custom transitions and styles</source>
+      </segment>
+    </unit>
+    <unit id="CustomDescription">
+      <segment>
+        <source>A 650 ms crossfade with a rounded viewport and larger arrows.</source>
+      </segment>
+    </unit>
+    <unit id="SemanticRoot">
+      <segment>
+        <source>Carousel</source>
+      </segment>
+    </unit>
+    <unit id="SemanticViewport">
+      <segment>
+        <source>Clipped page area</source>
+      </segment>
+    </unit>
+    <unit id="SemanticPrevious">
+      <segment>
+        <source>Previous page button</source>
+      </segment>
+    </unit>
+    <unit id="SemanticNext">
+      <segment>
+        <source>Next page button</source>
+      </segment>
+    </unit>
+    <unit id="SemanticPagination">
+      <segment>
+        <source>Page indicators</source>
       </segment>
     </unit>
   </file>

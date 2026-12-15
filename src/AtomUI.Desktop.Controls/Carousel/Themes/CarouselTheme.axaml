@@ -8,117 +8,97 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel>
-                    <atom:ScrollViewer Name="PART_ScrollViewer"
-                                       Background="{TemplateBinding Background}"
-                                       HorizontalScrollBarVisibility="Hidden"
-                                       VerticalScrollBarVisibility="Hidden">
+                    <Border Classes.semantic-viewport="True"
+                            Background="{TemplateBinding Background}"
+                            ClipToBounds="True">
                         <ItemsPresenter
                             Name="PART_ItemsPresenter"
                             Margin="{TemplateBinding Padding}"
                             ItemsPanel="{TemplateBinding ItemsPanel}" />
-                    </atom:ScrollViewer>
+                    </Border>
                     <atom:CarouselNavButton Name="PART_PreviousButton"
+                                            Classes.semantic-previous="True"
+                                            AutomationProperties.Name="{atom:PaginationLangResource PreviousPageText}"
+                                            IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                             Icon="{antdicons:AntDesignIconProvider LeftOutlined}"
-                                            Margin="{TemplateBinding EffectivePreviousButtonMargin}"
-                                            IsVisible="{TemplateBinding PreviousNavButtonVisible}" />
+                                            Margin="{TemplateBinding PreviousButtonMargin}"
+                                            IsVisible="{TemplateBinding IsPreviousButtonVisible}" />
                     <atom:CarouselNavButton Name="PART_NextButton"
+                                            Classes.semantic-next="True"
+                                            AutomationProperties.Name="{atom:PaginationLangResource NextPageText}"
+                                            IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                             Icon="{antdicons:AntDesignIconProvider RightOutlined}"
-                                            Margin="{TemplateBinding EffectiveNextButtonMargin}"
-                                            IsVisible="{TemplateBinding NextNavButtonVisible}" />
+                                            Margin="{TemplateBinding NextButtonMargin}"
+                                            IsVisible="{TemplateBinding IsNextButtonVisible}" />
                     <LayoutTransformControl Name="PaginationLayoutTransform"
-                                            Margin="{TemplateBinding EffectivePaginationMargin}"
+                                            Classes.semantic-pagination="True"
+                                            Margin="{TemplateBinding PaginationMargin}"
                                             IsVisible="{TemplateBinding IsShowPagination}">
                         <atom:CarouselPagination Name="PART_Pagination"
-                                                 IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                                 IsShowTransitionProgress="{TemplateBinding IsEffectiveShowTransitionProgress}"
-                                                 AutoPlaySpeed="{TemplateBinding AutoPlaySpeed}" 
-                                                 SelectedIndex="{TemplateBinding SelectedIndex, Mode=TwoWay}"
-                                                 ItemsSource="{TemplateBinding IndicatorItems}"/>
+                                                 IsMotionEnabled="{TemplateBinding IsMotionEnabled}" />
                     </LayoutTransformControl>
                 </Panel>
             </ControlTemplate>
         </Setter>
 
-        <Setter Property="UseNavigationOffsetTokenResources" Value="True" />
+        <Setter Property="PaginationOffset" Value="{atom:CarouselTokenResource PaginationOffset}" />
+        <Setter Property="ArrowOffset" Value="{atom:CarouselTokenResource ArrowOffset}" />
         <Setter Property="IsMotionEnabled" Value="{atom:CarouselTokenResource EnableMotion}" />
         <Setter Property="PageTransitionDuration"
                 Value="{atom:CarouselTokenResource MotionDurationSlow}" />
         <Setter Property="PageInEasing" Value="CubicEaseOut" />
         <Setter Property="PageOutEasing" Value="CubicEaseOut" />
 
-        <Style Selector="^[PaginationPosition=Top]">
-            <Style Selector="^ /template/ LayoutTransformControl#PaginationLayoutTransform">
-                <Setter Property="HorizontalAlignment" Value="Center" />
-                <Setter Property="VerticalAlignment" Value="Top" />
-            </Style>
+        <Style Selector="^[IsSwipeEnabled=True]">
+            <Setter Property="Cursor" Value="DragMove" />
+        </Style>
 
+        <Style Selector="^[PaginationPosition=Top] /template/ LayoutTransformControl#PaginationLayoutTransform">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+
+        <Style Selector="^[PaginationPosition=Bottom] /template/ LayoutTransformControl#PaginationLayoutTransform">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+        </Style>
+
+        <Style Selector="^[PaginationPosition=Left] /template/ LayoutTransformControl#PaginationLayoutTransform">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style Selector="^[PaginationPosition=Right] /template/ LayoutTransformControl#PaginationLayoutTransform">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style Selector="^[PaginationPosition=Top], ^[PaginationPosition=Bottom]">
             <Style Selector="^ /template/ atom|CarouselNavButton#PART_PreviousButton">
                 <Setter Property="HorizontalAlignment" Value="Left" />
                 <Setter Property="VerticalAlignment" Value="Center" />
             </Style>
-
             <Style Selector="^ /template/ atom|CarouselNavButton#PART_NextButton">
                 <Setter Property="HorizontalAlignment" Value="Right" />
                 <Setter Property="VerticalAlignment" Value="Center" />
             </Style>
         </Style>
 
-        <Style Selector="^[PaginationPosition=Bottom]">
+        <Style Selector="^[PaginationPosition=Left], ^[PaginationPosition=Right]">
             <Style Selector="^ /template/ LayoutTransformControl#PaginationLayoutTransform">
-                <Setter Property="HorizontalAlignment" Value="Center" />
-                <Setter Property="VerticalAlignment" Value="Bottom" />
-            </Style>
-
-            <Style Selector="^ /template/ atom|CarouselNavButton#PART_PreviousButton">
-                <Setter Property="HorizontalAlignment" Value="Left" />
-                <Setter Property="VerticalAlignment" Value="Center" />
-            </Style>
-
-            <Style Selector="^ /template/ atom|CarouselNavButton#PART_NextButton">
-                <Setter Property="HorizontalAlignment" Value="Right" />
-                <Setter Property="VerticalAlignment" Value="Center" />
-            </Style>
-        </Style>
-
-        <Style Selector="^[PaginationPosition=Left]">
-            <Style Selector="^ /template/ LayoutTransformControl#PaginationLayoutTransform">
-                <Setter Property="HorizontalAlignment" Value="Left" />
-                <Setter Property="VerticalAlignment" Value="Center" />
                 <Setter Property="LayoutTransform" Value="rotate(90deg)" />
             </Style>
-
+            <Style Selector="^ /template/ atom|CarouselNavButton">
+                <Setter Property="RenderTransform" Value="rotate(90deg)" />
+            </Style>
             <Style Selector="^ /template/ atom|CarouselNavButton#PART_PreviousButton">
                 <Setter Property="HorizontalAlignment" Value="Center" />
                 <Setter Property="VerticalAlignment" Value="Top" />
-                <Setter Property="RenderTransform" Value="rotate(90deg)" />
             </Style>
-
             <Style Selector="^ /template/ atom|CarouselNavButton#PART_NextButton">
                 <Setter Property="HorizontalAlignment" Value="Center" />
                 <Setter Property="VerticalAlignment" Value="Bottom" />
-                <Setter Property="RenderTransform" Value="rotate(90deg)" />
             </Style>
         </Style>
-
-        <Style Selector="^[PaginationPosition=Right]">
-            <Style Selector="^ /template/ LayoutTransformControl#PaginationLayoutTransform">
-                <Setter Property="HorizontalAlignment" Value="Right" />
-                <Setter Property="VerticalAlignment" Value="Center" />
-                <Setter Property="LayoutTransform" Value="rotate(90deg)" />
-            </Style>
-
-            <Style Selector="^ /template/ atom|CarouselNavButton#PART_PreviousButton">
-                <Setter Property="HorizontalAlignment" Value="Center" />
-                <Setter Property="VerticalAlignment" Value="Top" />
-                <Setter Property="RenderTransform" Value="rotate(90deg)" />
-            </Style>
-
-            <Style Selector="^ /template/ atom|CarouselNavButton#PART_NextButton">
-                <Setter Property="HorizontalAlignment" Value="Center" />
-                <Setter Property="VerticalAlignment" Value="Bottom" />
-                <Setter Property="RenderTransform" Value="rotate(90deg)" />
-            </Style>
-        </Style>
-
     </ControlTheme>
 </ResourceDictionary>

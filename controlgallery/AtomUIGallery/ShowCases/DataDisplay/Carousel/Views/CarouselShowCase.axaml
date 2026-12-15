@@ -5,9 +5,17 @@
              xmlns:gallery="https://atomui.net/oss-controls/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Carousel"
              x:DataType="vm:CarouselViewModel">
+    <UserControl.Styles>
+        <Style Selector="atom|CarouselPage">
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+    </UserControl.Styles>
+
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
-        <gallery:GalleryStickyTabsHost StickyContentPadding="28,0,28,0">
-            <gallery:GalleryStickyTabsHost.Header>
+        <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
+            <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Carousel"
                     Category="{gallery:CarouselShowCaseLangResource ComponentCategory}"
@@ -16,9 +24,37 @@
                     Description="{gallery:CarouselShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
-                    BaseClass="SelectingItemsControl" />
-            </gallery:GalleryStickyTabsHost.Header>
+                    BaseClass="AbstractCarousel" />
+            </gallery:GalleryShowCaseHost.Header>
 
+            <gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
+                <DataTemplate x:DataType="vm:CarouselViewModel">
+                    <gallery:SemanticPartPreview SemanticOwner="{Binding #CarouselSemanticOwner}"
+                                                 SemanticOwnerType="{x:Type atom:Carousel}">
+                        <gallery:SemanticPartPreview.PreviewContent>
+                            <atom:Carousel x:Name="CarouselSemanticOwner" Height="160" Width="320"
+                                           IsShowNavButtons="True" Background="#364d79" Foreground="White">
+                                <atom:CarouselPage>1</atom:CarouselPage>
+                                <atom:CarouselPage>2</atom:CarouselPage>
+                                <atom:CarouselPage>3</atom:CarouselPage>
+                                <atom:CarouselPage>4</atom:CarouselPage>
+                            </atom:Carousel>
+                        </gallery:SemanticPartPreview.PreviewContent>
+                        <gallery:SemanticPartPreview.PartDescriptions>
+                            <gallery:SemanticPartDescription Path="root"
+                                Description="{gallery:CarouselShowCaseLangResource SemanticRoot}" />
+                            <gallery:SemanticPartDescription Path="viewport"
+                                Description="{gallery:CarouselShowCaseLangResource SemanticViewport}" />
+                            <gallery:SemanticPartDescription Path="previous"
+                                Description="{gallery:CarouselShowCaseLangResource SemanticPrevious}" />
+                            <gallery:SemanticPartDescription Path="next"
+                                Description="{gallery:CarouselShowCaseLangResource SemanticNext}" />
+                            <gallery:SemanticPartDescription Path="pagination"
+                                Description="{gallery:CarouselShowCaseLangResource SemanticPagination}" />
+                        </gallery:SemanticPartPreview.PartDescriptions>
+                    </gallery:SemanticPartPreview>
+                </DataTemplate>
+            </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
             <gallery:ShowCasePanel Name="ExamplesContent"
                                    IsScrollEnabled="False"
@@ -32,22 +68,21 @@
                         <Setter Property="Foreground" Value="#fff" />
                         <Setter Property="Height" Value="160" />
                     </Style>
-                    <Style Selector="atom|CarouselPage">
-                        <Setter Property="HorizontalContentAlignment" Value="Center" />
-                        <Setter Property="VerticalContentAlignment" Value="Center" />
-                        <Setter Property="FontWeight" Value="Bold" />
-                    </Style>
                 </gallery:ShowCasePanel.Styles>
-                <gallery:ShowCaseItem Title="{gallery:CarouselShowCaseLangResource BasicTitle}" Description="{gallery:CarouselShowCaseLangResource BasicDescription}"
-                                      IsDeferredContentEnabled="True">
+
+                <gallery:ShowCaseItem
+                    Title="{gallery:CarouselShowCaseLangResource BasicTitle}"
+                    Description="{gallery:CarouselShowCaseLangResource BasicDescription}"
+                    SourceKey="carousel-basic"
+                    IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CarouselViewModel">
-                    <atom:Carousel SelectedIndex="2">
-                        <atom:CarouselPage>1</atom:CarouselPage>
-                        <atom:CarouselPage>2</atom:CarouselPage>
-                        <atom:CarouselPage>3</atom:CarouselPage>
-                        <atom:CarouselPage>4</atom:CarouselPage>
-                    </atom:Carousel>
+                            <atom:Carousel SelectedIndex="2">
+                                <atom:CarouselPage>1</atom:CarouselPage>
+                                <atom:CarouselPage>2</atom:CarouselPage>
+                                <atom:CarouselPage>3</atom:CarouselPage>
+                                <atom:CarouselPage>4</atom:CarouselPage>
+                            </atom:Carousel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
@@ -55,106 +90,177 @@
                 <gallery:ShowCaseItem
                     Title="{gallery:CarouselShowCaseLangResource CardShapePositionTitle}"
                     Description="{gallery:CarouselShowCaseLangResource CardShapePositionDescription}"
-                    Margin="0, 0, 5, 0"
+                    SourceKey="carousel-position"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CarouselViewModel">
-                    <StackPanel Orientation="Vertical" Spacing="20">
-                        <StackPanel Orientation="Horizontal" Spacing="5">
-                            <atom:TextBlock VerticalAlignment="Center" Text="{gallery:CarouselShowCaseLangResource P2TextPaginationPosition}" />
-                            <atom:OptionButtonGroup ButtonStyle="Outline"
-                                                    Name="PositionOptionGroup"
-                                                    OptionCheckedChanged="HandlePositionOptionChanged">
-                                <atom:OptionButton Content="{gallery:CarouselShowCaseLangResource P2ContentTop}" />
-                                <atom:OptionButton IsChecked="True" Content="{gallery:CarouselShowCaseLangResource P2ContentBottom}" />
-                                <atom:OptionButton Content="{gallery:CarouselShowCaseLangResource P2ContentLeft}" />
-                                <atom:OptionButton Content="{gallery:CarouselShowCaseLangResource P2ContentRight}" />
-                            </atom:OptionButtonGroup>
-                        </StackPanel>
-
-                        <atom:Carousel PaginationPosition="{Binding PaginationPosition}">
-                            <atom:CarouselPage>1</atom:CarouselPage>
-                            <atom:CarouselPage>2</atom:CarouselPage>
-                            <atom:CarouselPage>3</atom:CarouselPage>
-                            <atom:CarouselPage>4</atom:CarouselPage>
-                        </atom:Carousel>
-
-                    </StackPanel>
+                            <StackPanel Spacing="12">
+                                <WrapPanel>
+                                    <atom:TextBlock VerticalAlignment="Center" Margin="0,0,6,0"
+                                                    Text="{gallery:CarouselShowCaseLangResource P2TextPaginationPosition}" />
+                                    <atom:OptionButtonGroup ButtonStyle="Outline" OptionCheckedChanged="HandlePositionOptionChanged">
+                                        <atom:OptionButton Content="{gallery:CarouselShowCaseLangResource P2ContentTop}" />
+                                        <atom:OptionButton IsChecked="True" Content="{gallery:CarouselShowCaseLangResource P2ContentBottom}" />
+                                        <atom:OptionButton Content="{gallery:CarouselShowCaseLangResource P2ContentLeft}" />
+                                        <atom:OptionButton Content="{gallery:CarouselShowCaseLangResource P2ContentRight}" />
+                                    </atom:OptionButtonGroup>
+                                </WrapPanel>
+                                <atom:Carousel PaginationPosition="{Binding PaginationPosition}" IsSwipeEnabled="True">
+                                    <atom:CarouselPage>1</atom:CarouselPage>
+                                    <atom:CarouselPage>2</atom:CarouselPage>
+                                    <atom:CarouselPage>3</atom:CarouselPage>
+                                    <atom:CarouselPage>4</atom:CarouselPage>
+                                </atom:Carousel>
+                            </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:CarouselShowCaseLangResource AutoScrollTitle}"
-                                              Description="{gallery:CarouselShowCaseLangResource AutoScrollDescription}"
-                                              IsDeferredContentEnabled="True">
+                <gallery:ShowCaseItem
+                    Title="{gallery:CarouselShowCaseLangResource AutoScrollTitle}"
+                    Description="{gallery:CarouselShowCaseLangResource AutoScrollDescription}"
+                    SourceKey="carousel-autoplay"
+                    IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CarouselViewModel">
-                    <atom:Carousel IsAutoPlay="True" IsInfinite="False">
-                        <atom:CarouselPage>1</atom:CarouselPage>
-                        <atom:CarouselPage>2</atom:CarouselPage>
-                        <atom:CarouselPage>3</atom:CarouselPage>
-                        <atom:CarouselPage>4</atom:CarouselPage>
-                    </atom:Carousel>
+                            <atom:Carousel IsAutoPlay="True" IsInfinite="False">
+                                <atom:CarouselPage>1</atom:CarouselPage>
+                                <atom:CarouselPage>2</atom:CarouselPage>
+                                <atom:CarouselPage>3</atom:CarouselPage>
+                                <atom:CarouselPage>4</atom:CarouselPage>
+                            </atom:Carousel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:CarouselShowCaseLangResource FadeInTitle}"
-                                              Description="{gallery:CarouselShowCaseLangResource FadeInDescription}"
-                                              IsDeferredContentEnabled="True">
+                <gallery:ShowCaseItem
+                    Title="{gallery:CarouselShowCaseLangResource FadeInTitle}"
+                    Description="{gallery:CarouselShowCaseLangResource FadeInDescription}"
+                    SourceKey="carousel-fade"
+                    IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CarouselViewModel">
-                    <atom:Carousel TransitionEffect="Fade">
-                        <atom:CarouselPage Background="#B3001B">1</atom:CarouselPage>
-                        <atom:CarouselPage Background="#255C99">2</atom:CarouselPage>
-                        <atom:CarouselPage Background="#262626">3</atom:CarouselPage>
-                        <atom:CarouselPage Background="#CCAD8F" Foreground="#262626">4</atom:CarouselPage>
-                    </atom:Carousel>
+                            <atom:Carousel TransitionEffect="Fade">
+                                <atom:CarouselPage Background="#B3001B">1</atom:CarouselPage>
+                                <atom:CarouselPage Background="#255C99">2</atom:CarouselPage>
+                                <atom:CarouselPage Background="#262626">3</atom:CarouselPage>
+                                <atom:CarouselPage Background="#CCAD8F" Foreground="#262626">4</atom:CarouselPage>
+                            </atom:Carousel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:CarouselShowCaseLangResource SwitchArrowsTitle}"
-                                              Description="{gallery:CarouselShowCaseLangResource SwitchArrowsDescription}"
-                                              IsDeferredContentEnabled="True">
+                <gallery:ShowCaseItem
+                    Title="{gallery:CarouselShowCaseLangResource SwitchArrowsTitle}"
+                    Description="{gallery:CarouselShowCaseLangResource SwitchArrowsDescription}"
+                    SourceKey="carousel-arrows"
+                    IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CarouselViewModel">
-                    <StackPanel Orientation="Vertical" Spacing="10">
-                        <atom:Carousel IsShowNavButtons="True">
-                            <atom:CarouselPage>1</atom:CarouselPage>
-                            <atom:CarouselPage>2</atom:CarouselPage>
-                            <atom:CarouselPage>3</atom:CarouselPage>
-                            <atom:CarouselPage>4</atom:CarouselPage>
-                        </atom:Carousel>
-                        <atom:Carousel PaginationPosition="Left" IsShowNavButtons="True" IsInfinite="False">
-                            <atom:CarouselPage>1</atom:CarouselPage>
-                            <atom:CarouselPage>2</atom:CarouselPage>
-                            <atom:CarouselPage>3</atom:CarouselPage>
-                            <atom:CarouselPage>4</atom:CarouselPage>
-                        </atom:Carousel>
-                    </StackPanel>
+                            <StackPanel Spacing="10">
+                                <atom:Carousel IsShowNavButtons="True">
+                                    <atom:CarouselPage>1</atom:CarouselPage>
+                                    <atom:CarouselPage>2</atom:CarouselPage>
+                                    <atom:CarouselPage>3</atom:CarouselPage>
+                                    <atom:CarouselPage>4</atom:CarouselPage>
+                                </atom:Carousel>
+                                <atom:Carousel PaginationPosition="Left" IsShowNavButtons="True" IsInfinite="False">
+                                    <atom:CarouselPage>1</atom:CarouselPage>
+                                    <atom:CarouselPage>2</atom:CarouselPage>
+                                    <atom:CarouselPage>3</atom:CarouselPage>
+                                    <atom:CarouselPage>4</atom:CarouselPage>
+                                </atom:Carousel>
+                            </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:CarouselShowCaseLangResource DotsProgressTitle}"
-                                              Description="{gallery:CarouselShowCaseLangResource DotsProgressDescription}"
-                                              IsDeferredContentEnabled="True">
+                <gallery:ShowCaseItem
+                    Title="{gallery:CarouselShowCaseLangResource DotsProgressTitle}"
+                    Description="{gallery:CarouselShowCaseLangResource DotsProgressDescription}"
+                    SourceKey="carousel-progress"
+                    IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CarouselViewModel">
-                    <StackPanel Orientation="Vertical" Spacing="10">
-                        <atom:Carousel IsShowTransitionProgress="True" IsAutoPlay="True">
-                            <atom:CarouselPage>1</atom:CarouselPage>
-                            <atom:CarouselPage>2</atom:CarouselPage>
-                            <atom:CarouselPage>3</atom:CarouselPage>
-                            <atom:CarouselPage>4</atom:CarouselPage>
-                        </atom:Carousel>
-                    </StackPanel>
+                            <StackPanel Spacing="10">
+                                <atom:CheckBox x:Name="Play" IsChecked="True"
+                                               Content="{gallery:CarouselShowCaseLangResource AutoScrollTitle}" />
+                                <atom:Carousel IsShowTransitionProgress="True" IsAutoPlay="{Binding #Play.IsChecked}">
+                                    <atom:CarouselPage>1</atom:CarouselPage>
+                                    <atom:CarouselPage>2</atom:CarouselPage>
+                                    <atom:CarouselPage>3</atom:CarouselPage>
+                                    <atom:CarouselPage>4</atom:CarouselPage>
+                                </atom:Carousel>
+                            </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
+                <gallery:ShowCaseItem
+                    Title="{gallery:CarouselShowCaseLangResource DynamicTitle}"
+                    Description="{gallery:CarouselShowCaseLangResource DynamicDescription}"
+                    SourceKey="carousel-dynamic"
+                    IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:CarouselViewModel">
+                            <StackPanel Spacing="12">
+                                <WrapPanel>
+                                    <atom:Button Click="AddPage" Margin="0,0,8,0"
+                                                 Content="{gallery:CarouselShowCaseLangResource AddPage}" />
+                                    <atom:Button Click="RemovePage"
+                                                 Content="{gallery:CarouselShowCaseLangResource RemovePage}" />
+                                </WrapPanel>
+                                <atom:Carousel ItemsSource="{Binding Pages}" IsShowNavButtons="True" IsSwipeEnabled="True">
+                                    <atom:Carousel.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <atom:CarouselPage Content="{Binding}" />
+                                        </DataTemplate>
+                                    </atom:Carousel.ItemTemplate>
+                                </atom:Carousel>
+                            </StackPanel>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+
+                <gallery:ShowCaseItem
+                    Title="{gallery:CarouselShowCaseLangResource CustomTitle}"
+                    Description="{gallery:CarouselShowCaseLangResource CustomDescription}"
+                    SourceKey="carousel-custom"
+                    IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:CarouselViewModel">
+                            <StackPanel>
+                                <StackPanel.Styles>
+                                    <Style Selector="atom|Carousel.custom">
+                                        <atom:CarouselViewportStyle x:SetterTargetType="Border">
+                                            <Setter Property="CornerRadius" Value="16" />
+                                        </atom:CarouselViewportStyle>
+                                        <atom:CarouselPreviousStyle x:SetterTargetType="atom:CarouselNavButton">
+                                            <Setter Property="IconWidth" Value="22" />
+                                            <Setter Property="IconHeight" Value="22" />
+                                        </atom:CarouselPreviousStyle>
+                                        <atom:CarouselNextStyle x:SetterTargetType="atom:CarouselNavButton">
+                                            <Setter Property="IconWidth" Value="22" />
+                                            <Setter Property="IconHeight" Value="22" />
+                                        </atom:CarouselNextStyle>
+                                        <atom:CarouselPaginationStyle x:SetterTargetType="LayoutTransformControl">
+                                            <Setter Property="Opacity" Value="0.85" />
+                                        </atom:CarouselPaginationStyle>
+                                    </Style>
+                                </StackPanel.Styles>
+                                <atom:Carousel Classes="custom" IsShowNavButtons="True">
+                                    <atom:Carousel.PageTransition>
+                                        <CrossFade Duration="0:0:0.65" />
+                                    </atom:Carousel.PageTransition>
+                                    <atom:CarouselPage Background="#38577B">1</atom:CarouselPage>
+                                    <atom:CarouselPage Background="#514778">2</atom:CarouselPage>
+                                    <atom:CarouselPage Background="#26665F">3</atom:CarouselPage>
+                                </atom:Carousel>
+                            </StackPanel>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
             </gallery:ShowCasePanel>
-        </gallery:GalleryStickyTabsHost>
+        </gallery:GalleryShowCaseHost>
     </Grid>
 </UserControl>

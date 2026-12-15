@@ -14,7 +14,7 @@ from affected.repository import Repository
 SHARED_PERFORMANCE_CHECKS = {
     "performance", "performance-form", "performance-transfer", "performance-listview", "performance-dropdownbutton",
     "performance-buttonspinner", "performance-empty", "performance-imagepreviewer", "performance-lineedit", "performance-dialog", "performance-menu",
-    "performance-mentions", "performance-expander", "performance-groupbox", "performance-numericupdown", "performance-message",
+    "performance-mentions", "performance-expander", "performance-carousel", "performance-groupbox", "performance-numericupdown", "performance-message",
     "performance-notification", "performance-control-properties", "performance-icon", "performance-gallery",
 }
 

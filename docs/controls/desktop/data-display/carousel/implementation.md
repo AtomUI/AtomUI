@@ -1,162 +1,46 @@
-# Carousel 桌面版实现原理
+# Carousel 实现原理
 
-本文档描述 Carousel 桌面版的内部实现范围、源码职责、状态流、生命周期、资源边界和维护规则。公共设计与 API 契约见 [Carousel 桌面版架构设计](overview.md)，变化记录见 [Carousel Changelog](changelog.md)。涉及控件 Token 的实现应同时阅读 [Carousel Token 设计](token.md)。
+## 选择与布局
 
-## 1. 实现定位
+[AbstractCarousel](../../../../../src/AtomUI.Controls/Carousel/AbstractCarousel.cs) 统一处理翻页请求、
+索引边界、播放时钟和变更来源。程序、用户、自动播放与集合收缩通过同一选择模型进入页面更新。
+内部请求使用 `SetCurrentValue` 保留调用方绑定。
 
-本文档覆盖 Carousel 的控件实现、主题接入、状态同步和 Gallery 可见维护边界。具体属性注册、默认值、绘制细节和 AXAML selector 仍应直接阅读源码；本文只记录维护者必须理解的稳定结构和不变量。
+[Carousel](../../../../../src/AtomUI.Desktop.Controls/Carousel/Carousel.cs) 负责桌面输入、窗口状态和模板接线。
+移动当前项时，单选模型按新位置映射原索引，避免先删除再插入触发一次默认首项选择。
+选择变化使页面面板的测量失效，分页和导航按钮只消费最终索引。
 
-## 2. 源码文件结构
+[主模板](../../../../../src/AtomUI.Desktop.Controls/Carousel/Themes/CarouselTheme.axaml) 用裁剪视口包围
+`PART_ItemsPresenter`，外层按顺序叠放 `PART_PreviousButton`、`PART_NextButton` 和
+`PART_Pagination` 所在的方向变换区域。上、下沿水平轴，左、右沿垂直轴。前后按钮共用类级点击路由，
+仅接受当前模板的对应来源。更换模板会释放分页关联、指针捕获和过渡会话。
+窗口状态订阅只在挂树期间存在。
 
-主要源码文件：
+## 页面所有权
 
-- `src/AtomUI.Desktop.Controls/Carousel/Carousel.cs`
-- `src/AtomUI.Desktop.Controls/Carousel/CarouselEnums.cs`
-- `src/AtomUI.Desktop.Controls/Carousel/CarouselNavButton.cs`
-- `src/AtomUI.Desktop.Controls/Carousel/CarouselPage.cs`
-- `src/AtomUI.Desktop.Controls/Carousel/CarouselPageIndicator.cs`
-- `src/AtomUI.Desktop.Controls/Carousel/CarouselPagination.cs`
-- `src/AtomUI.Desktop.Controls/Carousel/CarouselToken.cs`
-- `src/AtomUI.Desktop.Controls/Carousel/Themes/CarouselNavButtonTheme.axaml`
-- `src/AtomUI.Desktop.Controls/Carousel/Themes/CarouselPageIndicatorTheme.axaml`
-- `src/AtomUI.Desktop.Controls/Carousel/Themes/CarouselPageTheme.axaml`
-- `src/AtomUI.Desktop.Controls/Carousel/Themes/CarouselPaginationTheme.axaml`
-- `src/AtomUI.Desktop.Controls/Carousel/Themes/CarouselTheme.axaml`
-- `src/AtomUI.Desktop.Controls/Carousel/VirtualizingCarouselPanel.cs`
+[虚拟化面板](../../../../../src/AtomUI.Desktop.Controls/Carousel/VirtualizingCarouselPanel.cs)
+按当前索引实现一页。默认容器是内容呈现器，每个用户页面与过渡所操作的表面相互独立。
+稳定状态只排列当前页，过渡额外保留一页。新增、移动和删除按集合通知修正索引，更新容器索引通知。
+重置和替换必须清除旧内容。生成容器退出时通过生成器清理，解除数据上下文和父级关系，
+仅允许保留一个有回收键的空容器。外部提供的自有容器不交给生成器清空。
 
-职责边界：
+内置过渡按首次需要创建，公开的自定义过渡属性只承载应用输入。中断时先撤销当前会话身份，
+再请求取消。只有仍持有当前会话的完成回调可以释放退出页。禁用动效、清空集合、更换模板和
+离树都会结束过渡。异步故障记录到 Avalonia 日志，保持已选页可用。
 
-- 控件主文件保留 public/protected API、Avalonia 属性注册、事件和主要生命周期入口。
-- Theme 文件负责静态视觉结构、template part、selector 和资源绑定。
-- Token 文件只提供组件视觉变量，不保存实例状态。
-- Gallery 文件只展示用法和示例，不作为运行时逻辑 owner。
+## 分页与计时
 
-## 3. 核心类职责
+[分页区域](../../../../../src/AtomUI.Desktop.Controls/Carousel/CarouselPagination.cs) 按页数差额增减指示按钮，
+同长度换源保持已有按钮。隐藏分页时释放按钮。点击按位置向宿主请求选页，键盘焦点与选择分开处理。
+指示器由位置生成，不引用页面数据。
 
-- `Carousel`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `CarouselNavButton`：动作触发类型，负责点击、导航或局部操作状态。
-- `CarouselPage`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `CarouselPageIndicator`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `CarouselPagination`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `CarouselToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
-- `VirtualizingCarouselPanel`：布局面板，负责测量、排列、虚拟化或集合内容布局。
+自动播放的运行条件由共享时钟和桌面的末页规则共同决定。只有有效运行时才为当前指示器播放一次有限动画。
+[指示器](../../../../../src/AtomUI.Desktop.Controls/Carousel/CarouselPageIndicator.cs) 依据计时起点计算剩余时间，
+以水平缩放显示进度，左、右分页由外层统一旋转。选中宽度和透明度采用主题声明的过渡。
+取消、重套模板、离树和切换选中项均须释放旧进度会话。
 
-核心协作规则：
+## 验证边界
 
-- 控件实例是 public API 和运行时状态 owner。
-- Template part 是视觉协作对象，生命周期必须受 `OnApplyTemplate` 或模板加载流程管理。
-- 数据对象、选项对象、任务对象或节点对象只保存业务数据，不应反向持有不可释放的视觉对象。
-- 弹层、窗口、计时器、异步 loader 和全局管理器必须有明确关闭、解绑或释放路径。
-
-## 4. 状态与数据流
-
-Carousel 的状态流遵循下面路径：
-
-```text
-Public API / ItemsSource / Command / Event
-  -> 控件实例状态
-  -> internal state / effective state / pseudo-class
-  -> template part property / AXAML selector
-  -> renderer / popup / adorner / Gallery observable behavior
-```
-
-源码中的状态入口按以下语义维护：
-
-- 内容与数据：继承 ItemsControl 的 `Items` / `ItemsSource` 与 `CarouselPage` 容器。
-- 选择与集合：`IsSelected`、`PageInEasing`、`PageOutEasing`、`PageTransitionDuration`。
-- 交互与状态：`IsAutoPlay`、`IsInfinite`、`IsMotionEnabled`、`IsShowNavButtons`、`IsShowPagination`、`IsShowTransitionProgress`、`IsSwipeEnabled`。
-- 视觉与布局：`PaginationPosition`。
-- 动效与异步：`AutoPlaySpeed`、`TransitionEffect`。
-
-维护要求：
-
-- 外部设置的 Avalonia 属性必须在模板应用前后保持一致。
-- 集合、选择、展开、过滤、分页、上传任务或异步 loader 必须能处理 reset、replace 和 clear。
-- 伪类和 internal state 必须从单一 owner 推导，避免双向同步导致循环更新。
-- overview.md 的 API 契约说明应与源码实际状态流一致。
-
-## 5. 生命周期与模板接入
-
-生命周期规则：
-
-- 构造阶段只注册必要状态，不依赖 template part。
-- 模板应用时获取 part、建立事件订阅和绑定，并先释放旧 part 订阅。
-- 控件卸载、弹层关闭、窗口关闭、集合替换或 container recycle 时释放事件订阅和资源宿主。
-- DynamicResource、TokenResourceBinder 或 C# binding 必须有明确 owner 和释放点。
-- Browser 和 Desktop 宿主下的主题加载顺序不得影响 public API 语义。
-
-稳定 template part 接入点：
-
-- `PART_Frame`：承载根视觉、边框、背景或尺寸基线。
-- `PART_ItemsPresenter`：展示用户内容、文本、图标或模板化数据。
-- `PART_NextButton`：承载用户触发入口、导航或关闭动作。
-- `PART_Pagination`：稳定模板协作入口，重命名前必须同步主题和实现。
-- `PART_PreviousButton`：承载用户触发入口、导航或关闭动作。
-- `PART_ScrollViewer`：稳定模板协作入口，重命名前必须同步主题和实现。
-
-## 6. 交互与事件处理
-
-Carousel 的交互事件应从输入源收敛到控件级语义事件：
-
-- Pointer、keyboard、focus 和 command 事件不应绕过 Avalonia 基础控件语义。
-- 没有弹层职责的路径不应引入额外 popup 或全局输入捕获。
-- 集合类路径必须稳定处理 container prepare、clear、过滤、分组和虚拟化回收。
-- 值提交或命令触发必须保持继承控件的事件顺序。
-
-当前没有抽取到控件专属 public 事件；交互语义主要通过继承事件、命令、属性变化和 Gallery 可观察行为体现。
-
-## 7. 内部算法与关键流程
-
-维护者需要重点关注以下流程：
-
-- API 默认值到 effective state 的归一。
-- Template part 重新应用时的状态回放。
-- 主题资源、Token 和 SharedToken 计算后的视觉更新。
-- ItemsSource、selection、checked、expanded、filter、paging 或 upload task 的集合同步。
-- 动效启停、初始加载阶段 transition 抑制和卸载取消。
-
-`AbstractCarousel` 管理页索引和选择来源，启用自动播放且可运行时才创建计时器。`MotionGate` 跟踪挂载状态、有效可见性、应用活动和动效开关。Desktop 另外监听窗口最小化状态，并在手势捕获期间暂停。计时器暂停时 `CarouselPageIndicator` 同步重置进度；恢复后重新开始一个周期。离开视觉树时释放计时器和订阅。
-
-实现文档不逐行解释私有方法。若某个私有算法成为稳定维护入口，应在本节补充算法不变量，而不是把代码复述为说明书。
-
-## 8. 资源、性能与 AOT 边界
-
-资源和 AOT 约束：
-
-- 不通过运行时反射扫描 public API、Token 或 Gallery 示例数据。
-- 不把可静态声明的模板结构迁移到 C# 动态创建。
-- 异步加载、上传、弹层和窗口生命周期必须能取消或释放。
-- 缓存对象必须与控件、窗口、弹层或数据 owner 生命周期一致。
-- Source generator 生成文件不手工编辑；需要修改时改输入源或 generator。
-
-性能边界：
-
-- 控件应优先复用 Avalonia 原生虚拟化、模板绑定和资源系统。
-- 避免为每次状态变化创建不必要的视觉对象、订阅或动画对象。
-- 隐藏祖先下的 Carousel 不推进 autoplay timer 或选中页 progress animation。
-- 大集合控件必须保证 container recycle 后不会泄漏旧 item 状态。
-
-## 9. 维护不变量
-
-维护 Carousel 时不得破坏：
-
-- Public API、默认值、事件顺序和 Gallery 可观察行为。
-- Template part 名称、ControlTheme key、伪类和资源 key。
-- 旧 template part、事件订阅、Popup/Flyout/Window host 和 collection view 的释放路径。
-- Light/Dark、Browser/Desktop 和不同 SizeType 下的主题一致性。
-- 控件文档、源码 public surface、Token 类型或生成数据与源码契约的一致性。
-
-## 10. 测试与验证
-
-推荐验证：
-
-- 纯文档改动运行 `git diff --check` 并检查相对链接。
-- 控件 API 或行为变更按[单元测试与验收规范](../../../../engineering/development/test-value-and-lifecycle.md)完成临时验收。
-- DataGrid 数据内核变更运行 `tests/AtomUI.Desktop.Controls.DataGrid.Tests`。受影响的 DataGrid 控件行为按场景临时验收。
-- Gallery 示例或源码片段变更临时验收对应页面。
-- AOT、生成器或动态数据路径变更按 Gallery NativeAOT 发布流程验证。
-
-## 状态动效初始化
-
-`CarouselPageIndicator` 的选中宽度和透明度由共享初始化会话管理，首次选中页直接呈现。自动播放进度使用独立 Animation，其播放、可见性跟踪和取消流程保持独立。
-共享目标与生命周期契约见 [状态动效初始化架构](../../../../architecture/systems/control-infrastructure/transition-initialization.md)。
+检查动态增删、移动当前项、等长换源、快速往返、旧过渡延迟完成、禁用动效、祖先隐藏恢复、
+宿主最小化、重挂和键盘焦点。四边位置分别验证实际命中、页内输入与外层滚动。切换设计语言时核对
+[有效取值](token.md)和[生成式样式](semantic-part.md)，在发布产物确认模板和绑定可达。

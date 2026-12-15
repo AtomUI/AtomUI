@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.CarouselShowCaseLangResourceKind">
     <unit id="AutoScrollDescription">
       <segment>
-        <source>Timing of scrolling to the next card/picture.</source>
-        <target state="translated">Timing de scrolling para o próximo cartão/picture.</target>
+        <source>Playback stops on the last page. Select an earlier page to resume.</source>
+        <target state="translated">A reprodução para na última página. Selecione uma anterior para retomar.</target>
       </segment>
     </unit>
     <unit id="AutoScrollTitle">
@@ -27,14 +27,14 @@
     </unit>
     <unit id="CardShapePositionDescription">
       <segment>
-        <source>Tab's position: left, right, top or bottom. Will auto switch to top in mobile.</source>
-        <target state="translated">Guia's posição: esquerda, direita, superior ou inferior. Irá auto alternância para superior em mobile.</target>
+        <source>Swipe horizontally for top or bottom pagination, vertically for left or right.</source>
+        <target state="translated">Deslize na horizontal com os indicadores acima ou abaixo e na vertical com os indicadores nas laterais.</target>
       </segment>
     </unit>
     <unit id="CardShapePositionTitle">
       <segment>
-        <source>Card Shape Position</source>
-        <target state="translated">Cartão Forma Posição</target>
+        <source>Pagination position</source>
+        <target state="translated">Posição da paginação</target>
       </segment>
     </unit>
     <unit id="ComponentCategory">
@@ -99,8 +99,8 @@
     </unit>
     <unit id="P2TextPaginationPosition">
       <segment>
-        <source>Pagination Position:</source>
-        <target state="translated">Paginação Posição:</target>
+        <source>Position</source>
+        <target state="translated">Posição</target>
       </segment>
     </unit>
     <unit id="PageDescription">
@@ -131,6 +131,72 @@
       <segment>
         <source>Arrows for switching</source>
         <target state="translated">Arrows para switching</target>
+      </segment>
+    </unit>
+    <unit id="DynamicTitle">
+      <segment>
+        <source>Dynamic pages</source>
+        <target state="translated">Páginas dinâmicas</target>
+      </segment>
+    </unit>
+    <unit id="DynamicDescription">
+      <segment>
+        <source>Add or remove pages. Focus an indicator and use the arrow keys, Home or End.</source>
+        <target state="translated">Adicione ou remova páginas. Com o foco no indicador, use as setas, Home ou End.</target>
+      </segment>
+    </unit>
+    <unit id="AddPage">
+      <segment>
+        <source>Add page</source>
+        <target state="translated">Adicionar página</target>
+      </segment>
+    </unit>
+    <unit id="RemovePage">
+      <segment>
+        <source>Remove last</source>
+        <target state="translated">Remover última</target>
+      </segment>
+    </unit>
+    <unit id="CustomTitle">
+      <segment>
+        <source>Custom transitions and styles</source>
+        <target state="translated">Transições e estilos personalizados</target>
+      </segment>
+    </unit>
+    <unit id="CustomDescription">
+      <segment>
+        <source>A 650 ms crossfade with a rounded viewport and larger arrows.</source>
+        <target state="translated">Transição de 650 ms com cantos arredondados e setas maiores.</target>
+      </segment>
+    </unit>
+    <unit id="SemanticRoot">
+      <segment>
+        <source>Carousel</source>
+        <target state="translated">Carrossel</target>
+      </segment>
+    </unit>
+    <unit id="SemanticViewport">
+      <segment>
+        <source>Clipped page area</source>
+        <target state="translated">Área visível da página</target>
+      </segment>
+    </unit>
+    <unit id="SemanticPrevious">
+      <segment>
+        <source>Previous page button</source>
+        <target state="translated">Botão de página anterior</target>
+      </segment>
+    </unit>
+    <unit id="SemanticNext">
+      <segment>
+        <source>Next page button</source>
+        <target state="translated">Botão de próxima página</target>
+      </segment>
+    </unit>
+    <unit id="SemanticPagination">
+      <segment>
+        <source>Page indicators</source>
+        <target state="translated">Indicadores de página</target>
       </segment>
     </unit>
   </file>

@@ -1,7 +1,6 @@
 using AtomUI.Desktop.Controls;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -15,7 +14,7 @@ internal static partial class Program
     private static bool RunCarouselStateVerification()
     {
         var failures = new List<string>();
-        VerifyCarouselDefaultSlotsAreLazy(failures);
+        VerifyCarouselDefaultState(failures);
         VerifyCarouselNavButtonLifecycle(failures);
         VerifyCarouselPaginationLifecycle(failures);
         VerifyCarouselProgressLifecycle(failures);
@@ -36,29 +35,21 @@ internal static partial class Program
         return false;
     }
 
-    private static void VerifyCarouselDefaultSlotsAreLazy(ICollection<string> failures)
+    private static void VerifyCarouselDefaultState(ICollection<string> failures)
     {
         var carousel = CreateCarousel();
         using var _ = RealizeControl(carousel);
 
-        Expect(CountVisualByTypeName(carousel, "CarouselNavButton") == 0,
-            "Default Carousel should not create CarouselNavButton.",
-            failures);
-        Expect(CountVisualByTypeName(carousel, "CarouselPagination") == 1,
-            "Default Carousel should create CarouselPagination.",
-            failures);
-        Expect(FindVisualByName<LayoutTransformControl>(carousel, "PaginationLayoutTransform") == null,
-            "Bottom pagination should not create LayoutTransformControl.",
-            failures);
-        Expect(FindVisualByName<Border>(carousel, "Progress") == null,
-            "Default Carousel should not create progress borders.",
-            failures);
-        Expect(carousel.PageTransition == null,
-            "Default Carousel should not create PageTransition before the first real navigation.",
-            failures);
-        Expect(GetPrivateField(carousel, "AtomUI.Desktop.Controls.Carousel", "_autoPlayTimer") == null,
-            "Default Carousel should not create an autoplay timer.",
-            failures);
+        Expect(carousel.GetVisualDescendants().OfType<CarouselNavButton>().All(button => !button.IsEffectivelyVisible),
+            "Default navigation buttons must not participate in hit testing.", failures);
+        Expect(CountVisualByTypeName(carousel, "CarouselPagination") == 1 &&
+               CountVisualByTypeName(carousel, "CarouselPageIndicator") == carousel.ItemCount,
+            "Each page needs a single indicator.", failures);
+        Expect(carousel.GetVisualDescendants().OfType<CarouselPageIndicator>().All(dot => !dot.Classes.Contains(":progress")),
+            "Default pagination must have no active progress animations.", failures);
+        Expect(carousel.PageTransition is null && GetBuiltInTransition(carousel) is null,
+            "Initial layout must not create a transition.", failures);
+        Expect(GetTimer(carousel) is null, "Default Carousel should not create an autoplay timer.", failures);
     }
 
     private static void VerifyCarouselNavButtonLifecycle(ICollection<string> failures)
@@ -78,11 +69,11 @@ internal static partial class Program
             failures);
         Expect(firstNext is CarouselNavButton { IconBrush: ISolidColorBrush nextIconBrush } &&
                nextIconBrush.Color == Avalonia.Media.Colors.White,
-            "Dynamically created Carousel nav button should keep the Carousel white icon brush.",
+            "Carousel nav button should keep the Carousel white icon brush.",
             failures);
         Expect(firstNext is CarouselNavButton nextButton &&
                Math.Abs(nextButton.Opacity - 0.2) < 0.001,
-            "Dynamically created Carousel nav button should keep the Carousel default opacity.",
+            "Carousel nav button should keep the Carousel default opacity.",
             failures);
 
         if (firstNext is CarouselNavButton navButton)
@@ -125,207 +116,99 @@ internal static partial class Program
 
         carousel.SetCurrentValue(AtomCarousel.IsShowNavButtonsProperty, false);
         RefreshLayout(realized.Window);
-        Expect(CountVisualByTypeName(carousel, "CarouselNavButton") == 0,
-            "Carousel should remove nav buttons when IsShowNavButtons becomes false.",
-            failures);
-        Expect(firstPrevious?.GetVisualParent() == null && firstNext?.GetVisualParent() == null,
-            "Removed Carousel nav buttons should not keep visual parents.",
-            failures);
-        Expect(firstPrevious == null || firstPrevious.TemplatedParent == null,
-            "Removed previous nav button should clear templated parent.",
-            failures);
-        Expect(firstNext == null || firstNext.TemplatedParent == null,
-            "Removed next nav button should clear templated parent.",
-            failures);
-        Expect(GetPrivateField(carousel, "AtomUI.Desktop.Controls.Carousel", "_previousButton") == null &&
-               GetPrivateField(carousel, "AtomUI.Desktop.Controls.Carousel", "_nextButton") == null,
-            "Carousel should clear nav button fields after removal.",
-            failures);
-
+        Expect(firstPrevious?.IsEffectivelyVisible == false && firstNext?.IsEffectivelyVisible == false,
+            "Both buttons should be hidden when navigation is disabled.", failures);
         carousel.SetCurrentValue(AtomCarousel.IsShowNavButtonsProperty, true);
         RefreshLayout(realized.Window);
-        var secondPrevious = FindVisualByName<Control>(carousel, "PART_PreviousButton");
-        Expect(secondPrevious != null,
-            "Carousel should recreate nav buttons when IsShowNavButtons becomes true again.",
-            failures);
-        Expect(!ReferenceEquals(firstPrevious, secondPrevious),
-            "Carousel should not reuse removed nav button instances.",
-            failures);
+        Expect(firstPrevious?.IsEffectivelyVisible == true && firstNext?.IsEffectivelyVisible == true &&
+               carousel.SelectedIndex == 1, "One navigation click should move exactly one page.", failures);
     }
 
     private static void VerifyCarouselPaginationLifecycle(ICollection<string> failures)
     {
         var carousel = CreateCarousel();
         using var realized = RealizeControl(carousel);
-        var firstPagination = FindVisualByTypeName(carousel, "CarouselPagination");
-        Expect(firstPagination != null,
-            "Carousel should create pagination when IsShowPagination is true.",
-            failures);
-
-        carousel.SetCurrentValue(AtomCarousel.PaginationPositionProperty, CarouselPaginationPosition.Left);
+        var first = carousel.GetVisualDescendants().OfType<CarouselPageIndicator>().First();
+        carousel.PaginationPosition = CarouselPaginationPosition.Left;
         RefreshLayout(realized.Window);
         var transform = FindVisualByName<LayoutTransformControl>(carousel, "PaginationLayoutTransform");
-        Expect(transform != null,
-            "Vertical pagination should create PaginationLayoutTransform.",
-            failures);
-        Expect(CountVisualByTypeName(carousel, "CarouselPagination") == 1,
-            "Vertical pagination should keep a single CarouselPagination.",
-            failures);
-
-        carousel.SetCurrentValue(AtomCarousel.PaginationPositionProperty, CarouselPaginationPosition.Bottom);
+        Expect(transform?.LayoutTransform is not null && CountVisualByTypeName(carousel, "CarouselPagination") == 1,
+            "Vertical pagination should rotate one strip.", failures);
+        carousel.PaginationPosition = CarouselPaginationPosition.Bottom;
         RefreshLayout(realized.Window);
-        Expect(FindVisualByName<LayoutTransformControl>(carousel, "PaginationLayoutTransform") == null,
-            "Bottom pagination should remove PaginationLayoutTransform.",
-            failures);
-        Expect(transform?.GetVisualParent() == null,
-            "Removed PaginationLayoutTransform should not keep a visual parent.",
-            failures);
-        Expect(transform == null || transform.TemplatedParent == null,
-            "Removed PaginationLayoutTransform should clear templated parent.",
-            failures);
-
-        carousel.SetCurrentValue(AtomCarousel.IsShowPaginationProperty, false);
+        Expect(transform?.LayoutTransform is null && first.IsEffectivelyVisible,
+            "Bottom pagination should restore horizontal layout.", failures);
+        carousel.IsShowPagination = false;
         RefreshLayout(realized.Window);
-        Expect(CountVisualByTypeName(carousel, "CarouselPagination") == 0,
-            "Carousel should remove pagination when IsShowPagination becomes false.",
-            failures);
-        Expect(firstPagination?.GetVisualParent() == null,
-            "Removed CarouselPagination should not keep a visual parent.",
-            failures);
-        Expect(firstPagination == null || firstPagination.TemplatedParent == null,
-            "Removed CarouselPagination should clear templated parent.",
-            failures);
-
-        carousel.SetCurrentValue(AtomCarousel.IsShowPaginationProperty, true);
+        Expect(first.GetVisualParent() is null && CountVisualByTypeName(carousel, "CarouselPageIndicator") == 0,
+            "Hiding pagination must release its indicators.", failures);
+        carousel.IsShowPagination = true;
         RefreshLayout(realized.Window);
-        var secondPagination = FindVisualByTypeName(carousel, "CarouselPagination");
-        Expect(secondPagination != null,
-            "Carousel should recreate pagination when IsShowPagination becomes true again.",
-            failures);
-        Expect(!ReferenceEquals(firstPagination, secondPagination),
-            "Carousel should not reuse removed pagination instances.",
-            failures);
+        Expect(CountVisualByTypeName(carousel, "CarouselPageIndicator") == carousel.ItemCount,
+            "Restored pagination should match the current page count.", failures);
     }
 
     private static void VerifyCarouselProgressLifecycle(ICollection<string> failures)
     {
-        var carousel = CreateCarousel(isAutoPlay: true, isShowTransitionProgress: false);
+        var carousel = CreateCarousel(isAutoPlay: true);
         using var realized = RealizeControl(carousel);
-        Expect(FindVisualByName<Border>(carousel, "Progress") == null,
-            "Autoplay Carousel without progress should not create progress borders.",
-            failures);
-
-        carousel.SetCurrentValue(AtomCarousel.IsShowTransitionProgressProperty, true);
+        var indicators = carousel.GetVisualDescendants().OfType<CarouselPageIndicator>().ToArray();
+        Expect(indicators.All(dot => !dot.Classes.Contains(":progress")), "Progress is opt-in.", failures);
+        carousel.IsShowTransitionProgress = true;
         RefreshLayout(realized.Window);
-        var progress = FindVisualByName<Border>(carousel, "Progress");
-        Expect(CountProgressBorders(carousel) == 1,
-            "Progress Carousel should create progress border only for the selected indicator.",
-            failures);
-        Expect(progress?.IsVisible == true,
-            "Selected progress border should be visible.",
-            failures);
-        Expect(CountCarouselIndicatorFields(carousel, "_animation") == 1,
-            "Progress Carousel should create animation only for the selected indicator.",
-            failures);
-        if (progress is not null)
-        {
-            var indicator = FindVisualAncestorByTypeName(progress, "CarouselPageIndicator");
-            if (indicator is not null)
-            {
-                MoveMouseToControl(realized.Window, indicator);
-                RefreshLayout(realized.Window);
-                Expect(indicator.IsPointerOver,
-                    "Carousel progress verification should exercise the real pointerover state.",
-                    failures);
-                Expect(!progress.IsVisible,
-                    "Selected progress border should hide while its indicator is pointerover.",
-                    failures);
-                MoveMouseToControl(realized.Window, carousel);
-                RefreshLayout(realized.Window);
-                Expect(progress.IsVisible,
-                    "Selected progress border should become visible again after pointer leaves the indicator.",
-                    failures);
-            }
-            else
-            {
-                failures.Add("Selected progress border should have a CarouselPageIndicator visual ancestor.");
-            }
-        }
-
-        carousel.SetCurrentValue(AtomCarousel.IsShowTransitionProgressProperty, false);
+        var current = indicators[carousel.SelectedIndex];
+        var progress = FindVisualByName<Border>(current, "Progress");
+        Expect(indicators.Count(dot => dot.Classes.Contains(":progress")) == 1 && current.Classes.Contains(":progress") &&
+               progress?.IsEffectivelyVisible == true, "Only the current page should animate progress.", failures);
+        MoveMouseToControl(realized.Window, current);
         RefreshLayout(realized.Window);
-        Expect(FindVisualByName<Border>(carousel, "Progress") == null,
-            "Carousel should remove progress border when progress is disabled.",
-            failures);
-        Expect(progress?.GetVisualParent() == null,
-            "Removed progress border should not keep a visual parent.",
-            failures);
-        Expect(progress == null || progress.TemplatedParent == null,
-            "Removed progress border should clear templated parent.",
-            failures);
-        Expect(CountCarouselIndicatorFields(carousel, "_animation") == 0,
-            "Carousel should clear progress animations when progress is disabled.",
-            failures);
-        Expect(CountCarouselIndicatorFields(carousel, "_cancellationTokenSource") == 0,
-            "Carousel should clear progress cancellation sources when progress is disabled.",
-            failures);
+        Expect(current.IsPointerOver && progress is { IsVisible: true, Opacity: 0 }, "Hover should hide the progress bar.", failures);
+        MoveMouseToControl(realized.Window, carousel);
+        RefreshLayout(realized.Window);
+        Expect(progress is { IsVisible: true, Opacity: 1 }, "Leaving the indicator should restore progress.", failures);
+        carousel.Next();
+        RefreshLayout(realized.Window);
+        Expect(!current.Classes.Contains(":progress") && indicators[carousel.SelectedIndex].Classes.Contains(":progress"),
+            "Progress should follow navigation.", failures);
+        carousel.IsShowTransitionProgress = false;
+        RefreshLayout(realized.Window);
+        Expect(indicators.All(dot => !dot.Classes.Contains(":progress")), "Disabling progress should cancel its animation.", failures);
     }
 
     private static void VerifyCarouselPageTransitionLifecycle(ICollection<string> failures)
     {
         var carousel = CreateCarousel();
         using var realized = RealizeControl(carousel);
-        Expect(carousel.PageTransition == null,
-            "Carousel should not create PageTransition during initial realization.",
-            failures);
-
-        carousel.SetCurrentValue(SelectingItemsControl.SelectedIndexProperty, 1);
+        carousel.Next();
         RefreshLayout(realized.Window);
-        Expect(carousel.PageTransition != null,
-            "Carousel should create PageTransition on the first real selection change.",
-            failures);
-
-        carousel.SetCurrentValue(AtomCarousel.IsMotionEnabledProperty, false);
+        Expect(carousel.PageTransition is null && GetBuiltInTransition(carousel) is not null,
+            "The built-in transition should leave the custom transition property alone.", failures);
+        carousel.IsMotionEnabled = false;
         RefreshLayout(realized.Window);
-        Expect(carousel.PageTransition == null,
-            "Carousel should clear PageTransition when motion is disabled.",
-            failures);
+        Expect(GetBuiltInTransition(carousel) is null && carousel.ItemsPanelRoot?.Children.Count == 1,
+            "Disabling motion should retire the outgoing page and its transition.", failures);
     }
 
     private static void VerifyCarouselTimerLifecycle(ICollection<string> failures)
     {
-        var carousel = CreateCarousel();
+        var carousel = CreateCarousel(isInfinite: false);
         using var realized = RealizeControl(carousel);
-        carousel.SetCurrentValue(AtomCarousel.IsAutoPlayProperty, true);
+        carousel.IsAutoPlay = true;
         RefreshLayout(realized.Window);
-        var timer = GetPrivateField(carousel, "AtomUI.Desktop.Controls.Carousel", "_autoPlayTimer") as Avalonia.Threading.DispatcherTimer;
-        Expect(timer?.IsEnabled == true,
-            "Attached Carousel should start autoplay timer when IsAutoPlay becomes true.",
-            failures);
-
-        carousel.SetCurrentValue(AtomCarousel.IsAutoPlayProperty, false);
-        RefreshLayout(realized.Window);
-        Expect(GetPrivateField(carousel, "AtomUI.Desktop.Controls.Carousel", "_autoPlayTimer") == null,
-            "Carousel should stop and clear autoplay timer when IsAutoPlay becomes false.",
-            failures);
+        Expect(GetTimer(carousel)?.IsEnabled == true, "Autoplay should start while attached.", failures);
+        carousel.SelectedIndex = carousel.ItemCount - 1;
+        Expect(GetTimer(carousel)?.IsEnabled == false, "Finite playback should stop on its last page.", failures);
+        carousel.Previous();
+        Expect(GetTimer(carousel)?.IsEnabled == true, "Leaving the last page should restart playback.", failures);
+        carousel.IsAutoPlay = false;
+        Expect(GetTimer(carousel) is null, "Disabling playback should release the timer.", failures);
     }
 
-    private static int CountProgressBorders(Control root)
-    {
-        return root.GetSelfAndVisualDescendants()
-                   .OfType<Border>()
-                   .Count(border => border.Name == "Progress");
-    }
+    private static Avalonia.Threading.DispatcherTimer? GetTimer(AtomCarousel carousel) =>
+        GetPrivateField(carousel, "AtomUI.Controls.Commons.AbstractCarousel", "_autoPlayTimer") as Avalonia.Threading.DispatcherTimer;
 
-    private static int CountCarouselIndicatorFields(Control root, string fieldName)
-    {
-        return root.GetSelfAndVisualDescendants()
-                   .OfType<Control>()
-                   .Where(control => control.GetType().Name == "CarouselPageIndicator")
-                   .Count(control => GetPrivateField(control,
-                       "AtomUI.Desktop.Controls.CarouselPageIndicator",
-                       fieldName) is not null);
-    }
+    private static object? GetBuiltInTransition(AtomCarousel carousel) =>
+        GetPrivateField(carousel, "AtomUI.Desktop.Controls.Carousel", "_builtInTransition");
 
     private static void MoveMouseToControl(Avalonia.Controls.Window window, Control control)
     {
@@ -342,12 +225,4 @@ internal static partial class Program
             new Avalonia.Point(control.Bounds.Width / 2, control.Bounds.Height / 2),
             window);
     }
-
-    private static Control? FindVisualAncestorByTypeName(Control control, string typeName)
-    {
-        return control.GetVisualAncestors()
-                      .OfType<Control>()
-                      .FirstOrDefault(ancestor => ancestor.GetType().Name == typeName);
-    }
-
 }

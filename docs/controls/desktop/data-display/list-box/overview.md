@@ -58,6 +58,7 @@ ListBox 核心 API：
 | `IsMotionEnabled` | 是否启用条目背景和前景过渡动效。 |
 | `EmptyIndicator` / `EmptyIndicatorTemplate` / `EmptyIndicatorPadding` / `IsShowEmptyIndicator` | 空状态展示入口。 |
 | `Filter` / `FilterValue` / `FilterValueSelector` | 文本过滤入口。 |
+| `RefreshFilter()` | 在原地修改数据或过滤器内部条件后，按当前输入重新计算。 |
 | `FilterHighlightMode`、`IsFilterHighlightBoldEnabled` | 过滤匹配范围与加粗选项，默认 Match 并加粗。 |
 | `IsUnmatchedItemHidden` | 过滤期间隐藏未命中行，默认为 true。 |
 | `FilterResultCount` | 当前过滤命中数量。 |
@@ -68,7 +69,7 @@ ListBoxItem 容器 API：
 
 | API | 语义 |
 | --- | --- |
-| `Clicked` | 条目 pointer press 触发的 routed event。 |
+| `Clicked` | 鼠标左键按下、触摸或笔尖有效轻点释放时触发的冒泡事件。 |
 | `IsSelected` | 继承 Avalonia `ListBoxItem` 的选择状态。 |
 | `Content` / `ContentTemplate` | 条目内容和模板。 |
 
@@ -76,7 +77,7 @@ ListBoxItem 容器 API：
 
 | 事件 | 语义 |
 | --- | --- |
-| `ItemClicked` | ListBoxItem `Clicked` 冒泡到 ListBox 后触发，携带被点击容器。 |
+| `ItemClicked` | 由条目所属列表派发一次，携带被点击容器。内层列表的点击不会触发外层列表的该事件。 |
 | `ItemCountChanged` | `ItemCount` 变化后触发。 |
 
 稳定 template part：
@@ -120,8 +121,8 @@ ListBox 的状态模型由选择状态、交互状态、过滤状态、空状态
 
 - `Filter`、`FilterValue` 和 `FilterValueSelector` 共同决定条目是否命中。
 - `IsFiltering=true` 时条目进入过滤展示状态，并分别通过 `FilterHighlightMode` 和 `IsUnmatchedItemHidden` 决定高亮范围与未命中行的可见性。
-- `FilterResultCount` 表示命中数量；启用 `HideUnMatched` 且零命中时显示过滤空态。仅高亮模式保持非空列表可见。
-- 过滤展示主要面向文本内容。复杂自定义 `ItemTemplate` 需要维护者明确处理过滤态展示入口，避免过滤态绕过用户模板。
+- `FilterResultCount` 表示命中数量；启用 `IsUnmatchedItemHidden` 且零命中时显示过滤空态。仅高亮模式保持非空列表可见。
+- 未指定模板的字符串和 `IListItemData` 复用同一个文本节点。显式 `ItemTemplate`、行 `ContentTemplate` 和控件内容在过滤时保持原样，匹配条件仍可使用 `FilterValueSelector`。
 
 空状态行为：
 
@@ -158,11 +159,11 @@ ListBoxItemTheme
 - root 外框由 `BorderBrush`、`BorderThickness`、`CornerRadius` 和 `IsBorderless` 共同决定。默认外框颜色是 `ColorSplit`，与条目分割线同色，表达“外框即列表闭合线”。
 - root `Frame` 开启 `IsClipContentToCornerRadius`：内容被裁剪到外框圆角内边缘，条目 hover / selected 背景等溢出圆角内边缘的内容被裁剪，不在圆角口袋区溢出；外框环由 `Frame` 自身一次绘制（`ColorSplit`），无叠加节点。
 - `SizeType` 控制 root 圆角、空状态 padding、条目最小高度和条目 padding。条目表面保持直角，主题不设置条目圆角。
-- 条目直接贴合 root 外框内边缘：`ContentPadding` 与 `ItemMargin` 均为 `Thickness(0)`，条目之间不留垂直间距，列表紧凑感由条目高度与分割线表达。
-- 条目底部分割线默认是 1 DIP `ColorSplit` 底边线，由条目 `BorderThickness` / `BorderBrush` 驱动。最后一项的底部分割线被抑制，由 root 外框下边缘承担闭合线；`IsBorderless` 时保留（外框消失后由分割线承担闭合线）。
+- 外边距只由列表参与父布局时消费。`Custom` 使用主题基础尺寸，允许实例和样式接管。内容与条目间距取自当前设计语言。
+- 条目底部分割线默认是 1 DIP `ColorSplit` 底边线，由条目 `BorderThickness` / `BorderBrush` 驱动。尾项按过滤结果确定。隐藏未命中项时取最后一个匹配槽位，仅高亮时取源末项。尾项的底部分割线被抑制，由 root 外框下边缘承担闭合线；`IsBorderless` 时保留（外框消失后由分割线承担闭合线）。
 - 默认条目背景透明，hover 使用 `ItemHoverBg`，selected 使用 `ItemSelectedBg`；hover / selected 背景延伸到外框内边缘，溢出圆角口袋区的部分由 `Frame` 的圆角内容裁剪约束。
 - disabled 内容使用 SharedToken disabled 文本色。
-- 选中指示器默认使用 默认 `CheckOutlined`，颜色使用 SharedToken 主色，尺寸使用 SharedToken icon size。
+- 选中指示器默认使用 `CheckOutlined`，颜色来自 `ItemSelectedIndicatorColor`，尺寸取自 `IconSize`。
 - 空状态默认使用 `Empty` 的 simple preset image。
 - 键盘焦点描边由条目模板 `Frame` 承载（`TemplatedControl.IsTemplateFocusTarget=True`、`FocusOutlineAdorner.IsInset=True`）：
   主题的 `DefaultFocusAdorner`（`ColorFocusBorder`、`LineWidthFocus`）画在 `Frame` 内侧，不被列表视口和圆角内容裁剪切掉，
@@ -179,7 +180,7 @@ ListBox 属于 Data Display 分类，与 ListView、TreeView、DataGrid、Card�
 
 - Avalonia `ListBox`：提供 ItemsControl、Selection、默认虚拟化面板、键盘导航和基础容器模型。
 - `ListBoxItem`：条目容器，承载选择状态、点击事件、选中指示器和过滤文本展示状态。
-- `IListItemData`：默认数据项契约，默认 ItemTemplate 读取 `Content`。
+- `IListItemData`：默认数据项契约，默认文本取自 `Content`。
 - `CandidateList`：继承 ListBox，作为 AutoComplete、Mentions 等候选项列表的基础控件。
 - `CascaderViewFilterList`：继承 ListBox，用于 Cascader 过滤结果列表。
 - Motion：条目背景和前景状态过渡遵守 `IsMotionEnabled`。
@@ -215,6 +216,20 @@ ListBox 的过滤模型面向简单文本列表和候选项列表。`FilterValue
 
 `FilterHighlightMode` 与 `IsFilterHighlightBoldEnabled` 控制匹配文字的外观。`IsUnmatchedItemHidden` 开启时，行的业务可见性与匹配结果共同决定可见性；过滤期间仍接受绑定更新，清除过滤后恢复最新业务值。
 
+增删、移动、替换、重置集合或修改列表内直接提供的行内容时，列表自动更新匹配结果。数据对象自身的属性通知可以更新显示文字。修改对象内部字段或过滤规则后，调用 `RefreshFilter()` 重新判定命中与空状态。
+
+```csharp
+var item = new ListItemData { Content = "Pending" };
+var list = new AtomUI.Desktop.Controls.ListBox
+{
+    ItemsSource = new[] { item },
+    FilterValue = "Ready"
+};
+
+item.Content = "Ready";
+list.RefreshFilter();
+```
+
 ### 8.2 选中指示器模型
 
 `IsShowSelectedIndicator` 是 ListBox 级开关，ListBoxItem 根据 `IsSelected && IsShowSelectedIndicator` 计算 `IsSelectedIndicatorVisible`。选中指示器模板由 `SelectedIndicator` 提供，默认是 check icon。
@@ -243,7 +258,7 @@ CandidateList 不使用 §8.4 的焦点模型：键盘焦点留在宿主输入�
 | `ListBoxItem` | 键盘焦点目标。Tab 进入列表时落在最近一次聚焦的条目，没有时取选中条目，再没有时取第一个可导航条目；进入不改变选择。指针按下条目时焦点落在该条目。 |
 | 条目内容 | 用户模板里的可聚焦内容保留自己的焦点和 Space / Enter 语义；方向键从它所在的条目出发导航。 |
 
-可导航条目是已实现或可由面板实现、`IsEffectivelyEnabled=true`、`IsEffectivelyVisible=true`（`HideUnMatched` 过滤隐藏的条目
+可导航条目是已实现或可由面板实现、`IsEffectivelyEnabled=true`、`IsEffectivelyVisible=true`（`IsUnmatchedItemHidden` 过滤隐藏的条目
 不可导航）且可聚焦的条目。按键语义：
 
 | 按键 | 单选（`IsSelectable=true`） | 多选（`SelectionMode` 含 `Multiple`） | `IsSelectable=false` |

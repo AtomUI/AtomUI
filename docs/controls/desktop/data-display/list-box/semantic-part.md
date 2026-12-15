@@ -95,7 +95,7 @@ root 不表示模板中的 `PixelAlignedBorder#Frame`、`PART_ScrollViewer`、`E
 
 分割线由模板中的 `SplitLineFrame` 节点承载，绑定容器的 `EffectiveBorderThickness` 与 `IsSplitLineEffectiveVisible`，
 因此 Semantic Style 对 `ListBoxItem.BorderThickness`（底部值）与 `BorderBrush` 的覆盖直接作用到分割线。分割线可见性
-由 ListBox 状态机决定：最后一项的底部分割线被抑制，由 root 外框下边缘承担闭合线；`IsBorderless=true` 时保留
+由 ListBox 按展示顺序决定。隐藏未命中项时，最后一项指最后一个匹配槽位。关闭过滤或仅高亮时取源末项。最后一项的底部分割线被抑制，由 root 外框下边缘承担闭合线；`IsBorderless=true` 时保留
 （外框消失后由分割线承担闭合线）。Semantic Style 不参与抑制判定，也不能绕过最后一项抑制。
 
 适合定制 `Background`、`BorderBrush`、`BorderThickness`、`Padding`、`Foreground`、`FontSize`、`MinHeight`、
@@ -104,6 +104,8 @@ root 不表示模板中的 `PixelAlignedBorder#Frame`、`PART_ScrollViewer`、`E
 item 不公开模板中的 `SelectedIndicator`、`ContentPresenter`、过滤高亮节点，也不公开用户 `ItemTemplate` 生成的子树。
 
 ## 3. Selector 用法
+
+Gallery 的语义定制示例在列表上设置 `SizeType="Custom"`，由列表样式设置圆角，条目斜体通过 `ListBoxItemStyle` 声明。
 
 应用级样式先限定 ListBox owner，再通过生成的 Semantic Style 进入 Part。生成类型已经封装 owner 类型保护和
 `SelectorRoute`，用户不需要复制模板路径：
@@ -167,7 +169,7 @@ ListBox 通过 `SizeType` 提供 Large、Middle / Custom、Small 三档基线：
 - 最后一项抑制：最后一项不显示底部分割线，root 外框下边缘承担闭合线；`IsBorderless=true` 时保留。
 
 Semantic Style 覆盖 `item` 的 `BorderThickness` 底部值时作用于分割线宽度；覆盖 `Padding`、`MinHeight` 等布局属性时，
-应同时验证三档 SizeType、最后一项抑制与 hover / selected 背景不溢出圆角内边缘。
+应同时验证三档预设尺寸、`Custom` 的样式接管、最后一项抑制与 hover / selected 背景不溢出圆角内边缘。
 
 ## 6. 定制边界
 

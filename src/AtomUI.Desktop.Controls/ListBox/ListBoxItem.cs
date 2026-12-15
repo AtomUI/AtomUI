@@ -1,9 +1,10 @@
-using Avalonia.Controls.Primitives;
+using System.ComponentModel;
 using AtomUI.Animations;
 using AtomUI.Controls;
 using AtomUI.Controls.Data;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -23,6 +24,23 @@ using AvaloniaListBoxItem = Avalonia.Controls.ListBoxItem;
 [TokenOwnerTransparent]
 public class ListBoxItem : AvaloniaListBoxItem, ITransitionInitializationOwner
 {
+    #region 公共属性定义
+
+    /// <summary>
+    /// Foreground of the filter matches that <see cref="ListBox.FilterHighlightMode" /> highlights in the text of the item
+    /// while the list filters. The default is <see langword="null" />, which leaves them in the foreground of the item,
+    /// so they then stand out only through the bold weight. <see cref="ListBox" /> binds this property on its items to
+    /// its own <see cref="ListBox.FilterHighlightForeground" />, whose theme value is
+    /// <see cref="ListBoxToken.FilterHighlightColor" />; set the value on the list or through that Token.
+    /// </summary>
+    public IBrush? FilterHighlightForeground
+    {
+        get => GetValue(FilterHighlightForegroundProperty);
+        set => SetValue(FilterHighlightForegroundProperty, value);
+    }
+
+    #endregion
+
     #region 公共事件定义
 
     /// <summary>
@@ -65,24 +83,6 @@ public class ListBoxItem : AvaloniaListBoxItem, ITransitionInitializationOwner
     internal static readonly StyledProperty<IBrush?> ItemSelectedIndicatorColorProperty =
         ListBox.ItemSelectedIndicatorColorProperty.AddOwner<ListBoxItem>();
 
-    internal IBrush? ThemeItemHoverBg
-    {
-        get => GetValue(ThemeItemHoverBgProperty);
-        set => SetValue(ThemeItemHoverBgProperty, value);
-    }
-
-    internal IBrush? ThemeItemSelectedBg
-    {
-        get => GetValue(ThemeItemSelectedBgProperty);
-        set => SetValue(ThemeItemSelectedBgProperty, value);
-    }
-
-    internal IBrush? ItemSelectedIndicatorColor
-    {
-        get => GetValue(ItemSelectedIndicatorColorProperty);
-        set => SetValue(ItemSelectedIndicatorColorProperty, value);
-    }
-    
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<ListBoxItem>();
     
@@ -102,27 +102,20 @@ public class ListBoxItem : AvaloniaListBoxItem, ITransitionInitializationOwner
             o => o.IsFiltering,
             (o, v) => o.IsFiltering = v);
     
-    internal static readonly DirectProperty<ListBoxItem, object?> FilterValueProperty =
-        AvaloniaProperty.RegisterDirect<ListBoxItem, object?>(nameof(FilterValue),
-            o => o.FilterValue,
-            (o, v) => o.FilterValue = v);
-    
-    internal static readonly StyledProperty<TextHighlightMode> FilterHighlightModeProperty =
-        ListBox.FilterHighlightModeProperty.AddOwner<ListBoxItem>();
-
-    internal static readonly StyledProperty<bool> IsFilterHighlightBoldEnabledProperty =
-        ListBox.IsFilterHighlightBoldEnabledProperty.AddOwner<ListBoxItem>();
-    
     internal static readonly DirectProperty<ListBoxItem, string?> FilterHighlightQueryProperty =
         AvaloniaProperty.RegisterDirect<ListBoxItem, string?>(
             nameof(FilterHighlightQuery), t => t.FilterHighlightQuery,
             (t, v) => t.FilterHighlightQuery = v);
     
-    internal static readonly DirectProperty<ListBoxItem, string?> ContentTextProperty =
-        AvaloniaProperty.RegisterDirect<ListBoxItem, string?>(
-            nameof(ContentText), t => t.ContentText, 
-            (t, v) => t.ContentText = v);
-    
+    internal static readonly StyledProperty<string?> ContentTextProperty =
+        AvaloniaProperty.Register<ListBoxItem, string?>(nameof(ContentText));
+
+    internal static readonly DirectProperty<ListBoxItem, bool> IsTextContentProperty =
+        AvaloniaProperty.RegisterDirect<ListBoxItem, bool>(nameof(IsTextContent), row => row.IsTextContent);
+
+    internal static readonly DirectProperty<ListBoxItem, bool> IsDataTextBoundProperty =
+        AvaloniaProperty.RegisterDirect<ListBoxItem, bool>(nameof(IsDataTextBound), row => row.IsDataTextBound);
+
     internal static readonly StyledProperty<IBrush?> FilterHighlightForegroundProperty =
         ListBox.FilterHighlightForegroundProperty.AddOwner<ListBoxItem>();
     
@@ -140,12 +133,6 @@ public class ListBoxItem : AvaloniaListBoxItem, ITransitionInitializationOwner
     // set by the application or a semantic style replaces it as a whole.
     internal static readonly StyledProperty<double> SplitLineWidthProperty =
         AvaloniaProperty.Register<ListBoxItem, double>(nameof(SplitLineWidth));
-
-    internal double SplitLineWidth
-    {
-        get => GetValue(SplitLineWidthProperty);
-        set => SetValue(SplitLineWidthProperty, value);
-    }
 
     internal static readonly DirectProperty<ListBoxItem, bool> IsSplitLineEffectiveVisibleProperty =
         AvaloniaProperty.RegisterDirect<ListBoxItem, bool>(nameof(IsSplitLineEffectiveVisible),
@@ -169,12 +156,30 @@ public class ListBoxItem : AvaloniaListBoxItem, ITransitionInitializationOwner
         set => SetValue(ItemHoverBgProperty, value);
     }
     
+    internal IBrush? ThemeItemHoverBg
+    {
+        get => GetValue(ThemeItemHoverBgProperty);
+        set => SetValue(ThemeItemHoverBgProperty, value);
+    }
+
     internal IBrush? ItemSelectedBg
     {
         get => GetValue(ItemSelectedBgProperty);
         set => SetValue(ItemSelectedBgProperty, value);
     }
     
+    internal IBrush? ThemeItemSelectedBg
+    {
+        get => GetValue(ThemeItemSelectedBgProperty);
+        set => SetValue(ThemeItemSelectedBgProperty, value);
+    }
+
+    internal IBrush? ItemSelectedIndicatorColor
+    {
+        get => GetValue(ItemSelectedIndicatorColorProperty);
+        set => SetValue(ItemSelectedIndicatorColorProperty, value);
+    }
+
     internal bool IsMotionEnabled
     {
         get => GetValue(IsMotionEnabledProperty);
@@ -209,26 +214,6 @@ public class ListBoxItem : AvaloniaListBoxItem, ITransitionInitializationOwner
         set => SetAndRaise(IsFilteringProperty, ref _isFiltering, value);
     }
     
-    private object? _filterValue;
-
-    internal object? FilterValue
-    {
-        get => _filterValue;
-        set => SetAndRaise(FilterValueProperty, ref _filterValue, value);
-    }
-    
-    internal TextHighlightMode FilterHighlightMode
-    {
-        get => GetValue(FilterHighlightModeProperty);
-        set => SetValue(FilterHighlightModeProperty, value);
-    }
-
-    internal bool IsFilterHighlightBoldEnabled
-    {
-        get => GetValue(IsFilterHighlightBoldEnabledProperty);
-        set => SetValue(IsFilterHighlightBoldEnabledProperty, value);
-    }
-    
     private string? _filterHighlightQuery;
     internal string? FilterHighlightQuery
     {
@@ -236,24 +221,24 @@ public class ListBoxItem : AvaloniaListBoxItem, ITransitionInitializationOwner
         set => SetAndRaise(FilterHighlightQueryProperty, ref _filterHighlightQuery, value);
     }
     
-    private string? _contentText;
     internal string? ContentText
     {
-        get => _contentText;
-        set => SetAndRaise(ContentTextProperty, ref _contentText, value);
+        get => GetValue(ContentTextProperty);
+        set => SetValue(ContentTextProperty, value);
     }
-    
-    /// <summary>
-    /// Foreground of the filter matches that <see cref="FilterHighlightMode" /> highlights in the text of the item
-    /// while the list filters. The default is <see langword="null" />, which leaves them in the foreground of the item,
-    /// so they then stand out only through the bold weight. <see cref="ListBox" /> binds this property on its items to
-    /// its own <see cref="ListBox.FilterHighlightForeground" />, whose theme value is
-    /// <see cref="ListBoxToken.FilterHighlightColor" />; set the value on the list or through that Token.
-    /// </summary>
-    public IBrush? FilterHighlightForeground
+
+    private bool _isTextContent;
+    internal bool IsTextContent
     {
-        get => GetValue(FilterHighlightForegroundProperty);
-        set => SetValue(FilterHighlightForegroundProperty, value);
+        get => _isTextContent;
+        private set => SetAndRaise(IsTextContentProperty, ref _isTextContent, value);
+    }
+
+    private bool _isDataTextBound;
+    internal bool IsDataTextBound
+    {
+        get => _isDataTextBound;
+        private set => SetAndRaise(IsDataTextBoundProperty, ref _isDataTextBound, value);
     }
 
     private Thickness _effectiveBorderThickness;
@@ -272,6 +257,12 @@ public class ListBoxItem : AvaloniaListBoxItem, ITransitionInitializationOwner
         set => SetAndRaise(IsSplitLineVisibleProperty, ref _isSplitLineVisible, value);
     }
 
+    internal double SplitLineWidth
+    {
+        get => GetValue(SplitLineWidthProperty);
+        set => SetValue(SplitLineWidthProperty, value);
+    }
+
     private bool _isSplitLineEffectiveVisible;
 
     internal bool IsSplitLineEffectiveVisible
@@ -281,8 +272,38 @@ public class ListBoxItem : AvaloniaListBoxItem, ITransitionInitializationOwner
     }
     #endregion
     
-    internal bool IsSuppliedContainer { get; set; }
+    #region 内部协作 API
+
+    internal bool IsSuppliedContainer { get; set; } = true;
     internal bool? SelectionAtRetirement { get; set; }
+
+    internal void SetFilterState(string? query, bool hidden)
+    {
+        if (_hiddenByFilter != hidden)
+        {
+            _hiddenByFilter = hidden;
+            CoerceValue(IsVisibleProperty);
+        }
+
+        if (IsTextContent && !IsDataTextBound && Content is IListItemData data)
+        {
+            ContentText = data.Content?.ToString();
+        }
+        FilterHighlightQuery = query;
+        IsFiltering = query is not null && IsTextContent;
+    }
+
+    internal virtual void ResetRowState()
+    {
+        _tapPointer = null;
+        _transitionInitialization.Reset();
+        SetFilterState(null, false);
+        IsSplitLineVisible = false;
+    }
+
+    #endregion
+
+    private readonly TransitionInitializationSession _transitionInitialization;
     private bool _hiddenByFilter;
     private IPointer? _tapPointer;
     private Rect _tapBounds;
@@ -293,27 +314,9 @@ public class ListBoxItem : AvaloniaListBoxItem, ITransitionInitializationOwner
             coerce: static (row, visible) => visible && !((ListBoxItem)row)._hiddenByFilter));
     }
 
-    internal void SetFilterState(bool active, object? query, bool hidden)
-    {
-        if (_hiddenByFilter != hidden)
-        {
-            _hiddenByFilter = hidden;
-            CoerceValue(IsVisibleProperty);
-        }
-        IsFiltering = active;
-        FilterValue = query;
-    }
-
-    internal virtual void ResetRowState()
-    {
-        _tapPointer = null;
-        _transitionInitialization.Reset();
-        SetFilterState(false, null, false);
-        IsSplitLineVisible = false;
-    }
-
-    private readonly TransitionInitializationSession _transitionInitialization;
-
+    /// <summary>
+    /// Creates a row with transitions deferred until its initial state is ready.
+    /// </summary>
     public ListBoxItem()
     {
         _transitionInitialization = new TransitionInitializationSession(this);
@@ -362,14 +365,7 @@ public class ListBoxItem : AvaloniaListBoxItem, ITransitionInitializationOwner
         _transitionInitialization.CompleteInitialization();
     }
 
-    /// <summary>
-    /// Keeps the derived item states in step with their sources: the visibility of the selection indicator follows
-    /// <c>IsSelected</c> and <see cref="IsShowSelectedIndicator" />, <see cref="ContentText" /> follows
-    /// <c>Content</c> when it is a string or an <see cref="IListItemData" />, <see cref="FilterHighlightQuery" />
-    /// follows <see cref="FilterValue" />, and <see cref="EffectiveBorderThickness" /> with
-    /// <see cref="IsSplitLineEffectiveVisible" /> follow <c>BorderThickness</c>, <see cref="SplitLineWidth" /> and
-    /// <see cref="IsSplitLineVisible" />. An override that does not call the base method must still update them.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -383,13 +379,13 @@ public class ListBoxItem : AvaloniaListBoxItem, ITransitionInitializationOwner
         {
             ConfigureSelectedIndicator();
         }
-        else if (change.Property == ContentProperty)
+        else if (change.Property == ContentTemplateProperty || change.Property == ContentProperty)
         {
-            ContentText = Content is IListItemData data ? data.Content?.ToString() : Content?.ToString();
-        }
-        else if (change.Property == FilterValueProperty)
-        {
-            FilterHighlightQuery = FilterValue?.ToString();
+            UpdateTextContent();
+            if (change.Property == ContentProperty && IsSuppliedContainer && Parent is ListBox { IsFiltering: true } list)
+            {
+                list.RefreshFilter();
+            }
         }
         else if (change.Property == BorderThicknessProperty ||
                  change.Property == SplitLineWidthProperty ||
@@ -408,9 +404,7 @@ public class ListBoxItem : AvaloniaListBoxItem, ITransitionInitializationOwner
         base.OnInitialized();
         ConfigureSelectedIndicator();
         ConfigureEffectiveBorderThickness();
-
     }
-
 
     /// <inheritdoc />
     protected override void OnPointerPressed(PointerPressedEventArgs e)
@@ -495,6 +489,22 @@ public class ListBoxItem : AvaloniaListBoxItem, ITransitionInitializationOwner
 
     #endregion
 
+    private void UpdateTextContent()
+    {
+        // Observable data stays bound in the theme. A custom template owns its entire presentation.
+        IsTextContent = ContentTemplate is null && Content is string or IListItemData;
+        IsDataTextBound = IsTextContent && Content is IListItemData and INotifyPropertyChanged;
+        if (IsTextContent && !IsDataTextBound)
+        {
+            ContentText = Content is IListItemData data ? data.Content?.ToString() : (string?)Content;
+        }
+        else
+        {
+            ClearValue(ContentTextProperty);
+        }
+        IsFiltering = FilterHighlightQuery is not null && IsTextContent;
+    }
+
     private void ConfigureSelectedIndicator()
     {
         SetCurrentValue(IsSelectedIndicatorVisibleProperty, IsShowSelectedIndicator && IsSelected);
@@ -507,6 +517,5 @@ public class ListBoxItem : AvaloniaListBoxItem, ITransitionInitializationOwner
         IsSplitLineEffectiveVisible = showSplitLine;
         EffectiveBorderThickness = showSplitLine ? thickness : new Thickness(0);
     }
-
 
 }

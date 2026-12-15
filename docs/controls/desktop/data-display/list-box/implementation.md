@@ -16,7 +16,7 @@ ListBox 的实现目标是在 Avalonia `ListBox` 基类上增加 AtomUI 的视�
 - `src/AtomUI.Desktop.Controls/ListBox/ListBoxItem.cs`：条目容器、点击 routed event、选中指示器状态、过滤文本展示状态、分割线状态、pointer selection 协同和动效启停。
 - `src/AtomUI.Desktop.Controls/ListBox/ListBoxItemClickedEventArgs.cs`：`ItemClicked` 事件参数。
 - `src/AtomUI.Desktop.Controls/ListBox/ListBoxToken.cs`：ListBox 专属 Token 定义。
-- `src/AtomUI.Desktop.Controls/ListBox/Themes/ListBoxTheme.axaml`：root 模板、ScrollViewer、ItemsPresenter、EmptyIndicator、默认 ItemTemplate、root 圆角内容裁剪和 root 样式。
+- `src/AtomUI.Desktop.Controls/ListBox/Themes/ListBoxTheme.axaml`：root 模板、ScrollViewer、ItemsPresenter、EmptyIndicator、root 圆角内容裁剪和 root 样式。
 - `src/AtomUI.Desktop.Controls/ListBox/Themes/ListBoxItemTheme.axaml`：条目模板、选中指示器、普通内容、过滤高亮文本、分割线和条目状态样式。
 - `src/AtomUI.Desktop.Controls/Primitives/CandidateList/CandidateList.cs`：基于 ListBox 的候选项列表扩展。
 - `src/AtomUI.Desktop.Controls/ListBox/ListBox.Filter.cs`：按源位置维护匹配结果，提交过滤状态和已实现行的展示。
@@ -55,7 +55,7 @@ PrepareContainerForItemOverride
 ```text
 视图位置 / IsBorderless
       ↓
-ListBox.ConfigureSplitLineVisibility(container)
+ListBox.ApplyRowPresentation / RefreshRowPresentation
       ↓
 ListBoxItem.IsSplitLineVisible
       ↓
@@ -94,7 +94,7 @@ FilterValueSelector 或默认文本取值
       ↓
 IValueFilter.Filter(value, FilterValue)
       ↓
-ListBoxItem.IsFiltering / FilterValue / IsVisible
+ListBoxItem.FilterHighlightQuery / IsFiltering / IsVisible
       ↓
 FilterResultCount + IsEffectiveEmptyVisible
 ```
@@ -177,7 +177,7 @@ pointer selection：
 click event：
 
 - 鼠标左键按下或有效轻点释放时，ListBoxItem 派发一次 `ClickedEvent`。
-- ListBox 通过 class handler 接收后调用 `NotifyListBoxItemClicked`，再触发 public `ItemClicked`。
+- ListBox 只接收逻辑父级为自身的行，调用 `NotifyListBoxItemClicked`，再触发 public `ItemClicked`。
 - CandidateList 通过重写 `NotifyListBoxItemClicked` 在单选模式提交候选项。
 
 keyboard navigation（契约见 [overview §8.4](overview.md#84-键盘焦点模型)）：
@@ -209,9 +209,9 @@ context request：
 
 ### 7.2 过滤值选择
 
-`SelectFilterValue` 按以下顺序选择过滤值：
+匹配以源槽位为单位，按以下顺序取值。
 
-1. 使用 `FilterValueSelector(item.Content)`。
+1. 提供 `FilterValueSelector` 时传入数据项，直接提供的行则传入其 `Content`。
 2. 对 `IListItemData` 使用 `Content?.ToString()`。
 3. 对字符串内容直接使用字符串。
 4. 其他内容使用 item content 本身。
@@ -223,6 +223,10 @@ context request：
 匹配表只保存每个源位置的布尔结果。Add、Replace 计算新条目，Remove 扣除原结果，Move 移动已有结果，Reset、换源及查询变化重新计算。筛选回调引发重入时放弃过期计算，从当前数据重新开始。改变展示策略只更新已实现行和空态。
 
 行通过可见性约束叠加未命中状态，保留应用设置的可见性和绑定。非空列表在仅高亮模式下即使零命中也继续展示。切换过滤不会修改现有业务选择。
+
+同一源槽位的文本展示和匹配结果分开维护。未指定模板的字符串与 `IListItemData` 由 `ItemText` 同时承担显示和高亮。可观察数据通过主题的编译绑定更新，普通数据在准备和显式刷新时读取。其他内容进入 `ContentPresenter`，不因查询变化切换模板。只向命中的文本行提供高亮查询，禁用行保留禁用文字色。
+
+数据源可能在选择器抛出异常前已完成等长替换。异常向调用方传播，同时使匹配表失效，下一次更新重新读取所有槽位。显式调用 `RefreshFilter()` 也会全量求值。
 
 ### 7.4 容器回收
 
@@ -242,11 +246,7 @@ context request：
 `EffectiveBorderThickness`、`IsSplitLineEffectiveVisible` 和 `BorderBrush`，因此 Semantic Style 对容器
 `BorderThickness` / `BorderBrush` 的覆盖直接作用到分割线。
 
-`IsSplitLineVisible` 由 ListBox 在 `PrepareContainerForItemOverride` 按容器视图位置计算：
-`IsBorderless || index < Items.Count - 1`。最后一项的分割线被抑制，由 root 外框下边缘承担闭合线；`IsBorderless`
-时保留（外框消失后由分割线承担闭合线）。容器回收后重新 prepare 会按新位置重算；集合变化
-（`Items.CollectionChanged`）与 `IsBorderless` 变化时，ListBox 对所有已实现容器重新同步，保证追加条目后原最后一项
-恢复分割线、删除后新最后一项被抑制。
+`RefreshRowPresentation` 在隐藏未命中行时查找最后一个匹配槽位，其余情况采用源末项。带边框时该位置由外框闭合，`IsBorderless` 时保留分割线。集合通知先于虚拟化面板的索引调整，增量更新期间已经显示的行保留原有匹配结果。`ContainerIndexChangedOverride` 使用新位置同步移动后的行，新增行由容器准备路径接管。
 
 圆角闭合由内容裁剪承担：root 模板的 `Frame`（`PixelAlignedBorder`）设置 `IsClipContentToCornerRadius="True"`，
 `DashedBorder` 按 `Frame` 自身的 `BorderThickness` / `CornerRadius` 用
@@ -268,7 +268,7 @@ context request：
 模板接入依赖稳定 part 名称和 Avalonia 属性绑定。框架登记的 Presenter 和 Scroll 在部件失去模板父级时进行身份检查，
 仅在仍指向退役对象时通过 ItemsControl 与 ListBox 的专用适配器清除引用。
 
-同生命周期的 root 到 item 状态同步使用 Avalonia `[!]` direct binding，不使用 `BindUtils.RelayBind` 和额外 disposable。容器被 ItemsControl 管理，binding 生命周期随容器生命周期结束。
+条目主题通过编译绑定读取所属列表的外观属性。绑定跟随样式与容器的生命周期。行离开列表时重置过滤和输入状态，直接提供的行在清理时移除列表添加的语义标记。
 
 选中指示器、过滤高亮和空状态内容是 AXAML 静态模板节点。隐藏状态依赖 `IsVisible`，不通过 C# 动态创建和销毁模板子节点。
 
@@ -282,12 +282,12 @@ context request：
 
 - `ListBox.cs` 保留 public API、事件、容器生命周期和选择入口。
 - `ListBoxItem.cs` 保持容器角色，不承载业务数据源请求、排序、分页或跨列表全局状态。
-- `PrepareContainerForItemOverride` 新增状态同步时，必须在 `ClearContainerForItemOverride` 或条目离开列表的路径 对称清理。
+- `PrepareContainerForItemOverride` 新增状态同步时，必须在 `ClearContainerForItemOverride` 或条目离开列表的路径对称清理。
 - `FilterValueSelector` 是复杂数据项的过滤值入口，不应在 ListBox 内部硬编码业务数据类型。
 - `FilterHighlightMode` 只控制过滤展示，不改变 selection model。
 - 选中指示器可见性只能由 `IsShowSelectedIndicator && IsSelected` 推导。
 - `ItemClicked` 派发顺序必须允许 CandidateList 在 public event 前执行 `NotifyListBoxItemClicked`。
-- `IsBorderless` 只影响边框厚度，不改变 root padding、corner radius 或 scroll behavior。
+- `IsBorderless` 影响边框厚度和尾项分割线，不改变 root padding、corner radius 或 scroll behavior。
 - Semantic Part 边界：`ListBox` 只发布 `root` / `item` 两个 Part；`item` 的 marker 在 prepare 路径
   幂等建立、不随状态切换，静态模板不增删 marker，默认主题不消费 `.semantic-*` selector；selection、filter 高亮与
   empty 不属于 Part。
@@ -315,13 +315,13 @@ ListBox 相关验证入口：
 ```bash
 dotnet run --project tools/performances/AtomUI.Performance/AtomUI.Performance.csproj -c Debug --framework net10.0 --no-restore -- --verify-listbox-states
 dotnet run --project tools/performances/AtomUI.Performance/AtomUI.Performance.csproj -c Debug --framework net10.0 --no-build -- --suite listbox --count 60
-dotnet test tests/AtomUIGallery.Tests/AtomUIGallery.Tests.csproj --framework net10.0 --no-restore
+python3 scripts/verification/test.py run --scope iterate --path src/AtomUI.Desktop.Controls/ListBox
 git diff --check
 ```
 
 验证重点：
 
-- 默认 ListBox 静态 shape：选中指示器和过滤文本节点默认隐藏。
+- 默认文本节点可见且无高亮。筛选、清除时节点身份保持稳定，选中指示器按需显示。
 - selected indicator 生命周期：选中、取消选中、切换选中项。
 - filter 生命周期：进入过滤、清除过滤、隐藏未命中、空结果。
 - CandidateList keyboard navigation、commit、cancel 和 empty navigation。

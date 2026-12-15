@@ -379,6 +379,7 @@
                                                ItemsSource="{Binding SemanticListItems}"
                                                IsGroupEnabled="True" />
                                 <atom:ListBox Classes="semantic-listbox"
+                                              SizeType="Custom"
                                               ItemsSource="{Binding SemanticListBoxItems}" />
                             </StackPanel>
                         </DataTemplate>

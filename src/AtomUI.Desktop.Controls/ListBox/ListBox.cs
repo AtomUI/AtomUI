@@ -1,5 +1,5 @@
-using AtomUI.Animations;
 using System.Collections.Specialized;
+using AtomUI.Animations;
 using AtomUI.Controls;
 using AtomUI.Controls.Data;
 using AtomUI.Controls.Utils;
@@ -61,32 +61,6 @@ public partial class ListBox : AvaloniaListBox,
     public static readonly StyledProperty<IBrush?> ItemSelectedBgProperty =
         AvaloniaProperty.Register<ListBox, IBrush?>(nameof(ItemSelectedBg));
 
-    /// <summary>
-    /// The selected item fill the theme gives the list. The theme projects this same brush onto
-    /// <see cref="ItemSelectedBg" />, so the selected text and mark are fitted only to a fill the application supplies.
-    /// </summary>
-    internal static readonly StyledProperty<IBrush?> ThemeItemSelectedBgProperty =
-        AvaloniaProperty.Register<ListBox, IBrush?>(nameof(ThemeItemSelectedBg));
-
-    internal IBrush? ThemeItemSelectedBg
-    {
-        get => GetValue(ThemeItemSelectedBgProperty);
-        set => SetValue(ThemeItemSelectedBgProperty, value);
-    }
-
-    /// <summary>
-    /// The hovered item fill the theme gives the list. The theme projects this same brush onto
-    /// <see cref="ItemHoverBg" />, so the hovered text is fitted only to a fill the application supplies.
-    /// </summary>
-    internal static readonly StyledProperty<IBrush?> ThemeItemHoverBgProperty =
-        AvaloniaProperty.Register<ListBox, IBrush?>(nameof(ThemeItemHoverBg));
-
-    internal IBrush? ThemeItemHoverBg
-    {
-        get => GetValue(ThemeItemHoverBgProperty);
-        set => SetValue(ThemeItemHoverBgProperty, value);
-    }
-    
     /// <summary>
     /// Identifies the <see cref="IsShowSelectedIndicator" /> property.
     /// </summary>
@@ -208,6 +182,17 @@ public partial class ListBox : AvaloniaListBox,
     }
     
     /// <summary>
+    /// Gets or sets whether the list has no frame border. When <see langword="true" />, the frame is drawn
+    /// without a border whatever its border thickness, and every row including the last one shows its split
+    /// line. The default is <see langword="false" />, which leaves the last row without a split line.
+    /// </summary>
+    public bool IsBorderless
+    {
+        get => GetValue(IsBorderlessProperty);
+        set => SetValue(IsBorderlessProperty, value);
+    }
+
+    /// <summary>
     /// Gets or sets the background of an enabled row while the pointer is over it. A selected row keeps its
     /// <see cref="ItemSelectedBg" /> instead. The value is forwarded to every row; the theme sets it from the
     /// ListBox token <c>ItemHoverBgColor</c>, and <see langword="null" /> paints no hover background.
@@ -227,28 +212,6 @@ public partial class ListBox : AvaloniaListBox,
     {
         get => GetValue(ItemSelectedBgProperty);
         set => SetValue(ItemSelectedBgProperty, value);
-    }
-    
-    /// <summary>
-    /// Gets or sets whether the list has no frame border. When <see langword="true" />, the frame is drawn
-    /// without a border whatever its border thickness, and every row including the last one shows its split
-    /// line. The default is <see langword="false" />, which leaves the last row without a split line.
-    /// </summary>
-    public bool IsBorderless
-    {
-        get => GetValue(IsBorderlessProperty);
-        set => SetValue(IsBorderlessProperty, value);
-    }
-    
-    /// <summary>
-    /// Gets or sets whether changes of the background and foreground of a row animate. The value is forwarded
-    /// to every row; the theme sets it from the EnableMotion token. The list switches it off on a row while
-    /// the row is prepared or recycled, so that restoring the state of the row does not animate.
-    /// </summary>
-    public bool IsMotionEnabled
-    {
-        get => GetValue(IsMotionEnabledProperty);
-        set => SetValue(IsMotionEnabledProperty, value);
     }
     
     /// <summary>
@@ -273,6 +236,17 @@ public partial class ListBox : AvaloniaListBox,
         set => SetValue(SelectedIndicatorProperty, value);
     }
     
+    /// <summary>
+    /// Gets or sets whether changes of the background and foreground of a row animate. The value is forwarded
+    /// to every row; the theme sets it from the EnableMotion token. The list switches it off on a row while
+    /// the row is prepared or recycled, so that restoring the state of the row does not animate.
+    /// </summary>
+    public bool IsMotionEnabled
+    {
+        get => GetValue(IsMotionEnabledProperty);
+        set => SetValue(IsMotionEnabledProperty, value);
+    }
+
     /// <summary>
     /// Gets or sets the space around the empty indicator: the padding of a custom indicator and the margin
     /// of the default one. The theme derives it from <see cref="SizeType" />.
@@ -386,8 +360,8 @@ public partial class ListBox : AvaloniaListBox,
     
     /// <summary>
     /// Gets whether the items are currently filtered, which is the case while both <see cref="Filter" />
-    /// and <see cref="FilterValue" /> are set and the filter has been applied. While <see langword="true" />, each row shows the emphasized
-    /// text of its item instead of its content.
+    /// and <see cref="FilterValue" /> are set and the filter has been applied. Only matching text rows without
+    /// a custom template use the built-in highlighting.
     /// </summary>
     public bool IsFiltering => _isFiltering;
 
@@ -409,6 +383,7 @@ public partial class ListBox : AvaloniaListBox,
     /// was called for it. The argument carries the clicked row container. The event cannot be canceled.
     /// </summary>
     public event EventHandler<ListBoxItemClickedEventArgs>? ItemClicked;
+
     /// <summary>
     /// Raised after the number of items of the list changed. The argument carries the new number of items.
     /// </summary>
@@ -417,6 +392,20 @@ public partial class ListBox : AvaloniaListBox,
     #endregion
 
     #region 内部属性定义
+
+    /// <summary>
+    /// The selected item fill the theme gives the list. The theme projects this same brush onto
+    /// <see cref="ItemSelectedBg" />, so the selected text and mark are fitted only to a fill the application supplies.
+    /// </summary>
+    internal static readonly StyledProperty<IBrush?> ThemeItemSelectedBgProperty =
+        AvaloniaProperty.Register<ListBox, IBrush?>(nameof(ThemeItemSelectedBg));
+
+    /// <summary>
+    /// The hovered item fill the theme gives the list. The theme projects this same brush onto
+    /// <see cref="ItemHoverBg" />, so the hovered text is fitted only to a fill the application supplies.
+    /// </summary>
+    internal static readonly StyledProperty<IBrush?> ThemeItemHoverBgProperty =
+        AvaloniaProperty.Register<ListBox, IBrush?>(nameof(ThemeItemHoverBg));
 
     internal static readonly DirectProperty<ListBox, Thickness> EffectiveBorderThicknessProperty =
         AvaloniaProperty.RegisterDirect<ListBox, Thickness>(nameof(EffectiveBorderThickness),
@@ -440,6 +429,18 @@ public partial class ListBox : AvaloniaListBox,
     internal static readonly StyledProperty<IBrush?> ItemSelectedIndicatorColorProperty =
         AvaloniaProperty.Register<ListBox, IBrush?>(nameof(ItemSelectedIndicatorColor));
     
+    internal IBrush? ThemeItemSelectedBg
+    {
+        get => GetValue(ThemeItemSelectedBgProperty);
+        set => SetValue(ThemeItemSelectedBgProperty, value);
+    }
+
+    internal IBrush? ThemeItemHoverBg
+    {
+        get => GetValue(ThemeItemHoverBgProperty);
+        set => SetValue(ThemeItemHoverBgProperty, value);
+    }
+
     private Thickness _effectiveBorderThickness;
 
     internal Thickness EffectiveBorderThickness
@@ -477,6 +478,23 @@ public partial class ListBox : AvaloniaListBox,
         ItemCountProperty.Changed.AddClassHandler<ListBox>((list, args) => list.HandleItemCountChanged());
     }
     
+    /// <summary>
+    /// Creates an empty list that tracks changes to its item collection.
+    /// </summary>
+    public ListBox()
+    {
+        Items.CollectionChanged += HandleItemCollectionChanged;
+    }
+
+    /// <summary>
+    /// Re-evaluates the current filter after in-place changes to data or to the filter's inputs.
+    /// Collection changes and edits to the content of hosted rows are tracked automatically.
+    /// </summary>
+    public void RefreshFilter()
+    {
+        UpdateFilter();
+    }
+
     /// <inheritdoc />
     protected override void OnTemplateChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -489,6 +507,52 @@ public partial class ListBox : AvaloniaListBox,
             }
         }
         base.OnTemplateChanged(change);
+    }
+
+    /// <inheritdoc />
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        UpdateFilter();
+    }
+
+    private void HandleItemCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        UpdateFilter(e);
+    }
+
+    /// <summary>
+    /// Updates the empty indicator flags when the empty indicator settings change. Changes
+    /// to <c>BorderThickness</c> and <see cref="IsBorderless" /> update the effective border
+    /// thickness and the split lines. Changes of <see cref="Filter" />, <see cref="FilterValue" /> or
+    /// <see cref="FilterValueSelector" /> recompute matches. A change of <see cref="IsUnmatchedItemHidden" />
+    /// updates their presentation. An override calls the base method to keep these updates.
+    /// </summary>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsShowEmptyIndicatorProperty ||
+            change.Property == EmptyIndicatorProperty ||
+            change.Property == EmptyIndicatorTemplateProperty)
+        {
+            ConfigureEmptyIndicator();
+        }
+        else if (change.Property == BorderThicknessProperty ||
+                 change.Property == IsBorderlessProperty)
+        {
+            ConfigureEffectiveBorderThickness();
+            RefreshRowPresentation();
+        }
+        else if (change.Property == FilterValueProperty ||
+                 change.Property == FilterProperty ||
+                 change.Property == FilterValueSelectorProperty)
+        {
+            UpdateFilter();
+        }
+        else if (change.Property == IsUnmatchedItemHiddenProperty)
+        {
+            RefreshRowPresentation();
+        }
     }
 
     private void ObserveRetiringPart(Control? part)
@@ -515,60 +579,6 @@ public partial class ListBox : AvaloniaListBox,
             {
                 this.ClearRegisteredScroll();
             }
-        }
-    }
-
-    public ListBox()
-    {
-        Items.CollectionChanged += HandleItemCollectionChanged;
-    }
-
-    /// <inheritdoc />
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e);
-        UpdateFilter();
-    }
-
-    private void HandleItemCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        UpdateFilter(e);
-        RefreshContainerSplitLines();
-    }
-
-    /// <summary>
-    /// Calls the base method and keeps the list in step with the change. Changes of the item source, the
-    /// filter state and result, and the empty indicator settings update the empty indicator flags;
-    /// changes of <c>BorderThickness</c> and <see cref="IsBorderless" /> update the effective border
-    /// thickness and the split lines. Changes of <see cref="Filter" />, <see cref="FilterValue" /> or
-    /// <see cref="FilterValueSelector" /> recompute matches. A change of <see cref="IsUnmatchedItemHidden" />
-    /// updates their presentation. An override calls the base method to keep these updates.
-    /// </summary>
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if (change.Property == ItemsSourceProperty ||
-            change.Property == IsShowEmptyIndicatorProperty ||
-            change.Property == EmptyIndicatorProperty ||
-            change.Property == EmptyIndicatorTemplateProperty)
-        {
-            ConfigureEmptyIndicator();
-        }
-        else if (change.Property == BorderThicknessProperty ||
-                 change.Property == IsBorderlessProperty)
-        {
-            ConfigureEffectiveBorderThickness();
-            RefreshContainerSplitLines();
-        }
-        else if (change.Property == FilterValueProperty ||
-                 change.Property == FilterProperty ||
-                 change.Property == FilterValueSelectorProperty)
-        {
-            UpdateFilter();
-        }
-        else if (change.Property == IsUnmatchedItemHiddenProperty)
-        {
-            RefreshFilterPresentation();
         }
     }
 
@@ -605,7 +615,6 @@ public partial class ListBox : AvaloniaListBox,
             {
                 row.Classes.Set(ListBoxSemanticParts.ItemClass, true);
             }
-            row.IsSplitLineVisible = ShouldShowSplitLine(index == ItemCount - 1);
             row.IsSuppliedContainer = ReferenceEquals(row, item);
             if (row.IsSuppliedContainer && row.SelectionAtRetirement == row.IsSelected)
             {
@@ -618,19 +627,20 @@ public partial class ListBox : AvaloniaListBox,
             {
                 row.SetCurrentValue(IsEnabledProperty, data.IsEnabled);
             }
-            PrepareListBoxItem(row, item, index);
-            ApplyCurrentFilterState(row, index);
+            ApplyRowPresentation(row, index);
         }
     }
 
-    /// <summary>
-    /// Called from <see cref="PrepareContainerForItemOverride" /> after the row settings of the list are
-    /// applied to the row and before the current filter result is applied. The base method does nothing.
-    /// </summary>
-    protected virtual void PrepareListBoxItem(ListBoxItem listBoxItem, object? item, int index)
+    /// <inheritdoc />
+    protected override void ContainerIndexChangedOverride(Control container, int oldIndex, int newIndex)
     {
+        base.ContainerIndexChangedOverride(container, oldIndex, newIndex);
+        if (container is ListBoxItem row)
+        {
+            ApplyRowPresentation(row, newIndex);
+        }
     }
-    
+
     /// <summary>
     /// Updates <see cref="IsEffectiveEmptyVisible" /> and <see cref="IsDefaultEmptyIndicatorVisible" />
     /// from the current number of items, the filter result and the empty indicator settings. The list
@@ -639,36 +649,14 @@ public partial class ListBox : AvaloniaListBox,
     /// </summary>
     protected virtual void ConfigureEmptyIndicator()
     {
-        IsEffectiveEmptyVisible        = IsShowEmptyIndicator && (ItemCount == 0 || (IsFiltering && IsUnmatchedItemHidden && FilterResultCount == 0));
+        IsEffectiveEmptyVisible = IsShowEmptyIndicator &&
+                                  (ItemCount == 0 || (IsFiltering && IsUnmatchedItemHidden && FilterResultCount == 0));
         IsDefaultEmptyIndicatorVisible = IsEffectiveEmptyVisible && EmptyIndicator is null && EmptyIndicatorTemplate is null;
     }
     
     private void ConfigureEffectiveBorderThickness()
     {
-        if (IsBorderless)
-        {
-            EffectiveBorderThickness = new Thickness(0);
-        }
-        else
-        {
-            EffectiveBorderThickness = BorderThickness;
-        }
-    }
-
-    private bool ShouldShowSplitLine(bool isLastItem)
-    {
-        return IsBorderless || !isLastItem;
-    }
-
-    private void RefreshContainerSplitLines()
-    {
-        foreach (var child in GetRealizedContainers())
-        {
-            if (child is ListBoxItem row)
-            {
-                row.IsSplitLineVisible = ShouldShowSplitLine(IndexFromContainer(row) == ItemCount - 1);
-            }
-        }
+        EffectiveBorderThickness = IsBorderless ? default : BorderThickness;
     }
 
     /// <summary>
@@ -711,7 +699,7 @@ public partial class ListBox : AvaloniaListBox,
 
     private void HandleListBoxItemClicked(RoutedEventArgs args)
     {
-        if (args.Source is ListBoxItem item)
+        if (args.Source is ListBoxItem item && ReferenceEquals(item.Parent, this))
         {
             NotifyListBoxItemClicked(item);
             ItemClicked?.Invoke(this, new ListBoxItemClickedEventArgs(item));
@@ -931,6 +919,10 @@ public partial class ListBox : AvaloniaListBox,
             if (row.IsSuppliedContainer)
             {
                 row.SelectionAtRetirement = row.IsSelected;
+                if (GetType() == typeof(ListBox))
+                {
+                    row.Classes.Set(ListBoxSemanticParts.ItemClass, false);
+                }
                 return;
             }
             row.ClearValue(IsEnabledProperty);

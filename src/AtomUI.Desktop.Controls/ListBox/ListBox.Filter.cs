@@ -10,7 +10,8 @@ public partial class ListBox
 
     private List<bool>? _matches;
     private FilterPass _filterPass;
-
+    private int _lastPresentedIndex = -1;
+    private string? _highlightQuery;
 
     private void UpdateFilter(NotifyCollectionChangedEventArgs? change = null)
     {
@@ -30,7 +31,7 @@ public partial class ListBox
                 if (!this.IsAttachedToVisualTree() || Filter is not { } filter || FilterValue is not { } query)
                 {
                     _matches = null;
-                    PublishFilter(false, 0, ref publishedActive, ref publishedCount);
+                    PublishFilter(false, 0, change, ref publishedActive, ref publishedCount);
                     continue;
                 }
 
@@ -50,6 +51,7 @@ public partial class ListBox
                 var count = FilterResultCount;
                 if (_matches is null || change is null || !TryUpdateMatches(change, Matches, ref count))
                 {
+                    change = null;
                     var matches = new List<bool>(ItemCount);
                     count = 0;
                     for (var i = 0; i < ItemCount && _filterPass == FilterPass.Evaluating; i++)
@@ -68,13 +70,20 @@ public partial class ListBox
                 }
                 if (_filterPass == FilterPass.Evaluating)
                 {
-                    PublishFilter(true, count, ref publishedActive, ref publishedCount);
+                    PublishFilter(true, count, change, ref publishedActive, ref publishedCount);
                 }
                 // A selector or observer can change the query or source synchronously. The next pass
                 // needs all slots of the new source, regardless of the original collection notification.
                 change = null;
             }
             while (_filterPass == FilterPass.Restart);
+        }
+        catch
+        {
+            // The source can already have changed, even for a same-size replacement. The next
+            // notification must rebuild every slot before it can apply another incremental edit.
+            _matches = null;
+            throw;
         }
         finally
         {
@@ -138,19 +147,14 @@ public partial class ListBox
         return true;
     }
 
-    private void PublishFilter(bool active, int count, ref bool publishedActive, ref int publishedCount)
+    private void PublishFilter(bool active, int count, NotifyCollectionChangedEventArgs? change,
+                               ref bool publishedActive, ref int publishedCount)
     {
-        var oldActive = _isFiltering;
         _filterResultCount = count;
         _isFiltering = active;
-        if (active || oldActive)
-        {
-            RefreshFilterPresentation();
-        }
-        else
-        {
-            ConfigureEmptyIndicator();
-        }
+        _highlightQuery = active ? FilterValue?.ToString() : null;
+        RefreshRowPresentation(change);
+
         if (_filterPass != FilterPass.Restart && publishedActive != active)
         {
             var previous = publishedActive;
@@ -165,14 +169,27 @@ public partial class ListBox
         }
     }
 
-    private void RefreshFilterPresentation()
+    private void RefreshRowPresentation(NotifyCollectionChangedEventArgs? change = null)
     {
+        _lastPresentedIndex = IsUnmatchedItemHidden && _matches is not null
+            ? _matches.LastIndexOf(true)
+            : ItemCount - 1;
         ConfigureEmptyIndicator();
         foreach (var child in GetRealizedContainers())
         {
             if (child is ListBoxItem row)
             {
-                ApplyCurrentFilterState(row, IndexFromContainer(row));
+                // The virtualizing panel changes indices after CollectionChanged. Rows that
+                // move keep their match until ContainerIndexChangedOverride supplies the new slot.
+                var index = IndexFromContainer(row);
+                if (change is null || change.Action == NotifyCollectionChangedAction.Reset)
+                {
+                    ApplyRowPresentation(row, index);
+                }
+                else
+                {
+                    row.IsSplitLineVisible = IsBorderless || index != _lastPresentedIndex;
+                }
                 if (_filterPass == FilterPass.Restart)
                 {
                     break;
@@ -181,10 +198,12 @@ public partial class ListBox
         }
     }
 
-    private void ApplyCurrentFilterState(ListBoxItem row, int index)
+    private void ApplyRowPresentation(ListBoxItem row, int index)
     {
         var active = _matches is not null && (uint)index < (uint)_matches.Count;
-        row.SetFilterState(active, active ? FilterValue : null, active && IsUnmatchedItemHidden && !_matches![index]);
+        var matched = active && _matches![index];
+        row.IsSplitLineVisible = IsBorderless || index != _lastPresentedIndex;
+        row.SetFilterState(matched ? _highlightQuery : null, active && !matched && IsUnmatchedItemHidden);
     }
 
     private bool IsItemHiddenByFilter(int index) =>

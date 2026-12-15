@@ -31,15 +31,14 @@
                                               ContentTemplate="{TemplateBinding ContentTemplate}"
                                               HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                                               VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                              IsVisible="{TemplateBinding IsFiltering, Converter={x:Static BoolConverters.Not}}"/>
-                            <atom:HighlightableTextBlock HighlightForeground="{TemplateBinding FilterHighlightForeground}"
-                                                         HighlightMode="{TemplateBinding FilterHighlightMode}"
-                                                         IsHighlightBoldEnabled="{TemplateBinding IsFilterHighlightBoldEnabled}"
-                                                         IsVisible="{TemplateBinding IsFiltering}"
+                                              IsVisible="{TemplateBinding IsTextContent, Converter={x:Static BoolConverters.Not}}" />
+                            <atom:HighlightableTextBlock Name="ItemText"
+                                                         IsVisible="{TemplateBinding IsTextContent}"
+                                                         Text="{TemplateBinding ContentText}"
                                                          HighlightQuery="{TemplateBinding FilterHighlightQuery}"
+                                                         HighlightForeground="{TemplateBinding FilterHighlightForeground}"
                                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                                         VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                                         Text="{TemplateBinding ContentText}"/>
+                                                         VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                         </Panel>
                     </DockPanel>
                 </atom:PixelAlignedBorder>
@@ -55,10 +54,15 @@
     <Style Selector="^:is(atom|ListBoxItem)">
         <Setter Property="SizeType" Value="{CompiledBinding $parent[atom:ListBox].SizeType}" />
         <Setter Property="IsMotionEnabled" Value="{CompiledBinding $parent[atom:ListBox].IsMotionEnabled}" />
-        <Style Selector="^[IsFiltering=True]">
-            <Setter Property="FilterHighlightMode" Value="{CompiledBinding $parent[atom:ListBox].FilterHighlightMode}" />
-            <Setter Property="IsFilterHighlightBoldEnabled" Value="{CompiledBinding $parent[atom:ListBox].IsFilterHighlightBoldEnabled}" />
+        <Style Selector="^[IsDataTextBound=True]">
+            <Setter Property="ContentText" Value="{CompiledBinding $self.((atom:IListItemData)Content).Content}" />
+        </Style>
+        <Style Selector="^[IsFiltering=True]:not(:disabled)">
             <Setter Property="FilterHighlightForeground" Value="{CompiledBinding $parent[atom:ListBox].FilterHighlightForeground}" />
+        </Style>
+        <Style Selector="^[IsFiltering=True] /template/ atom|HighlightableTextBlock#ItemText">
+            <Setter Property="HighlightMode" Value="{CompiledBinding $parent[atom:ListBox].FilterHighlightMode}" />
+            <Setter Property="IsHighlightBoldEnabled" Value="{CompiledBinding $parent[atom:ListBox].IsFilterHighlightBoldEnabled}" />
         </Style>
         <Style Selector="^:selected">
             <Setter Property="IsShowSelectedIndicator" Value="{CompiledBinding $parent[atom:ListBox].IsShowSelectedIndicator}" />
@@ -99,12 +103,15 @@
             <Setter Property="IconBrush" Value="{CompiledBinding $self.((atom:ListBoxItem)TemplatedParent).ItemSelectedIndicatorColor}" />
         </Style>
 
+        <Setter Property="MinHeight" Value="{atom:OwnerTokenResource ControlHeight}" />
+        <Setter Property="Padding" Value="{atom:ListBoxTokenResource ItemPadding}" />
+
         <Style Selector="^[SizeType=Large]">
             <Setter Property="MinHeight" Value="{atom:OwnerTokenResource ControlHeightLG}" />
             <Setter Property="Padding" Value="{atom:ListBoxTokenResource ItemPaddingLG}" />
         </Style>
 
-        <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
+        <Style Selector="^[SizeType=Middle]">
             <Setter Property="MinHeight" Value="{atom:OwnerTokenResource ControlHeight}" />
             <Setter Property="Padding" Value="{atom:ListBoxTokenResource ItemPadding}" />
         </Style>
@@ -114,11 +121,11 @@
             <Setter Property="Padding" Value="{atom:ListBoxTokenResource ItemPaddingSM}" />
         </Style>
 
-        <Style Selector="^:disabled">
-            <Style Selector="^ /template/ ContentPresenter#ContentPresenter">
-                <Setter Property="Foreground"
-                        Value="{atom:ListBoxTokenResource ItemDisabledColor}" />
-            </Style>
+        <Style Selector="^:disabled /template/ atom|HighlightableTextBlock#ItemText">
+            <Setter Property="Foreground" Value="{atom:ListBoxTokenResource ItemDisabledColor}" />
+        </Style>
+        <Style Selector="^:disabled /template/ ContentPresenter#ContentPresenter">
+            <Setter Property="Foreground" Value="{atom:ListBoxTokenResource ItemDisabledColor}" />
         </Style>
 
         <Style Selector="^[IsMotionEnabled=True]">

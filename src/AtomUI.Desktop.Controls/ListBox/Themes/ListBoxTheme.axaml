@@ -15,7 +15,6 @@
                                      BorderThickness="{TemplateBinding EffectiveBorderThickness}"
                                      CornerRadius="{TemplateBinding CornerRadius}"
                                      Padding="{TemplateBinding Padding}"
-                                     Margin="{TemplateBinding Margin}"
                                      IsClipContentToCornerRadius="True">
                 <Panel>
                     <atom:ScrollViewer Name="PART_ScrollViewer"
@@ -76,12 +75,15 @@
             </atom:IconTemplate>
         </Setter>
         
+        <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadius}" />
+        <Setter Property="EmptyIndicatorPadding" Value="{atom:OwnerTokenResource Padding}" />
+
         <Style Selector="^[SizeType=Large]">
             <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusLG}" />
             <Setter Property="EmptyIndicatorPadding" Value="{atom:OwnerTokenResource PaddingXL}" />
         </Style>
 
-        <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
+        <Style Selector="^[SizeType=Middle]">
             <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadius}" />
             <Setter Property="EmptyIndicatorPadding" Value="{atom:OwnerTokenResource Padding}" />
         </Style>
@@ -90,12 +92,6 @@
             <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusSM}" />
             <Setter Property="EmptyIndicatorPadding" Value="{atom:OwnerTokenResource Padding}" />
         </Style>
-        
-        <Setter Property="ItemTemplate">
-            <DataTemplate x:DataType="atom:IListItemData">
-                <atom:TextBlock Text="{Binding Content}" />
-            </DataTemplate>
-        </Setter>
     </Style>
 
 </ControlTheme>

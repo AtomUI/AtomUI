@@ -113,8 +113,8 @@ internal static partial class Program
         Expect(FindSelectedIndicatorPresenter(listBox) is { IsVisible: false },
             "Default ListBox should keep the static selected indicator presenter hidden.",
             failures);
-        Expect(FindVisualByType<HighlightableTextBlock>(listBox) is { IsVisible: false },
-            "Default ListBox should keep the static filtering HighlightableTextBlock hidden.",
+        Expect(FindVisualByType<HighlightableTextBlock>(listBox) is { IsVisible: true, Text: "Content 0", HighlightQuery: null, MatchCount: 0 },
+            "Default ListBox should present the first item without highlights.",
             failures);
     }
 
@@ -158,20 +158,23 @@ internal static partial class Program
         var listBox = CreateListBox(CreateListBoxDemoItems());
         using var realized = RealizeControl(listBox);
 
-        Expect(FindVisualByType<HighlightableTextBlock>(listBox) is { IsVisible: false },
-            "ListBox should keep filtering text block hidden before filtering starts.",
+        var text = FindVisualByType<HighlightableTextBlock>(listBox);
+        Expect(text is { IsVisible: true, HighlightQuery: null, MatchCount: 0 },
+            "ListBox should present normal text before filtering starts.",
             failures);
 
         listBox.FilterValue = "car";
         RefreshLayout(realized.Window);
-        Expect(FindVisualByType<HighlightableTextBlock>(listBox) is { IsVisible: true },
-            "ListBox should show filtering text block while filtering.",
+        Expect(ReferenceEquals(text, FindVisualByType<HighlightableTextBlock>(listBox)) &&
+               text is { IsVisible: true, HighlightQuery: "car", MatchCount: 1 } && listBox.FilterResultCount == 1,
+            "ListBox should highlight the one match in the existing text node.",
             failures);
 
         listBox.FilterValue = null;
         RefreshLayout(realized.Window);
-        Expect(FindVisualByType<HighlightableTextBlock>(listBox) is { IsVisible: false },
-            "ListBox should hide filtering text block after filtering clears.",
+        Expect(ReferenceEquals(text, FindVisualByType<HighlightableTextBlock>(listBox)) &&
+               text is { IsVisible: true, HighlightQuery: null, MatchCount: 0 } && !listBox.IsFiltering,
+            "ListBox should clear the highlight and reuse the original text node.",
             failures);
     }
 

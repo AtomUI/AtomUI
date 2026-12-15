@@ -15,7 +15,7 @@ ListBoxToken 服务以下主题和控件：
 - `CascaderViewFilterListTheme.axaml`
 - `ListBox` / `ListBoxItem` / `CandidateList` / `CandidateListItem`
 
-ListBoxToken 不承载 `SelectedItem`、`SelectedItems`、`IsSelected`、`IsFiltering`、`FilterValue`、`FilterResultCount`、`IsEffectiveEmptyVisible`、`VirtualIndex` 等实例状态。这些状态由 C# 状态模型、容器属性和主题 selector 处理。
+ListBoxToken 不承载 `SelectedItem`、`SelectedItems`、`IsSelected`、`IsFiltering`、`FilterValue`、`FilterResultCount`、`IsEffectiveEmptyVisible` 等实例状态。这些状态由 C# 状态模型、容器属性和主题 selector 处理。
 
 ## 2. Token 分类
 
@@ -42,7 +42,7 @@ ListBoxToken 当前按 ListBox 语义分为五类。
 - selected 使用 `SharedToken.ColorText`。
 - disabled 使用 `SharedToken.ColorTextDisabled`。
 
-disabled 条目的内容 presenter 前景读取 `ItemDisabledColor`（默认 `ColorTextDisabled`，与 antd 的禁用文字色一致）；维护时必须保持 disabled 文本可读性稳定。
+禁用条目的 `ContentPresenter` 和 `ItemText` 均读取 `ItemDisabledColor`。默认高亮色只在启用的匹配行上生效。
 
 ### 2.3 条目背景 Token
 
@@ -71,7 +71,7 @@ disabled 条目的内容 presenter 前景读取 `ItemDisabledColor`（默认 `Co
 
 这些 Token 控制 ListBoxItem 的密度和选中标记间距：
 
-- `ItemPaddingSM`、`ItemPadding`、`ItemPaddingLG` 分别对应 small、middle/custom、large 尺寸，只表达水平 padding（垂直 padding 为 0），条目高度由 SizeType 分支的 `MinHeight` 控制。
+- `ItemPaddingSM`、`ItemPadding`、`ItemPaddingLG` 分别用于 Small、Middle、Large。Custom 从基础 Setter 取得默认值，允许调用方覆盖。PrimeNG 的默认内边距取自相应预设。
 - `ItemMargin` 控制条目之间的垂直间距，当前默认值为 `Thickness(0)`：条目纵向密度由分割线表达，条目之间以及条目与外框之间不留间距。
 - `SelectedIndicatorMargin` 控制 selected indicator 与内容区域的距离。
 

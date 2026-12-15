@@ -1,11 +1,9 @@
-﻿using AtomUI.Animations;
+﻿using System.Reactive.Disposables;
+using AtomUI.Animations;
 using AtomUI.Controls;
-using System.Reactive.Disposables;
 using AtomUI.Data;
-using AtomUI.Icons.AntDesign;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Primitives.PopupPositioning;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -98,10 +96,10 @@ public partial class DropdownButton : Button, IFlyoutConfigurationOwner
         FlyoutStateHelper.MouseLeaveDelayProperty.AddOwner<DropdownButton>();
 
     /// <summary>
-    /// Identifies the <see cref="IsShowOpenIndicator" /> property.
+    /// Identifies the <see cref="IsOpenIndicatorVisible" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsShowOpenIndicatorProperty =
-        AvaloniaProperty.Register<DropdownButton, bool>(nameof(IsShowOpenIndicator), true);
+    public static readonly StyledProperty<bool> IsOpenIndicatorVisibleProperty =
+        AvaloniaProperty.Register<DropdownButton, bool>(nameof(IsOpenIndicatorVisible), true);
 
     /// <summary>
     /// Identifies the <see cref="OpenIndicator" /> property.
@@ -116,10 +114,10 @@ public partial class DropdownButton : Button, IFlyoutConfigurationOwner
         AvaloniaProperty.Register<DropdownButton, bool>(nameof(IsOverlayPopupEnabled), true);
 
     /// <summary>
-    /// Identifies the <see cref="IsPopupMatchSelectWidth" /> property.
+    /// Identifies the <see cref="IsPopupMatchButtonWidth" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsPopupMatchSelectWidthProperty =
-        AvaloniaProperty.Register<DropdownButton, bool>(nameof(IsPopupMatchSelectWidth));
+    public static readonly StyledProperty<bool> IsPopupMatchButtonWidthProperty =
+        AvaloniaProperty.Register<DropdownButton, bool>(nameof(IsPopupMatchButtonWidth));
 
     /// <summary>
     /// Identifies the <see cref="IsPopupPinnedOpen" /> property.
@@ -149,10 +147,9 @@ public partial class DropdownButton : Button, IFlyoutConfigurationOwner
     }
 
     /// <summary>
-    /// The menu flyout that the trigger opens for this button. While the button is attached to the visual
-    /// tree, the flyout takes its motion, placement, arrow and popup settings from the properties of this
-    /// button. Leave it <see langword="null" /> to keep the button from opening a menu. When the value changes
-    /// or the button detaches, the previous flyout is closed and its bindings to this button are removed.
+    /// Menu opened by this button, or <see langword="null" /> for no menu. When buttons share a menu,
+    /// the trigger that opens it supplies its placement, arrow, motion and popup settings. Replacing the
+    /// menu or detaching the owning button closes it and releases that configuration.
     /// </summary>
     public MenuFlyout? DropdownFlyout
     {
@@ -161,8 +158,8 @@ public partial class DropdownButton : Button, IFlyoutConfigurationOwner
     }
 
     /// <summary>
-    /// The user action that opens the flyout: hovering the button, clicking it or giving it focus. Only the click
-    /// trigger lets a click outside the flyout close it. The default is <see cref="FlyoutTriggerType.Click" />.
+    /// Opens the menu on click (the default), hover or focus. Click toggles the menu and enables light
+    /// dismissal. Hover uses the enter and leave delays. Focus tracks the button and its open menu together.
     /// </summary>
     public FlyoutTriggerType TriggerType
     {
@@ -200,8 +197,14 @@ public partial class DropdownButton : Button, IFlyoutConfigurationOwner
         get => GetValue(PlacementProperty);
         set
         {
+            // In RTL an explicit value equal to the default changes the physical edge without
+            // changing the property value. In that case OnPropertyChanged does not run.
+            var wasImplicit = FlowDirection == FlowDirection.RightToLeft && !IsSet(PlacementProperty) && Placement == value;
             SetValue(PlacementProperty, value);
-            UpdatePopupPlacement();
+            if (wasImplicit)
+            {
+                UpdatePopupPlacement();
+            }
         }
     }
 
@@ -254,20 +257,21 @@ public partial class DropdownButton : Button, IFlyoutConfigurationOwner
         get => GetValue(MouseLeaveDelayProperty);
         set => SetValue(MouseLeaveDelayProperty, value);
     }
-    
+
     /// <summary>
-    /// Shows the <see cref="OpenIndicator" /> icon in the button. The default is <see langword="true" />.
+    /// Shows the <see cref="OpenIndicator" /> on the button by default. Set this to <see langword="false" />
+    /// to hide it and reclaim its space without changing <see cref="IsArrowVisible" />.
     /// </summary>
-    public bool IsShowOpenIndicator
+    public bool IsOpenIndicatorVisible
     {
-        get => GetValue(IsShowOpenIndicatorProperty);
-        set => SetValue(IsShowOpenIndicatorProperty, value);
+        get => GetValue(IsOpenIndicatorVisibleProperty);
+        set => SetValue(IsOpenIndicatorVisibleProperty, value);
     }
-    
+
     /// <summary>
-    /// The icon that marks the button as one that opens a menu. It is visible only while
-    /// <see cref="IsShowOpenIndicator" /> is <see langword="true" />. When it is left unset, the button sets it to
-    /// <c>DownOutlined</c> when the button is initialized.
+    /// Icon at the trailing edge of the button. The theme supplies a separate <c>DownOutlined</c> for
+    /// each button. Clearing a local icon restores that default. <see cref="IsOpenIndicatorVisible" />
+    /// controls visibility independently of the popup arrow.
     /// </summary>
     public PathIcon? OpenIndicator
     {
@@ -286,13 +290,13 @@ public partial class DropdownButton : Button, IFlyoutConfigurationOwner
     }
 
     /// <summary>
-    /// Makes the flyout at least as wide as the button. The name follows <c>IsPopupMatchSelectWidth</c> of the other
-    /// popup controls such as <c>AbstractSelect</c>. The default is <see langword="false" />.
+    /// Uses the current button width as a lower bound for the open menu, subject to layout constraints.
+    /// A wider menu keeps its natural width. The default is <see langword="false" />.
     /// </summary>
-    public bool IsPopupMatchSelectWidth
+    public bool IsPopupMatchButtonWidth
     {
-        get => GetValue(IsPopupMatchSelectWidthProperty);
-        set => SetValue(IsPopupMatchSelectWidthProperty, value);
+        get => GetValue(IsPopupMatchButtonWidthProperty);
+        set => SetValue(IsPopupMatchButtonWidthProperty, value);
     }
 
     /// <summary>
@@ -318,7 +322,7 @@ public partial class DropdownButton : Button, IFlyoutConfigurationOwner
         RoutedEvent.Register<DropdownButton, FlyoutMenuItemClickedEventArgs>(
             nameof(MenuItemClicked),
             RoutingStrategies.Bubble);
-    
+
     /// <summary>
     /// Raised when an item of the dropdown flyout is clicked. The event bubbles up from the button, and
     /// <see cref="FlyoutMenuItemClickedEventArgs.Item" /> holds the clicked item.
@@ -328,6 +332,7 @@ public partial class DropdownButton : Button, IFlyoutConfigurationOwner
         add => AddHandler(MenuItemClickedEvent, value);
         remove => RemoveHandler(MenuItemClickedEvent, value);
     }
+
     #endregion
 
     #region 内部属性定义
@@ -339,32 +344,38 @@ public partial class DropdownButton : Button, IFlyoutConfigurationOwner
 
     private PlacementMode? PopupPlacement => _popupPlacement;
 
-
-    internal static readonly DirectProperty<DropdownButton, bool> IsContentVisibleProperty =
-        AvaloniaProperty.RegisterDirect<DropdownButton, bool>(nameof(IsContentVisible),
-            o => o.IsContentVisible,
-            (o, v) => o.IsContentVisible = v);
-
-    private bool _isContentVisible;
-
-    internal bool IsContentVisible
-    {
-        get => _isContentVisible;
-        set => SetAndRaise(IsContentVisibleProperty, ref _isContentVisible, value);
-    }
-
     #endregion
-    
+
+    private static readonly (AvaloniaProperty Source, AvaloniaProperty Target)[] FlyoutPropertyBindings =
+    [
+        (OpenMotionProperty, FlyoutControl.OpenMotionProperty),
+        (CloseMotionProperty, FlyoutControl.CloseMotionProperty),
+        (PopupPlacementProperty, FlyoutControl.RequestedPlacementProperty),
+        (PlacementAnchorProperty, FlyoutControl.PlacementAnchorProperty),
+        (PlacementGravityProperty, FlyoutControl.PlacementGravityProperty),
+        (IsArrowVisibleProperty, FlyoutControl.IsArrowVisibleProperty),
+        (IsPointAtCenterProperty, FlyoutControl.IsPointAtCenterProperty),
+        (MarginToAnchorProperty, FlyoutControl.MarginToAnchorProperty),
+        (IsMotionEnabledProperty, FlyoutControl.IsMotionEnabledProperty),
+        (IsOverlayPopupEnabledProperty, MenuFlyout.IsOverlayPopupEnabledProperty),
+        (IsPopupPinnedOpenProperty, FlyoutControl.IsPopupPinnedOpenProperty)
+    ];
+
     private readonly FlyoutStateHelper _flyoutStateHelper;
     private CompositeDisposable? _flyoutBindingDisposables;
+    private CompositeDisposable? _pinnedVisibility;
     private int _pinnedOpenGeneration;
     private MenuFlyout? _registeredDropdownFlyout;
+
     static DropdownButton()
     {
         PlacementProperty.OverrideDefaultValue<DropdownButton>(PlacementMode.BottomEdgeAlignedLeft);
         IsArrowVisibleProperty.OverrideDefaultValue<DropdownButton>(false);
     }
 
+    /// <summary>
+    /// Creates a trigger whose menu and delays can be configured before attachment.
+    /// </summary>
     public DropdownButton()
     {
         _flyoutStateHelper = new FlyoutStateHelper(this)
@@ -380,19 +391,6 @@ public partial class DropdownButton : Button, IFlyoutConfigurationOwner
     }
 
     /// <summary>
-    /// Called when the button is initialized. It sets <see cref="OpenIndicator" /> to <c>DownOutlined</c> when the
-    /// property has no value. Call the base member first.
-    /// </summary>
-    protected override void OnInitialized()
-    {
-        base.OnInitialized();
-        if (OpenIndicator == null)
-        {
-            SetCurrentValue(OpenIndicatorProperty, new DownOutlined());
-        }
-    }
-    
-    /// <summary>
     /// Called when the button is attached to the visual tree. It hands the attachment to the flyout state helper
     /// that drives the trigger and registers <see cref="DropdownFlyout" />. Call the base member first; an
     /// override that skips this method leaves the flyout unregistered and no trigger active.
@@ -401,7 +399,8 @@ public partial class DropdownButton : Button, IFlyoutConfigurationOwner
     {
         base.OnAttachedToVisualTree(e);
         _flyoutStateHelper.NotifyAttachedToVisualTree();
-        RegisterDropdownFlyout(DropdownFlyout);
+        RegisterDropdownFlyout();
+        UpdatePinnedOpenTracking();
     }
 
     /// <summary>
@@ -412,15 +411,14 @@ public partial class DropdownButton : Button, IFlyoutConfigurationOwner
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
+        StopPinnedOpenTracking();
         _flyoutStateHelper.NotifyDetachedFromVisualTree();
         UnregisterDropdownFlyout(_registeredDropdownFlyout);
     }
-    
+
     /// <summary>
-    /// Called when a property of the button changes. It replaces the registered flyout when
-    /// <see cref="DropdownFlyout" /> changes, opens or unpins the flyout when <see cref="IsPopupPinnedOpen" />
-    /// changes, and updates the content visibility when <c>Content</c>, <c>ContentTemplate</c>, <c>IsLoading</c>
-    /// or <c>Icon</c> changes. Call the base member first.
+    /// Updates the active menu when the trigger, placement or width constraint changes.
+    /// Overrides must call the base implementation.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -429,53 +427,32 @@ public partial class DropdownButton : Button, IFlyoutConfigurationOwner
         {
             UpdatePopupPlacement();
         }
-
-        if (change.Property == DropdownFlyoutProperty)
+        else if (change.Property == DropdownFlyoutProperty)
         {
-            if (change.OldValue is MenuFlyout oldMenuFlyout)
+            UnregisterDropdownFlyout(change.GetOldValue<MenuFlyout?>());
+            if (this.IsAttachedToVisualTree())
             {
-                UnregisterDropdownFlyout(oldMenuFlyout);
-            }
-
-            if (change.NewValue is MenuFlyout newMenuFlyout && this.IsAttachedToVisualTree())
-            {
-                RegisterDropdownFlyout(newMenuFlyout);
+                RegisterDropdownFlyout();
+                UpdatePinnedOpenTracking();
             }
         }
         else if (change.Property == IsPopupPinnedOpenProperty && this.IsAttachedToVisualTree())
         {
-            if (change.GetNewValue<bool>())
-            {
-                QueuePinnedOpen();
-            }
-            else
-            {
-                ++_pinnedOpenGeneration;
-            }
+            UpdatePinnedOpenTracking();
         }
-
-        if (change.Property == ContentProperty ||
-            change.Property == ContentTemplateProperty ||
-            change.Property == IsLoadingProperty ||
-            change.Property == IconProperty)
+        else if (change.Property == IsEffectivelyEnabledProperty && _pinnedVisibility is not null)
         {
-            ConfigureContentVisible();
+            RequestPinnedOpen(IsEffectivelyVisible);
         }
-    }
-
-    /// <summary>
-    /// Called when the control template is applied. It fills an unset <c>RightExtraContent</c> with an empty
-    /// <see cref="Border" /> and updates the content visibility. Call the base member first.
-    /// </summary>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-        if (RightExtraContent == null)
+        else if (change.Property == IsPopupMatchButtonWidthProperty ||
+                 (change.Property == BoundsProperty && IsPopupMatchButtonWidth &&
+                  change.GetOldValue<Rect>().Width != change.GetNewValue<Rect>().Width))
         {
-            SetCurrentValue(RightExtraContentProperty, new Border());
+            if (_registeredDropdownFlyout is { IsOpen: true } flyout && ReferenceEquals(flyout.Target, this))
+            {
+                flyout.Popup.Child?.InvalidateMeasure();
+            }
         }
-
-        ConfigureContentVisible();
     }
 
     #region 实现 IFlyoutConfigurationOwner 接口
@@ -483,87 +460,62 @@ public partial class DropdownButton : Button, IFlyoutConfigurationOwner
     void IFlyoutConfigurationOwner.ReleaseFlyoutConfiguration(FlyoutControl flyout)
     {
         UnregisterDropdownFlyout(flyout as MenuFlyout);
+        if (!ReferenceEquals(flyout, DropdownFlyout) && this.IsAttachedToVisualTree())
+        {
+            RegisterDropdownFlyout();
+        }
     }
 
     #endregion
 
     private void HandleFlyoutAboutToShow(object? sender, EventArgs e)
     {
-        RegisterDropdownFlyout(DropdownFlyout);
+        RegisterDropdownFlyout();
     }
 
-    private void RegisterDropdownFlyout(MenuFlyout? menuFlyout)
+    private void RegisterDropdownFlyout()
     {
-        if (menuFlyout is null || menuFlyout.ConfigurationOwner is not null ||
-            ReferenceEquals(_registeredDropdownFlyout, menuFlyout) || _flyoutBindingDisposables?.IsDisposed == true)
+        if (_flyoutBindingDisposables is not null ||
+            DropdownFlyout is not { ConfigurationOwner: null } menuFlyout)
         {
             return;
         }
-        UnregisterDropdownFlyout(_registeredDropdownFlyout);
-        if (!ReferenceEquals(menuFlyout, DropdownFlyout))
-        {
-            RegisterDropdownFlyout(DropdownFlyout);
-            return;
-        }
-        var bindings = new CompositeDisposable(14);
-        var registration = new CompositeDisposable(1);
-        registration.Add(Disposable.Create(() =>
-        {
-            try
-            {
-                menuFlyout.CloseForLifecycle();
-            }
-            finally
-            {
-                try { bindings.Dispose(); }
-                finally { menuFlyout.ClearConfigurationOwner(this); }
-            }
-        }));
+
+        var bindings = new CompositeDisposable(FlyoutPropertyBindings.Length);
         _registeredDropdownFlyout = menuFlyout;
-        _flyoutBindingDisposables = registration;
+        _flyoutBindingDisposables = bindings;
         try
         {
             menuFlyout.SetConfigurationOwner(this);
-            if (registration.IsDisposed)
+            if (bindings.IsDisposed)
             {
                 return;
             }
+
             menuFlyout.MenuItemClicked += HandleMenuItemClicked;
             menuFlyout.Opening += HandleMenuFlyoutOpening;
             menuFlyout.Opened += HandleMenuFlyoutOpened;
             menuFlyout.Closed += HandleMenuFlyoutClosed;
-            Bind(() => BindUtils.RelayBind(this, OpenMotionProperty, menuFlyout, AtomUI.Desktop.Controls.Flyout.OpenMotionProperty));
-            Bind(() => BindUtils.RelayBind(this, CloseMotionProperty, menuFlyout, AtomUI.Desktop.Controls.Flyout.CloseMotionProperty));
             UpdatePopupPlacement();
-            Bind(() => BindUtils.RelayBind(this, PopupPlacementProperty, menuFlyout, FlyoutControl.RequestedPlacementProperty));
-            Bind(() => BindUtils.RelayBind(this, PlacementAnchorProperty, menuFlyout));
-            Bind(() => BindUtils.RelayBind(this, PlacementGravityProperty, menuFlyout));
-            Bind(() => BindUtils.RelayBind(this, IsArrowVisibleProperty, menuFlyout));
-            Bind(() => BindUtils.RelayBind(this, IsPointAtCenterProperty, menuFlyout));
-            Bind(() => BindUtils.RelayBind(this, MarginToAnchorProperty, menuFlyout));
-            Bind(() => BindUtils.RelayBind(this, IsMotionEnabledProperty, menuFlyout));
-            Bind(() => BindUtils.RelayBind(this, IsOverlayPopupEnabledProperty, menuFlyout, MenuFlyout.IsOverlayPopupEnabledProperty));
-            Bind(() => BindUtils.RelayBind(this, IsPopupPinnedOpenProperty, menuFlyout, FlyoutControl.IsPopupPinnedOpenProperty));
-            if (!registration.IsDisposed && IsPopupPinnedOpen && this.IsAttachedToVisualTree())
+
+            // The replaceable menu lives outside the template. A relay can synchronously replace it,
+            // so stop acquiring bindings as soon as this registration is retired.
+            foreach (var (source, target) in FlyoutPropertyBindings)
             {
-                QueuePinnedOpen();
+                if (bindings.IsDisposed)
+                {
+                    return;
+                }
+                bindings.Add(BindUtils.RelayBind(this, source, menuFlyout, target));
             }
         }
         catch
         {
-            if (ReferenceEquals(_flyoutBindingDisposables, registration)) { UnregisterDropdownFlyout(menuFlyout); }
-            else { registration.Dispose(); }
-            throw;
-        }
-
-        // Only replaceable runtime targets need a scoped code relay. A retired
-        // lease cannot acquire more bindings after a synchronous user callback.
-        void Bind(Func<IDisposable> acquire)
-        {
-            if (!registration.IsDisposed)
+            if (ReferenceEquals(_flyoutBindingDisposables, bindings))
             {
-                bindings.Add(acquire());
+                UnregisterDropdownFlyout(menuFlyout);
             }
+            throw;
         }
     }
 
@@ -573,27 +525,35 @@ public partial class DropdownButton : Button, IFlyoutConfigurationOwner
         {
             return;
         }
+
         menuFlyout.MenuItemClicked -= HandleMenuItemClicked;
         menuFlyout.Opening -= HandleMenuFlyoutOpening;
         menuFlyout.Opened -= HandleMenuFlyoutOpened;
         menuFlyout.Closed -= HandleMenuFlyoutClosed;
         ++_pinnedOpenGeneration;
-        var registration = _flyoutBindingDisposables!;
         _registeredDropdownFlyout = null;
-        SetCurrentValue(IsExternalPopupOpenProperty, false);
+
+        // Keep the configuration alive until the physical host closes. Closed can assign another
+        // menu, which must wait for the old bindings to be released before it can register.
         try
         {
-            registration.Dispose();
+            SetCurrentValue(IsExternalPopupOpenProperty, false);
+            menuFlyout.CloseForLifecycle();
         }
         finally
         {
-            if (ReferenceEquals(_flyoutBindingDisposables, registration))
+            try
+            {
+                _flyoutBindingDisposables!.Dispose();
+            }
+            finally
             {
                 _flyoutBindingDisposables = null;
+                menuFlyout.ClearConfigurationOwner(this);
             }
         }
     }
-    
+
     private void HandleMenuItemClicked(object? sender, FlyoutMenuItemClickedEventArgs args)
     {
         var eventArgs = new FlyoutMenuItemClickedEventArgs(MenuItemClickedEvent, args.Item);
@@ -603,15 +563,8 @@ public partial class DropdownButton : Button, IFlyoutConfigurationOwner
     private void HandleMenuFlyoutOpening(object? sender, EventArgs e)
     {
         UpdatePopupPlacement();
-        if (!IsPopupMatchSelectWidth ||
-            sender is not MenuFlyout menuFlyout ||
-            menuFlyout.Popup?.Child is not Control popupChild ||
-            !(Bounds.Width > 0))
-        {
-            return;
-        }
-
-        popupChild.MinWidth = Bounds.Width;
+        // The same presenter can reopen at another anchor with identical layout constraints.
+        _registeredDropdownFlyout?.Popup.Child?.InvalidateMeasure();
     }
 
     private void HandleMenuFlyoutOpened(object? sender, EventArgs e)
@@ -624,7 +577,11 @@ public partial class DropdownButton : Button, IFlyoutConfigurationOwner
 
     private void HandleMenuFlyoutClosed(object? sender, EventArgs e)
     {
-        SetCurrentValue(IsExternalPopupOpenProperty, false);
+        // An earlier Closed handler may already have reopened the menu.
+        if (sender is MenuFlyout flyout && ReferenceEquals(flyout, _registeredDropdownFlyout))
+        {
+            SetCurrentValue(IsExternalPopupOpenProperty, flyout.IsOpen && ReferenceEquals(flyout.Target, this));
+        }
     }
 
     private void UpdatePopupPlacement()
@@ -636,15 +593,34 @@ public partial class DropdownButton : Button, IFlyoutConfigurationOwner
         SetAndRaise(PopupPlacementProperty, ref _popupPlacement, placement);
     }
 
-    private void ConfigureContentVisible()
+    private void UpdatePinnedOpenTracking()
     {
-        SetCurrentValue(IsContentVisibleProperty, IsLoading || Content != null || ContentTemplate != null || Icon != null);
+        StopPinnedOpenTracking();
+        if (IsPopupPinnedOpen && DropdownFlyout is not null)
+        {
+            // A hidden tab keeps its button mounted. The popup closes when the anchor becomes
+            // invalid, but only the trigger can start a new session when the tab returns.
+            _pinnedVisibility = new CompositeDisposable();
+            this.TrackEffectiveVisibility(RequestPinnedOpen, _pinnedVisibility);
+        }
     }
 
-    private void QueuePinnedOpen()
+    private void StopPinnedOpenTracking()
+    {
+        ++_pinnedOpenGeneration;
+        _pinnedVisibility?.Dispose();
+        _pinnedVisibility = null;
+    }
+
+    private void RequestPinnedOpen(bool visible)
     {
         var generation = ++_pinnedOpenGeneration;
-        var flyout     = DropdownFlyout;
+        if (!visible || !IsEffectivelyEnabled)
+        {
+            return;
+        }
+
+        var flyout = DropdownFlyout;
         Dispatcher.Post(() =>
         {
             if (generation == _pinnedOpenGeneration &&

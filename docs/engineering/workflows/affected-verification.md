@@ -162,6 +162,7 @@ Gallery 测量工具使用自身包解析得到的 Avalonia.Base，桌面应用�
 | 入口 | 文件 | 验证内容 |
 | --- | --- | --- |
 | `performance` | DatePicker 的场景及状态检查 | 11 个日期选择器场景 |
+| `performance-dropdownbutton` | `AtomUI.Performance/Suites/DropdownButton/` 的场景和状态检查 | 菜单注册、点击转发和 7 个关闭态场景的视觉节点数、分配与耗时 |
 | `performance-groupbox` | `AtomUI.Performance/Suites/GroupBox/` 的场景和状态检查 | 7 个场景、标题状态及两版的视觉节点数 |
 | `performance-icon` | `AtomUI.Performance/Suites/Icon/IconVerifications.cs` | 14 个图标场景、图标显示及缓存两项状态检查 |
 | `performance-gallery` | `AtomUI.GalleryPerformance/Program.cs` 和同目录的项目文件 | 从 Overview 点击侧栏进入 RadioButton 页，核对每次导航和完整页面结构 |
@@ -228,6 +229,20 @@ python3 scripts/verification/test.py run --scope iterate --path tools/performanc
 通用采样逻辑、未登记的共享宿主改动或其他未登记的性能文件即使与日期或对话框场景一起改动，也会保留 `pending` 并列出未覆盖路径。
 扩展范围时须同时登记相应的固定基线、产品输入、场景及判定规则，不能只把新文件加入现有覆盖清单。
 修改共用的配对构建或比较逻辑会同时触发日期、Mentions、菜单、图标、Gallery、对话框、消息、通知、控件属性对照和五个分配专项，需要逐一取得匹配的回执。
+
+### DropdownButton 性能对照
+
+`performance-dropdownbutton` 使用 `883785c8b` 的触发器、两份模板、相关 Button 属性和 Flyout 实现。
+基线与当前产品使用相同的场景源码。仅在历史性能宿主中定义 `ATOMUI_DROPDOWNBUTTON_BASELINE` 以引用当时的指示器属性。
+控件布尔属性专项的历史宿主也编译这些场景，使用相同的编译条件。默认 Debug，可显式选择 Release。
+
+每轮每侧创建 60 份场景，三轮交替顺序。分别核对单个按钮、四按钮定位网格与六按钮组合的节点数。
+这项检查只计量关闭态创建与布局，菜单打开、焦点和回收须在实际交互中验证。
+
+```sh
+python3 scripts/verification/test.py check --id performance-dropdownbutton -- python3 scripts/verification/performance/verify_dropdownbutton.py
+python3 scripts/verification/test.py run --scope iterate --path tools/performances/AtomUI.Performance/Suites/DropdownButton
+```
 
 ### Mentions 性能对照
 

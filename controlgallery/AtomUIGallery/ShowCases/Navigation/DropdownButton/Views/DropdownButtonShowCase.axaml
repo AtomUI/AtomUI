@@ -159,6 +159,18 @@
                 </atom:DropdownButton.DropdownFlyout>
             </atom:DropdownButton>
 
+            <atom:DropdownButton ButtonType="Dashed"
+                                 Content="{gallery:DropdownButtonShowCaseLangResource P2ContentEditFile}">
+                <atom:DropdownButton.DropdownFlyout>
+                    <atom:MenuFlyout>
+                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCut}"
+                                       Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
+                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCopy}"
+                                       Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
+                    </atom:MenuFlyout>
+                </atom:DropdownButton.DropdownFlyout>
+            </atom:DropdownButton>
+
             <atom:DropdownButton ButtonType="Text" TriggerType="Click" Content="{gallery:DropdownButtonShowCaseLangResource P2ContentEditFile}">
                 <atom:DropdownButton.DropdownFlyout>
                     <atom:MenuFlyout>
@@ -474,13 +486,15 @@
             <DataTemplate x:DataType="vm:DropdownButtonViewModel">
                 <StackPanel Spacing="24">
                     <atom:DropdownButton Classes="semantic-object-style-demo"
-                                         IsPopupMatchSelectWidth="True"
+                                         IsPopupMatchButtonWidth="True"
                                          Content="{gallery:DropdownButtonShowCaseLangResource SemanticStylesObjectButton}">
                         <atom:DropdownButton.DropdownFlyout>
                             <atom:MenuFlyout>
-                                <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticStylesItemProfile}" />
-                                <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticStylesItemSettings}"
-                                               Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}" />
+                                <atom:MenuItemGroup Header="{gallery:DropdownButtonShowCaseLangResource SemanticPreviewGroupTitle}">
+                                    <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticStylesItemProfile}" />
+                                    <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticStylesItemSettings}"
+                                                   Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}" />
+                                </atom:MenuItemGroup>
                                 <atom:MenuSeparator />
                                 <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticStylesItemLogout}"
                                                Foreground="{atom:SharedTokenResource ColorError}"
@@ -494,6 +508,9 @@
                                     <Setter Property="BorderThickness" Value="1" />
                                     <Setter Property="CornerRadius" Value="4" />
                                 </atom:DropdownButtonPopupRootStyle>
+                                <atom:DropdownButtonItemTitleStyle x:SetterTargetType="ContentPresenter">
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                </atom:DropdownButtonItemTitleStyle>
                                 <atom:DropdownButtonItemStyle x:SetterTargetType="atom:MenuItem">
                                     <Setter Property="Foreground" Value="#1677ff" />
                                 </atom:DropdownButtonItemStyle>
@@ -510,7 +527,7 @@
                     <atom:DropdownButton Classes="semantic-function-style-demo"
                                          ButtonType="Primary"
                                          TriggerType="Click"
-                                         IsPopupMatchSelectWidth="True"
+                                         IsPopupMatchButtonWidth="True"
                                          Content="{gallery:DropdownButtonShowCaseLangResource SemanticStylesFunctionButton}">
                         <atom:DropdownButton.DropdownFlyout>
                             <atom:MenuFlyout>

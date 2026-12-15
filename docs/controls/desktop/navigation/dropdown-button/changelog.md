@@ -2,6 +2,20 @@
 
 本文档记录 DropdownButton 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-15
+
+- API
+  - `IsShowOpenIndicator` 改为 `IsOpenIndicatorVisible`，`IsPopupMatchSelectWidth` 改为 `IsPopupMatchButtonWidth`。同步替换对应的 `Property` 注册字段、样式选择器与绑定，不保留旧名。
+- Theme
+  - 所有变体共用一个模板。虚线外观保留下拉指示器，主图标跟随按钮前景色，清除自定义指示器后恢复主题图标。
+  - `PART_LoadingIcon` 改用 `ContentPresenter` 承载 `LoadingIndicatorTemplate`。Custom 由基础默认值和调用方覆盖决定尺寸。
+- 行为
+  - 绑定命令的菜单项在执行后仍向按钮报告一次 `MenuItemClicked`，包括子菜单项。
+  - 菜单测量采用当前按钮宽度，支持打开期间调整与共享菜单换主，保留菜单自身的最小宽度。
+  - Focus 跟踪按钮与菜单内的焦点。钉住的按钮可在首次挂载时接管共享菜单，并在祖先恢复可见时重新打开。
+- Gallery 与文档
+  - 增加虚线示例和分组标题专用样式，补充控件 Token 文档。
+
 ## 2026-12-14
 
 - DropdownButton 的菜单弹层开关统一采用 `Is` 前缀。`ShouldUseOverlayPopup` → `IsOverlayPopupEnabled`。

@@ -15,17 +15,12 @@ DropdownButton 是唯一 Semantic owner，公开 5 个 Semantic Part，语义对
 由 `MenuItemGroup` 的标题 ContentPresenter 承载。声明位于
 `DropdownButton.SemanticParts.cs` partial 文件；`root` 为隐式 Part，不在该文件中显式声明。
 
-五个弹层部件全部声明 `CrossVisualRoot=true` + `RuntimeCreated=true`，marker 在运行时注入：`popup.root` 由
-`MenuFlyoutPresenter.OnApplyTemplate` 创建弹层根视觉面 `ArrowDecoratedBox` 时注入（边框 / 背景 / 圆角由
-`ArrowDecoratedBox` 的 `PART_ContentDecorator` 渲染，`MenuFlyoutPresenter` 只是共享的菜单宿主容器）；`item` 由
-`MenuFlyoutPresenter` 与 `MenuItem`
-的容器创建路径（`CreateContainerForItemOverride` + `PrepareContainerForItemOverride`）注入，同时覆盖顶层菜单项
-与嵌套子菜单项；`itemIcon` / `itemContent` 由 `MenuItem.OnApplyTemplate` 注入到 `ItemIconPresenter` /
-`ItemTextPresenter` 模板节点（另声明 `CrossNestedOwners=true`）；`itemTitle` 由 `MenuItemGroup.OnApplyTemplate`
-注入到分组标题 `GroupTitlePresenter` 模板节点（分组容器本身带 `semantic-item-title-group` 中间标记类，
-另声明 `CrossNestedOwners=true`）。该形态沿用 FlyoutHost → FlyoutPresenter 的
-跨视觉根弹层先例，避免把 marker 静态写进被 SplitButton、DataGrid、TabControl、Transfer 等复用的共享
-MenuFlyout / MenuItem 控件。
+五个部件都声明 `CrossVisualRoot=true` 和 `RuntimeCreated=true`。实际目标随菜单创建，标记来自三个位置。
+
+- `MenuFlyoutPresenter` 应用模板时为弹层根 `ArrowDecoratedBox` 添加 `popup.root` 标记。
+- 菜单容器准备路径为顶层、分组与子菜单中的菜单项添加 `item` 标记。
+- `MenuItemTheme` 在 `ItemIconPresenter` 和 `ItemTextPresenter` 上声明图标及内容标记。
+  `MenuItemGroupTheme` 在 `GroupTitlePresenter` 上声明标题标记，分组容器带 `semantic-item-title-group` 中间标记类。
 
 #### `root`
 
@@ -82,7 +77,7 @@ MenuFlyout / MenuItem 控件。
 | CrossVisualRoot | `true` |
 | CrossNestedOwners | `true` |
 | RuntimeCreated | `true` |
-| AtomUI 节点 | `MenuItemGroup` 模板 `GroupTitlePresenter`（`ContentPresenter`，`MenuItemGroup.OnApplyTemplate` 时注入 marker；分组容器本身带 `semantic-item-title-group` 中间标记类） |
+| AtomUI 节点 | `MenuItemGroup` 模板 `GroupTitlePresenter`（`ContentPresenter`，`MenuItemGroupTheme` 声明 marker；分组容器本身带 `semantic-item-title-group` 中间标记类） |
 | 职责 | 菜单分组标题节点（对应上游的 `itemTitle`，即 `ant-menu-item-group-title`）。 |
 | 相关 API | `MenuItemGroup.Header`、`MenuItemGroup.HeaderTemplate` |
 | 相关 Token | MenuToken、SharedToken |
@@ -123,7 +118,7 @@ MenuFlyout / MenuItem 控件。
 | CrossVisualRoot | `true` |
 | CrossNestedOwners | `true` |
 | RuntimeCreated | `true` |
-| AtomUI 节点 | `MenuItem` 模板 `ItemIconPresenter`（`IconPresenter`，`MenuItem.OnApplyTemplate` 时注入 marker） |
+| AtomUI 节点 | `MenuItem` 模板 `ItemIconPresenter`（`IconPresenter`，`MenuItemTheme` 声明 marker） |
 | 职责 | 菜单项模板内的图标节点（对应上游的 `itemIcon`）。 |
 | 相关 API | `MenuItem.Icon` |
 | 相关 Token | MenuToken、SharedToken |
@@ -144,7 +139,7 @@ MenuFlyout / MenuItem 控件。
 | CrossVisualRoot | `true` |
 | CrossNestedOwners | `true` |
 | RuntimeCreated | `true` |
-| AtomUI 节点 | `MenuItem` 模板 `ItemTextPresenter`（`ContentPresenter`，`MenuItem.OnApplyTemplate` 时注入 marker） |
+| AtomUI 节点 | `MenuItem` 模板 `ItemTextPresenter`（`ContentPresenter`，`MenuItemTheme` 声明 marker） |
 | 职责 | 菜单项模板内的文本内容节点（对应上游的 `itemContent`）。 |
 | 相关 API | `MenuItem.Header`、`MenuItem.HeaderTemplate`、`ItemTemplate` |
 | 相关 Token | MenuToken、SharedToken |
@@ -165,10 +160,10 @@ MenuFlyout / MenuItem 控件。
   部件 `item`（ContractType=`MenuItem`）。这两个部件同样标记 `RuntimeCreated=true`，与其余 `popup.*` 一致，
   生成器豁免宿主模板 marker 校验；`CrossNestedOwners=true` 让 owner-scoped Style 沿逻辑祖先链越过嵌套 owner
   边界，运行时按 descendant + `/template/` 命中菜单项实例的 `ItemIconPresenter` / `ItemTextPresenter`。
-  marker 在 `MenuItem.OnApplyTemplate` 注入，模板重套用后随新的 presenter 节点重新注入。
+  模板重套用时，新节点带有相同的声明式标记。
 - `itemTitle` 的路由经中间跳步 `.semantic-item-title-group` 承转：分组标题由 `MenuItemGroup` 承载，
   `MenuItemGroup` 容器本身带 `semantic-item-title-group` 中间标记类，标题 `GroupTitlePresenter` 在
-  `MenuItemGroup.OnApplyTemplate` 注入 `.semantic-item-title`。`itemTitle` 声明 `CrossNestedOwners=true`，
+  `MenuItemGroupTheme` 中声明 `.semantic-item-title`。`itemTitle` 声明 `CrossNestedOwners=true`，
   使 owner-scoped Style 沿逻辑祖先链越过嵌套 owner（分组可位于子菜单层级）命中分组标题节点。
 - **存在条件**：`popup.*` 仅在弹层打开（或 Gallery 语义预览经 `IsPopupPinnedOpen` 钉住常开）时物化；
   `itemIcon` 仅在 `MenuItem.Icon` 非空时可见，`item` / `itemContent` 随菜单项集合创建、销毁与回收，
@@ -190,20 +185,20 @@ marker，容器回收复用时 marker 保持不变；`itemTitle` 随分组菜单
 `DropdownButtonItemIconStyle`（命名空间 `AtomUI.Theme.Styling`，AXAML 命名空间 `https://atomui.net`）。`root`
 不生成 Style 类型，owner 级 Setter 写在外层普通 Style 上。
 
-推荐写法（owner 嵌套 Style + 语义 class，与 Gallery
-`ShowCases/Navigation/DropdownButton` 的「自定义语义结构的样式」示例一致；AtomUI 类型在 `x:SetterTargetType` 中
-带 `atom:` 前缀，Avalonia 类型不带前缀）：
+Gallery 在按钮作用域中嵌套生成的专用 Style。设置 `x:SetterTargetType` 时，AtomUI 类型使用 `atom:` 前缀，Avalonia 类型不带前缀。
 
 ```xml
 <StackPanel Spacing="24">
     <atom:DropdownButton Classes="semantic-object-style-demo"
-                         IsPopupMatchSelectWidth="True"
+                         IsPopupMatchButtonWidth="True"
                          Content="{gallery:DropdownButtonShowCaseLangResource SemanticStylesObjectButton}">
         <atom:DropdownButton.DropdownFlyout>
             <atom:MenuFlyout>
-                <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticStylesItemProfile}" />
-                <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticStylesItemSettings}"
-                               Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}" />
+                <atom:MenuItemGroup Header="{gallery:DropdownButtonShowCaseLangResource SemanticPreviewGroupTitle}">
+                    <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticStylesItemProfile}" />
+                    <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticStylesItemSettings}"
+                                   Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}" />
+                </atom:MenuItemGroup>
                 <atom:MenuSeparator />
                 <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticStylesItemLogout}"
                                Foreground="{atom:SharedTokenResource ColorError}"
@@ -217,6 +212,9 @@ marker，容器回收复用时 marker 保持不变；`itemTitle` 随分组菜单
                     <Setter Property="BorderThickness" Value="1" />
                     <Setter Property="CornerRadius" Value="4" />
                 </atom:DropdownButtonPopupRootStyle>
+                <atom:DropdownButtonItemTitleStyle x:SetterTargetType="ContentPresenter">
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                </atom:DropdownButtonItemTitleStyle>
                 <atom:DropdownButtonItemStyle x:SetterTargetType="atom:MenuItem">
                     <Setter Property="Foreground" Value="#1677ff" />
                 </atom:DropdownButtonItemStyle>
@@ -233,7 +231,7 @@ marker，容器回收复用时 marker 保持不变；`itemTitle` 随分组菜单
     <atom:DropdownButton Classes="semantic-function-style-demo"
                          ButtonType="Primary"
                          TriggerType="Click"
-                         IsPopupMatchSelectWidth="True"
+                         IsPopupMatchButtonWidth="True"
                          Content="{gallery:DropdownButtonShowCaseLangResource SemanticStylesFunctionButton}">
         <atom:DropdownButton.DropdownFlyout>
             <atom:MenuFlyout>
@@ -259,18 +257,12 @@ marker，容器回收复用时 marker 保持不变；`itemTitle` 随分组菜单
 </StackPanel>
 ```
 
-Gallery 该示例对齐 antd `style-class` demo：同一个 `StackPanel` 内上下堆叠「Object Style」与「Function Style」
-两个 DropdownButton，共用同一份菜单项 Profile / Settings（齿轮）/ 分隔符 / Logout（`Foreground` 用
-`SharedTokenResource ColorError` 红色，对应 antd `danger: true`）。Object Style 用对象式静态样式（灰色边框 4px
-+ item 级样式），Function Style 用 `ButtonType="Primary"` + `TriggerType="Click"`，且只覆盖 `popup.root`
-蓝色边框 `#1890ff` + 8px 圆角（对应 antd `styles` 回调按 `trigger` 返回的 `root.borderColor` /
-`root.borderRadius`），其余 item 级样式不加。
+Gallery 的第一个按钮用五种专用样式分别设置灰色边框和 4 DIP 圆角、分组标题字重、菜单项前景色、
+图标透明度和内容字重。第二个按钮只设置弹层根的蓝色边框与 8 DIP 圆角，菜单项沿用自身样式。
+两个按钮都启用 `IsPopupMatchButtonWidth`。菜单可随按钮变宽，也能按内容继续撑开。
 
-`x:SetterTargetType` 必须写 `ContractType` 对应的类型：`popup.root` / `item` / `itemIcon` 为
-`ArrowDecoratedBox` / `MenuItem` / `IconPresenter`（AtomUI 类型，带 `atom:` 前缀）；`itemContent` 为
-`ContentPresenter`（Avalonia 类型，不带前缀）。两个 DropdownButton 均设置 `IsPopupMatchSelectWidth="True"`，
-使弹层 presenter 的最小宽度锚定到按钮自身宽度（弹层宽度与按钮宽度保持一致；内容更宽时仍可继续撑开）。`popup.root` 目标是弹层根视觉面 `ArrowDecoratedBox`，边框 /
-圆角直接设置其 `BorderBrush` / `BorderThickness` / `CornerRadius`。设置非零边框厚度时，
+`x:SetterTargetType` 对应各部件的 `ContractType`。标题和内容均为 Avalonia 的 `ContentPresenter`。
+弹层根的目标是 `ArrowDecoratedBox`。设置非零边框厚度时，
 `ArrowDecoratedBox` 进入 `:bordered` 状态，将可见箭头纳入框体的连续描边。
 `itemIcon` 的目标是 `IconPresenter`，着色需设置其 `IconBrush`
 （`IconPresenter` 会把 `IconBrush` relay 到内部图标的 `StrokeBrush` / `FillBrush`），而非 `TextElement.Foreground`。
@@ -319,12 +311,10 @@ cardinality，或让任一内置模板变体缺少 marker，均属于公共主�
 - owner descriptor 只包含 §1 的 5 个 Part，字段值与本文一致（`item` / `itemTitle`=`Multiple`、
   `popup.*`=`CrossVisualRoot` + `RuntimeCreated`，`itemIcon` / `itemContent` / `itemTitle` 另含
   `CrossNestedOwners`）。
-- `DropdownButtonTheme.axaml` 与 `DropdownButtonBaseTheme.axaml` 的 4 个内置模板不携带任何静态 semantic
-  marker（触发器侧不发布 Semantic Part）。
+- `DropdownButtonTheme.axaml` 的统一触发器模板不发布弹层侧的语义标记。
 - `popup.root` marker 在 `MenuFlyoutPresenter.OnApplyTemplate` 注入到弹层根视觉面 `ArrowDecoratedBox`；`item`
   marker 在 `MenuFlyoutPresenter` 与 `MenuItem` 容器路径注入，覆盖顶层与嵌套子菜单；`itemIcon` / `itemContent`
-  marker 在 `MenuItem.OnApplyTemplate` 注入，`itemTitle` marker 在 `MenuItemGroup.OnApplyTemplate` 注入，模板
-  重套用后保持。
+  标记在 `MenuItemTheme` 中声明，`itemTitle` 标记在 `MenuItemGroupTheme` 中声明，模板重套用后保持。
 - 生成的 `DropdownButton*Style` 可编译并命中弹层目标节点（含钉住常开时 `popup.*` 的解析）。
 - 弹层开合、子菜单物化与容器回收不改变 marker 身份与数量语义；默认主题不消费 `.semantic-*`，未声明用户
   Semantic Style 时不增加 selector activator。

@@ -230,8 +230,12 @@ public class MenuFlyoutPresenter : MenuBase,
 
     static MenuFlyoutPresenter()
     {
+        // Executing a menu item's command marks Click handled before it reaches the presenter.
+        // The menu still reports that activation without executing the command again.
         Avalonia.Controls.MenuItem.ClickEvent.AddClassHandler<MenuFlyoutPresenter>(
-            (presenter, args) => presenter.HandleMenuItemClicked(args));
+            (presenter, args) => presenter.HandleMenuItemClicked(args),
+            RoutingStrategies.Bubble,
+            handledEventsToo: true);
     }
 
     public MenuFlyoutPresenter()
@@ -303,6 +307,22 @@ public class MenuFlyoutPresenter : MenuBase,
         {
             _pinnedOpenScope?.SelectCurrent();
         }
+    }
+
+    /// <summary>
+    /// Measures the menu against its current trigger. The presenter can be reused by another button,
+    /// so the trigger's width only participates in this measurement and leaves the menu's own minimum intact.
+    /// </summary>
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var size = base.MeasureOverride(availableSize);
+        if (MenuFlyout?.Target is DropdownButton { IsPopupMatchButtonWidth: true } button &&
+            ReferenceEquals(button.DropdownFlyout, MenuFlyout))
+        {
+            return size.WithWidth(Math.Max(size.Width, button.Bounds.Width));
+        }
+
+        return size;
     }
 
     /// <summary>

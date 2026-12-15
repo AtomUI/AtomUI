@@ -8,101 +8,81 @@
         <atom:DropdownButtonBaseTheme TargetType="{x:Type atom:DropdownButton}" />
     </ControlTheme.BasedOn>
 
-    <Style Selector="^:is(atom|DropdownButton)">
-        <Style Selector="^[ButtonType=Default], ^[ButtonType=Link], ^[ButtonType=Primary], ^[ButtonType=Text]">
-            <Setter Property="Template">
-                <ControlTemplate>
-                    <Panel>
-                        <Border Name="ShadowsFrame"
-                                CornerRadius="{TemplateBinding EffectiveCornerRadius}" />
-                        <atom:DashedBorder Name="Frame"
-                                           Height="{TemplateBinding Height}"
-                                           Padding="{TemplateBinding Padding}"
-                                           BorderThickness="{TemplateBinding EffectiveBorderThickness}"
-                                           BorderBrush="{TemplateBinding BorderBrush}"
-                                           BackgroundSizing="{TemplateBinding BackgroundSizing}"
-                                           CornerRadius="{TemplateBinding EffectiveCornerRadius}"
-                                           Background="{TemplateBinding Background}" />
-                        <Border Padding="{TemplateBinding Padding}">
-                            <DockPanel LastChildFill="True"
-                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
-                                <atom:IconPresenter
-                                    Name="PART_DropdownIndicator"
-                                    DockPanel.Dock="Right"
-                                    VerticalAlignment="Center"
-                                    Icon="{TemplateBinding OpenIndicator}"
-                                    IconBrush="{TemplateBinding Foreground}"
-                                    IsVisible="{TemplateBinding IsShowOpenIndicator}" />
-                                <DockPanel Name="PART_RootLayout"
-                                           LastChildFill="True"
-                                           HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}">
-                                    <antdicons:LoadingOutlined
-                                        Name="PART_LoadingIcon"
-                                        Width="{TemplateBinding IconWidth}"
-                                        Height="{TemplateBinding IconHeight}"
-                                        VerticalAlignment="Center"
-                                        LoadingAnimation="Spin"
-                                        FillBrush="{TemplateBinding Foreground}"
-                                        StrokeBrush="{TemplateBinding Foreground}"
-                                        DockPanel.Dock="Left" />
-                                    <atom:IconPresenter
-                                        Name="PART_ButtonIcon"
-                                        Width="{TemplateBinding IconWidth}"
-                                        Height="{TemplateBinding IconHeight}"
-                                        VerticalAlignment="Center"
-                                        Icon="{TemplateBinding Icon}"
-                                        DockPanel.Dock="Left"
-                                        IsVisible="{TemplateBinding IsEffectiveIconVisible}" />
-                                    <ContentPresenter
-                                        Name="PART_ContentPresenter"
-                                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                        VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                        Content="{TemplateBinding Content}"
-                                        ContentTemplate="{TemplateBinding ContentTemplate}"
-                                        IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                </DockPanel>
-                            </DockPanel>
-                        </Border>
-                    </Panel>
-                </ControlTemplate>
-            </Setter>
-        </Style>
+    <Setter Property="MarginToAnchor" Value="{atom:DropdownButtonTokenResource MarginToAnchor}" />
+    <Setter Property="OpenIndicator">
+        <atom:IconTemplate>
+            <antdicons:DownOutlined />
+        </atom:IconTemplate>
+    </Setter>
+    <Setter Property="Template">
+        <ControlTemplate>
+            <Panel>
+                <Border Name="ShadowsFrame"
+                        CornerRadius="{TemplateBinding EffectiveCornerRadius}" />
+                <atom:DashedBorder Name="Frame"
+                                   Height="{TemplateBinding Height}"
+                                   Padding="{TemplateBinding Padding}"
+                                   BorderThickness="{TemplateBinding EffectiveBorderThickness}"
+                                   BorderBrush="{TemplateBinding BorderBrush}"
+                                   BackgroundSizing="{TemplateBinding BackgroundSizing}"
+                                   CornerRadius="{TemplateBinding EffectiveCornerRadius}"
+                                   Background="{TemplateBinding Background}" />
+                <Border Padding="{TemplateBinding Padding}">
+                    <DockPanel LastChildFill="True"
+                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                        <atom:IconPresenter
+                            Name="PART_DropdownIndicator"
+                            DockPanel.Dock="Right"
+                            VerticalAlignment="Center"
+                            Icon="{TemplateBinding OpenIndicator}"
+                            IconBrush="{TemplateBinding Foreground}"
+                            IsVisible="{TemplateBinding IsOpenIndicatorVisible}" />
+                        <DockPanel Name="PART_RootLayout"
+                                   LastChildFill="True"
+                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}">
+                            <ContentPresenter
+                                Name="PART_LoadingIcon"
+                                Width="{TemplateBinding IconWidth}"
+                                Height="{TemplateBinding IconHeight}"
+                                VerticalAlignment="Center"
+                                Foreground="{TemplateBinding Foreground}"
+                                DockPanel.Dock="Left"
+                                IsVisible="{TemplateBinding IsLoading}" />
+                            <atom:IconPresenter
+                                Name="PART_ButtonIcon"
+                                Width="{TemplateBinding IconWidth}"
+                                Height="{TemplateBinding IconHeight}"
+                                VerticalAlignment="Center"
+                                Icon="{TemplateBinding Icon}"
+                                IconBrush="{TemplateBinding Foreground}"
+                                IsVisible="{TemplateBinding IsEffectiveIconVisible}" />
+                            <ContentPresenter
+                                Name="PART_ContentPresenter"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </DockPanel>
+                    </DockPanel>
+                </Border>
+            </Panel>
+        </ControlTemplate>
+    </Setter>
 
-        <Setter Property="MarginToAnchor"
-                Value="{atom:DropdownButtonTokenResource MarginToAnchor}" />
-
-        <Style Selector="^ /template/ atom|IconPresenter#PART_DropdownIndicator">
-            <Setter Property="Width" Value="{atom:DropdownButtonTokenResource IconSizeSM}" />
-            <Setter Property="Height" Value="{atom:DropdownButtonTokenResource IconSizeSM}" />
-        </Style>
-
-        <Style Selector="^[SizeType=Large]">
-            <Style Selector="^ /template/ atom|IconPresenter#PART_DropdownIndicator">
-                <Setter Property="Margin"
-                        Value="{atom:DropdownButtonTokenResource ExtraContentMarginLG}" />
-            </Style>
-        </Style>
-
-        <Style Selector="^[SizeType=Middle]">
-            <Style Selector="^ /template/ atom|IconPresenter#PART_DropdownIndicator">
-                <Setter Property="Margin"
-                        Value="{atom:DropdownButtonTokenResource ExtraContentMargin}" />
-            </Style>
-        </Style>
-
-        <Style Selector="^[SizeType=Custom]">
-            <Style Selector="^ /template/ atom|IconPresenter#PART_DropdownIndicator">
-                <Setter Property="Margin"
-                        Value="{atom:DropdownButtonTokenResource ExtraContentMargin}" />
-            </Style>
-        </Style>
-
-        <Style Selector="^[SizeType=Small]">
-            <Style Selector="^ /template/ atom|IconPresenter#PART_DropdownIndicator">
-                <Setter Property="Margin"
-                        Value="{atom:DropdownButtonTokenResource ExtraContentMarginSM}" />
-            </Style>
-        </Style>
+    <Style Selector="^[EffectiveVariant=Dashed] /template/ atom|DashedBorder#Frame">
+        <Setter Property="StrokeDashArray" Value="{x:Static atom:ButtonTheme.DashedStyle}" />
     </Style>
 
+    <Style Selector="^ /template/ atom|IconPresenter#PART_DropdownIndicator">
+        <Setter Property="Width" Value="{atom:DropdownButtonTokenResource IconSizeSM}" />
+        <Setter Property="Height" Value="{atom:DropdownButtonTokenResource IconSizeSM}" />
+        <Setter Property="Margin" Value="{atom:DropdownButtonTokenResource ExtraContentMargin}" />
+    </Style>
+    <Style Selector="^[SizeType=Large] /template/ atom|IconPresenter#PART_DropdownIndicator">
+        <Setter Property="Margin" Value="{atom:DropdownButtonTokenResource ExtraContentMarginLG}" />
+    </Style>
+    <Style Selector="^[SizeType=Small] /template/ atom|IconPresenter#PART_DropdownIndicator">
+        <Setter Property="Margin" Value="{atom:DropdownButtonTokenResource ExtraContentMarginSM}" />
+    </Style>
 </ControlTheme>

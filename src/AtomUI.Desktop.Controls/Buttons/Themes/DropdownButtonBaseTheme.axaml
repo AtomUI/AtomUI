@@ -7,172 +7,36 @@
               TargetType="atom:DropdownButton">
     <Setter Property="OpenMotion" Value="{atom:MotionResource DropdownOpen}" />
     <Setter Property="CloseMotion" Value="{atom:MotionResource DropdownClose}" />
+    <Setter Property="LoadingIndicatorTemplate">
+        <DataTemplate>
+            <antdicons:LoadingOutlined LoadingAnimation="Spin"
+                                       Width="{CompiledBinding $parent[ContentPresenter].Width}"
+                                       Height="{CompiledBinding $parent[ContentPresenter].Height}"
+                                       FillBrush="{CompiledBinding $parent[ContentPresenter].Foreground}"
+                                       StrokeBrush="{CompiledBinding $parent[ContentPresenter].Foreground}" />
+        </DataTemplate>
+    </Setter>
+    <Setter Property="Height" Value="{atom:DropdownButtonTokenResource ControlHeight}" />
+    <Setter Property="FontSize" Value="{atom:DropdownButtonTokenResource ContentFontSize}" />
+    <Setter Property="CornerRadius" Value="{atom:DropdownButtonTokenResource BorderRadius}" />
+    <Setter Property="IconWidth" Value="{atom:DropdownButtonTokenResource IconSize}" />
+    <Setter Property="IconHeight" Value="{atom:DropdownButtonTokenResource IconSize}" />
+    <Setter Property="Padding" Value="{atom:DropdownButtonTokenResource ContentPadding}" />
+
     <Style Selector="^:is(atom|Button)">
-        <Style Selector="^[ButtonType=Default], ^[ButtonType=Link], ^[ButtonType=Primary], ^[ButtonType=Text]">
-            <Setter Property="Template">
-                <ControlTemplate>
-                    <Panel>
-                        <Border Name="ShadowsFrame"
-                                CornerRadius="{TemplateBinding EffectiveCornerRadius}" />
-                        <atom:DashedBorder Name="Frame"
-                                           Height="{TemplateBinding Height}"
-                                           Padding="{TemplateBinding Padding}"
-                                           BorderThickness="{TemplateBinding EffectiveBorderThickness}"
-                                           BorderBrush="{TemplateBinding BorderBrush}"
-                                           BackgroundSizing="{TemplateBinding BackgroundSizing}"
-                                           CornerRadius="{TemplateBinding EffectiveCornerRadius}"
-                                           Background="{TemplateBinding Background}" />
-                        <Border Padding="{TemplateBinding Padding}">
-                            <DockPanel Name="PART_RootLayout"
-                                       LastChildFill="True"
-                                       HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
-                                <antdicons:LoadingOutlined
-                                    Name="PART_LoadingIcon"
-                                    Width="{TemplateBinding IconWidth}"
-                                    Height="{TemplateBinding IconHeight}"
-                                    VerticalAlignment="Center"
-                                    LoadingAnimation="Spin"
-                                    FillBrush="{TemplateBinding Foreground}"
-                                    StrokeBrush="{TemplateBinding Foreground}"
-                                    DockPanel.Dock="Left" />
-
-                                <atom:IconPresenter
-                                    Name="PART_ButtonIcon"
-                                    Width="{TemplateBinding IconWidth}"
-                                    Height="{TemplateBinding IconHeight}"
-                                    VerticalAlignment="Center"
-                                    Icon="{TemplateBinding Icon}"
-                                    IconBrush="{TemplateBinding Foreground}"
-                                    IsVisible="{TemplateBinding IsEffectiveIconVisible}" />
-                                <ContentPresenter
-                                    Name="PART_ContentPresenter"
-                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                    Content="{TemplateBinding Content}"
-                                    ContentTemplate="{TemplateBinding ContentTemplate}"
-                                    IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                            </DockPanel>
-                        </Border>
-                    </Panel>
-                </ControlTemplate>
-            </Setter>
-        </Style>
-
-        <Style Selector="^[ButtonType=Dashed]">
-            <Setter Property="Template">
-                <ControlTemplate>
-                    <Panel>
-                        <Border Name="ShadowsFrame"
-                                CornerRadius="{TemplateBinding EffectiveCornerRadius}"
-                                Background="{TemplateBinding Background}" />
-                        <atom:DashedBorder Name="Frame"
-                                           Height="{TemplateBinding Height}"
-                                           Padding="{TemplateBinding Padding}"
-                                           BorderThickness="{TemplateBinding EffectiveBorderThickness}"
-                                           BorderBrush="{TemplateBinding BorderBrush}"
-                                           BackgroundSizing="{TemplateBinding BackgroundSizing}"
-                                           CornerRadius="{TemplateBinding EffectiveCornerRadius}"
-                                           Background="{TemplateBinding Background}"
-                                           StrokeDashArray="{x:Static atom:ButtonTheme.DashedStyle}">
-                            <DockPanel Name="PART_RootLayout"
-                                       LastChildFill="True"
-                                       HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
-                                <antdicons:LoadingOutlined
-                                    Name="PART_LoadingIcon"
-                                    Width="{TemplateBinding IconWidth}"
-                                    Height="{TemplateBinding IconHeight}"
-                                    VerticalAlignment="Center"
-                                    LoadingAnimation="Spin"
-                                    FillBrush="{TemplateBinding Foreground}"
-                                    StrokeBrush="{TemplateBinding Foreground}"
-                                    DockPanel.Dock="Left" />
-
-                                <atom:IconPresenter
-                                    Name="PART_ButtonIcon"
-                                    Width="{TemplateBinding IconWidth}"
-                                    Height="{TemplateBinding IconHeight}"
-                                    VerticalAlignment="Center"
-                                    Icon="{TemplateBinding Icon}"
-                                    IconBrush="{TemplateBinding Foreground}"
-                                    IsVisible="{TemplateBinding IsEffectiveIconVisible}" />
-                                <ContentPresenter
-                                    Name="PART_ContentPresenter"
-                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                    Content="{TemplateBinding Content}"
-                                    ContentTemplate="{TemplateBinding ContentTemplate}" />
-                            </DockPanel>
-                        </atom:DashedBorder>
-                    </Panel>
-                </ControlTemplate>
-            </Setter>
-        </Style>
-
-        <Style Selector="^[EffectiveVariant=Dashed]">
-            <Setter Property="Template">
-                <ControlTemplate>
-                    <Panel>
-                        <Border Name="ShadowsFrame"
-                                CornerRadius="{TemplateBinding EffectiveCornerRadius}"
-                                Background="{TemplateBinding Background}" />
-                        <atom:DashedBorder Name="Frame"
-                                           Height="{TemplateBinding Height}"
-                                           Padding="{TemplateBinding Padding}"
-                                           BorderThickness="{TemplateBinding EffectiveBorderThickness}"
-                                           BorderBrush="{TemplateBinding BorderBrush}"
-                                           BackgroundSizing="{TemplateBinding BackgroundSizing}"
-                                           CornerRadius="{TemplateBinding EffectiveCornerRadius}"
-                                           Background="{TemplateBinding Background}"
-                                           StrokeDashArray="{x:Static atom:ButtonTheme.DashedStyle}">
-                            <DockPanel Name="PART_RootLayout"
-                                       LastChildFill="True"
-                                       HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
-                                <antdicons:LoadingOutlined
-                                    Name="PART_LoadingIcon"
-                                    Width="{TemplateBinding IconWidth}"
-                                    Height="{TemplateBinding IconHeight}"
-                                    VerticalAlignment="Center"
-                                    LoadingAnimation="Spin"
-                                    FillBrush="{TemplateBinding Foreground}"
-                                    StrokeBrush="{TemplateBinding Foreground}"
-                                    DockPanel.Dock="Left" />
-
-                                <atom:IconPresenter
-                                    Name="PART_ButtonIcon"
-                                    Width="{TemplateBinding IconWidth}"
-                                    Height="{TemplateBinding IconHeight}"
-                                    VerticalAlignment="Center"
-                                    Icon="{TemplateBinding Icon}"
-                                    IconBrush="{TemplateBinding Foreground}"
-                                    IsVisible="{TemplateBinding IsEffectiveIconVisible}" />
-                                <ContentPresenter
-                                    Name="PART_ContentPresenter"
-                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                    Content="{TemplateBinding Content}"
-                                    ContentTemplate="{TemplateBinding ContentTemplate}" />
-                            </DockPanel>
-                        </atom:DashedBorder>
-                    </Panel>
-                </ControlTemplate>
-            </Setter>
-        </Style>
-
-        <!-- Shared styles start -->
-
         <Style Selector="^[IsMotionEnabled=True]">
             <Setter Property="Transitions">
                 <atom:TokenTransitions>
                     <Transitions>
                         <atom:SolidColorBrushTransition Property="Background"
-                                                        atom:TokenTransitions.Duration="StateTransitionDuration" />
+                                                        atom:TokenTransitions.Duration="StateTransitionDuration"
+                                                        atom:TokenTransitions.Easing="StateTransitionEasing" />
                         <atom:SolidColorBrushTransition Property="Foreground"
-                                                        atom:TokenTransitions.Duration="StateTransitionDuration" />
+                                                        atom:TokenTransitions.Duration="StateTransitionDuration"
+                                                        atom:TokenTransitions.Easing="StateTransitionEasing" />
                         <atom:SolidColorBrushTransition Property="BorderBrush"
-                                                        atom:TokenTransitions.Duration="StateTransitionDuration" />
+                                                        atom:TokenTransitions.Duration="StateTransitionDuration"
+                                                        atom:TokenTransitions.Easing="StateTransitionEasing" />
                     </Transitions>
                 </atom:TokenTransitions>
             </Setter>
@@ -231,22 +95,8 @@
             </Style>
         </Style>
 
-        <Style Selector="^[SizeType=Custom]">
-            <Setter Property="Height" Value="{atom:DropdownButtonTokenResource ControlHeight}" />
-            <Setter Property="FontSize" Value="{atom:DropdownButtonTokenResource ContentFontSize}" />
-            <Setter Property="CornerRadius" Value="{atom:DropdownButtonTokenResource BorderRadius}" />
-            <Setter Property="IconWidth" Value="{atom:DropdownButtonTokenResource IconSize}" />
-            <Setter Property="IconHeight" Value="{atom:DropdownButtonTokenResource IconSize}" />
-            <Style Selector="^:not(^[Shape=Circle])">
-                <Setter Property="Padding" Value="{atom:DropdownButtonTokenResource ContentPadding}" />
-            </Style>
-            <Style Selector="^:icononly">
-                <Setter Property="Padding" Value="{atom:DropdownButtonTokenResource IconOnyPadding}" />
-            </Style>
-        </Style>
-
         <Style Selector="^:icononly">
-            <Style Selector="^ /template/ atom|IconPresenter#PART_ButtonIcon, ^ /template/ atom|Icon#PART_LoadingIcon">
+            <Style Selector="^ /template/ atom|IconPresenter#PART_ButtonIcon, ^ /template/ ContentPresenter#PART_LoadingIcon">
                 <Setter Property="Margin" Value="0" />
             </Style>
         </Style>
@@ -256,10 +106,6 @@
             <Setter Property="IconHeight" Value="{atom:DropdownButtonTokenResource OnlyIconSizeLG}" />
         </Style>
         <Style Selector="^:icononly:loading[SizeType=Middle]">
-            <Setter Property="IconWidth" Value="{atom:DropdownButtonTokenResource OnlyIconSize}" />
-            <Setter Property="IconHeight" Value="{atom:DropdownButtonTokenResource OnlyIconSize}" />
-        </Style>
-        <Style Selector="^:icononly:loading[SizeType=Custom]">
             <Setter Property="IconWidth" Value="{atom:DropdownButtonTokenResource OnlyIconSize}" />
             <Setter Property="IconHeight" Value="{atom:DropdownButtonTokenResource OnlyIconSize}" />
         </Style>
@@ -282,7 +128,7 @@
 
         <Style Selector="^:not(:icononly)">
             <Style
-                Selector="^[IconPlacement=Start] /template/ atom|IconPresenter#PART_ButtonIcon, ^ /template/ atom|Icon#PART_LoadingIcon">
+                Selector="^[IconPlacement=Start] /template/ atom|IconPresenter#PART_ButtonIcon, ^ /template/ ContentPresenter#PART_LoadingIcon">
                 <Setter Property="Margin" Value="{atom:DropdownButtonTokenResource IconMargin}" />
             </Style>
             <Style Selector="^[IconPlacement=End] /template/ atom|IconPresenter#PART_ButtonIcon">
@@ -290,19 +136,9 @@
             </Style>
         </Style>
 
-        <Style Selector="^ /template/ atom|IconPresenter#PART_ButtonIcon">
-            <Setter Property="IsVisible" Value="True" />
-        </Style>
-        <Style Selector="^ /template/ atom|Icon#PART_LoadingIcon">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-
         <Style Selector="^:loading">
-            <Style Selector="^ /template/ atom|IconPresenter#PART_ButtonIcon">
-                <Setter Property="IsVisible" Value="False" />
-            </Style>
-            <Style Selector="^ /template/ atom|Icon#PART_LoadingIcon">
-                <Setter Property="IsVisible" Value="True" />
+            <Style Selector="^ /template/ ContentPresenter#PART_LoadingIcon">
+                <Setter Property="ContentTemplate" Value="{TemplateBinding LoadingIndicatorTemplate}" />
             </Style>
             <Setter Property="Opacity" Value="{atom:DropdownButtonTokenResource OpacityLoading}" />
         </Style>
@@ -323,7 +159,6 @@
         <Style Selector="^:disabled[DisablesWithOpacity=True]">
             <Setter Property="Opacity" Value="{CompiledBinding $self.ThemeDisabledOpacity}" />
         </Style>
-        <!-- Shared styles end -->
 
         <!-- Color / Variant visual variables start -->
         <Style Selector="^:not(:disabled), ^[DisablesWithOpacity=True]">

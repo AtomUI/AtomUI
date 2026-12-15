@@ -27,12 +27,7 @@ internal static partial class Program
             {
                 Content = "Actions"
             }),
-            new PerfScenario("DropdownButton.NoIndicator.Closed", _ => new AtomDropdownButton
-            {
-                Content             = "Actions",
-                IsShowOpenIndicator = false,
-                DropdownFlyout      = CreateDropdownButtonMenuFlyout()
-            }),
+            new PerfScenario("DropdownButton.NoIndicator.Closed", _ => CreateDropdownButtonWithoutIndicator("Actions")),
             new PerfScenario("DropdownButton.Hover.Closed", _ => new AtomDropdownButton
             {
                 Content        = "Hover",
@@ -49,6 +44,20 @@ internal static partial class Program
         return new AtomDropdownButton
         {
             Content        = "Actions",
+            DropdownFlyout = CreateDropdownButtonMenuFlyout()
+        };
+    }
+
+    private static AtomDropdownButton CreateDropdownButtonWithoutIndicator(string content)
+    {
+        return new AtomDropdownButton
+        {
+            Content = content,
+#if ATOMUI_DROPDOWNBUTTON_BASELINE
+            IsShowOpenIndicator = false,
+#else
+            IsOpenIndicatorVisible = false,
+#endif
             DropdownFlyout = CreateDropdownButtonMenuFlyout()
         };
     }
@@ -121,12 +130,7 @@ internal static partial class Program
             TriggerType    = FlyoutTriggerType.Hover,
             DropdownFlyout = CreateDropdownButtonMenuFlyout()
         });
-        panel.Children.Add(new AtomDropdownButton
-        {
-            Content             = "No indicator",
-            IsShowOpenIndicator = false,
-            DropdownFlyout      = CreateDropdownButtonMenuFlyout()
-        });
+        panel.Children.Add(CreateDropdownButtonWithoutIndicator("No indicator"));
         panel.Children.Add(new AtomDropdownButton
         {
             Content = "No flyout"

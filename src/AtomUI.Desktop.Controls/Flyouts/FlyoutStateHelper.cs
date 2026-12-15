@@ -100,7 +100,7 @@ internal sealed class FlyoutStateHelper(IFlyoutConfigurationOwner? owner = null)
     private DispatcherTimer? _mouseEnterDelayTimer;
     private DispatcherTimer? _mouseLeaveDelayTimer;
     private CompositeDisposable? _subscriptions;
-    private IDisposable? _popupPointerSubscription;
+    private IDisposable? _openTriggerSubscription;
     private TopLevel? _registeredTopLevel;
     private bool _isAttachedToVisualTree;
     private PopupFlyoutBase? _registeredFlyout;
@@ -172,6 +172,10 @@ internal sealed class FlyoutStateHelper(IFlyoutConfigurationOwner? owner = null)
         if (TriggerType == FlyoutTriggerType.Focus)
         {
             RegisterRootPointerHandler();
+            // Focus can leave the anchor for a menu item and later leave the popup without
+            // passing through the anchor again. Observe both ends of the same focus scope.
+            _openTriggerSubscription = Flyout?.Popup.Child?.AddDisposableHandler(
+                InputElement.LostFocusEvent, HandleFocusModeLostFocus, RoutingStrategies.Bubble, handledEventsToo: true);
         }
         else if (TriggerType == FlyoutTriggerType.Hover)
         {
@@ -193,8 +197,8 @@ internal sealed class FlyoutStateHelper(IFlyoutConfigurationOwner? owner = null)
     private void ReleaseOpenTriggerHandlers()
     {
         UnregisterRootPointerHandler();
-        _popupPointerSubscription?.Dispose();
-        _popupPointerSubscription = null;
+        _openTriggerSubscription?.Dispose();
+        _openTriggerSubscription = null;
     }
 
     #region Root pointer handler for Focus mode
@@ -407,7 +411,7 @@ internal sealed class FlyoutStateHelper(IFlyoutConfigurationOwner? owner = null)
             var inputManager = AvaloniaLocator.Current.GetService<IInputManager>();
             if (inputManager != null)
             {
-                _popupPointerSubscription = inputManager.Process.Subscribe(HandleGlobalPointerMove);
+                _openTriggerSubscription = inputManager.Process.Subscribe(HandleGlobalPointerMove);
             }
         }
     }
@@ -612,13 +616,12 @@ internal sealed class FlyoutStateHelper(IFlyoutConfigurationOwner? owner = null)
             return;
         }
 
-        // Focus may move to a popup child later in this input dispatch. Only the original
-        // trigger subscription may act on the settled focus.
-        var trigger = _subscriptions;
+        // Check the settled focus only for this opening, even if the same menu has since reopened.
+        var trigger = _openTriggerSubscription;
         var flyout = Flyout;
         Dispatcher.Post(() =>
         {
-            if (ReferenceEquals(trigger, _subscriptions) && ReferenceEquals(flyout, Flyout) &&
+            if (ReferenceEquals(trigger, _openTriggerSubscription) && ReferenceEquals(flyout, Flyout) &&
                 IsCurrentFlyoutTarget && !IsFocusWithinFlyoutScope())
             {
                 var topLevel = AnchorTarget != null ? TopLevel.GetTopLevel(AnchorTarget) : null;

@@ -415,12 +415,6 @@ public partial class Button : AbstractButton,
     internal static readonly StyledProperty<bool> IsIconVisibleProperty =
         AvaloniaProperty.Register<Button, bool>(nameof(IsIconVisible), true);
 
-    internal static readonly StyledProperty<object?> RightExtraContentProperty =
-        AvaloniaProperty.Register<Button, object?>(nameof(RightExtraContent));
-
-    internal static readonly StyledProperty<IDataTemplate?> RightExtraContentTemplateProperty =
-        AvaloniaProperty.Register<Button, IDataTemplate?>(nameof(RightExtraContentTemplate));
-
     internal static readonly StyledProperty<bool> EffectiveIsDangerProperty =
         AvaloniaProperty.Register<Button, bool>(nameof(EffectiveIsDanger));
 
@@ -479,18 +473,6 @@ public partial class Button : AbstractButton,
     {
         get => GetValue(IsIconVisibleProperty);
         set => SetValue(IsIconVisibleProperty, value);
-    }
-
-    internal object? RightExtraContent
-    {
-        get => GetValue(RightExtraContentProperty);
-        set => SetValue(RightExtraContentProperty, value);
-    }
-
-    internal IDataTemplate? RightExtraContentTemplate
-    {
-        get => GetValue(RightExtraContentTemplateProperty);
-        set => SetValue(RightExtraContentTemplateProperty, value);
     }
 
     internal bool EffectiveIsDanger

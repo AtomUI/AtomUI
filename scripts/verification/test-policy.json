@@ -922,6 +922,59 @@
       }
     },
     {
+      "id": "performance-dropdownbutton",
+      "changes": [
+        "tools/performances/AtomUI.Performance/Suites/DropdownButton/DropdownButtonScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/DropdownButton/DropdownButtonStateVerification.cs",
+        "scripts/verification/performance/verify_dropdownbutton.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
+      ],
+      "description": "Verify DropdownButton menu registration and event forwarding, then compare seven closed workloads.",
+      "verifier": ["python3", "scripts/verification/performance/verify_dropdownbutton.py"],
+      "measurement": {
+        "mode": "compare-workload",
+        "coverage": [
+          "tools/performances/AtomUI.Performance/Suites/DropdownButton/DropdownButtonScenarios.cs",
+          "tools/performances/AtomUI.Performance/Suites/DropdownButton/DropdownButtonStateVerification.cs",
+          "scripts/verification/performance/verify_dropdownbutton.py",
+          "scripts/verification/performance/paired.py",
+          "scripts/verification/affected/performance.py"
+        ],
+        "baseline": "883785c8bc465856ccdb81e1c3c002051db56b77",
+        "configuration": "Debug",
+        "configurations": ["Debug", "Release"],
+        "framework": "net10.0",
+        "suite": "dropdownbutton",
+        "control": "DropdownButton",
+        "stateChecks": {"--verify-dropdownbutton-states": "DropdownButton state verification passed."},
+        "products": [
+          {"project": "AtomUI.Desktop.Controls", "inputs": [
+            "DropdownButton", "Buttons/Button.cs", "Buttons/Themes/DropdownButtonBaseTheme.axaml",
+            "Buttons/Themes/DropdownButtonTheme.axaml", "Flyouts/FlyoutStateHelper.cs", "Flyouts/MenuFlyoutPresenter.cs"
+          ]},
+          {"project": "AtomUI.Performance", "directory": "tools/performances/AtomUI.Performance",
+           "inputs": [], "references": ["AtomUI.Desktop.Controls"], "baselineDefine": "ATOMUI_DROPDOWNBUTTON_BASELINE"}
+        ],
+        "count": 60,
+        "rounds": 3,
+        "scenarios": [
+          "DropdownButton.Default.Closed", "DropdownButton.Primary.Icon.Closed", "DropdownButton.NoFlyout.Closed",
+          "DropdownButton.NoIndicator.Closed", "DropdownButton.Hover.Closed", "DropdownButton.PlacementGrid.Closed",
+          "DropdownButton.Batch6.Closed"
+        ],
+        "visualNodesPerRoot": {
+          "DropdownButton.Default.Closed": {"baseline": 13, "candidate": 13},
+          "DropdownButton.Primary.Icon.Closed": {"baseline": 14, "candidate": 14},
+          "DropdownButton.NoFlyout.Closed": {"baseline": 13, "candidate": 13},
+          "DropdownButton.NoIndicator.Closed": {"baseline": 13, "candidate": 13},
+          "DropdownButton.Hover.Closed": {"baseline": 13, "candidate": 13},
+          "DropdownButton.PlacementGrid.Closed": {"baseline": 53, "candidate": 53},
+          "DropdownButton.Batch6.Closed": {"baseline": 80, "candidate": 80}
+        }
+      }
+    },
+    {
       "id": "performance-groupbox",
       "changes": [
         "tools/performances/AtomUI.Performance/Suites/GroupBox/GroupBoxScenarios.cs",
@@ -1352,6 +1405,7 @@
           {
             "project": "AtomUI.Performance",
             "directory": "tools/performances/AtomUI.Performance",
+            "baselineDefine": "ATOMUI_DROPDOWNBUTTON_BASELINE",
             "inputs": [],
             "references": [
               "AtomUI.Controls.Shared",
@@ -1571,6 +1625,8 @@
       "exclude_changes": [
         "tools/performances/AtomUI.Performance/Suites/Mentions/MentionsScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/Mentions/MentionsStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/DropdownButton/DropdownButtonScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/DropdownButton/DropdownButtonStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/GroupBox/GroupBoxScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/GroupBox/GroupBoxStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/Menu/MenuScenarios.cs",

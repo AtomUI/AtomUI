@@ -1,179 +1,97 @@
 # DropdownButton 桌面版实现原理
 
-本文档描述 DropdownButton 桌面版的内部实现范围、源码职责、状态流、生命周期、资源边界和维护规则。公共设计与 API 契约见 [DropdownButton 桌面版架构设计](overview.md)，Semantic Part 契约见 [DropdownButton Semantic Part 契约](semantic-part.md)，变化记录见 [DropdownButton Changelog](changelog.md)。DropdownButton 没有独立 Token 文档；涉及主题变量时应回到 overview 的视觉与主题模型。
-
-Popup 接入边界：`DropdownButton` 负责业务状态和内容准备，`DropdownFlyout` / `MenuFlyout` 仅作为 relay 适配层，Flyout Popup 负责实际显示。模板重建或宿主切换时必须先强制关闭旧物理宿主，再释放旧 relay、绑定新的 Popup；普通外点、Escape、失焦和业务关闭在 pinned 状态下被拦截，detach、窗口销毁、跨 TopLevel 和无效锚点必须走生命周期关闭并释放 Popup host。完整状态机见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。
-
 ## 1. 实现定位
 
-本文档覆盖 DropdownButton 的控件实现、主题接入、状态同步和 Gallery 可见维护边界。具体属性注册、默认值、绘制细节和 AXAML selector 仍应直接阅读源码；本文只记录维护者必须理解的稳定结构和不变量。
+`DropdownButton` 在 [Button](../../general/button/implementation.md) 的内容、命令和外观状态上增加菜单触发与配置。
+公开语义见[架构设计](overview.md)，接口迁移见[变更记录](changelog.md)。
 
 ## 2. 源码文件结构
 
-主要源码文件：
-
-- `src/AtomUI.Desktop.Controls/DropdownButton/DropdownButton.cs`
-- `src/AtomUI.Desktop.Controls/Buttons/Themes/DropdownButtonBaseTheme.axaml`
-- `src/AtomUI.Desktop.Controls/Buttons/Themes/DropdownButtonTheme.axaml`
-
-职责边界：
-
-- 控件主文件保留 public/protected API、Avalonia 属性注册、事件和主要生命周期入口。
-- Theme 文件负责静态视觉结构、template part、selector 和资源绑定。
-- Token 文件只提供组件视觉变量，不保存实例状态。
-- Gallery 文件只展示用法和示例，不作为运行时逻辑 owner。
+在 `src/AtomUI.Desktop.Controls/` 下，`DropdownButton/` 保存控件、Semantic Part 声明与 Token，
+`Buttons/Themes/DropdownButtonBaseTheme.axaml` 提供尺寸、状态和动效，
+`Buttons/Themes/DropdownButtonTheme.axaml` 定义触发器模板与指示器。共享菜单逻辑位于 `Flyouts/` 与 `Menu/`。
 
 ## 3. 核心类职责
 
-- `Button`：动作触发类型，负责点击、导航或局部操作状态。
-- `DropdownButton`：动作触发类型，负责点击、导航或局部操作状态。
-- `DropdownButtonTheme`：ControlTheme 类型入口，连接主题资源和控件类型。
-- `FlyoutStateHelper`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `MenuFlyout`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-
-核心协作规则：
-
-- 控件实例是 public API 和运行时状态 owner。
-- Template part 是视觉协作对象，生命周期必须受 `OnApplyTemplate` 或模板加载流程管理。
-- 数据对象、选项对象、任务对象或节点对象只保存业务数据，不应反向持有不可释放的视觉对象。
-- 弹层、窗口、计时器、异步 loader 和全局管理器必须有明确关闭、解绑或释放路径。
+| 类型 | 负责的状态 |
+| --- | --- |
+| `DropdownButton` | 菜单引用、触发配置、当前注册和按钮的展开外观 |
+| `FlyoutStateHelper` | 输入路由、悬停计时、焦点范围和共享菜单交接 |
+| `MenuFlyout` | 数据源、展示目标、当前配置提供方及运行时 presenter |
+| `MenuFlyoutPresenter` | 菜单布局、容器准备与释放、点击转发 |
+| `Popup` | 物理宿主、定位翻转、钉住约束以及开关动效 |
 
 ## 4. 状态与数据流
 
-DropdownButton 的状态流遵循下面路径：
+触发助手与按钮同寿命。菜单、触发方式和两个延迟由按钮单向提供。菜单接收定位、箭头、动效与宿主选项，
+由当前展示目标决定测量下限。`Items` 或 `ItemsSource` 经菜单交给 presenter，容器和分组由菜单系统维护。
+按钮不复制集合，也不维护选中项。
+
+## 5. 组合结构模型
 
 ```text
-Public API / ItemsSource / Command / Event
-  -> 控件实例状态
-  -> internal state / effective state / pseudo-class
-  -> template part property / AXAML selector
-  -> renderer / popup / adorner / Gallery observable behavior
+DropdownButton
+├── Frame、ShadowsFrame
+├── PART_DropdownIndicator
+├── PART_RootLayout
+│   ├── PART_LoadingIcon
+│   ├── PART_ButtonIcon
+│   └── PART_ContentPresenter
+└── DropdownFlyout → Popup → MenuFlyoutPresenter → ArrowDecoratedBox → 菜单容器
 ```
 
-源码中的状态入口按以下语义维护：
+上图表示协作关系，弹层通过定位目标关联按钮，拥有独立的展示子树。
 
-- 内容与数据：继承 Button 的 `Content`、`Icon`、`Command` 等动作入口。
-- 交互与状态：`IsArrowVisible`、`IsPointAtCenter`、`IsShowOpenIndicator`、`IsOverlayPopupEnabled`。
-- 视觉与布局：继承 Button 的 `IconWidth`、`IconHeight`，并扩展 `MarginToAnchor`、`Placement`、`PlacementAnchor`、`PlacementGravity`。
-- 弹层与窗口：`DropdownFlyout`。
-- 动效与异步：`MouseEnterDelay`、`MouseLeaveDelay`。
-- 其他稳定入口：`OpenIndicator`、`TriggerType`。
+| 节点 | 类型与边界 | 作用 |
+| --- | --- | --- |
+| `Frame`、`ShadowsFrame` | `DashedBorder`、`Border`，internal-observable | 分别绘制边框背景和阴影。有效变体为 Dashed 时设置描边序列。 |
+| `PART_DropdownIndicator` | `IconPresenter`，template-stable | 停靠在逻辑尾端，独立于内容对齐和主图标尺寸。 |
+| `PART_RootLayout` | `DockPanel`，template-stable | 在指示器预留后的空间内排列内容。 |
+| `PART_ButtonIcon` | `IconPresenter`，template-stable | 使用按钮前景色及有效图标可见性，按 `IconPlacement` 停靠。 |
+| `PART_LoadingIcon` | `ContentPresenter`，template-stable | 加载期间消费按钮的 `LoadingIndicatorTemplate`，退出时释放模板内容。 |
+| `PART_ContentPresenter` | `ContentPresenter`，template-stable | 展示按钮的内容与内容模板。 |
 
-维护要求：
+弹层根由 presenter 标记，菜单项由容器准备路径标记。分组标题、菜单项文字及图标在各自模板中声明标记。
+应用只依赖 [Semantic Part 契约](semantic-part.md) 所列的生成样式。
 
-- 外部设置的 Avalonia 属性必须在模板应用前后保持一致。
-- 集合、选择、展开、过滤、分页、上传任务或异步 loader 必须能处理 reset、replace 和 clear。
-- 伪类和 internal state 必须从单一 owner 推导，避免双向同步导致循环更新。
-- overview.md 的 API 契约说明应与源码实际状态流一致。
+## 6. 生命周期与模板接入
 
-## 5. 生命周期与模板接入
+挂载时启用触发助手。菜单尚无配置提供方时，按钮建立一次事件订阅和属性转发。共享菜单打开前，助手先通知旧提供方释放，
+再核对当前菜单与锚点，交给新触发器配置。模板重建只更换按钮的视觉节点，助手不重复订阅。
 
-生命周期规则：
+释放时先解绑菜单事件，清除展开外观，在定位绑定仍有效时关闭物理宿主，再释放绑定并交还配置权。
+关闭回调可以同步替换菜单，旧注册退役后以当前属性为准。卸载同时取消悬停计时、焦点监听和钉住请求。
 
-- 构造阶段只注册必要状态，不依赖 template part。
-- 模板应用时获取 part、建立事件订阅和绑定，并先释放旧 part 订阅。
-- 控件卸载、弹层关闭、窗口关闭、集合替换或 container recycle 时释放事件订阅和资源宿主。
-- DynamicResource、TokenResourceBinder 或 C# binding 必须有明确 owner 和释放点。
-- Native 和 Browser 支持宿主下的主题加载顺序不得影响 public API 语义。
+## 7. 交互与事件处理
 
-图标尺寸不在模板生命周期中手工同步。`DropdownButtonBaseTheme` 和具体 `DropdownButtonTheme` 中的 `PART_ButtonIcon`、`PART_LoadingIcon` 都通过 `TemplateBinding IconWidth/IconHeight` 读取 owner 属性；Theme selector 也只设置 owner 属性默认值。`PART_DropdownIndicator` 继续按 DropdownButton 的 OpenIndicator 主题规则独立设置尺寸。
+Click 服从按钮的点击判定。Hover 在按钮与弹层间移动时保留菜单。Focus 同时监听锚点和已打开的弹层内容失焦，
+在输入分派后核对本次打开与最终焦点。切换触发方式或关闭弹层时释放对应的监听。
+菜单项执行命令后可能把原始 `Click` 标记为已处理。presenter 仍监听该冒泡事件，向菜单报告被点击的条目。
+按钮重新发出携带原菜单项的 `MenuItemClicked`，不重复执行菜单项命令。
 
-稳定 template part 接入点：
+## 8. 内部算法与关键流程
 
-- `PART_WaveSpirit`：稳定模板协作入口，重命名前必须同步主题和实现。
-- `PART_RootLayout`：在剩余空间内按 `HorizontalContentAlignment` 排列文字、按钮图标和加载图标。
-- `PART_DropdownIndicator`：沿触发器逻辑尾端排列，尾端距离来自按钮 `Padding`。
-- `PART_LoadingIcon`：展示继承自 Button loading 状态的图标，并绑定 owner 的图标宽高。
-- `PART_ButtonIcon`：承载用户触发入口、导航或关闭动作。
-- `PART_ContentPresenter`：展示用户内容、文本、图标或模板化数据。
+- **测量**。打开时使复用的 presenter 重新测量。启用宽度匹配时，若当前目标确实以此菜单为 `DropdownFlyout`，
+  取内容期望宽度和按钮 `Bounds.Width` 的较大值。按钮宽度或匹配开关变化只使当前打开的菜单测量失效。
+  此路径不写 presenter 的 `MinWidth`，因此取消打开、重开和换主均保留原样式与本地约束。
+- **方向**。默认相对阅读起始边对齐。RTL 下显式左右边转换为弹层所用的锚点坐标，实际翻转由 Popup 处理。
+- **钉住**。仅在已挂载、已钉住并有关联菜单时跟踪视觉祖先可见性。重新显示时由触发器请求打开。
+  取消钉住、菜单更换、卸载或再次隐藏会使已排队的旧请求失效。
 
-### 5.1 Semantic Part marker 注入
+## 9. 资源、性能与 AOT 边界
 
-Semantic Part 的 marker 全部为运行时注入，完整契约见 [DropdownButton Semantic Part 契约](semantic-part.md)。
-对齐上游 antd Dropdown，DropdownButton 不发布触发侧 Semantic Part，五个弹层部件
-（`popup.root` / `itemTitle` / `item` / `itemContent` / `itemIcon`）为避免把 marker 静态写进被 SplitButton、
-DataGrid、TabControl、Transfer 等复用的共享 MenuFlyout / MenuItem 控件（沿用 FlyoutHost → FlyoutPresenter 的
-跨视觉根弹层先例）：
+默认指示器由主题的 `IconTemplate` 按实例构建。固定视觉关系使用模板绑定和样式，过渡在样式 Setter 上声明。
+运行时菜单位于模板外，使用静态属性对逐项绑定。每次获取前检查注册是否已释放，以处理属性通知引起的同步替换。
+资源归属见 [Token 设计](token.md)，动效归属见[共享弹层接入契约](../../../../architecture/systems/motion/popup-motion.md)。
 
-- `MenuFlyoutPresenter.OnApplyTemplate` 定位弹层根视觉面 `ArrowDecoratedBox` 时注入 `popup.root` marker（边框 /
-  背景 / 圆角由 `ArrowDecoratedBox` 渲染，`MenuFlyoutPresenter` 是共享菜单宿主容器，不承载弹层根视觉）；
-- `MenuFlyoutPresenter` 与 `MenuItem` 的 `CreateContainerForItemOverride` / `PrepareContainerForItemOverride`
-  容器路径注入 `item` marker，覆盖顶层与嵌套子菜单项；
-- `MenuItemGroup.OnApplyTemplate` 向 `GroupTitlePresenter` 注入 `itemTitle` marker（分组容器本身带
-  `semantic-item-title-group` 中间标记类）；
-- `MenuItem.OnApplyTemplate` 向 `ItemIconPresenter` / `ItemTextPresenter` 注入 `itemIcon` / `itemContent`
-  marker。
+## 10. 维护不变量
 
-## 6. 交互与事件处理
+一次打开只有一个配置提供方。未获配置权的按钮不得修改当前菜单。菜单关闭后允许复用 presenter，
+其测量不能携带旧按钮宽度。普通菜单与钉住预览均须在宿主退役时释放引用。
 
-DropdownButton 的交互事件应从输入源收敛到控件级语义事件：
+## 11. 测试与验证
 
-- Pointer、keyboard、focus 和 command 事件不应绕过 Avalonia 基础控件语义。
-- 弹层、窗口或 overlay 类路径必须稳定处理打开、关闭、取消、重复打开和宿主失活。
-- 非集合控件不应通过隐藏集合状态模拟业务数据。
-- 值提交或命令触发必须保持继承控件的事件顺序。
-
-稳定事件路径包括 `MenuItemClicked`。事件参数和触发时机属于兼容边界。
-
-## 7. 内部算法与关键流程
-
-维护者需要重点关注以下流程：
-
-- API 默认值到 effective state 的归一。
-- Template part 重新应用时的状态回放。
-- 主题资源、Token 和 SharedToken 计算后的视觉更新。
-- 内容、命令和视觉状态在模板节点之间的同步。
-- `SizeType` 到 `IconWidth`、`IconHeight` 默认值的映射，以及 `:icononly:loading` 对 `OnlyIconSize*` 的状态覆盖。
-- 状态变化时避免创建不必要的视觉对象、订阅或动画对象。
-
-实现文档不逐行解释私有方法。若某个私有算法成为稳定维护入口，应在本节补充算法不变量，而不是把代码复述为说明书。
-
-## 8. 资源、性能与 AOT 边界
-
-资源和 AOT 约束：
-
-- 不通过运行时反射扫描 public API、Token 或 Gallery 示例数据。
-- 不把可静态声明的模板结构迁移到 C# 动态创建。
-- 异步加载、上传、弹层和窗口生命周期必须能取消或释放。
-- 缓存对象必须与控件、窗口、弹层或数据 owner 生命周期一致。
-- Source generator 生成文件不手工编辑；需要修改时改输入源或 generator。
-
-性能边界：
-
-- 控件应优先复用 Avalonia 原生虚拟化、模板绑定和资源系统。
-- 图标尺寸使用 owner StyledProperty、Style 默认值与 `TemplateBinding` 单向投影，不为模板 part 建立运行时订阅或查找同步。
-- 避免为每次状态变化创建不必要的视觉对象、订阅或动画对象。
-- 大集合控件必须保证 container recycle 后不会泄漏旧 item 状态。
-
-## 9. 维护不变量
-
-维护 DropdownButton 时不得破坏：
-
-- Public API、默认值、事件顺序和 Gallery 可观察行为。
-- Template part 名称、ControlTheme key、伪类和资源 key。
-- 旧 template part、事件订阅、Popup/Flyout/Window host 和 collection view 的释放路径。
-- Light/Dark、Browser/Desktop 和不同 SizeType 下的主题一致性。
-- `IconWidth`、`IconHeight` 的本地值优先级、两个图标 part 的一致投影以及 `OpenIndicator` 的独立尺寸职责。
-- 外部样式不得使用 `/template/` 或 part selector 修改用户 icon、loading icon 的宽高。
-- 控件文档、源码 public surface、Token 类型或生成数据与源码契约的一致性。
-
-### 弹层动效接入约束
-
-DropdownButton 是按钮组合的公开动效配置入口，向关联 MenuFlyout 再向 Popup 单向转发；内部 Flyout 不建立竞争默认。主题按菜单路径提供 Dropdown 根层默认，嵌套 MenuItem 保留各自主题。Flyout 更换或 detach 时先结束旧物理宿主再释放旧转发，宽度匹配、hover 延迟和命令执行保持原合同。
-
-固定模板关系优先用声明式绑定；运行时可替换目标的绑定随会话退役，配置对象与静态默认工厂不捕获控件。
-具体数据流、坐标转换、默认准备与释放边界遵守[共享弹层接入契约](../../../../architecture/systems/motion/popup-motion.md)；模板更换后旧 Popup/Surface 必须可回收，本文不另设方向算法或播放状态机。
-
-## 10. 测试与验证
-
-推荐验证：
-
-- 纯文档改动运行 `git diff --check` 并检查相对链接。
-- 控件 API 或行为变更按[单元测试与验收规范](../../../../engineering/development/test-value-and-lifecycle.md)完成临时验收。
-- 图标尺寸变更覆盖 Desktop / Browser、Large / Middle / Small / Custom、icon-only / loading、本地非正方形尺寸和 `OpenIndicator` 独立性。
-- DataGrid 数据内核变更运行 `tests/AtomUI.Desktop.Controls.DataGrid.Tests`。受影响的 DataGrid 控件行为按场景临时验收。
-- Gallery 示例或源码片段变更临时验收对应页面。
-- AOT、生成器或动态数据路径变更按 Gallery NativeAOT 发布流程验证。
-
-组件默认由主题按样式实例创建独立定义，并直接设置 OpenMotion/CloseMotion；实际 Popup 在播放前消费值类型几何，
-不向配置 owner 回传默认定义，不以条件默认值压过应用普通 Style。定义及创建模板不反向持有控件，释放约束见共享弹层契约。
+复查共享菜单换主、打开取消、关闭回调替换菜单、内容增删与重置、重套模板、焦点跨根、悬停延迟与钉住页面往返。
+对比原生和覆盖层宿主，核对按钮图标、虚线、加载模板及每种设计语言下的实际菜单。
+通过重复挂卸后的事件次数与弱引用回收核对资源释放。变更绑定、生成或注册路径时按
+[AOT 编程规范](../../../../engineering/development/aot-programming-guidelines.md) 验证。

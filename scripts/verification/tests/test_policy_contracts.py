@@ -12,7 +12,7 @@ from affected.repository import Repository
 
 
 SHARED_PERFORMANCE_CHECKS = {
-    "performance", "performance-form", "performance-transfer", "performance-listview",
+    "performance", "performance-form", "performance-transfer", "performance-listview", "performance-dropdownbutton",
     "performance-imagepreviewer", "performance-lineedit", "performance-dialog", "performance-menu",
     "performance-mentions", "performance-groupbox", "performance-numericupdown", "performance-message",
     "performance-notification", "performance-control-properties", "performance-icon", "performance-gallery",
@@ -238,6 +238,34 @@ class RealPolicyContracts(unittest.TestCase):
             self.assertEqual({"performance", "performance-dialog"}, set(checks))
             self.assertNotIn("verifier", checks["performance"])
             self.assertTrue(checks["performance-dialog"]["verifier"])
+
+    def test_dropdownbutton_compares_the_migrated_host_without_certifying_unknown_inputs(self):
+        suite = "tools/performances/AtomUI.Performance/Suites/DropdownButton/"
+        scenarios = suite + "DropdownButtonScenarios.cs"
+        verifier = "scripts/verification/performance/verify_dropdownbutton.py"
+        for path in [scenarios, suite + "DropdownButtonStateVerification.cs", verifier]:
+            with self.subTest(path=path):
+                check, = self.planner.plan([path], scope="iterate")["obligations"]
+                self.assertEqual("performance-dropdownbutton", check["id"])
+                self.assertEqual(["python3", verifier], check["verifier"])
+        profile = check["measurement"]
+        self.assertEqual("883785c8bc465856ccdb81e1c3c002051db56b77", profile["baseline"])
+        self.assertEqual(("dropdownbutton", 3, 60), (profile["suite"], profile["rounds"], profile["count"]))
+        self.assertEqual({"--verify-dropdownbutton-states": "DropdownButton state verification passed."},
+                         profile["stateChecks"])
+        names = re.findall(r'new PerfScenario\("([^"]+)"', (self.root / scenarios).read_text())
+        self.assertEqual(names, profile["scenarios"])
+        self.assertEqual(7, len(names))
+        self.assertEqual(set(names), set(profile["visualNodesPerRoot"]))
+        # Both historical builds compile every suite in the current benchmark host.
+        for obligation in self.planner.policy["obligations"]:
+            if obligation["id"] in {"performance-dropdownbutton", "performance-control-properties"}:
+                host, = [p for p in obligation["measurement"]["products"] if p["project"] == "AtomUI.Performance"]
+                self.assertEqual("ATOMUI_DROPDOWNBUTTON_BASELINE", host["baselineDefine"])
+        mixed = self.planner.plan([scenarios, suite + "Other.cs"], scope="iterate")
+        checks = {o["id"]: o for o in mixed["obligations"]}
+        self.assertEqual({"performance-dropdownbutton", "performance"}, set(checks))
+        self.assertNotIn("verifier", checks["performance"])
 
     def test_groupbox_comparison_pins_the_seven_workloads_and_both_visual_trees(self):
         root = "tools/performances/AtomUI.Performance/"

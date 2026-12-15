@@ -424,7 +424,7 @@
                 <atom:Button Icon="{antdicons:AntDesignIconProvider DownloadOutlined}" atom:ToolTip.Tip="{gallery:SpaceShowCaseLangResource P2ToolTipTipDownload}"/>
                 <atom:DropdownButton TriggerType="Click"
                                      Placement="BottomEdgeAlignedRight"
-                                     IsShowOpenIndicator="False"
+                                     IsOpenIndicatorVisible="False"
                                      Icon="{antdicons:AntDesignIconProvider EllipsisOutlined}">
                     <atom:DropdownButton.DropdownFlyout>
                         <atom:MenuFlyout>
@@ -457,7 +457,7 @@
                 <atom:Button ButtonType="Primary" Content="{gallery:SpaceShowCaseLangResource P2ContentButtonN4}" />
                 <atom:DropdownButton TriggerType="Click"
                                      Placement="BottomEdgeAlignedRight"
-                                     IsShowOpenIndicator="False"
+                                     IsOpenIndicatorVisible="False"
                                      ButtonType="Primary"
                                      Icon="{antdicons:AntDesignIconProvider EllipsisOutlined}">
                     <atom:DropdownButton.DropdownFlyout>

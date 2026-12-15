@@ -120,7 +120,10 @@ internal static partial class Program
             var skeleton = FindVisualByTypeName(surface, "Skeleton") as Skeleton;
             var footer = FindVisualByName<Border>(surface, "FooterFrame");
             var buttons = surface.GetVisualDescendants().OfType<DialogButton>().Count(button => button.IsEffectivelyVisible);
-            var expectedButtons = box.IsLoading ? 0 : box.StandardButtons.Count;
+            var expectedButtons = box.IsLoading
+                ? 0
+                : Enum.GetValues<DialogStandardButton>().Count(flag =>
+                    flag != DialogStandardButton.NoButton && box.StandardButtons.HasFlag(flag));
             Expect(box.IsOpen && skeleton?.IsLoading == box.IsLoading &&
                    footer?.IsVisible == !box.IsLoading && buttons == expectedButtons,
                 $"{scenario.Name}: open={box.IsOpen}, loading={skeleton?.IsLoading}, " +

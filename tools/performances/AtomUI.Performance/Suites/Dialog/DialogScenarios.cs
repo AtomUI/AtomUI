@@ -46,7 +46,7 @@ internal static partial class Program
         };
     }
 
-    private static DialogButtonBox CreateDialogButtonBox(DialogStandardButtons standardButtons)
+    private static DialogButtonBox CreateDialogButtonBox(DialogStandardButton standardButtons)
     {
         return new DialogButtonBox
         {

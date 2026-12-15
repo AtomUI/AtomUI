@@ -30,6 +30,8 @@ internal sealed class DialogSurfaceCloseRequestedEventArgs : EventArgs
 
 internal sealed partial class DialogSurface : ContentControl, IDisposable
 {
+    #region 内部属性定义
+
     internal static readonly StyledProperty<string?> TitleProperty =
         AvaloniaProperty.Register<DialogSurface, string?>(nameof(Title));
 
@@ -60,7 +62,7 @@ internal sealed partial class DialogSurface : ContentControl, IDisposable
     internal static readonly StyledProperty<bool> IsFooterVisibleProperty =
         Dialog.IsFooterVisibleProperty.AddOwner<DialogSurface>();
 
-    internal static readonly StyledProperty<DialogStandardButtons> StandardButtonsProperty =
+    internal static readonly StyledProperty<DialogStandardButton> StandardButtonsProperty =
         Dialog.StandardButtonsProperty.AddOwner<DialogSurface>();
 
     internal static readonly StyledProperty<DialogStandardButton> DefaultStandardButtonProperty =
@@ -145,7 +147,7 @@ internal sealed partial class DialogSurface : ContentControl, IDisposable
         set => SetValue(IsFooterVisibleProperty, value);
     }
 
-    internal DialogStandardButtons StandardButtons
+    internal DialogStandardButton StandardButtons
     {
         get => GetValue(StandardButtonsProperty);
         set => SetValue(StandardButtonsProperty, value);
@@ -191,20 +193,14 @@ internal sealed partial class DialogSurface : ContentControl, IDisposable
         set => SetValue(ContentViewportMinHeightProperty, value);
     }
 
-    private readonly Dialog _dialog;
-    private readonly CompositeDisposable _bindings = new();
-    private CompositeDisposable? _confirmLoadingBindings;
-    private CompositeDisposable? _structuralButtonBindings;
-    private IReadOnlyList<DialogButton> _synchronizedButtons = Array.Empty<DialogButton>();
-    private Border? _contentFrame;
-    private Border? _footerFrame;
-    private bool _isStructuralMinimumDirty;
-    private Size? _lastStructuralMinimum;
-
     internal DialogButtonBox? ButtonBox { get; private set; }
     internal OverlayDialogHeader? Header { get; private set; }
     internal OverlayDialogResizer? Resizer { get; private set; }
     internal Control? SurfaceContentLayer { get; private set; }
+
+    #endregion
+
+    #region 内部协作 API
 
     internal event EventHandler<DialogSurfaceCloseRequestedEventArgs>? CloseRequested;
     internal event EventHandler? HostCloseRequested;
@@ -218,10 +214,77 @@ internal sealed partial class DialogSurface : ContentControl, IDisposable
     internal event EventHandler<PointerReleasedEventArgs>? HeaderPointerReleased;
     internal event EventHandler? StructuralMinimumChanged;
 
-    static DialogSurface()
+
+    internal Size MeasureStructuralMinimum()
     {
-        AffectsMeasure<DialogSurface>(ContentViewportMinWidthProperty, ContentViewportMinHeightProperty);
+        var headerSize = default(Size);
+        if (IsHeaderVisible && Header is { IsVisible: true } header)
+        {
+            header.Measure(Size.Infinity);
+            headerSize = header.DesiredSize;
+        }
+
+        var footerSize = default(Size);
+        if (IsEffectiveFooterVisible)
+        {
+            var footer = (Control?)_footerFrame ?? ButtonBox;
+            if (footer is { IsVisible: true })
+            {
+                footer.Measure(Size.Infinity);
+                footerSize = footer.DesiredSize;
+            }
+        }
+
+        // Each terminal decides what its MinWidth / MinHeight Tokens size (Dialog.UsesWholeFrameMinimum): the Dialog
+        // Tokens are the content viewport baseline (frame = Token + padding + border, 248 by default); MessageBox sizes the
+        // whole frame (frame = max(Token, padding + border), 410 by default, like antd's confirm `width` 416).
+        var contentPadding = _contentFrame?.Padding ?? default;
+        var contentBorder = _contentFrame?.BorderThickness ?? default;
+        var horizontalChrome = contentPadding.Left + contentPadding.Right + contentBorder.Left + contentBorder.Right;
+        var verticalChrome = contentPadding.Top + contentPadding.Bottom + contentBorder.Top + contentBorder.Bottom;
+        var contentWidth = _dialog.UsesWholeFrameMinimum
+            ? Math.Max(NormalizeViewportMinimum(ContentViewportMinWidth), horizontalChrome)
+            : NormalizeViewportMinimum(ContentViewportMinWidth) + horizontalChrome;
+        var contentHeight = _dialog.UsesWholeFrameMinimum
+            ? Math.Max(NormalizeViewportMinimum(ContentViewportMinHeight), verticalChrome)
+            : NormalizeViewportMinimum(ContentViewportMinHeight) + verticalChrome;
+
+        return new Size(
+            Math.Max(contentWidth, Math.Max(headerSize.Width, footerSize.Width)),
+            contentHeight + headerSize.Height + footerSize.Height);
     }
+
+    internal bool TryInvokeStandardButton(Key key)
+    {
+        if (ButtonBox is null || !IsEffectiveFooterVisible || _dialog.IsConfirmLoading)
+        {
+            return false;
+        }
+
+        var standardButton = key switch
+        {
+            Key.Enter => ButtonBox.DefaultStandardButton,
+            Key.Escape => ResolveEscapeStandardButton(ButtonBox),
+            _ => DialogStandardButton.NoButton
+        };
+        if (standardButton == DialogStandardButton.NoButton)
+        {
+            return false;
+        }
+
+        foreach (var button in ButtonBox.EffectiveButtons)
+        {
+            if (button.StandardButtonType == standardButton && button.IsEffectivelyVisible &&
+                button.IsEffectivelyEnabled && !button.IsLoading)
+            {
+                button.InvokeShortcut();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    #endregion
 
     // The dialog terminals (Dialog, MessageBox) declare these AbstractDialogToken fields; the surface maps them itself
     // because a dialog opened through a placement target is never styled in a tree and cannot pass them down.
@@ -249,6 +312,20 @@ internal sealed partial class DialogSurface : ContentControl, IDisposable
         new(LoadingIndicatorMarginProperty, "LoadingIndicatorMargin")
     ];
 
+    private readonly Dialog _dialog;
+    private readonly CompositeDisposable _bindings = new();
+    private readonly Dictionary<DialogButton, IDisposable> _confirmLoadingBindings = new();
+    private IReadOnlyList<DialogButton> _synchronizedButtons = Array.Empty<DialogButton>();
+    private Border? _contentFrame;
+    private Border? _footerFrame;
+    private bool _isStructuralMinimumDirty;
+    private Size? _lastStructuralMinimum;
+
+    static DialogSurface()
+    {
+        AffectsMeasure<DialogSurface>(ContentViewportMinWidthProperty, ContentViewportMinHeightProperty);
+    }
+
     internal DialogSurface(Dialog dialog)
     {
         _dialog = dialog;
@@ -275,17 +352,45 @@ internal sealed partial class DialogSurface : ContentControl, IDisposable
         _bindings.Add(Bind(StandardButtonsProperty, dialog.GetObservable(Dialog.StandardButtonsProperty)));
         _bindings.Add(Bind(DefaultStandardButtonProperty, dialog.GetObservable(Dialog.DefaultStandardButtonProperty)));
         _bindings.Add(Bind(EscapeStandardButtonProperty, dialog.GetObservable(Dialog.EscapeStandardButtonProperty)));
-        _bindings.Add(this.GetObservable(IsLoadingProperty).Subscribe(_ => UpdateEffectiveFooterVisibility()));
-        _bindings.Add(this.GetObservable(IsFooterVisibleProperty).Subscribe(_ => UpdateEffectiveFooterVisibility()));
-        _bindings.Add(this.GetObservable(StandardButtonsProperty).Subscribe(_ => UpdateEffectiveFooterVisibility()));
         dialog.CustomButtons.CollectionChanged += HandleCustomButtonsChanged;
         _bindings.Add(Disposable.Create(() => dialog.CustomButtons.CollectionChanged -= HandleCustomButtonsChanged));
         UpdateEffectiveFooterVisibility();
     }
 
+    public void Dispose()
+    {
+        if (_bindings.IsDisposed)
+        {
+            return;
+        }
+
+        try
+        {
+            // Keep the content mounted until the exit motion ends. Both hosts may also dispose
+            // a surface after a failed close, so disconnect its composition tree only once.
+            foreach (var visual in this.GetVisualDescendants().Prepend(this))
+            {
+                if (ElementComposition.GetElementVisual(visual) is CompositionContainerVisual compositionVisual)
+                {
+                    compositionVisual.Children.RemoveAll();
+                }
+            }
+        }
+        finally
+        {
+            ReleaseTemplateParts();
+            _bindings.Dispose();
+        }
+    }
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == IsLoadingProperty || change.Property == IsFooterVisibleProperty ||
+            change.Property == StandardButtonsProperty)
+        {
+            UpdateEffectiveFooterVisibility();
+        }
         if (change.Property == TitleProperty ||
             change.Property == TitleIconProperty ||
             change.Property == IsHeaderVisibleProperty ||
@@ -322,20 +427,10 @@ internal sealed partial class DialogSurface : ContentControl, IDisposable
         base.OnMeasureInvalidated();
     }
 
-    private void HandleCustomButtonsChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        SynchronizeCustomButtons();
-        UpdateEffectiveFooterVisibility();
-    }
-
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        ReleaseButtonBox();
-        ReleaseHeader();
-        ReleaseResizer();
-        ReleaseStructuralFrames();
-
+        VisualChildren.CollectionChanged += HandleTemplateRemoved;
         ButtonBox = e.NameScope.Find<DialogButtonBox>("PART_ButtonBox");
         Header = e.NameScope.Find<OverlayDialogHeader>("PART_Header");
         Resizer = e.NameScope.Find<OverlayDialogResizer>("PART_Resizer");
@@ -346,7 +441,7 @@ internal sealed partial class DialogSurface : ContentControl, IDisposable
         {
             ButtonBox.Clicked += HandleButtonClicked;
             ButtonBox.EffectiveButtonsChanged += HandleEffectiveButtonsChanged;
-            SynchronizeCustomButtons();
+            ButtonBox.UseCustomButtons(_dialog.CustomButtons);
         }
 
         if (Header is not null)
@@ -368,15 +463,9 @@ internal sealed partial class DialogSurface : ContentControl, IDisposable
         InvalidateStructuralMinimum();
     }
 
-    private void SynchronizeCustomButtons()
+    private void HandleCustomButtonsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        if (ButtonBox is null)
-        {
-            return;
-        }
-
-        ButtonBox.CustomButtons.Clear();
-        ButtonBox.CustomButtons.AddRange(_dialog.CustomButtons);
+        UpdateEffectiveFooterVisibility();
     }
 
     private void HandleButtonClicked(object? sender, DialogButtonClickedEventArgs e)
@@ -459,66 +548,64 @@ internal sealed partial class DialogSurface : ContentControl, IDisposable
             return;
         }
 
-        _synchronizedButtons = ButtonBox.EffectiveButtons.ToArray();
-        _confirmLoadingBindings?.Dispose();
-        _confirmLoadingBindings = new CompositeDisposable(_synchronizedButtons.Count);
-        _structuralButtonBindings?.Dispose();
-        _structuralButtonBindings = new CompositeDisposable(_synchronizedButtons.Count * 2);
-        foreach (var button in _synchronizedButtons)
+        var buttons = ButtonBox.EffectiveButtons;
+        foreach (var previous in _synchronizedButtons)
         {
-            if (button.Role is DialogButtonRole.AcceptRole or DialogButtonRole.YesRole or DialogButtonRole.ApplyRole)
+            if (!buttons.Contains(previous))
             {
-                _confirmLoadingBindings.Add(
-                    button.Bind(Button.IsLoadingProperty, this.GetObservable(IsConfirmLoadingProperty)));
+                ReleaseButton(previous);
+            }
+        }
+        foreach (var button in buttons)
+        {
+            if (!_synchronizedButtons.Contains(button))
+            {
+                button.PropertyChanged += HandleButtonLayoutChanged;
             }
 
-            _structuralButtonBindings.Add(
-                button.GetObservable(Button.ContentProperty).Subscribe(_ => InvalidateStructuralMinimum()));
-            _structuralButtonBindings.Add(
-                button.GetObservable(Visual.IsVisibleProperty).Subscribe(_ => InvalidateStructuralMinimum()));
+            if (button.Role is DialogButtonRole.AcceptRole or DialogButtonRole.YesRole or DialogButtonRole.ApplyRole)
+            {
+                // Role and membership are dynamic. A template selector cannot reach user-supplied
+                // buttons across the presenter root. Release the binding on removal or role change.
+                if (!_confirmLoadingBindings.ContainsKey(button))
+                {
+                    _confirmLoadingBindings.Add(button, button.Bind(Button.IsLoadingProperty,
+                        this.GetObservable(IsConfirmLoadingProperty), Avalonia.Data.BindingPriority.Template));
+                }
+            }
+            else if (_confirmLoadingBindings.Remove(button, out var binding))
+            {
+                binding.Dispose();
+            }
         }
 
-        _dialog.ConfigureSurfaceButtons(_synchronizedButtons);
+        if (!buttons.SequenceEqual(_synchronizedButtons))
+        {
+            _dialog.ReleaseSurfaceButtons(_synchronizedButtons);
+            _synchronizedButtons = buttons.ToArray();
+        }
+        if (_synchronizedButtons.Count != 0)
+        {
+            _dialog.ConfigureSurfaceButtons(_synchronizedButtons);
+        }
         InvalidateStructuralMinimum();
     }
 
-    internal Size MeasureStructuralMinimum()
+    private void HandleButtonLayoutChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
-        var headerSize = default(Size);
-        if (IsHeaderVisible && Header is { IsVisible: true } header)
+        if (e.Property == Button.ContentProperty || e.Property == IsVisibleProperty)
         {
-            header.Measure(Size.Infinity);
-            headerSize = header.DesiredSize;
+            InvalidateStructuralMinimum();
         }
+    }
 
-        var footerSize = default(Size);
-        if (IsEffectiveFooterVisible)
+    private void ReleaseButton(DialogButton button)
+    {
+        button.PropertyChanged -= HandleButtonLayoutChanged;
+        if (_confirmLoadingBindings.Remove(button, out var binding))
         {
-            var footer = (Control?)_footerFrame ?? ButtonBox;
-            if (footer is { IsVisible: true })
-            {
-                footer.Measure(Size.Infinity);
-                footerSize = footer.DesiredSize;
-            }
+            binding.Dispose();
         }
-
-        // Each terminal decides what its MinWidth / MinHeight Tokens size (Dialog.UsesWholeFrameMinimum): the Dialog
-        // Tokens are the content viewport baseline (frame = Token + padding + border, 248 by default); MessageBox sizes the
-        // whole frame (frame = max(Token, padding + border), 410 by default, like antd's confirm `width` 416).
-        var contentPadding = _contentFrame?.Padding ?? default;
-        var contentBorder = _contentFrame?.BorderThickness ?? default;
-        var horizontalChrome = contentPadding.Left + contentPadding.Right + contentBorder.Left + contentBorder.Right;
-        var verticalChrome = contentPadding.Top + contentPadding.Bottom + contentBorder.Top + contentBorder.Bottom;
-        var contentWidth = _dialog.UsesWholeFrameMinimum
-            ? Math.Max(NormalizeViewportMinimum(ContentViewportMinWidth), horizontalChrome)
-            : NormalizeViewportMinimum(ContentViewportMinWidth) + horizontalChrome;
-        var contentHeight = _dialog.UsesWholeFrameMinimum
-            ? Math.Max(NormalizeViewportMinimum(ContentViewportMinHeight), verticalChrome)
-            : NormalizeViewportMinimum(ContentViewportMinHeight) + verticalChrome;
-
-        return new Size(
-            Math.Max(contentWidth, Math.Max(headerSize.Width, footerSize.Width)),
-            contentHeight + headerSize.Height + footerSize.Height);
     }
 
     private static double NormalizeViewportMinimum(double value)
@@ -532,46 +619,11 @@ internal sealed partial class DialogSurface : ContentControl, IDisposable
         InvalidateMeasure();
     }
 
-    internal bool TryInvokeStandardButton(Key key)
-    {
-        var standardButton = key switch
-        {
-            Key.Enter => DefaultStandardButton,
-            Key.Escape => ResolveEscapeStandardButton(),
-            _ => DialogStandardButton.NoButton
-        };
-        if (standardButton == DialogStandardButton.NoButton)
-        {
-            return false;
-        }
-
-        var button = _synchronizedButtons.FirstOrDefault(candidate =>
-            candidate.StandardButtonType == standardButton && candidate.IsEffectivelyEnabled);
-        if (button is null)
-        {
-            return false;
-        }
-
-        HandleButtonClicked(this, new DialogButtonClickedEventArgs(button));
-        return true;
-    }
-
-    internal void DisconnectCompositionChildren()
-    {
-        foreach (var visual in this.GetVisualDescendants().Prepend(this))
-        {
-            if (ElementComposition.GetElementVisual(visual) is CompositionContainerVisual compositionVisual)
-            {
-                compositionVisual.Children.RemoveAll();
-            }
-        }
-    }
-
-    private DialogStandardButton ResolveEscapeStandardButton()
+    private DialogStandardButton ResolveEscapeStandardButton(DialogButtonBox buttonBox)
     {
         if (_dialog.IsSet(Dialog.EscapeStandardButtonProperty))
         {
-            return EscapeStandardButton;
+            return buttonBox.EscapeStandardButton;
         }
 
         return StandardButtons.HasFlag(DialogStandardButton.Cancel)
@@ -583,26 +635,16 @@ internal sealed partial class DialogSurface : ContentControl, IDisposable
     {
         IsEffectiveFooterVisible = IsFooterVisible &&
                                    !IsLoading &&
-                                   (StandardButtons.Count > 0 || _dialog.CustomButtons.Count > 0);
-    }
-
-    public void Dispose()
-    {
-        ReleaseButtonBox();
-        ReleaseHeader();
-        ReleaseResizer();
-        ReleaseStructuralFrames();
-        SurfaceContentLayer = null;
-        _bindings.Dispose();
+                                   (StandardButtons != DialogStandardButton.NoButton || _dialog.CustomButtons.Count > 0);
     }
 
     private void ReleaseButtonBox()
     {
         _dialog.ReleaseSurfaceButtons(_synchronizedButtons);
-        _confirmLoadingBindings?.Dispose();
-        _confirmLoadingBindings = null;
-        _structuralButtonBindings?.Dispose();
-        _structuralButtonBindings = null;
+        foreach (var button in _synchronizedButtons)
+        {
+            ReleaseButton(button);
+        }
         _synchronizedButtons = Array.Empty<DialogButton>();
         if (ButtonBox is null)
         {
@@ -611,7 +653,6 @@ internal sealed partial class DialogSurface : ContentControl, IDisposable
 
         ButtonBox.Clicked -= HandleButtonClicked;
         ButtonBox.EffectiveButtonsChanged -= HandleEffectiveButtonsChanged;
-        ButtonBox.CustomButtons.Clear();
         ButtonBox.ReleaseButtons();
         ButtonBox = null;
     }
@@ -645,8 +686,21 @@ internal sealed partial class DialogSurface : ContentControl, IDisposable
         Resizer = null;
     }
 
-    private void ReleaseStructuralFrames()
+    private void HandleTemplateRemoved(object? sender, NotifyCollectionChangedEventArgs change)
     {
+        if (change.Action == NotifyCollectionChangedAction.Remove)
+        {
+            ReleaseTemplateParts();
+        }
+    }
+
+    private void ReleaseTemplateParts()
+    {
+        VisualChildren.CollectionChanged -= HandleTemplateRemoved;
+        ReleaseButtonBox();
+        ReleaseHeader();
+        ReleaseResizer();
+        SurfaceContentLayer = null;
         _footerFrame = null;
         _contentFrame = null;
     }

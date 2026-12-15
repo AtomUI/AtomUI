@@ -50,7 +50,7 @@
 
 ```text
 IsOpen / OpenAsync
-  -> Dialog reconcile
+  -> resolve placement and host
   -> create DialogSession + concrete presenter
   -> presenter.ShowAsync
   -> focus DialogSurface
@@ -71,7 +71,12 @@ Session 状态为 `Created -> Opening -> Open -> ClosePending -> Closing -> Clos
 - 一旦结果提交，后续事件或 presenter 异常不允许把 Session 恢复为 Open。
 - completion 只有在 presenter close/dispose、焦点恢复和 Session `Closed` 后才完成、取消或 fault。
 
-`Dialog` 的 reconcile 负责区分实例 `OpenAsync` 与声明式重开：实例在活跃 Session 期间拒绝并发打开；声明式 `IsOpen=true` 可等待当前 Closing 完成后重新创建 Session。
+`Dialog` 对排队的 `IsOpen` 变更编号。开始会话会使早于该会话的排队请求失效，从而保护 `Opened` 回调中发起的异步关闭。
+`OpenAsync` 在活跃会话期间拒绝并发调用。退出动效期间收到的声明式重开请求在旧会话结束后生效。
+`Closed` 回调可以立即启动下一轮，旧会话只清除自身的引用。每次调用直接等待自己的会话结果。
+
+强制关闭、打开失败和令牌取消共用关闭流程。进入 `Closing` 后只等待已有的完成任务，避免回调或退出动效期间再次提交。
+普通校验被否决时保留当前会话，已失效的校验不能再改变结果。
 
 `OpenAsync`、静态 Dialog/MessageBox 创建入口以及 `Accept`/`Reject`/`Done` 在读取视觉树或推进 Session 前统一切回 UI Dispatcher；泛型静态入口的 `TView` 也只在 UI Dispatcher 上实例化。`DialogSession` 不承担跨线程状态同步，调用方不需要通过空 Dispatcher 调度或延迟来避开 routed event 时序。
 
@@ -148,15 +153,17 @@ Window 宿主同样上报：跨根是原生 `DialogWindow`（`GetCrossRoots()` �
 | Overlay mask/header/resize handlers 与 pointer capture | `OverlayDialogPresenter` / `OverlayDialogResizer` | release、capture lost、re-template 或 `DisposeAsync` |
 | Window events and property bindings | `WindowDialogPresenter` | `DisposeAsync` |
 | Dialog-to-Window resource bridge | `WindowDialogPresenter` | 从 Window resources 移除并在 `DisposeAsync` 退订 |
-| Surface composition child links | concrete presenter | Overlay 在退出 motion 后、移除 layer 前断开；Window 在原生关闭后于 dispose 中断开 |
+| Surface 组合树子节点 | `DialogSurface.Dispose` | Overlay 退出动画后、移除图层前，Window 请求原生关闭前 |
 | inheritance/resource parent | presenter | 从 layer/window 移除后清空 |
 | MessageBox 当前按钮引用 | `DialogSurface` 发布，`Dialog` 保存 | 更换按钮组时替换，`ReleaseSurfaceButtons` 释放当前引用 |
 | MessageBox 预设属性绑定 | 消息框自身 | 随实例回收，类型切换只保留当前值 |
-| 静态 MessageBox 的正文与图标 | 本次调用创建的消息框 | 静态入口的 `finally` 撤下消息框并解除子控件的父级关系 |
+| 静态 Dialog 和 MessageBox 的正文、图标及数据上下文 | 单次调用创建的实例 | `ShowOnceAsync` 撤下实例并解除关联，MessageBox 同时清除自己的消息图标 |
 
-`DialogSurface.OnApplyTemplate` 先释放旧 Header/ButtonBox/Resizer 订阅，再接入新 parts。`DialogButtonBox` 在 template 为空或重套用时立即清空旧 panel 和视觉父级。
+`DialogSurface` 和 `DialogButtonBox` 在模板根节点从视觉子集合实际移除时释放旧部件及订阅。
+若样式在一次布局前清除并恢复同一模板，Avalonia 可以复用原树，现有按钮和焦点也随之保留。
+真正重建时，`OnApplyTemplate` 从新名称作用域取部件并重新挂接。
 
-Overlay presenter 在外层 Surface 与内容层的关闭任务全部完成后，先断开 `DialogSurface` 子树的 composition children，再释放 Surface 并连同静态 mask 一并移除 Overlay layer；空的 `DialogOverlayLayer` 随后从实际 host 删除并解绑 size 事件。Window presenter 先等待原生 Window 关闭，再在 dispose 中断开 composition children、释放 Surface、bindings、资源 bridge 和 `Window.Content`。两条路径都防止调用方保留 Content/CustomButton 等子控件时，其旧 `CompositionVisual.Parent` 链反向保留 Presenter 和 Surface；原生关闭或后续释放抛出时仍继续 teardown，最后传播首个异常。
+Overlay presenter 在外层 Surface 与内容层的关闭任务全部完成后，先断开 `DialogSurface` 子树的 composition children，再释放 Surface 并连同静态 mask 一并移除 Overlay layer；空的 `DialogOverlayLayer` 随后从实际 host 删除并解绑 size 事件。Window presenter 先释放 Surface，再关闭原生窗口，最后释放绑定、资源桥和 `Window.Content`。两种宿主在异常路径上都可以再次调用幂等的 Surface 释放入口。两条路径都防止调用方保留 Content/CustomButton 等子控件时，其旧 `CompositionVisual.Parent` 链反向保留 Presenter 和 Surface；原生关闭或后续释放抛出时仍继续 teardown，最后传播首个异常。
 
 ## 7. 交互与事件处理
 
@@ -165,7 +172,7 @@ Overlay presenter 在外层 Surface 与内容层的关闭任务全部完成后�
   （遮罩外点复用后者）在发起 `CloseRequested` 前直接返回，因此关闭按钮、Escape、Footer 按钮与遮罩外点都不再请求关闭。
   门控只存在于 presenter 的用户输入路径，不进入 `DialogSession` veto 层：外部 `IsOpen=false` 仍走正常关闭管道。
   Window 宿主不使用该开关（由原生窗口关闭流程负责）。
-- Enter/Escape 由栈顶 Overlay presenter 或当前 Window 转发给 Surface 的有效按钮序列。
+- 栈顶 Overlay 或当前 Window 将 Enter 和 Escape 转交 Surface。Surface 检查页脚、确认等待和当前模板中的有效按钮，调用按钮的 `OnClick`。
 - modal mask 只在左键、真实 mask visual subtree、且 presenter 为栈顶时请求关闭；`IsMaskClosable=false` 时该输入被吞掉且不发起任何关闭请求。该门控只存在于 Overlay presenter 的 mask 输入路径，不复制到 mask 控件或 Session veto 层。
 - modeless presenter 在 Surface 外不阻断 pointer hit-test；点击 Surface 或其逻辑关联内容弹层会把整个 presenter 激活到栈顶。激活只移动现有集合位置，不 detach/re-attach 内容。隧道阶段不强制聚焦 Surface，焦点由框架按真实输入目标分配，避免内容弹层在选择前经历额外失焦。
 - Overlay 标题栏拖动通过复用的 render-only translation 更新 Surface，并同步 Dialog offset 作为持久化状态；resize 修改 offset 或 Surface 正文尺寸。resize handle 按下后捕获 pointer，即使指针离开细小 handle，release/capture lost 仍会清理 origin 与 dragging state。Surface 正文受 Window visible frame 与有效 drawn frame thickness 共同约束，BoxShadow 不参与定位。
@@ -177,10 +184,15 @@ Overlay presenter 在外层 Surface 与内容层的关闭任务全部完成后�
 
 ### 8.1 有效按钮序列
 
-`DialogButtonBox` 使用一张私有标准按钮定义表创建标准按钮，再与 `CustomButtons` 组合成 `_effectiveButtons`。每次 Add/Remove/Replace/Move/Reset/Clear 都重建视觉分组并对称同步自定义按钮 Click 订阅。Surface 对有效序列取快照，用于键盘查找、confirm loading binding 和 MessageBox 配置。
+`DialogButtonBox` 在取得三个分组面板后按标志创建标准按钮，给每个按钮绑定对应的语言属性与动效开关。
+移除标志时释放该按钮的绑定。模板替换会清空旧序列并退订集合和按钮事件。
+按钮组直接观察 Dialog 的自定义按钮集合，按实例去重。角色和集合变化只移动或增删受影响的子节点，
+同组移动使用 `Children.Move` 保留挂载和焦点。分组使用 `LastChildFill="False"`，空面板不需要填充子节点。
 
+Surface 在有效序列变化时更新绑定和配置回调的快照。按钮的可见性和文案变化会使结构性最小尺寸失效。
+确认加载绑定跟随 Accept、Yes 和 Apply 角色，离开相应角色或移除按钮即释放。
 标准按钮文案在模板优先级绑定语言资源。MessageBox 的显式文案使用本地值，清空后恢复当前语言。
-按钮组重建、快捷键变更和按钮外观或文案变更都会应用消息框配置，再执行调用方的 `ButtonsConfigure`。
+默认确认按钮、有效序列或消息框按钮外观变化时，先应用消息框配置，再执行调用方的 `ButtonsConfigure`。
 
 MessageBox 本身不占用展示空间。首次请求表面内容时才创建 `MessageBoxContent` 并接入预设图标，
 重开复用同一正文控件。模板通过 `Kind` 选择状态色，通过 `StyleIcon` 控制图标呈现和占位。

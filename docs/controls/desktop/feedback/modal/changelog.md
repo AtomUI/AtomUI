@@ -2,6 +2,25 @@
 
 本文档记录 Modal 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-15
+
+### Dialog 迁移
+
+| 原调用 | 当前调用 |
+| --- | --- |
+| `await dialog.OpenAsync()` 后读取 `Result` | `var result = await dialog.OpenAsync()` 直接取得当前会话结果。返回类型改为 `Task<object?>` |
+| `DialogStandardButtons.Parse("Ok,Cancel")` | `DialogStandardButton.Ok \| DialogStandardButton.Cancel`。AXAML 继续使用逗号分隔 |
+| `DialogStandardButtons.ButtonFlags` | 直接使用 `DialogStandardButton` 标志值。检查单个按钮可用 `HasFlag` |
+| `DialogButton.IsDefaultConfirmButton`、`IsDefaultEscapeButton` | 使用 Dialog 的 `DefaultStandardButton`、`EscapeStandardButton` 指定快捷键目标 |
+| `DialogOptions.DefaultStandardButton` 默认为 Ok | 默认为 `NoButton`。需要 Enter 确认时显式指定 `Ok`，MessageBox 保留默认 Ok |
+| `DialogOptions.IsMotionEnabled` 为 `bool` | 改为 `bool?`。未设置时跟随当前主题 |
+| `Dialog.DependencyResolver` | 删除未参与展示流程的属性。调用方构造内容时自行解析依赖 |
+
+- `DialogButton.Role` 和 `StandardButtonType` 支持绑定。保留未移除的按钮，更新集合时不再重建整个页脚。
+- 两种宿主的标题栏关闭都提交当前结果。静态调用结束时解绑数据上下文。后台调用 `Done()` 在 UI 线程读取结果。
+- 快捷键经过目标按钮的点击流程。不可见、禁用、加载中和已移除的按钮不会被触发。
+- 自然尺寸下按实际按钮宽度安排页脚。移除旧同步打开路径遗留的全局鼠标跟踪。
+
 ## 2026-12-14
 
 ### MessageBox 迁移

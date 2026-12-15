@@ -41,13 +41,27 @@ Modal 不承担通知队列、轻量 Tooltip、Popup 菜单或业务级导航服
 | 状态与策略 | `IsLoading`, `IsConfirmLoading`, `IsFooterVisible`, `IsMotionEnabled`, `IsPinnedOpen`, `BeforeCloseAsync` | 控制加载、确认按钮 loading、Footer、motion、预览钉住和关闭前校验。 |
 | 结果 | `Result`, `Accept()`, `Reject()`, `Done(...)` | 所有关闭来源归一为结果与 `DialogCloseReason`。 |
 
-静态入口只有异步形式：
+实例和静态入口均返回 `Task<object?>`。等待任务可取得本次关闭提交的结果，即使 `Closed` 回调已修改
+`Result` 或重新打开同一实例，也不会影响上一轮的返回值。调用方可以直接等待 `dialog.OpenAsync()`。
 
 - `ShowDialogAsync(...)` 创建 modeless Dialog。
 - `ShowDialogModalAsync(...)` 创建 modal Dialog。
-- 两者都在完整 teardown 后返回 `Task<object?>`。
+- 静态调用结束后释放本次创建的 Dialog 与正文、图标和数据上下文之间的关联。传入已取消的令牌时跳过泛型视图构造。
+- 省略 `DialogOptions.IsMotionEnabled` 时跟随当前主题。显式传入 `true` 或 `false` 可覆盖主题。
 
 同一个实例存在任何尚未进入 `Closed` 的 Session 时，再次调用 `OpenAsync` 会抛出 `InvalidOperationException`。声明式 `IsOpen=true` 可以在旧 Session 完整关闭后创建新 Session。
+
+`StandardButtons` 接受 `DialogStandardButton` 标志组合。AXAML 可写 `StandardButtons="Ok, Cancel"`。
+普通 Dialog 默认不指定 Enter 操作。Escape 未设置时使用已有的 Cancel 按钮，显式设为 `NoButton` 禁用。
+`DialogButton.Role` 变化会更新按钮分组与点击行为。配置回调可能再次收到同一按钮，设置属性时应避免重复订阅事件。
+
+```csharp
+var result = await Dialog.ShowDialogModalAsync(content, options: new DialogOptions
+{
+    StandardButtons = DialogStandardButton.Ok | DialogStandardButton.Cancel,
+    DefaultStandardButton = DialogStandardButton.Ok
+});
+```
 
 ### 3.2 关闭事件
 
@@ -69,7 +83,8 @@ Dialog 公开 `Opened`、`Closing`、`Accepted`、`Rejected`、`Finished`、`Clo
 
 `ButtonClicked.Handled=true`、`Closing.Cancel=true` 或 `BeforeCloseAsync` 返回 `false` 会取消本次普通关闭。owner close、placement target detach、外部取消和 presenter 打开失败属于强制 teardown：Session 仍触发一次 `Closing`，但忽略 `Cancel`、跳过 `BeforeCloseAsync`，也不受 confirm loading 阻止，随后执行完整释放。
 
-事件处理器或 presenter 在结果提交后抛出的首个异常，只会在 teardown 完成后传播。
+标题栏关闭与遮罩关闭使用当前 `Result`。强制关闭使用空结果。结果提交后到达的取消请求不会再次触发关闭事件，
+也不会将任务改为取消状态。事件处理器或宿主在结果提交后抛出的首个异常在资源释放后传播。
 
 ### 3.3 MessageBox 契约
 
@@ -127,7 +142,7 @@ Dialog 公开 `Opened`、`Closing`、`Accepted`、`Rejected`、`Finished`、`Clo
 - 所有平台的 `AtomUI.Window` 都把 Overlay presenter 放在 owning `TopLevel` 的 Avalonia `OverlayLayer`。modal 活跃时通过 Window 引用计数租约隐藏 managed/drawn chrome overlay，使 mask 覆盖完整 Avalonia 可绘制窗口轮廓并阻断 caption input；位于客户端 visual tree 外的原生系统 chrome 仍由平台管理。
 - Dialog 内容区内的 popup 类控件(ComboBox、Select、DatePicker、Tooltip、Flyout、ContextMenu 等)由同一 Window 的 `PopupOverlayLayer` 或原生 Popup host 承载，位于 Dialog `OverlayLayer` 之上并保持可命中；二者之间的 `LightDismissOverlayLayer` 保证外点关闭与输入穿透语义和普通页面一致。层级与所有权契约见 [Modal 内容弹层叠放设计](popup-layering-design.md)。
 - Overlay mask bounds、Window visible frame 与 Dialog 正文 owner bounds 独立：mask 使用完整 layer bounds；所有平台的 Surface 正文定位、拖动、resize 和 maximize 使用 visible frame 按当前有效 drawn frame thickness 内缩后的范围，允许进入 managed/drawn title bar，但不能覆盖窗口 frame。Dialog BoxShadow 只参与绘制并允许在窗口边缘由统一 visual-layer clip 裁剪。
-- Enter/Escape 根据当前有效按钮序列查找 default/escape 按钮，运行时修改标准按钮或自定义按钮会立即生效。
+- Enter 和 Escape 使用当前按钮序列，触发目标按钮自己的点击和命令流程。页脚隐藏、正文加载、确认等待期间不触发快捷键。隐藏、禁用、加载中或已从模板移除的按钮不能成为目标。
 - `IsConfirmLoading=true` 只阻止用户发起的普通关闭，不阻止 owner close、detach、取消和失败 teardown。
 - 打开后焦点进入 DialogSurface；嵌套 Dialog 关闭时恢复下层 Surface，最后一层关闭时恢复原触发控件。
 - Overlay 等待表面与遮罩的真实 Motion 任务，再断开 composition children、释放 Surface 并移除 layer。

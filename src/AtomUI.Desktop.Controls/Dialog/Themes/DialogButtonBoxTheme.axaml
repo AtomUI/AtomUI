@@ -12,13 +12,13 @@
                         <DockPanel Name="PART_LeftGroup"
                                    Grid.Row="0"
                                    Grid.Column="0"
-                                   LastChildFill="True"/>
+                                   LastChildFill="False"/>
                         <DockPanel Name="PART_CenterGroup"
-                                   LastChildFill="True"
+                                   LastChildFill="False"
                                    Grid.Row="0"
                                    Grid.Column="1" />
                         <DockPanel Name="PART_RightGroup"
-                                   LastChildFill="True"
+                                   LastChildFill="False"
                                    Grid.Row="0"
                                    Grid.Column="2" />
                     </Grid>

@@ -192,9 +192,9 @@ public partial class MessageBox : Dialog
         // needs button and anchor defaults even when no owner ControlTheme is applied.
         // Each self-binding has the lifetime of the box and keeps only the current preset.
         Bind(StandardButtonsProperty, this.GetObservable(KindProperty,
-            static kind => (DialogStandardButtons)(kind == MessageBoxKind.Confirm
+            static kind => kind == MessageBoxKind.Confirm
                 ? DialogStandardButton.Ok | DialogStandardButton.Cancel
-                : DialogStandardButton.Ok)), BindingPriority.Template);
+                : DialogStandardButton.Ok), BindingPriority.Template);
         Bind(EscapeStandardButtonProperty, this.GetObservable(KindProperty,
             static kind => kind == MessageBoxKind.Confirm
                 ? DialogStandardButton.Cancel
@@ -472,19 +472,12 @@ public partial class MessageBox : Dialog
         var overlayLayer = OverlayLayerResolver.ResolveOverlayLayer(options?.PlacementTarget, topLevel, nameof(MessageBox));
         var messageBox = CreateMessageBox(createContent(), options, overlayLayer);
         messageBox.IsModal = isModal;
-        messageBox.DataContext = dataContext;
         try
         {
-            overlayLayer.Children.Add(messageBox);
-            await messageBox.OpenAsync(cancellationToken);
-            return messageBox.Result;
+            return await messageBox.ShowOnceAsync(overlayLayer, dataContext, cancellationToken);
         }
         finally
         {
-            overlayLayer.Children.Remove(messageBox);
-            // Static calls own a single session. Release caller-owned controls from the detached
-            // content and icon presenters so they can be reused after completion or cancellation.
-            messageBox.Content = null;
             messageBox.Icon = null;
         }
     }

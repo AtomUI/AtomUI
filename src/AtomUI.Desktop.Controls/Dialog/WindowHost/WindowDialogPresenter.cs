@@ -65,16 +65,17 @@ internal sealed class WindowDialogPresenter : IDialogPresenter
         HostWindow.Opened += HandleWindowOpened;
         HostWindow.Closed += HandleWindowClosed;
         HostWindow.KeyDown += HandleWindowKeyDown;
-        HostWindow.PositionChanged += HandleHostWindowPositionChanged;
+        HostWindow.PositionChanged += HandleHostGeometryChanged;
         HostWindow.Resized += HandleHostWindowResized;
-        HostWindow.ScalingChanged += HandleHostWindowScalingChanged;
-        HostWindow.NativeUserResizeCompleted += HandleHostWindowNativeUserResizeCompleted;
+        HostWindow.ScalingChanged += HandleHostGeometryChanged;
+        HostWindow.NativeUserResizeCompleted += HandleHostGeometryChanged;
         _surface.CloseRequested += HandleSurfaceCloseRequested;
-        _surface.StructuralMinimumChanged += HandleStructuralMinimumChanged;
+        _surface.StructuralMinimumChanged += HandleHostGeometryChanged;
     }
 
     private void BindDialogProperties()
     {
+        // Window chrome is created outside the owner template. The presenter owns the cross-root bindings.
         _bindings.Add(HostWindow.Bind(Window.TitleProperty, _dialog.GetObservable(Dialog.TitleProperty)));
         _bindings.Add(HostWindow.Bind(Window.LogoProperty, _dialog.GetObservable(Dialog.TitleIconProperty)));
         _bindings.Add(HostWindow.Bind(Window.CanResizeProperty, _dialog.GetObservable(Dialog.IsResizableProperty)));
@@ -95,44 +96,49 @@ internal sealed class WindowDialogPresenter : IDialogPresenter
             _dialog.GetObservable(Dialog.IsDragMovableProperty)));
         _bindings.Add(HostWindow.Bind(Window.TopmostProperty,
             _dialog.GetObservable(Dialog.IsTopmostProperty)));
-        _bindings.Add(_dialog.GetObservable(Dialog.HostWidthProperty).Subscribe(HandleHostWidthChanged));
-        _bindings.Add(_dialog.GetObservable(Dialog.HostHeightProperty).Subscribe(HandleHostHeightChanged));
-        _bindings.Add(_dialog.GetObservable(Dialog.HostMinWidthProperty)
-                             .Subscribe(_ => RefreshSizingPreservingActualSize()));
-        _bindings.Add(_dialog.GetObservable(Dialog.HostMinHeightProperty)
-                             .Subscribe(_ => RefreshSizingPreservingActualSize()));
-        _bindings.Add(_dialog.GetObservable(Dialog.HostMaxWidthProperty)
-                             .Subscribe(_ => RefreshSizingPreservingActualSize()));
-        _bindings.Add(_dialog.GetObservable(Dialog.HostMaxHeightProperty)
-                             .Subscribe(_ => RefreshSizingPreservingActualSize()));
-        _bindings.Add(_dialog.GetObservable(Dialog.TitleProperty)
-                             .Subscribe(_ => RefreshSizingPreservingActualSize()));
-        _bindings.Add(_dialog.GetObservable(Dialog.TitleIconProperty)
-                             .Subscribe(_ => RefreshSizingPreservingActualSize()));
-        _bindings.Add(_dialog.GetObservable(Dialog.IsClosableProperty)
-                             .Subscribe(_ => RefreshSizingPreservingActualSize()));
-        _bindings.Add(_dialog.GetObservable(Dialog.EffectiveMinimizableProperty)
-                             .Subscribe(_ => RefreshSizingPreservingActualSize()));
-        _bindings.Add(_dialog.GetObservable(Dialog.IsMaximizableProperty)
-                             .Subscribe(_ => RefreshSizingPreservingActualSize()));
-        _bindings.Add(HostWindow.GetObservable(TemplatedControl.PaddingProperty)
-                                .Subscribe(_ => HandleWindowChromeChanged()));
-        _bindings.Add(HostWindow.GetObservable(Window.FrameShadowThicknessProperty)
-                                .Subscribe(_ => HandleWindowChromeChanged()));
-        _bindings.Add(HostWindow.GetObservable(Avalonia.Controls.Window.WindowDecorationMarginProperty)
-                                .Subscribe(_ => HandleWindowChromeChanged()));
-        _bindings.Add(HostWindow.GetObservable(Window.VisibleFrameBorderThicknessProperty)
-                                .Subscribe(_ => HandleWindowChromeChanged()));
-        _bindings.Add(HostWindow.GetObservable(Window.IsCsdEnabledProperty)
-                                .Subscribe(_ => HandleWindowChromeChanged()));
-        _bindings.Add(HostWindow.GetObservable(Window.TitleBarHeightProperty)
-                                .Subscribe(_ => HandleWindowChromeChanged()));
-        _bindings.Add(HostWindow.GetObservable(Window.IsTitleBarVisibleProperty)
-                                .Subscribe(_ => HandleWindowChromeChanged()));
-        _bindings.Add(HostWindow.GetObservable(Avalonia.Controls.Window.WindowStateProperty)
-                                .Subscribe(HandleWindowStateChanged));
-        _bindings.Add(HostWindow.GetObservable(TopLevel.ClientSizeProperty)
-                                .Subscribe(HandleHostWindowClientSizeChanged));
+        _dialog.PropertyChanged += HandleDialogPropertyChanged;
+        HostWindow.PropertyChanged += HandleWindowPropertyChanged;
+    }
+
+    private void HandleDialogPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == Dialog.HostWidthProperty)
+        {
+            HandleHostWidthChanged(_dialog.HostWidth);
+        }
+        else if (e.Property == Dialog.HostHeightProperty)
+        {
+            HandleHostHeightChanged(_dialog.HostHeight);
+        }
+        else if (e.Property == Dialog.HostMinWidthProperty || e.Property == Dialog.HostMaxWidthProperty ||
+                 e.Property == Dialog.HostMinHeightProperty || e.Property == Dialog.HostMaxHeightProperty ||
+                 e.Property == Dialog.TitleProperty || e.Property == Dialog.TitleIconProperty ||
+                 e.Property == Dialog.IsClosableProperty || e.Property == Dialog.EffectiveMinimizableProperty ||
+                 e.Property == Dialog.IsMaximizableProperty)
+        {
+            RefreshSizingPreservingActualSize();
+        }
+    }
+
+    private void HandleWindowPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (!_openedSource.Task.IsCompleted)
+        {
+            return;
+        }
+
+        if (e.Property == TopLevel.ClientSizeProperty)
+        {
+            HandleHostWindowClientSizeChanged(HostWindow.ClientSize);
+        }
+        else if (e.Property == TemplatedControl.PaddingProperty || e.Property == Window.FrameShadowThicknessProperty ||
+                 e.Property == Avalonia.Controls.Window.WindowDecorationMarginProperty ||
+                 e.Property == Window.VisibleFrameBorderThicknessProperty || e.Property == Window.IsCsdEnabledProperty ||
+                 e.Property == Window.TitleBarHeightProperty || e.Property == Window.IsTitleBarVisibleProperty ||
+                 (e.Property == Avalonia.Controls.Window.WindowStateProperty && HostWindow.WindowState == WindowState.Normal))
+        {
+            RefreshSizingPreservingActualSize();
+        }
     }
 
     public ValueTask ShowAsync(CancellationToken cancellationToken)
@@ -488,15 +494,6 @@ internal sealed class WindowDialogPresenter : IDialogPresenter
         {
             try
             {
-                _surface.DisconnectCompositionChildren();
-            }
-            catch (Exception ex)
-            {
-                firstException ??= ex;
-            }
-
-            try
-            {
                 _surface.Dispose();
             }
             catch (Exception ex)
@@ -570,28 +567,21 @@ internal sealed class WindowDialogPresenter : IDialogPresenter
 
         await InvokeOnUIThreadAsync(() =>
         {
+            _dialog.PropertyChanged -= HandleDialogPropertyChanged;
+            HostWindow.PropertyChanged -= HandleWindowPropertyChanged;
             HostWindow.CloseRequested -= HandleWindowCloseRequested;
             HostWindow.Opened -= HandleWindowOpened;
             HostWindow.Closed -= HandleWindowClosed;
             HostWindow.KeyDown -= HandleWindowKeyDown;
-            HostWindow.PositionChanged -= HandleHostWindowPositionChanged;
+            HostWindow.PositionChanged -= HandleHostGeometryChanged;
             HostWindow.Resized -= HandleHostWindowResized;
-            HostWindow.ScalingChanged -= HandleHostWindowScalingChanged;
-            HostWindow.NativeUserResizeCompleted -= HandleHostWindowNativeUserResizeCompleted;
+            HostWindow.ScalingChanged -= HandleHostGeometryChanged;
+            HostWindow.NativeUserResizeCompleted -= HandleHostGeometryChanged;
             _surface.CloseRequested -= HandleSurfaceCloseRequested;
-            _surface.StructuralMinimumChanged -= HandleStructuralMinimumChanged;
+            _surface.StructuralMinimumChanged -= HandleHostGeometryChanged;
             try
             {
                 _bindings.Dispose();
-            }
-            catch (Exception ex)
-            {
-                firstException ??= ex;
-            }
-
-            try
-            {
-                _surface.DisconnectCompositionChildren();
             }
             catch (Exception ex)
             {
@@ -637,7 +627,7 @@ internal sealed class WindowDialogPresenter : IDialogPresenter
     private void HandleWindowCloseRequested(object? sender, EventArgs e)
     {
         CloseRequested?.Invoke(this,
-            new DialogPresenterCloseRequestedEventArgs(DialogCloseReason.HostCloseRequest));
+            new DialogPresenterCloseRequestedEventArgs(DialogCloseReason.HostCloseRequest, _dialog.Result));
     }
 
     private void HandleWindowOpened(object? sender, EventArgs e)
@@ -689,25 +679,6 @@ internal sealed class WindowDialogPresenter : IDialogPresenter
         }
     }
 
-    private void HandleWindowChromeChanged()
-    {
-        if (!_openedSource.Task.IsCompleted)
-        {
-            return;
-        }
-
-        RefreshSizingPreservingActualSize();
-    }
-
-    private void HandleWindowStateChanged(WindowState state)
-    {
-        if (_openedSource.Task.IsCompleted &&
-            state == WindowState.Normal)
-        {
-            RefreshSizingPreservingActualSize();
-        }
-    }
-
     private void HandleHostWindowResized(object? sender, WindowResizedEventArgs e)
     {
         if (_normalSurfaceSize is null ||
@@ -744,44 +715,12 @@ internal sealed class WindowDialogPresenter : IDialogPresenter
             ResolveSurfaceSize(clientSize, _windowChromeSize));
     }
 
-    private void HandleHostWindowNativeUserResizeCompleted(object? sender, EventArgs e)
+    private void HandleHostGeometryChanged(object? sender, EventArgs e)
     {
-        if (!_openedSource.Task.IsCompleted)
+        if (_openedSource.Task.IsCompleted)
         {
-            return;
+            RefreshSizingPreservingActualSize();
         }
-
-        RefreshSizingPreservingActualSize();
-    }
-
-    private void HandleHostWindowScalingChanged(object? sender, EventArgs e)
-    {
-        if (!_openedSource.Task.IsCompleted)
-        {
-            return;
-        }
-
-        RefreshSizingPreservingActualSize();
-    }
-
-    private void HandleHostWindowPositionChanged(object? sender, PixelPointEventArgs e)
-    {
-        if (!_openedSource.Task.IsCompleted)
-        {
-            return;
-        }
-
-        RefreshSizingPreservingActualSize();
-    }
-
-    private void HandleStructuralMinimumChanged(object? sender, EventArgs e)
-    {
-        if (!_openedSource.Task.IsCompleted)
-        {
-            return;
-        }
-
-        RefreshSizingPreservingActualSize();
     }
 
     private void HandleSurfaceCloseRequested(object? sender, DialogSurfaceCloseRequestedEventArgs e)

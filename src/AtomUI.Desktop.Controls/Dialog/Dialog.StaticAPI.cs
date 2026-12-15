@@ -34,20 +34,15 @@ public partial class Dialog
     /// The result that the dialog was closed with: a <see cref="DialogCode" /> when it was accepted or rejected,
     /// the value that application code supplied otherwise, or <see langword="null" /> for a forced close.
     /// </returns>
-    public static async Task<object?> ShowDialogAsync<TView, TViewModel>(
+    public static Task<object?> ShowDialogAsync<TView, TViewModel>(
         TViewModel? dataContext,
         DialogOptions? options = null,
         TopLevel? topLevel = null,
         CancellationToken cancellationToken = default)
         where TView : Control, new()
     {
-        if (!Dispatcher.UIThread.CheckAccess())
-        {
-            return await Dispatcher.UIThread.InvokeAsync(() =>
-                ShowDialogAsync<TView, TViewModel>(dataContext, options, topLevel, cancellationToken));
-        }
-
-        return await ShowDialogAsync(new TView(), dataContext, options, topLevel, cancellationToken);
+        return ShowDialogCoreAsync(static () => new TView(), dataContext, options, topLevel,
+            isModal: false, cancellationToken);
     }
 
     /// <summary>
@@ -79,20 +74,15 @@ public partial class Dialog
     /// The result that the dialog was closed with: a <see cref="DialogCode" /> when it was accepted or rejected,
     /// the value that application code supplied otherwise, or <see langword="null" /> for a forced close.
     /// </returns>
-    public static async Task<object?> ShowDialogModalAsync<TView, TViewModel>(
+    public static Task<object?> ShowDialogModalAsync<TView, TViewModel>(
         TViewModel? dataContext,
         DialogOptions? options = null,
         TopLevel? topLevel = null,
         CancellationToken cancellationToken = default)
         where TView : Control, new()
     {
-        if (!Dispatcher.UIThread.CheckAccess())
-        {
-            return await Dispatcher.UIThread.InvokeAsync(() =>
-                ShowDialogModalAsync<TView, TViewModel>(dataContext, options, topLevel, cancellationToken));
-        }
-
-        return await ShowDialogModalAsync(new TView(), dataContext, options, topLevel, cancellationToken);
+        return ShowDialogCoreAsync(static () => new TView(), dataContext, options, topLevel,
+            isModal: true, cancellationToken);
     }
 
     /// <summary>
@@ -129,7 +119,7 @@ public partial class Dialog
         CancellationToken cancellationToken = default)
     {
         return ShowDialogCoreAsync(
-            content,
+            () => content,
             dataContext,
             options,
             topLevel,
@@ -171,7 +161,7 @@ public partial class Dialog
         CancellationToken cancellationToken = default)
     {
         return ShowDialogCoreAsync(
-            content,
+            () => content,
             dataContext,
             options,
             topLevel,
@@ -180,17 +170,18 @@ public partial class Dialog
     }
 
     private static async Task<object?> ShowDialogCoreAsync(
-        Control content,
+        Func<Control> createContent,
         object? dataContext,
         DialogOptions? options,
         TopLevel? topLevel,
         bool isModal,
         CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         if (!Dispatcher.UIThread.CheckAccess())
         {
             return await Dispatcher.UIThread.InvokeAsync(() => ShowDialogCoreAsync(
-                content,
+                createContent,
                 dataContext,
                 options,
                 topLevel,
@@ -198,64 +189,81 @@ public partial class Dialog
                 cancellationToken));
         }
 
-        var overlayLayer = ResolveOverlayLayer(options, topLevel);
-        var dialog       = CreateDialog(content, dataContext, options, overlayLayer);
+        var layer = OverlayLayerResolver.ResolveOverlayLayer(options?.PlacementTarget, topLevel, nameof(Dialog));
+        var dialog = CreateDialog(createContent(), options, layer);
         dialog.IsModal = isModal;
-        overlayLayer.Children.Add(dialog);
+        return await dialog.ShowOnceAsync(layer, dataContext, cancellationToken);
+    }
+
+    // A static call owns the declaration for one session. A data context may keep a reference
+    // to its owner until detached, and a caller can reuse the same view for its next dialog.
+    private protected async Task<object?> ShowOnceAsync(Panel layer, object? dataContext, CancellationToken cancellationToken)
+    {
         try
         {
-            await dialog.OpenAsync(cancellationToken);
-            return dialog.Result;
+            DataContext = dataContext;
+            layer.Children.Add(this);
+            return await OpenAsync(cancellationToken);
         }
         finally
         {
-            overlayLayer.Children.Remove(dialog);
+            layer.Children.Remove(this);
+            Content = null;
+            TitleIcon = null;
+            DataContext = null;
         }
     }
 
     private static Dialog CreateDialog(
         Control content,
-        object? dataContext,
         DialogOptions? options,
         Control placementTarget)
     {
-        return new Dialog
+        var dialog = new Dialog
         {
-            Title                     = options?.Title,
-            TitleIcon                 = options?.TitleIcon,
-            IsResizable               = options?.IsResizable ?? false,
-            IsClosable                = options?.IsClosable ?? true,
-            IsMaskClosable            = options?.IsMaskClosable ?? true,
-            IsMaximizable             = options?.IsMaximizable ?? false,
-            IsMinimizable             = options?.IsMinimizable ?? true,
-            IsDragMovable             = options?.IsDragMovable ?? true,
-            IsFooterVisible           = options?.IsFooterVisible ?? true,
-            IsMotionEnabled           = options?.IsMotionEnabled ?? true,
-            PlacementTarget           = options?.PlacementTarget ?? placementTarget,
-            MotionAnchorMode          = options?.PlacementTarget is null
+            Content          = content,
+            PlacementTarget  = options?.PlacementTarget ?? placementTarget,
+            MotionAnchorMode = options?.PlacementTarget is null
                 ? DialogMotionAnchorMode.FallbackPlacementTarget
-                : DialogMotionAnchorMode.ExplicitPlacementTarget,
-            HorizontalOffset          = options?.HorizontalOffset,
-            VerticalOffset            = options?.VerticalOffset,
-            DialogHostType            = options?.DialogHostType ?? DialogHostType.Overlay,
-            StandardButtons           = options?.StandardButtons ?? DialogStandardButton.NoButton,
-            DefaultStandardButton     = options?.DefaultStandardButton ?? DialogStandardButton.Ok,
-            HorizontalStartupLocation = options?.HorizontalStartupLocation ?? DialogHorizontalAnchor.Center,
-            VerticalStartupLocation   = options?.VerticalStartupLocation ?? DialogVerticalAnchor.Center,
-            Content                   = content,
-            DataContext               = dataContext,
-            HostWidth                 = options?.HostWidth ?? double.NaN,
-            HostHeight                = options?.HostHeight ?? double.NaN,
-            HostMinWidth              = options?.HostMinWidth ?? 0d,
-            HostMinHeight             = options?.HostMinHeight ?? 0d,
-            HostMaxWidth              = options?.HostMaxWidth ?? double.PositiveInfinity,
-            HostMaxHeight             = options?.HostMaxHeight ?? double.PositiveInfinity,
-            BeforeCloseAsync          = options?.BeforeCloseAsync
+                : DialogMotionAnchorMode.ExplicitPlacementTarget
         };
-    }
+        if (options is null)
+        {
+            return dialog;
+        }
 
-    private static Panel ResolveOverlayLayer(DialogOptions? options, TopLevel? topLevel)
-    {
-        return OverlayLayerResolver.ResolveOverlayLayer(options?.PlacementTarget, topLevel, nameof(Dialog));
+        dialog.Title = options.Title;
+        dialog.TitleIcon = options.TitleIcon;
+        dialog.IsResizable = options.IsResizable;
+        dialog.IsClosable = options.IsClosable;
+        dialog.IsMaskClosable = options.IsMaskClosable;
+        dialog.IsMaximizable = options.IsMaximizable;
+        dialog.IsMinimizable = options.IsMinimizable;
+        dialog.IsDragMovable = options.IsDragMovable;
+        dialog.IsFooterVisible = options.IsFooterVisible;
+        dialog.HorizontalOffset = options.HorizontalOffset;
+        dialog.VerticalOffset = options.VerticalOffset;
+        dialog.DialogHostType = options.DialogHostType;
+        dialog.StandardButtons = options.StandardButtons;
+        dialog.DefaultStandardButton = options.DefaultStandardButton;
+        dialog.HorizontalStartupLocation = options.HorizontalStartupLocation;
+        dialog.VerticalStartupLocation = options.VerticalStartupLocation;
+        dialog.HostWidth = options.HostWidth;
+        dialog.HostHeight = options.HostHeight;
+        dialog.HostMinWidth = options.HostMinWidth;
+        dialog.HostMinHeight = options.HostMinHeight;
+        dialog.HostMaxWidth = options.HostMaxWidth;
+        dialog.HostMaxHeight = options.HostMaxHeight;
+        dialog.BeforeCloseAsync = options.BeforeCloseAsync;
+        if (options.IsMotionEnabled is { } motion)
+        {
+            dialog.IsMotionEnabled = motion;
+        }
+        if (options.EscapeStandardButton is { } escape)
+        {
+            dialog.EscapeStandardButton = escape;
+        }
+
+        return dialog;
     }
 }

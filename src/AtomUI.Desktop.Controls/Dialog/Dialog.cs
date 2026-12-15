@@ -149,9 +149,15 @@ public partial class Dialog : TemplatedControl,
         AvaloniaProperty.Register<Dialog, object?>(nameof(Result));
 
     /// <summary>
+    /// Identifies the <see cref="DialogHostType" /> property.
+    /// </summary>
+    public static readonly StyledProperty<DialogHostType> DialogHostTypeProperty =
+        AvaloniaProperty.Register<Dialog, DialogHostType>(nameof(DialogHostType), DialogHostType.Overlay);
+
+    /// <summary>
     /// Identifies the <see cref="StandardButtons" /> property.
     /// </summary>
-    public static readonly StyledProperty<DialogStandardButtons> StandardButtonsProperty =
+    public static readonly StyledProperty<DialogStandardButton> StandardButtonsProperty =
         DialogButtonBox.StandardButtonsProperty.AddOwner<Dialog>();
 
     /// <summary>
@@ -189,12 +195,6 @@ public partial class Dialog : TemplatedControl,
     /// </summary>
     public static readonly StyledProperty<AbstractMotion?> CloseMotionProperty =
         AvaloniaProperty.Register<Dialog, AbstractMotion?>(nameof(CloseMotion));
-
-    /// <summary>
-    /// Identifies the <see cref="DialogHostType" /> property.
-    /// </summary>
-    public static readonly StyledProperty<DialogHostType> DialogHostTypeProperty =
-        AvaloniaProperty.Register<Dialog, DialogHostType>(nameof(DialogHostType), DialogHostType.Overlay);
 
     /// <summary>
     /// Identifies the <see cref="IsPinnedOpen" /> property.
@@ -292,16 +292,10 @@ public partial class Dialog : TemplatedControl,
     }
 
     /// <summary>
-    /// Gets or sets an optional <see cref="IAvaloniaDependencyResolver" /> for this dialog. The dialog and its
-    /// presenters do not read this value. The default is <see langword="null" />.
-    /// </summary>
-    public IAvaloniaDependencyResolver? DependencyResolver { get; set; }
-
-    /// <summary>
     /// Gets or sets whether the dialog is open. <see langword="true" /> opens the dialog, and
     /// <see langword="false" /> requests a close with the reason <see cref="DialogCloseReason.Programmatic" /> that
     /// raises <see cref="Closing" /> and can be stopped there or by <see cref="BeforeCloseAsync" />. A session can
-    /// start only while the placement target or the dialog control is attached. The dialog sets the value itself,
+    /// start once the placement target resolves to a top level. The dialog sets the value itself,
     /// to <see langword="false" /> once a close is committed and back to <see langword="true" /> when a close is
     /// stopped. A binding receives these writes because the default binding mode is two-way.
     /// </summary>
@@ -488,7 +482,7 @@ public partial class Dialog : TemplatedControl,
     /// Gets or sets the standard buttons that the footer creates, as a flag combination. The default,
     /// <see cref="DialogStandardButton.NoButton" />, shows none of them.
     /// </summary>
-    public DialogStandardButtons StandardButtons
+    public DialogStandardButton StandardButtons
     {
         get => GetValue(StandardButtonsProperty);
         set => SetValue(StandardButtonsProperty, value);
@@ -658,8 +652,8 @@ public partial class Dialog : TemplatedControl,
 
     /// <summary>
     /// Gets or sets a callback that receives the buttons of the footer so that their properties can be set in code.
-    /// It is called with the buttons whenever the host of the dialog creates them, and at once with the current
-    /// buttons when this property is set while they exist.
+    /// The callback runs on the current nonempty sequence when it changes, when the default action changes,
+    /// and when this property is assigned. A retained button can appear in more than one callback.
     /// </summary>
     public Action<IReadOnlyList<DialogButton>>? ButtonsConfigure
     {
@@ -725,46 +719,11 @@ public partial class Dialog : TemplatedControl,
     /// </summary>
     public event EventHandler<DialogButtonClickedEventArgs>? ButtonClicked;
 
-    #endregion
-
-    #region ISemanticPartCrossRootProvider 实现
-
     /// <summary>
     /// Raised when a root returned by <see cref="GetCrossRoots" /> appears or disappears. The Window host raises it
     /// once its window is shown and again when the surface of the dialog is ready.
     /// </summary>
     public event EventHandler? CrossRootsChanged;
-
-    /// <summary>
-    /// Returns the visual root that hosts the dialog outside the visual tree of this control: the overlay presenter
-    /// while it is in a visual tree, or the host window of the Window host while that window is visible.
-    /// </summary>
-    /// <returns>
-    /// A list with one root, or an empty list when the dialog has no visible host.
-    /// </returns>
-    public IReadOnlyList<Visual> GetCrossRoots()
-    {
-        var presenter = _session?.Presenter;
-        if (presenter is Visual overlayRoot && overlayRoot.GetVisualParent() is not null)
-        {
-            return [overlayRoot];
-        }
-
-        // Window host: the cross root is the host window, a TopLevel of its own. The semantic preview resolves and
-        // highlights the parts in that window, and its adorner goes to the AdornerLayer of that window. The window is
-        // reported for that resolution only: styles of the owner scope still do not cascade across TopLevels.
-        if (presenter is WindowDialogPresenter { HostWindow.IsVisible: true } windowPresenter)
-        {
-            return [windowPresenter.HostWindow];
-        }
-
-        return Array.Empty<Visual>();
-    }
-
-    internal void NotifyCrossRootsChanged()
-    {
-        CrossRootsChanged?.Invoke(this, EventArgs.Empty);
-    }
 
     #endregion
 
@@ -829,21 +788,17 @@ public partial class Dialog : TemplatedControl,
 
     #region 内部协作 API
 
+    internal void NotifyCrossRootsChanged()
+    {
+        CrossRootsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     /// <summary>
     /// How the terminal's <c>MinWidth</c>/<c>MinHeight</c> Tokens size the surface content frame: the Dialog Tokens are
     /// the content viewport baseline (frame = Token + padding + border); a terminal returning true sizes the whole frame
     /// (frame = max(Token, padding + border)), like antd's confirm <c>width</c>.
     /// </summary>
     internal virtual bool UsesWholeFrameMinimum => false;
-
-    #endregion
-
-    #region 运行时字段
-
-    private Action<IReadOnlyList<DialogButton>>? _buttonsConfigure;
-    private IReadOnlyList<DialogButton>? _surfaceButtons;
-
-    #endregion
 
     internal virtual object? GetSurfaceContent()
     {
@@ -867,5 +822,40 @@ public partial class Dialog : TemplatedControl,
         {
             _surfaceButtons = null;
         }
+    }
+
+    #endregion
+
+    #region 运行时字段
+
+    private Action<IReadOnlyList<DialogButton>>? _buttonsConfigure;
+    private IReadOnlyList<DialogButton>? _surfaceButtons;
+
+    #endregion
+
+    /// <summary>
+    /// Returns the visual root that hosts the dialog outside the visual tree of this control: the overlay presenter
+    /// while it is in a visual tree, or the host window of the Window host while that window is visible.
+    /// </summary>
+    /// <returns>
+    /// A list with one root, or an empty list when the dialog has no visible host.
+    /// </returns>
+    public IReadOnlyList<Visual> GetCrossRoots()
+    {
+        var presenter = _session?.Presenter;
+        if (presenter is Visual overlayRoot && overlayRoot.GetVisualParent() is not null)
+        {
+            return [overlayRoot];
+        }
+
+        // Window host: the cross root is the host window, a TopLevel of its own. The semantic preview resolves and
+        // highlights the parts in that window, and its adorner goes to the AdornerLayer of that window. The window is
+        // reported for that resolution only.
+        if (presenter is WindowDialogPresenter { HostWindow.IsVisible: true } windowPresenter)
+        {
+            return [windowPresenter.HostWindow];
+        }
+
+        return Array.Empty<Visual>();
     }
 }

@@ -82,6 +82,9 @@ Modal 尺寸模型负责把 public `HostWidth`、`HostHeight`、`HostMin*`、`Ho
 
 结构性测量按 `DialogSurface` 的 DockPanel 组合语义执行：宽度取 Header、Content viewport 和 Footer 所需宽度的最大值，高度取三个可见区域所需高度之和；各区域自身的 padding 与 margin 计入对应 extent。`IsEffectiveFooterVisible=false` 时 Footer 不参与结构下限；Window presenter 隐藏 Surface Header，因此 Window 的结构性 Surface 下限不重复计算标题栏。
 
+`DialogButtonBox` 向内部网格提供无限宽度进行自然测量，保留传入的高度约束。这样左右星号列会先取得各组按钮的实际宽度，
+再分配剩余空间。若首次测量直接平分可用宽度，空组也会占用一半空间，另一侧的长按钮文案会被截断。
+
 自定义内容的完整 `DesiredSize` 不参与结构性最小尺寸，否则自然尺寸会被错误地永久转换成 minimum。内容只获得 Token 定义的最小 viewport；超出 viewport 的内容由用户模板自行滚动、换行或裁剪。
 
 当自定义主题缺少可选内部节点时，结构性测量退化到 `DialogToken.MinWidth/MinHeight` 基线。稳定 Template Part `PART_Header` 和 `PART_ButtonBox` 存在时，其实际测量必须参与结构下限。

@@ -88,10 +88,9 @@ public record DialogOptions
     /// </summary>
     public bool IsFooterVisible { get; init; } = true;
     /// <summary>
-    /// Initial value of <see cref="Dialog.IsMotionEnabled" />: whether motion is played for the dialog. The value is
-    /// passed to the parts that its template creates, such as the header.
+    /// Enables or disables motion. Leave it <see langword="null" /> to follow the current theme.
     /// </summary>
-    public bool IsMotionEnabled { get; init; } = true;
+    public bool? IsMotionEnabled { get; init; }
     /// <summary>
     /// Initial value of <see cref="Dialog.PlacementTarget" />: the control from which the overlay layer that hosts the
     /// dialog and the anchor of its motion are resolved. <see langword="null" /> uses the placement target passed
@@ -120,12 +119,16 @@ public record DialogOptions
     /// Initial value of <see cref="Dialog.StandardButtons" />: the standard buttons shown in the footer of the dialog,
     /// as a flag combination. <see cref="DialogStandardButton.NoButton" /> shows none of them.
     /// </summary>
-    public DialogStandardButtons StandardButtons { get; init; } = DialogStandardButton.NoButton;
+    public DialogStandardButton StandardButtons { get; init; } = DialogStandardButton.NoButton;
     /// <summary>
-    /// Initial value of <see cref="Dialog.DefaultStandardButton" />: the standard button that the Enter key triggers.
-    /// It takes effect only when <see cref="StandardButtons" /> includes it.
+    /// Button for Enter. The default <see cref="DialogStandardButton.NoButton" /> disables the shortcut.
     /// </summary>
-    public DialogStandardButton DefaultStandardButton { get; init; } = DialogStandardButton.Ok;
+    public DialogStandardButton DefaultStandardButton { get; init; }
+    /// <summary>
+    /// Button for Escape. The default uses Cancel when present. Set <see cref="DialogStandardButton.NoButton" />
+    /// to disable the shortcut.
+    /// </summary>
+    public DialogStandardButton? EscapeStandardButton { get; init; }
     /// <summary>
     /// Initial value of <see cref="Dialog.HorizontalStartupLocation" />: the horizontal anchor of the dialog within the
     /// owner area when it is shown. <see cref="DialogHorizontalAnchor.Custom" /> places it by

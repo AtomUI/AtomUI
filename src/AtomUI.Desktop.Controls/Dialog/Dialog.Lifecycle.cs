@@ -10,17 +10,16 @@ namespace AtomUI.Desktop.Controls;
 public partial class Dialog
 {
     private DialogSession? _session;
-    private Task<object?>? _sessionTask;
-    private Task? _sessionObservationTask;
     private long _intentGeneration;
 
     static Dialog()
     {
         IsHitTestVisibleProperty.OverrideDefaultValue<Dialog>(false);
-        IsOpenProperty.Changed.AddClassHandler<Dialog>(
-            static (dialog, e) => dialog.HandleIsOpenChanged((AvaloniaPropertyChangedEventArgs<bool>)e));
     }
 
+    /// <summary>
+    /// Creates a closed modal dialog.
+    /// </summary>
     public Dialog()
     {
         SetCurrentValue(EffectiveMinimizableProperty, !IsModal && IsMinimizable);
@@ -67,39 +66,24 @@ public partial class Dialog
     /// Cancels the session: the dialog is closed as a forced close with a <see langword="null" /> result, and the
     /// returned task ends canceled.
     /// </param>
+    /// <returns>
+    /// The committed result of this session, even if a handler changes <see cref="Result" /> after the close.
+    /// </returns>
     /// <exception cref="InvalidOperationException">
-    /// The dialog already has an active session, or no session could start because neither the placement target nor
-    /// the dialog control is attached. In the latter case <see cref="IsOpen" /> is reset to <see langword="false" />.
+    /// The dialog has an active session or the placement target cannot be resolved to a top level.
+    /// In the latter case <see cref="IsOpen" /> is reset to <see langword="false" />.
     /// </exception>
-    public async Task OpenAsync(CancellationToken cancellationToken = default)
+    public async Task<object?> OpenAsync(CancellationToken cancellationToken = default)
     {
         if (!Dispatcher.CheckAccess())
         {
-            await Dispatcher.InvokeAsync(async () => await OpenAsync(cancellationToken));
-            return;
+            return await Dispatcher.InvokeAsync(() => OpenAsync(cancellationToken));
         }
 
         cancellationToken.ThrowIfCancellationRequested();
-        var session = _session;
-        if (session is not null)
+        if (_session is { State: not DialogSessionState.Closed })
         {
-            if (session.State == DialogSessionState.Closed)
-            {
-                var closedObservationTask = _sessionObservationTask;
-                if (closedObservationTask is not null)
-                {
-                    await closedObservationTask;
-                }
-
-                if (_session is not null)
-                {
-                    throw CreateActiveSessionException();
-                }
-            }
-            else
-            {
-                throw CreateActiveSessionException();
-            }
+            throw new InvalidOperationException("Dialog.OpenAsync cannot start a second active session.");
         }
 
         if (!IsOpen)
@@ -107,37 +91,14 @@ public partial class Dialog
             SetCurrentValue(IsOpenProperty, true);
         }
 
-        await ReconcileAwaitedIntentAsync(cancellationToken);
-        var sessionTask = _sessionTask;
-        if (sessionTask is null)
+        if (!IsOpen || CreateSession(cancellationToken) is not { } session)
         {
-            if (IsOpen)
-            {
-                SetCurrentValue(IsOpenProperty, false);
-            }
-
+            SetCurrentValue(IsOpenProperty, false);
             throw new InvalidOperationException(
                 "Dialog.OpenAsync requires an attached placement target or an attached Dialog control.");
         }
 
-        var sessionObservationTask = _sessionObservationTask;
-        try
-        {
-            await sessionTask;
-        }
-        finally
-        {
-            if (sessionObservationTask is not null)
-            {
-                await sessionObservationTask;
-            }
-        }
-    }
-
-    private static InvalidOperationException CreateActiveSessionException()
-    {
-        return new InvalidOperationException(
-            "Dialog.OpenAsync cannot be called while the dialog already has an active session.");
+        return await RunSessionAsync(session);
     }
 
     /// <summary>
@@ -176,163 +137,110 @@ public partial class Dialog
     /// <summary>
     /// Requests the dialog to close with the current value of <see cref="Result" /> as the result. The request
     /// raises <see cref="Closing" /> and then consults <see cref="BeforeCloseAsync" />; either can keep the dialog
-    /// open. The request has no effect unless the dialog is open.
+    /// open. When called from another thread, the result is read on the UI thread.
     /// </summary>
     public void Done()
     {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.Post(Done, DispatcherPriority.Normal);
+            return;
+        }
+
         Done(Result);
     }
 
-    private void HandleIsOpenChanged(AvaloniaPropertyChangedEventArgs<bool> e)
+    private void ScheduleOpenChange()
     {
-        _intentGeneration++;
-        Dispatcher.Post(ReconcilePostedIntent, DispatcherPriority.Normal);
+        // A queued binding change belongs to the intent that posted it. In particular, the
+        // IsOpen change made by OpenAsync must never cancel a close started from Opened.
+        var generation = ++_intentGeneration;
+        Dispatcher.Post(() => ApplyOpenChangeAsync(generation), DispatcherPriority.Normal);
     }
 
-    private async void ReconcilePostedIntent()
+    private async void ApplyOpenChangeAsync(long generation)
     {
+        if (generation != _intentGeneration)
+        {
+            return;
+        }
+
         try
         {
-            await ReconcileIntentAsync(CancellationToken.None);
+            if (IsOpen)
+            {
+                if (_session is null && CreateSession(CancellationToken.None) is { } session)
+                {
+                    await RunSessionAsync(session);
+                }
+                else
+                {
+                    _session?.CancelPendingClose();
+                }
+            }
+            else if (_session is { State: DialogSessionState.Opening } opening)
+            {
+                await opening.ForceCloseAsync(DialogCloseReason.Programmatic);
+            }
+            else if (_session is { State: DialogSessionState.Open } open)
+            {
+                await ObserveCloseRequestAsync(open,
+                    new DialogCloseRequest(Result, DialogCloseReason.Programmatic, null));
+            }
         }
         catch (Exception ex)
         {
-            ReportUnhandledException(new InvalidOperationException("Dialog intent reconciliation failed.", ex));
+            ReportUnhandledException(ex);
         }
     }
 
-    private ValueTask ReconcileIntentAsync(CancellationToken cancellationToken)
-    {
-        return ReconcileIntentCoreAsync(cancellationToken, ReportUnhandledException);
-    }
-
-    private ValueTask ReconcileAwaitedIntentAsync(CancellationToken cancellationToken)
-    {
-        return ReconcileIntentCoreAsync(cancellationToken, null);
-    }
-
-    private async ValueTask ReconcileIntentCoreAsync(
-        CancellationToken cancellationToken,
-        Action<Exception>? sessionFailureReporter)
-    {
-        if (IsOpen)
-        {
-            if (_session is null)
-            {
-                TryStartSession(cancellationToken, _intentGeneration, sessionFailureReporter);
-            }
-            else if (_session.State == DialogSessionState.ClosePending)
-            {
-                _session.CancelPendingClose();
-            }
-
-            return;
-        }
-
-        if (_session is null)
-        {
-            return;
-        }
-
-        if (_session.State is DialogSessionState.Created or DialogSessionState.Opening)
-        {
-            await _session.ForceCloseAsync(DialogCloseReason.Programmatic);
-        }
-        else if (_session.State == DialogSessionState.Open)
-        {
-            await _session.RequestCloseAsync(
-                new DialogCloseRequest(Result, DialogCloseReason.Programmatic, null));
-        }
-    }
-
-    private bool TryStartSession(
-        CancellationToken cancellationToken,
-        long generation,
-        Action<Exception>? sessionFailureReporter)
+    private DialogSession? CreateSession(CancellationToken cancellationToken)
     {
         var placementTarget = OverlayLayerResolver.TryResolvePlacementTarget(this, PlacementTarget);
-        var topLevel = TopLevel.GetTopLevel(placementTarget);
-        if (placementTarget is null || topLevel is null)
+        if (placementTarget is null || TopLevel.GetTopLevel(placementTarget) is not { } topLevel)
         {
-            return false;
+            return null;
         }
 
         var hostType = ResolveDialogHostType(DialogHostType);
         IDialogPresenter presenter = hostType == DialogHostType.Window
             ? new WindowDialogPresenter(this, topLevel, placementTarget)
             : new OverlayDialogPresenter(this, placementTarget);
-        var session = new DialogSession(
+        return new DialogSession(
             this,
             presenter,
             cancellationToken,
             placementTarget,
             topLevel as Avalonia.Controls.Window);
-        _session     = session;
-        _sessionTask = session.RunAsync();
-        _sessionObservationTask = ObserveSessionAsync(
-            session,
-            _sessionTask,
-            generation,
-            sessionFailureReporter);
-        return true;
     }
 
-    private async Task ObserveSessionAsync(
-        DialogSession session,
-        Task<object?> sessionTask,
-        long generation,
-        Action<Exception>? sessionFailureReporter)
+    private async Task<object?> RunSessionAsync(DialogSession session)
     {
-        await Task.Yield();
+        _session = session;
+        var generation = ++_intentGeneration;
         try
         {
-            await sessionTask;
+            return await session.RunAsync();
         }
-        catch (OperationCanceledException)
-        {
-        }
-        catch (Exception ex)
-        {
-            sessionFailureReporter?.Invoke(ex);
-        }
-        finally
-        {
-            if (!Dispatcher.CheckAccess())
-            {
-                await Dispatcher.InvokeAsync(
-                    async () => await FinalizeObservedSessionAsync(session, sessionTask, generation));
-            }
-            else
-            {
-                await FinalizeObservedSessionAsync(session, sessionTask, generation);
-            }
-        }
-    }
-
-    private async Task FinalizeObservedSessionAsync(
-        DialogSession session,
-        Task<object?> sessionTask,
-        long generation)
-    {
-        if (!ReferenceEquals(_session, session))
-        {
-            return;
-        }
-
-        _session                = null;
-        _sessionTask            = null;
-        _sessionObservationTask = null;
-        if (sessionTask.IsCanceled || sessionTask.IsFaulted)
+        catch
         {
             if (_intentGeneration == generation && IsOpen)
             {
                 SetCurrentValue(IsOpenProperty, false);
             }
+            throw;
         }
-
-        if (IsOpen)
+        finally
         {
-            await ReconcileIntentAsync(CancellationToken.None);
+            // A Closed handler may already have started the next session.
+            if (ReferenceEquals(_session, session))
+            {
+                _session = null;
+                if (IsOpen)
+                {
+                    ScheduleOpenChange();
+                }
+            }
         }
     }
 
@@ -469,7 +377,7 @@ public partial class Dialog
     }
 
     /// <summary>
-    /// Called when a property of the dialog changes. Recomputes <see cref="EffectiveMinimizable" /> when
+    /// Schedules a change to <see cref="IsOpen" />. Recomputes <see cref="EffectiveMinimizable" /> when
     /// <see cref="IsModal" /> or <see cref="IsMinimizable" /> changes, and notifies the previous and the new data
     /// context, when they implement <see cref="IDialogAwareDataContext" />, when <c>DataContext</c> changes.
     /// Call the base member first.
@@ -477,7 +385,11 @@ public partial class Dialog
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == IsModalProperty || change.Property == IsMinimizableProperty)
+        if (change.Property == IsOpenProperty)
+        {
+            ScheduleOpenChange();
+        }
+        else if (change.Property == IsModalProperty || change.Property == IsMinimizableProperty)
         {
             SetCurrentValue(EffectiveMinimizableProperty, !IsModal && IsMinimizable);
         }
@@ -505,7 +417,7 @@ public partial class Dialog
         base.OnAttachedToVisualTree(e);
         if (IsOpen && _session is null)
         {
-            Dispatcher.Post(ReconcilePostedIntent, DispatcherPriority.Normal);
+            ScheduleOpenChange();
         }
     }
 

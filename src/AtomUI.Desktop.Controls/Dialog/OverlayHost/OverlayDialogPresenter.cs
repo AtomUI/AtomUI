@@ -45,23 +45,15 @@ internal sealed class OverlayDialogPresenter : ContentControl,
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         Dialog.IsMotionEnabledProperty.AddOwner<OverlayDialogPresenter>();
 
-    private static readonly TimeSpan s_defaultMotionDuration = TimeSpan.FromMilliseconds(200);
-    private static readonly TimeSpan s_defaultOpeningDuration = TimeSpan.FromMilliseconds(300);
 
     internal static readonly StyledProperty<TimeSpan> MotionDurationProperty =
-        AvaloniaProperty.Register<OverlayDialogPresenter, TimeSpan>(nameof(MotionDuration), s_defaultMotionDuration);
+        AvaloniaProperty.Register<OverlayDialogPresenter, TimeSpan>(nameof(MotionDuration), DefaultMotionDuration);
 
     internal static readonly StyledProperty<TimeSpan> OpeningMotionDurationProperty =
-        AvaloniaProperty.Register<OverlayDialogPresenter, TimeSpan>(nameof(OpeningMotionDuration), s_defaultOpeningDuration);
+        AvaloniaProperty.Register<OverlayDialogPresenter, TimeSpan>(nameof(OpeningMotionDuration), DefaultOpeningDuration);
 
     internal static readonly StyledProperty<bool> UseOwnerMotionDurationTokenResourcesProperty =
         AvaloniaProperty.Register<OverlayDialogPresenter, bool>(nameof(UseOwnerMotionDurationTokenResources));
-
-    internal bool UseOwnerMotionDurationTokenResources
-    {
-        get => GetValue(UseOwnerMotionDurationTokenResourcesProperty);
-        set => SetValue(UseOwnerMotionDurationTokenResourcesProperty, value);
-    }
 
     internal bool IsModal
     {
@@ -95,15 +87,15 @@ internal sealed class OverlayDialogPresenter : ContentControl,
         set => SetValue(OpeningMotionDurationProperty, value);
     }
 
-    private OwnerTokenSet? _motionTimingTokens;
-    private TimeSpan _themeMotionDuration = s_defaultMotionDuration;
-    private TimeSpan _themeOpeningDuration = s_defaultOpeningDuration;
+    internal bool UseOwnerMotionDurationTokenResources
+    {
+        get => GetValue(UseOwnerMotionDurationTokenResourcesProperty);
+        set => SetValue(UseOwnerMotionDurationTokenResourcesProperty, value);
+    }
 
     #endregion
 
     #region 内部协作 API
-
-    internal DialogSurface Surface => _surface;
 
     internal void UpdateLayerBounds(Size layerSize)
     {
@@ -132,6 +124,12 @@ internal sealed class OverlayDialogPresenter : ContentControl,
 
     #endregion
 
+    private static TimeSpan DefaultMotionDuration => TimeSpan.FromMilliseconds(200);
+    private static TimeSpan DefaultOpeningDuration => TimeSpan.FromMilliseconds(300);
+
+    private OwnerTokenSet? _motionTimingTokens;
+    private TimeSpan _themeMotionDuration = DefaultMotionDuration;
+    private TimeSpan _themeOpeningDuration = DefaultOpeningDuration;
     private readonly Dialog _dialog;
     private readonly Control _placementTarget;
     private readonly DialogSurface _surface;
@@ -175,17 +173,11 @@ internal sealed class OverlayDialogPresenter : ContentControl,
         _surface.Classes.Add("overlay-hosted");
         Content = _surface;
 
+        // The presenter lives in a separate layer. No template has access to its owning dialog.
         _bindings.Add(Bind(IsModalProperty, dialog.GetObservable(Dialog.IsModalProperty)));
-        _bindings.Add(this.GetObservable(IsModalProperty)
-            .Subscribe(_ => UpdateDrawnChromeOverlaySuppression()));
         _bindings.Add(Bind(IsMaskClosableProperty, dialog.GetObservable(Dialog.IsMaskClosableProperty)));
         _bindings.Add(Bind(IsMotionEnabledProperty, dialog.GetObservable(Dialog.IsMotionEnabledProperty)));
-        _bindings.Add(dialog.GetObservable(Dialog.HostWidthProperty).Skip(1).Subscribe(HandleHostWidthChanged));
-        _bindings.Add(dialog.GetObservable(Dialog.HostHeightProperty).Skip(1).Subscribe(HandleHostHeightChanged));
-        _bindings.Add(dialog.GetObservable(Dialog.HostMinWidthProperty).Subscribe(_ => UpdateCurrentLayerBounds()));
-        _bindings.Add(dialog.GetObservable(Dialog.HostMinHeightProperty).Subscribe(_ => UpdateCurrentLayerBounds()));
-        _bindings.Add(dialog.GetObservable(Dialog.HostMaxWidthProperty).Subscribe(_ => UpdateCurrentLayerBounds()));
-        _bindings.Add(dialog.GetObservable(Dialog.HostMaxHeightProperty).Subscribe(_ => UpdateCurrentLayerBounds()));
+        dialog.PropertyChanged += HandleDialogPropertyChanged;
         _surface.CloseRequested += HandleSurfaceCloseRequested;
         _surface.HostCloseRequested += HandleHostCloseRequested;
         _surface.MaximizeRequested += HandleMaximizeRequested;
@@ -381,7 +373,6 @@ internal sealed class OverlayDialogPresenter : ContentControl,
         {
             ReleaseEntryPreparation();
             ResetMotionTargets();
-            _surface.DisconnectCompositionChildren();
             _surface.Dispose();
             RemoveFromDialogLayer();
         }
@@ -467,7 +458,11 @@ internal sealed class OverlayDialogPresenter : ContentControl,
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == UseOwnerMotionDurationTokenResourcesProperty)
+        if (change.Property == IsModalProperty)
+        {
+            UpdateDrawnChromeOverlaySuppression();
+        }
+        else if (change.Property == UseOwnerMotionDurationTokenResourcesProperty)
         {
             UpdateMotionDurationTokenSubscription();
         }
@@ -509,8 +504,8 @@ internal sealed class OverlayDialogPresenter : ContentControl,
 
     private void RefreshMotionDurations()
     {
-        _themeMotionDuration = ReadDuration(_motionTimingTokens?.GetValue(0), _themeMotionDuration, s_defaultMotionDuration);
-        _themeOpeningDuration = ReadDuration(_motionTimingTokens?.GetValue(1), _themeOpeningDuration, s_defaultOpeningDuration);
+        _themeMotionDuration = ReadDuration(_motionTimingTokens?.GetValue(0), _themeMotionDuration, DefaultMotionDuration);
+        _themeOpeningDuration = ReadDuration(_motionTimingTokens?.GetValue(1), _themeOpeningDuration, DefaultOpeningDuration);
     }
 
     private static TimeSpan ReadDuration(object? value, TimeSpan previous, TimeSpan fallback) => value switch
@@ -544,6 +539,7 @@ internal sealed class OverlayDialogPresenter : ContentControl,
             firstException = ex;
         }
 
+        _dialog.PropertyChanged -= HandleDialogPropertyChanged;
         _surface.CloseRequested -= HandleSurfaceCloseRequested;
         _surface.HostCloseRequested -= HandleHostCloseRequested;
         _surface.MaximizeRequested -= HandleMaximizeRequested;
@@ -571,15 +567,6 @@ internal sealed class OverlayDialogPresenter : ContentControl,
         _openingMotionCancellationSource = null;
         try
         {
-            _surface.DisconnectCompositionChildren();
-        }
-        catch (Exception ex)
-        {
-            firstException ??= ex;
-        }
-
-        try
-        {
             _surface.Dispose();
         }
         catch (Exception ex)
@@ -597,7 +584,6 @@ internal sealed class OverlayDialogPresenter : ContentControl,
         }
 
         _dialogMask = null;
-        ReleaseDrawnChromeOverlaySuppression();
         Content = null;
         _ownerWindow = null;
         _ownerIsWayland = false;
@@ -747,6 +733,23 @@ internal sealed class OverlayDialogPresenter : ContentControl,
         _surface.Height = ownerBounds.Height;
         SetSurfacePosition(ownerBounds.Position);
         // The surface theme drops the corner radius while IsDialogMaximized is set.
+    }
+
+    private void HandleDialogPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == Dialog.HostWidthProperty)
+        {
+            HandleHostWidthChanged(_dialog.HostWidth);
+        }
+        else if (e.Property == Dialog.HostHeightProperty)
+        {
+            HandleHostHeightChanged(_dialog.HostHeight);
+        }
+        else if (e.Property == Dialog.HostMinWidthProperty || e.Property == Dialog.HostMaxWidthProperty ||
+                 e.Property == Dialog.HostMinHeightProperty || e.Property == Dialog.HostMaxHeightProperty)
+        {
+            UpdateCurrentLayerBounds();
+        }
     }
 
     private void UpdateCurrentLayerBounds()
@@ -1178,7 +1181,7 @@ internal sealed class OverlayDialogPresenter : ContentControl,
 
     private void HandleHeaderPointerMoved(object? sender, PointerEventArgs e)
     {
-        if (_dragPointerOffset is null || !e.Properties.IsLeftButtonPressed)
+        if (_dragPointerOffset is null || e.Pointer.Captured != _surface.Header || !e.Properties.IsLeftButtonPressed)
         {
             return;
         }
@@ -1206,7 +1209,7 @@ internal sealed class OverlayDialogPresenter : ContentControl,
 
     private void HandleHeaderPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
-        if (_dragPointerOffset is null)
+        if (_dragPointerOffset is null || e.Pointer.Captured != _surface.Header)
         {
             return;
         }

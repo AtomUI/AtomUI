@@ -25,8 +25,8 @@ public class DialogButtonBox : TemplatedControl, IMotionAwareControl
     /// <summary>
     /// Identifies the <see cref="StandardButtons" /> property.
     /// </summary>
-    public static readonly StyledProperty<DialogStandardButtons> StandardButtonsProperty =
-        AvaloniaProperty.Register<DialogButtonBox, DialogStandardButtons>(nameof(StandardButtons), DialogStandardButton.NoButton);
+    public static readonly StyledProperty<DialogStandardButton> StandardButtonsProperty =
+        AvaloniaProperty.Register<DialogButtonBox, DialogStandardButton>(nameof(StandardButtons), DialogStandardButton.NoButton);
 
     /// <summary>
     /// Identifies the <see cref="DefaultStandardButton" /> property.
@@ -45,94 +45,6 @@ public class DialogButtonBox : TemplatedControl, IMotionAwareControl
     /// </summary>
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<DialogButtonBox>();
-
-    /// <summary>
-    /// Selects the standard buttons the box creates, in addition to <see cref="CustomButtons" />. The default is
-    /// an empty set, which creates none.
-    /// </summary>
-    /// <remarks>
-    /// Each standard button takes its text from the text property of its kind, such as
-    /// <see cref="OkButtonText" /> for <see cref="DialogStandardButton.Ok" />.
-    /// </remarks>
-    public DialogStandardButtons StandardButtons
-    {
-        get => GetValue(StandardButtonsProperty);
-        set => SetValue(StandardButtonsProperty, value);
-    }
-
-    /// <summary>
-    /// Names the standard button that is shown as the primary button and that the Enter key triggers in a dialog.
-    /// The default is <see cref="DialogStandardButton.NoButton" />, which selects none. A button is shown as
-    /// primary only while <see cref="StandardButtons" /> contains it.
-    /// </summary>
-    public DialogStandardButton DefaultStandardButton
-    {
-        get => GetValue(DefaultStandardButtonProperty);
-        set => SetValue(DefaultStandardButtonProperty, value);
-    }
-
-    /// <summary>
-    /// Names the standard button that the Escape key triggers in a dialog. The default is
-    /// <see cref="DialogStandardButton.NoButton" />: while the property is not set, no button is the escape
-    /// button and a dialog falls back to its Cancel button when <see cref="StandardButtons" /> contains it.
-    /// </summary>
-    public DialogStandardButton EscapeStandardButton
-    {
-        get => GetValue(EscapeStandardButtonProperty);
-        set => SetValue(EscapeStandardButtonProperty, value);
-    }
-
-    /// <summary>
-    /// Whether the standard buttons the box creates animate their state changes. The value is relayed to each of
-    /// them; the buttons in <see cref="CustomButtons" /> keep their own. The theme takes it from the
-    /// <c>EnableMotion</c> token.
-    /// </summary>
-    public bool IsMotionEnabled
-    {
-        get => GetValue(IsMotionEnabledProperty);
-        set => SetValue(IsMotionEnabledProperty, value);
-    }
-
-    /// <summary>
-    /// The buttons the caller supplies, shown in addition to the standard buttons. Each goes to the group of its
-    /// <see cref="DialogButton.Role" /> and raises the same click events; a button listed more than once is
-    /// shown once. The layout follows each change of the collection.
-    /// </summary>
-    /// <remarks>
-    /// A dialog surface fills the collection with the buttons of <see cref="Dialog.CustomButtons" />, clearing it
-    /// first.
-    /// </remarks>
-    public AvaloniaList<DialogButton> CustomButtons { get; } = new();
-
-    #endregion
-
-    #region 公共事件定义
-
-    /// <summary>
-    /// Raised when a button with the <see cref="DialogButtonRole.AcceptRole" /> role is clicked, after
-    /// <see cref="Clicked" />. A button with the <see cref="DialogButtonRole.YesRole" /> role does not raise it.
-    /// </summary>
-    public event EventHandler? Accepted;
-    /// <summary>
-    /// Raised when any button in the box is clicked, before the event of the button's role. The argument carries
-    /// the clicked button as <see cref="DialogButtonClickedEventArgs.SourceButton" />. Setting
-    /// <see cref="DialogButtonClickedEventArgs.Handled" /> does not keep the role event from being raised.
-    /// </summary>
-    public event EventHandler<DialogButtonClickedEventArgs>? Clicked;
-    /// <summary>
-    /// Raised when a button with the <see cref="DialogButtonRole.HelpRole" /> role is clicked, after
-    /// <see cref="Clicked" />.
-    /// </summary>
-    public event EventHandler? HelpRequested;
-    /// <summary>
-    /// Raised when a button with the <see cref="DialogButtonRole.RejectRole" /> role is clicked, after
-    /// <see cref="Clicked" />. A button with the <see cref="DialogButtonRole.NoRole" /> role does not raise it.
-    /// </summary>
-    public event EventHandler? Rejected;
-
-    #endregion
-
-    #region 按钮语言属性定义
 
     /// <summary>
     /// Identifies the <see cref="OkButtonText" /> property.
@@ -247,6 +159,53 @@ public class DialogButtonBox : TemplatedControl, IMotionAwareControl
     /// </summary>
     public static readonly StyledProperty<string?> IgnoreButtonTextProperty =
         AvaloniaProperty.Register<DialogButtonBox, string?>(nameof(IgnoreButtonText));
+
+    /// <summary>
+    /// Selects the standard buttons the box creates, in addition to <see cref="CustomButtons" />. The default is
+    /// an empty set, which creates none.
+    /// </summary>
+    /// <remarks>
+    /// Each standard button takes its text from the text property of its kind, such as
+    /// <see cref="OkButtonText" /> for <see cref="DialogStandardButton.Ok" />.
+    /// </remarks>
+    public DialogStandardButton StandardButtons
+    {
+        get => GetValue(StandardButtonsProperty);
+        set => SetValue(StandardButtonsProperty, value);
+    }
+
+    /// <summary>
+    /// Names the standard button that is shown as the primary button and that the Enter key triggers in a dialog.
+    /// The default is <see cref="DialogStandardButton.NoButton" />, which selects none. A button is shown as
+    /// primary only while <see cref="StandardButtons" /> contains it.
+    /// </summary>
+    public DialogStandardButton DefaultStandardButton
+    {
+        get => GetValue(DefaultStandardButtonProperty);
+        set => SetValue(DefaultStandardButtonProperty, value);
+    }
+
+    /// <summary>
+    /// Names the standard button that the Escape key triggers in a dialog. The default is
+    /// <see cref="DialogStandardButton.NoButton" />: while the property is not set, no button is the escape
+    /// button and a dialog falls back to its Cancel button when <see cref="StandardButtons" /> contains it.
+    /// </summary>
+    public DialogStandardButton EscapeStandardButton
+    {
+        get => GetValue(EscapeStandardButtonProperty);
+        set => SetValue(EscapeStandardButtonProperty, value);
+    }
+
+    /// <summary>
+    /// Whether the standard buttons the box creates animate their state changes. The value is relayed to each of
+    /// them; the buttons in <see cref="CustomButtons" /> keep their own. The theme takes it from the
+    /// <c>EnableMotion</c> token.
+    /// </summary>
+    public bool IsMotionEnabled
+    {
+        get => GetValue(IsMotionEnabledProperty);
+        set => SetValue(IsMotionEnabledProperty, value);
+    }
 
     /// <summary>
     /// Text of the standard button for <see cref="DialogStandardButton.Ok" />. While it is not set on the box,
@@ -437,6 +396,43 @@ public class DialogButtonBox : TemplatedControl, IMotionAwareControl
         get => GetValue(IgnoreButtonTextProperty);
         set => SetValue(IgnoreButtonTextProperty, value);
     }
+
+    /// <summary>
+    /// The buttons the caller supplies, shown in addition to the standard buttons. Each goes to the group of its
+    /// <see cref="DialogButton.Role" /> and raises the same click events; a button listed more than once is
+    /// shown once. The layout follows each change of the collection.
+    /// </summary>
+    /// <remarks>
+    /// A hosted box displays the owning <see cref="Dialog.CustomButtons" /> collection directly.
+    /// </remarks>
+    public AvaloniaList<DialogButton> CustomButtons => _customButtons ??= new();
+
+    #endregion
+
+    #region 公共事件定义
+
+    /// <summary>
+    /// Raised when a button with the <see cref="DialogButtonRole.AcceptRole" /> role is clicked, after
+    /// <see cref="Clicked" />. A button with the <see cref="DialogButtonRole.YesRole" /> role does not raise it.
+    /// </summary>
+    public event EventHandler? Accepted;
+    /// <summary>
+    /// Raised when any button in the box is clicked, before the event of the button's role. The argument carries
+    /// the clicked button as <see cref="DialogButtonClickedEventArgs.SourceButton" />. Setting
+    /// <see cref="DialogButtonClickedEventArgs.Handled" /> does not keep the role event from being raised.
+    /// </summary>
+    public event EventHandler<DialogButtonClickedEventArgs>? Clicked;
+    /// <summary>
+    /// Raised when a button with the <see cref="DialogButtonRole.HelpRole" /> role is clicked, after
+    /// <see cref="Clicked" />.
+    /// </summary>
+    public event EventHandler? HelpRequested;
+    /// <summary>
+    /// Raised when a button with the <see cref="DialogButtonRole.RejectRole" /> role is clicked, after
+    /// <see cref="Clicked" />. A button with the <see cref="DialogButtonRole.NoRole" /> role does not raise it.
+    /// </summary>
+    public event EventHandler? Rejected;
+
     #endregion
 
     #region 内部协作 API
@@ -444,6 +440,32 @@ public class DialogButtonBox : TemplatedControl, IMotionAwareControl
     internal event EventHandler? EffectiveButtonsChanged;
 
     internal IReadOnlyList<DialogButton> EffectiveButtons => _effectiveButtons;
+
+    internal void UseCustomButtons(AvaloniaList<DialogButton> buttons)
+    {
+        if (ReferenceEquals(_customButtons, buttons))
+        {
+            return;
+        }
+
+        if (_customButtons is not null)
+        {
+            _customButtons.CollectionChanged -= HandleCustomButtonsChanged;
+        }
+
+        _customButtons = buttons;
+        if (_rightGroup is not null)
+        {
+            _customButtons.CollectionChanged += HandleCustomButtonsChanged;
+            SynchronizeButtons();
+        }
+    }
+
+    internal void ReleaseButtons()
+    {
+        ReleaseTemplateParts();
+        _customButtons = null;
+    }
 
     #endregion
 
@@ -476,189 +498,148 @@ public class DialogButtonBox : TemplatedControl, IMotionAwareControl
     private DockPanel? _leftGroup;
     private DockPanel? _centerGroup;
     private DockPanel? _rightGroup;
-    private readonly List<DialogButton> _standardButtons = new();
-    private readonly List<IDisposable> _standardButtonBindings = new();
-    private readonly HashSet<DialogButton> _subscribedCustomButtons = new();
-    private readonly AvaloniaList<DialogButton> _effectiveButtons = new();
+    private AvaloniaList<DialogButton>? _customButtons;
+    private readonly List<(DialogStandardButton Type, DialogButton Button, IDisposable Text, IDisposable Motion)> _standardButtons = new();
+    private readonly List<DialogButton> _effectiveButtons = new();
 
-    static DialogButtonBox()
-    {
-        AffectsMeasure<DialogButtonBox>(StandardButtonsProperty);
-    }
-
-    public DialogButtonBox()
-    {
-        CustomButtons.CollectionChanged += new(HandleCustomButtonsChanged);
-    }
-
-    /// <summary>
-    /// Called when a styled property of the box changes. A new template releases the panel parts, a change of
-    /// <see cref="StandardButtons" /> rebuilds the standard buttons, and a change of
-    /// <see cref="DefaultStandardButton" /> or <see cref="EscapeStandardButton" /> updates which of them is the
-    /// primary and the escape button. Call the base member first.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == TemplateProperty)
+        if (change.Property == StandardButtonsProperty)
         {
-            ReleaseTemplateParts();
-        }
-        else if (change.Property == StandardButtonsProperty)
-        {
-            BuildStandardButtons();
             SynchronizeButtons();
         }
-        else if (change.Property == DefaultStandardButtonProperty ||
-                 change.Property == EscapeStandardButtonProperty)
+        else if (change.Property == DefaultStandardButtonProperty)
         {
-            UpdateStandardButtonDefaults();
-            NotifyButtonsSynchronized();
+            foreach (var entry in _standardButtons)
+            {
+                entry.Button.ButtonType = entry.Type == DefaultStandardButton ? ButtonType.Primary : ButtonType.Default;
+            }
+            if (_standardButtons.Count != 0)
+            {
+                EffectiveButtonsChanged?.Invoke(this, EventArgs.Empty);
+            }
         }
     }
 
-    /// <summary>
-    /// Called when the control template is applied. It looks up the <c>PART_LeftGroup</c>,
-    /// <c>PART_CenterGroup</c> and <c>PART_RightGroup</c> panels and places the buttons in them; without all
-    /// three panels no button is placed. Call the base member first.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        ReleaseTemplateParts();
+        VisualChildren.CollectionChanged += HandleTemplateRemoved;
         _leftGroup = e.NameScope.Find<DockPanel>("PART_LeftGroup");
         _centerGroup = e.NameScope.Find<DockPanel>("PART_CenterGroup");
         _rightGroup = e.NameScope.Find<DockPanel>("PART_RightGroup");
-        BuildStandardButtons();
+        if (_rightGroup is not null)
+        {
+            CustomButtons.CollectionChanged += HandleCustomButtonsChanged;
+        }
         SynchronizeButtons();
+    }
+
+    /// <summary>
+    /// Measures the action groups at their natural width. A finite first measure splits the available
+    /// width between the two star columns before the grid knows how much space each group needs.
+    /// </summary>
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        return base.MeasureOverride(availableSize.WithWidth(double.PositiveInfinity));
     }
 
     private void HandleCustomButtonsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        SynchronizeCustomButtonSubscriptions();
         SynchronizeButtons();
     }
 
-    private void BuildStandardButtons()
+    private void HandleButtonPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
-        ReleaseStandardButtons();
+        if (e.Property == DialogButton.RoleProperty)
+        {
+            SynchronizeButtons();
+        }
+    }
 
+    private void SynchronizeStandardButtons()
+    {
+        var index = 0;
+        var flags = StandardButtons;
         foreach (var definition in StandardButtonDefinitions)
         {
-            if (!StandardButtons.HasFlag(definition.Type))
+            if ((flags & definition.Type) == 0)
             {
+                if (index < _standardButtons.Count && _standardButtons[index].Type == definition.Type)
+                {
+                    ReleaseStandardButton(index);
+                }
                 continue;
             }
 
-            var isDefault = definition.Type == DefaultStandardButton;
-            var button = new DialogButton
+            if (index == _standardButtons.Count || _standardButtons[index].Type != definition.Type)
             {
-                Role = definition.Role,
-                ButtonType = isDefault ? ButtonType.Primary : ButtonType.Default,
-                IsDefaultConfirmButton = isDefault,
-                IsDefaultEscapeButton = definition.Type == EscapeStandardButton,
-                StandardButtonType = definition.Type
-            };
-            _standardButtonBindings.Add(
-                button.Bind(
-                    Button.ContentProperty,
-                    this.GetObservable(definition.ContentProperty),
-                    BindingPriority.Template));
-            _standardButtonBindings.Add(
-                button.Bind(Button.IsMotionEnabledProperty, this.GetObservable(IsMotionEnabledProperty)));
-            button.Click += HandleButtonClicked;
-            _standardButtons.Add(button);
-        }
-    }
-
-    private void UpdateStandardButtonDefaults()
-    {
-        foreach (var button in _standardButtons)
-        {
-            var standardButton = button.StandardButtonType;
-            var isDefault = standardButton == DefaultStandardButton;
-            button.ButtonType = isDefault ? ButtonType.Primary : ButtonType.Default;
-            button.IsDefaultConfirmButton = isDefault;
-            button.IsDefaultEscapeButton = standardButton == EscapeStandardButton;
-        }
-    }
-
-    private void ReleaseStandardButtons()
-    {
-        var retainedValues = _standardButtons
-            .Select(button => (button.Content, button.IsMotionEnabled))
-            .ToArray();
-        foreach (var button in _standardButtons)
-        {
-            button.Click -= HandleButtonClicked;
-        }
-
-        foreach (var binding in _standardButtonBindings)
-        {
-            binding.Dispose();
-        }
-
-        for (var index = 0; index < _standardButtons.Count; index++)
-        {
-            var button = _standardButtons[index];
-            var values = retainedValues[index];
-            button.SetCurrentValue(Button.ContentProperty, values.Content);
-            button.SetCurrentValue(Button.IsMotionEnabledProperty, values.IsMotionEnabled);
-        }
-
-        _standardButtonBindings.Clear();
-        _standardButtons.Clear();
-    }
-
-    internal void ReleaseButtons()
-    {
-        ReleaseTemplateParts();
-        ReleaseStandardButtons();
-        ReleaseCustomButtonSubscriptions();
-        _effectiveButtons.Clear();
-    }
-
-    private void SynchronizeCustomButtonSubscriptions()
-    {
-        var currentButtons = new HashSet<DialogButton>(CustomButtons);
-        foreach (var button in new List<DialogButton>(_subscribedCustomButtons))
-        {
-            if (currentButtons.Contains(button))
-            {
-                continue;
+                var button = new DialogButton
+                {
+                    Role = definition.Role,
+                    StandardButtonType = definition.Type,
+                    ButtonType = definition.Type == DefaultStandardButton ? ButtonType.Primary : ButtonType.Default
+                };
+                // Each flag selects a different localized property at runtime. These generated
+                // children have no template binding source and live until their flag or template goes away.
+                var text = button.Bind(Button.ContentProperty, this.GetObservable(definition.ContentProperty),
+                    BindingPriority.Template);
+                var motion = button.Bind(Button.IsMotionEnabledProperty, this.GetObservable(IsMotionEnabledProperty));
+                _standardButtons.Insert(index, (definition.Type, button, text, motion));
             }
-
-            button.Click -= HandleButtonClicked;
-            _subscribedCustomButtons.Remove(button);
-        }
-
-        foreach (var button in currentButtons)
-        {
-            if (_subscribedCustomButtons.Add(button))
-            {
-                button.Click += HandleButtonClicked;
-            }
+            index++;
         }
     }
 
-    private void ReleaseCustomButtonSubscriptions()
+    private void ReleaseStandardButton(int index)
     {
-        foreach (var button in _subscribedCustomButtons)
-        {
-            button.Click -= HandleButtonClicked;
-        }
+        var entry = _standardButtons[index];
+        _standardButtons.RemoveAt(index);
+        // Click and close callbacks may retain the source button after teardown.
+        var content = entry.Button.Content;
+        var motion = entry.Button.IsMotionEnabled;
+        entry.Text.Dispose();
+        entry.Motion.Dispose();
+        entry.Button.SetCurrentValue(Button.ContentProperty, content);
+        entry.Button.SetCurrentValue(Button.IsMotionEnabledProperty, motion);
+    }
 
-        _subscribedCustomButtons.Clear();
+    private void HandleTemplateRemoved(object? sender, NotifyCollectionChangedEventArgs change)
+    {
+        // A style change can unset and restore Template before layout reuses the same visual tree.
+        if (change.Action == NotifyCollectionChangedAction.Remove)
+        {
+            ReleaseTemplateParts();
+            EffectiveButtonsChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     private void ReleaseTemplateParts()
     {
-        ClearButtonPanel(_leftGroup);
-        ClearButtonPanel(_centerGroup);
-        ClearButtonPanel(_rightGroup);
+        VisualChildren.CollectionChanged -= HandleTemplateRemoved;
+        if (_customButtons is not null)
+        {
+            _customButtons.CollectionChanged -= HandleCustomButtonsChanged;
+        }
+        foreach (var button in _effectiveButtons)
+        {
+            button.Click -= HandleButtonClicked;
+            button.PropertyChanged -= HandleButtonPropertyChanged;
+        }
+        _effectiveButtons.Clear();
+        _leftGroup?.Children.Clear();
+        _centerGroup?.Children.Clear();
+        _rightGroup?.Children.Clear();
         _leftGroup = null;
         _centerGroup = null;
         _rightGroup = null;
+        while (_standardButtons.Count != 0)
+        {
+            ReleaseStandardButton(_standardButtons.Count - 1);
+        }
     }
 
     private void SynchronizeButtons()
@@ -668,158 +649,109 @@ public class DialogButtonBox : TemplatedControl, IMotionAwareControl
             return;
         }
 
-        ClearButtonPanel(_leftGroup);
-        ClearButtonPanel(_centerGroup);
-        ClearButtonPanel(_rightGroup);
+        SynchronizeStandardButtons();
+        var ordered = new List<DialogButton>(_standardButtons.Count + CustomButtons.Count);
+        // Keep the first standard and custom affirmative actions ahead of rejection.
+        AppendFirstPair(ordered, DialogButtonRole.AcceptRole);
+        AppendFirstPair(ordered, DialogButtonRole.YesRole);
+        AppendRole(ordered, DialogButtonRole.RejectRole);
+        AppendRole(ordered, DialogButtonRole.NoRole);
+        AppendRole(ordered, DialogButtonRole.AcceptRole);
+        AppendRole(ordered, DialogButtonRole.YesRole);
+        AppendRole(ordered, DialogButtonRole.CustomRole);
+        var center = ordered.Count;
+        AppendRole(ordered, DialogButtonRole.DestructiveRole);
+        var left = ordered.Count;
+        AppendRole(ordered, DialogButtonRole.HelpRole);
+        AppendRole(ordered, DialogButtonRole.ResetRole);
+        AppendRole(ordered, DialogButtonRole.ApplyRole);
+        AppendRole(ordered, DialogButtonRole.ActionRole);
 
-        var customButtons = GetDistinctCustomButtons();
-        var rightButtons = BuildRightGroupButtons(customButtons);
-        var centerButtons = BuildCenterGroupButtons(customButtons);
-        var leftButtons = BuildLeftGroupButtons(customButtons);
+        foreach (var button in _effectiveButtons)
+        {
+            if (!ordered.Contains(button))
+            {
+                button.Click -= HandleButtonClicked;
+                button.PropertyChanged -= HandleButtonPropertyChanged;
+                RemoveFromGroup(button);
+            }
+        }
 
-        PopulateButtonPanel(_rightGroup, rightButtons, Dock.Right);
-        PopulateButtonPanel(_centerGroup, centerButtons, Dock.Left);
-        PopulateButtonPanel(_leftGroup, leftButtons, Dock.Left);
+        for (var index = 0; index < ordered.Count; index++)
+        {
+            var button = ordered[index];
+            if (!_effectiveButtons.Contains(button))
+            {
+                button.Click += HandleButtonClicked;
+                button.PropertyChanged += HandleButtonPropertyChanged;
+            }
+            var panel = index < center ? _rightGroup : index < left ? _centerGroup : _leftGroup;
+            var position = index < center ? index : index < left ? index - center : index - left;
+            if (ReferenceEquals(button.Parent, panel))
+            {
+                var previous = panel.Children.IndexOf(button);
+                if (previous != position)
+                {
+                    panel.Children.Move(previous, position);
+                }
+            }
+            else
+            {
+                RemoveFromGroup(button);
+                DockPanel.SetDock(button, panel == _rightGroup ? Dock.Right : Dock.Left);
+                panel.Children.Insert(position, button);
+            }
+        }
 
         _effectiveButtons.Clear();
-        _effectiveButtons.AddRange(rightButtons);
-        _effectiveButtons.AddRange(centerButtons);
-        _effectiveButtons.AddRange(leftButtons);
-        NotifyButtonsSynchronized();
-    }
-
-    private List<DialogButton> BuildRightGroupButtons(IReadOnlyList<DialogButton> customButtons)
-    {
-        var standardAccept = GetRoleButtons(_standardButtons, DialogButtonRole.AcceptRole);
-        var customAccept = GetRoleButtons(customButtons, DialogButtonRole.AcceptRole);
-        var standardYes = GetRoleButtons(_standardButtons, DialogButtonRole.YesRole);
-        var customYes = GetRoleButtons(customButtons, DialogButtonRole.YesRole);
-        var buttons = new List<DialogButton>();
-
-        var standardAcceptIndex = AddFirst(buttons, standardAccept);
-        var customAcceptIndex = AddFirst(buttons, customAccept);
-        var standardYesIndex = AddFirst(buttons, standardYes);
-        var customYesIndex = AddFirst(buttons, customYes);
-
-        buttons.AddRange(GetRoleButtons(_standardButtons, DialogButtonRole.RejectRole));
-        buttons.AddRange(GetRoleButtons(customButtons, DialogButtonRole.RejectRole));
-        buttons.AddRange(GetRoleButtons(_standardButtons, DialogButtonRole.NoRole));
-        buttons.AddRange(GetRoleButtons(customButtons, DialogButtonRole.NoRole));
-        AddRemaining(buttons, standardAccept, standardAcceptIndex);
-        AddRemaining(buttons, customAccept, customAcceptIndex);
-        AddRemaining(buttons, standardYes, standardYesIndex);
-        AddRemaining(buttons, customYes, customYesIndex);
-        buttons.AddRange(GetRoleButtons(customButtons, DialogButtonRole.CustomRole));
-        return buttons;
-    }
-
-    private List<DialogButton> BuildCenterGroupButtons(IReadOnlyList<DialogButton> customButtons)
-    {
-        var buttons = new List<DialogButton>();
-        buttons.AddRange(GetRoleButtons(_standardButtons, DialogButtonRole.DestructiveRole));
-        buttons.AddRange(GetRoleButtons(customButtons, DialogButtonRole.DestructiveRole));
-        return buttons;
-    }
-
-    private List<DialogButton> BuildLeftGroupButtons(IReadOnlyList<DialogButton> customButtons)
-    {
-        var buttons = new List<DialogButton>();
-        AppendRoleButtons(buttons, customButtons, DialogButtonRole.HelpRole);
-        AppendRoleButtons(buttons, customButtons, DialogButtonRole.ResetRole);
-        AppendRoleButtons(buttons, customButtons, DialogButtonRole.ApplyRole);
-        AppendRoleButtons(buttons, customButtons, DialogButtonRole.ActionRole);
-        return buttons;
-    }
-
-    private void AppendRoleButtons(
-        List<DialogButton> target,
-        IReadOnlyList<DialogButton> customButtons,
-        DialogButtonRole role)
-    {
-        target.AddRange(GetRoleButtons(_standardButtons, role));
-        target.AddRange(GetRoleButtons(customButtons, role));
-    }
-
-    private List<DialogButton> GetDistinctCustomButtons()
-    {
-        var result = new List<DialogButton>(CustomButtons.Count);
-        var seen = new HashSet<DialogButton>();
-        foreach (var button in CustomButtons)
-        {
-            if (seen.Add(button))
-            {
-                result.Add(button);
-            }
-        }
-
-        return result;
-    }
-
-    private static List<DialogButton> GetRoleButtons(
-        IReadOnlyList<DialogButton> buttons,
-        DialogButtonRole role)
-    {
-        var result = new List<DialogButton>();
-        foreach (var button in buttons)
-        {
-            if (button.Role == role)
-            {
-                result.Add(button);
-            }
-        }
-
-        return result;
-    }
-
-    private static int AddFirst(List<DialogButton> target, IReadOnlyList<DialogButton> source)
-    {
-        if (source.Count == 0)
-        {
-            return 0;
-        }
-
-        target.Add(source[0]);
-        return 1;
-    }
-
-    private static void AddRemaining(
-        List<DialogButton> target,
-        IReadOnlyList<DialogButton> source,
-        int startIndex)
-    {
-        for (var index = startIndex; index < source.Count; index++)
-        {
-            target.Add(source[index]);
-        }
-    }
-
-    private static void PopulateButtonPanel(
-        Panel panel,
-        IReadOnlyList<DialogButton> buttons,
-        Dock dock)
-    {
-        foreach (var button in buttons)
-        {
-            DockPanel.SetDock(button, dock);
-            panel.Children.Add(button);
-        }
-
-        panel.Children.Add(new Control());
-    }
-
-    private void NotifyButtonsSynchronized()
-    {
-        if (_leftGroup is null || _centerGroup is null || _rightGroup is null)
-        {
-            return;
-        }
-
+        _effectiveButtons.AddRange(ordered);
         EffectiveButtonsChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private static void ClearButtonPanel(Panel? panel)
+    private void RemoveFromGroup(DialogButton button)
     {
-        panel?.Children.Clear();
+        if (button.Parent is Panel parent && (parent == _leftGroup || parent == _centerGroup || parent == _rightGroup))
+        {
+            parent.Children.Remove(button);
+        }
+    }
+
+    private void AppendFirstPair(List<DialogButton> target, DialogButtonRole role)
+    {
+        foreach (var entry in _standardButtons)
+        {
+            if (entry.Button.Role == role)
+            {
+                target.Add(entry.Button);
+                break;
+            }
+        }
+        foreach (var button in CustomButtons)
+        {
+            if (button.Role == role)
+            {
+                target.Add(button);
+                break;
+            }
+        }
+    }
+
+    private void AppendRole(List<DialogButton> target, DialogButtonRole role)
+    {
+        foreach (var entry in _standardButtons)
+        {
+            if (entry.Button.Role == role && !target.Contains(entry.Button))
+            {
+                target.Add(entry.Button);
+            }
+        }
+        foreach (var button in CustomButtons)
+        {
+            if (button.Role == role && !target.Contains(button))
+            {
+                target.Add(button);
+            }
+        }
     }
 
     private void HandleButtonClicked(object? sender, EventArgs args)

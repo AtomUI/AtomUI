@@ -224,10 +224,17 @@ class RealPolicyContracts(unittest.TestCase):
         self.assertIn(".. CreateMessageBoxScenarios()", source[0])
         self.assertEqual(re.findall(r'new PerfScenario\("([^"]+)"', "".join(source)), profile["scenarios"])
         sizes = profile["visualNodesPerRoot"]
-        self.assertEqual({name for name in profile["scenarios"] if name.startswith("MessageBox.")}, set(sizes))
+        self.assertEqual(set(profile["scenarios"]), set(sizes))
+        button_groups = {"DialogButtonBox.OkCancel": 29, "DialogButtonBox.AllStandard": 119,
+                         "DialogButtonBox.Custom": 39}
         for name, pair in sizes.items():
-            size = 12 if ".OpenWindow." in name else 1
-            self.assertEqual({"baseline": size + 1, "candidate": size}, pair)
+            if name in button_groups:
+                baseline = button_groups[name]
+                self.assertEqual({"baseline": baseline, "candidate": baseline - 3}, pair)
+            else:
+                self.assertTrue(name.startswith("MessageBox."))
+                size = 12 if ".OpenWindow." in name else 1
+                self.assertEqual({"baseline": size + 1, "candidate": size}, pair)
         combined = self.planner.plan([*paths, root + "Suites/DatePicker/DatePickerScenarios.cs"], scope="iterate")
         self.assertEqual({"performance", "performance-dialog"}, {o["id"] for o in combined["obligations"]})
         self.assertTrue(all(o.get("verifier") for o in combined["obligations"]))

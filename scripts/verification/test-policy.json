@@ -1112,6 +1112,9 @@
           "MessageBox.OpenWindow.Confirm.NoMotion", "MessageBox.OpenWindow.Loading.NoMotion"
         ],
         "visualNodesPerRoot": {
+          "DialogButtonBox.OkCancel": {"baseline": 29, "candidate": 26},
+          "DialogButtonBox.AllStandard": {"baseline": 119, "candidate": 116},
+          "DialogButtonBox.Custom": {"baseline": 39, "candidate": 36},
           "MessageBox.Closed.Loading": {"baseline": 2, "candidate": 1},
           "MessageBox.Closed.Information": {"baseline": 2, "candidate": 1},
           "MessageBox.Closed.Confirm": {"baseline": 2, "candidate": 1},

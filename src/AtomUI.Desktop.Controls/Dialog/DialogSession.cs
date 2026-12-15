@@ -1,4 +1,3 @@
-using System.Runtime.ExceptionServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -56,7 +55,9 @@ internal sealed class DialogSession : IAsyncDisposable
         _cancellationToken = cancellationToken;
         _placementTarget   = placementTarget;
         _ownerWindow       = ownerWindow;
-        _lifetimeCancellationSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        _lifetimeCancellationSource = cancellationToken.CanBeCanceled
+            ? CancellationTokenSource.CreateLinkedTokenSource(cancellationToken)
+            : new CancellationTokenSource();
         _presenter.CloseRequested += HandlePresenterCloseRequested;
         if (_placementTarget is not null)
         {
@@ -76,7 +77,6 @@ internal sealed class DialogSession : IAsyncDisposable
             throw new InvalidOperationException("A dialog session can only be run once.");
         }
 
-        _cancellationToken.ThrowIfCancellationRequested();
         _previousFocus = _ownerWindow?.FocusManager.GetFocusedElement() ??
                          (_placementTarget is null
                              ? null
@@ -96,12 +96,12 @@ internal sealed class DialogSession : IAsyncDisposable
         }
         catch (OperationCanceledException) when (_cancellationToken.IsCancellationRequested)
         {
-            await CancelAsync();
+            await ForceCloseCoreAsync(AbortedRequest, canceledToken: _cancellationToken);
             return await Completion;
         }
         catch (Exception ex)
         {
-            await FailAsync(ex);
+            await ForceCloseCoreAsync(AbortedRequest, ex);
             return await Completion;
         }
 
@@ -117,7 +117,7 @@ internal sealed class DialogSession : IAsyncDisposable
         }
         catch (Exception ex)
         {
-            await FailAsync(ex);
+            await ForceCloseCoreAsync(AbortedRequest, ex);
             return await Completion;
         }
 
@@ -127,7 +127,7 @@ internal sealed class DialogSession : IAsyncDisposable
         }
         catch (OperationCanceledException) when (_cancellationToken.IsCancellationRequested && !Completion.IsCompleted)
         {
-            await CancelAsync();
+            await ForceCloseCoreAsync(AbortedRequest, canceledToken: _cancellationToken);
         }
 
         return await Completion;
@@ -172,6 +172,7 @@ internal sealed class DialogSession : IAsyncDisposable
             {
                 _pendingCloseCancellationSource = null;
                 State                           = DialogSessionState.Open;
+                _dialog.NotifySessionCloseVetoed();
             }
 
             throw;
@@ -190,99 +191,40 @@ internal sealed class DialogSession : IAsyncDisposable
             return;
         }
 
-        await CommitCloseAsync(request);
+        await CompleteCloseAsync(request, BeginClosing());
     }
 
-    private async ValueTask ForceCloseCoreAsync(DialogCloseRequest request)
+    private static DialogCloseRequest AbortedRequest =>
+        new(null, DialogCloseReason.Programmatic, null, IsForced: true);
+
+    private async ValueTask ForceCloseCoreAsync(
+        DialogCloseRequest request,
+        Exception? failure = null,
+        CancellationToken? canceledToken = null)
     {
-        if (State == DialogSessionState.Closing)
+        // A cancellation during Finished or the exit motion cannot replace a committed result.
+        if (State is DialogSessionState.Closing or DialogSessionState.Closed)
         {
             await Completion;
             return;
         }
 
-        if (State == DialogSessionState.Closed)
-        {
-            return;
-        }
-
-        if (State is not (DialogSessionState.Created or
-            DialogSessionState.Opening or
-            DialogSessionState.Open or
-            DialogSessionState.ClosePending))
-        {
-            return;
-        }
-
         var closingException = BeginClosing();
+        failure ??= closingException;
         try
         {
             await _dialog.EvaluateSessionCloseAsync(request, _lifetimeCancellationSource.Token);
         }
         catch (Exception ex)
         {
-            closingException ??= ex;
+            failure ??= ex;
         }
 
-        await CommitCloseAsync(request, closingException);
-    }
-
-    private async ValueTask CommitCloseAsync(
-        DialogCloseRequest request,
-        Exception? lifecycleException = null)
-    {
-        var beginClosingException = BeginClosing();
-        lifecycleException ??= beginClosingException;
-        await CompleteCloseAsync(request, lifecycleException);
-    }
-
-    private async ValueTask CancelAsync()
-    {
-        var request = new DialogCloseRequest(
-            null,
-            DialogCloseReason.Programmatic,
-            null,
-            IsForced: true);
-        var lifecycleException = BeginClosing();
-        try
-        {
-            await _dialog.EvaluateSessionCloseAsync(request, _lifetimeCancellationSource.Token);
-        }
-        catch (Exception ex)
-        {
-            lifecycleException ??= ex;
-        }
-
-        await CompleteCloseAsync(request, lifecycleException, _cancellationToken);
-    }
-
-    private async ValueTask FailAsync(Exception exception)
-    {
-        var request = new DialogCloseRequest(
-            null,
-            DialogCloseReason.Programmatic,
-            null,
-            IsForced: true);
-        BeginClosing();
-        try
-        {
-            await _dialog.EvaluateSessionCloseAsync(request, _lifetimeCancellationSource.Token);
-        }
-        catch
-        {
-            // The presenter/opened failure happened first and remains the reported failure.
-        }
-
-        await CompleteCloseAsync(request, exception);
+        await CompleteCloseAsync(request, failure, canceledToken);
     }
 
     private Exception? BeginClosing()
     {
-        if (State == DialogSessionState.Closing)
-        {
-            return null;
-        }
-
         var pendingCloseCancellationSource = _pendingCloseCancellationSource;
         _pendingCloseCancellationSource = null;
         State = DialogSessionState.Closing;
@@ -359,7 +301,7 @@ internal sealed class DialogSession : IAsyncDisposable
         if (lifecycleException is not null)
         {
             _completionSource.TrySetException(lifecycleException);
-            ExceptionDispatchInfo.Capture(lifecycleException).Throw();
+            return;
         }
 
         if (canceledToken is { } cancellationToken)
@@ -374,7 +316,6 @@ internal sealed class DialogSession : IAsyncDisposable
 
     private async ValueTask<Exception?> ClosePresenterAsync()
     {
-
         Exception? closeException = null;
         try
         {

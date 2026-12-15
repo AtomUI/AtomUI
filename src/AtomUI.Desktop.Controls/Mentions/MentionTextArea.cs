@@ -11,41 +11,27 @@ internal readonly record struct MentionTrigger(int Index, string Prefix, string 
 
 internal sealed class MentionTextArea : TextArea
 {
-    #region 公共属性定义
-
-    public static readonly StyledProperty<IList<string>?> TriggerPrefixProperty =
-        Mentions.TriggerPrefixProperty.AddOwner<MentionTextArea>();
-
-    public static readonly StyledProperty<string?> SplitProperty =
-        Mentions.SplitProperty.AddOwner<MentionTextArea>();
-
-    public static readonly StyledProperty<bool> IsDropDownOpenProperty =
-        Mentions.IsDropDownOpenProperty.AddOwner<MentionTextArea>();
-
-    public IList<string>? TriggerPrefix
-    {
-        get => GetValue(TriggerPrefixProperty);
-        set => SetValue(TriggerPrefixProperty, value);
-    }
-
-    public string? Split
-    {
-        get => GetValue(SplitProperty);
-        set => SetValue(SplitProperty, value);
-    }
-
-    public bool IsDropDownOpen
-    {
-        get => GetValue(IsDropDownOpenProperty);
-        set => SetValue(IsDropDownOpenProperty, value);
-    }
-
-    #endregion
-
     #region 内部协作 API
 
     internal Mentions? Owner { get; set; }
     internal MentionTrigger? Trigger { get; private set; }
+
+    internal void UpdateTrigger()
+    {
+        if (Owner is not { } owner)
+        {
+            return;
+        }
+
+        // Prefixes and separators are parser inputs. Read them from the owner when
+        // parsing instead of keeping a second set of properties on the editor.
+        var previous = Trigger;
+        Trigger = FindTrigger(owner);
+        if (previous != Trigger && (IsFocused || owner.IsDropDownOpen))
+        {
+            owner.NotifyTriggerChanged(previous);
+        }
+    }
 
     internal Rect? GetTriggerBounds(Control relativeTo)
     {
@@ -68,7 +54,8 @@ internal sealed class MentionTextArea : TextArea
             return;
         }
 
-        var separator = string.IsNullOrEmpty(Split) ? " " : Split;
+        var split = Owner?.Split;
+        var separator = string.IsNullOrEmpty(split) ? " " : split;
         var before = text.AsSpan(0, trigger.Index);
         var end = CaretIndex;
         var after = text.AsSpan(end);
@@ -109,8 +96,7 @@ internal sealed class MentionTextArea : TextArea
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == CaretIndexProperty || change.Property == TriggerPrefixProperty ||
-            change.Property == SplitProperty || change.Property == IsReadOnlyProperty)
+        if (change.Property == CaretIndexProperty || change.Property == IsReadOnlyProperty)
         {
             UpdateTrigger();
         }
@@ -142,33 +128,23 @@ internal sealed class MentionTextArea : TextArea
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (IsDropDownOpen && e.Key is Key.Up or Key.Down or Key.Return)
+        if (Owner?.IsDropDownOpen == true && e.Key is Key.Up or Key.Down or Key.Return)
         {
             return;
         }
         base.OnKeyDown(e);
     }
 
-    private void UpdateTrigger()
-    {
-        var previous = Trigger;
-        Trigger = FindTrigger();
-        if (previous != Trigger && (IsFocused || IsDropDownOpen))
-        {
-            Owner?.NotifyTriggerChanged(previous);
-        }
-    }
-
-    private MentionTrigger? FindTrigger()
+    private MentionTrigger? FindTrigger(Mentions owner)
     {
         var caret = CaretIndex;
         if (caret < 1 || Text is not { } text || caret > text.Length || IsReadOnly ||
-            TriggerPrefix is not { Count: > 0 } prefixes)
+            owner.TriggerPrefix is not { Count: > 0 } prefixes)
         {
             return null;
         }
 
-        var split = Split;
+        var split = owner.Split;
         for (var end = caret; end > 0; end--)
         {
             if (char.IsWhiteSpace(text[end - 1]) || char.IsControl(text[end - 1]))

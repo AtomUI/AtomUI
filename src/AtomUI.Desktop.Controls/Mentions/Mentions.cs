@@ -715,8 +715,8 @@ public partial class Mentions : TemplatedControl,
 
     #region 内部属性定义
 
-    internal static readonly StyledProperty<bool> UsePopupLayoutTokenResourcesProperty =
-        AvaloniaProperty.Register<Mentions, bool>(nameof(UsePopupLayoutTokenResources));
+    internal static readonly StyledProperty<bool> IsPopupLayoutTokenEnabledProperty =
+        AvaloniaProperty.Register<Mentions, bool>(nameof(IsPopupLayoutTokenEnabled));
     
     internal static readonly DirectProperty<Mentions, double> MaxPopupHeightProperty =
         AvaloniaProperty.RegisterDirect<Mentions, double>(
@@ -740,10 +740,10 @@ public partial class Mentions : TemplatedControl,
     internal static readonly StyledProperty<FormValidateStatus> FormStatusProperty =
         InputControlState.FormStatusProperty.AddOwner<Mentions>();
     
-    internal bool UsePopupLayoutTokenResources
+    internal bool IsPopupLayoutTokenEnabled
     {
-        get => GetValue(UsePopupLayoutTokenResourcesProperty);
-        set => SetValue(UsePopupLayoutTokenResourcesProperty, value);
+        get => GetValue(IsPopupLayoutTokenEnabledProperty);
+        set => SetValue(IsPopupLayoutTokenEnabledProperty, value);
     }
 
     private double _maxPopupHeight;
@@ -1016,6 +1016,7 @@ public partial class Mentions : TemplatedControl,
         if (_textArea != null)
         {
             _textArea.Owner = this;
+            _textArea.UpdateTrigger();
         }
         if (_popup != null)
         {
@@ -1075,6 +1076,8 @@ public partial class Mentions : TemplatedControl,
         _collectionChangeSubscription = null;
         _deactivationSubscription?.Dispose();
         _deactivationSubscription = null;
+        _popupLayoutTokens?.Dispose();
+        _popupLayoutTokens = null;
         _popup?.CloseForLifecycle();
         _items = null;
         ClearView();
@@ -1135,7 +1138,7 @@ public partial class Mentions : TemplatedControl,
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == UsePopupLayoutTokenResourcesProperty)
+        if (change.Property == IsPopupLayoutTokenEnabledProperty)
         {
             UpdatePopupLayoutTokenSubscription();
         }
@@ -1160,6 +1163,10 @@ public partial class Mentions : TemplatedControl,
                 CloseForLifecycle();
             }
         }
+        else if (change.Property == TriggerPrefixProperty || change.Property == SplitProperty)
+        {
+            _textArea?.UpdateTrigger();
+        }
         else if (change.Property == OptionsAsyncLoaderProperty || change.Property == AsyncLoadDebounceProperty ||
                  change.Property == AsyncLoadTimeoutProperty)
         {
@@ -1180,8 +1187,9 @@ public partial class Mentions : TemplatedControl,
     #endregion
 
     /// <summary>
-    /// Calculates the maximum popup height from <see cref="DisplayCandidateCount" />, the measured height of a
-    /// candidate row and the popup content padding. The control calls it when one of these values changes.
+    /// Calculates the maximum popup height from <see cref="DisplayCandidateCount" />, the minimum row height
+    /// and the popup padding. The default theme resolves the layout tokens on first open and tracks changes
+    /// until detach.
     /// Call the base method to keep the height bound to these values.
     /// </summary>
     protected virtual void ConfigureMaxPopupHeight()
@@ -1489,8 +1497,21 @@ public partial class Mentions : TemplatedControl,
 
     private void UpdatePopupLayoutTokenSubscription()
     {
-        _popupLayoutTokens?.Dispose();
-        _popupLayoutTokens = UsePopupLayoutTokenResources ? PopupLayoutTokenResourceKeys.Observe(this, RefreshPopupLayout) : null;
+        if (IsPopupLayoutTokenEnabled)
+        {
+            // The first open reads the current theme before measurement. Keep the same
+            // observation across subsequent opens until the control leaves the tree.
+            if (_popupLayoutTokens != null || !IsDropDownOpen)
+            {
+                return;
+            }
+            _popupLayoutTokens = PopupLayoutTokenResourceKeys.Observe(this, RefreshPopupLayout);
+        }
+        else
+        {
+            _popupLayoutTokens?.Dispose();
+            _popupLayoutTokens = null;
+        }
         RefreshPopupLayout();
     }
 
@@ -1552,6 +1573,7 @@ public partial class Mentions : TemplatedControl,
             return;
         }
 
+        UpdatePopupLayoutTokenSubscription();
         UpdatePopupAnchor();
         popup.CancelCloseAnimation();
         popup.IsOpen = true;

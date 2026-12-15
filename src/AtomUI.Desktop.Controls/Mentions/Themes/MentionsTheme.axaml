@@ -21,17 +21,14 @@
                                           InnerRightContent="{TemplateBinding ContentRightAddOn}"
                                           InnerRightContentTemplate="{TemplateBinding ContentRightAddOnTemplate}"
                                           Lines="{TemplateBinding Lines}"
-                                          IsDropDownOpen="{TemplateBinding IsDropDownOpen}"
                                           MaxLines="{TemplateBinding MaxLines}"
                                           MinLines="{TemplateBinding MinLines}"
                                           PlaceholderText="{TemplateBinding PlaceholderText}"
                                           Text="{TemplateBinding Value, Mode=TwoWay}"
-                                          TriggerPrefix="{TemplateBinding TriggerPrefix}"
                                           IsReadOnly="{TemplateBinding IsReadOnly}"
                                           ClearIcon="{TemplateBinding ClearIcon}"
                                           SizeType="{TemplateBinding SizeType}"
                                           Focusable="{TemplateBinding IsReadOnly, Converter={x:Static BoolConverters.Not}}"
-                                          Split="{TemplateBinding Split}"
                                           FormFeedback="{TemplateBinding FormFeedback}"/>
                     <atom:Popup Name="PART_Popup"
                                 IsPopupPinnedOpen="{TemplateBinding IsPopupPinnedOpen}"
@@ -76,11 +73,9 @@
         <!-- Focus is shown by the nested input frame, as for the other inputs; the host draws no square adorner. -->
         <Setter Property="FocusAdorner" Value="{x:Null}" />
         <Setter Property="IsMotionEnabled" Value="{atom:MentionsTokenResource EnableMotion}" />
-        <Setter Property="UsePopupLayoutTokenResources" Value="True" />
+        <Setter Property="IsPopupLayoutTokenEnabled" Value="True" />
         <Style Selector="^ /template/ atom|Popup#PART_Popup">
             <Setter Property="MarginToAnchor" Value="{atom:PopupTokenResource MarginToAnchor}" />
-            <Setter Property="PopupRootShadow" Value="{atom:PopupTokenResource PopupRootShadow}" />
-            <Setter Property="OverlayHostShadow" Value="{atom:PopupTokenResource OverlayHostShadow}" />
         </Style>
         <Style Selector="^ /template/ Border#PopupFrame">
             <Setter Property="Background" Value="{atom:MentionsTokenResource ColorBgElevated}" />

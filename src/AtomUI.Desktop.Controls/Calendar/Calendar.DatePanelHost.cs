@@ -6,7 +6,7 @@ public partial class Calendar : IDatePanelHost
 {
     DatePanelInput IDatePanelHost.ReadInput()
     {
-        var range = _presentationAdapter.GetEffectiveRange(ValidRange);
+        var range = PresentationAdapter.GetEffectiveRange(ValidRange);
         return new DatePanelInput
         {
             DisplayDate = Value, SelectedDate = Value, Today = DateTime.Today,
@@ -46,8 +46,8 @@ public partial class Calendar : IDatePanelHost
     }
 
     private string CreateDateAutomationName(DatePanelSession session, DateViewerCellModel model) =>
-        _presentationAdapter.GetAutomationName(session, model);
+        PresentationAdapter.GetAutomationName(session, model);
 
     private DateViewerCellContext? CreateDateCellContext(DatePanelSession session, DateViewerCellModel model) =>
-        _presentationAdapter.CreateCellContext(session, model);
+        PresentationAdapter.CreateCellContext(session, model);
 }

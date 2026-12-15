@@ -2,6 +2,12 @@
 
 本文档记录 Calendar 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-15
+
+- Calendar 在属性接收日期时去除时间部分。LunarCalendar 的选择事件按支持范围内实际选中的日期触发。
+- 范围条按每层最大高度排列。日历卸载时解除外部集合订阅，重挂时读取最新数据。
+- 同年切换日期复用表头选项。农历日期格共享面板数据，范围条换色和改标签时复用分段。
+
 ## 2026-12-14
 
 - Calendar 与 LunarCalendar 的布局、周号和农历显示选项统一采用 `Is` 前缀。`Fullscreen` → `IsFullScreen`、`ShowWeek` → `IsShowWeek`、`ShowSolarTerms` → `IsShowSolarTerms`、`ShowTraditionalFestivals` → `IsShowTraditionalFestivals`、`ShowHolidays` → `IsShowHolidays`、`HighlightWeekends` → `IsHighlightWeekends`。

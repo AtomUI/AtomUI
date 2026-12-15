@@ -17,7 +17,7 @@ internal sealed class LunarCalendarPanelData
     internal IReadOnlyDictionary<DateTime, LunarCalendarHoliday> Holidays { get; }
 }
 
-internal sealed class LunarCalendarPanelDataKey
+internal readonly struct LunarCalendarPanelDataKey
 {
     internal LunarCalendarPanelDataKey(
         DateViewerPanelKind panelKind,

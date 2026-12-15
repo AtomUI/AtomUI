@@ -10,19 +10,23 @@ namespace AtomUI.Desktop.Controls.Internal.Calendar;
 /// </summary>
 internal sealed class LunarCalendarCellContent : TemplatedControl
 {
+    #region 公共属性定义
+
     public static readonly StyledProperty<LunarCalendarCellContext?> ContextProperty =
         AvaloniaProperty.Register<LunarCalendarCellContent, LunarCalendarCellContext?>(nameof(Context));
     public static readonly StyledProperty<DateViewerPresentation> PresentationProperty =
         AtomUI.Desktop.Controls.DateViewer.PresentationProperty.AddOwner<LunarCalendarCellContent>();
     public static readonly StyledProperty<bool> IsHighlightWeekendsProperty =
         LunarCalendar.IsHighlightWeekendsProperty.AddOwner<LunarCalendarCellContent>();
-    public static readonly DirectProperty<LunarCalendarCellContent, bool> ShowMarkerProperty =
-        AvaloniaProperty.RegisterDirect<LunarCalendarCellContent, bool>(nameof(ShowMarker), content => content.ShowMarker);
+    public static readonly DirectProperty<LunarCalendarCellContent, bool> IsShowMarkerProperty =
+        AvaloniaProperty.RegisterDirect<LunarCalendarCellContent, bool>(nameof(IsShowMarker), content => content.IsShowMarker);
 
     public LunarCalendarCellContext? Context { get => GetValue(ContextProperty); set => SetValue(ContextProperty, value); }
     public DateViewerPresentation Presentation { get => GetValue(PresentationProperty); set => SetValue(PresentationProperty, value); }
     public bool IsHighlightWeekends { get => GetValue(IsHighlightWeekendsProperty); set => SetValue(IsHighlightWeekendsProperty, value); }
-    public bool ShowMarker => Context is { IsHoliday: true } or { IsAdjustedWorkday: true };
+    public bool IsShowMarker => Context is { IsHoliday: true } or { IsAdjustedWorkday: true };
+
+    #endregion
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -35,7 +39,15 @@ internal sealed class LunarCalendarCellContent : TemplatedControl
             PseudoClasses.Set(":selected", Context?.IsSelected == true);
             PseudoClasses.Set(":disabled", Context?.IsDisabled == true);
             PseudoClasses.Set(":outside", Context?.IsInView == false);
-            RaisePropertyChanged(ShowMarkerProperty, default, ShowMarker);
+            if (change.Property == ContextProperty)
+            {
+                var oldContext = change.GetOldValue<LunarCalendarCellContext?>();
+                var wasVisible = oldContext is { IsHoliday: true } or { IsAdjustedWorkday: true };
+                if (wasVisible != IsShowMarker)
+                {
+                    RaisePropertyChanged(IsShowMarkerProperty, wasVisible, IsShowMarker);
+                }
+            }
         }
 
         // Fullscreen selected dates take the active-item colors in dark appearance; see DateViewerCell.

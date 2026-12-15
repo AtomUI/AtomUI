@@ -1,11 +1,9 @@
-using System.Globalization;
 using AtomUI.Controls.Primitives;
 using AtomUI.Media;
 using AtomUI.Theme;
 using AtomUI.Theme.Resources;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
@@ -21,8 +19,6 @@ internal sealed class CalendarRangeBarPanel : Panel
 
     public static readonly StyledProperty<DateViewerControl?> LayoutSourceProperty =
         AvaloniaProperty.Register<CalendarRangeBarPanel, DateViewerControl?>(nameof(LayoutSource));
-    public DateViewerControl? LayoutSource { get => GetValue(LayoutSourceProperty); set => SetValue(LayoutSourceProperty, value); }
-
     public static readonly StyledProperty<CalendarMode> ModeProperty =
         AvaloniaProperty.Register<CalendarRangeBarPanel, CalendarMode>(nameof(Mode));
 
@@ -44,13 +40,20 @@ internal sealed class CalendarRangeBarPanel : Panel
     public static readonly StyledProperty<Thickness> RangeBarLabelPaddingProperty =
         AvaloniaProperty.Register<CalendarRangeBarPanel, Thickness>(nameof(RangeBarLabelPadding));
 
-    public static readonly StyledProperty<bool> UseRangeBarTokenResourcesProperty =
-        AvaloniaProperty.Register<CalendarRangeBarPanel, bool>(nameof(UseRangeBarTokenResources));
+    public static readonly StyledProperty<double> HorizontalInsetProperty =
+        AvaloniaProperty.Register<CalendarRangeBarPanel, double>(nameof(HorizontalInset));
 
-    public bool UseRangeBarTokenResources
+    public static readonly StyledProperty<double> RangeBarLabelFontSizeProperty =
+        AvaloniaProperty.Register<CalendarRangeBarPanel, double>(nameof(RangeBarLabelFontSize),
+            TextBlock.FontSizeProperty.GetDefaultValue(typeof(TextBlock)));
+
+    public static readonly StyledProperty<IBrush?> RangeBarLabelForegroundProperty =
+        AvaloniaProperty.Register<CalendarRangeBarPanel, IBrush?>(nameof(RangeBarLabelForeground));
+
+    public DateViewerControl? LayoutSource
     {
-        get => GetValue(UseRangeBarTokenResourcesProperty);
-        set => SetValue(UseRangeBarTokenResourcesProperty, value);
+        get => GetValue(LayoutSourceProperty);
+        set => SetValue(LayoutSourceProperty, value);
     }
 
     public CalendarMode Mode
@@ -93,25 +96,6 @@ internal sealed class CalendarRangeBarPanel : Panel
     }
 
     /// <summary>
-    /// Font size of the range bar label. Without an explicit value it is the owner's FontSizeSM while
-    /// <see cref="UseRangeBarTokenResources" /> is <see langword="true" />, which the Calendar template sets, otherwise
-    /// the default <see cref="TextBlock" /> font size. An explicit value cannot be cleared.
-    /// </summary>
-    public double RangeBarLabelFontSize
-    {
-        get => _labelFontSizeOverride ?? _themeLabelFontSize;
-        set
-        {
-            var previous = RangeBarLabelFontSize;
-            _labelFontSizeOverride = value;
-            if (!previous.Equals(value))
-            {
-                InvalidateRangeBars();
-            }
-        }
-    }
-
-    /// <summary>
     /// Padding of the range bar label inside its bar (the theme binds the Calendar's RangeBarLabelPadding).
     /// </summary>
     public Thickness RangeBarLabelPadding
@@ -120,22 +104,48 @@ internal sealed class CalendarRangeBarPanel : Panel
         set => SetValue(RangeBarLabelPaddingProperty, value);
     }
 
-    /// <summary>
-    /// Text color of the range bar label. Without an explicit value it is the owner's ColorTextLightSolid while
-    /// <see cref="UseRangeBarTokenResources" /> is <see langword="true" />, which the Calendar template sets, otherwise
-    /// <see langword="null" />. An explicit value cannot be cleared, and setting <see langword="null" /> counts as one.
-    /// </summary>
+    public double HorizontalInset
+    {
+        get => GetValue(HorizontalInsetProperty);
+        set => SetValue(HorizontalInsetProperty, value);
+    }
+
+    public double RangeBarLabelFontSize
+    {
+        get => GetValue(RangeBarLabelFontSizeProperty);
+        set => SetValue(RangeBarLabelFontSizeProperty, value);
+    }
+
     public IBrush? RangeBarLabelForeground
     {
-        get => _labelForegroundOverride.IsSet ? _labelForegroundOverride.Value : _themeLabelForeground;
-        set
+        get => GetValue(RangeBarLabelForegroundProperty);
+        set => SetValue(RangeBarLabelForegroundProperty, value);
+    }
+
+    #endregion
+
+    #region 内部协作 API
+
+    internal void InvalidateRangeBars()
+    {
+        _segmentsDirty = true;
+        if (_segments.Count > 0 && (!IsVisible || RangeBars is not { Count: > 0 }))
         {
-            var previous = RangeBarLabelForeground;
-            _labelForegroundOverride = (true, value);
-            if (!Equals(previous, value))
-            {
-                InvalidateRangeBars();
-            }
+            _segments.Clear();
+            Children.Clear();
+            UpdateLabelObservation();
+        }
+
+        InvalidateMeasure();
+        InvalidateArrange();
+        InvalidateVisual();
+    }
+
+    internal void RefreshBarAppearance()
+    {
+        if (!_segmentsDirty)
+        {
+            SyncChildren();
         }
     }
 
@@ -149,21 +159,15 @@ internal sealed class CalendarRangeBarPanel : Panel
         RangeBarHeightProperty,
         RangeBarTopOffsetProperty,
         RangeBarGapProperty,
-        RangeBarLabelPaddingProperty,
+        HorizontalInsetProperty,
         FlowDirectionProperty
     };
 
+    private static readonly ThemeTokenResolver LabelResolver = new();
     private readonly List<CalendarRangeBarSegment> _segments = new();
     private Size _realizedSize;
     private bool _segmentsDirty = true;
     private DateViewerControl? _subscribedLayoutSource;
-    private static readonly double s_defaultFontSize = TextBlock.FontSizeProperty.GetDefaultValue(typeof(TextBlock));
-    private OwnerTokenSet? _rangeBarTokens;
-    private double _horizontalInset;
-    private double _themeLabelFontSize = s_defaultFontSize;
-    private IBrush? _themeLabelForeground;
-    private double? _labelFontSizeOverride;
-    private (bool IsSet, IBrush? Value) _labelForegroundOverride;
     private InstanceSurfaceTracker? _labelTracker;
     private IDisposable? _labelFillSubscription;
     private IBrush[] _observedLabelFills = [];
@@ -172,14 +176,6 @@ internal sealed class CalendarRangeBarPanel : Panel
     {
         IsHitTestVisible = false;
         ClipToBounds = true;
-    }
-
-    internal void InvalidateRangeBars()
-    {
-        _segmentsDirty = true;
-        InvalidateMeasure();
-        InvalidateArrange();
-        InvalidateVisual();
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -199,65 +195,11 @@ internal sealed class CalendarRangeBarPanel : Panel
         {
             InvalidateRangeBars();
         }
-        if (change.Property == UseRangeBarTokenResourcesProperty)
+        else if (change.Property == RangeBarLabelPaddingProperty ||
+                 change.Property == RangeBarLabelFontSizeProperty ||
+                 change.Property == RangeBarLabelForegroundProperty)
         {
-            UpdateRangeBarTokenSubscription();
-        }
-    }
-
-    private void UpdateRangeBarTokenSubscription()
-    {
-        if (UseRangeBarTokenResources)
-        {
-            _rangeBarTokens = new OwnerTokenSet(this, 3, RefreshRangeBarStyle);
-            _rangeBarTokens.SetKind(0, SharedTokenKind.UniformlyMarginXXS);
-            _rangeBarTokens.SetKind(1, SharedTokenKind.FontSizeSM);
-            _rangeBarTokens.SetKind(2, SharedTokenKind.ColorTextLightSolid);
-        }
-        else
-        {
-            _rangeBarTokens?.Dispose();
-            _rangeBarTokens = null;
-        }
-        RefreshRangeBarStyle();
-    }
-
-    private void RefreshRangeBarStyle()
-    {
-        var inset = ReadNumber(_rangeBarTokens?.GetValue(0), _horizontalInset, 0);
-        var fontSize = RangeBarLabelFontSize;
-        var foreground = RangeBarLabelForeground;
-        _themeLabelFontSize = ReadNumber(_rangeBarTokens?.GetValue(1), _themeLabelFontSize, s_defaultFontSize);
-        var brush = _rangeBarTokens?.GetValue(2);
-        if (!ReferenceEquals(brush, BindingOperations.DoNothing))
-        {
-            _themeLabelForeground = brush as IBrush;
-        }
-        if (!_horizontalInset.Equals(inset) || !fontSize.Equals(RangeBarLabelFontSize) ||
-            !Equals(foreground, RangeBarLabelForeground))
-        {
-            _horizontalInset = inset;
-            InvalidateRangeBars();
-        }
-    }
-
-    private static double ReadNumber(object? value, double previous, double fallback)
-    {
-        if (value is double number)
-        {
-            return number;
-        }
-        if (ReferenceEquals(value, BindingOperations.DoNothing))
-        {
-            return previous;
-        }
-        try
-        {
-            return value is IConvertible convertible ? convertible.ToDouble(CultureInfo.CurrentCulture) : fallback;
-        }
-        catch (Exception error) when (error is FormatException or InvalidCastException or OverflowException)
-        {
-            return fallback;
+            RefreshBarAppearance();
         }
     }
 
@@ -271,14 +213,17 @@ internal sealed class CalendarRangeBarPanel : Panel
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         UnsubscribeLayoutSource();
-        UpdateLabelObservation();
+        _labelFillSubscription?.Dispose();
+        _labelFillSubscription = null;
+        _observedLabelFills = [];
+        _labelTracker?.Track(false);
         base.OnDetachedFromVisualTree(e);
     }
 
     // Labels fitted on the application's bars follow the theme (inks, backdrop) and a mutable bar brush's color.
     private void UpdateLabelObservation()
     {
-        var fills = this.IsAttachedToVisualTree() && !_labelForegroundOverride.IsSet
+        var fills = this.IsAttachedToVisualTree()
             ? _segments.Where(segment => segment.Label is not null && segment.Background is ISolidColorBrush)
                        .Select(segment => segment.Background).Distinct().ToArray()
             : [];
@@ -387,16 +332,42 @@ internal sealed class CalendarRangeBarPanel : Panel
 
         var gridStart = dates[0].Value;
         var gridEnd = dates[^1].Value;
-        var laneEnds = new List<DateTime>();
-        foreach (var rangeBar in RangeBars!)
+        var lanes = new List<(DateTime End, double Height)>();
+        var bars = new List<(CalendarRangeBar Bar, DateTime Start, DateTime End, double Height, int Lane)>();
+        foreach (var rangeBar in RangeBars!.OrderBy(bar => bar.StartDate <= bar.EndDate ? bar.StartDate : bar.EndDate))
         {
             if (!TryNormalizeRange(rangeBar, gridStart, gridEnd, out var rangeStart, out var rangeEnd, out var height))
             {
                 continue;
             }
 
-            var lane = AllocateLane(laneEnds, rangeStart, rangeEnd);
-            AddRowSegments(rangeBar, rangeStart, rangeEnd, lane, dates, height);
+            var lane = lanes.FindIndex(item => item.End < rangeStart);
+            if (lane < 0)
+            {
+                lane = lanes.Count;
+                lanes.Add((rangeEnd, height));
+            }
+            else
+            {
+                lanes[lane] = (rangeEnd, Math.Max(lanes[lane].Height, height));
+            }
+
+            bars.Add((rangeBar, rangeStart, rangeEnd, height, lane));
+        }
+
+        // A lane can be reused by a taller bar. Resolve every lane's height before placing the next one.
+        var offsets = new double[lanes.Count];
+        var offset = Math.Max(0, RangeBarTopOffset);
+        for (var index = 0; index < lanes.Count; index++)
+        {
+            offsets[index] = offset;
+            offset += lanes[index].Height + Math.Max(0, RangeBarGap);
+        }
+
+        var rows = dates.GroupBy(cell => cell.Row).ToArray();
+        foreach (var bar in bars)
+        {
+            AddRowSegments(bar.Bar, bar.Start, bar.End, offsets[bar.Lane], rows, bar.Height);
         }
     }
 
@@ -453,25 +424,10 @@ internal sealed class CalendarRangeBarPanel : Panel
         return double.IsFinite(RangeBarHeight) && RangeBarHeight > 0 ? RangeBarHeight : 0;
     }
 
-    private static int AllocateLane(IList<DateTime> laneEnds, DateTime rangeStart, DateTime rangeEnd)
-    {
-        for (var lane = 0; lane < laneEnds.Count; lane++)
-        {
-            if (rangeStart > laneEnds[lane])
-            {
-                laneEnds[lane] = rangeEnd;
-                return lane;
-            }
-        }
-
-        laneEnds.Add(rangeEnd);
-        return laneEnds.Count - 1;
-    }
-
     private void AddRowSegments(CalendarRangeBar rangeBar, DateTime rangeStart, DateTime rangeEnd,
-        int lane, IReadOnlyList<DateCellLayout> dates, double requestedHeight)
+        double offset, IEnumerable<IGrouping<int, DateCellLayout>> rows, double requestedHeight)
     {
-        foreach (var row in dates.GroupBy(cell => cell.Row))
+        foreach (var row in rows)
         {
             var included = row.Where(cell => cell.Value >= rangeStart && cell.Value <= rangeEnd).ToArray();
             if (included.Length == 0)
@@ -483,8 +439,7 @@ internal sealed class CalendarRangeBarPanel : Panel
             var right = included.Max(cell => cell.Bounds.Right);
             var top = included.Min(cell => cell.Bounds.Top);
             var bottom = included.Min(cell => cell.Bounds.Bottom);
-            var inset = ClampMetric(_horizontalInset, 0, included.Min(cell => cell.Bounds.Width) / 2);
-            var offset = GetLaneOffset(lane, requestedHeight);
+            var inset = ClampMetric(HorizontalInset, 0, included.Min(cell => cell.Bounds.Width) / 2);
             var width = right - left - inset * 2;
             var height = Math.Min(requestedHeight, Math.Max(0, bottom - top - offset));
             if (width <= 0 || height <= 0)
@@ -494,16 +449,10 @@ internal sealed class CalendarRangeBarPanel : Panel
 
             _segments.Add(new CalendarRangeBarSegment(
                 new Rect(left + inset, top + offset, width, height),
-                rangeBar.Background ?? Brushes.Transparent,
-                BuildCornerRadius(height / 2, included.Any(cell => cell.Value == rangeStart), included.Any(cell => cell.Value == rangeEnd)),
-                included.Any(cell => cell.Value == rangeStart) ? rangeBar.Label : null));
+                rangeBar,
+                BuildCornerRadius(height / 2, included[0].Value == rangeStart, included[^1].Value == rangeEnd),
+                included[0].Value == rangeStart));
         }
-    }
-
-    private double GetLaneOffset(int lane, double barHeight)
-    {
-        var topOffset = Math.Max(0, RangeBarTopOffset);
-        return topOffset + lane * (barHeight + Math.Max(0, RangeBarGap));
     }
 
     private CornerRadius BuildCornerRadius(double radius, bool startsRange, bool endsRange)
@@ -557,7 +506,7 @@ internal sealed class CalendarRangeBarPanel : Panel
     private Border CreateRangeBarElement()
     {
         // No per-child bindings to the panel: a removed bar would stay rooted by the panel's observables. The themed
-        // padding, label color and size are applied in ApplySegment and re-applied when they change (LayoutTriggers).
+        // padding, label color and size are applied in ApplySegment and re-applied when they change.
         return new Border
         {
             ClipToBounds = true,
@@ -627,8 +576,8 @@ internal sealed class CalendarRangeBarPanel : Panel
     }
 
     /// <summary>
-    /// Applies the label color on <paramref name="bar" /> and <see cref="RangeBarLabelFontSize" /> to a label, so an
-    /// explicit value wins over the themed one.
+    /// Applies <see cref="RangeBarLabelFontSize" /> and resolves the label color against the fill of
+    /// <paramref name="bar" /> using the active design language's contrast rules.
     /// </summary>
     private void ApplyLabelStyle(TextBlock label, IBrush bar)
     {
@@ -666,15 +615,12 @@ internal sealed class CalendarRangeBarPanel : Panel
         return textBlock;
     }
 
-    private static readonly ThemeTokenResolver s_labelResolver = new();
-
     // Every bar fill is the application's (CalendarRangeBar.Background) and is kept: the themed label stays where it
-    // reads on the bar, otherwise takes the language's light or dark ink by its SolidLabel rule. An explicit
-    // RangeBarLabelForeground, and a ColorTextLightSolid set explicitly, are kept as given.
+    // reads on the bar, otherwise takes the language's light or dark ink by its SolidLabel rule.
     private IBrush? LabelForegroundOn(IBrush? bar)
     {
         var foreground = RangeBarLabelForeground;
-        if (_labelForegroundOverride.IsSet || foreground is not ISolidColorBrush ink || bar is not ISolidColorBrush fill)
+        if (foreground is not ISolidColorBrush ink || bar is not ISolidColorBrush fill)
         {
             return foreground;
         }
@@ -692,7 +638,7 @@ internal sealed class CalendarRangeBarPanel : Panel
         var fixedInk = SurfaceInks.ReadPreferred(
             OwnerTokenBinding.GetResourceKey(tokenOwner, SharedTokenKind.ColorTextLightSolid), null, this) is { IsFixed: true };
         var preferred = new SurfaceColor(inkColor, fixedInk);
-        var inks = SurfaceInks.Read(s_labelResolver, snapshot, this, preferred);
+        var inks = SurfaceInks.Read(LabelResolver, snapshot, this, preferred);
         var result = InstanceSurface.Resolve(snapshot, SurfaceUsage.SolidLabel, inks, new SurfaceColor(fillColor, true),
             []).Foreground;
         return result == inkColor ? foreground : new ImmutableSolidColorBrush(result);
@@ -700,7 +646,11 @@ internal sealed class CalendarRangeBarPanel : Panel
 
     private readonly record struct CalendarRangeBarSegment(
         Rect Bounds,
-        IBrush Background,
+        CalendarRangeBar Bar,
         CornerRadius CornerRadius,
-        object? Label);
+        bool IsStart)
+    {
+        internal IBrush Background => Bar.Background ?? Brushes.Transparent;
+        internal object? Label => IsStart ? Bar.Label : null;
+    }
 }

@@ -19,7 +19,7 @@
                             Height="{atom:LunarCalendarTokenResource MarkerSize}"
                             Margin="{atom:LunarCalendarTokenResource MarkerMargin}"
                             CornerRadius="{atom:LunarCalendarTokenResource MarkerCornerRadius}"
-                            IsVisible="{TemplateBinding ShowMarker}" VerticalAlignment="Center"
+                            IsVisible="{TemplateBinding IsShowMarker}" VerticalAlignment="Center"
                             Background="{atom:LunarCalendarTokenResource HolidayMarkerColor}" />
                     <atom:TextBlock Name="PART_SecondaryText" Classes.semantic-secondary-text="True" Grid.Column="1"
                                     Text="{Binding Context.SecondaryText, RelativeSource={RelativeSource TemplatedParent}}"

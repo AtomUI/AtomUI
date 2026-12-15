@@ -27,7 +27,8 @@ CalendarCellContext 派生自 DateViewerCellContext，构造参数与 CellType �
 ## 3. 核心角色
 
 Calendar root 是 Value/Mode 与公开通知的唯一 owner，日期面板只提供有效投影与意图。
-业务 Header 报告年/月/模式，不直接写入 DateViewer 的独立选择属性。
+业务 Header 报告年、月和模式。日期变化时，同月内沿用现有选项，同年切月只同步所选月份。
+跨年、范围变化和语言切换时重新核对选项。下拉框关闭前保留当前列表，关闭后按最新值同步。
 农历呈现层消费公历模型，范围条层消费拓扑和实际布局，均不拥有选择。
 
 ## 4. 状态与数据流
@@ -56,8 +57,8 @@ FullCellTemplate 不替换正文 overlay 或交互容器。
 ## 6. 生命周期与模板接入
 
 re-template 前解除旧 Header/面板操作订阅，再将当前 Value/Mode 与呈现配置回放到新模板。
-detach 解除语言监听、正文宿主/上下文/Automation 名称工厂和条目资源 attachment；农历 adapter 清空当前面板缓存。
-attach 按当前状态恢复。
+离开视觉树时，控件解除语言监听、正文宿主、上下文工厂、无障碍名称工厂、范围条集合和条目订阅，并释放条目资源宿主。
+农历适配器清空当前面板缓存。再次挂载时，控件按当前集合重建订阅和条目布局，包含离开期间的变化。
 共享容器回收由 DateViewer 清除 owner/model/context/模板。Calendar 不重扫 VisualTree 修补 Cell。
 集合替换、Reset、重复条目与移除的资源 attachment 计数由 Calendar 管理。
 

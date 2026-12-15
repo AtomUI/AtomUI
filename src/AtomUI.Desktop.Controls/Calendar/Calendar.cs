@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Specialized;
 using System.Globalization;
 using AtomUI.Desktop.Controls.Internal.Calendar;
-using AtomUI.Data;
 using AtomUI.Localization;
 using AtomUI.Desktop.Controls.Primitives;
 using AtomUI.Theme.Resources;
@@ -32,13 +31,14 @@ namespace AtomUI.Desktop.Controls;
 [TemplatePart(RangeBarPanelPart, typeof(CalendarRangeBarPanelControl))]
 public partial class Calendar : TemplatedControl
 {
-    #region Avalonia Properties
+    #region 公共属性定义
 
     /// <summary>
     /// Identifies the <see cref="Value" /> property.
     /// </summary>
     public static readonly StyledProperty<DateTime> ValueProperty =
-        AvaloniaProperty.Register<Calendar, DateTime>(nameof(Value), defaultBindingMode: BindingMode.TwoWay);
+        AvaloniaProperty.Register<Calendar, DateTime>(nameof(Value),
+            defaultBindingMode: BindingMode.TwoWay, coerce: static (_, value) => value.Date);
 
     /// <summary>
     /// Identifies the <see cref="Mode" /> property.
@@ -208,24 +208,21 @@ public partial class Calendar : TemplatedControl
                 return;
             }
 
-            _rangeBars.CollectionChanged -= OnRangeBarsCollectionChanged;
-            DetachAllRangeBars();
+            DetachRangeBarCollection();
             var oldValue = _rangeBars;
             _rangeBars = value;
-            _rangeBars.CollectionChanged += OnRangeBarsCollectionChanged;
             if (this.IsAttachedToVisualTree())
             {
-                AttachRangeBars(_rangeBars);
+                AttachRangeBarCollection();
             }
 
             RaisePropertyChanged(RangeBarsProperty, oldValue, value);
-            InvalidateRangeBars();
         }
     }
 
     #endregion
 
-    #region Public Events
+    #region 公共事件定义
 
     /// <summary>
     /// Raised after a user selection changed the selected date; the new value is committed before the event.
@@ -249,55 +246,49 @@ public partial class Calendar : TemplatedControl
 
     #endregion
 
-    #region Internal Presentation Properties
+    #region 内部属性定义
 
     internal static readonly StyledProperty<Avalonia.Styling.ControlTheme?> DateCellThemeProperty =
         AvaloniaProperty.Register<Calendar, Avalonia.Styling.ControlTheme?>(nameof(DateCellTheme));
-    internal Avalonia.Styling.ControlTheme? DateCellTheme { get => GetValue(DateCellThemeProperty); set => SetValue(DateCellThemeProperty, value); }
-    // Like DateCellTheme, each terminal supplies the panel theme that reads its own week-header Tokens.
     internal static readonly StyledProperty<Avalonia.Styling.ControlTheme?> DatePanelThemeProperty =
         AvaloniaProperty.Register<Calendar, Avalonia.Styling.ControlTheme?>(nameof(DatePanelTheme));
-    internal Avalonia.Styling.ControlTheme? DatePanelTheme { get => GetValue(DatePanelThemeProperty); set => SetValue(DatePanelThemeProperty, value); }
-
-    // Template-part metrics from the terminal's Own Tokens. Each terminal theme assigns them on the root and the
-    // template passes them to its parts, so the values do not inherit through the calendar tree.
     internal static readonly StyledProperty<IBrush?> FullPanelBgProperty =
         AvaloniaProperty.Register<Calendar, IBrush?>(nameof(FullPanelBg));
-    internal IBrush? FullPanelBg { get => GetValue(FullPanelBgProperty); set => SetValue(FullPanelBgProperty, value); }
     internal static readonly StyledProperty<double> YearControlWidthProperty =
         AvaloniaProperty.Register<Calendar, double>(nameof(YearControlWidth));
-    internal double YearControlWidth { get => GetValue(YearControlWidthProperty); set => SetValue(YearControlWidthProperty, value); }
     internal static readonly StyledProperty<double> MonthControlWidthProperty =
         AvaloniaProperty.Register<Calendar, double>(nameof(MonthControlWidth));
-    internal double MonthControlWidth { get => GetValue(MonthControlWidthProperty); set => SetValue(MonthControlWidthProperty, value); }
     internal static readonly StyledProperty<double> RangeBarHeightProperty =
         AvaloniaProperty.Register<Calendar, double>(nameof(RangeBarHeight));
-    internal double RangeBarHeight { get => GetValue(RangeBarHeightProperty); set => SetValue(RangeBarHeightProperty, value); }
     internal static readonly StyledProperty<double> RangeBarGapProperty =
         AvaloniaProperty.Register<Calendar, double>(nameof(RangeBarGap));
-    internal double RangeBarGap { get => GetValue(RangeBarGapProperty); set => SetValue(RangeBarGapProperty, value); }
     internal static readonly StyledProperty<Thickness> RangeBarLabelPaddingProperty =
         AvaloniaProperty.Register<Calendar, Thickness>(nameof(RangeBarLabelPadding));
-    internal Thickness RangeBarLabelPadding { get => GetValue(RangeBarLabelPaddingProperty); set => SetValue(RangeBarLabelPaddingProperty, value); }
     internal static readonly StyledProperty<IDataTemplate?> DefaultDateCellTemplateProperty =
         AvaloniaProperty.Register<Calendar, IDataTemplate?>(nameof(DefaultDateCellTemplate));
-    internal IDataTemplate? DefaultDateCellTemplate { get => GetValue(DefaultDateCellTemplateProperty); set => SetValue(DefaultDateCellTemplateProperty, value); }
     internal static readonly DirectProperty<Calendar, DateViewerPresentation> DatePresentationProperty =
         AvaloniaProperty.RegisterDirect<Calendar, DateViewerPresentation>(nameof(DatePresentation), calendar => calendar.DatePresentation);
-    internal DateViewerPresentation DatePresentation => IsFullScreen ? DateViewerPresentation.Content : DateViewerPresentation.Compact;
-
     internal static readonly DirectProperty<Calendar, DateViewer?> EffectiveDateViewerProperty =
         AvaloniaProperty.RegisterDirect<Calendar, DateViewer?>(nameof(EffectiveDateViewer), calendar => calendar.EffectiveDateViewer);
-    internal DateViewer? EffectiveDateViewer => _dateViewer;
-
     internal static readonly StyledProperty<double> EffectiveMiniContentHeightProperty =
         AvaloniaProperty.Register<Calendar, double>(nameof(EffectiveMiniContentHeight), double.NaN);
-
     internal static readonly StyledProperty<double> EffectiveFullCellMinHeightProperty =
         AvaloniaProperty.Register<Calendar, double>(nameof(EffectiveFullCellMinHeight), double.NaN);
-
     internal static readonly StyledProperty<double> EffectiveRangeBarTopOffsetProperty =
         AvaloniaProperty.Register<Calendar, double>(nameof(EffectiveRangeBarTopOffset), double.NaN);
+
+    internal Avalonia.Styling.ControlTheme? DateCellTheme { get => GetValue(DateCellThemeProperty); set => SetValue(DateCellThemeProperty, value); }
+    internal Avalonia.Styling.ControlTheme? DatePanelTheme { get => GetValue(DatePanelThemeProperty); set => SetValue(DatePanelThemeProperty, value); }
+    internal IBrush? FullPanelBg { get => GetValue(FullPanelBgProperty); set => SetValue(FullPanelBgProperty, value); }
+    internal double YearControlWidth { get => GetValue(YearControlWidthProperty); set => SetValue(YearControlWidthProperty, value); }
+    internal double MonthControlWidth { get => GetValue(MonthControlWidthProperty); set => SetValue(MonthControlWidthProperty, value); }
+    internal double RangeBarHeight { get => GetValue(RangeBarHeightProperty); set => SetValue(RangeBarHeightProperty, value); }
+    internal double RangeBarGap { get => GetValue(RangeBarGapProperty); set => SetValue(RangeBarGapProperty, value); }
+    internal Thickness RangeBarLabelPadding { get => GetValue(RangeBarLabelPaddingProperty); set => SetValue(RangeBarLabelPaddingProperty, value); }
+    internal IDataTemplate? DefaultDateCellTemplate { get => GetValue(DefaultDateCellTemplateProperty); set => SetValue(DefaultDateCellTemplateProperty, value); }
+    internal DateViewerPresentation DatePresentation => IsFullScreen ? DateViewerPresentation.Content : DateViewerPresentation.Compact;
+    private DateViewer? _dateViewer;
+    internal DateViewer? EffectiveDateViewer => _dateViewer;
 
     internal double EffectiveMiniContentHeight
     {
@@ -319,29 +310,34 @@ public partial class Calendar : TemplatedControl
 
     #endregion
 
-    public Calendar()
-    {
-        SetCurrentValue(ValueProperty, DateTime.Today);
-        _rangeBars.CollectionChanged += OnRangeBarsCollectionChanged;
-        UpdatePresentationMetricTokenBindings();
-    }
+    #region 内部协作 API
 
     internal const string DateViewerPart = "PART_DateViewer";
     internal const string RangeBarPanelPart = "PART_RangeBarPanel";
     internal const string DefaultHeaderPart = "PART_DefaultHeader";
     internal const string CustomHeaderPart = "PART_CustomHeader";
 
-    private DateViewer? _dateViewer;
+    internal CultureInfo CurrentCulture { get; private set; } = CultureInfo.CurrentCulture;
+
+    #endregion
+
+    private ILanguageManager? _subscribedLanguageManager;
     private IDisposable? _dateViewerOwnerBinding;
     private CalendarRangeBarPanelControl? _rangeBarPanel;
     private CalendarHeader? _defaultHeader;
     private ContentControl? _customHeader;
-    private ICalendarPresentationAdapter _presentationAdapter = DefaultCalendarPresentationAdapter.Instance;
-    private OwnerTokenPropertyBindings? _metricBindings;
+    private protected ICalendarPresentationAdapter PresentationAdapter { get; init; } =
+        DefaultCalendarPresentationAdapter.Instance;
+
+    private CalendarRelayCommand? _changeValueCommand;
+    private CalendarRelayCommand? _changeModeCommand;
     private readonly Dictionary<CalendarRangeBar, CalendarRangeBarAttachment> _rangeBarAttachments =
         new(ReferenceEqualityComparer.Instance);
 
-    internal CultureInfo CurrentCulture { get; private set; } = CultureInfo.CurrentCulture;
+    public Calendar()
+    {
+        SetCurrentValue(ValueProperty, DateTime.Today);
+    }
 
     /// <summary>
     /// Connects the template parts: the date viewer, the range bar panel, the default header and the custom header.
@@ -378,15 +374,18 @@ public partial class Calendar : TemplatedControl
         _defaultHeader = e.NameScope.Find<CalendarHeader>(DefaultHeaderPart);
         if (_defaultHeader is not null)
         {
-            _defaultHeader.PresentationAdapter = _presentationAdapter;
+            _defaultHeader.PresentationAdapter = PresentationAdapter;
             _defaultHeader.YearSelected += OnHeaderYearSelected;
             _defaultHeader.MonthSelected += OnHeaderMonthSelected;
             _defaultHeader.ModeSwitched += OnHeaderModeSwitched;
         }
 
-        _customHeader = e.NameScope.Find<ContentControl>(CustomHeaderPart);
+        if (_customHeader is not null)
+        {
+            _customHeader.Content = null;
+        }
 
-        RefreshCustomHeaderContent();
+        _customHeader = e.NameScope.Find<ContentControl>(CustomHeaderPart);
         ApplyCulture();
         InvalidateRangeBars();
         UpdateRootPseudoClasses();
@@ -405,8 +404,6 @@ public partial class Calendar : TemplatedControl
         }
     }
 
-    private ILanguageManager? _subscribedLanguageManager;
-
     /// <summary>
     /// Makes this calendar the host of the date viewer and starts observing the language and <see cref="RangeBars" />.
     /// Derived overrides must call the base member for both.
@@ -418,7 +415,7 @@ public partial class Calendar : TemplatedControl
         _dateViewer?.SetContentFactory(CreateDateCellContext);
         _dateViewer?.SetAutomationNameFactory(CreateDateAutomationName);
         AttachLanguageListener();
-        AttachRangeBars(RangeBars);
+        AttachRangeBarCollection();
         ApplyCulture();
     }
 
@@ -431,17 +428,22 @@ public partial class Calendar : TemplatedControl
         _dateViewer?.SetContentFactory(null);
         _dateViewer?.SetAutomationNameFactory(null);
         _dateViewer?.SetHost(null);
-        base.OnDetachedFromVisualTree(e);
-        DetachAllRangeBars();
+        DetachRangeBarCollection();
         DetachLanguageListener();
+        base.OnDetachedFromVisualTree(e);
     }
 
-    private void AttachRangeBars(IEnumerable<CalendarRangeBar> rangeBars)
+    private void AttachRangeBarCollection()
     {
-        foreach (var rangeBar in rangeBars)
-        {
-            AttachRangeBar(rangeBar);
-        }
+        RangeBars.CollectionChanged += OnRangeBarsCollectionChanged;
+        AttachRangeBarsFromList(RangeBars);
+        InvalidateRangeBars();
+    }
+
+    private void DetachRangeBarCollection()
+    {
+        RangeBars.CollectionChanged -= OnRangeBarsCollectionChanged;
+        DetachAllRangeBars();
     }
 
     private void AttachRangeBarsFromList(IList rangeBars)
@@ -507,50 +509,23 @@ public partial class Calendar : TemplatedControl
         _rangeBarAttachments.Clear();
     }
 
-    private void ResetRangeBarAttachments()
-    {
-        DetachAllRangeBars();
-        if (this.IsAttachedToVisualTree())
-        {
-            AttachRangeBars(RangeBars);
-        }
-    }
-
     private void OnRangeBarsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        if (this.IsAttachedToVisualTree())
+        if (e.Action == NotifyCollectionChangedAction.Reset)
         {
-            switch (e.Action)
+            DetachAllRangeBars();
+            AttachRangeBarsFromList(RangeBars);
+        }
+        else if (e.Action != NotifyCollectionChangedAction.Move)
+        {
+            if (e.OldItems is not null)
             {
-                case NotifyCollectionChangedAction.Add:
-                    if (e.NewItems is not null)
-                    {
-                        AttachRangeBarsFromList(e.NewItems);
-                    }
+                DetachRangeBarsFromList(e.OldItems);
+            }
 
-                    break;
-                case NotifyCollectionChangedAction.Remove:
-                    if (e.OldItems is not null)
-                    {
-                        DetachRangeBarsFromList(e.OldItems);
-                    }
-
-                    break;
-                case NotifyCollectionChangedAction.Replace:
-                    if (e.OldItems is not null)
-                    {
-                        DetachRangeBarsFromList(e.OldItems);
-                    }
-
-                    if (e.NewItems is not null)
-                    {
-                        AttachRangeBarsFromList(e.NewItems);
-                    }
-
-                    break;
-                case NotifyCollectionChangedAction.Reset:
-                    ResetRangeBarAttachments();
-                    break;
+            if (e.NewItems is not null)
+            {
+                AttachRangeBarsFromList(e.NewItems);
             }
         }
 
@@ -559,7 +534,14 @@ public partial class Calendar : TemplatedControl
 
     private void OnRangeBarPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
-        InvalidateRangeBars();
+        if (e.Property == CalendarRangeBar.BackgroundProperty || e.Property == CalendarRangeBar.LabelProperty)
+        {
+            _rangeBarPanel?.RefreshBarAppearance();
+        }
+        else
+        {
+            _rangeBarPanel?.InvalidateRangeBars();
+        }
     }
 
     private void InvalidateRangeBars()
@@ -629,59 +611,9 @@ public partial class Calendar : TemplatedControl
         RefreshCustomHeaderContent();
     }
 
-    internal void SetPresentationAdapter(ICalendarPresentationAdapter presentationAdapter)
+    private protected void RefreshPresentation()
     {
-        ArgumentNullException.ThrowIfNull(presentationAdapter);
-        if (ReferenceEquals(_presentationAdapter, presentationAdapter))
-        {
-            return;
-        }
-
-        _presentationAdapter = presentationAdapter;
-        UpdatePresentationMetricTokenBindings();
-        _dateViewer?.RefreshHost();
         _dateViewer?.RefreshContent();
-
-        if (_defaultHeader is not null)
-        {
-            _defaultHeader.PresentationAdapter = presentationAdapter;
-        }
-
-        RefreshCustomHeaderContent();
-    }
-
-    private void UpdatePresentationMetricTokenBindings()
-    {
-        // The active adapter chooses the owner and keys at runtime. A fixed ControlTheme cannot follow this switch.
-        var metrics = _presentationAdapter.Metrics;
-        var bindings = new OwnerTokenPropertyBindings(this, 3, BindingPriority.Template);
-        try
-        {
-            bindings.Bind(0, EffectiveMiniContentHeightProperty, MetricKey(metrics.OwnerType, metrics.MiniContentHeightResourceKey));
-            bindings.Bind(1, EffectiveFullCellMinHeightProperty, MetricKey(metrics.OwnerType, metrics.FullCellMinHeightResourceKey));
-            bindings.Bind(2, EffectiveRangeBarTopOffsetProperty, MetricKey(metrics.OwnerType, metrics.RangeBarTopOffsetResourceKey));
-        }
-        catch
-        {
-            bindings.Dispose();
-            throw;
-        }
-
-        var previous = _metricBindings;
-        _metricBindings = bindings;
-        previous?.Dispose();
-    }
-
-    private static object MetricKey(Type ownerType, Enum tokenKind) =>
-        tokenKind is SharedTokenKind globalKind
-            ? ControlTokenResourceKey.Global(ownerType, globalKind)
-            : ControlTokenResourceKey.Own(ownerType, tokenKind);
-
-    internal void RefreshPresentation()
-    {
-        _dateViewer?.RefreshHost();
-        _dateViewer?.RefreshContent();
-        _defaultHeader?.RefreshPresentation();
         RefreshCustomHeaderContent();
     }
 
@@ -698,7 +630,7 @@ public partial class Calendar : TemplatedControl
     /// Refreshes the date panel, the headers, the range bar panel and the root pseudo classes after
     /// <see cref="Mode" />, <see cref="Value" />, <see cref="IsFullScreen" />, <see cref="IsShowWeek" />,
     /// <see cref="ValidRange" />, <see cref="DisabledDate" /> or <see cref="HeaderTemplate" /> changed.
-    /// A <see cref="Value" /> with a time of day is replaced by its date part.
+    /// Property coercion removes the time of day before a <see cref="Value" /> change reaches this method.
     /// Derived overrides must call the base member for these updates.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -713,20 +645,18 @@ public partial class Calendar : TemplatedControl
         }
         else if (change.Property == ValueProperty)
         {
-            var value = (DateTime)change.NewValue!;
-            if (value != value.Date)
-            {
-                SetCurrentValue(ValueProperty, value.Date);
-                return;
-            }
-
             RefreshCustomHeaderContent();
             _dateViewer?.RefreshHost();
         }
         else if (change.Property == IsFullScreenProperty ||
                  change.Property == IsShowWeekProperty)
         {
-            RaisePropertyChanged(DatePresentationProperty, default, DatePresentation);
+            if (change.Property == IsFullScreenProperty)
+            {
+                var previous = change.GetOldValue<bool>() ? DateViewerPresentation.Content : DateViewerPresentation.Compact;
+                RaisePropertyChanged(DatePresentationProperty, previous, DatePresentation);
+            }
+
             _dateViewer?.RefreshHost();
             UpdateRangeBarPanelVisibility();
             UpdateRootPseudoClasses();
@@ -761,27 +691,27 @@ public partial class Calendar : TemplatedControl
     /// <param name="source">
     /// Where the selection came from; <see cref="Selected" /> reports it.
     /// </param>
-    internal void CommitUserSelection(DateTime target, CalendarSelectSource source)
+    private void CommitUserSelection(DateTime target, CalendarSelectSource source)
     {
-        target = target.Date;
-        var oldValue = Value.Date;
-        var panelChanged = Mode == CalendarMode.Year
-            ? oldValue.Year != target.Year
-            : oldValue.Year != target.Year || oldValue.Month != target.Month;
-
+        var oldValue = Value;
         SetCurrentValue(ValueProperty, target);
+        // A derived calendar may constrain the requested date further. Events describe the committed selection.
+        var selected = Value;
+        var mode = Mode;
+        var panelChanged = oldValue.Year != selected.Year ||
+                           (mode == CalendarMode.Month && oldValue.Month != selected.Month);
 
         if (panelChanged)
         {
-            PanelChanged?.Invoke(this, new CalendarPanelChangedEventArgs(target, Mode));
+            PanelChanged?.Invoke(this, new CalendarPanelChangedEventArgs(selected, mode));
         }
 
-        if (target != oldValue)
+        if (selected != oldValue)
         {
-            ValueChanged?.Invoke(this, new CalendarValueChangedEventArgs(oldValue, target));
+            ValueChanged?.Invoke(this, new CalendarValueChangedEventArgs(oldValue, selected));
         }
 
-        Selected?.Invoke(this, new CalendarSelectedEventArgs(target, source));
+        Selected?.Invoke(this, new CalendarSelectedEventArgs(selected, source));
     }
 
     /// <summary>
@@ -789,7 +719,7 @@ public partial class Calendar : TemplatedControl
     /// <see cref="ValueChanged" /> and <see cref="Selected" /> are not raised.
     /// A switch to the current Mode does nothing.
     /// </summary>
-    internal void CommitModeChange(CalendarMode mode)
+    private void CommitModeChange(CalendarMode mode)
     {
         if (mode == Mode)
         {
@@ -808,17 +738,17 @@ public partial class Calendar : TemplatedControl
     /// <see cref="DisabledDate" />: a custom header enforces them itself.
     /// The mode command accepts only <see cref="CalendarMode.Month" /> and <see cref="CalendarMode.Year" />.
     /// </summary>
-    internal CalendarHeaderContext BuildHeaderContext()
+    private CalendarHeaderContext BuildHeaderContext()
     {
-        var changeValue = new CalendarRelayCommand(
+        _changeValueCommand ??= new CalendarRelayCommand(
             execute: p => CommitUserSelection((DateTime)p!, CalendarSelectSource.Customize),
             canExecute: p => p is DateTime);
 
-        var changeMode = new CalendarRelayCommand(
+        _changeModeCommand ??= new CalendarRelayCommand(
             execute: p => CommitModeChange((CalendarMode)p!),
             canExecute: p => p is CalendarMode mode && (mode == CalendarMode.Month || mode == CalendarMode.Year));
 
-        return _presentationAdapter.CreateHeaderContext(this, changeValue, changeMode);
+        return PresentationAdapter.CreateHeaderContext(this, _changeValueCommand, _changeModeCommand);
     }
 
     private sealed class CalendarRangeBarAttachment : IDisposable

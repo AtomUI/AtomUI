@@ -1,7 +1,5 @@
 using System.Globalization;
 using System.Windows.Input;
-using AtomUI.Desktop.Controls.DesignTokens;
-using AtomUI.Theme.Resources;
 using AtomUI.Desktop.Controls.Localization;
 using Avalonia;
 
@@ -10,12 +8,6 @@ namespace AtomUI.Desktop.Controls.Internal.Calendar;
 internal sealed class DefaultCalendarPresentationAdapter : ICalendarPresentationAdapter
 {
     internal static DefaultCalendarPresentationAdapter Instance { get; } = new();
-
-    public CalendarPresentationMetrics Metrics { get; } = new(
-        typeof(AtomUI.Desktop.Controls.Calendar),
-        CalendarTokenKind.MiniContentHeight,
-        CalendarTokenKind.FullCellMinHeight,
-        SharedTokenKind.ControlHeightSM);
 
     private DefaultCalendarPresentationAdapter()
     {

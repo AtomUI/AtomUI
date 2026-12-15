@@ -18,9 +18,7 @@ namespace AtomUI.Desktop.Controls.Internal.Calendar;
 [TemplatePart(ModeSwitchPart, typeof(OptionButtonGroup))]
 internal sealed partial class CalendarHeader : TemplatedControl
 {
-    internal const string YearSelectPart = "PART_YearSelect";
-    internal const string MonthSelectPart = "PART_MonthSelect";
-    internal const string ModeSwitchPart = "PART_ModeSwitch";
+    #region 公共属性定义
 
     public static readonly StyledProperty<DateTime> ValueProperty =
         AvaloniaProperty.Register<CalendarHeader, DateTime>(nameof(Value));
@@ -67,25 +65,9 @@ internal sealed partial class CalendarHeader : TemplatedControl
         set => SetValue(IsFullScreenProperty, value);
     }
 
-    // Minimum widths of the year and month Selects. The hosting Calendar or LunarCalendar theme assigns its own
-    // Token to these plain properties, so the values reach only the header instead of inheriting through the tree.
-    internal static readonly StyledProperty<double> YearControlWidthProperty =
-        AvaloniaProperty.Register<CalendarHeader, double>(nameof(YearControlWidth));
+    #endregion
 
-    internal static readonly StyledProperty<double> MonthControlWidthProperty =
-        AvaloniaProperty.Register<CalendarHeader, double>(nameof(MonthControlWidth));
-
-    internal double YearControlWidth
-    {
-        get => GetValue(YearControlWidthProperty);
-        set => SetValue(YearControlWidthProperty, value);
-    }
-
-    internal double MonthControlWidth
-    {
-        get => GetValue(MonthControlWidthProperty);
-        set => SetValue(MonthControlWidthProperty, value);
-    }
+    #region 公共事件定义
 
     /// <summary>
     /// Raised when the user picks a year in the year Select. The argument is the complete target date: the current
@@ -106,13 +88,37 @@ internal sealed partial class CalendarHeader : TemplatedControl
     /// </summary>
     public event EventHandler<CalendarMode>? ModeSwitched;
 
-    private AtomUI.Desktop.Controls.ComboBox? _yearSelect;
-    private AtomUI.Desktop.Controls.ComboBox? _monthSelect;
-    private OptionButtonGroup? _modeSwitch;
-    private bool _suppress;
-    private bool _yearDropDownActive;
-    private bool _monthDropDownActive;
-    private ICalendarPresentationAdapter _presentationAdapter = DefaultCalendarPresentationAdapter.Instance;
+    #endregion
+
+    #region 内部属性定义
+
+    // Minimum widths of the year and month Selects. The hosting Calendar or LunarCalendar theme assigns its own
+    // Token to these plain properties, so the values reach only the header instead of inheriting through the tree.
+    internal static readonly StyledProperty<double> YearControlWidthProperty =
+        AvaloniaProperty.Register<CalendarHeader, double>(nameof(YearControlWidth));
+
+    internal static readonly StyledProperty<double> MonthControlWidthProperty =
+        AvaloniaProperty.Register<CalendarHeader, double>(nameof(MonthControlWidth));
+
+    internal double YearControlWidth
+    {
+        get => GetValue(YearControlWidthProperty);
+        set => SetValue(YearControlWidthProperty, value);
+    }
+
+    internal double MonthControlWidth
+    {
+        get => GetValue(MonthControlWidthProperty);
+        set => SetValue(MonthControlWidthProperty, value);
+    }
+
+    #endregion
+
+    #region 内部协作 API
+
+    internal const string YearSelectPart = "PART_YearSelect";
+    internal const string MonthSelectPart = "PART_MonthSelect";
+    internal const string ModeSwitchPart = "PART_ModeSwitch";
 
     internal ICalendarPresentationAdapter PresentationAdapter
     {
@@ -129,6 +135,15 @@ internal sealed partial class CalendarHeader : TemplatedControl
             SyncFromState();
         }
     }
+
+    #endregion
+
+    private AtomUI.Desktop.Controls.ComboBox? _yearSelect;
+    private AtomUI.Desktop.Controls.ComboBox? _monthSelect;
+    private OptionButtonGroup? _modeSwitch;
+    private bool _yearDropDownActive;
+    private bool _monthDropDownActive;
+    private ICalendarPresentationAdapter _presentationAdapter = DefaultCalendarPresentationAdapter.Instance;
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
@@ -159,19 +174,29 @@ internal sealed partial class CalendarHeader : TemplatedControl
             _modeSwitch.SelectionChanged += OnModeChanged;
         }
 
-        UpdateControlSizes();
         SyncFromState();
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == IsFullScreenProperty)
+        if (change.Property == ValueProperty)
         {
-            UpdateControlSizes();
+            var previous = change.GetOldValue<DateTime>();
+            if (previous.Year == Value.Year)
+            {
+                // Days do not affect either list. Within a year only the selected month can change.
+                if (previous.Month != Value.Month && Mode == CalendarMode.Month && _monthSelect is not null)
+                {
+                    SetSelectedItem(_monthSelect, Value.Month);
+                }
+
+                return;
+            }
+
+            SyncFromState();
         }
-        else if (change.Property == ValueProperty ||
-                 change.Property == ModeProperty ||
+        else if (change.Property == ModeProperty ||
                  change.Property == ValidRangeProperty ||
                  change.Property == CultureProperty)
         {
@@ -249,67 +274,52 @@ internal sealed partial class CalendarHeader : TemplatedControl
             return;
         }
 
-        _suppress = true;
-        try
+        if (yearItemsChanged)
         {
-            if (yearItemsChanged)
-            {
-                _yearSelect.ItemsSource = yearItems;
-            }
-
-            if (monthItemsChanged && monthItems is not null)
-            {
-                _monthSelect.ItemsSource = monthItems;
-            }
-
-            SetSelectedItem(_yearSelect, value.Year);
-            if (showMonth)
-            {
-                SetSelectedItem(_monthSelect, value.Month);
-            }
-
-            if (_monthSelect.IsVisible != showMonth)
-            {
-                _monthSelect.IsVisible = showMonth;
-            }
-
-            if (_modeSwitch is not null)
-            {
-                if (_modeSwitch.Items.Count >= 2)
-                {
-                    var localizer = Application.Current is { } application
-                        ? global::AtomUI.ApplicationExtensions.GetLocalizer(application)
-                        : null;
-                    var monthLabel = localizer?.Get(CalendarControlLangResourceKind.Month)
-                                     ?? CalendarControlLangResourceKind.Month.ToString();
-                    var yearLabel = localizer?.Get(CalendarControlLangResourceKind.Year)
-                                    ?? CalendarControlLangResourceKind.Year.ToString();
-
-                    if (_modeSwitch.Items[0] is OptionButton monthItem && !Equals(monthItem.Content, monthLabel))
-                    {
-                        monthItem.Content = monthLabel;
-                    }
-
-                    if (_modeSwitch.Items[1] is OptionButton yearItem && !Equals(yearItem.Content, yearLabel))
-                    {
-                        yearItem.Content = yearLabel;
-                    }
-                }
-
-                var selectedIndex = Mode == CalendarMode.Year ? 1 : 0;
-                if (_modeSwitch.SelectedIndex != selectedIndex)
-                {
-                    _modeSwitch.SelectedIndex = selectedIndex;
-                }
-            }
+            _yearSelect.ItemsSource = yearItems;
         }
-        finally
+
+        if (monthItemsChanged && monthItems is not null)
         {
-            _suppress = false;
+            _monthSelect.ItemsSource = monthItems;
+        }
+
+        SetSelectedItem(_yearSelect, value.Year);
+        if (showMonth)
+        {
+            SetSelectedItem(_monthSelect, value.Month);
+        }
+
+        if (_modeSwitch is not null)
+        {
+            if (_modeSwitch.Items.Count >= 2)
+            {
+                var localizer = Application.Current is { } application
+                    ? global::AtomUI.ApplicationExtensions.GetLocalizer(application)
+                    : null;
+                var monthLabel = localizer?.Get(CalendarControlLangResourceKind.Month)
+                                 ?? CalendarControlLangResourceKind.Month.ToString();
+                var yearLabel = localizer?.Get(CalendarControlLangResourceKind.Year)
+                                ?? CalendarControlLangResourceKind.Year.ToString();
+
+                if (_modeSwitch.Items[0] is OptionButton monthItem && !Equals(monthItem.Content, monthLabel))
+                {
+                    monthItem.Content = monthLabel;
+                }
+
+                if (_modeSwitch.Items[1] is OptionButton yearItem && !Equals(yearItem.Content, yearLabel))
+                {
+                    yearItem.Content = yearLabel;
+                }
+            }
+
+            var selectedIndex = Mode == CalendarMode.Year ? 1 : 0;
+            if (_modeSwitch.SelectedIndex != selectedIndex)
+            {
+                _modeSwitch.SelectedIndex = selectedIndex;
+            }
         }
     }
-
-    internal void RefreshPresentation() => SyncFromState();
 
     private static bool HasSameItems(
         System.Collections.IEnumerable? source,
@@ -358,28 +368,9 @@ internal sealed partial class CalendarHeader : TemplatedControl
         SyncFromState();
     }
 
-    private void UpdateControlSizes()
-    {
-        var sizeType = IsFullScreen ? CustomizableSizeType.Middle : CustomizableSizeType.Small;
-        if (_yearSelect is not null)
-        {
-            _yearSelect.SizeType = sizeType;
-        }
-
-        if (_monthSelect is not null)
-        {
-            _monthSelect.SizeType = sizeType;
-        }
-
-        if (_modeSwitch is not null)
-        {
-            _modeSwitch.SizeType = sizeType;
-        }
-    }
-
     private void OnYearChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (_suppress || _yearSelect?.SelectedItem is not CalendarHeaderItem item)
+        if (_yearSelect?.SelectedItem is not CalendarHeaderItem item || item.Key == Value.Year)
         {
             return;
         }
@@ -395,7 +386,7 @@ internal sealed partial class CalendarHeader : TemplatedControl
 
     private void OnMonthChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (_suppress || _monthSelect?.SelectedItem is not CalendarHeaderItem item)
+        if (_monthSelect?.SelectedItem is not CalendarHeaderItem item || item.Key == Value.Month)
         {
             return;
         }
@@ -408,7 +399,7 @@ internal sealed partial class CalendarHeader : TemplatedControl
 
     private void OnModeChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (_suppress || _modeSwitch is null)
+        if (_modeSwitch is null)
         {
             return;
         }

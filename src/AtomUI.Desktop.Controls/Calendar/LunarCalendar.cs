@@ -11,6 +11,8 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 public partial class LunarCalendar : Calendar
 {
+    #region 公共属性定义
+
     /// <summary>
     /// The range from 1900-01-01 to 2100-12-31, the dates the lunar calendar has lunar information for.
     /// <see cref="Calendar.Value" /> is coerced into this range with its time of day dropped, and date cells
@@ -128,7 +130,9 @@ public partial class LunarCalendar : Calendar
         private set => SetAndRaise(SelectedLunarDateInfoProperty, ref _selectedLunarDateInfo, value);
     }
 
-    private LunarCalendarPresentationAdapter? _lunarPresentationAdapter;
+    #endregion
+
+    private readonly LunarCalendarPresentationAdapter? _lunarPresentationAdapter;
 
     static LunarCalendar()
     {
@@ -141,14 +145,14 @@ public partial class LunarCalendar : Calendar
     public LunarCalendar()
     {
         _lunarPresentationAdapter = new LunarCalendarPresentationAdapter(this);
-        SetPresentationAdapter(_lunarPresentationAdapter);
+        PresentationAdapter = _lunarPresentationAdapter;
         UpdateSelectedLunarDateInfo();
     }
 
     /// <summary>
-    /// Discards the holiday data obtained from <see cref="HolidayProvider" /> and rebuilds the date panel and the
-    /// header, so the provider is asked again. Call it when the provider returns different data without being
-    /// replaced; assigning the property rebuilds the calendar by itself.
+    /// Discards cached holiday data and refreshes the date cells and custom header. Call this method when
+    /// the current <see cref="HolidayProvider" /> changes its data. Replacing the provider triggers a refresh
+    /// automatically. Only a month view with <see cref="IsShowHolidays" /> enabled queries the provider.
     /// </summary>
     public void RefreshHolidayData()
     {

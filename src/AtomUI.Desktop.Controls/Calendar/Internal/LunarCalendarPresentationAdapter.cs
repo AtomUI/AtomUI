@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Windows.Input;
-using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Desktop.Controls.Internal.Calendar.Lunar;
 
 namespace AtomUI.Desktop.Controls.Internal.Calendar;
@@ -16,12 +15,6 @@ internal sealed class LunarCalendarPresentationAdapter : ICalendarPresentationAd
     {
         _owner = owner;
     }
-
-    public CalendarPresentationMetrics Metrics { get; } = new(
-        typeof(LunarCalendar),
-        LunarCalendarTokenKind.MiniContentHeight,
-        LunarCalendarTokenKind.FullCellMinHeight,
-        LunarCalendarTokenKind.RangeBarTopOffset);
 
     public CalendarEffectiveRange GetEffectiveRange(CalendarDateRange? validRange)
     {
@@ -43,27 +36,29 @@ internal sealed class LunarCalendarPresentationAdapter : ICalendarPresentationAd
             return null;
         }
 
-        var visibleDates = session.Models.SelectMany(panel => panel.Cells)
-            .Where(cell => cell.Kind == DateViewerCellType.Date && cell.Value.HasValue)
-            .Select(cell => cell.Value!.Value).ToArray();
-        var panelData = GetPanelData(session.Input.PanelKind, session.Input.DisplayDate, session.Input.Culture, visibleDates);
+        var panelData = GetPanelData(session);
         return CreateLunarContext(panelData, session.Input.Today, model);
     }
 
     public string GetAutomationName(Internal.DateViewer.DatePanelSession session, Internal.DateViewer.DateViewerCellModel model)
     {
         var baseName = DefaultCalendarPresentationAdapter.Instance.GetAutomationName(session, model);
-        if (CreateCellContext(session, model) is not LunarCalendarCellContext context)
+        if (model.Value is not { } date || model.Kind == DateViewerCellType.Week)
         {
             return baseName;
         }
 
+        var data = GetPanelData(session);
         if (model.Kind == DateViewerCellType.Month)
         {
-            var fullRange = string.Join(", ", context.LunarMonths.Select(LunarCalendarFormatter.FormatLunarMonth));
+            var fullRange = string.Join(", ", data.Months[date.Month].Select(LunarCalendarFormatter.FormatLunarMonth));
             return string.IsNullOrEmpty(fullRange) ? baseName : $"{baseName}, {fullRange}";
         }
-        return string.IsNullOrEmpty(context.SecondaryText) ? baseName : $"{baseName}, {context.SecondaryText}";
+
+        data.Dates.TryGetValue(date, out var info);
+        data.Holidays.TryGetValue(date, out var holiday);
+        var (text, _) = ResolveSecondaryText(info, Array.Empty<LunarCalendarMonthInfo>(), holiday);
+        return string.IsNullOrEmpty(text) ? baseName : $"{baseName}, {text}";
     }
 
     public string FormatYearOption(int year, CultureInfo culture)
@@ -171,13 +166,19 @@ internal sealed class LunarCalendarPresentationAdapter : ICalendarPresentationAd
             LunarCalendarSecondaryContentKind.LunarDay);
     }
 
-    private LunarCalendarPanelData GetPanelData(DateViewerPanelKind panelKind, DateTime displayDate,
-        CultureInfo culture, IReadOnlyList<DateTime> visibleDates)
+    private LunarCalendarPanelData GetPanelData(Internal.DateViewer.DatePanelSession session)
     {
+        var input = session.Input;
+        var displayDate = input.DisplayDate;
+        var culture = input.Culture;
+        var panelKind = input.PanelKind;
+        var isDatePanel = panelKind == DateViewerPanelKind.Date;
+        // Calendar hosts one panel in date order. A week number precedes the first date of each row.
+        var cells = session.Models[0].Cells;
         var key = new LunarCalendarPanelDataKey(panelKind, displayDate.Year,
-            panelKind == DateViewerPanelKind.Date ? displayDate.Month : 0,
-            visibleDates.Count > 0 ? visibleDates[0] : null,
-            visibleDates.Count > 0 ? visibleDates[^1] : null,
+            isDatePanel ? displayDate.Month : 0,
+            isDatePanel ? cells[input.IsShowWeek ? 1 : 0].Value : null,
+            isDatePanel ? cells[^1].Value : null,
             culture.Name, _owner.IsShowSolarTerms, _owner.IsShowTraditionalFestivals, _owner.IsShowHolidays,
             _owner.IsHighlightWeekends, _owner.HolidayProvider, _providerRevision);
         if (_panelData is not null && _panelDataKey?.Matches(key) == true)
@@ -185,30 +186,34 @@ internal sealed class LunarCalendarPresentationAdapter : ICalendarPresentationAd
             return _panelData;
         }
 
-        _panelData = panelKind == DateViewerPanelKind.Date
-            ? BuildMonthPanelData(visibleDates, culture) : BuildYearPanelData(displayDate.Year);
+        _panelData = isDatePanel ? BuildMonthPanelData(cells, culture) : BuildYearPanelData(displayDate.Year);
         _panelDataKey = key;
         return _panelData;
     }
 
-    private LunarCalendarPanelData BuildMonthPanelData(IEnumerable<DateTime> visibleDates, CultureInfo culture)
+    private LunarCalendarPanelData BuildMonthPanelData(IReadOnlyList<Internal.DateViewer.DateViewerCellModel> cells,
+        CultureInfo culture)
     {
-        var dates = new Dictionary<DateTime, LunarCalendarDateInfo>();
-        var supportedDates = visibleDates
-            .Where(date => date >= LunarCalendar.SupportedRange.Start && date <= LunarCalendar.SupportedRange.End)
-            .Select(date => date.Date)
-            .Distinct()
-            .Order()
-            .ToArray();
-        foreach (var date in supportedDates)
+        var dates = new Dictionary<DateTime, LunarCalendarDateInfo>(cells.Count);
+        DateTime? first = null;
+        var last = default(DateTime);
+        foreach (var cell in cells)
         {
+            if (cell.Kind != DateViewerCellType.Date || cell.Value is not { } date ||
+                date < LunarCalendar.SupportedRange.Start || date > LunarCalendar.SupportedRange.End)
+            {
+                continue;
+            }
+
+            first ??= date;
+            last = date;
             dates.Add(date, LunarCalendarDateProjector.Create(date));
         }
 
         var holidays = new Dictionary<DateTime, LunarCalendarHoliday>();
-        if (_owner.IsShowHolidays && _owner.HolidayProvider is { } provider && supportedDates.Length > 0)
+        if (_owner.IsShowHolidays && _owner.HolidayProvider is { } provider && first.HasValue)
         {
-            var visibleRange = new CalendarDateRange(supportedDates[0], supportedDates[^1]);
+            var visibleRange = new CalendarDateRange(first.Value, last);
             if (provider.TryGetHolidays(visibleRange, culture, out var providerRows))
             {
                 if (providerRows is null)

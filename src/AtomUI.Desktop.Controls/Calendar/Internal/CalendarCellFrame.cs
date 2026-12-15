@@ -5,6 +5,8 @@ namespace AtomUI.Desktop.Controls.Internal.Calendar;
 
 internal sealed class CalendarCellFrame : Border
 {
+    #region 公共属性定义
+
     public static readonly StyledProperty<double> MinimumDesiredHeightProperty =
         AvaloniaProperty.Register<CalendarCellFrame, double>(nameof(MinimumDesiredHeight));
 
@@ -13,6 +15,8 @@ internal sealed class CalendarCellFrame : Border
         get => GetValue(MinimumDesiredHeightProperty);
         set => SetValue(MinimumDesiredHeightProperty, value);
     }
+
+    #endregion
 
     static CalendarCellFrame()
     {

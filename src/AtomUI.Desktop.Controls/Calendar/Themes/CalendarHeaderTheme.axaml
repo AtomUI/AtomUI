@@ -46,4 +46,19 @@
             </DockPanel>
         </ControlTemplate>
     </Setter>
+    <Style Selector="^ /template/ atom|ComboBox">
+        <Setter Property="SizeType" Value="Middle" />
+    </Style>
+    <Style Selector="^ /template/ atom|OptionButtonGroup">
+        <Setter Property="SizeType" Value="Middle" />
+    </Style>
+    <Style Selector="^[IsFullScreen=False] /template/ atom|ComboBox">
+        <Setter Property="SizeType" Value="Small" />
+    </Style>
+    <Style Selector="^[IsFullScreen=False] /template/ atom|OptionButtonGroup">
+        <Setter Property="SizeType" Value="Small" />
+    </Style>
+    <Style Selector="^[Mode=Year] /template/ atom|ComboBox#PART_MonthSelect">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
 </ControlTheme>

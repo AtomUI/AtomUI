@@ -12,6 +12,9 @@
     <!-- CalendarTheme reads Calendar's own Tokens on the root and passes them to its template parts; these root
          setters replace them with LunarCalendar's. The cell and panel themes below do the same for the date grid. -->
     <Setter Property="Background" Value="{atom:LunarCalendarTokenResource FullBg}" />
+    <Setter Property="EffectiveMiniContentHeight" Value="{atom:LunarCalendarTokenResource MiniContentHeight}" />
+    <Setter Property="EffectiveFullCellMinHeight" Value="{atom:LunarCalendarTokenResource FullCellMinHeight}" />
+    <Setter Property="EffectiveRangeBarTopOffset" Value="{atom:LunarCalendarTokenResource RangeBarTopOffset}" />
     <Setter Property="FullPanelBg" Value="{atom:LunarCalendarTokenResource FullPanelBg}" />
     <Setter Property="YearControlWidth" Value="{atom:LunarCalendarTokenResource YearControlWidth}" />
     <Setter Property="MonthControlWidth" Value="{atom:LunarCalendarTokenResource MonthControlWidth}" />

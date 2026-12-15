@@ -29,7 +29,10 @@ Value 按日期解释；LunarCalendar 另按支持范围收敛。程序赋值不
 
 ## 4. 事件顺序
 
+Value 在属性系统接收输入时去除时间部分。绑定和属性观察者只收到实际日期变化。
 一次有效提交先更新 Value，再按需发布 PanelChanged → ValueChanged → Selected。
+三个事件都使用提交后的日期。例如 LunarCalendar 已选中 2100-12-31，自定义表头请求 2110-01-01 时，
+实际日期仍是 2100-12-31，只触发一次 Selected，事件携带 2100-12-31。
 Month 跨自然月触发面板变化；Year 跨自然年触发。实际日期不变不触发 ValueChanged，有效同值重选仍 Selected。
 程序设置 Value/Mode 只渲染。宿主不重复转发 DateViewer 的内部或公开通知。
 

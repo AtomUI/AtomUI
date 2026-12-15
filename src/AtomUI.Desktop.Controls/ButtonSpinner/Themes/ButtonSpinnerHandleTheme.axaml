@@ -15,11 +15,14 @@
                 <Panel>
                     <UniformGrid
                         Name="PART_ButtonsLayout"
+                        Margin="{TemplateBinding HandleContentMargin}"
                         Columns="1"
                         Rows="2"
                         RowSpacing="1">
                         <atom:IconButton
                             Name="PART_IncreaseButton"
+                            AutomationProperties.Name="{atom:ButtonSpinnerLangResource Increase}"
+                            IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                             IsTabStop="False"
                             Classes.semantic-increase-button="True"
                             Icon="{antdicons:AntDesignIconProvider UpOutlined}"
@@ -28,6 +31,8 @@
                             BackgroundSizing="InnerBorderEdge"/>
                         <atom:IconButton
                             Name="PART_DecreaseButton"
+                            AutomationProperties.Name="{atom:ButtonSpinnerLangResource Decrease}"
+                            IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                             IsTabStop="False"
                             Classes.semantic-decrease-button="True"
                             Icon="{antdicons:AntDesignIconProvider DownOutlined}"
@@ -64,12 +69,6 @@
             <Setter Property="IconBrush" Value="{Binding $parent[atom:ButtonSpinner].HandleIconColor}" />
         </Style>
 
-        <!-- The two half-height buttons sit inside the frame's border (official PrimeNG insets the button group by
-             1px), so their hover/pressed fill never paints over the input frame's outline. -->
-        <Style Selector="^ /template/ UniformGrid#PART_ButtonsLayout">
-            <Setter Property="Margin" Value="{Binding $parent[atom:ButtonSpinnerHandle].HandleContentMargin}" />
-        </Style>
-
         <Style Selector="^[ButtonSpinnerLocation=Right] /template/ atom|PixelAlignedBorder#ContentDivider">
             <Setter Property="BorderThickness"
                     Value="{TemplateBinding SpinnerBorderThickness, Converter={StaticResource SpinnerHandleLeftDividerThickness}}" />
@@ -80,7 +79,7 @@
         </Style>
         
         <Style
-            Selector="^ /template/ atom|IconButton#PART_IncreaseButton:pointerover, ^ /template/ atom|IconButton#PART_DecreaseButton:pointerover">
+            Selector="^ /template/ atom|IconButton#PART_IncreaseButton:pointerover:not(:disabled), ^ /template/ atom|IconButton#PART_DecreaseButton:pointerover:not(:disabled)">
             <Setter Property="IconBrush"
                     Value="{Binding $parent[atom:ButtonSpinner].HandleHoverColor}" />
             <Setter Property="Background"
@@ -88,15 +87,11 @@
         </Style>
         
         <Style
-            Selector="^ /template/ atom|IconButton#PART_IncreaseButton:pressed, ^ /template/ atom|IconButton#PART_DecreaseButton:pressed">
+            Selector="^ /template/ atom|IconButton#PART_IncreaseButton:pressed:not(:disabled), ^ /template/ atom|IconButton#PART_DecreaseButton:pressed:not(:disabled)">
             <!-- The increase/decrease buttons are registered IconButtons, so an owner read on them would resolve to
                  IconButton; the handle reads its host's value explicitly like its other handle Tokens. -->
             <Setter Property="IconBrush"
                     Value="{Binding $parent[atom:ButtonSpinner].HandlePressedColor}" />
-        </Style>
-        
-        <Style
-            Selector="^ /template/ atom|IconButton#PART_IncreaseButton:pressed, ^ /template/ atom|IconButton#PART_DecreaseButton:pressed">
             <Setter Property="Background"
                     Value="{Binding $parent[atom:ButtonSpinner].HandleActiveBg}" />
         </Style>

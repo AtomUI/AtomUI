@@ -191,7 +191,7 @@ marker，也不改变对象身份。
 - 增减按钮：Spinner 模式的 `PART_IncreaseButton` / `PART_DecreaseButton` 与 Input 模式的 `ButtonSpinnerHandle`
   浮动 handle 及其内部按钮。
 - 外部 `LeftAddOn` / `RightAddOn` 区域及其用户模板内容。
-- placeholder、`ButtonSpinnerContentPanel`、 CompactSpace 几何、effective status 和 motion actor。
+- placeholder、输入框内的停靠布局、CompactSpace 几何、effective status 和 motion actor。
 - `InnerRightContentTemplate` / `InnerLeftContentTemplate` 创建的用户子树。
 - `PART_*` 名称、internal 类型、`.semantic-scope-*` 路由标记与模板层级。
 

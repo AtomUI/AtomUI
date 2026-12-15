@@ -1019,6 +1019,46 @@
       }
     },
     {
+      "id": "performance-buttonspinner",
+      "changes": [
+        "tools/performances/AtomUI.Performance/Suites/ButtonSpinner/ButtonSpinnerScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/ButtonSpinner/ButtonSpinnerStateVerification.cs",
+        "scripts/verification/performance/verify_buttonspinner.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
+      ],
+      "description": "Check ButtonSpinner handle and slot states and compare twelve workloads including NumericUpDown.",
+      "verifier": ["python3", "scripts/verification/performance/verify_buttonspinner.py"],
+      "measurement": {
+        "mode": "compare-workload",
+        "coverage": [
+          "tools/performances/AtomUI.Performance/Suites/ButtonSpinner/ButtonSpinnerScenarios.cs",
+          "tools/performances/AtomUI.Performance/Suites/ButtonSpinner/ButtonSpinnerStateVerification.cs",
+          "scripts/verification/performance/verify_buttonspinner.py",
+          "scripts/verification/performance/paired.py",
+          "scripts/verification/affected/performance.py"
+        ],
+        "baseline": "c5f9ed08ab05818267d242ae172802e8a2281e3b",
+        "configuration": "Debug",
+        "configurations": ["Debug", "Release"],
+        "framework": "net10.0",
+        "suite": "buttonspinner",
+        "control": "ButtonSpinner",
+        "stateChecks": {"--verify-buttonspinner-states": "ButtonSpinner state verification passed."},
+        "products": [
+          {"project": "AtomUI.Desktop.Controls", "inputs": ["ButtonSpinner", "NumericUpDown/Themes/NumericUpDownSpinnerTheme.axaml"]}
+        ],
+        "count": 15,
+        "rounds": 3,
+        "scenarios": [
+          "ButtonSpinner.Default", "ButtonSpinner.HiddenHandle", "ButtonSpinner.Floatable", "ButtonSpinner.Disabled",
+          "ButtonSpinner.LeftHandle", "ButtonSpinner.LeftRightAddOn", "ButtonSpinner.RightIconAddOn",
+          "ButtonSpinner.InnerTextAddOns", "ButtonSpinner.InnerIconAddOns", "ButtonSpinner.StatusIcon",
+          "ButtonSpinner.GalleryShape.Batch24", "NumericUpDown.Default"
+        ]
+      }
+    },
+    {
       "id": "performance-expander",
       "changes": [
         "tools/performances/AtomUI.Performance/Suites/Expander/ExpanderScenarios.cs",
@@ -1723,6 +1763,8 @@
         "tools/performances/AtomUI.Performance/Suites/Mentions/MentionsStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/DropdownButton/DropdownButtonScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/DropdownButton/DropdownButtonStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/ButtonSpinner/ButtonSpinnerScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/ButtonSpinner/ButtonSpinnerStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/Expander/ExpanderScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/Expander/ExpanderStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/GroupBox/GroupBoxScenarios.cs",

@@ -48,8 +48,7 @@
                         FormStatus="{TemplateBinding FormStatus}"
                         HostBorderBrush="{TemplateBinding BorderBrush}"
                         DataValidationErrors.Errors="{TemplateBinding DataValidationErrors.Errors}"
-                        IsShowHandle="False"
-                        IsHandleFloatable="False"
+                        IsButtonSpinnerVisible="False"
                         ContentPadding="{Binding Source={StaticResource NumericUpDownSpinnerContentPadding}, Priority=LocalValue}"
                         Focusable="True"
                         IsTabStop="False"
@@ -66,6 +65,7 @@
                                 IsVisible="{TemplateBinding IsButtonSpinnerVisible}">
                                 <atom:IconButton
                                     Name="PART_DecreaseButton"
+                                    AutomationProperties.Name="{atom:ButtonSpinnerLangResource Decrease}"
                                     IsTabStop="False"
                                     Icon="{antdicons:AntDesignIconProvider MinusOutlined}"
                                     CornerRadius="0"
@@ -85,6 +85,7 @@
                                 IsVisible="{TemplateBinding IsButtonSpinnerVisible}">
                                 <atom:IconButton
                                     Name="PART_IncreaseButton"
+                                    AutomationProperties.Name="{atom:ButtonSpinnerLangResource Increase}"
                                     IsTabStop="False"
                                     Icon="{antdicons:AntDesignIconProvider PlusOutlined}"
                                     CornerRadius="0"

@@ -161,5 +161,30 @@
         <source>Variants</source>
       </segment>
     </unit>
+    <unit id="HandleTitle">
+      <segment>
+        <source>Left-side buttons</source>
+      </segment>
+    </unit>
+    <unit id="HandleDescription">
+      <segment>
+        <source>Hover to reveal the buttons. With focus inside the field, try the arrow keys or mouse wheel even when the buttons are hidden.</source>
+      </segment>
+    </unit>
+    <unit id="ShowHandleText">
+      <segment>
+        <source>Show buttons</source>
+      </segment>
+    </unit>
+    <unit id="FloatHandleText">
+      <segment>
+        <source>Show on hover</source>
+      </segment>
+    </unit>
+    <unit id="EnableSpinText">
+      <segment>
+        <source>Enable stepping</source>
+      </segment>
+    </unit>
   </file>
 </xliff>

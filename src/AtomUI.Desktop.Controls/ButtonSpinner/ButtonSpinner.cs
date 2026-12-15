@@ -1,4 +1,3 @@
-using Avalonia.Media;
 using AtomUI.Controls;
 using Avalonia;
 using Avalonia.Controls;
@@ -8,6 +7,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Metadata;
 
 namespace AtomUI.Desktop.Controls;
@@ -129,7 +129,7 @@ public partial class ButtonSpinner : Spinner,
     /// Identifies the <see cref="IsButtonSpinnerFloatable" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsButtonSpinnerFloatableProperty =
-        AvaloniaProperty.Register<ButtonSpinner, bool>(nameof (IsButtonSpinnerFloatable), false);
+        AvaloniaProperty.Register<ButtonSpinner, bool>(nameof(IsButtonSpinnerFloatable));
     
     /// <summary>
     /// Identifies the <see cref="IsMotionEnabled" /> property.
@@ -141,7 +141,8 @@ public partial class ButtonSpinner : Spinner,
     /// Identifies the <see cref="SpinnerHandleWidth" /> property.
     /// </summary>
     public static readonly StyledProperty<double> SpinnerHandleWidthProperty =
-        AvaloniaProperty.Register<ButtonSpinner, double>(nameof(SpinnerHandleWidth));
+        AvaloniaProperty.Register<ButtonSpinner, double>(nameof(SpinnerHandleWidth),
+            validate: static width => double.IsFinite(width) && width >= 0);
 
     /// <summary>
     /// Gets or sets whether the increase and decrease buttons, the Up and Down keys and the mouse wheel raise
@@ -314,7 +315,7 @@ public partial class ButtonSpinner : Spinner,
     }
 
     /// <summary>
-    /// Gets or sets the width of the spinner handle in DIPs. While the handle is shown and not floatable, the
+    /// Gets or sets a finite, non-negative spinner handle width in DIPs. While the handle is shown and not floatable, the
     /// frame reserves this width beside the content. When the value is not set on the control, the theme supplies
     /// the ButtonSpinner <c>HandleWidth</c> token.
     /// </summary>
@@ -456,14 +457,24 @@ public partial class ButtonSpinner : Spinner,
 
     #endregion
     
-    internal ButtonSpinnerDecoratedBox? DecoratedBox;
+    internal ButtonSpinnerDecoratedBox? DecoratedBox { get; private set; }
+
     private ButtonSpinnerHandle? _spinnerHandle;
     private IconButton? _decreaseButton;
     private IconButton? _increaseButton;
 
     static ButtonSpinner()
     {
-        IsSpinEnabledProperty.Changed.Subscribe(IsSpinEnabledChanged);
+        Avalonia.Controls.Button.ClickEvent.AddClassHandler<ButtonSpinner>(
+            static (spinner, e) => spinner.HandleButtonClick(e));
+    }
+
+    /// <summary>
+    /// Creates a spinner with the location pseudo-classes set for its initial handle position.
+    /// </summary>
+    public ButtonSpinner()
+    {
+        UpdatePseudoClasses();
     }
     
     /// <summary>
@@ -477,7 +488,7 @@ public partial class ButtonSpinner : Spinner,
     }
 
     /// <summary>
-    /// Updates the handle location pseudo-classes when <see cref="ButtonSpinnerLocation" /> changes.
+    /// Updates the handle location pseudo-classes and notifies changes to the spin setting.
     /// An override must call the base member.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -486,6 +497,10 @@ public partial class ButtonSpinner : Spinner,
         if (change.Property == ButtonSpinnerLocationProperty)
         {
             UpdatePseudoClasses();
+        }
+        else if (change.Property == IsSpinEnabledProperty)
+        {
+            OnIsSpinEnabledChanged(change.GetOldValue<bool>(), change.GetNewValue<bool>());
         }
     }
 
@@ -497,127 +512,87 @@ public partial class ButtonSpinner : Spinner,
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        if (_spinnerHandle != null)
+        if (_spinnerHandle is not null)
         {
-            _spinnerHandle.ButtonsCreated -= HandleButtonCreated;
+            _spinnerHandle.TemplateApplied -= HandleTemplateApplied;
         }
-        _spinnerHandle = null;
-        DecoratedBox = e.NameScope.Find<ButtonSpinnerDecoratedBox>("PART_DecoratedBox");
+
         base.OnApplyTemplate(e);
-        var increaseButton = e.NameScope.Find<IconButton>("PART_IncreaseButton");
-        var decreaseButton = e.NameScope.Find<IconButton>("PART_DecreaseButton");
-        if (increaseButton is not null || decreaseButton is not null)
+        DecoratedBox = e.NameScope.Find<ButtonSpinnerDecoratedBox>("PART_DecoratedBox");
+        _increaseButton = e.NameScope.Find<IconButton>("PART_IncreaseButton");
+        _decreaseButton = e.NameScope.Find<IconButton>("PART_DecreaseButton");
+        _spinnerHandle = _increaseButton is null && _decreaseButton is null
+            ? DecoratedBox?.SpinnerContent
+            : null;
+        if (_spinnerHandle is not null)
         {
-            IncreaseButton = increaseButton;
-            DecreaseButton = decreaseButton;
+            _spinnerHandle.TemplateApplied += HandleTemplateApplied;
         }
-        else if (DecoratedBox?.SpinnerContent is ButtonSpinnerHandle spinnerHandle)
-        {
-            _spinnerHandle                =  spinnerHandle;
-            _spinnerHandle.ButtonsCreated += HandleButtonCreated;
-            IncreaseButton                =  _spinnerHandle.IncreaseButton;
-            DecreaseButton                =  _spinnerHandle.DecreaseButton;
-        }
-        else
-        {
-            IncreaseButton = null;
-            DecreaseButton = null;
-        }
-        SetButtonUsage();
+        UpdateButtons();
     }
 
     /// <summary>
-    /// Marks the pointer release as handled when it lies inside a disabled increase or decrease button,
-    /// so the release stops at this control. The base member is called first and sees the release unhandled.
+    /// Stops a release inside a disabled step button from activating an enclosing control.
     /// </summary>
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
-        Point mousePosition;
-        if (IncreaseButton != null && IncreaseButton.IsEnabled == false)
+        if (IsButtonSpinnerVisible && (IsDisabledButtonHit(IncreaseButton, e) || IsDisabledButtonHit(DecreaseButton, e)))
         {
-            mousePosition = e.GetPosition(IncreaseButton);
-            if (mousePosition.X > 0 && mousePosition.X < IncreaseButton.Width &&
-                mousePosition.Y > 0 && mousePosition.Y < IncreaseButton.Height)
-            {
-                e.Handled = true;
-            }
-        }
-
-        if (DecreaseButton != null && DecreaseButton.IsEnabled == false)
-        {
-            mousePosition = e.GetPosition(DecreaseButton);
-            if (mousePosition.X > 0 && mousePosition.X < DecreaseButton.Width &&
-                mousePosition.Y > 0 && mousePosition.Y < DecreaseButton.Height)
-            {
-                e.Handled = true;
-            }
-        }
-    }
-    
-    /// <summary>
-    /// Raises <see cref="Spinner.SpinEvent" /> with the mouse-wheel flag set when the wheel is turned while
-    /// <see cref="IsSpinEnabled" /> is set and the keyboard focus is inside the control: a negative vertical delta
-    /// decreases, a positive one increases. The wheel event is then marked handled.
-    /// </summary>
-    protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
-    {
-        base.OnPointerWheelChanged(e);
-
-        if (IsSpinEnabled && IsKeyboardFocusWithin && e.Delta.Y != 0)
-        {
-            var direction = e.Delta.Y < 0 ? SpinDirection.Decrease : SpinDirection.Increase;
-            OnSpin(new SpinEventArgs(SpinEvent, direction, true));
             e.Handled = true;
         }
     }
 
     /// <summary>
-    /// Raises <see cref="Spinner.SpinEvent" /> for the Up and Down keys while <see cref="IsSpinEnabled" /> is set
-    /// and marks those key presses handled. Enter is marked handled while a spinner button has the focus.
+    /// Steps only with focus inside the control. A blocked direction leaves the wheel to the containing scroll viewer.
     /// </summary>
-    protected override void OnKeyDown(KeyEventArgs e)
+    protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
     {
-        switch (e.Key)
+        base.OnPointerWheelChanged(e);
+        if (!e.Handled && IsKeyboardFocusWithin && e.Delta.Y != 0)
         {
-            case Key.Up:
+            var direction = e.Delta.Y < 0 ? SpinDirection.Decrease : SpinDirection.Increase;
+            if (CanSpin(direction))
             {
-                if (IsSpinEnabled)
-                {
-                    OnSpin(new SpinEventArgs(SpinEvent, SpinDirection.Increase));
-                    e.Handled = true;
-                }
-                break;
-            }
-            case Key.Down:
-            {
-                if (IsSpinEnabled)
-                {
-                    OnSpin(new SpinEventArgs(SpinEvent, SpinDirection.Decrease));
-                    e.Handled = true;
-                }
-                break;
-            }
-            case Key.Enter:
-            {
-                //Do not Spin on enter Key when spinners have focus
-                if ((IncreaseButton != null && IncreaseButton.IsFocused)
-                    || (DecreaseButton != null && DecreaseButton.IsFocused))
-                {
-                    e.Handled = true;
-                }
-                break;
+                OnSpin(new SpinEventArgs(SpinEvent, direction, true));
+                e.Handled = true;
             }
         }
     }
-    
+
+    /// <summary>
+    /// Consumes Up and Down for available steps and Enter when a step button has focus.
+    /// </summary>
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Handled)
+        {
+            return;
+        }
+
+        if (e.Key is Key.Up or Key.Down)
+        {
+            var direction = e.Key == Key.Up ? SpinDirection.Increase : SpinDirection.Decrease;
+            if (CanSpin(direction))
+            {
+                OnSpin(new SpinEventArgs(SpinEvent, direction));
+                e.Handled = true;
+            }
+        }
+        else if (e.Key == Key.Enter && (IncreaseButton?.IsFocused == true || DecreaseButton?.IsFocused == true))
+        {
+            e.Handled = true;
+        }
+    }
+
     /// <summary>
     /// Called when <see cref="Spinner.ValidSpinDirection" /> changes; enables or disables the increase and decrease
     /// buttons for that value and the current <see cref="IsSpinEnabled" />.
     /// </summary>
     protected override void OnValidSpinDirectionChanged(ValidSpinDirections oldValue, ValidSpinDirections newValue)
     {
-        SetButtonUsage();
+        UpdateButtons();
     }
     
     /// <summary>
@@ -627,7 +602,7 @@ public partial class ButtonSpinner : Spinner,
     /// </summary>
     protected virtual void OnIsSpinEnabledChanged(bool oldValue, bool newValue)
     {
-        SetButtonUsage();
+        UpdateButtons();
     }
     
     /// <summary>
@@ -678,47 +653,12 @@ public partial class ButtonSpinner : Spinner,
     double ICompactSpaceAware.GetBorderThickness() => GetBorderThicknessForCompactSpace();
     #endregion
 
-    private IconButton? DecreaseButton
-    {
-        get => _decreaseButton;
-        set
-        {
-            if (_decreaseButton != null)
-            {
-                _decreaseButton.Click -= HandleButtonClick;
-            }
-            _decreaseButton = value;
-            if (_decreaseButton != null)
-            {
-                _decreaseButton.Click += HandleButtonClick;
-            }
-        }
-    }
+    private IconButton? IncreaseButton => _increaseButton ?? _spinnerHandle?.IncreaseButton;
+    private IconButton? DecreaseButton => _decreaseButton ?? _spinnerHandle?.DecreaseButton;
 
-    private IconButton? IncreaseButton
+    private void HandleTemplateApplied(object? sender, TemplateAppliedEventArgs e)
     {
-        get => _increaseButton;
-        set
-        {
-            if (_increaseButton != null)
-            {
-                _increaseButton.Click -= HandleButtonClick;
-            }
-            _increaseButton = value;
-            if (_increaseButton != null)
-            {
-                _increaseButton.Click += HandleButtonClick;
-            }
-        }
-    }
-
-    private void HandleButtonCreated(object? sender, EventArgs e)
-    {
-        if (_spinnerHandle != null)
-        {
-            IncreaseButton = _spinnerHandle.IncreaseButton;
-            DecreaseButton = _spinnerHandle.DecreaseButton;
-        }
+        UpdateButtons();
     }
 
     private void UpdatePseudoClasses()
@@ -727,34 +667,37 @@ public partial class ButtonSpinner : Spinner,
         PseudoClasses.Set(ButtonSpinnerPseudoClass.Right, ButtonSpinnerLocation == ButtonSpinnerLocation.Right);
     }
 
-    private static void IsSpinEnabledChanged(AvaloniaPropertyChangedEventArgs change)
+    private bool CanSpin(SpinDirection direction)
     {
-        if (change.Sender is ButtonSpinner spinner)
-        {
-            var oldValue = (bool)change.OldValue!;
-            var newValue = (bool)change.NewValue!;
-            spinner.OnIsSpinEnabledChanged(oldValue, newValue);
-        }
+        var required = direction == SpinDirection.Increase ? ValidSpinDirections.Increase : ValidSpinDirections.Decrease;
+        return IsSpinEnabled && (ValidSpinDirection & required) != 0;
     }
-    
-    private void SetButtonUsage()
+
+    private void UpdateButtons()
     {
-        if (IncreaseButton != null)
+        // Direction flags apply both to direct parts and to parts of the nested handle. A selector on the
+        // spinner cannot address buttons across that second template boundary.
+        IncreaseButton?.SetCurrentValue(IsEnabledProperty, CanSpin(SpinDirection.Increase));
+        DecreaseButton?.SetCurrentValue(IsEnabledProperty, CanSpin(SpinDirection.Decrease));
+    }
+
+    private static bool IsDisabledButtonHit(IconButton? button, PointerReleasedEventArgs e)
+    {
+        return button is { IsEffectivelyEnabled: false, IsEffectivelyVisible: true } &&
+               new Rect(button.Bounds.Size).Contains(e.GetPosition(button));
+    }
+
+    private void HandleButtonClick(RoutedEventArgs e)
+    {
+        if (!IsButtonSpinnerVisible || e.Source is not IconButton { IsEffectivelyEnabled: true } button ||
+            (button != IncreaseButton && button != DecreaseButton))
         {
-            IncreaseButton.IsEnabled = IsSpinEnabled && ((ValidSpinDirection & ValidSpinDirections.Increase) == ValidSpinDirections.Increase);
+            return;
         }
 
-        if (DecreaseButton != null)
+        var direction = button == IncreaseButton ? SpinDirection.Increase : SpinDirection.Decrease;
+        if (CanSpin(direction))
         {
-            DecreaseButton.IsEnabled = IsSpinEnabled && ((ValidSpinDirection & ValidSpinDirections.Decrease) == ValidSpinDirections.Decrease);
-        }
-    }
-    
-    private void HandleButtonClick(object? sender, RoutedEventArgs e)
-    {
-        if (IsSpinEnabled)
-        {
-            var direction = sender == IncreaseButton ? SpinDirection.Increase : SpinDirection.Decrease;
             OnSpin(new SpinEventArgs(SpinEvent, direction));
         }
     }

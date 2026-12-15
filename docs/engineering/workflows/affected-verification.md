@@ -164,6 +164,7 @@ Gallery 测量工具使用自身包解析得到的 Avalonia.Base，桌面应用�
 | `performance` | DatePicker 的场景及状态检查 | 11 个日期选择器场景 |
 | `performance-dropdownbutton` | `AtomUI.Performance/Suites/DropdownButton/` 的场景和状态检查 | 菜单注册、点击转发和 7 个关闭态场景的视觉节点数、分配与耗时 |
 | `performance-empty` | `AtomUI.Performance/Suites/Empty/` 的场景与状态检查 | 以相同场景对照共享层、桌面模板与 Ant Design 规则，验证图源和描述状态并比较九组分配、耗时及视觉节点数 |
+| `performance-buttonspinner` | `AtomUI.Performance/Suites/ButtonSpinner/` 的场景和状态检查 | 手柄与附加内容状态，含 24 实例和 NumericUpDown 在内的 12 个场景。 |
 | `performance-expander` | `AtomUI.Performance/Suites/Expander/` 的场景和状态检查 | 6 个场景、标题与正文状态、两版的视觉节点数 |
 | `performance-groupbox` | `AtomUI.Performance/Suites/GroupBox/` 的场景和状态检查 | 7 个场景、标题状态及两版的视觉节点数 |
 | `performance-icon` | `AtomUI.Performance/Suites/Icon/IconVerifications.cs` | 14 个图标场景、图标显示及缓存两项状态检查 |

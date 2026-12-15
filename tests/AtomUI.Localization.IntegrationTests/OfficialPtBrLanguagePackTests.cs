@@ -27,6 +27,7 @@ public sealed class OfficialPtBrLanguagePackTests
             "src/LanguagePacks/pt-BR/AtomUI.Desktop.Controls.I18n.PtBR/AtomUI.Desktop.Controls.I18n.PtBR.csproj",
             "src/AtomUI.Desktop.Controls/AtomUI.Desktop.Controls.csproj",
             [
+                "ButtonSpinner/pt-BR.xlf",
                 "Calendar/pt-BR.xlf",
                 "DatePicker/pt-BR.xlf",
                 "DateViewer/pt-BR.xlf",
@@ -536,6 +537,7 @@ public sealed class OfficialPtBrLanguagePackTests
                 public static Type[] Catalogs { get; } =
                 [
                     typeof(CommonLangResourceKind),
+                    typeof(ButtonSpinnerLangResourceKind),
                     typeof(DatePickerLangResourceKind),
             {{optionalCatalogs}}        ];
             }

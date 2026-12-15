@@ -1,51 +1,22 @@
 # ButtonSpinner 桌面版实现原理
 
-本文档描述 ButtonSpinner 桌面版的内部实现范围、源码职责、状态流、生命周期、资源边界和维护规则。公共设计与 API 契约见 [ButtonSpinner 桌面版架构设计](overview.md)，公开语义区域契约见 [ButtonSpinner Semantic Part 契约](semantic-part.md)，变化记录见 [ButtonSpinner Changelog](changelog.md)。涉及控件 Token 的实现应同时阅读 [ButtonSpinner Token 设计](token.md)。
-
 ## 1. 实现定位
 
-本文档覆盖 ButtonSpinner 的控件实现、主题接入、状态同步和 Gallery 可见维护边界。具体属性注册、默认值、绘制细节和 AXAML selector 仍应直接阅读源码；本文只记录维护者必须理解的稳定结构和不变量。
+ButtonSpinner 将输入转换为方向请求，装饰框负责布局与浮动，手柄负责两个按钮的外观。状态与调用约定见[控件架构](overview.md)。
 
 ## 2. 源码文件结构
 
-主要源码文件：
-
-- `src/AtomUI.Desktop.Controls/ButtonSpinner/ButtonSpinner.cs`
-- `src/AtomUI.Desktop.Controls/ButtonSpinner/ButtonSpinner.SemanticParts.cs`
-- `src/AtomUI.Desktop.Controls/ButtonSpinner/ButtonSpinnerContentPanel.cs`
-- `src/AtomUI.Desktop.Controls/ButtonSpinner/ButtonSpinnerDecoratedBox.cs`
-- `src/AtomUI.Desktop.Controls/ButtonSpinner/ButtonSpinnerHandle.cs`
-- `src/AtomUI.Desktop.Controls/ButtonSpinner/ButtonSpinnerPseudoClass.cs`
-- `src/AtomUI.Desktop.Controls/ButtonSpinner/ButtonSpinnerToken.cs`
-- `src/AtomUI.Desktop.Controls/ButtonSpinner/Themes/ButtonSpinnerDecoratedBoxTheme.axaml`
-- `src/AtomUI.Desktop.Controls/ButtonSpinner/Themes/ButtonSpinnerHandleTheme.axaml`
-- `src/AtomUI.Desktop.Controls/ButtonSpinner/Themes/ButtonSpinnerTheme.axaml`
-
-职责边界：
-
-- 控件主文件保留 public/protected API、Avalonia 属性注册、事件和主要生命周期入口。
-- Theme 文件负责静态视觉结构、template part、selector 和资源绑定。
-- Token 文件只提供组件视觉变量，不保存实例状态。
-- Gallery 文件只展示用法和示例，不作为运行时逻辑 owner。
+[控件目录](../../../../../src/AtomUI.Desktop.Controls/ButtonSpinner) 中，`ButtonSpinner.cs` 定义输入和模板契约，
+`ButtonSpinner.SemanticParts.cs` 声明语义路由，`ButtonSpinnerPseudoClass.cs` 定义位置伪类。
+`ButtonSpinnerDecoratedBox.cs` 和 `ButtonSpinnerHandle.cs` 各自配有同名主题。两个 Token 类型描述共享手柄参数和宿主身份。
+`Localization` 提供增减按钮的读屏名称。
 
 ## 3. 核心类职责
 
-- `ButtonSpinner`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ButtonSpinnerContentPanel`：布局面板，负责测量、排列、虚拟化或集合内容布局。
-- `ButtonSpinnerDecoratedBox`：模板协作类型，承载内容展示、宿主或视觉边界。
-- `ButtonSpinnerHandle`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ButtonSpinnerToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
-
-核心协作规则：
-
-- 控件实例是 public API 和运行时状态 owner。
-- Template part 是视觉协作对象，生命周期必须受 `OnApplyTemplate` 或模板加载流程管理。
-- 数据对象、选项对象、任务对象或节点对象只保存业务数据，不应反向持有不可释放的视觉对象。
-- 弹层、窗口、计时器、异步 loader 和全局管理器必须有明确关闭、解绑或释放路径。
+`ButtonSpinner` 判定允许方向。`ButtonSpinnerDecoratedBox` 复用 `AddOnDecoratedBox` 的校验颜色、附加内容、
+紧凑边框和圆角。`ButtonSpinnerHandle` 持有当前模板里的两个按钮，按位置分别裁定上下按钮的外角。
 
 ## 4. 状态与数据流
-
-### 附加内容与图标
 
 `ButtonSpinnerTheme` 将四个槽位的内容和对应模板分别传给 `ButtonSpinnerDecoratedBox`。每个
 `AddOnContentPresenter` 负责自己子元素的挂入和移除。模板应用、换图和重新挂载都保留宿主属性及其绑定。
@@ -58,83 +29,11 @@
 图标保留自身的画刷与局部值。装饰框通过已有的附加内容状态更新路径应用警告、错误和禁用色。
 替换子元素时，内容呈现器解除旧子元素的可见性订阅并重新应用当前状态。
 
-## 5. 生命周期与模板接入
+## 5. 组合结构模型
 
-生命周期规则：
-
-- 构造阶段只注册必要状态，不依赖 template part。
-- 模板应用时获取 part、建立事件订阅和绑定，并先释放旧 part 订阅。
-- 控件卸载、弹层关闭、窗口关闭、集合替换或 container recycle 时释放事件订阅和资源宿主。
-- DynamicResource、TokenResourceBinder 或 C# binding 必须有明确 owner 和释放点。
-- Browser 和 Desktop 宿主下的主题加载顺序不得影响 public API 语义。
-
-稳定 template part 接入点：
-
-- `PART_ContentFrame`：绘制输入框的背景和焦点阴影，并提供内容尺寸基线。
-- `PART_DecoratedBox`：稳定模板协作入口，重命名前必须同步主题和实现。
-- `PART_DecreaseButton`：承载用户触发入口、导航或关闭动作。
-- `PART_IncreaseButton`：承载用户触发入口、导航或关闭动作。
-- `PART_SpinnerHandle`：稳定模板协作入口，重命名前必须同步主题和实现。
-
-手柄层沿输入框外缘裁剪浮动动画。输入框圆角描边与手柄靠内容一侧的竖向分隔线都绘制在按钮底色之上，且不参与命中测试。圆角描边沿用内容框的厚度与圆角，竖向分隔线沿用手柄的边框颜色与厚度，并随手柄位置切换边缘。
-
-## 6. 交互与事件处理
-
-浮动步进按钮的悬停观察按当前输入根隔离，命中判断使用输入位置转换后的装饰框局部坐标。本窗口退出或装饰框卸载时关闭悬停反馈；其他窗口的同坐标输入不参与按钮显示和内容偏移。
-
-ButtonSpinner 的交互事件应从输入源收敛到控件级语义事件：
-
-- Pointer、keyboard、focus 和 command 事件不应绕过 Avalonia 基础控件语义。
-- 没有弹层职责的路径不应引入额外 popup 或全局输入捕获。
-- 非集合控件不应通过隐藏集合状态模拟业务数据。
-- 值提交或命令触发必须保持继承控件的事件顺序。
-
-当前没有抽取到控件专属 public 事件；交互语义主要通过继承事件、命令、属性变化和 Gallery 可观察行为体现。
-
-## 7. 内部算法与关键流程
-
-维护者需要重点关注以下流程：
-
-- API 默认值到 effective state 的归一。
-- Template part 重新应用时的状态回放。
-- 主题资源、Token 和 SharedToken 计算后的视觉更新。
-- 内容、命令和视觉状态在模板节点之间的同步。
-- 动效启停、初始加载阶段 transition 抑制和卸载取消。
-
-浮动侧内容偏移由 `ButtonSpinnerDecoratedBox` 统一拥有。只有有效启用、显示 Handle、允许浮动且 hover 时才产生偏移，其余状态的目标偏移为零。侧向距离依据 Handle 宽度和已有内容 padding 计算，并保留半个侧 padding 作为间距；自定义 Handle 宽度和小尺寸均遵守同一规则。消费方应读取已有偏移的当前有效动画值，避免重新计算 hover 位移并启动第二条动画。
-
-实现文档不逐行解释私有方法。若某个私有算法成为稳定维护入口，应在本节补充算法不变量，而不是把代码复述为说明书。
-
-## 8. 资源、性能与 AOT 边界
-
-资源和 AOT 约束：
-
-- 不通过运行时反射扫描 public API、Token 或 Gallery 示例数据。
-- 不把可静态声明的模板结构迁移到 C# 动态创建。
-- 异步加载、上传、弹层和窗口生命周期必须能取消或释放。
-- 缓存对象必须与控件、窗口、弹层或数据 owner 生命周期一致。
-- Source generator 生成文件不手工编辑；需要修改时改输入源或 generator。
-
-性能边界：
-
-- 控件应优先复用 Avalonia 原生虚拟化、模板绑定和资源系统。
-- 避免为每次状态变化创建不必要的视觉对象、订阅或动画对象。
-- 大集合控件必须保证 container recycle 后不会泄漏旧 item 状态。
-
-## 9. 维护不变量
-
-维护 ButtonSpinner 时不得破坏：
-
-- Public API、默认值、事件顺序和 Gallery 可观察行为。
-- Template part 名称、ControlTheme key、伪类和资源 key。
-- 旧 template part、事件订阅、Popup/Flyout/Window host 和 collection view 的释放路径。
-- Light/Dark、Browser/Desktop 和不同 SizeType 下的主题一致性。
-- 控件文档、源码 public surface、Token 类型或生成数据与源码契约的一致性。
-
-## 10. Semantic Part marker 放置与校验边界
-
-公开语义区域的完整契约见 [semantic-part.md](semantic-part.md)。实现侧必须理解 marker 落在哪个主题资产，以及
-为什么这样放置才能通过生成器的静态校验：
+`ButtonSpinnerTheme` 创建 `PART_DecoratedBox`，将手柄交给其 `SpinnerContent`。
+帧模板的 `PART_ContentFrame` 使用 `AdaptiveSpacingDockPanel` 排列前缀、后缀和剩余内容。
+`SpinnerHandleClip` 只裁剪 `PART_SpinnerHandle` 上的手柄位移，独立描边层不参与命中，外部焦点阴影保持完整。
 
 | Part | marker 所在资产 | 放置节点 | 校验方式 |
 | --- | --- | --- | --- |
@@ -145,33 +44,35 @@ ButtonSpinner 的交互事件应从输入源收敛到控件级语义事件：
 | `increaseButton` | `ButtonSpinnerHandleTheme.axaml` | 手柄模板增加按钮 | `CrossNestedOwners`，以 `.semantic-actions` 为锚点解析到 `ButtonSpinnerHandle` 主题 |
 | `decreaseButton` | `ButtonSpinnerHandleTheme.axaml` | 手柄模板减少按钮 | 同上 |
 
-关键约束：
+## 6. 生命周期与模板接入
 
-- marker 必须落在「ControlTheme `TargetType` 等于被声明 owner」的资产中，或在 `CrossNestedOwners` 路由下经锚点
-  可解析的嵌套 owner 主题中；否则生成器的模板校验看不到该 marker。帧节点的 marker 因此不能留在
-  `ButtonSpinnerDecoratedBoxTheme.axaml` 之外，也不能把 `actions` 的 marker 移到 `ButtonSpinnerHandleTheme.axaml`
-  之外——`.semantic-actions` 同时是按钮部件的解析锚点。
-- `ButtonSpinnerTheme.axaml` 的 `semantic-scope-frame` 与 `NumericUpDownSpinnerTheme.axaml` 的同名锚点各自保持
-  恰好一个。
-- **禁止复用 `semantic-prefix` / `semantic-suffix`：** `NumericUpDown` 的 `prefix` route 是宽松后代
-  （`/template/ .semantic-scope-spinner >> .semantic-prefix`），而 ButtonSpinner 的帧节点位于 `NumericUpDownSpinner`
-  子树内；复用会让该 route 命中两个节点，破坏 `NumericUpDown` 已发布的 `Single` 契约（其测试用 `.Single()` 解析）。
-  因此帧内容槽使用与自身公开 API 同名的 `semantic-inner-left-content` / `semantic-inner-right-content`。
-- `ButtonSpinnerHandle.Render` 使用 internal `SpinnerBorderThickness` 决定描边线宽，`BorderThickness` / `Padding`
-  不参与绘制；`actions` 的定制面因此只包含 `Background` / `BorderBrush` / `CornerRadius` / `Opacity`。
-- `NumericUpDownSpinner` 的 Spinner 模式使用自己的模板与 `PART_IncreaseButton` / `PART_DecreaseButton` 节点，它们
-  属于 `NumericUpDown` owner，不在 ButtonSpinner 的 Semantic 契约内；该区域若要开放，需在 `NumericUpDown` 家族
-  另行完成 Gate A。
+控件先解除旧手柄的 `TemplateApplied` 订阅。若当前模板直接提供任一增减按钮，使用该模板的按钮集合。
+否则读取嵌套手柄，并在其模板应用后重新计算按钮可用性。两层模板的应用次序不影响初始化结果。
+点击通过冒泡路径到达控件类处理器，仅接受当前按钮实例，旧按钮和内容区按钮不会触发步进。
+
+## 7. 交互与事件处理
+
+每次使用当前的步进开关和方向位掩码判定。滚轮还要求焦点在内部和非零垂直增量。
+方向不可用时不消费滚轮。禁用按钮按指针相对于按钮的坐标和实际 `Bounds.Size` 判断释放位置。
+浮动状态直接读取帧的 `IsPointerOver`，由框架的实际命中链维护，省去全局输入订阅和缓存的悬停标志。
+
+## 8. 内部算法与关键流程
+
+令手柄宽度为 W，靠近手柄一侧的内边距为 P，单位均为 DIP。固定显示时为该侧额外预留 W。
+浮动显示时内侧槽位向中心平移 `max(0, W − P / 2)`。隐藏手柄向外平移 W，显式关闭显示时裁剪层同时退出命中。
+`NumericUpDownInputPanel` 在排列时读取同一组动画偏移，保持输入区域与清除按钮对齐。
+按钮外角按去除外框内缩和中间间隔后的半格尺寸限制，分隔线一侧保持直角。
+
+## 9. 资源、性能与 AOT 边界
+
+帧通过模板绑定读取宽度、位置、动效和尺寸。手柄作为内容投影，没有模板父级，通过祖先绑定读取同一宿主的值。状态过渡由样式 Setter 声明。图标和颜色读取当前宿主的
+[Token](token.md)。语义样式和本地化键由编译期生成，运行时无需反射查找模板成员。
+
+## 10. 维护不变量
+
+四个内容槽互相独立。显隐不替换语义部件，隐藏按钮不改变键盘许可。数值控件的直接按钮和嵌套手柄不能同时提交同一次操作。
 
 ## 11. 测试与验证
 
-推荐验证：
-
-- 纯文档改动运行 `git diff --check` 并检查相对链接。
-- 控件 API 或行为变更按[单元测试与验收规范](../../../../engineering/development/test-value-and-lifecycle.md)完成临时验收。
-- Semantic Part 变更时临时验收 `NumericUpDown` 的
-  `prefix` / `input` / `suffix` / `clear` 唯一目标解析与 `Single` 计数未被破坏。
-- 布局型 Setter 按 `semantic-part.md` §6 的尺寸基线与手柄占位、`ContentRightShift` 位移、帧裁剪协调结果验证。
-- DataGrid 数据内核变更运行 `tests/AtomUI.Desktop.Controls.DataGrid.Tests`。受影响的 DataGrid 控件行为按场景临时验收。
-- Gallery 示例或源码片段变更临时验收对应页面。
-- AOT、生成器或动态数据路径变更按 Gallery NativeAOT 发布流程验证。
+用 `AtomUI.Performance --verify-buttonspinner-states` 核对手柄、附加内容和过渡。
+在真实输入路径验证方向切换、祖先禁用、重套模板和滚动边界。换肤后等待渲染帧提交，再核对命中、图标和边框。

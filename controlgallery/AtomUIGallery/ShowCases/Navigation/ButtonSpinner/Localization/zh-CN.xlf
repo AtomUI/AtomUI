@@ -193,5 +193,35 @@
         <target state="translated">不同形态</target>
       </segment>
     </unit>
+    <unit id="HandleTitle">
+      <segment>
+        <source>Left-side buttons</source>
+        <target state="translated">左侧步进按钮</target>
+      </segment>
+    </unit>
+    <unit id="HandleDescription">
+      <segment>
+        <source>Hover to reveal the buttons. With focus inside the field, try the arrow keys or mouse wheel even when the buttons are hidden.</source>
+        <target state="translated">悬停显示按钮。焦点在框内时，即使隐藏按钮，也可用上下键或滚轮切换诗句。</target>
+      </segment>
+    </unit>
+    <unit id="ShowHandleText">
+      <segment>
+        <source>Show buttons</source>
+        <target state="translated">显示按钮</target>
+      </segment>
+    </unit>
+    <unit id="FloatHandleText">
+      <segment>
+        <source>Show on hover</source>
+        <target state="translated">悬停显示</target>
+      </segment>
+    </unit>
+    <unit id="EnableSpinText">
+      <segment>
+        <source>Enable stepping</source>
+        <target state="translated">允许步进</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

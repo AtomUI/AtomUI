@@ -63,14 +63,9 @@
                                                             CornerRadius="{TemplateBinding InnerBoxCornerRadius}"
                                                             Background="{TemplateBinding Background}"
                                                             BackgroundSizing="InnerBorderEdge">
-                            <atom:ButtonSpinnerContentPanel Name="ContentLayout"
-                                                            LastChildFill="True"
-                                                            HandleLocation="{TemplateBinding ButtonSpinnerLocation}"
-                                                            IsHandleFloatable="{TemplateBinding IsHandleFloatable}"
-                                                            HandleWidth="{TemplateBinding SpinnerHandleWidth}"
-                                                            Background="Transparent"
-                                                            ContentPadding="{TemplateBinding EffectiveContentPadding}"
-                                                            IsHover="{TemplateBinding IsSpinnerContentHover}">
+                            <atom:AdaptiveSpacingDockPanel Name="ContentLayout"
+                                                           LastChildFill="True"
+                                                           Background="Transparent">
                                 <atom:AddOnContentPresenter
                                     Name="{x:Static atom:AddOnDecoratedBoxThemeConstants.ContentLeftAddOnPart}"
                                     Classes.semantic-scope-prefix="True"
@@ -112,7 +107,7 @@
                                     Classes.semantic-content="True"
                                     Content="{TemplateBinding Content}"
                                     ContentTemplate="{TemplateBinding ContentTemplate}" />
-                            </atom:ButtonSpinnerContentPanel>
+                            </atom:AdaptiveSpacingDockPanel>
                         </atom:AddOnDecoratedBoxContentFrame>
 
                         <!-- The floating handle slides in from its edge (HandleOffset). This background-less clip
@@ -120,6 +115,7 @@
                              hit testing, while the frame's focus outline and shadow stay outside the clip. -->
                         <Border Name="SpinnerHandleClip"
                                 ClipToBounds="True"
+                                IsHitTestVisible="{TemplateBinding IsButtonSpinnerVisible}"
                                 CornerRadius="{TemplateBinding InnerBoxCornerRadius}"
                                 ZIndex="{x:Static atom:AddOnDecoratedBoxThemeConstants.ActivatedZIndex}">
                             <ContentPresenter
@@ -148,8 +144,7 @@
 
         <Style Selector="^:is(atom|ButtonSpinnerDecoratedBox)">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="SpinnerHandleWidth"
-                    Value="{Binding $parent[atom:ButtonSpinner].SpinnerHandleWidth}" />
+            <Setter Property="MinHeight" Value="{atom:OwnerTokenResource ControlHeight}" />
 
             <Style Selector="^[IsMotionEnabled=True]">
                 <Setter Property="Transitions">
@@ -178,25 +173,14 @@
                 </Style>
             </Style>
 
-            <Style Selector="^ /template/ atom|ButtonSpinnerContentPanel#ContentLayout">
-                <Setter Property="HorizontalSpacing" Value="{atom:OwnerTokenResource SpacingXXS}" />
-            </Style>
-
             <Style Selector="^[SizeType=Large]">
-                <Setter Property="ContentPadding"
-                        Value="{atom:OwnerTokenResource InputPaddingLG}" />
                 <Setter Property="MinHeight" Value="{atom:OwnerTokenResource ControlHeightLG}" />
             </Style>
-            <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-                <Setter Property="ContentPadding"
-                        Value="{atom:OwnerTokenResource InputPadding}" />
-                <Setter Property="MinHeight" Value="{atom:OwnerTokenResource ControlHeight}" />
-            </Style>
             <Style Selector="^[SizeType=Small]">
-                <Setter Property="ContentPadding"
-                        Value="{atom:OwnerTokenResource InputPaddingSM}" />
                 <Setter Property="MinHeight" Value="{atom:OwnerTokenResource ControlHeightSM}" />
             </Style>
+            <!-- Match the priority of the inherited size triggers. Every size uses the same computed
+                 padding, including the host's explicit value and the reservation for a fixed handle. -->
             <Style Selector="^[SizeType=Large], ^[SizeType=Middle], ^[SizeType=Custom], ^[SizeType=Small]">
                 <Style Selector="^ /template/ atom|AddOnDecoratedBoxContentFrame#PART_ContentFrame">
                     <Setter Property="Padding"

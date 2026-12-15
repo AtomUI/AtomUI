@@ -9,28 +9,25 @@ using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls;
 
-internal class ButtonSpinnerHandle : TemplatedControl
+internal sealed class ButtonSpinnerHandle : TemplatedControl
 {
-    public static readonly StyledProperty<bool> IsMotionEnabledProperty = 
+    #region 公共属性定义
+
+    public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<ButtonSpinnerHandle>();
-    
+
     public static readonly StyledProperty<ButtonSpinnerLocation> ButtonSpinnerLocationProperty =
         ButtonSpinner.ButtonSpinnerLocationProperty.AddOwner<ButtonSpinnerHandle>();
 
     public static readonly StyledProperty<InputControlStyleVariant> StyleVariantProperty =
         InputControlStyleVariantProperty.StyleVariantProperty.AddOwner<ButtonSpinnerHandle>();
 
-    public static readonly DirectProperty<ButtonSpinnerHandle, Thickness> SpinnerBorderThicknessProperty =
-        AvaloniaProperty.RegisterDirect<ButtonSpinnerHandle, Thickness>(nameof(SpinnerBorderThickness),
-            o => o.SpinnerBorderThickness,
-            (o, v) => o.SpinnerBorderThickness = v);
-    
     public bool IsMotionEnabled
     {
         get => GetValue(IsMotionEnabledProperty);
         set => SetValue(IsMotionEnabledProperty, value);
     }
-    
+
     public ButtonSpinnerLocation ButtonSpinnerLocation
     {
         get => GetValue(ButtonSpinnerLocationProperty);
@@ -43,6 +40,19 @@ internal class ButtonSpinnerHandle : TemplatedControl
         set => SetValue(StyleVariantProperty, value);
     }
 
+    #endregion
+
+    #region 内部属性定义
+
+    internal static readonly DirectProperty<ButtonSpinnerHandle, Thickness> SpinnerBorderThicknessProperty =
+        AvaloniaProperty.RegisterDirect<ButtonSpinnerHandle, Thickness>(nameof(SpinnerBorderThickness),
+            o => o.SpinnerBorderThickness,
+            (o, v) => o.SpinnerBorderThickness = v);
+
+    internal static readonly DirectProperty<ButtonSpinnerHandle, Thickness> HandleContentMarginProperty =
+        AvaloniaProperty.RegisterDirect<ButtonSpinnerHandle, Thickness>(nameof(HandleContentMargin),
+            o => o.HandleContentMargin);
+
     private Thickness _spinnerBorderThickness;
 
     internal Thickness SpinnerBorderThickness
@@ -50,11 +60,6 @@ internal class ButtonSpinnerHandle : TemplatedControl
         get => _spinnerBorderThickness;
         set => SetAndRaise(SpinnerBorderThicknessProperty, ref _spinnerBorderThickness, value);
     }
-
-    public static readonly DirectProperty<ButtonSpinnerHandle, Thickness> HandleContentMarginProperty =
-        AvaloniaProperty.RegisterDirect<ButtonSpinnerHandle, Thickness>(nameof(HandleContentMargin),
-            o => o.HandleContentMargin,
-            (o, v) => o.HandleContentMargin = v);
 
     private Thickness _handleContentMargin;
 
@@ -67,13 +72,17 @@ internal class ButtonSpinnerHandle : TemplatedControl
         get => _handleContentMargin;
         private set => SetAndRaise(HandleContentMarginProperty, ref _handleContentMargin, value);
     }
-    
-    public IconButton? IncreaseButton { get; private set; }
-    public IconButton? DecreaseButton { get; private set; }
-    
-    public event EventHandler? ButtonsCreated;
-    
-    private BorderRenderHelper _borderRenderHelper;
+
+    #endregion
+
+    #region 内部协作 API
+
+    internal IconButton? IncreaseButton { get; private set; }
+    internal IconButton? DecreaseButton { get; private set; }
+
+    #endregion
+
+    private readonly BorderRenderHelper _borderRenderHelper = new();
     private IPen? _handlePen;
 
     static ButtonSpinnerHandle()
@@ -86,32 +95,69 @@ internal class ButtonSpinnerHandle : TemplatedControl
             SpinnerBorderThicknessProperty,
             UseLayoutRoundingProperty);
     }
-    
-    public ButtonSpinnerHandle()
-    {
-        _borderRenderHelper = new BorderRenderHelper();
-    }
-    
+
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
         IncreaseButton = e.NameScope.Find<IconButton>("PART_IncreaseButton");
         DecreaseButton = e.NameScope.Find<IconButton>("PART_DecreaseButton");
-        ConfigureHandleButtonRadii();
         ConfigureHandleContentMargin();
-        ButtonsCreated?.Invoke(this, EventArgs.Empty);
+        ConfigureHandleButtonRadii();
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == CornerRadiusProperty ||
-            change.Property == ButtonSpinnerLocationProperty ||
-            change.Property == SpinnerBorderThicknessProperty ||
-            change.Property == BoundsProperty)
+        if (change.Property == ButtonSpinnerLocationProperty || change.Property == SpinnerBorderThicknessProperty)
+        {
+            ConfigureHandleContentMargin();
+        }
+        if (change.Property == CornerRadiusProperty || change.Property == ButtonSpinnerLocationProperty ||
+            change.Property == SpinnerBorderThicknessProperty || change.Property == BoundsProperty)
         {
             ConfigureHandleButtonRadii();
-            ConfigureHandleContentMargin();
+        }
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        var spinnerBorderThickness = BorderUtils.BuildRenderScaleAwareThickness(this, SpinnerBorderThickness);
+        var lineWidth = spinnerBorderThickness.Left;
+        CornerRadius cornerRadius;
+        if (ButtonSpinnerLocation == ButtonSpinnerLocation.Left)
+        {
+            cornerRadius = new CornerRadius(CornerRadius.TopLeft,
+                0,
+                0,
+                CornerRadius.BottomLeft);
+        }
+        else
+        {
+            cornerRadius = new CornerRadius(0,
+                CornerRadius.TopRight,
+                CornerRadius.BottomRight,
+                0);
+        }
+
+        {
+            using var optionState = context.PushTransform(Matrix.CreateTranslation(lineWidth, lineWidth));
+            _borderRenderHelper.Render(context, Bounds.Size.Deflate(new Thickness(lineWidth)),
+                new Thickness(0),
+                cornerRadius, BackgroundSizing.OuterBorderEdge,
+                Background, null);
+        }
+
+        var handleOffsetY = Bounds.Height / 2;
+        using var renderOptions = context.PushRenderOptions(new RenderOptions
+        {
+            EdgeMode = EdgeMode.Antialias
+        });
+        PenUtils.TryModifyOrCreate(ref _handlePen, BorderBrush, lineWidth);
+        if (_handlePen is not null)
+        {
+            context.DrawLine(_handlePen,
+                new Point(lineWidth, handleOffsetY),
+                new Point(Bounds.Width - lineWidth, handleOffsetY));
         }
     }
 
@@ -136,8 +182,10 @@ internal class ButtonSpinnerHandle : TemplatedControl
             return;
         }
         var isRight = ButtonSpinnerLocation != ButtonSpinnerLocation.Left;
-        var cellHeight = Math.Max(0d, Bounds.Height / 2 - 1); // UniformGrid RowSpacing of 1
-        var cellWidth = Bounds.Width;
+        var cells = Bounds.Size.Deflate(HandleContentMargin);
+        // The two cells share the space left by the single DIP gap in PART_ButtonsLayout.
+        var cellHeight = Math.Max(0, (cells.Height - 1) / 2);
+        var cellWidth = cells.Width;
         CornerRadius increase;
         CornerRadius decrease;
         if (isRight)
@@ -152,50 +200,8 @@ internal class ButtonSpinnerHandle : TemplatedControl
         }
         // Template parts keep their LocalValue free; the split radius is a runtime composition (ATOMUIGEN047).
         IncreaseButton.SetCurrentValue(CornerRadiusProperty,
-            AtomUI.Media.CornerRadiusUtils.ClampToSize(increase, cellWidth, cellHeight));
+            CornerRadiusUtils.ClampToSize(increase, cellWidth, cellHeight));
         DecreaseButton.SetCurrentValue(CornerRadiusProperty,
-            AtomUI.Media.CornerRadiusUtils.ClampToSize(decrease, cellWidth, cellHeight));
-    }
-    
-    public override void Render(DrawingContext context)
-    {
-        var          spinnerBorderThickness = BorderUtils.BuildRenderScaleAwareThickness(this, SpinnerBorderThickness);
-        var          lineWidth = spinnerBorderThickness.Left;
-        CornerRadius cornerRadius;
-        if (ButtonSpinnerLocation == ButtonSpinnerLocation.Left)
-        {
-            cornerRadius = new CornerRadius(CornerRadius.TopLeft,
-                0,
-                0,
-                CornerRadius.BottomLeft);
-        }
-        else
-        {
-            cornerRadius = new CornerRadius(0,
-                CornerRadius.TopRight,
-                CornerRadius.BottomRight,
-                0);
-        }
-     
-        {
-            using var optionState = context.PushTransform(Matrix.CreateTranslation(lineWidth, lineWidth));
-            _borderRenderHelper.Render(context, Bounds.Size.Deflate(new Thickness(lineWidth)),
-                new Thickness(0), 
-                cornerRadius, BackgroundSizing.OuterBorderEdge,
-                Background, null);
-        }
-        
-        var handleOffsetY = Bounds.Height / 2;
-        using var renderOptions = context.PushRenderOptions(new RenderOptions
-        {
-            EdgeMode = EdgeMode.Antialias
-        });
-        PenUtils.TryModifyOrCreate(ref _handlePen, BorderBrush, lineWidth);
-        if (_handlePen is not null)
-        {
-            context.DrawLine(_handlePen,
-                new Point(lineWidth, handleOffsetY),
-                new Point(Bounds.Width - lineWidth, handleOffsetY));
-        }
+            CornerRadiusUtils.ClampToSize(decrease, cellWidth, cellHeight));
     }
 }

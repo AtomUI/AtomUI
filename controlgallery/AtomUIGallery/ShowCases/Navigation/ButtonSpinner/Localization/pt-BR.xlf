@@ -193,5 +193,35 @@
         <target state="translated">Variantes</target>
       </segment>
     </unit>
+    <unit id="HandleTitle">
+      <segment>
+        <source>Left-side buttons</source>
+        <target state="translated">Botões à esquerda</target>
+      </segment>
+    </unit>
+    <unit id="HandleDescription">
+      <segment>
+        <source>Hover to reveal the buttons. With focus inside the field, try the arrow keys or mouse wheel even when the buttons are hidden.</source>
+        <target state="translated">Passe o ponteiro para mostrar os botões. Com o foco no campo, use as setas para cima e para baixo ou a roda do mouse mesmo com os botões ocultos.</target>
+      </segment>
+    </unit>
+    <unit id="ShowHandleText">
+      <segment>
+        <source>Show buttons</source>
+        <target state="translated">Mostrar botões</target>
+      </segment>
+    </unit>
+    <unit id="FloatHandleText">
+      <segment>
+        <source>Show on hover</source>
+        <target state="translated">Mostrar ao passar o ponteiro</target>
+      </segment>
+    </unit>
+    <unit id="EnableSpinText">
+      <segment>
+        <source>Enable stepping</source>
+        <target state="translated">Ativar alteração de valor</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

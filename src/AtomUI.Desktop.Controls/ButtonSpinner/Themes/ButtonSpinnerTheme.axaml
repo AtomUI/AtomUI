@@ -23,6 +23,7 @@
             <ControlTemplate>
                 <atom:ButtonSpinnerDecoratedBox
                     Name="PART_DecoratedBox"
+                    ContentPadding="{TemplateBinding Padding}"
                     SpinnerHandleWidth="{TemplateBinding SpinnerHandleWidth}"
                     Classes.semantic-scope-frame="True"
                     IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
@@ -40,8 +41,8 @@
                     FormStatus="{TemplateBinding FormStatus}"
                     HostBorderBrush="{TemplateBinding BorderBrush}"
                     DataValidationErrors.Errors="{TemplateBinding DataValidationErrors.Errors}"
-                    IsShowHandle="{TemplateBinding IsButtonSpinnerVisible}"
-                    IsHandleFloatable="{TemplateBinding IsButtonSpinnerFloatable}"
+                    IsButtonSpinnerVisible="{TemplateBinding IsButtonSpinnerVisible}"
+                    IsButtonSpinnerFloatable="{TemplateBinding IsButtonSpinnerFloatable}"
                     ButtonSpinnerLocation="{TemplateBinding ButtonSpinnerLocation}"
                     Focusable="True"
                     IsTabStop="False"
@@ -52,6 +53,7 @@
                     CompactSpaceItemPosition="{TemplateBinding CompactSpaceItemPosition}"
                     CompactSpaceOrientation="{TemplateBinding CompactSpaceOrientation}"
                     IsUsedInCompactSpace="{TemplateBinding IsUsedInCompactSpace}">
+                    <!-- The projected handle has no templated parent. Read its host through the ancestor chain. -->
                     <atom:ButtonSpinnerDecoratedBox.SpinnerContent>
                         <atom:ButtonSpinnerHandle
                             Classes.semantic-actions="True"
@@ -71,15 +73,16 @@
         <Setter Property="SpinnerHandleWidth"
                 Value="{atom:ButtonSpinnerTokenResource HandleWidth}" />
         <Setter Property="IsMotionEnabled" Value="{atom:OwnerTokenResource EnableMotion}" />
+        <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadius}" />
+        <Setter Property="AddOnIconSize" Value="{atom:OwnerTokenResource IconSize}" />
+        <Setter Property="Padding" Value="{atom:OwnerTokenResource InputPadding}" />
         <Style Selector="^[SizeType=Large]">
+            <Setter Property="Padding" Value="{atom:OwnerTokenResource InputPaddingLG}" />
             <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusLG}" />
             <Setter Property="AddOnIconSize" Value="{atom:OwnerTokenResource IconSizeLG}" />
         </Style>
-        <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-            <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadius}" />
-            <Setter Property="AddOnIconSize" Value="{atom:OwnerTokenResource IconSize}" />
-        </Style>
         <Style Selector="^[SizeType=Small]">
+            <Setter Property="Padding" Value="{atom:OwnerTokenResource InputPaddingSM}" />
             <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusSM}" />
             <Setter Property="AddOnIconSize" Value="{atom:OwnerTokenResource IconSizeSM}" />
         </Style>

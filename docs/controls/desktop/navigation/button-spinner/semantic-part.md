@@ -9,13 +9,13 @@
 
 `ButtonSpinner` 公开 `root`、`content`、`innerLeftContent`、`innerRightContent`、`actions`、`increaseButton`、
 `decreaseButton` 七个职责区域（§1.1–1.7），全部为 `Single`。其中 `content`、`innerLeftContent`、`innerRightContent`
-位于帧主题、两个按钮位于手柄主题，因此这四个部件声明 `CrossNestedOwners`；`actions` 的 marker 仍在 ButtonSpinner
+位于帧主题、两个按钮位于手柄主题，因此这五个部件声明 `CrossNestedOwners`；`actions` 的 marker 仍在 ButtonSpinner
 自己的模板内，按宿主模板本地校验。
 
 ButtonSpinner 是 AtomUI 的带步进按钮输入基座，其公开语义区域对应上游 `InputNumber` 已公开并实际消费的
 `root` / `prefix` / `suffix` / `input` / `actions` 键：帧内主内容区映射 `input` 职责，帧内左、右内容槽映射
 `prefix` / `suffix` 职责，步进按钮区映射 `actions`。范围依据与准入记录见
-[改造设计](../../../developments/specs/2026-08-12-semantic-part-control-rollout-design.md)。
+[改造设计](../../../../developments/specs/2026-08-12-semantic-part-control-rollout-design.md)。
 
 ### 1.1 `root`
 
@@ -187,13 +187,13 @@ hover / pressed 颜色来源）、`CornerRadius`（填充外角）和 `Opacity`�
 | AtomUI 节点 | 手柄主题内的增加按钮（`IconButton#PART_IncreaseButton`） |
 | 职责 | 提供增加步进的交互入口表面。 |
 | 相关 API | `IsSpinEnabled`、`ValidSpinDirection`、`IsButtonSpinnerVisible` |
-| 相关 Token | `HandleIconSize`、`HandleHoverColor`、`ColorPrimaryActive`、`HandleActiveBg` |
+| 相关 Token | `HandleIconSize`、`HandleHoverColor`、`HandlePressedColor`、`HandleActiveBg` |
 | 稳定性 | stable since 6.2.0 |
 
 `increaseButton` 的最低 public `ContractType` 是 `IconButton`。marker 位于 `ButtonSpinnerHandle` 自己的主题资产
 （嵌套控件的模板），因此按 [Semantic Part 系统设计 §3.3.1](../../../../architecture/systems/theming/semantic-parts.md)
 以 `.semantic-actions` 为锚点校验与解析。它适合定制 `IconBrush`、`IconWidth` / `IconHeight`、`Background`、
-`CornerRadius` 和 `Opacity`。增加按钮的启用状态由 `ValidSpinDirection` 与 `IsSpinEnabled` 推导（`SetButtonUsage`），
+`CornerRadius` 和 `Opacity`。增加按钮的启用状态由 `ValidSpinDirection` 与 `IsSpinEnabled` 推导，
 不通过 Semantic Style 改写。
 
 ### 1.7 `decreaseButton`
@@ -214,7 +214,7 @@ hover / pressed 颜色来源）、`CornerRadius`（填充外角）和 `Opacity`�
 | AtomUI 节点 | 手柄主题内的减少按钮（`IconButton#PART_DecreaseButton`） |
 | 职责 | 提供减少步进的交互入口表面。 |
 | 相关 API | `IsSpinEnabled`、`ValidSpinDirection`、`IsButtonSpinnerVisible` |
-| 相关 Token | `HandleIconSize`、`HandleHoverColor`、`ColorPrimaryActive`、`HandleActiveBg` |
+| 相关 Token | `HandleIconSize`、`HandleHoverColor`、`HandlePressedColor`、`HandleActiveBg` |
 | 稳定性 | stable since 6.2.0 |
 
 与 `increaseButton` 对称；两个按钮是独立职责，因此分别发布为两个 `Single` 部件，允许差异化定制而无需
@@ -232,7 +232,7 @@ ButtonSpinner 只有一个内置模板，但步进区有三种可观察呈现，
 | --- | --- | --- | --- |
 | 常驻手柄（**默认**） | `IsButtonSpinnerFloatable=False`（属性默认值） | 常驻可见并占位 | 7 个部件全部存在 |
 | 浮动手柄 | `IsButtonSpinnerFloatable=True` | hover 前 `Opacity=0` 且外移 | 7 个部件全部存在 |
-| 手柄隐藏 | `IsButtonSpinnerVisible=False` | 存在但 `Opacity=0` | 7 个部件全部存在 |
+| 手柄隐藏 | `IsButtonSpinnerVisible=False` | `Opacity=0`，不占位且不命中 | 7 个部件全部存在 |
 
 > **默认是常驻手柄。** `IsButtonSpinnerFloatable` 默认 `False`（见 `ButtonSpinner.cs`），因此未显式设置时
 > 手柄常驻可见，不是浮动手柄；浮动手柄必须显式设置 `IsButtonSpinnerFloatable=True`。
@@ -302,7 +302,7 @@ ButtonSpinner 只有一个内置模板，但步进区有三种可观察呈现，
 - 外部 `LeftAddOn` / `RightAddOn` 区域及其用户模板内容。这两个区域由共享 `AddOnDecoratedBox` 帧提供，输入家族
   （`LineEdit`、`Select`、`NumericUpDown` 等）统一不为其发布 Part；需要整体替换时使用 owner `ControlTheme`。
 - 帧的 hover / focus / status / disabled 状态机（`PART_ContentFrame` 的边框、背景与 `BoxShadow` 投影）。
-- 手柄内的分隔线几何、`UniformGrid` 布局、`ButtonSpinnerContentPanel` 的测量/排列算法和 `EffectiveContentPadding` 计算。
+- 手柄内的分隔线几何、`UniformGrid` 布局、`AdaptiveSpacingDockPanel` 的停靠与间距和 `EffectiveContentPadding` 计算。
 - 快速点按、滚轮、键盘、`ValidSpinDirection` 与 `IsSpinEnabled` 行为路径。
 - `ContentTemplate` / `InnerLeftContentTemplate` / `InnerRightContentTemplate` 创建的用户子树。
 - `PART_*` 名称、internal 类型、`.semantic-scope-*` 路由标记与模板层级。
@@ -318,11 +318,11 @@ Margin 与裁剪约束。
 
 | 维度 | 事实 |
 | --- | --- |
-| 尺寸档 | `Large` / `Middle` / `Custom` / `Small` 四档，`Custom` 与 `Middle` 共用同一套值。 |
-| 尺寸属性 owner | owner 不设固定 `Height`；`SizeType` 在帧主题上映射 `MinHeight`（`ControlHeightLG` / `ControlHeight` / `ControlHeightSM`）与 `ContentPadding`（`InputPaddingLG` / `InputPadding` / `InputPaddingSM`）。 |
+| 尺寸档 | `Large` / `Middle` / `Custom` / `Small` 四档，`Custom` 允许实例接管尺寸，未指定时使用基础值。 |
+| 尺寸属性 owner | owner 不设固定 `Height`；`SizeType` 在帧主题上映射 `MinHeight`（`ControlHeightLG` / `ControlHeight` / `ControlHeightSM`），宿主的 `Padding` 传给帧的 `ContentPadding`（`InputPaddingLG` / `InputPadding` / `InputPaddingSM`）。 |
 | 圆角 owner | owner 持有 `CornerRadius`（`BorderRadiusLG` / `BorderRadius` / `BorderRadiusSM`）并绑定到手柄；帧内容框使用 `InnerBoxCornerRadius`。 |
-| 手柄宽度 | `SpinnerHandleWidth` 来自 `ButtonSpinnerToken.HandleWidth`，owner 与帧两处都设默认值；`ButtonSpinnerContentPanel` 的 `HandleWidth` 参与测量。 |
-| 占位协调 | `IsShowHandle && !IsHandleFloatable` 时 `ConfigureEffectiveContentPadding` 用 `SpinnerHandleWidth` 追加内容 padding；浮动 hover 时改用 `ContentLeftShift` / `ContentRightShift` 位移而非 padding。 |
+| 手柄宽度 | `SpinnerHandleWidth` 来自 `ButtonSpinnerToken.HandleWidth`，帧占位和手柄取同一有效宽度。 |
+| 占位协调 | 固定显示时在手柄侧追加 `SpinnerHandleWidth`。浮动时由 `ContentLeftShift` 和 `ContentRightShift` 控制内侧内容位移。 |
 | 自然测量 | `ButtonSpinner.ArrangeOverride` 按 `DecoratedBox.BorderThickness` 外扩；帧以 `MinHeight` 建立基线，内容驱动增长。 |
 | 变体一致性 | 三种步进区呈现共用同一帧模板与同一尺寸映射，`NumericUpDownSpinner` 复用同一帧主题。 |
 

@@ -1,7 +1,9 @@
 using AtomUI.Animations;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
-using Avalonia.Input;
+using Avalonia.Headless;
+using IconButton = AtomUI.Desktop.Controls.IconButton;
 using Avalonia.VisualTree;
 using AtomButtonSpinner = AtomUI.Desktop.Controls.ButtonSpinner;
 
@@ -13,7 +15,7 @@ internal static partial class Program
     {
         var failures = new List<string>();
         VerifyButtonSpinnerHandleLifecycle(failures);
-        VerifyButtonSpinnerFloatableTrackingDoesNotKeepIdleGlobalSubscription(failures);
+        VerifyFloatingButtonSpinner(failures);
         VerifyButtonSpinnerOuterAddOnLifecycle(failures);
         VerifyButtonSpinnerBorderTransitions(failures);
 
@@ -33,212 +35,94 @@ internal static partial class Program
 
     private static void VerifyButtonSpinnerHandleLifecycle(ICollection<string> failures)
     {
-        var spinner = new AtomButtonSpinner
-        {
-            IsButtonSpinnerVisible = false,
-            Content                = CreateButtonSpinnerText()
-        };
+        var spinner = CreateButtonSpinner(isButtonSpinnerVisible: false);
+        spinner.IsMotionEnabled = false;
+        spinner.ValidSpinDirection = ValidSpinDirections.Decrease;
         using var realized = RealizeControl(spinner);
-        var decoratedBox = FindVisualByTypeName(spinner, "ButtonSpinnerDecoratedBox");
-        Expect(FindVisualByTypeName(spinner, "ButtonSpinnerHandle") == null,
-            "Hidden ButtonSpinner should not create ButtonSpinnerHandle.",
-            failures);
-        Expect(FindVisualByName<ContentPresenter>(spinner, "PART_SpinnerHandle") == null,
-            "Hidden ButtonSpinner should not create PART_SpinnerHandle presenter.",
-            failures);
-        Expect(CountVisualsByTypeName(spinner, "IconButton") == 0,
-            "Hidden ButtonSpinner should not create handle IconButton controls.",
-            failures);
-        Expect(GetPrivateField(spinner, "AtomUI.Desktop.Controls.ButtonSpinner", "_spinnerHandle") == null,
-            "Hidden ButtonSpinner should not keep _spinnerHandle.",
-            failures);
+        var presenter = FindVisualByName<ContentPresenter>(spinner, "PART_SpinnerHandle");
+        var clip = FindVisualByName<Border>(spinner, "SpinnerHandleClip");
+        var increase = FindVisualByName<IconButton>(spinner, "PART_IncreaseButton");
+        var decrease = FindVisualByName<IconButton>(spinner, "PART_DecreaseButton");
+        Expect(presenter is { Opacity: 0 } && clip is { IsHitTestVisible: false, ClipToBounds: true },
+            "The hidden handle must be transparent and out of the hit path.", failures);
+        Expect(increase is { IsEnabled: false } && decrease is { IsEnabled: true },
+            "The first template must reflect the requested directions.", failures);
 
-        spinner.SetCurrentValue(AtomButtonSpinner.IsButtonSpinnerVisibleProperty, true);
+        spinner.IsButtonSpinnerVisible = true;
         RefreshLayout(realized.Window);
-        var firstHandle = FindVisualByTypeName(spinner, "ButtonSpinnerHandle");
-        Expect(firstHandle != null,
-            "ButtonSpinner should create ButtonSpinnerHandle when handle is shown.",
-            failures);
-        Expect(CountVisualsByTypeName(spinner, "IconButton") == 2,
-            "Visible ButtonSpinner should create two handle IconButton controls.",
-            failures);
-        var firstPresenter = FindVisualByName<ContentPresenter>(spinner, "PART_SpinnerHandle");
-        Expect(firstPresenter != null,
-            "ButtonSpinner should create PART_SpinnerHandle presenter when handle is shown.",
-            failures);
-        Expect(firstPresenter == null || ReferenceEquals(firstPresenter.TemplatedParent, decoratedBox),
-            "PART_SpinnerHandle presenter should use ButtonSpinnerDecoratedBox as templated parent.",
-            failures);
+        Expect(presenter is { Opacity: 1, HorizontalAlignment: Avalonia.Layout.HorizontalAlignment.Right } &&
+               clip is { IsHitTestVisible: true } && presenter.Bounds.Width == spinner.SpinnerHandleWidth,
+            "The visible handle must occupy the requested width at the right edge.", failures);
+        spinner.ButtonSpinnerLocation = AtomUI.Desktop.Controls.ButtonSpinnerLocation.Left;
+        spinner.IsSpinEnabled = false;
+        RefreshLayout(realized.Window);
+        Expect(presenter?.HorizontalAlignment == Avalonia.Layout.HorizontalAlignment.Left &&
+               increase is { IsEnabled: false } && decrease is { IsEnabled: false },
+            "Changing sides and disabling steps must update the current buttons.", failures);
 
-        spinner.SetCurrentValue(AtomButtonSpinner.ButtonSpinnerLocationProperty,
-            AtomUI.Desktop.Controls.ButtonSpinnerLocation.Left);
+        spinner.IsButtonSpinnerVisible = false;
         RefreshLayout(realized.Window);
-        Expect(firstPresenter?.HorizontalAlignment == Avalonia.Layout.HorizontalAlignment.Left,
-            "PART_SpinnerHandle presenter should align left when ButtonSpinnerLocation is Left.",
-            failures);
-
-        spinner.SetCurrentValue(AtomButtonSpinner.ButtonSpinnerLocationProperty,
-            AtomUI.Desktop.Controls.ButtonSpinnerLocation.Right);
+        Expect(presenter?.Opacity == 0 && clip?.IsHitTestVisible == false,
+            "Hiding a visible handle must also remove it from hit testing.", failures);
+        spinner.IsButtonSpinnerVisible = true;
+        spinner.IsSpinEnabled = true;
         RefreshLayout(realized.Window);
-        Expect(firstPresenter?.HorizontalAlignment == Avalonia.Layout.HorizontalAlignment.Right,
-            "PART_SpinnerHandle presenter should align right when ButtonSpinnerLocation is Right.",
-            failures);
-
-        spinner.SetCurrentValue(AtomButtonSpinner.IsButtonSpinnerVisibleProperty, false);
-        RefreshLayout(realized.Window);
-        Expect(FindVisualByTypeName(spinner, "ButtonSpinnerHandle") == null,
-            "ButtonSpinner should remove ButtonSpinnerHandle when handle is hidden.",
-            failures);
-        Expect(CountVisualsByTypeName(spinner, "IconButton") == 0,
-            "ButtonSpinner should remove handle IconButton controls when handle is hidden.",
-            failures);
-        Expect(FindVisualByName<ContentPresenter>(spinner, "PART_SpinnerHandle") == null,
-            "ButtonSpinner should remove PART_SpinnerHandle presenter when handle is hidden.",
-            failures);
-        Expect(firstHandle?.GetVisualParent() == null,
-            "Removed ButtonSpinnerHandle should not keep a visual parent.",
-            failures);
-        Expect(firstPresenter?.GetVisualParent() == null,
-            "Removed PART_SpinnerHandle presenter should not keep a visual parent.",
-            failures);
-        Expect(firstPresenter == null || firstPresenter.TemplatedParent == null,
-            "Removed PART_SpinnerHandle presenter should clear templated parent.",
-            failures);
-        Expect(GetPrivateField(spinner, "AtomUI.Desktop.Controls.ButtonSpinner", "_spinnerHandle") == null,
-            "ButtonSpinner should clear _spinnerHandle when handle is hidden.",
-            failures);
-
-        spinner.SetCurrentValue(AtomButtonSpinner.IsButtonSpinnerVisibleProperty, true);
-        RefreshLayout(realized.Window);
-        var secondHandle = FindVisualByTypeName(spinner, "ButtonSpinnerHandle");
-        Expect(secondHandle != null,
-            "ButtonSpinner should recreate ButtonSpinnerHandle when handle is shown again.",
-            failures);
-        Expect(!ReferenceEquals(firstHandle, secondHandle),
-            "ButtonSpinner should not reuse a removed ButtonSpinnerHandle instance.",
-            failures);
-        var secondPresenter = FindVisualByName<ContentPresenter>(spinner, "PART_SpinnerHandle");
-        Expect(secondPresenter != null,
-            "ButtonSpinner should recreate PART_SpinnerHandle presenter when handle is shown again.",
-            failures);
-        Expect(!ReferenceEquals(firstPresenter, secondPresenter),
-            "ButtonSpinner should not reuse a removed PART_SpinnerHandle presenter instance.",
-            failures);
-        Expect(secondPresenter == null || ReferenceEquals(secondPresenter.TemplatedParent, decoratedBox),
-            "Recreated PART_SpinnerHandle presenter should use ButtonSpinnerDecoratedBox as templated parent.",
-            failures);
+        Expect(presenter?.Opacity == 1 && ReferenceEquals(presenter, FindVisualByName<ContentPresenter>(spinner, "PART_SpinnerHandle")) &&
+               ReferenceEquals(increase, FindVisualByName<IconButton>(spinner, "PART_IncreaseButton")) &&
+               ReferenceEquals(decrease, FindVisualByName<IconButton>(spinner, "PART_DecreaseButton")) &&
+               CountVisualsByTypeName(spinner, "IconButton") == 2,
+            "Toggling visibility must keep one pair of semantic buttons.", failures);
     }
 
-    private static void VerifyButtonSpinnerFloatableTrackingDoesNotKeepIdleGlobalSubscription(ICollection<string> failures)
+    private static void VerifyFloatingButtonSpinner(ICollection<string> failures)
     {
-        var spinner = new AtomButtonSpinner
+        var spinner = CreateButtonSpinner(isButtonSpinnerFloatable: true);
+        spinner.IsMotionEnabled = false;
+        using var realized = RealizeControl(spinner);
+        var window = realized.Window;
+        var presenter = FindVisualByName<ContentPresenter>(spinner, "PART_SpinnerHandle");
+        var center = spinner.TranslatePoint(new Rect(spinner.Bounds.Size).Center, window);
+        if (center is null || presenter is null)
         {
-            IsButtonSpinnerFloatable = true,
-            IsButtonSpinnerVisible   = false,
-            Content                  = CreateButtonSpinnerText()
-        };
-        var realized = RealizeControl(spinner);
-        var decoratedBox = FindVisualByTypeName(spinner, "ButtonSpinnerDecoratedBox");
-        Expect(decoratedBox != null,
-            "ButtonSpinner should create ButtonSpinnerDecoratedBox.",
-            failures);
-        Expect(GetPointerTrackingSubscription(decoratedBox) == null,
-            "Hidden floatable ButtonSpinner should not keep an idle pointer tracking subscription.",
-            failures);
+            failures.Add("The floating handle needs a realized spinner.");
+            return;
+        }
 
-        spinner.SetCurrentValue(AtomButtonSpinner.IsButtonSpinnerVisibleProperty, true);
-        RefreshLayout(realized.Window);
-        Expect(GetPointerTrackingSubscription(decoratedBox) == null,
-            "Visible floatable ButtonSpinner should not keep an idle pointer tracking subscription.",
-            failures);
-
-        spinner.SetCurrentValue(AtomButtonSpinner.IsButtonSpinnerVisibleProperty, false);
-        RefreshLayout(realized.Window);
-        Expect(GetPointerTrackingSubscription(decoratedBox) == null,
-            "ButtonSpinner should dispose pointer tracking subscription when handle is hidden.",
-            failures);
-
-        spinner.SetCurrentValue(AtomButtonSpinner.IsButtonSpinnerVisibleProperty, true);
-        RefreshLayout(realized.Window);
-        Expect(GetPointerTrackingSubscription(decoratedBox) == null,
-            "ButtonSpinner should not keep an idle pointer tracking subscription when handle is shown again.",
-            failures);
-
-        spinner.SetCurrentValue(AtomButtonSpinner.IsButtonSpinnerFloatableProperty, false);
-        RefreshLayout(realized.Window);
-        Expect(GetPointerTrackingSubscription(decoratedBox) == null,
-            "ButtonSpinner should dispose pointer tracking subscription when floatable is disabled.",
-            failures);
-
-        spinner.SetCurrentValue(AtomButtonSpinner.IsButtonSpinnerFloatableProperty, true);
-        RefreshLayout(realized.Window);
-        Expect(GetPointerTrackingSubscription(decoratedBox) == null,
-            "ButtonSpinner should not keep an idle pointer tracking subscription when floatable is enabled.",
-            failures);
-
-        spinner.SetCurrentValue(InputElement.IsEnabledProperty, false);
-        RefreshLayout(realized.Window);
-        Expect(GetPointerTrackingSubscription(decoratedBox) == null,
-            "ButtonSpinner should dispose pointer tracking subscription when disabled.",
-            failures);
-
-        spinner.SetCurrentValue(InputElement.IsEnabledProperty, true);
-        RefreshLayout(realized.Window);
-        Expect(GetPointerTrackingSubscription(decoratedBox) == null,
-            "ButtonSpinner should not keep an idle pointer tracking subscription when re-enabled.",
-            failures);
-
-        realized.Dispose();
-        Expect(GetPointerTrackingSubscription(decoratedBox) == null,
-            "ButtonSpinner should dispose pointer tracking subscription when detached.",
-            failures);
+        window.MouseMove(center.Value);
+        RefreshLayout(window);
+        Expect(presenter.Opacity == 1, "Entering the spinner should reveal the floating handle.", failures);
+        spinner.IsButtonSpinnerVisible = false;
+        window.MouseMove(center.Value + new Vector(spinner.Bounds.Width, 0));
+        spinner.IsButtonSpinnerVisible = true;
+        RefreshLayout(window);
+        Expect(presenter.Opacity == 0, "Moving away while hidden must not leave the handle hovered.", failures);
+        spinner.IsEnabled = false;
+        RefreshLayout(window);
+        Expect(presenter.Opacity == 1, "A disabled spinner displays the inactive handle.", failures);
     }
 
     private static void VerifyButtonSpinnerOuterAddOnLifecycle(ICollection<string> failures)
     {
-        var spinner = new AtomButtonSpinner
-        {
-            Content = CreateButtonSpinnerText()
-        };
+        var spinner = CreateButtonSpinner(width: 400);
         using var realized = RealizeControl(spinner);
-        Expect(FindVisualByName<ContentPresenter>(spinner, "PART_LeftAddOn") == null,
-            "ButtonSpinner without LeftAddOn should not create PART_LeftAddOn.",
-            failures);
-        Expect(FindVisualByName<ContentPresenter>(spinner, "PART_RightAddOn") == null,
-            "ButtonSpinner without RightAddOn should not create PART_RightAddOn.",
-            failures);
+        var left = FindVisualByName<ContentPresenter>(spinner, "PART_LeftAddOnPresenter");
+        var right = FindVisualByName<ContentPresenter>(spinner, "PART_RightAddOnPresenter");
+        Expect(left is { IsVisible: false } && right is { IsVisible: false },
+            "Empty add-on slots should be collapsed.", failures);
 
-        spinner.SetCurrentValue(AtomButtonSpinner.LeftAddOnProperty, "http://");
-        spinner.SetCurrentValue(AtomButtonSpinner.RightAddOnProperty, ".com");
+        spinner.LeftAddOn = "http://";
+        spinner.RightAddOn = ".com";
         RefreshLayout(realized.Window);
-        var leftAddOn = FindVisualByName<ContentPresenter>(spinner, "PART_LeftAddOn");
-        var rightAddOn = FindVisualByName<ContentPresenter>(spinner, "PART_RightAddOn");
-        var overlayLayout = FindVisualByName<Panel>(spinner, "PART_OverlayLayout");
-        Expect(leftAddOn != null,
-            "ButtonSpinner should create PART_LeftAddOn when LeftAddOn is assigned.",
-            failures);
-        Expect(rightAddOn != null,
-            "ButtonSpinner should create PART_RightAddOn when RightAddOn is assigned.",
-            failures);
-        Expect(overlayLayout?.ClipToBounds == true,
-            "ButtonSpinner overlay layout should clip the floating handle inside the content frame when outer add-ons exist.",
-            failures);
+        Expect(left is { IsVisible: true, Content: "http://" } && right is { IsVisible: true, Content: ".com" },
+            "Both add-ons should display their supplied content.", failures);
+        Expect(FindVisualByName<Border>(spinner, "SpinnerHandleClip")?.ClipToBounds == true,
+            "The handle must remain clipped to the inner frame.", failures);
 
-        spinner.SetCurrentValue(AtomButtonSpinner.LeftAddOnProperty, null);
-        spinner.SetCurrentValue(AtomButtonSpinner.RightAddOnProperty, null);
+        spinner.LeftAddOn = null;
+        spinner.RightAddOn = null;
         RefreshLayout(realized.Window);
-        Expect(FindVisualByName<ContentPresenter>(spinner, "PART_LeftAddOn") == null,
-            "ButtonSpinner should remove PART_LeftAddOn when LeftAddOn is cleared.",
-            failures);
-        Expect(FindVisualByName<ContentPresenter>(spinner, "PART_RightAddOn") == null,
-            "ButtonSpinner should remove PART_RightAddOn when RightAddOn is cleared.",
-            failures);
-        Expect(leftAddOn?.GetVisualParent() == null,
-            "Removed PART_LeftAddOn should not keep a visual parent.",
-            failures);
-        Expect(rightAddOn?.GetVisualParent() == null,
-            "Removed PART_RightAddOn should not keep a visual parent.",
-            failures);
+        Expect(left is { IsVisible: false, Content: null } && right is { IsVisible: false, Content: null },
+            "Clearing the add-ons should collapse their slots and release their content.", failures);
     }
 
     private static void VerifyButtonSpinnerBorderTransitions(ICollection<string> failures)
@@ -251,18 +135,9 @@ internal static partial class Program
 
         var decoratedBox = FindVisualByTypeName(spinner, "ButtonSpinnerDecoratedBox");
         var colorTransitions = decoratedBox?.Transitions?.OfType<SolidColorBrushTransition>().ToList();
-        // TODO: AddOnDecoratedBox.EffectiveInnerBox*Property API was removed in the Avalonia 12 migration;
-        // re-enable border/background transition assertions once the new effective-brush surface stabilizes.
-        Expect(colorTransitions != null && colorTransitions.Count > 0,
-            "ButtonSpinnerDecoratedBox should declare SolidColorBrush transitions.",
-            failures);
-    }
-
-    private static object? GetPointerTrackingSubscription(Control? decoratedBox)
-    {
-        return decoratedBox == null
-            ? null
-            : GetPrivateField(decoratedBox, "AtomUI.Desktop.Controls.ButtonSpinnerDecoratedBox", "_pointerTrackingSubscription");
+        Expect(colorTransitions?.Any(t => t.Property == Avalonia.Controls.Primitives.TemplatedControl.BorderBrushProperty) == true &&
+               colorTransitions.Any(t => t.Property == Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty),
+            "The frame needs both background and border transitions.", failures);
     }
 
     private static int CountVisualsByTypeName(Control root, string typeName)

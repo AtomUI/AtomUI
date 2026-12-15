@@ -10,6 +10,26 @@ public enum ButtonSpinnerShowCaseLangResourceKind
     ScenarioExamples,
     BasicTitle,
     BasicDescription,
+    /// <summary>
+    /// Title of the example with step buttons on the left.
+    /// </summary>
+    HandleTitle,
+    /// <summary>
+    /// Instructions for stepping with the pointer, arrow keys and mouse wheel.
+    /// </summary>
+    HandleDescription,
+    /// <summary>
+    /// Label for the option that shows the step buttons.
+    /// </summary>
+    ShowHandleText,
+    /// <summary>
+    /// Label for the option that reveals the buttons on hover.
+    /// </summary>
+    FloatHandleText,
+    /// <summary>
+    /// Label for the option that enables stepping from all input devices.
+    /// </summary>
+    EnableSpinText,
     ThreeSizesTitle,
     ThreeSizesDescription,
     P2LabelSizeTypeLarge,

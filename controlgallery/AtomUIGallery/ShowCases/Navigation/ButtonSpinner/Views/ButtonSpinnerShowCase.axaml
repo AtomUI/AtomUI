@@ -86,6 +86,36 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
+        Title="{gallery:ButtonSpinnerShowCaseLangResource HandleTitle}"
+        Description="{gallery:ButtonSpinnerShowCaseLangResource HandleDescription}"
+        SourceKey="buttonspinner-handle"
+        IsOccupyEntireRow="True"
+        IsDeferredContentEnabled="True">
+        <gallery:ShowCaseItem.DeferredContentTemplate>
+            <DataTemplate x:DataType="vm:ButtonSpinnerViewModel">
+                <StackPanel Spacing="12">
+                    <atom:ButtonSpinner Width="280"
+                                        ButtonSpinnerLocation="Left"
+                                        IsButtonSpinnerVisible="{Binding #ShowHandle.IsChecked}"
+                                        IsButtonSpinnerFloatable="{Binding #FloatHandle.IsChecked}"
+                                        IsSpinEnabled="{Binding #EnableSpin.IsChecked}"
+                                        Focusable="True">
+                        <atom:TextBlock VerticalAlignment="Center" Text="床前明月光" />
+                    </atom:ButtonSpinner>
+                    <WrapPanel>
+                        <atom:CheckBox Name="ShowHandle" IsChecked="True" Margin="0,0,16,0"
+                                       Content="{gallery:ButtonSpinnerShowCaseLangResource ShowHandleText}" />
+                        <atom:CheckBox Name="FloatHandle" IsChecked="True" Margin="0,0,16,0"
+                                       Content="{gallery:ButtonSpinnerShowCaseLangResource FloatHandleText}" />
+                        <atom:CheckBox Name="EnableSpin" IsChecked="True"
+                                       Content="{gallery:ButtonSpinnerShowCaseLangResource EnableSpinText}" />
+                    </WrapPanel>
+                </StackPanel>
+            </DataTemplate>
+        </gallery:ShowCaseItem.DeferredContentTemplate>
+    </gallery:ShowCaseItem>
+
+    <gallery:ShowCaseItem
         Title="{gallery:ButtonSpinnerShowCaseLangResource ThreeSizesTitle}"
         Description="{gallery:ButtonSpinnerShowCaseLangResource ThreeSizesDescription}"
         IsDeferredContentEnabled="True">
@@ -173,6 +203,12 @@
                     VerticalAlignment="Center"
                     Text="床前明月光" />
             </atom:ButtonSpinner>
+            <atom:ButtonSpinner StyleVariant="Underlined">
+                <atom:TextBlock
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    Text="床前明月光" />
+            </atom:ButtonSpinner>
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -198,6 +234,12 @@
                     Text="床前明月光" />
             </atom:ButtonSpinner>
             <atom:ButtonSpinner StyleVariant="Borderless" IsEnabled="False">
+                <atom:TextBlock
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    Text="床前明月光" />
+            </atom:ButtonSpinner>
+            <atom:ButtonSpinner StyleVariant="Underlined" IsEnabled="False">
                 <atom:TextBlock
                     HorizontalAlignment="Left"
                     VerticalAlignment="Center"
@@ -403,7 +445,7 @@
         Description="{gallery:ButtonSpinnerShowCaseLangResource SemanticPartStyleDescription}"
         SourceKey="buttonspinner-semantic-part"
         BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
-        Span="Full"
+        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ButtonSpinnerViewModel">

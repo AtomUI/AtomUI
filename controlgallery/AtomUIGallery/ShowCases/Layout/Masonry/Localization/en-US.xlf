@@ -106,5 +106,30 @@
         <source>Root element, provides the root chrome, column and gutter layout inputs, and the ItemsControl entry.</source>
       </segment>
     </unit>
+    <unit id="StrategyTitle">
+      <segment>
+        <source>Stable columns and reflow</source>
+      </segment>
+    </unit>
+    <unit id="StrategyDescription">
+      <segment>
+        <source>Drag the slider to change the first card’s height. Watch where card 3 lands in each layout.</source>
+      </segment>
+    </unit>
+    <unit id="CardHeight">
+      <segment>
+        <source>First card height</source>
+      </segment>
+    </unit>
+    <unit id="AdaptiveTitle">
+      <segment>
+        <source>Adaptive width and item placement</source>
+      </segment>
+    </unit>
+    <unit id="AdaptiveDescription">
+      <segment>
+        <source>Resize the window to fit up to four columns. Card 2 stays in the first column and the divider spans all columns.</source>
+      </segment>
+    </unit>
   </file>
 </xliff>

@@ -72,7 +72,7 @@
                     IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:MasonryViewModel">
-                            <atom:Masonry ItemsSource="{Binding BasicItems}"
+                            <atom:Masonry ItemsSource="{CompiledBinding $parent[vm:MasonryShowCase].ViewModel.BasicItems}"
                                           ColumnCount="4"
                                           ColumnGap="16"
                                           RowGap="16"
@@ -128,7 +128,7 @@
                     IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:MasonryViewModel">
-                            <atom:Masonry ItemsSource="{Binding ResponsiveItems}"
+                            <atom:Masonry ItemsSource="{CompiledBinding $parent[vm:MasonryShowCase].ViewModel.ResponsiveItems}"
                                           ColumnInfo="xs: 1, sm: 2, md: 3, lg: 4"
                                           Gutter="xs: 8, sm: 12, md: 16; xs: 8, sm: 12, md: 16"
                                           HorizontalAlignment="Stretch">
@@ -154,7 +154,7 @@
                     IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:MasonryViewModel">
-                            <atom:Masonry ItemsSource="{Binding ImageItems}"
+                            <atom:Masonry ItemsSource="{CompiledBinding $parent[vm:MasonryShowCase].ViewModel.ImageItems}"
                                           ColumnCount="4"
                                           ColumnGap="16"
                                           RowGap="16"
@@ -195,7 +195,7 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:MasonryViewModel">
                             <StackPanel Spacing="16">
-                                <atom:Masonry ItemsSource="{Binding DynamicItems}"
+                                <atom:Masonry ItemsSource="{CompiledBinding $parent[vm:MasonryShowCase].ViewModel.DynamicItems}"
                                               ColumnCount="4"
                                               ColumnGap="16"
                                               RowGap="16"
@@ -226,7 +226,7 @@
                                     </atom:Masonry.ItemTemplate>
                                 </atom:Masonry>
                                 <atom:Button HorizontalAlignment="Stretch"
-                                             Command="{Binding AddDynamicMasonryItemCommand}"
+                                             Command="{CompiledBinding $parent[vm:MasonryShowCase].ViewModel.AddDynamicMasonryItemCommand}"
                                              Content="{gallery:MasonryShowCaseLangResource DynamicAddItemLabel}" />
                             </StackPanel>
                         </DataTemplate>
@@ -238,7 +238,7 @@
                     Description="{gallery:MasonryShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="masonry-semantic-part"
                     BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
-                    Span="Full"
+                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:MasonryViewModel">
@@ -347,6 +347,104 @@
                                     </atom:Masonry>
                                 </StackPanel>
                             </StackPanel>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+
+                <gallery:ShowCaseItem
+                    Title="{gallery:MasonryShowCaseLangResource StrategyTitle}"
+                    Description="{gallery:MasonryShowCaseLangResource StrategyDescription}"
+                    IsOccupyEntireRow="True"
+                    IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:MasonryViewModel">
+                            <StackPanel Spacing="12">
+                                <atom:TextBlock Text="{gallery:MasonryShowCaseLangResource CardHeight}" />
+                                <atom:Slider x:Name="FirstCardHeight"
+                                             AutomationProperties.Name="{gallery:MasonryShowCaseLangResource CardHeight}"
+                                             Minimum="60" Maximum="160" Value="68" />
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="8">
+                                        <atom:TextBlock Text="StableColumns" FontWeight="SemiBold" />
+                                        <atom:Masonry LayoutStrategy="StableColumns" ColumnCount="2" ColumnGap="8" RowGap="8">
+                                            <atom:Card Height="{CompiledBinding #FirstCardHeight.Value}" SizeType="Small">
+                                                <atom:TextBlock Text="1" />
+                                            </atom:Card>
+                                            <atom:Card Height="96" SizeType="Small">
+                                                <atom:TextBlock Text="2" />
+                                            </atom:Card>
+                                            <atom:Card Height="66" SizeType="Small">
+                                                <atom:TextBlock Text="3" />
+                                            </atom:Card>
+                                            <atom:Card Height="82" SizeType="Small">
+                                                <atom:TextBlock Text="4" />
+                                            </atom:Card>
+                                        </atom:Masonry>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Spacing="8">
+                                        <atom:TextBlock Text="Reflow" FontWeight="SemiBold" />
+                                        <atom:Masonry LayoutStrategy="Reflow" ColumnCount="2" ColumnGap="8" RowGap="8">
+                                            <atom:Card Height="{CompiledBinding #FirstCardHeight.Value}" SizeType="Small">
+                                                <atom:TextBlock Text="1" />
+                                            </atom:Card>
+                                            <atom:Card Height="96" SizeType="Small">
+                                                <atom:TextBlock Text="2" />
+                                            </atom:Card>
+                                            <atom:Card Height="66" SizeType="Small">
+                                                <atom:TextBlock Text="3" />
+                                            </atom:Card>
+                                            <atom:Card Height="82" SizeType="Small">
+                                                <atom:TextBlock Text="4" />
+                                            </atom:Card>
+                                        </atom:Masonry>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+
+                <gallery:ShowCaseItem
+                    Title="{gallery:MasonryShowCaseLangResource AdaptiveTitle}"
+                    Description="{gallery:MasonryShowCaseLangResource AdaptiveDescription}"
+                    IsOccupyEntireRow="True"
+                    IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:MasonryViewModel">
+                            <atom:Masonry MinColumnWidth="180" MaxColumnCount="4" ColumnGap="12" RowGap="12">
+                                <atom:Card Height="72" SizeType="Small">
+                                    <atom:TextBlock Text="1" />
+                                </atom:Card>
+                                <atom:Card Height="64" SizeType="Small" atom:Masonry.Column="0">
+                                    <atom:TextBlock Text="2" />
+                                </atom:Card>
+                                <atom:Card Height="90" SizeType="Small">
+                                    <atom:TextBlock Text="3" />
+                                </atom:Card>
+                                <atom:Card Height="110" SizeType="Small">
+                                    <atom:TextBlock Text="4" />
+                                </atom:Card>
+                                <atom:Card Height="68" SizeType="Small">
+                                    <atom:TextBlock Text="5" />
+                                </atom:Card>
+                                <Border atom:Masonry.Span="Full"
+                                        CornerRadius="6" Padding="12,8"
+                                        Background="{atom:SharedTokenResource ColorFillAlter}">
+                                    <atom:TextBlock Text="Masonry.Span = Full" HorizontalAlignment="Center" />
+                                </Border>
+                                <atom:Card Height="90" SizeType="Small">
+                                    <atom:TextBlock Text="6" />
+                                </atom:Card>
+                                <atom:Card Height="72" SizeType="Small">
+                                    <atom:TextBlock Text="7" />
+                                </atom:Card>
+                                <atom:Card Height="84" SizeType="Small">
+                                    <atom:TextBlock Text="8" />
+                                </atom:Card>
+                                <atom:Card Height="64" SizeType="Small">
+                                    <atom:TextBlock Text="9" />
+                                </atom:Card>
+                            </atom:Masonry>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>

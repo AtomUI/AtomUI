@@ -4,7 +4,7 @@
     xmlns:atom="https://atomui.net"
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atom:Masonry}" TargetType="atom:Masonry">
-        <!-- Item motion duration (Slow for appear/glide, Fast for leave). With motion disabled globally the token value
+        <!-- Item motion duration (Slow for appear, Fast for leave). With motion disabled globally the token value
         is 0 and the motion degrades to instant.
         -->
         <Setter Property="MotionDuration"
@@ -44,8 +44,7 @@
                     RowGap="{Binding RowGap, RelativeSource={RelativeSource AncestorType=atom:Masonry}}"
                     Gutter="{Binding Gutter, RelativeSource={RelativeSource AncestorType=atom:Masonry}}"
                     LayoutStrategy="{Binding LayoutStrategy, RelativeSource={RelativeSource AncestorType=atom:Masonry}}"
-                    MotionDuration="{Binding MotionDuration, RelativeSource={RelativeSource AncestorType=atom:Masonry}}"
-                    LeaveMotionDuration="{Binding LeaveMotionDuration, RelativeSource={RelativeSource AncestorType=atom:Masonry}}" />
+                    MotionDuration="{Binding MotionDuration, RelativeSource={RelativeSource AncestorType=atom:Masonry}}" />
             </ItemsPanelTemplate>
         </Setter>
     </ControlTheme>

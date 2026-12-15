@@ -6,14 +6,14 @@ namespace AtomUI.Desktop.Controls;
 /// Provides data for the <see cref="Masonry.LayoutChanged" /> event.
 /// </summary>
 /// <remarks>
-/// The event only notifies effective column assignment changes, not pixel-level arrange
-/// rectangles, to avoid frequent raising during scroll and resize. Data item identity is
-/// maintained by the ItemsControl container and the user's view model; no key is required.
+/// A notification describes the latest completed arrangement. A container replacement or reorder
+/// counts as a change even when column numbers are unchanged. Pixel-only changes are silent.
 /// </remarks>
 public class MasonryLayoutChangedEventArgs : EventArgs
 {
     /// <summary>
-    /// Gets the effective column assignment for every child, in child order.
+    /// Gets the container assignments in child order. Snapshots raised by Masonry remain unchanged
+    /// across later layouts, including after the collection becomes empty.
     /// </summary>
     public IReadOnlyList<MasonryItemLayout> Items { get; }
 

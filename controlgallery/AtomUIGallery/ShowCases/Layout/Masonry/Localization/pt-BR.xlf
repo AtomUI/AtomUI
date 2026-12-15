@@ -127,5 +127,35 @@
         <target state="translated">Elemento raiz, fornece o chrome raiz, as entradas de layout de colunas e espaçamento, e a entrada do ItemsControl.</target>
       </segment>
     </unit>
+    <unit id="StrategyTitle">
+      <segment>
+        <source>Stable columns and reflow</source>
+        <target state="translated">Colunas estáveis e redistribuição</target>
+      </segment>
+    </unit>
+    <unit id="StrategyDescription">
+      <segment>
+        <source>Drag the slider to change the first card’s height. Watch where card 3 lands in each layout.</source>
+        <target state="translated">Arraste o controle para ajustar a altura do primeiro cartão e observe a coluna do cartão 3 em cada leiaute.</target>
+      </segment>
+    </unit>
+    <unit id="CardHeight">
+      <segment>
+        <source>First card height</source>
+        <target state="translated">Altura do primeiro cartão</target>
+      </segment>
+    </unit>
+    <unit id="AdaptiveTitle">
+      <segment>
+        <source>Adaptive width and item placement</source>
+        <target state="translated">Largura adaptável e posição dos itens</target>
+      </segment>
+    </unit>
+    <unit id="AdaptiveDescription">
+      <segment>
+        <source>Resize the window to fit up to four columns. Card 2 stays in the first column and the divider spans all columns.</source>
+        <target state="translated">Redimensione a janela para exibir até quatro colunas. O cartão 2 permanece na primeira coluna e o separador ocupa toda a largura.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

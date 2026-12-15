@@ -55,12 +55,12 @@ Masonry root chrome properties
 PixelAlignedBorder#PART_RootBorder properties
 ```
 
-响应式属性只在当前断点命中显式配置时覆盖兼容属性。`ColumnInfo` 未命中时回退 `ColumnCount` 或容器自适应列数；`Gutter` 未命中或某个维度未声明时回退 `ColumnGap` / `RowGap`。
+响应式属性在当前断点有有效值时覆盖固定配置。`ColumnInfo` 未命中时回退 `ColumnCount` 或容器自适应列数；`Gutter` 未命中或某个维度未声明时回退 `ColumnGap` / `RowGap`。
 
 `MasonryPanel` 同时拥有两类不同生命周期的布局状态：
 
 - Measure→Arrange 候选布局：保存本轮矩形、有效列、整行标记和有效宽度，只跨越当前布局周期。
-- `StableColumns` 已提交快照：保存 item container 引用到有效列的映射，可跨越后续布局周期，直到策略或列归属规则失效。
+- `StableColumns` 已提交快照：按容器引用记录最终矩形、有效列和整行状态。最近的排列矩形同时为动效提供位置，列策略失效不影响离场定位。
 
 候选布局用于避免同一 Measure→Arrange 周期重复计算；稳定列快照用于定义跨 resize 和内容尺寸变化的列归属。两者不得合并为同一缓存，也不得在 Measure 阶段提交稳定状态。
 
@@ -86,13 +86,15 @@ MasonryPanel.Children layout + owner-scoped MasonryItemStyle matching
 
 `MasonryPanel` 在进入可用视觉树后查找最近的媒体断点宿主，订阅断点变化并触发 `InvalidateMeasure`。宿主替换、detached 或控件释放时必须解除订阅。detached 同时清除候选布局和稳定列快照，不能通过字典继续持有已离开布局引擎的 item container。
 
-Masonry 不 override `ItemsControl` 的 `NeedsContainer` 或 `CreateContainer`，不主动创建包装容器。两种内容提供方式的容器层级仍由 Avalonia 基类决定。Masonry 只 override `PrepareContainerForItemOverride`，先委托 `base` 完成原生准备，再幂等添加 `.semantic-item` class；该 marker 覆盖直接子元素和 `ItemsSource` generated `ContentPresenter` 两条路径。
+Masonry 不 override `ItemsControl` 的 `NeedsContainer` 或 `CreateContainer`，不主动创建包装容器。两种内容提供方式的容器层级仍由 Avalonia 基类决定。`PrepareContainerForItemOverride` 先释放容器原有的离场托管，再委托基类准备容器并幂等添加 `.semantic-item` class；该 marker 覆盖直接子元素和 `ItemsSource` generated `ContentPresenter` 两条路径。
 
 ## 6. 交互与事件处理
 
 Masonry 不拦截 pointer、keyboard、focus、drag/drop、context menu 或子项动画事件。所有交互保留给子项控件和外层页面。
 
 `LayoutChanged` 派发必须避开 Avalonia layout pass。布局过程中只记录最新有效分配快照；需要通知时通过 dispatcher 或等价机制延后派发，避免用户 handler 修改属性造成 layout re-entry。事件比较不包含像素矩形，因此 `StableColumns` 下仅有宽高或纵向位置变化时不派发；`Reflow` 重新计算后若有效列分配未变化，也不派发。
+
+面板在有订阅者时按引用比较每一项的容器、顺序、列和跨列状态。每个面板至多排队一次，回调在布局外检查排列是否仍然有效，再比较最终分配并生成独立只读快照。待派发时发生的新布局会合并到最终结果。面板脱离视觉树时取消回调、清除历史快照。
 
 空集合也是有效布局状态。从非空布局变为空布局时派发一次空结果；布局持续为空时不重复派发。
 
@@ -124,7 +126,7 @@ ArrangeOverride(finalSize)
   return finalSize
 ```
 
-`MeasureOverride` 保存本次测量生成的完整 `MasonryLayout`（矩形、列分配、整行标记、有效宽度和有效列数）。`ArrangeOverride` 先解析最终尺寸对应的有效宽度；如果与 Measure 结果一致，直接复用该结果，不再重复遍历 item 和列高集合。若宿主以无限宽度 Measure、再以有限视口宽度 Arrange，子项必须按最终列宽重新 Measure 后计算布局，不能复用基于另一宽度产生的 DesiredSize。候选缓存只跨越当前 Measure→Arrange 周期，Arrange 消费后立即释放。
+`MeasureOverride` 将矩形、列和整行状态写入可复用的值类型数组，另存有效宽度、高度、列数和条目数量。列高缓冲区按有效列数清零。`ArrangeOverride` 先解析最终尺寸对应的有效宽度；如果宽度和条目数量与测量结果一致，直接复用该结果，不再重复遍历 item 和列高集合。若宿主以无限宽度 Measure、再以有限视口宽度 Arrange，子项必须按最终列宽重新 Measure 后计算布局，不能复用基于另一宽度产生的 DesiredSize。候选缓存只跨越当前 Measure→Arrange 周期，Arrange 消费后即失效，缓冲区可在下次测量中复用。
 
 Measure 约束宽度与 Arrange 最终宽度不一致很常见：Avalonia 布局取整只对 Arrange 尺寸向上取整，小数测量约束（奇数宽度的星号列、小数宽度宿主、分数缩放）会得到更宽的排列宽度；可横向滚动的 `ScrollViewer` 则以无限宽度 Measure、再以视口宽度 Arrange。Arrange 按最终列宽重测后，宽度相关子项（Uniform 图片、Skeleton、换行文本等）的 DesiredSize 变化会使面板 Measure 失效；若下一轮仍按原约束测量，子项尺寸来回翻转，形成永久布局循环——触发 Avalonia layout cycle 告警，且窗口内每次无关布局请求都会重测全部子项多轮。因此 Arrange 记录本次有效宽度；之后 Measure 输入宽度不变时按该宽度测量子项，使 Measure 与 Arrange 收敛到同一列宽。返回的 DesiredSize 宽度仍按 Measure 约束解析，不使用记录的排列宽度，避免无限宽度宿主把旧排列宽度当作内容 extent 保留（视口缩小后出现多余横向滚动）。Measure 输入宽度变化、断点变化或 detached 时清除该记录。
 
@@ -177,7 +179,7 @@ StableColumns
 
 `Reflow` 保留经典 shortest-column 语义，但“重新计算”不等于每次都会产生不同结果；只有宽度、测量高度、item 集合或布局规则使最短列选择发生变化时，最终列归属才会变化。
 
-稳定列快照以直接 item container 实例为 key，不使用数据索引或业务 key。这样删除或插入子项时，仍存在的 container 不会因索引移动而换列；新 container 才参与最短列选择。快照只在 Arrange 完成后提交，Measure 中间结果不成为下一轮布局的稳定状态。提交时清除旧字典并从本次可见、非整行 item container 的最终列分配重建快照，因此已删除或变为不可见的 container 不会继续保留；不可见 container 再次显示时作为未提交项进入当前最短列。
+稳定列快照以直接 item container 实例为 key，不使用数据索引或业务 key。这样删除或插入子项时，仍存在的 container 不会因索引移动而换列；新 container 才参与最短列选择。快照只在 Arrange 完成后提交，Measure 中间结果不成为下一轮布局的稳定状态。每次排列更新现有映射，移除容器时即删除对应记录。列数相同且原记录为可见单列项时直接复用原列，省去最短列查找。隐藏条目的列号为 `-1`，再次显示时重新选列。
 
 `StableColumns` 不等待异步内容进入最终状态。图片占位、延迟文本或其他内容第一次完成 Arrange 后，当前列分配即成为已提交状态；后续 DesiredSize 变化重新计算列高、矩形和同列后续子项的纵向位置，但不改变现存 container 的列。若调用方需要初始列平衡接近最终内容，应提供宽高比、稳定占位尺寸或显式选择 `Reflow`。
 
@@ -185,12 +187,12 @@ StableColumns
 
 | 触发条件 | 稳定列处理 | 下一次布局 |
 | --- | --- | --- |
-| `LayoutStrategy` 改变 | 立即清空快照。 | 按目标策略重新计算；切换到 `StableColumns` 时在 Arrange 后提交新快照。 |
+| `LayoutStrategy` 改变 | 立即使稳定列归属失效。 | 按目标策略重新计算；切换到 `StableColumns` 时在 Arrange 后提交新快照。 |
 | 有效列数改变 | 旧列索引不再复用。 | 全部自动子项按新列数重新计算并提交。 |
-| 直接 item container 的 `Masonry.Column` 或 `Masonry.Span` 改变 | 清空完整快照并 InvalidateMeasure。 | attached property 优先，其他自动子项按当前策略重新计算。 |
+| 直接 item container 的 `Masonry.Column` 或 `Masonry.Span` 改变 | 使全部稳定列归属失效并调用 InvalidateMeasure。 | attached property 优先，其他自动子项按当前策略重新计算。 |
 | 可用宽度、子项 DesiredSize 或间距改变，但有效列数不变 | 保留快照。 | 现存 container 保持列，只重新计算尺寸和纵向位置。 |
-| 新增或删除 item container | 保留仍存在 container 的提交列。 | 新 container 进入当前最短列；删除项在提交重建时移除。 |
-| item container 变为不可见 | 本轮提交时从快照移除。 | 再次可见时作为未提交项进入当前最短列。 |
+| 新增或删除 item container | 保留仍存在 container 的提交列。 | 新 container 进入当前最短列；删除项在集合变化时移除。 |
+| item container 变为不可见 | 本轮提交时记录为隐藏。 | 再次可见时作为未提交项进入当前最短列。 |
 | `MasonryPanel` detached | 清空快照和候选布局。 | 重新接入后从无提交状态开始。 |
 
 Measure 与 Arrange 的布局结果必须对同一输入保持一致。缓存不能跨越影响布局的属性变更、子元素变更或可用宽度变更。
@@ -216,16 +218,15 @@ Masonry 的 item 支持入场淡入与离场淡出。**重新布局不做任何 
 
 ```text
 ArrangeOverride
-  → ApplyItemMotion(child, visualRect)
-      首次排列且位于动效范围 → StartAppearMotion：Opacity 0→1
-      其他（重新布局）       → 只记录视觉矩形（供离场 ghost 定位），不做动画
+  → 已知视口时，为范围内新容器启动淡入
+  → 提交容器矩形与列分配
 EffectiveViewportChanged
-  → 记录可见区域；结束已远离动效范围的入场淡入（直接显示）
+  → 首次获得视口时，仅启动范围内的入场淡入
+  → 视口移动后，结束已经远离范围的入场淡入
 ```
 
 动效范围是面板最近一次 `EffectiveViewportChanged` 报告的有效视口向四周各扩展一个视口尺寸，用于避免一次挂载大量 item
-时为不可见 item 创建入场动画。可见区域尚未得知（首次 Arrange 早于首次视口通知）或非有限时按可见处理；首次视口通知到达
-后，远离可见区域的入场淡入立即结束。视口为空（面板整体不可见）时不创建动效。面板只持有一个视口订阅，进入 Masonry
+时为不可见 item 创建入场动画。首次 Arrange 早于视口通知时先记录容器矩形，收到首个有效视口后再决定入场范围。非有限视口按可见处理。视口为空（面板整体不可见）时不创建动效。面板只持有一个视口订阅，进入 Masonry
 视觉树时订阅，detached 时解除。
 
 入场时机来自 Arrange 运行时状态（是否首次排列、是否接近可见区域），ControlTheme 无法表达，因此在面板代码驱动；时长值由
@@ -238,23 +239,21 @@ ControlTheme 从 token Setter 提供（`MasonryTheme.axaml`）。起始值以 An
 
 ```text
 item 从集合移除
-  → MasonryPanel.ChildrenChanged(Remove)   ← override，base 之后收集被移除子项
-  → Masonry.NotifyItemsRemoved
+  → MasonryPanel.ChildrenChanged 在基类移除视觉节点后取消入场并取出已提交矩形
+  → Masonry.RemoveItem 在时长有效、容器可见且具备有效矩形时托管离场
   → 控件创建瞬态 ghost host Border，承载被移除容器，置于模板 PART_MotionGhostLayer 的原位置
   → Opacity 1→0 淡出（LeaveMotionDuration）
   → 释放：host.Child 置空并从 ghost 层移除
 ```
 
 ghost host 是控件创建的瞬态承载节点，不属于语义部件；淡出期间容器保留 `.semantic-item` marker（antd CSSMotion leave
-期间节点仍在 DOM）。容器在淡出期内重加入集合时，面板在 `base.ChildrenChanged`（VisualChildren 同步，含视觉父级校验）
-之前调用 `Masonry.TryReleaseMotionGhost` 归还容器，避免"已有视觉父级"异常；`Masonry` detached 或模板重应用时清空全部
-ghost。`Children` 集合的 `ResetBehavior.Remove` 保证 `Clear()` 产生逐项 Remove 事件，离场路径统一，无需 Reset 分支。
+期间节点仍在 DOM）。同一容器在淡出期间加入原控件或另一 Masonry 时，新所有者在容器准备阶段通过实际父级找到托管对象，同步取消动画并归还容器。直接子项已在逻辑子集合中时，还要恢复正确的逻辑父级。模板变化、离树和关闭动效都会释放在途托管。`Children` 集合的 `ResetBehavior.Remove` 保证 `Clear()` 产生逐项 Remove 事件，离场路径统一，无需 Reset 分支。
 
 ## 9. 资源、性能与 AOT 边界
 
 Masonry 不使用反射读取 item template 内部元素，不创建不可见测量控件，不通过透明元素扩展命中区域。Semantic Part 常量、descriptor 和 `MasonryItemStyle` 均由源生成器在编译期生成，不依赖运行时程序集扫描。
 
-稳定列快照只存储直接 item container 引用和列索引，由 `MasonryPanel` 单独持有。每次 Stable Arrange 后重建快照，detached 时清空；不复制业务数据，不要求稳定 key，也不改变 ItemsControl 容器生命周期。
+面板独自维护以容器引用为键的已排列数据。容器移除时删除其记录，面板离树时清空全部记录。测量缓冲区仅存放值类型，事件快照独立于缓冲区。
 
 响应式 resolver 必须保持纯计算属性，不依赖 VisualTree、主题资源或控件实例默认值。控件级 fallback 始终保留在 Masonry effective state 层。
 
@@ -284,7 +283,7 @@ Masonry 不使用反射读取 item template 内部元素，不创建不可见测
 - 新项只入场淡入；重新布局（内容高度、宽度、列数、断点、增删 item 引起的位置变化）不做任何 item 动画，既有 item 直接就位；移除项由 ghost 层在原位置淡出且保留 marker。
 - 入场淡入只在动效范围（有效视口四周各扩展一个视口尺寸）内创建；动效数量不得随 item 总数线性增长。面板只持有一个 `EffectiveViewportChanged` 订阅。
 - Measure 输入宽度不变时必须按上次 Arrange 有效宽度测量子项，避免 Measure/Arrange 宽度来回翻转形成布局循环；DesiredSize 宽度仍按 Measure 约束解析。
-- ghost host 由控件创建，不参与命中测试；容器重加入必须在 `base.ChildrenChanged` 之前释放 ghost；`Masonry` detached 时清空全部 ghost。
+- ghost host 由控件创建，不参与命中测试；容器重加入必须在生成器挂载容器之前释放 ghost；`Masonry` detached 时清空全部 ghost。
 - RTL 通过继承的视觉变换作用于排列及托管层。逻辑顺序、列索引与布局算法维持同一模型。
 
 ## 11. 测试与验证

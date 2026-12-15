@@ -1,13 +1,15 @@
+using System.Collections.Specialized;
 using AtomUI.Controls;
+using AtomUI.Generated.AtomUIDesktopControls;
 using Avalonia;
-using Avalonia.Controls;
-using Avalonia.VisualTree;
 using Avalonia.Animation;
-using Avalonia.Animation.Easings;
+using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.Styling;
-using System.Collections.Specialized;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
@@ -49,9 +51,6 @@ internal class MasonryPanel : Panel
 
     public static readonly StyledProperty<TimeSpan> MotionDurationProperty =
         Masonry.MotionDurationProperty.AddOwner<MasonryPanel>();
-
-    public static readonly StyledProperty<TimeSpan> LeaveMotionDurationProperty =
-        Masonry.LeaveMotionDurationProperty.AddOwner<MasonryPanel>();
 
     public int ColumnCount
     {
@@ -107,126 +106,34 @@ internal class MasonryPanel : Panel
         set => SetValue(MotionDurationProperty, value);
     }
 
-    public TimeSpan LeaveMotionDuration
+    #endregion
+
+    #region 内部协作 API
+
+    internal void InvalidateStableAssignments()
     {
-        get => GetValue(LeaveMotionDurationProperty);
-        set => SetValue(LeaveMotionDurationProperty, value);
+        _stableColumnCount = 0;
+        _measuredLayout = null;
+        InvalidateMeasure();
     }
 
     #endregion
 
-    private List<Rect> _arrangeRects = new();
-    private List<int> _arrangeColumns = new();
-    private List<bool> _arrangeFullSpans = new();
-    private MasonryLayout? _measuredLayout;
-    private double _measuredEffectiveWidth;
-    private bool _hasMeasuredLayout;
-    // The width passed to the last Measure. When it differs from the current one, the arranged width below is
-    // dropped, so that the layout is calculated from the new constraint (see MeasureOverride).
+    // The scratch slots belong to the current measure. Only a completed arrange can change the
+    // container-to-slot mapping used for stable columns, first appearance and leave positions.
+    private ItemSlot[] _slots = [];
+    private double[] _columnHeights = [];
+    private LayoutSize? _measuredLayout;
     private double _previousAvailableWidth = double.NaN;
-    // The effective width of the last Arrange, reused by Measure while the Measure input width stays unchanged.
     private double? _arrangedEffectiveWidth;
-    private int[]? _lastColumns;
-    private bool[]? _lastFullSpans;
-    private bool _hasPublishedLayout;
-    private readonly Dictionary<Control, int> _stableColumns = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<Control, ItemSlot> _arranged = new(ReferenceEqualityComparer.Instance);
     private int _stableColumnCount;
-    private bool _hasStableAssignments;
-    private MediaBreakPoint? _breakPoint;
     private IMediaBreakAwareControl? _mediaOwner;
-
-    // antd motionEaseOut == cubic-bezier(0.215, 0.61, 0.355, 1) == easeOutCubic == Avalonia CubicEaseOut, the
-    // same easing as the default motion of DrawerContainer. Used for the appear fade of new items.
-    // The MotionEaseOut token of the design language (antd motionEaseOut).
-    private Easing MotionEasing => MasonryMotionEasing.Resolve(this);
-
-    private readonly Dictionary<Control, Rect> _lastArrangedRects = new(ReferenceEqualityComparer.Instance);
-    private readonly Dictionary<Control, ItemMotionState> _itemMotions = new(ReferenceEqualityComparer.Instance);
-    private Masonry? _motionOwner;
-    // The viewport reported by the last EffectiveViewportChanged, in panel coordinates.
-    // null means it is not known yet, and everything is then treated as visible.
+    private Masonry? _owner;
     private Rect? _motionViewport;
-
-    // Each appear fade runs on its own state. Normal completion, cancellation, viewport culling and detaching all
-    // release the preset value handle through the same path.
-    private sealed class ItemMotionState
-    {
-        public readonly CancellationTokenSource Cancellation = new();
-        public IDisposable? Preset;
-    }
-
-    /// <summary>
-    /// A removed child and its last visual rectangle, in panel coordinates.
-    /// </summary>
-    internal readonly record struct MasonryRemovedItem(Control Container, Rect Rect);
-
-    /// <summary>
-    /// Handles the motion semantics around the synchronization of the visual children by the base member.
-    /// Add releases the ghost hosting first: a container still hosted by a ghost host already has a visual parent,
-    /// and inserting it into the visual children throws "already has a visual parent".
-    /// Remove and Replace collect the removed children after the base call and report them to
-    /// <see cref="Masonry" /> for the fade-out.
-    /// </summary>
-    protected override void ChildrenChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        List<MasonryRemovedItem>? removed = null;
-        switch (e.Action)
-        {
-            case NotifyCollectionChangedAction.Add:
-                if (e.NewItems is not null)
-                {
-                    foreach (Control child in e.NewItems)
-                    {
-                        _motionOwner?.TryReleaseMotionGhost(child);
-                    }
-                }
-                break;
-            case NotifyCollectionChangedAction.Remove:
-                base.ChildrenChanged(sender, e);
-                if (e.OldItems is not null)
-                {
-                    foreach (Control child in e.OldItems)
-                    {
-                        CollectRemovedChild(child, ref removed);
-                    }
-                }
-                NotifyRemovedToOwner(removed);
-                return;
-            case NotifyCollectionChangedAction.Replace:
-                foreach (Control child in e.NewItems!)
-                {
-                    _motionOwner?.TryReleaseMotionGhost(child);
-                }
-                base.ChildrenChanged(sender, e);
-                if (e.OldItems is not null)
-                {
-                    foreach (Control child in e.OldItems)
-                    {
-                        CollectRemovedChild(child, ref removed);
-                    }
-                }
-                NotifyRemovedToOwner(removed);
-                return;
-        }
-        base.ChildrenChanged(sender, e);
-    }
-
-    private void CollectRemovedChild(Control child, ref List<MasonryRemovedItem>? removed)
-    {
-        if (_lastArrangedRects.TryGetValue(child, out var rect))
-        {
-            (removed ??= new List<MasonryRemovedItem>()).Add(new MasonryRemovedItem(child, rect));
-            _lastArrangedRects.Remove(child);
-        }
-    }
-
-    private void NotifyRemovedToOwner(List<MasonryRemovedItem>? removed)
-    {
-        if (removed is { Count: > 0 } && _motionOwner is not null && this.GetVisualRoot() is not null)
-        {
-            _motionOwner.NotifyItemsRemoved(this, removed);
-        }
-    }
+    private readonly Dictionary<Control, CancellationTokenSource> _itemMotions = new(ReferenceEqualityComparer.Instance);
+    private MasonryItemLayout[]? _published;
+    private DispatcherOperation? _notification;
 
     static MasonryPanel()
     {
@@ -244,19 +151,39 @@ internal class MasonryPanel : Panel
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        _motionOwner = this.FindAncestorOfType<Masonry>();
-        if (_motionOwner is not null)
+        _owner = this.FindAncestorOfType<Masonry>();
+        if (_owner is not null)
         {
-            // One panel-level subscription instead of one per item: it limits item motion to
-            // the area near the viewport.
             EffectiveViewportChanged += HandleEffectiveViewportChanged;
         }
-        if (MediaQueryHost.FindOwner(this) is { } mediaOwner)
+        _mediaOwner = MediaQueryHost.FindOwner(this);
+        if (_mediaOwner is not null)
         {
-            _mediaOwner = mediaOwner;
-            _breakPoint = mediaOwner.MediaBreakPoint;
-            mediaOwner.MediaBreakPointChanged += HandleMediaBreakChanged;
+            _mediaOwner.MediaBreakPointChanged += HandleMediaBreakChanged;
         }
+        InvalidateMeasure();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        EffectiveViewportChanged -= HandleEffectiveViewportChanged;
+        if (_mediaOwner is not null)
+        {
+            _mediaOwner.MediaBreakPointChanged -= HandleMediaBreakChanged;
+            _mediaOwner = null;
+        }
+        _notification?.Abort();
+        _notification = null;
+        _published = null;
+        CancelAppearMotions();
+        _motionViewport = null;
+        _owner = null;
+        _arranged.Clear();
+        _stableColumnCount = 0;
+        _measuredLayout = null;
+        _previousAvailableWidth = double.NaN;
+        _arrangedEffectiveWidth = null;
+        base.OnDetachedFromVisualTree(e);
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -264,302 +191,177 @@ internal class MasonryPanel : Panel
         base.OnPropertyChanged(change);
         if (change.Property == LayoutStrategyProperty)
         {
-            ClearStableAssignments();
+            _stableColumnCount = 0;
         }
-    }
-
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnDetachedFromVisualTree(e);
-        foreach (var state in _itemMotions.Values.ToArray())
+        if (change.Property == MotionDurationProperty && MotionDuration <= TimeSpan.Zero)
         {
-            state.Cancellation.Cancel();
+            CancelAppearMotions();
         }
-        _itemMotions.Clear();
-        _lastArrangedRects.Clear();
-        EffectiveViewportChanged -= HandleEffectiveViewportChanged;
-        _motionViewport = null;
-        _motionOwner = null;
-        _hasMeasuredLayout = false;
+    }
+
+    protected override void ChildrenChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
         _measuredLayout = null;
-        _previousAvailableWidth = double.NaN;
-        _arrangedEffectiveWidth = null;
-        ClearStableAssignments();
-        if (_mediaOwner != null)
+        base.ChildrenChanged(sender, e);
+        if (e.Action is not (NotifyCollectionChangedAction.Remove or NotifyCollectionChangedAction.Replace) ||
+            e.OldItems is null)
         {
-            _mediaOwner.MediaBreakPointChanged -= HandleMediaBreakChanged;
-            _mediaOwner = null;
+            return;
         }
-    }
 
-    private void HandleMediaBreakChanged(object? sender, MediaBreakPointChangedEventArgs args)
-    {
-        _breakPoint = args.MediaBreakPoint;
-        _hasMeasuredLayout = false;
-        _measuredLayout = null;
-        _arrangedEffectiveWidth = null;
-        InvalidateMeasure();
-    }
-
-    internal void InvalidateStableAssignments()
-    {
-        ClearStableAssignments();
-        InvalidateMeasure();
+        foreach (Control child in e.OldItems)
+        {
+            if (_itemMotions.Remove(child, out var motion))
+            {
+                motion.Cancel();
+            }
+            if (_arranged.Remove(child, out var slot) && _owner is not null && IsInMotionRange(slot.Bounds))
+            {
+                _owner.RemoveItem(this, child, slot.Bounds);
+            }
+            else
+            {
+                child.Classes.Remove(MasonrySemanticParts.ItemClass);
+            }
+        }
     }
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        // The Arrange width can differ from the Measure constraint: layout rounds sizes up, or a host measures with
-        // an infinite width and then arranges at the viewport. Arrange re-measures children at the final column
-        // width, which changes the DesiredSize of width-dependent children and invalidates the measure of this
-        // panel. If the next pass measured them with the original constraint again, their sizes would flip back
-        // and forth in a permanent layout loop. So while the input width is unchanged, children are measured at
-        // the last arranged width. The reported DesiredSize width is still resolved from the constraint, so that
-        // a host measuring with an infinite width does not keep the old arranged width as the content extent.
+        // A host can measure at a fractional or infinite width and arrange at a different width.
+        // Reuse that final width until the constraint changes to avoid oscillating child heights.
         if (!_previousAvailableWidth.Equals(availableSize.Width))
         {
             _arrangedEffectiveWidth = null;
         }
         _previousAvailableWidth = availableSize.Width;
-
-        var layout = CalculateLayout(_arrangedEffectiveWidth ?? availableSize.Width, measureChildren: true);
+        var layout = CalculateLayout(_arrangedEffectiveWidth ?? availableSize.Width);
         _measuredLayout = layout;
-        _measuredEffectiveWidth = layout.Width;
-        _hasMeasuredLayout = true;
-        PublishLayout(layout);
-        return new Size(ResolveEffectiveWidth(availableSize.Width), layout.Height);
+        // The extent still follows the measure constraint so a shrinking viewport can release space.
+        var width = _arrangedEffectiveWidth.HasValue ? ResolveEffectiveWidth(availableSize.Width) : layout.Width;
+        return new Size(width, layout.Height);
     }
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        var effectiveWidth = ResolveEffectiveWidth(finalSize.Width);
-        _arrangedEffectiveWidth = effectiveWidth;
-        var canReuseMeasuredLayout = _hasMeasuredLayout &&
-                                      AreClose(_measuredEffectiveWidth, effectiveWidth);
-        // A ScrollViewer (and similar hosts) can measure us with an unbounded width and then
-        // arrange us at the viewport width. In that case DesiredSize was produced for a different
-        // column width, so arranging it without a fresh child measure leaves height-dependent
-        // masonry positions stale and causes visible reflow when content reports its real size.
-        var layout = canReuseMeasuredLayout
-            ? _measuredLayout!.Value
-            : CalculateLayout(finalSize.Width, measureChildren: true);
-        _hasMeasuredLayout = false;
+        var width = ResolveEffectiveWidth(finalSize.Width);
+        _arrangedEffectiveWidth = width;
+        var layout = _measuredLayout is { } measured && measured.Count == Children.Count &&
+                     measured.Width.Equals(width) ? measured : CalculateLayout(width);
         _measuredLayout = null;
-        PublishLayout(layout);
 
-        // Arrangement and the effective viewport use panel coordinates. Avalonia mirrors the resulting visuals.
-        for (var i = 0; i < Children.Count; i++)
+        var animate = _motionViewport.HasValue && MotionDuration > TimeSpan.Zero;
+        for (var i = 0; i < layout.Count; i++)
         {
-            var rect = _arrangeRects[i];
-            ApplyItemMotion(Children[i], rect);
-            Children[i].Arrange(rect);
+            var child = Children[i];
+            var bounds = _slots[i].Bounds;
+            if (animate && !_arranged.ContainsKey(child) && IsInMotionRange(bounds))
+            {
+                StartAppearMotion(child);
+            }
+            child.Arrange(bounds);
         }
 
-        CommitStableAssignments(layout);
-        MaybeNotifyLayoutChanged();
+        for (var i = 0; i < layout.Count; i++)
+        {
+            _arranged[Children[i]] = _slots[i];
+        }
+        _stableColumnCount = LayoutStrategy == MasonryLayoutStrategy.StableColumns ? layout.ColumnCount : 0;
+        QueueLayoutChanged();
         return finalSize;
     }
 
-    // When an item animates depends on Arrange-time state (whether this is its first arrange and whether it is
-    // near the visible area), which a ControlTheme cannot express, so the panel drives the fade in code. The
-    // Masonry control theme supplies the duration from a token setter.
-    // A re-layout (positions changed by content height, width, column count or items added or removed) plays no
-    // item animation: existing items go straight to their new positions. Drag-resizing and images that load one
-    // after another re-layout continuously, and a per-item position animation would keep every item behind its
-    // layout position and occupy the UI thread.
-    private void ApplyItemMotion(Control child, Rect arrangedRect)
+    private void HandleMediaBreakChanged(object? sender, MediaBreakPointChangedEventArgs args)
     {
-        if (_motionOwner is null)
-        {
-            return;
-        }
-
-        var isFirstArrange = !_lastArrangedRects.ContainsKey(child);
-        _lastArrangedRects[child] = arrangedRect;
-        if (isFirstArrange && IsInMotionRange(arrangedRect))
-        {
-            // First arrange: appear fade-in only (antd motionAppear).
-            StartAppearMotion(child);
-        }
-    }
-
-    private void HandleEffectiveViewportChanged(object? sender, EffectiveViewportChangedEventArgs e)
-    {
-        _motionViewport = e.EffectiveViewport;
-        if (_itemMotions.Count == 0)
-        {
-            return;
-        }
-
-        // The viewport is unknown at the first arrange. Once it is known, the appear fade of any item
-        // far from it ends at once and the item is shown.
-        foreach (var (child, state) in _itemMotions.ToArray())
-        {
-            if (_lastArrangedRects.TryGetValue(child, out var rect) && !IsInMotionRange(rect))
-            {
-                state.Cancellation.Cancel();
-            }
-        }
-    }
-
-    /// <summary>
-    /// Determines whether a visual rectangle lies in the motion range: the last effective viewport, enlarged by
-    /// one viewport width on each side and one viewport height above and below. An unknown or non-finite viewport
-    /// counts as visible; an empty viewport means the panel is not visible, so nothing is in range.
-    /// </summary>
-    private bool IsInMotionRange(Rect arrangedRect)
-    {
-        if (_motionViewport is not { } viewport ||
-            !double.IsFinite(viewport.X) || !double.IsFinite(viewport.Y) ||
-            !double.IsFinite(viewport.Width) || !double.IsFinite(viewport.Height))
-        {
-            return true;
-        }
-        if (viewport.Width <= 0 || viewport.Height <= 0)
-        {
-            return false;
-        }
-        return viewport.Inflate(new Thickness(viewport.Width, viewport.Height)).Intersects(arrangedRect);
-    }
-
-    private void StartAppearMotion(Control child)
-    {
-        var duration = MotionDuration;
-        if (!child.IsVisible || duration <= TimeSpan.Zero)
-        {
-            return;
-        }
-
-        var state = new ItemMotionState();
-        _itemMotions[child] = state;
-        _ = RunAppearMotionAsync(child, duration, state);
-    }
-
-    private async Task RunAppearMotionAsync(Control child, TimeSpan duration, ItemMotionState state)
-    {
-        try
-        {
-            // Presets the start value at animation priority to avoid a flicker in the first frame. How the value is
-            // released matters: AvaloniaObject.SetValue silently ignores UnsetValue at any priority other than
-            // LocalValue, so only disposing the returned handle lets the property fall back to its base value.
-            state.Preset = child.SetValue(Visual.OpacityProperty, 0d, BindingPriority.Animation);
-            var animation = new Animation
-            {
-                Duration = duration,
-                Easing   = MotionEasing,
-                Children =
-                {
-                    new KeyFrame { Cue = new Cue(0d), Setters = { new Setter(Visual.OpacityProperty, 0d) } },
-                    new KeyFrame { Cue = new Cue(1d), Setters = { new Setter(Visual.OpacityProperty, 1d) } },
-                }
-            };
-            await animation.RunAsync(child, state.Cancellation.Token);
-        }
-        catch (OperationCanceledException) { }
-        finally
-        {
-            ReleaseItemMotion(child, state);
-        }
-    }
-
-    private void ReleaseItemMotion(Control child, ItemMotionState state)
-    {
-        if (_itemMotions.TryGetValue(child, out var current) && ReferenceEquals(current, state))
-        {
-            _itemMotions.Remove(child);
-        }
-        state.Preset?.Dispose();
-        state.Preset = null;
-    }
-
-    private void PublishLayout(MasonryLayout layout)
-    {
-        _arrangeRects     = layout.Rects;
-        _arrangeColumns   = layout.Columns;
-        _arrangeFullSpans = layout.FullSpans;
+        _measuredLayout = null;
+        _arrangedEffectiveWidth = null;
+        InvalidateMeasure();
     }
 
     private double ResolveEffectiveWidth(double availableWidth)
     {
+        if (double.IsFinite(availableWidth))
+        {
+            return Math.Max(0, availableWidth);
+        }
+        return ResolveAvailableWidth(availableWidth, ResolveGaps(GetBreakPoint()).ColumnGap);
+    }
+
+    private LayoutSize CalculateLayout(double availableWidth)
+    {
         var breakPoint = GetBreakPoint();
-        var (columnGap, _) = ResolveGaps(breakPoint);
-        return ResolveAvailableWidth(availableWidth, columnGap);
-    }
-
-    private static bool AreClose(double left, double right)
-    {
-        return Math.Abs(left - right) < 0.01;
-    }
-
-    private MasonryLayout CalculateLayout(double availableWidth, bool measureChildren)
-    {
-        var breakPoint  = GetBreakPoint();
         var (columnGap, rowGap) = ResolveGaps(breakPoint);
-        var width       = ResolveAvailableWidth(availableWidth, columnGap);
+        var width = ResolveAvailableWidth(availableWidth, columnGap);
         var columnCount = CalculateColumnCount(width, columnGap, breakPoint);
-        var columnWidth = columnCount == 1
-            ? width
-            : Math.Max(0, (width - columnGap * (columnCount - 1)) / columnCount);
-
-        var columnHeights = new double[columnCount];
-        var rects         = new List<Rect>(Children.Count);
-        var columns       = new List<int>(Children.Count);
-        var fullSpans     = new List<bool>(Children.Count);
-
-        for (var i = 0; i < Children.Count; i++)
+        var columnWidth = Math.Max(0, (width - columnGap * (columnCount - 1)) / columnCount);
+        var reuseColumns = _stableColumnCount == columnCount;
+        var count = Children.Count;
+        if (_slots.Length < count)
+        {
+            _slots = new ItemSlot[Math.Max(count, _slots.Length * 2)];
+        }
+        if (_columnHeights.Length < columnCount)
+        {
+            _columnHeights = new double[columnCount];
+        }
+        var heights = _columnHeights.AsSpan(0, columnCount);
+        heights.Clear();
+        var maxHeight = 0d;
+        for (var i = 0; i < count; i++)
         {
             var child = Children[i];
             if (!child.IsVisible)
             {
-                rects.Add(default);
-                columns.Add(-1);
-                fullSpans.Add(false);
+                _slots[i] = new ItemSlot(default, -1, false);
                 continue;
             }
 
-            var isFullSpan = child.GetValue(Masonry.SpanProperty) == MasonryItemSpan.Full;
-            var targetWidth = isFullSpan ? width : columnWidth;
-            if (measureChildren)
+            var full = Masonry.GetSpan(child) == MasonryItemSpan.Full;
+            var targetWidth = full ? width : columnWidth;
+            child.Measure(new Size(targetWidth, double.PositiveInfinity));
+            var column = 0;
+            if (!full)
             {
-                child.Measure(new Size(targetWidth, double.PositiveInfinity));
+                if (Masonry.GetColumn(child) is { } pinned)
+                {
+                    column = Math.Clamp(pinned, 0, columnCount - 1);
+                }
+                else if (reuseColumns && _arranged.TryGetValue(child, out var previous) &&
+                         previous is { Column: >= 0, IsFullSpan: false })
+                {
+                    column = previous.Column;
+                }
+                else
+                {
+                    column = IndexOfShortestColumn(heights);
+                }
             }
 
-            var childHeight = child.DesiredSize.Height;
-            if (isFullSpan)
+            var top = full ? maxHeight : heights[column];
+            var y = top > 0 ? top + rowGap : 0;
+            var rect = new Rect(column * (columnWidth + columnGap), y, targetWidth, child.DesiredSize.Height);
+            _slots[i] = new ItemSlot(rect, column, full);
+            maxHeight = Math.Max(maxHeight, rect.Bottom);
+            if (full)
             {
-                var top = Max(columnHeights);
-                var y   = top > 0 ? top + rowGap : 0;
-                rects.Add(new Rect(0, y, width, childHeight));
-                columns.Add(0);
-                fullSpans.Add(true);
-                Fill(columnHeights, y + childHeight);
+                heights.Fill(rect.Bottom);
             }
             else
             {
-                var explicitColumn = child.GetValue(Masonry.ColumnProperty);
-                var columnIndex = explicitColumn.HasValue
-                    ? Math.Clamp(explicitColumn.Value, 0, columnCount - 1)
-                    : ResolveColumnIndex(child, columnHeights, columnCount);
-                var x = columnIndex * (columnWidth + columnGap);
-                var y = columnHeights[columnIndex] > 0 ? columnHeights[columnIndex] + rowGap : 0;
-                rects.Add(new Rect(x, y, columnWidth, childHeight));
-                columns.Add(columnIndex);
-                fullSpans.Add(false);
-                columnHeights[columnIndex] = y + childHeight;
+                heights[column] = rect.Bottom;
             }
         }
-
-        return new MasonryLayout(width, Max(columnHeights), columnCount, rects, columns, fullSpans);
+        return new LayoutSize(width, maxHeight, columnCount, count);
     }
 
     private double ResolveAvailableWidth(double availableWidth, double columnGap)
     {
-        if (!double.IsInfinity(availableWidth))
+        if (double.IsFinite(availableWidth))
         {
             return Math.Max(0, availableWidth);
         }
 
-        var maxColumns   = Math.Max(1, MaxColumnCount);
+        var maxColumns     = Math.Max(1, MaxColumnCount);
         var minColumnWidth = Math.Max(1, NormalizeFinite(MinColumnWidth, 1d));
         return minColumnWidth * maxColumns + columnGap * (maxColumns - 1);
     }
@@ -585,7 +387,7 @@ internal class MasonryPanel : Panel
     private (double ColumnGap, double RowGap) ResolveGaps(MediaBreakPoint breakPoint)
     {
         var fallback = (NormalizeGap(ColumnGap), NormalizeGap(RowGap));
-        if (Gutter.HasValue && Gutter.Value.TryResolve(breakPoint, fallback, out var gutter))
+        if (Gutter is { } responsive && responsive.TryResolve(breakPoint, fallback, out var gutter))
         {
             return (NormalizeGap(gutter.Horizontal), NormalizeGap(gutter.Vertical));
         }
@@ -595,18 +397,7 @@ internal class MasonryPanel : Panel
 
     private MediaBreakPoint GetBreakPoint()
     {
-        if (_breakPoint.HasValue)
-        {
-            return _breakPoint.Value;
-        }
-
-        if (MediaQueryHost.FindOwner(this) is { } mediaOwner)
-        {
-            _breakPoint = mediaOwner.MediaBreakPoint;
-            return _breakPoint.Value;
-        }
-
-        return MediaBreakPoint.Large;
+        return (_mediaOwner ?? MediaQueryHost.FindOwner(this))?.MediaBreakPoint ?? MediaBreakPoint.Large;
     }
 
     private static double NormalizeGap(double value)
@@ -627,7 +418,7 @@ internal class MasonryPanel : Panel
         return value;
     }
 
-    private static int IndexOfShortestColumn(double[] columnHeights)
+    private static int IndexOfShortestColumn(ReadOnlySpan<double> columnHeights)
     {
         var columnIndex = 0;
         var minHeight   = columnHeights[0];
@@ -642,129 +433,156 @@ internal class MasonryPanel : Panel
         return columnIndex;
     }
 
-    private int ResolveColumnIndex(Control child, double[] columnHeights, int columnCount)
+    private void QueueLayoutChanged()
     {
-        var shortestColumn = IndexOfShortestColumn(columnHeights);
-        if (LayoutStrategy == MasonryLayoutStrategy.Reflow ||
-            !_hasStableAssignments ||
-            _stableColumnCount != columnCount ||
-            !_stableColumns.TryGetValue(child, out var previousColumn))
+        if (_owner?.IsLayoutChangedObserved != true)
         {
-            return shortestColumn;
+            _published = null;
+            return;
         }
-
-        if (previousColumn < 0 || previousColumn >= columnCount)
-        {
-            return shortestColumn;
-        }
-
-        return previousColumn;
-    }
-
-    private void CommitStableAssignments(MasonryLayout layout)
-    {
-        if (LayoutStrategy != MasonryLayoutStrategy.StableColumns)
+        if (_notification is not null || MatchesPublishedLayout())
         {
             return;
         }
+        _notification = Dispatcher.InvokeAsync(PublishLayoutChanged, DispatcherPriority.Loaded);
+    }
 
-        _stableColumns.Clear();
-        for (var i = 0; i < Children.Count && i < layout.Columns.Count; i++)
+    private bool MatchesPublishedLayout()
+    {
+        if (_published is null)
         {
-            if (!Children[i].IsVisible || layout.FullSpans[i])
+            return Children.Count == 0;
+        }
+        if (_published.Length != Children.Count)
+        {
+            return false;
+        }
+        for (var i = 0; i < _published.Length; i++)
+        {
+            ref readonly var item = ref _published[i];
+            if (!ReferenceEquals(item.Element, Children[i]) || item.Column != _slots[i].Column ||
+                item.IsFullSpan != _slots[i].IsFullSpan)
             {
-                continue;
-            }
-
-            var column = layout.Columns[i];
-            if (column >= 0 && column < layout.ColumnCount)
-            {
-                _stableColumns[Children[i]] = column;
+                return false;
             }
         }
-
-        _stableColumnCount = layout.ColumnCount;
-        _hasStableAssignments = true;
+        return true;
     }
 
-    private void ClearStableAssignments()
+    private void PublishLayoutChanged()
     {
-        _stableColumns.Clear();
-        _stableColumnCount = 0;
-        _hasStableAssignments = false;
-    }
-
-    private static double Max(double[] values)
-    {
-        var max = 0d;
-        foreach (var value in values)
-        {
-            max = Math.Max(max, value);
-        }
-        return max;
-    }
-
-    private static void Fill(double[] values, double value)
-    {
-        for (var i = 0; i < values.Length; i++)
-        {
-            values[i] = value;
-        }
-    }
-
-    private void MaybeNotifyLayoutChanged()
-    {
-        if (_arrangeColumns.Count == 0 && !_hasPublishedLayout)
+        _notification = null;
+        // A new measure or collection change can precede this callback. The next arrange will queue
+        // the current result. A sequence that returned to its published assignment stays silent.
+        if (!IsArrangeValid || _owner?.IsLayoutChangedObserved != true || MatchesPublishedLayout())
         {
             return;
         }
-
-        var changed = !_hasPublishedLayout ||
-                      _lastColumns is null ||
-                      _lastColumns.Length != _arrangeColumns.Count ||
-                      _lastFullSpans is null ||
-                      _lastFullSpans.Length != _arrangeFullSpans.Count;
-        if (!changed)
+        var items = new MasonryItemLayout[Children.Count];
+        for (var i = 0; i < items.Length; i++)
         {
-            for (var i = 0; i < _arrangeColumns.Count; i++)
+            var slot = _slots[i];
+            items[i] = new MasonryItemLayout(Children[i], i, slot.Column, slot.IsFullSpan);
+        }
+        _published = items;
+        _owner.NotifyLayoutChanged(Array.AsReadOnly(items));
+    }
+
+    private void HandleEffectiveViewportChanged(object? sender, EffectiveViewportChangedEventArgs e)
+    {
+        var firstViewport = !_motionViewport.HasValue;
+        _motionViewport = e.EffectiveViewport;
+        // The first viewport arrives after arrange and before rendering. Starting here avoids creating
+        // animations for every off-screen item and immediately cancelling them on the same frame.
+        if (firstViewport && MotionDuration > TimeSpan.Zero)
+        {
+            foreach (var (child, slot) in _arranged)
             {
-                if (_arrangeColumns[i] != _lastColumns![i] ||
-                    _arrangeFullSpans[i] != _lastFullSpans![i])
+                if (IsInMotionRange(slot.Bounds))
                 {
-                    changed = true;
-                    break;
+                    StartAppearMotion(child);
                 }
             }
         }
-
-        if (!changed)
+        else if (_itemMotions.Count > 0)
         {
-            return;
-        }
-
-        _lastColumns  = _arrangeColumns.ToArray();
-        _lastFullSpans = _arrangeFullSpans.ToArray();
-        _hasPublishedLayout = true;
-
-        if (this.FindAncestorOfType<Masonry>() is Masonry owner)
-        {
-            var items = new List<MasonryItemLayout>(_arrangeColumns.Count);
-            for (var i = 0; i < _arrangeColumns.Count && i < Children.Count; i++)
+            foreach (var (child, motion) in _itemMotions.ToArray())
             {
-                var col       = _arrangeColumns[i];
-                var isFull    = _arrangeFullSpans[i];
-                var effective = isFull ? 0 : col;
-                items.Add(new MasonryItemLayout(Children[i], i, effective, isFull));
+                if (!_arranged.TryGetValue(child, out var slot) || !IsInMotionRange(slot.Bounds))
+                {
+                    motion.Cancel();
+                }
             }
-            owner.NotifyLayoutChanged(items);
         }
     }
 
-    private readonly record struct MasonryLayout(
-        double Width,
-        double Height,
-        int ColumnCount,
-        List<Rect> Rects,
-        List<int> Columns,
-        List<bool> FullSpans);
+    private bool IsInMotionRange(Rect arrangedRect)
+    {
+        if (_motionViewport is not { } viewport ||
+            !double.IsFinite(viewport.X) || !double.IsFinite(viewport.Y) ||
+            !double.IsFinite(viewport.Width) || !double.IsFinite(viewport.Height))
+        {
+            return true;
+        }
+        if (viewport.Width <= 0 || viewport.Height <= 0)
+        {
+            return false;
+        }
+        return viewport.Inflate(new Thickness(viewport.Width, viewport.Height)).Intersects(arrangedRect);
+    }
+
+    private void CancelAppearMotions()
+    {
+        foreach (var motion in _itemMotions.Values.ToArray())
+        {
+            motion.Cancel();
+        }
+        _itemMotions.Clear();
+    }
+
+    // First arrangement and proximity to the viewport are runtime decisions unavailable to ControlTheme.
+    private void StartAppearMotion(Control child)
+    {
+        if (!child.IsVisible || MotionDuration <= TimeSpan.Zero)
+        {
+            return;
+        }
+        var cancellation = new CancellationTokenSource();
+        _itemMotions.Add(child, cancellation);
+        _ = RunAppearMotionAsync(child, MotionDuration, cancellation);
+    }
+
+    private async Task RunAppearMotionAsync(Control child, TimeSpan duration, CancellationTokenSource cancellation)
+    {
+        try
+        {
+            // Dispose the animation-priority preset to restore the item's own style or local opacity.
+            using var preset = child.SetValue(Visual.OpacityProperty, 0d, BindingPriority.Animation);
+            var animation = new Animation
+            {
+                Duration = duration,
+                Easing = MasonryMotionEasing.Resolve(this),
+                Children =
+                {
+                    new KeyFrame { Cue = new Cue(0d), Setters = { new Setter(Visual.OpacityProperty, 0d) } },
+                    new KeyFrame { Cue = new Cue(1d), Setters = { new Setter(Visual.OpacityProperty, 1d) } }
+                }
+            };
+            await animation.RunAsync(child, cancellation.Token);
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+        }
+        finally
+        {
+            if (_itemMotions.TryGetValue(child, out var current) && ReferenceEquals(current, cancellation))
+            {
+                _itemMotions.Remove(child);
+            }
+            cancellation.Dispose();
+        }
+    }
+
+    private readonly record struct ItemSlot(Rect Bounds, int Column, bool IsFullSpan);
+    private readonly record struct LayoutSize(double Width, double Height, int ColumnCount, int Count);
 }

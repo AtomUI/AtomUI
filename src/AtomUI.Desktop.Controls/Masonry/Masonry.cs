@@ -1,13 +1,12 @@
 using AtomUI.Controls;
 using AtomUI.Generated.AtomUIDesktopControls;
 using Avalonia;
-using Avalonia.Controls;
-using Avalonia.VisualTree;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
+using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -209,9 +208,8 @@ public partial class Masonry : ItemsControl
     #region 公共事件定义
 
     /// <summary>
-    /// Raised when the effective column assignment of children changes. The event only notifies
-    /// column assignment changes, not pixel-level arrange rectangles, and is dispatched outside
-    /// of the Avalonia layout pass to prevent re-entrancy.
+    /// Reports the latest arrangement after layout when container identity, order, column or full-span
+    /// status changes. Intermediate arrangements are coalesced. Size or position changes alone are silent.
     /// </summary>
     public event EventHandler<MasonryLayoutChangedEventArgs>? LayoutChanged;
 
@@ -220,9 +218,7 @@ public partial class Masonry : ItemsControl
     #region 内部属性定义
 
     /// <summary>
-    /// Defines the internal <see cref="MotionDuration" /> property. Duration of the appear fade of an item that is
-    /// arranged for the first time, fed from the <c>MotionDurationSlow</c> token by the control theme.
-    /// Zero (global motion disabled) degrades all item motions to instantaneous.
+    /// The theme supplies the item fade-in duration. Zero disables the fade.
     /// </summary>
     internal static readonly StyledProperty<TimeSpan> MotionDurationProperty =
         MotionAwareControlProperty.MotionDurationProperty.AddOwner<Masonry>();
@@ -248,6 +244,45 @@ public partial class Masonry : ItemsControl
 
     #endregion
 
+    #region 内部协作 API
+
+    internal bool IsLayoutChangedObserved => LayoutChanged is not null;
+
+    internal void NotifyLayoutChanged(IReadOnlyList<MasonryItemLayout> items)
+    {
+        LayoutChanged?.Invoke(this, new MasonryLayoutChangedEventArgs(items));
+    }
+
+    internal void RemoveItem(MasonryPanel panel, Control child, Rect bounds)
+    {
+        if (_motionGhostLayer is not { } layer || LeaveMotionDuration <= TimeSpan.Zero ||
+            bounds.Width <= 0 || bounds.Height <= 0 || !child.IsVisible ||
+            panel.TransformToVisual(layer) is not { } transform)
+        {
+            child.Classes.Remove(MasonrySemanticParts.ItemClass);
+            return;
+        }
+
+        // A removed container needs its last arranged rectangle, in the overlay's coordinate space.
+        // The transient host isolates the fade from the child's own opacity and transforms.
+        var rect = bounds.TransformToAABB(transform);
+        var host = new LeaveHost
+        {
+            Width = rect.Width,
+            Height = rect.Height,
+            IsHitTestVisible = false,
+            Child = child
+        };
+        Canvas.SetLeft(host, rect.X);
+        Canvas.SetTop(host, rect.Y);
+        layer.Children.Add(host);
+        _ = host.FadeAsync(LeaveMotionDuration, MasonryMotionEasing.Resolve(this));
+    }
+
+    #endregion
+
+    private Canvas? _motionGhostLayer;
+
     static Masonry()
     {
         // Layout properties live on Masonry; the internal MasonryPanel reads them via
@@ -266,165 +301,58 @@ public partial class Masonry : ItemsControl
         SpanProperty.Changed.AddClassHandler<Control>(HandleItemLayoutPropertyChanged);
     }
 
-    #region 离场动效（ghost 层托管）
+    /// <inheritdoc />
+    protected override void OnTemplateChanged(AvaloniaPropertyChangedEventArgs e)
+    {
+        ClearMotionGhosts();
+        _motionGhostLayer = null;
+        base.OnTemplateChanged(e);
+    }
 
-    // The MotionEaseOut token of the design language (antd motionEaseOut), the same easing as MasonryPanel uses.
-    private Easing MotionEasing => MasonryMotionEasing.Resolve(this);
-    private Canvas? _motionGhostLayer;
-    private readonly List<Border> _motionGhostHosts = new();
-
-    /// <summary>
-    /// Captures the <c>PART_MotionGhostLayer</c> canvas of the template, which hosts removed items while they fade
-    /// out. Derived overrides must call the base member, or removed items disappear without the fade.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
+        ClearMotionGhosts();
         base.OnApplyTemplate(e);
         _motionGhostLayer = e.NameScope.Find<Canvas>("PART_MotionGhostLayer");
     }
 
-    /// <summary>
-    /// Calls the base member, then releases the containers that pending leave fades still host in the motion ghost
-    /// layer, so that a removed container does not stay parented to the ghost layer.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        base.OnDetachedFromVisualTree(e);
         ClearMotionGhosts();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == LeaveMotionDurationProperty && LeaveMotionDuration <= TimeSpan.Zero)
+        {
+            ClearMotionGhosts();
+        }
     }
 
     /// <summary>
-    /// Called by <see cref="MasonryPanel" /> after it removed children. Moves each removed container into the motion
-    /// ghost layer, where it fades out at its last position. The ghost layer owns the container until its fade
-    /// ends, so the panel must call <see cref="TryReleaseMotionGhost" /> before adding the container again.
-    /// Does nothing when the template has no ghost layer or <see cref="LeaveMotionDuration" /> is zero or less.
-    /// </summary>
-    internal void NotifyItemsRemoved(MasonryPanel source, IReadOnlyList<MasonryPanel.MasonryRemovedItem> removedItems)
-    {
-        if (_motionGhostLayer is null)
-        {
-            return;
-        }
-        foreach (var removed in removedItems)
-        {
-            HostMotionGhost(source, removed);
-        }
-    }
-
-    private void HostMotionGhost(MasonryPanel source, MasonryPanel.MasonryRemovedItem removed)
-    {
-        var duration = LeaveMotionDuration;
-        if (duration <= TimeSpan.Zero)
-        {
-            return; // Motion is disabled: the item disappears at once, as in antd
-        }
-        var layer = _motionGhostLayer!;
-        if (source.TransformToVisual(layer) is not { } transform)
-        {
-            return;
-        }
-        var rect = removed.Rect.TransformToAABB(transform);
-        var host   = new Border
-        {
-            Width  = rect.Width,
-            Height = rect.Height,
-            IsHitTestVisible = false,
-            Child  = removed.Container
-        };
-        Canvas.SetLeft(host, rect.X);
-        Canvas.SetTop(host, rect.Y);
-        layer.Children.Add(host);
-        _motionGhostHosts.Add(host);
-        _ = FadeOutGhostAsync(host, duration);
-    }
-
-    private async Task FadeOutGhostAsync(Border host, TimeSpan duration)
-    {
-        try
-        {
-            var animation = new Animation
-            {
-                Duration = duration,
-                Easing   = MotionEasing,
-                FillMode = FillMode.Forward,
-                Children =
-                {
-                    new KeyFrame { Cue = new Cue(0d), Setters = { new Setter(Visual.OpacityProperty, 1d) } },
-                    new KeyFrame { Cue = new Cue(1d), Setters = { new Setter(Visual.OpacityProperty, 0d) } },
-                }
-            };
-            await animation.RunAsync(host);
-        }
-        catch (OperationCanceledException) { }
-        ReleaseMotionGhost(host);
-    }
-
-    /// <summary>
-    /// Called by <see cref="MasonryPanel" /> before it adds a container back. Returns the container to the caller
-    /// at once, so that adding it does not give it a second visual parent.
-    /// </summary>
-    /// <returns>
-    /// <see langword="true" /> when a pending leave fade hosts the container and it has been released;
-    /// <see langword="false" /> when no leave fade hosts it.
-    /// </returns>
-    internal bool TryReleaseMotionGhost(Control container)
-    {
-        for (var i = 0; i < _motionGhostHosts.Count; i++)
-        {
-            if (ReferenceEquals(_motionGhostHosts[i].Child, container))
-            {
-                ReleaseMotionGhost(_motionGhostHosts[i]);
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private void ReleaseMotionGhost(Border host)
-    {
-        host.Child = null; // Returns the container to its owner: for direct children it is the user's own element
-        _motionGhostHosts.Remove(host);
-        if (host.Parent is Canvas layer)
-        {
-            layer.Children.Remove(host);
-        }
-    }
-
-    private void ClearMotionGhosts()
-    {
-        foreach (var host in _motionGhostHosts.ToArray())
-        {
-            host.Child = null;
-            if (host.Parent is Canvas layer)
-            {
-                layer.Children.Remove(host);
-            }
-        }
-        _motionGhostHosts.Clear();
-    }
-
-    #endregion
-
-    /// <summary>
-    /// Called by the internal layout engine after a layout pass produced a new effective column
-    /// assignment. Dispatched outside the layout pass to avoid re-entrancy.
-    /// </summary>
-    internal void NotifyLayoutChanged(IReadOnlyList<MasonryItemLayout> items)
-    {
-        Dispatcher.Post(() => LayoutChanged?.Invoke(this, new MasonryLayoutChangedEventArgs(items)));
-    }
-
-    /// <summary>
-    /// Adds the <c>semantic-item</c> class, the target of <c>MasonryItemStyle</c>, to every item container.
-    /// Derived overrides must call the base member, or the item style does not reach their containers.
+    /// Returns a leaving item to the generator before it attaches the container, including moves between
+    /// different Masonry controls. Derived overrides must call the base implementation for item styles to apply.
     /// </summary>
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
-        base.PrepareContainerForItemOverride(container, item, index);
-        if (!container.Classes.Contains(MasonrySemanticParts.ItemClass))
+        if (container.Parent is LeaveHost host)
         {
-            container.Classes.Add(MasonrySemanticParts.ItemClass);
+            host.Cancel();
+            // Direct Items can already be in LogicalChildren while the leave host still owned their parent.
+            // The generator skips adding a second logical entry in that case.
+            if (LogicalChildren.Contains(container))
+            {
+                ((ISetLogicalParent)container).SetParent(this);
+            }
         }
+
+        base.PrepareContainerForItemOverride(container, item, index);
+        container.Classes.Set(MasonrySemanticParts.ItemClass, true);
     }
 
     private static void HandleItemLayoutPropertyChanged(Control control, AvaloniaPropertyChangedEventArgs args)
@@ -435,4 +363,71 @@ public partial class Masonry : ItemsControl
         }
     }
 
+    private void ClearMotionGhosts()
+    {
+        if (_motionGhostLayer is not { } layer)
+        {
+            return;
+        }
+
+        for (var i = layer.Children.Count - 1; i >= 0; i--)
+        {
+            if (layer.Children[i] is LeaveHost host)
+            {
+                host.Cancel();
+            }
+        }
+    }
+
+    private sealed class LeaveHost : Border
+    {
+        private readonly CancellationTokenSource _cancellation = new();
+
+        public void Cancel()
+        {
+            // Detaching the host can complete the animation synchronously and dispose its source.
+            _cancellation.Cancel();
+            Release();
+        }
+
+        public async Task FadeAsync(TimeSpan duration, Easing easing)
+        {
+            try
+            {
+                var animation = new Animation
+                {
+                    Duration = duration,
+                    Easing = easing,
+                    FillMode = FillMode.Forward,
+                    Children =
+                    {
+                        new KeyFrame { Cue = new Cue(0d), Setters = { new Setter(Visual.OpacityProperty, 1d) } },
+                        new KeyFrame { Cue = new Cue(1d), Setters = { new Setter(Visual.OpacityProperty, 0d) } }
+                    }
+                };
+                await animation.RunAsync(this, _cancellation.Token);
+            }
+            catch (OperationCanceledException) when (_cancellation.IsCancellationRequested)
+            {
+            }
+            finally
+            {
+                Release();
+                _cancellation.Dispose();
+            }
+        }
+
+        private void Release()
+        {
+            if (Child is { } child)
+            {
+                Child = null;
+                child.Classes.Remove(MasonrySemanticParts.ItemClass);
+            }
+            if (Parent is Canvas layer)
+            {
+                layer.Children.Remove(this);
+            }
+        }
+    }
 }

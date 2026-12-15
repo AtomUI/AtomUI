@@ -58,8 +58,6 @@ public class MasonryViewModel : ReactiveObject, IRoutableViewModel
 
     public ReactiveCommand<Unit, Unit> AddDynamicMasonryItemCommand { get; }
 
-    public ReactiveCommand<int, Unit> RemoveDynamicMasonryItemCommand { get; }
-
     public MasonryViewModel(IScreen screen)
     {
         HostScreen = screen;
@@ -69,8 +67,7 @@ public class MasonryViewModel : ReactiveObject, IRoutableViewModel
         EnsureImageItems();
         EnsureDynamicItems();
 
-        AddDynamicMasonryItemCommand    = ReactiveCommand.Create(AddDynamicMasonryItem);
-        RemoveDynamicMasonryItemCommand = ReactiveCommand.Create<int>(RemoveDynamicMasonryItem);
+        AddDynamicMasonryItemCommand = ReactiveCommand.Create(AddDynamicMasonryItem);
     }
 
     private void EnsureBasicItems()
@@ -205,9 +202,11 @@ public class MasonryViewModel : ReactiveObject, IRoutableViewModel
 
         foreach (var layout in layouts)
         {
-            if (layout.Index >= 0 && layout.Index < DynamicItems.Count)
+            if (layout.Column >= 0 && layout.Index >= 0 && layout.Index < DynamicItems.Count &&
+                layout.Element.DataContext is MasonryDynamicItem item &&
+                ReferenceEquals(DynamicItems[layout.Index], item))
             {
-                DynamicItems[layout.Index].Column = layout.Column;
+                item.Column = layout.Column;
             }
         }
     }

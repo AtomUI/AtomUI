@@ -127,5 +127,35 @@
         <target state="translated">根元素，提供根 chrome、欄數與間距版面輸入，以及 ItemsControl 輸入入口。</target>
       </segment>
     </unit>
+    <unit id="StrategyTitle">
+      <segment>
+        <source>Stable columns and reflow</source>
+        <target state="translated">穩定欄與重新排列</target>
+      </segment>
+    </unit>
+    <unit id="StrategyDescription">
+      <segment>
+        <source>Drag the slider to change the first card’s height. Watch where card 3 lands in each layout.</source>
+        <target state="translated">拖曳滑桿調整第一張卡片的高度，觀察兩種佈局中第 3 張卡片所在的欄。</target>
+      </segment>
+    </unit>
+    <unit id="CardHeight">
+      <segment>
+        <source>First card height</source>
+        <target state="translated">首張卡片高度</target>
+      </segment>
+    </unit>
+    <unit id="AdaptiveTitle">
+      <segment>
+        <source>Adaptive width and item placement</source>
+        <target state="translated">自適應欄寬與項目定位</target>
+      </segment>
+    </unit>
+    <unit id="AdaptiveDescription">
+      <segment>
+        <source>Resize the window to fit up to four columns. Card 2 stays in the first column and the divider spans all columns.</source>
+        <target state="translated">調整視窗寬度，最多顯示四欄。第 2 張卡片固定在第一欄，分隔列橫跨所有欄。</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

@@ -111,13 +111,13 @@ Semantic Parts 摘要：Masonry 公开 `root` 与 `item` 两个职责区域。`r
 public event EventHandler<MasonryLayoutChangedEventArgs>? LayoutChanged;
 ```
 
-`LayoutChanged` 是有效布局分配通知，不是像素级滚动或动画事件。它只表达 item container 顺序、有效列和整行状态的变化。`StableColumns` 下仅有尺寸或纵向位置变化时不派发；`Reflow` 也只有最终有效列分配实际变化时才派发。
+`LayoutChanged` 是有效布局分配通知，不是像素级滚动或动画事件。它按引用比较容器，同时比较顺序、有效列和整行状态。即使列号相同，容器换序或被替换也会触发通知。多次排列合并后只派发最近一次有效结果，若最终状态与上次通知一致则保持静默。事件处理器可以保留只读快照。面板卸载时取消待派发通知。`StableColumns` 下仅有尺寸或纵向位置变化时不派发；`Reflow` 也只有最终有效列分配实际变化时才派发。
 
 ## 4. 行为与状态模型
 
 Masonry 本身没有 hover、pressed、disabled、loading 或 checked 等交互状态。它必须完整保留子元素自身的命中测试、焦点、键盘导航、拖拽、上下文菜单和动画行为。Masonry 自身为 item 提供进出动效：新 item 入场淡入、移除的 item 在原位置淡出；重新布局（内容高度、宽度、列数变化）时既有 item 直接就位，不做位置动画（时长来自 `motionDurationSlow` / `motionDurationFast` token，全局禁用动效时退化为瞬时；机制见 [Masonry 桌面版实现原理](implementation.md)），item 自身的交互动画不受影响，动效结束后 item 的样式基值自动接管。
 
-有效状态由响应式属性、兼容属性、可用宽度和子项 attached property 共同决定。状态归一发生在 C# 布局层，AXAML 不承担列数、间距或子项位置计算。
+有效状态由响应式属性、固定配置、可用宽度和子项附加属性共同决定。状态归一发生在 C# 布局层，AXAML 不承担列数、间距或子项位置计算。
 
 布局状态包括：
 
@@ -199,7 +199,7 @@ Masonry 不提供虚拟化语义。瀑布流虚拟化涉及滚动偏移、容器
 
 ### 8.1 响应式模型
 
-`ColumnInfo` 对齐 参考 Masonry `columns` 语义，`Gutter` 对齐 参考 Masonry `gutter` 语义。两者只在当前断点命中显式配置时覆盖兼容属性，未命中时继续使用控件自身 fallback。
+`ColumnInfo` 和 `Gutter` 按所在宿主的当前断点解析。有效列数和水平、垂直间距分别回退到控件的固定配置。
 
 ### 8.2 整行项模型
 
@@ -230,4 +230,4 @@ Token 说明：
 | C# 布局改动 | 覆盖固定列数、自适应列数、响应式列数、间距、整行项、显式列、不可见子项、无限宽度和 `.semantic-item` marker 生命周期。 |
 | ItemsControl 集成 | 验证直接子元素、`ItemsSource`、`ItemContainerTheme`、`ItemTemplate`、`MasonryItemStyle` 和替换 `ItemsPanel`。 |
 | 事件改动 | 验证 `LayoutChanged` 派发避开 layout pass，且只在有效布局分配变化时触发。 |
-| Gallery 改动 | 走查图片、异步内容、高度变化、响应式和整行项示例。 |
+| Gallery 改动 | 走查图片异步加载、响应式布局、动态增删、滑块控制的两种布局策略、自适应列宽、指定列和整行项。 |

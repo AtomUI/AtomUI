@@ -162,6 +162,7 @@ Gallery 测量工具使用自身包解析得到的 Avalonia.Base，桌面应用�
 | 入口 | 文件 | 验证内容 |
 | --- | --- | --- |
 | `performance` | DatePicker 的场景及状态检查 | 11 个日期选择器场景 |
+| `performance-groupbox` | `AtomUI.Performance/Suites/GroupBox/` 的场景和状态检查 | 7 个场景、标题状态及两版的视觉节点数 |
 | `performance-icon` | `AtomUI.Performance/Suites/Icon/IconVerifications.cs` | 14 个图标场景、图标显示及缓存两项状态检查 |
 | `performance-gallery` | `AtomUI.GalleryPerformance/Program.cs` 和同目录的项目文件 | 从 Overview 点击侧栏进入 RadioButton 页，核对每次导航和完整页面结构 |
 
@@ -183,6 +184,22 @@ python3 scripts/verification/test.py run --scope iterate --configuration Release
   --path tools/performances/AtomUI.Performance/Suites/Icon/IconVerifications.cs \
   --path tools/performances/AtomUI.GalleryPerformance/Program.cs \
   --path src/AtomUI.Toolkits.GalleryBase/Controls/Themes/ShowCaseItemTheme.axaml
+```
+
+GroupBox 以 `5fa13302430b1a4cb94721b402921b4e31425eb8` 为基线，仅还原
+`src/AtomUI.Desktop.Controls/GroupBox`。同一个测量宿主先验证候选的标题、图标复用与对齐，
+再交替运行三轮，每个场景每轮每侧 60 份。每轮核对视觉节点数，基础等五个场景从 11 变为 9，
+带图标场景从 12 变为 10，组合场景从 103 变为 85。回执校验可比性，分配和时间变化另行评估。
+
+`measurement.suiteIndex` 指定共享说明文件。只有唯一的 `Suites/GroupBox/` 条目描述发生变化时，
+该文件才归入 GroupBox 专项。混入其他行、改名或删除条目时仍要求通用性能验证。
+
+```sh
+python3 scripts/verification/test.py check --id performance-groupbox --configuration Release -- python3 scripts/verification/performance/verify_groupbox.py
+python3 scripts/verification/test.py run --scope iterate --configuration Release \
+  --path src/AtomUI.Desktop.Controls/GroupBox \
+  --path tools/performances/AtomUI.Performance/Suites/GroupBox \
+  --path tools/performances/README.md
 ```
 
 历史源码与当前依赖的布尔属性名不一致时，按各基线产品的 `isPrefixProperties` 清单，

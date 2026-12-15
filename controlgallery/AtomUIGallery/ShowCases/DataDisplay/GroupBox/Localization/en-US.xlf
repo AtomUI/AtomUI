@@ -48,12 +48,12 @@
     </unit>
     <unit id="HeaderIconDescription">
       <segment>
-        <source>GroupBox Header supports specifying Icon.</source>
+        <source>A title and icon share the gap in the frame. Leave both out for a continuous border.</source>
       </segment>
     </unit>
     <unit id="HeaderIconTitle">
       <segment>
-        <source>Header Icon</source>
+        <source>Header options</source>
       </segment>
     </unit>
     <unit id="HeaderPositionDescription">
@@ -74,6 +74,16 @@
     <unit id="HeaderStyleTitle">
       <segment>
         <source>Header title style</source>
+      </segment>
+    </unit>
+    <unit id="IconOnly">
+      <segment>
+        <source>Icon only</source>
+      </segment>
+    </unit>
+    <unit id="NoHeader">
+      <segment>
+        <source>No header</source>
       </segment>
     </unit>
     <unit id="P2HeaderTitleTitleInfo">

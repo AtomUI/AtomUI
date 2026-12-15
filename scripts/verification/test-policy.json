@@ -890,6 +890,54 @@
       }
     },
     {
+      "id": "performance-groupbox",
+      "changes": [
+        "tools/performances/AtomUI.Performance/Suites/GroupBox/GroupBoxScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/GroupBox/GroupBoxStateVerification.cs",
+        "scripts/verification/performance/verify_groupbox.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
+      ],
+      "description": "Verify GroupBox header state and compare all seven workloads with the original and simplified visual trees.",
+      "verifier": ["python3", "scripts/verification/performance/verify_groupbox.py"],
+      "measurement": {
+        "mode": "compare-workload",
+        "coverage": [
+          "tools/performances/AtomUI.Performance/Suites/GroupBox/GroupBoxScenarios.cs",
+          "tools/performances/AtomUI.Performance/Suites/GroupBox/GroupBoxStateVerification.cs",
+          "scripts/verification/performance/verify_groupbox.py",
+          "scripts/verification/performance/paired.py",
+          "scripts/verification/affected/performance.py"
+        ],
+        "suiteIndex": "tools/performances/README.md",
+        "baseline": "5fa13302430b1a4cb94721b402921b4e31425eb8",
+        "configuration": "Debug",
+        "configurations": ["Debug", "Release"],
+        "framework": "net10.0",
+        "suite": "groupbox",
+        "control": "GroupBox",
+        "stateChecks": {"--verify-groupbox-states": "GroupBox state verification passed."},
+        "products": [
+          {"project": "AtomUI.Desktop.Controls", "inputs": ["GroupBox"]}
+        ],
+        "count": 60,
+        "rounds": 3,
+        "scenarios": [
+          "GroupBox.Basic", "GroupBox.NoHeader", "GroupBox.WithIcon", "GroupBox.HeaderCenter",
+          "GroupBox.HeaderRight", "GroupBox.HeaderStyle", "GroupBox.GalleryShape"
+        ],
+        "visualNodesPerRoot": {
+          "GroupBox.Basic": {"baseline": 11, "candidate": 9},
+          "GroupBox.NoHeader": {"baseline": 11, "candidate": 9},
+          "GroupBox.WithIcon": {"baseline": 12, "candidate": 10},
+          "GroupBox.HeaderCenter": {"baseline": 11, "candidate": 9},
+          "GroupBox.HeaderRight": {"baseline": 11, "candidate": 9},
+          "GroupBox.HeaderStyle": {"baseline": 11, "candidate": 9},
+          "GroupBox.GalleryShape": {"baseline": 103, "candidate": 85}
+        }
+      }
+    },
+    {
       "id": "performance-menu",
       "changes": [
         "tools/performances/AtomUI.Performance/Suites/Menu/MenuScenarios.cs",
@@ -1485,6 +1533,8 @@
       "exclude_changes": [
         "tools/performances/AtomUI.Performance/Suites/Mentions/MentionsScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/Mentions/MentionsStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/GroupBox/GroupBoxScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/GroupBox/GroupBoxStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/Menu/MenuScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/Menu/MenuStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/Dialog/DialogScenarios.cs",

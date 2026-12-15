@@ -57,14 +57,14 @@
     </unit>
     <unit id="HeaderIconDescription">
       <segment>
-        <source>GroupBox Header supports specifying Icon.</source>
-        <target state="translated">GroupBox 標題支持指定圖標。</target>
+        <source>A title and icon share the gap in the frame. Leave both out for a continuous border.</source>
+        <target state="translated">標題和圖示共用邊框缺口。兩者都省略時，上邊框保持連續。</target>
       </segment>
     </unit>
     <unit id="HeaderIconTitle">
       <segment>
-        <source>Header Icon</source>
-        <target state="translated">標題圖標</target>
+        <source>Header options</source>
+        <target state="translated">標題組合</target>
       </segment>
     </unit>
     <unit id="HeaderPositionDescription">
@@ -89,6 +89,18 @@
       <segment>
         <source>Header title style</source>
         <target state="translated">標題樣式</target>
+      </segment>
+    </unit>
+    <unit id="IconOnly">
+      <segment>
+        <source>Icon only</source>
+        <target state="translated">僅圖示</target>
+      </segment>
+    </unit>
+    <unit id="NoHeader">
+      <segment>
+        <source>No header</source>
+        <target state="translated">無標題列</target>
       </segment>
     </unit>
     <unit id="P2HeaderTitleTitleInfo">

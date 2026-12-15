@@ -231,6 +231,65 @@ class RealPolicyContracts(unittest.TestCase):
             self.assertNotIn("verifier", checks["performance"])
             self.assertTrue(checks["performance-dialog"]["verifier"])
 
+    def test_groupbox_comparison_pins_the_seven_workloads_and_both_visual_trees(self):
+        root = "tools/performances/AtomUI.Performance/"
+        suite = root + "Suites/GroupBox/"
+        scenarios = suite + "GroupBoxScenarios.cs"
+        states = suite + "GroupBoxStateVerification.cs"
+        verifier = "scripts/verification/performance/verify_groupbox.py"
+        for path in (scenarios, states, verifier):
+            with self.subTest(path=path):
+                plan = self.planner.plan([path], scope="iterate")
+                self.assertFalse(plan["gaps"])
+                check, = plan["obligations"]
+                self.assertEqual("performance-groupbox", check["id"])
+                self.assertEqual(["python3", verifier], check["verifier"])
+                self.assertIn(root + "AtomUI.Performance.csproj", plan["builds"])
+        profile = check["measurement"]
+        self.assertEqual("compare-workload", profile["mode"])
+        self.assertIn("Release", profile["configurations"])
+        self.assertEqual("5fa13302430b1a4cb94721b402921b4e31425eb8", profile["baseline"])
+        self.assertEqual([{"project": "AtomUI.Desktop.Controls", "inputs": ["GroupBox"]}], profile["products"])
+        self.assertEqual(("groupbox", 3, 60), (profile["suite"], profile["rounds"], profile["count"]))
+        self.assertEqual({"--verify-groupbox-states": "GroupBox state verification passed."}, profile["stateChecks"])
+        names = re.findall(r'new PerfScenario\("([^"]+)"', (self.root / scenarios).read_text())
+        self.assertEqual(names, profile["scenarios"])
+        self.assertEqual(7, len(names))
+        self.assertEqual(set(names), set(profile["visualNodesPerRoot"]))
+        for name in names:
+            before, after = {"GroupBox.WithIcon": (12, 10), "GroupBox.GalleryShape": (103, 85)}.get(name, (11, 9))
+            self.assertEqual({"baseline": before, "candidate": after}, profile["visualNodesPerRoot"][name])
+        mixed = self.planner.plan([states, suite + "Other.cs"], scope="iterate")
+        checks = {o["id"]: o for o in mixed["obligations"]}
+        self.assertEqual({"performance-groupbox", "performance"}, set(checks))
+        self.assertNotIn("verifier", checks["performance"])
+
+    def test_groupbox_only_owns_its_entry_in_the_shared_performance_index(self):
+        path = "tools/performances/README.md"
+        states = "tools/performances/AtomUI.Performance/Suites/GroupBox/GroupBoxStateVerification.cs"
+        before = "- `Suites/GroupBox/`: old\n- `Suites/Icon/`: unchanged\n"
+        after = before.replace("old", "new")
+
+        def checks(current, original=before, base="HEAD", scope="iterate", inputs=(path, states)):
+            def version(file, ref):
+                return before if ref == "HEAD^1" else original
+
+            with patch.object(self.planner.repo, "old_text", side_effect=version), \
+                    patch.dict(self.planner.repo._texts, {path: current}):
+                plan = self.planner.plan(inputs, scope=scope, base=base)
+                return {o["id"]: o for o in plan["obligations"]}
+
+        for selected in (checks(after), checks(after, inputs=[path]), checks(after, original=after),
+                         checks(after, base="other", scope="change")):
+            self.assertEqual({"performance-groupbox"}, set(selected))
+            self.assertIn("verifier", selected["performance-groupbox"])
+        for selected in (checks(after + "extra\n"), checks(after.replace("unchanged", "changed")),
+                         checks(before.replace("unchanged", "changed")), checks(after, original=""),
+                         checks(after.replace("GroupBox", "Other")), checks(after + after), checks(""),
+                         checks(after, original=after, base="other", scope="change")):
+            self.assertEqual({"performance-groupbox", "performance"}, set(selected))
+            self.assertNotIn("verifier", selected["performance"])
+
     def test_message_comparison_keeps_unregistered_workloads_separate(self):
         suite = "tools/performances/AtomUI.Performance/Suites/Message/"
         inputs = [suite + "MessageScenarios.cs", suite + "MessageStateVerification.cs"]
@@ -360,7 +419,7 @@ class RealPolicyContracts(unittest.TestCase):
         for paths, expected in (([transfer], {"performance-transfer"}),
                                 (["scripts/verification/performance/verify_transfer.py"], {"performance-transfer"}),
                                 ([form, transfer], {"performance-form", "performance-transfer"}),
-                                (["scripts/verification/performance/paired.py"], {"performance", "performance-form", "performance-transfer", "performance-listview", "performance-lineedit", "performance-dialog", "performance-menu", "performance-mentions", "performance-numericupdown", "performance-message", "performance-notification", "performance-control-properties", "performance-icon", "performance-gallery"}),
+                                (["scripts/verification/performance/paired.py"], {"performance", "performance-form", "performance-transfer", "performance-listview", "performance-lineedit", "performance-dialog", "performance-menu", "performance-mentions", "performance-groupbox", "performance-numericupdown", "performance-message", "performance-notification", "performance-control-properties", "performance-icon", "performance-gallery"}),
                                 ([transfer, host], {"performance", "performance-transfer"})):
             with self.subTest(paths=paths):
                 plan = self.planner.plan(paths, scope="iterate")
@@ -369,7 +428,7 @@ class RealPolicyContracts(unittest.TestCase):
 
     def test_listview_measurement_is_scoped_to_its_suite_and_shared_verifier(self):
         suite = "tools/performances/AtomUI.Performance/Suites/ListView/ListViewScenarios.cs"
-        common = {"performance", "performance-form", "performance-transfer", "performance-listview", "performance-lineedit", "performance-dialog", "performance-menu", "performance-mentions", "performance-numericupdown", "performance-message", "performance-notification", "performance-control-properties", "performance-icon", "performance-gallery"}
+        common = {"performance", "performance-form", "performance-transfer", "performance-listview", "performance-lineedit", "performance-dialog", "performance-menu", "performance-mentions", "performance-groupbox", "performance-numericupdown", "performance-message", "performance-notification", "performance-control-properties", "performance-icon", "performance-gallery"}
         for paths, expected in (([suite], {"performance-listview"}),
                                 (["scripts/verification/performance/verify_listview.py"], {"performance-listview"}),
                                 (["scripts/verification/affected/performance.py"], common),

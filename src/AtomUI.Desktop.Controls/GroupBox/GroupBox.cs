@@ -1,9 +1,12 @@
-﻿using AtomUI.Controls.Utils;
+﻿using System.Collections.Specialized;
+using AtomUI.Controls.Utils;
+using AtomUI.Reflection;
 using AtomUI.Utils;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
+using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
-using Avalonia.Layout;
 using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls;
@@ -28,12 +31,11 @@ public enum GroupBoxTitlePosition
 }
 
 /// <summary>
-/// A frame with a header that interrupts the top border, for grouping related content. The control paints the
-/// frame itself in <see cref="Render" />: the background and the border start at the vertical middle of the
-/// header, and the border is left out behind it. A replacement template must keep the <c>PART_HeaderContent</c>
-/// and <c>PART_Frame</c> parts; without <c>PART_HeaderContent</c> the control paints neither background nor
-/// border.
+/// Groups related content inside a frame. The built-in template places the optional title and icon
+/// in a gap in the top border. A template without <c>PART_HeaderContent</c> supplies its own frame.
 /// </summary>
+[TemplatePart("PART_HeaderContent", typeof(Border))]
+[PseudoClasses(":has-title", ":has-icon")]
 public partial class GroupBox : ContentControl
 {
     #region 公共属性定义
@@ -81,7 +83,8 @@ public partial class GroupBox : ContentControl
         AvaloniaProperty.Register<GroupBox, FontWeight>(nameof(HeaderFontWeight), FontWeight.Normal);
 
     /// <summary>
-    /// Text of the title in the header. An empty or <see langword="null" /> value does not hide the header row.
+    /// Title of the group and its default accessible name. A blank title leaves only the icon in the
+    /// header. Without either, the content uses the full frame.
     /// </summary>
     public string? HeaderTitle
     {
@@ -148,210 +151,215 @@ public partial class GroupBox : ContentControl
     }
 
     #endregion
-    
-    private Control? _headerContentContainer;
-    private Border? _frame;
-    private Rect _borderBounds;
-    private Geometry? _backgroundGeometryCache;
-    private Geometry? _borderGeometryCache;
-    private Rect _cachedBorderBounds;
-    private Rect _cachedHeaderGapBounds;
-    private Thickness _cachedBorderThickness;
-    private CornerRadius _cachedCornerRadius;
-    private bool _geometryCacheInitialized;
-    
+
+    private Border? _header;
+    private Rect _frameBounds;
+    private Thickness _renderThickness;
+    private CornerRadius _cornerRadius;
+    private BackgroundSizing _backgroundSizing;
+    private Geometry? _background;
+    private CombinedGeometry? _border;
+
     static GroupBox()
     {
-        AffectsMeasure<GroupBox>(HeaderIconProperty);
         AffectsRender<GroupBox>(
             BackgroundProperty,
+            BackgroundSizingProperty,
             BorderBrushProperty,
             BorderThicknessProperty,
             CornerRadiusProperty,
             UseLayoutRoundingProperty);
     }
 
-    public GroupBox()
-    {
-    }
+    /// <inheritdoc />
+    protected override AutomationPeer OnCreateAutomationPeer() => new GroupBoxAutomationPeer(this);
 
     /// <summary>
-    /// Looks up the <c>PART_HeaderContent</c> and <c>PART_Frame</c> parts that layout and rendering depend on.
-    /// Overrides must call the base method; without the parts the content is not laid out and no frame is painted.
+    /// Tracks the arranged header that defines the gap. Overrides must call the base implementation.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        _headerContentContainer = e.NameScope.Find<Decorator>("PART_HeaderContent");
-        _frame                  = e.NameScope.Find<Border>("PART_Frame");
-    }
-
-    /// <summary>
-    /// Measures the <c>PART_Frame</c> part in the space that <c>BorderThickness</c> leaves. <c>Padding</c> is not
-    /// applied here, because the template uses it as the margin of the content presenter.
-    /// </summary>
-    protected override Size MeasureOverride(Size availableSize)
-    {
-        return LayoutHelper.MeasureChild(_frame, availableSize, default, BorderThickness);
-    }
-
-    /// <summary>
-    /// Arranges the <c>PART_Frame</c> part inside <c>BorderThickness</c> and records the bounds that
-    /// <see cref="Render" /> paints: from the vertical middle of <c>PART_HeaderContent</c> down to the bottom edge.
-    /// Overrides must call the base method; otherwise the recorded bounds stay empty and no frame is painted.
-    /// </summary>
-    protected override Size ArrangeOverride(Size finalSize)
-    {
-        var size = LayoutHelper.ArrangeChild(_frame, finalSize, default, BorderThickness);
-        if (_headerContentContainer is not null)
+        _header = e.NameScope.Find<Border>("PART_HeaderContent");
+        if (_header is not null)
         {
-            var headerOffset = _headerContentContainer.TranslatePoint(new Point(0, 0), this) ?? default;
-            var offsetY      = headerOffset.Y + _headerContentContainer.DesiredSize.Height / 2;
-            _borderBounds = new Rect(new Point(0, offsetY), new Size(finalSize.Width, finalSize.Height - offsetY));
+            _header.PropertyChanged += HandleHeaderChanged;
+            VisualChildren.CollectionChanged += HandleTemplateRemoved;
         }
+    }
 
-        return size;
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == HeaderTitleProperty)
+        {
+            PseudoClasses.Set(":has-title", !string.IsNullOrWhiteSpace(HeaderTitle));
+        }
+        else if (change.Property == HeaderIconProperty)
+        {
+            PseudoClasses.Set(":has-icon", HeaderIcon is not null);
+        }
     }
 
     /// <summary>
-    /// Paints the frame: the <c>BorderBrush</c> border along the edge of the recorded bounds, the <c>Background</c>
-    /// inside it, both shaped by <c>CornerRadius</c>, and the border left out behind <c>PART_HeaderContent</c>.
+    /// Draws the background and the border from the middle of the visible header, or from the top
+    /// edge when the header is hidden. Only the border excludes the header rectangle.
     /// </summary>
     public override void Render(DrawingContext context)
     {
-        var headerGapBounds = CalculateHeaderGapBounds();
-        EnsureRenderGeometryCache(headerGapBounds);
-
-        if (_backgroundGeometryCache is not null)
-        {
-            context.DrawGeometry(Background, null, _backgroundGeometryCache);
-        }
-
-        if (_borderGeometryCache is not null)
-        {
-            context.DrawGeometry(BorderBrush, null, _borderGeometryCache);
-        }
-    }
-
-    private Rect CalculateHeaderGapBounds()
-    {
-        if (_headerContentContainer is null)
-        {
-            return default;
-        }
-
-        var headerOffset = _headerContentContainer.TranslatePoint(default, this);
-        return headerOffset is null
-            ? default
-            : new Rect(headerOffset.Value, _headerContentContainer.Bounds.Size);
-    }
-
-    private void EnsureRenderGeometryCache(Rect headerGapBounds)
-    {
-        var renderBorderThickness = BorderUtils.BuildRenderScaleAwareThickness(this, BorderThickness);
-        if (_geometryCacheInitialized &&
-            _cachedBorderBounds == _borderBounds &&
-            _cachedHeaderGapBounds == headerGapBounds &&
-            _cachedBorderThickness == renderBorderThickness &&
-            _cachedCornerRadius == CornerRadius)
+        if (_header is null)
         {
             return;
         }
 
-        _cachedBorderBounds       = _borderBounds;
-        _cachedHeaderGapBounds    = headerGapBounds;
-        _cachedBorderThickness    = renderBorderThickness;
-        _cachedCornerRadius       = CornerRadius;
-        _geometryCacheInitialized = true;
-
-        _backgroundGeometryCache = CreateRoundedRectGeometry(
-            _borderBounds,
-            renderBorderThickness,
-            CornerRadius,
-            BackgroundSizing.InnerBorderEdge);
-        _borderGeometryCache = CreateBorderGeometry(_borderBounds, headerGapBounds, renderBorderThickness);
-    }
-
-    private Geometry? CreateBorderGeometry(Rect borderBounds, Rect headerGapBounds, Thickness borderThickness)
-    {
-        if (borderBounds.Width <= 0 ||
-            borderBounds.Height <= 0 ||
-            !HasVisibleBorder(borderThickness))
+        var gap = _header.IsVisible && _header.TransformToVisual(this) is { } transform
+            ? new Rect(_header.Bounds.Size).TransformToAABB(transform)
+            : default;
+        var top = Math.Max(0, gap.Center.Y);
+        var frame = new Rect(0, top, Bounds.Width, Bounds.Height - top);
+        if (frame.Width <= 0 || frame.Height <= 0)
         {
-            return null;
+            return;
         }
 
-        var borderInnerGeometry = CreateRoundedRectGeometry(
-            borderBounds,
-            borderThickness,
-            CornerRadius,
-            BackgroundSizing.InnerBorderEdge);
-        var borderOuterGeometry = CreateRoundedRectGeometry(
-            borderBounds,
-            borderThickness,
-            CornerRadius,
-            BackgroundSizing.OuterBorderEdge);
-
-        if (borderOuterGeometry is null)
+        var thickness = BorderUtils.BuildRenderScaleAwareThickness(this, BorderThickness);
+        if (_frameBounds != frame || _renderThickness != thickness ||
+            _cornerRadius != CornerRadius || _backgroundSizing != BackgroundSizing)
         {
-            return null;
+            RebuildFrame(frame, thickness, gap);
         }
 
-        Geometry borderGeometry = borderInnerGeometry is null
-            ? borderOuterGeometry
-            : new CombinedGeometry(GeometryCombineMode.Exclude, borderOuterGeometry, borderInnerGeometry);
-
-        if (headerGapBounds.Width > 0 && headerGapBounds.Height > 0)
+        if (_background is not null && Background is { } background)
         {
-            borderGeometry = new CombinedGeometry(
-                GeometryCombineMode.Exclude,
-                borderGeometry,
-                new RectangleGeometry(headerGapBounds));
+            context.DrawGeometry(background, null, _background);
         }
 
-        return borderGeometry;
-    }
-
-    private static Geometry? CreateRoundedRectGeometry(
-        Rect bounds,
-        Thickness borderThickness,
-        CornerRadius cornerRadius,
-        BackgroundSizing backgroundSizing)
-    {
-        if (bounds.Width <= 0 || bounds.Height <= 0)
+        if (_border is not null && BorderBrush is { } brush)
         {
-            return null;
-        }
-
-        if (backgroundSizing == BackgroundSizing.InnerBorderEdge)
-        {
-            var innerBounds = bounds.Deflate(borderThickness);
-            if (innerBounds.Width <= 0 || innerBounds.Height <= 0)
+            if (_border.Geometry2 is RectangleGeometry cutout && cutout.Rect != gap)
             {
-                return null;
+                cutout.Rect = gap;
             }
+            context.DrawGeometry(brush, null, _border);
         }
+    }
 
-        var keypoints = RoundRectGeometryBuilder.CalculateRoundedCornersRectangleWinUI(
-            bounds,
-            borderThickness,
-            cornerRadius,
-            backgroundSizing);
-
-        var geometry = new StreamGeometry();
-        using (var ctx = geometry.Open())
+    private void HandleHeaderChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
+    {
+        if (change.Property == BoundsProperty || change.Property == IsVisibleProperty)
         {
-            RoundRectGeometryBuilder.DrawRoundedCornersRectangle(ctx, ref keypoints);
+            // Alignment can move just the header, with no layout pass on the group.
+            InvalidateVisual();
+        }
+    }
+
+    private void HandleTemplateRemoved(object? sender, NotifyCollectionChangedEventArgs change)
+    {
+        // Wait for the actual removal. Reparenting can temporarily unset Template and reuse the same parts.
+        if (change.Action != NotifyCollectionChangedAction.Remove || _header is null)
+        {
+            return;
         }
 
+        VisualChildren.CollectionChanged -= HandleTemplateRemoved;
+        _header.PropertyChanged -= HandleHeaderChanged;
+        // Logical detach leaves the template selectors subscribed to this group.
+        _header.ReleaseTemplatedParentTheme();
+
+        // ContentControl keeps its last presenter until the next one registers. Disconnect the retired
+        // presenter from our frame so it cannot retain the header subtree when Template is cleared.
+        if (change.OldItems?[0] is DockPanel { Name: "PART_Frame" } frame && Presenter is { } presenter)
+        {
+            frame.Children.Remove(presenter);
+        }
+
+        _header      = null;
+        _frameBounds = default;
+        _background  = null;
+        _border      = null;
+        InvalidateVisual();
+    }
+
+    private void RebuildFrame(Rect frame, Thickness thickness, Rect gap)
+    {
+        _frameBounds      = frame;
+        _renderThickness  = thickness;
+        _cornerRadius     = CornerRadius;
+        _backgroundSizing = BackgroundSizing;
+
+        var radius = RoundRectGeometryBuilder.ScaleCornerRadiusToStrokeCenter(_cornerRadius, frame.Size, thickness);
+        var innerBounds = frame.Deflate(thickness);
+        var inner = innerBounds.Width > 0 && innerBounds.Height > 0
+            ? CreateContour(frame, thickness, radius, BackgroundSizing.InnerBorderEdge)
+            : null;
+        if (thickness == default)
+        {
+            _border     = null;
+            _background = inner;
+            return;
+        }
+
+        var outer = CreateContour(frame, thickness, radius, BackgroundSizing.OuterBorderEdge);
+        _background = _backgroundSizing switch
+        {
+            BackgroundSizing.InnerBorderEdge => inner,
+            BackgroundSizing.OuterBorderEdge => outer,
+            _ => CreateContour(frame, thickness, radius, BackgroundSizing.CenterBorder)
+        };
+        // CombinedGeometry observes its operands. Replace just the two contours on resize and
+        // keep the cutout independent so moving the title never rebuilds either contour.
+        if (_border?.Geometry1 is CombinedGeometry ring)
+        {
+            ring.Geometry1 = outer;
+            ring.Geometry2 = inner;
+        }
+        else
+        {
+            var outline = new CombinedGeometry(GeometryCombineMode.Exclude, outer, inner);
+            _border = new CombinedGeometry(GeometryCombineMode.Exclude, outline, null);
+        }
+
+        if (frame.Y > 0 && thickness.Top > 0)
+        {
+            _border.Geometry2 ??= new RectangleGeometry(gap);
+        }
+        else
+        {
+            _border.Geometry2 = null;
+        }
+    }
+
+    private static StreamGeometry CreateContour(Rect bounds, Thickness thickness, CornerRadius radius,
+                                               BackgroundSizing sizing)
+    {
+        var points = RoundRectGeometryBuilder.CalculateRoundedCornersRectangleWinUI(bounds, thickness, radius, sizing);
+        var geometry = new StreamGeometry();
+        using var context = geometry.Open();
+        RoundRectGeometryBuilder.DrawRoundedCornersRectangle(context, ref points);
         return geometry;
     }
 
-    private static bool HasVisibleBorder(Thickness thickness)
+    private sealed class GroupBoxAutomationPeer(GroupBox owner) : ControlAutomationPeer(owner)
     {
-        return thickness.Left > 0 ||
-               thickness.Top > 0 ||
-               thickness.Right > 0 ||
-               thickness.Bottom > 0;
+        protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
+
+        protected override string? GetNameCore()
+        {
+            var name = base.GetNameCore();
+            return string.IsNullOrWhiteSpace(name) && !string.IsNullOrWhiteSpace(owner.HeaderTitle)
+                ? owner.HeaderTitle
+                : name;
+        }
+    }
+}
+
+internal sealed class GroupBoxHeaderPanel : DockPanel
+{
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        // Measure the single line at its natural width so resizing the group does not reformat
+        // a title that still fits. DockPanel arranges the title in the space left by the icon.
+        return base.MeasureOverride(availableSize.WithWidth(double.PositiveInfinity)).Constrain(availableSize);
     }
 }

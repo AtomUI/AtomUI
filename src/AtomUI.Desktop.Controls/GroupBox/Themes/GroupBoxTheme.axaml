@@ -6,50 +6,41 @@
     <ControlTheme x:Key="{x:Type atom:GroupBox}" TargetType="atom:GroupBox">
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Name="PART_Frame"
-                        CornerRadius="{TemplateBinding CornerRadius}"
-                        Margin="{TemplateBinding Margin}">
-                    <DockPanel LastChildFill="True">
-                        <Panel Name="PART_HeaderContainer"
-                               DockPanel.Dock="Top">
-                            <!-- A Border (rather than a Decorator) hosts the Semantic Part header: Decorator has no
-                            Background and cannot satisfy the customization request of giving the title area a
-                            background. Border derives from Decorator, so the lookup path of PART_HeaderContent and
-                            the Bounds semantics of the notch are unchanged.
-                            -->
-                            <Border Name="PART_HeaderContent"
-                                    Classes.semantic-header="True"
-                                    VerticalAlignment="Center">
-                                <StackPanel Orientation="Horizontal">
-                                    <atom:IconPresenter
-                                        Name="PART_HeaderIconPresenter"
-                                        Classes.semantic-icon="True"
-                                        IsVisible="{TemplateBinding HeaderIcon, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                        Icon="{TemplateBinding HeaderIcon}" />
-                                    <atom:TextBlock Name="PART_HeaderPresenter"
-                                                    Classes.semantic-title="True"
-                                                    HorizontalAlignment="Left"
-                                                    VerticalAlignment="Center"
-                                                    Text="{TemplateBinding HeaderTitle}"
-                                                    FontSize="{TemplateBinding HeaderFontSize}"
-                                                    Foreground="{TemplateBinding HeaderTitleColor}"
-                                                    FontStyle="{TemplateBinding HeaderFontStyle}"
-                                                    FontWeight="{TemplateBinding HeaderFontWeight}" />
-                                </StackPanel>
-                            </Border>
-                        </Panel>
-
-                        <ContentPresenter Name="PART_ContentPresenter"
-                                          Classes.semantic-content="True"
-                                          Content="{TemplateBinding Content}"
-                                          ContentTemplate="{TemplateBinding ContentTemplate}"
-                                          Margin="{TemplateBinding Padding}"/>
-                    </DockPanel>
-                </Border>
+                <DockPanel Name="PART_Frame" Margin="{TemplateBinding BorderThickness}">
+                    <Border Name="PART_HeaderContent"
+                            DockPanel.Dock="Top"
+                            Classes.semantic-header="True"
+                            VerticalAlignment="Center">
+                        <atom:GroupBoxHeaderPanel>
+                            <atom:IconPresenter Name="PART_HeaderIconPresenter"
+                                                DockPanel.Dock="Left"
+                                                Classes.semantic-icon="True"
+                                                Icon="{TemplateBinding HeaderIcon}" />
+                            <atom:TextBlock Name="PART_HeaderPresenter"
+                                            Classes.semantic-title="True"
+                                            VerticalAlignment="Center"
+                                            TextTrimming="CharacterEllipsis"
+                                            Text="{TemplateBinding HeaderTitle}"
+                                            FontSize="{TemplateBinding HeaderFontSize}"
+                                            Foreground="{TemplateBinding HeaderTitleColor}"
+                                            FontStyle="{TemplateBinding HeaderFontStyle}"
+                                            FontWeight="{TemplateBinding HeaderFontWeight}" />
+                        </atom:GroupBoxHeaderPanel>
+                    </Border>
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Classes.semantic-content="True"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                      Padding="{TemplateBinding Padding}" />
+                </DockPanel>
             </ControlTemplate>
         </Setter>
 
         <Setter Property="Background" Value="{atom:GroupBoxTokenResource ColorBgContainer}" />
+        <Setter Property="BackgroundSizing" Value="InnerBorderEdge" />
+        <Setter Property="Padding" Value="{atom:GroupBoxTokenResource ContentPadding}" />
         <Setter Property="BorderBrush" Value="{atom:GroupBoxTokenResource ColorBorder}" />
         <Setter Property="BorderThickness" Value="{atom:GroupBoxTokenResource BorderThickness}" />
         <Setter Property="CornerRadius" Value="{atom:GroupBoxTokenResource BorderRadius}" />
@@ -57,34 +48,34 @@
         <Setter Property="HeaderFontSize" Value="{atom:GroupBoxTokenResource FontSize}" />
         <Setter Property="HeaderFontWeight" Value="{atom:GroupBoxTokenResource HeaderFontWeight}" />
 
-        <Style Selector="^ /template/ Panel#PART_HeaderContainer">
-            <Setter Property="Margin" Value="{atom:GroupBoxTokenResource HeaderContainerMargin}" />
-        </Style>
-
         <Style Selector="^ /template/ Border#PART_HeaderContent">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Margin" Value="{atom:GroupBoxTokenResource HeaderContainerMargin}" />
             <Setter Property="Padding" Value="{atom:GroupBoxTokenResource HeaderContentPadding}" />
         </Style>
 
-        <Style Selector="^ /template/ atom|IconPresenter#PART_HeaderIconPresenter">
-            <Setter Property="Margin" Value="{atom:GroupBoxTokenResource HeaderIconMargin}" />
+        <Style Selector="^:has-icon /template/ atom|IconPresenter#PART_HeaderIconPresenter">
             <Setter Property="IconBrush" Value="{atom:GroupBoxTokenResource ColorText}" />
             <Setter Property="Width" Value="{atom:GroupBoxTokenResource IconSizeLG}" />
             <Setter Property="Height" Value="{atom:GroupBoxTokenResource IconSizeLG}" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
 
-        <Setter Property="Padding" Value="{atom:GroupBoxTokenResource ContentPadding}" />
-
-        <Style Selector="^[HeaderTitlePosition=Left][FlowDirection=LeftToRight], ^[HeaderTitlePosition=Right][FlowDirection=RightToLeft]">
-            <Style Selector="^ /template/ Border#PART_HeaderContent">
-                <Setter Property="HorizontalAlignment" Value="Left" />
-            </Style>
+        <Style Selector="^:not(:has-title):not(:has-icon) /template/ Border#PART_HeaderContent">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:not(:has-title) /template/ atom|TextBlock#PART_HeaderPresenter">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:not(:has-icon) /template/ atom|IconPresenter#PART_HeaderIconPresenter">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:has-title:has-icon /template/ atom|IconPresenter#PART_HeaderIconPresenter">
+            <Setter Property="Margin" Value="{atom:GroupBoxTokenResource HeaderIconMargin}" />
         </Style>
 
-        <Style Selector="^[HeaderTitlePosition=Center]">
-            <Style Selector="^ /template/ Border#PART_HeaderContent">
-                <Setter Property="HorizontalAlignment" Value="Center" />
-            </Style>
+        <Style Selector="^[HeaderTitlePosition=Center] /template/ Border#PART_HeaderContent">
+            <Setter Property="HorizontalAlignment" Value="Center" />
         </Style>
 
         <Style Selector="^[HeaderTitlePosition=Right][FlowDirection=LeftToRight], ^[HeaderTitlePosition=Left][FlowDirection=RightToLeft]">

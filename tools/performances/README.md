@@ -22,7 +22,7 @@
 - `Suites/Button/`: Button、DropdownButton、SplitButton 相关场景和状态/模板验证。
 - `Suites/ButtonSpinner/`: ButtonSpinner、Gallery shape batch、NumericUpDown 联动基线。
 - `Suites/Drawer/`: Drawer 关闭态、extra/footer、嵌套场景基线。
-- `Suites/GroupBox/`: GroupBox header icon lazy、Gallery shape 和状态/生命周期验证。
+- `Suites/GroupBox/`: GroupBox 标题图标复用、Gallery 组合和状态切换验证。
 - `Suites/Icon/`: Icon micro benchmark、隐藏 icon slot、AntDesign metadata、provider cache 验证。
 - `Suites/ImagePreviewer/`: ImagePreviewer 关闭态 source list lazy、Gallery shape 和状态/生命周期验证。
 - `Suites/SideNav/`: SideNav/TopNav 默认展开与选中路径、折叠态 NavFlyout 首次打开才创建、附加时不订阅全局输入且 flyout 打开再关闭后不残留订阅、container binding 与 flyout 生命周期验证。

@@ -3,6 +3,19 @@
 本文档记录 GroupBox 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-15
+
+- 标题为空白且没有图标时收起标题行。仅有图标时去掉图文间距。长标题按可用宽度省略。
+- 修正外边距重复、运行时边框厚度变化不参与布局、两轴内容对齐及等尺寸移动标题后的缺口更新。
+- **自定义模板迁移**。`PART_Frame` 由 `Border` 改为 `DockPanel`，移除 `PART_HeaderContainer`。
+  外边距改由 `Border#PART_HeaderContent` 直接承接。依赖内置边框绘制的模板应使用这个具名 `Border`。
+  只定制标题外观时使用 `GroupBoxHeaderStyle`。主题新增 `:has-title` 和 `:has-icon`。
+- **间距迁移**。正文呈现器改用 `Padding` 接收分组内边距。已有 `GroupBoxContentStyle.Padding` 将覆盖默认值。
+  需要原有叠加效果时，请将期望的总内边距直接赋给该 Setter。
+- 支持 `BackgroundSizing`，内置主题默认仍画到内缘。背景和边框共享轮廓，标题水平移动只更新缺口。
+- 清空模板时释放旧标题与选择器。无障碍角色为分组，默认名称来自完整标题。
+- Gallery 标题组合示例增加仅图标和无标题栏两种状态。
+
 ## 2026-11-30
 
 - `HeaderTitlePosition.Left` 和 `Right` 在两个布局方向都指窗口中的物理边。边框开口随标题位置更新。

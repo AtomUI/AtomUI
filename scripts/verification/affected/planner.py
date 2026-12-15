@@ -38,6 +38,26 @@ def scoped_host_changes(repo, rules, changes, base, scope):
     return result
 
 
+def scoped_suite_index_changes(repo, rules, changes, base, scope):
+    """Only the description of one registered suite may use its comparison for a shared index."""
+    result = {}
+    for rule in rules:
+        profile = rule.get("measurement", {})
+        path = profile.get("suiteIndex")
+        if not path or path not in changes or not rule.get("verifier"):
+            continue
+        before = repo.old_text(path, base).replace("\r\n", "\n")
+        after = repo.text(path)
+        if scope == "iterate" and base == "HEAD" and before == after:
+            before = repo.old_text(path, "HEAD^1").replace("\r\n", "\n")
+        entry = re.compile(rf"^- `Suites/{re.escape(profile['control'])}/`: [^\r\n]+$", re.MULTILINE)
+        old, old_count = entry.subn("", before)
+        new, new_count = entry.subn("", after)
+        if old_count == new_count == 1 and old == new and before != after:
+            result[path] = rule["id"]
+    return result
+
+
 class Planner:
     def __init__(self, repository, policy):
         self.repo = repository
@@ -172,6 +192,7 @@ class Planner:
         rules = self.policy.get("obligations", [])
         scoped = scoped_gallery_changes(self.repo, rules, changes, base, scope)
         scoped.update(scoped_host_changes(self.repo, rules, changes, base, scope))
+        scoped.update(scoped_suite_index_changes(self.repo, rules, changes, base, scope))
         for rule in rules:
             triggered = [path for path in changes if any(matches(path, g) for g in rule["changes"])
                          and not any(matches(path, g) for g in rule.get("exclude_changes", []))]
@@ -187,6 +208,9 @@ class Planner:
                 builds.update(owner for path in rule["changes"] if (owner := self.repo.owner(path)))
             if measurement.get("mode") == "compare-workload":
                 coverage = measurement.get("coverage", []) + measurement.get("sharedHost", {}).get("files", [])
+                index = measurement.get("suiteIndex")
+                if index and scoped.get(index) == rule["id"]:
+                    coverage.append(index)
                 # An unrelated suite or a shared host change cannot be certified by a narrower comparison.
                 missing = sorted(set(triggered) - set(coverage))
                 if missing:

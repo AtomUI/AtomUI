@@ -11,9 +11,8 @@ namespace AtomUI.Desktop.Controls;
 [ControlDesignToken]
 public sealed partial class GroupBoxToken : AbstractControlDesignToken
 {
-
     /// <summary>
-    /// Inset of the group's content inside its frame.
+    /// Default padding of the content presenter inside the frame.
     /// </summary>
     public partial Thickness ContentPadding { get; set; }
 
@@ -23,7 +22,7 @@ public sealed partial class GroupBoxToken : AbstractControlDesignToken
     public partial Thickness HeaderContainerMargin { get; set; }
 
     /// <summary>
-    /// Space around the optional header icon beside the label.
+    /// Space around the icon when the title and icon are both visible.
     /// </summary>
     public partial Thickness HeaderIconMargin { get; set; }
 
@@ -36,5 +35,4 @@ public sealed partial class GroupBoxToken : AbstractControlDesignToken
     /// Font weight of the title in the group header.
     /// </summary>
     public partial FontWeight HeaderFontWeight { get; set; }
-    
 }

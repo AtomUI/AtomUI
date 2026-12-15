@@ -37,16 +37,17 @@ internal static partial class Program
         var groupBox = CreateVerificationGroupBox();
         using var realized = RealizeControl(groupBox);
 
-        Expect(FindVisualByName<IconPresenter>(groupBox, "PART_HeaderIconPresenter") == null,
-            "GroupBox without HeaderIcon should not create PART_HeaderIconPresenter.",
+        var presenter = FindVisualByName<IconPresenter>(groupBox, "PART_HeaderIconPresenter");
+        Expect(presenter is { Icon: null, IsVisible: false } && presenter.DesiredSize == default,
+            "The icon part should be hidden and take no space before an icon is assigned.",
             failures);
 
         var firstIcon = new GithubOutlined();
         groupBox.HeaderIcon = firstIcon;
         RefreshLayout(realized.Window);
         var firstPresenter = FindVisualByName<IconPresenter>(groupBox, "PART_HeaderIconPresenter");
-        Expect(firstPresenter != null,
-            "GroupBox should create PART_HeaderIconPresenter when HeaderIcon is assigned.",
+        Expect(ReferenceEquals(presenter, firstPresenter) && firstPresenter is { IsEffectivelyVisible: true },
+            "Assigning HeaderIcon should reveal the original icon part.",
             failures);
         Expect(ReferenceEquals(firstPresenter?.Icon, firstIcon),
             "GroupBox header icon presenter should receive HeaderIcon.",
@@ -80,14 +81,10 @@ internal static partial class Program
 
         groupBox.HeaderIcon = null;
         RefreshLayout(realized.Window);
-        Expect(FindVisualByName<IconPresenter>(groupBox, "PART_HeaderIconPresenter") == null,
-            "GroupBox should remove PART_HeaderIconPresenter when HeaderIcon is cleared.",
-            failures);
-        Expect(firstPresenter?.GetVisualParent() == null,
-            "Removed GroupBox header icon presenter should not keep a visual parent.",
-            failures);
-        Expect(firstPresenter == null || firstPresenter.TemplatedParent == null,
-            "Removed GroupBox header icon presenter should clear templated parent.",
+        var cleared = FindVisualByName<IconPresenter>(groupBox, "PART_HeaderIconPresenter");
+        Expect(ReferenceEquals(presenter, cleared) && cleared is { Icon: null, IsVisible: false } &&
+               cleared.DesiredSize == default && ReferenceEquals(cleared.TemplatedParent, groupBox),
+            "Clearing HeaderIcon should retain the hidden icon part without reserving space.",
             failures);
         Expect(secondIcon.GetVisualParent() == null,
             "Clearing GroupBox HeaderIcon should detach the active icon visual parent.",
@@ -95,9 +92,8 @@ internal static partial class Program
 
         groupBox.HeaderIcon = new GithubOutlined();
         RefreshLayout(realized.Window);
-        var recreatedPresenter = FindVisualByName<IconPresenter>(groupBox, "PART_HeaderIconPresenter");
-        Expect(recreatedPresenter != null && !ReferenceEquals(firstPresenter, recreatedPresenter),
-            "GroupBox should recreate the header icon presenter cleanly after it was removed.",
+        Expect(presenter is { IsEffectivelyVisible: true } && ReferenceEquals(presenter.Icon, groupBox.HeaderIcon),
+            "The same icon part should present the next icon after a clear.",
             failures);
     }
 

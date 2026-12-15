@@ -159,11 +159,23 @@
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:GroupBoxViewModel">
-                    <atom:GroupBox HeaderTitle="{gallery:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}" HeaderIcon="{antdicons:AntDesignIconProvider Kind=GithubOutlined}">
-                        <Panel Height="100">
-                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{gallery:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
-                        </Panel>
-                    </atom:GroupBox>
+                            <StackPanel Spacing="12">
+                                <atom:GroupBox HeaderTitle="{gallery:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}"
+                                               HeaderIcon="{antdicons:AntDesignIconProvider Kind=GithubOutlined}">
+                                    <Panel Height="100">
+                                        <TextBlock HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   Text="{gallery:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
+                                    </Panel>
+                                </atom:GroupBox>
+                                <atom:GroupBox HeaderIcon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}"
+                                               AutomationProperties.Name="{gallery:GroupBoxShowCaseLangResource IconOnly}">
+                                    <atom:TextBlock Text="{gallery:GroupBoxShowCaseLangResource IconOnly}" />
+                                </atom:GroupBox>
+                                <atom:GroupBox AutomationProperties.Name="{gallery:GroupBoxShowCaseLangResource NoHeader}">
+                                    <atom:TextBlock Text="{gallery:GroupBoxShowCaseLangResource NoHeader}" />
+                                </atom:GroupBox>
+                            </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
@@ -173,7 +185,7 @@
                     Description="{gallery:GroupBoxShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="group-box-semantic-part"
                     BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
-                    Span="Full"
+                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:GroupBoxViewModel">

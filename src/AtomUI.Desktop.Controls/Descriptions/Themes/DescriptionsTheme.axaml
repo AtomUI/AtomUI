@@ -27,6 +27,9 @@
                         </DockPanel>
                         <atom:PixelAlignedBorder Name="ContentFrame">
                             <Grid Name="PART_GridLayout"
+                                  atom:DescriptionCell.SizeType="{TemplateBinding SizeType}"
+                                  atom:DescriptionCell.IsBordered="{TemplateBinding IsBordered}"
+                                  atom:DescriptionCell.IsColonVisible="{TemplateBinding IsShowColon}"
                                   Classes.semantic-scope-items="True" />
                         </atom:PixelAlignedBorder>
                     </StackPanel>

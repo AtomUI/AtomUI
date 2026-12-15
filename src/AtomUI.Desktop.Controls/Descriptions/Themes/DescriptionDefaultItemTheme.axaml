@@ -10,6 +10,7 @@
                 <ControlTemplate>
                     <DockPanel LastChildFill="True">
                         <ContentPresenter Name="Label"
+                                          Classes.semantic-label="True"
                                           Content="{TemplateBinding Header}"
                                           DockPanel.Dock="Left"
                                           TextWrapping="Wrap"
@@ -17,6 +18,7 @@
                         <TextBlock Name="Colon" Text=":" DockPanel.Dock="Left"
                                    IsVisible="{TemplateBinding IsColonVisible}" />
                         <ContentPresenter Name="Content"
+                                          Classes.semantic-content="True"
                                           Content="{TemplateBinding Content}"
                                           TextWrapping="Wrap"
                                           LineHeight="{TemplateBinding LineHeight}" />
@@ -32,6 +34,7 @@
                         <StackPanel Orientation="Horizontal"
                                     DockPanel.Dock="Top">
                             <ContentPresenter Name="Label"
+                                              Classes.semantic-label="True"
                                               Content="{TemplateBinding Header}"
                                               TextWrapping="NoWrap"
                                               TextTrimming="{x:Static TextTrimming.WordEllipsis}"
@@ -40,6 +43,7 @@
                                        IsVisible="{TemplateBinding IsColonVisible}" />
                         </StackPanel>
                         <ContentPresenter Name="Content"
+                                          Classes.semantic-content="True"
                                           Content="{TemplateBinding Content}"
                                           TextWrapping="Wrap"
                                           LineHeight="{TemplateBinding LineHeight}" />
@@ -55,14 +59,16 @@
                                              BorderThickness="{TemplateBinding EffectiveBorderThickness}">
                         <DockPanel LastChildFill="True">
                             <ContentPresenter Name="Label"
+                                              Classes.semantic-label="True"
                                               DockPanel.Dock="Top"
                                               Content="{TemplateBinding Header}"
                                               TextWrapping="NoWrap"
                                               TextTrimming="{x:Static TextTrimming.WordEllipsis}"
-                                              LineHeight="{TemplateBinding LineHeight}" 
+                                              LineHeight="{TemplateBinding LineHeight}"
                                               Padding="{TemplateBinding Padding}"/>
                             <atom:PixelAlignedBorder Name="Separator" DockPanel.Dock="Top"/>
                             <ContentPresenter Name="Content"
+                                              Classes.semantic-content="True"
                                               Content="{TemplateBinding Content}"
                                               TextWrapping="Wrap"
                                               LineHeight="{TemplateBinding LineHeight}"
@@ -115,7 +121,7 @@
             <Style Selector="^[IsBordered=True]">
                 <Setter Property="BorderThickness" Value="{atom:DescriptionsTokenResource BorderThickness}" />
                 <Setter Property="BorderBrush" Value="{atom:DescriptionsTokenResource ColorSplit}" />
-                
+
                 <Style Selector="^ /template/ ContentPresenter#Label">
                     <Setter Property="Foreground" Value="{atom:DescriptionsTokenResource ColorTextSecondary}"/>
                     <Setter Property="Background" Value="{atom:DescriptionsTokenResource LabelBg}"/>

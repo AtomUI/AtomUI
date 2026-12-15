@@ -1,8 +1,7 @@
-using System.Collections;
 using System.Collections.Specialized;
-using System.Diagnostics;
 using AtomUI.Controls;
 using Avalonia;
+using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
@@ -16,7 +15,7 @@ namespace AtomUI.Desktop.Controls;
 /// <summary>
 /// Displays label and content pairs in a grid whose column count follows the media breakpoint, below an optional
 /// bar with a title and an extra area.
-/// The entries are <see cref="DescriptionItem" /> objects in <see cref="Items" /> or imported from
+/// The entries are <see cref="DescriptionItem" /> objects supplied by <see cref="Items" /> or
 /// <see cref="ItemsSource" />; this control creates the visual of each entry.
 /// </summary>
 public partial class Descriptions : TemplatedControl, ISizeTypeAware
@@ -80,8 +79,8 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
     /// <summary>
     /// Identifies the <see cref="ItemsSource" /> property.
     /// </summary>
-    public static readonly StyledProperty<IEnumerable?> ItemsSourceProperty =
-        AvaloniaProperty.Register<Descriptions, IEnumerable?>(nameof(ItemsSource));
+    public static readonly StyledProperty<IEnumerable<DescriptionItem>?> ItemsSourceProperty =
+        AvaloniaProperty.Register<Descriptions, IEnumerable<DescriptionItem>?>(nameof(ItemsSource));
 
     /// <summary>
     /// Gets or sets whether the items are drawn as bordered cells inside a bordered item area.
@@ -102,7 +101,7 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
     /// Gets or sets whether a colon is shown after the label of each item. The default is <see langword="true" />.
     /// </summary>
     /// <remarks>
-    /// It has no effect in the horizontal layout with <see cref="IsBordered" /> set, whose label cells show no colon.
+    /// Bordered layouts do not display colons.
     /// </remarks>
     public bool IsShowColon
     {
@@ -117,7 +116,7 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
     /// The breakpoint is taken from the closest surrounding element that provides one; without any, <c>xxl</c> is used.
     /// A breakpoint takes the value of the nearest configured breakpoint at or below it, and otherwise the default:
     /// 1 on <c>xs</c>, 2 on <c>sm</c>, 4 on <c>xxxl</c> and 3 on the others. <see langword="null" />, the default,
-    /// uses these values for every breakpoint.
+    /// uses these values for every breakpoint. Values below one count as one.
     /// </remarks>
     public ResponsiveInt? ColumnInfo
     {
@@ -204,31 +203,25 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
     }
 
     /// <summary>
-    /// Gets or sets a source whose <see cref="DescriptionItem" /> objects are copied into <see cref="Items" />.
+    /// Gets or sets the entries to display in place of the local <see cref="Items" /> collection.
     /// </summary>
     /// <remarks>
-    /// The source is read once, when this property is set: <see cref="Items" /> is cleared and every
-    /// <see cref="DescriptionItem" /> in the source is added to it. Objects of other types are skipped, later changes
-    /// of the source are not observed, and <see langword="null" /> leaves <see cref="Items" /> unchanged.
+    /// A non-null source takes precedence even when empty. Clearing it restores the local entries.
+    /// Sources implementing <see cref="INotifyCollectionChanged" /> update the view as they change.
+    /// Other sources are read when the view is populated. Replace the source to refresh its entries.
     /// </remarks>
-    public IEnumerable? ItemsSource
+    public IEnumerable<DescriptionItem>? ItemsSource
     {
         get => GetValue(ItemsSourceProperty);
         set => SetValue(ItemsSourceProperty, value);
     }
 
-    private DescriptionItems _items = new();
-
     /// <summary>
-    /// Gets or sets the entries that this control displays. This is the XAML content property.
+    /// Gets or sets the local XAML content collection. Assigning <see langword="null" /> creates an empty collection.
     /// </summary>
     /// <remarks>
-    /// Assigning another collection replaces the entries; while the control is attached, the previous ones are detached
-    /// and the new ones are attached to it as their resource host. <see langword="null" /> is replaced by an empty
-    /// collection. Adding, removing and resetting entries keeps the visuals of the items in sync; once the control is
-    /// attached and its template is applied, moving or replacing an entry throws a
-    /// <see cref="NotSupportedException" />. The last entry, and every entry whose <c>IsFilled</c> is set, fills the
-    /// rest of its row.
+    /// Changes to this collection are displayed only while <see cref="ItemsSource" /> is null.
+    /// The last entry and any entry with <see cref="DescriptionItem.IsFilled" /> set fill the rest of their row.
     /// </remarks>
     [Content]
     public DescriptionItems Items
@@ -241,21 +234,10 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
                 return;
             }
 
-            _items.CollectionChanged -= HandleCollectionChanged;
-            DetachAllDescriptionItems();
             _items = value ?? new DescriptionItems();
-            _items.CollectionChanged += HandleCollectionChanged;
-            if (this.IsAttachedToVisualTree())
+            if (ItemsSource is null)
             {
-                AttachDescriptionItems(_items);
-            }
-
-            if (_gridLayout != null && this.IsAttachedToVisualTree())
-            {
-                ClearDescriptionViews();
-                AddDescriptionItems((IEnumerable<DescriptionItem>)_items);
-                DoLayoutChildren();
-                InvalidateMeasure();
+                ResetItems();
             }
         }
     }
@@ -279,10 +261,11 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
 
     #endregion
 
+    private DescriptionItems _items = new();
     private Grid? _gridLayout;
-    private MediaBreakPoint? _breakPoint;
-    private int _effectiveColumns;
     private IMediaBreakAwareControl? _mediaOwner;
+    private INotifyCollectionChanged? _observedSource;
+    private IReadOnlyList<DescriptionItem> _entries = Array.Empty<DescriptionItem>();
     private readonly Dictionary<DescriptionItem, DescriptionItemAttachment> _itemAttachments = new(ReferenceEqualityComparer.Instance);
 
     static Descriptions()
@@ -290,184 +273,205 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
         SizeTypeProperty.OverrideDefaultValue<Descriptions>(SizeType.Large);
     }
 
-    public Descriptions()
-    {
-        _items.CollectionChanged += HandleCollectionChanged;
-    }
-
     /// <summary>
-    /// Called when the control is attached to the visual tree. After the base member has run, it starts following the
-    /// media breakpoint of the closest surrounding element that provides one, attaches the entries of
-    /// <see cref="Items" /> to this control as their resource host, and applies the column count of that breakpoint.
+    /// Follows the nearest media host and populates an already applied template from the current source.
     /// </summary>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        AttachMediaOwner(MediaQueryHost.FindOwner(this));
-        AttachDescriptionItems(Items);
-        if (_gridLayout is { Children.Count: 0 })
+        _mediaOwner = MediaQueryHost.FindOwner(this);
+        if (_mediaOwner is not null)
         {
-            AddDescriptionItems(Items);
+            _mediaOwner.MediaBreakPointChanged += HandleMediaBreakChanged;
         }
-        UpdateGridColumnsForCurrentBreakPoint(true);
+
+        ResetItems();
     }
 
     /// <summary>
-    /// Called when the control is detached from the visual tree. After the base member has run, it detaches every entry
-    /// of <see cref="Items" /> and stops following the media breakpoint.
+    /// Releases generated content, source subscriptions and the media host before leaving the visual tree.
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        ClearDescriptionViews();
+        if (_mediaOwner is not null)
+        {
+            _mediaOwner.MediaBreakPointChanged -= HandleMediaBreakChanged;
+            _mediaOwner = null;
+        }
+
+        ReleaseItems();
         base.OnDetachedFromVisualTree(e);
-        DetachAllDescriptionItems();
-        DetachMediaOwner();
+    }
+
+    /// <inheritdoc />
+    protected override void OnTemplateChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        if (_gridLayout is not null)
+        {
+            ReleaseItems();
+            _gridLayout = null;
+        }
+        base.OnTemplateChanged(change);
     }
 
     /// <summary>
-    /// Called when the control template is applied. After the base member has run, it takes the grid of the template,
-    /// creates the visual of every entry in <see cref="Items" /> for the current <see cref="Layout" /> and
-    /// <see cref="IsBordered" />, and applies the column count of the current breakpoint.
+    /// Populates the new grid when attached.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        ClearDescriptionViews();
         base.OnApplyTemplate(e);
         _gridLayout = e.NameScope.Find<Grid>("PART_GridLayout");
-        RebuildDescriptionItems();
-        UpdateGridColumnsForCurrentBreakPoint(true);
+        PopulateItems();
     }
 
-    /// <summary>
-    /// Called when a property of this control changes. After the base member has run, it reacts to changes of
-    /// <see cref="ItemsSource" />, <see cref="IsBordered" />, <see cref="Header" />, <see cref="Extra" /> and
-    /// <see cref="ColumnInfo" />, and to <see cref="Layout" /> while the control is attached to the visual tree.
-    /// </summary>
+    /// <inheritdoc />
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        // Restoring the same template before layout can reuse its tree without raising TemplateApplied.
+        if (_gridLayout is null && Template is not null)
+        {
+            _gridLayout = this.GetTemplateDescendants().OfType<Grid>().FirstOrDefault(grid => grid.Name == "PART_GridLayout");
+            PopulateItems();
+        }
+        return base.MeasureOverride(availableSize);
+    }
+
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == ItemsSourceProperty)
+        if (change.Property == HeaderProperty || change.Property == ExtraProperty)
         {
-            HandleItemsSourceChanged();
+            IsHeaderLayoutVisible = Header is not null || Extra is not null;
         }
-        else if (change.Property == IsBorderedProperty)
+        else if (change.Property == ItemsSourceProperty)
         {
-            HandleBorderedChanged();
+            ResetItems();
         }
-        else if (change.Property == HeaderProperty ||
-                 change.Property == ExtraProperty)
+        else if (_gridLayout is not null && this.IsAttachedToVisualTree())
         {
-            SetCurrentValue(IsHeaderLayoutVisibleProperty, Header != null || Extra != null);
-        }
-        else if (change.Property == ColumnInfoProperty)
-        {
-            HandleColumnInfoChanged();
-        }
-
-        if (this.IsAttachedToVisualTree())
-        {
-            if (change.Property == LayoutProperty)
+            if (change.Property == LayoutProperty ||
+                (change.Property == IsBorderedProperty && Layout == Orientation.Horizontal))
             {
-                HandleLayoutChanged();
+                ClearCells();
+                InsertCells(0, _entries.Count);
+                LayoutCells();
+            }
+            else if (change.Property == ColumnInfoProperty)
+            {
+                LayoutCells();
             }
         }
     }
 
     /// <summary>
-    /// Called when <see cref="Items" /> reports a change. It updates the attachments of the entries and, once the
-    /// control is attached and its template is applied, adds, removes or rebuilds the visuals of the items to match
-    /// the collection, then lays the items out again.
+    /// Updates the cells and resource hosts when the active collection changes while the grid is attached.
     /// </summary>
-    /// <param name="sender">
-    /// The collection that changed.
-    /// </param>
-    /// <param name="e">
-    /// The change that was reported.
-    /// </param>
-    /// <exception cref="NotSupportedException">
-    /// The change moves or replaces an entry while the control is attached and its template is applied.
-    /// </exception>
     /// <remarks>
-    /// An override must call the base member to keep the attachments and the item visuals in sync with the collection.
+    /// Overrides must call the base implementation to keep entries and generated cells in the same order.
     /// </remarks>
     protected virtual void HandleCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        var isAttached       = this.IsAttachedToVisualTree();
-        var canUpdateVisuals = _gridLayout != null && isAttached;
-        if (canUpdateVisuals &&
-            (e.Action == NotifyCollectionChangedAction.Move ||
-             e.Action == NotifyCollectionChangedAction.Replace))
-        {
-            throw new NotSupportedException();
-        }
-
-        if (isAttached)
-        {
-            UpdateDescriptionItemAttachments(e);
-        }
-
-        if (!canUpdateVisuals)
+        if (_gridLayout is null || !ReferenceEquals(sender, _observedSource))
         {
             return;
         }
 
-        switch (e.Action)
+        // Sources without an indexer and notifications without positions need a fresh ordered view.
+        if (!ReferenceEquals(_entries, _observedSource) ||
+            e.Action == NotifyCollectionChangedAction.Reset ||
+            (e.NewItems is not null && e.NewStartingIndex < 0) ||
+            (e.OldItems is not null && e.OldStartingIndex < 0))
         {
-            case NotifyCollectionChangedAction.Add:
-                if (e.NewItems != null)
-                {
-                    AddDescriptionItems(e.NewItems, e.NewStartingIndex);
-                }
-
-                break;
-            case NotifyCollectionChangedAction.Remove:
-                if (e.OldItems != null)
-                {
-                    RemoveDescriptionItems(e.OldItems, e.OldStartingIndex);
-                }
-
-                break;
-            case NotifyCollectionChangedAction.Reset:
-                ClearDescriptionViews();
-                AddDescriptionItems(Items);
-                break;
+            ResetItems();
+            return;
         }
 
-        DoLayoutChildren();
-        InvalidateMeasure();
-    }
-
-    private void AttachDescriptionItems(IEnumerable<DescriptionItem> items)
-    {
-        foreach (var item in items)
+        if (e.Action == NotifyCollectionChangedAction.Move)
         {
-            AttachDescriptionItem(item);
-        }
-    }
-
-    private void AttachDescriptionItemsFromList(IList items)
-    {
-        for (var i = 0; i < items.Count; i++)
-        {
-            if (items[i] is DescriptionItem item)
+            // AvaloniaList.MoveRange uses the last destination slot for a forward move.
+            // Other collection notifications use the first slot in the final order.
+            var stride = CellsPerEntry;
+            var count  = e.OldItems!.Count;
+            var target = e.NewStartingIndex * stride;
+            if (e.NewStartingIndex > e.OldStartingIndex)
             {
-                AttachDescriptionItem(item);
+                target += (_entries is AvaloniaList<DescriptionItem> ? stride : count * stride) - 1;
+            }
+            _gridLayout.Children.MoveRange(e.OldStartingIndex * stride, count * stride, target);
+        }
+        else
+        {
+            if (e.OldItems is { } removed)
+            {
+                RemoveCells(e.OldStartingIndex, removed.Count);
+                foreach (DescriptionItem item in removed)
+                {
+                    DetachItem(item);
+                }
+            }
+
+            if (e.NewItems is { } added)
+            {
+                foreach (DescriptionItem item in added)
+                {
+                    AttachItem(item);
+                }
+                InsertCells(e.NewStartingIndex, added.Count);
             }
         }
+
+        LayoutCells();
     }
 
-    private void DetachDescriptionItemsFromList(IList items)
+    private void ResetItems()
     {
-        for (var i = 0; i < items.Count; i++)
-        {
-            if (items[i] is DescriptionItem item)
-            {
-                DetachDescriptionItem(item);
-            }
-        }
+        ReleaseItems();
+        PopulateItems();
     }
 
-    private void AttachDescriptionItem(DescriptionItem item)
+    private void PopulateItems()
+    {
+        if (_gridLayout is null || !this.IsAttachedToVisualTree())
+        {
+            return;
+        }
+
+        var source = ItemsSource ?? Items;
+        _observedSource = source as INotifyCollectionChanged;
+        _entries = _observedSource is IReadOnlyList<DescriptionItem> list ? list : source.ToArray();
+        if (_observedSource is not null)
+        {
+            _observedSource.CollectionChanged += HandleCollectionChanged;
+        }
+
+        for (var i = 0; i < _entries.Count; i++)
+        {
+            AttachItem(_entries[i]);
+        }
+        InsertCells(0, _entries.Count);
+        LayoutCells();
+    }
+
+    private void ReleaseItems()
+    {
+        if (_observedSource is not null)
+        {
+            _observedSource.CollectionChanged -= HandleCollectionChanged;
+            _observedSource = null;
+        }
+
+        ClearCells();
+        foreach (var (item, attachment) in _itemAttachments)
+        {
+            item.PropertyChanged -= HandleDescriptionItemPropertyChanged;
+            attachment.Dispose();
+        }
+        _itemAttachments.Clear();
+        _entries = Array.Empty<DescriptionItem>();
+    }
+
+    private void AttachItem(DescriptionItem item)
     {
         if (_itemAttachments.TryGetValue(item, out var attachment))
         {
@@ -475,281 +479,105 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
             return;
         }
 
-        item.PropertyChanged += HandleDescriptionItemPropertyChanged;
         _itemAttachments.Add(item, new DescriptionItemAttachment(item.AttachResourceHost(this)));
+        item.PropertyChanged += HandleDescriptionItemPropertyChanged;
     }
 
-    private void DetachDescriptionItem(DescriptionItem item)
+    private void DetachItem(DescriptionItem item)
     {
-        if (!_itemAttachments.TryGetValue(item, out var attachment))
-        {
-            return;
-        }
-
-        attachment.ReferenceCount--;
-        if (attachment.ReferenceCount > 0)
-        {
-            return;
-        }
-
-        item.PropertyChanged -= HandleDescriptionItemPropertyChanged;
-        attachment.Dispose();
-        _itemAttachments.Remove(item);
-    }
-
-    private void DetachAllDescriptionItems()
-    {
-        foreach (var (item, attachment) in _itemAttachments)
+        var attachment = _itemAttachments[item];
+        if (--attachment.ReferenceCount == 0)
         {
             item.PropertyChanged -= HandleDescriptionItemPropertyChanged;
+            _itemAttachments.Remove(item);
             attachment.Dispose();
-        }
-
-        _itemAttachments.Clear();
-    }
-
-    private void ResetDescriptionItemAttachments()
-    {
-        DetachAllDescriptionItems();
-        AttachDescriptionItems(Items);
-    }
-
-    private void UpdateDescriptionItemAttachments(NotifyCollectionChangedEventArgs e)
-    {
-        switch (e.Action)
-        {
-            case NotifyCollectionChangedAction.Add:
-                if (e.NewItems != null)
-                {
-                    AttachDescriptionItemsFromList(e.NewItems);
-                }
-
-                break;
-            case NotifyCollectionChangedAction.Remove:
-                if (e.OldItems != null)
-                {
-                    DetachDescriptionItemsFromList(e.OldItems);
-                }
-
-                break;
-            case NotifyCollectionChangedAction.Reset:
-                ResetDescriptionItemAttachments();
-                break;
         }
     }
 
     private void HandleDescriptionItemPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
-        if (sender is not DescriptionItem item)
+        if (sender is not DescriptionItem item || _gridLayout is null)
         {
             return;
         }
 
-        if (e.Property == DescriptionItem.LabelProperty ||
-            e.Property == DescriptionItem.ContentProperty)
+        if (e.Property == DescriptionItem.SpanProperty || e.Property == DescriptionItem.IsFilledProperty)
         {
-            UpdateGeneratedDescriptionItem(item);
+            LayoutCells();
         }
-        else if (e.Property == DescriptionItem.SpanProperty ||
-                 e.Property == DescriptionItem.IsFilledProperty)
+        else if (e.Property == DescriptionItem.LabelProperty || e.Property == DescriptionItem.ContentProperty)
         {
-            DoLayoutChildren();
-            InvalidateMeasure();
-        }
-    }
-
-    private void UpdateGeneratedDescriptionItem(DescriptionItem item)
-    {
-        if (_gridLayout == null)
-        {
-            return;
-        }
-
-        for (var i = 0; i < Items.Count; i++)
-        {
-            if (!ReferenceEquals(Items[i], item))
+            var stride = CellsPerEntry;
+            for (var i = 0; i < _entries.Count; i++)
             {
-                continue;
-            }
+                if (!ReferenceEquals(_entries[i], item))
+                {
+                    continue;
+                }
 
-            UpdateGeneratedDescriptionItem(i, item);
-        }
-    }
-
-    private void UpdateGeneratedDescriptionItem(int itemIndex, DescriptionItem item)
-    {
-        Debug.Assert(_gridLayout != null);
-        if (UsesHorizontalBorderedLayout())
-        {
-            var gridChildIndex = itemIndex * 2;
-            if (gridChildIndex < _gridLayout.Children.Count &&
-                _gridLayout.Children[gridChildIndex] is DescriptionBorderedItemLabel itemLabel)
-            {
-                itemLabel.Content = item.Label;
-            }
-
-            var contentChildIndex = gridChildIndex + 1;
-            if (contentChildIndex < _gridLayout.Children.Count &&
-                _gridLayout.Children[contentChildIndex] is DescriptionBorderedItemContent itemContent)
-            {
-                itemContent.Content = item.Content;
+                var index = i * stride;
+                if (e.Property == DescriptionItem.ContentProperty)
+                {
+                    ((DescriptionCell)_gridLayout.Children[index + stride - 1]).Content = item.Content;
+                }
+                else if (_gridLayout.Children[index] is DescriptionDefaultItem cell)
+                {
+                    cell.Header = item.Label;
+                }
+                else
+                {
+                    ((DescriptionBorderedItemLabel)_gridLayout.Children[index]).Content = item.Label;
+                }
             }
         }
-        else if (itemIndex < _gridLayout.Children.Count &&
-                 _gridLayout.Children[itemIndex] is DescriptionDefaultItem defaultItem)
-        {
-            defaultItem.Header  = item.Label;
-            defaultItem.Content = item.Content;
-        }
-    }
-
-    private void AttachMediaOwner(IMediaBreakAwareControl? mediaOwner)
-    {
-        if (ReferenceEquals(_mediaOwner, mediaOwner))
-        {
-            if (_mediaOwner != null)
-            {
-                _breakPoint = _mediaOwner.MediaBreakPoint;
-            }
-
-            return;
-        }
-
-        DetachMediaOwner();
-        if (mediaOwner == null)
-        {
-            return;
-        }
-
-        _mediaOwner = mediaOwner;
-        _breakPoint = mediaOwner.MediaBreakPoint;
-        mediaOwner.MediaBreakPointChanged += HandleMediaBreakChanged;
-    }
-
-    private void DetachMediaOwner()
-    {
-        if (_mediaOwner != null)
-        {
-            _mediaOwner.MediaBreakPointChanged -= HandleMediaBreakChanged;
-        }
-
-        _mediaOwner = null;
     }
 
     private void HandleMediaBreakChanged(object? sender, MediaBreakPointChangedEventArgs args)
     {
-        _breakPoint = args.MediaBreakPoint;
-        UpdateGridColumnsForCurrentBreakPoint(true);
-        InvalidateMeasure();
+        LayoutCells();
     }
 
-    private void HandleItemsSourceChanged()
+    private int CellsPerEntry => Layout == Orientation.Horizontal && IsBordered ? 2 : 1;
+
+    private void InsertCells(int start, int count)
     {
-        if (ItemsSource == null)
+        var children = _gridLayout!.Children;
+        var stride   = CellsPerEntry;
+        var index    = start * stride;
+        for (var i = start; i < start + count; i++)
         {
-            return;
-        }
-
-        Items.Clear();
-        AddItemsSourceItems(ItemsSource);
-    }
-
-    private void HandleBorderedChanged()
-    {
-        if (_gridLayout == null)
-        {
-            return;
-        }
-
-        if (Layout == Orientation.Horizontal)
-        {
-            RebuildDescriptionItems();
-        }
-
-        UpdateGridColumnsForCurrentBreakPoint(true);
-        InvalidateMeasure();
-    }
-
-    private void HandleColumnInfoChanged()
-    {
-        if (_breakPoint.HasValue)
-        {
-            UpdateGridColumns(GetColumnsForMediaBreak(_breakPoint.Value), true);
-            InvalidateMeasure();
-        }
-    }
-
-    private void HandleLayoutChanged()
-    {
-        RebuildDescriptionItems();
-        UpdateGridColumnsForCurrentBreakPoint(true);
-        InvalidateMeasure();
-    }
-
-    private void AddItemsSourceItems(IEnumerable source)
-    {
-        var items = CollectItemsSourceItems(source);
-        if (items is not null)
-        {
-            Items.AddRange(items);
-        }
-    }
-
-    private static List<DescriptionItem>? CollectItemsSourceItems(IEnumerable source)
-    {
-        List<DescriptionItem>? items = null;
-        if (source is IList list)
-        {
-            for (var i = 0; i < list.Count; ++i)
+            var item = _entries[i];
+            if (stride == 2)
             {
-                if (list[i] is DescriptionItem item)
+                children.Insert(index++, new DescriptionBorderedItemLabel { Content = item.Label });
+                children.Insert(index++, new DescriptionBorderedItemContent { Content = item.Content });
+            }
+            else
+            {
+                children.Insert(index++, new DescriptionDefaultItem
                 {
-                    items ??= new List<DescriptionItem>(list.Count - i);
-                    items.Add(item);
-                }
-            }
-
-            return items;
-        }
-
-        if (source is IReadOnlyList<DescriptionItem> readOnlyList)
-        {
-            for (var i = 0; i < readOnlyList.Count; ++i)
-            {
-                if (readOnlyList[i] is DescriptionItem item)
-                {
-                    items ??= new List<DescriptionItem>(readOnlyList.Count - i);
-                    items.Add(item);
-                }
-            }
-
-            return items;
-        }
-
-        foreach (var value in source)
-        {
-            if (value is DescriptionItem item)
-            {
-                items ??= new List<DescriptionItem>();
-                items.Add(item);
+                    Layout  = Layout,
+                    Header  = item.Label,
+                    Content = item.Content
+                });
             }
         }
-
-        return items;
     }
 
-    private void RebuildDescriptionItems()
+    private void RemoveCells(int start, int count)
     {
-        if (_gridLayout == null)
+        var children = _gridLayout!.Children;
+        var stride   = CellsPerEntry;
+        var first    = start * stride;
+        var length   = count * stride;
+        for (var i = first; i < first + length; i++)
         {
-            return;
+            ReleaseViewContent(children[i]);
         }
-
-        ClearDescriptionViews();
-        AddDescriptionItems(Items);
+        children.RemoveRange(first, length);
     }
 
-    private void ClearDescriptionViews()
+    private void ClearCells()
     {
         if (_gridLayout is not { } grid)
         {
@@ -781,334 +609,91 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
         }
     }
 
-    private void AddDescriptionItems(IEnumerable<DescriptionItem> items)
+    private void LayoutCells()
     {
-        if (_gridLayout == null)
+        if (_gridLayout is not { } grid)
         {
             return;
         }
 
-        foreach (var item in items)
+        var breakpoint = _mediaOwner?.MediaBreakPoint ?? MediaBreakPoint.ExtraExtraLarge;
+        var fallback   = GetDefaultColumnsForMediaBreak(breakpoint);
+        var columns    = Math.Max(1, ColumnInfo?.Resolve(breakpoint, fallback) ?? fallback);
+        var stride     = CellsPerEntry;
+        var row        = 0;
+        var column     = 0;
+        for (var i = 0; i < _entries.Count; i++)
         {
-            AddDescriptionItem(item);
-        }
-    }
+            var item      = _entries[i];
+            var remaining = columns - column;
+            var span      = item.IsFilled || i == _entries.Count - 1
+                ? remaining
+                : Math.Clamp(item.Span.Resolve(breakpoint, 1), 1, remaining);
 
-    private void AddDescriptionItems(IList items, int startingIndex)
-    {
-        if (_gridLayout == null)
-        {
-            return;
-        }
-
-        for (var i = 0; i < items.Count; i++)
-        {
-            AddDescriptionItem((DescriptionItem)items[i]!, GetGridChildIndex(startingIndex + i));
-        }
-    }
-
-    private void RemoveDescriptionItems(IList items, int startingIndex)
-    {
-        if (_gridLayout != null)
-        {
-            var removeIndex = GetGridChildIndex(startingIndex);
-            var removeCount = GetGridChildCount(items.Count);
-            for (var i = 0; i < removeCount && removeIndex < _gridLayout.Children.Count; i++)
+            // A horizontal bordered label takes the first physical column of its logical span.
+            var index          = i * stride;
+            var physicalColumn = column * stride;
+            if (stride == 2)
             {
-                ReleaseViewContent(_gridLayout.Children[removeIndex]);
-                _gridLayout.Children.RemoveAt(removeIndex);
+                PlaceCell(grid.Children[index++], row, physicalColumn++, 1);
             }
-        }
-    }
 
-    private void AddDescriptionItem(DescriptionItem item, int? gridChildIndex = null)
-    {
-        if (_gridLayout == null)
-        {
-            return;
-        }
-
-        if (UsesHorizontalBorderedLayout())
-        {
-            AddHorizontalBorderedDescriptionItem(item, gridChildIndex);
-        }
-        else
-        {
-            AddDefaultDescriptionItem(item, gridChildIndex);
-        }
-    }
-
-    private void AddHorizontalBorderedDescriptionItem(DescriptionItem item, int? gridChildIndex)
-    {
-        var itemLabel   = new DescriptionBorderedItemLabel();
-        var itemContent = new DescriptionBorderedItemContent();
-        itemLabel[!SizeTypeProperty]   = this[!SizeTypeProperty];
-        itemContent[!SizeTypeProperty] = this[!SizeTypeProperty];
-        itemLabel.Content              = item.Label;
-        itemContent.Content            = item.Content;
-        AddGridChild(itemLabel, gridChildIndex);
-        AddGridChild(itemContent, gridChildIndex.HasValue ? gridChildIndex.Value + 1 : null);
-    }
-
-    private void AddDefaultDescriptionItem(DescriptionItem item, int? gridChildIndex)
-    {
-        var descriptionDefaultItem = new DescriptionDefaultItem
-        {
-            Layout  = Layout,
-            Header  = item.Label,
-            Content = item.Content
-        };
-        descriptionDefaultItem[!DescriptionDefaultItem.SizeTypeProperty] = this[!SizeTypeProperty];
-        descriptionDefaultItem[!DescriptionDefaultItem.IsColonVisibleProperty] = this[!IsShowColonProperty];
-        if (Layout == Orientation.Vertical)
-        {
-            descriptionDefaultItem[!DescriptionDefaultItem.IsBorderedProperty] = this[!IsBorderedProperty];
-        }
-
-        AddGridChild(descriptionDefaultItem, gridChildIndex);
-    }
-
-    private void AddGridChild(Control child, int? gridChildIndex)
-    {
-        if (_gridLayout == null)
-        {
-            return;
-        }
-
-        child.Classes.Add("semantic-scope-item");
-        if (gridChildIndex.HasValue && gridChildIndex.Value <= _gridLayout.Children.Count)
-        {
-            _gridLayout.Children.Insert(gridChildIndex.Value, child);
-        }
-        else
-        {
-            _gridLayout.Children.Add(child);
-        }
-    }
-
-    private int GetGridChildIndex(int itemIndex)
-    {
-        return UsesHorizontalBorderedLayout() ? itemIndex * 2 : itemIndex;
-    }
-
-    private int GetGridChildCount(int itemCount)
-    {
-        return UsesHorizontalBorderedLayout() ? itemCount * 2 : itemCount;
-    }
-
-    private bool UsesHorizontalBorderedLayout()
-    {
-        return Layout == Orientation.Horizontal && IsBordered;
-    }
-
-    private void UpdateGridColumns(int columnCount, bool forceLayout = false)
-    {
-        var effectiveColumns = GetEffectiveColumnCount(columnCount);
-
-        if (effectiveColumns != _effectiveColumns)
-        {
-            _effectiveColumns = effectiveColumns;
-            forceLayout       = true;
-        }
-
-        if (forceLayout)
-        {
-            DoLayoutChildren();
-        }
-    }
-
-    private void UpdateGridColumnsForCurrentBreakPoint(bool forceLayout)
-    {
-        var breakPoint = ResolveCurrentBreakPoint();
-        var columns    = GetColumnsForMediaBreak(breakPoint);
-        UpdateGridColumns(columns, forceLayout);
-    }
-
-    private int GetEffectiveColumnCount(int columnCount)
-    {
-        return UsesHorizontalBorderedLayout() ? columnCount * 2 : columnCount;
-    }
-
-    private void DoLayoutChildren()
-    {
-        if (_gridLayout == null)
-        {
-            return;
-        }
-
-        EnsureEffectiveColumns();
-        var row    = 0;
-        var column = 0;
-        for (var i = 0; i < Items.Count; i++)
-        {
-            var item = Items[i];
-            if (UsesHorizontalBorderedLayout())
+            var content = (DescriptionCell)grid.Children[index];
+            PlaceCell(content, row, physicalColumn, (column + span) * stride - physicalColumn);
+            column += span;
+            content.IsLastColumn = column == columns;
+            if (column == columns)
             {
-                LayoutHorizontalBorderedDescriptionItem(i, item, ref row, ref column);
-            }
-            else
-            {
-                LayoutDefaultDescriptionItem(i, item, ref row, ref column);
+                column = 0;
+                row++;
             }
         }
 
-        ConfigureLastRowState(row);
-        ConfigureGridDefinitions(row);
-    }
-
-    private void LayoutHorizontalBorderedDescriptionItem(int itemIndex,
-                                                         DescriptionItem item,
-                                                         ref int row,
-                                                         ref int column)
-    {
-        Debug.Assert(_gridLayout != null);
-        var gridChildIndex = itemIndex * 2;
-        if (_gridLayout.Children[gridChildIndex] is DescriptionBorderedItemLabel itemLabel)
+        for (var i = 0; i < grid.Children.Count; i++)
         {
-            Grid.SetRow(itemLabel, row);
-            Grid.SetColumn(itemLabel, column);
-            column += 1;
+            var cell = (DescriptionCell)grid.Children[i];
+            cell.IsLastRow = Grid.GetRow(cell) == row - 1;
         }
 
-        if (_gridLayout.Children[gridChildIndex + 1] is DescriptionBorderedItemContent itemContent)
+        ResizeGrid(grid, columns * stride, row);
+    }
+
+    private static void PlaceCell(Control cell, int row, int column, int span)
+    {
+        if (Grid.GetRow(cell) != row)
         {
-            var itemSpan = GetFillAwareItemSpan(item, itemIndex, column, GetItemSpan(item.Span) * 2 - 1);
-            Grid.SetRow(itemContent, row);
-            Grid.SetColumn(itemContent, column);
-            Grid.SetColumnSpan(itemContent, itemSpan);
-            column += itemSpan;
-            if (column >= _effectiveColumns)
-            {
-                column                   = 0;
-                itemContent.IsLastColumn = true;
-                ++row;
-            }
-            else
-            {
-                itemContent.IsLastColumn = false;
-            }
+            Grid.SetRow(cell, row);
+        }
+        if (Grid.GetColumn(cell) != column)
+        {
+            Grid.SetColumn(cell, column);
+        }
+        if (Grid.GetColumnSpan(cell) != span)
+        {
+            Grid.SetColumnSpan(cell, span);
         }
     }
 
-    private void LayoutDefaultDescriptionItem(int itemIndex, DescriptionItem item, ref int row, ref int column)
+    private static void ResizeGrid(Grid grid, int columns, int rows)
     {
-        Debug.Assert(_gridLayout != null);
-        if (_gridLayout.Children[itemIndex] is not DescriptionDefaultItem defaultItem)
+        var widths  = grid.ColumnDefinitions;
+        var heights = grid.RowDefinitions;
+        while (widths.Count < columns)
         {
-            return;
+            widths.Add(new ColumnDefinition(GridLength.Star));
         }
-
-        var itemSpan = GetFillAwareItemSpan(item, itemIndex, column, GetItemSpan(item.Span));
-        Grid.SetRow(defaultItem, row);
-        Grid.SetColumn(defaultItem, column);
-        Grid.SetColumnSpan(defaultItem, itemSpan);
-        column += itemSpan;
-        if (column >= _effectiveColumns)
+        while (widths.Count > columns)
         {
-            column = 0;
-            if (Layout == Orientation.Vertical)
-            {
-                defaultItem.IsLastColumn = true;
-            }
-            ++row;
+            widths.RemoveAt(widths.Count - 1);
         }
-        else if (Layout == Orientation.Vertical)
+        while (heights.Count < rows)
         {
-            defaultItem.IsLastColumn = false;
+            heights.Add(new RowDefinition(GridLength.Auto));
         }
-    }
-
-    private int GetFillAwareItemSpan(DescriptionItem item, int itemIndex, int column, int requestedSpan)
-    {
-        if (itemIndex == Items.Count - 1 || item.IsFilled)
+        while (heights.Count > rows)
         {
-            return _effectiveColumns - column;
+            heights.RemoveAt(heights.Count - 1);
         }
-
-        return Math.Max(1, Math.Min(_effectiveColumns - column, requestedSpan));
-    }
-
-    private void ConfigureLastRowState(int rowCount)
-    {
-        Debug.Assert(_gridLayout != null);
-        var lastRow = rowCount - 1;
-        for (var i = 0; i < Items.Count; i++)
-        {
-            if (UsesHorizontalBorderedLayout())
-            {
-                var gridChildIndex = i * 2;
-                if (_gridLayout.Children[gridChildIndex] is DescriptionBorderedItemLabel itemLabel)
-                {
-                    itemLabel.IsLastRow = Grid.GetRow(itemLabel) == lastRow;
-                }
-
-                if (_gridLayout.Children[gridChildIndex + 1] is DescriptionBorderedItemContent itemContent)
-                {
-                    itemContent.IsLastRow = Grid.GetRow(itemContent) == lastRow;
-                }
-            }
-            else if (Layout == Orientation.Vertical &&
-                     _gridLayout.Children[i] is DescriptionDefaultItem defaultItem)
-            {
-                defaultItem.IsLastRow = Grid.GetRow(defaultItem) == lastRow;
-            }
-        }
-    }
-
-    private void ConfigureGridDefinitions(int rowCount)
-    {
-        Debug.Assert(_gridLayout != null);
-        _gridLayout.ColumnDefinitions.Clear();
-        var columnDefinitions = new ColumnDefinitions();
-        for (var i = 0; i < _effectiveColumns; i++)
-        {
-            columnDefinitions.Add(new ColumnDefinition(GridLength.Star));
-        }
-
-        _gridLayout.ColumnDefinitions = columnDefinitions;
-        _gridLayout.RowDefinitions.Clear();
-        var rowDefinitions = new RowDefinitions();
-        for (var i = 0; i < rowCount; i++)
-        {
-            rowDefinitions.Add(new RowDefinition(GridLength.Auto));
-        }
-
-        _gridLayout.RowDefinitions = rowDefinitions;
-    }
-
-    private void EnsureEffectiveColumns()
-    {
-        if (_effectiveColumns > 0)
-        {
-            return;
-        }
-
-        var breakPoint   = ResolveCurrentBreakPoint();
-        var columnCount  = GetColumnsForMediaBreak(breakPoint);
-        _effectiveColumns = GetEffectiveColumnCount(columnCount);
-    }
-
-    private MediaBreakPoint ResolveCurrentBreakPoint()
-    {
-        var breakPoint = _breakPoint;
-        if (breakPoint == null && _mediaOwner != null)
-        {
-            breakPoint = _mediaOwner.MediaBreakPoint;
-        }
-        if (breakPoint == null && MediaQueryHost.FindOwner(this) is { } mediaOwner)
-        {
-            breakPoint = mediaOwner.MediaBreakPoint;
-        }
-
-        breakPoint ??= MediaBreakPoint.ExtraExtraLarge;
-        _breakPoint = breakPoint;
-        return breakPoint.Value;
-    }
-
-    private int GetColumnsForMediaBreak(MediaBreakPoint breakPoint)
-    {
-        var fallback = GetDefaultColumnsForMediaBreak(breakPoint);
-        return ColumnInfo?.Resolve(breakPoint, fallback) ?? fallback;
     }
 
     private static int GetDefaultColumnsForMediaBreak(MediaBreakPoint breakPoint)
@@ -1120,12 +705,6 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
             MediaBreakPoint.ExtraExtraExtraLarge => 4,
             _ => 3
         };
-    }
-
-    private int GetItemSpan(ResponsiveInt breakInfo)
-    {
-        Debug.Assert(_breakPoint != null);
-        return breakInfo.Resolve(_breakPoint.Value, 1);
     }
 
     private sealed class DescriptionItemAttachment : IDisposable

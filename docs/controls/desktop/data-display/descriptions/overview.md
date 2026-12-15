@@ -46,8 +46,8 @@ Descriptions 的公共 API 分为控件级属性、内容集合入口和描述�
 | `Extra` / `ExtraTemplate` | `object?` / `IDataTemplate?` | 标题行右侧辅助内容及模板。 |
 | `Layout` | `Orientation` | 描述项 label/content 排列方向，默认 `Horizontal`。 |
 | `SizeType` | `SizeType` | 展示尺寸，默认 `Large`，支持 `Large/Middle/Small` 三种主题分支。 |
-| `ItemsSource` | `IEnumerable?` | 外部描述项数据源。当前实现只物化其中的 `DescriptionItem`。 |
-| `Items` | `DescriptionItems` | XAML 内容集合入口，也是布局算法的主数据源。 |
+| `ItemsSource` | `IEnumerable<DescriptionItem>?` | 外部数据源。非空引用优先，支持集合变更通知。 |
+| `Items` | `DescriptionItems` | 本地 XAML 内容集合。`ItemsSource` 为 `null` 时生效。 |
 
 描述项模型：
 
@@ -74,7 +74,7 @@ Descriptions 仍然负责把 `DescriptionItem` 转换成内部视觉控件。`De
 | `HeaderLayout` | `DockPanel` | Header/Extra 行容器，固定存在，通过 `IsHeaderLayoutVisible` 控制显示。 |
 | `ExtraPresenter` | `ContentPresenter` | Extra 内容和模板承载。 |
 | `HeaderPresenter` | `ContentPresenter` | Header 内容和模板承载。 |
-| `ContentFrame` | `Border` | 内容区域边框、圆角和裁剪承载。 |
+| `ContentFrame` | `PixelAlignedBorder` | 内容区域边框、圆角和裁剪承载。 |
 | `PART_GridLayout` | `Grid` | 生成的描述项视觉子控件布局容器。 |
 
 Descriptions 没有 public routed event、命令或专用伪类。内部生成的 `DescriptionDefaultItem`、`DescriptionBorderedItemLabel` 和 `DescriptionBorderedItemContent` 是主题承载类型，不是公开用户 API。
@@ -84,9 +84,9 @@ Descriptions 没有 public routed event、命令或专用伪类。内部生成�
 Descriptions 的核心状态流：
 
 ```text
-ItemsSource / Items
+ItemsSource ?? Items
       ↓
-DescriptionItem collection
+active DescriptionItem sequence
       ↓
 generated item controls
       ↓
@@ -95,10 +95,29 @@ responsive column count + item span
 PART_GridLayout row/column/column-span
 ```
 
-列数解析：
+### 数据源的优先级
+
+- `ItemsSource` 默认为 `null`。直接在 AXAML 中声明的描述项保存在 `Items`，设置外部源不会清空本地集合。
+- 外部源即使没有条目也优先生效。将 `ItemsSource` 设回 `null` 后显示当前本地集合，包括外部源生效期间对本地集合所做的修改。
+- 需要实时增删、移动、替换或清空时，使用 `ObservableCollection<DescriptionItem>` 等实现 `INotifyCollectionChanged` 的集合。
+  普通枚举在视图建立时读取，修改其成员顺序后需替换源。每个已展示条目自身的属性变化均会更新视图。
+- 同一个描述对象可以在一个控件中出现多次。`Content` 为控件时，一个实例同时只能有一个视觉父节点。
+
+```csharp
+var fields = new ObservableCollection<DescriptionItem>
+{
+    new() { Label = "CPU", Content = "8 vCPU" },
+    new() { Label = "RAM", Content = "32 GiB" }
+};
+var details = new Descriptions { ItemsSource = fields };
+fields.Move(0, 1);
+fields[0].Content = "64 GiB";
+```
+
+### 列数解析
 
 - `ColumnInfo` 为空时，断点默认列数为 `ExtraSmall=1`、`Small=2`、`ExtraExtraExtraLarge=4`，其他断点为 `3`。
-- `ColumnInfo` 不为空时，按 `ResponsiveInt.Resolve()` 使用移动端优先级解析列数。
+- `ColumnInfo` 不为空时，按 `ResponsiveInt.Resolve()` 沿断点向上继承，结果小于 1 时使用 1。
 - 水平边框模式下内部有效列数为展示列数的两倍，因为 label 和 content 分别占 grid cell。
 - 非水平边框模式下内部有效列数等于展示列数。
 
@@ -157,7 +176,7 @@ Descriptions 由唯一 public owner `Descriptions` 公开以下 Semantic Part：
 | `content` | `.semantic-content` | `Multiple` | 每个已物化 item 的内容展示区域。 |
 
 `DescriptionItem` 是非视觉数据对象，不建立独立 descriptor。`label` 和 `content` 随生成视觉物化；空集合没有 item-scoped
-target，非空集合中二者数量均与当前已物化 `Items.Count` 相等。完整 Selector、`ContractType`、运行时创建边界、状态矩阵和
+target，非空集合中二者数量均与当前生效数据源的已物化条目数 相等。完整 Selector、`ContractType`、运行时创建边界、状态矩阵和
 排除区域见 [Descriptions Semantic Part 契约](semantic-part.md)。
 
 ## 6. 控件家族或集成关系
@@ -167,20 +186,20 @@ Descriptions 是 Data Display 分类下的独立展示控件，不属于输入�
 集成关系：
 
 - Media Query：通过 `IMediaBreakAwareControl` owner 感知断点变化，并重新计算列数和布局。
-- Token 系统：通过 `DescriptionsToken.ScopeProvider` 注册控件 Token 资源作用域。
-- Gallery：通过 Descriptions ShowCase 展示基础、边框、尺寸、响应式、纵向、纵向边框和整行填充。
+- Token 系统：三种内置设计语言分别计算 `DescriptionsToken`，模板读取当前作用域的有效值。
+- Gallery：通过 Descriptions ShowCase 展示基础、边框、尺寸、响应式、纵向、纵向边框、整行填充、语义样式和动态数据源。
 - `ResponsiveInt`：同时用于控件列数和单个 item 的 span。
 
 ## 7. 兼容性不变量
 
 维护 Descriptions 时必须保持以下不变量：
 
-- `Items` 是布局主数据源，`ItemsSource` 只物化其中的 `DescriptionItem`。
+- `ItemsSource` 与 `Items` 各自保留数据，视图只跟踪当前生效的集合。
 - `DescriptionItem` 是非视觉 `AvaloniaObject` 描述对象，布局必须按集合位置和对象引用维护生成视觉，不能依赖值相等或重新构造对象后的隐式匹配。
 - `DescriptionItem` 属性变化必须刷新对应生成视觉；影响布局的 `Span`、`IsFilled` 变化必须触发布局重算。
 - `DescriptionItem` 被移除、集合替换、模板重建或控件 detach 时，item 属性订阅、binding 转接、item 到视觉控件映射必须成对释放。
 - `DescriptionItem` 不允许直接使用 `DynamicResource` 或 token-resource binding，除非它拥有经过测试的 scoped `IResourceHost` / `IThemeVariantHost` 生命周期。
-- `IsBordered` 或 `Layout` 改变时，必须按新视觉模式重建生成子控件。
+- 方向改变或水平布局切换边框时重建单元格。纵向切换边框仅替换内部模板。
 - 水平边框模式必须为每个 item 生成 label/content 两个 cell。
 - 普通水平和纵向非边框模式必须保持 `IsShowColon` 到冒号显示状态的绑定。
 - `HeaderLayout` 是固定模板节点，Header/Extra 为空时隐藏而不是销毁。
@@ -215,7 +234,7 @@ Descriptions 是 Data Display 分类下的独立展示控件，不属于输入�
 
 ### 8.4 DescriptionItem 绑定与资源生命周期模型
 
-`DescriptionItem` 继承 `AvaloniaObject` 的目的是让 item 属性成为明确的 Avalonia binding target。它仍然是 Descriptions 管理的非视觉描述对象，生命周期由 `Items` 集合、`ItemsSource` 物化和控件模板共同决定。
+`DescriptionItem` 继承 `AvaloniaObject` 的目的是让 item 属性成为明确的 Avalonia binding target。它仍然是 Descriptions 管理的非视觉描述对象，生命周期由当前生效的数据源和控件模板共同决定。
 
 必须重点防范的泄露类型：
 
@@ -247,10 +266,10 @@ Descriptions 是 Data Display 分类下的独立展示控件，不属于输入�
 | 层次 | 验证内容 |
 | --- | --- |
 | Public API | `IsBordered`、`IsShowColon`、`ColumnInfo`、`Header`、`Extra`、`Layout`、`SizeType`、`ItemsSource`、`Items` 和 `DescriptionItem` 属性语义。 |
-| 状态行为 | 集合增删清空、Items 替换、item 属性变化、Header/Extra 显隐、媒体断点变化、边框切换、布局切换、冒号绑定。 |
+| 状态行为 | 集合增删、移动、替换、清空、外部换源与本地数据恢复、item 属性变化、Header/Extra 显隐、媒体断点变化、边框切换、布局切换、冒号绑定。 |
 | AXAML / Template | 稳定 template part、固定 HeaderLayout、ContentFrame 边框、默认项三种模板和水平边框 cell 模板。 |
 | Semantic Part | descriptor、静态 header/title/extra marker、四种布局的运行时 label/content marker、数量语义和 Selector 命中。 |
 | Token | label 背景/颜色、标题/内容/extra 颜色、Header margin、item padding、冒号 margin。 |
 | 生命周期 | item remove/reset/template reapply/detach 后旧 item、旧 generated control、binding expression 和资源订阅不被保留。 |
-| Gallery | Basic、Border、Custom Size、Responsive、Vertical、Vertical Border、Row 示例。 |
+| Gallery | Basic、Border、Custom Size、Responsive、Vertical、Vertical Border、Row、语义样式与动态集合示例。 |
 | 文档 | 运行 `git diff --check`，检查相对链接存在。 |

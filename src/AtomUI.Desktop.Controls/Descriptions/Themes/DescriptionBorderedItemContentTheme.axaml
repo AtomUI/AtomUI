@@ -9,12 +9,9 @@
                 <atom:PixelAlignedBorder BorderThickness="{TemplateBinding EffectiveBorderThickness}"
                                          BorderBrush="{TemplateBinding BorderBrush}">
                     <ContentPresenter Name="ContentPresenter"
+                                      Classes.semantic-content="True"
                                       Content="{TemplateBinding Content}"
                                       Foreground="{TemplateBinding Foreground}"
-                                      FontFamily="{TemplateBinding FontFamily}"
-                                      FontSize="{TemplateBinding FontSize}"
-                                      FontStyle="{TemplateBinding FontStyle}"
-                                      FontWeight="{TemplateBinding FontWeight}"
                                       LineHeight="{TemplateBinding LineHeight}"
                                       Padding="{TemplateBinding Padding}"
                                       TextWrapping="Wrap"
@@ -22,15 +19,15 @@
                 </atom:PixelAlignedBorder>
             </ControlTemplate>
         </Setter>
-        
+
         <Setter Property="RelativeLineHeight" Value="{atom:DescriptionsTokenResource RelativeLineHeight}"/>
         <Setter Property="BorderThickness" Value="{atom:DescriptionsTokenResource BorderThickness}" />
-        
+
         <Setter Property="BorderBrush" Value="{atom:DescriptionsTokenResource ColorSplit}" />
-      
+
         <Setter Property="Foreground" Value="{atom:DescriptionsTokenResource ContentColor}"/>
         <Setter Property="FontSize" Value="{atom:DescriptionsTokenResource FontSize}"/>
-        
+
         <Style Selector="^[SizeType=Large]">
             <Setter Property="Padding" Value="{atom:DescriptionsTokenResource ItemPaddingLG}"/>
         </Style>
@@ -40,6 +37,6 @@
         <Style Selector="^[SizeType=Small]">
             <Setter Property="Padding" Value="{atom:DescriptionsTokenResource ItemPaddingSM}"/>
         </Style>
-        
+
     </ControlTheme>
 </ResourceDictionary>

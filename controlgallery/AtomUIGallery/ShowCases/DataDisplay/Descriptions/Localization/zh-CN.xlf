@@ -415,5 +415,29 @@
         <target state="translated">垂直布局</target>
       </segment>
     </unit>
+    <unit id="LiveTitle">
+      <segment>
+        <source>Live data source</source>
+        <target state="translated">动态数据源</target>
+      </segment>
+    </unit>
+    <unit id="LiveDescription">
+      <segment>
+        <source>Move a specification or toggle the SSD entry. The list follows changes to the bound collection.</source>
+        <target state="translated">移动第一项或切换 SSD 项，查看列表如何随绑定集合更新。</target>
+      </segment>
+    </unit>
+    <unit id="MoveFirst">
+      <segment>
+        <source>Move first item to end</source>
+        <target state="translated">首项移至末尾</target>
+      </segment>
+    </unit>
+    <unit id="ToggleStorage">
+      <segment>
+        <source>Show or hide SSD</source>
+        <target state="translated">显示或隐藏 SSD</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

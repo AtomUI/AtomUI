@@ -1,5 +1,8 @@
 namespace AtomUIGallery.Localization;
 
+/// <summary>
+/// Text for the Descriptions examples, their sample data and the semantic part preview.
+/// </summary>
 [LanguageCatalog]
 public enum DescriptionsShowCaseLangResourceKind
 {
@@ -22,6 +25,22 @@ public enum DescriptionsShowCaseLangResourceKind
     VerticalBorderDescription,
     RowTitle,
     RowDescription,
+    /// <summary>
+    /// Title of the example bound to an observable collection.
+    /// </summary>
+    LiveTitle,
+    /// <summary>
+    /// Instructions for changing the order and visibility of server specifications.
+    /// </summary>
+    LiveDescription,
+    /// <summary>
+    /// Button that moves the first specification to the end of the list.
+    /// </summary>
+    MoveFirst,
+    /// <summary>
+    /// Button that adds or removes the SSD specification.
+    /// </summary>
+    ToggleStorage,
     SemanticPartStyleTitle,
     SemanticPartStyleDescription,
     SemanticRootDescription,

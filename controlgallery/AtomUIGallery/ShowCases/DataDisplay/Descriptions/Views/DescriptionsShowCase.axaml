@@ -145,7 +145,7 @@
                                               Content="{gallery:DescriptionsShowCaseLangResource P2ContentSmall}" />
                         </StackPanel>
                         <atom:Descriptions IsBordered="True"
-                                           SizeType="{Binding DescriptionsSizeType}"
+                                           SizeType="{CompiledBinding $parent[vm:DescriptionsShowCase].ViewModel.DescriptionsSizeType}"
                                            Header="{gallery:DescriptionsShowCaseLangResource P2HeaderCustomSize}">
                             <atom:Descriptions.Extra>
                                 <atom:Button ButtonType="Primary" Content="{gallery:DescriptionsShowCaseLangResource P2ContentEdit}" />
@@ -174,7 +174,7 @@
                         </atom:Descriptions>
 
                         <atom:Descriptions Header="{gallery:DescriptionsShowCaseLangResource P2HeaderCustomSize}"
-                                           SizeType="{Binding DescriptionsSizeType}">
+                                           SizeType="{CompiledBinding $parent[vm:DescriptionsShowCase].ViewModel.DescriptionsSizeType}">
                             <atom:Descriptions.Extra>
                                 <atom:Button ButtonType="Primary" Content="{gallery:DescriptionsShowCaseLangResource P2ContentEdit}" />
                             </atom:Descriptions.Extra>
@@ -197,7 +197,7 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DescriptionsViewModel">
                     <atom:Descriptions IsBordered="True"
-                                       SizeType="{Binding DescriptionsSizeType}"
+                                       SizeType="{CompiledBinding $parent[vm:DescriptionsShowCase].ViewModel.DescriptionsSizeType}"
                                        Header="{gallery:DescriptionsShowCaseLangResource P2HeaderResponsiveDescriptions}"
                                        ColumnInfo="xs: 1, sm: 2, md: 3, lg: 3, xl: 4, xxl: 4">
                         <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelProduct}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentCloudDatabase}" />
@@ -297,7 +297,7 @@
                                       Description="{gallery:DescriptionsShowCaseLangResource SemanticPartStyleDescription}"
                                       SourceKey="descriptions-semantic-part"
                                       BadgeText="v6.1.3"
-                                      Span="Full"
+                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DescriptionsViewModel">
@@ -355,6 +355,26 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
+                <gallery:ShowCaseItem Title="{gallery:DescriptionsShowCaseLangResource LiveTitle}"
+                                      Description="{gallery:DescriptionsShowCaseLangResource LiveDescription}"
+                                      IsOccupyEntireRow="True"
+                                      IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:DescriptionsViewModel">
+                            <StackPanel Spacing="16">
+                                <atom:Descriptions IsBordered="True"
+                                                   ColumnInfo="xs:1, sm:2, lg:3"
+                                                   ItemsSource="{CompiledBinding $parent[vm:DescriptionsShowCase].ViewModel.Specifications}" />
+                                <WrapPanel>
+                                    <atom:Button Margin="0,0,8,4" ButtonType="Primary" Click="MoveFirst"
+                                                 Content="{gallery:DescriptionsShowCaseLangResource MoveFirst}" />
+                                    <atom:Button Margin="0,0,0,4" Click="ToggleStorage"
+                                                 Content="{gallery:DescriptionsShowCaseLangResource ToggleStorage}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
             </gallery:ShowCasePanel>
         </gallery:GalleryShowCaseHost>
     </Grid>

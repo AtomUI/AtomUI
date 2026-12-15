@@ -58,7 +58,7 @@ Avalonia 的 `TextBlock.LineHeight` 是绝对像素，AtomUI 的行高 Token 是
 
 ```csharp
 public static readonly StyledProperty<double> RelativeLineHeightProperty =
-    AvaloniaProperty.Register<DescriptionDefaultItem, double>(nameof(RelativeLineHeight));
+    AvaloniaProperty.Register<DescriptionCell, double>(nameof(RelativeLineHeight));
 
 // OnPropertyChanged 中
 if (change.Property == RelativeLineHeightProperty || change.Property == FontSizeProperty)
@@ -76,18 +76,16 @@ if (change.Property == RelativeLineHeightProperty || change.Property == FontSize
 两个触发条件都得监听。只监听相对行高的话，字号变化（主题切换、`SizeType` 变化、局部 Token 覆盖）之后行高不会
 跟着更新，表现为行距和字号对不上——而且这种 bug 只在字号变化时才出现，静态截图看不出来。
 
-目前有五个控件各写了一遍这段逻辑：
+目前有四处实现这段逻辑。
 
 | 控件 | 目标属性 | 备注 |
 |---|---|---|
 | `AbstractResult` | `HeaderLineHeight` / `SubHeaderLineHeight` | Header 与 SubHeader 两组独立换算 |
 | `TimelineIndicator` | `IndicatorMinHeight` | 换算结果用于指示器最小高度，不是文本行高 |
-| `DescriptionDefaultItem` | `LineHeight` | |
-| `DescriptionBorderedCell` | `LineHeight` | |
+| `DescriptionCell` | `LineHeight` | 普通项和带边框的标签、内容单元格共用 |
 | `UploadTextListItemHeader` | `EffectiveLineHeight` | |
 
-五处的乘法和失效逻辑是同一套，但没有共享 helper 或基类。新增文本控件只能照抄，并自己记得覆盖两个触发条件。
-这是现状，不是推荐形态，记在 [verification.md](verification.md) 的已知不一致清单里。
+Descriptions 家族共用 `DescriptionCell`。其他控件仍分别实现换算和失效处理，详见 [verification.md](verification.md)。
 
 ## 文本度量
 

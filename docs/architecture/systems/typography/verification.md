@@ -86,4 +86,4 @@ Gallery Desktop 以 `PublishAot=true` 和 `IsTrimmable=true` 发布，由桌面�
 | 共享函数里的上游注释 | `// Smaller size font-size as base` 留在共享派生函数内 | 注释与实际基数不符，会误导后续修改 | [tokens-and-derivation.md](tokens-and-derivation.md) |
 | 自然常数 | 硬编码 `2.71828` 而非 `Math.E` | 当前基数下无数值差异，属潜在精度隐患 | [tokens-and-derivation.md](tokens-and-derivation.md) |
 | 默认字体族前向引用 | Core 的默认链引用 Core 不依赖的包 | 未注册时静默回退，没有任何诊断信号 | [font-family-resolution.md](font-family-resolution.md) |
-| 相对行高换算重复 | 五个控件各自实现同一换算与失效逻辑 | 无共享 helper，新控件需照抄且容易漏触发条件 | [consumption.md](consumption.md) |
+| 相对行高换算重复 | 四处实现同一换算与失效逻辑 | 各控件需同时跟踪字号和相对行高 | [consumption.md](consumption.md) |

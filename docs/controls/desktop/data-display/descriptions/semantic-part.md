@@ -134,8 +134,8 @@ descriptor。
 | 稳定性 | stable since 6.2.0 |
 
 `root` 是隐式 Part，不添加 `.semantic-root`。`header`、`title` 和 `extra` 是根 ControlTemplate 的静态节点；`label` 和
-`content` 随 `DescriptionItem` 生成视觉物化，并由内部 item control 的模板接入路径把生成的 selector class 添加到目标
-presenter，因此使用 `RuntimeCreated=true`。
+`content` 随 `DescriptionItem` 生成视觉物化，内部模板直接在目标 presenter 声明 `Classes.semantic-label` 或 `Classes.semantic-content`。
+单元格数量随当前数据源变化，因此这两个 Part 使用 `RuntimeCreated=true`。
 
 ## 2. Part 说明
 
@@ -259,7 +259,7 @@ label/content 位于运行时生成的 item control 模板中。生成的 Style 
 
 | 状态 | root | header | title | extra | label | content |
 | --- | --- | --- | --- | --- | --- | --- |
-| 空 Items | 1 | 1 | 1 | 1 | 0 | 0 |
+| 生效的数据源为空 | 1 | 1 | 1 | 1 | 0 | 0 |
 | N 个已物化 item | 1 | 1 | 1 | 1 | N | N |
 | Header/Extra 均为空 | 1 | 1，隐藏 | 1 | 1 | N | N |
 | 水平非边框 | 1 | 1 | 1 | 1 | N | N |
@@ -269,14 +269,14 @@ label/content 位于运行时生成的 item control 模板中。生成的 Style 
 | Layout/IsBordered 切换 | 1 | 1 | 1 | 1 | N 个新 target | N 个新 target |
 
 `Multiple` 表示同一 owner 下该职责可以重复出现。空集合没有 item-scoped target；非空集合中 label/content 的 target 数量
-始终与当前已物化 `Items.Count` 相等。`ItemsSource` 中不是 `DescriptionItem` 的值不会产生 target。
+与当前生效数据源的已物化条目数相等。设置 `ItemsSource` 后，本地 `Items` 不计入数量。
 
 ## 5. 定制边界
 
 以下区域明确不属于 Descriptions Semantic Part：
 
 - `RootFrame`、`ContentFrame`、`PART_GridLayout`、Grid row/column definition 和响应式布局算法。
-- `DescriptionDefaultItem`、`DescriptionBorderedItemLabel`、`DescriptionBorderedItemContent` 和 `DescriptionBorderedCell` 类型。
+- `DescriptionDefaultItem`、`DescriptionBorderedItemLabel`、`DescriptionBorderedItemContent` 和 `DescriptionCell` 类型。
 - 冒号、separator、cell 外框、有效边框厚度和 last-row/last-column 状态。
 - `DescriptionItem` 非视觉数据对象及其 binding expression。
 - Header、Extra、Label 或 Content 的用户模板/内容创建的子树。
@@ -305,7 +305,7 @@ Style 优先级失效。
   整体表面，默认值不得改变未定制 Descriptions 的视觉和布局。
 - 根模板中 header/title/extra marker 各一个，空内容只改变可见性，不改变 cardinality。
 - 四种 Layout/IsBordered 组合中，每个 item 都产生一个 label 和一个 content target。
-- `Items` 增删、reset、替换与 Layout/IsBordered 重建后，旧 target 释放且新 target 保持 marker。
+- 活动集合移动后保留配对的目标。增删、重置、换源和重建后，移除的目标释放，新目标保持相同的语义标记。
 - 静态 Part 使用单段 `/template/` route；运行时 item Part 使用 descriptor 中的多段 template/child route，并以
   `x:SetterTargetType` 编译和命中。
 - label/content route 不命中 Extra 内嵌 Button 的 `.semantic-content`，也不命中 content 中嵌套 Descriptions 的同名 Part。

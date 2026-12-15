@@ -67,6 +67,10 @@ DescriptionsTheme / DescriptionDefaultItemTheme / bordered cell themes
 Header + Extra + default items + bordered label/content cells
 ```
 
+AntDesign 使用基础公式。PrimeNG 的分隔线采用当前预设的内容边框色，普通标签使用次级文本色，
+Middle 档的水平内边距为 14，垂直内边距在 Lara 为 10，在 Aura 和 Nora 为 8。Shadcn 的暗色普通标签使用
+`ColorTextDescription`。这些差异由各设计语言包计算，控件模板读取同一组键。
+
 重要映射：
 
 | Token | 主要使用点 |

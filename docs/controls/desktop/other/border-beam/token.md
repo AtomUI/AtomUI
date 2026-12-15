@@ -12,7 +12,7 @@ BorderBeamToken 服务以下主题和控件：
 - internal `BorderBeamPresenter`
 - BorderBeam 渐变归一和动画默认值
 
-BorderBeamToken 不承载 `Content`、`Color`、`ColorStops`、`Outset`、`Count`、`Progress`、`EffectiveBorderThickness`、`EffectiveCornerRadius` 等实例状态。这些状态由 BorderBeam 状态模型和边界感知接口处理。
+BorderBeamToken 不承载 `Content`、`Color`、`ColorStops`、`Outset`、`Count`、`Progress`、`EffectiveBorderBeamGeometry` 等实例状态。这些状态由 BorderBeam 状态模型和边界感知接口处理。
 
 ## 2. Token 分类
 
@@ -23,7 +23,7 @@ BorderBeamToken 按流光语义分为三类。
 - `BeamSize`
 - `BeamOpacity`
 
-`BeamSize` 控制流光高光段的基准尺寸，默认对齐 参考 CSS 实现中 `::before` 的 `width: 100`。`BeamOpacity` 控制高光层默认透明度，保持装饰效果有足够可见度但不压过内容。
+`BeamSize` 控制流光高光段的基准尺寸，默认值为 100 DIP。`BeamOpacity` 控制高光层默认透明度，保持装饰效果有足够可见度但不压过内容。
 
 ### 2.2 动效 Token
 
@@ -100,6 +100,6 @@ BorderBeamToken 变更要求：
 
 ## 7. 有效 Token 与作用域边界
 
-颜色、线宽与圆角通过 `BorderBeamTokenResource` 读取 BorderBeam 的有效全局 Token；局部覆盖只影响该装饰，
-不改变内部已注册内容的身份。四项 Own Token 均保持 Active；周期验证采用绑定读回，像素验收固定动画相位，
+线宽、圆角、时长和光束长度由主题的 `BorderBeamTokenResource` 提供。宿主按自身身份成组读取主色、
+悬停主色、透明度与可见段终点。局部覆盖只影响装饰，感知内容仍按自身实际边框裁剪。四项 Own Token 均保持 Active；周期验证采用绑定读回，像素验收固定动画相位，
 透明度验证使用可见范围内的值以避免 0–1 限制掩盖效果。实例 `IsMotionEnabled` 仍独立控制光束开关。

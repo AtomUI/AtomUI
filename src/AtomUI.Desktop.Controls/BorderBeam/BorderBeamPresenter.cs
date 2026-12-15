@@ -9,12 +9,13 @@ using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
-internal class BorderBeamPresenter : Control
+internal sealed class BorderBeamPresenter : Control
 {
     #region 内部属性定义
 
@@ -118,14 +119,13 @@ internal class BorderBeamPresenter : Control
     private Animation? _animation;
     private IDisposable? _animationSubscription;
     private Geometry? _borderGeometryCache;
-    private (Size Size, Thickness Outset, Thickness BorderThickness, CornerRadius Radius)? _geometryCacheKey;
+    private (Rect Bounds, Thickness BorderThickness, CornerRadius Radius)? _geometryCacheKey;
     private BorderBeamPathMetrics _pathMetricsCache;
-    private (Size Size, Thickness Outset, double BeamSize)? _metricsCacheKey;
-    private IBrush? _beamBrushCache;
-    private bool _beamBrushDirty = true;
+    private (Rect Bounds, double BeamSize)? _metricsCacheKey;
+    private ImmutableLinearGradientBrush? _beamBrushCache;
     private Rect? _effectiveViewport;
     private AvaloniaList<BorderBeamColorStop>? _subscribedColorStops;
-    private HashSet<BorderBeamColorStop>? _subscribedColorStopItems;
+    private Dictionary<BorderBeamColorStop, (int Count, IDisposable Host)>? _stopAttachments;
 
     static BorderBeamPresenter()
     {
@@ -148,7 +148,7 @@ internal class BorderBeamPresenter : Control
         _effectiveViewport = null;
         EffectiveViewportChanged += HandleEffectiveViewportChanged;
         ConfigureColorStopsSubscription(ColorStops);
-        _beamBrushDirty = true;
+        _beamBrushCache = null;
         UpdateAnimationState();
     }
 
@@ -158,6 +158,7 @@ internal class BorderBeamPresenter : Control
         _effectiveViewport = null;
         StopAnimation();
         ConfigureColorStopsSubscription(null);
+        _beamBrushCache = null;
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -171,101 +172,84 @@ internal class BorderBeamPresenter : Control
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == ColorStopsProperty && this.IsAttachedToVisualTree())
+        if (change.Property == ColorStopsProperty)
         {
-            ConfigureColorStopsSubscription(change.GetNewValue<AvaloniaList<BorderBeamColorStop>?>());
+            if (this.IsAttachedToVisualTree())
+            {
+                ConfigureColorStopsSubscription(ColorStops);
+            }
+            _beamBrushCache = null;
         }
-
-        if (change.Property == ColorProperty ||
-            change.Property == ColorStopsProperty ||
-            change.Property == BeamSizeProperty)
+        else if (change.Property == ColorProperty || change.Property == BeamSizeProperty)
         {
-            _beamBrushDirty = true;
+            _beamBrushCache = null;
         }
         else if (change.Property == PaintProperty)
         {
             var previous = change.GetOldValue<BorderBeamPaint>();
-            var current = change.GetNewValue<BorderBeamPaint>();
-            _beamBrushDirty |= !Equals(previous.StartColor, current.StartColor) ||
-                               !Equals(previous.EndColor, current.EndColor) ||
-                               !previous.MaxVisibleStopPercent.Equals(current.MaxVisibleStopPercent);
+            var current  = change.GetNewValue<BorderBeamPaint>();
+            if (!Equals(previous.StartColor, current.StartColor) ||
+                !Equals(previous.EndColor, current.EndColor) ||
+                !previous.MaxVisibleStopPercent.Equals(current.MaxVisibleStopPercent))
+            {
+                _beamBrushCache = null;
+            }
+        }
+        else if (change.Property == DurationProperty)
+        {
+            // PlayLoop captures the duration. Other inputs can change without losing the current phase.
+            StopAnimation();
+        }
+        else if (change.Property != IsMotionEnabledProperty &&
+                 change.Property != IsVisibleProperty &&
+                 change.Property != BorderBeamGeometryProperty &&
+                 change.Property != OutsetProperty &&
+                 change.Property != UseLayoutRoundingProperty)
+        {
+            return;
         }
 
-        if (change.Property == IsMotionEnabledProperty ||
-            change.Property == DurationProperty ||
-            change.Property == OutsetProperty ||
-            change.Property == IsVisibleProperty)
-        {
-            RestartAnimation();
-        }
+        UpdateAnimationState();
     }
 
     public override void Render(DrawingContext context)
     {
         base.Render(context);
-        if (!ShouldRenderBeam())
+        if (!TryGetRenderBounds(out var renderBounds, out var borderThickness))
         {
             return;
         }
 
-        var borderThickness = BorderUtils.BuildRenderScaleAwareThickness(this, BorderBeamGeometry.BorderThickness);
-        var renderBounds    = GetRenderBounds();
-        var outset          = Outset.HasValue
-            ? BorderUtils.BuildRenderScaleAwareThickness(this, Outset.Value)
-            : default;
         var radius = BorderBeamGeometry.CornerRadius;
-
-        // Steady-state caches: the progress animation re-enters Render at the refresh rate, and rebuilding the
-        // clip geometry (two stream geometries + combine), the path metrics (four arc integrals) and the gradient
-        // brush on every frame is pure allocation churn - the GC pauses read as a periodic hitch. Everything is
-        // keyed on its inputs, so a size, outset, thickness, radius or color change simply misses and rebuilds.
-        var geometryKey = (renderBounds.Size, outset, borderThickness, radius);
-        if (_geometryCacheKey != geometryKey || _borderGeometryCache is null)
+        var geometryKey = (renderBounds, borderThickness, radius);
+        if (_geometryCacheKey != geometryKey)
         {
             _borderGeometryCache = CreateBorderGeometry(renderBounds, borderThickness, radius);
             _geometryCacheKey    = geometryKey;
         }
-        if (_borderGeometryCache is null)
-        {
-            return;
-        }
 
-        var effectiveCount = Math.Max(1, Count);
-        var metricsKey = (renderBounds.Size, outset, BeamSize);
+        var beamSize = BeamSize;
+        var metricsKey = (renderBounds, beamSize);
         if (_metricsCacheKey != metricsKey)
         {
-            _pathMetricsCache = BorderBeamPathSampler.CreateMetrics(renderBounds, BeamSize);
+            _pathMetricsCache = BorderBeamPathSampler.CreateMetrics(renderBounds, beamSize);
             _metricsCacheKey  = metricsKey;
         }
 
-        if (_beamBrushDirty || _beamBrushCache is null)
+        var beamBrush = _beamBrushCache ??= CreateBeamBrush();
+        var beamBounds = CreateBeamBounds(renderBounds, beamSize);
+        var count = Math.Max(1, Count);
+        var progress = Progress;
+        using var opacityState = context.PushOpacity(Math.Min(Paint.Opacity, 1d));
+        using var clipState    = context.PushGeometryClip(_borderGeometryCache!);
+        for (var index = 0; index < count; ++index)
         {
-            // Immutable snapshot: the drawing context converts a mutable gradient brush on EVERY draw, which is
-            // exactly the per-frame allocation the cache exists to remove.
-            _beamBrushCache = CreateBeamBrush().ToImmutable();
-            _beamBrushDirty = false;
-        }
-
-        var pathMetrics = _pathMetricsCache;
-        var beamBrush   = _beamBrushCache;
-        var beamBounds  = CreateBeamBounds(renderBounds);
-
-        using var opacityState = context.PushOpacity(Math.Clamp(Paint.Opacity, 0d, 1d));
-        using var clipState    = context.PushGeometryClip(_borderGeometryCache);
-        for (var index = 0; index < effectiveCount; index++)
-        {
-            var beamProgress = BorderBeamPathSampler.GetBeamProgress(Progress, index, effectiveCount);
-            var pathPoint    = BorderBeamPathSampler.GetPointAtProgress(pathMetrics, beamProgress);
-            var transform    = BorderBeamPathSampler.CreateBeamTransform(pathPoint, BeamSize);
+            var phase = progress + index / (double)count;
+            var point = BorderBeamPathSampler.GetPointAtProgress(_pathMetricsCache, phase);
+            var transform = BorderBeamPathSampler.CreateBeamTransform(point, beamSize);
             using var transformState = context.PushTransform(transform);
             context.DrawRectangle(beamBrush, null, beamBounds);
         }
-    }
-
-    private void RestartAnimation()
-    {
-        StopAnimation();
-        UpdateAnimationState();
     }
 
     private void UpdateAnimationState()
@@ -329,83 +313,76 @@ internal class BorderBeamPresenter : Control
 
     private bool ShouldRunAnimation()
     {
-        return IsMotionEnabled &&
-               IsVisible &&
-               this.IsAttachedToVisualTree() &&
+        // PlayLoop already pauses for hidden visual ancestors. The viewport additionally excludes
+        // controls that are still visible in the tree but have scrolled out of view.
+        return IsVisible &&
                Duration > TimeSpan.Zero &&
-               Bounds.Width > 0 &&
-               Bounds.Height > 0 &&
-               _effectiveViewport is { } viewport && viewport.Intersects(GetRenderBounds());
+               _effectiveViewport is { } viewport &&
+               this.IsAttachedToVisualTree() &&
+               TryGetRenderBounds(out var bounds, out _) &&
+               viewport.Intersects(bounds) &&
+               HasVisibleColor();
     }
 
-    private bool ShouldRenderBeam()
+    private bool HasVisibleColor()
     {
-        return IsMotionEnabled &&
-               Bounds.Width > 0 &&
-               Bounds.Height > 0 &&
-               BeamSize > 0 &&
-               Paint.Opacity > 0 &&
-               HasVisibleBorder(BorderBeamGeometry.BorderThickness);
-    }
-
-    private Rect GetRenderBounds()
-    {
-        var renderBounds = new Rect(Bounds.Size);
-        // Keep the default beam on the presenter's boundary. Outset is a
-        // paint-only offset and must not expand the control's layout bounds.
-        var outset = Outset.HasValue
-            ? BorderUtils.BuildRenderScaleAwareThickness(this, Outset.Value)
-            : default;
-        return renderBounds.Inflate(outset);
-    }
-
-    private Geometry? CreateBorderGeometry(Rect bounds, Thickness borderThickness, CornerRadius cornerRadius)
-    {
-        if (bounds.Width <= 0 ||
-            bounds.Height <= 0 ||
-            !HasVisibleBorder(borderThickness))
+        if (ColorStops is { Count: > 0 } stops)
         {
-            return null;
+            for (var index = 0; index < stops.Count; ++index)
+            {
+                if (stops[index].Color.A != 0)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
-        var innerGeometry = CreateRoundedRectGeometry(
-            bounds,
-            borderThickness,
-            cornerRadius,
-            BackgroundSizing.InnerBorderEdge);
-        var outerGeometry = CreateRoundedRectGeometry(
-            bounds,
-            borderThickness,
-            cornerRadius,
-            BackgroundSizing.OuterBorderEdge);
+        if (Color is { } color)
+        {
+            return color.A != 0;
+        }
 
-        return outerGeometry is null
-            ? null
-            : innerGeometry is null
-                ? outerGeometry
-                : new CombinedGeometry(GeometryCombineMode.Exclude, outerGeometry, innerGeometry);
+        return ResolveDefaultColor(Paint.StartColor, Colors.Transparent).A != 0 ||
+               ResolveDefaultColor(Paint.EndColor, Colors.Transparent).A != 0;
     }
 
-    private static Geometry? CreateRoundedRectGeometry(
+    private bool TryGetRenderBounds(out Rect bounds, out Thickness thickness)
+    {
+        bounds = new Rect(Bounds.Size);
+        thickness = BorderUtils.BuildRenderScaleAwareThickness(this, BorderBeamGeometry.BorderThickness);
+        if (!IsMotionEnabled || !(BeamSize > 0) || !double.IsFinite(BeamSize) || !(Paint.Opacity > 0) ||
+            bounds.Width <= 0 || bounds.Height <= 0 || !HasVisibleBorder(thickness))
+        {
+            return false;
+        }
+
+        if (Outset is { } outset)
+        {
+            bounds = bounds.Inflate(BorderUtils.BuildRenderScaleAwareThickness(this, outset));
+        }
+        return bounds.Width > 0 && bounds.Height > 0;
+    }
+
+    private static Geometry CreateBorderGeometry(Rect bounds, Thickness borderThickness, CornerRadius cornerRadius)
+    {
+        var outer = CreateRoundedRectGeometry(bounds, borderThickness, cornerRadius, BackgroundSizing.OuterBorderEdge);
+        var innerBounds = bounds.Deflate(borderThickness);
+        if (innerBounds.Width <= 0 || innerBounds.Height <= 0)
+        {
+            return outer;
+        }
+
+        var inner = CreateRoundedRectGeometry(bounds, borderThickness, cornerRadius, BackgroundSizing.InnerBorderEdge);
+        return new CombinedGeometry(GeometryCombineMode.Exclude, outer, inner);
+    }
+
+    private static Geometry CreateRoundedRectGeometry(
         Rect bounds,
         Thickness borderThickness,
         CornerRadius cornerRadius,
         BackgroundSizing backgroundSizing)
     {
-        if (bounds.Width <= 0 || bounds.Height <= 0)
-        {
-            return null;
-        }
-
-        if (backgroundSizing == BackgroundSizing.InnerBorderEdge)
-        {
-            var innerBounds = bounds.Deflate(borderThickness);
-            if (innerBounds.Width <= 0 || innerBounds.Height <= 0)
-            {
-                return null;
-            }
-        }
-
         var keypoints = RoundRectGeometryBuilder.CalculateRoundedCornersRectangleWinUI(
             bounds,
             borderThickness,
@@ -418,39 +395,24 @@ internal class BorderBeamPresenter : Control
         return geometry;
     }
 
-    private LinearGradientBrush CreateBeamBrush()
+    private ImmutableLinearGradientBrush CreateBeamBrush()
     {
         var halfSize = BeamSize / 2d;
-        var brush = new LinearGradientBrush
-        {
-            StartPoint = new RelativePoint(new Point(BeamSize, halfSize), RelativeUnit.Absolute),
-            EndPoint   = new RelativePoint(new Point(0d, halfSize), RelativeUnit.Absolute),
-            SpreadMethod = GradientSpreadMethod.Pad
-        };
-
         var paint = Paint;
-        var defaultStartColor = ResolveDefaultColor(paint.StartColor, Colors.Transparent);
-        var defaultEndColor   = ResolveDefaultColor(paint.EndColor, defaultStartColor);
-        foreach (var stop in BorderBeamColorStops.Normalize(
-                     ColorStops,
-                     Color,
-                     defaultStartColor,
-                     defaultEndColor,
-                     paint.MaxVisibleStopPercent))
-        {
-            brush.GradientStops.Add(new GradientStop(stop.Color, stop.Offset));
-        }
-
-        return brush;
+        var start = Color ?? ResolveDefaultColor(paint.StartColor, Colors.Transparent);
+        var end   = Color ?? ResolveDefaultColor(paint.EndColor, start);
+        return new ImmutableLinearGradientBrush(
+            BorderBeamColorStops.Normalize(ColorStops, start, end, paint.MaxVisibleStopPercent),
+            startPoint: new RelativePoint(BeamSize, halfSize, RelativeUnit.Absolute),
+            endPoint: new RelativePoint(0d, halfSize, RelativeUnit.Absolute));
     }
 
-    private Rect CreateBeamBounds(Rect renderBounds)
+    private static Rect CreateBeamBounds(Rect renderBounds, double beamSize)
     {
-        // Keep the gradient length on compact hosts. Limit the footprint across the
-        // path so that a beam turning a corner cannot reach across the whole ring.
-        var center = BeamSize / 2d;
+        // Limit the cross-axis footprint on compact hosts without shortening the gradient.
+        var center = beamSize / 2d;
         var halfWidth = Math.Min(center, Math.Min(renderBounds.Width, renderBounds.Height) / Math.Sqrt(2d));
-        return new Rect(0d, center - halfWidth, BeamSize, halfWidth * 2d);
+        return new Rect(0d, center - halfWidth, beamSize, halfWidth * 2d);
     }
 
     private static bool HasVisibleBorder(Thickness thickness)
@@ -480,112 +442,231 @@ internal class BorderBeamPresenter : Control
             _subscribedColorStops.CollectionChanged -= HandleColorStopsChanged;
         }
 
+        ReleaseColorStops();
         _subscribedColorStops = colorStops;
-        if (_subscribedColorStops is not null)
+        if (colorStops is not null)
         {
-            _subscribedColorStops.CollectionChanged += HandleColorStopsChanged;
+            colorStops.CollectionChanged += HandleColorStopsChanged;
+            foreach (var stop in colorStops)
+            {
+                AttachColorStop(stop);
+            }
         }
-        SynchronizeColorStopSubscriptions();
     }
 
-    private void SynchronizeColorStopSubscriptions()
+    private void AttachColorStop(BorderBeamColorStop stop)
     {
-        if (_subscribedColorStopItems is not null)
+        _stopAttachments ??= new(ReferenceEqualityComparer.Instance);
+        if (_stopAttachments.TryGetValue(stop, out var attachment))
         {
-            foreach (var stop in _subscribedColorStopItems)
-            {
-                stop.PropertyChanged -= HandleColorStopPropertyChanged;
-            }
-            _subscribedColorStopItems.Clear();
+            _stopAttachments[stop] = (attachment.Count + 1, attachment.Host);
+            return;
         }
 
-        if (_subscribedColorStops is not { Count: > 0 })
+        // The presenter owns the active list and its resource scope, including re-templating.
+        _stopAttachments.Add(stop, (1, stop.AttachResourceHost(this)));
+        stop.PropertyChanged += HandleColorStopPropertyChanged;
+    }
+
+    private void DetachColorStop(BorderBeamColorStop stop)
+    {
+        var attachment = _stopAttachments![stop];
+        if (attachment.Count > 1)
+        {
+            _stopAttachments[stop] = (attachment.Count - 1, attachment.Host);
+            return;
+        }
+
+        _stopAttachments.Remove(stop);
+        stop.PropertyChanged -= HandleColorStopPropertyChanged;
+        attachment.Host.Dispose();
+    }
+
+    private void ReleaseColorStops()
+    {
+        if (_stopAttachments is null)
         {
             return;
         }
 
-        _subscribedColorStopItems ??= new HashSet<BorderBeamColorStop>(ReferenceEqualityComparer.Instance);
-        foreach (var stop in _subscribedColorStops)
+        foreach (var (stop, attachment) in _stopAttachments)
         {
-            if (_subscribedColorStopItems.Add(stop))
-            {
-                stop.PropertyChanged += HandleColorStopPropertyChanged;
-            }
+            stop.PropertyChanged -= HandleColorStopPropertyChanged;
+            attachment.Host.Dispose();
         }
+        _stopAttachments.Clear();
     }
 
     private void HandleColorStopsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        SynchronizeColorStopSubscriptions();
-        _beamBrushDirty = true;
-        InvalidateVisual();
+        if (e.Action == NotifyCollectionChangedAction.Reset)
+        {
+            ReleaseColorStops();
+            foreach (var stop in _subscribedColorStops!)
+            {
+                AttachColorStop(stop);
+            }
+        }
+        else if (e.Action != NotifyCollectionChangedAction.Move)
+        {
+            if (e.OldItems is { } removed)
+            {
+                foreach (BorderBeamColorStop stop in removed)
+                {
+                    DetachColorStop(stop);
+                }
+            }
+            if (e.NewItems is { } added)
+            {
+                foreach (BorderBeamColorStop stop in added)
+                {
+                    AttachColorStop(stop);
+                }
+            }
+        }
+        InvalidateGradient();
     }
 
     private void HandleColorStopPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
         if (e.Property == BorderBeamColorStop.ColorProperty || e.Property == BorderBeamColorStop.PercentProperty)
         {
-            _beamBrushDirty = true;
-            InvalidateVisual();
+            InvalidateGradient();
         }
+    }
+
+    private void InvalidateGradient()
+    {
+        _beamBrushCache = null;
+        InvalidateVisual();
+        UpdateAnimationState();
     }
 }
 
 internal readonly record struct BorderBeamPathPoint(Point Point, Vector Tangent);
 
 internal readonly record struct BorderBeamPathMetrics(
-    RoundRectGeometryBuilder.RoundedRectKeypoints Keypoints,
-    double Perimeter,
-    Point FallbackPoint);
+    Rect Bounds,
+    double RadiusX,
+    double RadiusY,
+    double ArcLength,
+    double[]? ArcDistances)
+{
+    internal double Horizontal => Bounds.Width - 2d * RadiusX;
+    internal double Vertical => Bounds.Height - 2d * RadiusY;
+    internal double Perimeter => 2d * (Horizontal + Vertical + 2d * ArcLength);
+}
 
 internal static class BorderBeamPathSampler
 {
-    private const double QuarterTurn               = Math.PI / 2d;
-    private const int    ArcLengthIntegrationSteps = 12;
-    private const int    ArcLengthSearchIterations = 12;
+    private const double QuarterTurn = Math.PI / 2d;
+    private const int ArcSegments = 64;
 
-    internal static double GetBeamProgress(double progress, int index, int count)
+    internal static BorderBeamPathMetrics CreateMetrics(Rect bounds, double beamSize)
     {
-        var effectiveCount = Math.Max(1, count);
-        return NormalizeProgress(progress + index / (double)effectiveCount);
-    }
-
-    internal static BorderBeamPathPoint GetPointAtProgress(Rect bounds, double pathCornerRadius, double progress)
-    {
-        return GetPointAtProgress(CreateMetrics(bounds, pathCornerRadius), progress);
-    }
-
-    internal static BorderBeamPathMetrics CreateMetrics(Rect bounds, double pathCornerRadius)
-    {
-        if (bounds.Width <= 0 || bounds.Height <= 0)
+        // The motion path has four equal corners. The clip alone follows the content's individual radii.
+        var radiusX = Math.Min(beamSize, bounds.Width / 2d);
+        var radiusY = Math.Min(beamSize, bounds.Height / 2d);
+        if (radiusX == radiusY)
         {
-            return new BorderBeamPathMetrics(default, 0d, bounds.TopLeft);
+            return new BorderBeamPathMetrics(bounds, radiusX, radiusY, QuarterTurn * radiusX, null);
         }
 
-        var keypoints = RoundRectGeometryBuilder.CalculateRoundedCornersRectangleWinUI(
-            bounds,
-            default,
-            new CornerRadius(Math.Max(pathCornerRadius, 0d)),
-            BackgroundSizing.OuterBorderEdge);
-        var perimeter = GetPerimeter(ref keypoints);
-        return new BorderBeamPathMetrics(keypoints, perimeter, bounds.TopLeft);
+        // All four turns share one quarter ellipse. Integrate its speed only when the path changes.
+        var distances = new double[ArcSegments + 1];
+        const double step = QuarterTurn / ArcSegments;
+        var previous = radiusX;
+        for (var index = 1; index <= ArcSegments; ++index)
+        {
+            var middle = GetArcSpeed(radiusX, radiusY, (index - 0.5d) * step);
+            var current = GetArcSpeed(radiusX, radiusY, index * step);
+            distances[index] = distances[index - 1] + step * (previous + 4d * middle + current) / 6d;
+            previous = current;
+        }
+        return new BorderBeamPathMetrics(bounds, radiusX, radiusY, distances[^1], distances);
     }
 
-    internal static BorderBeamPathPoint GetPointAtProgress(BorderBeamPathMetrics metrics, double progress)
+    internal static BorderBeamPathPoint GetPointAtProgress(BorderBeamPathMetrics path, double progress)
     {
-        if (MathUtils.IsZero(metrics.Perimeter))
+        // A half turn maps the top and right edges onto the bottom and left edges.
+        var phase = NormalizeProgress(progress);
+        var secondHalf = phase >= 0.5d;
+        var distance = (secondHalf ? phase - 0.5d : phase) * path.Perimeter;
+        var bounds = path.Bounds;
+        Point point;
+        Vector tangent;
+        if (distance <= path.Horizontal)
         {
-            return new BorderBeamPathPoint(metrics.FallbackPoint, new Vector(1, 0));
+            point = new Point(bounds.Left + path.RadiusX + distance, bounds.Top);
+            tangent = new Vector(1, 0);
+        }
+        else
+        {
+            distance -= path.Horizontal;
+            var sideDistance = distance - path.ArcLength;
+            if (sideDistance >= 0d && sideDistance <= path.Vertical)
+            {
+                point = new Point(bounds.Right, bounds.Top + path.RadiusY + sideDistance);
+                tangent = new Vector(0, 1);
+            }
+            else
+            {
+                // The lower corner traverses the same arc in reverse, reflected about the midline.
+                var upper = sideDistance < 0d;
+                var arcDistance = upper ? distance : path.ArcLength + path.Vertical - sideDistance;
+                var angle = GetAngle(path, arcDistance);
+                var (sin, cos) = Math.SinCos(angle);
+                var offset = path.RadiusY * (1d - cos);
+                point = new Point(bounds.Right - path.RadiusX * (1d - sin),
+                    upper ? bounds.Top + offset : bounds.Bottom - offset);
+                var direction = new Vector((upper ? 1d : -1d) * path.RadiusX * cos, path.RadiusY * sin);
+                tangent = direction / direction.Length;
+            }
         }
 
-        var keypoints = metrics.Keypoints;
-        var distance  = NormalizeProgress(progress) * metrics.Perimeter;
-        return GetPointAtDistance(ref keypoints, distance);
+        if (secondHalf)
+        {
+            point = new Point(bounds.Left + bounds.Right - point.X, bounds.Top + bounds.Bottom - point.Y);
+            tangent = -tangent;
+        }
+        return new BorderBeamPathPoint(point, tangent);
+    }
+
+    private static double GetArcSpeed(double radiusX, double radiusY, double angle)
+    {
+        var (sin, cos) = Math.SinCos(angle);
+        return new Vector(radiusX * cos, radiusY * sin).Length;
+    }
+
+    private static double GetAngle(in BorderBeamPathMetrics path, double distance)
+    {
+        if (path.ArcDistances is not { } distances)
+        {
+            return distance / path.RadiusX;
+        }
+
+        var low = 0;
+        var high = ArcSegments;
+        while (high - low > 1)
+        {
+            var middle = (low + high) / 2;
+            if (distances[middle] < distance)
+            {
+                low = middle;
+            }
+            else
+            {
+                high = middle;
+            }
+        }
+
+        var fraction = (distance - distances[low]) / (distances[high] - distances[low]);
+        return (low + fraction) * (QuarterTurn / ArcSegments);
     }
 
     internal static Matrix CreateBeamTransform(BorderBeamPathPoint pathPoint, double beamSize)
     {
-        var tangent = Normalize(pathPoint.Tangent);
+        var tangent = pathPoint.Tangent;
         var normal  = new Vector(-tangent.Y, tangent.X);
         var anchorX = beamSize * 0.9d;
         var anchorY = beamSize * 0.5d;
@@ -608,269 +689,5 @@ internal static class BorderBeamPathSampler
 
         progress %= 1d;
         return progress < 0d ? progress + 1d : progress;
-    }
-
-    private static BorderBeamPathPoint GetPointAtDistance(
-        ref RoundRectGeometryBuilder.RoundedRectKeypoints keypoints,
-        double distance)
-    {
-        if (TryConsumeLine(ref distance, keypoints.TopLeft, keypoints.TopRight, out var point))
-        {
-            return point;
-        }
-
-        if (TryConsumeArc(
-                ref distance,
-                keypoints.TopRight,
-                keypoints.RightTop,
-                new Point(keypoints.TopRight.X, keypoints.RightTop.Y),
-                -QuarterTurn,
-                0d,
-                out point))
-        {
-            return point;
-        }
-
-        if (TryConsumeLine(ref distance, keypoints.RightTop, keypoints.RightBottom, out point))
-        {
-            return point;
-        }
-
-        if (TryConsumeArc(
-                ref distance,
-                keypoints.RightBottom,
-                keypoints.BottomRight,
-                new Point(keypoints.BottomRight.X, keypoints.RightBottom.Y),
-                0d,
-                QuarterTurn,
-                out point))
-        {
-            return point;
-        }
-
-        if (TryConsumeLine(ref distance, keypoints.BottomRight, keypoints.BottomLeft, out point))
-        {
-            return point;
-        }
-
-        if (TryConsumeArc(
-                ref distance,
-                keypoints.BottomLeft,
-                keypoints.LeftBottom,
-                new Point(keypoints.BottomLeft.X, keypoints.LeftBottom.Y),
-                QuarterTurn,
-                Math.PI,
-                out point))
-        {
-            return point;
-        }
-
-        if (TryConsumeLine(ref distance, keypoints.LeftBottom, keypoints.LeftTop, out point))
-        {
-            return point;
-        }
-
-        if (TryConsumeArc(
-                ref distance,
-                keypoints.LeftTop,
-                keypoints.TopLeft,
-                new Point(keypoints.TopLeft.X, keypoints.LeftTop.Y),
-                Math.PI,
-                Math.PI + QuarterTurn,
-                out point))
-        {
-            return point;
-        }
-
-        return new BorderBeamPathPoint(keypoints.TopLeft, new Vector(1, 0));
-    }
-
-    private static double GetPerimeter(ref RoundRectGeometryBuilder.RoundedRectKeypoints keypoints)
-    {
-        return GetLineLength(keypoints.TopLeft, keypoints.TopRight) +
-               GetArcLength(
-                   keypoints.TopRight,
-                   keypoints.RightTop,
-                   new Point(keypoints.TopRight.X, keypoints.RightTop.Y)) +
-               GetLineLength(keypoints.RightTop, keypoints.RightBottom) +
-               GetArcLength(
-                   keypoints.RightBottom,
-                   keypoints.BottomRight,
-                   new Point(keypoints.BottomRight.X, keypoints.RightBottom.Y)) +
-               GetLineLength(keypoints.BottomRight, keypoints.BottomLeft) +
-               GetArcLength(
-                   keypoints.BottomLeft,
-                   keypoints.LeftBottom,
-                   new Point(keypoints.BottomLeft.X, keypoints.LeftBottom.Y)) +
-               GetLineLength(keypoints.LeftBottom, keypoints.LeftTop) +
-               GetArcLength(
-                   keypoints.LeftTop,
-                   keypoints.TopLeft,
-                   new Point(keypoints.TopLeft.X, keypoints.LeftTop.Y));
-    }
-
-    private static bool TryConsumeLine(
-        ref double distance,
-        Point start,
-        Point end,
-        out BorderBeamPathPoint point)
-    {
-        var vector = new Vector(end.X - start.X, end.Y - start.Y);
-        var length = vector.Length;
-        if (MathUtils.IsZero(length))
-        {
-            point = default;
-            return false;
-        }
-
-        if (distance <= length)
-        {
-            var ratio = distance / length;
-            point = new BorderBeamPathPoint(
-                new Point(start.X + vector.X * ratio, start.Y + vector.Y * ratio),
-                vector / length);
-            return true;
-        }
-
-        distance -= length;
-        point = default;
-        return false;
-    }
-
-    private static bool TryConsumeArc(
-        ref double distance,
-        Point start,
-        Point end,
-        Point center,
-        double startAngle,
-        double endAngle,
-        out BorderBeamPathPoint point)
-    {
-        var radiusX = GetArcRadius(start.X, end.X, center.X);
-        var radiusY = GetArcRadius(start.Y, end.Y, center.Y);
-        var length  = GetQuarterEllipseLength(radiusX, radiusY);
-        if (MathUtils.IsZero(length))
-        {
-            point = default;
-            return false;
-        }
-
-        if (distance <= length)
-        {
-            var angle   = GetAngleAtArcDistance(radiusX, radiusY, startAngle, endAngle, distance);
-            var tangent = Normalize(new Vector(-radiusX * Math.Sin(angle), radiusY * Math.Cos(angle)));
-            point = new BorderBeamPathPoint(
-                new Point(center.X + radiusX * Math.Cos(angle), center.Y + radiusY * Math.Sin(angle)),
-                tangent);
-            return true;
-        }
-
-        distance -= length;
-        point = default;
-        return false;
-    }
-
-    private static double GetLineLength(Point start, Point end)
-    {
-        return new Vector(end.X - start.X, end.Y - start.Y).Length;
-    }
-
-    private static double GetArcLength(Point start, Point end, Point center)
-    {
-        return GetQuarterEllipseLength(
-            GetArcRadius(start.X, end.X, center.X),
-            GetArcRadius(start.Y, end.Y, center.Y));
-    }
-
-    private static double GetArcRadius(double start, double end, double center)
-    {
-        return Math.Max(Math.Abs(start - center), Math.Abs(end - center));
-    }
-
-    private static double GetQuarterEllipseLength(double radiusX, double radiusY)
-    {
-        if (MathUtils.IsZero(radiusX) || MathUtils.IsZero(radiusY))
-        {
-            return 0d;
-        }
-
-        return GetEllipseArcLength(radiusX, radiusY, 0d, QuarterTurn);
-    }
-
-    private static double GetAngleAtArcDistance(
-        double radiusX,
-        double radiusY,
-        double startAngle,
-        double endAngle,
-        double distance)
-    {
-        if (distance <= 0d)
-        {
-            return startAngle;
-        }
-
-        var totalLength = GetEllipseArcLength(radiusX, radiusY, startAngle, endAngle);
-        if (distance >= totalLength)
-        {
-            return endAngle;
-        }
-
-        var low  = startAngle;
-        var high = endAngle;
-        for (var i = 0; i < ArcLengthSearchIterations; i++)
-        {
-            var middle = (low + high) / 2d;
-            var length = GetEllipseArcLength(radiusX, radiusY, startAngle, middle);
-            if (length < distance)
-            {
-                low = middle;
-            }
-            else
-            {
-                high = middle;
-            }
-        }
-
-        return (low + high) / 2d;
-    }
-
-    private static double GetEllipseArcLength(
-        double radiusX,
-        double radiusY,
-        double startAngle,
-        double endAngle)
-    {
-        var angleDelta = endAngle - startAngle;
-        if (MathUtils.IsZero(angleDelta))
-        {
-            return 0d;
-        }
-
-        var step = angleDelta / ArcLengthIntegrationSteps;
-        var sum  = GetEllipseArcSpeed(radiusX, radiusY, startAngle) +
-                   GetEllipseArcSpeed(radiusX, radiusY, endAngle);
-        for (var i = 1; i < ArcLengthIntegrationSteps; i++)
-        {
-            var angle  = startAngle + step * i;
-            var factor = i % 2 == 0 ? 2d : 4d;
-            sum += factor * GetEllipseArcSpeed(radiusX, radiusY, angle);
-        }
-
-        return Math.Abs(step * sum / 3d);
-    }
-
-    private static double GetEllipseArcSpeed(double radiusX, double radiusY, double angle)
-    {
-        var x = radiusX * Math.Sin(angle);
-        var y = radiusY * Math.Cos(angle);
-        return Math.Sqrt(x * x + y * y);
-    }
-
-    private static Vector Normalize(Vector vector)
-    {
-        var length = vector.Length;
-        return MathUtils.IsZero(length)
-            ? new Vector(1, 0)
-            : vector / length;
     }
 }

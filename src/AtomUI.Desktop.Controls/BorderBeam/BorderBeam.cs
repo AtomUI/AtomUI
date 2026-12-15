@@ -1,4 +1,3 @@
-using System.Collections.Specialized;
 using System.Globalization;
 using AtomUI.Controls;
 using AtomUI.Desktop.Controls.DesignTokens;
@@ -45,18 +44,6 @@ public class BorderBeam : ContentControl,
         AvaloniaProperty.Register<BorderBeam, Thickness?>(nameof(Outset));
 
     /// <summary>
-    /// Identifies the <see cref="BorderThickness" /> property.
-    /// </summary>
-    public new static readonly StyledProperty<Thickness> BorderThicknessProperty =
-        Border.BorderThicknessProperty.AddOwner<BorderBeam>();
-
-    /// <summary>
-    /// Identifies the <see cref="CornerRadius" /> property.
-    /// </summary>
-    public new static readonly StyledProperty<CornerRadius> CornerRadiusProperty =
-        Border.CornerRadiusProperty.AddOwner<BorderBeam>();
-
-    /// <summary>
     /// Identifies the <see cref="IsMotionEnabled" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
@@ -93,7 +80,6 @@ public class BorderBeam : ContentControl,
     }
 
     private AvaloniaList<BorderBeamColorStop> _colorStops = new();
-    private IDisposable _colorStopsSubscription;
 
     /// <summary>
     /// Gradient stops of the beam, each with a color and a position in percent. A list with at least one stop
@@ -103,18 +89,7 @@ public class BorderBeam : ContentControl,
     public AvaloniaList<BorderBeamColorStop> ColorStops
     {
         get => _colorStops;
-        set
-        {
-            value ??= new AvaloniaList<BorderBeamColorStop>();
-            if (ReferenceEquals(_colorStops, value))
-            {
-                return;
-            }
-
-            _colorStopsSubscription.Dispose();
-            _colorStopsSubscription = value.WeakSubscribe(HandleColorStopsChanged);
-            SetAndRaise(ColorStopsProperty, ref _colorStops, value);
-        }
+        set => SetAndRaise(ColorStopsProperty, ref _colorStops, value ?? new AvaloniaList<BorderBeamColorStop>());
     }
 
     /// <summary>
@@ -126,27 +101,6 @@ public class BorderBeam : ContentControl,
     {
         get => GetValue(OutsetProperty);
         set => SetValue(OutsetProperty, value);
-    }
-
-    /// <summary>
-    /// Width of the ring the beam is painted on, per side. The beam is clipped to the area between the outer and
-    /// the inner border edge, so a side with zero width shows no beam. The value is used only while the content
-    /// does not implement <see cref="IBorderBeamAwareControl" />, because such a content supplies the geometry.
-    /// </summary>
-    public new Thickness BorderThickness
-    {
-        get => GetValue(BorderThicknessProperty);
-        set => SetValue(BorderThicknessProperty, value);
-    }
-
-    /// <summary>
-    /// Radius of the ring the beam is painted on, per corner. The value is used only while the content does not
-    /// implement <see cref="IBorderBeamAwareControl" />, because such a content supplies the geometry.
-    /// </summary>
-    public new CornerRadius CornerRadius
-    {
-        get => GetValue(CornerRadiusProperty);
-        set => SetValue(CornerRadiusProperty, value);
     }
 
     /// <summary>
@@ -198,11 +152,10 @@ public class BorderBeam : ContentControl,
     internal static readonly DirectProperty<BorderBeam, BorderBeamGeometry> EffectiveBorderBeamGeometryProperty =
         AvaloniaProperty.RegisterDirect<BorderBeam, BorderBeamGeometry>(
             nameof(EffectiveBorderBeamGeometry),
-            o => o.EffectiveBorderBeamGeometry,
-            (o, v) => o.EffectiveBorderBeamGeometry = v);
+            o => o.EffectiveBorderBeamGeometry);
 
-    internal static readonly StyledProperty<bool> UseBeamPaintTokenResourcesProperty =
-        AvaloniaProperty.Register<BorderBeam, bool>(nameof(UseBeamPaintTokenResources));
+    internal static readonly StyledProperty<bool> IsBeamPaintTokenEnabledProperty =
+        AvaloniaProperty.Register<BorderBeam, bool>(nameof(IsBeamPaintTokenEnabled));
 
     internal static readonly DirectProperty<BorderBeam, BorderBeamPaint> EffectivePaintProperty =
         AvaloniaProperty.RegisterDirect<BorderBeam, BorderBeamPaint>(nameof(EffectivePaint), o => o.EffectivePaint);
@@ -212,49 +165,31 @@ public class BorderBeam : ContentControl,
     internal BorderBeamGeometry EffectiveBorderBeamGeometry
     {
         get => _effectiveBorderBeamGeometry;
-        set => SetAndRaise(EffectiveBorderBeamGeometryProperty, ref _effectiveBorderBeamGeometry, value);
+        private set => SetAndRaise(EffectiveBorderBeamGeometryProperty, ref _effectiveBorderBeamGeometry, value);
     }
 
-    internal bool UseBeamPaintTokenResources
+    internal bool IsBeamPaintTokenEnabled
     {
-        get => GetValue(UseBeamPaintTokenResourcesProperty);
-        set => SetValue(UseBeamPaintTokenResourcesProperty, value);
+        get => GetValue(IsBeamPaintTokenEnabledProperty);
+        set => SetValue(IsBeamPaintTokenEnabledProperty, value);
     }
+
+    private BorderBeamPaint _effectivePaint = BorderBeamPaint.Default;
 
     internal BorderBeamPaint EffectivePaint => _effectivePaint;
 
     #endregion
 
     private IBorderBeamAwareControl? _awareContent;
-    private BorderBeamPaint _effectivePaint = BorderBeamPaint.Default;
     private OwnerTokenSet? _paintTokens;
 
-    private static readonly object[] s_paintKeys =
+    private static readonly object[] PaintKeys =
     [
         ControlTokenResourceKey.Global(BorderBeamTokens.Identity, SharedTokenKind.ColorPrimary),
         ControlTokenResourceKey.Global(BorderBeamTokens.Identity, SharedTokenKind.ColorPrimaryHover),
         BorderBeamTokenKind.BeamOpacity,
         BorderBeamTokenKind.MaxVisibleStopPercent
     ];
-
-    static BorderBeam()
-    {
-        AffectsRender<BorderBeam>(
-            ColorProperty,
-            ColorStopsProperty,
-            OutsetProperty,
-            BorderThicknessProperty,
-            CornerRadiusProperty,
-            IsMotionEnabledProperty,
-            DurationProperty,
-            BeamSizeProperty);
-    }
-
-    public BorderBeam()
-    {
-        _colorStopsSubscription = _colorStops.WeakSubscribe(HandleColorStopsChanged);
-        ConfigureEffectiveBorderBeamGeometry();
-    }
 
     /// <summary>
     /// Called when the control joins a visual tree. The base implementation is called first. After that the beam
@@ -265,7 +200,7 @@ public class BorderBeam : ContentControl,
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        ConfigureAwareContent(Content);
+        ConfigureAwareContent(Content as IBorderBeamAwareControl);
         ConfigureEffectiveBorderBeamGeometry();
         UpdatePaintTokenSubscription();
     }
@@ -288,23 +223,26 @@ public class BorderBeam : ContentControl,
     /// <see cref="ContentControl.Content" /> becomes the geometry source of the beam when it implements
     /// <see cref="IBorderBeamAwareControl" />. A change of <see cref="ContentControl.Content" />,
     /// <see cref="BorderThickness" /> or <see cref="CornerRadius" /> recomputes the border geometry the beam
-    /// follows. While the control is attached, a change of <c>UseBeamPaintTokenResources</c> updates the theme
-    /// token subscription. An override in a derived class must call this implementation.
+    /// follows. Geometry events and theme updates are observed only while attached. Overrides must call
+    /// this implementation.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         if (change.Property == ContentProperty)
         {
-            ConfigureAwareContent(change.NewValue);
+            if (this.IsAttachedToVisualTree())
+            {
+                ConfigureAwareContent(Content as IBorderBeamAwareControl);
+            }
             ConfigureEffectiveBorderBeamGeometry();
         }
-        else if (change.Property == BorderThicknessProperty ||
-                 change.Property == CornerRadiusProperty)
+        else if ((change.Property == BorderThicknessProperty || change.Property == CornerRadiusProperty) &&
+                 Content is not IBorderBeamAwareControl)
         {
             ConfigureEffectiveBorderBeamGeometry();
         }
-        else if (change.Property == UseBeamPaintTokenResourcesProperty && this.IsAttachedToVisualTree())
+        else if (change.Property == IsBeamPaintTokenEnabledProperty && this.IsAttachedToVisualTree())
         {
             UpdatePaintTokenSubscription();
         }
@@ -312,15 +250,17 @@ public class BorderBeam : ContentControl,
 
     private void UpdatePaintTokenSubscription()
     {
-        if (UseBeamPaintTokenResources && _paintTokens is null)
+        if (IsBeamPaintTokenEnabled && _paintTokens is null)
         {
-            _paintTokens = new OwnerTokenSet(this, s_paintKeys.Length, RefreshPaint);
-            for (var index = 0; index < s_paintKeys.Length; ++index)
+            // Independent theme setters cannot publish all four inputs as one snapshot. Observe them in
+            // the owner's resource scope until the theme opts out or the control leaves the visual tree.
+            _paintTokens = new OwnerTokenSet(this, PaintKeys.Length, RefreshPaint);
+            for (var index = 0; index < PaintKeys.Length; ++index)
             {
-                _paintTokens.SetResourceKey(index, s_paintKeys[index]);
+                _paintTokens.SetResourceKey(index, PaintKeys[index]);
             }
         }
-        else if (!UseBeamPaintTokenResources && _paintTokens is not null)
+        else if (!IsBeamPaintTokenEnabled && _paintTokens is not null)
         {
             _paintTokens.Dispose();
             _paintTokens = null;
@@ -367,7 +307,7 @@ public class BorderBeam : ContentControl,
         }
     }
 
-    private void ConfigureAwareContent(object? content)
+    private void ConfigureAwareContent(IBorderBeamAwareControl? content)
     {
         if (ReferenceEquals(_awareContent, content))
         {
@@ -379,7 +319,7 @@ public class BorderBeam : ContentControl,
             _awareContent.BorderBeamGeometryChanged -= HandleAwareContentGeometryChanged;
         }
 
-        _awareContent = content as IBorderBeamAwareControl;
+        _awareContent = content;
         if (_awareContent is not null)
         {
             _awareContent.BorderBeamGeometryChanged += HandleAwareContentGeometryChanged;
@@ -388,17 +328,13 @@ public class BorderBeam : ContentControl,
 
     private void ConfigureEffectiveBorderBeamGeometry()
     {
-        EffectiveBorderBeamGeometry = _awareContent?.GetBorderBeamGeometry()
-                                      ?? new BorderBeamGeometry(BorderThickness, CornerRadius);
+        EffectiveBorderBeamGeometry = Content is IBorderBeamAwareControl aware
+            ? aware.GetBorderBeamGeometry()
+            : new BorderBeamGeometry(BorderThickness, CornerRadius);
     }
 
     private void HandleAwareContentGeometryChanged(object? sender, EventArgs e)
     {
         ConfigureEffectiveBorderBeamGeometry();
-    }
-
-    private void HandleColorStopsChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        RaisePropertyChanged(ColorStopsProperty, ColorStops, ColorStops);
     }
 }

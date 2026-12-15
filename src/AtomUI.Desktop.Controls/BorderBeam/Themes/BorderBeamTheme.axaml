@@ -30,7 +30,7 @@
         <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="BorderThickness" Value="{atom:BorderBeamTokenResource BorderThickness}" />
         <Setter Property="CornerRadius" Value="{atom:BorderBeamTokenResource BorderRadiusLG}" />
-        <Setter Property="UseBeamPaintTokenResources" Value="True" />
+        <Setter Property="IsBeamPaintTokenEnabled" Value="True" />
         <Setter Property="Duration" Value="{atom:BorderBeamTokenResource MotionDuration}" />
         <Setter Property="BeamSize" Value="{atom:BorderBeamTokenResource BeamSize}" />
 

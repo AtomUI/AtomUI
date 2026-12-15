@@ -1,98 +1,49 @@
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace AtomUI.Desktop.Controls;
 
-internal readonly record struct BorderBeamResolvedColorStop(Color Color, double Offset);
-
 internal static class BorderBeamColorStops
 {
-    private static readonly Color Transparent = Colors.Transparent;
+    private static readonly ImmutableGradientStop Tail = new(1d, Colors.Transparent);
 
-    public static IEnumerable<BorderBeamResolvedColorStop> Normalize(
-        IEnumerable<BorderBeamColorStop>? colorStops,
-        Color defaultStartColor,
-        Color defaultEndColor,
+    internal static IReadOnlyList<ImmutableGradientStop> Normalize(
+        IReadOnlyList<BorderBeamColorStop>? stops,
+        Color startColor,
+        Color endColor,
         double maxVisibleStopPercent)
     {
-        var maxVisibleOffset = NormalizeVisibleOffset(maxVisibleStopPercent);
-        var normalizedStops = NormalizeExplicitStops(colorStops, maxVisibleOffset);
-
-        if (normalizedStops.Count == 0)
+        var end = NormalizePercent(maxVisibleStopPercent);
+        if (stops is not { Count: > 0 })
         {
-            normalizedStops.Add(new BorderBeamResolvedColorStop(defaultStartColor, 0d));
-            normalizedStops.Add(new BorderBeamResolvedColorStop(defaultEndColor, maxVisibleOffset));
+            return new ImmutableGradientStop[]
+            {
+                new(0d, startColor),
+                new(end, endColor),
+                Tail
+            };
         }
 
-        normalizedStops.Sort(static (left, right) => left.Offset.CompareTo(right.Offset));
-        if (normalizedStops[^1].Offset < maxVisibleOffset)
+        var result = new List<ImmutableGradientStop>(stops.Count + 2);
+        for (var index = 0; index < stops.Count; ++index)
         {
-            normalizedStops.Add(new BorderBeamResolvedColorStop(normalizedStops[^1].Color, maxVisibleOffset));
+            var stop = stops[index];
+            var offset = NormalizePercent(stop.Percent) * end;
+            result.Add(new ImmutableGradientStop(offset, stop.Color));
         }
 
-        normalizedStops.Add(new BorderBeamResolvedColorStop(Transparent, 1d));
-        return normalizedStops;
-    }
-
-    public static IEnumerable<BorderBeamResolvedColorStop> Normalize(
-        IEnumerable<BorderBeamColorStop>? colorStops,
-        Color? color,
-        Color defaultStartColor,
-        Color defaultEndColor,
-        double maxVisibleStopPercent)
-    {
-        if (colorStops?.Any() == true)
+        result.Sort(static (left, right) => left.Offset.CompareTo(right.Offset));
+        if (result[^1].Offset < end)
         {
-            return Normalize(colorStops, defaultStartColor, defaultEndColor, maxVisibleStopPercent);
+            result.Add(new ImmutableGradientStop(end, result[^1].Color));
         }
 
-        if (color is { } value)
-        {
-            return Normalize(
-                new[]
-                {
-                    new BorderBeamColorStop { Color = value, Percent = 0 },
-                    new BorderBeamColorStop { Color = value, Percent = 100 }
-                },
-                defaultStartColor,
-                defaultEndColor,
-                maxVisibleStopPercent);
-        }
-
-        return Normalize(colorStops, defaultStartColor, defaultEndColor, maxVisibleStopPercent);
-    }
-
-    private static List<BorderBeamResolvedColorStop> NormalizeExplicitStops(
-        IEnumerable<BorderBeamColorStop>? colorStops,
-        double maxVisibleOffset)
-    {
-        var normalizedStops = new List<BorderBeamResolvedColorStop>();
-        if (colorStops is null)
-        {
-            return normalizedStops;
-        }
-
-        foreach (var colorStop in colorStops)
-        {
-            normalizedStops.Add(new BorderBeamResolvedColorStop(
-                colorStop.Color,
-                Math.Round(NormalizePercent(colorStop.Percent) * maxVisibleOffset, 10)));
-        }
-
-        return normalizedStops;
-    }
-
-    private static double NormalizeVisibleOffset(double maxVisibleStopPercent)
-    {
-        return NormalizePercent(maxVisibleStopPercent);
+        result.Add(Tail);
+        return result;
     }
 
     private static double NormalizePercent(double percent)
     {
-        if (double.IsNaN(percent) || double.IsInfinity(percent))
-        {
-            return 0d;
-        }
-
-        return Math.Clamp(percent, 0d, 100d) / 100d;
+        return double.IsFinite(percent) ? Math.Clamp(percent, 0d, 100d) / 100d : 0d;
     }
 }

@@ -12,14 +12,14 @@ BorderBeam 不表达业务状态，不承担 focus、validation、selected 或 e
 
 主要源码：
 
-- `src/AtomUI.Desktop.Controls/BorderBeam/BorderBeam.cs`：公共 API、Content 几何感知、effective geometry 和
-  `ColorStops` 集合变更通知。
-- `src/AtomUI.Desktop.Controls/BorderBeam/BorderBeamPresenter.cs`：internal 渲染层，负责颜色归一、动画生命周期、
+- `src/AtomUI.Desktop.Controls/BorderBeam/BorderBeam.cs`：公共 API、内容几何感知、色标集合及主题绘制参数。
+- `src/AtomUI.Desktop.Controls/BorderBeam/BorderBeamPresenter.cs`：internal 渲染层，负责色标订阅、动画生命周期、
   单时钟多相位路径采样以及边框环内的流动高光绘制。
 - `src/AtomUI.Desktop.Controls/BorderBeam/IBorderBeamAwareControl.cs`：被装饰控件边界感知接口。
 - `src/AtomUI.Desktop.Controls/BorderBeam/BorderBeamGeometry.cs`：边框厚度和圆角几何值。
 - `src/AtomUI.Desktop.Controls/BorderBeam/BorderBeamColorStop.cs`：单个渐变停靠点。
-- `src/AtomUI.Desktop.Controls/BorderBeam/BorderBeamColorStops.cs`：颜色停靠点集合支持。
+- `src/AtomUI.Desktop.Controls/BorderBeam/BorderBeamColorStops.cs`：将色标归一为不可变的渐变采样点。
+- `src/AtomUI.Desktop.Controls/BorderBeam/BorderBeamPaint.cs`：成组传递主题颜色、透明度与可见段终点。
 - `src/AtomUI.Desktop.Controls/BorderBeam/BorderBeamToken.cs`：BorderBeam 专属 Token。
 - `src/AtomUI.Desktop.Controls/BorderBeam/Themes/BorderBeamTheme.axaml`：内容层和 presenter 层装配。
 
@@ -58,7 +58,7 @@ ControlTheme TemplateBinding
 BorderBeamPresenter
   normalize gradient
   own one animation progress
-  build one path metrics value per render
+  reuse clip, path metrics and immutable gradient
   render border-ring clip and N phase beams
 ```
 
@@ -110,23 +110,16 @@ BorderBeam (public)
 `BorderBeam.Count` 到 presenter `Count` 的固定转发。模板实例及其视觉生命周期由 Avalonia 的 ControlTemplate
 管理。
 
-`Content` 变化时，BorderBeam 解除旧内容的 `BorderBeamGeometryChanged` 订阅，并在新内容实现
-`IBorderBeamAwareControl` 时订阅新事件。attach 时重新确认当前内容订阅和 effective geometry；detach 时解除
-aware-content 订阅。几何变化事件只刷新 BorderBeam 自身 effective state，不要求内容控件重新模板化。
+挂树时，BorderBeam 订阅当前感知内容的几何变化，并读取最新几何。替换内容时先解除旧订阅。
+脱离视觉树后只读取属性值，不保留或新增事件订阅。普通内容使用基类的边框厚度和圆角。
+`IsBeamPaintTokenEnabled` 由默认主题启用，控件在挂树期间通过一个 `OwnerTokenSet` 成组更新绘制参数。
 
-`BorderBeam` 弱订阅 `ColorStops` 的集合变更并通过 `ColorStopsProperty` 发布通知，替换集合时释放旧订阅。
-Presenter 挂树时观察当前集合，以及各停靠点的 `Color` 和 `Percent`。集合结构或任一停靠点属性变化会使渐变缓存失效。
-Presenter 在替换集合或卸载时解除此前的集合和停靠点订阅，重新挂树时按当前输入重建画刷。
+`ColorStops` 的 DirectProperty 只通知集合引用替换。Presenter 挂树时监听集合，按对象身份记录每个色标的
+出现次数和作用域资源宿主。首次出现时绑定宿主并订阅属性变化，最后一次移除时解除订阅并释放宿主。
+移动条目仅使画刷失效。重置时按当前内容重建，替换集合、重套模板或卸载时释放旧关联。
+`BorderBeamColorStop` 使用 `[GenerateScopedResourceHost]`，使动态资源跟随当前呈现器的资源和主题。
 
-`AttachedToVisualTree`、`DetachedFromVisualTree`、有效可见性、实例级 `IsMotionEnabled` 和 bounds 变化共同决定
-动画启动与停止。有效可见性包含 BorderBeam 自身和 Visual 祖先链；持续 Avalonia animation 使用
-`PlaybackBehavior.OnlyIfVisible`，因此隐藏页面中的实例暂停 animation clock。detached 或实例 motion 关闭时必须
-取消动画并释放内部取消资源。默认主题不把全局 `EnableMotion` 绑定到 `BorderBeam.IsMotionEnabled`，避免全局普通
-交互动效开关停止 BorderBeam 的持续流光。
-
-`Count` 只在 presenter 侧进入 `AffectsRender`。修改它不会重新应用模板、重新创建 presenter、重启 Animation 或
-替换 CancellationTokenSource。Gallery 的悬停示例通过 Style 切换 `IsMotionEnabled`，因此复用上述已有启动、取消
-和释放路径，不增加 pointer 事件订阅。
+`Count` 只影响绘制。Gallery 的悬停示例使用根控件的 `:pointerover` 样式切换 `IsMotionEnabled`，复用同一启停流程。
 
 ## 7. 交互与事件处理
 
@@ -139,8 +132,7 @@ BorderBeam 不处理 pointer、keyboard、focus、command 或 drag/drop 事件�
 - motion / duration / beam size / count / visibility / bounds 变化。
 - theme resource 更新导致默认颜色或参数变化。
 
-这些变化只能刷新装饰层，不改变内容控件状态。只有 motion、duration 和 visibility 进入动画重启判断；beam size、
-count 和主题资源变化只使当前 presenter 重绘。
+这些变化只刷新装饰层。周期变化需要重新创建播放订阅，其余输入只在可播放条件改变时启停。
 
 ## 8. 内部算法与关键流程
 
@@ -152,7 +144,8 @@ count 和主题资源变化只使当前 presenter 重绘。
 
 `ColorStops.Percent` 输入区间固定为 `0~100`。内部将停靠点映射到可见高光段，并为尾部透明渐隐保留空间。停靠点需要 clamp 并排序，避免非法输入破坏 brush。
 
-单色 `Color` 映射为可见段单色加透明尾迹。无显式颜色时使用主题默认渐变。
+单色 `Color` 使用两个同色端点。无显式颜色时使用主题默认渐变。两种路径都直接创建不可变色标。
+显式色标按映射后的百分比排序，末项不足可见段时用末色补足，最后在 100% 处添加透明尾迹。
 
 BorderBeam 在宿主作用域读取两项默认色、不透明度与可见段终点，成组发布给 Presenter。Presenter 在颜色或可见段终点变化时刷新渐变缓存。不透明度单独变化时使用现有画刷重绘。
 
@@ -160,11 +153,12 @@ BorderBeam 在宿主作用域读取两项默认色、不透明度与可见段终
 
 动画使用 internal `Progress` 从 `0` 到 `1` 循环，周期由 `Duration` 控制。`Progress` 变化只触发 `BorderBeamPresenter` 重绘。
 
-循环由实例级原生无限 `Style.Animations` 作用域推进，不在每个周期重新创建有限 RunAsync/Task/CTS。
+循环由 `PlayLoop` 建立的实例样式推进。`PlaybackBehavior.OnlyIfVisible` 在祖先不可见时暂停时间轴。
 时长或运行条件变化时释放旧作用域再按当前参数建立新运行，detach 释放作用域和视口监听。
 `EffectiveViewport` 缓存真实几何，只有与绘制边界（包含 Outset）相交时运行；滚出视口停止，重新进入后恢复。
 
-实例级 `IsMotionEnabled=false`、有效不可见、detached 或 bounds 无有效尺寸时，动画必须停止或暂停。此时不应继续产生 UI 线程 invalidation。
+非正周期保留静态绘制。关闭实例动效、无有效光束长度、无边框、内缩后无面积、透明度为零或有效颜色全透明时，
+释放循环订阅。尺寸、边框、外扩、颜色和资源变化会重新判定播放条件。
 
 ### 8.4 多光束相位与路径度量
 
@@ -174,10 +168,12 @@ BorderBeam 在宿主作用域读取两项默认色、不透明度与可见段终
 NormalizeProgress(Progress + index / effectiveCount)
 ```
 
-所有光束共享同一套 `Progress`、`Duration`、颜色、尺寸、透明度和边框环裁剪。Presenter 为当前 `renderBounds` 与
-`BeamSize` 构建一个只读 `BorderBeamPathMetrics` 值，保存圆角矩形关键点、周长和退化边界的 fallback point；
-随后所有 phase 都从该值采样，避免按光束数量重复计算圆角和周长。现有 bounds-based `GetPointAtProgress` 重载
-委托给同一 metrics 路径，保持原有调用与测试语义。
+光束共享进度和画刷。绘制矩形包含 `Outset` 带来的原点偏移，与 `BeamSize` 共同决定运动路径。
+四个转角使用相同的水平和垂直半径，分别受半宽和半高限制。上半圈由上边、右上角、右边及右下角组成，
+下半圈由中心对称得到。每个位置同时返回单位切线。
+
+圆弧角度等于弧长除以半径。两个半径不等时，在路径变化时用 Simpson 积分计算四分之一椭圆的累计弧长。
+四角共用 64 个区间，逐帧按距离二分定位并插值角度。裁剪几何单独按绘制矩形、有效线宽和四个真实圆角缓存。
 
 ### 8.5 渲染连续性
 
@@ -190,13 +186,12 @@ BorderBeamPresenter 应以一个连续圆角矩形运动路径驱动流光。边
 BorderBeam 不使用反射，不访问内容控件 internal 属性或 template part。集成通过 `IBorderBeamAwareControl` 完成。
 
 实例级 motion 未启用时不应启动循环动画。隐藏祖先下的动画必须暂停；动画取消资源必须在 detached、模板替换、
-实例 motion 关闭或动画重启时释放。Content 替换只更新 effective geometry，不重启动画。
+实例 motion 关闭或动画重启时释放。替换内容后若新边框仍可绘制，则继续使用原时间轴。
 
 ColorStops 使用实例级集合，避免共享默认集合。集合变更应触发渐变重建和 presenter 重绘，不应重建整个模板。
 
-`Count=N` 的结构成本为：1 个 presenter、1 个 Animation、1 个 CancellationTokenSource、每帧 1 次路径指标构建和
-N 次光束 draw call。额外持久内存保持 `O(1)`，单帧绘制成本为 `O(N)`；实现不创建 phase 集合、每光束 Control、
-每光束 animation 或跨帧路径缓存。
+`Count=N` 时，每帧采样并绘制 N 次。光束共用一份不可变画刷、裁剪几何和路径缓存。
+持久内存不随光束数量增长。色标订阅按不同对象的数量增长。
 
 ## 10. 维护不变量
 
@@ -228,5 +223,5 @@ N 次光束 draw call。额外持久内存保持 `O(1)`，单帧绘制成本为 
 - 实例级 `IsMotionEnabled=false`、自身或祖先不可见、detached 和零尺寸不产生持续 animation tick。
 - presenter 不拦截内容点击、焦点和键盘事件。
 - Gallery hover、同一 Multiple beams 示例内 `Count=3` / `Count=2` 对照、标准 Avalonia `Border` 自定义容器示例、Customized color 六组预设，以及 Duration `3s` / `6s` / `12s`、BeamSize `100` / `56` / `160`、BorderThickness `2` 线宽对照的 Style、SourceKey、延迟加载结构和四语资源。
-- Show on hover、Multiple beams、Custom container、Duration、Size 和 Line width 六个本次新增 ShowcaseItem 使用 AtomUI 当前版本 `v6.1.8` 的 `BadgeText`。
+- 核对三套设计语言的实际明暗、密度和风格。切换时验证显式值与清除后的主题回落。
 - 文档改动运行 `git diff --check`。

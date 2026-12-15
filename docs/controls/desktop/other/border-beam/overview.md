@@ -2,7 +2,7 @@
 
 本文档定义 `AtomUI.Desktop.Controls.BorderBeam` 桌面版的最新设计定位、公共契约、装饰状态模型、视觉主题关系和兼容边界。通用控件研发约束见 [控件研发标准](../../../../engineering/development/control-development-guidelines.md)，内部实现原理见 [BorderBeam 桌面版实现原理](implementation.md)，BorderBeam Token 的专项设计见 [BorderBeam Token 设计](token.md)，设计和契约变化记录见 [BorderBeam Changelog](changelog.md)。
 
-参考 `BorderBeam` 的核心语义是为容器边框提供持续流动的装饰性高亮效果。AtomUI 的 BorderBeam 以该设计语义为基准，按 Avalonia 控件模型实现为独立包装控件，并通过显式边界感知接口获取被装饰控件的有效边框和圆角。
+BorderBeam 在内容之上绘制流动高光。内容可以通过边界感知接口提供实际的边框厚度和圆角。
 
 ## 1. 控件定位
 
@@ -45,14 +45,16 @@ BorderBeam 控件 API：
 | `Color` | `Color?` | 单色流光配置。 |
 | `ColorStops` | `AvaloniaList<BorderBeamColorStop>` | 渐变流光停靠点集合。 |
 | `Outset` | `Thickness?` | 流光层相对有效边界的渲染偏移；`null` 时贴合有效边界，不额外改变绘制范围。 |
-| `BorderThickness` | `Thickness` | 未命中感知接口时使用的边框厚度，同时决定流光线宽；默认值来自共享边框厚度 Token。 |
-| `CornerRadius` | `CornerRadius` | 未命中感知接口时使用的圆角。 |
+| `BorderThickness` | `Thickness` | 继承自 `TemplatedControl`。普通内容使用该线宽，默认取有效的边框厚度 Token。 |
+| `CornerRadius` | `CornerRadius` | 继承自 `TemplatedControl`。普通内容使用该圆角，默认取有效的 `BorderRadiusLG`。 |
 | `IsMotionEnabled` | `bool` | 控制当前实例的流光动画是否启用；默认值不绑定全局 motion 设置。 |
-| `Duration` | `TimeSpan` | 流光运行一周的时长；默认值为 `6s`。 |
-| `BeamSize` | `double` | 流光高光段的设备无关像素基准尺寸；默认值为 `100`。 |
+| `Duration` | `TimeSpan` | 运行一周的时长，默认 `6s`。非正值保留静止的光束。 |
+| `BeamSize` | `double` | 高光段的基准长度，默认 `100` DIP。只有有限正值才绘制。 |
 | `Count` | `int` | 沿同一边界均匀分布的光束数量；默认值为 `1`，小于 `1` 时按 `1` 渲染。 |
 
 `ColorStops` 非空时优先于 `Color`。`ColorStops` 为空且 `Color` 不为空时，使用单色流光。两者均为空时，使用主题默认渐变。
+替换集合会发出属性通知，原地编辑由集合通知。色标的 `DynamicResource` 优先取当前装饰层的作用域资源。
+同一列表可重复引用色标。两个同时显示且作用域不同的控件应分别创建依赖动态资源的色标。
 
 边界感知接口：
 
@@ -137,9 +139,9 @@ BorderBeam 与 AtomUI 控件家族的几何集成通过 opt-in 的 `IBorderBeamA
 - 控件已经拥有稳定的有效边框和有效圆角状态。
 - 控件边界是用户自然认为的视觉容器边界。
 
-Card、Button、GroupBox 和输入壳体类控件只有在各自实现该接口后才进入自动几何同步。当前产品控件没有内置
-`IBorderBeamAwareControl` 适配；它们仍可被 BorderBeam 包裹，但需要用户通过 `BorderThickness` 和
-`CornerRadius` 显式对齐。控件家族不得仅为了接入 BorderBeam 而暴露 internal 主题状态或模板部件。
+`Card` 已实现该接口。即使设计语言的默认圆角为 26 DIP，设为 8 DIP 的卡片仍以 8 DIP 裁剪流光。
+卡片边框与圆角的运行时变化会同步到装饰层。包装普通 Avalonia `Border` 时，请在 BorderBeam 上显式对齐
+`BorderThickness` 和 `CornerRadius`。
 
 ## 7. 兼容性不变量
 
@@ -172,7 +174,8 @@ BorderBeam 渐变停靠点以用户友好的 `0~100` percent 表达。内部渲�
 
 ### 8.3 动效模型
 
-BorderBeam 是持续装饰性动效。默认主题不把全局 `SharedToken.EnableMotion` 或 `ThemeManager.IsMotionEnabled` 绑定到 `BorderBeam.IsMotionEnabled`，因此全局关闭普通交互动效时，BorderBeam 流光仍保持运行。只有当前实例显式设置 `IsMotionEnabled=false` 时，流光效果隐藏，内容保持完全可用。
+BorderBeam 是持续装饰性动效。默认主题不把全局 `SharedToken.EnableMotion` 或 `ThemeManager.IsMotionEnabled` 绑定到 `BorderBeam.IsMotionEnabled`，因此全局关闭普通交互动效时，BorderBeam 流光仍保持运行。实例设置 `IsMotionEnabled=false` 时，流光隐藏，内容保持可用。
+祖先隐藏时播放暂停。离开视口、无可绘制面积、边框各侧均为零或光束完全透明时停止循环，恢复后重新播放。
 
 ### 8.4 渲染连续性模型
 
@@ -180,9 +183,7 @@ BorderBeamPresenter 应以一个连续圆角矩形运动路径驱动流光。高
 
 ### 8.5 多光束模型
 
-BorderBeamPresenter 只拥有一套 `Progress`、`Animation` 和 `CancellationTokenSource`。一次 render 为当前边界
-构建一份路径关键点和周长度量，再按 `effectiveCount` 计算等距相位、采样位置并绘制。光束数量只线性增加
-draw call，不增加 Visual 或动画 owner。
+所有光束复用一个 Presenter、一条循环动画和一份路径度量。增加 `Count` 只增加采样和绘制次数。
 
 ### 8.6 悬停组合模型
 
@@ -207,4 +208,4 @@ BorderBeam 公共状态。
 | 渲染 | 默认渐变、单色、多 stop、单/多光束、统一圆角、非统一圆角、Outset、实例禁用 motion 和命中测试。 |
 | Token | Light / dark 主题下默认颜色、线宽、圆角和 motion 默认值正确。 |
 | Public API | `Count` 默认值与模板转发、普通内容、感知内容、无内容、零尺寸、不可见状态不抛异常。 |
-| Gallery | Basic、Show on hover、Multiple beams、Custom container、Non-uniform radius、Customized color、Duration、Size、Line width 的稳定 SourceKey、布局和四语资源；Multiple beams 在同一示例中成对展示 `Count=3` 与 `Count=2`；Custom container 以标准 Avalonia `Border` 验证普通内容的显式几何契约；Customized color 提供六组可切换预设，并同步展示用途、说明和显式颜色/百分比 Tag；Duration 对比 `3s`、`6s`、`12s`，Size 对比默认 `100`、`56`、`160`，Line width 通过匹配 BorderBeam 与内容容器的 `BorderThickness=2` 展示线宽；本次新增的 Show on hover、Multiple beams、Custom container、Duration、Size 和 Line width 均标记 AtomUI 当前版本 `v6.1.8`。 |
+| Gallery | Basic、Show on hover、Multiple beams、Custom container、Non-uniform radius、Customized color、Duration、Size、Line width 的稳定 SourceKey、布局和四语资源；Multiple beams 在同一示例中成对展示 `Count=3` 与 `Count=2`；Custom container 以标准 Avalonia `Border` 验证普通内容的显式几何契约；Customized color 提供六组可切换预设，并同步展示用途、说明和显式颜色/百分比 Tag；Duration 对比 `3s`、`6s`、`12s`，Size 对比默认 `100`、`56`、`160`，Line width 通过匹配 BorderBeam 与内容容器的 `BorderThickness=2` 展示线宽。 |

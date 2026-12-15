@@ -26,47 +26,26 @@ InfoFlyout 不负责 Dialog 模态系统、Tooltip 简短提示或导航菜单�
 
 ## 2. 设计语言
 
-InfoFlyout 的设计语言围绕控件职责、可观察状态和主题契约组织，而不是围绕模板节点组织。
-
-| 维度 | 含义 | InfoFlyout 中的表达 |
-| --- | --- | --- |
-| 产品语义 | 控件在界面中承担的稳定职责。 | InfoFlyout 是 AtomUI 桌面控件体系中的信息浮出层家族，用于从目标元素弹出普通内容、菜单内容或树形内容。 |
-| 内容承载 | 用户数据、展示内容、集合项或操作入口如何进入控件。 | `Content`、`ItemContainerTheme`、`ItemTemplate`、`ItemsSource`。 |
-| 状态反馈 | public API、内部状态和伪类如何形成用户可感知反馈。 | open/close、collection/filter、motion、visual option。 |
-| 主题语义 | ControlTheme、SharedToken、控件 Token 和模板绑定如何表达视觉。 | InfoFlyout Token + ControlTheme。 |
+Ant Design、PrimeNG 和 Shadcn 共用触发、定位、关闭和数据契约。样式、明暗和密度决定间距、颜色、描边及阴影。
+例如 Shadcn 菜单使用带轮廓的阴影及独立边框，普通内容弹层使用 Popover 阴影。应用可以覆盖宿主或单独的容器主题。
 
 ## 3. API 与契约模型
 
-InfoFlyout 的公共契约由 public/protected 类型成员、Avalonia 属性、事件、命令、template part、伪类、ControlTheme key 和资源 key 共同组成。维护时应先确认这些契约是否已经被源码、Gallery 示例或文档暴露。
-
-核心 public surface 按语义分组维护：
-
-| 契约组 | 代表成员 | 维护含义 |
+| 入口 | 调用方提供的内容 | 使用场景 |
 | --- | --- | --- |
-| 内容与数据 | `Content`、`ItemContainerTheme`、`ItemTemplate`、`ItemsSource` | 定义控件展示内容、输入数据、模板或业务对象入口。 |
-| 选择与集合 | `DisplayPageSize` | 维护选择、展开、过滤、分页、分组或集合状态。 |
-| 交互与状态 | `IsArrowVisible`、`IsLightDismissEnabled`、`IsMotionEnabled`、`IsPointAtCenter`、`IsOverlayPopupEnabled` | 表达用户可观察状态、可用性、清除、加载或反馈语义。 |
-| 视觉与布局 | `ArrowPosition`、`MarginToAnchor`、`OverlayHostShadow`、`Placement`、`PlacementAnchor`、`PlacementGravity`、`PopupRootShadow`、`RequestedPlacement`、`SizeType` | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
-| 弹层与窗口 | `Flyout`、`FlyoutPresenterTheme`、`IsPopupPinnedOpen` | 控制 popup、flyout、dialog、window 或 overlay 宿主协作。 |
-| 动效与异步 | `CloseMotion`、`MotionDuration`、`MouseEnterDelay`、`MouseLeaveDelay`、`OpenMotion` | 约束动效开关、异步加载、播放速度、超时和任务边界。 |
-| 其他稳定入口 | `AnchorTarget`、`Trigger`、`TriggerType` | 保留为 public surface，变更前需确认 Gallery 和用户 XAML 依赖。 |
+| `FlyoutHost` | `Content` 是锚点控件，`Flyout` 是弹层 | 为已有控件附加触发行为 |
+| `Flyout` | `Content` 是弹层正文 | 使用宿主，或通过 `ShowAt(target)` 直接打开 |
+| `MenuFlyout` | 菜单项或数据源 | 命令、分组、子菜单及可滚动菜单 |
+| `TreeViewFlyout` | 树节点或分层数据源 | 层级浏览与选择 |
 
-稳定事件包括 `MenuItemClicked`、`TreeViewItemClicked`。事件触发顺序属于兼容契约，不能因内部状态重排而改变。
+`FlyoutHost.TriggerType` 默认为 `Click`。选择 `Hover` 时，`MouseEnterDelay` 和 `MouseLeaveDelay` 默认均为 200 毫秒。
+`Focus` 跟踪锚点与弹层内的焦点。可通过 `ShowFlyout(immediately)` 和 `HideFlyout(immediately)` 控制是否跳过输入延迟。
+宿主默认向上定位。独立使用 `Flyout` 时，`RequestedPlacement` 启用 AtomUI 定位，清空后使用继承的 `Placement`。
 
-主要公开类型与枚举：
-
-- 类型：`Flyout`、`FlyoutHost`、`FlyoutMenuItemClickedEventArgs`、`FlyoutPresenter`、`FlyoutStateHelper`、`FlyoutTreeViewItemClickedEventArgs`、`MenuFlyout`、`MenuFlyoutPresenter`、`TreeViewFlyout`、`TreeViewFlyoutPresenter`。
-- 枚举：`FlyoutTriggerType`。
-
-稳定 template part：
-
-| Template Part | 类型 | 职责 |
-| --- | --- | --- |
-| `PART_ArrowDecorator` | `?` | 稳定模板协作入口，重命名前必须同步主题和实现。 |
-| `PART_ContentPresenter` | `?` | 展示用户内容、文本、图标或模板化数据。 |
-| `PART_ItemsPresenter` | `?` | 展示用户内容、文本、图标或模板化数据。 |
-
-当前未抽取到控件专属伪类；主题主要依赖 Avalonia 标准伪类、模板绑定和内部 StyledProperty。
+菜单和树接受直接添加的 `Items` 或绑定的 `ItemsSource`。设置数据源前须清空直接添加的项目，绑定期间集合只读。
+`ItemTemplate` 描述数据，`ItemContainerTheme` 设置生成的容器主题，`FlyoutPresenterTheme` 设置整个菜单或树的呈现器主题。
+后两项默认均为空，可在打开期间更换或清空。菜单点击由 `MenuFlyout.MenuItemClicked` 转发，树节点点击由
+`TreeViewFlyoutPresenter.TreeViewItemClicked` 路由，事件携带实际容器。
 
 ### 打开与关闭动效配置
 
@@ -78,99 +57,33 @@ FlyoutHost 提供 OpenMotion/CloseMotion；托管组合在 Host 配置，独立 
 
 ## 4. 行为与状态模型
 
-InfoFlyout 的状态流按以下路径收敛：
-
-```text
-Public API / inherited command / item source / user input
-  -> 控件实例状态
-  -> effective state / pseudo-class / template property
-  -> ControlTheme selector / presenter / renderer
-  -> Gallery 可观察行为
-```
-
-状态维护规则：
-
-- Disabled 或不可交互状态优先屏蔽 pointer、keyboard、motion 和提交类反馈。
-- open/close、collection/filter、motion、visual option 状态由控件实例或明确的数据 owner 推导，不能在 template part 之间双向竞争。
-- 模板重套用时必须把 public API 对应状态回放到新的 part、伪类和主题变量。
-- 集合、弹层、异步、动效或窗口相关状态必须能处理 reset、close、cancel、detach 和 owner 释放。
+- 单击再次触发时关闭，悬停允许指针从锚点进入弹层，焦点转入弹层内容时保持打开。
+- 同一 Flyout 可依次在多个宿主显示。打开方接管定位、动效和输入处理。其他宿主卸载或请求关闭不影响当前锚点。
+- 同一锚点重复请求打开保持当前内容。退出动效中重开会反向恢复，已关闭后重开才开始新的打开周期。
+- 打开前替换 Flyout 会取消原请求。等待期间替换锚点、改触发方式或离树会撤销旧延时。
+- `IsPopupPinnedOpen` 用于固定预览。关闭此选项只解除固定。宿主隐藏、禁用或离树仍释放实际弹层。
 
 ## 5. 视觉与主题模型
 
-InfoFlyout 的视觉模型由控件模板、ControlTheme、SharedToken 和必要的控件 Token 共同构成。
-
-| 主题文件 | 职责 |
-| --- | --- |
-| `FlyoutHostTheme.axaml` | 定义弹层、窗口或 overlay 宿主视觉。 |
-| `MenuFlyoutPresenterTheme.axaml` | 定义弹层、窗口或 overlay 宿主视觉。 |
-| `TreeViewFlyoutPresenterTheme.axaml` | 定义弹层、窗口或 overlay 宿主视觉。 |
-
-InfoFlyout 使用 `FlyoutHostToken`、`TreeFlyoutToken` 作为控件 Token scope。Token 只表达组件视觉语义，不承载 open/close、collection/filter、motion、visual option 运行时状态。
-
-主题维护规则：
-
-- 不删除或重命名已经稳定的 ControlTheme key、template part、伪类和资源 key。
-- 不把可由 AXAML 表达的模板状态迁移为 C# 动态创建视觉。
-- 不把 hover、pressed、selected、expanded、loading、filter、popup open 等运行时状态写入 Token。
-- Browser 或平台特化主题必须保持同一 API 的语义一致。
+普通正文由 `FlyoutPresenter` 呈现，公开部件见 [Semantic Part 契约](semantic-part.md)。菜单和树由各自的
+Presenter 提供容器及布局，外层使用 `ArrowDecoratedBox`。箭头须同时满足 `IsArrowVisible` 和定位支持条件。
+边缘翻转改变箭头方向，指针定位不显示箭头。默认使用 Overlay，可通过 `IsOverlayPopupEnabled` 请求独立弹窗。
 
 ## 6. 控件家族或集成关系
 
-InfoFlyout 与同分类控件共享尺寸、状态、Token、Gallery 展示和验证规则。组合或派生控件应显式说明哪些 API 被继承、覆盖或不支持。
-
-主要协作类型：
-
-- `Flyout`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `FlyoutHost`：模板协作类型，承载内容展示、宿主或视觉边界。
-- `FlyoutHostToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
-- `FlyoutPresenter`：模板协作类型，承载内容展示、宿主或视觉边界。
-- `FlyoutStateHelper`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `MenuFlyout`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `MenuFlyoutPresenter`：模板协作类型，承载内容展示、宿主或视觉边界。
-- `MenuFlyoutPresenterTheme`：ControlTheme 类型入口，连接主题资源和控件类型。
-- `TreeFlyoutToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
-- `TreeViewFlyout`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `TreeViewFlyoutPresenter`：模板协作类型，承载内容展示、宿主或视觉边界。
-- `TreeViewFlyoutPresenterTheme`：ControlTheme 类型入口，连接主题资源和控件类型。
-
-集成关系：
-
-- 与 ThemeManager、SharedToken、ControlTheme、控件文档和 Gallery ShowCase 示例保持一致。
-- 涉及 ItemsSource、Popup、Flyout、Window、Form 或 CompactSpace 的路径必须保持生命周期释放和数据状态同步。
-- 源码目录中的共享基类和内部协作类型形成维护边界，不能只修改桌面包装类而忽略共享状态 owner。
+`PopupConfirm` 从 `FlyoutHost` 继承触发与定位。DropdownButton、SplitButton、导航弹层及 DataGrid 筛选复用
+Flyout 的打开与关闭机制。菜单命令、导航选择和筛选提交分别由对应控件处理。
 
 ## 7. 兼容性不变量
 
-维护 InfoFlyout 时必须保持以下不变量：
-
-- 不擅自新增、删除、重命名或改变 public/protected API、Avalonia 属性、事件和默认值。
-- 不破坏 template part、伪类、ControlTheme key、Token 名称和资源 key。
-- 不改变 Gallery 已展示的 XAML 用法、默认外观、交互顺序和状态优先级。
-- Template part 重新应用、集合替换、弹层关闭、窗口失活和控件 detach 时必须释放旧订阅和资源宿主。
-- 不通过隐藏延迟、强制刷新或吞异常掩盖状态同步问题。
-- 不引入运行时反射扫描作为 API、Token 或数据路径发现机制。
-- 不破坏已发布的 Semantic Part 名称、selector class / route、ContractType 与数量语义（见 [Semantic Part 契约](semantic-part.md)）。
-- 文档只描述当前稳定设计；历史变化记录在 `changelog.md`。
+触发方式与弹层内容独立。改变主题不改变打开目标、菜单选择或树节点身份。关闭和取消打开须释放本次定位资源，
+离树的宿主不再控制共享弹层。显式设置的主题值清空后重新参与正常的主题查找。
 
 ## 8. 专项模型
 
-### 8.1 弹层与宿主模型
-
-InfoFlyout 涉及弹层、窗口或 overlay 宿主时，打开状态、取消事件、定位和宿主释放必须保持一致。重复打开、关闭、窗口失活和 template reapply 都必须释放旧宿主引用。
-
-### 8.2 集合与数据同步模型
-
-InfoFlyout 的集合状态必须能处理 source replace、reset、clear 和 container recycle。业务数据对象不应反向持有视觉对象，虚拟化或懒创建路径必须在容器回收时清理旧状态。
-
-### 8.3 动效模型
-
-InfoFlyout 的内容浮层组合遵循 Popover：ZoomBig、MotionDurationMid，原点由实际 alignment 和箭头 Token 偏移确定。箭头隐藏时不自动改成居中；MenuFlyout 仍遵循其 Dropdown 规格。
-
-共享方向/原点、覆盖优先级与宿主规则见[弹层组件动效架构](../../../../architecture/systems/motion/popup-motion.md)，轨迹与时长由[组件规格矩阵](../../../../architecture/systems/motion/built-in-motion.md#弹层组件选择)统一定义。
-
-### 8.4 视觉选项模型
-
-InfoFlyout 的视觉选项通过 public API 归一为 theme variables、伪类或模板绑定。Token 保存组件语义值，不能保存实例运行时状态或业务色值。
+弹层开关、动画反转与固定显示遵循 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。
+菜单滚动高度由 `IsScrollEnabled`、`MenuFlyoutPresenter.DisplayPageSize`、行高和内边距决定。
+树形弹层的宽高约束来自 [Presenter Token](token.md)。
 
 ## 9. 文档导航与验证策略
 
@@ -189,5 +102,5 @@ InfoFlyout 的视觉选项通过 public API 归一为 theme variables、伪类�
 | Public API | 覆盖属性默认值、事件触发、命令和继承语义。 |
 | 状态模型 | 覆盖 open/close、collection/filter、motion、visual option、disabled、hover、pressed、focus 以及控件特有状态。 |
 | AXAML/Theme | 检查 template part、伪类、资源 key、Light/Dark 主题和 Browser 主题。 |
-| Token | 检查 TokenKind、AXAML token resource、Token 类型、生成数据和 token.md和文档同步。 |
+| Token | 检查 TokenKind、AXAML token resource、Token 类型、生成数据和 文档同步。 |
 | Gallery | 走查对应 ShowCase 示例和源码片段入口。 |

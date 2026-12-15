@@ -145,7 +145,7 @@
         <!-- The flyout opens on hover below the item, like the drop-down of the horizontal navigation menu it
              replaces, with its 400 ms delay before opening and before closing (milliseconds). -->
         <Style Selector="^ /template/ atom|FlyoutHost#PART_FlyoutHost">
-            <Setter Property="Trigger" Value="Hover" />
+            <Setter Property="TriggerType" Value="Hover" />
             <Setter Property="MouseEnterDelay" Value="400" />
             <Setter Property="MouseLeaveDelay" Value="400" />
             <Setter Property="Placement" Value="Bottom" />

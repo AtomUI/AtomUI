@@ -76,7 +76,7 @@
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:InfoFlyoutViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
-            <atom:FlyoutHost Trigger="Hover" IsOverlayPopupEnabled="False">
+            <atom:FlyoutHost TriggerType="Hover" IsOverlayPopupEnabled="False">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
                         <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
@@ -96,7 +96,7 @@
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:InfoFlyoutViewModel">
         <StackPanel Orientation="Horizontal" Spacing="10">
-            <atom:FlyoutHost Trigger="Hover" IsOverlayPopupEnabled="False">
+            <atom:FlyoutHost TriggerType="Hover" IsOverlayPopupEnabled="False">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
                         <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
@@ -104,7 +104,7 @@
                 </atom:FlyoutHost.Flyout>
                 <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentHoverMe}" />
             </atom:FlyoutHost>
-            <atom:FlyoutHost Trigger="Focus" IsOverlayPopupEnabled="False">
+            <atom:FlyoutHost TriggerType="Focus" IsOverlayPopupEnabled="False">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
                         <TextBlock Width="220" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
@@ -112,7 +112,7 @@
                 </atom:FlyoutHost.Flyout>
                 <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentFocusMe}" />
             </atom:FlyoutHost>
-            <atom:FlyoutHost Trigger="Click" IsOverlayPopupEnabled="False">
+            <atom:FlyoutHost TriggerType="Click" IsOverlayPopupEnabled="False">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
                         <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
@@ -154,7 +154,7 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <atom:FlyoutHost Grid.Row="1" Grid.Column="0" Trigger="Hover" Placement="LeftEdgeAlignedTop">
+            <atom:FlyoutHost Grid.Row="1" Grid.Column="0" TriggerType="Hover" Placement="LeftEdgeAlignedTop">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
                         <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
@@ -163,7 +163,7 @@
                 <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentLT}" />
             </atom:FlyoutHost>
 
-            <atom:FlyoutHost Grid.Row="2" Grid.Column="0" Trigger="Hover" Placement="Left">
+            <atom:FlyoutHost Grid.Row="2" Grid.Column="0" TriggerType="Hover" Placement="Left">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
                         <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
@@ -172,7 +172,7 @@
                 <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentLeft}" />
             </atom:FlyoutHost>
 
-            <atom:FlyoutHost Grid.Row="3" Grid.Column="0" Trigger="Hover" Placement="LeftEdgeAlignedBottom">
+            <atom:FlyoutHost Grid.Row="3" Grid.Column="0" TriggerType="Hover" Placement="LeftEdgeAlignedBottom">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
                         <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
@@ -181,7 +181,7 @@
                 <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentLB}" />
             </atom:FlyoutHost>
 
-            <atom:FlyoutHost Grid.Row="0" Grid.Column="1" Trigger="Hover" Placement="TopEdgeAlignedLeft">
+            <atom:FlyoutHost Grid.Row="0" Grid.Column="1" TriggerType="Hover" Placement="TopEdgeAlignedLeft">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
                         <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
@@ -190,7 +190,7 @@
                 <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentTL}" />
             </atom:FlyoutHost>
 
-            <atom:FlyoutHost Grid.Row="0" Grid.Column="2" Trigger="Hover" Placement="Top">
+            <atom:FlyoutHost Grid.Row="0" Grid.Column="2" TriggerType="Hover" Placement="Top">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
                         <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
@@ -199,7 +199,7 @@
                 <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentTop}" />
             </atom:FlyoutHost>
 
-            <atom:FlyoutHost Grid.Row="0" Grid.Column="3" Trigger="Hover" Placement="TopEdgeAlignedRight">
+            <atom:FlyoutHost Grid.Row="0" Grid.Column="3" TriggerType="Hover" Placement="TopEdgeAlignedRight">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
                         <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
@@ -208,7 +208,7 @@
                 <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentTR}" />
             </atom:FlyoutHost>
 
-            <atom:FlyoutHost Grid.Row="1" Grid.Column="4" Trigger="Hover" Placement="RightEdgeAlignedTop">
+            <atom:FlyoutHost Grid.Row="1" Grid.Column="4" TriggerType="Hover" Placement="RightEdgeAlignedTop">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
                         <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
@@ -217,7 +217,7 @@
                 <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentRT}" />
             </atom:FlyoutHost>
 
-            <atom:FlyoutHost Grid.Row="2" Grid.Column="4" Trigger="Hover" Placement="Right">
+            <atom:FlyoutHost Grid.Row="2" Grid.Column="4" TriggerType="Hover" Placement="Right">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
                         <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
@@ -226,7 +226,7 @@
                 <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentRight}" />
             </atom:FlyoutHost>
 
-            <atom:FlyoutHost Grid.Row="3" Grid.Column="4" Trigger="Hover" Placement="RightEdgeAlignedBottom">
+            <atom:FlyoutHost Grid.Row="3" Grid.Column="4" TriggerType="Hover" Placement="RightEdgeAlignedBottom">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
                         <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
@@ -235,7 +235,7 @@
                 <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentRB}" />
             </atom:FlyoutHost>
 
-            <atom:FlyoutHost Grid.Row="4" Grid.Column="1" Trigger="Hover" Placement="BottomEdgeAlignedLeft">
+            <atom:FlyoutHost Grid.Row="4" Grid.Column="1" TriggerType="Hover" Placement="BottomEdgeAlignedLeft">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
                         <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
@@ -244,7 +244,7 @@
                 <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentBL}" />
             </atom:FlyoutHost>
 
-            <atom:FlyoutHost Grid.Row="4" Grid.Column="2" Trigger="Hover" Placement="Bottom">
+            <atom:FlyoutHost Grid.Row="4" Grid.Column="2" TriggerType="Hover" Placement="Bottom">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
                         <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
@@ -253,7 +253,7 @@
                 <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentBottom}" />
             </atom:FlyoutHost>
 
-            <atom:FlyoutHost Grid.Row="4" Grid.Column="3" Trigger="Hover" Placement="BottomEdgeAlignedRight">
+            <atom:FlyoutHost Grid.Row="4" Grid.Column="3" TriggerType="Hover" Placement="BottomEdgeAlignedRight">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
                         <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
@@ -304,7 +304,7 @@
                 </Grid.ColumnDefinitions>
 
                 <atom:FlyoutHost Grid.Row="1" Grid.Column="0"
-                                 Trigger="Hover"
+                                 TriggerType="Hover"
                                  Placement="LeftEdgeAlignedTop"
                                  IsArrowVisible="{Binding  ShowArrow}"
                                  IsPointAtCenter="{Binding  IsPointAtCenter}">
@@ -317,7 +317,7 @@
                 </atom:FlyoutHost>
 
                 <atom:FlyoutHost Grid.Row="2" Grid.Column="0"
-                                 Trigger="Hover"
+                                 TriggerType="Hover"
                                  Placement="Left"
                                  IsArrowVisible="{Binding  ShowArrow}"
                                  IsPointAtCenter="{Binding  IsPointAtCenter}">
@@ -330,7 +330,7 @@
                 </atom:FlyoutHost>
 
                 <atom:FlyoutHost Grid.Row="3" Grid.Column="0"
-                                 Trigger="Hover"
+                                 TriggerType="Hover"
                                  Placement="LeftEdgeAlignedBottom"
                                  IsArrowVisible="{Binding  ShowArrow}"
                                  IsPointAtCenter="{Binding  IsPointAtCenter}">
@@ -343,7 +343,7 @@
                 </atom:FlyoutHost>
 
                 <atom:FlyoutHost Grid.Row="0" Grid.Column="1"
-                                 Trigger="Hover"
+                                 TriggerType="Hover"
                                  Placement="TopEdgeAlignedLeft"
                                  IsArrowVisible="{Binding  ShowArrow}"
                                  IsPointAtCenter="{Binding  IsPointAtCenter}">
@@ -356,7 +356,7 @@
                 </atom:FlyoutHost>
 
                 <atom:FlyoutHost Grid.Row="0" Grid.Column="2"
-                                 Trigger="Hover"
+                                 TriggerType="Hover"
                                  Placement="Top"
                                  IsArrowVisible="{Binding  ShowArrow}"
                                  IsPointAtCenter="{Binding  IsPointAtCenter}">
@@ -369,7 +369,7 @@
                 </atom:FlyoutHost>
 
                 <atom:FlyoutHost Grid.Row="0" Grid.Column="3"
-                                 Trigger="Hover"
+                                 TriggerType="Hover"
                                  Placement="TopEdgeAlignedRight"
                                  IsArrowVisible="{Binding  ShowArrow}"
                                  IsPointAtCenter="{Binding  IsPointAtCenter}">
@@ -382,7 +382,7 @@
                 </atom:FlyoutHost>
 
                 <atom:FlyoutHost Grid.Row="1" Grid.Column="4"
-                                 Trigger="Hover"
+                                 TriggerType="Hover"
                                  Placement="RightEdgeAlignedTop"
                                  IsArrowVisible="{Binding  ShowArrow}"
                                  IsPointAtCenter="{Binding  IsPointAtCenter}">
@@ -395,7 +395,7 @@
                 </atom:FlyoutHost>
 
                 <atom:FlyoutHost Grid.Row="2" Grid.Column="4"
-                                 Trigger="Hover"
+                                 TriggerType="Hover"
                                  Placement="Right"
                                  IsArrowVisible="{Binding  ShowArrow}"
                                  IsPointAtCenter="{Binding  IsPointAtCenter}">
@@ -408,7 +408,7 @@
                 </atom:FlyoutHost>
 
                 <atom:FlyoutHost Grid.Row="3" Grid.Column="4"
-                                 Trigger="Hover"
+                                 TriggerType="Hover"
                                  Placement="RightEdgeAlignedBottom"
                                  IsArrowVisible="{Binding  ShowArrow}"
                                  IsPointAtCenter="{Binding  IsPointAtCenter}">
@@ -421,7 +421,7 @@
                 </atom:FlyoutHost>
 
                 <atom:FlyoutHost Grid.Row="4" Grid.Column="1"
-                                 Trigger="Hover"
+                                 TriggerType="Hover"
                                  Placement="BottomEdgeAlignedLeft"
                                  IsArrowVisible="{Binding  ShowArrow}"
                                  IsPointAtCenter="{Binding  IsPointAtCenter}">
@@ -434,7 +434,7 @@
                 </atom:FlyoutHost>
 
                 <atom:FlyoutHost Grid.Row="4" Grid.Column="2"
-                                 Trigger="Hover"
+                                 TriggerType="Hover"
                                  Placement="Bottom"
                                  IsArrowVisible="{Binding  ShowArrow}"
                                  IsPointAtCenter="{Binding  IsPointAtCenter}">
@@ -447,7 +447,7 @@
                 </atom:FlyoutHost>
 
                 <atom:FlyoutHost Grid.Row="4" Grid.Column="3"
-                                 Trigger="Hover"
+                                 TriggerType="Hover"
                                  Placement="BottomEdgeAlignedRight"
                                  IsArrowVisible="{Binding  ShowArrow}"
                                  IsPointAtCenter="{Binding  IsPointAtCenter}">
@@ -492,7 +492,7 @@
                 </Style>
             </StackPanel.Styles>
             <atom:FlyoutHost Classes="semantic-styles-object-demo"
-                             Trigger="Hover"
+                             TriggerType="Hover"
                              IsOverlayPopupEnabled="False"
                              IsArrowVisible="False"
                              Placement="Top">
@@ -505,7 +505,7 @@
             </atom:FlyoutHost>
 
             <atom:FlyoutHost Classes="semantic-styles-function-demo"
-                             Trigger="Hover"
+                             TriggerType="Hover"
                              IsOverlayPopupEnabled="False"
                              IsArrowVisible="False"
                              Placement="Top">

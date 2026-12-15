@@ -13,6 +13,12 @@ using AvaloniaPopup = Avalonia.Controls.Primitives.Popup;
 
 namespace AtomUI.Desktop.Controls;
 
+// A shared flyout has one set of configuration bindings, even across different types of triggers.
+internal interface IFlyoutConfigurationOwner
+{
+    void ReleaseFlyoutConfiguration(Flyout flyout);
+}
+
 /// <summary>
 /// Opens and closes a <see cref="PopupFlyoutBase" /> at an anchor control in reaction to the input selected by
 /// <see cref="TriggerType" />: a click, a hover with enter and leave delays, or the keyboard focus. A control
@@ -30,7 +36,7 @@ namespace AtomUI.Desktop.Controls;
 /// because a flyout can be shared or outlive the control that owns the helper.
 /// </para>
 /// </remarks>
-internal class FlyoutStateHelper : AvaloniaObject
+internal sealed class FlyoutStateHelper(IFlyoutConfigurationOwner? owner = null) : AvaloniaObject
 {
     #region 公共属性定义
 
@@ -85,7 +91,6 @@ internal class FlyoutStateHelper : AvaloniaObject
 
     #region 公共事件定义
 
-    public event EventHandler<EventArgs>? FlyoutAboutToClose;
     public event EventHandler<EventArgs>? FlyoutAboutToShow;
     public event EventHandler<EventArgs>? FlyoutOpened;
     public event EventHandler<EventArgs>? FlyoutClosed;
@@ -97,7 +102,6 @@ internal class FlyoutStateHelper : AvaloniaObject
     private CompositeDisposable? _subscriptions;
     private IDisposable? _popupPointerSubscription;
     private TopLevel? _registeredTopLevel;
-    private bool _isFlyoutShowing;
     private bool _isAttachedToVisualTree;
     private PopupFlyoutBase? _registeredFlyout;
 
@@ -106,6 +110,8 @@ internal class FlyoutStateHelper : AvaloniaObject
         base.OnPropertyChanged(change);
         if (change.Property == FlyoutProperty)
         {
+            StopMouseEnterTimer();
+            StopMouseLeaveTimer();
             if (_isAttachedToVisualTree)
             {
                 RegisterFlyoutEvents(Flyout);
@@ -153,10 +159,11 @@ internal class FlyoutStateHelper : AvaloniaObject
 
     private void HandleFlyoutOpened(object? sender, EventArgs e)
     {
-        if (IsCurrentFlyoutTarget)
+        if (!IsCurrentFlyoutTarget || !ReferenceEquals(sender, _registeredFlyout))
         {
-            UpdateOpenTriggerHandlers();
+            return;
         }
+        UpdateOpenTriggerHandlers();
         FlyoutOpened?.Invoke(this, EventArgs.Empty);
     }
 
@@ -165,20 +172,20 @@ internal class FlyoutStateHelper : AvaloniaObject
         if (TriggerType == FlyoutTriggerType.Focus)
         {
             RegisterRootPointerHandler();
-            Dispatcher.Post(() => _isFlyoutShowing = false);
         }
-        else
+        else if (TriggerType == FlyoutTriggerType.Hover)
         {
-            _isFlyoutShowing = false;
-            if (TriggerType == FlyoutTriggerType.Hover)
-            {
-                SubscribeToPopupPointer();
-            }
+            SubscribeToPopupPointer();
         }
     }
 
     private void HandleFlyoutClosed(object? sender, EventArgs e)
     {
+        if (!ReferenceEquals(sender, _registeredFlyout))
+        {
+            return;
+        }
+        StopMouseLeaveTimer();
         ReleaseOpenTriggerHandlers();
         FlyoutClosed?.Invoke(this, EventArgs.Empty);
     }
@@ -232,69 +239,48 @@ internal class FlyoutStateHelper : AvaloniaObject
 
     private void StartMouseEnterTimer()
     {
-        StopMouseEnterTimer();
-        _mouseEnterDelayTimer = new DispatcherTimer
-            { Interval = TimeSpan.FromMilliseconds(MouseEnterDelay), Tag = this };
+        _mouseEnterDelayTimer ??= new DispatcherTimer();
+        _mouseEnterDelayTimer.Interval = TimeSpan.FromMilliseconds(MouseEnterDelay);
         _mouseEnterDelayTimer.Tick += HandleMouseEnterTimerTick;
         _mouseEnterDelayTimer.Start();
     }
 
     private void HandleMouseEnterTimerTick(object? sender, EventArgs e)
     {
-        if (_mouseEnterDelayTimer != null)
-        {
-            StopMouseEnterTimer();
-            if (Flyout is null || AnchorTarget is null)
-            {
-                return;
-            }
-
-            ShowFlyoutAtAnchor();
-        }
+        StopMouseEnterTimer();
+        ShowFlyoutAtAnchor();
     }
 
     private void StopMouseEnterTimer()
     {
-        if (_mouseEnterDelayTimer != null)
+        if (_mouseEnterDelayTimer is { IsEnabled: true } timer)
         {
-            _mouseEnterDelayTimer.Stop();
-            _mouseEnterDelayTimer.Tick -= HandleMouseEnterTimerTick;
-            _mouseEnterDelayTimer = null;
+            timer.Stop();
+            timer.Tick -= HandleMouseEnterTimerTick;
         }
     }
 
     private void StopMouseLeaveTimer()
     {
-        if (_mouseLeaveDelayTimer != null)
+        if (_mouseLeaveDelayTimer is { IsEnabled: true } timer)
         {
-            _mouseLeaveDelayTimer.Stop();
-            _mouseLeaveDelayTimer.Tick -= HandleMouseLeaveTimerTick;
-            _mouseLeaveDelayTimer = null;
+            timer.Stop();
+            timer.Tick -= HandleMouseLeaveTimerTick;
         }
     }
 
     private void StartMouseLeaveTimer()
     {
         StopMouseLeaveTimer();
-        _mouseLeaveDelayTimer = new DispatcherTimer
-            { Interval = TimeSpan.FromMilliseconds(MouseLeaveDelay), Tag = this };
+        _mouseLeaveDelayTimer ??= new DispatcherTimer();
+        _mouseLeaveDelayTimer.Interval = TimeSpan.FromMilliseconds(MouseLeaveDelay);
         _mouseLeaveDelayTimer.Tick += HandleMouseLeaveTimerTick;
         _mouseLeaveDelayTimer.Start();
     }
 
     private void HandleMouseLeaveTimerTick(object? sender, EventArgs e)
     {
-        if (_mouseLeaveDelayTimer != null)
-        {
-            StopMouseLeaveTimer();
-            if (!IsCurrentFlyoutTarget)
-            {
-                return;
-            }
-
-            FlyoutAboutToClose?.Invoke(this, EventArgs.Empty);
-            Flyout?.Hide();
-        }
+        HideFlyout(immediately: true);
     }
 
     #endregion
@@ -331,7 +317,9 @@ internal class FlyoutStateHelper : AvaloniaObject
     }
 
     private bool IsAnchorReady =>
-        Flyout is not null && AnchorTarget is { IsEnabled: true, IsVisible: true };
+        _isAttachedToVisualTree && Flyout is not null &&
+        AnchorTarget is { IsEffectivelyEnabled: true, IsEffectivelyVisible: true } anchor &&
+        anchor.IsAttachedToVisualTree();
 
     #endregion
 
@@ -405,7 +393,7 @@ internal class FlyoutStateHelper : AvaloniaObject
         var anchor = AnchorTarget!;
         _subscriptions!.Add(anchor.GetObservable(InputElement.IsPointerOverProperty).Subscribe(isPointerOver =>
         {
-            if (anchor.IsEnabled && anchor.IsVisible)
+            if (!isPointerOver || IsAnchorReady)
             {
                 HandleAnchorTargetHover(isPointerOver);
             }
@@ -439,7 +427,7 @@ internal class FlyoutStateHelper : AvaloniaObject
                 else if (AnchorTarget is not { IsPointerOver: true })
                 {
                     // Pointer left both anchor and popup, start close timer if not already started
-                    if (_mouseLeaveDelayTimer == null && Flyout is { IsOpen: true })
+                    if (_mouseLeaveDelayTimer?.IsEnabled != true && Flyout is { IsOpen: true })
                     {
                         StartMouseLeaveTimer();
                     }
@@ -619,14 +607,19 @@ internal class FlyoutStateHelper : AvaloniaObject
 
     private void HandleFocusModeLostFocus(object? sender, FocusChangedEventArgs e)
     {
-        if (!IsCurrentFlyoutTarget || _isFlyoutShowing)
+        if (!IsCurrentFlyoutTarget)
         {
             return;
         }
 
+        // Focus may move to a popup child later in this input dispatch. Only the original
+        // trigger subscription may act on the settled focus.
+        var trigger = _subscriptions;
+        var flyout = Flyout;
         Dispatcher.Post(() =>
         {
-            if (IsCurrentFlyoutTarget && !_isFlyoutShowing && !IsFocusWithinFlyoutScope())
+            if (ReferenceEquals(trigger, _subscriptions) && ReferenceEquals(flyout, Flyout) &&
+                IsCurrentFlyoutTarget && !IsFocusWithinFlyoutScope())
             {
                 var topLevel = AnchorTarget != null ? TopLevel.GetTopLevel(AnchorTarget) : null;
                 var currentFocused = topLevel?.FocusManager.GetFocusedElement();
@@ -649,25 +642,20 @@ internal class FlyoutStateHelper : AvaloniaObject
 
     public void ShowFlyout(bool immediately = false)
     {
-        if (Flyout is null || AnchorTarget is null)
+        StopMouseEnterTimer();
+        StopMouseLeaveTimer();
+        if (!IsAnchorReady)
         {
             return;
         }
 
-        _isFlyoutShowing = true;
-        StopMouseEnterTimer();
-        StopMouseLeaveTimer();
-        if (Flyout.IsOpen)
+        if (IsCurrentFlyoutTarget)
         {
-            if (Flyout.Popup is Popup popup &&
-                popup.IsPlayingCloseMotion &&
-                ReferenceEquals(Flyout.Target, AnchorTarget))
+            if (Flyout!.Popup is Popup { IsPlayingCloseMotion: true } popup)
             {
                 popup.CancelCloseAnimation();
-                _isFlyoutShowing = false;
-                return;
             }
-            Flyout.Hide();
+            return;
         }
 
         if (immediately || MouseEnterDelay == 0)
@@ -682,17 +670,27 @@ internal class FlyoutStateHelper : AvaloniaObject
 
     private void ShowFlyoutAtAnchor()
     {
-        if (Flyout is not { } flyout || AnchorTarget is not { } anchor)
+        if (!IsAnchorReady || Flyout is not { } flyout || AnchorTarget is not { } anchor)
         {
             return;
         }
 
-        FlyoutAboutToShow?.Invoke(this, EventArgs.Empty);
-        // A configuration callback can replace the target. The original gesture
-        // belongs only to the pair that received the opening notification.
-        if (!ReferenceEquals(Flyout, flyout) || !ReferenceEquals(AnchorTarget, anchor))
+        // Only the trigger that actually opens the shared flyout takes over its bindings.
+        // Release can raise Closed, which may change the anchor or assign another flyout.
+        if (owner is not null && flyout is Flyout { ConfigurationOwner: { } previous } shared &&
+            !ReferenceEquals(owner, previous))
         {
-            _isFlyoutShowing = false;
+            previous.ReleaseFlyoutConfiguration(shared);
+            if (shared.ConfigurationOwner is not null || !ReferenceEquals(Flyout, flyout) ||
+                !ReferenceEquals(AnchorTarget, anchor) || !IsAnchorReady)
+            {
+                return;
+            }
+        }
+
+        FlyoutAboutToShow?.Invoke(this, EventArgs.Empty);
+        if (!ReferenceEquals(Flyout, flyout) || !ReferenceEquals(AnchorTarget, anchor) || !IsAnchorReady)
+        {
             return;
         }
 
@@ -710,16 +708,16 @@ internal class FlyoutStateHelper : AvaloniaObject
 
     public void HideFlyout(bool immediately = false)
     {
-        if (Flyout is null)
+        StopMouseEnterTimer();
+        StopMouseLeaveTimer();
+        if (!IsCurrentFlyoutTarget)
         {
             return;
         }
 
-        StopMouseEnterTimer();
         if (immediately || MouseLeaveDelay == 0)
         {
-            FlyoutAboutToClose?.Invoke(this, EventArgs.Empty);
-            Flyout.Hide();
+            Flyout!.Hide();
         }
         else
         {

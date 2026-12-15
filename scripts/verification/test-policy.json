@@ -1220,6 +1220,7 @@
         "tools/performances/AtomUI.Performance/Suites/DataGrid/DataGridScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/DataGrid/DataGridStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/Flyouts/FlyoutScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Flyouts/FlyoutStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/InfoFlyout/InfoFlyoutScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/InfoFlyout/InfoFlyoutStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/PopupConfirm/PopupConfirmScenarios.cs",
@@ -1244,6 +1245,7 @@
           "tools/performances/AtomUI.Performance/Suites/DataGrid/DataGridScenarios.cs",
           "tools/performances/AtomUI.Performance/Suites/DataGrid/DataGridStateVerification.cs",
           "tools/performances/AtomUI.Performance/Suites/Flyouts/FlyoutScenarios.cs",
+          "tools/performances/AtomUI.Performance/Suites/Flyouts/FlyoutStateVerification.cs",
           "tools/performances/AtomUI.Performance/Suites/InfoFlyout/InfoFlyoutScenarios.cs",
           "tools/performances/AtomUI.Performance/Suites/InfoFlyout/InfoFlyoutStateVerification.cs",
           "tools/performances/AtomUI.Performance/Suites/PopupConfirm/PopupConfirmScenarios.cs",
@@ -1303,14 +1305,17 @@
               "PopupConfirm",
               "QRCode",
               "Select",
+              "SideNav/Themes/SideNavItemTheme.axaml",
               "SplitButton",
               "Splitter",
               "TextBlock",
               "Tooltip",
+              "TopNav/Themes/TopNavItemTheme.axaml",
               "Transfer",
               "TreeSelect",
               "Upload"
             ],
+            "sharedFiles": ["AutoComplete/AutoCompleteSearchEdit.cs"],
             "references": [
               "AtomUI.Controls.Shared",
               "AtomUI.Controls"
@@ -1375,7 +1380,8 @@
           "IsFullScreen": "Fullscreen",
           "IsMatchFound": "HasMatch",
           "IsOverlayPopupEnabled": "ShouldUseOverlayPopup",
-          "IsShowWeek": "ShowWeek"
+          "IsShowWeek": "ShowWeek",
+          "TriggerType": "Trigger"
         },
         "scenarios": [
           "Badge.Count.Target",
@@ -1584,6 +1590,7 @@
         "tools/performances/AtomUI.Performance/Suites/DataGrid/DataGridScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/DataGrid/DataGridStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/Flyouts/FlyoutScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Flyouts/FlyoutStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/InfoFlyout/InfoFlyoutScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/InfoFlyout/InfoFlyoutStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/PopupConfirm/PopupConfirmScenarios.cs",

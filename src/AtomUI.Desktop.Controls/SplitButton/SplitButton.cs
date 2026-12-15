@@ -31,7 +31,8 @@ public partial class SplitButton : ContentControl,
                                    ICommandSource,
                                    ICustomizableSizeTypeAware,
                                    IInteractionEffectAwareControl,
-                                   ICompactSpaceAware
+                                   ICompactSpaceAware,
+                                   IFlyoutConfigurationOwner
 {
     #region 公共属性定义
 
@@ -505,7 +506,7 @@ public partial class SplitButton : ContentControl,
 
     #endregion
 
-    private readonly FlyoutStateHelper _flyoutStateHelper = new();
+    private readonly FlyoutStateHelper _flyoutStateHelper;
     private Button? _primaryButton;
     private Button? _secondaryButton;
     private CompositeDisposable? _flyoutBindings;
@@ -526,6 +527,7 @@ public partial class SplitButton : ContentControl,
     /// </summary>
     public SplitButton()
     {
+        _flyoutStateHelper = new FlyoutStateHelper(this);
         _flyoutStateHelper.FlyoutAboutToShow += HandleFlyoutAboutToShow;
         _flyoutStateHelper.FlyoutOpened      += HandleFlyoutOpened;
         _flyoutStateHelper.FlyoutClosed      += HandleFlyoutClosed;
@@ -813,6 +815,15 @@ public partial class SplitButton : ContentControl,
         return CompactSpaceOrientation == Orientation.Horizontal ? BorderThickness.Left : BorderThickness.Top;
     }
 
+    #region 实现 IFlyoutConfigurationOwner 接口
+
+    void IFlyoutConfigurationOwner.ReleaseFlyoutConfiguration(Flyout flyout)
+    {
+        ReleaseFlyoutBindings(flyout);
+    }
+
+    #endregion
+
     #region 实现 ICommandSource 接口
 
     void ICommandSource.CanExecuteChanged(object sender, EventArgs e) => UpdateCommandState();
@@ -947,16 +958,9 @@ public partial class SplitButton : ContentControl,
 
     private void HandleFlyoutAboutToShow(object? sender, EventArgs e)
     {
-        if (_flyoutStateHelper.Flyout is not Flyout flyout || ReferenceEquals(flyout.MotionConfigurationOwner, this))
+        if (_flyoutStateHelper.Flyout is not Flyout flyout || ReferenceEquals(flyout.ConfigurationOwner, this))
         {
             return;
-        }
-
-        // A shared flyout takes its configuration from the opening anchor. An inactive
-        // sibling must neither replace these bindings on attach nor close it on detach.
-        if (flyout.MotionConfigurationOwner is SplitButton previous)
-        {
-            previous.ReleaseFlyoutBindings(flyout);
         }
 
         // The replaceable flyout is outside the ControlTemplate. Keep one set of
@@ -965,7 +969,7 @@ public partial class SplitButton : ContentControl,
         _flyoutBindings = bindings;
         try
         {
-            flyout.SetMotionConfigurationOwner(this);
+            flyout.SetConfigurationOwner(this);
             Relay(OpenMotionProperty);
             Relay(CloseMotionProperty);
             Relay(PlacementProperty, Flyout.RequestedPlacementProperty);
@@ -999,7 +1003,7 @@ public partial class SplitButton : ContentControl,
 
     private void ReleaseFlyoutBindings(Flyout flyout)
     {
-        if (!ReferenceEquals(flyout.MotionConfigurationOwner, this))
+        if (!ReferenceEquals(flyout.ConfigurationOwner, this))
         {
             return;
         }
@@ -1012,7 +1016,7 @@ public partial class SplitButton : ContentControl,
         }
         finally
         {
-            flyout.ClearMotionConfigurationOwner(this);
+            flyout.ClearConfigurationOwner(this);
         }
     }
 

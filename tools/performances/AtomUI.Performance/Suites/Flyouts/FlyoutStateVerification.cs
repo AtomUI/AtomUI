@@ -97,7 +97,7 @@ internal static partial class Program
             "Hover FlyoutHost should disable light dismiss immediately before show.",
             failures);
 
-        host.Trigger = FlyoutTriggerType.Click;
+        host.TriggerType = FlyoutTriggerType.Click;
         RefreshLayout(realized.Window);
         Expect(flyout is null || !GetPopupLazyState(flyout).IsCreated,
             "Closed Click trigger setup should not create Popup shell.",
@@ -107,7 +107,7 @@ internal static partial class Program
             "Click FlyoutHost should enable light dismiss immediately before show.",
             failures);
 
-        host.Trigger = FlyoutTriggerType.Focus;
+        host.TriggerType = FlyoutTriggerType.Focus;
         RefreshLayout(realized.Window);
         Expect(flyout is null || !GetPopupLazyState(flyout).IsCreated,
             "Closed Focus trigger setup should not create Popup shell.",

@@ -22,17 +22,30 @@ def prepare_inputs(temp, profile):
     # The historical compiler must see the old member names only in the corresponding tool sources.
     baseline_imports(temp, profile["baseline"], profile["products"])
     targets = ET.parse(temp / "base.targets")
-    items = ET.SubElement(targets.getroot(), "ItemGroup", Condition=f"'$(MSBuildProjectName)' == '{BENCHMARK}'")
+    condition = f"'$(MSBuildProjectName)' == '{BENCHMARK}'"
+    # A separate host build can list package-provided Avalonia assemblies again as
+    # file references. Both hosts must run with the same resolved dependency graph.
+    host = ET.SubElement(targets.getroot(), "PropertyGroup", Condition=condition)
+    ET.SubElement(host, "GenerateDependencyFile").text = "false"
+    items = ET.SubElement(targets.getroot(), "ItemGroup", Condition=condition)
     aliases = profile["historicalNames"]
     pattern = re.compile(r"\b(" + "|".join(map(re.escape, aliases)) + r")(?=Property\b|\b)")
     seen = set()
-    for path in profile["coverage"]:
+    # All suites compile into one executable. The old Mentions API reads OptionsSource
+    # when completion is signalled. Adapt only this call in the historical host.
+    mentions = Path(PROJECT).parent / "Suites/Mentions/MentionsStateVerification.cs"
+    for path in [*profile["coverage"], mentions.as_posix()]:
         if not path.endswith(".cs"):
             continue
         relative = Path(path).relative_to(Path(PROJECT).parent).as_posix()
         source = (ROOT / path).read_text()
         seen.update(pattern.findall(source))
         historical = pattern.sub(lambda match: aliases[match[0]], source)
+        if Path(path) == mentions:
+            call = "mentions.PopulateComplete(request, CreateMentionOptions());"
+            if source.count(call) != 1:
+                raise ValueError("Unexpected Mentions completion call in the benchmark host")
+            historical = historical.replace(call, "mentions.OptionsSource = CreateMentionOptions(); mentions.PopulateComplete();")
         if historical == source:
             continue
         linked = temp / "benchmark" / relative
@@ -54,7 +67,8 @@ def build(temp, profile):
     historical = temp / "bin" / framework
     assets = runtime_hashes(current)
     products = {item["project"] + ".dll" for item in profile["products"]}
-    for name in assets.keys() - products:
+    manifest = BENCHMARK + ".deps.json"
+    for name in assets.keys() - products - {manifest}:
         dest = historical / name
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(current / name, dest)
@@ -69,6 +83,7 @@ def build(temp, profile):
         built[dll] = hashlib.sha256((historical / dll).read_bytes()).hexdigest()
         if project.get("references"):
             verify_baseline_references(temp, project, config, framework)
+    shutil.copy2(current / manifest, historical / manifest)
     if runtime_hashes(historical) != {**assets, **built}:
         raise ValueError("Unexpected runtime dependency or replaced historical assembly")
     return current, historical, assets, built

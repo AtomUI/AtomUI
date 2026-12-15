@@ -2,7 +2,6 @@ using System.Collections;
 using System.ComponentModel;
 using System.Reactive.Disposables;
 using AtomUI.Controls;
-using AtomUI.Data;
 using AtomUI.Desktop.Controls.DesignTokens;
 using Avalonia;
 using Avalonia.Controls;
@@ -70,8 +69,17 @@ public class TreeViewFlyout : Flyout
     }
 
     /// <summary>
-    /// The theme applied to the <see cref="TreeViewFlyoutPresenter" /> when the flyout opens. With
-    /// <see langword="null" />, the theme of the presenter is left untouched.
+    /// Theme for generated <see cref="TreeViewItem" /> containers, or <see langword="null" /> to use their default theme.
+    /// </summary>
+    public ControlTheme? ItemContainerTheme
+    {
+        get => GetValue(ItemContainerThemeProperty);
+        set => SetValue(ItemContainerThemeProperty, value);
+    }
+
+    /// <summary>
+    /// Theme for the <see cref="TreeViewFlyoutPresenter" />. Changes apply while open.
+    /// Clearing the value restores theme lookup on the presenter.
     /// </summary>
     public ControlTheme? FlyoutPresenterTheme
     {
@@ -119,38 +127,24 @@ public class TreeViewFlyout : Flyout
             TreeViewFlyout = this
         };
 
-        _presenterBindingDisposables.Add(FlyoutItemsSource.Attach(Presenter, Items));
-        _presenterBindingDisposables.Add(BindUtils.RelayBind(this, ItemTemplateProperty, Presenter, TreeViewFlyoutPresenter.ItemTemplateProperty));
-        _presenterBindingDisposables.Add(BindUtils.RelayBind(this, ItemContainerThemeProperty, Presenter, TreeViewFlyoutPresenter.ItemContainerThemeProperty));
-        _presenterBindingDisposables.Add(BindUtils.RelayBind(this, IsArrowVisibleEffectiveProperty, Presenter, TreeViewFlyoutPresenter.IsArrowVisibleProperty));
-        _presenterBindingDisposables.Add(BindUtils.RelayBind(this, IsMotionEnabledProperty, Presenter, TreeViewFlyoutPresenter.IsMotionEnabledProperty));
-        _presenterBindingDisposables.Add(BindUtils.RelayBind(this, ArrowPositionProperty, Presenter, TreeViewFlyoutPresenter.ArrowPositionProperty));
-        _presenterBindingDisposables.Add(BindUtils.RelayBind(this, IsPopupPinnedOpenProperty, Presenter, TreeView.IsPopupPinnedOpenProperty));
-        ConfigureShowArrowEffective();
-        ConfigureArrowPosition();
-
+        BindItemsPresenter(Presenter, Items, ItemTemplateProperty, _presenterBindingDisposables);
         return Presenter;
     }
 
     /// <summary>
-    /// Applies <see cref="FlyoutPresenterTheme" /> to the presenter hosted by the popup when the flyout is opening,
-    /// then calls the base implementation.
+    /// Applies any explicit presenter theme before raising the opening event.
     /// </summary>
     protected override void OnOpening(CancelEventArgs args)
     {
-        if (Popup.Child is { } presenter)
+        if (FlyoutPresenterTheme is { } theme)
         {
-            if (FlyoutPresenterTheme is { } theme)
-            {
-                presenter.SetValue(StyledElement.ThemeProperty, theme);
-            }
+            ApplyPresenterTheme(theme);
         }
-
         base.OnOpening(args);
     }
 
     /// <summary>
-    /// Calls the base implementation, then forwards a changed <see cref="ItemsSource" /> to <see cref="Items" />.
+    /// Calls the base implementation, then updates the item source or the current presenter theme.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -159,6 +153,10 @@ public class TreeViewFlyout : Flyout
         if (change.Property == ItemsSourceProperty)
         {
             Items.SetItemsSource(change.GetNewValue<IEnumerable?>());
+        }
+        else if (change.Property == FlyoutPresenterThemeProperty)
+        {
+            ApplyPresenterTheme(FlyoutPresenterTheme);
         }
     }
 }

@@ -1,5 +1,17 @@
 # InfoFlyout Changelog
 
+## 2026-12-15
+
+- Breaking Changes
+  - `FlyoutHost.Trigger` 改为 `TriggerType`，注册字段改为 `TriggerTypeProperty`。原有 `Trigger="Hover"` 写作 `TriggerType="Hover"`，样式 Setter 使用 `Property="TriggerType"`。派生的 `PopupConfirm` 同步迁移，旧名移除。
+  - 同一锚点重复打开时保留现有弹层。需要新一轮打开事件时，先等待 `Closed` 再打开。
+  - 菜单和树的 `FlyoutPresenterTheme` 在打开期间即时生效，清空后恢复隐式主题查找。需要持续使用自定义主题时保留该属性值。
+- API
+  - `MenuFlyout` 与 `TreeViewFlyout` 补齐可读写的 `ItemContainerTheme` 属性，沿用已有注册字段。
+- Fix
+  - 共享弹层由发起打开的宿主接管。旧宿主离树、等待期间换实例及打开回调内替换时不会误操作其他弹层。
+  - 关闭回调重开保留新锚点。自定义定位的锚点或重力改变时重新计算箭头方向。
+
 ## 2026-12-14
 
 - Flyout、FlyoutHost 和 InfoFlyout 的弹层宿主选项统一采用 `Is` 前缀。`ShouldUseOverlayPopup` → `IsOverlayPopupEnabled`。

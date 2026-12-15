@@ -1,184 +1,90 @@
 # InfoFlyout 桌面版实现原理
 
-本文档描述 InfoFlyout 桌面版的内部实现范围、源码职责、状态流、生命周期、资源边界和维护规则。公共设计与 API 契约见 [InfoFlyout 桌面版架构设计](overview.md)，变化记录见 [InfoFlyout Changelog](changelog.md)。涉及控件 Token 的实现应同时阅读 [InfoFlyout Token 设计](token.md)。
-
-Popup 接入边界：`FlyoutHost` / `Flyout` 负责业务状态和内容准备，Flyout Popup 负责实际显示。模板重建或宿主切换时必须先释放旧 relay，再绑定新的 Popup；普通外点、Escape、失焦和业务关闭在 pinned 状态下被拦截，detach、窗口销毁、跨 TopLevel 和无效锚点必须走生命周期关闭并释放 Popup host。完整状态机见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。
-
 ## 1. 实现定位
 
-本文档覆盖 InfoFlyout 的控件实现、主题接入、状态同步和 Gallery 可见维护边界。具体属性注册、默认值、绘制细节和 AXAML selector 仍应直接阅读源码；本文只记录维护者必须理解的稳定结构和不变量。
+InfoFlyout 是 Gallery 中普通内容弹层的名称。控件家族由非视觉的 `Flyout`、可选的触发宿主和按需创建的
+Presenter 组成。公开用法见[架构设计](overview.md)，契约变化见[更新记录](changelog.md)。
 
 ## 2. 源码文件结构
 
-主要源码文件：
+[Flyouts 目录](../../../../../src/AtomUI.Desktop.Controls/Flyouts)按协作对象组织。
 
-- `src/AtomUI.Desktop.Controls/Flyouts/Flyout.cs`
-- `src/AtomUI.Desktop.Controls/Flyouts/FlyoutHost.cs`
-- `src/AtomUI.Desktop.Controls/Flyouts/FlyoutHost.SemanticParts.cs`
-- `src/AtomUI.Desktop.Controls/Flyouts/FlyoutHostToken.cs`
-- `src/AtomUI.Desktop.Controls/Flyouts/FlyoutPresenter.cs`
-- `src/AtomUI.Desktop.Controls/Flyouts/FlyoutStateHelper.cs`
-- `src/AtomUI.Desktop.Controls/Flyouts/MenuFlyout.cs`
-- `src/AtomUI.Desktop.Controls/Flyouts/MenuFlyoutPresenter.cs`
-- `src/AtomUI.Desktop.Controls/Flyouts/PopupFlyoutBaseReflectionExtensions.cs`
-- `src/AtomUI.Desktop.Controls/Flyouts/Themes/FlyoutHostTheme.axaml`
-- `src/AtomUI.Desktop.Controls/Flyouts/Themes/MenuFlyoutPresenterTheme.axaml`
-- `src/AtomUI.Desktop.Controls/Flyouts/Themes/MenuFlyoutPresenterTheme.cs`
-- `src/AtomUI.Desktop.Controls/Flyouts/Themes/TreeViewFlyoutPresenterTheme.axaml`
-- `src/AtomUI.Desktop.Controls/Flyouts/Themes/TreeViewFlyoutPresenterTheme.cs`
-- `src/AtomUI.Desktop.Controls/Flyouts/TreeFlyoutToken.cs`
-- `src/AtomUI.Desktop.Controls/Flyouts/TreeViewFlyout.cs`
-- `src/AtomUI.Desktop.Controls/Flyouts/TreeViewFlyoutPresenter.cs`
-
-职责边界：
-
-- 控件主文件保留 public/protected API、Avalonia 属性注册、事件和主要生命周期入口。
-- Theme 文件负责静态视觉结构、template part、selector 和资源绑定。
-- Token 文件只提供组件视觉变量，不保存实例状态。
-- Gallery 文件只展示用法和示例，不作为运行时逻辑 owner。
+| 文件 | 职责 |
+| --- | --- |
+| `Flyout.cs`、`PopupFlyoutBaseReflectionExtensions.cs` | 开关与定位会话、Popup 工厂、固定的框架成员访问 |
+| `FlyoutHost.cs`、`FlyoutStateHelper.cs` | 配置交接、触发器、焦点与延迟请求 |
+| `FlyoutPresenter.cs`、`FlyoutHost.SemanticParts.cs` | 普通内容、箭头和跨视觉根的部件标记 |
+| `FlyoutItemsSource.cs`、`MenuFlyout.cs`、`TreeViewFlyout.cs` | 稳定集合视图和呈现器连接 |
+| `MenuFlyoutPresenter.cs`、`TreeViewFlyoutPresenter.cs` | 菜单项与树节点的布局、输入及路由事件 |
+| `Themes/`、`FlyoutHostToken.cs`、`MenuFlyoutPresenterToken.cs`、`TreeViewFlyoutPresenterToken.cs` | 静态模板、间距、尺寸和表面外观 |
 
 ## 3. 核心类职责
 
-- `Flyout`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `FlyoutHost`：模板协作类型，承载内容展示、宿主或视觉边界。
-- `FlyoutHostToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
-- `FlyoutPresenter`：模板协作类型，承载内容展示、宿主或视觉边界。其 `OnApplyTemplate` 在模板应用时向共享
-  `ArrowDecoratedBoxTheme` 的 `Border#PART_ContentDecorator` / `ContentPresenter#ContentPresenter` /
-  `ArrowIndicator#PART_ArrowIndicator` 注入 `popup.container` / `popup.content` / `popup.arrow` 语义标记类；
-  `popup.root` 标记由 `Flyout.CreatePresenter()` 创建 presenter 时注入。Part 契约与存在条件见
-  [InfoFlyout Semantic Part 契约](semantic-part.md)。
-- `FlyoutStateHelper`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `MenuFlyout`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `MenuFlyoutPresenter`：模板协作类型，承载内容展示、宿主或视觉边界。
-- `MenuFlyoutPresenterTheme`：ControlTheme 类型入口，连接主题资源和控件类型。
-- `TreeFlyoutToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
-- `TreeViewFlyout`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `TreeViewFlyoutPresenter`：模板协作类型，承载内容展示、宿主或视觉边界。
-- `TreeViewFlyoutPresenterTheme`：ControlTheme 类型入口，连接主题资源和控件类型。
-
-核心协作规则：
-
-- 控件实例是 public API 和运行时状态 owner。
-- Template part 是视觉协作对象，生命周期必须受 `OnApplyTemplate` 或模板加载流程管理。
-- 数据对象、选项对象、任务对象或节点对象只保存业务数据，不应反向持有不可释放的视觉对象。
-- 弹层、窗口、计时器、异步 loader 和全局管理器必须有明确关闭、解绑或释放路径。
+`FlyoutHost` 把内容控件作为锚点。它与 `DropdownButton`、`SplitButton` 都通过 `FlyoutStateHelper` 处理输入。
+`IFlyoutConfigurationOwner` 允许当前宿主在交接前释放独有的绑定与事件。每个 Flyout 同时只有一个配置所有者。
+定位目标决定当前资源作用域，实际弹层的显示、翻转、遮罩与退出动效由 `Popup` 负责。
 
 ## 4. 状态与数据流
 
-InfoFlyout 的状态流遵循下面路径：
+触发器确认锚点有效后，先释放其他宿主的配置，再由发起方接管。释放可能引发 `Closed`，回调返回后必须重新核对
+锚点、实例和所有者。共享同一实例的其他宿主不能通过挂载覆盖当前配置，也不能通过卸载关闭当前弹层。
 
-```text
-Public API / ItemsSource / Command / Event
-  -> 控件实例状态
-  -> internal state / effective state / pseudo-class
-  -> template part property / AXAML selector
-  -> renderer / popup / adorner / Gallery observable behavior
-```
+菜单和树的 `ItemsSource` 驱动各自的 `ItemCollection`。`FlyoutItemsSource` 将同一集合包装为稳定的列表，
+通过弱事件传递集合变化。这样替换数据源时，呈现器仍能看到新的底层列表。替换呈现器时先移除旧监听和仍由
+适配器持有的 `ItemsSource`，再把已有容器交给新呈现器。
 
-源码中的状态入口按以下语义维护：
+## 5. 组合结构模型
 
-- 内容与数据：`Content`、`ItemContainerTheme`、`ItemTemplate`、`ItemsSource`。
-- 选择与集合：`DisplayPageSize`。
-- 交互与状态：`IsArrowVisible`、`IsLightDismissEnabled`、`IsMotionEnabled`、`IsPointAtCenter`、`IsOverlayPopupEnabled`。
-- 视觉与布局：`ArrowPosition`、`MarginToAnchor`、`OverlayHostShadow`、`Placement`、`PlacementAnchor`、`PlacementGravity`、`PopupRootShadow`、`RequestedPlacement`、`SizeType`。
-- 弹层与窗口：`Flyout`、`FlyoutPresenterTheme`。
-- 动效与异步：`CloseMotion`、`MotionDuration`、`MouseEnterDelay`、`MouseLeaveDelay`、`OpenMotion`。
-- 其他稳定入口：`AnchorTarget`、`Trigger`、`TriggerType`。
+| 入口 | 运行时组合 |
+| --- | --- |
+| `FlyoutHost` | 模板中的 `PART_ContentPresenter` 展示锚点。弹层挂在定位目标的逻辑树下 |
+| `Flyout` | Popup → FlyoutPresenter → ArrowDecoratedBox 的内容、箭头与边框 |
+| `MenuFlyout` | Popup → MenuFlyoutPresenter → PART_ArrowDecorator → MenuPopupScrollHost → PART_ItemsPresenter |
+| `TreeViewFlyout` | Popup → TreeViewFlyoutPresenter → PART_ArrowDecorator → ItemsPresenter |
 
-`FlyoutStateHelper` 在打开前按发起宿主的触发方式设置轻量关闭策略。Click 启用遮罩，Hover 和 Focus 由各自的输入处理器协调关闭。打开期间，当前锚点的宿主切换触发方式时同步更新策略。其他宿主可以挂载或引用同一实例，当前会话继续沿用打开宿主的设置。
+普通内容的语义标记在创建和套用模板时加入，避免污染共享箭头框体。应用通过[专用语义样式](semantic-part.md)定制。
 
-维护要求：
+## 6. 生命周期与模板接入
 
-- 外部设置的 Avalonia 属性必须在模板应用前后保持一致。
-- 集合、选择、展开、过滤、分页、上传任务或异步 loader 必须能处理 reset、replace 和 clear。
-- 伪类和 internal state 必须从单一 owner 推导，避免双向同步导致循环更新。
-- overview.md 的 API 契约说明应与源码实际状态流一致。
+首次打开时才创建 Popup 和呈现器，普通关闭保留可复用内容。菜单和树通过 `BindItemsPresenter` 连接运行时目标，
+共享项模板、容器主题、箭头、动效和固定显示的单向传递。菜单再连接滚动和子菜单弹层选项，导航菜单沿用此路径。
+`FlyoutPresenterTheme` 在首次打开前可以预设，实例化后可替换。清空时释放局部主题值，恢复当前样式查找。
 
-## 5. 生命周期与模板接入
+## 7. 交互与事件处理
 
-生命周期规则：
+Click 使用按钮自身的 Click 语义，其他锚点响应指针或键盘。Hover 在锚点和弹层之间移动时撤销等待中的关闭。
+进入和离开计时器按需创建，停止时解除 Tick。切换实例、锚点、触发方式或离树都会停止等待。
+Focus 等待当前输入分发完成再检查焦点，处理前校验原订阅和弹层身份。
 
-- 构造阶段只注册必要状态，不依赖 template part。
-- 模板应用时获取 part、建立事件订阅和绑定，并先释放旧 part 订阅。
-- 控件卸载、弹层关闭、窗口关闭、集合替换或 container recycle 时释放事件订阅和资源宿主。
-- DynamicResource、TokenResourceBinder 或 C# binding 必须有明确 owner 和释放点。
-- Browser 和 Desktop 宿主下的主题加载顺序不得影响 public API 语义。
+菜单使用 `MenuContainer` 准备和清理容器。树节点由 `TreeView` 负责动效属性和回收。
+菜单点击由呈现器路由并转发至菜单弹层，树节点在呈现器上触发 `TreeViewItemClicked`。
 
-非视觉 `Flyout` 随当前定位目标建立一组资源监听。默认阴影和动效时长保持 Template 优先级，Pointer 模式的自定义资源偏移保持
-Style 优先级。关闭或取消本次打开时释放监听，等待挂载的钉住弹层可保留到重试。改从另一个目标打开时改用新目标的作用域。
-独立 Popup 从逻辑父级查找资源，打开会话负责把当前定位目标的资源变化通知转发到 Popup，以更新已挂载的模板。会话释放时同步退订转发。
+## 8. 内部算法与关键流程
 
-稳定 template part 接入点：
+同一目标的打开请求不会重复触发开关事件。退出动效中重开时取消退出。取消打开或在 `Opening` 内替换实例时，
+清理原来的逻辑父级和定位关联。关闭回调同步发起另一轮打开后，新定位会话保留自身的目标与资源。
+固定预览的临时关闭和恢复遵循 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。
 
-- `PART_ArrowDecorator`：稳定模板协作入口，重命名前必须同步主题和实现。
-- `PART_ContentPresenter`：展示用户内容、文本、图标或模板化数据。
-- `PART_ItemsPresenter`：展示用户内容、文本、图标或模板化数据。
+箭头方向使用请求方位或原生方位、锚点、重力和实际翻转状态。改变锚点或重力须同时更新有效可见性和方向。
+`MarginToAnchor`、箭头占位和内容内边距分别参与定位与布局。测量时分开记录箭尖净距和主体边缘距离。
 
-## 6. 交互与事件处理
+## 9. 资源、性能与 AOT 边界
 
-InfoFlyout 的交互事件应从输入源收敛到控件级语义事件：
+非视觉 Flyout 通过定位目标监听资源。默认阴影和动效时长使用 Template 优先级，Pointer 的资源偏移使用
+Style 优先级。关闭或取消打开时释放订阅。等待可见的固定弹层保留会话，直到实际打开或取消等待。
+Popup 通过逻辑父级查找资源，打开会话负责转发目标的资源变化。动效配置见[共享弹层接入契约](../../../../architecture/systems/motion/popup-motion.md)。
 
-- Pointer、keyboard、focus 和 command 事件不应绕过 Avalonia 基础控件语义。
-- 弹层、窗口或 overlay 类路径必须稳定处理打开、关闭、取消、重复打开和宿主失活。
-- 集合类路径必须稳定处理 container prepare、clear、过滤、分组和虚拟化回收。
-- 值提交或命令触发必须保持继承控件的事件顺序。
+框架私有工厂、回调和默认目标清理集中在固定成员适配器。调整这些路径时核对实际框架签名、裁剪保留和发布产物。
+模板与 Token 使用编译期注册，详见 [Token 设计](token.md)。
 
-稳定事件路径包括 `MenuItemClicked`、`TreeViewItemClicked`。事件参数和触发时机属于兼容边界。
+## 10. 维护不变量
 
-## 7. 内部算法与关键流程
+- 旧宿主、旧集合和旧定位目标无法改变当前弹层。解除绑定后旧页面可回收。
+- 祖先隐藏、禁用和锚点离树时，固定显示不能阻止资源清理。
+- 改变主题、密度或箭头方向不改变数据身份、触发策略和点击通知次数。
 
-维护者需要重点关注以下流程：
+## 11. 测试与验证
 
-- API 默认值到 effective state 的归一。
-- Template part 重新应用时的状态回放。
-- 主题资源、Token 和 SharedToken 计算后的视觉更新。
-- ItemsSource、selection、checked、expanded、filter、paging 或 upload task 的集合同步。
-- 动效启停、初始加载阶段 transition 抑制和卸载取消。
-
-实现文档不逐行解释私有方法。若某个私有算法成为稳定维护入口，应在本节补充算法不变量，而不是把代码复述为说明书。
-
-## 8. 资源、性能与 AOT 边界
-
-资源和 AOT 约束：
-
-- 不通过运行时反射扫描 public API、Token 或 Gallery 示例数据。
-- 不把可静态声明的模板结构迁移到 C# 动态创建。
-- 异步加载、上传、弹层和窗口生命周期必须能取消或释放。
-- 缓存对象必须与控件、窗口、弹层或数据 owner 生命周期一致。
-- Source generator 生成文件不手工编辑；需要修改时改输入源或 generator。
-
-性能边界：
-
-- 控件应优先复用 Avalonia 原生虚拟化、模板绑定和资源系统。
-- 避免为每次状态变化创建不必要的视觉对象、订阅或动画对象。
-- 大集合控件必须保证 container recycle 后不会泄漏旧 item 状态。
-
-## 9. 维护不变量
-
-维护 InfoFlyout 时不得破坏：
-
-- Public API、默认值、事件顺序和 Gallery 可观察行为。
-- Template part 名称、ControlTheme key、伪类和资源 key。
-- 旧 template part、事件订阅、Popup/Flyout/Window host 和 collection view 的释放路径。
-- Light/Dark、Browser/Desktop 和不同 SizeType 下的主题一致性。
-- 控件文档、源码 public surface、Token 类型或生成数据与源码契约的一致性。
-
-### 弹层动效接入约束
-
-FlyoutHost 托管时由 Host 拥有公开配置，内部 Flyout 只单向转发到 Popup；独立 Flyout/TreeViewFlyout 由自身拥有。主题或有真实展示上下文的低优先级装配提供默认，非视觉对象不在构造时永久订阅全局资源。正常关闭、取消打开、owner 替换和 unregister 释放会话。
-
-固定模板关系优先用声明式绑定；运行时可替换目标的绑定随会话退役，配置对象与静态默认工厂不捕获控件。
-具体数据流、坐标转换、默认准备与释放边界遵守[共享弹层接入契约](../../../../architecture/systems/motion/popup-motion.md)；模板更换后旧 Popup/Surface 必须可回收，本文不另设方向算法或播放状态机。
-
-## 10. 测试与验证
-
-推荐验证：
-
-- 纯文档改动运行 `git diff --check` 并检查相对链接。
-- 控件 API 或行为变更按[单元测试与验收规范](../../../../engineering/development/test-value-and-lifecycle.md)完成临时验收。
-- DataGrid 数据内核变更运行 `tests/AtomUI.Desktop.Controls.DataGrid.Tests`。受影响的 DataGrid 控件行为按场景临时验收。
-- Gallery 示例或源码片段变更临时验收对应页面。
-- AOT、生成器或动态数据路径变更按 Gallery NativeAOT 发布流程验证。
-
-组件默认由主题按样式实例创建独立定义，并直接设置 OpenMotion/CloseMotion；实际 Popup 在播放前消费值类型几何，
-不向配置 owner 回传默认定义，不以条件默认值压过应用普通 Style。定义及创建模板不反向持有控件，释放约束见共享弹层契约。
+复用 Flyouts 和 InfoFlyout 状态检查验证延迟创建、呈现器复用与释放。通过真实窗口验证宿主交接、回调重入、
+焦点、滚动、主题更新、固定显示与独立 PopupRoot。结构调整须覆盖菜单、树、导航和筛选派生路径。
+临时验收与清理见[单元测试与验收规范](../../../../engineering/development/test-value-and-lifecycle.md)。

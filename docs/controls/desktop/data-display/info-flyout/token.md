@@ -9,6 +9,7 @@ InfoFlyout Token 只表达组件级视觉变量，例如尺寸、间距、颜色
 当前 Token scope：
 
 - `FlyoutHostToken`，scope id 为 `FlyoutHost`，源码位于 `src/AtomUI.Desktop.Controls/Flyouts/FlyoutHostToken.cs`。
+- `MenuFlyoutPresenterToken` 继承菜单弹层的尺寸、项目配色和阴影，并通过 `MenuPopupBorderColor` 与 `MenuPopupBorderThickness` 控制菜单外框。
 - `TreeViewFlyoutPresenterToken`，scope id 为 `TreeViewFlyoutPresenter`，源码位于 `src/AtomUI.Desktop.Controls/Flyouts/TreeViewFlyoutPresenterToken.cs`。
 
 ## 2. Token 分类

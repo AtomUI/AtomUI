@@ -278,7 +278,7 @@ Windows 逐点查询，实现为空。
 与 light dismiss 的关系：命中穿透只决定事件交给哪个窗口。主窗口中 `LightDismissOverlayLayer` 在 light-dismiss Popup
 打开期间覆盖整个客户区，因此点击阴影与点击 Popup 外部任何位置完全相同：照常关闭，只有
 `OverlayDismissEventPassThrough=True` 时下方控件同时收到点击；该期间主窗口控件也不会进入悬停态（overlay Popup 相同）。
-无 light dismiss 的 Popup（如 `Trigger=Hover` 浮层、ToolTip）下方控件可直接收到悬停。
+无 light dismiss 的 Popup（如 `TriggerType=Hover` 浮层、ToolTip）下方控件可直接收到悬停。
 
 X11（`X11PopupShadowInputRegion`）：SHAPE `ShapeInput` 只改输入区域、不改可见区域，X 服务器按输入形状选择接收窗口，
 同进程与跨进程一致穿透，不需要 Windows 的第二层与光标轮询。输入形状是预先提交的区域，不能逐点查询：
@@ -290,7 +290,7 @@ X11（`X11PopupShadowInputRegion`）：SHAPE `ShapeInput` 只改输入区域、�
 - `AtomUI.Native` 的 `PopupContentRegion` 按 `RenderScaling` 逐 device pixel 行扫描光栅化（像素中心在形状内即属于输入区域，
   相邻行区间相同则合并），以多矩形 `xcb_shape_rectangles` 提交；典型无箭头浮层约 7 个矩形，带箭头约 13 个。
 - 映射前置空：窗口以默认（整窗）输入形状映射到指针下时，X 服务器立即给下方窗口发送 Leave，下方控件丢失悬停，
-  `Trigger=Hover` 浮层因此反复“打开→移出关闭→重新进入打开”。`Opened` 已晚于映射，Popup 在 Child 挂入 PopupRoot 视觉树时
+  `TriggerType=Hover` 浮层因此反复“打开→移出关闭→重新进入打开”。`Opened` 已晚于映射，Popup 在 Child 挂入 PopupRoot 视觉树时
   （`WindowBase.Show` 先执行首次布局再 `PlatformImpl.Show`，早于映射）调用 `NativePopupShadowHitTest.SuspendInputBeforeShow`
   先提交空输入形状，再由 `Opened` 的挂接接管。Avalonia 12 的视觉根是 `TopLevelHost`，按 `TopLevel.GetTopLevel(child)` 判定。
   Windows 按 `WM_NCHITTEST` 逐点查询，该方法在 Windows 上不做任何处理。
@@ -412,13 +412,13 @@ CGEvent 驱动真实指针，`CGWindowList` 读取 Popup 窗口 frame（288×188
 窗口型 Popup 阴影输入穿透（X11，XWayland，100% 缩放）：临时探针应用以 X11 后端打开 `IsOverlayPopupEnabled=False` 的
 FlyoutHost，用 `XShapeGetRectangles(ShapeInput)` 读取 Popup 窗口实际输入形状：窗口 288×188 px，输入区域为 216×116 内容主体
 （圆角逐行内缩，面积约 46%），箭头显示时顶部为三角形逐行 1/3/5/7… px；打开动效约 230ms 内与关闭动效期间为空区域，
-关闭后窗口销毁且无 SHAPE 错误。Hover 交互（XTest 驱动指针，`Trigger=Hover` 窗口型浮层，阴影盖住按钮）：
+关闭后窗口销毁且无 SHAPE 错误。Hover 交互（XTest 驱动指针，`TriggerType=Hover` 窗口型浮层，阴影盖住按钮）：
 修复前指针停在按钮上时浮层反复“打开→button exit→关闭→button enter→再打开”；只在 `Opened` 挂接时仍在映射瞬间出现一次
 exit/enter 并关闭；映射前置空后不再产生越界事件，浮层保持打开；指针从按钮逐步移入内容保持打开，从内容移到阴影按移出关闭。
 未覆盖：鼠标实际穿透到下方窗口的交互录制、非整数缩放、GNOME/KDE 原生 X11 会话。
 
 窗口型 Popup 阴影输入穿透（原生 Wayland，GNOME Mutter，166.7% 分数缩放）：临时探针应用以 Wayland 后端打开
-`Trigger=Hover`、`IsOverlayPopupEnabled=False` 的 FlyoutHost（compositor 翻转到 trigger 上方，箭头朝下，trigger 位于浮层底部阴影下，
+`TriggerType=Hover`、`IsOverlayPopupEnabled=False` 的 FlyoutHost（compositor 翻转到 trigger 上方，箭头朝下，trigger 位于浮层底部阴影下，
 相邻按钮位于左侧阴影下），经 Mutter RemoteDesktop D-Bus 驱动真实指针，`WAYLAND_DEBUG=client` 记录协议：
 
 - 修复前：指针停在 trigger 上时浮层反复“打开→trigger exit→关闭→trigger enter”。

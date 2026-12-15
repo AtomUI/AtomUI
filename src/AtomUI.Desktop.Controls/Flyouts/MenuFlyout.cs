@@ -77,8 +77,17 @@ public class MenuFlyout : Flyout, IScrollAwareControl
     }
 
     /// <summary>
-    /// The theme applied to the <see cref="MenuFlyoutPresenter" /> when the flyout opens. With
-    /// <see langword="null" />, the theme of the presenter is left untouched.
+    /// Theme for generated <see cref="MenuItem" /> containers, or <see langword="null" /> to use their default theme.
+    /// </summary>
+    public ControlTheme? ItemContainerTheme
+    {
+        get => GetValue(ItemContainerThemeProperty);
+        set => SetValue(ItemContainerThemeProperty, value);
+    }
+
+    /// <summary>
+    /// Theme for the <see cref="MenuFlyoutPresenter" />. Changes apply while open.
+    /// Clearing the value restores theme lookup on the presenter.
     /// </summary>
     public ControlTheme? FlyoutPresenterTheme
     {
@@ -187,54 +196,24 @@ public class MenuFlyout : Flyout, IScrollAwareControl
         };
 
         Presenter.MenuItemClicked += HandleMenuItemClicked;
-        _presenterBindingDisposables.Add(FlyoutItemsSource.Attach(Presenter, Items));
-        _presenterBindingDisposables.Add(
-            BindUtils.RelayBind(this, ItemTemplateProperty, Presenter, MenuFlyoutPresenter.ItemTemplateProperty));
-        _presenterBindingDisposables.Add(
-            BindUtils.RelayBind(this, ItemContainerThemeProperty, Presenter,
-                MenuFlyoutPresenter.ItemContainerThemeProperty));
-        _presenterBindingDisposables.Add(
-            BindUtils.RelayBind(this, IsArrowVisibleEffectiveProperty, Presenter,
-                MenuFlyoutPresenter.IsArrowVisibleProperty));
-        _presenterBindingDisposables.Add(
-            BindUtils.RelayBind(this, IsMotionEnabledProperty, Presenter,
-                MenuFlyoutPresenter.IsMotionEnabledProperty));
-        _presenterBindingDisposables.Add(
-            BindUtils.RelayBind(this, IsScrollEnabledProperty, Presenter,
-                MenuFlyoutPresenter.IsScrollEnabledProperty));
-        _presenterBindingDisposables.Add(
-            BindUtils.RelayBind(this, IsOverlayPopupEnabledProperty, Presenter,
-                MenuFlyoutPresenter.IsOverlayPopupEnabledProperty));
-        _presenterBindingDisposables.Add(
-            BindUtils.RelayBind(this, ArrowPositionProperty, Presenter,
-                MenuFlyoutPresenter.ArrowPositionProperty));
-        _presenterBindingDisposables.Add(
-            BindUtils.RelayBind(this, IsPopupPinnedOpenProperty, Presenter,
-                MenuFlyoutPresenter.IsPopupPinnedOpenProperty));
-        ConfigureArrowPosition();
-        ConfigureShowArrowEffective();
+        BindMenuPresenter(Presenter, _presenterBindingDisposables);
         return Presenter;
     }
 
     /// <summary>
-    /// Applies <see cref="FlyoutPresenterTheme" /> to the presenter hosted by the popup when the flyout is opening,
-    /// then calls the base implementation.
+    /// Applies any explicit presenter theme before raising the opening event.
     /// </summary>
     protected override void OnOpening(CancelEventArgs args)
     {
-        if (Popup.Child is { } presenter)
+        if (FlyoutPresenterTheme is { } theme)
         {
-            if (FlyoutPresenterTheme is { } theme)
-            {
-                presenter.SetValue(StyledElement.ThemeProperty, theme);
-            }
+            ApplyPresenterTheme(theme);
         }
-
         base.OnOpening(args);
     }
 
     /// <summary>
-    /// Calls the base implementation, then forwards a changed <see cref="ItemsSource" /> to <see cref="Items" />.
+    /// Calls the base implementation, then updates the item source or the current presenter theme.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -244,9 +223,22 @@ public class MenuFlyout : Flyout, IScrollAwareControl
         {
             Items.SetItemsSource(change.GetNewValue<IEnumerable?>());
         }
+        else if (change.Property == FlyoutPresenterThemeProperty)
+        {
+            ApplyPresenterTheme(FlyoutPresenterTheme);
+        }
     }
 
     #endregion
+
+    private protected void BindMenuPresenter(MenuFlyoutPresenter presenter, CompositeDisposable bindings)
+    {
+        BindItemsPresenter(presenter, Items, ItemTemplateProperty, bindings);
+        // These menu-specific options follow the same runtime presenter as the shared item bindings.
+        bindings.Add(BindUtils.RelayBind(this, IsScrollEnabledProperty, presenter));
+        bindings.Add(BindUtils.RelayBind(this, IsOverlayPopupEnabledProperty, presenter,
+            MenuFlyoutPresenter.IsOverlayPopupEnabledProperty));
+    }
 
     #region 内部实现
 

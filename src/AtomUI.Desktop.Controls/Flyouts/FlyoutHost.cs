@@ -36,11 +36,12 @@ public enum FlyoutTriggerType
 }
 
 /// <summary>
-/// Hosts the anchor of its <see cref="Flyout" /> and opens the flyout at it in response to <see cref="Trigger" />.
+/// Hosts the anchor of its <see cref="Flyout" /> and opens the flyout at it in response to <see cref="TriggerType" />.
 /// The anchor is the <see cref="ContentControl.Content" /> of this control. While attached to the visual tree, this
-/// host forwards its placement, motion and shadow properties to the flyout.
+/// host forwards placement, motion and shadows to its flyout. When hosts share a flyout, the opening host
+/// takes over that configuration until another host opens it or the current host releases it.
 /// </summary>
-public partial class FlyoutHost : ContentControl, IMotionAwareControl
+public partial class FlyoutHost : ContentControl, IMotionAwareControl, IFlyoutConfigurationOwner
 {
     #region 公共属性定义
 
@@ -63,9 +64,9 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl
         AvaloniaProperty.Register<FlyoutHost, Flyout?>(nameof(Flyout));
 
     /// <summary>
-    /// Identifies the <see cref="Trigger" /> property.
+    /// Identifies the <see cref="TriggerType" /> property.
     /// </summary>
-    public static readonly StyledProperty<FlyoutTriggerType> TriggerProperty =
+    public static readonly StyledProperty<FlyoutTriggerType> TriggerTypeProperty =
         FlyoutStateHelper.TriggerTypeProperty.AddOwner<FlyoutHost>();
 
     /// <summary>
@@ -190,10 +191,10 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl
     /// The user input that opens and closes <see cref="Flyout" />. The enter and leave delays apply to
     /// <see cref="FlyoutTriggerType.Hover" /> only. The default is <see cref="FlyoutTriggerType.Click" />.
     /// </summary>
-    public FlyoutTriggerType Trigger
+    public FlyoutTriggerType TriggerType
     {
-        get => GetValue(TriggerProperty);
-        set => SetValue(TriggerProperty, value);
+        get => GetValue(TriggerTypeProperty);
+        set => SetValue(TriggerTypeProperty, value);
     }
 
     /// <summary>
@@ -299,7 +300,7 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl
     }
 
     /// <summary>
-    /// Shows the flyout without waiting for <see cref="Trigger" /> and keeps it open: while this host is attached to
+    /// Shows the flyout without waiting for <see cref="TriggerType" /> and keeps it open: while this host is attached to
     /// the visual tree, effectively visible and effectively enabled, the flyout is opened at once, and it is closed as
     /// soon as one of these conditions no longer holds. The value is also forwarded to the flyout.
     /// </summary>
@@ -342,10 +343,6 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl
         get => GetValue(MouseLeaveDelayProperty);
         set => SetValue(MouseLeaveDelayProperty, value);
     }
-
-    #endregion
-
-    #region 内部属性定义
 
     #endregion
 
@@ -392,19 +389,21 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl
 
     public FlyoutHost()
     {
-        _flyoutStateHelper = new FlyoutStateHelper
+        _flyoutStateHelper = new FlyoutStateHelper(this)
         {
             // LightDismissOverlayLayer.HitTest checks strict visual ancestry; using this host ensures
             // leaf content anchors (such as a TextBlock or Border) pass through as well as templated controls.
             OverlayPassThroughTarget = this
         };
+        // The input helper is not a template child. Its bindings and callbacks live with the host.
+        _flyoutStateHelper.FlyoutAboutToShow += HandleFlyoutAboutToShow;
         _flyoutStateHelper.FlyoutOpened += HandleFlyoutOpened;
         _flyoutStateHelper.FlyoutClosed += HandleFlyoutClosed;
         _flyoutStateHelper[!FlyoutStateHelper.AnchorTargetProperty]    = this[!ContentProperty];
         _flyoutStateHelper[!FlyoutStateHelper.FlyoutProperty]          = this[!FlyoutProperty];
         _flyoutStateHelper[!FlyoutStateHelper.MouseEnterDelayProperty] = this[!MouseEnterDelayProperty];
         _flyoutStateHelper[!FlyoutStateHelper.MouseLeaveDelayProperty] = this[!MouseLeaveDelayProperty];
-        _flyoutStateHelper[!FlyoutStateHelper.TriggerTypeProperty]     = this[!TriggerProperty];
+        _flyoutStateHelper[!FlyoutStateHelper.TriggerTypeProperty]     = this[!TriggerTypeProperty];
     }
 
     #endregion
@@ -412,7 +411,7 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl
     #region 控件 API
 
     /// <summary>
-    /// Registers <see cref="Flyout" /> for the property forwarding, starts the tracking of <see cref="Trigger" /> and
+    /// Registers <see cref="Flyout" /> for the property forwarding, starts the tracking of <see cref="TriggerType" /> and
     /// shows the flyout at once when <see cref="IsPopupPinnedOpen" /> is set. The base implementation is called first;
     /// an override must keep calling it.
     /// </summary>
@@ -430,7 +429,7 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl
     }
 
     /// <summary>
-    /// Ends the pinned-open tracking, calls the base implementation, then stops the tracking of <see cref="Trigger" />
+    /// Ends the pinned-open tracking, calls the base implementation, then stops the tracking of <see cref="TriggerType" />
     /// and the property forwarding, which closes a flyout that is still open. An override must keep calling the base
     /// implementation.
     /// </summary>
@@ -459,7 +458,8 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl
     {
         // Disposal marks the lease before raising Closed. Reentrant property
         // changes are reconciled from the latest Flyout after that lease ends.
-        if (flyout is null || ReferenceEquals(_registeredFlyout, flyout) || _flyoutDisposables?.IsDisposed == true)
+        if (flyout is null || flyout.ConfigurationOwner is not null ||
+            ReferenceEquals(_registeredFlyout, flyout) || _flyoutDisposables?.IsDisposed == true)
         {
             return;
         }
@@ -489,7 +489,7 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl
                 }
                 finally
                 {
-                    flyout.ClearMotionConfigurationOwner(this);
+                    flyout.ClearConfigurationOwner(this);
                 }
             }
         }));
@@ -497,7 +497,7 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl
         _flyoutDisposables = registration;
         try
         {
-            flyout.SetMotionConfigurationOwner(this);
+            flyout.SetConfigurationOwner(this);
             if (registration.IsDisposed)
             {
                 return;
@@ -601,9 +601,8 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl
     }
 
     /// <summary>
-    /// Opens <see cref="Flyout" /> at this host's content without waiting for <see cref="Trigger" /> and cancels a
-    /// pending close delay. A flyout that is open is shown again, unless it is playing its close motion, which is
-    /// canceled so that it stays open.
+    /// Opens <see cref="Flyout" /> at this host's content without waiting for <see cref="TriggerType" /> and cancels a
+    /// pending close delay. An open flyout at this anchor stays open, reversing a close motion in progress.
     /// </summary>
     /// <param name="immediately">
     /// <see langword="true" /> opens the flyout at once; <see langword="false" /> opens it after
@@ -615,7 +614,7 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl
     }
 
     /// <summary>
-    /// Closes <see cref="Flyout" /> regardless of <see cref="Trigger" /> and cancels a pending open delay.
+    /// Closes <see cref="Flyout" /> regardless of <see cref="TriggerType" /> and cancels a pending open delay.
     /// </summary>
     /// <param name="immediately">
     /// <see langword="true" /> starts closing the flyout at once; <see langword="false" /> starts closing it after
@@ -628,7 +627,21 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl
 
     #endregion
 
+    #region 实现 IFlyoutConfigurationOwner 接口
+
+    void IFlyoutConfigurationOwner.ReleaseFlyoutConfiguration(Flyout flyout)
+    {
+        UnregisterFlyoutProperties(flyout);
+    }
+
+    #endregion
+
     #region 内部实现
+
+    private void HandleFlyoutAboutToShow(object? sender, EventArgs e)
+    {
+        RegisterFlyoutProperties(Flyout);
+    }
 
     private void SyncButtonAnchorTriggerState()
     {
@@ -722,7 +735,7 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl
     private void QueuePinnedOpen()
     {
         var generation = ++_pinnedOpenGeneration;
-        var flyout     = _registeredFlyout;
+        var flyout     = Flyout;
         Dispatcher.Post(() =>
         {
             if (generation == _pinnedOpenGeneration &&
@@ -730,7 +743,7 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl
                 this.IsAttachedToVisualTree() &&
                 IsEffectivelyVisible &&
                 IsEffectivelyEnabled &&
-                ReferenceEquals(flyout, _registeredFlyout))
+                ReferenceEquals(flyout, Flyout))
             {
                 _flyoutStateHelper.ShowFlyout(immediately: true);
             }

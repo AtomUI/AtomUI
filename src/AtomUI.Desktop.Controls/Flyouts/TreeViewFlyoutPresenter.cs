@@ -161,21 +161,6 @@ public class TreeViewFlyoutPresenter : FloatableTreeView, IArrowAwareShadowMaskI
         _arrowDecoratedBox = e.NameScope.Find<ArrowDecoratedBox>(ArrowDecoratedBox.ArrowDecoratorPart);
     } 
     
-    /// <summary>
-    /// Binds the motion switch of a <see cref="MenuItem" /> container (<c>IsMotionEnabled</c>) to
-    /// <see cref="TreeView.IsMotionEnabledProperty" /> of this presenter, so the motion of each item follows the
-    /// setting of the presenter, and then calls the base member.
-    /// </summary>
-    protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
-    {
-        if (container is MenuItem menuItem)
-        {
-            menuItem[!MenuItem.IsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
-        }
-
-        base.PrepareContainerForItemOverride(container, item, index);
-    }
-
     #region 实现 IArrowAwareShadowMaskInfoProvider 接口
 
     AbstractArrowDecoratedBox? IArrowAwareShadowMaskInfoProvider.GetArrowDecoratedBox() => _arrowDecoratedBox;

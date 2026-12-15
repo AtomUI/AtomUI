@@ -14,6 +14,7 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Metadata;
+using Avalonia.Styling;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -304,7 +305,7 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
     }
 
     // Hosts sharing this flyout hand the configuration over at the next opening.
-    internal AvaloniaObject? MotionConfigurationOwner => _motionConfigurationOwner;
+    internal IFlyoutConfigurationOwner? ConfigurationOwner { get; private set; }
 
     internal bool IsPopupPinnedOpen
     {
@@ -331,8 +332,6 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
     private bool _hasPendingPinnedOpen;
 
     private PopupControl? _popupControl;
-
-    private AvaloniaObject? _motionConfigurationOwner;
 
     private CompositeDisposable? _defaultMotionValues;
 
@@ -369,7 +368,14 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
     /// </remarks>
     protected override void OnOpening(CancelEventArgs args)
     {
+        var session = _resourceTokens;
         base.OnOpening(args);
+        // Replacing the flyout during Opening retires the session before the popup is visible.
+        if (!ReferenceEquals(session, _resourceTokens))
+        {
+            args.Cancel = true;
+        }
+
         if (!args.Cancel &&
             IsPopupPinnedOpen &&
             Popup is PopupControl popup &&
@@ -413,14 +419,21 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
             return false;
         }
 
-        if (canCancel && Popup is PopupControl popup &&
+        if (canCancel && _popupControl is { } popup &&
             (popup.IsPlayingCloseMotion || IsMotionEnabled && CloseMotion is not null && popup.IsOpen))
         {
             popup.IsOpen = false;
             return true;
         }
 
-        return base.HideCore(canCancel);
+        var closed = base.HideCore(canCancel);
+        // PopupFlyoutBase clears Target after Closed returns. A synchronous ShowAt in that event
+        // already owns a new placement session and its target must survive the older close.
+        if (closed && IsOpen && Target is null)
+        {
+            Target = _resourcePlacementTarget;
+        }
+        return closed;
     }
 
     /// <summary>
@@ -564,6 +577,8 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
 
         if (change.Property == PlacementProperty ||
             change.Property == RequestedPlacementProperty ||
+            change.Property == PlacementAnchorProperty ||
+            change.Property == PlacementGravityProperty ||
             change.Property == IsPopupHorizontalFlippedProperty ||
             change.Property == IsPopupVerticalFlippedProperty)
         {
@@ -671,45 +686,84 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
         }
     }
 
+    private protected void BindItemsPresenter(ItemsControl presenter, ItemCollection items,
+                                              AvaloniaProperty itemTemplate, CompositeDisposable bindings)
+    {
+        // The popup creates the presenter outside a template. Its owner releases these one-way
+        // bindings and the collection adapter together on replacement, retaining them across reopens.
+        bindings.Add(FlyoutItemsSource.Attach(presenter, items));
+        bindings.Add(BindUtils.RelayBind(this, itemTemplate, presenter, ItemsControl.ItemTemplateProperty));
+        bindings.Add(BindUtils.RelayBind(this, ItemsControl.ItemContainerThemeProperty, presenter));
+        bindings.Add(BindUtils.RelayBind(this, IsArrowVisibleEffectiveProperty, presenter, IsArrowVisibleProperty));
+        bindings.Add(BindUtils.RelayBind(this, IsMotionEnabledProperty, presenter));
+        bindings.Add(BindUtils.RelayBind(this, ArrowPositionProperty, presenter));
+        bindings.Add(BindUtils.RelayBind(this, IsPopupPinnedOpenProperty, presenter));
+        ConfigureShowArrowEffective();
+        ConfigureArrowPosition();
+    }
+
+    private protected void ApplyPresenterTheme(ControlTheme? theme)
+    {
+        // The popup owns a reusable presenter outside the template. Keep a closed flyout lazy
+        // and release our local override when the caller returns to implicit theme lookup.
+        if (_popupControl?.Child is { } presenter)
+        {
+            if (theme is null)
+            {
+                presenter.ClearValue(StyledElement.ThemeProperty);
+            }
+            else
+            {
+                presenter.Theme = theme;
+            }
+        }
+    }
+
     internal void CloseForLifecycle()
     {
+        var session = _resourceTokens;
         if (_popupControl is { IsHostOpen: true } physicalPopup)
         {
             physicalPopup.CloseForLifecycle();
         }
 
+        // Closing the physical host may synchronously close or replace this session.
+        if (!ReferenceEquals(session, _resourceTokens))
+        {
+            return;
+        }
+
         if (IsOpen)
         {
-            base.HideCore(canCancel: false);
+            HideCore(canCancel: false);
         }
         else
         {
             CancelPendingPinnedOpen();
+            ReleasePlacementSession();
         }
-
-        ReleasePlacementSession();
     }
 
-    internal void SetMotionConfigurationOwner(AvaloniaObject? owner)
+    internal void SetConfigurationOwner(IFlyoutConfigurationOwner? owner)
     {
-        if (ReferenceEquals(_motionConfigurationOwner, owner))
+        if (ReferenceEquals(ConfigurationOwner, owner))
         {
             return;
         }
-        _motionConfigurationOwner = owner;
+        ConfigurationOwner = owner;
         ConfigureDefaultMotionValues();
     }
 
-    internal void ClearMotionConfigurationOwner(AvaloniaObject owner)
+    internal void ClearConfigurationOwner(IFlyoutConfigurationOwner owner)
     {
-        if (ReferenceEquals(_motionConfigurationOwner, owner))
+        if (ReferenceEquals(ConfigurationOwner, owner))
         {
             if (_popupControl?.IsHostOpen != true)
             {
                 this.ClearDefaultPlacementTarget();
                 _popupControl?.ReleaseDetachedContentCompositionCaches();
             }
-            SetMotionConfigurationOwner(null);
+            SetConfigurationOwner(null);
         }
     }
 
@@ -837,7 +891,7 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
         var previous = _defaultMotionValues;
         _defaultMotionValues = null;
         previous?.Dispose();
-        if (_motionConfigurationOwner is not null || _popupControl is null || _defaultMotionValues is not null)
+        if (ConfigurationOwner is not null || _popupControl is null || _defaultMotionValues is not null)
         {
             return;
         }

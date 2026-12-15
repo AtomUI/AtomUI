@@ -28,7 +28,7 @@ internal static partial class Program
     {
         return new FlyoutHost
         {
-            Trigger               = triggerType,
+            TriggerType          = triggerType,
             Placement             = placement,
             IsArrowVisible        = isArrowVisible,
             IsOverlayPopupEnabled = false,

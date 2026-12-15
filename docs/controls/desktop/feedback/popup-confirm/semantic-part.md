@@ -295,7 +295,7 @@ PopupConfirm 的唯一 Semantic owner 是 `PopupConfirm`。`PopupConfirm` 继承
   属于 Button 自己的契约，由 Button 的 owner 隔离；PopupConfirm 只开放承载它们的 `popup.actions`。
 - **弹层 Popup 宿主与定位**：弹层 Popup 的定位、钉住打开、动画由共享 Popup 契约承担，`popup.root`
   只覆盖弹层内容根 `FlyoutPresenter` 的视觉。
-- **锚点、触发与动效**：`Content`（触发器）、`Trigger`、`Placement`、`IsArrowVisible`、
+- **锚点、触发与动效**：`Content`（触发器）、`TriggerType`、`Placement`、`IsArrowVisible`、
   motion 相关属性由行为 API 承担，不以 semantic key 发布。
 - **内部布局 wrapper**：`PART_MainLayout`、`PART_ButtonLayout` 的父 `DockPanel` 等布局节点不进入公开
   Part；其中 `PART_ButtonLayout` 本身以 `popup.actions` 发布。

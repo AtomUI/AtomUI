@@ -212,7 +212,7 @@ Gallery 的 StyleClass 示例即用此契约：在外层普通 Style 上限定�
   `TreeViewFlyoutPresenter` 及其菜单项 / 树节点内部结构不在本次范围，后续单独提交。
 - **弹层 Popup 宿主与定位**：弹层 Popup 的定位、钉住打开、动画由共享 Popup 契约承担，`popup.root` 只
   覆盖弹层内容根 `FlyoutPresenter` 的视觉。
-- **锚点、触发与动效**：`AnchorTarget`、`Trigger`、`TriggerType`、`OpenMotion` / `CloseMotion` /
+- **锚点、触发与动效**：`Content`（锚点）、`TriggerType`、`OpenMotion` / `CloseMotion` /
   `MotionDuration` 等由行为 API 承担（上游同样以 prop 而非 semantic key 发布）。
 - `PART_*` 名称、internal 类型与模板层级。
 

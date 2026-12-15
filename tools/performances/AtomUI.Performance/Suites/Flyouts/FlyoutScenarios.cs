@@ -29,7 +29,7 @@ internal static partial class Program
     {
         return new FlyoutHost
         {
-            Trigger               = triggerType,
+            TriggerType          = triggerType,
             Placement             = PlacementMode.Top,
             IsArrowVisible        = true,
             IsOverlayPopupEnabled = false,
@@ -125,7 +125,7 @@ internal static partial class Program
 
         root.Children.Add(CreatePlacementGrid<FlyoutHost>(placement => new FlyoutHost
         {
-            Trigger        = FlyoutTriggerType.Hover,
+            TriggerType   = FlyoutTriggerType.Hover,
             Placement      = placement,
             Flyout         = CreateTextFlyout(),
             Content        = new AtomUI.Desktop.Controls.Button { Content = ShortPlacementLabel(placement) }
@@ -133,7 +133,7 @@ internal static partial class Program
 
         root.Children.Add(CreatePlacementGrid<PopupConfirm>(placement => new PopupConfirm
         {
-            Trigger        = FlyoutTriggerType.Click,
+            TriggerType   = FlyoutTriggerType.Click,
             Placement      = placement,
             Title          = "Delete the task",
             Description    = "Are you sure to delete this task?",

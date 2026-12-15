@@ -158,35 +158,9 @@ internal sealed class NavFlyout : MenuFlyout
         Presenter = _navPresenter;
 
         _navPresenter.MenuItemClicked += HandleMenuItemClicked;
-        _presenterBindingDisposables.Add(FlyoutItemsSource.Attach(_navPresenter, Items));
-        // The presenter is created on demand outside the navigation template. Its bindings have to
-        // follow this flyout until the presenter is replaced or the owning item releases it.
-        _presenterBindingDisposables.Add(
-            BindUtils.RelayBind(this, ItemTemplateProperty, _navPresenter, MenuFlyoutPresenter.ItemTemplateProperty));
-        _presenterBindingDisposables.Add(
-            BindUtils.RelayBind(this, ItemContainerThemeProperty, _navPresenter,
-                MenuFlyoutPresenter.ItemContainerThemeProperty));
-        _presenterBindingDisposables.Add(
-            BindUtils.RelayBind(this, IsArrowVisibleEffectiveProperty, _navPresenter,
-                MenuFlyoutPresenter.IsArrowVisibleProperty));
-        _presenterBindingDisposables.Add(
-            BindUtils.RelayBind(this, IsMotionEnabledProperty, _navPresenter,
-                MenuFlyoutPresenter.IsMotionEnabledProperty));
-        _presenterBindingDisposables.Add(
-            BindUtils.RelayBind(this, IsScrollEnabledProperty, _navPresenter,
-                MenuFlyoutPresenter.IsScrollEnabledProperty));
-        _presenterBindingDisposables.Add(
-            BindUtils.RelayBind(this, IsOverlayPopupEnabledProperty, _navPresenter,
-                MenuFlyoutPresenter.IsOverlayPopupEnabledProperty));
-        _presenterBindingDisposables.Add(
-            BindUtils.RelayBind(this, ArrowPositionProperty, _navPresenter,
-                MenuFlyoutPresenter.ArrowPositionProperty));
-        _presenterBindingDisposables.Add(
-            BindUtils.RelayBind(this, IsPopupPinnedOpenProperty, _navPresenter,
-                MenuFlyoutPresenter.IsPopupPinnedOpenProperty));
-        ConfigureArrowPosition();
-        ConfigureShowArrowEffective();
+        BindMenuPresenter(_navPresenter, _presenterBindingDisposables);
 
+        // The navigation presenter is created outside the template and can be released with its owning item.
         _presenterBindingDisposables.Add(
             BindUtils.RelayBind(this, IsDarkStyleProperty, _navPresenter, NavFlyoutPresenter.IsDarkStyleProperty));
         _presenterBindingDisposables.Add(

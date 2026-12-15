@@ -183,7 +183,7 @@
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:QRCodeViewModel">
-                            <atom:FlyoutHost Trigger="Hover">
+                            <atom:FlyoutHost TriggerType="Hover">
                                 <atom:FlyoutHost.Flyout>
                                     <atom:Flyout>
                                         <atom:QRCode Value="https://atomui.net" IsBordered="False" />

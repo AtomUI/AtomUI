@@ -34,7 +34,7 @@ Ant Design、PrimeNG 和 Shadcn 使用相同的触发器、消息和事件模型
 
 ## 4. 行为与状态模型
 
-默认单击触发器打开弹层，`Trigger` 也支持悬停和获得焦点。代码可调用 `ShowFlyout` 和 `HideFlyout`。
+默认单击触发器打开弹层，`TriggerType` 也支持悬停和获得焦点。代码可调用 `ShowFlyout` 和 `HideFlyout`。
 进入弹层后可用键盘操作按钮。用户选择操作时，控件按以下顺序发出冒泡事件。
 
 | 输入 | 首个事件 | 聚合事件 | 后续行为 |

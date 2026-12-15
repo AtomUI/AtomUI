@@ -2,6 +2,11 @@
 
 本文档记录 PopupConfirm 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-15
+
+- Breaking Changes
+  - 从 `FlyoutHost` 继承的 `Trigger` 改为 `TriggerType`。同步更新 AXAML、样式 Setter 和 C# 中的 `TriggerTypeProperty` 引用。默认仍为单击。
+
 ## 2026-12-14
 
 - PopupConfirm 从 FlyoutHost 继承的弹层开关统一采用 `Is` 前缀。`ShouldUseOverlayPopup` → `IsOverlayPopupEnabled`。

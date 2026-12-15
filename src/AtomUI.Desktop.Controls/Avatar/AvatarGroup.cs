@@ -72,19 +72,6 @@ public class AvatarGroup : TemplatedControl, IMotionAwareControl
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AvatarGroup>();
     
     /// <summary>
-    /// The fold avatar fill the theme gives the group, projected onto <see cref="FoldInfoAvatarBackground" />; the fold
-    /// avatar fits its text only to a fill the application supplies.
-    /// </summary>
-    internal static readonly StyledProperty<IBrush?> ThemeFoldInfoAvatarBackgroundProperty =
-        AvaloniaProperty.Register<AvatarGroup, IBrush?>(nameof(ThemeFoldInfoAvatarBackground));
-
-    internal IBrush? ThemeFoldInfoAvatarBackground
-    {
-        get => GetValue(ThemeFoldInfoAvatarBackgroundProperty);
-        set => SetValue(ThemeFoldInfoAvatarBackgroundProperty, value);
-    }
-
-    /// <summary>
     /// Background of the "+N" avatar that stands in for the avatars hidden by <see cref="MaxDisplayCount" />.
     /// The default theme sets it from a design token, which applies again when the value is cleared.
     /// <see langword="null" /> leaves the "+N" avatar without a background.
@@ -179,6 +166,13 @@ public class AvatarGroup : TemplatedControl, IMotionAwareControl
     
     #region 内部属性定义
     
+    /// <summary>
+    /// The fold avatar fill the theme gives the group, projected onto <see cref="FoldInfoAvatarBackground" />; the fold
+    /// avatar fits its text only to a fill the application supplies.
+    /// </summary>
+    internal static readonly StyledProperty<IBrush?> ThemeFoldInfoAvatarBackgroundProperty =
+        AvaloniaProperty.Register<AvatarGroup, IBrush?>(nameof(ThemeFoldInfoAvatarBackground));
+
     internal static readonly StyledProperty<double> GroupSpaceProperty = 
         AvaloniaProperty.Register<AvatarGroup, double>(nameof (GroupSpace));
     
@@ -188,6 +182,12 @@ public class AvatarGroup : TemplatedControl, IMotionAwareControl
     internal static readonly StyledProperty<bool> IsPopupPinnedOpenProperty =
         FlyoutHost.IsPopupPinnedOpenProperty.AddOwner<AvatarGroup>();
     
+    internal IBrush? ThemeFoldInfoAvatarBackground
+    {
+        get => GetValue(ThemeFoldInfoAvatarBackgroundProperty);
+        set => SetValue(ThemeFoldInfoAvatarBackgroundProperty, value);
+    }
+
     internal double GroupSpace
     {
         get => GetValue(GroupSpaceProperty);
@@ -471,8 +471,10 @@ public class AvatarGroup : TemplatedControl, IMotionAwareControl
             _foldCountFlyout.Content               = foldCountAvatar;
             _foldCountFlyout.IsOverlayPopupEnabled = true;
 
+            // The overflow host and its content are created on demand outside the template.
+            // Both follow the group for as long as the overflow controls are retained.
             _foldCountStackPanel[!StackPanel.SpacingProperty] = this[!GroupSpaceProperty];
-            _foldCountFlyout[!FlyoutHost.TriggerProperty]     = this[!FoldAvatarFlyoutTriggerTypeProperty];
+            _foldCountFlyout[!FlyoutHost.TriggerTypeProperty] = this[!FoldAvatarFlyoutTriggerTypeProperty];
 
             _foldCountFlyout.Flyout = new Flyout
             {

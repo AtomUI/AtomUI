@@ -2,6 +2,18 @@
 
 本文档记录 Alert 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-15
+
+- API 与行为
+  - `CloseIcon` 仅表示调用方提供的图标。默认图标由模板为可关闭的提示创建。清空自定义图标后恢复默认图标，读取属性仍为 `null`。新增 `:has-close-icon` 表示存在自定义图标。
+  - `Message` 的可空标注与默认值一致。只有当前模板中挂载、可见且启用的关闭按钮能发出 `CloseRequest`。模板根移除时清理旧状态监听。
+- 主题契约变更
+  - `title` 从两个 `Control` 目标改为一个 `MarqueeLabel`，通过 `TextWrapping` 切换呈现。使用 `AlertTitleStyle` 的应用应采用 `x:SetterTargetType="atom:MarqueeLabel"`。
+  - `description` 从 `Label` 改为 Avalonia `TextBlock`。`AlertDescriptionStyle` 的目标类型改为 `TextBlock`，将依赖内容呈现器的样式改为文本属性。
+  - 三种语言分别按状态背景调整默认前景。关闭图标常态使用提示前景，悬停和按压时前景与底色配对切换。PrimeNG 预设直接写入自身度量和配色。
+- Gallery
+  - 可关闭示例演示由宿主隐藏和恢复提示。语义样式示例展示六个生成样式的作用范围。
+
 ## 2026-11-20
 
 - Token

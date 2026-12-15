@@ -18,7 +18,7 @@
     </unit>
     <unit id="ClosableDescription">
       <segment>
-        <source>To show close button.</source>
+        <source>Close an alert to hide it. Restore the alerts to try again.</source>
       </segment>
     </unit>
     <unit id="ClosableTitle">
@@ -234,6 +234,11 @@
     <unit id="PageSubtitle">
       <segment>
         <source>Prominent contextual feedback message.</source>
+      </segment>
+    </unit>
+    <unit id="RestoreAlerts">
+      <segment>
+        <source>Restore alerts</source>
       </segment>
     </unit>
     <unit id="ScenarioExamples">

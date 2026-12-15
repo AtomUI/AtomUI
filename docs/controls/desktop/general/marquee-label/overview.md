@@ -35,7 +35,7 @@ Ant Design、PrimeNG 和 Shadcn 共用同一套排版、悬停和播放规则。
 
 ## 控件家族与集成
 
-[Alert](../../feedback/alert/overview.md) 的 `IsMessageMarqueeEnabled` 在两个静态标题间切换。它们共用消息源和 [AlertTitleStyle](../../feedback/alert/semantic-part.md)。MarqueeLabel 自身没有额外的公开语义部件。
+[Alert](../../feedback/alert/overview.md) 的 `IsMessageMarqueeEnabled` 在同一个标题上切换换行与单行滚动。两种模式共用 [AlertTitleStyle](../../feedback/alert/semantic-part.md)。MarqueeLabel 自身没有额外的公开语义部件。
 
 ## 维护约束
 

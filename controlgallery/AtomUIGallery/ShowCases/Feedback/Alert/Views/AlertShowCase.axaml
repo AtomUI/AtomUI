@@ -6,6 +6,17 @@
              xmlns:gallery="https://atomui.net/oss-controls/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Alert"
              x:DataType="vm:AlertViewModel">
+    <UserControl.Styles>
+        <!-- The example buttons use transparent fills. Give them their normal reading surface
+             even when the alert uses a solid status color. -->
+        <Style Selector="atom|Alert:has-extra-action">
+            <atom:AlertActionsStyle x:SetterTargetType="ContentPresenter">
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Background" Value="{atom:SharedTokenResource ColorBgContainer}" />
+                <Setter Property="CornerRadius" Value="{atom:SharedTokenResource BorderRadiusSM}" />
+            </atom:AlertActionsStyle>
+        </Style>
+    </UserControl.Styles>
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
@@ -116,14 +127,38 @@
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:AlertViewModel">
-        <StackPanel Orientation="Vertical" Spacing="10">
-            <atom:Alert Type="Warning" IsClosable="True" Message="{gallery:AlertShowCaseLangResource P2ContentWarningTextWarningTextWarningTextWarningText}" />
-            <atom:Alert Type="Error" IsClosable="True"
-                        Description="{gallery:AlertShowCaseLangResource P2DescriptionErrorDescriptionErrorDescriptionErrorDescriptionErrorDesc}" Message="{gallery:AlertShowCaseLangResource P2ContentErrorText}" />
-            <atom:Alert Type="Error" IsClosable="True"
-                        Description="{gallery:AlertShowCaseLangResource P2DescriptionErrorDescriptionErrorDescriptionErrorDescriptionErrorDesc}"
-                        CloseIcon="{antdicons:AntDesignIconProvider CloseSquareFilled}" Message="{gallery:AlertShowCaseLangResource P2ContentErrorText}" />
-        </StackPanel>
+                <StackPanel Spacing="10">
+                    <atom:Alert Name="WarningAlert"
+                                Type="Warning"
+                                IsClosable="True"
+                                CloseRequest="HandleCloseRequest"
+                                Message="{gallery:AlertShowCaseLangResource P2ContentWarningTextWarningTextWarningTextWarningText}" />
+                    <atom:Alert Name="ErrorAlert"
+                                Type="Error"
+                                IsClosable="True"
+                                CloseRequest="HandleCloseRequest"
+                                Message="{gallery:AlertShowCaseLangResource P2ContentErrorText}"
+                                Description="{gallery:AlertShowCaseLangResource P2DescriptionErrorDescriptionErrorDescriptionErrorDescriptionErrorDesc}" />
+                    <atom:Alert Name="CustomCloseAlert"
+                                Type="Error"
+                                IsClosable="True"
+                                CloseRequest="HandleCloseRequest"
+                                CloseIcon="{antdicons:AntDesignIconProvider CloseSquareFilled}"
+                                Message="{gallery:AlertShowCaseLangResource P2ContentErrorText}"
+                                Description="{gallery:AlertShowCaseLangResource P2DescriptionErrorDescriptionErrorDescriptionErrorDescriptionErrorDesc}" />
+                    <atom:Button HorizontalAlignment="Left"
+                                 SizeType="Small"
+                                 Content="{gallery:AlertShowCaseLangResource RestoreAlerts}"
+                                 Click="HandleRestoreAlerts">
+                        <atom:Button.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.Or}" x:CompileBindings="True">
+                                <Binding Path="!#WarningAlert.IsVisible" />
+                                <Binding Path="!#ErrorAlert.IsVisible" />
+                                <Binding Path="!#CustomCloseAlert.IsVisible" />
+                            </MultiBinding>
+                        </atom:Button.IsVisible>
+                    </atom:Button>
+                </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
@@ -254,7 +289,7 @@
                     Description="{gallery:AlertShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="alert-semantic-part"
                     BadgeText="v6.1.3"
-                    Span="Full"
+                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:AlertViewModel">
@@ -277,13 +312,26 @@
                                         <atom:AlertSectionStyle x:SetterTargetType="StackPanel">
                                             <Setter Property="TextElement.FontWeight" Value="Medium" />
                                         </atom:AlertSectionStyle>
+                                        <atom:AlertTitleStyle x:SetterTargetType="atom:MarqueeLabel">
+                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                        </atom:AlertTitleStyle>
+                                        <atom:AlertDescriptionStyle x:SetterTargetType="TextBlock">
+                                            <Setter Property="Margin" Value="0,4,0,0" />
+                                        </atom:AlertDescriptionStyle>
+                                        <atom:AlertActionsStyle x:SetterTargetType="ContentPresenter">
+                                            <Setter Property="Margin" Value="8,0,0,0" />
+                                        </atom:AlertActionsStyle>
+                                        <atom:AlertCloseStyle x:SetterTargetType="atom:IconButton">
+                                            <Setter Property="Padding" Value="4" />
+                                            <Setter Property="CornerRadius" Value="4" />
+                                        </atom:AlertCloseStyle>
                                     </Style>
                                     <Style Selector="atom|Alert.semantic-function-demo">
-                                        <Setter Property="Background" Value="#1A52C41A" />
-                                        <Setter Property="BorderBrush" Value="#B7EB8F" />
+                                        <Setter Property="Background" Value="{atom:SharedTokenResource ColorBgContainer}" />
+                                        <Setter Property="BorderBrush" Value="{atom:SharedTokenResource ColorSuccessBorder}" />
                                         <Setter Property="Foreground" Value="{atom:SharedTokenResource ColorText}" />
                                         <atom:AlertIconStyle x:SetterTargetType="atom:Icon">
-                                            <Setter Property="FillBrush" Value="#52C41A" />
+                                            <Setter Property="FillBrush" Value="{atom:SharedTokenResource ColorSuccessText}" />
                                         </atom:AlertIconStyle>
                                     </Style>
                                 </StackPanel.Styles>
@@ -292,10 +340,12 @@
                                             Classes="semantic-style-demo semantic-object-demo"
                                             Type="Info"
                                             IsShowIcon="True"
+                                            IsClosable="True"
+                                            Description="{gallery:AlertShowCaseLangResource P2DescriptionAdditionalDescriptionAndInformationAboutCopywriting}"
                                             Message="Object styles">
                                     <atom:Alert.ExtraAction>
                                         <atom:Button SizeType="Small"
-                                                     Content="Action" />
+                                                     Content="{gallery:AlertShowCaseLangResource P2ContentDetail}" />
                                     </atom:Alert.ExtraAction>
                                 </atom:Alert>
                                 <atom:Alert Name="AlertFunctionSemanticDemo"

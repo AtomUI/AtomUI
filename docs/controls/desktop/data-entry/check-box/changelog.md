@@ -2,6 +2,14 @@
 
 本文档记录 CheckBox 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-15
+
+- **破坏性变更**。组基类改为 Avalonia `ItemsControl`。使用继承的 `Items`、`ItemsSource` 与 `ItemTemplate`。直接引用原 `AtomUI.Collections.ItemCollection` 的代码应使用 Avalonia 的 `ItemCollection`，既有应用和派生控件需要重新编译。
+- 自定义组模板改用 `ItemsPresenter`，命名为 `PART_ItemsPresenter` 并绑定 `ItemsPanel`。移除 `PART_CheckBoxItems` 及中间选择器主题。默认项显示选项内容或数据本身，显式模板接收原始数据。
+- 静态子项和数据项共用选择集合。显式空值清除选择，重挂和换模板保留当前状态。等值项共享选择。仅在成员变化时发送增减事件和 Form 通知。
+- 指示框直接接收可空勾选值。自定义外框可用背景、边框、圆角和内边距，组动效允许选项局部覆盖。语义样式仍使用 `CheckBoxIconStyle` 和 `CheckBoxLabelStyle`。
+- Gallery 切换界面语言时保留两组水果选项的选择，双向绑定示例使用类型化数据模板。全选和受控示例通过属性绑定联动，空格操作时保留键盘焦点。
+
 ## 2026-11-30
 
 - 新增 `IndicatorTristateMarkColor`。取值包确定启用态半选标记的前景，模板直接消费画刷。

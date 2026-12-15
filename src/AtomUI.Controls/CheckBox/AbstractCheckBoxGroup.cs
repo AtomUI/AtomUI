@@ -3,48 +3,38 @@ using System.Collections.Specialized;
 using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Controls;
-using Avalonia.Controls.Metadata;
-using Avalonia.Controls.Primitives;
-using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
-using Avalonia.Metadata;
 using Avalonia.VisualTree;
-
-using ItemCollection = AtomUI.Collections.ItemCollection;
 
 namespace AtomUI.Controls.Commons;
 
 /// <summary>
-/// Base class of controls that show a collection of items as check boxes and track the checked items in
-/// <see cref="CheckedItems" />. Each item is hosted by a check box; an item that implements
-/// <see cref="ICheckBoxOption" /> provides the label, the enabled state and the initial checked state of its
-/// check box.
+/// Presents items as check boxes and reports their selection through <see cref="CheckedItems" />.
+/// A child check box serves as its own container. For a data item, the group uses the item template
+/// or displays the content of an <see cref="ICheckBoxOption" /> by default.
 /// </summary>
-[TemplatePart("PART_CheckBoxItems", typeof(SelectingItemsControl))]
-public abstract class AbstractCheckBoxGroup: TemplatedControl,
-                                             IMotionAwareControl,
-                                             IFormItemAware
+public abstract class AbstractCheckBoxGroup : ItemsControl, IMotionAwareControl, IFormItemAware
 {
     #region 公共属性定义
-    
+
     /// <summary>
     /// Identifies the <see cref="ItemSpacing" /> property.
     /// </summary>
-    public static readonly StyledProperty<double> ItemSpacingProperty = 
-        AvaloniaProperty.Register<AbstractCheckBoxGroup, double>(nameof (ItemSpacing));
-    
+    public static readonly StyledProperty<double> ItemSpacingProperty =
+        AvaloniaProperty.Register<AbstractCheckBoxGroup, double>(nameof(ItemSpacing));
+
     /// <summary>
     /// Identifies the <see cref="LineSpacing" /> property.
     /// </summary>
-    public static readonly StyledProperty<double> LineSpacingProperty = 
-        AvaloniaProperty.Register<AbstractCheckBoxGroup, double>(nameof (LineSpacing));
-    
+    public static readonly StyledProperty<double> LineSpacingProperty =
+        AvaloniaProperty.Register<AbstractCheckBoxGroup, double>(nameof(LineSpacing));
+
     /// <summary>
     /// Identifies the <see cref="AbstractCheckBoxGroup.Orientation" /> property.
     /// </summary>
-    public static readonly StyledProperty<Orientation> OrientationProperty = 
+    public static readonly StyledProperty<Orientation> OrientationProperty =
         StackPanel.OrientationProperty.AddOwner<AbstractCheckBoxGroup>();
 
     /// <summary>
@@ -52,19 +42,7 @@ public abstract class AbstractCheckBoxGroup: TemplatedControl,
     /// </summary>
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractCheckBoxGroup>();
-    
-    /// <summary>
-    /// Identifies the <see cref="ItemsSource" /> property.
-    /// </summary>
-    public static readonly StyledProperty<IEnumerable?> ItemsSourceProperty =
-        ItemsControl.ItemsSourceProperty.AddOwner<AbstractCheckBoxGroup>();
-    
-    /// <summary>
-    /// Identifies the <see cref="ItemTemplate" /> property.
-    /// </summary>
-    public static readonly StyledProperty<IDataTemplate?> ItemTemplateProperty =
-        ItemsControl.ItemTemplateProperty.AddOwner<AbstractCheckBoxGroup>();
-    
+
     /// <summary>
     /// Identifies the <see cref="CheckedItems" /> property.
     /// </summary>
@@ -75,7 +53,7 @@ public abstract class AbstractCheckBoxGroup: TemplatedControl,
             (o, v) => o.CheckedItems = v,
             defaultBindingMode: BindingMode.TwoWay,
             enableDataValidation: true);
-    
+
     /// <summary>
     /// Gap between adjacent check boxes on the same line, in the direction chosen by
     /// <see cref="AbstractCheckBoxGroup.Orientation" />. When the value is not set, the theme supplies it from the
@@ -86,7 +64,7 @@ public abstract class AbstractCheckBoxGroup: TemplatedControl,
         get => GetValue(ItemSpacingProperty);
         set => SetValue(ItemSpacingProperty, value);
     }
-    
+
     /// <summary>
     /// Gap between the lines that arise when a line of check boxes has no more space and wraps. When the value is
     /// not set, the theme supplies it from the <c>SpacingXS</c> token.
@@ -96,7 +74,7 @@ public abstract class AbstractCheckBoxGroup: TemplatedControl,
         get => GetValue(LineSpacingProperty);
         set => SetValue(LineSpacingProperty, value);
     }
-    
+
     /// <summary>
     /// Direction in which the check boxes are laid out: <c>Horizontal</c> (the default) lays them out in rows,
     /// <c>Vertical</c> in columns.
@@ -116,54 +94,24 @@ public abstract class AbstractCheckBoxGroup: TemplatedControl,
         get => GetValue(IsMotionEnabledProperty);
         set => SetValue(IsMotionEnabledProperty, value);
     }
-    
-    /// <summary>
-    /// Source of the items shown as check boxes, or <see langword="null" /> (the default) to show <see cref="Items" />.
-    /// Setting it replaces the content of <see cref="Items" />: it throws an <see cref="InvalidOperationException" />
-    /// while <see cref="Items" /> holds items, and clearing it afterwards leaves <see cref="Items" /> empty.
-    /// </summary>
-    public IEnumerable? ItemsSource
-    {
-        get => GetValue(ItemsSourceProperty);
-        set => SetValue(ItemsSourceProperty, value);
-    }
 
-    /// <summary>
-    /// Template that renders an item inside its check box. The default template of the theme shows the
-    /// <see cref="ICheckBoxOption.Content" /> of an item; set a template to show items of another type.
-    /// </summary>
-    [InheritDataTypeFromItems(nameof(ItemsSource))]
-    public IDataTemplate? ItemTemplate
-    {
-        get => GetValue(ItemTemplateProperty);
-        set => SetValue(ItemTemplateProperty, value);
-    }
-    
     private IList? _checkedItems;
 
     /// <summary>
-    /// The items that are checked. Setting a list checks these items and unchecks the others. When the value is
-    /// <see langword="null" /> (the default), the checked state comes from the items: a check box is checked when
-    /// it is prepared for an item that implements <see cref="ICheckBoxOption" /> with
-    /// <see cref="ICheckBoxOption.IsChecked" /> set to <see langword="true" />. Binds two-way by default.
+    /// The selected items. Binds two-way by default. Until a value is supplied, checked options and
+    /// checked child controls provide the initial selection. Assigning null or an empty list clears it.
+    /// Equal items share a check state. Only true counts as checked.
     /// </summary>
     /// <remarks>
-    /// While the group is attached, it follows changes of the assigned collection when that collection implements
-    /// <see cref="INotifyCollectionChanged" />. When the user toggles a check box, the group assigns a new list to
-    /// this property instead of changing the assigned collection.
+    /// Changes to an observable list are tracked while attached and reconciled on reattachment.
+    /// A user toggle publishes a new list without mutating the supplied collection.
     /// </remarks>
     public IList? CheckedItems
     {
         get => _checkedItems;
-        set => SetAndRaise(CheckedItemsProperty, ref _checkedItems, value);
+        set => SetCheckedItems(value);
     }
-    
-    /// <summary>
-    /// The items to show, declared in XAML or added in code. Used only while <see cref="ItemsSource" /> is
-    /// <see langword="null" />; changing the collection throws while <see cref="ItemsSource" /> supplies the items.
-    /// </summary>
-    [Content]
-    public ItemCollection Items => _items;
+
     #endregion
 
     #region 公共事件定义
@@ -187,223 +135,125 @@ public abstract class AbstractCheckBoxGroup: TemplatedControl,
         remove => RemoveHandler(CheckedChangedEvent, value);
     }
     #endregion
-    
-    private readonly ItemCollection _items = new();
-    private AbstractCheckBoxItemsControl? _itemsControl;
-    private INotifyCollectionChanged? _checkedItemsCollectionChangedSource;
-    private IList? _checkedItemsSnapshot;
-    
+
+    #region 内部协作 API
+
+    // Logical children may change before the first presenter exists. An explicit check box is
+    // its own item, whereas generated containers must still belong to the current presenter.
+    internal void HandleCheckBoxChanged(AbstractCheckBox box)
+    {
+        var item = ItemFromContainer(box) ?? (ItemsView.Contains(box) ? box : null);
+        if (item is null || _selection.Contains(item) == (box.IsChecked == true))
+        {
+            return;
+        }
+
+        var next = new AvaloniaList<object>(_selection);
+        if (box.IsChecked == true)
+        {
+            next.Add(item);
+        }
+        else
+        {
+            next.Remove(item);
+        }
+        SetCurrentValue(CheckedItemsProperty, next);
+    }
+
+    #endregion
+
+    private EventHandler? _formValueChanged;
+    private INotifyCollectionChanged? _observedItems;
+    private HashSet<object> _selection = new();
+    private bool _usesItemDefaults = true;
+
     static AbstractCheckBoxGroup()
     {
         OrientationProperty.OverrideDefaultValue<AbstractCheckBoxGroup>(Orientation.Horizontal);
-        ItemsSourceProperty.Changed.AddClassHandler<AbstractCheckBoxGroup>((group, args) => group.HandleItemsSourceChanged(args));
-    }
-    
-    private void HandleItemsSourceChanged(AvaloniaPropertyChangedEventArgs args)
-    {
-        _items.SetItemsSource(args.GetNewValue<IEnumerable?>());
     }
 
     /// <summary>
-    /// Connects the <c>PART_CheckBoxItems</c> part: hands it <see cref="Items" />, follows its selection changes and
-    /// pushes <see cref="CheckedItems" /> to it. An override must call the base method, otherwise no items are shown.
+    /// Tracks the group's items independently of the lifetime of its presenter.
     /// </summary>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    protected AbstractCheckBoxGroup()
     {
-        base.OnApplyTemplate(e);
-        if (_itemsControl != null)
-        {
-            _itemsControl.SelectionChanged -= HandleItemsSelectedChanged;
-        }
-        _itemsControl = e.NameScope.Find<AbstractCheckBoxItemsControl>("PART_CheckBoxItems");
-        if (_itemsControl != null)
-        {
-            _itemsControl.ItemsSource      =  _items;
-            _itemsControl.SelectionChanged += HandleItemsSelectedChanged;
-            SyncCheckedItemsToItemsControl();
-        }
+        ItemsView.CollectionChanged += HandleItemsChanged;
     }
 
-    /// <summary>
-    /// Starts following changes of the collection assigned to <see cref="CheckedItems" />. An override must call the
-    /// base method to keep <see cref="CheckedChanged" /> in step with that collection.
-    /// </summary>
+    /// <inheritdoc />
+    protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
+    {
+        return NeedsContainer<AbstractCheckBox>(item, out recycleKey);
+    }
+
+    /// <inheritdoc />
+    protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
+    {
+        base.PrepareContainerForItemOverride(container, item, index);
+        var box = (AbstractCheckBox)container;
+        if (item is ICheckBoxOption option && !ReferenceEquals(item, box))
+        {
+            if (ItemTemplate is null && DisplayMemberBinding is null)
+            {
+                box.SetCurrentValue(ContentControl.ContentProperty, option.Content);
+            }
+            if (!option.IsEnabled)
+            {
+                box.SetCurrentValue(IsEnabledProperty, false);
+            }
+        }
+        SetChecked(box, item is not null && _selection.Contains(item));
+    }
+
+    /// <inheritdoc />
+    protected override void ClearContainerForItemOverride(Control container)
+    {
+        base.ClearContainerForItemOverride(container);
+        container.ClearValue(AbstractCheckBox.IsCheckedProperty);
+        container.ClearValue(IsEnabledProperty);
+        container.ClearValue(DataContextProperty);
+    }
+
+    /// <inheritdoc />
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        ConfigureCheckedItemsCollectionChangedSource(CheckedItems);
+        Observe(CheckedItems as INotifyCollectionChanged);
+        if (_observedItems is not null)
+        {
+            CommitSelection();
+        }
     }
 
-    /// <summary>
-    /// Stops following changes of the collection assigned to <see cref="CheckedItems" />. An override must call the
-    /// base method to release the subscription.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        ReleaseCheckedItemsCollectionChangedSource();
+        Observe(null);
         base.OnDetachedFromVisualTree(e);
     }
 
-    /// <summary>
-    /// Pushes a new <see cref="CheckedItems" /> value to the check boxes and raises <see cref="CheckedChanged" /> for
-    /// the difference. An override must call the base method, otherwise the check boxes stop following
-    /// <see cref="CheckedItems" />.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         if (change.Property == CheckedItemsProperty)
         {
-            HandleCheckedItemsChanged(change.OldValue as IList, change.NewValue as IList);
+            Observe(this.IsAttachedToVisualTree() ? CheckedItems as INotifyCollectionChanged : null);
+            CommitSelection();
         }
-    }
-
-    private void HandleItemsSelectedChanged(object? sender, SelectionChangedEventArgs change)
-    {
-        var checkedItems = _itemsControl?.BuildCurrentCheckedItems() ??
-                           CopyCheckedItems(CheckedItems) ??
-                           new AvaloniaList<object?>();
-        foreach (var item in change.RemovedItems)
+        else if (change.Property == IsMotionEnabledProperty)
         {
-            checkedItems.Remove(item);
-        }
-
-        foreach (var item in change.AddedItems)
-        {
-            if (!checkedItems.Contains(item))
+            foreach (var child in LogicalChildren)
             {
-                checkedItems.Add(item);
+                if (child is AbstractCheckBox box)
+                {
+                    box.UpdateGroupMotion();
+                }
             }
         }
-
-        CheckedItems = checkedItems;
     }
 
-    private void HandleCheckedItemsChanged(IList? oldValue, IList? newValue)
-    {
-        ConfigureCheckedItemsCollectionChangedSource(newValue);
-        SyncCheckedItemsToItemsControl();
-        _checkedItemsSnapshot = CopyCheckedItems(newValue);
-        NotifyCheckedItemsChanged(oldValue, newValue);
-        _formValueChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    private void ConfigureCheckedItemsCollectionChangedSource(IList? checkedItems)
-    {
-        if (!this.IsAttachedToVisualTree())
-        {
-            ReleaseCheckedItemsCollectionChangedSource();
-            _checkedItemsSnapshot = CopyCheckedItems(checkedItems);
-            return;
-        }
-
-        if (ReferenceEquals(_checkedItemsCollectionChangedSource, checkedItems))
-        {
-            _checkedItemsSnapshot = CopyCheckedItems(checkedItems);
-            return;
-        }
-
-        ReleaseCheckedItemsCollectionChangedSource();
-
-        _checkedItemsCollectionChangedSource = checkedItems as INotifyCollectionChanged;
-        if (_checkedItemsCollectionChangedSource != null)
-        {
-            _checkedItemsCollectionChangedSource.CollectionChanged += HandleCheckedItemsCollectionChanged;
-        }
-
-        _checkedItemsSnapshot = CopyCheckedItems(checkedItems);
-    }
-
-    private void ReleaseCheckedItemsCollectionChangedSource()
-    {
-        if (_checkedItemsCollectionChangedSource != null)
-        {
-            _checkedItemsCollectionChangedSource.CollectionChanged -= HandleCheckedItemsCollectionChanged;
-            _checkedItemsCollectionChangedSource = null;
-        }
-    }
-
-    private void HandleCheckedItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs args)
-    {
-        if (!ReferenceEquals(sender, _checkedItemsCollectionChangedSource))
-        {
-            return;
-        }
-
-        var oldSnapshot = _checkedItemsSnapshot;
-        var newSnapshot = CopyCheckedItems(CheckedItems);
-        _checkedItemsSnapshot = newSnapshot;
-
-        SyncCheckedItemsToItemsControl();
-        NotifyCheckedItemsChanged(oldSnapshot, newSnapshot);
-        _formValueChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    private void SyncCheckedItemsToItemsControl()
-    {
-        if (_itemsControl == null)
-        {
-            return;
-        }
-
-        _itemsControl.SelectionChanged -= HandleItemsSelectedChanged;
-        try
-        {
-            _itemsControl.CheckedItems = CopyCheckedItems(CheckedItems);
-        }
-        finally
-        {
-            _itemsControl.SelectionChanged += HandleItemsSelectedChanged;
-        }
-    }
-
-    private void NotifyCheckedItemsChanged(IList? oldValue, IList? newValue)
-    {
-        var removedItems = BuildRemovedItems(oldValue, newValue);
-        var addedItems   = BuildRemovedItems(newValue, oldValue);
-        if (removedItems.Count == 0 && addedItems.Count == 0)
-        {
-            return;
-        }
-
-        RaiseEvent(new CheckBoxGroupCheckedChangedEventArgs(CheckedChangedEvent, removedItems, addedItems));
-    }
-
-    private static IList BuildRemovedItems(IList? source, IList? target)
-    {
-        var items = new AvaloniaList<object?>();
-        if (source == null)
-        {
-            return items;
-        }
-
-        foreach (var item in source)
-        {
-            if (target == null || !target.Contains(item))
-            {
-                items.Add(item);
-            }
-        }
-        return items;
-    }
-
-    private static AvaloniaList<object?>? CopyCheckedItems(IEnumerable? source)
-    {
-        if (source == null)
-        {
-            return null;
-        }
-
-        var checkedItems = new AvaloniaList<object?>();
-        foreach (var item in source)
-        {
-            checkedItems.Add(item);
-        }
-        return checkedItems;
-    }
-    
     #region 实现 FormItem 接口
-    private EventHandler? _formValueChanged;
     event EventHandler? IFormItemAware.ValueChanged
     {
         add => _formValueChanged += value;
@@ -415,39 +265,31 @@ public abstract class AbstractCheckBoxGroup: TemplatedControl,
     object? IFormItemAware.GetFormValue() => NotifyGetFormValue();
     void IFormItemAware.ClearFormValue() => NotifyClearFormValue();
     void IFormItemAware.NotifyValidateStatus(FormValidateStatus status) => NotifyValidateStatus(status);
-    
+
     /// <summary>
-    /// Applies a value assigned by the form system. The default sets <see cref="CheckedItems" /> with
-    /// <c>SetCurrentValue</c>, so a binding on the property is kept.
+    /// Applies the form selection while preserving the binding.
     /// </summary>
-    /// <param name="value">
-    /// The items to check, or <see langword="null" /> to clear <see cref="CheckedItems" />, which leaves the
-    /// checked state to the items as described for that property.
-    /// </param>
     protected virtual void NotifySetFormValue(IList? value)
     {
         SetCurrentValue(CheckedItemsProperty, value);
     }
 
     /// <summary>
-    /// Resets the group on behalf of the form system. The default sets <see cref="CheckedItems" /> to
-    /// <see langword="null" /> with <c>SetCurrentValue</c>, so the checked state comes from the items as described
-    /// for that property.
+    /// Returns the selection even when the group has no realized containers.
     /// </summary>
     protected virtual IList? NotifyGetFormValue()
     {
-        return CheckedItems ?? _itemsControl?.BuildCurrentCheckedItems();
+        return CheckedItems;
     }
 
     /// <summary>
-    /// Resets the group on behalf of the form system. The default sets <see cref="CheckedItems" /> to
-    /// <see langword="null" /> with <c>SetCurrentValue</c>, which unchecks every item.
+    /// Clears the selection without reapplying item defaults.
     /// </summary>
     protected virtual void NotifyClearFormValue()
     {
         SetCurrentValue(CheckedItemsProperty, null);
     }
-    
+
     /// <summary>
     /// Called when the form system reports a new validation status. The default ignores the status.
     /// </summary>
@@ -457,5 +299,167 @@ public abstract class AbstractCheckBoxGroup: TemplatedControl,
     protected virtual void NotifyValidateStatus(FormValidateStatus status)
     {
     }
+
     #endregion
+
+    private void HandleItemsChanged(object? sender, NotifyCollectionChangedEventArgs args)
+    {
+        if (args.Action == NotifyCollectionChangedAction.Move)
+        {
+            return;
+        }
+
+        // During a source replacement ItemsView already exposes the new source at the removal notification.
+        // Retain values that still exist, including those with another equal occurrence.
+        AvaloniaList<object>? next = null;
+        if (args.Action != NotifyCollectionChangedAction.Add && _selection.Count > 0)
+        {
+            var available = new HashSet<object>();
+            foreach (var item in ItemsView)
+            {
+                if (item is not null)
+                {
+                    available.Add(item);
+                }
+            }
+            if (!_selection.IsSubsetOf(available))
+            {
+                next = new AvaloniaList<object>(_selection.Where(available.Contains));
+            }
+        }
+
+        if (_usesItemDefaults && args.NewItems is { } added)
+        {
+            foreach (var item in added)
+            {
+                if (item is AbstractCheckBox { IsChecked: true } or ICheckBoxOption { IsChecked: true } &&
+                    !_selection.Contains(item))
+                {
+                    next ??= new AvaloniaList<object>(_selection);
+                    next.Add(item);
+                }
+            }
+        }
+
+        if (next is not null)
+        {
+            SetAndRaise(CheckedItemsProperty, ref _checkedItems, next);
+        }
+    }
+
+    private void SetCheckedItems(IList? value)
+    {
+        _usesItemDefaults = false;
+        SetAndRaise(CheckedItemsProperty, ref _checkedItems, value);
+    }
+
+    private void Observe(INotifyCollectionChanged? source)
+    {
+        if (ReferenceEquals(_observedItems, source))
+        {
+            return;
+        }
+        if (_observedItems is not null)
+        {
+            _observedItems.CollectionChanged -= HandleSelectionChanged;
+        }
+        _observedItems = source;
+        if (source is not null)
+        {
+            source.CollectionChanged += HandleSelectionChanged;
+        }
+    }
+
+    private void HandleSelectionChanged(object? sender, NotifyCollectionChangedEventArgs args)
+    {
+        if (ReferenceEquals(sender, _observedItems))
+        {
+            _usesItemDefaults = false;
+            CommitSelection();
+        }
+    }
+
+    private void CommitSelection()
+    {
+        var previous = _selection;
+        var current  = new HashSet<object>(CheckedItems?.Count ?? 0);
+        if (CheckedItems is { } items)
+        {
+            foreach (var item in items)
+            {
+                if (item is not null)
+                {
+                    current.Add(item);
+                }
+            }
+        }
+        if (previous.SetEquals(current))
+        {
+            return;
+        }
+
+        // Publish before setting IsChecked. The resulting routed events then describe the committed
+        // selection, and a new selection made by a callback supersedes this one.
+        _selection = current;
+        // While importing defaults the presenter still has the old positions. The new containers
+        // read their value in PrepareContainerForItemOverride once their positions are valid.
+        if (!_usesItemDefaults)
+        {
+            ProjectChanges(previous, current);
+            if (!ReferenceEquals(current, _selection))
+            {
+                return;
+            }
+        }
+
+        var removed = Difference(previous, current);
+        var added   = Difference(current, previous);
+        RaiseEvent(new CheckBoxGroupCheckedChangedEventArgs(CheckedChangedEvent, removed, added));
+        if (ReferenceEquals(_selection, current))
+        {
+            _formValueChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private void ProjectChanges(HashSet<object> previous, HashSet<object> current)
+    {
+        for (var index = 0; index < ItemsView.Count; ++index)
+        {
+            if (ItemsView[index] is not { } item)
+            {
+                continue;
+            }
+            var selected = current.Contains(item);
+            if (selected != previous.Contains(item) &&
+                (item as AbstractCheckBox ?? ContainerFromIndex(index) as AbstractCheckBox) is { } box)
+            {
+                SetChecked(box, selected);
+                if (!ReferenceEquals(current, _selection))
+                {
+                    return;
+                }
+            }
+        }
+    }
+
+    private static IList Difference(HashSet<object> source, HashSet<object> target)
+    {
+        List<object>? difference = null;
+        foreach (var item in source)
+        {
+            if (!target.Contains(item))
+            {
+                (difference ??= new List<object>()).Add(item);
+            }
+        }
+        return difference ?? (IList)Array.Empty<object>();
+    }
+
+    private static void SetChecked(AbstractCheckBox box, bool selected)
+    {
+        if ((box.IsChecked == true) != selected)
+        {
+            box.SetCurrentValue(AbstractCheckBox.IsCheckedProperty, selected);
+        }
+    }
 }

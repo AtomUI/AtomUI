@@ -8,37 +8,35 @@
     <ControlTheme x:Key="{x:Type atom:CheckBoxIndicator}" TargetType="atom:CheckBoxIndicator">
         <Setter Property="Template">
             <ControlTemplate TargetType="atom:CheckBoxIndicator" x:CompileBindings="True">
-                <Panel>
-                    <atom:PixelAlignedBorder Name="Frame"
-                                             BorderThickness="{TemplateBinding BorderThickness}"
-                                             BorderBrush="{TemplateBinding BorderBrush}"
-                                             Background="{TemplateBinding Background}"
-                                             CornerRadius="{TemplateBinding CornerRadius}">
-                        <Panel>
-                            <antdicons:CheckBoldOutlined Name="CheckedMark"
-                                                         HorizontalAlignment="Center"
-                                                         VerticalAlignment="Center" 
-                                                         RenderTransform="{TemplateBinding CheckedMarkRenderTransform}"
-                                                         RenderTransformOrigin="{x:Static RelativePoint.Center}"
-                                                         StrokeBrush="{TemplateBinding CheckedMarkBrush}"
-                                                         IsVisible="False" />
-                            <Rectangle Name="TristateMark"
-                                       x:CompileBindings="True"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       Fill="{TemplateBinding TristateMarkBrush}"
-                                       Width="{TemplateBinding TristateMarkSize}"
-                                       IsVisible="False">
-                                <Rectangle.Height>
-                                    <MultiBinding Converter="{x:Static atom:CheckBoxIndicator.TristateMarkHeightConverter}">
-                                        <Binding Path="TristateMarkHeight" RelativeSource="{RelativeSource TemplatedParent}" />
-                                        <Binding Path="TristateMarkSize" RelativeSource="{RelativeSource TemplatedParent}" />
-                                    </MultiBinding>
-                                </Rectangle.Height>
-                            </Rectangle>
-                        </Panel>
-                    </atom:PixelAlignedBorder>
-                </Panel>
+                <atom:PixelAlignedBorder Name="Frame"
+                                         BorderThickness="{TemplateBinding BorderThickness}"
+                                         BorderBrush="{TemplateBinding BorderBrush}"
+                                         Background="{TemplateBinding Background}"
+                                         CornerRadius="{TemplateBinding CornerRadius}">
+                    <Panel>
+                        <antdicons:CheckBoldOutlined Name="CheckedMark"
+                                                     HorizontalAlignment="Center"
+                                                     VerticalAlignment="Center"
+                                                     RenderTransform="{TemplateBinding CheckedMarkRenderTransform}"
+                                                     RenderTransformOrigin="{x:Static RelativePoint.Center}"
+                                                     StrokeBrush="{TemplateBinding CheckedMarkBrush}"
+                                                     IsVisible="False" />
+                        <Rectangle Name="TristateMark"
+                                   x:CompileBindings="True"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Fill="{TemplateBinding TristateMarkBrush}"
+                                   Width="{TemplateBinding TristateMarkSize}"
+                                   IsVisible="False">
+                            <Rectangle.Height>
+                                <MultiBinding Converter="{x:Static atom:CheckBoxIndicator.TristateMarkHeightConverter}">
+                                    <Binding Path="TristateMarkHeight" RelativeSource="{RelativeSource TemplatedParent}" />
+                                    <Binding Path="TristateMarkSize" RelativeSource="{RelativeSource TemplatedParent}" />
+                                </MultiBinding>
+                            </Rectangle.Height>
+                        </Rectangle>
+                    </Panel>
+                </atom:PixelAlignedBorder>
             </ControlTemplate>
         </Setter>
 
@@ -65,13 +63,13 @@
             <Setter Property="Height" Value="{atom:CheckBoxTokenResource CheckedMarkSize}" />
         </Style>
         
-        <Style Selector="^[State=Checked]">
+        <Style Selector="^:checked">
             <Setter Property="CheckedMarkRenderTransform" Value="scale(1.0)"/>
             <Style Selector="^ /template/ atom|Icon#CheckedMark">
                 <Setter Property="IsVisible" Value="True" />
             </Style>
         </Style>
-        <Style Selector="^[State=Indeterminate]">
+        <Style Selector="^:indeterminate">
             <Style Selector="^ /template/ Rectangle#TristateMark">
                 <Setter Property="IsVisible" Value="True" />
             </Style>

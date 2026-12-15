@@ -11,7 +11,7 @@ namespace AtomUI.Desktop.Controls;
     SelectorClass = "semantic-icon",
     ContractType = typeof(TemplatedControl),
     Since = "6.2.0")]
-// The content beside the indicator. Present only when Content is not null.
+// The content beside the indicator. Hidden when Content is null.
 // CheckBoxLabelStyle applies to it.
 [SemanticPart(
     "label",

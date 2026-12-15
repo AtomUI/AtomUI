@@ -1,17 +1,20 @@
+using System.Collections.Specialized;
 using AtomUI.Animations;
+using AtomUI.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data;
 
 namespace AtomUI.Controls.Commons;
 
 using AvaloniaCheckBox = Avalonia.Controls.CheckBox;
 
 /// <summary>
-/// Base class of the AtomUI check boxes. It adds state change motion, click wave feedback and form item
+/// Base class of the AtomUI check boxes. It adds state change motion, interaction feedback and form item
 /// integration to the Avalonia check box.
 /// </summary>
-public abstract class AbstractCheckBox : AvaloniaCheckBox, 
+public abstract class AbstractCheckBox : AvaloniaCheckBox,
                                          IInteractionEffectAwareControl,
                                          IFormItemAware
 {
@@ -28,7 +31,7 @@ public abstract class AbstractCheckBox : AvaloniaCheckBox,
     /// </summary>
     public static readonly StyledProperty<bool> IsInteractionEffectEnabledProperty =
         InteractionEffectAwareControlProperty.IsInteractionEffectEnabledProperty.AddOwner<AbstractCheckBox>();
-    
+
     /// <summary>
     /// Enables the animated transitions of the indicator when the checked state changes. When the value is not set,
     /// the theme supplies it from the <c>EnableMotion</c> token.
@@ -40,9 +43,9 @@ public abstract class AbstractCheckBox : AvaloniaCheckBox,
     }
 
     /// <summary>
-    /// Enables the wave feedback on the indicator when the check box changes to checked. The wave plays only while
+    /// Enables the interaction feedback supplied by the design language. It can play only while
     /// <see cref="IsMotionEnabled" /> is <see langword="true" /> and the check box is enabled. When the value is not
-    /// set, the theme supplies it from the <c>EnableWaveSpirit</c> token.
+    /// set, the theme supplies it from the <c>EnableInteractionEffect</c> token.
     /// </summary>
     public bool IsInteractionEffectEnabled
     {
@@ -52,11 +55,28 @@ public abstract class AbstractCheckBox : AvaloniaCheckBox,
 
     #endregion
 
+    #region 内部协作 API
+
+    // A compiled ancestor binding allocates a subscription chain for every generated item on
+    // each source replacement. The direct parent supplies one scoped style value instead.
+    // Removing that value restores the current theme and keeps local overrides intact.
+    internal void UpdateGroupMotion()
+    {
+        var previous = _groupMotion;
+        _groupMotion = Parent is AbstractCheckBoxGroup group
+            ? SetValue(IsMotionEnabledProperty, group.IsMotionEnabled, BindingPriority.StyleTrigger)
+            : null;
+        previous?.Dispose();
+    }
+
+    #endregion
+
+    private IDisposable? _groupMotion;
     private Control? _feedbackSurface;
+    private EventHandler? _formValueChanged;
 
     static AbstractCheckBox()
     {
-        IsCheckedChangedEvent.AddClassHandler<AbstractCheckBox>((checkbox, args) => checkbox.HandleCheckedChanged());
         ToggleInteractionFeedback.Configure<AbstractCheckBox>(static owner => owner._feedbackSurface ?? owner,
             static owner => owner.IsChecked == true, quick: true);
     }
@@ -64,14 +84,45 @@ public abstract class AbstractCheckBox : AvaloniaCheckBox,
     /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        ToggleInteractionFeedback.Cancel(this);
-        InteractionEffectHost.CancelFor(_feedbackSurface ?? this);
         base.OnApplyTemplate(e);
         _feedbackSurface = e.NameScope.Find<Control>("Indicator");
+        if (_feedbackSurface is not null)
+        {
+            VisualChildren.CollectionChanged += HandleTemplateRemoved;
+        }
     }
-    
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsCheckedProperty)
+        {
+            if (Parent is AbstractCheckBoxGroup group)
+            {
+                group.HandleCheckBoxChanged(this);
+            }
+            _formValueChanged?.Invoke(this, EventArgs.Empty);
+        }
+        else if (change.Property == ParentProperty)
+        {
+            UpdateGroupMotion();
+        }
+        else if ((change.Property == IsMotionEnabledProperty && !IsMotionEnabled) ||
+                 (change.Property == IsEffectivelyEnabledProperty && !IsEffectivelyEnabled))
+        {
+            CancelFeedback();
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        CancelFeedback();
+        base.OnDetachedFromVisualTree(e);
+    }
+
     #region 实现 FormItem 接口
-    private EventHandler? _formValueChanged;
 
     /// <summary>
     /// Raised after <see cref="Avalonia.Controls.Primitives.ToggleButton.IsChecked" /> changed.
@@ -110,11 +161,6 @@ public abstract class AbstractCheckBox : AvaloniaCheckBox,
     /// The current validation status.
     /// </param>
     void IFormItemAware.NotifyValidateStatus(FormValidateStatus status) => NotifyValidateStatus(status);
-    
-    private void HandleCheckedChanged()
-    {
-        _formValueChanged?.Invoke(this, EventArgs.Empty);
-    }
 
     /// <summary>
     /// Applies a value assigned by the form system. The default sets
@@ -147,7 +193,7 @@ public abstract class AbstractCheckBox : AvaloniaCheckBox,
     {
         SetCurrentValue(IsCheckedProperty, false);
     }
-    
+
     /// <summary>
     /// Called when the form system reports a new validation status. The default ignores the status.
     /// </summary>
@@ -158,4 +204,25 @@ public abstract class AbstractCheckBox : AvaloniaCheckBox,
     {
     }
     #endregion
+
+    private void HandleTemplateRemoved(object? sender, NotifyCollectionChangedEventArgs change)
+    {
+        // A temporary detach can unset Template and then reuse the same visuals. Only actual
+        // removal retires the indicator and its state selectors on this check box.
+        if (change.Action != NotifyCollectionChangedAction.Remove || _feedbackSurface is null)
+        {
+            return;
+        }
+
+        VisualChildren.CollectionChanged -= HandleTemplateRemoved;
+        CancelFeedback();
+        _feedbackSurface.ReleaseTemplatedParentTheme();
+        _feedbackSurface = null;
+    }
+
+    private void CancelFeedback()
+    {
+        ToggleInteractionFeedback.Cancel(this);
+        InteractionEffectHost.CancelFor(_feedbackSurface ?? this);
+    }
 }

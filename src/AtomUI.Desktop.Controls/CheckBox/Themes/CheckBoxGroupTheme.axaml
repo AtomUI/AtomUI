@@ -7,28 +7,30 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <atom:PixelAlignedBorder Name="Frame"
+                                         Background="{TemplateBinding Background}"
+                                         Padding="{TemplateBinding Padding}"
                                          BorderThickness="{TemplateBinding BorderThickness}"
                                          BorderBrush="{TemplateBinding BorderBrush}"
                                          CornerRadius="{TemplateBinding CornerRadius}">
-                    <atom:CheckBoxItemsControl Name="PART_CheckBoxItems"
-                                               ItemTemplate="{TemplateBinding ItemTemplate}"
-                                               ItemSpacing="{TemplateBinding ItemSpacing}"
-                                               LineSpacing="{TemplateBinding LineSpacing}"
-                                               Orientation="{TemplateBinding Orientation}"
-                                               IsMotionEnabled="{TemplateBinding IsMotionEnabled}" />
+                    <ItemsPresenter Name="PART_ItemsPresenter"
+                                    ItemsPanel="{TemplateBinding ItemsPanel}" />
                 </atom:PixelAlignedBorder>
             </ControlTemplate>
         </Setter>
 
         <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="IsMotionEnabled" Value="{atom:CheckBoxGroupTokenResource EnableMotion}" />
-        <Setter Property="ItemTemplate">
-            <DataTemplate x:DataType="atom:ICheckBoxOption">
-                <atom:TextBlock Text="{Binding Content}" />
-            </DataTemplate>
+
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <WrapPanel
+                    Orientation="{Binding (atom:CheckBoxGroup).Orientation, RelativeSource={RelativeSource TemplatedParent}}"
+                    ItemSpacing="{Binding (atom:CheckBoxGroup).ItemSpacing, RelativeSource={RelativeSource TemplatedParent}}"
+                    LineSpacing="{Binding (atom:CheckBoxGroup).LineSpacing, RelativeSource={RelativeSource TemplatedParent}}" />
+            </ItemsPanelTemplate>
         </Setter>
+
         <Setter Property="ItemSpacing" Value="{atom:CheckBoxGroupTokenResource SpacingXS}" />
         <Setter Property="LineSpacing" Value="{atom:CheckBoxGroupTokenResource SpacingXS}" />
-
     </ControlTheme>
 </ResourceDictionary>

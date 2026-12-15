@@ -7,32 +7,59 @@ using ReactiveUI;
 
 namespace AtomUIGallery.ShowCases.CheckBox;
 
+/// <summary>
+/// Owns the controlled, grouped and select-all examples on the CheckBox page.
+/// </summary>
 public class CheckBoxViewModel : ReactiveObject, IRoutableViewModel
 {
+    /// <summary>
+    /// Route key used by the gallery navigation.
+    /// </summary>
     public static EntityKey ID = "CheckBox";
 
+    /// <inheritdoc />
     public IScreen HostScreen { get; }
 
+    /// <inheritdoc />
     public string? UrlPathSegment => ID.ToString();
 
-    public bool? _controlledCheckBoxCheckedStatus;
+    private bool? _controlledCheckBoxCheckedStatus = true;
 
+    /// <summary>
+    /// Checked state of the controlled option. A null value displays the indeterminate mark.
+    /// </summary>
     public bool? ControlledCheckBoxCheckedStatus
     {
         get => _controlledCheckBoxCheckedStatus;
-        set => this.RaiseAndSetIfChanged(ref _controlledCheckBoxCheckedStatus, value);
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _controlledCheckBoxCheckedStatus, value);
+            SetupCheckBtnText();
+            SetupControlledCheckBoxText();
+        }
     }
 
-    public bool _controlledCheckBoxEnabledStatus;
+    private bool _controlledCheckBoxEnabledStatus = true;
 
+    /// <summary>
+    /// Whether the controlled option accepts user input.
+    /// </summary>
     public bool ControlledCheckBoxEnabledStatus
     {
         get => _controlledCheckBoxEnabledStatus;
-        set => this.RaiseAndSetIfChanged(ref _controlledCheckBoxEnabledStatus, value);
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _controlledCheckBoxEnabledStatus, value);
+            SetupEnabledBtnText();
+            SetupControlledCheckBoxText();
+        }
     }
 
     private string? _checkStatusBtnText;
 
+    /// <summary>
+    /// Caption of the button that toggles the checked state.
+    /// </summary>
     public string? CheckStatusBtnText
     {
         get => _checkStatusBtnText;
@@ -41,6 +68,9 @@ public class CheckBoxViewModel : ReactiveObject, IRoutableViewModel
 
     private string? _enableStatusBtnText;
 
+    /// <summary>
+    /// Caption of the button that toggles availability.
+    /// </summary>
     public string? EnableStatusBtnText
     {
         get => _enableStatusBtnText;
@@ -49,55 +79,86 @@ public class CheckBoxViewModel : ReactiveObject, IRoutableViewModel
 
     private string? _controlledCheckBoxText;
 
+    /// <summary>
+    /// Localized label showing both the checked state and availability.
+    /// </summary>
     public string? ControlledCheckBoxText
     {
         get => _controlledCheckBoxText;
         set => this.RaiseAndSetIfChanged(ref _controlledCheckBoxText, value);
     }
 
-    // CheckAll example
-    private bool? _checkedAllStatus;
-
+    // Derive the summary from the options. A command on each check box would briefly disable
+    // the focused option during execution, interrupting keyboard navigation.
+    /// <summary>
+    /// True when all fruit are selected, false for none and null for a partial selection. Assign a Boolean to update all three options.
+    /// </summary>
     public bool? CheckedAllStatus
     {
-        get => _checkedAllStatus;
-        set => this.RaiseAndSetIfChanged(ref _checkedAllStatus, value);
+        get => AppleCheckedStatus == PearCheckedStatus && PearCheckedStatus == OrangeCheckedStatus
+            ? AppleCheckedStatus
+            : null;
+        set
+        {
+            if (value is not { } selected || value == CheckedAllStatus)
+            {
+                return;
+            }
+
+            this.RaiseAndSetIfChanged(ref _appleCheckedStatus, selected, nameof(AppleCheckedStatus));
+            this.RaiseAndSetIfChanged(ref _pearCheckedStatus, selected, nameof(PearCheckedStatus));
+            this.RaiseAndSetIfChanged(ref _orangeCheckedStatus, selected, nameof(OrangeCheckedStatus));
+            this.RaisePropertyChanged(nameof(CheckedAllStatus));
+        }
     }
 
     private bool _appleCheckedStatus;
+    private bool _pearCheckedStatus = true;
+    private bool _orangeCheckedStatus = true;
 
+    /// <summary>
+    /// Whether the apple is selected in the select-all example.
+    /// </summary>
     public bool AppleCheckedStatus
     {
         get => _appleCheckedStatus;
-        set => this.RaiseAndSetIfChanged(ref _appleCheckedStatus, value);
+        set => SetFruitChecked(ref _appleCheckedStatus, value, nameof(AppleCheckedStatus));
     }
 
-    private bool _pearCheckedStatus;
-
+    /// <summary>
+    /// Whether the pear is selected in the select-all example.
+    /// </summary>
     public bool PearCheckedStatus
     {
         get => _pearCheckedStatus;
-        set => this.RaiseAndSetIfChanged(ref _pearCheckedStatus, value);
+        set => SetFruitChecked(ref _pearCheckedStatus, value, nameof(PearCheckedStatus));
     }
 
-    private bool _orangeCheckedStatus;
-
+    /// <summary>
+    /// Whether the orange is selected in the select-all example.
+    /// </summary>
     public bool OrangeCheckedStatus
     {
         get => _orangeCheckedStatus;
-        set => this.RaiseAndSetIfChanged(ref _orangeCheckedStatus, value);
+        set => SetFruitChecked(ref _orangeCheckedStatus, value, nameof(OrangeCheckedStatus));
     }
-    
+
     private IList<CheckBoxOption>? _checkBoxOptions;
 
+    /// <summary>
+    /// Localized options for the group with a disabled orange.
+    /// </summary>
     public IList<CheckBoxOption>? CheckBoxOptions
     {
         get => _checkBoxOptions;
         set => this.RaiseAndSetIfChanged(ref _checkBoxOptions, value);
     }
-    
+
     private IList? _defaultCheckBoxOptions;
 
+    /// <summary>
+    /// Selection of the basic data-bound group, initially the pear.
+    /// </summary>
     public IList? DefaultCheckBoxOptions
     {
         get => _defaultCheckBoxOptions;
@@ -106,6 +167,9 @@ public class CheckBoxViewModel : ReactiveObject, IRoutableViewModel
 
     private IList<CheckBoxOption>? _twoWayCheckBoxOptions;
 
+    /// <summary>
+    /// Localized options for the two-way binding example.
+    /// </summary>
     public IList<CheckBoxOption>? TwoWayCheckBoxOptions
     {
         get => _twoWayCheckBoxOptions;
@@ -114,6 +178,9 @@ public class CheckBoxViewModel : ReactiveObject, IRoutableViewModel
 
     private IList? _twoWayCheckedOptions;
 
+    /// <summary>
+    /// Current selection observed by the summary and edited by the example buttons.
+    /// </summary>
     public IList? TwoWayCheckedOptions
     {
         get => _twoWayCheckedOptions;
@@ -131,110 +198,121 @@ public class CheckBoxViewModel : ReactiveObject, IRoutableViewModel
 
     private string? _twoWayCheckedSummary;
 
+    /// <summary>
+    /// Localized summary of the current selection.
+    /// </summary>
     public string? TwoWayCheckedSummary
     {
         get => _twoWayCheckedSummary;
         set => this.RaiseAndSetIfChanged(ref _twoWayCheckedSummary, value);
     }
 
-    private CheckBoxOption? _twoWayPearOption;
     private INotifyCollectionChanged? _twoWayCheckedOptionsCollectionChangedSource;
 
+    /// <summary>
+    /// Toggles the controlled option from a separate button.
+    /// </summary>
     public ReactiveCommand<Unit, Unit> CheckStatusCommand { get; }
+    /// <summary>
+    /// Enables or disables the controlled option.
+    /// </summary>
     public ReactiveCommand<Unit, Unit> EnableStatusCommand { get; }
-    public ReactiveCommand<Unit, Unit> CheckBoxCommand { get; }
-    public ReactiveCommand<Unit, Unit> CheckedAllStatusCommand { get; }
-    public ReactiveCommand<Unit, Unit> CheckedItemStatusCommand1 { get; }
-    public ReactiveCommand<Unit, Unit> CheckedItemStatusCommand2 { get; }
-    public ReactiveCommand<Unit, Unit> CheckedItemStatusCommand3 { get; }
+    /// <summary>
+    /// Adds the pear to the bound collection if absent.
+    /// </summary>
     public ReactiveCommand<Unit, Unit> AddPearToTwoWayCheckedItemsCommand { get; }
+    /// <summary>
+    /// Removes every item from the bound selection.
+    /// </summary>
     public ReactiveCommand<Unit, Unit> ClearTwoWayCheckedItemsCommand { get; }
 
+    /// <summary>
+    /// Creates the examples for the supplied gallery screen.
+    /// </summary>
     public CheckBoxViewModel(IScreen screen)
     {
         HostScreen = screen;
 
-        ControlledCheckBoxCheckedStatus = true;
-        ControlledCheckBoxEnabledStatus = true;
-        RefreshLocalizedTexts();
-
-        AppleCheckedStatus  = false;
-        PearCheckedStatus   = true;
-        OrangeCheckedStatus = true;
-        CheckedAllStatus    = null;
-
         EnableStatusCommand = ReactiveCommand.Create(HandleStatus);
         CheckStatusCommand  = ReactiveCommand.Create(HandleCheckStatus);
-        CheckBoxCommand     = ReactiveCommand.Create(HandleCheckBox);
-
-        CheckedAllStatusCommand   = ReactiveCommand.Create(HandleCheckedAllStatus);
-        CheckedItemStatusCommand1 = ReactiveCommand.Create(HandleCheckedItemStatus);
-        CheckedItemStatusCommand2 = ReactiveCommand.Create(HandleCheckedItemStatus);
-        CheckedItemStatusCommand3 = ReactiveCommand.Create(HandleCheckedItemStatus);
         AddPearToTwoWayCheckedItemsCommand = ReactiveCommand.Create(HandleAddPearToTwoWayCheckedItems);
         ClearTwoWayCheckedItemsCommand     = ReactiveCommand.Create(HandleClearTwoWayCheckedItems);
+    }
+
+    private void SetFruitChecked(ref bool field, bool value, string propertyName)
+    {
+        if (field != value)
+        {
+            this.RaiseAndSetIfChanged(ref field, value, propertyName);
+            this.RaisePropertyChanged(nameof(CheckedAllStatus));
+        }
     }
 
     private void HandleCheckStatus()
     {
         ControlledCheckBoxCheckedStatus = !ControlledCheckBoxCheckedStatus;
-        SetupCheckBtnText();
-        SetupControlledCheckBoxText();
     }
 
     private void HandleStatus()
     {
         ControlledCheckBoxEnabledStatus = !ControlledCheckBoxEnabledStatus;
-        SetupEnabledBtnText();
-        SetupControlledCheckBoxText();
     }
 
-    private void HandleCheckBox()
-    {
-        SetupCheckBtnText();
-        SetupControlledCheckBoxText();
-    }
-
-    public void RefreshLocalizedTexts()
+    internal void RefreshLocalizedTexts()
     {
         SetupCheckBtnText();
         SetupEnabledBtnText();
         SetupControlledCheckBoxText();
-        UpdateTwoWayCheckedSummary();
-    }
 
-    public void ConfigureTwoWayCheckBoxOptions(CheckBoxOption apple, CheckBoxOption pear, CheckBoxOption orange)
-    {
-        _twoWayPearOption = pear;
-        TwoWayCheckBoxOptions =
+        var apple  = CheckBoxShowCaseLanguage.Get(CheckBoxShowCaseLangResourceKind.P2ContentApple, "Apple");
+        var pear   = CheckBoxShowCaseLanguage.Get(CheckBoxShowCaseLangResourceKind.P2ContentPear, "Pear");
+        var orange = CheckBoxShowCaseLanguage.Get(CheckBoxShowCaseLangResourceKind.P2ContentOrange, "Orange");
+        CheckBoxOption[] basic =
         [
-            apple,
-            pear,
-            orange
+            new() { Content = apple },
+            new() { Content = pear },
+            new() { Content = orange, IsEnabled = false }
         ];
-        TwoWayCheckedOptions = new ObservableCollection<CheckBoxOption>
+        CheckBoxOption[] twoWay =
+        [
+            new() { Content = apple },
+            new() { Content = pear },
+            new() { Content = orange }
+        ];
+
+        // Replacing a source can publish a new selection. Map both fruit lists before that write-back.
+        var basicSelection = LocalizeSelection(CheckBoxOptions, DefaultCheckBoxOptions, basic, 1);
+        var twoWaySelection = LocalizeSelection(TwoWayCheckBoxOptions, TwoWayCheckedOptions, twoWay, 0);
+        CheckBoxOptions        = basic;
+        DefaultCheckBoxOptions = basicSelection;
+        TwoWayCheckBoxOptions  = twoWay;
+        TwoWayCheckedOptions   = twoWaySelection;
+    }
+
+    private static ObservableCollection<CheckBoxOption> LocalizeSelection(
+        IList<CheckBoxOption>? previous, IList? selection, CheckBoxOption[] localized, int initialIndex)
+    {
+        if (previous is null)
         {
-            apple
-        };
+            return [localized[initialIndex]];
+        }
+
+        var result = new ObservableCollection<CheckBoxOption>();
+        for (var index = 0; index < previous.Count; ++index)
+        {
+            if (selection?.Contains(previous[index]) == true)
+            {
+                result.Add(localized[index]);
+            }
+        }
+        return result;
     }
 
     private void SetupCheckBtnText()
     {
-        if (ControlledCheckBoxCheckedStatus.HasValue)
-        {
-            if (ControlledCheckBoxCheckedStatus.Value)
-            {
-                CheckStatusBtnText = CheckBoxShowCaseLanguage.Get(CheckBoxShowCaseLangResourceKind.P2ContentUncheck, "UnCheck");
-            }
-            else
-            {
-                CheckStatusBtnText = CheckBoxShowCaseLanguage.Get(CheckBoxShowCaseLangResourceKind.P2ContentCheck, "Check");
-            }
-        }
-        else
-        {
-            CheckStatusBtnText = CheckBoxShowCaseLanguage.Get(CheckBoxShowCaseLangResourceKind.P2ContentCheck, "Check");
-        }
+        CheckStatusBtnText = ControlledCheckBoxCheckedStatus == true
+            ? CheckBoxShowCaseLanguage.Get(CheckBoxShowCaseLangResourceKind.P2ContentUncheck, "UnCheck")
+            : CheckBoxShowCaseLanguage.Get(CheckBoxShowCaseLangResourceKind.P2ContentCheck, "Check");
     }
 
     private void SetupEnabledBtnText()
@@ -270,33 +348,9 @@ public class CheckBoxViewModel : ReactiveObject, IRoutableViewModel
             enabledText);
     }
 
-    private void HandleCheckedAllStatus()
-    {
-        var isChecked = CheckedAllStatus == true;
-        AppleCheckedStatus  = isChecked;
-        PearCheckedStatus   = isChecked;
-        OrangeCheckedStatus = isChecked;
-    }
-
-    private void HandleCheckedItemStatus()
-    {
-        if (OrangeCheckedStatus && PearCheckedStatus && AppleCheckedStatus)
-        {
-            CheckedAllStatus = true;
-        }
-        else if (!OrangeCheckedStatus && !PearCheckedStatus && !AppleCheckedStatus)
-        {
-            CheckedAllStatus = false;
-        }
-        else
-        {
-            CheckedAllStatus = null;
-        }
-    }
-
     private void HandleAddPearToTwoWayCheckedItems()
     {
-        if (_twoWayPearOption == null)
+        if (TwoWayCheckBoxOptions is not [_, var pear, _])
         {
             return;
         }
@@ -305,14 +359,14 @@ public class CheckBoxViewModel : ReactiveObject, IRoutableViewModel
         {
             TwoWayCheckedOptions = new ObservableCollection<CheckBoxOption>
             {
-                _twoWayPearOption
+                pear
             };
             return;
         }
 
-        if (!TwoWayCheckedOptions.Contains(_twoWayPearOption))
+        if (!TwoWayCheckedOptions.Contains(pear))
         {
-            TwoWayCheckedOptions.Add(_twoWayPearOption);
+            TwoWayCheckedOptions.Add(pear);
         }
     }
 

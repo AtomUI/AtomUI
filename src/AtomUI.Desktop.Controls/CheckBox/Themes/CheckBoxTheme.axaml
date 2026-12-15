@@ -3,13 +3,16 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atom="https://atomui.net"
     x:ClassModifier="internal">
-    <atom:CheckBoxIndicatorStateConverter x:Key="CheckBoxIndicatorStateConverter" />
+
     <ControlTheme x:Key="{x:Type atom:CheckBox}" TargetType="atom:CheckBox">
         <Setter Property="Template">
             <ControlTemplate>
-                <!-- layout -->
                 <Border Name="Frame"
-                        Padding="0, 1, 0, 1">
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        Padding="{TemplateBinding Padding}">
                     <DockPanel LastChildFill="True">
                         <atom:CheckBoxIndicator Name="Indicator"
                                                 TemplatedControl.IsTemplateFocusTarget="True"
@@ -18,8 +21,7 @@
                                                 DockPanel.Dock="Left"
                                                 IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                                 IsInteractionEffectEnabled="{TemplateBinding IsInteractionEffectEnabled}"
-                                                IsEnabled="{TemplateBinding IsEnabled}"
-                                                State="{TemplateBinding IsChecked, Converter={StaticResource CheckBoxIndicatorStateConverter}}" />
+                                                IsChecked="{TemplateBinding IsChecked}" />
                         <ContentPresenter Name="ContentPresenter"
                                           Classes.semantic-label="True"
                                           VerticalAlignment="Center"
@@ -31,6 +33,8 @@
             </ControlTemplate>
         </Setter>
 
+        <!-- layout -->
+        <Setter Property="Padding" Value="0,1" />
         <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="HorizontalAlignment" Value="Left" />
@@ -80,13 +84,6 @@
         </Style>
 
         <Style Selector="^:not(:checked):pointerover">
-            <Style Selector="^ /template/ atom|CheckBoxIndicator#Indicator">
-                <Setter Property="BorderBrush"
-                        Value="{atom:CheckBoxTokenResource IndicatorHoverBorderColor}" />
-            </Style>
-        </Style>
-
-        <Style Selector="^:indeterminate:pointerover">
             <Style Selector="^ /template/ atom|CheckBoxIndicator#Indicator">
                 <Setter Property="BorderBrush"
                         Value="{atom:CheckBoxTokenResource IndicatorHoverBorderColor}" />

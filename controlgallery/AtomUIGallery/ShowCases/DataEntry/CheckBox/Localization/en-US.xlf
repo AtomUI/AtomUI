@@ -3,7 +3,7 @@
   <file id="AtomUIGallery.Localization.CheckBoxShowCaseLangResourceKind">
     <unit id="BasicDescription">
       <segment>
-        <source>The simplest use.</source>
+        <source>Select or clear a single option.</source>
       </segment>
     </unit>
     <unit id="BasicTitle">
@@ -13,7 +13,7 @@
     </unit>
     <unit id="CheckAllDescription">
       <segment>
-        <source>The indeterminate property can help you to achieve a 'check all' effect.</source>
+        <source>Check all shows an indeterminate state when only some items are selected.</source>
       </segment>
     </unit>
     <unit id="CheckAllTitle">
@@ -23,7 +23,7 @@
     </unit>
     <unit id="CheckboxGroupDescription">
       <segment>
-        <source>Generate a group of checkboxes from an array.</source>
+        <source>Declare checkboxes directly or supply a list of options.</source>
       </segment>
     </unit>
     <unit id="CheckboxGroupTitle">
@@ -33,7 +33,7 @@
     </unit>
     <unit id="CheckedItemsBindingDescription">
       <segment>
-        <source>CheckedItems uses TwoWay binding by default and stays in sync when the bound collection changes.</source>
+        <source>CheckedItems binds both ways by default. Change the selection here or update the collection with the buttons.</source>
       </segment>
     </unit>
     <unit id="CheckedItemsBindingTitle">
@@ -53,7 +53,7 @@
     </unit>
     <unit id="ControlledCheckboxDescription">
       <segment>
-        <source>Communicated with other components.</source>
+        <source>Use the buttons to change the checked and enabled states.</source>
       </segment>
     </unit>
     <unit id="ControlledCheckboxTitle">
@@ -63,7 +63,7 @@
     </unit>
     <unit id="DisabledDescription">
       <segment>
-        <source>Disabled checkbox.</source>
+        <source>Disabled checkboxes display their current state and ignore user input.</source>
       </segment>
     </unit>
     <unit id="DisabledTitle">
@@ -124,6 +124,11 @@
     <unit id="P2ContentD">
       <segment>
         <source>D</source>
+      </segment>
+    </unit>
+    <unit id="P2ContentE">
+      <segment>
+        <source>E</source>
       </segment>
     </unit>
     <unit id="P2ContentDisable">
@@ -188,12 +193,12 @@
     </unit>
     <unit id="PageDescription">
       <segment>
-        <source>CheckBox supports checked, unchecked, indeterminate, disabled, controlled, grouped, and check-all states for forms and option lists.</source>
+        <source>Use CheckBox in a form or combine options in a CheckBoxGroup. An indeterminate state can represent a partial selection.</source>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
-        <source>Collect binary or multiple choices from users.</source>
+        <source>Turn a single option on or off, or select multiple items.</source>
       </segment>
     </unit>
     <unit id="ScenarioExamples">
@@ -203,12 +208,12 @@
     </unit>
     <unit id="SemanticIconDescription">
       <segment>
-        <source>Checkbox icon element with size, direction, background, border, border-radius, transitions, and checked state checkmark styles</source>
+        <source>The indicator shows the current state. Adjust its size, fill, border and corner radius.</source>
       </segment>
     </unit>
     <unit id="SemanticLabelDescription">
       <segment>
-        <source>Label text element with padding and spacing styles relative to the checkbox</source>
+        <source>The label presents the content next to the indicator. Adjust its text style and spacing.</source>
       </segment>
     </unit>
     <unit id="SemanticPartConditionalTitle">
@@ -223,7 +228,7 @@
     </unit>
     <unit id="SemanticPartStyleDescription">
       <segment>
-        <source>Use owner-scoped selectors and CheckBox property selectors to customize the published Semantic Parts.</source>
+        <source>Use CheckBoxIconStyle and CheckBoxLabelStyle for fixed styles or styles that follow the checked state.</source>
       </segment>
     </unit>
     <unit id="SemanticPartStyleTitle">
@@ -233,12 +238,12 @@
     </unit>
     <unit id="SemanticRootDescription">
       <segment>
-        <source>Root element with inline-flex layout, baseline alignment, cursor style, reset styles and other basic checkbox container styles</source>
+        <source>The checkbox controls the background, padding, border and cursor.</source>
       </segment>
     </unit>
     <unit id="UseWithGridDescription">
       <segment>
-        <source>We can use Checkbox and Grid in Checkbox.Group, to implement complex layout.</source>
+        <source>Arrange the options in rows and columns with Grid.</source>
       </segment>
     </unit>
     <unit id="UseWithGridTitle">

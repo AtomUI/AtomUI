@@ -95,7 +95,6 @@
                                 <atom:CheckBox Name="ControlledCheckbox"
                                                IsChecked="{Binding ControlledCheckBoxCheckedStatus}"
                                                IsEnabled="{Binding ControlledCheckBoxEnabledStatus}"
-                                               Command="{Binding CheckBoxCommand}"
                                                Content="{Binding ControlledCheckBoxText}" />
                                 <StackPanel Orientation="Horizontal" Spacing="10" Margin="0, 10, 0, 0">
                                     <atom:Button SizeType="Small" ButtonType="Primary"
@@ -158,7 +157,13 @@
                         <DataTemplate x:DataType="vm:CheckBoxViewModel">
                             <StackPanel HorizontalAlignment="Left" Spacing="10" Orientation="Vertical">
                                 <atom:CheckBoxGroup ItemsSource="{Binding TwoWayCheckBoxOptions}"
-                                                    CheckedItems="{Binding TwoWayCheckedOptions}" />
+                                                    CheckedItems="{Binding TwoWayCheckedOptions}">
+                                    <atom:CheckBoxGroup.ItemTemplate>
+                                        <DataTemplate x:DataType="atom:CheckBoxOption">
+                                            <atom:TextBlock Text="{Binding Content}" />
+                                        </DataTemplate>
+                                    </atom:CheckBoxGroup.ItemTemplate>
+                                </atom:CheckBoxGroup>
                                 <atom:TextBlock Text="{Binding TwoWayCheckedSummary}" />
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <atom:Button SizeType="Small"
@@ -182,21 +187,17 @@
                             <StackPanel Orientation="Vertical" HorizontalAlignment="Left" Spacing="10">
                                 <StackPanel>
                                     <atom:CheckBox Name="CheckAllCheckbox"
-                                                   Command="{Binding CheckedAllStatusCommand}"
                                                    IsChecked="{Binding CheckedAllStatus}"
                                                    Content="{gallery:CheckBoxShowCaseLangResource P2ContentCheckAll}" />
                                 </StackPanel>
                                 <WrapPanel Margin="0, 20, 0, 0">
                                     <atom:CheckBox Name="AppleCheckBox"
-                                                   Command="{Binding CheckedItemStatusCommand1}"
                                                    IsChecked="{Binding AppleCheckedStatus}"
                                                    Content="{gallery:CheckBoxShowCaseLangResource P2ContentApple}" />
                                     <atom:CheckBox Name="PearCheckBox"
-                                                   Command="{Binding CheckedItemStatusCommand2}"
                                                    IsChecked="{Binding PearCheckedStatus}"
                                                    Content="{gallery:CheckBoxShowCaseLangResource P2ContentPear}" />
                                     <atom:CheckBox Name="OrangeCheckBox"
-                                                   Command="{Binding CheckedItemStatusCommand3}"
                                                    IsChecked="{Binding OrangeCheckedStatus}"
                                                    Content="{gallery:CheckBoxShowCaseLangResource P2ContentOrange}" />
                                 </WrapPanel>
@@ -221,7 +222,7 @@
                                 <atom:CheckBox Grid.Row="1" Grid.Column="0"
                                                Content="{gallery:CheckBoxShowCaseLangResource P2ContentD}" />
                                 <atom:CheckBox Grid.Row="1" Grid.Column="1"
-                                               Content="{gallery:CheckBoxShowCaseLangResource P2ContentD}" />
+                                               Content="{gallery:CheckBoxShowCaseLangResource P2ContentE}" />
                             </Grid>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>

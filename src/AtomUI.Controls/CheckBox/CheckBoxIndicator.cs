@@ -7,20 +7,13 @@ using Avalonia.Media;
 
 namespace AtomUI.Controls;
 
-internal enum CheckBoxIndicatorState
-{
-    Checked,
-    Indeterminate,
-    Unchecked,
-}
-
-internal class CheckBoxIndicator : TemplatedControl
+internal sealed class CheckBoxIndicator : TemplatedControl
 {
     #region 公共属性定义
 
-    public static readonly StyledProperty<CheckBoxIndicatorState> StateProperty =
-        AvaloniaProperty.Register<CheckBoxIndicator, CheckBoxIndicatorState>(nameof(State));
-    
+    public static readonly StyledProperty<bool?> IsCheckedProperty =
+        ToggleButton.IsCheckedProperty.AddOwner<CheckBoxIndicator>();
+
     public static readonly StyledProperty<IBrush?> CheckedMarkBrushProperty =
         AvaloniaProperty.Register<CheckBoxIndicator, IBrush?>(nameof(CheckedMarkBrush));
 
@@ -29,16 +22,16 @@ internal class CheckBoxIndicator : TemplatedControl
 
     public static readonly StyledProperty<double> TristateMarkSizeProperty =
         AvaloniaProperty.Register<CheckBoxIndicator, double>(nameof(TristateMarkSize));
-    
-    public static readonly StyledProperty<ITransform?> CheckedMarkRenderTransformProperty =
-        AvaloniaProperty.Register<CheckBoxIndicator, ITransform?>(nameof (CheckedMarkRenderTransform));
 
-    public CheckBoxIndicatorState State
+    public static readonly StyledProperty<ITransform?> CheckedMarkRenderTransformProperty =
+        AvaloniaProperty.Register<CheckBoxIndicator, ITransform?>(nameof(CheckedMarkRenderTransform));
+
+    public bool? IsChecked
     {
-        get => GetValue(StateProperty);
-        set => SetValue(StateProperty, value);
+        get => GetValue(IsCheckedProperty);
+        set => SetValue(IsCheckedProperty, value);
     }
-    
+
     public IBrush? CheckedMarkBrush
     {
         get => GetValue(CheckedMarkBrushProperty);
@@ -56,7 +49,7 @@ internal class CheckBoxIndicator : TemplatedControl
         get => GetValue(TristateMarkSizeProperty);
         set => SetValue(TristateMarkSizeProperty, value);
     }
-    
+
     public ITransform? CheckedMarkRenderTransform
     {
         get => GetValue(CheckedMarkRenderTransformProperty);
@@ -82,22 +75,12 @@ internal class CheckBoxIndicator : TemplatedControl
         set => SetValue(TristateMarkHeightProperty, value);
     }
 
-    /// <summary>
-    /// Motion switch of the click wave: the wave is played when <see cref="State" /> changes to checked only while
-    /// this is <see langword="true" />, <see cref="IsWaveSpiritEnabled" /> is <see langword="true" /> and the
-    /// indicator is enabled and loaded. The theme of the check box binds it to its own motion switch, and the theme
-    /// of the indicator passes it to the wave decorator of the template.
-    /// </summary>
     internal bool IsMotionEnabled
     {
         get => GetValue(IsMotionEnabledProperty);
         set => SetValue(IsMotionEnabledProperty, value);
     }
 
-    /// <summary>
-    /// Switch of the interaction feedback of the indicator; <see cref="IsMotionEnabled" /> states when it plays.
-    /// The theme of the check box binds it to its own <c>IsInteractionEffectEnabled</c>.
-    /// </summary>
     internal bool IsInteractionEffectEnabled
     {
         get => GetValue(IsInteractionEffectEnabledProperty);
@@ -109,33 +92,25 @@ internal class CheckBoxIndicator : TemplatedControl
     public static readonly IMultiValueConverter TristateMarkHeightConverter =
         new FuncMultiValueConverter<object?, object?>(values => values[0] is double height ? height : values[1]);
 
-    static CheckBoxIndicator()
+    public CheckBoxIndicator()
     {
-        AffectsRender<CheckBoxIndicator>(
-            StateProperty,
-            CheckedMarkBrushProperty,
-            TristateMarkBrushProperty);
-        AffectsArrange<CheckBoxIndicator>(TristateMarkSizeProperty);
+        UpdatePseudoClasses();
     }
-
-    private void UpdatePseudoClasses()
-    {
-        PseudoClasses.Set(StdPseudoClass.Checked, State == CheckBoxIndicatorState.Checked);
-        PseudoClasses.Set(StdPseudoClass.UnChecked, State == CheckBoxIndicatorState.Unchecked);
-        PseudoClasses.Set(StdPseudoClass.Indeterminate, State == CheckBoxIndicatorState.Indeterminate);
-    }
-
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == IsPointerOverProperty ||
-            change.Property == StateProperty ||
-            change.Property == IsEnabledProperty)
+        if (change.Property == IsCheckedProperty)
         {
             UpdatePseudoClasses();
         }
     }
 
-
+    private void UpdatePseudoClasses()
+    {
+        var value = IsChecked;
+        PseudoClasses.Set(StdPseudoClass.Checked, value == true);
+        PseudoClasses.Set(StdPseudoClass.UnChecked, value == false);
+        PseudoClasses.Set(StdPseudoClass.Indeterminate, value is null);
+    }
 }

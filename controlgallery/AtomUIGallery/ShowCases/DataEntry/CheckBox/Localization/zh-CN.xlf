@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.CheckBoxShowCaseLangResourceKind">
     <unit id="BasicDescription">
       <segment>
-        <source>The simplest use.</source>
-        <target state="translated">最简单的用法。</target>
+        <source>Select or clear a single option.</source>
+        <target state="translated">勾选或取消勾选一个选项。</target>
       </segment>
     </unit>
     <unit id="BasicTitle">
@@ -15,8 +15,8 @@
     </unit>
     <unit id="CheckAllDescription">
       <segment>
-        <source>The indeterminate property can help you to achieve a 'check all' effect.</source>
-        <target state="translated">indeterminate 属性可以帮助实现全选效果。</target>
+        <source>Check all shows an indeterminate state when only some items are selected.</source>
+        <target state="translated">只选中部分选项时，全选框显示半选状态。</target>
       </segment>
     </unit>
     <unit id="CheckAllTitle">
@@ -27,8 +27,8 @@
     </unit>
     <unit id="CheckboxGroupDescription">
       <segment>
-        <source>Generate a group of checkboxes from an array.</source>
-        <target state="translated">通过数组生成一组复选框。</target>
+        <source>Declare checkboxes directly or supply a list of options.</source>
+        <target state="translated">直接声明复选框，或通过数据源生成一组选项。</target>
       </segment>
     </unit>
     <unit id="CheckboxGroupTitle">
@@ -39,8 +39,8 @@
     </unit>
     <unit id="CheckedItemsBindingDescription">
       <segment>
-        <source>CheckedItems uses TwoWay binding by default and stays in sync when the bound collection changes.</source>
-        <target state="translated">CheckedItems 默认使用 TwoWay 绑定，并会在绑定集合变更时保持控件状态同步。</target>
+        <source>CheckedItems binds both ways by default. Change the selection here or update the collection with the buttons.</source>
+        <target state="translated">CheckedItems 默认双向绑定。勾选选项或点击按钮修改集合，观察两者同步更新。</target>
       </segment>
     </unit>
     <unit id="CheckedItemsBindingTitle">
@@ -63,8 +63,8 @@
     </unit>
     <unit id="ControlledCheckboxDescription">
       <segment>
-        <source>Communicated with other components.</source>
-        <target state="translated">与其他组件联动。</target>
+        <source>Use the buttons to change the checked and enabled states.</source>
+        <target state="translated">用按钮切换复选框的选中和启用状态。</target>
       </segment>
     </unit>
     <unit id="ControlledCheckboxTitle">
@@ -75,8 +75,8 @@
     </unit>
     <unit id="DisabledDescription">
       <segment>
-        <source>Disabled checkbox.</source>
-        <target state="translated">禁用状态的复选框。</target>
+        <source>Disabled checkboxes display their current state and ignore user input.</source>
+        <target state="translated">禁用时仍显示当前状态，用户无法更改选择。</target>
       </segment>
     </unit>
     <unit id="DisabledTitle">
@@ -149,6 +149,12 @@
       <segment>
         <source>D</source>
         <target state="translated">D</target>
+      </segment>
+    </unit>
+    <unit id="P2ContentE">
+      <segment>
+        <source>E</source>
+        <target state="translated">E</target>
       </segment>
     </unit>
     <unit id="P2ContentDisable">
@@ -225,14 +231,14 @@
     </unit>
     <unit id="PageDescription">
       <segment>
-        <source>CheckBox supports checked, unchecked, indeterminate, disabled, controlled, grouped, and check-all states for forms and option lists.</source>
-        <target state="translated">CheckBox 支持选中、未选中、半选、禁用、受控、分组和全选状态，适用于表单和选项列表。</target>
+        <source>Use CheckBox in a form or combine options in a CheckBoxGroup. An indeterminate state can represent a partial selection.</source>
+        <target state="translated">在表单中使用 CheckBox，或用 CheckBoxGroup 组织多个选项。半选状态可以表示仅选中部分项目。</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
-        <source>Collect binary or multiple choices from users.</source>
-        <target state="translated">从用户处收集二元或多选选择。</target>
+        <source>Turn a single option on or off, or select multiple items.</source>
+        <target state="translated">切换单个选项，或从一组项目中选择多项。</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">
@@ -243,14 +249,14 @@
     </unit>
     <unit id="SemanticIconDescription">
       <segment>
-        <source>Checkbox icon element with size, direction, background, border, border-radius, transitions, and checked state checkmark styles</source>
-        <target state="translated">复选框图标元素，包含尺寸、方向、背景色、边框、圆角、过渡动画，以及选中状态的勾选标记样式</target>
+        <source>The indicator shows the current state. Adjust its size, fill, border and corner radius.</source>
+        <target state="translated">指示框显示当前状态，可设置尺寸、背景、边框和圆角。</target>
       </segment>
     </unit>
     <unit id="SemanticLabelDescription">
       <segment>
-        <source>Label text element with padding and spacing styles relative to the checkbox</source>
-        <target state="translated">标签文本元素，包含文本的内边距和与复选框的间距样式</target>
+        <source>The label presents the content next to the indicator. Adjust its text style and spacing.</source>
+        <target state="translated">标签显示指示框旁的内容，可调整文字样式和间距。</target>
       </segment>
     </unit>
     <unit id="SemanticPartConditionalTitle">
@@ -267,8 +273,8 @@
     </unit>
     <unit id="SemanticPartStyleDescription">
       <segment>
-        <source>Use owner-scoped selectors and CheckBox property selectors to customize the published Semantic Parts.</source>
-        <target state="translated">使用 owner 作用域选择器和 CheckBox 属性选择器定制已发布的 Semantic Part。</target>
+        <source>Use CheckBoxIconStyle and CheckBoxLabelStyle for fixed styles or styles that follow the checked state.</source>
+        <target state="translated">使用 CheckBoxIconStyle 和 CheckBoxLabelStyle 定义固定样式，或让样式随选中状态变化。</target>
       </segment>
     </unit>
     <unit id="SemanticPartStyleTitle">
@@ -279,14 +285,14 @@
     </unit>
     <unit id="SemanticRootDescription">
       <segment>
-        <source>Root element with inline-flex layout, baseline alignment, cursor style, reset styles and other basic checkbox container styles</source>
-        <target state="translated">根元素，包含行内 flex 布局、基线对齐、光标样式、重置样式等复选框容器的基础样式</target>
+        <source>The checkbox controls the background, padding, border and cursor.</source>
+        <target state="translated">复选框自身控制背景、内边距、边框和光标。</target>
       </segment>
     </unit>
     <unit id="UseWithGridDescription">
       <segment>
-        <source>We can use Checkbox and Grid in Checkbox.Group, to implement complex layout.</source>
-        <target state="translated">可以在 Checkbox.Group 中结合 Checkbox 和 Grid 实现复杂布局。</target>
+        <source>Arrange the options in rows and columns with Grid.</source>
+        <target state="translated">用 Grid 将选项排成多行多列。</target>
       </segment>
     </unit>
     <unit id="UseWithGridTitle">

@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.CheckBoxShowCaseLangResourceKind">
     <unit id="BasicDescription">
       <segment>
-        <source>The simplest use.</source>
-        <target state="translated">O simplest usar.</target>
+        <source>Select or clear a single option.</source>
+        <target state="translated">Marque ou desmarque uma opção.</target>
       </segment>
     </unit>
     <unit id="BasicTitle">
@@ -15,38 +15,38 @@
     </unit>
     <unit id="CheckAllDescription">
       <segment>
-        <source>The indeterminate property can help you to achieve a 'check all' effect.</source>
-        <target state="translated">O indeterminate propriedade pode help você para achieve a 'check all' effect.</target>
+        <source>Check all shows an indeterminate state when only some items are selected.</source>
+        <target state="translated">Quando só algumas opções estão marcadas, a caixa Selecionar tudo mostra o estado indeterminado.</target>
       </segment>
     </unit>
     <unit id="CheckAllTitle">
       <segment>
         <source>Check all</source>
-        <target state="translated">Check all</target>
+        <target state="translated">Selecionar tudo</target>
       </segment>
     </unit>
     <unit id="CheckboxGroupDescription">
       <segment>
-        <source>Generate a group of checkboxes from an array.</source>
-        <target state="translated">Generate a grupo de checkboxes de an array.</target>
+        <source>Declare checkboxes directly or supply a list of options.</source>
+        <target state="translated">Declare as caixas de seleção ou forneça uma lista de opções.</target>
       </segment>
     </unit>
     <unit id="CheckboxGroupTitle">
       <segment>
         <source>Checkbox Group</source>
-        <target state="translated">Checkbox Grupo</target>
+        <target state="translated">Grupo de opções</target>
       </segment>
     </unit>
     <unit id="CheckedItemsBindingDescription">
       <segment>
-        <source>CheckedItems uses TwoWay binding by default and stays in sync when the bound collection changes.</source>
-        <target state="translated">CheckedItems usa TwoWay vinculação por padrão e stays em sync quando o bound collection changes.</target>
+        <source>CheckedItems binds both ways by default. Change the selection here or update the collection with the buttons.</source>
+        <target state="translated">CheckedItems usa vinculação bidirecional por padrão. Marque as opções ou use os botões para atualizar a coleção.</target>
       </segment>
     </unit>
     <unit id="CheckedItemsBindingTitle">
       <segment>
         <source>CheckedItems binding</source>
-        <target state="translated">CheckedItems vinculação</target>
+        <target state="translated">Vinculação de CheckedItems</target>
       </segment>
     </unit>
     <unit id="ComponentCategory">
@@ -63,20 +63,20 @@
     </unit>
     <unit id="ControlledCheckboxDescription">
       <segment>
-        <source>Communicated with other components.</source>
-        <target state="translated">Communicated com outro components.</target>
+        <source>Use the buttons to change the checked and enabled states.</source>
+        <target state="translated">Use os botões para marcar, desmarcar, ativar ou desativar a caixa.</target>
       </segment>
     </unit>
     <unit id="ControlledCheckboxTitle">
       <segment>
         <source>Controlled Checkbox</source>
-        <target state="translated">Controlled Checkbox</target>
+        <target state="translated">Controle por botões</target>
       </segment>
     </unit>
     <unit id="DisabledDescription">
       <segment>
-        <source>Disabled checkbox.</source>
-        <target state="translated">Desativado checkbox.</target>
+        <source>Disabled checkboxes display their current state and ignore user input.</source>
+        <target state="translated">As caixas desativadas mostram o estado atual e ignoram a interação.</target>
       </segment>
     </unit>
     <unit id="DisabledTitle">
@@ -94,13 +94,13 @@
     <unit id="P2ContentAddPear">
       <segment>
         <source>Add pear</source>
-        <target state="translated">Adicionar pear</target>
+        <target state="translated">Adicionar pera</target>
       </segment>
     </unit>
     <unit id="P2ContentApple">
       <segment>
         <source>Apple</source>
-        <target state="translated">Apple</target>
+        <target state="translated">Maçã</target>
       </segment>
     </unit>
     <unit id="P2ContentB">
@@ -118,25 +118,25 @@
     <unit id="P2ContentCheck">
       <segment>
         <source>Check</source>
-        <target state="translated">Check</target>
+        <target state="translated">Marcar</target>
       </segment>
     </unit>
     <unit id="P2ContentCheckAll">
       <segment>
         <source>Check all</source>
-        <target state="translated">Check all</target>
+        <target state="translated">Selecionar tudo</target>
       </segment>
     </unit>
     <unit id="P2ContentCheckbox">
       <segment>
         <source>Checkbox</source>
-        <target state="translated">Checkbox</target>
+        <target state="translated">Caixa de seleção</target>
       </segment>
     </unit>
     <unit id="P2ContentChecked">
       <segment>
         <source>Checked</source>
-        <target state="translated">Checked</target>
+        <target state="translated">Marcada</target>
       </segment>
     </unit>
     <unit id="P2ContentClear">
@@ -151,6 +151,12 @@
         <target state="translated">D</target>
       </segment>
     </unit>
+    <unit id="P2ContentE">
+      <segment>
+        <source>E</source>
+        <target state="translated">E</target>
+      </segment>
+    </unit>
     <unit id="P2ContentDisable">
       <segment>
         <source>Disable</source>
@@ -160,7 +166,7 @@
     <unit id="P2ContentDisabled">
       <segment>
         <source>Disabled</source>
-        <target state="translated">Desativado</target>
+        <target state="translated">Desativada</target>
       </segment>
     </unit>
     <unit id="P2ContentEnable">
@@ -172,43 +178,43 @@
     <unit id="P2ContentEnabled">
       <segment>
         <source>Enabled</source>
-        <target state="translated">Ativado</target>
+        <target state="translated">Ativada</target>
       </segment>
     </unit>
     <unit id="P2ContentIndeterminate">
       <segment>
         <source>Indeterminate</source>
-        <target state="translated">Indeterminate</target>
+        <target state="translated">Indeterminada</target>
       </segment>
     </unit>
     <unit id="P2ContentNone">
       <segment>
         <source>None</source>
-        <target state="translated">None</target>
+        <target state="translated">Nenhuma</target>
       </segment>
     </unit>
     <unit id="P2ContentOrange">
       <segment>
         <source>Orange</source>
-        <target state="translated">Orange</target>
+        <target state="translated">Laranja</target>
       </segment>
     </unit>
     <unit id="P2ContentPear">
       <segment>
         <source>Pear</source>
-        <target state="translated">Pear</target>
+        <target state="translated">Pera</target>
       </segment>
     </unit>
     <unit id="P2ContentUncheck">
       <segment>
         <source>UnCheck</source>
-        <target state="translated">UnCheck</target>
+        <target state="translated">Desmarcar</target>
       </segment>
     </unit>
     <unit id="P2ContentUnchecked">
       <segment>
         <source>UnChecked</source>
-        <target state="translated">UnChecked</target>
+        <target state="translated">Desmarcada</target>
       </segment>
     </unit>
     <unit id="P2ControlledStatusFormat">
@@ -225,14 +231,14 @@
     </unit>
     <unit id="PageDescription">
       <segment>
-        <source>CheckBox supports checked, unchecked, indeterminate, disabled, controlled, grouped, and check-all states for forms and option lists.</source>
-        <target state="translated">CheckBox oferece suporte checked, unchecked, indeterminate, desativado, controlled, grouped, e check-all states para formulários e opção listas.</target>
+        <source>Use CheckBox in a form or combine options in a CheckBoxGroup. An indeterminate state can represent a partial selection.</source>
+        <target state="translated">Use CheckBox em formulários ou agrupe opções com CheckBoxGroup. O estado indeterminado indica uma seleção parcial.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
-        <source>Collect binary or multiple choices from users.</source>
-        <target state="translated">Collect binary ou múltiplos choices de usuários.</target>
+        <source>Turn a single option on or off, or select multiple items.</source>
+        <target state="translated">Marque uma opção ou selecione vários itens.</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">
@@ -243,14 +249,14 @@
     </unit>
     <unit id="SemanticIconDescription">
       <segment>
-        <source>Checkbox icon element with size, direction, background, border, border-radius, transitions, and checked state checkmark styles</source>
-        <target state="translated">Checkbox ícone element com size, direction, background, border, border-radius, transitions, e checked state checkmark styles</target>
+        <source>The indicator shows the current state. Adjust its size, fill, border and corner radius.</source>
+        <target state="translated">O indicador mostra o estado atual. Ajuste o tamanho, o fundo, a borda e o raio dos cantos.</target>
       </segment>
     </unit>
     <unit id="SemanticLabelDescription">
       <segment>
-        <source>Label text element with padding and spacing styles relative to the checkbox</source>
-        <target state="translated">Label texto element com padding e spacing styles relative para o checkbox</target>
+        <source>The label presents the content next to the indicator. Adjust its text style and spacing.</source>
+        <target state="translated">O rótulo exibe o conteúdo ao lado do indicador. Ajuste o estilo do texto e o espaçamento.</target>
       </segment>
     </unit>
     <unit id="SemanticPartConditionalTitle">
@@ -267,32 +273,32 @@
     </unit>
     <unit id="SemanticPartStyleDescription">
       <segment>
-        <source>Use owner-scoped selectors and CheckBox property selectors to customize the published Semantic Parts.</source>
-        <target state="translated">Use owner-scoped selectors e CheckBox property selectors para customize o published Semantic Parts.</target>
+        <source>Use CheckBoxIconStyle and CheckBoxLabelStyle for fixed styles or styles that follow the checked state.</source>
+        <target state="translated">Use CheckBoxIconStyle e CheckBoxLabelStyle para definir estilos fixos ou que acompanham o estado da seleção.</target>
       </segment>
     </unit>
     <unit id="SemanticPartStyleTitle">
       <segment>
         <source>Custom Semantic Part styling</source>
-        <target state="translated">Estilo personalizado de Semantic Part</target>
+        <target state="translated">Estilos das partes semânticas</target>
       </segment>
     </unit>
     <unit id="SemanticRootDescription">
       <segment>
-        <source>Root element with inline-flex layout, baseline alignment, cursor style, reset styles and other basic checkbox container styles</source>
-        <target state="translated">Root element com inline-flex layout, baseline alignment, cursor style, reset styles e outro basic checkbox container styles</target>
+        <source>The checkbox controls the background, padding, border and cursor.</source>
+        <target state="translated">A caixa de seleção define o fundo, o espaçamento interno, a borda e o cursor.</target>
       </segment>
     </unit>
     <unit id="UseWithGridDescription">
       <segment>
-        <source>We can use Checkbox and Grid in Checkbox.Group, to implement complex layout.</source>
-        <target state="translated">We can use Checkbox and Grid in Checkbox.Group, to implement complex layout.</target>
+        <source>Arrange the options in rows and columns with Grid.</source>
+        <target state="translated">Use Grid para distribuir as opções em linhas e colunas.</target>
       </segment>
     </unit>
     <unit id="UseWithGridTitle">
       <segment>
         <source>Use with Grid</source>
-        <target state="translated">Usar com Grid</target>
+        <target state="translated">Layout com Grid</target>
       </segment>
     </unit>
   </file>

@@ -2,8 +2,8 @@ namespace AtomUI.Controls;
 
 /// <summary>
 /// Implemented by items whose check box in a check box group takes its label, its enabled state and its initial
-/// checked state from the item. The values are read when the check box is prepared; changes made to the item
-/// afterwards are not picked up until the check box is prepared again.
+/// checked state from the item. The group reads the initial selection as items arrive. Content and availability
+/// are read when the container is prepared. Use a bound item template for live label changes.
 /// </summary>
 public interface ICheckBoxOption
 {
@@ -16,8 +16,7 @@ public interface ICheckBoxOption
     /// </summary>
     object? Content { get; }
     /// <summary>
-    /// The initial checked state of the item. It is used only while the group has no <c>CheckedItems</c> value; once
-    /// <c>CheckedItems</c> is set, the checked state of the item comes from that list.
+    /// Supplies the initial selection until the group receives an explicit selection or a user toggle.
     /// </summary>
     bool IsChecked { get; }
 }

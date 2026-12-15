@@ -1,14 +1,22 @@
 ﻿using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
-using AtomUI.Controls;
 using Avalonia;
 
 namespace AtomUIGallery.ShowCases.CheckBox;
 
+/// <summary>
+/// Displays the CheckBox examples and refreshes their labels while the page is active.
+/// </summary>
 public partial class CheckBoxShowCase : GalleryReactiveUserControl<CheckBoxViewModel>
 {
+    /// <summary>
+    /// Identifier of the language catalog used by the page.
+    /// </summary>
     public const string LanguageId = nameof(CheckBoxShowCase);
 
+    /// <summary>
+    /// Creates the page and registers the activation scope for its language subscription.
+    /// </summary>
     public CheckBoxShowCase()
     {
         InitializeComponent();
@@ -17,17 +25,17 @@ public partial class CheckBoxShowCase : GalleryReactiveUserControl<CheckBoxViewM
         {
             if (DataContext is CheckBoxViewModel viewModel)
             {
-                RefreshLocalizedContent(viewModel);
-                
+                viewModel.RefreshLocalizedTexts();
+
                 var languageManager = GalleryLocalization.GetLanguageManager();
                 if (languageManager != null)
                 {
-                    EventHandler<LanguageChangedEventArgs> handler = (_, _) => RefreshLocalizedContent(viewModel);
+                    EventHandler<LanguageChangedEventArgs> handler = (_, _) => viewModel.RefreshLocalizedTexts();
                     languageManager.LanguageChanged += handler;
                     Disposable.Create(() => languageManager.LanguageChanged -= handler)
                         .DisposeWith(disposables);
                 }
-                
+
                 Disposable.Create(() =>
                 {
                     viewModel.CheckBoxOptions       = null;
@@ -37,52 +45,6 @@ public partial class CheckBoxShowCase : GalleryReactiveUserControl<CheckBoxViewM
                 }).DisposeWith(disposables);
             }
         });
-    }
-
-    private void RefreshLocalizedContent(CheckBoxViewModel viewModel)
-    {
-        viewModel.RefreshLocalizedTexts();
-        ConfigureCheckBoxOptions(viewModel);
-    }
-    
-    private void ConfigureCheckBoxOptions(CheckBoxViewModel viewModel)
-    {
-        var apple = new CheckBoxOption()
-        {
-            Content = CheckBoxShowCaseLanguage.Get(CheckBoxShowCaseLangResourceKind.P2ContentApple, "Apple")
-        };
-        var pear = new CheckBoxOption()
-        {
-            Content = CheckBoxShowCaseLanguage.Get(CheckBoxShowCaseLangResourceKind.P2ContentPear, "Pear")
-        };
-        viewModel.CheckBoxOptions = new List<CheckBoxOption>
-        {
-            apple,
-            pear,
-            new ()
-            {
-                Content   = CheckBoxShowCaseLanguage.Get(CheckBoxShowCaseLangResourceKind.P2ContentOrange, "Orange"),
-                IsEnabled = false
-            },
-        };
-        viewModel.DefaultCheckBoxOptions = new List<CheckBoxOption>
-        {
-            pear,
-        };
-
-        var twoWayApple = new CheckBoxOption()
-        {
-            Content = CheckBoxShowCaseLanguage.Get(CheckBoxShowCaseLangResourceKind.P2ContentApple, "Apple")
-        };
-        var twoWayPear = new CheckBoxOption()
-        {
-            Content = CheckBoxShowCaseLanguage.Get(CheckBoxShowCaseLangResourceKind.P2ContentPear, "Pear")
-        };
-        var twoWayOrange = new CheckBoxOption()
-        {
-            Content = CheckBoxShowCaseLanguage.Get(CheckBoxShowCaseLangResourceKind.P2ContentOrange, "Orange")
-        };
-        viewModel.ConfigureTwoWayCheckBoxOptions(twoWayApple, twoWayPear, twoWayOrange);
     }
 }
 

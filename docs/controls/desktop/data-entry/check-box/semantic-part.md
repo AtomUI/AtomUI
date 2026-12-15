@@ -6,13 +6,7 @@
 
 ## 1. Semantic Parts
 
-CheckBox 主控件公开 `root`、`icon` 与 `label` 三个职责区域，与上游稳定 Semantic DOM
-（`root` / `icon` / `label`，均 since 6.2.0）对齐。`icon` 对应复选框指示框区域，由模板中的 `CheckBoxIndicator`
-节点承载；`label` 对应文本区域，由模板中的 `ContentPresenter` 节点承载。
-
-`CheckBoxGroup`、`CheckBoxItemsControl` 与 `CheckBoxIndicator` 均不持有独立 Semantic descriptor：上游 Checkbox.Group
-不提供 `classNames` / `styles` / Semantic API（只有单个 Checkbox 提供），且 `CheckBoxItemsControl` 与
-`CheckBoxIndicator` 是 internal 类型。因此本控件的 Semantic Part 只由 `CheckBox` owner 公开。
+每个 `CheckBox` 提供根、指示框和标签三个区域。组只负责布局和选择。要定制组内选项，可将专用样式限定到组内的 `CheckBox`。
 
 | Part | Selector | ContractType | Cardinality | Customization | CrossVisualRoot | RuntimeCreated |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -20,7 +14,7 @@ CheckBox 主控件公开 `root`、`icon` 与 `label` 三个职责区域，与上
 | `icon` | `.semantic-icon` | `TemplatedControl` | `Single` | `Selector` | `false` | `false` |
 | `label` | `.semantic-label` | `ContentPresenter` | `Single` | `Selector` | `false` | `false` |
 
-`root` 是控件自身，承载 `IsChecked`、`IsThreeState`、`Content`、`IsEnabled`、动效与水波开关等 public API、主题入口和
+`root` 是控件自身，承载 `IsChecked`、`IsThreeState`、`Content`、`IsEnabled`、动效与交互反馈开关等 public API、主题入口和
 状态归一，不声明 `.semantic-root` marker。`icon` 是模板中的复选框指示框节点 `Indicator`，对应上游 `icon` 语义；其
 `ContractType` 为 `TemplatedControl` 而非 `CheckBoxIndicator`，因为 `CheckBoxIndicator` 是 internal 类型，不能作为
 公共 Setter 依赖的最低类型，而 `TemplatedControl` 完整覆盖上游 icon 语义所需的 `Background`、`BorderBrush`、
@@ -51,7 +45,7 @@ root 不表示模板中的 `Border#Frame`、布局容器或指示框；这些节
 ### 2.2 icon
 
 `icon` 表示复选框指示框区域，每个内置 CheckBox 模板恰好一个，cardinality 为 `Single`。checked、unchecked 与
-indeterminate 三态是同一指示框节点通过内部 `State` 枚举与 `:checked` / `:unchecked` / `:indeterminate` 伪类切换
+indeterminate 三态是同一指示框节点通过可空 `IsChecked` 属性与 `:checked` / `:unchecked` / `:indeterminate` 伪类切换
 实现，不是三个替代实现节点，因此不因勾选状态增删 marker。
 
 它负责：
@@ -67,7 +61,7 @@ indeterminate 三态是同一指示框节点通过内部 `State` 枚举与 `:che
 主题状态分支，而不是把 internal 属性当作 Semantic Setter 目标。
 
 icon 不公开 `CheckBoxIndicator` 具体控件类型、其 internal 模板节点（`CheckedMark` / `TristateMark`）、内部 `Name`、
-状态转换器或勾选动画 phase。
+勾选动画的中间状态。
 
 ### 2.3 label
 
@@ -126,19 +120,16 @@ label 不公开内容模板生成的用户子树、文本内部 presenter 或内
 
 | 状态 | root | icon | label | 说明 |
 | --- | --- | --- | --- | --- |
-| unchecked | 1 | 1 | 1 | 指示框 `State=Unchecked`，三态共用同一 marker。 |
-| checked | 1 | 1 | 1 | 指示框 `State=Checked`，勾选标记可见，marker 数量不变。 |
-| indeterminate | 1 | 1 | 1 | 指示框 `State=Indeterminate`，中间态标记可见，marker 数量不变。 |
+| unchecked | 1 | 1 | 1 | 指示框 `IsChecked=false`，三态共用同一 marker。 |
+| checked | 1 | 1 | 1 | 指示框 `IsChecked=true`，勾选标记可见，marker 数量不变。 |
+| indeterminate | 1 | 1 | 1 | 指示框 `IsChecked=null`，中间态标记可见，marker 数量不变。 |
 | `Content` 为 `null` | 1 | 1 | 1 | label 节点隐藏但仍存在，Part 身份不变。 |
 | disabled | 1 | 1 | 1 | 状态只改变有效视觉属性，不增删 marker。 |
 | hover / pointerover | 1 | 1 | 1 | 状态只改变边框/背景有效值，不增删 marker。 |
 
 ## 5. 尺寸基线
 
-CheckBox 没有 `SizeType` 或 `ICustomizableSizeTypeAware` 尺寸档位。指示框采用固定交互尺寸：`CheckBoxToken`
-的 `CheckIndicatorSize` 派生自 SharedToken `ControlInteractiveSize`，勾选标记 `CheckedMarkSize` 派生为
-`CheckIndicatorSize * 0.6`，中间态标记 `IndicatorTristateMarkSize` 派生自 `FontSizeLG / 2`。因此 CheckBox 的尺寸
-基线只有一档，不存在多档尺寸组合矩阵。
+CheckBox 的尺寸由设计语言和密度决定，具体规则见 [Token 设计](token.md)。
 
 `icon` 的 `Width` / `Height` 默认由主题 setter 设为 `CheckIndicatorSize`；Semantic Style 覆盖这两者会改变指示框的
 自然测量并偏离默认交互尺寸基线，因此不应把固定像素宽高当作无约束布局 Setter。需要调整指示框尺寸时，应评估
@@ -149,9 +140,9 @@ label 对齐、行高和表单行高是否仍保持一致，而不是只覆盖 `
 以下区域明确不属于 CheckBox Semantic Part：
 
 - 指示框内部的勾选标记、中间态标记、勾选动画变换和水波 actor。
-- `CheckBoxGroup` 的集合布局、`CheckBoxItemsControl` 的 items presenter 与容器项。
+- `CheckBoxGroup` 的布局面板与项目呈现器。
 - 用户 `ContentTemplate` 创建的子树。
-- `PART_*` 名称、internal 类型、状态转换器和 motion phase。
+- `PART_*` 名称、内部类型和动画阶段。
 
 Semantic Style 服从 Avalonia 原生属性优先级。Part Setter 命中只证明目标属性已生效；如果最终布局仍被 owner 或中间
 节点的 Height、Min/Max、Padding、Margin、裁剪限制，应按跨节点布局约束排查，不能把它解释为 Semantic Style 优先级

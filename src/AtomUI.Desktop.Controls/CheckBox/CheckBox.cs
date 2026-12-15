@@ -3,12 +3,8 @@ using AtomUI.Controls.Commons;
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// Desktop check box. It adds nothing to <see cref="AbstractCheckBox" /> and is the type that the desktop theme
-/// and the semantic parts target.
+/// A desktop check box with optional content, an indeterminate state and themed interaction feedback.
 /// </summary>
 public partial class CheckBox : AbstractCheckBox
 {
-    public CheckBox()
-    {
-    }
 }

@@ -365,6 +365,13 @@
                 <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
                 <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
             </atom:ComboBox>
+
+            <atom:ComboBox StyleVariant="Underlined" PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300">
+                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+            </atom:ComboBox>
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -583,6 +590,9 @@
                         <Setter Property="BorderBrush" Value="{atom:SharedTokenResource ColorInfoBorderHover}" />
                         <Setter Property="BorderThickness" Value="1" />
                     </atom:ComboBoxPopupRootStyle>
+                    <atom:ComboBoxPopupListItemStyle x:SetterTargetType="atom:ComboBoxItem">
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                    </atom:ComboBoxPopupListItemStyle>
                 </Style>
             </StackPanel.Styles>
             <atom:ComboBox Classes="semantic-styles-demo"

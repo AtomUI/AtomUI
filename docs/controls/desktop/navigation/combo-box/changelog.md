@@ -2,6 +2,13 @@
 
 本文档记录 ComboBox 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-15
+
+- `popup.listItem` 通过组合框的直接逻辑子级命中，使用 `ComboBoxPopupListItemStyle` 的代码无需调整。手写选择器改用 `atom|ComboBox > .semantic-popup-list-item`。
+- 表单值变化通知改为跟随实际选中项。依赖展示项变化的调用方应直接监听 `SelectionBoxItem`。表单赋值和重置保留绑定。
+- 过滤与候选导航共享匹配结果。选项过滤保留可见性绑定，显式尺寸、字号和下拉高度优先于主题默认值。
+- 拆分候选和过滤实现，移除对 Avalonia 弹层、编辑框私有字段的访问。模板负责钉住状态、行样式和占位文字，Gallery 补充 Underlined 示例。
+
 ## 2026-12-14
 
 - ComboBox 的下拉弹层开关统一采用 `Is` 前缀。`ShouldUseOverlayPopup` → `IsOverlayPopupEnabled`。

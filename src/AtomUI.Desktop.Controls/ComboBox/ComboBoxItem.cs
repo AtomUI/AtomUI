@@ -1,8 +1,10 @@
+using System.Reactive.Disposables;
 using Avalonia.Controls.Primitives;
 using AtomUI.Animations;
 using AtomUI.Controls;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
@@ -20,21 +22,12 @@ public class ComboBoxItem : AvaloniaComboBoxItem, ITransitionInitializationOwner
 {
     #region 内部属性定义
 
-    internal static readonly StyledProperty<CustomizableSizeType> SizeTypeProperty =
-        CustomizableSizeTypeControlProperty.SizeTypeProperty.AddOwner<ComboBoxItem>();
-    
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<ComboBoxItem>();
 
     internal static readonly StyledProperty<bool> IsCandidateSelectedProperty =
         AvaloniaProperty.Register<ComboBoxItem, bool>(nameof(IsCandidateSelected));
 
-    internal CustomizableSizeType SizeType
-    {
-        get => GetValue(SizeTypeProperty);
-        set => SetValue(SizeTypeProperty, value);
-    }
-    
     internal bool IsMotionEnabled
     {
         get => GetValue(IsMotionEnabledProperty);
@@ -49,6 +42,50 @@ public class ComboBoxItem : AvaloniaComboBoxItem, ITransitionInitializationOwner
 
     #endregion
 
+    #region 内部协作 API
+
+    internal void PrepareForOwner(ComboBox owner, object? item)
+    {
+        // Supplied items receive their theme even while the popup is closed. Ancestor bindings in the
+        // theme would subscribe every unprepared row. Only prepared containers follow the live owner.
+        _ownerBindings?.Dispose();
+        _ownerBindings = new CompositeDisposable(4)
+        {
+            Bind(HeightProperty, owner.GetObservable(ComboBox.ItemHeightProperty), BindingPriority.Style),
+            Bind(FontSizeProperty, owner.GetObservable(ComboBox.OptionFontSizeProperty), BindingPriority.Style),
+            Bind(IsMotionEnabledProperty, owner.GetObservable(ComboBox.IsMotionEnabledProperty), BindingPriority.Style)
+        };
+
+        // ItemsControl already supplies the effective template for generated containers.
+        if (ReferenceEquals(this, item))
+        {
+            _ownerBindings.Add(Bind(ContentTemplateProperty, owner.GetObservable(ComboBox.ItemTemplateProperty), BindingPriority.Style));
+        }
+    }
+
+    internal void SetFilterMatch(bool matched)
+    {
+        var hidden = !matched;
+        if (_isHiddenByFilter != hidden)
+        {
+            _isHiddenByFilter = hidden;
+            CoerceValue(IsVisibleProperty);
+        }
+    }
+
+    internal void ResetRowState()
+    {
+        _ownerBindings?.Dispose();
+        _ownerBindings = null;
+        SetFilterMatch(true);
+        SetCurrentValue(IsCandidateSelectedProperty, false);
+        _pointerDownPoint = s_invalidPoint;
+    }
+
+    #endregion
+
+    private CompositeDisposable? _ownerBindings;
+    private bool _isHiddenByFilter;
     private static readonly Point s_invalidPoint = new Point(double.NaN, double.NaN);
     private Point _pointerDownPoint = s_invalidPoint;
 
@@ -58,11 +95,25 @@ public class ComboBoxItem : AvaloniaComboBoxItem, ITransitionInitializationOwner
     {
         // Popup candidate list: keyboard focus stays in the host ComboBox, which owns open-dropdown navigation.
         FocusableProperty.OverrideDefaultValue<ComboBoxItem>(false);
+        // Filtering constrains the current visibility without replacing an application binding or style.
+        IsVisibleProperty.OverrideMetadata<ComboBoxItem>(new StyledPropertyMetadata<bool>(
+            coerce: static (item, visible) => visible && !((ComboBoxItem)item)._isHiddenByFilter));
     }
 
     public ComboBoxItem()
     {
         _transitionInitialization = new TransitionInitializationSession(this);
+    }
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ParentProperty && change.OldValue is ComboBox)
+        {
+            // Supplied items can leave the list without a generated-container clear callback.
+            ResetRowState();
+        }
     }
 
     /// <summary>

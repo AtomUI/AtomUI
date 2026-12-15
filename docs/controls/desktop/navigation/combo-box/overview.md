@@ -2,7 +2,7 @@
 
 本文档定义 `ComboBox` 桌面版的最新设计定位、公共契约、状态模型、视觉主题关系和兼容边界。输入表面共享状态见 [输入控件共享架构设计](../../data-entry/input-control-architecture-design.md)。通用控件研发约束见 [控件研发标准](../../../../engineering/development/control-development-guidelines.md)，候选列表统一交互见 [候选列表统一交互设计](../../data-entry/select/candidate-interaction-design.md)，内部实现原理见 [ComboBox 桌面版实现原理](implementation.md)，ComboBox Token 的专项设计见 [ComboBox Token 设计](token.md)，设计和契约变化记录见 [ComboBox Changelog](changelog.md)。
 
-该控件的 Popup 钉住打开属于共享弹层契约，详见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。本控件的语义 owner 为 `ComboBox`，其 `IsPopupPinnedOpen` 为 public（与 `Select` / `AutoComplete` / `Mentions` 等同族控件一致），设置为 true 时在弹层打开前抑制 light-dismiss 并保持 open state（relay 到 template Popup），设置为 false 时只解除关闭拦截。控件卸载、锚点失效、TopLevel 改变和模板重建仍按共享生命周期规则清理。
+该控件的 Popup 钉住打开属于共享弹层契约，详见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。本控件的语义 owner 为 `ComboBox`，其 `IsPopupPinnedOpen` 为 public（与 `Select` / `AutoComplete` / `Mentions` 等同族控件一致），设置为 true 时在弹层打开前抑制 light-dismiss 并保持 open state（由模板把钉住状态传给 Popup），设置为 false 时只解除关闭拦截。控件卸载、锚点失效、TopLevel 改变和模板重建仍按共享生命周期规则清理。
 
 ComboBox 公开 13 个 Semantic Part：隐式 `root` 加 12 个非 root 部件（`clear`、`prefix`、`frame`、`content`、`placeholder`、`input`、`suffix`、`indicator`、`popup.root`、`popup.list`、`popup.listItem`、`popup.empty`）。区域分组参考 Ant Design Select 已公开的 Semantic DOM 词汇，只发布 ComboBox 自身确实拥有的区域；完整 Part 表、Selector 用法与定制边界见 [ComboBox Semantic Part 契约](semantic-part.md)。
 
@@ -52,7 +52,9 @@ ComboBox 的公共契约由 public/protected 类型成员、Avalonia 属性、�
 | 视觉与布局 | `SizeType`、`StyleVariant` | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
 | 其他稳定入口 | `LeftAddOn`、`RightAddOn` | 保留为 public surface，变更前需确认 Gallery 和用户 XAML 依赖。 |
 
-当前没有抽取到控件专属 public 事件；交互通知主要来自继承事件、命令或 Gallery 可观察状态。
+选择事件沿用 Avalonia 的 `SelectionChanged`。表单通过 `IFormItemAware.ValueChanged` 观察实际选中项，每次 `SelectedItem` 变化通知一次。切换到显示文字相同的另一项也触发通知，单独更换展示模板不会触发表单通知。表单赋值和重置保留应用的选择绑定。
+
+`StyleVariant` 支持 Outlined、Filled、Borderless 和 Underlined。`DropDownDisplayPageSize` 默认为 10，主题用行数、行高和弹层上下内边距计算默认最大高度。显式设置的 `MaxDropDownHeight` 优先，清除后回到当前主题的计算值。单行的 `Height`、`FontSize` 和 `ContentTemplate` 也接受应用覆盖。
 
 主要公开类型与枚举：
 
@@ -63,15 +65,17 @@ ComboBox 的公共契约由 public/protected 类型成员、Avalonia 属性、�
 
 | Template Part | 类型 | 职责 |
 | --- | --- | --- |
-| `PART_ComboBoxHandle` | `?` | 稳定模板协作入口，重命名前必须同步主题和实现。 |
-| `PART_ContentRightAddOnPresenter` | `?` | 展示用户内容、文本、图标或模板化数据。 |
-| `PART_EditableTextBox` | `?` | 承载文本输入、过滤、显示或编辑入口。 |
+| `PART_ClearButton` | `InputClearIconButton` | 清空文本和选择，焦点返回输入目标。 |
+| `PART_ContentLeftAddOnPresenter` | `AddOnContentPresenter` | 显示输入框内的前缀。 |
+| `PART_ComboBoxHandle` | `ComboBoxHandle` | 稳定模板协作入口，重命名前必须同步主题和实现。 |
+| `PART_ContentRightAddOnPresenter` | `AddOnContentPresenter` | 展示用户内容、文本、图标或模板化数据。 |
+| `PART_EditableTextBox` | `ComboBoxTextBox` | 承载文本输入、过滤、显示或编辑入口。 |
 | `PART_EmptyIndicator` | `Border` | 承载默认或自定义空态，保持 `popup.empty` 的语义节点身份。 |
-| `PART_FormFeedBack` | `?` | 稳定模板协作入口，重命名前必须同步主题和实现。 |
-| `PART_ItemsPresenter` | `?` | 展示用户内容、文本、图标或模板化数据。 |
-| `PART_OpenIndicatorButton` | `?` | 承载用户触发入口、导航或关闭动作。 |
-| `PART_Popup` | `?` | 承载弹层宿主、打开关闭或候选内容。 |
-| `PART_TextPresenter` | `?` | 展示用户内容、文本、图标或模板化数据。 |
+| `PART_FormFeedBack` | `ContentPresenter` | 稳定模板协作入口，重命名前必须同步主题和实现。 |
+| `PART_ItemsPresenter` | `ItemsPresenter` | 展示用户内容、文本、图标或模板化数据。 |
+| `PART_OpenIndicatorButton` | `IconButton` | 承载用户触发入口、导航或关闭动作。 |
+| `PART_Popup` | `Popup` | 承载弹层宿主、打开关闭或候选内容。 |
+| `PART_TextPresenter` | `TextPresenter` | 展示用户内容、文本、图标或模板化数据。 |
 
 当前未抽取到控件专属伪类；主题主要依赖 Avalonia 标准伪类、模板绑定和内部 StyledProperty。
 
@@ -181,6 +185,7 @@ ComboBox 的视觉模型由控件模板、ControlTheme、SharedToken 和必要�
 
 | 主题文件 | 职责 |
 | --- | --- |
+| `ComboBoxTextBoxTheme.axaml` | 编辑区和占位文字，同时考虑文本和输入法预编辑内容。 |
 | `ComboBoxHandleTheme.axaml` | 定义局部操作入口、按钮或 handle 的状态视觉。 |
 | `ComboBoxItemTheme.axaml` | 定义集合项、容器项或局部单元的状态视觉。 |
 | `ComboBoxTheme.axaml` | 定义布局、内容承载或框架节点视觉。 |

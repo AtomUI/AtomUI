@@ -3,6 +3,7 @@
               xmlns:atom="https://atomui.net"
               x:Class="AtomUI.Desktop.Controls.Themes.ComboBoxTextBoxTheme"
               x:ClassModifier="internal"
+              x:CompileBindings="True"
               TargetType="atom:ComboBoxTextBox">
     <!-- Embedded in the ComboBox frame, which already shows the focus state. -->
     <Setter Property="FocusAdorner" Value="{x:Null}" />
@@ -22,7 +23,16 @@
                         Foreground="{TemplateBinding PlaceholderForeground}"
                         LineHeight="{TemplateBinding LineHeight}"
                         TextAlignment="{TemplateBinding TextAlignment}"
-                        TextWrapping="{TemplateBinding TextWrapping}" />
+                        TextWrapping="{TemplateBinding TextWrapping}">
+                        <atom:TextBlock.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="$parent[atom:ComboBoxTextBox].Text"
+                                         Converter="{x:Static StringConverters.IsNullOrEmpty}" />
+                                <Binding Path="#PART_TextPresenter.PreeditText"
+                                         Converter="{x:Static StringConverters.IsNullOrEmpty}" />
+                            </MultiBinding>
+                        </atom:TextBlock.IsVisible>
+                    </atom:TextBlock>
                     <TextPresenter
                         Name="PART_TextPresenter"
                         HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"

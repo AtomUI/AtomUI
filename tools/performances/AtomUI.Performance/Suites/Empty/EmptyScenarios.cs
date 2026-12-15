@@ -25,7 +25,7 @@ internal static partial class Program
             new PerfScenario("Empty.ImagePath", _ => new Empty { ImagePath = GetEmptySvgPath(), SizeType = SizeType.Large }),
             new PerfScenario("Empty.ImageSource", _ => new Empty { ImageSource = EmptyInlineSvgSource }),
             new PerfScenario("Empty.NoDescription", _ => new Empty { PresetImage = PresetEmptyImage.Default, IsDescriptionVisible = false }),
-            new PerfScenario("Empty.DescriptionOnly", _ => new Empty { Description = "No data" }),
+            new PerfScenario("Empty.DescriptionOnly", _ => new Empty { PresetImage = null, Description = "No data" }),
             new PerfScenario("Empty.GalleryShape", _ => CreateEmptyGalleryShape())
         ];
     }
@@ -42,23 +42,15 @@ internal static partial class Program
             new Empty { PresetImage = PresetEmptyImage.Simple, SizeType = SizeType.Small },
             new Empty { PresetImage = PresetEmptyImage.Simple, SizeType = SizeType.Middle },
             new Empty { PresetImage = PresetEmptyImage.Simple, SizeType = SizeType.Large }));
-        root.Children.Add(new StackPanel
+        root.Children.Add(new Empty
         {
-            Spacing = 10,
-            Children =
+            ImagePath   = GetEmptySvgPath(),
+            SizeType    = SizeType.Large,
+            Description = "Customize Description",
+            Footer = new AtomUI.Desktop.Controls.Button
             {
-                new Empty
-                {
-                    ImagePath   = GetEmptySvgPath(),
-                    SizeType    = SizeType.Large,
-                    Description = "Customize Description"
-                },
-                new AtomUI.Desktop.Controls.Button
-                {
-                    HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
-                    ButtonType          = ButtonType.Primary,
-                    Content             = "Create Now"
-                }
+                ButtonType = ButtonType.Primary,
+                Content = "Create Now"
             }
         });
         root.Children.Add(new Empty { PresetImage = PresetEmptyImage.Default, IsDescriptionVisible = false });

@@ -2,6 +2,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atom="https://atomui.net"
+    xmlns:atomc="https://atomui.net/common-controls"
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atom:Empty}" TargetType="atom:Empty">
         <Setter Property="Template">
@@ -15,25 +16,27 @@
                     <StackPanel Orientation="Vertical">
                         <Svg Name="PART_SvgImage"
                              Classes.semantic-image="True"
+                             Height="{TemplateBinding ImageHeight}"
                              HorizontalAlignment="Center"
                              VerticalAlignment="Center"
-                             IsVisible="{TemplateBinding Image, Converter={x:Static ObjectConverters.IsNull}}"/>
-                        <!-- Image (the image node of Ant Design) sits in a container as high as the built-in
-                        illustration
-                        -->
+                             IsVisible="{TemplateBinding ImageKind, Converter={x:Static ObjectConverters.Equal},
+                                                         ConverterParameter={x:Static atomc:EmptyImageKind.Svg}}" />
                         <ContentPresenter Name="ImageContent"
+                                          Classes.semantic-image="True"
+                                          Height="{TemplateBinding ImageHeight}"
                                           HorizontalAlignment="Center"
                                           VerticalContentAlignment="Center"
                                           Content="{TemplateBinding Image}"
                                           ContentTemplate="{TemplateBinding ImageTemplate}"
-                                          IsVisible="{TemplateBinding Image, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                        <!-- One description node for text and custom content (Ant Design .ant-empty-description):
-                             text styles set on it inherit to the string text and to text inside custom content. -->
+                                          IsVisible="{TemplateBinding ImageKind, Converter={x:Static ObjectConverters.Equal},
+                                                                      ConverterParameter={x:Static atomc:EmptyImageKind.Content}}" />
                         <ContentPresenter Name="Description"
                                           Classes.semantic-description="True"
+                                          Margin="{TemplateBinding DescriptionMargin}"
                                           HorizontalAlignment="Center"
                                           TextWrapping="Wrap"
-                                          Content="{TemplateBinding EffectiveDescription}"
+                                          TextAlignment="Center"
+                                          Content="{TemplateBinding Description}"
                                           IsVisible="{TemplateBinding IsDescriptionVisible}">
                             <ContentPresenter.DataTemplates>
                                 <DataTemplate x:DataType="x:String">
@@ -46,61 +49,42 @@
                                           HorizontalAlignment="Center"
                                           Content="{TemplateBinding Footer}"
                                           ContentTemplate="{TemplateBinding FooterTemplate}"
-                                          IsVisible="{TemplateBinding Footer, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                          IsVisible="{TemplateBinding Footer, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </StackPanel>
                 </atom:DashedBorder>
             </ControlTemplate>
         </Setter>
-        
-        <Setter Property="Description" Value="{atom:CommonLangResource NoData}"/>
-        
-        <Style Selector="^[SizeType=Large]">
-            <Style Selector="^ /template/ Svg#PART_SvgImage, ^ /template/ ContentPresenter#ImageContent">
-                <Setter Property="Height" Value="{atom:EmptyTokenResource EmptyImgHeight}"/>
-            </Style>
-        </Style>
-        
-        <Style Selector="^[SizeType=Middle]">
-            <Style Selector="^ /template/ Svg#PART_SvgImage, ^ /template/ ContentPresenter#ImageContent">
-                <Setter Property="Height" Value="{atom:EmptyTokenResource EmptyImgHeightMD}"/>
-            </Style>
-        </Style>
-        
-        <Style Selector="^[SizeType=Small]">
-            <Style Selector="^ /template/ Svg#PART_SvgImage, ^ /template/ ContentPresenter#ImageContent">
-                <Setter Property="Height" Value="{atom:EmptyTokenResource EmptyImgHeightSM}"/>
-            </Style>
-        </Style>
-        
-        <Setter Property="HorizontalAlignment" Value="Center"/>
-        <Setter Property="VerticalAlignment" Value="Center"/>
-        <Setter Property="UsePresetPaletteTokenResources" Value="True"/>
-        
-        <Style Selector="^[SizeType=Large]">
-            <Style Selector="^ /template/ ContentPresenter#Description">
-                <Setter Property="Margin" Value="{atom:EmptyTokenResource DescriptionMargin}"/>
-            </Style>
-        </Style>
-        
-        <Style Selector="^[SizeType=Middle]">
-            <Style Selector="^ /template/ ContentPresenter#Description">
-                <Setter Property="Margin" Value="{atom:EmptyTokenResource DescriptionMarginSM}"/>
-            </Style>
-        </Style>
-        
-        <Style Selector="^[SizeType=Small]">
-            <Style Selector="^ /template/ ContentPresenter#Description">
-                <Setter Property="Margin" Value="{atom:EmptyTokenResource DescriptionMarginSM}"/>
-            </Style>
-        </Style>
-        
-        <Style Selector="^ /template/ ContentPresenter#Description">
-            <Setter Property="Foreground" Value="{atom:EmptyTokenResource ColorTextDescription}"/>
+
+        <Setter Property="Description" Value="{atom:CommonLangResource NoData}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="IsPresetPaletteEnabled" Value="True" />
+
+        <Style Selector="^ /template/ ContentPresenter#Description:empty">
+            <Setter Property="IsVisible" Value="False" />
         </Style>
 
-        <Style Selector="^ /template/ ContentPresenter#Footer">
-            <Setter Property="Margin" Value="{atom:EmptyTokenResource FooterMargin}"/>
+        <Style Selector="^[SizeType=Large]">
+            <Setter Property="ImageHeight" Value="{atom:EmptyTokenResource EmptyImgHeight}" />
+            <Setter Property="DescriptionMargin" Value="{atom:EmptyTokenResource DescriptionMargin}" />
         </Style>
-        
+        <Style Selector="^[SizeType=Middle]">
+            <Setter Property="ImageHeight" Value="{atom:EmptyTokenResource EmptyImgHeightMD}" />
+            <Setter Property="DescriptionMargin" Value="{atom:EmptyTokenResource DescriptionMarginSM}" />
+        </Style>
+        <Style Selector="^[SizeType=Small]">
+            <Setter Property="ImageHeight" Value="{atom:EmptyTokenResource EmptyImgHeightSM}" />
+            <Setter Property="DescriptionMargin" Value="{atom:EmptyTokenResource DescriptionMarginSM}" />
+        </Style>
+        <Style Selector="^[ImageKind=None]">
+            <Setter Property="DescriptionMargin" Value="0" />
+        </Style>
+
+        <Style Selector="^ /template/ ContentPresenter#Description">
+            <Setter Property="Foreground" Value="{atom:EmptyTokenResource ColorTextDescription}" />
+        </Style>
+        <Style Selector="^ /template/ ContentPresenter#Footer">
+            <Setter Property="Margin" Value="{atom:EmptyTokenResource FooterMargin}" />
+        </Style>
     </ControlTheme>
 </ResourceDictionary>

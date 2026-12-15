@@ -1,72 +1,52 @@
 # Empty Token 设计
 
-本文档定义 Empty 相关控件 Token 的专属语义、分类、使用范围和兼容边界。控件 Token 的通用分层、命名、计算、Theme Variables 边界和预设色规则见 [AtomUI 控件 Token 设计规范](../../../../engineering/development/control-token-guidelines.md)。Empty 整体架构见 [Empty 桌面版架构设计](overview.md)，内部实现原理见 [Empty 桌面版实现原理](implementation.md)，设计和契约变化记录见 [Empty Changelog](changelog.md)。
-
 ## 1. 定位
 
-Empty Token 只表达预设图片高度、描述间距和 Footer 间距。内置图形颜色直接使用 SharedToken 输入，不由 EmptyToken
-另行定义。Token 不承载图片来源、图片生成结果、资源就绪状态或控件挂树状态。
-
-当前 Token scope：
-
-- `EmptyToken`，scope id 为 `Empty`，源码位于 `src/AtomUI.Desktop.Controls/Empty/EmptyToken.cs`。
+`EmptyToken` 定义三档插画高度、两组描述外距和页脚外距。作用域由 `EmptyTokens.Identity` 标识。
+图片内容与可见性属于[控件状态](overview.md)。通用规则见[控件 Token 设计规范](../../../../engineering/development/control-token-guidelines.md)。
 
 ## 2. Token 分类
 
-Token 按控件语义分类维护：
+下表中 H 表示当前设计语言和密度的 `ControlHeightLG`，高度单位为 DIP。
 
-| 分类 | 语义 | 代表 Token |
-| --- | --- | --- |
-| 尺寸与密度 | 三档 SizeType 的 image 高度。 | `EmptyImgHeight`、`EmptyImgHeightSM`、`EmptyImgHeightMD` |
-| 间距与布局 | image、description 与 footer 之间的稳定间距。 | `DescriptionMargin`、`DescriptionMarginSM`、`FooterMargin` |
+| Token | 使用位置 | Ant Design | PrimeNG 与 Shadcn |
+| --- | --- | --- | --- |
+| `EmptyImgHeight` | Large 的 SVG 和自定义内容区域 | 2.5 × H | 2.5 × H |
+| `EmptyImgHeightMD` | Middle 的图片区域 | H | 1.85 × H |
+| `EmptyImgHeightSM` | Small 的图片区域 | 0.875 × H | 0.875 × H |
+| `DescriptionMargin` | Large 有图时的描述上边距 | `UniformlyMarginXS` | `UniformlyMarginSM` |
+| `DescriptionMarginSM` | Middle 与 Small 有图时的描述上边距 | `UniformlyMarginXS` | `UniformlyMarginXS` |
+| `FooterMargin` | 页脚上边距 | `UniformlyMargin` | `UniformlyMargin` |
+
+三个外距均为 `Thickness`，默认只有上侧非零。两组描述外距可独立覆盖，也可通过[语义样式](semantic-part.md)定制当前实例。
 
 ## 3. 控件专项模型中的 Token 使用
 
-Empty 的控件专项模型通过 Theme 消费 Token：
+模板按尺寸选择高度和外距。无图片时默认描述外距归零。描述前景使用 `ColorTextDescription`。
+预设插画通过一组 `OwnerTokenSet` 读取 Empty 作用域的有效全局 Token。
 
-- AXAML/ControlTheme 负责把 EmptyToken 映射到 image 高度、description margin 和 footer margin。
-- EmptyToken 默认值从 SharedToken 派生，不直接读取控件实例状态。
-- Token 类型、生成数据和 token.md 应显式维护，不依赖运行时反射扫描。
+| 配色输入 | Token | 用途 |
+| --- | --- | --- |
+| `BorderColor` | `ColorFill` | 两种预设的主要轮廓 |
+| `BorderColorSecondary` | `ColorBorderSecondary` | Default 的次级色 |
+| `ShadowColor` | `ColorFillTertiary` | Default 的填充和 Simple 的阴影 |
+| `ContentColor` | `ColorFillQuaternary` | Simple 的填充 |
+| `BgColor` | `ColorBgElevated` | 透明色合成背景 |
 
-桌面默认主题启用预设配色读取。使用预设图形时，`Empty` 用一组 `OwnerTokenSet` 读取下列 Effective Global Token，保留 `Empty` 的资源身份及作用域。
-
-| 内部颜色输入 | SharedToken |
-| --- | --- |
-| `BorderColor` | `ColorFill` |
-| `BorderColorSecondary` | `ColorBorderSecondary` |
-| `ShadowColor` | `ColorFillTertiary` |
-| `ContentColor` | `ColorFillQuaternary` |
-| `BgColor` | `ColorBgElevated` |
-
-`AbstractEmpty` 使用整组颜色进行叠加并生成 SVG。资源暂缺、恢复和重新挂树的结果提交规则由
-[图片计算与结果提交](implementation.md#81-图片计算与结果提交)统一定义；不通过新增 Token 或固定颜色保存图片状态。
+Shadcn 的 Empty 规则在控件作用域内使用前景与背景合成多档填充，保持轮廓、填充和阴影的层次。
+自定义图片不订阅预设配色。资源暂缺与恢复见[图片计算与结果提交](implementation.md#81-图片计算与结果提交)。
 
 ## 4. 控件家族影响
 
-调整 Empty Token 时必须评估以下范围：
-
-- `Empty`
-- `Empty.Footer` 及其 Semantic footer 区域。
-- 对应 Gallery ShowCase 的示例和源码片段。
-- Light/Dark 主题、Browser/Desktop 主题和 Compact/Form/Popup 集成场景。
+列表、树、级联选择和下拉框使用 Small，DataGrid 使用 Middle。Gallery 展示三档尺寸、文件 SVG 和自定义内容。
+局部配置只改变对应作用域的 Empty，不应改变外部实例或宿主背景。
 
 ## 5. 兼容性要求
 
-- 不删除或重命名已生成的 TokenKind、TokenResource key 和 AXAML 引用。
-- 不把实例状态、交互状态或 `EffectiveXxx` 状态写成 Token。
-- 不在 Token 中展开颜色、variant 和状态的组合矩阵；组合关系应由 Theme selector 表达。
-- Token 默认值变更必须同步评估 Gallery 示例和截图可观察外观。
-- 如需引入新 Token，必须同步 Token 类型、生成资源、主题引用和本文档。
+三种设计语言提供同一组 Token。修改映射时同步核对尺寸、主题覆盖、清除覆盖后的回退和宿主空态。
+迁移说明见[变更记录](changelog.md)。
 
 ## 6. 验证策略
 
-| 改动类型 | 验证要求 |
-| --- | --- |
-| Token 文档 | `git diff --check`，检查相对链接存在。 |
-| Token 默认值 | 运行对应控件测试，走查 Light/Dark 和 Browser 主题。 |
-| Token 名称或数量 | 检查 generated TokenResource key、AXAML 引用和 token.md。 |
-| 主题映射 | 走查 hover、pressed、selected、disabled、loading 等状态视觉。 |
-
-## 7. 有效 Token 与作用域边界
-
-预设图形的五个颜色输入与描述文字颜色均在 `Empty` 作用域解析，因此 `Controls[Empty]` 可独立覆盖图形和描述。描述文字颜色仍使用 `EmptyTokenResource`。Default 图片消费边框和次级边框，Simple 图片消费四级填充，背景参与颜色合成。自定义图片继续由调用方提供。三档图片高度、描述间距与页脚间距保持 Active，默认尺寸及布局不变。
+在挂树的 Empty 上切换样式、密度和明暗，分别核对两种预设的尺寸与配色。对六个专属 Token 和六个直接消费的全局
+Token 逐项设置控件级覆盖，按实际使用该值的图片或文本检查渲染变化，并验证清除后恢复原有画面。

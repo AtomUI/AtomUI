@@ -3,24 +3,28 @@ using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
-using Avalonia.Metadata;
 using Avalonia.Media;
+using Avalonia.Metadata;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Controls.Commons;
 
+internal enum EmptyImageKind
+{
+    None,
+    Svg,
+    Content
+}
+
 /// <summary>
-/// Base class of empty-state indicators, which show an illustration, a description and an optional footer.
-/// The illustration comes from <see cref="Image" />, <see cref="ImagePath" />, <see cref="ImageSource" /> or
-/// <see cref="PresetImage" />. Setting more than one of them to a non-null value throws an
-/// <see cref="ApplicationException" /> when the illustration is next updated: when the template is applied,
-/// when the control is attached to a visual tree, or when one of them changes while it is attached. Default
-/// values do not count.
+/// Displays an illustration, a description and an optional footer.
 /// </summary>
 /// <remarks>
-/// A template shows <see cref="ImagePath" />, <see cref="ImageSource" /> and <see cref="PresetImage" /> through
-/// an <c>Avalonia.Svg.Svg</c> element named <c>PART_SvgImage</c>, so a template without that element cannot show
-/// them. <see cref="Image" /> is presented by the template itself.
+/// Only one of <see cref="Image" />, <see cref="ImagePath" />, <see cref="ImageSource" /> and
+/// <see cref="PresetImage" /> may be explicitly set to a non-null value. A metadata default for the preset
+/// yields to custom content. Conflicts throw <see cref="InvalidOperationException" /> on template application,
+/// attachment or a source change while attached. The template presents custom content itself and needs
+/// <c>PART_SvgImage</c> for the other sources.
 /// </remarks>
 [TemplatePart("PART_SvgImage", typeof(Avalonia.Svg.Svg))]
 public abstract class AbstractEmpty : TemplatedControl, ISizeTypeAware
@@ -106,9 +110,9 @@ public abstract class AbstractEmpty : TemplatedControl, ISizeTypeAware
         AvaloniaProperty.Register<AbstractEmpty, IReadOnlyList<double>?>(nameof(StrokeDashArray));
 
     /// <summary>
-    /// The built-in illustration, drawn in the colors of the theme palette. It cannot be combined with
-    /// <see cref="Image" />, <see cref="ImagePath" /> or <see cref="ImageSource" />.
-    /// <see langword="null" />, the default, adds no illustration.
+    /// The built-in illustration, drawn in the colors of the theme palette. The desktop default
+    /// <see cref="PresetEmptyImage.Default" /> yields to a custom image. An explicit non-null preset
+    /// conflicts with a custom image. Set this to <see langword="null" /> to omit the preset.
     /// </summary>
     /// <remarks>
     /// While one of its colors is unresolved, the illustration shown before is kept.
@@ -120,9 +124,8 @@ public abstract class AbstractEmpty : TemplatedControl, ISizeTypeAware
     }
 
     /// <summary>
-    /// The location of an SVG file that is used as the illustration. It is assigned to <c>Path</c> of the template
-    /// part <c>PART_SvgImage</c>. It cannot be combined with <see cref="Image" />, <see cref="ImageSource" /> or
-    /// <see cref="PresetImage" />. <see langword="null" />, the default, adds no illustration.
+    /// The location of an SVG file to display in <c>PART_SvgImage</c> instead of the default illustration.
+    /// The default is <see langword="null" />.
     /// </summary>
     public string? ImagePath
     {
@@ -131,9 +134,8 @@ public abstract class AbstractEmpty : TemplatedControl, ISizeTypeAware
     }
 
     /// <summary>
-    /// SVG markup that is used as the illustration. It is assigned to <c>Source</c> of the template part
-    /// <c>PART_SvgImage</c>. It cannot be combined with <see cref="Image" />, <see cref="ImagePath" /> or
-    /// <see cref="PresetImage" />. <see langword="null" />, the default, adds no illustration.
+    /// Inline SVG markup to display in <c>PART_SvgImage</c> instead of the default illustration.
+    /// The default is <see langword="null" />.
     /// </summary>
     public string? ImageSource
     {
@@ -143,9 +145,8 @@ public abstract class AbstractEmpty : TemplatedControl, ISizeTypeAware
 
     /// <summary>
     /// Custom content that replaces the illustration. The theme template presents it with
-    /// <see cref="ImageTemplate" />. It cannot be combined with <see cref="ImagePath" />,
-    /// <see cref="ImageSource" /> or <see cref="PresetImage" />. When it is <see langword="null" />, the default,
-    /// the illustration comes from those three.
+    /// <see cref="ImageTemplate" />. When this is <see langword="null" />, the default, the template
+    /// can display a file, inline SVG or preset instead.
     /// </summary>
     [DependsOn(nameof(ImageTemplate))]
     public object? Image
@@ -191,9 +192,8 @@ public abstract class AbstractEmpty : TemplatedControl, ISizeTypeAware
     /// is shown as text, and any other object is presented in the same region.
     /// </summary>
     /// <remarks>
-    /// The desktop theme assigns the localized "No data" text when no value is set. A <see langword="null" />
-    /// description is shown as an empty text line that keeps the height of the region; use
-    /// <see cref="IsDescriptionVisible" /> to remove the region from the layout.
+    /// The desktop theme supplies the localized "No data" text. An explicit <see langword="null" /> or
+    /// <see cref="IsDescriptionVisible" /> set to <see langword="false" /> removes the region from layout.
     /// </remarks>
     public object? Description
     {
@@ -212,7 +212,7 @@ public abstract class AbstractEmpty : TemplatedControl, ISizeTypeAware
     }
 
     /// <summary>
-    /// Whether the description region is laid out. <see langword="true" />, the default, shows the description;
+    /// Whether a non-null description is laid out. <see langword="true" />, the default, shows the description;
     /// <see langword="false" /> removes the region from the layout.
     /// </summary>
     public bool IsDescriptionVisible
@@ -255,34 +255,37 @@ public abstract class AbstractEmpty : TemplatedControl, ISizeTypeAware
     #endregion
 
     #region 内部属性定义
-    
+
     internal static readonly StyledProperty<IBrush?> BorderColorProperty =
         AvaloniaProperty.Register<AbstractEmpty, IBrush?>(nameof(BorderColor));
-    
+
     internal static readonly StyledProperty<IBrush?> BorderColorSecondaryProperty =
         AvaloniaProperty.Register<AbstractEmpty, IBrush?>(nameof(BorderColorSecondary));
-    
+
     internal static readonly StyledProperty<IBrush?> ShadowColorProperty =
         AvaloniaProperty.Register<AbstractEmpty, IBrush?>(nameof(ShadowColor));
-    
+
     internal static readonly StyledProperty<IBrush?> ContentColorProperty =
         AvaloniaProperty.Register<AbstractEmpty, IBrush?>(nameof(ContentColor));
-    
+
     internal static readonly StyledProperty<IBrush?> BgColorProperty =
         AvaloniaProperty.Register<AbstractEmpty, IBrush?>(nameof(BgColor));
-    
+
+    internal static readonly DirectProperty<AbstractEmpty, EmptyImageKind> ImageKindProperty =
+        AvaloniaProperty.RegisterDirect<AbstractEmpty, EmptyImageKind>(nameof(ImageKind), o => o.ImageKind);
+
     internal IBrush? BorderColor
     {
         get => GetValue(BorderColorProperty);
         set => SetValue(BorderColorProperty, value);
     }
-    
+
     internal IBrush? BorderColorSecondary
     {
         get => GetValue(BorderColorSecondaryProperty);
         set => SetValue(BorderColorSecondaryProperty, value);
     }
-    
+
     internal IBrush? ShadowColor
     {
         get => GetValue(ShadowColorProperty);
@@ -294,114 +297,81 @@ public abstract class AbstractEmpty : TemplatedControl, ISizeTypeAware
         get => GetValue(ContentColorProperty);
         set => SetValue(ContentColorProperty, value);
     }
-    
+
     internal IBrush? BgColor
     {
         get => GetValue(BgColorProperty);
         set => SetValue(BgColorProperty, value);
     }
 
+    private EmptyImageKind _imageKind;
+
+    internal EmptyImageKind ImageKind
+    {
+        get => _imageKind;
+        private set => SetAndRaise(ImageKindProperty, ref _imageKind, value);
+    }
+
     #endregion
-    
+
     private Avalonia.Svg.Svg? _svg;
 
     static AbstractEmpty()
     {
-        AffectsMeasure<AbstractEmpty>(ImageProperty,
-            ImageTemplateProperty,
-            TitleProperty,
-            TitleTemplateProperty,
-            PresetImageProperty,
-            ImagePathProperty,
-            ImageSourceProperty,
-            DescriptionProperty,
-            IsDescriptionVisibleProperty,
-            FooterProperty,
-            FooterTemplateProperty,
-            BorderColorProperty,
-            BorderColorSecondaryProperty,
-            ShadowColorProperty,
-            ContentColorProperty,
-            BgColorProperty);
+        AffectsMeasure<AbstractEmpty>(TitleProperty, TitleTemplateProperty);
     }
 
-
-    // Counts only values the app or a style set. Defaults and metadata overrides (a subclass default
-    // preset) are not explicit and must not conflict with an app-set Image.
-    private bool IsExplicitlySet(AvaloniaProperty property)
+    /// <inheritdoc />
+    protected override void OnTemplateChanged(AvaloniaPropertyChangedEventArgs e)
     {
-        return IsSet(property) && GetValue(property) is not null;
+        _svg = null;
+        base.OnTemplateChanged(e);
     }
 
-    private void CheckImageSource()
+    /// <inheritdoc />
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        var imageSetCount = 0;
-        if (IsExplicitlySet(ImageProperty))
-        {
-            imageSetCount++;
-        }
-
-        if (IsExplicitlySet(PresetImageProperty))
-        {
-            imageSetCount++;
-        }
-
-        if (IsExplicitlySet(ImagePathProperty))
-        {
-            imageSetCount++;
-        }
-
-        if (IsExplicitlySet(ImageSourceProperty))
-        {
-            imageSetCount++;
-        }
-
-        if (imageSetCount > 1)
-        {
-            throw new ApplicationException(
-                "Image, ImagePath, ImageSource and PresetImage cannot be set at the same time.");
-        }
+        base.OnApplyTemplate(e);
+        _svg = e.NameScope.Find<Avalonia.Svg.Svg>("PART_SvgImage");
+        UpdateImage();
     }
 
-    /// <summary>
-    /// Rebuilds the illustration while the control is attached to a visual tree: when <see cref="Image" />,
-    /// <see cref="ImagePath" />, <see cref="ImageSource" /> or <see cref="PresetImage" /> changes, and when one of
-    /// the brushes that color the preset illustration changes. Overrides must call the base member first.
-    /// </summary>
+    /// <inheritdoc />
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        // Reattaching can reuse the template even when the input or its resource scope changed off-tree.
+        UpdateImage();
+    }
+
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (this.IsAttachedToVisualTree())
+        if (change.Property == ImageProperty || change.Property == PresetImageProperty ||
+            change.Property == ImagePathProperty || change.Property == ImageSourceProperty)
         {
-            if (change.Property == ImageProperty ||
-                change.Property == PresetImageProperty ||
-                change.Property == ImagePathProperty ||
-                change.Property == ImageSourceProperty)
+            if (this.IsAttachedToVisualTree())
             {
-                SetupImage();
+                UpdateImage();
             }
-            else if (change.Property == BorderColorProperty ||
-                change.Property == BorderColorSecondaryProperty ||
-                change.Property == ShadowColorProperty ||
-                change.Property == ContentColorProperty ||
-                change.Property == BgColorProperty)
-            {
-                SetupImage();
-            }
+        }
+        else if (change.Property == BorderColorProperty || change.Property == BorderColorSecondaryProperty ||
+                 change.Property == ShadowColorProperty || change.Property == ContentColorProperty ||
+                 change.Property == BgColorProperty)
+        {
+            RefreshPresetImage();
         }
     }
 
     /// <summary>
-    /// Resolves the colors that a preset illustration is drawn with. This class reads them from the brushes
-    /// <c>BorderColor</c>, <c>BorderColorSecondary</c>, <c>ShadowColor</c>, <c>ContentColor</c> and
-    /// <c>BgColor</c>, which must all be solid brushes. A derived class can override it to read them elsewhere.
+    /// Resolves the complete preset palette. Derived controls may supply scoped theme colors.
     /// </summary>
     /// <param name="colors">
-    /// The resolved colors when this method returns <see langword="true" />; <see langword="default" /> otherwise.
+    /// The five resolved colors on success, or <see langword="default" /> on failure.
     /// </param>
     /// <returns>
-    /// <see langword="true" /> when all colors were resolved. When it returns <see langword="false" />, the
-    /// illustration that is shown is left unchanged.
+    /// <see langword="true" /> when all colors are available. Otherwise the previous SVG is retained.
     /// </returns>
     private protected virtual bool TryResolvePresetColors(out PresetImageColors colors)
     {
@@ -420,94 +390,72 @@ public abstract class AbstractEmpty : TemplatedControl, ISizeTypeAware
     }
 
     /// <summary>
-    /// Rebuilds the preset illustration, for a derived class to call when the colors it resolves have changed.
-    /// It does nothing unless the control is attached to a visual tree, <see cref="PresetImage" /> is set and
-    /// <see cref="Image" />, <see cref="ImagePath" /> and <see cref="ImageSource" /> are all
-    /// <see langword="null" />.
+    /// Applies updated palette colors when an attached control is showing a preset.
     /// </summary>
     private protected void RefreshPresetImage()
     {
-        if (this.IsAttachedToVisualTree() && Image is null && ImagePath is null && ImageSource is null && PresetImage.HasValue)
+        if (_svg is not null && this.IsAttachedToVisualTree() && PresetImage is { } preset &&
+            Image is null && ImagePath is null && ImageSource is null)
         {
-            SetupImage();
+            UpdatePresetImage(_svg, preset);
         }
     }
 
-    private void SetupImage()
+    private void UpdateImage()
     {
-        CheckImageSource();
-        // Templates may omit the svg part (the image is then rendered through Image).
-        if (_svg is null)
+        var image = Image;
+        var path = ImagePath;
+        var source = ImageSource;
+        var preset = PresetImage;
+        var customCount = (image is null ? 0 : 1) + (path is null ? 0 : 1) + (source is null ? 0 : 1);
+        if (customCount > 1 || (customCount == 1 && preset.HasValue && IsSet(PresetImageProperty)))
         {
+            throw new InvalidOperationException(
+                "Only one of Image, ImagePath, ImageSource and PresetImage can be set.");
+        }
+
+        if (_svg is not { } svg)
+        {
+            ImageKind = image is null ? EmptyImageKind.None : EmptyImageKind.Content;
             return;
         }
 
-        string? imagePath = null;
-        string? imageSource = null;
-        if (Image is not null)
+        if (customCount == 0 && preset.HasValue)
         {
-            // Rendered by the template's image presenter; the svg stays empty.
-        }
-        else if (ImagePath is not null)
-        {
-            imagePath = ImagePath;
-        }
-        else if (ImageSource is not null)
-        {
-            imageSource = ImageSource;
-        }
-        else if (PresetImage is { } preset)
-        {
-            if (!TryResolvePresetColors(out var colors))
-            {
-                return;
-            }
-
-            imageSource = BuiltInImageBuilder.GetPresetImage(preset, colors);
+            UpdatePresetImage(svg, preset.Value);
+            return;
         }
 
-        if (imagePath is not null)
-        {
-            if (_svg.Source is not null)
-            {
-                _svg.Source = null;
-            }
-            if (_svg.Path != imagePath)
-            {
-                _svg.Path = imagePath;
-            }
-        }
-        else
-        {
-            if (_svg.Path is not null)
-            {
-                _svg.Path = null;
-            }
-            if (_svg.Source != imageSource)
-            {
-                _svg.Source = imageSource;
-            }
-        }
+        SetSvgImage(svg, path, source);
+        ImageKind = image is not null ? EmptyImageKind.Content :
+            customCount == 0 ? EmptyImageKind.None : EmptyImageKind.Svg;
     }
 
-    /// <summary>
-    /// Called when the control template is applied: it looks up the template part <c>PART_SvgImage</c> and
-    /// rebuilds the illustration. Overrides must call the base member first.
-    /// </summary>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    private void UpdatePresetImage(Avalonia.Svg.Svg svg, PresetEmptyImage preset)
     {
-        base.OnApplyTemplate(e);
-        _svg = e.NameScope.Find<Avalonia.Svg.Svg>("PART_SvgImage");
-        SetupImage();
+        // A temporarily incomplete palette must leave the previous frame intact.
+        if (TryResolvePresetColors(out var colors))
+        {
+            SetSvgImage(svg, null, BuiltInImageBuilder.GetPresetImage(preset, colors));
+        }
+        ImageKind = svg.Source is not null || svg.Path is not null ? EmptyImageKind.Svg : EmptyImageKind.None;
     }
 
-    /// <summary>
-    /// Rebuilds the illustration when the control is attached to a visual tree, because changes of its sources are
-    /// not applied while the control is detached. Overrides must call the base member first.
-    /// </summary>
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    // Separate template bindings cannot order the two writes. Clearing the old input after setting
+    // the new one would clear the SVG renderer, even if the new property still held its value.
+    private static void SetSvgImage(Avalonia.Svg.Svg svg, string? path, string? source)
     {
-        base.OnAttachedToVisualTree(e);
-        SetupImage();
+        if (path is not null && svg.Source is not null)
+        {
+            svg.Source = null;
+        }
+        if (svg.Path != path)
+        {
+            svg.Path = path;
+        }
+        if (svg.Source != source)
+        {
+            svg.Source = source;
+        }
     }
 }

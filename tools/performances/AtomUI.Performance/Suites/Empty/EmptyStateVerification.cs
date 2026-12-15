@@ -1,5 +1,6 @@
 using AtomUI.Controls;
 using AtomUI.Desktop.Controls;
+using Avalonia.Controls.Presenters;
 using SvgControl = Avalonia.Svg.Svg;
 
 namespace AtomUI.Performance;
@@ -36,22 +37,22 @@ internal static partial class Program
         };
 
         using var realized = RealizeControl(empty);
-        var description = FindVisualByName<Avalonia.Controls.TextBlock>(empty, "Description");
-        Expect(description is null || !description.IsVisible,
+        var description = FindVisualByName<ContentPresenter>(empty, "Description");
+        Expect(description is { IsVisible: false },
             "Empty should not show Description when IsDescriptionVisible is false.",
             failures);
 
         empty.SetCurrentValue(Empty.IsDescriptionVisibleProperty, true);
         RefreshLayout(realized.Window);
-        description = FindVisualByName<Avalonia.Controls.TextBlock>(empty, "Description");
-        Expect(description is { IsVisible: true },
+        description = FindVisualByName<ContentPresenter>(empty, "Description");
+        Expect(description is { IsEffectivelyVisible: true, Content: string { Length: > 0 } },
             "Empty should show Description after IsDescriptionVisible becomes true.",
             failures);
 
         empty.SetCurrentValue(Empty.IsDescriptionVisibleProperty, false);
         RefreshLayout(realized.Window);
-        description = FindVisualByName<Avalonia.Controls.TextBlock>(empty, "Description");
-        Expect(description is null || !description.IsVisible,
+        description = FindVisualByName<ContentPresenter>(empty, "Description");
+        Expect(description is { IsVisible: false },
             "Empty should hide Description again after IsDescriptionVisible becomes false.",
             failures);
     }
@@ -76,10 +77,7 @@ internal static partial class Program
 
     private static void VerifyEmptyImageStateSwitching(ICollection<string> failures)
     {
-        var empty = new Empty
-        {
-            PresetImage = PresetEmptyImage.Simple
-        };
+        var empty = new Empty();
 
         using var realized = RealizeControl(empty);
         var firstSvg = FindVisualByName<SvgControl>(empty, "PART_SvgImage");
@@ -95,7 +93,7 @@ internal static partial class Program
         Expect(ReferenceEquals(firstSvg, FindVisualByName<SvgControl>(empty, "PART_SvgImage")),
             "Empty should keep the template Svg presenter when image source is cleared.",
             failures);
-        Expect(firstSvg is { Source: null, Path: null },
+        Expect(firstSvg is { Source: null, Path: null, IsVisible: false },
             "Empty should clear Source and Path when image source is cleared.",
             failures);
 

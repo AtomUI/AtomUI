@@ -3,7 +3,7 @@
   <file id="AtomUIGallery.Localization.EmptyShowCaseLangResourceKind">
     <unit id="BasicDescription">
       <segment>
-        <source>Simplest Usage.</source>
+        <source>Empty shows the default illustration and a localized description.</source>
       </segment>
     </unit>
     <unit id="BasicTitle">
@@ -43,22 +43,22 @@
     </unit>
     <unit id="P2ContentCreateNow">
       <segment>
-        <source>Create Now</source>
+        <source>Create project</source>
       </segment>
     </unit>
     <unit id="P2DescriptionCustomizeDescription">
       <segment>
-        <source>Customize Description</source>
+        <source>No projects yet</source>
       </segment>
     </unit>
     <unit id="P2DescriptionFunctionStyles">
       <segment>
-        <source>Function styles</source>
+        <source>No projects in this workspace</source>
       </segment>
     </unit>
     <unit id="P2DescriptionObjectStyles">
       <segment>
-        <source>Object styles</source>
+        <source>No projects in your inbox</source>
       </segment>
     </unit>
     <unit id="PageDescription">
@@ -88,12 +88,12 @@
     </unit>
     <unit id="SemanticImageDescription">
       <segment>
-        <source>The stable image region for preset and custom SVG content.</source>
+        <source>Styles both the SVG illustration and custom image content.</source>
       </segment>
     </unit>
     <unit id="SemanticPartStyleDescription">
       <segment>
-        <source>Use owner-scoped styles to customize Empty's published Semantic Parts.</source>
+        <source>Use the image, description and footer styles to customize an icon or a preset illustration.</source>
       </segment>
     </unit>
     <unit id="SemanticPartStyleTitle">
@@ -114,6 +114,16 @@
     <unit id="SizeTitle">
       <segment>
         <source>Size</source>
+      </segment>
+    </unit>
+    <unit id="TextOnlyTitle">
+      <segment>
+        <source>Text only</source>
+      </segment>
+    </unit>
+    <unit id="TextOnlyDescription">
+      <segment>
+        <source>Set PresetImage to null to remove the illustration and its spacing.</source>
       </segment>
     </unit>
   </file>

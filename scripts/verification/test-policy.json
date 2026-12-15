@@ -799,6 +799,50 @@
       }
     },
     {
+      "id": "performance-empty",
+      "changes": [
+        "tools/performances/AtomUI.Performance/Suites/Empty/EmptyScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Empty/EmptyStateVerification.cs",
+        "scripts/verification/performance/verify_empty.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
+      ],
+      "description": "Check Empty state and compare allocation, elapsed time and visual counts for the nine empty-state workloads.",
+      "verifier": ["python3", "scripts/verification/performance/verify_empty.py"],
+      "measurement": {
+        "mode": "compare-workload",
+        "coverage": [
+          "tools/performances/AtomUI.Performance/Suites/Empty/EmptyScenarios.cs",
+          "tools/performances/AtomUI.Performance/Suites/Empty/EmptyStateVerification.cs",
+          "scripts/verification/performance/verify_empty.py",
+          "scripts/verification/performance/paired.py",
+          "scripts/verification/affected/performance.py"
+        ],
+        "baseline": "883785c8bc465856ccdb81e1c3c002051db56b77",
+        "configuration": "Debug",
+        "configurations": ["Debug", "Release"],
+        "framework": "net10.0",
+        "suite": "empty",
+        "control": "Empty",
+        "stateChecks": {
+          "--verify-empty-states": "Empty state verification passed."
+        },
+        "products": [
+          {"project": "AtomUI.Controls", "inputs": ["Empty"]},
+          {"project": "AtomUI.Desktop.Controls", "inputs": ["Empty"], "references": ["AtomUI.Controls"]},
+          {"project": "AtomUI.Desktop.Controls.Themes.AntDesign",
+           "directory": "src/DesignLanguages/AntDesign/AtomUI.Desktop.Controls.Themes.AntDesign",
+           "inputs": ["Empty"], "references": ["AtomUI.Desktop.Controls"]}
+        ],
+        "count": 20,
+        "rounds": 5,
+        "scenarios": [
+          "Empty.DefaultPreset", "Empty.Simple.Small", "Empty.Simple.Middle", "Empty.Simple.Large",
+          "Empty.ImagePath", "Empty.ImageSource", "Empty.NoDescription", "Empty.DescriptionOnly", "Empty.GalleryShape"
+        ]
+      }
+    },
+    {
       "id": "performance-imagepreviewer",
       "changes": [
         "tools/performances/AtomUI.Performance/Suites/ImagePreviewer/ImagePreviewerScenarios.cs",
@@ -1665,6 +1709,8 @@
         "tools/performances/AtomUI.Performance/Suites/Form/**",
         "tools/performances/AtomUI.Performance/Suites/Transfer/**",
         "tools/performances/AtomUI.Performance/Suites/ListView/**",
+        "tools/performances/AtomUI.Performance/Suites/Empty/EmptyScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Empty/EmptyStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/ImagePreviewer/ImagePreviewerScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/ImagePreviewer/ImagePreviewerStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/Input/InputScenarios.cs",

@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.EmptyShowCaseLangResourceKind">
     <unit id="BasicDescription">
       <segment>
-        <source>Simplest Usage.</source>
-        <target state="translated">最简单的用法。</target>
+        <source>Empty shows the default illustration and a localized description.</source>
+        <target state="translated">默认显示插画和本地化的空状态文字。</target>
       </segment>
     </unit>
     <unit id="BasicTitle">
@@ -51,26 +51,26 @@
     </unit>
     <unit id="P2ContentCreateNow">
       <segment>
-        <source>Create Now</source>
-        <target state="translated">Create Now</target>
+        <source>Create project</source>
+        <target state="translated">创建项目</target>
       </segment>
     </unit>
     <unit id="P2DescriptionCustomizeDescription">
       <segment>
-        <source>Customize Description</source>
-        <target state="translated">Customize Description</target>
+        <source>No projects yet</source>
+        <target state="translated">还没有项目</target>
       </segment>
     </unit>
     <unit id="P2DescriptionFunctionStyles">
       <segment>
-        <source>Function styles</source>
-        <target state="translated">功能样式</target>
+        <source>No projects in this workspace</source>
+        <target state="translated">此工作区还没有项目</target>
       </segment>
     </unit>
     <unit id="P2DescriptionObjectStyles">
       <segment>
-        <source>Object styles</source>
-        <target state="translated">对象样式</target>
+        <source>No projects in your inbox</source>
+        <target state="translated">收件箱内暂无项目</target>
       </segment>
     </unit>
     <unit id="PageDescription">
@@ -105,14 +105,14 @@
     </unit>
     <unit id="SemanticImageDescription">
       <segment>
-        <source>The stable image region for preset and custom SVG content.</source>
-        <target state="translated">承载预设和自定义 SVG 内容的稳定图片区域。</target>
+        <source>Styles both the SVG illustration and custom image content.</source>
+        <target state="translated">同时定制 SVG 插画和自定义图片内容。</target>
       </segment>
     </unit>
     <unit id="SemanticPartStyleDescription">
       <segment>
-        <source>Use owner-scoped styles to customize Empty's published Semantic Parts.</source>
-        <target state="translated">使用 owner 作用域样式定制 Empty 已发布的 Semantic Part。</target>
+        <source>Use the image, description and footer styles to customize an icon or a preset illustration.</source>
+        <target state="translated">使用图片、描述和页脚专用样式，分别展示自定义图标和预设插画。</target>
       </segment>
     </unit>
     <unit id="SemanticPartStyleTitle">
@@ -137,6 +137,18 @@
       <segment>
         <source>Size</source>
         <target state="translated">尺寸</target>
+      </segment>
+    </unit>
+    <unit id="TextOnlyTitle">
+      <segment>
+        <source>Text only</source>
+        <target state="translated">仅显示文字</target>
+      </segment>
+    </unit>
+    <unit id="TextOnlyDescription">
+      <segment>
+        <source>Set PresetImage to null to remove the illustration and its spacing.</source>
+        <target state="translated">将 PresetImage 设为 null，收起插画及其间距。</target>
       </segment>
     </unit>
   </file>

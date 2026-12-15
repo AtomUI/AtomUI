@@ -4,15 +4,15 @@ using Avalonia.Controls.Presenters;
 
 namespace AtomUI.Desktop.Controls;
 
-// The built-in illustration above the description. Shown only while Image is null; a custom image is
-// presented by a separate node that has no part. EmptyImageStyle applies to the illustration.
+// EmptyImageStyle applies to both the SVG and the custom image presenter. At most one is visible.
 [SemanticPart(
     "image",
     SelectorClass = "semantic-image",
     ContractType = typeof(Control),
+    Cardinality = SemanticPartCardinality.Multiple,
     Since = "6.2.0")]
-// The description node under the illustration, which presents the description text or custom description
-// content. Hidden while IsDescriptionVisible is false. EmptyDescriptionStyle applies to it.
+// EmptyDescriptionStyle applies to text and custom content. A null description or
+// IsDescriptionVisible set to false removes the region from layout.
 [SemanticPart(
     "description",
     SelectorClass = "semantic-description",

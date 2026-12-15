@@ -2,6 +2,19 @@
 
 本文档记录 Empty 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-15
+
+- API 与迁移
+  - 桌面预设从无图改为 `Default`，默认尺寸保持 `Middle`。纯文字使用 `PresetImage="{x:Null}"`。
+    自定义图片可直接覆盖默认预设。多个显式非空来源冲突改抛 `InvalidOperationException`。
+  - `Description="{x:Null}"` 收起描述和间距。保留一行空文本可使用 `Description=""`，恢复本地化默认值用 `ClearValue`。
+- 主题与布局
+  - `image` 由 `Single` 改为 `Multiple`。`EmptyImageStyle` 同时命中 SVG 和自定义图片呈现器。检查按单节点枚举部件的调用方。
+  - Ant Design 中号高度改为 `ControlHeightLG`，大号描述间距改为 `UniformlyMarginXS`。DataGrid 默认空态使用中号。
+- 实现
+  - 图片类型、三档尺寸和间距通过模板绑定更新。移除模板时释放旧 SVG 和配色订阅，切换到自定义图片时停止跟踪预设颜色。
+  - 同步 Gallery 的默认、纯文字、自定义图标与语义样式示例。当前契约见[控件设计](overview.md)与[实现原理](implementation.md)。
+
 ## 2026-11-18
 
 - 桌面默认主题合并预设插画的五项配色读取。各颜色仍在 `Empty` 作用域解析，一次资源更新只提交一次完整的 SVG。
@@ -23,7 +36,7 @@
 ## 2026-11-10
 
 - Theme
-  - 控件主题读取自身有效全局 Token，局部覆盖与嵌套已注册控件保持隔离；消费范围见 [Token 设计](token.md#7-有效-token-与作用域边界)。
+  - 控件主题读取自身有效全局 Token，局部覆盖与嵌套已注册控件保持隔离；消费范围见 [Token 设计](token.md#3-控件专项模型中的-token-使用)。
 
 ## 2026-11-07
 

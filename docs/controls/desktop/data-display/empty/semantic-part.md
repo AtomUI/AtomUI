@@ -41,13 +41,13 @@ ControlTemplate 和 Avalonia 样式优先级作为实现事实。
 | SelectorRoute | `/template/ .semantic-image` |
 | Style Type | `EmptyImageStyle` |
 | ContractType | `Control` |
-| Cardinality | `Single` |
+| Cardinality | `Multiple` |
 | Customization | `Selector` |
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
-| AtomUI 节点 | `PART_SvgImage` 对应的 `Avalonia.Svg.Svg` |
-| 职责 | 展示内置 Default/Simple 图形或 `ImagePath`、`ImageSource` 指定的 SVG 图形。 |
-| 相关 API | `PresetImage`、`ImagePath`、`ImageSource`、`SizeType` |
+| AtomUI 节点 | `Svg#PART_SvgImage` 和 `ContentPresenter#ImageContent` |
+| 职责 | 承载预设、外部 SVG 或自定义内容，同一时刻最多显示一个节点。 |
+| 相关 API | `PresetImage`、`ImagePath`、`ImageSource`、`Image`、`ImageTemplate`、`SizeType` |
 | 相关 Token | `EmptyImgHeight`、`EmptyImgHeightMD`、`EmptyImgHeightSM`、图形颜色资源 |
 | 稳定性 | stable since 6.2.0 |
 
@@ -102,37 +102,22 @@ ControlTemplate 和 Avalonia 样式优先级作为实现事实。
 
 ### 2.2 `image`
 
-`image` marker 静态放置在 `PART_SvgImage`。`PresetImage`、`ImagePath` 和 `ImageSource` 只改变同一 renderer 的内容，不替换
-Semantic target，也不改变 cardinality。`ContractType` 使用 `Control`，避免把公共定制契约锁死在 `Avalonia.Svg.Svg`；调用方可以
-安全定制通用布局、尺寸、透明度和变换属性，但不得通过 Semantic Style 接管 `Source`、`Path` 或内置图形配色状态。
-
-同一模板实例摘出再挂回时，图片恢复仍由 Empty 维护，不更换 image target；生成 Style 的定制应持续作用于同一节点。
-图片同步与资源暂缺规则见 [生命周期与模板接入](implementation.md#6-生命周期与模板接入)。
+两个节点都静态标记为 `semantic-image`。`EmptyImageStyle` 对它们设置相同的高度、透明度或变换。
+应用通过 `ImageTemplate` 定制内容内部的布局。不要在语义样式中改写 SVG 来源或强制显示隐藏的节点。
+同一模板切换来源和摘挂时两个节点保持身份，重套模板后样式命中新节点。
+图片同步规则见[生命周期与模板接入](implementation.md#6-生命周期与模板接入)。
 
 ### 2.3 `description`
 
-`description` marker 静态放置在描述 `ContentPresenter` 上，与 Ant Design 一样，一个节点同时承载文字和自定义内容：
-
-- **字符串**：由呈现器内部的字符串数据模板生成 AtomUI `TextBlock`；该文本不设本地文本属性，字体、前景、对齐、换行、行高等从
-  description 节点继承。
-- **其他对象**：显示控件本身，或使用应用的数据模板。`TextElement` 与 `TextBlock` 的可继承文本属性同样继承到自定义内容中的文字。
-- **`null`**：按空字符串呈现，保留一行空文本的布局。
-
-因此 `EmptyDescriptionStyle` 对文字和自定义内容都生效。呈现器复用 `TextBlock` / `TextElement` 的同一组属性对象（`Foreground`、
-字体、`TextAlignment`、`TextWrapping`、`TextTrimming`、`LineHeight`、`LetterSpacing`、`MaxLines`），按原 `TextBlock` 契约
-写的这些设置继续有效；`TextBlock` 专有且不继承的属性（如 `TextDecorations`）不再生效，但也不会报错。
-
-`IsDescriptionVisible=false` 通过 `TemplateBinding` 隐藏节点，不动态创建或删除 Visual。descriptor 按真实模板节点定义为
-`Single`，可见性和内容类型都不改变 marker 数量。
+`EmptyDescriptionStyle` 命中描述呈现器。字符串由 AtomUI `TextBlock` 展示，继承呈现器的文字颜色、对齐和换行设置。
+控件或模板化数据也由同一呈现器承载。用户内容的本地值优先于继承值。
+`Description=null` 或 `IsDescriptionVisible=false` 时描述不参与布局，空字符串仍是有效内容。
 
 ### 2.4 `footer`
 
 `footer` marker 静态放置在 Footer `ContentPresenter`。`Footer=null` 时 Presenter 隐藏，非空时由 `FooterTemplate`、显式 Control、
 字符串或 Avalonia DataTemplate 机制生成内容。Presenter 始终由 Empty owner 管理，用户 Footer 内容创建的子树不继承 `footer`
 身份，也不属于 Empty 的其他 Semantic Part。
-
-`Footer` 与 `FooterTemplate` 是 Empty 6.0 新增的 public StyledProperty。Empty 保持继承 `TemplatedControl`，不通过切换到
-`ContentControl` 扩大或改变既有基类契约。
 
 ## 3. Selector 用法
 
@@ -179,18 +164,15 @@ Semantic target，也不改变 cardinality。`ContractType` 使用 `Control`，�
 
 | 状态 | root | image | description | footer |
 | --- | --- | --- | --- | --- |
-| 默认描述、无 Footer | 1 | 1 | 1，可见 | 1，隐藏 |
-| `IsDescriptionVisible=false` | 1 | 1 | 1，隐藏 | 1，按内容决定可见性 |
-| `Description=null` 或空字符串 | 1 | 1 | 1，内容为空 | 1，按内容决定可见性 |
-| `Footer=null` | 1 | 1 | 1 | 1，隐藏 |
-| `Footer` 为字符串、Control 或模板化数据 | 1 | 1 | 1 | 1，可见 |
-| Default/Simple/ImagePath/ImageSource | 1 | 1，同一 target | 1 | 1 |
-| Large/Middle/Small | 1 | 1 | 1 | 1 |
-| 同一模板实例摘出再挂回 | 1，同一 owner | 1，同一 target | 1，同一 target | 1，同一 target |
-| 模板重套用 | 1，同一 owner | 1 个新 target | 1 个新 target | 1 个新 target |
+| 默认描述、无 Footer | 1 | 2，显示预设 | 1，可见 | 1，隐藏 |
+| `IsDescriptionVisible=false` 或 `Description=null` | 1 | 2 | 1，隐藏 | 1，按内容决定可见性 |
+| `Description=""` | 1 | 2 | 1，空文本 | 1，按内容决定可见性 |
+| `Footer` 非空 | 1 | 2 | 1 | 1，可见 |
+| Default、Simple、ImagePath、ImageSource | 1 | 2，仅 SVG 可见 | 1 | 1 |
+| 自定义 Image | 1 | 2，仅内容呈现器可见 | 1 | 1 |
+| 清空所有图片来源 | 1 | 2，均隐藏 | 1 | 1 |
 
-Static marker 表达模板职责，内容存在性通过 `IsVisible` 和 Presenter 内容表达。不得为了模拟条件节点而在属性变化时动态创建、删除或
-重新标记 Visual。
+数量统计的是模板节点。尺寸和可见性只影响布局，模板更换才会创建一组新节点。
 
 ## 5. 尺寸、布局与 Token 边界
 
@@ -202,7 +184,7 @@ Empty 只支持 `Large`、`Middle`、`Small` 三档 `SizeType`：
 | Middle | `EmptyImgHeightMD` | `DescriptionMarginSM` | `FooterMargin` |
 | Small | `EmptyImgHeightSM` | `DescriptionMarginSM` | `FooterMargin` |
 
-Footer 间距不随 SizeType 改变，用于保持 footer 与前一内容区域之间的稳定 spacing。Semantic Style 可以覆盖 image `Height`、
+无图片时默认描述外距为零。Footer 间距不随 SizeType 改变，用于保持 footer 与前一内容区域之间的稳定 spacing。Semantic Style 可以覆盖 image `Height`、
 description/footer `Margin` 等布局属性；最终 Measure/Arrange 仍受 root 对齐、调用方约束和 Footer 内容自身尺寸影响。
 默认主题不得通过本地值或 C# 写入压制应用级 Semantic Setter。
 
@@ -213,7 +195,7 @@ description/footer `Margin` 等布局属性；最终 Measure/Arrange 仍受 root
 - 模板表面 `DashedBorder`、内部 `StackPanel`、`PART_SvgImage` 名称和 Description/Footer 节点 Name。
 - 内置 Default/Simple SVG 的 path、shape、brush 和绘制子树。
 - Footer 用户内容创建的 Button、文本、布局容器或 DataTemplate 子树。
-- `BuiltInImageBuilder`、内部颜色属性和 TokenResourceBinder 等实现细节。
+- `BuiltInImageBuilder`、内部颜色属性和 `OwnerTokenSet` 等实现细节。
 - 使用 Empty 作为 ListBox、ListView、TreeView 或 Cascader 默认 empty indicator 时的外部 Presenter。
 
 Empty 不提供 Semantic Part Theme 替换，也不跨 VisualRoot。所有非 root Part 均使用 Selector customization；默认 ControlTheme 不得
@@ -228,10 +210,10 @@ Empty 不提供 Semantic Part Theme 替换，也不跨 VisualRoot。所有非 ro
 
 - descriptor 中只有 `root`、`description`、`footer`、`image`，字段值与本文一致。
 - `EmptyImageStyle`、`EmptyDescriptionStyle`、`EmptyFooterStyle` 生成并能在 AXAML 中编译。
-- 默认模板三个 marker 均为静态 `Classes.semantic-*="True"`，不出现 `.semantic-root`。
-- `IsDescriptionVisible` 直接控制 description 节点可见性，模板应用前设置、运行时切换和 re-template 后都正确。
+- 默认模板四个非根节点的 marker 均为静态 `Classes.semantic-*="True"`，不出现 `.semantic-root`。
+- `IsDescriptionVisible` 和空描述共同控制 description 节点可见性，模板应用前设置、运行时切换和 re-template 后都正确。
 - Footer 支持 `null`、字符串、Control、`FooterTemplate` 和运行时替换，且旧内容不被 owner 保留。
-- Default、Simple、ImagePath、ImageSource 切换不改变 image marker 身份。
+- 预设、路径、内联 SVG 和自定义图片切换时，两个 image 节点的身份和样式保持，且最多一个可见。
 - 同一模板实例摘挂后图片恢复，生成的专用 Style 仍命中同一 target，不通过代码设置图片节点的样式属性补偿。
 - Large、Middle、Small 的 image 高度、description margin 和 footer margin 使用完整一致的尺寸基线。
 - root 的背景、边框、圆角、Padding 和 `StrokeDashArray` 投影生效，三个生成 Style 在 Application、局部 Styles 与

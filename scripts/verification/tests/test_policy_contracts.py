@@ -13,7 +13,7 @@ from affected.repository import Repository
 
 SHARED_PERFORMANCE_CHECKS = {
     "performance", "performance-form", "performance-transfer", "performance-listview", "performance-dropdownbutton",
-    "performance-imagepreviewer", "performance-lineedit", "performance-dialog", "performance-menu",
+    "performance-empty", "performance-imagepreviewer", "performance-lineedit", "performance-dialog", "performance-menu",
     "performance-mentions", "performance-groupbox", "performance-numericupdown", "performance-message",
     "performance-notification", "performance-control-properties", "performance-icon", "performance-gallery",
 }
@@ -482,7 +482,7 @@ class RealPolicyContracts(unittest.TestCase):
 
     def test_suite_evidence_only_covers_the_registered_input_files(self):
         root = "tools/performances/AtomUI.Performance/"
-        for folder, suite in (("Input", "lineedit"), ("ImagePreviewer", "imagepreviewer")):
+        for folder, suite in (("Empty", "empty"), ("Input", "lineedit"), ("ImagePreviewer", "imagepreviewer")):
             prefix = root + f"Suites/{folder}/"
             scenarios = prefix + folder + "Scenarios.cs"
             states = prefix + folder + "StateVerification.cs"

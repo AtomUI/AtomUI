@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.EmptyShowCaseLangResourceKind">
     <unit id="BasicDescription">
       <segment>
-        <source>Simplest Usage.</source>
-        <target state="translated">Simplest Uso.</target>
+        <source>Empty shows the default illustration and a localized description.</source>
+        <target state="translated">Por padrão, Empty exibe uma ilustração e uma descrição no idioma atual.</target>
       </segment>
     </unit>
     <unit id="BasicTitle">
@@ -51,26 +51,26 @@
     </unit>
     <unit id="P2ContentCreateNow">
       <segment>
-        <source>Create Now</source>
-        <target state="translated">Criar Now</target>
+        <source>Create project</source>
+        <target state="translated">Criar projeto</target>
       </segment>
     </unit>
     <unit id="P2DescriptionCustomizeDescription">
       <segment>
-        <source>Customize Description</source>
-        <target state="translated">Personalizar Descrição</target>
+        <source>No projects yet</source>
+        <target state="translated">Nenhum projeto ainda</target>
       </segment>
     </unit>
     <unit id="P2DescriptionFunctionStyles">
       <segment>
-        <source>Function styles</source>
-        <target state="translated">Estilos funcionais</target>
+        <source>No projects in this workspace</source>
+        <target state="translated">Nenhum projeto neste espaço de trabalho</target>
       </segment>
     </unit>
     <unit id="P2DescriptionObjectStyles">
       <segment>
-        <source>Object styles</source>
-        <target state="translated">Estilos de objeto</target>
+        <source>No projects in your inbox</source>
+        <target state="translated">Nenhum projeto na caixa de entrada</target>
       </segment>
     </unit>
     <unit id="PageDescription">
@@ -105,14 +105,14 @@
     </unit>
     <unit id="SemanticImageDescription">
       <segment>
-        <source>The stable image region for preset and custom SVG content.</source>
-        <target state="translated">A região de imagem estável para conteúdo SVG predefinido e personalizado.</target>
+        <source>Styles both the SVG illustration and custom image content.</source>
+        <target state="translated">Aplica o estilo à ilustração SVG e ao conteúdo de imagem personalizado.</target>
       </segment>
     </unit>
     <unit id="SemanticPartStyleDescription">
       <segment>
-        <source>Use owner-scoped styles to customize Empty's published Semantic Parts.</source>
-        <target state="translated">Use estilos com escopo de owner para personalizar as Semantic Parts publicadas do Empty.</target>
+        <source>Use the image, description and footer styles to customize an icon or a preset illustration.</source>
+        <target state="translated">Use os estilos de imagem, descrição e rodapé com um ícone personalizado ou uma ilustração predefinida.</target>
       </segment>
     </unit>
     <unit id="SemanticPartStyleTitle">
@@ -137,6 +137,18 @@
       <segment>
         <source>Size</source>
         <target state="translated">Tamanho</target>
+      </segment>
+    </unit>
+    <unit id="TextOnlyTitle">
+      <segment>
+        <source>Text only</source>
+        <target state="translated">Apenas texto</target>
+      </segment>
+    </unit>
+    <unit id="TextOnlyDescription">
+      <segment>
+        <source>Set PresetImage to null to remove the illustration and its spacing.</source>
+        <target state="translated">Defina PresetImage como null para remover a ilustração e o espaço que ela ocupa.</target>
       </segment>
     </unit>
   </file>

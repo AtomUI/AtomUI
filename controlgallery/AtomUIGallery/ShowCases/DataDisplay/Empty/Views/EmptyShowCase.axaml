@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Empty.EmptyShowCase"
              xmlns:atom="https://atomui.net"
+             xmlns:antdicons="https://atomui.net/icons/antdesign"
              xmlns:gallery="https://atomui.net/oss-controls/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Empty"
              x:DataType="vm:EmptyViewModel">
@@ -16,7 +17,7 @@
                     Description="{gallery:EmptyShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
-                    BaseClass="TemplatedControl" />
+                    BaseClass="AbstractEmpty" />
             </gallery:GalleryShowCaseHost.Header>
 
             <gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
@@ -72,7 +73,7 @@
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:EmptyViewModel">
-                    <atom:Empty PresetImage="Default" />
+                            <atom:Empty />
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
@@ -83,13 +84,11 @@
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:EmptyViewModel">
-                    <StackPanel Orientation="Vertical">
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <atom:Empty PresetImage="Simple" SizeType="Small" />
-                            <atom:Empty PresetImage="Simple" SizeType="Middle" />
-                            <atom:Empty PresetImage="Simple" SizeType="Large" />
-                        </StackPanel>
-                    </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <atom:Empty PresetImage="Simple" SizeType="Small" />
+                                <atom:Empty PresetImage="Simple" SizeType="Middle" />
+                                <atom:Empty PresetImage="Simple" SizeType="Large" />
+                            </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
@@ -100,14 +99,14 @@
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:EmptyViewModel">
-                    <atom:Empty ImagePath="avares://AtomUIGallery/Assets/EmptyShowCase/empty.svg"
-                                SizeType="Large"
-                                Description="{gallery:EmptyShowCaseLangResource P2DescriptionCustomizeDescription}">
-                        <atom:Empty.Footer>
-                            <atom:Button ButtonType="Primary"
-                                         Content="{gallery:EmptyShowCaseLangResource P2ContentCreateNow}" />
-                        </atom:Empty.Footer>
-                    </atom:Empty>
+                            <atom:Empty ImagePath="avares://AtomUIGallery/Assets/EmptyShowCase/empty.svg"
+                                        SizeType="Large"
+                                        Description="{gallery:EmptyShowCaseLangResource P2DescriptionCustomizeDescription}">
+                                <atom:Empty.Footer>
+                                    <atom:Button ButtonType="Primary"
+                                                 Content="{gallery:EmptyShowCaseLangResource P2ContentCreateNow}" />
+                                </atom:Empty.Footer>
+                            </atom:Empty>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
@@ -118,7 +117,18 @@
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:EmptyViewModel">
-                    <atom:Empty PresetImage="Default" IsDescriptionVisible="False" />
+                            <atom:Empty IsDescriptionVisible="False" />
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+
+                <gallery:ShowCaseItem
+                    Title="{gallery:EmptyShowCaseLangResource TextOnlyTitle}"
+                    Description="{gallery:EmptyShowCaseLangResource TextOnlyDescription}"
+                    IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:EmptyViewModel">
+                            <atom:Empty PresetImage="{x:Null}" />
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
@@ -127,7 +137,7 @@
                                       Description="{gallery:EmptyShowCaseLangResource SemanticPartStyleDescription}"
                                       SourceKey="empty-semantic-part"
                                       BadgeText="6.0.0"
-                                      Span="Full"
+                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:EmptyViewModel">
@@ -145,6 +155,9 @@
                                     <Style Selector="atom|Empty.semantic-object-styles">
                                         <Setter Property="Background" Value="{atom:SharedTokenResource ColorFillTertiary}" />
                                         <Setter Property="CornerRadius" Value="8" />
+                                        <atom:EmptyImageStyle x:SetterTargetType="Control">
+                                            <Setter Property="Height" Value="48" />
+                                        </atom:EmptyImageStyle>
                                         <atom:EmptyDescriptionStyle x:SetterTargetType="ContentPresenter">
                                             <Setter Property="Foreground" Value="{atom:SharedTokenResource ColorText}" />
                                             <Setter Property="FontWeight" Value="Bold" />
@@ -165,9 +178,12 @@
                                 </StackPanel.Styles>
 
                                 <atom:Empty Classes="semantic-style-demo semantic-object-styles"
-                                            PresetImage="Simple"
                                             SizeType="Small"
                                             Description="{gallery:EmptyShowCaseLangResource P2DescriptionObjectStyles}">
+                                    <atom:Empty.Image>
+                                        <antdicons:InboxOutlined Width="40" Height="40"
+                                                                 Foreground="{atom:SharedTokenResource ColorPrimary}" />
+                                    </atom:Empty.Image>
                                     <atom:Empty.Footer>
                                         <atom:Button ButtonType="Primary"
                                                      Content="{gallery:EmptyShowCaseLangResource P2ContentCreateNow}" />

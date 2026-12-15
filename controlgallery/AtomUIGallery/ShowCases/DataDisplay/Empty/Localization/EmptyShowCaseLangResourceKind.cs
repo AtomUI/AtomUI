@@ -11,6 +11,14 @@ public enum EmptyShowCaseLangResourceKind
     CustomizeDescription,
     NoDescriptionTitle,
     NoDescriptionDescription,
+    /// <summary>
+    /// Heading of the example that omits the illustration.
+    /// </summary>
+    TextOnlyTitle,
+    /// <summary>
+    /// Explains how clearing the preset removes the illustration and its spacing.
+    /// </summary>
+    TextOnlyDescription,
     SemanticPartStyleTitle,
     SemanticPartStyleDescription,
     SemanticRootDescription,

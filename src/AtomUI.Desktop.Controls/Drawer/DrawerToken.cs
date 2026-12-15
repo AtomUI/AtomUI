@@ -7,7 +7,7 @@ namespace AtomUI.Desktop.Controls;
 /// <summary>
 /// Design tokens of the drawer panel: its elevation shadow per placement, its extent per size, the spacing of
 /// the header, body, footer and close button, the push offset for a nested drawer and the border on its
-/// anchored edge.
+/// edge facing the underlying content.
 /// </summary>
 [ControlDesignToken]
 public sealed partial class DrawerToken : AbstractControlDesignToken
@@ -79,13 +79,13 @@ public sealed partial class DrawerToken : AbstractControlDesignToken
     public partial double PushOffsetPercent { get; set; }
 
     /// <summary>
-    /// The border color drawn on the drawer's anchored side (the sheet border of shadcn). Defaults to
+    /// The border color drawn on the side facing the underlying content. Defaults to
     /// transparent, so the Ant Design rendering draws nothing.
     /// </summary>
     public partial Color EdgeBorderColor { get; set; }
 
     /// <summary>
-    /// The thickness of the anchored-side border. Defaults to 0.
+    /// The thickness of the border facing the underlying content. Defaults to 0 in Ant Design.
     /// </summary>
     public partial double EdgeBorderThickness { get; set; }
     

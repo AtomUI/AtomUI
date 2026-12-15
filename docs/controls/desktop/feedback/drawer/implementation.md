@@ -8,114 +8,56 @@
 
 ## 2. 源码文件结构
 
-主要源码文件：
+| 入口 | 责任 |
+| --- | --- |
+| `Drawer.cs` | 公开契约、宿主解析、尺寸计算、父子关系、开关事件和跨根通知。 |
+| `DrawerContainer.cs` | 跨层绑定、主题桥、挂层、遮罩、嵌套推移与动效完成判定。 |
+| `DrawerContainer.Drag.cs` | 手柄订阅、指针捕获、跟手和回弹、关闭后的焦点恢复。 |
+| `DrawerInfoContainer.cs` | 标题、额外内容、正文和页脚，提供关闭按钮与手柄入口。 |
+| `Drawer.SemanticParts.cs` | 声明跨视觉根的语义部件与选择路径。 |
+| `DrawerToken.cs`、`Themes/` | 定义外观变量，通过三份 ControlTheme 将资源和状态映射到部件。 |
 
-- `src/AtomUI.Desktop.Controls/Drawer/Drawer.cs`
-- `src/AtomUI.Desktop.Controls/Drawer/Drawer.SemanticParts.cs`
-- `src/AtomUI.Desktop.Controls/Drawer/DrawerContainer.cs`
-- `src/AtomUI.Desktop.Controls/Drawer/DrawerInfoContainer.cs`
-- `src/AtomUI.Desktop.Controls/Drawer/DrawerPlacement.cs`
-- `src/AtomUI.Desktop.Controls/Drawer/DrawerToken.cs`
-- `src/AtomUI.Desktop.Controls/Primitives/TopLevelMarginBinder.cs`
-- `src/AtomUI.Desktop.Controls/Window/Utils/WindowVisualLayerClip.cs`
-- `src/AtomUI.Desktop.Controls/Window/Utils/WindowDrawnDecorationsReflectionExtensions.cs`
-- `src/AtomUI.Desktop.Controls/Drawer/Themes/DrawerContainerTheme.axaml`
-- `src/AtomUI.Desktop.Controls/Drawer/Themes/DrawerInfoContainerTheme.axaml`
+## 3. 状态归属
 
-职责边界：
+`Drawer.IsOpen` 表示使用方的开关请求。运行时容器只记录当前是否正在入场或退场。首次打开时才创建容器，关闭后保留容器以供复用。容器挂层前已需要读取声明处的内容、模板和尺寸，跨层绑定随容器建立，在最终释放时统一解除。
 
-- 控件主文件保留 public/protected API、Avalonia 属性注册、事件和主要生命周期入口。
-- Theme 文件负责静态视觉结构、template part、selector 和资源绑定。
-- Token 文件只提供组件视觉变量，不保存实例状态。
-- Gallery 文件只展示用法和示例，不作为运行时逻辑 owner。
+容器与 Drawer 之间的逻辑父子关系使面板内部的抽屉能正常继承 `DataContext`。打开时不写入本地数据上下文。子级关闭、移出或更换父级时，原父级按登记关系移除子级，即使此时已无法从逻辑树向上查找。
 
-## 3. 核心类职责
+## 4. 嵌套推移
 
-- `Drawer`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `DrawerContainer`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `DrawerInfoContainer`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `DrawerToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
+每个容器按打开顺序登记直接子抽屉。后代不会覆盖祖父级记录的直接子级。关闭父级先按逆序关闭直接子级，各子级递归处理自己的后代。使用 `SetCurrentValue` 保留绑定。关闭过程中子级会同步注销，因此遍历使用当前列表的快照。
 
-核心协作规则：
-
-- 控件实例是 public API 和运行时状态 owner。
-- Template part 是视觉协作对象，生命周期必须受 `OnApplyTemplate` 或模板加载流程管理。
-- 数据对象、选项对象、任务对象或节点对象只保存业务数据，不应反向持有不可释放的视觉对象。
-- 弹层、窗口、计时器、异步 loader 和全局管理器必须有明确关闭、解绑或释放路径。
-
-## 4. 状态与数据流
-
-Drawer 的状态流遵循下面路径：
-
-```text
-Public API / ItemsSource / Command / Event
-  -> 控件实例状态
-  -> internal state / effective state / pseudo-class
-  -> template part property / AXAML selector
-  -> renderer / popup / adorner / Gallery observable behavior
-```
-
-源码中的状态入口按以下语义维护：
-
-- 内容与数据：`Content`、`ContentTemplate`、`ExtraTemplate`、`FooterTemplate`、`Title`。
-- 交互与状态：`IsCloseOnMaskClick`、`IsMotionEnabled`、`IsOpen`、`IsShowCloseButton`、`IsShowMask`。
-- 视觉与布局：`DialogSize`、`Placement`、`PushOffsetPercent`、`SizeType`。
-- 其他稳定入口：`Extra`、`Footer`、`OpenOn`。
-
-维护要求：
-
-- 外部设置的 Avalonia 属性必须在模板应用前后保持一致。
-- 集合、选择、展开、过滤、分页、上传任务或异步 loader 必须能处理 reset、replace 和 clear。
-- 伪类和 internal state 必须从单一 owner 推导，避免双向同步导致循环更新。
-- overview.md 的 API 契约说明应与源码实际状态流一致。
+`PART_Surface` 是面板尺寸的唯一约束点。排版结束后，左右抽屉以实际宽度、上下抽屉以实际高度乘以推移比例，向远离停靠边的方向移动。尺寸、停靠方向、比例或当前子级变化都会重新计算。相同位移复用现有变换。方向绑定可能先后生效，只有本轮调度结束仍不匹配时才撤销推移。推移通过模板绑定作用于 `PART_InfoContainer`，与外层手势及动效相互独立。
 
 ## 5. 生命周期与模板接入
 
-生命周期规则：
-
-- 构造阶段只注册必要状态，不依赖 template part。
-- 模板应用时获取 part、建立事件订阅和绑定，并先释放旧 part 订阅。
-- 控件卸载、弹层关闭、窗口关闭、集合替换或 container recycle 时释放事件订阅和资源宿主。
-- DynamicResource、TokenResourceBinder 或 C# binding 必须有明确 owner 和释放点。
-- Browser 和 Desktop 宿主下的主题加载顺序不得影响 public API 语义。
-
-稳定 template part 接入点：
-
-- `PART_CloseButton`：承载用户触发入口、导航或关闭动作。
-- `PART_InfoContainer`：稳定模板协作入口，重命名前必须同步主题和实现。
-- `PART_Surface`：稳定模板协作入口，重命名前必须同步主题和实现。
-- `PART_Mask`：稳定模板协作入口，重命名前必须同步主题和实现。
+| 时机 | 获取或释放 |
+| --- | --- |
+| 挂载 | 绑定父级或顶层宿主，建立动效与 Token 监听。首次注入局部呈现层可能同步重挂内容，解析返回后复核挂载版本、宿主和开关意图。 |
+| 等待宿主 | 尚未挂载的目标没有可用层时，监听目标挂载。目标改变、关闭、卸载或完成等待时解除监听。 |
+| 打开或迁移 | 按声明处的主题上下文建立或替换资源桥。更新窗口几何和装饰租约。百分比尺寸只在打开期间跟踪目标大小。 |
+| 重套模板 | 在移除手柄前结束手势，避免指针捕获转交给仍在树中的祖先。解除旧按钮和模板事件，再接入新部件。 |
+| 关闭 | 退场结束后从实际父层移出，解除资源桥、逻辑父级、窗口几何订阅及装饰租约。 |
+| 卸载 | 立即退订声明处的监听。若同一轮重新挂载，按新的开关意图复用或关闭容器。真正离树时解除所有者绑定并释放旧内容。 |
 
 ### 语义部件基础设施
 
-- 全部非 root 语义部件位于运行时创建的 `DrawerContainer` 内，统一 `CrossVisualRoot + RuntimeCreated`，marker 静态声明在 `DrawerContainerTheme.axaml`（`PART_Mask`）与 `DrawerInfoContainerTheme.axaml`（`Frame`、`InfoHeader`、`HeaderText`、`ExtraContentPresenter`、`InfoContainer`、`InfoFooter`、`PART_CloseButton`）。
-- 容器可达性不变量：`AttachToLayer` 在 `layer.Children.Add` 之前调用 `((ISetLogicalParent)this).SetParent(drawer)`（Panel 不会覆盖已显式设置的逻辑父），`DetachFromLayer` 置空；owner 嵌套生成 Semantic Style 的命中依赖此不变量。
+- 全部非 root 语义部件位于运行时创建的 `DrawerContainer` 内，统一 `CrossVisualRoot + RuntimeCreated`，marker 静态声明在 `DrawerContainerTheme.axaml`（`PART_Mask`）与 `DrawerInfoContainerTheme.axaml`（`Frame`、`InfoHeader`、`HeaderText`、`ExtraContentPresenter`、`InfoContainer`、`InfoFooter`、`PART_CloseButton`、`PART_DragHandle` 内的提示条）。
+- 容器可达性不变量：`AttachHost` 在 `layer.Children.Add` 之前调用 `((ISetLogicalParent)this).SetParent(drawer)`（Panel 不会覆盖已显式设置的逻辑父），`DetachFromLayer` 置空；owner 嵌套生成 Semantic Style 的命中依赖此不变量。
 - `BindToDrawer` 显式中继 `ThemeVariantScope.ActualThemeVariant`（ImagePreviewer 先例），保证容器跟随 owner 主题变体。
 - `Drawer : ISemanticPartCrossRootProvider`：容器挂层（`Open` 末尾）、`NotifyClosed`、`ReleaseDrawerContainer` 三处触发 `CrossRootsChanged`；`GetCrossRoots()` 仅在容器有视觉父时返回 `[container]`。
-- `IsPinnedOpen`：`DrawerContainer.OnPointerReleased`（遮罩点击）与 `HandleCloseRequested`（关闭按钮）两处拦截，钉住时不落 `IsOpen=false`。
 
 ## 6. 交互与事件处理
 
-Drawer 的交互事件应从输入源收敛到控件级语义事件：
+仅在允许用户关闭时记录遮罩上的左键按下。松开事件在隧道路由阶段结束此次按下，确保面板内部处理松手后也不会遗留旧指针。捕获期间事件来源可能仍是遮罩，关闭前还要复核实际落点。关闭按钮、遮罩和手柄统一通过 `RequestUserClose` 检查钉住与禁用状态。
 
-- Pointer、keyboard、focus 和 command 事件不应绕过 Avalonia 基础控件语义。
-- 弹层、窗口或 overlay 类路径必须稳定处理打开、关闭、取消、重复打开和宿主失活。
+`Opened` 在入场完成后触发。`Closed` 在面板离开呈现层、处理焦点恢复后触发，随后发出 `CrossRootsChanged`。
+
 - TopLevel Drawer（`OpenOn is TopLevel`，含 Window Drawer）使用该 TopLevel 宿主的 `TopLevelPresentationLayer`（T7），不读取 OS 类型或用 CSD 标志复制平台路由；`OpenOn` 为 null 或指向局部元素的 Drawer 使用解析出的作用域宿主内的 `ContentPresentationLayer`（T5）。两个呈现层都继承 `ScopeAwareAdornerLayer`，Drawer 的 public / protected API 不变，层归属见 [视觉层规范](../../../../architecture/systems/rendering/visual-layers.md)。
 - 嵌套 Drawer 的 layer owner 是父 Drawer container 已进入的呈现层（T5 或 T7）；resolver 在排除不匹配的滚动宿主后复用当前包含层，打开和关闭必须在同一 layer 上成对完成。`OpenOn` 指向父 Drawer 之外时也始终复用父 Drawer 所在的层。
-- 非集合控件不应通过隐藏集合状态模拟业务数据。
-- 值提交或命令触发必须保持继承控件的事件顺序。
-
-当前没有抽取到控件专属 public 事件；交互语义主要通过继承事件、命令、属性变化和 Gallery 可观察行为体现。
 
 ## 7. 内部算法与关键流程
 
-维护者需要重点关注以下流程：
-
-- API 默认值到 effective state 的归一。
-- Template part 重新应用时的状态回放。
-- 主题资源、Token 和 SharedToken 计算后的视觉更新。
-- 内容、命令和视觉状态在模板节点之间的同步。
-- 动效启停、初始加载阶段 transition 抑制和卸载取消。
 - Window host 与 visible frame：Drawer container 使用 owning TopLevel 宿主的 `TopLevelPresentationLayer`（位于全屏标题栏之上）；root 与百分比尺寸统一使用排除 `FrameShadowThickness`、保留标题栏的 visible frame。
 - Window Drawer 打开时获取 chrome suppression lease，关闭、释放或 host 变更时对称释放；多个 Dialog/Drawer 由 Window 引用计数防止提前恢复 drawn chrome。
 - Drawer 内容 popup 沿 visual placement target 使用同一 TopLevel 的 Avalonia `LightDismissOverlayLayer` 与 `PopupOverlayLayer`。light-dismiss 是 TopLevel 角色：Avalonia 按最近的 `VisualLayerManager` 会解析到 Drawer 的表面宿主（dismiss 层只铺满 Drawer 表面，作用域 Drawer 外的按下不会关闭弹层），因此 AtomUI `Popup` 的 `PopupLightDismissRegistration` 在打开时把租约改挂到 `LayerLadder.FindTopLevelLayerManager` 解析出的宿主的 dismiss 层，表面宿主上的 dismiss 层保持无注册、不可见。关闭时直接从 container 实际所在的呈现层（视觉父）移除 container，不创建第二套 popup owner。`DrawerContainer` 自带一个表面宿主（`LayerLadder.IsSurfaceHost` 的嵌套 `VisualLayerManager`，只启用 `AdornerLayer`），容器内控件的焦点描边和 Badge 画在 Drawer 表面之上；overlay popup 仍解析到外层窗口。
@@ -136,8 +78,7 @@ Drawer 的交互事件应从输入源收敛到控件级语义事件：
 租约为 null，保持直接绘制。条件与验证见
 [覆盖层内容缓存](../../../../architecture/systems/control-infrastructure/overlay-content-cache.md)。
 
-面板采用对应边的 ±100%↔0、opacity .7↔1，遮罩采用 opacity 0↔1；两者使用 CSS ease 和有效 Slow 时长。
-这是与参考规格的参数校准，区别于原先基础 Move 的 0↔1 和 CubicEaseOut。
+默认面板使用共享的 `EdgeSlideMotion`。位移为沿停靠轴一个完整面板的尺寸，外侧透明度为 0.7，入场终值取目标的基础透明度。默认遮罩在透明与不透明之间淡入淡出。两者使用 CSS ease 和有效 Slow 时长。设计语言和实例可指定自己的动效。
 两个播放请求在同一布局准备之后启动，统一等待真实播放结果；不通过 Task.Delay 猜测过渡结束。
 首次显示的透明度准备使用作用域覆盖，反向时保留实际矩阵和透明度，由 Core 连续替代。
 物理移除和 Opened/Closed 通知前核对本次版本、实际表面、业务 owner、挂载状态及最新 IsOpen。

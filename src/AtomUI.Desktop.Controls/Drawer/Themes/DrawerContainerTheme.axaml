@@ -37,7 +37,8 @@
                                     ContentTemplate="{TemplateBinding ContentTemplate}"
                                     IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                     IsShowCloseButton="{TemplateBinding IsShowCloseButton}"
-                                    DialogSize="{TemplateBinding DialogSize}"/>
+                                    BorderBrush="{TemplateBinding EdgeBorderColor}"
+                                    RenderTransform="{TemplateBinding PushTransform}" />
                             </Border>
                         </Panel>
                     </Border>

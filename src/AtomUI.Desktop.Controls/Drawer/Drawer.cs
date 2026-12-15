@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Reactive.Disposables;
 using AtomUI.Animations;
 using AtomUI.Controls;
@@ -265,8 +264,8 @@ public partial class Drawer : Control,
     }
 
     /// <summary>
-    /// Whether a click on the mask closes the drawer by setting <see cref="IsOpen" /> to <see langword="false" />.
-    /// It has no effect while <see cref="IsPinnedOpen" /> is <see langword="true" />.
+    /// Whether pressing and releasing the same pointer on the mask closes the drawer.
+    /// A pinned or disabled drawer ignores the request.
     /// </summary>
     public bool IsCloseOnMaskClick
     {
@@ -372,8 +371,8 @@ public partial class Drawer : Control,
     }
 
     /// <summary>
-    /// The share of this drawer's own width (Left and Right) or height (Top and Bottom) by which it is pushed aside
-    /// when a drawer nested in its content opens over it. 0 leaves it in place.
+    /// The fraction of the panel width or height to move when the most recently opened direct child drawer
+    /// shares its placement. A value of 0 keeps the panel in place.
     /// The theme binds the value to <see cref="DrawerToken.PushOffsetPercent" />; a local value takes precedence.
     /// </summary>
     public double PushOffsetPercent
@@ -383,7 +382,7 @@ public partial class Drawer : Control,
     }
 
     /// <summary>
-    /// The color of the border drawn on the side of the panel that touches the edge of the host area.
+    /// The color of the border facing the underlying content.
     /// The theme binds the value to <see cref="DrawerToken.EdgeBorderColor" />, which is transparent by default, so
     /// the Ant Design rendering draws no border. A local value takes precedence over the binding.
     /// </summary>
@@ -394,7 +393,7 @@ public partial class Drawer : Control,
     }
 
     /// <summary>
-    /// The thickness of the border drawn on the side of the panel that touches the edge of the host area.
+    /// The thickness of the border facing the underlying content.
     /// The theme binds the value to <see cref="DrawerToken.EdgeBorderThickness" />, which is 0 by default, so no
     /// border is drawn. A local value takes precedence over the binding.
     /// </summary>
@@ -440,6 +439,7 @@ public partial class Drawer : Control,
     /// Raised when the drawer has finished opening, after the open motion has completed.
     /// </summary>
     public event EventHandler? Opened;
+
     /// <summary>
     /// Raised when the drawer has finished closing, after the close motion has completed and the drawer container
     /// has left its presentation layer. <see cref="IsOpen" /> is already <see langword="false" />,
@@ -447,16 +447,60 @@ public partial class Drawer : Control,
     /// </summary>
     public event EventHandler? Closed;
 
-    #endregion
-
-    #region ISemanticPartCrossRootProvider 实现
-
     /// <summary>
     /// Raised when the set of visuals returned by <see cref="GetCrossRoots" /> changes: once the drawer
     /// container has been opened, after the drawer is closed, and when the drawer container is about to be
     /// released.
     /// </summary>
     public event EventHandler? CrossRootsChanged;
+
+    #endregion
+
+    #region 内部属性定义
+    
+    internal static readonly DirectProperty<Drawer, double> EffectiveDialogSizeProperty =
+        AvaloniaProperty.RegisterDirect<Drawer, double>(nameof(EffectiveDialogSize),
+            o => o.EffectiveDialogSize,
+            (o, v) => o.EffectiveDialogSize = v);
+    
+    private double _effectiveDialogSize;
+
+    internal double EffectiveDialogSize
+    {
+        get => _effectiveDialogSize;
+        set => SetAndRaise(EffectiveDialogSizeProperty, ref _effectiveDialogSize, value);
+    }
+
+    #endregion
+
+    private DrawerContainer? _container;
+    private DrawerContainer? _openParent;
+    private CompositeDisposable? _relayBindingDisposables;
+    private IDisposable? _motionBinding;
+    private OwnerTokenPropertyBindings? _drawerTokens;
+    private Control? _pendingHost;
+    private Control? _openOnSizeChangedTarget;
+    private int _visualTreeVersion;
+    
+    static Drawer()
+    {
+        SizeTypeProperty.OverrideDefaultValue<Drawer>(CustomizableSizeType.Small);
+    }
+
+    /// <summary>
+    /// Returns the drawer that owns the drawer container surrounding the given element.
+    /// </summary>
+    /// <param name="element">
+    /// A visual inside a drawer, for example part of its content.
+    /// </param>
+    /// <returns>
+    /// The owning drawer, or <see langword="null" /> when no ancestor of the element is a drawer container, or
+    /// when the owning drawer has already been collected.
+    /// </returns>
+    public static Drawer? GetDrawer(Visual element)
+    {
+        return element.FindAncestorOfType<DrawerContainer>()?.Owner;
+    }
 
     /// <summary>
     /// Returns the container that holds the mask and the panel while it is hosted in a presentation layer.
@@ -480,58 +524,6 @@ public partial class Drawer : Control,
         CrossRootsChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    #endregion
-
-    #region 内部属性定义
-    
-    internal static readonly DirectProperty<Drawer, double> EffectiveDialogSizeProperty =
-        AvaloniaProperty.RegisterDirect<Drawer, double>(nameof(EffectiveDialogSize),
-            o => o.EffectiveDialogSize,
-            (o, v) => o.EffectiveDialogSize = v);
-    
-    private double _effectiveDialogSize;
-
-    internal double EffectiveDialogSize
-    {
-        get => _effectiveDialogSize;
-        set => SetAndRaise(EffectiveDialogSizeProperty, ref _effectiveDialogSize, value);
-    }
-
-    #endregion
-
-    private DrawerContainer? _container;
-    private CompositeDisposable? _relayBindingDisposables;
-    private IDisposable? _motionBinding;
-    private OwnerTokenPropertyBindings? _drawerTokens;
-    private Control? _openOnSizeChangedTarget;
-    private int _visualTreeVersion;
-    
-    static Drawer()
-    {
-        SizeTypeProperty.OverrideDefaultValue<Drawer>(CustomizableSizeType.Small);
-    }
-
-    /// <summary>
-    /// Returns the drawer that owns the drawer container surrounding the given element.
-    /// </summary>
-    /// <param name="element">
-    /// A visual inside a drawer, for example part of its content.
-    /// </param>
-    /// <returns>
-    /// The owning drawer, or <see langword="null" /> when no ancestor of the element is a drawer container, or
-    /// when the owning drawer has already been collected.
-    /// </returns>
-    public static Drawer? GetDrawer(Visual element)
-    {
-        var container = element.FindAncestorOfType<DrawerContainer>();
-        if (container?.Drawer != null && container.Drawer.TryGetTarget(out var drawer))
-        {
-            return drawer;
-        }
-
-        return null;
-    }
-
     /// <summary>
     /// Called when the control is attached to the visual tree. Creates the motion binding and the token bindings,
     /// binds <see cref="OpenOn" /> and <see cref="IsMotionEnabled" /> to a parent drawer when this drawer is nested,
@@ -545,11 +537,13 @@ public partial class Drawer : Control,
         _motionBinding = this.ConfigureMotionBindingStyle();
         UpdateDrawerTokenBindings();
         _visualTreeVersion++;
-        var parentDrawer = FindParentDrawer();
+        var parent = FindParentContainer();
         _relayBindingDisposables?.Dispose();
         _relayBindingDisposables = new CompositeDisposable();
-        if (parentDrawer != null)
+        if (parent?.Owner is { } parentDrawer)
         {
+            // The parent drawer is outside this template and is only known on attachment.
+            // Template priority lets a nested drawer override either inherited setting.
             _relayBindingDisposables.Add(BindUtils.RelayBind(parentDrawer, OpenOnProperty, this, OpenOnProperty, BindingMode.Default,
                 BindingPriority.Template));
             _relayBindingDisposables.Add(BindUtils.RelayBind(parentDrawer, IsMotionEnabledProperty, this, IsMotionEnabledProperty,
@@ -567,7 +561,11 @@ public partial class Drawer : Control,
 
         if (IsOpen)
         {
-            HandleIsOpenChanged();
+            Open();
+        }
+        else if (_container is { IsClosing: false } hosted && hosted.IsAttachedToVisualTree())
+        {
+            Close();
         }
     }
 
@@ -587,39 +585,30 @@ public partial class Drawer : Control,
         var visualTreeVersion = ++_visualTreeVersion;
         _relayBindingDisposables?.Dispose();
         _relayBindingDisposables = null;
+        ClearPendingHost();
         DetachOpenOnSizeChanged();
-        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        if (_container is not null)
         {
-            if (visualTreeVersion == _visualTreeVersion && !this.IsAttachedToVisualTree())
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
             {
-                ReleaseDrawerContainer();
-            }
-        });
+                if (visualTreeVersion == _visualTreeVersion && !this.IsAttachedToVisualTree())
+                {
+                    ReleaseDrawerContainer();
+                }
+            });
+        }
     }
 
-    private Drawer? FindParentDrawer()
+    private DrawerContainer? FindParentContainer()
     {
-        Drawer? target  = null;
-        var     current = Parent;
-        while (current != null && current is not ScopeAwareAdornerLayer)
+        for (var current = Parent; current is not null and not ScopeAwareAdornerLayer; current = current.Parent)
         {
             if (current is DrawerContainer container)
             {
-                if (container.Drawer != null && container.Drawer.TryGetTarget(out var drawer))
-                {
-                    target = drawer;
-                }
+                return container;
             }
-
-            if (target != null)
-            {
-                break;
-            }
-
-            current = current.Parent;
         }
-
-        return target;
+        return null;
     }
 
     /// <summary>
@@ -633,7 +622,7 @@ public partial class Drawer : Control,
         // Resolve again from the parent drawer's current OpenOn instead of reading the visual parent of the parent
         // container. When a parent drawer and its child move at the same time, the child may be notified before the
         // parent container has moved, and the result must be the parent drawer's target layer.
-        if (FindParentDrawer() is { } parentDrawer &&
+        if (FindParentContainer()?.Owner is { } parentDrawer &&
             parentDrawer.ResolvePresentationLayer(parentDrawer.OpenOn) is { } parentLayer)
         {
             return parentLayer;
@@ -667,11 +656,15 @@ public partial class Drawer : Control,
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (this.IsAttachedToVisualTree())
+        if (change.Property == IsOpenProperty && this.IsAttachedToVisualTree())
         {
-            if (change.Property == IsOpenProperty)
+            if (IsOpen)
             {
-                HandleIsOpenChanged();
+                Open();
+            }
+            else
+            {
+                Close();
             }
         }
 
@@ -685,7 +678,7 @@ public partial class Drawer : Control,
 
         if (change.Property == PlacementProperty && IsOpen)
         {
-            NotifyParentDrawersChildPlacementChanged();
+            _openParent?.NotifyChildDrawerPlacementChanged(this);
         }
 
         if (change.Property == SizeTypeProperty)
@@ -697,11 +690,10 @@ public partial class Drawer : Control,
         {
             var newOpenOn = change.NewValue as Control;
             ScopeAwareAdornerLayer.SetAdornedElement(this, newOpenOn);
-            if (IsOpen && _container is not null)
+            if (IsOpen && this.IsAttachedToVisualTree() &&
+                (_pendingHost is not null || _container?.GetVisualParent() is not null))
             {
-                _container.UpdateOpenOn(
-                    newOpenOn,
-                    ResolvePresentationLayer(newOpenOn));
+                Open();
             }
         }
     }
@@ -718,7 +710,7 @@ public partial class Drawer : Control,
     /// </summary>
     internal void RequestUserClose()
     {
-        if (IsOpen && !IsPinnedOpen)
+        if (IsOpen && !IsPinnedOpen && IsEffectivelyEnabled)
         {
             SetCurrentValue(IsOpenProperty, false);
         }
@@ -726,56 +718,83 @@ public partial class Drawer : Control,
 
     #endregion
 
-    private void HandleIsOpenChanged()
-    {
-        if (IsOpen)
-        {
-            Open();
-        }
-        else
-        {
-            Close();
-        }
-    }
-
     private void Open()
     {
-        var layer = ResolvePresentationLayer(OpenOn);
-        Debug.Assert(layer != null);
+        ClearPendingHost();
+        // Injecting a scoped layer can synchronously reparent the content and reapply the IsOpen binding.
+        // Only the attachment that survived resolution can start a presentation.
+        var version = _visualTreeVersion;
+        var host = OpenOn;
+        var layer = ResolvePresentationLayer(host);
+        if (version != _visualTreeVersion || !IsOpen || !ReferenceEquals(host, OpenOn))
+        {
+            return;
+        }
+
+        if (layer is null)
+        {
+            if (host is not null && !host.IsAttachedToVisualTree())
+            {
+                _pendingHost = host;
+                host.AttachedToVisualTree += HandleHostAttached;
+            }
+            return;
+        }
+
         ConfigureEffectiveDialogSize();
         ConfigureOpenOnSizeChangedSubscription();
+        if (_container is { IsClosing: false } hosted && hosted.IsAttachedToVisualTree())
+        {
+            SetOpenParent(FindParentContainer());
+            hosted.UpdateHost(this, layer);
+            return;
+        }
+
         NotifyBeforeOpen(layer);
-        CreateDrawerContainer();
-        Debug.Assert(_container != null);
+        if (_container is null)
+        {
+            _container = new DrawerContainer();
+            _container.BindToDrawer(this);
+        }
+
         _container.Open(layer);
         RaiseCrossRootsChanged();
     }
 
-    private void Close()
+    private void HandleHostAttached(object? sender, VisualTreeAttachmentEventArgs e)
     {
-        DetachOpenOnSizeChanged();
-        var layer = _container?.GetVisualParent<ScopeAwareAdornerLayer>() ??
-                    ResolvePresentationLayer(OpenOn);
-        Debug.Assert(layer != null);
-        _container?.CloseActiveChildDrawer();
-        NotifyBeforeClose(layer);
-        _container?.Close(layer);
+        if (ReferenceEquals(sender, _pendingHost))
+        {
+            Open();
+        }
     }
 
-    private void CreateDrawerContainer()
+    private void ClearPendingHost()
     {
-        if (_container == null)
+        if (_pendingHost is { } host)
         {
-            _container = new DrawerContainer()
-            {
-                Drawer = new WeakReference<Drawer>(this)
-            };
-            _container.BindToDrawer(this);
+            _pendingHost = null;
+            host.AttachedToVisualTree -= HandleHostAttached;
         }
+    }
+
+    private void Close()
+    {
+        ClearPendingHost();
+        DetachOpenOnSizeChanged();
+        if (_container?.GetVisualParent() is not ScopeAwareAdornerLayer layer)
+        {
+            return;
+        }
+
+        _container.CloseChildDrawers();
+        NotifyBeforeClose(layer);
+        _container.Close(layer);
     }
 
     private void ReleaseDrawerContainer()
     {
+        SetOpenParent(null);
         var container = _container;
         _container = null;
         Exception? notificationFailure = null;
@@ -803,7 +822,7 @@ public partial class Drawer : Control,
 
     private void ConfigureOpenOnSizeChangedSubscription()
     {
-        if (!IsOpen || !DialogSize.IsPercentage || OpenOn is null)
+        if (!IsOpen || !DialogSize.IsPercentage || OpenOn is null || !this.IsAttachedToVisualTree())
         {
             DetachOpenOnSizeChanged();
             return;
@@ -831,91 +850,38 @@ public partial class Drawer : Control,
     }
 
     /// <summary>
-    /// Called while the drawer opens, before the drawer container is created. The default implementation copies the
-    /// <c>DataContext</c> of the nearest drawer that contains this one and tells every containing drawer that this
-    /// drawer is about to open. An override that skips the base implementation leaves them uninformed.
+    /// Registers this drawer with its nearest containing panel before opening. The logical tree provides
+    /// inherited data without replacing a local data context or binding. Overrides must call the base implementation.
     /// </summary>
     /// <param name="layer">
-    /// The presentation layer the drawer is about to open in. The default implementation does not use it.
+    /// The presentation layer that will host this drawer.
     /// </param>
     protected internal virtual void NotifyBeforeOpen(ScopeAwareAdornerLayer layer)
     {
-        Drawer? firstParentDrawer = null;
-        var current = Parent;
-        while (current != null && current is not ScopeAwareAdornerLayer)
-        {
-            if (current is DrawerContainer container)
-            {
-                if (container.Drawer != null && container.Drawer.TryGetTarget(out var drawer))
-                {
-                    if (firstParentDrawer == null)
-                    {
-                        firstParentDrawer = drawer;
-                        DataContext       =  firstParentDrawer.DataContext;
-                    }
-                    drawer.NotifyChildDrawerAboutToOpen(this);
-                }
-            }
-
-            current = current.Parent;
-        }
-    }
-
-    internal void NotifyChildDrawerAboutToOpen(Drawer childDrawer)
-    {
-        _container?.NotifyChildDrawerAboutToOpen(childDrawer);
-    }
-
-    internal void NotifyChildDrawerAboutToClose(Drawer childDrawer)
-    {
-        _container?.NotifyChildDrawerAboutToClose(childDrawer);
-    }
-
-    internal void NotifyChildDrawerPlacementChanged(Drawer childDrawer)
-    {
-        _container?.NotifyChildDrawerPlacementChanged(childDrawer);
+        SetOpenParent(FindParentContainer());
     }
 
     /// <summary>
-    /// Called while the drawer closes, before the drawer container is closed. The default implementation tells
-    /// every drawer that contains this one that this drawer is about to close. An override that skips the base
-    /// implementation leaves them uninformed.
+    /// Releases the parent panel's push before closing. Overrides must call the base implementation.
     /// </summary>
     /// <param name="layer">
-    /// The presentation layer the drawer is about to close in. The default implementation does not use it.
+    /// The presentation layer hosting this drawer.
     /// </param>
     protected virtual void NotifyBeforeClose(ScopeAwareAdornerLayer layer)
     {
-        var current = Parent;
-        while (current != null && current is not ScopeAwareAdornerLayer)
-        {
-            if (current is DrawerContainer container)
-            {
-                if (container.Drawer != null && container.Drawer.TryGetTarget(out var drawer))
-                {
-                    drawer.NotifyChildDrawerAboutToClose(this);
-                }
-            }
-
-            current = current.Parent;
-        }
+        SetOpenParent(null);
     }
 
-    private void NotifyParentDrawersChildPlacementChanged()
+    private void SetOpenParent(DrawerContainer? parent)
     {
-        var current = Parent;
-        while (current != null && current is not ScopeAwareAdornerLayer)
+        if (ReferenceEquals(_openParent, parent))
         {
-            if (current is DrawerContainer container)
-            {
-                if (container.Drawer != null && container.Drawer.TryGetTarget(out var drawer))
-                {
-                    drawer.NotifyChildDrawerPlacementChanged(this);
-                }
-            }
-
-            current = current.Parent;
+            return;
         }
+
+        _openParent?.RemoveChildDrawer(this);
+        _openParent = parent;
+        parent?.AddChildDrawer(this);
     }
 
     /// <summary>
@@ -941,8 +907,8 @@ public partial class Drawer : Control,
     private void UpdateDrawerTokenBindings()
     {
         _drawerTokens?.Dispose();
-        // The runtime overlay consumes these public values from the Drawer. Keep a single theme read group
-        // on the Drawer so the placement scope and Template priority do not depend on where the overlay is attached.
+        // A theme setter on the owner has Style priority. The overlay needs the owner's scoped defaults
+        // at Template priority, including when a size selector changes, so the four reads share one listener.
         var tokens = new OwnerTokenPropertyBindings(this, 4, BindingPriority.Template);
         _drawerTokens = tokens;
         var ownerType = GetType();

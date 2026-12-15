@@ -53,15 +53,14 @@ internal partial class DrawerContainer
         }
     }
 
-    private bool CanDrag =>
+    private bool IsDragAllowed =>
         IsDragToCloseEnabled && Placement == DrawerPlacement.Bottom && IsEffectivelyEnabled &&
-        !_closeAnimating && !_presentationPending &&
-        Drawer is not null && Drawer.TryGetTarget(out var drawer) && drawer.IsOpen && drawer.IsEffectivelyEnabled &&
-        (_activeChildDrawer is null || !_activeChildDrawer.TryGetTarget(out var child) || !child.IsOpen);
+        _presentation == Presentation.Settled && Owner is { IsOpen: true, IsEffectivelyEnabled: true } &&
+        ActiveChild is null;
 
     private void HandleDragPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (e.Handled || _dragGesture is not null || DragOffset != 0 || !CanDrag || !e.Pointer.IsPrimary ||
+        if (e.Handled || _dragGesture is not null || DragOffset != 0 || !IsDragAllowed || !e.Pointer.IsPrimary ||
             e.Pointer.Type is not (PointerType.Mouse or PointerType.Touch) ||
             _dragHandle is not { IsEffectivelyVisible: true } handle ||
             !e.GetCurrentPoint(handle).Properties.IsLeftButtonPressed ||
@@ -83,7 +82,7 @@ internal partial class DrawerContainer
             return;
         }
 
-        if (!CanDrag || !ReferenceEquals(gesture.Root, TopLevel.GetTopLevel(this)) ||
+        if (!IsDragAllowed || !ReferenceEquals(gesture.Root, TopLevel.GetTopLevel(this)) ||
             gesture.Height != _surface?.Bounds.Height)
         {
             CancelDrag(gesture);
@@ -91,7 +90,7 @@ internal partial class DrawerContainer
         }
 
         var delta = e.GetPosition(gesture.Root) - gesture.Origin;
-        if (!gesture.Captured)
+        if (!gesture.IsCaptured)
         {
             var startDistance = e.Pointer.Type == PointerType.Touch ? 8 : 4;
             if (Math.Max(Math.Abs(delta.X), Math.Abs(delta.Y)) < startDistance)
@@ -105,7 +104,7 @@ internal partial class DrawerContainer
                 return;
             }
 
-            gesture.Captured = true;
+            gesture.IsCaptured = true;
             e.Pointer.Capture(gesture.Handle);
             if (!ReferenceEquals(_dragGesture, gesture) || !ReferenceEquals(e.Pointer.Captured, gesture.Handle))
             {
@@ -125,14 +124,14 @@ internal partial class DrawerContainer
             return;
         }
 
-        if (!gesture.Captured)
+        if (!gesture.IsCaptured)
         {
             EndDragPointer();
             return;
         }
 
         e.Handled = true;
-        var canClose = CanDrag && ReferenceEquals(gesture.Root, TopLevel.GetTopLevel(this)) &&
+        var canClose = IsDragAllowed && ReferenceEquals(gesture.Root, TopLevel.GetTopLevel(this)) &&
                        gesture.Height == _surface?.Bounds.Height;
         if (canClose)
         {
@@ -141,7 +140,7 @@ internal partial class DrawerContainer
 
         var threshold = Math.Min(gesture.Height, Math.Clamp(gesture.Height * 0.30, 48, 112));
         EndDragPointer();
-        if (canClose && DragOffset >= threshold && Drawer is not null && Drawer.TryGetTarget(out var drawer))
+        if (canClose && DragOffset >= threshold && Owner is { } drawer)
         {
             drawer.RequestUserClose();
             if (!drawer.IsOpen)
@@ -182,23 +181,30 @@ internal partial class DrawerContainer
         }
 
         gesture.Deactivation?.Dispose();
-        if (gesture.Captured && ReferenceEquals(gesture.Pointer.Captured, gesture.Handle))
+        if (gesture.IsCaptured && ReferenceEquals(gesture.Pointer.Captured, gesture.Handle))
         {
             // Capture loss can be reported synchronously during release.
             gesture.Pointer.Capture(null);
         }
     }
 
-    private void ResetDrag(bool keepOffset = false)
+    #region 内部协作 API
+
+    internal void ResetDrag()
     {
-        var offset = DragOffset;
+        StopDrag();
+        DragOffset = 0;
+    }
+
+    #endregion
+
+    private void StopDrag()
+    {
         EndDragPointer();
         if (MotionPlayback.HasPresentation(this))
         {
             MotionPlayback.CancelAndReset(this);
         }
-
-        DragOffset = keepOffset ? offset : 0;
     }
 
     private void ApplyDragOffset()
@@ -300,9 +306,16 @@ internal partial class DrawerContainer
         }
     }
 
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        ObserveDragHandle(_infoContainer?.DragHandle);
+    }
+
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         ObserveDragHandle(null);
+        _maskPress = null;
         _focusBeforeOpen = null;
         base.OnDetachedFromVisualTree(e);
     }
@@ -314,7 +327,7 @@ internal partial class DrawerContainer
         internal TopLevel Root { get; } = root;
         internal Point Origin { get; } = origin;
         internal double Height { get; } = height;
-        internal bool Captured { get; set; }
+        internal bool IsCaptured { get; set; }
         internal IDisposable? Deactivation { get; set; }
     }
 

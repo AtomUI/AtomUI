@@ -33,8 +33,8 @@ Drawer 的控件专项模型通过 Theme 消费 Token：
 - Token 类型、生成数据和 token.md 应显式维护，不依赖运行时反射扫描。
 - `Drawer` 挂载后共用一组资源监听，为当前尺寸档的 `DialogSize`、`PushOffsetPercent`、`EdgeBorderColor` 和
   `EdgeBorderThickness` 提供 Template 优先级默认值。公开属性可覆盖，卸载时释放监听。
-- `DrawerContainer` 按方位把边框厚度组合成单边 `Thickness`，通过 `SetCurrentValue` 写入表面。左侧抽屉画右边框。
-  Ant Design 默认使用透明画刷和 0 厚度。
+- `DrawerContainer` 按方位把边框厚度组合成单边 `Thickness`，通过 `SetCurrentValue` 写入内容容器，颜色由模板绑定传递。边框朝向底层内容，左侧抽屉画右边框，RTL 下保持物理方向。
+- Ant Design 提供四向阴影，边框默认透明且厚度为 0。PrimeNG 直接使用预设的模态阴影、边框、间距和标题排版。Shadcn 的四个方向共用当前样式的抽屉阴影，Vega 额外使用轮廓色和 1 DIP 边框。
 
 ## 4. 控件家族影响
 

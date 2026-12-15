@@ -17,8 +17,8 @@ internal static class DefaultComponentMotions
     {
         MotionSlot.DialogOpen => new DialogPlacementMotion(opening: true),
         MotionSlot.DialogClose => new DialogPlacementMotion(opening: false),
-        MotionSlot.DrawerOpen => new DrawerPanelMotion(DrawerPlacement.Right, opening: true),
-        MotionSlot.DrawerClose => new DrawerPanelMotion(DrawerPlacement.Right, opening: false),
+        MotionSlot.DrawerOpen => new EdgeSlideMotion { IsEntering = true, FromOpacity = 0.7, Easing = MotionCurves.Ease },
+        MotionSlot.DrawerClose => new EdgeSlideMotion { FromOpacity = 0.7, Easing = MotionCurves.Ease },
         MotionSlot.OverlayMaskOpen => new FadeInMotion(),
         MotionSlot.OverlayMaskClose => new FadeOutMotion(),
         MotionSlot.MessageEnter or MotionSlot.NotificationEnter => new FeedbackCardMotion(true, NotificationPosition.TopRight),

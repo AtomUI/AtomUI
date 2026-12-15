@@ -275,31 +275,31 @@ internal static partial class Program
             RefreshLayout(realized.Window);
             var container = GetDrawerContainer(slotDrawer);
             var infoContainer = GetDrawerInfoContainer(container);
-            Expect(ReadInternalBoolProperty(infoContainer, "HasExtra") == false,
-                "Drawer without Extra should sync HasExtra=false.",
+            Expect(ReadInternalBoolProperty(infoContainer, "IsExtraVisible") == false,
+                "Drawer without Extra should sync IsExtraVisible=false.",
                 failures);
-            Expect(ReadInternalBoolProperty(infoContainer, "HasFooter") == false,
-                "Drawer without Footer should sync HasFooter=false.",
+            Expect(ReadInternalBoolProperty(infoContainer, "IsFooterVisible") == false,
+                "Drawer without Footer should sync IsFooterVisible=false.",
                 failures);
 
             slotDrawer.Extra  = new AtomUI.Desktop.Controls.Button { Content = "Extra" };
             slotDrawer.Footer = new AtomUI.Desktop.Controls.Button { Content = "Footer" };
             RefreshLayout(realized.Window);
-            Expect(ReadInternalBoolProperty(infoContainer, "HasExtra") == true,
-                "Drawer should sync HasExtra=true when Extra is assigned.",
+            Expect(ReadInternalBoolProperty(infoContainer, "IsExtraVisible") == true,
+                "Drawer should sync IsExtraVisible=true when Extra is assigned.",
                 failures);
-            Expect(ReadInternalBoolProperty(infoContainer, "HasFooter") == true,
-                "Drawer should sync HasFooter=true when Footer is assigned.",
+            Expect(ReadInternalBoolProperty(infoContainer, "IsFooterVisible") == true,
+                "Drawer should sync IsFooterVisible=true when Footer is assigned.",
                 failures);
 
             slotDrawer.Extra  = null;
             slotDrawer.Footer = null;
             RefreshLayout(realized.Window);
-            Expect(ReadInternalBoolProperty(infoContainer, "HasExtra") == false,
-                "Removed Extra should sync HasExtra=false.",
+            Expect(ReadInternalBoolProperty(infoContainer, "IsExtraVisible") == false,
+                "Removed Extra should sync IsExtraVisible=false.",
                 failures);
-            Expect(ReadInternalBoolProperty(infoContainer, "HasFooter") == false,
-                "Removed Footer should sync HasFooter=false.",
+            Expect(ReadInternalBoolProperty(infoContainer, "IsFooterVisible") == false,
+                "Removed Footer should sync IsFooterVisible=false.",
                 failures);
         }
     }

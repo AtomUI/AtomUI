@@ -22,14 +22,15 @@ Drawer 不负责模态对话框、普通 Popup 或 SplitView 布局容器。这�
 
 ## 2. 设计语言
 
-Drawer 的设计语言围绕控件职责、可观察状态和主题契约组织，而不是围绕模板节点组织。
+三套桌面设计语言共用开关、嵌套、拖动和布局规则。打开期间切换语言、样式、明暗或密度，面板跟随声明它的作用域更新。
 
-| 维度 | 含义 | Drawer 中的表达 |
+| 设计语言 | 样式 | 抽屉外观 |
 | --- | --- | --- |
-| 产品语义 | 控件在界面中承担的稳定职责。 | Drawer 是 AtomUI 桌面控件体系中的抽屉控件，用于从窗口边缘滑入承载附加内容或操作面板。 |
-| 内容承载 | 用户数据、展示内容、集合项或操作入口如何进入控件。 | `Content`、`ContentTemplate`、`ExtraTemplate`、`FooterTemplate`、`Title`。 |
-| 状态反馈 | public API、内部状态和伪类如何形成用户可感知反馈。 | open/close、motion、visual option。 |
-| 主题语义 | ControlTheme、SharedToken、控件 Token 和模板绑定如何表达视觉。 | Drawer Token + ControlTheme。 |
+| Ant Design | Default | 根据停靠方向绘制阴影，默认无边框。 |
+| PrimeNG | Aura、Lara、Nora | 采用各预设的对话框间距、投影和单边框。Lara 的标题更大，Nora 的标题使用粗体。 |
+| Shadcn | Vega、Nova、Maia、Lyra、Mira、Luma、Sera、Rhea | 采用对应样式的阴影和遮罩。Vega 在朝向底层内容的一侧绘制轮廓线。 |
+
+具体取值入口见 [Drawer Token](token.md)。
 
 ## 3. API 与契约模型
 
@@ -51,37 +52,32 @@ Drawer 的公共契约由 public/protected 类型成员、Avalonia 属性、事�
 - 类型：`Drawer`。
 - 枚举：`DrawerPlacement`。
 
-稳定 template part：
+模板部件与公开的[语义样式](semantic-part.md)各有用途。下表列出承载布局、动效和输入的主要部件。
 
-| Template Part | 类型 | 职责 |
+| 模板部件 | 类型 | 职责 |
 | --- | --- | --- |
-| `PART_CloseButton` | `?` | 承载用户触发入口、导航或关闭动作。 |
-| `PART_InfoContainer` | `?` | 稳定模板协作入口，重命名前必须同步主题和实现。 |
-| `PART_Surface` | `?` | 稳定模板协作入口，重命名前必须同步主题和实现。 |
-| `PART_Mask` | `?` | 稳定模板协作入口，重命名前必须同步主题和实现。 |
-
-当前未抽取到控件专属伪类；主题主要依赖 Avalonia 标准伪类、模板绑定和内部 StyledProperty。
+| `PART_Surface` | `Border` | 承载整块面板的尺寸与出入场变换。 |
+| `PART_Mask` | `Border` | 显示遮罩，接收遮罩点击。 |
+| `PART_InfoContainer` | `DrawerInfoContainer` | 显示内容，承载嵌套推移。 |
+| `PART_CloseButton` | `IconButton` | 发起用户关闭请求。 |
+| `PART_DragHandle` | `Border` | 接收底部手柄拖动。提示条由 `DrawerDragHandleStyle` 定制。 |
 
 ## 4. 行为与状态模型
 
-Drawer 的状态流按以下路径收敛：
+`IsOpen` 默认双向绑定。打开前可先设置内容、方向、尺寸和宿主。控件挂载且宿主可用后才显示面板。移动同一实例或更换 `OpenOn` 时保留已有面板，开关事件只在对应操作完成后发出。
 
-```text
-Public API / inherited command / item source / user input
-  -> 控件实例状态
-  -> effective state / pseudo-class / template property
-  -> ControlTheme selector / presenter / renderer
-  -> Gallery 可观察行为
-```
+| 操作 | 结果 |
+| --- | --- |
+| 从遮罩按下并在遮罩松开 | 同一指针的左键操作在 `IsCloseOnMaskClick=true` 时请求关闭。内容与遮罩之间的跨区松手不会关闭抽屉。 |
+| 隐藏遮罩 | 面板之外的区域可继续操作底层内容。 |
+| 钉住或禁用抽屉 | 遮罩、关闭按钮和手柄无法提交关闭。应用仍可将 `IsOpen` 设为 `false`。 |
+| 关闭过程中再次打开 | 以最近的请求为准。被打断的退场不会移除重开的面板或发出迟到的 `Closed`。 |
 
-状态维护规则：
+### 嵌套抽屉
 
-- Disabled 或不可交互状态优先屏蔽 pointer、keyboard、motion 和提交类反馈。
-- open/close、motion、visual option 状态由控件实例或明确的数据 owner 推导，不能在 template part 之间双向竞争。
-- 模板重套用时必须把 public API 对应状态回放到新的 part、伪类和主题变量。
-- 集合、弹层、异步、动效或窗口相关状态必须能处理 reset、close、cancel、detach 和 owner 释放。
-- TopLevel Drawer 使用 Window visible frame：包含 managed/drawn 标题栏，排除透明 frame shadow；该规则不按 OS 或 CSD 模式分叉。
-- `OpenOn is TopLevel` 的 Drawer container 保留在 owning `TopLevel` 宿主的 `TopLevelPresentationLayer`（T7）；`OpenOn` 为 null 或局部元素的 Drawer 位于所在作用域宿主的 `ContentPresentationLayer`（T5）。Window drawn decorations 只绘制 chrome，不作为 Drawer host。
+子抽屉通过逻辑树继承数据，可以设置独立的 `DataContext`。未显式设置时，子抽屉跟随父级的 `OpenOn` 和 `IsMotionEnabled`。
+
+每层以最后打开且尚未关闭的直接子抽屉决定推移。两者同向时，推移距离等于父面板当前宽度或高度乘以 `PushOffsetPercent`。关闭最上层子抽屉会恢复前一个子抽屉对应的推移。关闭父级时，其各层子抽屉随之关闭，保留 `IsOpen` 的绑定。
 
 ### 底部手柄关闭
 
@@ -95,8 +91,9 @@ Drawer 的视觉模型由控件模板、ControlTheme、SharedToken 和必要的�
 
 | 主题文件 | 职责 |
 | --- | --- |
-| `DrawerContainerTheme.axaml` | 提供控件模板、selector、资源绑定和状态视觉。 |
-| `DrawerInfoContainerTheme.axaml` | 提供控件模板、selector、资源绑定和状态视觉。 |
+| `DrawerTheme.axaml` | 提供出入场动效与正文内边距。 |
+| `DrawerContainerTheme.axaml` | 约束面板的主轴尺寸，布置遮罩和面板，分别绑定拖动与嵌套推移。 |
+| `DrawerInfoContainerTheme.axaml` | 布置手柄、标题、额外内容、正文和页脚，绘制方向阴影与边框。 |
 
 Drawer 使用 `DrawerToken` 作为控件 Token scope。Token 只表达组件视觉语义，不承载 open/close、motion、visual option 运行时状态。
 
@@ -109,21 +106,9 @@ Drawer 使用 `DrawerToken` 作为控件 Token scope。Token 只表达组件视�
 
 ## 6. 控件家族或集成关系
 
-Drawer 与同分类控件共享尺寸、状态、Token、Gallery 展示和验证规则。组合或派生控件应显式说明哪些 API 被继承、覆盖或不支持。
+`Drawer` 管理公开状态，`DrawerContainer` 管理呈现层与动效，`DrawerInfoContainer` 承载面板内容。三者的协作见[实现原理](implementation.md)。
 
-主要协作类型：
-
-- `Drawer`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `DrawerContainer`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `DrawerInfoContainer`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `DrawerToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
-
-集成关系：
-
-- 与 ThemeManager、SharedToken、ControlTheme、控件文档和 Gallery ShowCase 示例保持一致。
-- 涉及 ItemsSource、Popup、Flyout、Window、Form 或 CompactSpace 的路径必须保持生命周期释放和数据状态同步。
-- 源码目录中的共享基类和内部协作类型形成维护边界，不能只修改桌面包装类而忽略共享状态 owner。
-- 与 Overlay Dialog 共享 owning `TopLevel`、visible frame、`WindowVisualLayerClip` 外轮廓和 drawn chrome suppression 租约规则，但不共享容器、motion、嵌套 push 或关闭状态。
+Drawer 与 Overlay Dialog 共用窗口可见区域、外轮廓裁剪和自绘窗口装饰的抑制机制。两者各自管理面板、动效与关闭流程。Gallery 的源码抽屉直接使用 `Drawer`，关闭后由宿主释放源码内容。
 
 ## 7. 兼容性不变量
 
@@ -180,7 +165,7 @@ Drawer 的视觉选项通过 public API 归一为 theme variables、伪类或模
 | 状态模型 | 覆盖 open/close、motion、visual option、disabled、hover、pressed、focus 以及控件特有状态。 |
 | AXAML/Theme | 检查 template part、伪类、资源 key、Light/Dark 主题和 Browser 主题。 |
 | Window/Popup 集成 | 运行 Drawer/Window 回归，并复用 Modal Popup 原语、控件家族、DataGrid 与入口库存测试验证共享 owning TopLevel popup 不变量。 |
-| Token | 检查 TokenKind、AXAML token resource、Token 类型、生成数据和 token.md和文档同步。 |
+| Token | 检查 TokenKind、AXAML token resource、Token 类型、生成数据和文档同步。 |
 | Gallery | 走查对应 ShowCase 示例和源码片段入口。 |
 
 当前本专项平台证据：Windows 已测试，macOS 已测试；Linux X11/Wayland 未测试。该状态只说明最终 owning

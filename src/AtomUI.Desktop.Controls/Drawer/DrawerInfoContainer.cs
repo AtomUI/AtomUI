@@ -55,20 +55,13 @@ internal class DrawerInfoContainer : HeaderedContentControl
             o => o.ExtraTemplate,
             (o, v) => o.ExtraTemplate = v);
     
-    internal static readonly DirectProperty<DrawerInfoContainer, double> DialogSizeProperty =
-        AvaloniaProperty.RegisterDirect<DrawerInfoContainer, double>(nameof(DialogSize),
-            o => o.DialogSize,
-            (o, v) => o.DialogSize = v);
+    internal static readonly DirectProperty<DrawerInfoContainer, bool> IsFooterVisibleProperty =
+        AvaloniaProperty.RegisterDirect<DrawerInfoContainer, bool>(nameof(IsFooterVisible),
+            o => o.IsFooterVisible);
 
-    internal static readonly DirectProperty<DrawerInfoContainer, bool> HasFooterProperty =
-        AvaloniaProperty.RegisterDirect<DrawerInfoContainer, bool>(nameof(HasFooter),
-            o => o.HasFooter,
-            (o, v) => o.HasFooter = v);
-
-    internal static readonly DirectProperty<DrawerInfoContainer, bool> HasExtraProperty =
-        AvaloniaProperty.RegisterDirect<DrawerInfoContainer, bool>(nameof(HasExtra),
-            o => o.HasExtra,
-            (o, v) => o.HasExtra = v);
+    internal static readonly DirectProperty<DrawerInfoContainer, bool> IsExtraVisibleProperty =
+        AvaloniaProperty.RegisterDirect<DrawerInfoContainer, bool>(nameof(IsExtraVisible),
+            o => o.IsExtraVisible);
     
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<DrawerInfoContainer>();
@@ -143,28 +136,20 @@ internal class DrawerInfoContainer : HeaderedContentControl
         set => SetAndRaise(ExtraTemplateProperty, ref _extraTemplate, value);
     }
     
-    private double _dialogSize;
+    private bool _isFooterVisible;
 
-    internal double DialogSize
+    internal bool IsFooterVisible
     {
-        get => _dialogSize;
-        set => SetAndRaise(DialogSizeProperty, ref _dialogSize, value);
+        get => _isFooterVisible;
+        private set => SetAndRaise(IsFooterVisibleProperty, ref _isFooterVisible, value);
     }
     
-    private bool _hasFooter;
+    private bool _isExtraVisible;
 
-    internal bool HasFooter
+    internal bool IsExtraVisible
     {
-        get => _hasFooter;
-        set => SetAndRaise(HasFooterProperty, ref _hasFooter, value);
-    }
-    
-    private bool _hasExtra;
-
-    internal bool HasExtra
-    {
-        get => _hasExtra;
-        set => SetAndRaise(HasExtraProperty, ref _hasExtra, value);
+        get => _isExtraVisible;
+        private set => SetAndRaise(IsExtraVisibleProperty, ref _isExtraVisible, value);
     }
     
     internal bool IsMotionEnabled
@@ -175,8 +160,13 @@ internal class DrawerInfoContainer : HeaderedContentControl
 
     #endregion
 
+    #region 内部协作 API
+
     internal event EventHandler? CloseRequested;
     internal Control? DragHandle { get; private set; }
+
+    #endregion
+
     private IconButton? _closeButton;
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -184,19 +174,11 @@ internal class DrawerInfoContainer : HeaderedContentControl
         base.OnPropertyChanged(change);
         if (change.Property == FooterProperty || change.Property == FooterTemplateProperty)
         {
-            HasFooter = Footer != null || FooterTemplate != null;
+            IsFooterVisible = Footer != null || FooterTemplate != null;
         }
         else if (change.Property == ExtraProperty || change.Property == ExtraTemplateProperty)
         {
-            HasExtra = Extra != null || ExtraTemplate != null;
-        }
-
-        if (IsLoaded)
-        {
-            if (change.Property == IsMotionEnabledProperty)
-            {
-                // Transitions now handled by XAML theme
-            }
+            IsExtraVisible = Extra != null || ExtraTemplate != null;
         }
     }
 
@@ -219,6 +201,15 @@ internal class DrawerInfoContainer : HeaderedContentControl
         }
     }
 
+    protected override void OnTemplateChanged(AvaloniaPropertyChangedEventArgs e)
+    {
+        if (DragHandle is not null && TemplatedParent is DrawerContainer container)
+        {
+            container.ResetDrag();
+        }
+        base.OnTemplateChanged(e);
+    }
+
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -238,5 +229,4 @@ internal class DrawerInfoContainer : HeaderedContentControl
     {
         CloseRequested?.Invoke(this, EventArgs.Empty);
     }
-
 }

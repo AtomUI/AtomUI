@@ -3,6 +3,21 @@
 本文档记录 Expander 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-15
+
+- API 迁移
+  - 删除 `IsBorderless` 与 `IsGhostStyle`。使用 `StyleVariant="Borderless"` 或 `StyleVariant="Ghost"`。
+    两者原先都为真时迁移到 `Ghost`，都为假时省略属性或选择 `Outlined`。绑定和属性选择器使用同一枚举。
+  - `ExpandIcon` 仅返回调用方的值。使用默认箭头时返回 `null`。自定义正文模板直接接收字符串数据。
+  - 标题支持触摸和笔轻击。自动化名称可回退到字符串标题，图标模式下按钮关联面板名称。
+- 主题与布局
+  - `PART_HeaderLayout` 改用 `DockPanel`。删除对标题列号的依赖，图标位置由 `ExpandIconPosition` 控制。
+  - 外框跟随 `BorderBrush`、`BorderThickness` 和 `CornerRadius`。已移除内部 `EffectiveBorderThickness`。
+    正文呈现器负责分隔线和内容对齐，替换模板时需保持分隔线位于标题相邻边。
+  - 模板移除时释放属性选择器，断开旧布局与已登记呈现器的连接。保留现有语义键及组件 Token。
+- 示例与文档
+  - Gallery 的触发示例包含可独立操作的复选框。同步四种语言的说明、外观迁移和模板文档。
+
 ## 2026-12-01
 
 - 左右展开方向在 LTR 和 RTL 中均对应屏幕物理边。内容分隔线、展开动效和焦点轮廓与模板实际位置一致。

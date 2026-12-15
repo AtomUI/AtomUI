@@ -36,6 +36,10 @@ public enum ExpanderShowCaseLangResourceKind
     GhostCollapseDescription,
     CollapsibleTitle,
     CollapsibleDescription,
+    /// <summary>
+    /// Label for the header checkbox that can be toggled without changing the panel's expanded state.
+    /// </summary>
+    PinPanel,
     CustomPaddingTitle,
     CustomPaddingDescription,
     P2HeaderThisIsPanelHeaderN1,

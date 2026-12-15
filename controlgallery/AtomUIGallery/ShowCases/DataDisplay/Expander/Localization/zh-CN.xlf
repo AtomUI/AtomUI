@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.ExpanderShowCaseLangResourceKind">
     <unit id="BorderlessDescription">
       <segment>
-        <source>A borderless style of Expander.</source>
-        <target state="translated">无边框样式的 Expander。</target>
+        <source>Use StyleVariant="Borderless" to give the header and body the same background without a frame or divider.</source>
+        <target state="translated">设置 StyleVariant="Borderless"，让标题和正文共用背景，隐藏外框和分隔线。</target>
       </segment>
     </unit>
     <unit id="BorderlessTitle">
@@ -15,14 +15,14 @@
     </unit>
     <unit id="CollapsibleDescription">
       <segment>
-        <source>Specify the trigger area of collapsible by collapsible.</source>
-        <target state="translated">通过 collapsible 指定折叠触发区域。</target>
+        <source>Use Tab to focus the header or icon, then press Enter or Space. The checkbox works independently.</source>
+        <target state="translated">用 Tab 聚焦标题或图标，按回车键或空格键切换。复选框可独立操作。</target>
       </segment>
     </unit>
     <unit id="CollapsibleTitle">
       <segment>
-        <source>Collapsible</source>
-        <target state="translated">可折叠触发区域</target>
+        <source>Trigger and keyboard focus</source>
+        <target state="translated">触发区域与键盘焦点</target>
       </segment>
     </unit>
     <unit id="ComponentCategory">
@@ -39,14 +39,14 @@
     </unit>
     <unit id="CustomPaddingDescription">
       <segment>
-        <source>Please set custom header margins and content spacing.</source>
-        <target state="translated">请设置自定义标题边距和内容间距。</target>
+        <source>Set HeaderPadding and ContentPadding separately to adjust the space around each section.</source>
+        <target state="translated">分别设置 HeaderPadding 和 ContentPadding，调整标题与正文的内边距。</target>
       </segment>
     </unit>
     <unit id="CustomPaddingTitle">
       <segment>
-        <source>Custom Header And Content Padding</source>
-        <target state="translated">自定义标题和内容间距</target>
+        <source>Custom padding</source>
+        <target state="translated">自定义内边距</target>
       </segment>
     </unit>
     <unit id="ExpandIconLocationDescription">
@@ -63,8 +63,8 @@
     </unit>
     <unit id="ExpanderDescription">
       <segment>
-        <source>By default, The simplest usage is to expand downward.</source>
-        <target state="translated">默认情况下，最简单的用法是向下展开。</target>
+        <source>Select the header to show or hide the content below it.</source>
+        <target state="translated">点击标题可展开或收起下方内容。</target>
       </segment>
     </unit>
     <unit id="ExpanderTitle">
@@ -87,20 +87,20 @@
     </unit>
     <unit id="GhostCollapseDescription">
       <segment>
-        <source>Making collapse's background to transparent.</source>
-        <target state="translated">让背景透明。</target>
+        <source>StyleVariant="Ghost" lets the page background show through the entire panel.</source>
+        <target state="translated">设置 StyleVariant="Ghost"，让整个面板透出页面背景。</target>
       </segment>
     </unit>
     <unit id="GhostCollapseTitle">
       <segment>
-        <source>Ghost Collapse</source>
-        <target state="translated">幽灵展开器</target>
+        <source>Transparent panel</source>
+        <target state="translated">透明面板</target>
       </segment>
     </unit>
     <unit id="NestedPanelDescription">
       <segment>
-        <source>Expander is nested inside the Collapse.</source>
-        <target state="translated">在 Collapse 中嵌套 Expander。</target>
+        <source>Each nested panel keeps its own expanded state.</source>
+        <target state="translated">内外面板各自保留展开状态。</target>
       </segment>
     </unit>
     <unit id="NestedPanelTitle">
@@ -111,8 +111,8 @@
     </unit>
     <unit id="NoArrowDescription">
       <segment>
-        <source>You can hide the arrow icon by passing IsShowExpandIcon={False} to CollapsePanel component.</source>
-        <target state="translated">可以向 CollapsePanel 传入 IsShowExpandIcon={False} 来隐藏箭头图标。</target>
+        <source>Set IsShowExpandIcon to false to hide the arrow. The header still toggles the panel.</source>
+        <target state="translated">将 IsShowExpandIcon 设为 false 隐藏箭头，仍可通过标题展开或收起面板。</target>
       </segment>
     </unit>
     <unit id="NoArrowTitle">
@@ -195,20 +195,20 @@
     </unit>
     <unit id="P2HeaderThisPanelCanOnlyBeCollapsedByClicking">
       <segment>
-        <source>This panel can only be collapsed by clicking text</source>
-        <target state="translated">只能点击文字折叠此面板</target>
+        <source>Toggle from the header</source>
+        <target state="translated">点击标题切换</target>
       </segment>
     </unit>
     <unit id="P2HeaderThisPanelCanOnlyBeCollapsedByClicking2">
       <segment>
-        <source>This panel can only be collapsed by clicking icon</source>
-        <target state="translated">只能点击图标折叠此面板</target>
+        <source>Toggle from the icon only</source>
+        <target state="translated">仅可通过图标切换</target>
       </segment>
     </unit>
     <unit id="P2HeaderThisPanelCanTBeCollapsed">
       <segment>
-        <source>This panel can't be collapsed</source>
-        <target state="translated">此面板不能折叠</target>
+        <source>Disabled panel</source>
+        <target state="translated">已禁用的面板</target>
       </segment>
     </unit>
     <unit id="P2TextADogIsATypeOfDomesticatedAnimal">
@@ -257,6 +257,12 @@
       <segment>
         <source>Show or hide a single section of supporting content.</source>
         <target state="translated">展示或隐藏一段可折叠的辅助内容。</target>
+      </segment>
+    </unit>
+    <unit id="PinPanel">
+      <segment>
+        <source>Pin</source>
+        <target state="translated">固定</target>
       </segment>
     </unit>
     <unit id="ScenarioAppearance">
@@ -327,8 +333,8 @@
     </unit>
     <unit id="SizeDescription">
       <segment>
-        <source>Ant Design supports a default Expander size as well as a large and small size. If a large or small Expander is desired, set the size property to either large or small respectively. Omit the size property for a Expander with the default size.</source>
-        <target state="translated">Ant Design 支持默认、大号和小号三种 Expander 尺寸。需要大号或小号时分别设置 size 属性；省略 size 属性时使用默认尺寸。</target>
+        <source>SizeType sets the header and body spacing. Compare Middle, Small and Large.</source>
+        <target state="translated">SizeType 控制标题与正文的间距。这里展示 Middle、Small 和 Large 三种尺寸。</target>
       </segment>
     </unit>
     <unit id="SizeTitle">

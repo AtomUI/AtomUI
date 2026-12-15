@@ -3,7 +3,7 @@
   <file id="AtomUIGallery.Localization.ExpanderShowCaseLangResourceKind">
     <unit id="BorderlessDescription">
       <segment>
-        <source>A borderless style of Expander.</source>
+        <source>Use StyleVariant="Borderless" to give the header and body the same background without a frame or divider.</source>
       </segment>
     </unit>
     <unit id="BorderlessTitle">
@@ -13,12 +13,12 @@
     </unit>
     <unit id="CollapsibleDescription">
       <segment>
-        <source>Specify the trigger area of collapsible by collapsible.</source>
+        <source>Use Tab to focus the header or icon, then press Enter or Space. The checkbox works independently.</source>
       </segment>
     </unit>
     <unit id="CollapsibleTitle">
       <segment>
-        <source>Collapsible</source>
+        <source>Trigger and keyboard focus</source>
       </segment>
     </unit>
     <unit id="ComponentCategory">
@@ -33,12 +33,12 @@
     </unit>
     <unit id="CustomPaddingDescription">
       <segment>
-        <source>Please set custom header margins and content spacing.</source>
+        <source>Set HeaderPadding and ContentPadding separately to adjust the space around each section.</source>
       </segment>
     </unit>
     <unit id="CustomPaddingTitle">
       <segment>
-        <source>Custom Header And Content Padding</source>
+        <source>Custom padding</source>
       </segment>
     </unit>
     <unit id="ExpandIconLocationDescription">
@@ -53,7 +53,7 @@
     </unit>
     <unit id="ExpanderDescription">
       <segment>
-        <source>By default, The simplest usage is to expand downward.</source>
+        <source>Select the header to show or hide the content below it.</source>
       </segment>
     </unit>
     <unit id="ExpanderTitle">
@@ -73,17 +73,17 @@
     </unit>
     <unit id="GhostCollapseDescription">
       <segment>
-        <source>Making collapse's background to transparent.</source>
+        <source>StyleVariant="Ghost" lets the page background show through the entire panel.</source>
       </segment>
     </unit>
     <unit id="GhostCollapseTitle">
       <segment>
-        <source>Ghost Collapse</source>
+        <source>Transparent panel</source>
       </segment>
     </unit>
     <unit id="NestedPanelDescription">
       <segment>
-        <source>Expander is nested inside the Collapse.</source>
+        <source>Each nested panel keeps its own expanded state.</source>
       </segment>
     </unit>
     <unit id="NestedPanelTitle">
@@ -93,7 +93,7 @@
     </unit>
     <unit id="NoArrowDescription">
       <segment>
-        <source>You can hide the arrow icon by passing IsShowExpandIcon={False} to CollapsePanel component.</source>
+        <source>Set IsShowExpandIcon to false to hide the arrow. The header still toggles the panel.</source>
       </segment>
     </unit>
     <unit id="NoArrowTitle">
@@ -163,17 +163,17 @@
     </unit>
     <unit id="P2HeaderThisPanelCanOnlyBeCollapsedByClicking">
       <segment>
-        <source>This panel can only be collapsed by clicking text</source>
+        <source>Toggle from the header</source>
       </segment>
     </unit>
     <unit id="P2HeaderThisPanelCanOnlyBeCollapsedByClicking2">
       <segment>
-        <source>This panel can only be collapsed by clicking icon</source>
+        <source>Toggle from the icon only</source>
       </segment>
     </unit>
     <unit id="P2HeaderThisPanelCanTBeCollapsed">
       <segment>
-        <source>This panel can't be collapsed</source>
+        <source>Disabled panel</source>
       </segment>
     </unit>
     <unit id="P2TextADogIsATypeOfDomesticatedAnimal">
@@ -214,6 +214,11 @@
     <unit id="PageSubtitle">
       <segment>
         <source>Show or hide a single section of supporting content.</source>
+      </segment>
+    </unit>
+    <unit id="PinPanel">
+      <segment>
+        <source>Pin</source>
       </segment>
     </unit>
     <unit id="ScenarioAppearance">
@@ -273,7 +278,7 @@
     </unit>
     <unit id="SizeDescription">
       <segment>
-        <source>Ant Design supports a default Expander size as well as a large and small size. If a large or small Expander is desired, set the size property to either large or small respectively. Omit the size property for a Expander with the default size.</source>
+        <source>SizeType sets the header and body spacing. Compare Middle, Small and Large.</source>
       </segment>
     </unit>
     <unit id="SizeTitle">

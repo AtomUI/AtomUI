@@ -1,17 +1,18 @@
-﻿using System.Diagnostics;
+﻿using System.Collections.Specialized;
 using AtomUI.Controls;
 using AtomUI.Controls.Primitives;
-using AtomUI.Icons.AntDesign;
+using AtomUI.Reflection;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
+using Avalonia.Controls.Automation.Peers;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
-using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.VisualTree;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -48,16 +49,32 @@ public enum ExpanderIconPosition
 }
 
 /// <summary>
-/// A panel with a header that shows or hides the content in the direction of
-/// <see cref="Avalonia.Controls.Expander.ExpandDirection" />. The element that toggles the expander is
-/// selected with <see cref="TriggerType" />.
+/// Appearance of the frame, divider and surfaces of an <see cref="Expander" />.
 /// </summary>
-[PseudoClasses(
-    ExpanderPseudoClass.Expanded,
-    ExpanderPseudoClass.ExpandUp, 
-    ExpanderPseudoClass.ExpandDown,
-    ExpanderPseudoClass.ExpandLeft,
-    ExpanderPseudoClass.ExpandRight)]
+public enum ExpanderStyleVariant
+{
+    /// <summary>
+    /// Draw the outer frame and the divider between header and body. This is the default.
+    /// </summary>
+    Outlined,
+    /// <summary>
+    /// Use the header background for both surfaces and omit the frame and divider.
+    /// </summary>
+    Borderless,
+    /// <summary>
+    /// Leave both surfaces transparent and omit the frame and divider.
+    /// </summary>
+    Ghost
+}
+
+/// <summary>
+/// Shows or hides a single panel in the selected direction. <see cref="TriggerType" /> chooses
+/// whether the header or just its icon toggles the panel.
+/// </summary>
+[TemplatePart("PART_HeaderDecorator", typeof(Control))]
+[TemplatePart("PART_ExpandButton", typeof(IconButton))]
+[TemplatePart("PART_Frame", typeof(DashedBorder))]
+[PseudoClasses(ExpanderPseudoClass.CustomHeaderPadding, ExpanderPseudoClass.CustomContentPadding)]
 public partial class Expander : AvaloniaExpander, IMotionAwareControl, IFocusOutlineShapeProvider
 {
     #region 公共属性定义
@@ -93,16 +110,10 @@ public partial class Expander : AvaloniaExpander, IMotionAwareControl, IFocusOut
         AvaloniaProperty.Register<Expander, IDataTemplate?>(nameof(AddOnContentTemplate));
 
     /// <summary>
-    /// Identifies the <see cref="IsGhostStyle" /> property.
+    /// Identifies the <see cref="StyleVariant" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsGhostStyleProperty =
-        AvaloniaProperty.Register<Expander, bool>(nameof(IsGhostStyle));
-
-    /// <summary>
-    /// Identifies the <see cref="IsBorderless" /> property.
-    /// </summary>
-    public static readonly StyledProperty<bool> IsBorderlessProperty =
-        AvaloniaProperty.Register<Expander, bool>(nameof(IsBorderless));
+    public static readonly StyledProperty<ExpanderStyleVariant> StyleVariantProperty =
+        AvaloniaProperty.Register<Expander, ExpanderStyleVariant>(nameof(StyleVariant));
 
     /// <summary>
     /// Identifies the <see cref="TriggerType" /> property.
@@ -115,13 +126,13 @@ public partial class Expander : AvaloniaExpander, IMotionAwareControl, IFocusOut
     /// </summary>
     public static readonly StyledProperty<ExpanderIconPosition> ExpandIconPositionProperty =
         AvaloniaProperty.Register<Expander, ExpanderIconPosition>(nameof(ExpandIconPosition));
-    
+
     /// <summary>
     /// Identifies the <see cref="HeaderPadding" /> property.
     /// </summary>
     public static readonly StyledProperty<Thickness?> HeaderPaddingProperty =
         AvaloniaProperty.Register<Expander, Thickness?>(nameof(HeaderPadding));
-    
+
     /// <summary>
     /// Identifies the <see cref="ContentPadding" /> property.
     /// </summary>
@@ -133,7 +144,7 @@ public partial class Expander : AvaloniaExpander, IMotionAwareControl, IFocusOut
     /// </summary>
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<Expander>();
-    
+
     /// <summary>
     /// Size preset of the expander. It selects the padding of the header and of the content and the font size
     /// and line height of the header title. <see cref="CustomizableSizeType.Custom" /> uses the values of
@@ -159,8 +170,8 @@ public partial class Expander : AvaloniaExpander, IMotionAwareControl, IFocusOut
     }
 
     /// <summary>
-    /// Icon shown by the expand icon button. <see langword="null" /> gives the built-in default, a right-pointing
-    /// arrow. The button turns a quarter turn while the expander is expanded.
+    /// Icon supplied by the caller. At the default <see langword="null" /> the template displays a
+    /// right arrow. Expanding rotates the button a quarter turn in the direction of the body.
     /// </summary>
     public PathIcon? ExpandIcon
     {
@@ -189,32 +200,20 @@ public partial class Expander : AvaloniaExpander, IMotionAwareControl, IFocusOut
     }
 
     /// <summary>
-    /// Value for the ghost look: header and content paint no background, and the frame border and the divider
-    /// between header and content are not drawn. It takes precedence over <see cref="IsBorderless" />.
+    /// Appearance of the panel. The default <see cref="ExpanderStyleVariant.Outlined" /> uses
+    /// <see cref="TemplatedControl.BorderThickness" /> for the frame and its bottom thickness for the divider.
+    /// The other variants omit both lines without changing the configured thickness.
     /// </summary>
-    public bool IsGhostStyle
+    public ExpanderStyleVariant StyleVariant
     {
-        get => GetValue(IsGhostStyleProperty);
-        set => SetValue(IsGhostStyleProperty, value);
+        get => GetValue(StyleVariantProperty);
+        set => SetValue(StyleVariantProperty, value);
     }
 
     /// <summary>
-    /// Value for the look without a border: the frame border and the divider between header and content are not
-    /// drawn, and the content paints the header background instead of the content background.
-    /// </summary>
-    public bool IsBorderless
-    {
-        get => GetValue(IsBorderlessProperty);
-        set => SetValue(IsBorderlessProperty, value);
-    }
-
-    /// <summary>
-    /// Element that toggles the expanded state and takes keyboard focus. With
-    /// <see cref="ExpanderTriggerType.Header" /> it is the whole header: a left mouse press anywhere on it
-    /// toggles, and Enter and Space without modifiers toggle while the expander has focus. A click on the
-    /// content gives the expander focus but keeps those keys off until the header is pressed again or the
-    /// keyboard or code moves the focus to it. With <see cref="ExpanderTriggerType.Icon" /> it is the expand
-    /// icon button alone, and the expander itself is not a keyboard stop.
+    /// The default header responds to a left mouse press, a touch or pen tap, and unmodified Enter
+    /// and Space while focused. Pressing plain body content can focus the panel without activating
+    /// those keys. In icon mode only the visible button is a keyboard stop and a trigger.
     /// </summary>
     public ExpanderTriggerType TriggerType
     {
@@ -231,7 +230,7 @@ public partial class Expander : AvaloniaExpander, IMotionAwareControl, IFocusOut
         get => GetValue(ExpandIconPositionProperty);
         set => SetValue(ExpandIconPositionProperty, value);
     }
-    
+
     /// <summary>
     /// Padding inside the header, around the expand icon, the title and the add-on content. When
     /// <see langword="null" />, the padding of the <see cref="SizeType" /> preset is used. A value replaces it
@@ -252,7 +251,7 @@ public partial class Expander : AvaloniaExpander, IMotionAwareControl, IFocusOut
         get => GetValue(ContentPaddingProperty);
         set => SetValue(ContentPaddingProperty, value);
     }
-    
+
     /// <summary>
     /// Value for the motion of the expander, set on the control and not inherited. While
     /// <see langword="false" />, the content appears and disappears without the expand and collapse motion.
@@ -264,35 +263,24 @@ public partial class Expander : AvaloniaExpander, IMotionAwareControl, IFocusOut
         get => GetValue(IsMotionEnabledProperty);
         set => SetValue(IsMotionEnabledProperty, value);
     }
-    
+
     #endregion
 
     #region 内部属性定义
 
-    internal static readonly StyledProperty<Thickness> ContentBorderThicknessProperty =
-        AvaloniaProperty.Register<Expander, Thickness>(nameof(ContentBorderThickness));
-    
     internal static readonly StyledProperty<TimeSpan> MotionDurationProperty =
         // Zero leaves the duration to the expand and collapse motions of the design language; a positive value
         // replaces it.
         MotionAwareControlProperty.MotionDurationProperty.AddOwner<Expander>(
             new StyledPropertyMetadata<TimeSpan>(TimeSpan.Zero));
-    
-    internal static readonly DirectProperty<Expander, Thickness> EffectiveBorderThicknessProperty =
-        AvaloniaProperty.RegisterDirect<Expander, Thickness>(nameof(EffectiveBorderThickness),
-            o => o.EffectiveBorderThickness,
-            (o, v) => o.EffectiveBorderThickness = v);
+
+    internal static readonly DirectProperty<Expander, Thickness> ContentBorderThicknessProperty =
+        AvaloniaProperty.RegisterDirect<Expander, Thickness>(nameof(ContentBorderThickness),
+            o => o.ContentBorderThickness);
 
     internal static readonly DirectProperty<Expander, Thickness> EffectiveExpandButtonMarginProperty =
         AvaloniaProperty.RegisterDirect<Expander, Thickness>(nameof(EffectiveExpandButtonMargin),
-            o => o.EffectiveExpandButtonMargin,
-            (o, v) => o.EffectiveExpandButtonMargin = v);
-
-    internal Thickness ContentBorderThickness
-    {
-        get => GetValue(ContentBorderThicknessProperty);
-        set => SetValue(ContentBorderThicknessProperty, value);
-    }
+            o => o.EffectiveExpandButtonMargin);
 
     internal TimeSpan MotionDuration
     {
@@ -300,12 +288,12 @@ public partial class Expander : AvaloniaExpander, IMotionAwareControl, IFocusOut
         set => SetValue(MotionDurationProperty, value);
     }
 
-    private Thickness _effectiveBorderThickness;
+    private Thickness _contentBorderThickness;
 
-    internal Thickness EffectiveBorderThickness
+    internal Thickness ContentBorderThickness
     {
-        get => _effectiveBorderThickness;
-        set => SetAndRaise(EffectiveBorderThicknessProperty, ref _effectiveBorderThickness, value);
+        get => _contentBorderThickness;
+        private set => SetAndRaise(ContentBorderThicknessProperty, ref _contentBorderThickness, value);
     }
 
     private Thickness _effectiveExpandButtonMargin;
@@ -313,155 +301,106 @@ public partial class Expander : AvaloniaExpander, IMotionAwareControl, IFocusOut
     internal Thickness EffectiveExpandButtonMargin
     {
         get => _effectiveExpandButtonMargin;
-        set => SetAndRaise(EffectiveExpandButtonMarginProperty, ref _effectiveExpandButtonMargin, value);
+        private set => SetAndRaise(EffectiveExpandButtonMarginProperty, ref _effectiveExpandButtonMargin, value);
     }
 
     #endregion
 
-    private Control? _headerDecorator;
-    private IconButton? _expandButton;
-    private DashedBorder? _frame;
-    // Avalonia focuses the nearest focusable ancestor of a pressed element, so a press on plain content gives
-    // the Expander focus; Ant Design only toggles from the header, so toggle keys stay off until focus comes
-    // from the keyboard or a header press.
-    private bool _isToggleKeySuppressed;
+    private INameScope? _parts;
+    private bool _isContentFocus;
 
     static Expander()
     {
-        // The header is the keyboard stop (the template marks it as the focus target).
         FocusableProperty.OverrideDefaultValue<Expander>(true);
+        IconButton.ClickEvent.AddClassHandler<Expander>(static (owner, e) => owner.HandleButtonClick(e));
+        PointerPressedEvent.AddClassHandler<Expander>(static (owner, e) => owner.TrackPointerFocus(e),
+            RoutingStrategies.Tunnel, handledEventsToo: true);
     }
 
-    public Expander()
-    {
-        AddHandler(PointerPressedEvent, HandlePreviewPointerPressed, RoutingStrategies.Tunnel, true);
-    }
-    
+    /// <inheritdoc />
+    protected override AutomationPeer OnCreateAutomationPeer() => new PanelAutomationPeer(this);
+
     /// <summary>
-    /// Called when the control template is applied. It finds the header, the expand icon button and the frame
-    /// in the template, subscribes to the click of the icon button and refreshes the derived state: the frame
-    /// border, the content divider, the icon button margin, the default icon and the pseudo-classes. An override
-    /// must call the base member, or the expander does not toggle by pointer.
+    /// Keeps the names of the current template parts until Avalonia removes the template root.
+    /// Overrides must call the base implementation.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-
-        if (_expandButton is not null)
-        {
-            _expandButton.Click -= HandleExpandButtonClicked;
-        }
-
-        _headerDecorator = e.NameScope.Find<Control>("PART_HeaderDecorator");
-        _expandButton    = e.NameScope.Find<IconButton>("PART_ExpandButton");
-        _frame           = e.NameScope.Find<DashedBorder>("PART_Frame");
-
-
-        if (_expandButton is not null)
-        {
-            _expandButton.Click += HandleExpandButtonClicked;
-        }
-
-        SetupEffectiveBorderThickness();
-        ConfigureContentBorderThickness();
-        UpdateEffectiveExpandButtonMargin();
-        SetupDefaultIcon();
-        UpdatePseudoClasses();
+        _parts = e.NameScope;
+        VisualChildren.CollectionChanged += HandleTemplateRemoved;
     }
 
-    /// <summary>
-    /// Called when the value of a property of the control changes. It refreshes the state derived from the
-    /// changed property: the default expand icon, the frame border, the content divider, the margin of the
-    /// expand icon button and the custom-padding pseudo-classes. An override must call the base member.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (this.IsAttachedToVisualTree())
+        if (change.Property == BorderThicknessProperty || change.Property == StyleVariantProperty ||
+            change.Property == ExpandDirectionProperty || change.Property == FlowDirectionProperty)
         {
-            if (change.Property == ExpandIconProperty)
-            {
-                SetupDefaultIcon();
-            }
+            UpdateDivider();
         }
-
-        if (change.Property == BorderThicknessProperty ||
-            change.Property == IsGhostStyleProperty ||
-            change.Property == IsBorderlessProperty ||
-            change.Property == ExpandDirectionProperty ||
-            change.Property == FlowDirectionProperty)
+        else if (change.Property == HeaderPaddingProperty || change.Property == ExpandIconPositionProperty)
         {
-            SetupEffectiveBorderThickness();
-            ConfigureContentBorderThickness();
+            var padding = HeaderPadding;
+            EffectiveExpandButtonMargin = ExpandIconPosition == ExpanderIconPosition.Start
+                ? new Thickness(0, 0, padding.GetValueOrDefault().Left, 0)
+                : new Thickness(padding.GetValueOrDefault().Right, 0, 0, 0);
+            PseudoClasses.Set(ExpanderPseudoClass.CustomHeaderPadding, padding.HasValue);
         }
-
-        if (change.Property == HeaderPaddingProperty ||
-            change.Property == ExpandIconPositionProperty)
+        else if (change.Property == ContentPaddingProperty)
         {
-            UpdateEffectiveExpandButtonMargin();
-        }
-
-        if (change.Property == ContentPaddingProperty ||
-            change.Property == HeaderPaddingProperty)
-        {
-            UpdatePseudoClasses();
+            PseudoClasses.Set(ExpanderPseudoClass.CustomContentPadding, ContentPadding.HasValue);
         }
     }
 
-    /// <summary>
-    /// Called when a pointer press bubbles up to the control. When <see cref="TriggerType" /> is
-    /// <see cref="ExpanderTriggerType.Header" />, a left mouse press inside the header toggles the expanded
-    /// state and marks the press as handled; every other press is left unhandled.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-
-        if (!CanToggleFromHeaderPointer(e))
+        if (!e.Handled && TriggerType == ExpanderTriggerType.Header && e.Pointer.Type == PointerType.Mouse &&
+            e.GetCurrentPoint(this).Properties.PointerUpdateKind == PointerUpdateKind.LeftButtonPressed &&
+            IsHeaderSource(e.Source))
         {
-            return;
+            ToggleExpanded(e);
         }
-
-        ToggleExpanded();
-        e.Handled = true;
     }
 
-    /// <summary>
-    /// Called when the control or a descendant receives focus. When the control itself receives focus in a way
-    /// other than a pointer press, it re-enables the Enter and Space toggle keys that a click on the content
-    /// had switched off.
-    /// </summary>
+    /// <inheritdoc />
+    protected override void OnTapped(TappedEventArgs e)
+    {
+        base.OnTapped(e);
+        // A drag in a scroll viewer must finish without opening the panel. Buttons handle their own clicks.
+        if (!e.Handled && e.Pointer.Type != PointerType.Mouse && TriggerType == ExpanderTriggerType.Header &&
+            IsHeaderSource(e.Source))
+        {
+            ToggleExpanded(e);
+        }
+    }
+
+    /// <inheritdoc />
     protected override void OnGotFocus(FocusChangedEventArgs e)
     {
         base.OnGotFocus(e);
         if (ReferenceEquals(e.Source, this) && e.NavigationMethod != NavigationMethod.Pointer)
         {
-            _isToggleKeySuppressed = false;
+            _isContentFocus = false;
         }
     }
 
-    /// <summary>
-    /// Called when a key press bubbles up to the control. When <see cref="TriggerType" /> is
-    /// <see cref="ExpanderTriggerType.Header" />, Enter or Space without modifiers toggles the expanded state
-    /// and marks the key as handled, as long as the event comes from the control itself and the keys are not
-    /// switched off by a click on the content. Every other key press is left unhandled.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (e.Handled ||
-            _isToggleKeySuppressed ||
-            !ReferenceEquals(e.Source, this) ||
-            TriggerType != ExpanderTriggerType.Header ||
-            e.KeyModifiers != KeyModifiers.None ||
-            e.Key is not (Key.Enter or Key.Space))
+        if (!e.Handled && !_isContentFocus && ReferenceEquals(e.Source, this) &&
+            TriggerType == ExpanderTriggerType.Header && e.KeyModifiers == KeyModifiers.None &&
+            e.Key is Key.Enter or Key.Space)
         {
-            return;
+            ToggleExpanded(e);
         }
-
-        ToggleExpanded();
-        e.Handled = true;
     }
+
+    #region 实现 IFocusOutlineShapeProvider 接口
 
     // The header has no radius of its own; PART_Frame rounds and clips it. Report the frame corners the
     // header touches, in the header's own space (left / right headers are rotated 90 degrees clockwise).
@@ -469,7 +408,7 @@ public partial class Expander : AvaloniaExpander, IMotionAwareControl, IFocusOut
     {
         get
         {
-            var frame = _frame?.CornerRadius ?? default;
+            var frame = _parts?.Find<DashedBorder>("PART_Frame")?.CornerRadius ?? default;
             return (GetLocalExpandDirection(), IsExpanded) switch
             {
                 (ExpandDirection.Down, true) => new CornerRadius(frame.TopLeft, frame.TopRight, 0, 0),
@@ -483,49 +422,81 @@ public partial class Expander : AvaloniaExpander, IMotionAwareControl, IFocusOut
         }
     }
 
-    private void HandleExpandButtonClicked(object? sender, RoutedEventArgs args)
+    #endregion
+
+    private void HandleTemplateRemoved(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        ToggleExpanded();
-        args.Handled = true;
+        // A detach can temporarily unset Template and reuse the same tree. Only retire parts on removal.
+        if (e.Action != NotifyCollectionChangedAction.Remove || _parts is null)
+        {
+            return;
+        }
+
+        VisualChildren.CollectionChanged -= HandleTemplateRemoved;
+        // Property selectors on the retired parts otherwise keep observing this panel after logical detach.
+        _parts.Find<Control>("PART_Frame")?.ReleaseTemplatedParentTheme();
+        _parts.Find<Control>("PART_HeaderDecorator")?.ReleaseTemplatedParentTheme();
+        _parts.Find<Control>("PART_ExpandButton")?.ReleaseTemplatedParentTheme();
+        _parts.Find<Control>("PART_HeaderLayoutTransform")?.ReleaseTemplatedParentTheme();
+        _parts.Find<Control>("PART_ContentViewport")?.ReleaseTemplatedParentTheme();
+        _parts.Find<Control>("PART_ContentPresenter")?.ReleaseTemplatedParentTheme();
+
+        // The base class retains its last two presenters until new ones register. Unlink them from the
+        // retired layout so clearing Template cannot keep the frame, button and viewport alive.
+        if (HeaderPresenter is { } title && _parts.Find<DockPanel>("PART_HeaderLayout") is { } layout)
+        {
+            layout.Children.Remove(title);
+        }
+        if (_parts.Find<ContentViewport>("PART_ContentViewport") is { } viewport &&
+            ReferenceEquals(viewport.Content, Presenter))
+        {
+            viewport.Content = null;
+        }
+        _parts = null;
     }
 
-    // Runs in the tunnel phase, before the focus manager focuses the Expander for a content press.
-    private void HandlePreviewPointerPressed(object? sender, PointerPressedEventArgs e)
+    private void HandleButtonClick(RoutedEventArgs e)
     {
+        if (e.Source is IconButton { IsEffectivelyVisible: true } button &&
+            ReferenceEquals(button, _parts?.Find<IconButton>("PART_ExpandButton")))
+        {
+            ToggleExpanded(e);
+        }
+    }
+
+    private void TrackPointerFocus(PointerPressedEventArgs e)
+    {
+        // A plain body press can leave keyboard focus on the same panel without another GotFocus.
         if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
-            _isToggleKeySuppressed = !IsPointerInHeader(e);
+            _isContentFocus = !IsHeaderSource(e.Source);
         }
     }
 
-    private bool CanToggleFromHeaderPointer(PointerPressedEventArgs e)
+    private bool IsHeaderSource(object? source)
     {
-        return TriggerType == ExpanderTriggerType.Header &&
-               e.Pointer.Type == PointerType.Mouse &&
-               e.GetCurrentPoint(this).Properties.IsLeftButtonPressed &&
-               IsPointerInHeader(e);
-    }
-
-    private bool IsPointerInHeader(PointerEventArgs e)
-    {
-        return _headerDecorator is not null &&
-               new Rect(_headerDecorator.Bounds.Size).Contains(e.GetPosition(_headerDecorator));
-    }
-
-    private void ToggleExpanded()
-    {
-        IsExpanded = !IsExpanded;
-    }
-
-    private void SetupDefaultIcon()
-    {
-        if (ExpandIcon is null)
+        var header = _parts?.Find<Control>("PART_HeaderDecorator");
+        for (var current = source as Visual; current is not null && current != this; current = current.GetVisualParent())
         {
-            ClearValue(ExpandIconProperty);
-            SetValue(ExpandIconProperty, new RightOutlined(), BindingPriority.Template);
+            if (current == header)
+            {
+                return true;
+            }
+            if (current is InputElement { Focusable: true })
+            {
+                return false;
+            }
         }
+        return false;
+    }
 
-        Debug.Assert(ExpandIcon is not null);
+    private void ToggleExpanded(RoutedEventArgs e)
+    {
+        if (IsEffectivelyEnabled)
+        {
+            SetCurrentValue(IsExpandedProperty, !IsExpanded);
+            e.Handled = true;
+        }
     }
 
     private ExpandDirection GetLocalExpandDirection() =>
@@ -538,9 +509,9 @@ public partial class Expander : AvaloniaExpander, IMotionAwareControl, IFocusOut
             }
             : ExpandDirection;
 
-    private void ConfigureContentBorderThickness()
+    private void UpdateDivider()
     {
-        if (IsBorderless || IsGhostStyle)
+        if (StyleVariant != ExpanderStyleVariant.Outlined)
         {
             ContentBorderThickness = default;
             return;
@@ -558,34 +529,12 @@ public partial class Expander : AvaloniaExpander, IMotionAwareControl, IFocusOut
         };
     }
 
-    private void SetupEffectiveBorderThickness()
+    private sealed class PanelAutomationPeer(Expander owner) : ExpanderAutomationPeer(owner)
     {
-        if (IsBorderless || IsGhostStyle)
+        protected override string? GetNameCore()
         {
-            EffectiveBorderThickness = default;
+            var name = base.GetNameCore();
+            return string.IsNullOrWhiteSpace(name) && owner.Header is string header ? header : name;
         }
-        else
-        {
-            EffectiveBorderThickness = BorderThickness;
-        }
-    }
-
-    private void UpdateEffectiveExpandButtonMargin()
-    {
-        if (HeaderPadding is not { } headerPadding)
-        {
-            EffectiveExpandButtonMargin = default;
-            return;
-        }
-
-        EffectiveExpandButtonMargin = ExpandIconPosition == ExpanderIconPosition.Start
-            ? new Thickness(0, 0, headerPadding.Left, 0)
-            : new Thickness(headerPadding.Right, 0, 0, 0);
-    }
-    
-    private void UpdatePseudoClasses()
-    {
-        PseudoClasses.Set(ExpanderPseudoClass.CustomHeaderPadding, HeaderPadding != null);
-        PseudoClasses.Set(ExpanderPseudoClass.CustomContentPadding, ContentPadding != null);
     }
 }

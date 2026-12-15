@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.ExpanderShowCaseLangResourceKind">
     <unit id="BorderlessDescription">
       <segment>
-        <source>A borderless style of Expander.</source>
-        <target state="translated">A sem borda estilo de Expander.</target>
+        <source>Use StyleVariant="Borderless" to give the header and body the same background without a frame or divider.</source>
+        <target state="translated">Use StyleVariant="Borderless" para aplicar o mesmo fundo ao cabeçalho e ao conteúdo, sem borda ou divisória.</target>
       </segment>
     </unit>
     <unit id="BorderlessTitle">
@@ -15,14 +15,14 @@
     </unit>
     <unit id="CollapsibleDescription">
       <segment>
-        <source>Specify the trigger area of collapsible by collapsible.</source>
-        <target state="translated">Specify o gatilho area de collapsible por collapsible.</target>
+        <source>Use Tab to focus the header or icon, then press Enter or Space. The checkbox works independently.</source>
+        <target state="translated">Use Tab para focar o cabeçalho ou o ícone e pressione Enter ou Espaço. A caixa de seleção funciona de forma independente.</target>
       </segment>
     </unit>
     <unit id="CollapsibleTitle">
       <segment>
-        <source>Collapsible</source>
-        <target state="translated">Collapsible</target>
+        <source>Trigger and keyboard focus</source>
+        <target state="translated">Área de ativação e foco do teclado</target>
       </segment>
     </unit>
     <unit id="ComponentCategory">
@@ -39,14 +39,14 @@
     </unit>
     <unit id="CustomPaddingDescription">
       <segment>
-        <source>Please set custom header margins and content spacing.</source>
-        <target state="translated">Por favor definir personalizado cabeçalho margins e conteúdo espaçamento.</target>
+        <source>Set HeaderPadding and ContentPadding separately to adjust the space around each section.</source>
+        <target state="translated">Ajuste o espaçamento interno do cabeçalho e do conteúdo com HeaderPadding e ContentPadding.</target>
       </segment>
     </unit>
     <unit id="CustomPaddingTitle">
       <segment>
-        <source>Custom Header And Content Padding</source>
-        <target state="translated">Personalizado Cabeçalho E Conteúdo Padding</target>
+        <source>Custom padding</source>
+        <target state="translated">Espaçamento interno</target>
       </segment>
     </unit>
     <unit id="ExpandIconLocationDescription">
@@ -63,8 +63,8 @@
     </unit>
     <unit id="ExpanderDescription">
       <segment>
-        <source>By default, The simplest usage is to expand downward.</source>
-        <target state="translated">Por padrão, O simplest uso é para expand downward.</target>
+        <source>Select the header to show or hide the content below it.</source>
+        <target state="translated">Selecione o cabeçalho para mostrar ou ocultar o conteúdo abaixo.</target>
       </segment>
     </unit>
     <unit id="ExpanderTitle">
@@ -87,20 +87,20 @@
     </unit>
     <unit id="GhostCollapseDescription">
       <segment>
-        <source>Making collapse's background to transparent.</source>
-        <target state="translated">Making recolhimento's background para transparent.</target>
+        <source>StyleVariant="Ghost" lets the page background show through the entire panel.</source>
+        <target state="translated">StyleVariant="Ghost" deixa o fundo da página visível em todo o painel.</target>
       </segment>
     </unit>
     <unit id="GhostCollapseTitle">
       <segment>
-        <source>Ghost Collapse</source>
-        <target state="translated">Ghost Recolhimento</target>
+        <source>Transparent panel</source>
+        <target state="translated">Painel transparente</target>
       </segment>
     </unit>
     <unit id="NestedPanelDescription">
       <segment>
-        <source>Expander is nested inside the Collapse.</source>
-        <target state="translated">Expander é nested inside o Recolhimento.</target>
+        <source>Each nested panel keeps its own expanded state.</source>
+        <target state="translated">Cada painel aninhado mantém seu próprio estado de expansão.</target>
       </segment>
     </unit>
     <unit id="NestedPanelTitle">
@@ -111,8 +111,8 @@
     </unit>
     <unit id="NoArrowDescription">
       <segment>
-        <source>You can hide the arrow icon by passing IsShowExpandIcon={False} to CollapsePanel component.</source>
-        <target state="translated">Você pode hide o arrow ícone por passing IsShowExpandIcon={False} para CollapsePanel component.</target>
+        <source>Set IsShowExpandIcon to false to hide the arrow. The header still toggles the panel.</source>
+        <target state="translated">Defina IsShowExpandIcon como false para ocultar a seta. O cabeçalho continua a abrir e fechar o painel.</target>
       </segment>
     </unit>
     <unit id="NoArrowTitle">
@@ -195,20 +195,20 @@
     </unit>
     <unit id="P2HeaderThisPanelCanOnlyBeCollapsedByClicking">
       <segment>
-        <source>This panel can only be collapsed by clicking text</source>
-        <target state="translated">Este painel pode somente ser collapsed por clicar texto</target>
+        <source>Toggle from the header</source>
+        <target state="translated">Alternar pelo cabeçalho</target>
       </segment>
     </unit>
     <unit id="P2HeaderThisPanelCanOnlyBeCollapsedByClicking2">
       <segment>
-        <source>This panel can only be collapsed by clicking icon</source>
-        <target state="translated">Este painel pode somente ser collapsed por clicar ícone</target>
+        <source>Toggle from the icon only</source>
+        <target state="translated">Alternar apenas pelo ícone</target>
       </segment>
     </unit>
     <unit id="P2HeaderThisPanelCanTBeCollapsed">
       <segment>
-        <source>This panel can't be collapsed</source>
-        <target state="translated">Este painel pode't ser collapsed</target>
+        <source>Disabled panel</source>
+        <target state="translated">Painel desativado</target>
       </segment>
     </unit>
     <unit id="P2TextADogIsATypeOfDomesticatedAnimal">
@@ -257,6 +257,12 @@
       <segment>
         <source>Show or hide a single section of supporting content.</source>
         <target state="translated">Mostrar ou hide a single section de supporting conteúdo.</target>
+      </segment>
+    </unit>
+    <unit id="PinPanel">
+      <segment>
+        <source>Pin</source>
+        <target state="translated">Fixar</target>
       </segment>
     </unit>
     <unit id="ScenarioAppearance">
@@ -327,8 +333,8 @@
     </unit>
     <unit id="SizeDescription">
       <segment>
-        <source>Ant Design supports a default Expander size as well as a large and small size. If a large or small Expander is desired, set the size property to either large or small respectively. Omit the size property for a Expander with the default size.</source>
-        <target state="translated">Ant Design oferece suporte a padrão Expander tamanho as well as a grande e pequeno tamanho. Se a grande ou pequeno Expander é desired, definir o tamanho propriedade para either grande ou pequeno respectively. Omit o tamanho propriedade para a Expander com o padrão tamanho.</target>
+        <source>SizeType sets the header and body spacing. Compare Middle, Small and Large.</source>
+        <target state="translated">SizeType ajusta o espaçamento do cabeçalho e do conteúdo. Compare Middle, Small e Large.</target>
       </segment>
     </unit>
     <unit id="SizeTitle">

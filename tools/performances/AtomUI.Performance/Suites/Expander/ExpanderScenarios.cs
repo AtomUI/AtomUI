@@ -28,8 +28,7 @@ internal static partial class Program
         bool isExpanded = false,
         bool isShowExpandIcon = true,
         bool hasAddOn = false,
-        bool isBorderless = false,
-        bool isGhostStyle = false,
+        ExpanderStyleVariant styleVariant = ExpanderStyleVariant.Outlined,
         CustomizableSizeType sizeType = CustomizableSizeType.Middle,
         ExpandDirection expandDirection = ExpandDirection.Down,
         ExpanderIconPosition expandIconPosition = ExpanderIconPosition.Start,
@@ -44,8 +43,6 @@ internal static partial class Program
             Content            = CreateExpanderText(),
             IsExpanded         = isExpanded,
             IsShowExpandIcon   = isShowExpandIcon,
-            IsBorderless       = isBorderless,
-            IsGhostStyle       = isGhostStyle,
             SizeType           = sizeType,
             ExpandDirection    = expandDirection,
             ExpandIconPosition = expandIconPosition,
@@ -53,6 +50,7 @@ internal static partial class Program
             IsEnabled          = isEnabled
         };
 
+        SetMeasuredExpanderStyle(expander, styleVariant);
         if (hasAddOn)
         {
             expander.AddOnContent = new SettingOutlined();
@@ -66,6 +64,26 @@ internal static partial class Program
             expander.ContentPadding = resolvedContentPadding;
         }
         return expander;
+    }
+
+#if ATOMUI_EXPANDER_STYLE_BASELINE
+    // Only the historical assembly takes two independent switches for these three appearances.
+    private enum ExpanderStyleVariant
+    {
+        Outlined,
+        Borderless,
+        Ghost
+    }
+#endif
+
+    private static void SetMeasuredExpanderStyle(AtomExpander expander, ExpanderStyleVariant variant)
+    {
+#if ATOMUI_EXPANDER_STYLE_BASELINE
+        expander.IsBorderless = variant == ExpanderStyleVariant.Borderless;
+        expander.IsGhostStyle = variant == ExpanderStyleVariant.Ghost;
+#else
+        expander.StyleVariant = variant;
+#endif
     }
 
     private static AtomTextBlock CreateExpanderText()
@@ -94,10 +112,10 @@ internal static partial class Program
                     Header = "This is panel header 1",
                     Content = CreateExpander()
                 },
-                CreateExpander(isBorderless: true),
+                CreateExpander(styleVariant: ExpanderStyleVariant.Borderless),
                 CreateExpander(isShowExpandIcon: false),
                 CreateExpander(hasAddOn: true),
-                CreateExpander(isGhostStyle: true),
+                CreateExpander(styleVariant: ExpanderStyleVariant.Ghost),
                 CreateExpanderCollapsibleExamples(),
                 new StackPanel
                 {
@@ -107,7 +125,7 @@ internal static partial class Program
                     {
                         CreateExpander(headerPadding: new Avalonia.Thickness(5), contentPadding: new Avalonia.Thickness(5)),
                         CreateExpander(
-                            isGhostStyle: true,
+                            styleVariant: ExpanderStyleVariant.Ghost,
                             headerPadding: new Avalonia.Thickness(5),
                             contentPadding: new Avalonia.Thickness(5))
                     }

@@ -76,6 +76,9 @@
             Description="{gallery:ExpanderShowCaseLangResource CollapsibleDescription}">
             <StackPanel Orientation="Vertical" Spacing="10">
                 <atom:Expander Header="{gallery:ExpanderShowCaseLangResource P2HeaderThisPanelCanOnlyBeCollapsedByClicking}">
+                    <atom:Expander.AddOnContent>
+                        <atom:CheckBox Content="{gallery:ExpanderShowCaseLangResource PinPanel}" />
+                    </atom:Expander.AddOnContent>
                     <atom:TextBlock TextWrapping="Wrap" Text="{gallery:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                 </atom:Expander>
                 <atom:Expander TriggerType="Icon" Header="{gallery:ExpanderShowCaseLangResource P2HeaderThisPanelCanOnlyBeCollapsedByClicking2}">

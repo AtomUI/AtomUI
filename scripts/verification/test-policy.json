@@ -1019,6 +1019,55 @@
       }
     },
     {
+      "id": "performance-expander",
+      "changes": [
+        "tools/performances/AtomUI.Performance/Suites/Expander/ExpanderScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Expander/ExpanderStateVerification.cs",
+        "scripts/verification/performance/verify_expander.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
+      ],
+      "description": "Verify Expander slots, layout and state changes and compare the six equivalent workloads.",
+      "verifier": ["python3", "scripts/verification/performance/verify_expander.py"],
+      "measurement": {
+        "mode": "compare-workload",
+        "coverage": [
+          "tools/performances/AtomUI.Performance/Suites/Expander/ExpanderScenarios.cs",
+          "tools/performances/AtomUI.Performance/Suites/Expander/ExpanderStateVerification.cs",
+          "scripts/verification/performance/verify_expander.py",
+          "scripts/verification/performance/paired.py",
+          "scripts/verification/affected/performance.py"
+        ],
+        "baseline": "883785c8bc465856ccdb81e1c3c002051db56b77",
+        "configuration": "Debug",
+        "configurations": ["Debug", "Release"],
+        "framework": "net10.0",
+        "suite": "expander",
+        "control": "Expander",
+        "stateChecks": {"--verify-expander-states": "Expander state verification passed."},
+        "products": [
+          {"project": "AtomUI.Desktop.Controls", "inputs": ["Expander"]},
+          {"project": "AtomUI.Performance", "directory": "tools/performances/AtomUI.Performance",
+           "inputs": [], "references": ["AtomUI.Desktop.Controls"],
+           "baselineDefine": "ATOMUI_EXPANDER_STYLE_BASELINE"}
+        ],
+        "count": 60,
+        "rounds": 3,
+        "scenarios": [
+          "Expander.Closed.Basic", "Expander.Closed.NoArrow", "Expander.Closed.WithAddOn",
+          "Expander.Expanded.Basic", "Expander.Direction.LeftClosed", "Expander.GalleryShape"
+        ],
+        "visualNodesPerRoot": {
+          "Expander.Closed.Basic": {"baseline": 14, "candidate": 14},
+          "Expander.Closed.NoArrow": {"baseline": 11, "candidate": 11},
+          "Expander.Closed.WithAddOn": {"baseline": 15, "candidate": 15},
+          "Expander.Expanded.Basic": {"baseline": 18, "candidate": 17},
+          "Expander.Direction.LeftClosed": {"baseline": 14, "candidate": 14},
+          "Expander.GalleryShape": {"baseline": 260, "candidate": 259}
+        }
+      }
+    },
+    {
       "id": "performance-groupbox",
       "changes": [
         "tools/performances/AtomUI.Performance/Suites/GroupBox/GroupBoxScenarios.cs",
@@ -1452,7 +1501,7 @@
           {
             "project": "AtomUI.Performance",
             "directory": "tools/performances/AtomUI.Performance",
-            "baselineDefine": "ATOMUI_DROPDOWNBUTTON_BASELINE",
+            "baselineDefine": "ATOMUI_DROPDOWNBUTTON_BASELINE;ATOMUI_EXPANDER_STYLE_BASELINE",
             "inputs": [],
             "references": [
               "AtomUI.Controls.Shared",
@@ -1674,6 +1723,8 @@
         "tools/performances/AtomUI.Performance/Suites/Mentions/MentionsStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/DropdownButton/DropdownButtonScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/DropdownButton/DropdownButtonStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/Expander/ExpanderScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Expander/ExpanderStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/GroupBox/GroupBoxScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/GroupBox/GroupBoxStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/Menu/MenuScenarios.cs",

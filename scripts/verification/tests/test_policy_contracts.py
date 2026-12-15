@@ -14,7 +14,7 @@ from affected.repository import Repository
 SHARED_PERFORMANCE_CHECKS = {
     "performance", "performance-form", "performance-transfer", "performance-listview", "performance-dropdownbutton",
     "performance-empty", "performance-imagepreviewer", "performance-lineedit", "performance-dialog", "performance-menu",
-    "performance-mentions", "performance-groupbox", "performance-numericupdown", "performance-message",
+    "performance-mentions", "performance-expander", "performance-groupbox", "performance-numericupdown", "performance-message",
     "performance-notification", "performance-control-properties", "performance-icon", "performance-gallery",
 }
 
@@ -264,15 +264,35 @@ class RealPolicyContracts(unittest.TestCase):
         self.assertEqual(names, profile["scenarios"])
         self.assertEqual(7, len(names))
         self.assertEqual(set(names), set(profile["visualNodesPerRoot"]))
-        # Both historical builds compile every suite in the current benchmark host.
-        for obligation in self.planner.policy["obligations"]:
-            if obligation["id"] in {"performance-dropdownbutton", "performance-control-properties"}:
-                host, = [p for p in obligation["measurement"]["products"] if p["project"] == "AtomUI.Performance"]
-                self.assertEqual("ATOMUI_DROPDOWNBUTTON_BASELINE", host["baselineDefine"])
+        self.assertEqual("ATOMUI_DROPDOWNBUTTON_BASELINE", profile["products"][-1]["baselineDefine"])
         mixed = self.planner.plan([scenarios, suite + "Other.cs"], scope="iterate")
         checks = {o["id"]: o for o in mixed["obligations"]}
         self.assertEqual({"performance-dropdownbutton", "performance"}, set(checks))
         self.assertNotIn("verifier", checks["performance"])
+
+    def test_expander_comparison_matches_the_two_style_contracts(self):
+        root = "tools/performances/AtomUI.Performance/Suites/Expander/"
+        scenarios = root + "ExpanderScenarios.cs"
+        verifier = "scripts/verification/performance/verify_expander.py"
+        for path in (scenarios, root + "ExpanderStateVerification.cs", verifier):
+            with self.subTest(path=path):
+                plan = self.planner.plan([path], scope="iterate")
+                self.assertEqual([], plan["gaps"])
+                check, = plan["obligations"]
+                self.assertEqual("performance-expander", check["id"])
+                self.assertEqual(["python3", verifier], check.get("verifier"))
+        profile = check["measurement"]
+        self.assertEqual("883785c8bc465856ccdb81e1c3c002051db56b77", profile["baseline"])
+        self.assertEqual("ATOMUI_EXPANDER_STYLE_BASELINE", profile["products"][-1]["baselineDefine"])
+        # The shared historical host compiles both suites against the earlier control APIs.
+        properties, = [rule for rule in self.planner.policy["obligations"]
+                       if rule["id"] == "performance-control-properties"]
+        host, = [item for item in properties["measurement"]["products"] if item["project"] == "AtomUI.Performance"]
+        self.assertCountEqual(["ATOMUI_DROPDOWNBUTTON_BASELINE", "ATOMUI_EXPANDER_STYLE_BASELINE"],
+                              host["baselineDefine"].split(";"))
+        self.assertEqual(re.findall(r'new PerfScenario\("([^"]+)"', (self.root / scenarios).read_text()),
+                         profile["scenarios"])
+        self.assertEqual({"baseline": 18, "candidate": 17}, profile["visualNodesPerRoot"]["Expander.Expanded.Basic"])
 
     def test_groupbox_comparison_pins_the_seven_workloads_and_both_visual_trees(self):
         root = "tools/performances/AtomUI.Performance/"

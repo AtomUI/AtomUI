@@ -3,15 +3,13 @@
 // Please see http://go.microsoft.com/fwlink/?LinkID=131993 for details.
 // All other rights reserved.
 
-using System.Diagnostics;
-using AtomUI.Data;
 using Avalonia;
 
 namespace AtomUI.Desktop.Controls;
 
 internal partial class DataGridColumnHeader
 {
-    private static readonly List<object> EmptyFilterValues = new(0);
+    #region 内部属性定义
 
     internal static readonly DirectProperty<DataGridColumnHeader, bool> CanUserFilterProperty =
         AvaloniaProperty.RegisterDirect<DataGridColumnHeader, bool>(
@@ -27,51 +25,11 @@ internal partial class DataGridColumnHeader
         set => SetAndRaise(CanUserFilterProperty, ref _canUserFilter, value);
     }
 
+    #endregion
+
     private DataGridFilterIndicator? _filterIndicator;
 
-    internal void InvokeProcessFilter(List<object> filterValues)
-    {
-        Debug.Assert(OwningGrid != null);
-        if (OwningGrid.WaitForLostFocus(() => InvokeProcessFilter(filterValues)))
-        {
-            return;
-        }
-
-        if (OwningGrid.CommitEdit(DataGridEditingUnit.Row, exitEditingMode: true))
-        {
-            ProcessFilter(filterValues);
-        }
-    }
-
-    internal void ProcessFilter(List<object> filterValues)
-    {
-        if (OwningGrid is not null)
-        {
-            if (OwningColumn is null || !OwningColumn.EffectiveCanUserFilter)
-            {
-                return;
-            }
-            var eventArgs = new DataGridColumnEventArgs(OwningColumn);
-            OwningGrid.NotifyColumnFiltering(eventArgs);
-            if (!eventArgs.Handled)
-            {
-                OwningGrid.ApplyFilterGesture(OwningColumn, filterValues);
-            }
-        }
-    }
-
-    private void ConfigureFilterIndicator()
-    {
-        if (_filterIndicator != null)
-        {
-            _filterIndicator.FilterRequest += HandleFilterRequest;
-            _popupPinnedOpenRelay = BindUtils.RelayBind(
-                this,
-                IsPopupPinnedOpenProperty,
-                _filterIndicator,
-                DataGridFilterIndicator.IsPopupPinnedOpenProperty);
-        }
-    }
+    #region 内部协作 API
 
     internal void CloseFilterPopupForLifecycle()
     {
@@ -90,69 +48,43 @@ internal partial class DataGridColumnHeader
             OwningColumn.FilterSelectionMode == DataGridFilterSelectionMode.Multiple;
     }
 
-    private void HandleFilterRequest(object? sender, DataGridColumnFilterEventArgs args)
+    #endregion
+
+    private void HandleFilterRequest(IReadOnlyList<object> values)
     {
-        InvokeProcessFilter(CopyFilterValues(args.FilterValues));
-    }
-
-    private static List<object> CopyFilterValues(List<string> filterValues)
-    {
-        if (filterValues.Count == 0)
-        {
-            return EmptyFilterValues;
-        }
-
-        var values = new List<object>(filterValues.Count);
-        foreach (var filterValue in filterValues)
-        {
-            values.Add(filterValue);
-        }
-        return values;
-    }
-
-    private static List<object> CopyFilterValues(List<object> filterValues)
-    {
-        if (filterValues.Count == 0)
-        {
-            return EmptyFilterValues;
-        }
-
-        var values = new List<object>(filterValues.Count);
-        foreach (var filterValue in filterValues)
-        {
-            values.Add(filterValue);
-        }
-        return values;
-    }
-
-    internal void InvokeClearFilter()
-    {
-        Debug.Assert(OwningGrid != null);
-        if (OwningGrid.WaitForLostFocus(InvokeClearFilter))
+        if (OwningGrid is not { } grid || OwningColumn is not { } column)
         {
             return;
         }
 
-        if (OwningGrid.CommitEdit(DataGridEditingUnit.Row, exitEditingMode: true))
+        void Apply()
         {
-            ProcessClearFilter();
-        }
-    }
-
-    internal void ProcessClearFilter()
-    {
-        if (OwningGrid is not null)
-        {
-            if (OwningColumn is null || !OwningColumn.EffectiveCanUserFilter)
+            if (OwningColumn != column || column.OwningGrid != grid)
             {
                 return;
             }
-            var eventArgs = new DataGridColumnEventArgs(OwningColumn);
-            OwningGrid.NotifyColumnFiltering(eventArgs);
-            if (!eventArgs.Handled)
+            if (!grid.CommitEdit(DataGridEditingUnit.Row, exitEditingMode: true) || !column.EffectiveCanUserFilter)
             {
-                OwningGrid.ApplyFilterGesture(OwningColumn, EmptyFilterValues);
+                NotifySelectedFilterValuesChanged();
+                return;
             }
+
+            var args = new DataGridColumnFilterEventArgs(column, values);
+            grid.NotifyColumnFiltering(args);
+            if (args.Handled)
+            {
+                NotifySelectedFilterValuesChanged();
+            }
+            else if (OwningColumn == column && column.OwningGrid == grid && column.EffectiveCanUserFilter &&
+                     column.FieldId is { } field)
+            {
+                grid.SetFilter(field, args.FilterValues);
+            }
+        }
+
+        if (!grid.WaitForLostFocus(Apply))
+        {
+            Apply();
         }
     }
 }

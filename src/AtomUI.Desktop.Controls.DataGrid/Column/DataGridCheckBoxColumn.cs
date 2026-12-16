@@ -21,17 +21,7 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 public class DataGridCheckBoxColumn : DataGridBoundColumn
 {
-    private CheckBox? _currentCheckBox;
-    private DataGrid? _owningGrid;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="DataGridCheckBoxColumn" /> class.
-    /// </summary>
-    public DataGridCheckBoxColumn()
-    {
-        BindingTarget = CheckBox.IsCheckedProperty;
-        IsReadOnly    = false;
-    }
+    #region 公共属性定义
 
     /// <summary>
     /// Defines the <see cref="IsThreeState" /> property.
@@ -49,6 +39,20 @@ public class DataGridCheckBoxColumn : DataGridBoundColumn
     {
         get => GetValue(IsThreeStateProperty);
         set => SetValue(IsThreeStateProperty, value);
+    }
+
+    #endregion
+
+    private CheckBox? _currentCheckBox;
+    private DataGrid? _owningGrid;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DataGridCheckBoxColumn" /> class.
+    /// </summary>
+    public DataGridCheckBoxColumn()
+    {
+        BindingTarget = CheckBox.IsCheckedProperty;
+        IsReadOnly    = false;
     }
 
     /// <summary>
@@ -141,6 +145,7 @@ public class DataGridCheckBoxColumn : DataGridBoundColumn
         ConfigureCheckBox(checkBoxElement);
         if (Binding != null && BindingTarget != null)
         {
+            // The display checkbox and its column binding are selected at cell creation time.
             checkBoxElement.Bind(BindingTarget, Binding);
         }
         return checkBoxElement;
@@ -241,6 +246,16 @@ public class DataGridCheckBoxColumn : DataGridBoundColumn
         {
             throw DataGridError.DataGrid.ValueIsNotAnInstanceOf("element", typeof(CheckBox));
         }
+    }
+
+    /// <summary>
+    /// Calls the base implementation, then releases the handlers this column attached to the owning grid
+    /// through <c>ReleaseOwningGrid</c>.
+    /// </summary>
+    protected internal override void NotifyOwningGridAboutToDetached()
+    {
+        base.NotifyOwningGridAboutToDetached();
+        ReleaseOwningGrid();
     }
 
     private void HandleColumnsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -354,15 +369,5 @@ public class DataGridCheckBoxColumn : DataGridBoundColumn
                 }
             }
         }
-    }
-
-    /// <summary>
-    /// Calls the base implementation, then releases the handlers this column attached to the owning grid
-    /// through <c>ReleaseOwningGrid</c>.
-    /// </summary>
-    protected internal override void NotifyOwningGridAboutToDetached()
-    {
-        base.NotifyOwningGridAboutToDetached();
-        ReleaseOwningGrid();
     }
 }

@@ -31,6 +31,18 @@
         <target state="translated">Básico</target>
       </segment>
     </unit>
+    <unit id="ColumnFilterApiTitle">
+      <segment>
+        <source>Filter by name and minimum age</source>
+        <target state="translated">Filtrar por nome e idade mínima</target>
+      </segment>
+    </unit>
+    <unit id="ColumnFilterApiDescription">
+      <segment>
+        <source>The age filter starts at 40. Choose both age limits to keep the higher one. Clear the filters, then use the buttons to filter names without a header menu.</source>
+        <target state="translated">A idade mínima inicial é 40 anos. Selecione os dois limites de idade para manter o maior. Limpe os filtros e use os botões para filtrar nomes sem abrir o menu da coluna.</target>
+      </segment>
+    </unit>
     <unit id="ComponentCategory">
       <segment>
         <source>Data Display</source>
@@ -129,8 +141,8 @@
     </unit>
     <unit id="FilterAndSorterDescription">
       <segment>
-        <source>Use filters to generate filter menu in columns, onFilter to determine filtered result, and filterMultiple to indicate whether it's multiple or single selection, filterOnClose to specify whether to trigger filter when the filter menu closes. Use defaultFilteredValue to make a column filtered by default.</source>
-        <target state="translated">Usar filters para generate filter menu em colunas, onFilter para determine filtered resultado, e filterMultiple para indicate whether isso's múltiplos ou single seleção, filterOnClose para specify whether para gatilho filter quando o filter menu closes. Usar defaultFilteredValue para make a coluna filtered por padrão.</target>
+        <source>Choose names in the column menu, then sort by age. SelectedFilterValues binds the selection to an observable collection in the view model.</source>
+        <target state="translated">Selecione nomes no menu da coluna e ordene por idade. SelectedFilterValues sincroniza a seleção com uma coleção observável no modelo de exibição.</target>
       </segment>
     </unit>
     <unit id="FilterAndSorterTitle">
@@ -141,8 +153,8 @@
     </unit>
     <unit id="FilterInTreeDescription">
       <segment>
-        <source>You can use filterMode to change default filter interface, options: menu(default) and tree.</source>
-        <target state="translated">Você pode usar filterMode para alterar padrão filter interface, opções: menu(padrão) e árvore.</target>
+        <source>Set FilterPresenterMode to Tree to show nested options. Expand a group to select individual values.</source>
+        <target state="translated">Defina FilterPresenterMode como Tree para exibir opções em árvore. Expanda um grupo para selecionar valores individuais.</target>
       </segment>
     </unit>
     <unit id="FilterInTreeTitle">
@@ -813,8 +825,8 @@
     </unit>
     <unit id="ResetFiltersAndSortersDescription">
       <segment>
-        <source>Control filters and sorters by API.</source>
-        <target state="translated">Controle filters e sorters por API.</target>
+        <source>Sort by age, clear only the filters, or reset filters and sorting in one query.</source>
+        <target state="translated">Ordene por idade, limpe apenas os filtros ou redefina filtros e ordenação em uma só consulta.</target>
       </segment>
     </unit>
     <unit id="ResetFiltersAndSortersTitle">

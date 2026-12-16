@@ -4,7 +4,6 @@
 // All other rights reserved.
 
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
@@ -122,6 +121,7 @@ public abstract partial class DataGridColumn : IDataGridColumnGroupItemInternal
     private IDataTemplate? _headerTemplate;
     private DataGridColumnHeader? _headerCell;
     private Control? _editingElement;
+    private BindingExpressionBase? _editorBindingExpression;
     private ControlTheme? _cellTheme;
     private Classes? _cellStyleClasses;
     private bool _setWidthInternalNoCallback;
@@ -175,7 +175,7 @@ public abstract partial class DataGridColumn : IDataGridColumnGroupItemInternal
                    (CanUserFilterInternal ?? OwningGrid.IsUserColumnFilteringEnabled) &&
                    FieldId is { IsValid: true } queryField &&
                    source.Schema.TryGetField(queryField, out var schemaField) &&
-                   !schemaField.FilterOperators.IsEmpty &&
+                   (!schemaField.FilterOperators.IsEmpty || source is IDataGridLocalSource && FilterEvaluator != null) &&
                    OwningGrid.EditingRow is null;
         }
     }
@@ -190,12 +190,6 @@ public abstract partial class DataGridColumn : IDataGridColumnGroupItemInternal
         SetAndRaise(SortStateProperty, ref _sortState, value);
         if (HasHeaderCell)
         {
-            HeaderCell.CurrentSortingState = value.Direction switch
-            {
-                DataGridSortDirection.Ascending => ListSortDirection.Ascending,
-                DataGridSortDirection.Descending => ListSortDirection.Descending,
-                _ => null
-            };
             HeaderCell.UpdatePseudoClasses();
         }
     }
@@ -227,16 +221,24 @@ public abstract partial class DataGridColumn : IDataGridColumnGroupItemInternal
     {
         Debug.Assert(OwningGrid != null);
 
-        object? content = null;
-        if (binding != null)
+        if (binding is null)
         {
-            OwningGrid.ClipboardContentControl.DataContext = item;
-            var sub = OwningGrid.ClipboardContentControl.Bind(ContentControl.ContentProperty, binding);
-            content = OwningGrid.ClipboardContentControl.GetValue(ContentControl.ContentProperty);
-            sub.Dispose();
+            return null;
         }
 
-        return content;
+        // The clipboard evaluates a runtime column binding outside the template. Its shared
+        // host must not keep the last copied row alive after the clipboard operation.
+        var host = OwningGrid.ClipboardContentControl;
+        try
+        {
+            host.DataContext = item;
+            using var expression = host.Bind(ContentControl.ContentProperty, binding);
+            return host.Content;
+        }
+        finally
+        {
+            host.ClearValue(ContentControl.DataContextProperty);
+        }
     }
 
     /// <summary>
@@ -379,20 +381,16 @@ public abstract partial class DataGridColumn : IDataGridColumnGroupItemInternal
         };
         Debug.Assert(OwningGrid != null);
 
+        // The column owns this runtime header. No template connects it to the column.
         result[!DataGridColumnHeader.ContentProperty]                 = this[!HeaderProperty];
         result[!DataGridColumnHeader.ContentTemplateProperty]         = this[!HeaderTemplateProperty];
         result.BindOwningGridProperties(OwningGrid);
-        result[!DataGridColumnHeader.SupportedSortDirectionsProperty] = this[!SupportedSortDirectionsProperty];
         result[!DataGridColumnHeader.HorizontalContentAlignmentProperty] = this[!HeaderContentHorizontalAlignmentProperty];
         result[!DataGridColumnHeader.VerticalContentAlignmentProperty] = this[!HeaderContentVerticalAlignmentProperty];
         result.CanUserSort = EffectiveCanUserSort;
         result.SupportedSortDirections = EffectiveSupportedSortDirections;
-        result.CurrentSortingState = SortState.Direction switch
-        {
-            DataGridSortDirection.Ascending => ListSortDirection.Ascending,
-            DataGridSortDirection.Descending => ListSortDirection.Descending,
-            _ => null
-        };
+        result.CanUserFilter = EffectiveCanUserFilter;
+        result.UpdatePseudoClasses();
         return result;
     }
 
@@ -579,13 +577,11 @@ public abstract partial class DataGridColumn : IDataGridColumnGroupItemInternal
         SetWidthInternalNoCallback(new DataGridLength(value, Width.UnitType, Width.DesiredValue, Width.DisplayValue));
     }
 
-    // TODO Binding: verify that this member handles the binding expression of the editing element, which it
-    // currently discards, and complete it where it is missing. Remove this TODO when that is done.
     internal Control? GenerateEditingElementInternal(DataGridCell cell, object dataItem)
     {
         if (_editingElement == null)
         {
-            _editingElement = GenerateEditingElement(cell, dataItem, out _);
+            _editingElement = GenerateEditingElement(cell, dataItem, out _editorBindingExpression);
         }
 
         return _editingElement;
@@ -594,10 +590,10 @@ public abstract partial class DataGridColumn : IDataGridColumnGroupItemInternal
     /// <summary>
     /// Clears the cached editing element.
     /// </summary>
-    // TODO Binding: verify that this member handles the binding expression of the cached editing element before
-    // the element is dropped, and complete it where it is missing. Remove this TODO when that is done.
     internal void RemoveEditingElement()
     {
+        _editorBindingExpression?.Dispose();
+        _editorBindingExpression = null;
         _editingElement = null;
     }
 

@@ -26,6 +26,16 @@
         <source>Basic</source>
       </segment>
     </unit>
+    <unit id="ColumnFilterApiTitle">
+      <segment>
+        <source>Filter by name and minimum age</source>
+      </segment>
+    </unit>
+    <unit id="ColumnFilterApiDescription">
+      <segment>
+        <source>The age filter starts at 40. Choose both age limits to keep the higher one. Clear the filters, then use the buttons to filter names without a header menu.</source>
+      </segment>
+    </unit>
     <unit id="ComponentCategory">
       <segment>
         <source>Data Display</source>
@@ -108,7 +118,7 @@
     </unit>
     <unit id="FilterAndSorterDescription">
       <segment>
-        <source>Use filters to generate filter menu in columns, onFilter to determine filtered result, and filterMultiple to indicate whether it's multiple or single selection, filterOnClose to specify whether to trigger filter when the filter menu closes. Use defaultFilteredValue to make a column filtered by default.</source>
+        <source>Choose names in the column menu, then sort by age. SelectedFilterValues binds the selection to an observable collection in the view model.</source>
       </segment>
     </unit>
     <unit id="FilterAndSorterTitle">
@@ -118,7 +128,7 @@
     </unit>
     <unit id="FilterInTreeDescription">
       <segment>
-        <source>You can use filterMode to change default filter interface, options: menu(default) and tree.</source>
+        <source>Set FilterPresenterMode to Tree to show nested options. Expand a group to select individual values.</source>
       </segment>
     </unit>
     <unit id="FilterInTreeTitle">
@@ -678,7 +688,7 @@
     </unit>
     <unit id="ResetFiltersAndSortersDescription">
       <segment>
-        <source>Control filters and sorters by API.</source>
+        <source>Sort by age, clear only the filters, or reset filters and sorting in one query.</source>
       </segment>
     </unit>
     <unit id="ResetFiltersAndSortersTitle">

@@ -31,6 +31,7 @@
                                     <atom:DataGridFilterIndicator
                                         Name="{x:Static atom:DataGridColumnHeaderThemeConstants.FilterIndicatorPart}"
                                         VerticalAlignment="Center"
+                                        IsPopupPinnedOpen="{TemplateBinding IsPopupPinnedOpen}"
                                         IsVisible="{TemplateBinding FilterIndicatorVisible}" />
                                 </StackPanel>
                                 <ContentPresenter

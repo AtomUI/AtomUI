@@ -1,33 +1,23 @@
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// Carries the filter values requested for a column, for the notification that the column's filter indicator
-/// sends to the column header.
+/// A proposed column filter. Setting <see cref="System.ComponentModel.HandledEventArgs.Handled" />
+/// prevents the grid from applying it, so a handler can supply its own query.
 /// </summary>
-public class DataGridColumnFilterEventArgs : EventArgs
+public sealed class DataGridColumnFilterEventArgs : DataGridColumnEventArgs
 {
     /// <summary>
-    /// Gets the values to filter the column by.
+    /// A read-only snapshot of the proposed values. An empty list requests that the filter be cleared.
     /// </summary>
-    public List<object> FilterValues { get; }
+    public IReadOnlyList<object?> FilterValues { get; }
 
     /// <summary>
-    /// Gets the column the filter request applies to.
+    /// Captures the proposed values of a column filter before the query changes.
     /// </summary>
-    public DataGridColumn Column { get; }
-
-    /// <summary>
-    /// Initializes an instance for a filter request on a column.
-    /// </summary>
-    /// <param name="column">
-    /// The column the filter request applies to.
-    /// </param>
-    /// <param name="filterValues">
-    /// The values to filter the column by.
-    /// </param>
-    public DataGridColumnFilterEventArgs(DataGridColumn column, List<object> filterValues)
+    public DataGridColumnFilterEventArgs(DataGridColumn column, IReadOnlyList<object?> filterValues)
+        : base(column)
     {
-        Column       = column;
-        FilterValues = filterValues;
+        ArgumentNullException.ThrowIfNull(filterValues);
+        FilterValues = Array.AsReadOnly(filterValues.ToArray());
     }
 }

@@ -17,6 +17,18 @@ internal class DataGridSortIndicator : TemplatedControl
     public static readonly StyledProperty<bool> IsHoverModeProperty =
         AvaloniaProperty.Register<DataGridSortIndicator, bool>(nameof(IsHoverMode));
 
+    public static readonly DirectProperty<DataGridSortIndicator, bool> AscendingIndicatorVisibleProperty =
+        AvaloniaProperty.RegisterDirect<DataGridSortIndicator, bool>(
+            nameof(AscendingIndicatorVisible),
+            o => o.AscendingIndicatorVisible,
+            (o, v) => o.AscendingIndicatorVisible = v);
+
+    public static readonly DirectProperty<DataGridSortIndicator, bool> DescendingIndicatorVisibleProperty =
+        AvaloniaProperty.RegisterDirect<DataGridSortIndicator, bool>(
+            nameof(DescendingIndicatorVisible),
+            o => o.DescendingIndicatorVisible,
+            (o, v) => o.DescendingIndicatorVisible = v);
+
     public DataGridSortDirections SupportedSortDirections
     {
         get => GetValue(SupportedSortDirectionsProperty);
@@ -35,29 +47,13 @@ internal class DataGridSortIndicator : TemplatedControl
         set => SetValue(IsHoverModeProperty, value);
     }
 
-    #endregion
-
-    #region 内部属性定义
-    
-    public static readonly DirectProperty<DataGridSortIndicator, bool> AscendingIndicatorVisibleProperty =
-        AvaloniaProperty.RegisterDirect<DataGridSortIndicator, bool>(
-            nameof(AscendingIndicatorVisible),
-            o => o.AscendingIndicatorVisible,
-            (o, v) => o.AscendingIndicatorVisible = v);
-    
-    public static readonly DirectProperty<DataGridSortIndicator, bool> DescendingIndicatorVisibleProperty =
-        AvaloniaProperty.RegisterDirect<DataGridSortIndicator, bool>(
-            nameof(DescendingIndicatorVisible),
-            o => o.DescendingIndicatorVisible,
-            (o, v) => o.DescendingIndicatorVisible = v);
-    
     private bool _ascendingIndicatorVisible;
     public bool AscendingIndicatorVisible
     {
         get => _ascendingIndicatorVisible;
         set => SetAndRaise(AscendingIndicatorVisibleProperty, ref _ascendingIndicatorVisible, value);
     }
-    
+
     private bool _descendingIndicatorVisible;
     public bool DescendingIndicatorVisible
     {

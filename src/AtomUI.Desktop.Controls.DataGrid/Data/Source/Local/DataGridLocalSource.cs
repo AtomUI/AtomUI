@@ -15,6 +15,7 @@ namespace AtomUI.Desktop.Controls;
 /// The type of the items in the backing list.
 /// </typeparam>
 public sealed class DataGridLocalSource<T> :
+    IDataGridLocalSource,
     IDataGridEditableSource,
     IDataGridMovableSource,
     IDataGridMoveAvailability,
@@ -231,7 +232,7 @@ public sealed class DataGridLocalSource<T> :
         CancellationToken cancellationToken,
         out DataGridRangeResult result)
     {
-        var baseKey = new BaseProjectionKey(capturedSource.Version, request.Query);
+        var baseKey = new BaseProjectionKey(capturedSource.Version, request.Query, request.LocalFilters?.Identity);
         if (!_projectionCache.TryGet(baseKey, out BaseProjection? baseProjection))
         {
             result = null!;
@@ -255,7 +256,8 @@ public sealed class DataGridLocalSource<T> :
             capturedSource.Version,
             request.Query,
             request.PageRequest,
-            request.GroupExpansion);
+            request.GroupExpansion,
+            request.LocalFilters?.Identity);
         if (!_projectionCache.TryGet(groupedKey, out GroupedProjection? groupedProjection))
         {
             result = null!;
@@ -374,7 +376,9 @@ public sealed class DataGridLocalSource<T> :
             write(item);
         }
 
-        if (_rowKey(item) != request.RowKey || IsQueryAffected(request.Query, request.Values.Keys))
+        // A custom evaluator sees the whole row and may depend on a field other than its column.
+        if (_rowKey(item) != request.RowKey || IsQueryAffected(request.Query, request.Values.Keys) ||
+            request.Query.Filters.Any(static filter => filter.Operator == DataGridLocalFilterPlan.Operator.Id))
         {
             HandleCollectionChanged();
             lock (_gate)
@@ -553,7 +557,7 @@ public sealed class DataGridLocalSource<T> :
         CancellationToken cancellationToken)
     {
         var baseProjection = GetOrCreateBaseProjection(
-            capturedSource, request.Query, cancellationToken);
+            capturedSource, request.Query, request.LocalFilters, cancellationToken);
         var pageStart = GetPageStart(request.PageRequest, baseProjection.Count);
         var windowCount = GetWindowCount(request.PageRequest, baseProjection.Count, pageStart);
 
@@ -580,9 +584,10 @@ public sealed class DataGridLocalSource<T> :
     private BaseProjection GetOrCreateBaseProjection(
         CapturedSource capturedSource,
         DataGridQuery query,
+        DataGridLocalFilterPlan? localFilters,
         CancellationToken cancellationToken)
     {
-        var key = new BaseProjectionKey(capturedSource.Version, query);
+        var key = new BaseProjectionKey(capturedSource.Version, query, localFilters?.Identity);
         lock (_gate)
         {
             if (_projectionCache.TryGet(key, out BaseProjection? cached))
@@ -591,7 +596,7 @@ public sealed class DataGridLocalSource<T> :
             }
         }
 
-        var created = BuildBaseProjection(capturedSource, query, cancellationToken);
+        var created = BuildBaseProjection(capturedSource, query, localFilters, cancellationToken);
         lock (_gate)
         {
             ThrowIfDisposed();
@@ -606,6 +611,7 @@ public sealed class DataGridLocalSource<T> :
     private BaseProjection BuildBaseProjection(
         CapturedSource capturedSource,
         DataGridQuery query,
+        DataGridLocalFilterPlan? localFilters,
         CancellationToken cancellationToken)
     {
         var rowKeys = capturedSource.GetOrCreateRowKeys(_rowKey, cancellationToken);
@@ -618,7 +624,11 @@ public sealed class DataGridLocalSource<T> :
             for (var filterIndex = 0; filterIndex < query.Filters.Length; filterIndex++)
             {
                 var filter = query.Filters[filterIndex];
-                if (!_fields[filter.Field].Evaluate(capturedSource.Items[ordinal], filter))
+                var item = capturedSource.Items[ordinal];
+                var matches = localFilters != null && localFilters.TryGet(filter.Field, out var predicate)
+                    ? predicate(item!)
+                    : _fields[filter.Field].Evaluate(item, filter);
+                if (!matches)
                 {
                     include = false;
                     break;
@@ -666,7 +676,8 @@ public sealed class DataGridLocalSource<T> :
             sourceVersion,
             request.Query,
             request.PageRequest,
-            request.GroupExpansion);
+            request.GroupExpansion,
+            request.LocalFilters?.Identity);
         lock (_gate)
         {
             if (_projectionCache.TryGet(key, out GroupedProjection? cached))
@@ -1227,13 +1238,14 @@ public sealed class DataGridLocalSource<T> :
         }
     }
 
-    private readonly record struct BaseProjectionKey(long SourceVersion, DataGridQuery Query);
+    private readonly record struct BaseProjectionKey(long SourceVersion, DataGridQuery Query, object? FilterScope);
 
     private readonly record struct GroupedProjectionKey(
         long SourceVersion,
         DataGridQuery Query,
         DataGridPageRequest? PageRequest,
-        DataGridGroupExpansion GroupExpansion);
+        DataGridGroupExpansion GroupExpansion,
+        object? FilterScope);
 
     private sealed class ProjectionCache
     {

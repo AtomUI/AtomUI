@@ -136,6 +136,16 @@
                                         Classes.semantic-body-wrapper="True"
                                         ScrollViewer.IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}"
                                         IsVisible="{TemplateBinding IsEmptyDataSource, Converter={x:Static BoolConverters.Not}}">
+                                        <!-- Cell templates supply their own logical content. Scope the link
+                                             treatment to the body so it also reaches runtime-created cells. -->
+                                        <atom:DataGridRowsPresenter.Styles>
+                                            <Style Selector="atom|DataGridCell:selected atom|HyperLinkTextBlock:not(:disabled)">
+                                                <Setter Property="Foreground" Value="{atom:DataGridTokenResource RowSelectedLinkColor}" />
+                                                <Style Selector="^:pointerover">
+                                                    <Setter Property="Foreground" Value="{atom:DataGridTokenResource RowSelectedColor}" />
+                                                </Style>
+                                            </Style>
+                                        </atom:DataGridRowsPresenter.Styles>
                                         <atom:DataGridRowsPresenter.GestureRecognizers>
                                             <ScrollGestureRecognizer
                                                 CanHorizontallyScroll="True"

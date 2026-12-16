@@ -55,7 +55,7 @@ public partial class DataGrid
             nameof(IsEmptyDataSource),
             o => o.IsEmptyDataSource,
             (o, v) => o.IsEmptyDataSource = v);
-    
+
     internal static readonly DirectProperty<DataGrid, DataGridPaginationVisibility> EffectivePaginationVisibilityProperty =
         AvaloniaProperty.RegisterDirect<DataGrid, DataGridPaginationVisibility>(
             nameof(EffectivePaginationVisibility),
@@ -69,7 +69,8 @@ public partial class DataGrid
 
     internal static readonly StyledProperty<bool> IsPopupPinnedOpenProperty =
         Flyout.IsPopupPinnedOpenProperty.AddOwner<DataGrid>();
-    
+
+    private bool _isGroupHeaderMode;
 
     internal bool IsGroupHeaderMode
     {
@@ -77,7 +78,7 @@ public partial class DataGrid
         set => SetAndRaise(IsGroupHeaderModeProperty, ref _isGroupHeaderMode, value);
     }
 
-    private bool _isGroupHeaderMode;
+    private Thickness _frameBorderThickness;
 
     internal Thickness FrameBorderThickness
     {
@@ -85,7 +86,7 @@ public partial class DataGrid
         set => SetAndRaise(FrameBorderThicknessProperty, ref _frameBorderThickness, value);
     }
 
-    private Thickness _frameBorderThickness;
+    private CornerRadius _frameCornerRadius;
 
     internal CornerRadius FrameCornerRadius
     {
@@ -93,7 +94,7 @@ public partial class DataGrid
         set => SetAndRaise(FrameCornerRadiusProperty, ref _frameCornerRadius, value);
     }
 
-    private CornerRadius _frameCornerRadius;
+    private CornerRadius _headerCornerRadius;
 
     internal CornerRadius HeaderCornerRadius
     {
@@ -101,19 +102,7 @@ public partial class DataGrid
         set => SetAndRaise(HeaderCornerRadiusProperty, ref _headerCornerRadius, value);
     }
 
-    private CornerRadius _headerCornerRadius;
-    
-    internal DataGridPaginationVisibility EffectivePaginationVisibility
-    {
-        get => _effectivePaginationVisibility;
-        set => SetAndRaise(EffectivePaginationVisibilityProperty, ref _effectivePaginationVisibility, value);
-    }
-
-    private DataGridPaginationVisibility _effectivePaginationVisibility;
-
-    internal bool EffectiveIsOperating => _effectiveIsOperating;
-
-    private bool _effectiveIsOperating;
+    private bool _isEmptyDataSource = false;
 
     internal bool IsEmptyDataSource
     {
@@ -121,13 +110,23 @@ public partial class DataGrid
         set => SetAndRaise(IsEmptyDataSourceProperty, ref _isEmptyDataSource, value);
     }
 
+    private DataGridPaginationVisibility _effectivePaginationVisibility;
+
+    internal DataGridPaginationVisibility EffectivePaginationVisibility
+    {
+        get => _effectivePaginationVisibility;
+        set => SetAndRaise(EffectivePaginationVisibilityProperty, ref _effectivePaginationVisibility, value);
+    }
+
+    private bool _effectiveIsOperating;
+
+    internal bool EffectiveIsOperating => _effectiveIsOperating;
+
     internal bool IsPopupPinnedOpen
     {
         get => GetValue(IsPopupPinnedOpenProperty);
         set => SetCurrentValue(IsPopupPinnedOpenProperty, value);
     }
-
-    private bool _isEmptyDataSource = false;
 
     internal DataGridDisplayData DisplayData { get; private set; }
 
@@ -138,8 +137,6 @@ public partial class DataGrid
     internal DataGridRangeDataAccess RangeDataAccess { get; private set; }
 
     internal int AnchorSlot { get; private set; }
-
-    private int _noCurrentCellChangeCount;
 
     internal int NoCurrentCellChangeCount
     {
@@ -239,6 +236,8 @@ public partial class DataGrid
     private const double DefaultMinColumnWidth = 20;
     private const double DefaultMaxColumnWidth = double.PositiveInfinity;
 
+    private int _noCurrentCellChangeCount;
+
     private ContentControl? _clipboardContentControl;
 
     private Visual? _bottomRightCorner;
@@ -313,6 +312,8 @@ public partial class DataGrid
     private Pagination? _topPagination;
     private Pagination? _bottomPagination;
     private bool _synchronizingRangePagination;
+
+    #region 内部协作 API
 
     internal void InitializeElements(bool recycleRows)
     {
@@ -409,6 +410,65 @@ public partial class DataGrid
         }
     }
 
+    internal void UpdatePseudoClasses()
+    {
+        int displayedColumnCount = ColumnsInternal.GetDisplayedColumnCount();
+        int visibleColumnCount = 0;
+        for (int displayIndex = 0; displayIndex < displayedColumnCount; displayIndex++)
+        {
+            if (ColumnsInternal.GetDisplayedColumnAtDisplayIndex(displayIndex).IsVisible)
+            {
+                visibleColumnCount++;
+            }
+        }
+
+        int visibleColumnIndex = 0;
+        for (int displayIndex = 0; displayIndex < displayedColumnCount; displayIndex++)
+        {
+            DataGridColumn column = ColumnsInternal.GetDisplayedColumnAtDisplayIndex(displayIndex);
+            if (!column.IsVisible)
+            {
+                continue;
+            }
+
+            if (visibleColumnIndex == 0)
+            {
+                column.HeaderCell.IsFirstVisible = true;
+            }
+            else if (visibleColumnIndex == visibleColumnCount - 1)
+            {
+                column.HeaderCell.IsLastVisible = true;
+            }
+            else
+            {
+                column.HeaderCell.IsFirstVisible  = false;
+                column.HeaderCell.IsLastVisible   = false;
+                column.HeaderCell.IsMiddleVisible = true;
+            }
+
+            column.HeaderCell.CanUserSort       = column.EffectiveCanUserSort;
+            column.HeaderCell.SupportedSortDirections = column.EffectiveSupportedSortDirections;
+            column.HeaderCell.CanUserFilter     = column.CanUserFilter;
+            column.HeaderCell.IsSorterTooltipVisible = column.IsSorterTooltipVisible;
+            visibleColumnIndex++;
+        }
+
+        PseudoClasses.Set(DataGridPseudoClass.EmptyColumns, visibleColumnCount == 0);
+        PseudoClasses.Set(DataGridPseudoClass.EmptyRows, TotalEntryCount == 0);
+    }
+
+    internal void NotifyRowDetailsChanged()
+    {
+        if (!_scrollingByHeight)
+        {
+            // Update layout when RowDetails are expanded or collapsed, just updating the vertical scroll bar is not enough
+            // since rows could be added or removed
+            InvalidateMeasure();
+        }
+    }
+
+    #endregion
+
     private void HandleColumnsInternalCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         if (e.Action == NotifyCollectionChangedAction.Add ||
@@ -499,53 +559,6 @@ public partial class DataGrid
         }
     }
 
-    internal void UpdatePseudoClasses()
-    {
-        int displayedColumnCount = ColumnsInternal.GetDisplayedColumnCount();
-        int visibleColumnCount = 0;
-        for (int displayIndex = 0; displayIndex < displayedColumnCount; displayIndex++)
-        {
-            if (ColumnsInternal.GetDisplayedColumnAtDisplayIndex(displayIndex).IsVisible)
-            {
-                visibleColumnCount++;
-            }
-        }
-
-        int visibleColumnIndex = 0;
-        for (int displayIndex = 0; displayIndex < displayedColumnCount; displayIndex++)
-        {
-            DataGridColumn column = ColumnsInternal.GetDisplayedColumnAtDisplayIndex(displayIndex);
-            if (!column.IsVisible)
-            {
-                continue;
-            }
-
-            if (visibleColumnIndex == 0)
-            {
-                column.HeaderCell.IsFirstVisible = true;
-            }
-            else if (visibleColumnIndex == visibleColumnCount - 1)
-            {
-                column.HeaderCell.IsLastVisible = true;
-            }
-            else
-            {
-                column.HeaderCell.IsFirstVisible  = false;
-                column.HeaderCell.IsLastVisible   = false;
-                column.HeaderCell.IsMiddleVisible = true;
-            }
-
-            column.HeaderCell.CanUserSort       = column.EffectiveCanUserSort;
-            column.HeaderCell.SupportedSortDirections = column.EffectiveSupportedSortDirections;
-            column.HeaderCell.CanUserFilter     = column.CanUserFilter;
-            column.HeaderCell.IsSorterTooltipVisible = column.IsSorterTooltipVisible;
-            visibleColumnIndex++;
-        }
-
-        PseudoClasses.Set(DataGridPseudoClass.EmptyColumns, visibleColumnCount == 0);
-        PseudoClasses.Set(DataGridPseudoClass.EmptyRows, TotalEntryCount == 0);
-    }
-
     private void EnsureVerticalGridLines()
     {
         if (IsColumnHeadersVisible)
@@ -564,16 +577,6 @@ public partial class DataGrid
         foreach (DataGridRow row in GetAllRows())
         {
             row.EnsureGridLines();
-        }
-    }
-
-    internal void NotifyRowDetailsChanged()
-    {
-        if (!_scrollingByHeight)
-        {
-            // Update layout when RowDetails are expanded or collapsed, just updating the vertical scroll bar is not enough
-            // since rows could be added or removed
-            InvalidateMeasure();
         }
     }
 
@@ -630,8 +633,7 @@ public partial class DataGrid
         // before the row is presented for a new query generation.
         for (int columnIndex = 0; columnIndex < dataGridRow.Cells.Count; columnIndex++)
         {
-            var cell = dataGridRow.Cells[columnIndex];
-            cell.IsSorting = cell.OwningColumn?.SortState.Direction is not null;
+            dataGridRow.Cells[columnIndex].UpdateColumnState();
         }
     }
 
@@ -1220,7 +1222,6 @@ public partial class DataGrid
             RemoveAutoGeneratedColumns();
         }
     }
-
 
     /// <summary>
     /// This is an empty content control that's used during the DataGrid's copy procedure

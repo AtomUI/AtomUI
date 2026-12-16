@@ -31,57 +31,47 @@ public abstract class DataGridBoundColumn : DataGridColumn
     /// Assigning a different binding while a row is being edited commits that edit first, or cancels it when
     /// the commit fails, then applies the new binding to the existing rows and drops the cached editing element.
     /// </remarks>
-    // TODO Binding: verify that this member handles every binding option that a caller can set and complete it
-    // where it is missing. Remove this TODO when that is done.
     [AssignBinding]
     public virtual BindingBase? Binding
     {
         get => _binding;
         set
         {
-            if (_binding != value)
+            if (ReferenceEquals(_binding, value))
             {
-                if (OwningGrid != null && !OwningGrid.CommitEdit(DataGridEditingUnit.Row, exitEditingMode: true))
+                return;
+            }
+
+            // A rejected definition must leave the active editor and the previous binding intact.
+            if (value is not null && GetBindingMode(value) == BindingMode.OneWayToSource)
+            {
+                throw new InvalidOperationException("DataGridColumn requires a readable binding.");
+            }
+
+            if (OwningGrid != null && !OwningGrid.CommitEdit(DataGridEditingUnit.Row, exitEditingMode: true))
+            {
+                OwningGrid.CancelEdit(DataGridEditingUnit.Row, raiseEvents: false);
+            }
+
+            if (value is not null)
+            {
+                if (!string.IsNullOrEmpty(GetBindingPath(value)) && GetBindingMode(value) == BindingMode.Default)
                 {
-                    // Edited value couldn't be committed, so we force a CancelEdit
-                    OwningGrid.CancelEdit(DataGridEditingUnit.Row, raiseEvents: false);
+                    SetBindingMode(value, BindingMode.TwoWay);
                 }
 
-                _binding = value; 
-                _editingBinding = null;
-
-                if (_binding != null)
+                if (GetBindingConverter(value) == null && string.IsNullOrEmpty(GetBindingStringFormat(value)))
                 {
-                    if(_binding is { } binding)
-                    {
-                        if (GetBindingMode(binding) == BindingMode.OneWayToSource)
-                        {
-                            throw new InvalidOperationException("DataGridColumn doesn't support BindingMode.OneWayToSource. Use BindingMode.TwoWay instead.");
-                        }
-
-                        var path = GetBindingPath(binding);
-                        if (!string.IsNullOrEmpty(path) && GetBindingMode(binding) == BindingMode.Default)
-                        {
-                            SetBindingMode(binding, BindingMode.TwoWay);
-                        } 
-
-                        if (GetBindingConverter(binding) == null && string.IsNullOrEmpty(GetBindingStringFormat(binding)))
-                        {
-                            SetBindingConverter(binding, DataGridValueConverter.Instance);
-                        }
-                    }
-
-                    // Apply the new Binding to existing rows in the DataGrid
-                    if (OwningGrid != null)
-                    {
-                        OwningGrid.HandleColumnBindingChanged(this);
-                    }
-                } 
-
-                RemoveEditingElement();
+                    SetBindingConverter(value, DataGridValueConverter.Instance);
+                }
             }
+
+            RemoveEditingElement();
+            _editingBinding = null;
+            _binding = value;
+            OwningGrid?.HandleColumnBindingChanged(this);
         }
-    } 
+    }
 
     /// <summary>
     /// The binding that will be used to get or set cell content for the clipboard.

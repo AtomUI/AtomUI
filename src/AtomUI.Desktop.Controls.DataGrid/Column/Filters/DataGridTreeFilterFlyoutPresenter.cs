@@ -40,13 +40,7 @@ internal class DataGridTreeFilterFlyoutPresenter : TreeViewFlyoutPresenter
     
     internal List<object> GetFilterValues()
     {
-        var selectedValueCount = CountSelectedFilterValueLeaves(this);
-        if (selectedValueCount == 0)
-        {
-            return DataGridFilterValuesSelectedEventArgs.EmptyValues;
-        }
-
-        var values = new List<object>(selectedValueCount);
+        var values = new List<object>();
         CollectFilterValues(values, this);
         return values;
     }
@@ -80,29 +74,6 @@ internal class DataGridTreeFilterFlyoutPresenter : TreeViewFlyoutPresenter
                 filterValues.Add(treeItem.FilterValue);
             }
         }
-    }
-
-    private int CountSelectedFilterValueLeaves(ItemsControl itemsControl)
-    {
-        var count = 0;
-        for (var i = 0; i < itemsControl.ItemCount; i++)
-        {
-            var item = GetFilterItem(itemsControl, i);
-            if (item is DataGridFilterTreeViewItem filterTreeItem)
-            {
-                count += CountSelectedFilterValueLeaves(filterTreeItem);
-            }
-        }
-
-        if (itemsControl is DataGridFilterTreeViewItem treeItem &&
-            itemsControl.ItemCount == 0 &&
-            treeItem.IsChecked == true &&
-            treeItem.FilterValue != null)
-        {
-            count++;
-        }
-
-        return count;
     }
 
     private Control? GetFilterItem(ItemsControl itemsControl, int index)

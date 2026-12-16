@@ -35,7 +35,7 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     /// </summary>
     public static readonly StyledProperty<DataGridLength> WidthProperty = 
         AvaloniaProperty.Register<DataGridColumn, DataGridLength>(nameof(Width), coerce: CoerceWidth);
-    
+
     /// <summary>
     /// Defines the <see cref="IsVisible" /> property.
     /// </summary>
@@ -47,7 +47,7 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     /// </summary>
     public static readonly StyledProperty<object?> DataContextProperty =
         StyledElement.DataContextProperty.AddOwner<DataGridColumn>();
-    
+
     /// <summary>
     /// Identifies the <see cref="CellTheme" /> property.
     /// </summary>
@@ -56,7 +56,7 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
             nameof(CellTheme),
             o => o.CellTheme,
             (o, v) => o.CellTheme = v);
-    
+
     /// <summary>
     /// Identifies the <see cref="Header" /> property.
     /// </summary>
@@ -65,7 +65,7 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
             nameof(Header),
             o => o.Header,
             (o, v) => o.Header = v);
-    
+
     /// <summary>
     /// Identifies the <see cref="HeaderTemplate" /> property.
     /// </summary>
@@ -74,7 +74,7 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
             nameof(HeaderTemplate),
             o => o.HeaderTemplate,
             (o, v) => o.HeaderTemplate = v);
-    
+
     /// <summary>
     /// Identifies the <see cref="SupportedSortDirections" /> property.
     /// </summary>
@@ -108,8 +108,13 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     /// </summary>
     public static readonly StyledProperty<IList?> SelectedFilterValuesProperty =
         AvaloniaProperty.Register<DataGridColumn, IList?>(
-            nameof(SelectedFilterValues),
-            defaultBindingMode: BindingMode.TwoWay);
+            nameof(SelectedFilterValues), defaultBindingMode: BindingMode.TwoWay);
+
+    /// <summary>
+    /// Identifies the <see cref="FilterEvaluator" /> property.
+    /// </summary>
+    public static readonly StyledProperty<Func<object, object?, bool>?> FilterEvaluatorProperty =
+        AvaloniaProperty.Register<DataGridColumn, Func<object, object?, bool>?>(nameof(FilterEvaluator));
 
     /// <summary>
     /// Identifies the <see cref="FilterPresenterMode" /> property.
@@ -130,19 +135,32 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     /// </summary>
     public static readonly StyledProperty<DataGridFilterApplyMode> FilterApplyModeProperty =
         AvaloniaProperty.Register<DataGridColumn, DataGridFilterApplyMode>(nameof(FilterApplyMode));
-    
+
     /// <summary>
     /// Identifies the <see cref="HeaderContentHorizontalAlignment" /> property.
     /// </summary>
     public static readonly StyledProperty<HorizontalAlignment> HeaderContentHorizontalAlignmentProperty = 
         AvaloniaProperty.Register<DataGridColumn, HorizontalAlignment>(nameof (HeaderContentHorizontalAlignment), HorizontalAlignment.Left);
-    
+
     /// <summary>
     /// Identifies the <see cref="HeaderContentVerticalAlignment" /> property.
     /// </summary>
     public static readonly StyledProperty<VerticalAlignment> HeaderContentVerticalAlignmentProperty =
         AvaloniaProperty.Register<DataGridColumn, VerticalAlignment>(nameof (HeaderContentVerticalAlignment), VerticalAlignment.Center);
-    
+
+    /// <summary>
+    /// Gets or sets the width of the column as a <see cref="DataGridLength" />: a pixel size, a star share of
+    /// the remaining width or automatic sizing. The width is limited by <see cref="MinWidth" /> and
+    /// <see cref="MaxWidth" /> and is reported by <see cref="ActualWidth" />. While no value is set, and again
+    /// after it is cleared, the column takes the <see cref="DataGrid.ColumnWidth" /> of the owning grid, or
+    /// <see cref="DataGridLength.Auto" /> when it has no grid.
+    /// </summary>
+    public DataGridLength Width
+    {
+        get => GetValue(WidthProperty);
+        set => SetValue(WidthProperty, value);
+    }
+
     /// <summary>
     /// Determines whether or not this column is visible.
     /// </summary>
@@ -161,19 +179,6 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
         get => GetValue(DataContextProperty);
         set => SetValue(DataContextProperty, value);
     }
-    
-    /// <summary>
-    /// Gets or sets the width of the column as a <see cref="DataGridLength" />: a pixel size, a star share of
-    /// the remaining width or automatic sizing. The width is limited by <see cref="MinWidth" /> and
-    /// <see cref="MaxWidth" /> and is reported by <see cref="ActualWidth" />. While no value is set, and again
-    /// after it is cleared, the column takes the <see cref="DataGrid.ColumnWidth" /> of the owning grid, or
-    /// <see cref="DataGridLength.Auto" /> when it has no grid.
-    /// </summary>
-    public DataGridLength Width
-    {
-        get => GetValue(WidthProperty);
-        set => SetValue(WidthProperty, value);
-    }
 
     /// <summary>
     /// Gets or sets the theme that the cells of this column use. When it is <see langword="null" />, the cells
@@ -184,7 +189,7 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
         get => _cellTheme;
         set => SetAndRaise(CellThemeProperty, ref _cellTheme, value);
     }
-    
+
     /// <summary>
     /// Gets or sets the <see cref="DataGridColumnHeader" /> content
     /// </summary>
@@ -193,7 +198,7 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
         get => _header;
         set => SetAndRaise(HeaderProperty, ref _header, value);
     }
-    
+
     /// <summary>
     /// Gets or sets an <see cref="IDataTemplate" /> for the <see cref="Header" />
     /// </summary>
@@ -202,7 +207,7 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
         get => _headerTemplate;
         set => SetAndRaise(HeaderTemplateProperty, ref _headerTemplate, value);
     }
-    
+
     /// <summary>
     /// Gets or sets the sort directions that the user can choose for this column. The default is
     /// <see cref="DataGridSortDirections.All" />. While a <see cref="FieldId" /> is set, the directions are
@@ -232,22 +237,87 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     /// <see cref="SortStateProperty" />.
     /// </summary>
     public DataGridColumnSortState SortState => _sortState;
-    
+
+    /// <summary>
+    /// The candidates shown by the filter menu or tree. Changing these options leaves the active
+    /// conditions in <see cref="DataGrid.Query" /> intact, even while the column is detached.
+    /// </summary>
+    public IEnumerable? Filters
+    {
+        get => GetValue(FiltersProperty);
+        set => SetValue(FiltersProperty, value);
+    }
+
+    /// <summary>
+    /// Selected values for this field, bound two-way by default. A mutable list is updated in place.
+    /// Use a collection that implements <see cref="INotifyCollectionChanged" /> to edit values in the list.
+    /// An initial null leaves the grid query untouched. An empty list clears this field.
+    /// </summary>
+    public IList? SelectedFilterValues
+    {
+        get => GetValue(SelectedFilterValuesProperty);
+        set => SetValue(SelectedFilterValuesProperty, value);
+    }
+
+    /// <summary>
+    /// Optional local predicate receiving the row and one selected value. A row matches if any value matches.
+    /// The local source runs it on a worker before paging. It must not access controls or other UI state.
+    /// Remote sources always use the filter operators in their schema. When several columns share
+    /// a field, the first evaluator in the grid's column collection supplies its predicate.
+    /// </summary>
+    public Func<object, object?, bool>? FilterEvaluator
+    {
+        get => GetValue(FilterEvaluatorProperty);
+        set => SetValue(FilterEvaluatorProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets how the filter of this column is presented in its header: as a menu
+    /// (<see cref="DataGridFilterPresenterMode.Menu" />, the default) or as a tree
+    /// (<see cref="DataGridFilterPresenterMode.Tree" />).
+    /// </summary>
+    public DataGridFilterPresenterMode FilterPresenterMode
+    {
+        get => GetValue(FilterPresenterModeProperty);
+        set => SetValue(FilterPresenterModeProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets how many filter values the user can select for this column: one with
+    /// <see cref="DataGridFilterSelectionMode.Single" />, or several with
+    /// <see cref="DataGridFilterSelectionMode.Multiple" />, the default.
+    /// </summary>
+    public DataGridFilterSelectionMode FilterSelectionMode
+    {
+        get => GetValue(FilterSelectionModeProperty);
+        set => SetValue(FilterSelectionModeProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets when the filter selection of this column is applied: when the user confirms it
+    /// (<see cref="DataGridFilterApplyMode.Confirm" />, the default), when the filter flyout closes
+    /// (<see cref="DataGridFilterApplyMode.Close" />), or whenever the selection changes
+    /// (<see cref="DataGridFilterApplyMode.SelectionChanged" />).
+    /// </summary>
+    public DataGridFilterApplyMode FilterApplyMode
+    {
+        get => GetValue(FilterApplyModeProperty);
+        set => SetValue(FilterApplyModeProperty, value);
+    }
+
     /// <summary>
     /// Gets or sets how the content of the column header is aligned horizontally. The default is
-    /// <see cref="HorizontalAlignment.Left" />. No framework code reads this value, so setting it does not
-    /// change the header.
+    /// <see cref="HorizontalAlignment.Left" />.
     /// </summary>
     public HorizontalAlignment HeaderContentHorizontalAlignment
     {
         get => GetValue(HeaderContentHorizontalAlignmentProperty);
         set => SetValue(HeaderContentHorizontalAlignmentProperty, value);
     }
-    
+
     /// <summary>
     /// Gets or sets how the content of the column header is aligned vertically. The default is
-    /// <see cref="VerticalAlignment.Center" />. No framework code reads this value, so setting it does not
-    /// change the header.
+    /// <see cref="VerticalAlignment.Center" />.
     /// </summary>
     public VerticalAlignment HeaderContentVerticalAlignment
     {
@@ -270,7 +340,7 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
             return Width.DisplayValue;
         }
     }
-    
+
     /// <summary>
     /// Gets or sets the maximum width of the column in device-independent pixels. When no value is set, the
     /// getter reports positive infinity and the effective maximum comes from the owning grid. Setting a
@@ -338,7 +408,7 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
             }
         }
     }
-    
+
     /// <summary>
     /// Gets or sets a value that indicates whether the user can change the column display position by
     /// dragging the column header.
@@ -353,7 +423,7 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
                DataGrid.DefaultCanUserReorderColumns;
         set =>  CanUserReorderInternal = value;
     }
-    
+
     /// <summary>
     /// Gets or sets a value that indicates whether the user can adjust the column width using the mouse.
     /// </summary>
@@ -381,14 +451,9 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     {
         get
         {
-            var canUserFilter = OwningGrid is null
+            return OwningGrid is null
                 ? CanUserFilterInternal ?? DataGrid.DefaultCanUserFilterColumns
                 : EffectiveCanUserFilter;
-            if (HasHeaderCell)
-            {
-                HeaderCell.CanUserFilter = canUserFilter;
-            }
-            return canUserFilter;
         }
         set
         {
@@ -527,86 +592,17 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     /// with these classes. The collection is created on first access.
     /// </summary>
     public Classes CellStyleClasses => _cellStyleClasses ??= new();
-    
+
     /// <summary>
     /// The binding that will be used to get or set cell content for the clipboard.
     /// </summary>
     public virtual BindingBase? ClipboardContentBinding { get; set; }
-    
+
     /// <summary>
     /// Gets or sets an object associated with this column.
     /// </summary>
     public object? Tag { get; set; }
 
-    /// <summary>
-    /// Gets or sets the filter items that the filter of this column offers, for example the values a user
-    /// can pick. When the items change, selected filter values that are no longer among them are removed
-    /// from <see cref="SelectedFilterValues" />.
-    /// </summary>
-    public IEnumerable? Filters
-    {
-        get => GetValue(FiltersProperty);
-        set => SetValue(FiltersProperty, value);
-    }
-
-    /// <summary>
-    /// Gets or sets the filter values that are selected for this column. The property binds two-way by
-    /// default, so the filter writes the user's selection back to the source. Every change is passed to the
-    /// owning grid as a filter gesture. <see langword="null" /> means that the column has no selection; when
-    /// the column joins a grid, it then leaves the filter that the grid already has untouched.
-    /// </summary>
-    public IList? SelectedFilterValues
-    {
-        get => GetValue(SelectedFilterValuesProperty);
-        set => SetValue(SelectedFilterValuesProperty, value);
-    }
-
-    /// <summary>
-    /// Gets or sets how the filter of this column is presented in its header: as a menu
-    /// (<see cref="DataGridFilterPresenterMode.Menu" />, the default) or as a tree
-    /// (<see cref="DataGridFilterPresenterMode.Tree" />).
-    /// </summary>
-    public DataGridFilterPresenterMode FilterPresenterMode
-    {
-        get => GetValue(FilterPresenterModeProperty);
-        set => SetValue(FilterPresenterModeProperty, value);
-    }
-
-    /// <summary>
-    /// Gets or sets how many filter values the user can select for this column: one with
-    /// <see cref="DataGridFilterSelectionMode.Single" />, or several with
-    /// <see cref="DataGridFilterSelectionMode.Multiple" />, the default.
-    /// </summary>
-    public DataGridFilterSelectionMode FilterSelectionMode
-    {
-        get => GetValue(FilterSelectionModeProperty);
-        set => SetValue(FilterSelectionModeProperty, value);
-    }
-
-    /// <summary>
-    /// Gets or sets when the filter selection of this column is applied: when the user confirms it
-    /// (<see cref="DataGridFilterApplyMode.Confirm" />, the default), when the filter flyout closes
-    /// (<see cref="DataGridFilterApplyMode.Close" />), or whenever the selection changes
-    /// (<see cref="DataGridFilterApplyMode.SelectionChanged" />).
-    /// </summary>
-    public DataGridFilterApplyMode FilterApplyMode
-    {
-        get => GetValue(FilterApplyModeProperty);
-        set => SetValue(FilterApplyModeProperty, value);
-    }
-    
-    /// <summary>
-    /// A custom filter that receives the filter condition as its first parameter and the data record as
-    /// its second parameter. No framework code invokes this delegate.
-    /// </summary>
-    public Func<object, object, bool>? OnFilter { get; set; }
-
-    /// <summary>
-    /// A custom filter evaluator that decides whether a data record matches a filter condition. No
-    /// framework code invokes this delegate.
-    /// </summary>
-    public Func<object?, object?, bool>? FilterEvaluator { get; set; }
-    
     /// <summary>
     /// Gets or sets whether the cells of this column can be edited. <see langword="true" /> makes every cell
     /// of the column read-only, even when the owning grid is editable, and a read-only owning grid keeps
@@ -637,7 +633,7 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
             }
         }
     }
-    
+
     /// <summary>
     /// Gets whether the grid created this column through its column auto-generation, rather than the
     /// application adding it to <see cref="DataGrid.Columns" />. Only the grid sets this value.
@@ -645,31 +641,42 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     public bool IsAutoGenerated { get; internal set; }
 
     /// <summary>
-    /// Gets or sets whether the column is frozen. The value is <see langword="true" /> when the column is
-    /// frozen on either side. Setting it assigns the value to both <see cref="IsLeftFrozen" /> and
-    /// <see cref="IsRightFrozen" />.
+    /// Whether this column belongs to the range fixed by <see cref="DataGrid.LeftFrozenColumnCount" />
+    /// or <see cref="DataGrid.RightFrozenColumnCount" />.
     /// </summary>
-    public bool IsFrozen
-    {
-        get => IsLeftFrozen || IsRightFrozen;
-        set  {
-            IsLeftFrozen  = value;
-            IsRightFrozen = value;
-        }
-    }
-    
+    public bool IsFrozen => IsLeftFrozen || IsRightFrozen;
+
     /// <summary>
     /// Gets whether the owning grid keeps this column fixed at its left edge while the other columns
     /// scroll horizontally. Only the grid sets this value.
     /// </summary>
     public bool IsLeftFrozen { get; internal set; }
-    
+
     /// <summary>
     /// Gets whether the owning grid keeps this column fixed at its right edge while the other columns
     /// scroll horizontally. Only the grid sets this value.
     /// </summary>
     public bool IsRightFrozen { get; internal set; }
-    
+
+    /// <summary>
+    /// Always <see langword="true" />: the column takes part in resource lookups because it forwards them
+    /// to its owning grid and to the application.
+    /// </summary>
+    public bool HasResources => true;
+
+    /// <summary>
+    /// Gets the theme variant of the owning grid, or of the application when the column has no grid. When
+    /// there is no application either, the value is <see cref="ThemeVariant.Default" />.
+    /// </summary>
+    public ThemeVariant ActualThemeVariant =>
+        _owningGrid?.ActualThemeVariant ??
+        Application.Current?.ActualThemeVariant ??
+        ThemeVariant.Default;
+
+    #endregion
+
+    #region 内部属性定义
+
     internal bool IsLeftFrozenInLayout => OwningGrid?.FlowDirection == FlowDirection.RightToLeft
         ? IsRightFrozen
         : IsLeftFrozen;
@@ -683,6 +690,19 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     #region 公共事件定义
 
     /// <summary>
+    /// Raised when the owning grid raised its own <see cref="StyledElement.ResourcesChanged" /> event, and
+    /// once whenever the column is attached to or detached from a grid, after the new resource owner is in
+    /// place.
+    /// </summary>
+    public event EventHandler<ResourcesChangedEventArgs>? ResourcesChanged;
+    /// <summary>
+    /// Raised when the owning grid raised its own <see cref="StyledElement.ActualThemeVariantChanged" />
+    /// event, and once whenever the column is attached to or detached from a grid, after
+    /// <see cref="ResourcesChanged" />.
+    /// </summary>
+    public event EventHandler? ActualThemeVariantChanged;
+
+    /// <summary>
     /// Occurs when the pointer is pressed over the column's header
     /// </summary>
     public event EventHandler<PointerPressedEventArgs>? HeaderPointerPressed;
@@ -691,21 +711,10 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     /// </summary>
     public event EventHandler<PointerReleasedEventArgs>? HeaderPointerReleased;
 
-    internal void NotifyHeaderPointerPressed(PointerPressedEventArgs e)
-    {
-        HeaderPointerPressed?.Invoke(this, e);
-    }
-
-    internal void NotifyHeaderPointerReleased(PointerReleasedEventArgs e)
-    {
-        HeaderPointerReleased?.Invoke(this, e);
-    }
-
     #endregion
-    
-    #region 继承属性定义
-    
-    private DataGrid? _owningGrid;
+
+    #region 内部属性定义
+
     /// <summary>
     /// Gets the <see cref="DataGrid" /> that this column belongs to, or <see langword="null" /> when the
     /// column is not in a grid. The column collection of the grid assigns it when the column is added, and
@@ -734,39 +743,42 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
             NotifyOwningGridAttached(_owningGrid);
         }
     }
+
     #endregion
 
-    #region 资源宿主定义
+    #region 内部协作 API
 
-    /// <summary>
-    /// Raised when the owning grid raised its own <see cref="StyledElement.ResourcesChanged" /> event, and
-    /// once whenever the column is attached to or detached from a grid, after the new resource owner is in
-    /// place.
-    /// </summary>
-    public event EventHandler<ResourcesChangedEventArgs>? ResourcesChanged;
-    /// <summary>
-    /// Raised when the owning grid raised its own <see cref="StyledElement.ActualThemeVariantChanged" />
-    /// event, and once whenever the column is attached to or detached from a grid, after
-    /// <see cref="ResourcesChanged" />.
-    /// </summary>
-    public event EventHandler? ActualThemeVariantChanged;
+    internal void NotifyHeaderPointerPressed(PointerPressedEventArgs e)
+    {
+        HeaderPointerPressed?.Invoke(this, e);
+    }
+
+    internal void NotifyHeaderPointerReleased(PointerReleasedEventArgs e)
+    {
+        HeaderPointerReleased?.Invoke(this, e);
+    }
+
+    internal void NotifyOwningGridAttachedAfterColumnCollectionUpdate()
+    {
+        RefreshSortProjection();
+        ConnectSelectedFilterValues();
+    }
+
+    #endregion
+
+    private DataGrid? _owningGrid;
 
     private DataGrid? _subscribedResourceHostGrid;
 
     /// <summary>
-    /// Always <see langword="true" />: the column takes part in resource lookups because it forwards them
-    /// to its owning grid and to the application.
+    /// Initializes a new instance of the <see cref="T:AtomUI.Desktop.Controls.DataGridColumn" /> class.
     /// </summary>
-    public bool HasResources => true;
-
-    /// <summary>
-    /// Gets the theme variant of the owning grid, or of the application when the column has no grid. When
-    /// there is no application either, the value is <see cref="ThemeVariant.Default" />.
-    /// </summary>
-    public ThemeVariant ActualThemeVariant =>
-        _owningGrid?.ActualThemeVariant ??
-        Application.Current?.ActualThemeVariant ??
-        ThemeVariant.Default;
+    protected internal DataGridColumn()
+    {
+        _displayIndexWithFiller         = -1;
+        IsInitialDesiredWidthDetermined = false;
+        InheritsWidth                   = true;
+    }
 
     /// <summary>
     /// Looks a resource key up in the owning grid and then in the application.
@@ -801,65 +813,6 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
 
         value = null;
         return false;
-    }
-
-    void IResourceHost.NotifyHostedResourcesChanged(ResourcesChangedEventArgs e)
-    {
-        ResourcesChanged?.Invoke(this, e);
-    }
-
-    private void RegisterOwningGridResourceHost(DataGrid? owningGrid)
-    {
-        if (owningGrid is null)
-        {
-            RaiseResourcesChanged();
-            return;
-        }
-
-        _subscribedResourceHostGrid = owningGrid;
-        _subscribedResourceHostGrid.ResourcesChanged += HandleOwningGridResourcesChanged;
-        _subscribedResourceHostGrid.ActualThemeVariantChanged += HandleOwningGridActualThemeVariantChanged;
-        RaiseResourcesChanged();
-        ActualThemeVariantChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    private void UnregisterOwningGridResourceHost()
-    {
-        if (_subscribedResourceHostGrid is null)
-        {
-            return;
-        }
-
-        _subscribedResourceHostGrid.ResourcesChanged -= HandleOwningGridResourcesChanged;
-        _subscribedResourceHostGrid.ActualThemeVariantChanged -= HandleOwningGridActualThemeVariantChanged;
-        _subscribedResourceHostGrid = null;
-    }
-
-    private void HandleOwningGridResourcesChanged(object? sender, ResourcesChangedEventArgs e)
-    {
-        ResourcesChanged?.Invoke(this, e);
-    }
-
-    private void HandleOwningGridActualThemeVariantChanged(object? sender, EventArgs e)
-    {
-        ActualThemeVariantChanged?.Invoke(this, e);
-    }
-
-    private void RaiseResourcesChanged()
-    {
-        ResourcesChanged?.Invoke(this, ResourcesChangedEventArgs.Create());
-    }
-
-    #endregion
-    
-    /// <summary>
-    /// Initializes a new instance of the <see cref="T:AtomUI.Desktop.Controls.DataGridColumn" /> class.
-    /// </summary>
-    protected internal DataGridColumn()
-    {
-        _displayIndexWithFiller         = -1;
-        IsInitialDesiredWidthDetermined = false;
-        InheritsWidth                   = true;
     }
 
     /// <summary>
@@ -908,23 +861,11 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     {
         if (owningGrid != null)
         {
-            RegisterFilterCollectionSubscriptions();
+            ObserveFilterItems(Filters);
             RefreshSortProjection();
         }
     }
 
-    internal void NotifyOwningGridAttachedAfterColumnCollectionUpdate()
-    {
-        RefreshSortProjection();
-        PruneSelectedFilterValuesToFilterItems();
-        // The query is owned by the grid, so only a column with explicitly selected filter values writes them
-        // back on attach. A null value must not clear a filter that already exists.
-        if (SelectedFilterValues is not null)
-        {
-            ApplySelectedFilterValuesToQuery();
-        }
-    }
-    
     /// <summary>
     /// Called by the owning grid before the column is detached from it, while <see cref="OwningGrid" />
     /// still returns the grid. It releases the subscriptions to the filter collections of the column and
@@ -933,17 +874,16 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     /// </summary>
     protected internal virtual void NotifyOwningGridAboutToDetached()
     {
-        RemoveFilterQueryProjection();
-        ReleaseFilterCollectionSubscriptions();
+        ObserveFilterItems(null);
+        ObserveSelectedValues(null);
     }
-    
+
     /// <summary>
     /// Reacts to changes of the column's own properties after the base member processed them: it informs
     /// the owning grid and the header cell about a changed <see cref="IsVisible" /> or <see cref="Width" />,
     /// refreshes the sort projection for <see cref="FieldId" /> and <see cref="SupportedSortDirections" />,
     /// and re-registers and applies the filter settings for <see cref="Filters" />,
-    /// <see cref="FilterPresenterMode" />, <see cref="FilterSelectionMode" /> and
-    /// <see cref="SelectedFilterValues" />. Overrides must call the base member, otherwise none of this
+    /// <see cref="FilterPresenterMode" /> and <see cref="FilterSelectionMode" />. Overrides must call the base member, otherwise none of this
     /// happens.
     /// </summary>
     /// <param name="change">
@@ -1001,11 +941,31 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
                  change.Property == SupportedSortDirectionsProperty)
         {
             RefreshSortProjection();
+            if (change.Property == FieldIdProperty && OwningGrid is not null)
+            {
+                ConnectSelectedFilterValues();
+                _headerCell?.NotifySelectedFilterValuesChanged();
+            }
+        }
+        else if (change.Property == SelectedFilterValuesProperty)
+        {
+            if (OwningGrid is not null)
+            {
+                ObserveSelectedValues(SelectedFilterValues);
+            }
+            ApplySelectedValues();
+        }
+        else if (change.Property == FilterEvaluatorProperty)
+        {
+            RefreshSortProjection();
+            OwningGrid?.OnFilterEvaluatorChanged(this);
         }
         else if (change.Property == FiltersProperty)
         {
-            RegisterFilterItems(change.OldValue as IEnumerable, change.NewValue as IEnumerable);
-            PruneSelectedFilterValuesToFilterItems();
+            if (OwningGrid is not null)
+            {
+                ObserveFilterItems(Filters);
+            }
             NotifyFilterItemsChanged();
         }
         else if (change.Property == FilterPresenterModeProperty ||
@@ -1016,14 +976,8 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
                 HeaderCell.NotifyFilterConfigurationChanged();
             }
         }
-        else if (change.Property == SelectedFilterValuesProperty)
-        {
-            RegisterSelectedFilterValues(change.OldValue as IList, change.NewValue as IList);
-            ApplySelectedFilterValuesToQuery();
-            NotifySelectedFilterValuesChanged();
-        }
     }
-    
+
     /// <summary>
     /// Returns the content element that this column shows in the given row.
     /// </summary>
@@ -1111,7 +1065,7 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
         //InvokeProcessSort is already validating if sorting is possible
         _headerCell?.InvokeClearSort();
     }
-    
+
     /// <summary>
     /// Changes the sort direction of this column
     /// </summary>
@@ -1125,24 +1079,32 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     }
 
     /// <summary>
-    /// Clears the current filter of this column by passing a filter gesture with no values to the owning
-    /// grid. The call does nothing while the column has no grid.
+    /// Clears this field without changing the other filters, sorts or groups.
     /// </summary>
-    public void ClearFilter()
-    {
-        SetSelectedFilterValuesFromFilterRequest(Array.Empty<object>());
-    }
+    public void ClearFilter() => Filter(Array.Empty<object?>());
 
     /// <summary>
-    /// Passes the given values to the owning grid as a filter gesture for this column, the same way as a
-    /// selection in the filter of the column. The call does nothing while the column has no grid.
+    /// Filters this column by one or more values. An empty argument list clears the filter.
     /// </summary>
-    /// <param name="filterValues">
-    /// The filter values to select.
-    /// </param>
-    public void Filter(List<object> filterValues)
+    public void Filter(params object?[] filterValues) => Filter((IEnumerable)filterValues);
+
+    /// <summary>
+    /// Filters this column by the values in a collection. A string represents one value.
+    /// Before the column and source are ready, the selection supplies the initial filter.
+    /// The grid resolves the filter operator independently of the header's user permissions.
+    /// </summary>
+    public void Filter(IEnumerable filterValues)
     {
-        SetSelectedFilterValuesFromFilterRequest(filterValues);
+        ArgumentNullException.ThrowIfNull(filterValues);
+        if (OwningGrid is { ItemsSource: not null } grid && FieldId is { } field)
+        {
+            grid.SetFilter(field, filterValues);
+        }
+        else
+        {
+            WriteFilterValues(DataGrid.GetFilterValues(filterValues));
+            PendingFilterValues = SelectedFilterValues;
+        }
     }
 
     /// <summary>
@@ -1200,7 +1162,7 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     {
         OwningGrid?.RefreshColumnElements(this, propertyName);
     }
-    
+
     /// <summary>
     /// Set whether to allow editing
     /// </summary>
@@ -1241,4 +1203,59 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     /// </summary>
     protected virtual void EndCellEdit(Control editingElement)
     { }
+
+    #region 实现 IResourceHost 接口
+
+    void IResourceHost.NotifyHostedResourcesChanged(ResourcesChangedEventArgs e)
+    {
+        ResourcesChanged?.Invoke(this, e);
+    }
+
+    #endregion
+
+    #region 资源宿主定义
+
+    private void RegisterOwningGridResourceHost(DataGrid? owningGrid)
+    {
+        if (owningGrid is null)
+        {
+            RaiseResourcesChanged();
+            return;
+        }
+
+        _subscribedResourceHostGrid = owningGrid;
+        _subscribedResourceHostGrid.ResourcesChanged += HandleOwningGridResourcesChanged;
+        _subscribedResourceHostGrid.ActualThemeVariantChanged += HandleOwningGridActualThemeVariantChanged;
+        RaiseResourcesChanged();
+        ActualThemeVariantChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void UnregisterOwningGridResourceHost()
+    {
+        if (_subscribedResourceHostGrid is null)
+        {
+            return;
+        }
+
+        _subscribedResourceHostGrid.ResourcesChanged -= HandleOwningGridResourcesChanged;
+        _subscribedResourceHostGrid.ActualThemeVariantChanged -= HandleOwningGridActualThemeVariantChanged;
+        _subscribedResourceHostGrid = null;
+    }
+
+    private void HandleOwningGridResourcesChanged(object? sender, ResourcesChangedEventArgs e)
+    {
+        ResourcesChanged?.Invoke(this, e);
+    }
+
+    private void HandleOwningGridActualThemeVariantChanged(object? sender, EventArgs e)
+    {
+        ActualThemeVariantChanged?.Invoke(this, e);
+    }
+
+    private void RaiseResourcesChanged()
+    {
+        ResourcesChanged?.Invoke(this, ResourcesChangedEventArgs.Create());
+    }
+
+    #endregion
 }

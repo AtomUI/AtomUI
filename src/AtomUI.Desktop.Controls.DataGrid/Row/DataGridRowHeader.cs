@@ -35,7 +35,7 @@ public class DataGridRowHeader : ContentControl
     /// </summary>
     public static readonly StyledProperty<IBrush?> SeparatorBrushProperty =
         AvaloniaProperty.Register<DataGridRowHeader, IBrush?>(nameof(SeparatorBrush));
-    
+
     /// <summary>
     /// Identifies the <see cref="IsSeparatorsVisible" /> property.
     /// </summary>
@@ -53,7 +53,7 @@ public class DataGridRowHeader : ContentControl
         get => GetValue(SeparatorBrushProperty);
         set => SetValue(SeparatorBrushProperty, value); 
     }
-    
+
     /// <summary>
     /// Controls whether the separator line under the header is drawn. The header assigns this value itself,
     /// from the owning grid's rule for the bottom grid line of its slot, whenever its owner changes, a template
@@ -68,18 +68,15 @@ public class DataGridRowHeader : ContentControl
     #endregion
 
     #region 内部属性定义
-    
+
     internal static readonly StyledProperty<CustomizableSizeType> SizeTypeProperty =
         CustomizableSizeTypeControlProperty.SizeTypeProperty.AddOwner<DataGridRowHeader>();
-    
+
     internal CustomizableSizeType SizeType
     {
         get => GetValue(SizeTypeProperty);
         set => SetValue(SizeTypeProperty, value);
     }
-
-    private Control? _rootElement;
-    private Control? _owner;
 
     internal Control? Owner
     {
@@ -96,9 +93,9 @@ public class DataGridRowHeader : ContentControl
 
     private DataGridRow? OwningRow => Owner as DataGridRow;
     private DataGridRowGroupHeader? OwningRowGroupHeader => Owner as DataGridRowGroupHeader;
-    private Rectangle? _horizontalSeparator;
+
     internal Rectangle? HorizontalSeparator => _horizontalSeparator;
-    
+
     private DataGrid? OwningGrid
     {
         get
@@ -114,7 +111,7 @@ public class DataGridRowHeader : ContentControl
             return null;
         }
     }
-    
+
     private int Slot
     {
         get
@@ -126,9 +123,14 @@ public class DataGridRowHeader : ContentControl
             return OwningRowGroupHeader?.SourceSlot ?? -1;
         }
     }
-    
+
     #endregion
-    
+
+    private Control? _rootElement;
+    private Control? _owner;
+
+    private Rectangle? _horizontalSeparator;
+
     static DataGridRowHeader()
     {
         PointerPressedEvent.AddClassHandler<DataGridRowHeader>(
@@ -136,7 +138,7 @@ public class DataGridRowHeader : ContentControl
             handledEventsToo: true);
         AutomationProperties.IsOffscreenBehaviorProperty.OverrideDefaultValue<DataGridRowHeader>(IsOffscreenBehavior.FromClip);
     }
-    
+
     /// <summary>
     /// Resolves the root layout and the separator line from the new template, then applies the state that
     /// depends on the owner: the pseudo-classes and the thickness and visibility of the separator line.
@@ -148,10 +150,36 @@ public class DataGridRowHeader : ContentControl
         ConfigureOwnerDependentState();
     }
 
+    #region 内部协作 API
+
     internal void EnsureGridLines()
     {
         ConfigureOwnerDependentState();
     }
+
+    internal void UpdatePseudoClasses()
+    {
+        if (_rootElement != null && Owner != null && Owner.IsVisible)
+        {
+            if (OwningRow != null)
+            {
+                PseudoClasses.Set(StdPseudoClass.Invalid, !OwningRow.IsValid);
+                PseudoClasses.Set(StdPseudoClass.Selected, OwningRow.IsSelected);
+                PseudoClasses.Set(StdPseudoClass.Editing, OwningRow.IsEditing);
+
+                if (OwningGrid != null)
+                {
+                    PseudoClasses.Set(StdPseudoClass.Current, OwningRow.Slot == OwningGrid.CurrentSlot);
+                }
+            }
+            else if (OwningRowGroupHeader != null && OwningGrid != null)
+            {
+                PseudoClasses.Set(StdPseudoClass.Current, OwningRowGroupHeader.SourceSlot == OwningGrid.CurrentSlot);
+            }
+        }
+    }
+
+    #endregion
 
     private void ConfigureOwnerDependentState()
     {
@@ -217,28 +245,6 @@ public class DataGridRowHeader : ContentControl
         return measuredSize;
     }
 
-    internal void UpdatePseudoClasses()
-    {
-        if (_rootElement != null && Owner != null && Owner.IsVisible)
-        {
-            if (OwningRow != null)
-            {
-                PseudoClasses.Set(StdPseudoClass.Invalid, !OwningRow.IsValid);
-                PseudoClasses.Set(StdPseudoClass.Selected, OwningRow.IsSelected);
-                PseudoClasses.Set(StdPseudoClass.Editing, OwningRow.IsEditing);
-
-                if (OwningGrid != null)
-                {
-                    PseudoClasses.Set(StdPseudoClass.Current, OwningRow.Slot == OwningGrid.CurrentSlot);
-                }
-            }
-            else if (OwningRowGroupHeader != null && OwningGrid != null)
-            {
-                PseudoClasses.Set(StdPseudoClass.Current, OwningRowGroupHeader.SourceSlot == OwningGrid.CurrentSlot);
-            }
-        }
-    }
-
     /// <summary>
     /// Sets <c>IsMouseOver</c> of the owning row, so that the row shows its hover state while the pointer is
     /// over the header. Calls the base member afterwards.
@@ -265,7 +271,7 @@ public class DataGridRowHeader : ContentControl
 
         base.OnPointerExited(e);
     }
-    
+
     private void HandlePointerPressed(PointerPressedEventArgs e)
     {
         if (OwningGrid == null)
@@ -295,5 +301,5 @@ public class DataGridRowHeader : ContentControl
                 e.Handled = OwningGrid.UpdateStateOnMouseRightButtonDown(e, -1, Slot, false);
             }
         }
-    } 
+    }
 }

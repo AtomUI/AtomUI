@@ -10,7 +10,7 @@ namespace AtomUI.Desktop.Controls;
 
 internal class DataGridRowExpander : ToggleButton
 {
-    private static readonly Func<bool, bool?> s_detailsVisibleToIsChecked = ConvertDetailsVisibleToIsChecked;
+    #region 内部属性定义
 
     internal static readonly DirectProperty<DataGridRowExpander, double> IndicatorThicknessProperty =
         AvaloniaProperty.RegisterDirect<DataGridRowExpander, double>(
@@ -20,24 +20,23 @@ internal class DataGridRowExpander : ToggleButton
 
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<DataGridRowExpander>();
-    
+
     internal static readonly StyledProperty<ITransform?> VerticalIndicatorRenderTransformProperty = 
         AvaloniaProperty.Register<DataGridRowExpander, ITransform?>(nameof (VerticalIndicatorRenderTransform));
-    
+
     internal static readonly StyledProperty<ITransform?> HorizontalIndicatorRenderTransformProperty = 
         AvaloniaProperty.Register<DataGridRowExpander, ITransform?>(nameof (HorizontalIndicatorRenderTransform));
-    
+
     internal static readonly StyledProperty<IBrush?> IndicatorFillProperty = 
         AvaloniaProperty.Register<DataGridRowExpander, IBrush?>(nameof (IndicatorFill));
+
+    private double _indicatorThickness;
 
     internal double IndicatorThickness
     {
         get => _indicatorThickness;
         set => SetAndRaise(IndicatorThicknessProperty, ref _indicatorThickness, value);
     }
-
-    private double _indicatorThickness;
-    private DataGridRow? _owningRow;
 
     internal bool IsMotionEnabled
     {
@@ -50,7 +49,7 @@ internal class DataGridRowExpander : ToggleButton
         get => GetValue(VerticalIndicatorRenderTransformProperty);
         set => SetValue(VerticalIndicatorRenderTransformProperty, value);
     }
-    
+
     internal ITransform? HorizontalIndicatorRenderTransform
     {
         get => GetValue(HorizontalIndicatorRenderTransformProperty);
@@ -63,13 +62,21 @@ internal class DataGridRowExpander : ToggleButton
         set => SetValue(IndicatorFillProperty, value);
     }
 
+    #endregion
+
+    private static readonly Func<bool, bool?> s_detailsVisibleToIsChecked = ConvertDetailsVisibleToIsChecked;
+
+    private DataGridRow? _owningRow;
+
     private Rectangle? _horizontalIndicator;
     private Rectangle? _verticalIndicator;
     private IDisposable? _detailsVisibilitySubscription;
     private IDisposable? _owningGridBinding;
 
-    // The binding subscribes to the property changes of the grid. The column that created this control releases
-    // it through ReleaseOwningGridBinding when the row is discarded.
+    #region 内部协作 API
+
+    // This part is created by its column outside the grid template. The owner releases the
+    // binding when it discards the part and replaces it when ownership changes.
     internal void BindOwningGridProperties(DataGrid owningGrid)
     {
         _owningGridBinding?.Dispose();
@@ -81,6 +88,23 @@ internal class DataGridRowExpander : ToggleButton
         _owningGridBinding?.Dispose();
         _owningGridBinding = null;
     }
+
+    internal void NotifyLoadingRow(DataGridRow row)
+    {
+        ReleaseDetailsVisibilitySubscription();
+        _owningRow = row;
+        // The owner row changes on reuse and is outside the expander template.
+        _detailsVisibilitySubscription = this.Bind(
+            IsCheckedProperty,
+            row.GetObservable(DataGridRow.IsDetailsVisibleProperty, s_detailsVisibleToIsChecked));
+    }
+
+    internal void NotifyUnLoadingRow(DataGridRow row)
+    {
+        ReleaseDetailsVisibilitySubscription();
+    }
+
+    #endregion
 
     protected override Size ArrangeOverride(Size finalSize)
     {
@@ -130,20 +154,6 @@ internal class DataGridRowExpander : ToggleButton
         base.OnApplyTemplate(e);
         _verticalIndicator   = e.NameScope.Find<Rectangle>(DataGridRowExpanderThemeConstants.VerticalIndicatorPart);
         _horizontalIndicator = e.NameScope.Find<Rectangle>(DataGridRowExpanderThemeConstants.HorizontalIndicatorPart);
-    }
-
-    internal void NotifyLoadingRow(DataGridRow row)
-    {
-        ReleaseDetailsVisibilitySubscription();
-        _owningRow = row;
-        _detailsVisibilitySubscription = this.Bind(
-            IsCheckedProperty,
-            row.GetObservable(DataGridRow.IsDetailsVisibleProperty, s_detailsVisibleToIsChecked));
-    }
-
-    internal void NotifyUnLoadingRow(DataGridRow row)
-    {
-        ReleaseDetailsVisibilitySubscription();
     }
 
     private void ReleaseDetailsVisibilitySubscription()

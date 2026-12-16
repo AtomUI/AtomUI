@@ -63,7 +63,7 @@ src/AtomUI.Desktop.Controls.DataGrid/
 | 类型 | Ownership | 主要输入与输出 |
 | --- | --- | --- |
 | `DataGrid` | public API、模板生命周期、presentation transition | 接收 Query/Source/input，发布 applied state 与视觉更新。 |
-| `DataGridQueryController` | Query validation、revision 和交互策略 | 把外部设置、sort/filter/group intent 归一为唯一 Query。 |
+| `DataGrid.SetQuery` | Query validation、revision 和交互策略 | 把外部设置、sort/filter/group intent 归一为唯一 Query。 |
 | 分页面板 Extra Content | Content/Template presentation | 把顶部/底部 Extra Content 投影到 Pagination 对侧，不拥有分页或 Source 状态。 |
 | `IDataGridSource` | schema、range fetch、snapshot 与 invalidation | 消费 DataGridFetchRequest，返回不可变精确切片。 |
 | `DataGridRangeCoordinator` | generation、viewport scope、请求优先级、block lease、pending cache 和错误 | 保留最新目标仍需要的工作，取消过时工作，确保 visible range 覆盖并形成可提交 snapshot。 |
@@ -90,7 +90,7 @@ src/AtomUI.Desktop.Controls.DataGrid/
 
 ```text
 Public Query / column gesture / filter confirmation / group intent
-  -> DataGridQueryController validates structure and Source.Schema
+  -> DataGrid.SetQuery validates structure and Source.Schema
   -> commit pending edit
   -> structural no-op check
   -> QueryRevision++ and visual projection
@@ -215,8 +215,18 @@ Column.Filters / presentation metadata
   -> Source request + Header/Indicator/Flyout projection
 ```
 
-Filters 只表示候选内容；Query.Filters 是 applied 条件 owner。Flyout 打开时从 Query 初始化 checked state，确认时构建一个完整新
-Query。Schema 声明 operator、arity 和 scalar kinds；LocalSource descriptor 提供 typed evaluator，远端 Source 显式翻译。
+`DataGridColumn` 按列持有候选集合和选中集合的弱订阅，候选项只决定可选内容。
+选中集合通过 `SetFilter` 更新单个字段。操作菜单和树共用 `Filtering` 预提交事件，
+事件参数保留建议值的只读快照。事件接管后重新读取当前查询，避免弹层保留被拒绝的勾选。
+
+列首次连接前的显式值只用于初始化空缺字段。挂载时现有查询优先，移除列时解除集合监听，
+重新插入或换字段时从当前查询取值。收到已确认的查询或回滚后，先按标量顺序比较，值一致时不写回。
+修改可写列表时临时解除当前列自己的监听，并在 finally 中重新连接，保留其他观察者和绑定。
+
+`DataGridLocalFilterPlan` 捕获本次筛选所需的委托和还原为字段类型的值。
+范围请求与快照持有对应的计划，重启请求时沿用它。投影缓存以独立标识区分同源表格的不同条件，
+缓存键不持有委托。后台对本地行进行筛选后再排序、分组、分页。远程请求不附加本地计划。
+自定义委托可能依赖同一行的其他字段，因此本地编辑提交后需要重新计算相关投影。
 
 Pinned filter 由 DataGrid 独占 ownership：
 
@@ -562,13 +572,18 @@ typed descriptor 提供 `Func<T,TValue>` getter、`IComparer<TValue>`、operator
 
 ### 8.8 Sort/filter visual delta
 
-Query.Sorts 被归一为 FieldId 到 `(direction, priority)` 的小型映射，只更新 old/new delta 涉及的 column。Column.SortState 驱动
-Header 的既有 sort pseudo-class 和 indicator。Cell 不长期订阅 Header；prepare/recycle 从 OwningColumn.SortState 初始化，Query
-delta 只遍历已实现 cells。
+排序手势和表头提示共用 `DataGridSortPolicy.NextDirection`。排序列表改变时，按字段更新列的方向和优先级。
+仅当列进入或退出排序、拖动重排时，表格遍历当前显示行并更新对应列的单元格。
+行回收后重新准备时，从当前列和表头读取这两种状态。单元格无需逐个订阅表头。
+筛选变更按字段比较前后条件，排序时保留无关列上尚未确认的筛选选项。
 
-Filter Flyout 从 Query.Filters 初始化，提交完整新 Query。候选 Filters 的集合变化只重新物化候选内容，不能绕过 Query owner。
+操作列在行装载时绑定该行的编辑状态，行卸载或按钮释放时解除绑定。列在丢弃编辑器时同时释放编辑绑定。
+复制时使用独立的内容宿主计算剪贴板值，每次读取结束都释放表达式并清空行上下文。
 
 ### 8.9 Frame、列宽与水平 virtualization
+
+表头与单元格按同一个显示索引分界处理尾部冻结列。分界由左右冻结数量、布局方向和分组占位列决定，
+两个区间重叠时优先保留前段。仅遍历尾段的可见列求右侧宽度，再按同一分界安排裁剪和反向排列。
 
 - FrameCornerRadius 与 FrameContentClip 共同约束根内容裁剪；FrameBorderThickness 只由 frame border option 决定。
 - 默认 ControlTheme 将 Background 设为 Transparent，根 Frame 通过既有 TemplateBinding 接收背景，使固定尺寸中的空白区域参与命中；背景仍由应用属性或样式覆盖，不依赖指针事件转发。

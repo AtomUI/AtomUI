@@ -13,7 +13,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
-using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Media;
 
@@ -60,43 +59,6 @@ public class DataGridCell : ContentControl
         internal set => SetAndRaise(IsValidProperty, ref _isValid, value);
     }
 
-    #endregion
-
-    #region 内部属性定义
-
-    internal static readonly StyledProperty<CustomizableSizeType> SizeTypeProperty =
-        CustomizableSizeTypeControlProperty.SizeTypeProperty.AddOwner<DataGridCell>();
-
-    internal static readonly DirectProperty<DataGridCell, bool> IsSortingProperty =
-        AvaloniaProperty.RegisterDirect<DataGridCell, bool>(
-            nameof(IsSorting),
-            o => o.IsSorting, 
-            (o, v) => o.IsSorting = v);
-    
-    internal static readonly DirectProperty<DataGridCell, bool> IsOwningColumnDraggingProperty =
-        AvaloniaProperty.RegisterDirect<DataGridCell, bool>(
-            nameof(IsOwningColumnDragging),
-            o => o.IsOwningColumnDragging,
-            (o, v) => o.IsOwningColumnDragging = v);
-
-    internal static readonly DirectProperty<DataGridCell, bool> IsFrozenProperty =
-        AvaloniaProperty.RegisterDirect<DataGridCell, bool>(
-            nameof(IsFrozen),
-            o => o.IsFrozen, 
-            (o, v) => o.IsFrozen = v);
-    
-    internal static readonly DirectProperty<DataGridCell, bool> IsClipContentProperty =
-        AvaloniaProperty.RegisterDirect<DataGridCell, bool>(
-            nameof(IsClipContent),
-            o => o.IsClipContent, 
-            (o, v) => o.IsClipContent = v);
-    
-    internal CustomizableSizeType SizeType
-    {
-        get => GetValue(SizeTypeProperty);
-        set => SetValue(SizeTypeProperty, value);
-    }
-
     bool _isSorting = false;
 
     /// <summary>
@@ -109,7 +71,7 @@ public class DataGridCell : ContentControl
         get => _isSorting;
         internal set => SetAndRaise(IsSortingProperty, ref _isSorting, value);
     }
-    
+
     bool _owningColumnDragging = false;
 
     /// <summary>
@@ -122,7 +84,44 @@ public class DataGridCell : ContentControl
         get => _owningColumnDragging;
         internal set => SetAndRaise(IsOwningColumnDraggingProperty, ref _owningColumnDragging, value);
     }
-    
+
+    #endregion
+
+    #region 内部属性定义
+
+    internal static readonly StyledProperty<CustomizableSizeType> SizeTypeProperty =
+        CustomizableSizeTypeControlProperty.SizeTypeProperty.AddOwner<DataGridCell>();
+
+    internal static readonly DirectProperty<DataGridCell, bool> IsSortingProperty =
+        AvaloniaProperty.RegisterDirect<DataGridCell, bool>(
+            nameof(IsSorting),
+            o => o.IsSorting, 
+            (o, v) => o.IsSorting = v);
+
+    internal static readonly DirectProperty<DataGridCell, bool> IsOwningColumnDraggingProperty =
+        AvaloniaProperty.RegisterDirect<DataGridCell, bool>(
+            nameof(IsOwningColumnDragging),
+            o => o.IsOwningColumnDragging,
+            (o, v) => o.IsOwningColumnDragging = v);
+
+    internal static readonly DirectProperty<DataGridCell, bool> IsFrozenProperty =
+        AvaloniaProperty.RegisterDirect<DataGridCell, bool>(
+            nameof(IsFrozen),
+            o => o.IsFrozen, 
+            (o, v) => o.IsFrozen = v);
+
+    internal static readonly DirectProperty<DataGridCell, bool> IsClipContentProperty =
+        AvaloniaProperty.RegisterDirect<DataGridCell, bool>(
+            nameof(IsClipContent),
+            o => o.IsClipContent, 
+            (o, v) => o.IsClipContent = v);
+
+    internal CustomizableSizeType SizeType
+    {
+        get => GetValue(SizeTypeProperty);
+        set => SetValue(SizeTypeProperty, value);
+    }
+
     bool _isFrozen = false;
 
     internal bool IsFrozen
@@ -130,7 +129,7 @@ public class DataGridCell : ContentControl
         get => _isFrozen;
         set => SetAndRaise(IsFrozenProperty, ref _isFrozen, value);
     }
-    
+
     bool _isClipContent = true;
 
     internal bool IsClipContent
@@ -138,10 +137,8 @@ public class DataGridCell : ContentControl
         get => _isClipContent;
         set => SetAndRaise(IsClipContentProperty, ref _isClipContent, value);
     }
-    
-    internal DataGridRow? OwningRow { get; set; }
 
-    private DataGridColumn? _owningColumn;
+    internal DataGridRow? OwningRow { get; set; }
 
     internal DataGridColumn? OwningColumn
     {
@@ -193,12 +190,11 @@ public class DataGridCell : ContentControl
 
     #endregion
 
+    private DataGridColumn? _owningColumn;
+
     private Rectangle? _rightGridLine;
     private RectangleGeometry? _clipGeometry;
-    private IDisposable? _headerDragModeSubscription;
     private IDisposable? _owningRowBinding;
-    private bool _templateApplied;
-    private static readonly Func<DataGridColumnHeader.DragMode, bool> IsReorderDragModeConverter = IsReorderDragMode;
 
     internal bool HasLongLivedSortSubscription => false;
 
@@ -218,20 +214,11 @@ public class DataGridCell : ContentControl
     }
 
     /// <summary>
-    /// Called when the template of the control is applied. Besides building the visual tree, it drops
-    /// the subscription to the previous column header, updates the pseudo-classes, shows or hides the
-    /// right grid line and binds <see cref="IsOwningColumnDragging" /> to the drag mode of the owning
-    /// column header.
+    /// Applies the cell state and resolves the grid line of the new template.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        // Dispose the subscription left by the previous template first, so that applying the template again
-        // does not accumulate subscriptions.
-        _headerDragModeSubscription?.Dispose();
-        _headerDragModeSubscription = null;
-
         base.OnApplyTemplate(e);
-        _templateApplied = true;
         UpdatePseudoClasses();
         _rightGridLine = e.NameScope.Find<Rectangle>(DataGridCellThemeConstants.RightGridLinePart);
         if (_rightGridLine != null && OwningColumn == null)
@@ -243,72 +230,6 @@ public class DataGridCell : ContentControl
         {
             EnsureGridLine(null);
         }
-        EnsureColumnBindings();
-    }
-    
-    private void EnsureColumnBindings()
-    {
-        if (OwningGrid == null ||
-            OwningColumn == null ||
-            OwningColumn is DataGridFillerColumn)
-        {
-            return;
-        }
-
-        var headerCell = OwningColumn.HeaderCell;
-        _headerDragModeSubscription = this.Bind(
-            IsOwningColumnDraggingProperty,
-            headerCell.GetObservable(
-                DataGridColumnHeader.HeaderDragModeProperty,
-                IsReorderDragModeConverter),
-            BindingPriority.Template);
-    }
-
-    private static bool IsReorderDragMode(DataGridColumnHeader.DragMode dragMode)
-    {
-        return dragMode == DataGridColumnHeader.DragMode.Reorder;
-    }
-
-    // The size type of the cell follows its owning row. The binding subscribes to property changes of the
-    // row, so the cell collection creates and releases it in pairs when a cell is inserted and removed;
-    // otherwise the row would keep the cell, and with it the column, alive through this binding after the
-    // column has been removed.
-    internal void BindOwningRowProperties(DataGridRow owningRow)
-    {
-        _owningRowBinding?.Dispose();
-        _owningRowBinding = Bind(SizeTypeProperty, owningRow[!DataGridRow.SizeTypeProperty]);
-    }
-
-    internal void ReleaseOwningRowBinding()
-    {
-        _owningRowBinding?.Dispose();
-        _owningRowBinding = null;
-    }
-
-    /// <summary>
-    /// Called when the cell is attached to a visual tree. Calls the base implementation and binds
-    /// <see cref="IsOwningColumnDragging" /> to the drag mode of the owning column header again when the
-    /// template has already been applied and no subscription exists.
-    /// </summary>
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e);
-        if (_templateApplied && _headerDragModeSubscription == null)
-        {
-            EnsureColumnBindings();
-        }
-    }
-
-    /// <summary>
-    /// Called when the cell is detached from the visual tree. Calls the base implementation and disposes
-    /// the subscription to the drag mode of the owning column header; applying a template or attaching the
-    /// cell to a visual tree again creates a new subscription.
-    /// </summary>
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnDetachedFromVisualTree(e);
-        _headerDragModeSubscription?.Dispose();
-        _headerDragModeSubscription = null;
     }
 
     /// <summary>
@@ -338,6 +259,95 @@ public class DataGridCell : ContentControl
             IsMouseOver = false;
         }
     }
+
+    #region 内部协作 API
+
+    // The grid creates cells outside the row template. The cell collection owns the size
+    // binding for the interval between insertion and removal.
+    internal void BindOwningRowProperties(DataGridRow owningRow)
+    {
+        _owningRowBinding?.Dispose();
+        _owningRowBinding = Bind(SizeTypeProperty, owningRow[!DataGridRow.SizeTypeProperty]);
+    }
+
+    internal void ReleaseOwningRowBinding()
+    {
+        _owningRowBinding?.Dispose();
+        _owningRowBinding = null;
+    }
+
+    internal void UpdatePseudoClasses()
+    {
+        if (OwningGrid == null || OwningColumn == null || OwningRow == null || !OwningRow.IsVisible ||
+            OwningRow.Slot == -1)
+        {
+            return;
+        }
+
+        PseudoClasses.Set(StdPseudoClass.Selected, OwningRow.IsSelected);
+        PseudoClasses.Set(StdPseudoClass.Current, IsCurrent);
+        PseudoClasses.Set(StdPseudoClass.Edited, IsEdited);
+        PseudoClasses.Set(StdPseudoClass.Invalid, !IsValid);
+        PseudoClasses.Set(StdPseudoClass.Focus, OwningGrid.IsFocused && IsCurrent);
+    }
+
+    // Makes sure the right gridline has the proper stroke and visibility. If lastVisibleColumn is specified, the
+    // right gridline will be collapsed if this cell belongs to the lastVisibleColumn and there is no filler column
+    internal void EnsureGridLine(DataGridColumn? lastVisibleColumn)
+    {
+        if (OwningGrid != null && _rightGridLine != null)
+        {
+            bool newVisibility =
+                OwningGrid.AreVerticalGridLinesVisible
+                && ((OwningGrid.ColumnsInternal.FillerColumn != null &&
+                     OwningGrid.ColumnsInternal.FillerColumn.IsActive) || OwningColumn != lastVisibleColumn);
+
+            if (newVisibility != _rightGridLine.IsVisible)
+            {
+                _rightGridLine.IsVisible = newVisibility;
+            }
+
+            _rightGridLine.Width = BorderUtils.BuildRenderScaleAwareThickness(OwningGrid, OwningGrid.BorderThickness.Left);
+        }
+    }
+
+    internal void UpdateClipGeometry(Rect clipRect)
+    {
+        if (_clipGeometry is null)
+        {
+            _clipGeometry = new RectangleGeometry
+            {
+                Rect = clipRect
+            };
+        }
+        else if (!_clipGeometry.Rect.Equals(clipRect))
+        {
+            _clipGeometry.Rect = clipRect;
+            InvalidateVisual();
+        }
+
+        if (!ReferenceEquals(Clip, _clipGeometry))
+        {
+            Clip = _clipGeometry;
+        }
+    }
+
+    internal void ClearClipGeometry()
+    {
+        if (Clip is not null)
+        {
+            Clip = null;
+        }
+    }
+
+    internal void UpdateColumnState()
+    {
+        IsSorting = OwningColumn?.SortState.Direction is not null;
+        IsOwningColumnDragging = OwningColumn is { HasHeaderCell: true } column &&
+                                 column.HeaderCell.HeaderDragMode == DataGridColumnHeader.DragMode.Reorder;
+    }
+
+    #endregion
 
     // TODO TabStop: verify that this handler takes the tab-stop behavior of the grid fully into account
     // and complete it where it is missing. Remove this TODO when that is done.
@@ -403,73 +413,9 @@ public class DataGridCell : ContentControl
         }
     }
 
-    internal void UpdatePseudoClasses()
-    {
-        if (OwningGrid == null || OwningColumn == null || OwningRow == null || !OwningRow.IsVisible ||
-            OwningRow.Slot == -1)
-        {
-            return;
-        }
-
-        PseudoClasses.Set(StdPseudoClass.Selected, OwningRow.IsSelected);
-        PseudoClasses.Set(StdPseudoClass.Current, IsCurrent);
-        PseudoClasses.Set(StdPseudoClass.Edited, IsEdited);
-        PseudoClasses.Set(StdPseudoClass.Invalid, !IsValid);
-        PseudoClasses.Set(StdPseudoClass.Focus, OwningGrid.IsFocused && IsCurrent);
-    }
-
-    // Makes sure the right gridline has the proper stroke and visibility. If lastVisibleColumn is specified, the 
-    // right gridline will be collapsed if this cell belongs to the lastVisibleColumn and there is no filler column
-    internal void EnsureGridLine(DataGridColumn? lastVisibleColumn)
-    {
-        if (OwningGrid != null && _rightGridLine != null)
-        {
-            bool newVisibility =
-                OwningGrid.AreVerticalGridLinesVisible
-                && ((OwningGrid.ColumnsInternal.FillerColumn != null &&
-                     OwningGrid.ColumnsInternal.FillerColumn.IsActive) || OwningColumn != lastVisibleColumn);
-
-            if (newVisibility != _rightGridLine.IsVisible)
-            {
-                _rightGridLine.IsVisible = newVisibility;
-            }
-
-            _rightGridLine.Width = BorderUtils.BuildRenderScaleAwareThickness(OwningGrid, OwningGrid.BorderThickness.Left);
-        }
-    }
-
-    internal void UpdateClipGeometry(Rect clipRect)
-    {
-        if (_clipGeometry is null)
-        {
-            _clipGeometry = new RectangleGeometry
-            {
-                Rect = clipRect
-            };
-        }
-        else if (!_clipGeometry.Rect.Equals(clipRect))
-        {
-            _clipGeometry.Rect = clipRect;
-            InvalidateVisual();
-        }
-
-        if (!ReferenceEquals(Clip, _clipGeometry))
-        {
-            Clip = _clipGeometry;
-        }
-    }
-
-    internal void ClearClipGeometry()
-    {
-        if (Clip is not null)
-        {
-            Clip = null;
-        }
-    }
-
     private void OnOwningColumnSet(DataGridColumn? column)
     {
-        IsSorting = column?.SortState.Direction is not null;
+        UpdateColumnState();
         if (column == null)
         {
             Classes.Clear();

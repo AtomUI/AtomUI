@@ -35,25 +35,25 @@ public class DataGridRowGroupHeader : TemplatedControl
     /// </summary>
     public static readonly StyledProperty<bool> IsItemCountVisibleProperty =
         AvaloniaProperty.Register<DataGridRowGroupHeader, bool>(nameof(IsItemCountVisible));
-    
+
     /// <summary>
     /// Identifies the <see cref="ItemCountFormat" /> property.
     /// </summary>
     public static readonly StyledProperty<string> ItemCountFormatProperty =
         AvaloniaProperty.Register<DataGridRowGroupHeader, string>(nameof(ItemCountFormat));
-    
+
     /// <summary>
     /// Identifies the <see cref="PropertyName" /> property.
     /// </summary>
     public static readonly StyledProperty<string?> PropertyNameProperty =
         AvaloniaProperty.Register<DataGridRowGroupHeader, string?>(nameof(PropertyName));
-    
+
     /// <summary>
     /// Identifies the <see cref="IsPropertyNameVisible" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsPropertyNameVisibleProperty =
         AvaloniaProperty.Register<DataGridRowGroupHeader, bool>(nameof(IsPropertyNameVisible));
-    
+
     /// <summary>
     /// Identifies the <see cref="SublevelIndent" /> property.
     /// </summary>
@@ -62,7 +62,7 @@ public class DataGridRowGroupHeader : TemplatedControl
             nameof(SublevelIndent),
             defaultValue: DataGrid.DefaultRowGroupSublevelIndent,
             validate: IsValidSublevelIndent);
-    
+
     /// <summary>
     /// Gets or sets a value that indicates whether the item count is visible.
     /// </summary>
@@ -71,7 +71,7 @@ public class DataGridRowGroupHeader : TemplatedControl
         get => GetValue(IsItemCountVisibleProperty);
         set => SetValue(IsItemCountVisibleProperty, value);
     }
-    
+
     /// <summary>
     /// Composite format string for the item count text, where <c>{0}</c> is the number of items in the group.
     /// When it is null or empty, the text is "(1 Item)" for one item and "({0} Items)" for any other count.
@@ -81,7 +81,7 @@ public class DataGridRowGroupHeader : TemplatedControl
         get => GetValue(ItemCountFormatProperty);
         set => SetValue(ItemCountFormatProperty, value);
     }
-    
+
     /// <summary>
     /// Gets or sets the name of the property that this <see cref="T:AtomUI.Desktop.Controls.DataGrid" /> row is bound to.
     /// </summary>
@@ -90,7 +90,7 @@ public class DataGridRowGroupHeader : TemplatedControl
         get => GetValue(PropertyNameProperty);
         set => SetValue(PropertyNameProperty, value);
     }
-    
+
     /// <summary>
     /// Gets or sets a value that indicates whether the property name is visible.
     /// </summary>
@@ -99,7 +99,7 @@ public class DataGridRowGroupHeader : TemplatedControl
         get => GetValue(IsPropertyNameVisibleProperty);
         set => SetValue(IsPropertyNameVisibleProperty, value);
     }
-    
+
     /// <summary>
     /// Gets or sets the amount by which the children of the <see cref="DataGridRowGroupHeader" /> are indented.
     /// The value must be a finite number that is not negative.
@@ -109,7 +109,7 @@ public class DataGridRowGroupHeader : TemplatedControl
         get => GetValue(SublevelIndentProperty);
         set => SetValue(SublevelIndentProperty, value);
     }
-    
+
     #endregion
 
     #region 内部属性定义
@@ -131,7 +131,6 @@ public class DataGridRowGroupHeader : TemplatedControl
         get => GetValue(PropertyMarginProperty);
         set => SetValue(PropertyMarginProperty, value);
     }
-
 
     internal DataGridRowHeader? HeaderCell => _headerElement;
 
@@ -171,7 +170,7 @@ public class DataGridRowGroupHeader : TemplatedControl
     }
 
     #endregion
-    
+
     private bool _areIsCheckedHandlersSuspended;
     private ToggleButton? _expanderButton;
     private DataGridRowHeader? _headerElement;
@@ -183,12 +182,12 @@ public class DataGridRowGroupHeader : TemplatedControl
     private IDisposable? _expanderButtonSubscription;
     private Dictionary<Visual, RectangleGeometry>? _childClipGeometries;
     private Dictionary<Visual, TranslateTransform>? _childTranslateTransforms;
-    
+
     private static bool IsValidSublevelIndent(double value)
     {
         return !double.IsNaN(value) && !double.IsInfinity(value) && value >= 0;
     }
-    
+
     static DataGridRowGroupHeader()
     {
         SublevelIndentProperty.Changed.AddClassHandler<DataGridRowGroupHeader>((x,e) => x.HandleSublevelIndentChanged(e));
@@ -211,7 +210,7 @@ public class DataGridRowGroupHeader : TemplatedControl
             OwningGrid.OnSublevelIndentUpdated(this, (double)(change.NewValue ?? 0));
         }
     }
-    
+
     /// <summary>
     /// Resolves the root panel, the expander button, the row header, the indent spacer and the two title text
     /// blocks of the new template, and brings them in line with the current state: expander state, header
@@ -251,6 +250,8 @@ public class DataGridRowGroupHeader : TemplatedControl
         UpdateTitleElements();
     }
 
+    #region 内部协作 API
+
     internal void ApplyHeaderStatus()
     {
         Debug.Assert(OwningGrid != null);
@@ -269,6 +270,109 @@ public class DataGridRowGroupHeader : TemplatedControl
             SourceGroup is { LeafCount: > 0 } group &&
             !(OwningGrid?.GroupExpansion.CollapsedGroups.Contains(group.Key) ?? false));
     }
+
+    internal void ClearFrozenStates()
+    {
+        ClearChildTranslateTransforms();
+    }
+
+    internal void EnsureExpanderButtonIsChecked()
+    {
+        if (_expanderButton != null && HasChildren)
+        {
+            SetIsCheckedNoCallBack(IsExpanded);
+        }
+    }
+
+    internal void EnsureHeaderVisibility()
+    {
+        if (_headerElement != null && OwningGrid != null)
+        {
+            _headerElement.IsVisible = OwningGrid.IsRowHeadersVisible;
+        }
+    }
+
+    internal void LoadVisualsForDisplay()
+    {
+        EnsureExpanderButtonIsChecked();
+        EnsureHeaderVisibility();
+        EnsureGridLines();
+        UpdatePseudoClasses();
+        ApplyHeaderStatus();
+    }
+
+    internal void EnsureGridLines()
+    {
+        _headerElement?.EnsureGridLines();
+    }
+
+    internal void ToggleExpandCollapse(bool isVisible, bool setCurrent)
+    {
+        if (!HasChildren)
+        {
+            return;
+        }
+        if (SourceGroup is not null)
+        {
+            if (OwningGrid is not null && IsExpanded != isVisible)
+            {
+                if (isVisible)
+                {
+                    OwningGrid.ExpandGroup(SourceGroup.Key);
+                }
+                else
+                {
+                    OwningGrid.CollapseGroup(SourceGroup.Key);
+                }
+            }
+        }
+    }
+
+    internal void UpdateTitleElements()
+    {
+        if (_propertyNameElement != null)
+        {
+            string txt;
+            if (string.IsNullOrWhiteSpace(PropertyName))
+            {
+                txt = string.Empty;
+            }
+            else
+            {
+                txt = $"{PropertyName}:";
+            }
+            _propertyNameElement.Text = txt;
+        }
+        if (_itemCountElement != null && SourceGroup is not null)
+        {
+            string formatString;
+            if (SourceGroup.LeafCount == 1)
+            {
+                formatString = string.IsNullOrEmpty(ItemCountFormat) ? "({0} Item)" : ItemCountFormat;
+            }
+            else
+            {
+                formatString = string.IsNullOrEmpty(ItemCountFormat) ? "({0} Items)" : ItemCountFormat;
+            }
+            _itemCountElement.Text = string.Format(formatString, SourceGroup.LeafCount);
+        }
+    }
+
+    internal void DetachFromDataGrid()
+    {
+        OwningGrid = null;
+        DataContext = null;
+        SourceGroup = null;
+        SourceSlot = -1;
+        Level = 0;
+        PropertyName = null;
+        IsMouseOver = false;
+        IsRecycled = true;
+        PseudoClasses.Set(StdPseudoClass.Current, false);
+        PseudoClasses.Set(StdPseudoClass.Expanded, false);
+    }
+
+    #endregion
 
     /// <summary>
     /// Arranges the content, then keeps the frozen children of the root panel in place while the grid scrolls
@@ -326,11 +430,6 @@ public class DataGridRowGroupHeader : TemplatedControl
             }
         }
         return size;
-    }
-
-    internal void ClearFrozenStates()
-    {
-        ClearChildTranslateTransforms();
     }
 
     private TranslateTransform UpdateChildTranslateTransform(Visual child, double x)
@@ -471,42 +570,12 @@ public class DataGridRowGroupHeader : TemplatedControl
         _childClipGeometries?.Clear();
     }
 
-    internal void EnsureExpanderButtonIsChecked()
-    {
-        if (_expanderButton != null && HasChildren)
-        {
-            SetIsCheckedNoCallBack(IsExpanded);
-        }
-    }
-
-    internal void EnsureHeaderVisibility()
-    {
-        if (_headerElement != null && OwningGrid != null)
-        {
-            _headerElement.IsVisible = OwningGrid.IsRowHeadersVisible;
-        }
-    }
-
     private void HandleExpanderButtonIsCheckedChanged(bool? value)
     {
         if(!_areIsCheckedHandlersSuspended)
         {
             ToggleExpandCollapse(value ?? false, true);
         }
-    }
-
-    internal void LoadVisualsForDisplay()
-    {
-        EnsureExpanderButtonIsChecked();
-        EnsureHeaderVisibility();
-        EnsureGridLines();
-        UpdatePseudoClasses();
-        ApplyHeaderStatus();
-    }
-
-    internal void EnsureGridLines()
-    {
-        _headerElement?.EnsureGridLines();
     }
 
     /// <summary>
@@ -553,72 +622,6 @@ public class DataGridRowGroupHeader : TemplatedControl
                 _areIsCheckedHandlersSuspended = false;
             }
         }
-    }
-
-    internal void ToggleExpandCollapse(bool isVisible, bool setCurrent)
-    {
-        if (!HasChildren)
-        {
-            return;
-        }
-        if (SourceGroup is not null)
-        {
-            if (OwningGrid is not null && IsExpanded != isVisible)
-            {
-                if (isVisible)
-                {
-                    OwningGrid.ExpandGroup(SourceGroup.Key);
-                }
-                else
-                {
-                    OwningGrid.CollapseGroup(SourceGroup.Key);
-                }
-            }
-        }
-    }
-
-    internal void UpdateTitleElements()
-    {
-        if (_propertyNameElement != null)
-        {
-            string txt;
-            if (string.IsNullOrWhiteSpace(PropertyName))
-            {
-                txt = string.Empty;
-            }
-            else
-            {
-                txt = $"{PropertyName}:";
-            }
-            _propertyNameElement.Text = txt;
-        }
-        if (_itemCountElement != null && SourceGroup is not null)
-        {
-            string formatString;
-            if (SourceGroup.LeafCount == 1)
-            {
-                formatString = string.IsNullOrEmpty(ItemCountFormat) ? "({0} Item)" : ItemCountFormat;
-            }
-            else
-            {
-                formatString = string.IsNullOrEmpty(ItemCountFormat) ? "({0} Items)" : ItemCountFormat;
-            }
-            _itemCountElement.Text = string.Format(formatString, SourceGroup.LeafCount);
-        }
-    }
-
-    internal void DetachFromDataGrid()
-    {
-        OwningGrid = null;
-        DataContext = null;
-        SourceGroup = null;
-        SourceSlot = -1;
-        Level = 0;
-        PropertyName = null;
-        IsMouseOver = false;
-        IsRecycled = true;
-        PseudoClasses.Set(StdPseudoClass.Current, false);
-        PseudoClasses.Set(StdPseudoClass.Expanded, false);
     }
 
     private bool HasChildren => SourceGroup?.LeafCount > 0;

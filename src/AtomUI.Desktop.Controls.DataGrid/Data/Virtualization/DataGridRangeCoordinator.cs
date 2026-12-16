@@ -126,14 +126,15 @@ internal sealed class DataGridRangeCoordinator : IDisposable
         DataGridPageRequest? pageRequest,
         DataGridGroupExpansion groupExpansion,
         DataGridPresentationSnapshot? fallback,
-        DataGridViewportAnchor? viewportAnchor = null)
+        DataGridViewportAnchor? viewportAnchor = null,
+        DataGridLocalFilterPlan? localFilters = null)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(query);
         ArgumentNullException.ThrowIfNull(groupExpansion);
         var schema = source.Schema;
         ArgumentNullException.ThrowIfNull(schema);
-        ValidateRequestScope(schema, query, pageRequest, groupExpansion);
+        ValidateRequestScope(schema, query, pageRequest, groupExpansion, localFilters);
 
         CancellationTokenSource previousCancellation;
         DataGridPresentationSnapshot? previousSnapshot;
@@ -180,7 +181,10 @@ internal sealed class DataGridRangeCoordinator : IDisposable
                 0,
                 fallback,
                 _generationCancellation.Token,
-                viewportAnchor);
+                viewportAnchor)
+            {
+                LocalFilters = localFilters
+            };
             _activeGeneration = generation;
         }
 
@@ -858,7 +862,10 @@ internal sealed class DataGridRangeCoordinator : IDisposable
             new DataGridRange(blockStart, count),
             expectedIdentity?.Snapshot,
             generation.QueryRevision,
-            generation.DataGeneration);
+            generation.DataGeneration)
+        {
+            LocalFilters = generation.LocalFilters
+        };
         DataGridSourceContractValidator.ValidateRequest(request, generation.Schema);
 
         var requestCancellation = workItem.Cancellation.Token;
@@ -1071,7 +1078,10 @@ internal sealed class DataGridRangeCoordinator : IDisposable
                 generation.SnapshotExpiryRestarts + 1,
                 generation.Fallback,
                 _generationCancellation.Token,
-                generation.ViewportAnchor);
+                generation.ViewportAnchor)
+            {
+                LocalFilters = generation.LocalFilters
+            };
             _activeGeneration = restarted;
             _snapshotExpiryRestartCount++;
         }
@@ -1272,7 +1282,8 @@ internal sealed class DataGridRangeCoordinator : IDisposable
         DataGridSourceSchema schema,
         DataGridQuery query,
         DataGridPageRequest? pageRequest,
-        DataGridGroupExpansion groupExpansion)
+        DataGridGroupExpansion groupExpansion,
+        DataGridLocalFilterPlan? localFilters)
     {
         var rangeSize = schema.PreferredRangeSize;
         var request = new DataGridFetchRequest(
@@ -1282,7 +1293,10 @@ internal sealed class DataGridRangeCoordinator : IDisposable
             new DataGridRange(0, rangeSize),
             null,
             0,
-            0);
+            0)
+        {
+            LocalFilters = localFilters
+        };
         DataGridSourceContractValidator.ValidateRequest(request, schema);
     }
 

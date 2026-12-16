@@ -31,6 +31,18 @@
         <target state="translated">基礎表格</target>
       </segment>
     </unit>
+    <unit id="ColumnFilterApiTitle">
+      <segment>
+        <source>Filter by name and minimum age</source>
+        <target state="translated">依姓名與最低年齡篩選</target>
+      </segment>
+    </unit>
+    <unit id="ColumnFilterApiDescription">
+      <segment>
+        <source>The age filter starts at 40. Choose both age limits to keep the higher one. Clear the filters, then use the buttons to filter names without a header menu.</source>
+        <target state="translated">預設顯示 40 歲以上的資料。在年齡選單同時勾選兩項會保留較高的年齡下限。清除篩選後，可使用按鈕篩選姓名，無需開啟表頭選單。</target>
+      </segment>
+    </unit>
     <unit id="ComponentCategory">
       <segment>
         <source>Data Display</source>
@@ -129,8 +141,8 @@
     </unit>
     <unit id="FilterAndSorterDescription">
       <segment>
-        <source>Use filters to generate filter menu in columns, onFilter to determine filtered result, and filterMultiple to indicate whether it's multiple or single selection, filterOnClose to specify whether to trigger filter when the filter menu closes. Use defaultFilteredValue to make a column filtered by default.</source>
-        <target state="translated">使用 filters 生成列篩選菜單，onFilter 判斷篩選結果，filterMultiple 表示單選或多選，filterOnClose 指定篩選菜單關閉時是否觸發篩選。使用 defaultFilteredValue 可以讓列默認處於篩選狀態。</target>
+        <source>Choose names in the column menu, then sort by age. SelectedFilterValues binds the selection to an observable collection in the view model.</source>
+        <target state="translated">在欄位選單中勾選姓名，再依年齡排序。SelectedFilterValues 將選取值雙向繫結到檢視模型的可觀察集合。</target>
       </segment>
     </unit>
     <unit id="FilterAndSorterTitle">
@@ -141,8 +153,8 @@
     </unit>
     <unit id="FilterInTreeDescription">
       <segment>
-        <source>You can use filterMode to change default filter interface, options: menu(default) and tree.</source>
-        <target state="translated">可以使用 filterMode 改變默認篩選界面，可選 menu（默認）和 tree。</target>
+        <source>Set FilterPresenterMode to Tree to show nested options. Expand a group to select individual values.</source>
+        <target state="translated">將 FilterPresenterMode 設為 Tree 可顯示樹狀選項。展開群組後可勾選個別值。</target>
       </segment>
     </unit>
     <unit id="FilterInTreeTitle">
@@ -813,8 +825,8 @@
     </unit>
     <unit id="ResetFiltersAndSortersDescription">
       <segment>
-        <source>Control filters and sorters by API.</source>
-        <target state="translated">通過 API 控制篩選和排序。</target>
+        <source>Sort by age, clear only the filters, or reset filters and sorting in one query.</source>
+        <target state="translated">可依年齡排序、只清除篩選，或以一次查詢同時重設篩選與排序。</target>
       </segment>
     </unit>
     <unit id="ResetFiltersAndSortersTitle">

@@ -94,12 +94,17 @@ Extra Content 使用独立 Content/Template 属性，完整契约见 [DataGrid �
 布局可证明的有限宽度或内容测量结果。空数据时列宽求解不能依赖已隐藏的 rows presenter，完整契约见
 [DataGrid 列宽分配设计](column-sizing-design.md)。
 
-列过滤候选项与过滤条件分离。列 `Filters` 只负责菜单或树形弹层中的候选内容，可以绑定 ViewModel 集合或数据库返回的
-DTO；`DataGrid.Query.Filters` 是已应用条件的唯一 owner。Flyout checked state、FilterIndicator 激活态与 Source request 都从
-Query 投影，用户确认后一次性生成新的不可变 Query。过滤 DTO 的显示成员可以使用 generated data member accessor；Query 中的
-值则转换为确定性的 `DataGridScalar`，不保留可变 object、predicate 或反射 path。
+列的 `Filters` 提供候选项。普通值用 `ToString()` 生成显示文本，分组和自定义显示文本使用
+`DataGridFilterItem` 的 `Text`、`Value` 和 `Children`。替换候选项或重新挂载列会保留查询条件。
+`FilterPresenterMode` 选择菜单或树，`FilterSelectionMode` 选择单选或多选，
+`FilterApplyMode` 决定在确认、关闭或每次选择变化时应用筛选。
 
-过滤交互模式使用显式枚举表达：`FilterPresenterMode` 表达菜单或树形弹层，`FilterSelectionMode` 表达单选或多选，`FilterApplyMode` 表达确认、关闭或选择变化时应用过滤。枚举状态比布尔开关更适合作为长期 public API，因为它能把展示方式、选择方式和提交时机拆成三个正交状态，避免布尔组合在状态流中产生歧义。
+单列筛选可直接双向绑定 `SelectedFilterValues`，或调用列的 `Filter` 和 `ClearFilter`。
+需要一次设置多个条件时，绑定整表的 `Query`。读取当前显示数据对应的条件用 `AppliedQuery.Filters`。
+参见[列筛选用法](#84-列过滤模型)。
+
+冻结区由表格的 `LeftFrozenColumnCount` 和 `RightFrozenColumnCount` 控制。
+列的 `IsFrozen` 是只读结果，`IsLeftFrozen` 和 `IsRightFrozen` 表示物理方向。
 
 主要公开类型与枚举：
 
@@ -226,7 +231,7 @@ DataGrid 与同分类控件共享尺寸、状态、Token、Gallery 展示和验�
 主要协作类型：
 
 - `DataGrid`：public data/query/selection API、模板生命周期和 presentation transition 的 owner。
-- `DataGridQueryController`：不可变 Query validation、revision、交互策略与观察事件的 owner。
+- `DataGrid.SetQuery`：不可变 Query validation、revision、交互策略与观察事件的 owner。
 - `IDataGridSource`：schema、范围读取、snapshot 和 invalidation 的数据边界。
 - `DataGridRangeCoordinator`：generation、最新视口 scope、前台/预取调度、请求取消、block lease、pending cache、错误和原子提交的 owner。
 - `DataGridPresentationIndex`：display slot、window data index、range block 与高度元数据的映射 owner。
@@ -337,18 +342,87 @@ ghost row、旧 key 或成功事件。
 
 ### 8.4 列过滤模型
 
-列过滤模型由三层组成：
+#### 绑定一列
 
-```text
-Column.Filters / filter presentation metadata
-  -> Query intent
-  -> DataGrid.Query.Filters
+列的 `Filters` 提供候选项，`SelectedFilterValues` 提供已选值并默认双向绑定。
+例如，姓名列可以直接绑定视图模型的两个集合。示例假设数据源已声明 `Name` 字段和可接受字符串的筛选运算符。
+列以视图模型作为绑定上下文，单元格模板以行对象作为绑定上下文。
+
+```xml
+<atom:DataGrid ItemsSource="{Binding Source}" IsUserColumnFilteringEnabled="True">
+    <atom:DataGrid.Columns>
+        <atom:DataGridTemplateColumn Header="姓名"
+                                     FieldId="{x:Static vm:Fields.Name}"
+                                     Filters="{Binding Names}"
+                                     SelectedFilterValues="{Binding SelectedNames}">
+            <atom:DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:Person">
+                    <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+            </atom:DataGridTemplateColumn.CellTemplate>
+        </atom:DataGridTemplateColumn>
+    </atom:DataGrid.Columns>
+</atom:DataGrid>
 ```
 
-`Filters` 只表达候选过滤项来源；`DataGrid.Query.Filters` 表达已应用条件。`DataGridFilterIndicator`、菜单 flyout 和树形 flyout
-是 Query 的视觉投影，不拥有业务状态。它们打开或重新物化时按 Query 初始化 checked state，在确认时构建一个已验证的
-不可变 Query。Source schema 声明 operator、arity 和 scalar kinds；LocalSource descriptor 提供 typed evaluator，远端 Source
-显式翻译 operator，DataGrid 不猜测字符串匹配规则。
+```csharp
+public ObservableCollection<string> Names { get; } = ["Joe", "Jim"];
+public ObservableCollection<string> SelectedNames { get; set; } = ["Joe"];
+```
+
+对 `SelectedNames` 调用 `Add`、`Remove` 或 `Clear` 会更新查询。菜单和树确认后也会更新同一个可写集合。
+替换整个集合时，视图模型应发出属性变更通知。需要持续监听集合变化时，使用实现了
+`INotifyCollectionChanged` 的列表。只读、定长或未提供列表时，控件可替换属性值。
+初始值为 `null` 时保留表格的查询。列挂载前的非空值可以作为默认条件，同一字段已经存在的查询优先。
+列挂载后显式赋空集合或调用 `ClearFilter()` 清除该字段。只修改候选项不会清空查询。
+
+#### 用代码筛选
+
+`IsUserColumnFilteringEnabled` 和 `CanUserFilter` 只控制用户从表头发起筛选的能力。
+命令式调用与绑定都能在表头菜单关闭时工作。字符串按单个值处理，集合按元素处理。
+按字段调用 `SetFilter` 前应设置 `ItemsSource`，以便解析运算符。列上的初始值可以先于数据源设置。
+
+```csharp
+var name = new DataGridFieldId("name");
+grid.Columns[0].Filter("Joe");
+grid.Filter(0, "Joe", "Jim");
+grid.SetFilter(name, selectedNames);
+grid.ClearFilter(name);
+grid.ClearFilters();
+```
+
+单字段更新保留其他字段、排序和分组。需要同时清空筛选与排序时，使用
+`grid.Query = new DataGridQuery([], [], grid.Query.Groups);` 一次提交。重复提交相同查询不会重新加载。
+
+#### 本地自定义条件和事件接管
+
+使用 `DataGridLocalSource<T>` 时，`FilterEvaluator` 接收行对象和一个选中值，在后台对完整数据集执行。
+同一列的多个值只需匹配一个，不同列的条件必须同时满足。委托应为线程安全的纯函数，避免读取控件状态。
+下例假设数据源声明了整型年龄字段，表头允许筛选。选择两个年龄下限时，事件处理器只提交较高的下限。
+
+```csharp
+ageColumn.Filters = new[] { 30, 40 };
+ageColumn.FilterEvaluator = static (row, value) =>
+    row is Person person && value is int minimum && person.Age >= minimum;
+
+grid.Filtering += (_, e) =>
+{
+    if (e.Column == ageColumn && e.FilterValues.Count > 1)
+    {
+        e.Handled = true;
+        ageColumn.Filter(e.FilterValues.Cast<int>().Max());
+    }
+};
+```
+
+`Filtering` 在表头提交前提供只读值快照，空列表表示清除。设置 `Handled` 可以拦截或自行提交。
+程序调用和绑定回写不会再次触发 `Filtering`。需要观察所有查询变化时订阅 `QueryChanged`。
+提交编辑失败时保留原筛选值，加载失败并回滚时，列和绑定集合跟随恢复后的查询。
+
+远程 `IDataGridSource` 只处理其声明的运算符。列的本地委托不会收到远程记录。
+普通筛选使用字段的首个运算符，指定其他运算符时通过 `Query` 提交完整的 `DataGridFilter`。
+切换到不支持原条件的数据源前，先清除不兼容的筛选条件。
+切换到不支持原条件的数据源前，先清除不兼容的筛选条件。
 
 DataGrid 的 internal pinned filter 只选择一个目标，目标顺序来自 `ColumnsInternal.GetDisplayedColumns()`，即当前
 DisplayIndex 顺序。候选列必须不是 filler、可见、允许过滤、具有过滤项并已创建 Header；前一目标因 DisplayIndex、

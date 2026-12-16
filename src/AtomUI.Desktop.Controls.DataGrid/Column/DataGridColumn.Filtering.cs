@@ -1,84 +1,196 @@
 using System.Collections;
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using Avalonia.Utilities;
+
 namespace AtomUI.Desktop.Controls;
 
 public abstract partial class DataGridColumn
 {
+    // Only values supplied before a field and source are available may initialize a query.
+    // Values projected by a previous owner must never be replayed when the column is reinserted.
+    internal IList? PendingFilterValues { get; private set; }
+
     private INotifyCollectionChanged? _subscribedFilterItems;
-    private INotifyCollectionChanged? _subscribedSelectedFilterValues;
+    private TargetWeakEventSubscriber<DataGridColumn, NotifyCollectionChangedEventArgs>? _filterItemsSubscriber;
+    private INotifyCollectionChanged? _selectedValuesSource;
+    private TargetWeakEventSubscriber<DataGridColumn, NotifyCollectionChangedEventArgs>? _selectedValuesSubscriber;
 
-    internal bool HasFilterItems => Filters is not null && GetFilterItemsCount() > 0;
-
-    internal IEnumerable<DataGridFilterItem> GetEffectiveFilterItems()
+    private void ObserveSelectedValues(IList? values)
     {
-        if (Filters is null)
+        var source = values as INotifyCollectionChanged;
+        if (ReferenceEquals(source, _selectedValuesSource))
         {
-            yield break;
+            return;
+        }
+        if (_selectedValuesSource is not null)
+        {
+            WeakEvents.CollectionChanged.Unsubscribe(_selectedValuesSource, _selectedValuesSubscriber!);
+        }
+        _selectedValuesSource = source;
+        if (source is not null)
+        {
+            _selectedValuesSubscriber ??= new(this, static (column, _, _, _) => column.ApplySelectedValues());
+            WeakEvents.CollectionChanged.Subscribe(source, _selectedValuesSubscriber);
+        }
+    }
+
+    private void ConnectSelectedFilterValues()
+    {
+        ObserveSelectedValues(SelectedFilterValues);
+        if (OwningGrid is not { } grid || FieldId is not { } field)
+        {
+            return;
+        }
+        var filter = grid.GetColumnFilter(field);
+        if (filter.HasValue || PendingFilterValues is null)
+        {
+            ProjectFilterValues(filter);
+        }
+        else
+        {
+            ApplySelectedValues();
+        }
+    }
+
+    // Compiled bindings can publish the selection before the evaluator. A local field with no
+    // declared operators becomes filterable when the evaluator arrives.
+    internal bool IsAwaitingFilterEvaluator(IDataGridSource source, DataGridFieldId field) =>
+        source is IDataGridLocalSource && FilterEvaluator is null &&
+        source.Schema.TryGetField(field, out var schemaField) && schemaField.FilterOperators.IsEmpty;
+
+    internal void ApplySelectedValues()
+    {
+        var selected = SelectedFilterValues;
+        if (OwningGrid is not { ItemsSource: { } source } grid || FieldId is not { } field ||
+            selected is { Count: > 0 } && IsAwaitingFilterEvaluator(source, field))
+        {
+            PendingFilterValues = selected;
+            return;
+        }
+        PendingFilterValues = null;
+        if (MatchesFilter(selected, grid.GetColumnFilter(field)))
+        {
+            return;
         }
 
-        foreach (var item in Filters)
+        try
         {
-            if (item is null)
-            {
-                continue;
-            }
-            yield return CreateFilterItem(item);
+            grid.SetFilter(field, selected ?? Array.Empty<object>());
+        }
+        finally
+        {
+            // The edit may have refused to commit, or a query handler may have replaced this intent.
+            ProjectFilterValues(grid.GetColumnFilter(field));
         }
     }
 
-    internal void SetSelectedFilterValuesFromFilterRequest(IEnumerable? filterValues)
+    private static bool MatchesFilter(IList? values, DataGridFilter? filter)
     {
-        var selectedValues = CopyFilterValues(filterValues);
-        OwningGrid?.ApplyFilterGesture(this, selectedValues);
-    }
-
-    internal void ApplySelectedFilterValuesToQuery()
-    {
-        OwningGrid?.ApplyFilterGesture(this, CopyFilterValues(SelectedFilterValues));
-    }
-
-    internal void RemoveFilterQueryProjection()
-    {
-        // The DataGrid owns Query. Detaching a visual column must not mutate it.
-    }
-
-    internal bool IsFilterValueSelected(object? value)
-    {
-        if (OwningGrid is not null &&
-            FieldId is { IsValid: true } queryField &&
-            DataGridScalar.TryFromValue(value, out var scalar))
+        var count = values?.Count ?? 0;
+        if (count != (filter?.Values.Length ?? 0))
         {
-            foreach (var filter in OwningGrid.Query.Filters)
-            {
-                if (filter.Field != queryField)
-                {
-                    continue;
-                }
-                foreach (var selected in filter.Values)
-                {
-                    if (selected == scalar)
-                    {
-                        return true;
-                    }
-                }
-                return false;
-            }
             return false;
         }
-        return false;
+        for (var i = 0; i < count; i++)
+        {
+            if (!DataGridScalar.TryFromValue(values![i], out var value) || value != filter!.Value.Values[i])
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
-    internal bool HasActiveQueryFilter
+    internal void ProjectFilterValues(DataGridFilter? filter)
+    {
+        PendingFilterValues = null;
+        if (MatchesFilter(SelectedFilterValues, filter))
+        {
+            return;
+        }
+
+        WriteFilterValues(filter.HasValue
+            ? GetFilterObjects(filter.Value, OwningGrid?.ItemsSource?.Schema)
+            : Array.Empty<object?>());
+    }
+
+    private void WriteFilterValues(IReadOnlyList<object?> values)
+    {
+        var selected = SelectedFilterValues;
+        if (selected is null || selected.IsReadOnly || selected.IsFixedSize)
+        {
+            SetCurrentValue(SelectedFilterValuesProperty, new ObservableCollection<object?>(values));
+            return;
+        }
+
+        // Only user changes should submit a query. Detach this observer while preserving the
+        // caller's collection instance and its notifications to the rest of the view model.
+        ObserveSelectedValues(null);
+        try
+        {
+            for (var i = 0; i < values.Count; i++)
+            {
+                if (i >= selected.Count)
+                {
+                    selected.Add(values[i]);
+                }
+                else if (!Equals(selected[i], values[i]))
+                {
+                    selected[i] = values[i];
+                }
+            }
+            while (selected.Count > values.Count)
+            {
+                selected.RemoveAt(selected.Count - 1);
+            }
+        }
+        finally
+        {
+            if (OwningGrid is not null)
+            {
+                ObserveSelectedValues(SelectedFilterValues);
+            }
+        }
+    }
+
+    internal static object?[] GetFilterObjects(DataGridFilter filter, DataGridSourceSchema? schema)
+    {
+        Type? fieldType = null;
+        if (schema?.TryGetField(filter.Field, out var field) == true)
+        {
+            fieldType = Nullable.GetUnderlyingType(field.ValueType) ?? field.ValueType;
+        }
+        var values = new object?[filter.Values.Length];
+        for (var i = 0; i < values.Length; i++)
+        {
+            var scalar = filter.Values[i];
+            var value = scalar.ToValue();
+            // Scalar storage widens integral and floating point values. A typed list expects the
+            // original CLR width even when an external query supplied the values.
+            if (value is long && (fieldType == typeof(int) || fieldType == typeof(short) || fieldType == typeof(sbyte)) ||
+                value is ulong && (fieldType == typeof(uint) || fieldType == typeof(ushort) || fieldType == typeof(byte)) ||
+                value is double && fieldType == typeof(float))
+            {
+                value = Convert.ChangeType(value, fieldType!, System.Globalization.CultureInfo.InvariantCulture);
+            }
+            values[i] = value;
+        }
+        return values;
+    }
+
+    internal bool HasFilterItems
     {
         get
         {
-            if (OwningGrid is null || FieldId is not { IsValid: true } queryField)
+            if (Filters is not { } items)
             {
                 return false;
             }
-            foreach (var filter in OwningGrid.Query.Filters)
+
+            foreach (var item in items)
             {
-                if (filter.Field == queryField)
+                if (item is not null)
                 {
                     return true;
                 }
@@ -87,77 +199,46 @@ public abstract partial class DataGridColumn
         }
     }
 
-    private void RegisterFilterItems(IEnumerable? oldItems, IEnumerable? newItems)
+    internal IEnumerable<DataGridFilterItem> GetEffectiveFilterItems()
     {
-        if (ReferenceEquals(oldItems, newItems))
+        if (Filters is not { } items)
+        {
+            yield break;
+        }
+
+        foreach (var item in items)
+        {
+            if (item is not null)
+            {
+                yield return item as DataGridFilterItem ?? new DataGridFilterItem
+                {
+                    Text  = item.ToString() ?? string.Empty,
+                    Value = item
+                };
+            }
+        }
+    }
+
+    // A shared option list can outlive the entire grid. Only the column observes it, including
+    // when the header has no template or the filter popup has never been opened.
+    private void ObserveFilterItems(IEnumerable? items)
+    {
+        var source = items as INotifyCollectionChanged;
+        if (ReferenceEquals(source, _subscribedFilterItems))
         {
             return;
         }
 
-        if (_subscribedFilterItems != null)
+        if (_subscribedFilterItems is not null)
         {
-            _subscribedFilterItems.CollectionChanged -= HandleFilterItemsCollectionChanged;
-            _subscribedFilterItems = null;
+            WeakEvents.CollectionChanged.Unsubscribe(_subscribedFilterItems, _filterItemsSubscriber!);
         }
-
-        if (newItems is INotifyCollectionChanged notifyCollectionChanged)
+        _subscribedFilterItems = source;
+        if (source is not null)
         {
-            _subscribedFilterItems = notifyCollectionChanged;
-            _subscribedFilterItems.CollectionChanged += HandleFilterItemsCollectionChanged;
+            _filterItemsSubscriber ??= new(this, static (column, _, _, _) => column.NotifyFilterItemsChanged());
+            WeakEvents.CollectionChanged.Subscribe(source, _filterItemsSubscriber);
         }
-    }
-
-    private void RegisterSelectedFilterValues(IList? oldValues, IList? newValues)
-    {
-        if (ReferenceEquals(oldValues, newValues))
-        {
-            return;
-        }
-
-        if (_subscribedSelectedFilterValues != null)
-        {
-            _subscribedSelectedFilterValues.CollectionChanged -= HandleSelectedFilterValuesCollectionChanged;
-            _subscribedSelectedFilterValues = null;
-        }
-
-        if (newValues is INotifyCollectionChanged notifyCollectionChanged)
-        {
-            _subscribedSelectedFilterValues = notifyCollectionChanged;
-            _subscribedSelectedFilterValues.CollectionChanged += HandleSelectedFilterValuesCollectionChanged;
-        }
-    }
-
-    private void RegisterFilterCollectionSubscriptions()
-    {
-        RegisterFilterItems(_subscribedFilterItems as IEnumerable, Filters);
-        RegisterSelectedFilterValues(_subscribedSelectedFilterValues as IList, SelectedFilterValues);
-    }
-
-    private void ReleaseFilterCollectionSubscriptions()
-    {
-        if (_subscribedFilterItems != null)
-        {
-            _subscribedFilterItems.CollectionChanged -= HandleFilterItemsCollectionChanged;
-            _subscribedFilterItems = null;
-        }
-
-        if (_subscribedSelectedFilterValues != null)
-        {
-            _subscribedSelectedFilterValues.CollectionChanged -= HandleSelectedFilterValuesCollectionChanged;
-            _subscribedSelectedFilterValues = null;
-        }
-    }
-
-    private void HandleFilterItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        PruneSelectedFilterValuesToFilterItems();
-        NotifyFilterItemsChanged();
-    }
-
-    private void HandleSelectedFilterValuesCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        ApplySelectedFilterValuesToQuery();
-        NotifySelectedFilterValuesChanged();
     }
 
     private void NotifyFilterItemsChanged()
@@ -167,144 +248,5 @@ public abstract partial class DataGridColumn
             HeaderCell.NotifyFilterItemsChanged();
         }
         OwningGrid?.RefreshPopupPinnedOpenFilterTarget();
-    }
-
-    private void NotifySelectedFilterValuesChanged()
-    {
-        if (HasHeaderCell)
-        {
-            HeaderCell.NotifySelectedFilterValuesChanged();
-        }
-    }
-
-    private int GetFilterItemsCount()
-    {
-        var count = 0;
-        foreach (var item in Filters!)
-        {
-            if (item is not null)
-            {
-                count++;
-            }
-        }
-        return count;
-    }
-
-    private void PruneSelectedFilterValuesToFilterItems()
-    {
-        var selectedValues = CopyFilterValues(SelectedFilterValues);
-        if (selectedValues.Count == 0)
-        {
-            return;
-        }
-
-        var effectiveValues = new List<object>();
-        CollectFilterLeafValues(effectiveValues, GetEffectiveFilterItems());
-
-        var prunedValues = new List<object>(selectedValues.Count);
-        foreach (var selectedValue in selectedValues)
-        {
-            if (ContainsValue(effectiveValues, selectedValue))
-            {
-                prunedValues.Add(selectedValue);
-            }
-        }
-
-        if (FilterValuesSequenceEqual(selectedValues, prunedValues))
-        {
-            return;
-        }
-
-        SetSelectedFilterValuesFromFilterRequest(prunedValues);
-    }
-
-    private static void CollectFilterLeafValues(List<object> values, IEnumerable<DataGridFilterItem> filterItems)
-    {
-        foreach (var filterItem in filterItems)
-        {
-            if (filterItem.HasChildren)
-            {
-                CollectFilterLeafValues(values, filterItem.Children);
-            }
-            else if (filterItem.Value is not null)
-            {
-                values.Add(filterItem.Value);
-            }
-        }
-    }
-
-    private DataGridFilterItem CreateFilterItem(object item)
-    {
-        if (item is DataGridFilterItem filterItem)
-        {
-            return filterItem;
-        }
-
-        return new DataGridFilterItem
-        {
-            Text  = item.ToString() ?? string.Empty,
-            Value = item
-        };
-    }
-
-    private static List<object> CopyFilterValues(IEnumerable? filterValues)
-    {
-        if (filterValues == null)
-        {
-            return [];
-        }
-
-        var values = new List<object>();
-        foreach (var filterValue in filterValues)
-        {
-            if (filterValue is not null)
-            {
-                values.Add(filterValue);
-            }
-        }
-        return values;
-    }
-
-    private static bool FilterValuesSequenceEqual(IReadOnlyList<object> oldFilterValues, IReadOnlyList<object> newFilterValues)
-    {
-        if (oldFilterValues.Count != newFilterValues.Count)
-        {
-            return false;
-        }
-
-        for (var i = 0; i < oldFilterValues.Count; i++)
-        {
-            if (!Equals(oldFilterValues[i], newFilterValues[i]))
-            {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private static bool ContainsValue(IEnumerable? values, object? value, int? endExclusive = null)
-    {
-        if (values == null)
-        {
-            return false;
-        }
-
-        var index = 0;
-        foreach (var item in values)
-        {
-            if (endExclusive.HasValue && index >= endExclusive.Value)
-            {
-                break;
-            }
-
-            if (Equals(item, value))
-            {
-                return true;
-            }
-
-            index++;
-        }
-
-        return false;
     }
 }

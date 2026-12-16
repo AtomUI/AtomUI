@@ -7,6 +7,7 @@ public partial class DataGrid
     private const int RangeCacheCapacity = 16;
     private DataGridRangeCoordinator? _rangeCoordinator;
     private DataGridGeneration? _rangeGeneration;
+    private DataGridLocalFilterPlan? _localFilterPlan;
     private bool _isRangeAttached;
     private bool _rangeSourceEventsWired;
 
@@ -16,7 +17,19 @@ public partial class DataGrid
         {
             return;
         }
-        ValidateRangeSourceScope(value, Query, PageRequest, GroupExpansion);
+        var initialQuery = Query;
+        if (value != null)
+        {
+            foreach (var column in ColumnsItemsInternal)
+            {
+                if (column is { FieldId: { } field, PendingFilterValues: { Count: > 0 } values } &&
+                    GetColumnFilter(initialQuery, field) is null && !column.IsAwaitingFilterEvaluator(value, field))
+                {
+                    initialQuery = WithFieldFilter(value, initialQuery, field, GetFilterValues(values));
+                }
+            }
+        }
+        var localFilters = ValidateRangeSourceScope(value, initialQuery, PageRequest, GroupExpansion);
         if (EditingRow is not null && !CommitEdit())
         {
             return;
@@ -32,6 +45,7 @@ public partial class DataGrid
         _pendingRangeNavigation = null;
         _rangeBringIntoViewIntent = checked(_rangeBringIntoViewIntent + 1);
         ClearRangePresentation(clearRows: true);
+        _localFilterPlan = localFilters;
         SetAndRaise(ItemsSourceProperty, ref _source, value);
         RefreshColumnSortCapabilities();
         SetSelectionState(DataGridSelectionState.Empty);
@@ -39,13 +53,23 @@ public partial class DataGrid
         _rangeSelectionAnchorDataIndex = -1;
         ResetAppliedRangeState();
 
+        if (_isRangeAttached && value != null)
+        {
+            WireRangeSource(value);
+        }
+
+        // Apply all selections supplied before ItemsSource as one query and one initial load.
+        if (initialQuery != Query)
+        {
+            SetQuery(initialQuery, DataGridQueryChangeReason.FilterGesture);
+            return;
+        }
         if (!_isRangeAttached || value is null)
         {
             return;
         }
         try
         {
-            WireRangeSource(value);
             BeginRangeLoad(isInvalidation: false);
         }
         catch (Exception exception)
@@ -181,7 +205,8 @@ public partial class DataGrid
             PageRequest,
             GroupExpansion,
             fallback,
-            viewportAnchor);
+            viewportAnchor,
+            _localFilterPlan);
         _rangeGeneration = generation;
         SetAndRaise(LoadErrorProperty, ref _loadError, null);
         var viewport = viewportAnchor.HasValue && fallback is not null
@@ -422,7 +447,41 @@ public partial class DataGrid
         }
     }
 
-    private static void ValidateRangeSourceScope(
+    private DataGridLocalFilterPlan? CreateLocalFilterPlan(IDataGridSource source, DataGridQuery query)
+    {
+        if (source is not IDataGridLocalSource || query.Filters.IsEmpty)
+        {
+            return null;
+        }
+
+        DataGridLocalFilterPlan? plan = null;
+        foreach (var filter in query.Filters)
+        {
+            if (filter.Operator != DataGridLocalFilterPlan.Operator.Id)
+            {
+                continue;
+            }
+
+            plan ??= new DataGridLocalFilterPlan();
+            if (FindFilterEvaluator(filter.Field) is { } evaluator)
+            {
+                plan.Add(filter.Field, evaluator, DataGridColumn.GetFilterObjects(filter, source.Schema));
+            }
+            else if (ReferenceEquals(source, ItemsSource) && GetColumnFilter(filter.Field) == filter &&
+                     _localFilterPlan?.TryGet(filter.Field, out var previous) == true)
+            {
+                // Removing a visual column leaves its active condition in the query.
+                plan.Retain(filter.Field, previous);
+            }
+            else
+            {
+                throw new DataGridSourceContractException($"Field '{filter.Field}' requires a local filter evaluator.");
+            }
+        }
+        return plan;
+    }
+
+    private DataGridLocalFilterPlan? ValidateRangeSourceScope(
         IDataGridSource? source,
         DataGridQuery query,
         DataGridPageRequest? pageRequest,
@@ -430,7 +489,7 @@ public partial class DataGrid
     {
         if (source is null)
         {
-            return;
+            return null;
         }
         var request = new DataGridFetchRequest(
             query,
@@ -439,8 +498,12 @@ public partial class DataGrid
             new DataGridRange(0, source.Schema.PreferredRangeSize),
             null,
             0,
-            0);
+            0)
+        {
+            LocalFilters = CreateLocalFilterPlan(source, query)
+        };
         DataGridSourceContractValidator.ValidateRequest(request, source.Schema);
+        return request.LocalFilters;
     }
 
     private void ApplyRedirectedPageRequest(

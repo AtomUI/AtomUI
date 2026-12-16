@@ -114,34 +114,14 @@ public sealed class DataGridColumnHeadersPresenter : Panel, IChildIndexProvider
         double dragIndicatorLeftEdge = 0;
         double frozenLeftEdge        = 0;
         double frozenRightEdge       = DesiredSize.Width;
-        double realFrozenRightEdge   = DesiredSize.Width;
-        
-        double scrollingLeftEdge  = -OwningGrid.HorizontalOffset;
-        var columns                  = OwningGrid.ColumnsInternal;
-        int displayedColumnCount     = columns.GetDisplayedColumnCount();
-        var hasRightFrozen           = false;
-        
-        // frozenRightEdge has to be computed before any header is arranged.
-        for (int displayIndex = 0; displayIndex < displayedColumnCount; displayIndex++)
+        var columns = OwningGrid.ColumnsInternal;
+        var rightStart = columns.FirstRightFrozenDisplayIndex;
+        var realFrozenRightEdge = frozenRightEdge - columns.GetVisibleRightFrozenEdgedColumnsWidth();
+        var scrollingLeftEdge = -OwningGrid.HorizontalOffset;
+        for (var displayIndex = 0; displayIndex < rightStart; displayIndex++)
         {
-            DataGridColumn column = columns.GetDisplayedColumnAtDisplayIndex(displayIndex);
-            if (!column.IsVisible)
-            {
-                continue;
-            }
-
-            if (column.IsRightFrozenInLayout)
-            {
-                realFrozenRightEdge -= column.ActualWidth;
-                hasRightFrozen      =  true;
-            }
-        }
-        // Left-frozen and scrolling headers. Right-frozen columns are arranged and added to the width only once,
-        // in the loop below.
-        for (int displayIndex = 0; displayIndex < displayedColumnCount; displayIndex++)
-        {
-            DataGridColumn dataGridColumn = columns.GetDisplayedColumnAtDisplayIndex(displayIndex);
-            if (!dataGridColumn.IsVisible || dataGridColumn.IsRightFrozenInLayout)
+            var dataGridColumn = columns.GetDisplayedColumnAtDisplayIndex(displayIndex);
+            if (!dataGridColumn.IsVisible)
             {
                 continue;
             }
@@ -174,32 +154,25 @@ public sealed class DataGridColumnHeadersPresenter : Panel, IChildIndexProvider
         }
 
 
-        if (hasRightFrozen)
+        for (var displayIndex = columns.GetDisplayedColumnCount() - 1; displayIndex >= rightStart; displayIndex--)
         {
-            // right
-            for (int displayIndex = displayedColumnCount - 1; displayIndex >= 0; displayIndex--)
+            var dataGridColumn = columns.GetDisplayedColumnAtDisplayIndex(displayIndex);
+            if (!dataGridColumn.IsVisible)
             {
-                DataGridColumn       dataGridColumn = columns.GetDisplayedColumnAtDisplayIndex(displayIndex);
-                if (!dataGridColumn.IsVisible)
-                {
-                    continue;
-                }
-
-                DataGridColumnHeader columnHeader   = dataGridColumn.HeaderCell;
-                Debug.Assert(columnHeader.OwningColumn == dataGridColumn);
-                if (dataGridColumn.IsRightFrozenInLayout)
-                {
-                    frozenRightEdge -= dataGridColumn.ActualWidth;
-                    columnHeader.Arrange(new Rect(frozenRightEdge, 0, dataGridColumn.LayoutRoundedWidth, finalSize.Height));
-                    columnHeader.ClearClipGeometry(); // The layout system could have clipped this because it's not aware of our render transform
-                    columnHeader.IsFrozen             =  true;
-                    // The filler column follows all columns, so the scrolling edge also passes the right-frozen headers
-                    // (they sit at their natural position while the grid is not scrolled).
-                    scrollingLeftEdge += dataGridColumn.ActualWidth;
-                }
+                continue;
             }
+
+            var columnHeader = dataGridColumn.HeaderCell;
+            Debug.Assert(columnHeader.OwningColumn == dataGridColumn);
+            frozenRightEdge -= dataGridColumn.ActualWidth;
+            columnHeader.Arrange(new Rect(frozenRightEdge, 0, dataGridColumn.LayoutRoundedWidth, finalSize.Height));
+            columnHeader.ClearClipGeometry(); // The layout system could have clipped this because it's not aware of our render transform
+            columnHeader.IsFrozen             =  true;
+            // The filler column follows all columns, so the scrolling edge also passes the right-frozen headers
+            // (they sit at their natural position while the grid is not scrolled).
+            scrollingLeftEdge += dataGridColumn.ActualWidth;
         }
-        
+
         if (DragColumn != null)
         {
             if (DragIndicator != null)

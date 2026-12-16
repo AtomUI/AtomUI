@@ -36,7 +36,7 @@ public partial class DataGridRow : TemplatedControl
     /// </summary>
     public static readonly StyledProperty<object?> HeaderProperty =
         AvaloniaProperty.Register<DataGridRow, object?>(nameof(Header));
-    
+
     /// <summary>
     /// Identifies the <see cref="IsSelected" /> property.
     /// </summary>
@@ -45,7 +45,7 @@ public partial class DataGridRow : TemplatedControl
             nameof(IsSelected),
             o => o.IsSelected,
             (o, v) => o.IsSelected = v);
-    
+
     /// <summary>
     /// Identifies the <see cref="IsValid" /> property.
     /// </summary>
@@ -59,19 +59,19 @@ public partial class DataGridRow : TemplatedControl
     /// </summary>
     public static readonly StyledProperty<IDataTemplate?> DetailsTemplateProperty =
         AvaloniaProperty.Register<DataGridRow, IDataTemplate?>(nameof(DetailsTemplate));
-    
+
     /// <summary>
     /// Identifies the <see cref="HeaderContentTemplate" /> property.
     /// </summary>
     public static readonly StyledProperty<IDataTemplate?> HeaderContentTemplateProperty =
         AvaloniaProperty.Register<DataGridRow, IDataTemplate?>(nameof(HeaderContentTemplate));
-    
+
     /// <summary>
     /// Identifies the <see cref="IsDetailsVisible" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsDetailsVisibleProperty =
         AvaloniaProperty.Register<DataGridRow, bool>(nameof(IsDetailsVisible));
-    
+
     /// <summary>
     /// Identifies the <see cref="Index" /> property.
     /// </summary>
@@ -79,7 +79,7 @@ public partial class DataGridRow : TemplatedControl
         AvaloniaProperty.RegisterDirect<DataGridRow, int>(nameof(Index), 
             o => o.Index, 
             (o, v) => o.Index = v);
-    
+
     /// <summary>
     /// Identifies the <see cref="LogicIndex" /> property.
     /// </summary>
@@ -87,7 +87,7 @@ public partial class DataGridRow : TemplatedControl
         AvaloniaProperty.RegisterDirect<DataGridRow, int>(nameof(LogicIndex), 
             o => o.LogicIndex,
             (o, v) => o.LogicIndex = v);
-    
+
     /// <summary>
     /// Content of the row header cell of the row, shown by its <see cref="DataGridRowHeader" />. A
     /// <see langword="null" /> leaves the cell empty.
@@ -97,9 +97,9 @@ public partial class DataGridRow : TemplatedControl
         get => GetValue(HeaderProperty);
         set => SetValue(HeaderProperty, value);
     }
-    
+
     private bool _isSelected;
-    
+
     /// <summary>
     /// Whether the row is selected. Setting it selects or deselects the row in the owning grid, and the grid
     /// assigns it itself whenever it applies the state of the row, so it follows the selection of the grid.
@@ -109,7 +109,9 @@ public partial class DataGridRow : TemplatedControl
         get => _isSelected;
         set => SetAndRaise(IsSelectedProperty, ref _isSelected, value);
     }
-    
+
+    private bool _isValid = true;
+
     /// <summary>
     /// Gets a value that indicates whether the data in a row is valid.
     /// </summary>
@@ -118,8 +120,7 @@ public partial class DataGridRow : TemplatedControl
         get => _isValid;
         internal set => SetAndRaise(IsValidProperty, ref _isValid, value);
     }
-    private bool _isValid = true;
-    
+
     /// <summary>
     /// Gets or sets the template that is used to display the details section of the row.
     /// </summary>
@@ -128,7 +129,7 @@ public partial class DataGridRow : TemplatedControl
         get => GetValue(DetailsTemplateProperty);
         set => SetValue(DetailsTemplateProperty, value);
     }
-    
+
     /// <summary>
     /// Gets or sets the template that is used to display the header content of the row.
     /// </summary>
@@ -137,7 +138,7 @@ public partial class DataGridRow : TemplatedControl
         get => GetValue(HeaderContentTemplateProperty);
         set => SetValue(HeaderContentTemplateProperty, value);
     }
-    
+
     /// <summary>
     /// Gets or sets a value that indicates when the details section of the row is displayed.
     /// </summary>
@@ -146,7 +147,9 @@ public partial class DataGridRow : TemplatedControl
         get => GetValue(IsDetailsVisibleProperty);
         set => SetValue(IsDetailsVisibleProperty, value);
     }
-    
+
+    private int _index;
+
     /// <summary>
     /// Index of the row
     /// </summary>
@@ -155,8 +158,9 @@ public partial class DataGridRow : TemplatedControl
         get => _index;
         internal set => SetAndRaise(IndexProperty, ref _index, value);
     }
-    private int _index;
-    
+
+    private int _logicIndex;
+
     /// <summary>
     /// The index of the row counted from 1, for display: always <see cref="Index" /> plus 1, so it is <c>0</c>
     /// while the row has no slot.
@@ -166,8 +170,7 @@ public partial class DataGridRow : TemplatedControl
         get => _logicIndex;
         internal set => SetAndRaise(LogicIndexProperty, ref _logicIndex, value);
     }
-    private int _logicIndex;
-    
+
     #endregion
 
     static DataGridRow()
@@ -180,7 +183,7 @@ public partial class DataGridRow : TemplatedControl
         IsTabStopProperty.OverrideDefaultValue<DataGridRow>(false);
         AutomationProperties.IsOffscreenBehaviorProperty.OverrideDefaultValue<DataGridRow>(IsOffscreenBehavior.FromClip);
     }
-    
+
     public DataGridRow()
     {
         Classes.Add(DataGridSemanticParts.BodyRowClass);
@@ -196,7 +199,7 @@ public partial class DataGridRow : TemplatedControl
         Cells.CellAdded           += HandleCellAdded;
         Cells.CellRemoved         += HandleCellRemoved;
     }
-    
+
     /// <summary>
     /// Returns the row which contains the given element
     /// </summary>
@@ -218,7 +221,7 @@ public partial class DataGridRow : TemplatedControl
         }
         return row;
     }
-    
+
     /// <summary>
     /// Arranges the content of the <see cref="T:AtomUI.Desktop.Controls.DataGridRow" />.
     /// </summary>
@@ -263,6 +266,8 @@ public partial class DataGridRow : TemplatedControl
         return size;
     }
 
+    #region 内部协作 API
+
     internal void ApplyHiddenClipGeometry()
     {
         _hiddenClipGeometry ??= new RectangleGeometry();
@@ -279,7 +284,9 @@ public partial class DataGridRow : TemplatedControl
             Clip = null;
         }
     }
-    
+
+    #endregion
+
     /// <summary>
     /// Measures the row and returns a desired width of at least the width of the cell area of the owning grid,
     /// so that the row spans all columns.
@@ -306,7 +313,7 @@ public partial class DataGridRow : TemplatedControl
         Size desiredSize = base.MeasureOverride(availableSize);
         return desiredSize.WithWidth(Math.Max(desiredSize.Width, OwningGrid.CellsWidth));
     }
-    
+
     /// <summary>
     /// Resolves the parts of the new row template and moves the existing content into them: the cells go into
     /// the new cells presenter, a pending details template is applied, and the grid lines and the row header
@@ -386,7 +393,7 @@ public partial class DataGridRow : TemplatedControl
         }
         
     }
-    
+
     /// <summary>
     /// Calls the base member, then sets <c>IsMouseOver</c>, which turns on the hover pseudo-class of the row.
     /// </summary>
@@ -421,7 +428,7 @@ public partial class DataGridRow : TemplatedControl
             _bottomGridLine.Clip = _bottomGridLineClipGeometry;
         }
     }
-    
+
     /// <summary>
     /// Clears <c>IsMouseOver</c> and with it the hover pseudo-class of the row, then calls the base member.
     /// </summary>
@@ -430,7 +437,7 @@ public partial class DataGridRow : TemplatedControl
         IsMouseOver = false;
         base.OnPointerExited(e);
     }
-    
+
     /// <summary>
     /// Calls the base member, then keeps the row in step with changes of its own properties.
     /// </summary>
@@ -488,5 +495,4 @@ public partial class DataGridRow : TemplatedControl
             LogicIndex = Index + 1;
         }
     }
-
 }

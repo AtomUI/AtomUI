@@ -38,19 +38,19 @@ public partial class DataGrid : TemplatedControl,
     /// </summary>
     public static readonly StyledProperty<CustomizableSizeType> SizeTypeProperty =
         CustomizableSizeTypeControlProperty.SizeTypeProperty.AddOwner<DataGrid>();
-    
+
     /// <summary>
     /// Identifies the <see cref="IsOperating" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsOperatingProperty =
         AvaloniaProperty.Register<DataGrid, bool>(nameof(IsOperating));
-    
+
     /// <summary>
     /// Identifies the <see cref="OperatingMsg" /> property.
     /// </summary>
     public static readonly StyledProperty<string?> OperatingMsgProperty =
         AvaloniaProperty.Register<DataGrid, string?>(nameof(OperatingMsg));
-    
+
     /// <summary>
     /// Identifies the <see cref="CustomOperatingIndicator" /> property.
     /// </summary>
@@ -74,49 +74,49 @@ public partial class DataGrid : TemplatedControl,
     /// </summary>
     public static readonly StyledProperty<bool> IsUserColumnReorderingEnabledProperty =
         AvaloniaProperty.Register<DataGrid, bool>(nameof(IsUserColumnReorderingEnabled));
-    
+
     /// <summary>
     /// Identifies the <see cref="IsUserColumnResizingEnabled" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsUserColumnResizingEnabledProperty =
         AvaloniaProperty.Register<DataGrid, bool>(nameof(IsUserColumnResizingEnabled));
-    
+
     /// <summary>
     /// Identifies the <see cref="IsUserColumnSortingEnabled" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsUserColumnSortingEnabledProperty =
         AvaloniaProperty.Register<DataGrid, bool>(nameof(IsUserColumnSortingEnabled), false);
-    
+
     /// <summary>
     /// Identifies the <see cref="IsUserColumnFilteringEnabled" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsUserColumnFilteringEnabledProperty =
         AvaloniaProperty.Register<DataGrid, bool>(nameof(IsUserColumnFilteringEnabled), false);
-    
+
     /// <summary>
     /// Identifies the <see cref="IsUserRowReorderingEnabled" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsUserRowReorderingEnabledProperty =
         AvaloniaProperty.Register<DataGrid, bool>(nameof(IsUserRowReorderingEnabled), false);
-    
+
     /// <summary>
     /// Identifies the <see cref="IsSorterTooltipVisible" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsSorterTooltipVisibleProperty =
         AvaloniaProperty.Register<DataGrid, bool>(nameof(IsSorterTooltipVisible), true);
-    
+
     /// <summary>
     /// Identifies the <see cref="ColumnHeaderHeight" /> property.
     /// </summary>
     public static readonly StyledProperty<double> ColumnHeaderHeightProperty = 
         AvaloniaProperty.Register<DataGrid, double>(nameof(ColumnHeaderHeight), defaultValue: double.NaN, validate: IsValidColumnHeaderHeight);
-    
+
     /// <summary>
     /// Identifies the <see cref="ColumnWidth" /> property.
     /// </summary>
     public static readonly StyledProperty<DataGridLength> ColumnWidthProperty =
         AvaloniaProperty.Register<DataGrid, DataGridLength>(nameof(ColumnWidth), defaultValue: DataGridLength.Auto);
-    
+
     /// <summary>
     /// Identifies the <see cref="RowGroupTheme" /> property.
     /// </summary>
@@ -130,7 +130,7 @@ public partial class DataGrid : TemplatedControl,
         AvaloniaProperty.Register<DataGrid, int>(
             nameof(LeftFrozenColumnCount),
             validate: ValidateFrozenColumnCount);
-    
+
     /// <summary>
     /// Identifies the <see cref="RightFrozenColumnCount" /> property.
     /// </summary>
@@ -238,7 +238,7 @@ public partial class DataGrid : TemplatedControl,
             nameof(RowHeaderWidth),
             defaultValue: double.NaN,
             validate: IsValidRowHeaderWidth);
-    
+
     /// <summary>
     /// Identifies the <see cref="RowHeaderContentTemplate" /> property.
     /// </summary>
@@ -250,7 +250,7 @@ public partial class DataGrid : TemplatedControl,
     /// </summary>
     public static readonly StyledProperty<DataGridSelectionMode> SelectionModeProperty =
         AvaloniaProperty.Register<DataGrid, DataGridSelectionMode>(nameof(SelectionMode), DataGridSelectionMode.None);
-    
+
     /// <summary>
     /// Identifies the <see cref="SelectTriggerType" /> property.
     /// </summary>
@@ -435,37 +435,37 @@ public partial class DataGrid : TemplatedControl,
     /// </summary>
     public static readonly StyledProperty<IDataTemplate?> FooterTemplateProperty =
         AvaloniaProperty.Register<DataGrid, IDataTemplate?>(nameof(FooterTemplate));
-    
+
     /// <summary>
     /// Identifies the <see cref="EmptyIndicator" /> property.
     /// </summary>
     public static readonly StyledProperty<object?> EmptyIndicatorProperty =
         AvaloniaProperty.Register<DataGrid, object?>(nameof(EmptyIndicator));
-    
+
     /// <summary>
     /// Identifies the <see cref="EmptyIndicatorTemplate" /> property.
     /// </summary>
     public static readonly StyledProperty<IDataTemplate?> EmptyIndicatorTemplateProperty =
         AvaloniaProperty.Register<DataGrid, IDataTemplate?>(nameof(EmptyIndicatorTemplate));
-    
+
     /// <summary>
     /// Identifies the <see cref="PaginationVisibility" /> property.
     /// </summary>
     public static readonly StyledProperty<DataGridPaginationVisibility> PaginationVisibilityProperty =
         AvaloniaProperty.Register<DataGrid, DataGridPaginationVisibility>(nameof(PaginationVisibility), DataGridPaginationVisibility.Bottom);
-    
+
     /// <summary>
     /// Identifies the <see cref="TopPaginationAlign" /> property.
     /// </summary>
     public static readonly StyledProperty<PaginationAlign> TopPaginationAlignProperty =
         AvaloniaProperty.Register<DataGrid, PaginationAlign>(nameof(TopPaginationAlign), PaginationAlign.End);
-    
+
     /// <summary>
     /// Identifies the <see cref="BottomPaginationAlign" /> property.
     /// </summary>
     public static readonly StyledProperty<PaginationAlign> BottomPaginationAlignProperty =
         AvaloniaProperty.Register<DataGrid, PaginationAlign>(nameof(BottomPaginationAlign), PaginationAlign.End);
-    
+
     /// <summary>
     /// Identifies the <see cref="PageSize" /> property.
     /// </summary>
@@ -523,7 +523,7 @@ public partial class DataGrid : TemplatedControl,
         get => GetValue(SizeTypeProperty);
         set => SetValue(SizeTypeProperty, value);
     }
-    
+
     /// <summary>
     /// Shows the loading indicator over the grid content while <see langword="true" />. The indicator also shows
     /// while <see cref="LoadState" /> is <see cref="DataGridLoadState.Loading" />, whatever this property is.
@@ -533,7 +533,7 @@ public partial class DataGrid : TemplatedControl,
         get => GetValue(IsOperatingProperty);
         set => SetValue(IsOperatingProperty, value);
     }
-    
+
     /// <summary>
     /// Text shown with the loading indicator. The theme's default is the <c>Operating</c> language resource.
     /// </summary>
@@ -542,7 +542,7 @@ public partial class DataGrid : TemplatedControl,
         get => GetValue(OperatingMsgProperty);
         set => SetValue(OperatingMsgProperty, value);
     }
-    
+
     /// <summary>
     /// Content that replaces the built-in loading indicator. <see langword="null" /> keeps the built-in one.
     /// </summary>
@@ -552,7 +552,7 @@ public partial class DataGrid : TemplatedControl,
         get => GetValue(CustomOperatingIndicatorProperty);
         set => SetValue(CustomOperatingIndicatorProperty, value);
     }
-    
+
     /// <summary>
     /// Template that builds <see cref="CustomOperatingIndicator" />. Changing it re-evaluates that content.
     /// </summary>
@@ -610,7 +610,7 @@ public partial class DataGrid : TemplatedControl,
         get => GetValue(IsUserColumnFilteringEnabledProperty);
         set => SetValue(IsUserColumnFilteringEnabledProperty, value);
     }
-    
+
     /// <summary>
     /// Gets or sets a value that indicates whether the user can change
     /// the row order by dragging row reorder handle with the mouse.
@@ -665,7 +665,7 @@ public partial class DataGrid : TemplatedControl,
         get => GetValue(LeftFrozenColumnCountProperty);
         set => SetValue(LeftFrozenColumnCountProperty, value);
     }
-    
+
     /// <summary>
     /// Gets or sets the number of right edge columns that the user cannot scroll horizontally.
     /// </summary>
@@ -721,15 +721,6 @@ public partial class DataGrid : TemplatedControl,
         set => SetValue(IsRowGroupHeadersFrozenProperty, value);
     }
 
-    /// <summary>
-    /// Gets or sets whether scroll gestures should include inertia in their behavior and value.
-    /// </summary>
-    public bool IsScrollInertiaEnabled
-    {
-        get => GetValue(IsScrollInertiaEnabledProperty);
-        set => SetValue(IsScrollInertiaEnabledProperty, value);
-    }
-
     private bool _isValid = true;
 
     /// <summary>
@@ -762,6 +753,15 @@ public partial class DataGrid : TemplatedControl,
     {
         get => GetValue(MinColumnWidthProperty);
         set => SetValue(MinColumnWidthProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets whether scroll gestures should include inertia in their behavior and value.
+    /// </summary>
+    public bool IsScrollInertiaEnabled
+    {
+        get => GetValue(IsScrollInertiaEnabledProperty);
+        set => SetValue(IsScrollInertiaEnabledProperty, value);
     }
 
     /// <summary>
@@ -803,7 +803,7 @@ public partial class DataGrid : TemplatedControl,
         get => GetValue(RowHeaderWidthProperty);
         set => SetValue(RowHeaderWidthProperty, value);
     }
-    
+
     /// <summary>
     /// Gets or sets the template that is used to display the content of the row header.
     /// </summary>
@@ -811,6 +811,24 @@ public partial class DataGrid : TemplatedControl,
     {
         get => GetValue(RowHeaderContentTemplateProperty);
         set => SetValue(RowHeaderContentTemplateProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the selection behavior of the data grid.
+    /// </summary>
+    public DataGridSelectionMode SelectionMode
+    {
+        get => GetValue(SelectionModeProperty);
+        set => SetValue(SelectionModeProperty, value);
+    }
+
+    /// <summary>
+    /// Get or trigger the type of row selection
+    /// </summary>
+    public DataGridSelectTriggerType SelectTriggerType
+    {
+        get => GetValue(SelectTriggerTypeProperty);
+        set => SetValue(SelectTriggerTypeProperty, value);
     }
 
     /// <summary>
@@ -822,24 +840,6 @@ public partial class DataGrid : TemplatedControl,
         set => SetValue(VerticalScrollBarVisibilityProperty, value);
     }
 
-    /// <summary>
-    /// Gets or sets the selection behavior of the data grid.
-    /// </summary>
-    public DataGridSelectionMode SelectionMode
-    {
-        get => GetValue(SelectionModeProperty);
-        set => SetValue(SelectionModeProperty, value);
-    }
-    
-    /// <summary>
-    /// Get or trigger the type of row selection
-    /// </summary>
-    public DataGridSelectTriggerType SelectTriggerType
-    {
-        get => GetValue(SelectTriggerTypeProperty);
-        set => SetValue(SelectTriggerTypeProperty, value);
-    }
-    
     /// <summary>
     /// The property which determines how DataGrid content is copied to the Clipboard.
     /// </summary>
@@ -1065,7 +1065,7 @@ public partial class DataGrid : TemplatedControl,
         get => GetValue(FooterTemplateProperty);
         set => SetValue(FooterTemplateProperty, value);
     }
-    
+
     /// <summary>
     /// Content shown in place of the rows while the data source is empty. The default is an <see cref="Empty" />
     /// control of middle size with the simple preset image.
@@ -1095,7 +1095,7 @@ public partial class DataGrid : TemplatedControl,
         get => GetValue(PaginationVisibilityProperty);
         set => SetValue(PaginationVisibilityProperty, value);
     }
-    
+
     /// <summary>
     /// Alignment of the pager at the top edge of the grid; <c>End</c> by default. The extra content of that pager
     /// is placed on the opposite side: on the left at <c>End</c>, otherwise on the right.
@@ -1105,7 +1105,7 @@ public partial class DataGrid : TemplatedControl,
         get => GetValue(TopPaginationAlignProperty);
         set => SetValue(TopPaginationAlignProperty, value);
     }
-    
+
     /// <summary>
     /// Alignment of the pager at the bottom edge of the grid; <c>End</c> by default. The extra content of that
     /// pager is placed on the opposite side: on the left at <c>End</c>, otherwise on the right.
@@ -1114,6 +1114,16 @@ public partial class DataGrid : TemplatedControl,
     {
         get => GetValue(BottomPaginationAlignProperty);
         set => SetValue(BottomPaginationAlignProperty, value);
+    }
+
+    /// <summary>
+    /// The number of rows per page; 0 by default. 0 hides the pager and disables paging. Assigning
+    /// <see cref="PageRequest" /> overwrites this value with the row count of the request.
+    /// </summary>
+    public int PageSize
+    {
+        get => GetValue(PageSizeProperty);
+        set => SetValue(PageSizeProperty, value);
     }
 
     /// <summary>
@@ -1170,17 +1180,7 @@ public partial class DataGrid : TemplatedControl,
         get => GetValue(IsHideOnSinglePageProperty);
         set => SetValue(IsHideOnSinglePageProperty, value);
     }
-    
-    /// <summary>
-    /// The number of rows per page; 0 by default. 0 hides the pager and disables paging. Assigning
-    /// <see cref="PageRequest" /> overwrites this value with the row count of the request.
-    /// </summary>
-    public int PageSize
-    {
-        get => GetValue(PageSizeProperty);
-        set => SetValue(PageSizeProperty, value);
-    }
-    
+
     /// <summary>
     /// Gets or sets the column that contains the current cell.
     /// </summary>
@@ -1370,17 +1370,17 @@ public partial class DataGrid : TemplatedControl,
     /// a preview should be shown, or cancel reordering.
     /// </summary>
     public event EventHandler<DataGridColumnReorderingEventArgs>? ColumnReordering;
-    
+
     /// <summary>
     /// This event is dispatched when the drag indicator is dragged to a specific column.
     /// </summary>
     public event EventHandler<DataGridColumnDraggingOverEventArgs>? ColumnDraggingOver;
-    
+
     /// <summary>
     /// Raised when row reordering ends, to allow subscribers to clean up.
     /// </summary>
     public event EventHandler<DataGridRowEventArgs>? RowReordered;
-    
+
     /// <summary>
     /// Raised when starting a row reordering action.  Subscribers to this event can
     /// set tooltip and caret UIElements, constrain tooltip position, indicate that
@@ -1431,9 +1431,10 @@ public partial class DataGrid : TemplatedControl,
     public event EventHandler<DataGridColumnEventArgs>? Sorting;
 
     /// <summary>
-    /// Occurs when the <see cref="DataGridColumn" /> filtering request is triggered.
+    /// Raised before a header menu or tree applies a selection. Set <c>Handled</c> to take over.
+    /// Programmatic changes and query projections do not raise this event.
     /// </summary>
-    public event EventHandler<DataGridColumnEventArgs>? Filtering;
+    public event EventHandler<DataGridColumnFilterEventArgs>? Filtering;
 
     /// <summary>
     /// Occurs when a <see cref="T:DataGridError.DataGridRow" />
@@ -1482,7 +1483,7 @@ public partial class DataGrid : TemplatedControl,
     /// Event listeners can modify or add to the row clipboard content.
     /// </summary>
     public event EventHandler<DataGridRowClipboardEventArgs>? CopyingRowClipboardContent;
-    
+
     /// <summary>
     /// Raised when a page index change completed
     /// </summary>
@@ -1516,6 +1517,9 @@ public partial class DataGrid : TemplatedControl,
                 : null;
         }
     }
+
+    private Control? _contentTokenOwnerHost;
+    private IDisposable? _contentTokenOwnerBinding;
 
     static DataGrid()
     {
@@ -1916,6 +1920,8 @@ public partial class DataGrid : TemplatedControl,
         CellEditEnding?.Invoke(this, e);
     }
 
+    #region 内部协作 API
+
     /// <summary>
     /// Raises the CellPointerPressed event.
     /// </summary>
@@ -1923,6 +1929,8 @@ public partial class DataGrid : TemplatedControl,
     {
         CellPointerPressed?.Invoke(this, e);
     }
+
+    #endregion
 
     /// <summary>
     /// Raises the CurrentCellChanged event.
@@ -2048,9 +2056,6 @@ public partial class DataGrid : TemplatedControl,
             return (x.DisplayIndexWithFiller < y.DisplayIndexWithFiller) ? -1 : 1;
         }
     }
-
-    private Control? _contentTokenOwnerHost;
-    private IDisposable? _contentTokenOwnerBinding;
 
     private void ConfigureContentTokenOwner()
     {

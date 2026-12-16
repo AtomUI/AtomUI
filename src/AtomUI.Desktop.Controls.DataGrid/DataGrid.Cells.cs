@@ -49,5 +49,28 @@ public partial class DataGrid
     internal double AvailableSlotElementRoom { get; set; }
     
     #endregion
-    
+
+    #region 内部协作 API
+
+    // Sorting and column drags affect one column at a time. Recycled cells read both states
+    // when prepared again, so idle cells do not need to observe the header.
+    internal void UpdateRealizedColumnState(DataGridColumn column)
+    {
+        var index = column.Index;
+        if (index < 0)
+        {
+            return;
+        }
+
+        for (var i = 0; i < DisplayData.NumDisplayedScrollingElements; i++)
+        {
+            if (DisplayData.GetScrollingElementAtDisplayIndex(i) is DataGridRow row &&
+                index < row.Cells.Count && row.Cells[index].OwningColumn == column)
+            {
+                row.Cells[index].UpdateColumnState();
+            }
+        }
+    }
+
+    #endregion
 }

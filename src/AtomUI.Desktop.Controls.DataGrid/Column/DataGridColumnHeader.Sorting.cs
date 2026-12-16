@@ -20,6 +20,19 @@ internal enum DataGridSortTooltipType
 
 internal partial class DataGridColumnHeader
 {
+    #region 公共属性定义
+
+    public static readonly StyledProperty<DataGridSortTooltipType> SortTooltipTypeProperty =
+        AvaloniaProperty.Register<DataGridColumnHeader, DataGridSortTooltipType>(nameof(SortTooltipType));
+
+    public DataGridSortDirections SupportedSortDirections
+    {
+        get => GetValue(SupportedSortDirectionsProperty);
+        set => SetValue(SupportedSortDirectionsProperty, value);
+    }
+
+    #endregion
+
     #region 内部属性定义
 
     internal static readonly DirectProperty<DataGridColumnHeader, bool> CanUserSortProperty =
@@ -43,9 +56,6 @@ internal partial class DataGridColumnHeader
             o => o.IsSorterTooltipVisible,
             (o, v) => o.IsSorterTooltipVisible = v);
 
-    public static readonly StyledProperty<DataGridSortTooltipType> SortTooltipTypeProperty =
-        AvaloniaProperty.Register<DataGridColumnHeader, DataGridSortTooltipType>(nameof(SortTooltipType));
-
     private bool _canUserSort = false;
 
     internal bool CanUserSort
@@ -60,12 +70,6 @@ internal partial class DataGridColumnHeader
     {
         get => _currentSortingState;
         set => SetAndRaise(CurrentSortingStateProperty, ref _currentSortingState, value);
-    }
-
-    public DataGridSortDirections SupportedSortDirections
-    {
-        get => GetValue(SupportedSortDirectionsProperty);
-        set => SetValue(SupportedSortDirectionsProperty, value);
     }
 
     private bool _isSorterTooltipVisible;
@@ -86,7 +90,9 @@ internal partial class DataGridColumnHeader
 
     private void NotifyPropertyChangedForSorting(AvaloniaPropertyChangedEventArgs change)
     {
-        if (change.Property == IsSorterTooltipVisibleProperty || change.Property == CurrentSortingStateProperty)
+        if (change.Property == IsSorterTooltipVisibleProperty ||
+            change.Property == CurrentSortingStateProperty ||
+            change.Property == SupportedSortDirectionsProperty)
         {
             ConfigureIsSorterTooltipVisible();
         }
@@ -99,59 +105,13 @@ internal partial class DataGridColumnHeader
             return;
         }
 
-        ListSortDirection? nextDirection = null;
-        if (CurrentSortingState != null)
+        var next = DataGridSortPolicy.NextDirection(OwningColumn?.SortState.Direction, SupportedSortDirections);
+        SortTooltipType = next switch
         {
-            if ((SupportedSortDirections & DataGridSortDirections.All) == DataGridSortDirections.All)
-            {
-                if (CurrentSortingState == ListSortDirection.Ascending)
-                {
-                    nextDirection = ListSortDirection.Descending;
-                }
-                else if (CurrentSortingState == ListSortDirection.Descending)
-                {
-                    nextDirection = null;
-                }
-            }
-            else if ((SupportedSortDirections & DataGridSortDirections.Ascending) == DataGridSortDirections.Ascending)
-            {
-                nextDirection = null;
-            }
-            else if ((SupportedSortDirections & DataGridSortDirections.Descending) ==
-                     DataGridSortDirections.Descending)
-            {
-                nextDirection = null;
-            }
-        }
-        else
-        {
-            if ((SupportedSortDirections & DataGridSortDirections.All) == DataGridSortDirections.All)
-            {
-                nextDirection = ListSortDirection.Ascending;
-            }
-            else if ((SupportedSortDirections & DataGridSortDirections.Ascending) == DataGridSortDirections.Ascending)
-            {
-                nextDirection = ListSortDirection.Ascending;
-            }
-            else if ((SupportedSortDirections & DataGridSortDirections.Descending) ==
-                     DataGridSortDirections.Descending)
-            {
-                nextDirection = ListSortDirection.Descending;
-            }
-        }
-
-        if (nextDirection == null)
-        {
-            SortTooltipType = DataGridSortTooltipType.Cancel;
-        }
-        else if (nextDirection == ListSortDirection.Ascending)
-        {
-            SortTooltipType = DataGridSortTooltipType.Ascending;
-        }
-        else if (nextDirection == ListSortDirection.Descending)
-        {
-            SortTooltipType = DataGridSortTooltipType.Descending;
-        }
+            DataGridSortDirection.Ascending  => DataGridSortTooltipType.Ascending,
+            DataGridSortDirection.Descending => DataGridSortTooltipType.Descending,
+            _                                => DataGridSortTooltipType.Cancel
+        };
     }
 
     protected override void OnPointerEntered(PointerEventArgs e)
@@ -166,6 +126,8 @@ internal partial class DataGridColumnHeader
         HandlePointerExited(e);
     }
 
+    #region 内部协作 API
+
     internal void InvokeProcessSort(KeyModifiers keyModifiers, ListSortDirection? forcedDirection = null)
     {
         Debug.Assert(OwningGrid != null);
@@ -176,15 +138,43 @@ internal partial class DataGridColumnHeader
 
         if (OwningGrid.CommitEdit(DataGridEditingUnit.Row, exitEditingMode: true))
         {
-            ProcessSort(keyModifiers, forcedDirection);
+            ProcessRangeSort(keyModifiers, forcedDirection);
         }
     }
 
-    // TODO GroupSorting: verify that this member handles sorting for column groups and complete it where it is
-    // missing. Remove this TODO when that is done.
-    internal void ProcessSort(KeyModifiers keyModifiers, ListSortDirection? forcedDirection = null)
+    internal void InvokeClearSort()
     {
-        ProcessRangeSort(keyModifiers, forcedDirection);
+        Debug.Assert(OwningGrid != null);
+        if (OwningGrid.WaitForLostFocus(InvokeClearSort))
+        {
+            return;
+        }
+
+        if (OwningGrid.CommitEdit(DataGridEditingUnit.Row, exitEditingMode: true))
+        {
+            ProcessClearSort();
+        }
+    }
+
+    #endregion
+
+    private void ProcessClearSort()
+    {
+        if (OwningGrid is not null)
+        {
+            if (OwningColumn is null ||
+                !OwningColumn.EffectiveCanUserSort ||
+                OwningColumn.FieldId is not { IsValid: true } field)
+            {
+                return;
+            }
+            var eventArgs = new DataGridColumnEventArgs(OwningColumn);
+            OwningGrid.NotifyColumnSorting(eventArgs);
+            if (!eventArgs.Handled)
+            {
+                OwningGrid.SetSort(field, null, DataGridSortUpdateMode.AppendOrReplace);
+            }
+        }
     }
 
     private void ProcessRangeSort(
@@ -235,38 +225,5 @@ internal partial class DataGridColumnHeader
 
         KeyboardHelper.GetMetaKeyState(this, keyModifiers, out _, out var shift);
         OwningGrid.ApplySortGesture(field, shift, allowedDirections);
-    }
-
-    internal void InvokeClearSort()
-    {
-        Debug.Assert(OwningGrid != null);
-        if (OwningGrid.WaitForLostFocus(InvokeClearSort))
-        {
-            return;
-        }
-
-        if (OwningGrid.CommitEdit(DataGridEditingUnit.Row, exitEditingMode: true))
-        {
-            ProcessClearSort();
-        }
-    }
-
-    internal void ProcessClearSort()
-    {
-        if (OwningGrid is not null)
-        {
-            if (OwningColumn is null ||
-                !OwningColumn.EffectiveCanUserSort ||
-                OwningColumn.FieldId is not { IsValid: true } field)
-            {
-                return;
-            }
-            var eventArgs = new DataGridColumnEventArgs(OwningColumn);
-            OwningGrid.NotifyColumnSorting(eventArgs);
-            if (!eventArgs.Handled)
-            {
-                OwningGrid.SetSort(field, null, DataGridSortUpdateMode.AppendOrReplace);
-            }
-        }
     }
 }

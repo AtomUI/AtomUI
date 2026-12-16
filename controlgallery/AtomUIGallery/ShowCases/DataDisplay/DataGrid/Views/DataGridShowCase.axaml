@@ -364,6 +364,8 @@
             <atom:DataGrid.Columns>
                 <atom:DataGridTemplateColumn Header="{gallery:DataGridShowCaseLangResource P2HeaderName}"
                                              FieldId="{x:Static vm:DataGridShowCaseFields.Name}"
+                                         Filters="{CompiledBinding NameFilters, DataType={x:Type vm:DataGridViewModel}}"
+                                         SelectedFilterValues="{CompiledBinding SelectedNames, Mode=TwoWay, DataType={x:Type vm:DataGridViewModel}}"
                                              CanUserSort="True"
                                              SupportedSortDirections="Descending"
                                              >
@@ -378,7 +380,8 @@
                                          CanUserSort="True">
                 </atom:DataGridTextColumn>
                 <atom:DataGridTextColumn Header="{gallery:DataGridShowCaseLangResource P2HeaderAddress}"
-                                         FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}"
+                                         FieldId="{x:Static vm:DataGridShowCaseFields.Address}"
+                                         Filters="{CompiledBinding AddressFilters, DataType={x:Type vm:DataGridViewModel}}" Binding="{Binding Address}"
 
                                          CanUserSort="True"
                                          FilterSelectionMode="Multiple"
@@ -402,6 +405,8 @@
             <atom:DataGrid.Columns>
                 <atom:DataGridTemplateColumn Header="{gallery:DataGridShowCaseLangResource P2HeaderName}"
                                              FieldId="{x:Static vm:DataGridShowCaseFields.Name}"
+                                         Filters="{CompiledBinding NameFilters, DataType={x:Type vm:DataGridViewModel}}"
+                                         SelectedFilterValues="{CompiledBinding SelectedTreeNames, Mode=TwoWay, DataType={x:Type vm:DataGridViewModel}}"
                                              CanUserSort="True"
                                              SupportedSortDirections="Descending"
                                              FilterPresenterMode="Tree">
@@ -416,13 +421,55 @@
                                          CanUserSort="True">
                 </atom:DataGridTextColumn>
                 <atom:DataGridTextColumn Header="{gallery:DataGridShowCaseLangResource P2HeaderAddress}"
-                                         FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}"
+                                         FieldId="{x:Static vm:DataGridShowCaseFields.Address}"
+                                         Filters="{CompiledBinding AddressFilters, DataType={x:Type vm:DataGridViewModel}}" Binding="{Binding Address}"
 
                                          CanUserSort="True"
                                          FilterSelectionMode="Multiple"
                                          SupportedSortDirections="Ascending" />
             </atom:DataGrid.Columns>
         </atom:DataGrid>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+
+                <gallery:ShowCaseItem Title="{gallery:DataGridShowCaseLangResource ColumnFilterApiTitle}"
+                                      Description="{gallery:DataGridShowCaseLangResource ColumnFilterApiDescription}"
+                                      IsOccupyEntireRow="True"
+                                      IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:DataGridViewModel">
+                            <StackPanel Spacing="10">
+                                <WrapPanel ItemSpacing="8" LineSpacing="8">
+                                    <atom:Button Name="FilterJoeButton" Click="HandleSelectJoe"
+                                                 Content="{gallery:DataGridShowCaseLangResource P2TextJoe}" />
+                                    <atom:Button Name="FilterJoeAndJimButton" Click="HandleSelectJoeAndJim"
+                                                 Content="Joe + Jim" />
+                                    <atom:Button Name="ResetColumnFiltersButton" Click="HandleClearColumnFilters"
+                                                 Content="{gallery:DataGridShowCaseLangResource P2ContentClearFilters}" />
+                                </WrapPanel>
+                                <atom:DataGrid Name="ColumnFilterApiGrid"
+                                               IsUserColumnFilteringEnabled="False"
+                                               IsHideOnSinglePage="True"
+                                               Filtering="HandleMinimumAgeFiltering"
+                                               AttachedToVisualTree="HandleExampleDataGridAttached">
+                                    <atom:DataGrid.Columns>
+                                        <atom:DataGridTextColumn Header="{gallery:DataGridShowCaseLangResource P2HeaderName}"
+                                                                 FieldId="{x:Static vm:DataGridShowCaseFields.Name}"
+                                                                 Binding="{CompiledBinding Name, DataType={x:Type vm:DataGridBaseInfo}}" />
+                                        <atom:DataGridNumericColumn Header="{gallery:DataGridShowCaseLangResource P2HeaderAge}"
+                                                                    FieldId="{x:Static vm:DataGridShowCaseFields.Age}"
+                                                                    Binding="{CompiledBinding Age, DataType={x:Type vm:DataGridBaseInfo}}"
+                                                                    CanUserFilter="True"
+                                                                    Filters="{Binding MinimumAges}"
+                                                                    SelectedFilterValues="{Binding SelectedMinimumAges, Mode=TwoWay}"
+                                                                    FilterEvaluator="{x:Static vm:DataGridViewModel.MatchesMinimumAge}" />
+                                        <atom:DataGridTextColumn Header="{gallery:DataGridShowCaseLangResource P2HeaderAddress}"
+                                                                 FieldId="{x:Static vm:DataGridShowCaseFields.Address}"
+                                                                 Binding="{CompiledBinding Address, DataType={x:Type vm:DataGridBaseInfo}}" />
+                                    </atom:DataGrid.Columns>
+                                </atom:DataGrid>
+                            </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
@@ -478,7 +525,8 @@
                            AttachedToVisualTree="HandleExampleDataGridAttached">
                 <atom:DataGrid.Columns>
                     <atom:DataGridTextColumn Header="{gallery:DataGridShowCaseLangResource P2HeaderName}"
-                                             FieldId="{x:Static vm:DataGridShowCaseFields.Name}" Binding="{Binding Name}"
+                                             FieldId="{x:Static vm:DataGridShowCaseFields.Name}"
+                                         Filters="{CompiledBinding NameFilters, DataType={x:Type vm:DataGridViewModel}}" Binding="{Binding Name}"
                                              CanUserSort="True"
                                              FilterSelectionMode="Multiple" />
                     <atom:DataGridTextColumn Header="{gallery:DataGridShowCaseLangResource P2HeaderAge}" FieldId="{x:Static vm:DataGridShowCaseFields.Age}" Binding="{Binding Age}"
@@ -486,7 +534,8 @@
                                              CanUserSort="True">
                     </atom:DataGridTextColumn>
                     <atom:DataGridTextColumn Header="{gallery:DataGridShowCaseLangResource P2HeaderAddress}"
-                                             FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}"
+                                             FieldId="{x:Static vm:DataGridShowCaseFields.Address}"
+                                         Filters="{CompiledBinding AddressFilters, DataType={x:Type vm:DataGridViewModel}}" Binding="{Binding Address}"
 
                                              CanUserSort="True"
                                              FilterSelectionMode="Multiple" />

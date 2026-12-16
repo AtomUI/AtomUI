@@ -12,7 +12,7 @@ DataGrid 使用同一条数据管线承载本地集合、远端服务和其他�
 ```text
 column / filter / group / programmatic intent
   -> immutable DataGridQuery
-  -> DataGridQueryController
+  -> DataGrid.SetQuery
   -> DataGridRangeCoordinator
   -> IDataGridSource.FetchAsync(...)
   -> validated immutable DataGridRangeResult
@@ -202,11 +202,16 @@ public enum DataGridLoadState
 
 ```csharp
 public event EventHandler<DataGridQueryChangedEventArgs>? QueryChanged;
+public event EventHandler<DataGridColumnFilterEventArgs>? Filtering;
 
 public void Reload();
 public void SetSort(DataGridFieldId field, DataGridSortDirection? direction,
                     DataGridSortUpdateMode mode = DataGridSortUpdateMode.Replace);
 public void ClearSorts();
+public void SetFilter(DataGridFieldId field, params object?[] values);
+public void SetFilter(DataGridFieldId field, IEnumerable values);
+public void ClearFilter(DataGridFieldId field);
+public void ClearFilters();
 public void CollapseGroup(DataGridGroupKey key);
 public void ExpandGroup(DataGridGroupKey key);
 ```
@@ -225,6 +230,12 @@ public DataGridFieldId? FieldId { get; set; }
 public bool? CanUserSort { get; set; }
 public DataGridSortDirections SupportedSortDirections { get; set; }
 public DataGridColumnSortState SortState { get; }
+public IEnumerable? Filters { get; set; }
+public IList? SelectedFilterValues { get; set; }
+public Func<object, object?, bool>? FilterEvaluator { get; set; }
+public void Filter(params object?[] filterValues);
+public void Filter(IEnumerable filterValues);
+public void ClearFilter();
 ```
 
 `FieldId` 标识列对应的查询字段；显示 Binding 只负责单元格内容。TemplateColumn 即使没有 Binding，只要声明 FieldId 也能
@@ -256,7 +267,9 @@ effectiveCanSort =
 通常方向序列为 `None -> Ascending -> Descending -> None`；只支持单方向的字段使用
 `None -> AllowedDirection -> None`。排序前先提交当前编辑；提交失败时 Query、事件和请求均不变化。
 
-过滤菜单的 checked state 从 `Query.Filters` 派生，确认时一次性构建新 Query。分组入口遵循相同的单向投影规则。
+表头筛选经 `Filtering` 提交建议值，处理器可接管。列级绑定和程序调用直接更新字段条件。
+三条路径均经过查询校验和编辑提交。选中值、表头和菜单的勾选状态从 `Query.Filters` 投影。
+`AppliedQuery` 只随显示快照提交。参见[列筛选用法](overview.md#84-列过滤模型)。
 
 ## 4. Source 协议
 
@@ -335,7 +348,9 @@ Schema 在 Source 生命周期内不可变。`Type` 只作为显式 metadata 和
 CLR path；没有 accessor 的远端字段继续使用显式 Column/Binding。`PropertyChangedName=null` 表示任何
 `INotifyPropertyChanged` 通知都刷新该字段；显式名称只监听匹配成员。binding 回收时必须同步解除订阅。
 
-内置 `in` operator 至少包含一个 value；清空全部选择表示删除 filter，而不是生成 `in []`。
+清空选择会删除对应字段的条件。本地列声明 `FilterEvaluator` 时，快捷筛选使用保留的本地运算符
+`atomui:column`，参数个数为 1 至 1024。运算符必须有对应的本地执行计划，查询本身不携带委托。
+该运算符无法直接移植到其他数据源。切换到模式不同的远程源前，先清空本地条件或设置兼容的查询。
 
 ### 4.2 Entry identity
 
@@ -503,7 +518,7 @@ Invalidated 订阅。Invalidated 可以从任意线程触发，DataGrid 调度�
 
 | Owner | 主要输入 | 输出 | 不负责 |
 | --- | --- | --- | --- |
-| `DataGridQueryController` | 外部 Query、列手势、schema | 已验证 Query、revision、QueryChanged | 数据读取和容器生成 |
+| `DataGrid.SetQuery` | 外部 Query、列手势、schema | 已验证 Query、revision、QueryChanged | 数据读取和容器生成 |
 | `DataGridRangeCoordinator` | Query revision、generation、DesiredViewport | viewport scope、block lease、前台/预取调度、取消、pending cache、commit/failure | 业务协议翻译 |
 | `DataGridViewportRequestScope` | generation、归一化 DesiredViewport、required blocks | 当前 intent identity、visible/prefetch leases、superseded 状态 | Source result 解释和视觉提交 |
 | block request scheduler | active scope leases、cache miss | 最多两个 Source work item；visible 优先，prefetch 可撤销 | UI layout 和容器实现 |
@@ -806,7 +821,9 @@ DataGridLocalField<T, TValue>
   scalar converter
 ```
 
-同一 DataGridQuery 与远端 Source 共享语义，本地投影执行顺序为：
+使用列级本地委托时，运行中的表格将谓词和参数快照交给本地源。每个字段最多使用一个谓词，同字段的多列按列集合顺序取首个非空委托。
+同一字段的多个值按“任一匹配”处理，不同字段的条件须同时满足。
+本地投影按以下顺序执行。
 
 1. 捕获稳定 source snapshot 和 sourceVersion。
 2. 在 int index buffer 上执行 filter，不复制业务对象。
@@ -817,8 +834,9 @@ DataGridLocalField<T, TValue>
 `DataGridQuery.Empty`、无分页且无分组时使用直接 range fast path：只读取请求区间并生成对应 entry，不创建或缓存全量 index
 projection。存在 filter、sort、group 或分页语义时才构建稳定投影；这些 O(N)/O(N log N) 工作仍在后台执行。
 
-原 source ordinal 是最终 tie-break，因此即使底层 sort 不稳定，输出仍有确定顺序。projection cache 使用 sourceVersion 与 Query
-作为 identity，并与 page/expansion 派生索引一起受有限 LRU 管理。
+原 source ordinal 是最终 tie-break，因此即使底层 sort 不稳定，输出仍有确定顺序。普通投影缓存按源版本与查询区分。
+带本地列筛选器的投影还使用执行计划的独立标识，避免共享数据源的两个表格互相复用谓词不同的结果。
+分组缓存另含页范围和展开状态，均由有容量上限的 LRU 管理。
 
 可变 UI 集合先在 owner 线程捕获一次引用快照，后台只处理稳定快照。immutable thread-safe list 可以跳过引用快照。所有捕获、
 filter、sort 和 group 操作支持 CancellationToken；比较循环不执行 LINQ、反射、字符串 path 解析、文化对象创建或 delegate

@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using AtomUI.Controls;
@@ -37,48 +36,53 @@ public partial class DataGridViewModel : ReactiveObject, IRoutableViewModel, IDi
     public ObservableCollection<DataGridFilterItem> NameFilters { get; }
     public ObservableCollection<DataGridFilterItem> AddressFilters { get; }
 
-    private IList? _filterAndSorterSelectedNames = new ObservableCollection<object>();
-    private IList? _filterAndSorterSelectedAddresses = new ObservableCollection<object>();
-    private IList? _treeFilterSelectedNames = new ObservableCollection<object>();
-    private IList? _treeFilterSelectedAddresses = new ObservableCollection<object>();
-    private IList? _resetSelectedNames = new ObservableCollection<object>();
-    private IList? _resetSelectedAddresses = new ObservableCollection<object>();
+    private ObservableCollection<string> _selectedNames = [];
 
-    public IList? FilterAndSorterSelectedNames
+    /// <summary>
+    /// Names selected in the menu filter example.
+    /// </summary>
+    public ObservableCollection<string> SelectedNames
     {
-        get => _filterAndSorterSelectedNames;
-        set => this.RaiseAndSetIfChanged(ref _filterAndSorterSelectedNames, value);
+        get => _selectedNames;
+        set => this.RaiseAndSetIfChanged(ref _selectedNames, value);
     }
 
-    public IList? FilterAndSorterSelectedAddresses
+    private ObservableCollection<string> _selectedTreeNames = [];
+
+    /// <summary>
+    /// Names selected in the tree filter example, independent of the menu selection.
+    /// </summary>
+    public ObservableCollection<string> SelectedTreeNames
     {
-        get => _filterAndSorterSelectedAddresses;
-        set => this.RaiseAndSetIfChanged(ref _filterAndSorterSelectedAddresses, value);
+        get => _selectedTreeNames;
+        set => this.RaiseAndSetIfChanged(ref _selectedTreeNames, value);
     }
 
-    public IList? TreeFilterSelectedNames
+    private ObservableCollection<int> _selectedMinimumAges = [40];
+
+    /// <summary>
+    /// Selected age limits, initially restricted to people aged 40 or older.
+    /// </summary>
+    public ObservableCollection<int> SelectedMinimumAges
     {
-        get => _treeFilterSelectedNames;
-        set => this.RaiseAndSetIfChanged(ref _treeFilterSelectedNames, value);
+        get => _selectedMinimumAges;
+        set => this.RaiseAndSetIfChanged(ref _selectedMinimumAges, value);
     }
 
-    public IList? TreeFilterSelectedAddresses
-    {
-        get => _treeFilterSelectedAddresses;
-        set => this.RaiseAndSetIfChanged(ref _treeFilterSelectedAddresses, value);
-    }
+    /// <summary>
+    /// Available lower bounds for the age filter.
+    /// </summary>
+    public IReadOnlyList<DataGridFilterItem> MinimumAges { get; } =
+    [
+        new DataGridFilterItem { Text = "≥ 30", Value = 30 },
+        new DataGridFilterItem { Text = "≥ 40", Value = 40 }
+    ];
 
-    public IList? ResetSelectedNames
-    {
-        get => _resetSelectedNames;
-        set => this.RaiseAndSetIfChanged(ref _resetSelectedNames, value);
-    }
-
-    public IList? ResetSelectedAddresses
-    {
-        get => _resetSelectedAddresses;
-        set => this.RaiseAndSetIfChanged(ref _resetSelectedAddresses, value);
-    }
+    /// <summary>
+    /// Tests a local row against one age limit before the data source builds its page.
+    /// </summary>
+    public static Func<object, object?, bool> MatchesMinimumAge { get; } =
+        static (item, value) => item is DataGridBaseInfo row && value is int age && row.Age >= age;
 
     public DataGridViewModel(IScreen screen)
     {

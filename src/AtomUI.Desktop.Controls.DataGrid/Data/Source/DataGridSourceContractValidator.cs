@@ -91,7 +91,7 @@ internal static class DataGridSourceContractValidator
         }
 
         ValidateSorts(request.Query.Sorts, schema);
-        ValidateFilters(request.Query.Filters, schema);
+        ValidateFilters(request.Query.Filters, schema, request.LocalFilters);
         ValidateGroups(request.Query.Groups, schema);
     }
 
@@ -169,12 +169,19 @@ internal static class DataGridSourceContractValidator
 
     private static void ValidateFilters(
         ImmutableArray<DataGridFilter> filters,
-        DataGridSourceSchema schema)
+        DataGridSourceSchema schema,
+        DataGridLocalFilterPlan? localFilters)
     {
         foreach (var filter in filters)
         {
             var field = GetField(schema, filter.Field);
-            if (!field.TryGetFilterOperator(filter.Operator, out var filterOperator))
+            DataGridFilterOperatorSchema? filterOperator;
+            if (localFilters != null && filter.Operator == DataGridLocalFilterPlan.Operator.Id &&
+                localFilters.TryGet(filter.Field, out _))
+            {
+                filterOperator = DataGridLocalFilterPlan.Operator;
+            }
+            else if (!field.TryGetFilterOperator(filter.Operator, out filterOperator))
             {
                 throw Contract(
                     $"Field '{filter.Field}' does not support operator '{filter.Operator}'.");

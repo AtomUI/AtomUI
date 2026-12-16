@@ -617,6 +617,8 @@ public readonly struct DataGridSourceEntry
 /// </summary>
 public readonly struct DataGridFetchRequest
 {
+    internal DataGridLocalFilterPlan? LocalFilters { get; init; }
+
     /// <summary>
     /// Creates a request. The arguments become the properties of the same names.
     /// </summary>

@@ -34,6 +34,17 @@ internal sealed class DataGridTokenRule : IControlTokenRule<PrimeNGToken, DataGr
         token.RowHoverBg                  = colorFillAlterSolid;
         token.RowSelectedBg               = table.RowSelectedBackground;
         token.RowSelectedHoverBg          = table.RowSelectedHoverBackground;
+        if (context.Variant.IsDark)
+        {
+            // A solid Noir primary is nearly white in the dark scheme. Tint the row surface
+            // so links, checkboxes and other independently themed content stay on a dark backdrop.
+            var primary = global.ColorPrimary;
+            token.RowSelectedBg = ColorUtils.OnBackground(
+                Color.FromArgb(38, primary.R, primary.G, primary.B), table.RowBackground);
+            token.RowSelectedHoverBg = ColorUtils.OnBackground(
+                Color.FromArgb(52, primary.R, primary.G, primary.B), table.RowBackground);
+            token.RowHoverBg = ColorUtils.OnBackground(global.ColorFillTertiary, table.RowBackground);
+        }
         token.RowExpandedBg               = global.ColorFillAlter;
         token.CellPadding                 = table.CellPadding;
         token.CellPaddingMD               = table.CellPaddingMedium;
@@ -153,9 +164,20 @@ internal sealed class DataGridTokenRule : IControlTokenRule<PrimeNGToken, DataGr
         token.PaginationPanelMargin   = new Thickness(global.UniformlyMargin, 0);
         token.PaginationPanelMarginSM = new Thickness(global.UniformlyMarginXS, 0);
 
-        var selection = new SurfaceStateInputs(table.RowSelectedForeground,
+        var selection = new SurfaceStateInputs(context.Variant.IsDark ? global.ColorText : table.RowSelectedForeground,
             target.FromOwn(nameof(token.TableSelectedRowBg), token.TableSelectedRowBg),
             target.FromOwn(nameof(token.RowSelectedHoverBg), token.RowSelectedHoverBg));
         target.SetSelectedRow(selection, ColorContrast.FitTextOnFixedFills);
+        var link = ColorContrast.FitForeground(global.ColorLink ?? global.ColorPrimary, token.SelectedRowBackground);
+        token.RowSelectedLinkColor = ColorContrast.FitForeground(link, token.TableSelectedRowHoverBg);
+        var activeIcon = ColorContrast.FitForeground(global.ColorPrimary, token.TableHeaderBg, ColorContrast.Indicator);
+        token.HeaderActiveIconColor = ColorContrast.FitForeground(activeIcon, token.TableHeaderSortBg, ColorContrast.Indicator);
+        if (context.Variant.IsDark)
+        {
+            token.HeaderIconColor = ColorContrast.FitForeground(
+                token.HeaderIconColor, token.TableHeaderSortBg, ColorContrast.Indicator);
+            token.HeaderIconHoverColor = ColorContrast.FitForeground(
+                token.HeaderIconHoverColor, token.TableHeaderSortHoverBg, ColorContrast.Text);
+        }
     }
 }

@@ -14,43 +14,43 @@ internal class DataGridColumnGroupHeader : TemplatedControl
 
     public static readonly StyledProperty<object?> HeaderProperty =
         HeaderedContentControl.HeaderProperty.AddOwner<DataGridColumnGroupHeader>();
-    
+
     public static readonly StyledProperty<IDataTemplate?> HeaderTemplateProperty =
         AvaloniaProperty.Register<DataGridColumnGroupHeader, IDataTemplate?>(nameof(HeaderTemplate));
-    
+
     public static readonly StyledProperty<HorizontalAlignment> HorizontalContentAlignmentProperty =
         ContentPresenter.HorizontalContentAlignmentProperty.AddOwner<DataGridColumnGroupHeader>();
-    
+
     public static readonly StyledProperty<VerticalAlignment> VerticalContentAlignmentProperty =
         ContentPresenter.VerticalContentAlignmentProperty.AddOwner<DataGridColumnGroupHeader>();
-    
+
     public static readonly StyledProperty<bool> IsFrozenProperty =
         AvaloniaProperty.Register<DataGridColumnGroupHeader, bool>(nameof(IsFrozen));
-    
+
     public object? Header
     {
         get => GetValue(HeaderProperty);
         set => SetValue(HeaderProperty, value);
     }
-    
+
     public IDataTemplate? HeaderTemplate
     {
         get => GetValue(HeaderTemplateProperty);
         set => SetValue(HeaderTemplateProperty, value);
     }
-    
+
     public HorizontalAlignment HorizontalContentAlignment
     {
         get => GetValue(HorizontalContentAlignmentProperty);
         set => SetValue(HorizontalContentAlignmentProperty, value);
     }
-    
+
     public VerticalAlignment VerticalContentAlignment
     {
         get => GetValue(VerticalContentAlignmentProperty);
         set => SetValue(VerticalContentAlignmentProperty, value);
     }
-    
+
     public bool IsFrozen
     {
         get => GetValue(IsFrozenProperty);
@@ -63,7 +63,7 @@ internal class DataGridColumnGroupHeader : TemplatedControl
 
     internal static readonly StyledProperty<CustomizableSizeType> SizeTypeProperty =
         CustomizableSizeTypeControlProperty.SizeTypeProperty.AddOwner<DataGridColumnGroupHeader>();
-    
+
     internal CustomizableSizeType SizeType
     {
         get => GetValue(SizeTypeProperty);
@@ -71,7 +71,7 @@ internal class DataGridColumnGroupHeader : TemplatedControl
     }
 
     #endregion
-    
+
     internal DataGridColumnGroupItem? OwningGroupItem { get; set; }
 
     private IDisposable? _owningGridBinding;
@@ -81,6 +81,8 @@ internal class DataGridColumnGroupHeader : TemplatedControl
         PointerPressedEvent.AddClassHandler<DataGridColumnGroupHeader>((x, e) => x.NotifyHeaderPointerPressed(e));
         PointerReleasedEvent.AddClassHandler<DataGridColumnGroupHeader>((x, e) => x.NotifyHeaderPointerReleased(e));
     }
+
+    #region 内部协作 API
 
     // The binding subscribes to the property changes of the grid. It is released again when the OwningGrid of
     // the group item changes, which also covers a group item that leaves the grid.
@@ -95,6 +97,8 @@ internal class DataGridColumnGroupHeader : TemplatedControl
         _owningGridBinding?.Dispose();
         _owningGridBinding = null;
     }
+
+    #endregion
 
     private void NotifyHeaderPointerPressed(PointerPressedEventArgs e)
     {

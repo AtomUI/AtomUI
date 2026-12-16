@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Immutable;
 
 namespace AtomUI.Desktop.Controls;
@@ -75,58 +76,134 @@ public partial class DataGrid
             DataGridQueryChangeReason.SortGesture);
     }
 
-    internal void ApplyFilterGesture(
-        DataGridColumn column,
-        IReadOnlyList<object> values)
-    {
-        if (ItemsSource is null ||
-            !column.EffectiveCanUserFilter ||
-            column.FieldId is not { IsValid: true } field ||
-            !ItemsSource.Schema.TryGetField(field, out var schemaField))
-        {
-            return;
-        }
+    /// <summary>
+    /// Sets one field's filter without changing the other filters, sorting or grouping.
+    /// Pass one or more values, or no values to clear the filter.
+    /// </summary>
+    public void SetFilter(DataGridFieldId field, params object?[] values) => SetFilter(field, (IEnumerable)values);
 
-        var oldIndex = FindFilter(Query.Filters, field);
+    /// <summary>
+    /// Applies the field's first declared operator or its local column evaluator. A string is one value.
+    /// Other enumerables supply the values. This operation is independent of header permissions.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// There is no data source to resolve the operator, or the source cannot filter the field.
+    /// </exception>
+    public void SetFilter(DataGridFieldId field, IEnumerable values)
+    {
+        var next = WithFieldFilter(ItemsSource, Query, field, GetFilterValues(values));
+        SetQuery(next, DataGridQueryChangeReason.FilterGesture);
+    }
+
+    /// <summary>
+    /// Removes the filter on one field, preserving the other fields and the current sort and groups.
+    /// </summary>
+    public void ClearFilter(DataGridFieldId field) => SetFilter(field, Array.Empty<object?>());
+
+    internal static IReadOnlyList<object?> GetFilterValues(IEnumerable values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        return values switch
+        {
+            string text => [text],
+            IReadOnlyList<object?> list => list,
+            _ => values.Cast<object?>().ToArray()
+        };
+    }
+
+    private DataGridQuery WithFieldFilter(
+        IDataGridSource? source,
+        DataGridQuery query,
+        DataGridFieldId field,
+        IReadOnlyList<object?> values)
+    {
+        if (!field.IsValid)
+        {
+            throw new ArgumentException("The field id must be valid.", nameof(field));
+        }
+        var oldIndex = FindFilter(query.Filters, field);
         if (values.Count == 0)
         {
-            if (oldIndex >= 0)
-            {
-                SetQuery(
-                    Query.WithFilters(RemoveFilterAt(Query.Filters, oldIndex)),
-                    DataGridQueryChangeReason.FilterGesture);
-            }
-            return;
-        }
-        if (schemaField.FilterOperators.IsEmpty)
-        {
-            return;
+            return oldIndex < 0 ? query : query.WithFilters(RemoveFilterAt(query.Filters, oldIndex));
         }
 
-        var filterOperator = schemaField.FilterOperators[0];
-        if (values.Count < filterOperator.MinimumValueCount ||
-            values.Count > filterOperator.MaximumValueCount)
+        if (source is null)
+        {
+            throw new InvalidOperationException("Set ItemsSource before filtering by field.");
+        }
+        if (!source.Schema.TryGetField(field, out var schemaField))
+        {
+            throw new DataGridSourceContractException($"Source schema does not contain field '{field}'.");
+        }
+        var op = source is IDataGridLocalSource && FindFilterEvaluator(field) != null
+            ? DataGridLocalFilterPlan.Operator
+            : !schemaField.FilterOperators.IsEmpty
+                ? schemaField.FilterOperators[0]
+                : throw new DataGridSourceContractException($"Field '{field}' has no filter operator.");
+        if (values.Count < op.MinimumValueCount || values.Count > op.MaximumValueCount)
         {
             throw new DataGridSourceContractException(
-                $"Filter '{filterOperator.Id}' expects between " +
-                $"{filterOperator.MinimumValueCount} and {filterOperator.MaximumValueCount} values.");
+                $"Filter '{op.Id}' expects between {op.MinimumValueCount} and {op.MaximumValueCount} values.");
         }
 
-        var scalarValues = ImmutableArray.CreateBuilder<DataGridScalar>(values.Count);
-        foreach (var value in values)
+        var scalars = ImmutableArray.CreateBuilder<DataGridScalar>(values.Count);
+        for (var i = 0; i < values.Count; i++)
         {
-            if (!DataGridScalar.TryFromValue(value, out var scalar))
+            if (!DataGridScalar.TryFromValue(values[i], out var scalar))
             {
                 throw new DataGridSourceContractException(
-                    $"Filter value type '{value.GetType()}' cannot be represented by DataGridScalar.");
+                    $"Filter value type '{values[i]?.GetType()}' cannot be represented by DataGridScalar.");
             }
-            scalarValues.Add(scalar);
+            scalars.Add(scalar);
         }
-        var replacement = new DataGridFilter(field, filterOperator.Id, scalarValues.MoveToImmutable());
-        var filters = oldIndex < 0
-            ? Query.Filters.Add(replacement)
-            : Query.Filters.SetItem(oldIndex, replacement);
-        SetQuery(Query.WithFilters(filters), DataGridQueryChangeReason.FilterGesture);
+        var filter = new DataGridFilter(field, op.Id, scalars.MoveToImmutable());
+        return query.WithFilters(oldIndex < 0
+            ? query.Filters.Add(filter)
+            : query.Filters.SetItem(oldIndex, filter));
+    }
+
+    private Func<object, object?, bool>? FindFilterEvaluator(DataGridFieldId field)
+    {
+        foreach (var column in ColumnsItemsInternal)
+        {
+            if (column.FieldId == field && column.FilterEvaluator is { } evaluator)
+            {
+                return evaluator;
+            }
+        }
+        return null;
+    }
+
+    internal void OnFilterEvaluatorChanged(DataGridColumn column)
+    {
+        if (ItemsSource is not IDataGridLocalSource || column.FieldId is not { } field)
+        {
+            return;
+        }
+        var active = GetColumnFilter(field);
+        if (active is null)
+        {
+            column.ApplySelectedValues();
+            return;
+        }
+        if (active.Value.Operator == DataGridLocalFilterPlan.Operator.Id)
+        {
+            if (FindFilterEvaluator(field) != null)
+            {
+                _localFilterPlan = CreateLocalFilterPlan(ItemsSource, Query);
+                Reload();
+            }
+            else
+            {
+                ClearFilter(field);
+            }
+        }
+        else if (column.FilterEvaluator != null)
+        {
+            var replacement = new DataGridFilter(field, DataGridLocalFilterPlan.Operator.Id, active.Value.Values);
+            SetQuery(Query.WithFilters(Query.Filters.SetItem(FindFilter(Query.Filters, field), replacement)),
+                DataGridQueryChangeReason.FilterGesture);
+        }
     }
 
     /// <summary>
@@ -163,7 +240,7 @@ public partial class DataGrid
         var nextPageRequest = PageRequest is { } pageRequest && pageRequest.DataStartIndex != 0
             ? new DataGridPageRequest(0, pageRequest.DataCount)
             : PageRequest;
-        ValidateRangeSourceScope(ItemsSource, value, nextPageRequest, nextExpansion);
+        var localFilters = ValidateRangeSourceScope(ItemsSource, value, nextPageRequest, nextExpansion);
         if (EditingRow is not null && !CommitEdit())
         {
             return;
@@ -185,6 +262,7 @@ public partial class DataGrid
         {
             SetAndRaise(GroupExpansionProperty, ref _groupExpansion, nextExpansion);
         }
+        _localFilterPlan = localFilters;
         SetAndRaise(QueryProperty, ref _query, value);
         ProjectQueryToColumns(oldQuery, value);
         QueryChanged?.Invoke(
@@ -259,24 +337,37 @@ public partial class DataGrid
 
     private void ProjectQueryToColumns(DataGridQuery oldQuery, DataGridQuery newQuery)
     {
+        var sortsChanged = oldQuery.Sorts != newQuery.Sorts;
+        var filtersChanged = oldQuery.Filters != newQuery.Filters;
         foreach (var column in ColumnsItemsInternal)
         {
-            var oldState = GetColumnSortState(oldQuery, column.FieldId);
-            var newState = GetColumnSortState(newQuery, column.FieldId);
-            if (oldState != newState || column.SortState != newState)
+            if (sortsChanged)
             {
-                column.SetSortState(newState);
-                UpdateRealizedSortState(column, newState.Direction is not null);
+                var state = GetColumnSortState(newQuery, column.FieldId);
+                var wasSorted = column.SortState.Direction.HasValue;
+                column.SetSortState(state);
+                if (wasSorted != state.Direction.HasValue)
+                {
+                    UpdateRealizedColumnState(column);
+                }
             }
 
-            var oldFilter = GetColumnFilter(oldQuery, column.FieldId);
-            var newFilter = GetColumnFilter(newQuery, column.FieldId);
-            if (oldFilter != newFilter && column.HasHeaderCell)
+            if (filtersChanged)
             {
-                column.HeaderCell.NotifySelectedFilterValuesChanged();
+                var filter = GetColumnFilter(newQuery, column.FieldId);
+                if (filter != GetColumnFilter(oldQuery, column.FieldId))
+                {
+                    column.ProjectFilterValues(filter);
+                    if (column.HasHeaderCell)
+                    {
+                        column.HeaderCell.NotifySelectedFilterValuesChanged();
+                    }
+                }
             }
         }
     }
+
+    internal DataGridFilter? GetColumnFilter(DataGridFieldId? field) => GetColumnFilter(Query, field);
 
     private static DataGridFilter? GetColumnFilter(
         DataGridQuery query,
@@ -323,22 +414,7 @@ public partial class DataGrid
     {
         var state = GetColumnSortState(Query, column.FieldId);
         column.SetSortState(state);
-        UpdateRealizedSortState(column, state.Direction is not null);
-    }
-
-    internal void UpdateRealizedSortState(DataGridColumn column, bool isSorting)
-    {
-        if (column.Index < 0)
-        {
-            return;
-        }
-        foreach (var row in DisplayData.GetScrollingRows().Cast<DataGridRow>())
-        {
-            if (column.Index < row.Cells.Count)
-            {
-                row.Cells[column.Index].IsSorting = isSorting;
-            }
-        }
+        UpdateRealizedColumnState(column);
     }
 
     private static DataGridColumnSortState GetColumnSortState(
@@ -371,6 +447,7 @@ public partial class DataGrid
         }
         SetPageRequestValue(fallback.PageRequest);
         SetAndRaise(GroupExpansionProperty, ref _groupExpansion, fallback.GroupExpansion);
+        _localFilterPlan = fallback.LocalFilters;
         if (queryChanged)
         {
             var oldQuery = Query;

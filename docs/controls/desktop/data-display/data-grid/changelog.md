@@ -2,7 +2,22 @@
 
 本文档记录 DataGrid 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-16
+
+- `SelectedFilterValues` 默认双向绑定，可观察集合支持原地增删、清空和回写。列重挂、提交失败或查询回滚时与表格查询一致。
+- `DataGridColumn.Filter` 和 `DataGrid.Filter` 从 `List<object>` 改为支持可变参数和 `IEnumerable` 的重载。
+  新增按 `DataGridFieldId` 调用的 `SetFilter` 和 `ClearFilter`。用户筛选权限只限制表头操作。
+- `Filtering` 和 `NotifyColumnFiltering` 的事件参数改为 `DataGridColumnFilterEventArgs`，继承 `DataGridColumnEventArgs`，
+  `FilterValues` 提供只读快照。重写通知方法的派生类应同步修改参数类型。
+- 删除未调用的 `OnFilter`，使用 `FilterEvaluator` 定义本地行和单个值的匹配逻辑。远程数据源使用字段运算符。
+- Gallery 新增按姓名和最低年龄筛选的示例，展示如何绑定初始条件、从代码更新字段以及接管表头筛选。
+
 ## 2026-12-15
+
+- `DataGridColumn.IsFrozen` 改为只读。改用 `DataGrid.LeftFrozenColumnCount` 和 `RightFrozenColumnCount` 设置冻结范围。
+- 菜单与树筛选跟随候选集合实时更新，列重挂保留查询，Gallery 同时重置筛选与排序时只发送一次查询。
+- 表头与单元格共用冻结列分界。排序和列拖动按当前可见行更新，回收操作列时解绑旧行。
+- 新增 `RowSelectedLinkColor` 与 `HeaderActiveIconColor`。调整暗色下选中行、排序列和悬停状态的对比度。
 
 - 编辑绑定浅复制改用专用适配器中的开放委托，保留原绑定定义和作用域。
 

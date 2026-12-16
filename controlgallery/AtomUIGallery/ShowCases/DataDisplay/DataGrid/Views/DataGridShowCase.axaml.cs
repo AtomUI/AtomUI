@@ -1,4 +1,3 @@
-using System.Collections;
 using AtomUI.Controls;
 using AtomUI.Desktop.Controls;
 using Avalonia;
@@ -56,7 +55,6 @@ public partial class DataGridShowCase : GalleryReactiveUserControl<DataGridViewM
         if (DataContext is not DataGridViewModel viewModel)
         {
             dataGrid.ItemsSource = null;
-            ConfigureFilterColumns(dataGrid, null);
             return;
         }
 
@@ -83,6 +81,7 @@ public partial class DataGridShowCase : GalleryReactiveUserControl<DataGridViewM
                 break;
             case "FilterAndSortGrid":
             case "FilterInTreeGrid":
+            case "ColumnFilterApiGrid":
                 DataGridShowCaseDataSources.EnsureFilterAndSorterDataSource(viewModel);
                 dataGrid.ItemsSource = viewModel.FilterAndSorterDataSource?.Source;
                 break;
@@ -148,39 +147,33 @@ public partial class DataGridShowCase : GalleryReactiveUserControl<DataGridViewM
                 dataGrid.ItemsSource = viewModel.RemoteDataSource;
                 break;
         }
-
-        ConfigureFilterColumns(dataGrid, viewModel);
     }
 
-    private static void ConfigureFilterColumns(AtomDataGrid dataGrid, DataGridViewModel? viewModel)
+    private void HandleSelectJoe(object? sender, RoutedEventArgs args)
     {
-        switch (dataGrid.Name)
-        {
-            case "FilterAndSortGrid":
-                ConfigureFilterColumn(dataGrid, 0, viewModel?.NameFilters, viewModel?.FilterAndSorterSelectedNames);
-                ConfigureFilterColumn(dataGrid, 2, viewModel?.AddressFilters, viewModel?.FilterAndSorterSelectedAddresses);
-                break;
-            case "FilterInTreeGrid":
-                ConfigureFilterColumn(dataGrid, 0, viewModel?.NameFilters, viewModel?.TreeFilterSelectedNames);
-                ConfigureFilterColumn(dataGrid, 2, viewModel?.AddressFilters, viewModel?.TreeFilterSelectedAddresses);
-                break;
-            case "ResetFilterAndSortGrid":
-                ConfigureFilterColumn(dataGrid, 0, viewModel?.NameFilters, viewModel?.ResetSelectedNames);
-                ConfigureFilterColumn(dataGrid, 2, viewModel?.AddressFilters, viewModel?.ResetSelectedAddresses);
-                break;
-        }
+        FindNamedControlNearSender<AtomDataGrid>(sender, "ColumnFilterApiGrid")?.Columns[0].Filter("Joe");
     }
 
-    private static void ConfigureFilterColumn(AtomDataGrid dataGrid, int columnIndex, IEnumerable? filters, IList? selectedValues)
+    private void HandleSelectJoeAndJim(object? sender, RoutedEventArgs args)
     {
-        if (columnIndex >= dataGrid.Columns.Count)
-        {
-            return;
-        }
+        FindNamedControlNearSender<AtomDataGrid>(sender, "ColumnFilterApiGrid")
+            ?.SetFilter(DataGridShowCaseFields.Name, "Joe", "Jim");
+    }
 
-        var column = dataGrid.Columns[columnIndex];
-        column.SelectedFilterValues = selectedValues;
-        column.Filters              = filters;
+    private void HandleClearColumnFilters(object? sender, RoutedEventArgs args)
+    {
+        FindNamedControlNearSender<AtomDataGrid>(sender, "ColumnFilterApiGrid")?.ClearFilters();
+    }
+
+    private void HandleMinimumAgeFiltering(object? sender, DataGridColumnFilterEventArgs args)
+    {
+        if (sender is AtomDataGrid grid && args.Column.FieldId == DataGridShowCaseFields.Age &&
+            args.FilterValues.Count > 1)
+        {
+            // For overlapping lower bounds the most restrictive one is enough.
+            args.Handled = true;
+            grid.SetFilter(DataGridShowCaseFields.Age, args.FilterValues.Cast<int>().Max());
+        }
     }
 
     private void HandleSelectionModeCheckedChanged(object? sender, RoutedEventArgs e)
@@ -236,8 +229,10 @@ public partial class DataGridShowCase : GalleryReactiveUserControl<DataGridViewM
     private void HandleClearFiltersAndSortersBtnClick(object? sender, RoutedEventArgs? eventArgs)
     {
         var dataGrid = FindNamedControlNearSender<AtomDataGrid>(sender, "ResetFilterAndSortGrid");
-        dataGrid?.ClearFilters();
-        dataGrid?.ClearSorts();
+        if (dataGrid is not null)
+        {
+            dataGrid.Query = new DataGridQuery([], [], dataGrid.Query.Groups);
+        }
     }
 
     private void HandleColumnVisibleChanged(object? sender, RoutedEventArgs e)

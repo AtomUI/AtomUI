@@ -1,3 +1,4 @@
+using System.Reactive.Disposables;
 using AtomUI.Animations;
 using AtomUI.Controls;
 using Avalonia;
@@ -52,31 +53,23 @@ internal class DataGridTreeFilterFlyout : TreeViewFlyout
 
     #region 控件 API
 
+    private CompositeDisposable? _presenterBindings;
+
     protected override Control CreatePresenter()
     {
+        // The popup creates its presenter outside a ControlTheme. Keep the live item source
+        // across reopens and release the old presenter before attaching the replacement.
+        _presenterBindings?.Dispose();
+        _presenterBindings = new CompositeDisposable(9);
         var presenter = new DataGridTreeFilterFlyoutPresenter
         {
             IsDefaultExpandAll = true,
             TreeViewFlyout     = this
         };
-        foreach (var item in Items)
-        {
-            if (item is Control control)
-            {
-                control.SetLogicalParent(null);
-                control.SetVisualParent(null);
-            }
-            presenter.Items.Add(item);
-        }
-
-        presenter[!DataGridTreeFilterFlyoutPresenter.IsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
-        presenter[!DataGridTreeFilterFlyoutPresenter.IsArrowVisibleProperty]     = this[!IsArrowVisibleEffectiveProperty];
-        presenter[!DataGridTreeFilterFlyoutPresenter.ArrowPositionProperty]   = this[!ArrowPositionProperty];
-        presenter[!DataGridTreeFilterFlyoutPresenter.ToggleTypeProperty]      = this[!ToggleTypeProperty];
-
-        ConfigureShowArrowEffective();
-        ConfigureArrowPosition();
-
+        Presenter = presenter;
+        BindItemsPresenter(presenter, Items, ItemTemplateProperty, _presenterBindings);
+        _presenterBindings.Add(presenter.Bind(DataGridTreeFilterFlyoutPresenter.ToggleTypeProperty,
+            this[!ToggleTypeProperty]));
         return presenter;
     }
 

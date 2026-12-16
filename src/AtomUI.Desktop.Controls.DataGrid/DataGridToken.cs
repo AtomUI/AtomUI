@@ -69,6 +69,16 @@ public sealed partial class DataGridToken : AbstractControlDesignToken
     public partial Color RowSelectedColor { get; set; }
 
     /// <summary>
+    /// Link text over a selected row, fitted to both the resting and hovered selection backgrounds.
+    /// </summary>
+    public partial Color RowSelectedLinkColor { get; set; }
+
+    /// <summary>
+    /// Active sort and filter glyphs against the normal and sorted column header backgrounds.
+    /// </summary>
+    public partial Color HeaderActiveIconColor { get; set; }
+
+    /// <summary>
     /// Background color of table expanded row
     /// </summary>
     [ReservedToken("A derivation input: the design language derives other tokens of this control from it, so overriding it moves them.")]

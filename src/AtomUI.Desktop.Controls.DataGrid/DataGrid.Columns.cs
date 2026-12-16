@@ -3,6 +3,7 @@
 // Please see http://go.microsoft.com/fwlink/?LinkID=131993 for details.
 // All other rights reserved.
 
+using System.Collections;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Collections.Immutable;
@@ -237,7 +238,7 @@ public partial class DataGrid
     /// <param name="e">
     /// The column to filter. A handler that applies the filter itself sets <c>Handled</c> to stop the default.
     /// </param>
-    protected internal virtual void NotifyColumnFiltering(DataGridColumnEventArgs e)
+    protected internal virtual void NotifyColumnFiltering(DataGridColumnFilterEventArgs e)
     {
         Filtering?.Invoke(this, e);
     }
@@ -337,66 +338,19 @@ public partial class DataGrid
     }
 
     /// <summary>
-    /// Filters by the field of the column at <paramref name="columnIndex" /> using <paramref name="filterValues" />
-    /// with the field's first filter operator. An empty list removes the filter of the column.
+    /// Filters the column at the given index in <see cref="Columns" /> by one or more values.
     /// </summary>
-    /// <param name="columnIndex">
-    /// Position of the column in the grid's internal column collection, which also contains the filler column.
-    /// </param>
-    /// <param name="filterValues">
-    /// The values to filter by.
-    /// </param>
-    /// <exception cref="ArgumentOutOfRangeException">
-    /// <paramref name="columnIndex" /> is out of range or selects the filler column.
-    /// </exception>
-    /// <remarks>
-    /// Nothing happens when the column cannot be filtered or its field declares no filter operator. A number
-    /// of values the filter operator does not accept throws a <c>DataGridSourceContractException</c>.
-    /// </remarks>
-    public void Filter(int columnIndex, List<object> filterValues)
-    {
-        if (columnIndex < 0 || columnIndex >= ColumnsInternal.Count)
-        {
-            throw new ArgumentOutOfRangeException(nameof(columnIndex));
-        }
-
-        var column = ColumnsInternal[columnIndex];
-        if (column is DataGridFillerColumn)
-        {
-            throw new ArgumentOutOfRangeException(nameof(columnIndex), "Column cannot be filled column.");
-        }
-
-        column.Filter(filterValues);
-    }
+    public void Filter(int columnIndex, params object?[] filterValues) => Filter(columnIndex, (IEnumerable)filterValues);
 
     /// <summary>
-    /// Removes the filter of the column at <paramref name="columnIndex" /> and leaves the filters of the other
-    /// columns in place.
+    /// Filters the column at the given index in <see cref="Columns" />. An empty collection clears its filter.
     /// </summary>
-    /// <param name="columnIndex">
-    /// Position of the column in the grid's internal column collection, which also contains the filler column.
-    /// </param>
-    /// <exception cref="ArgumentOutOfRangeException">
-    /// <paramref name="columnIndex" /> is out of range or selects the filler column.
-    /// </exception>
-    /// <remarks>
-    /// Nothing happens when the column cannot be filtered.
-    /// </remarks>
-    public void ClearFilter(int columnIndex)
-    {
-        if (columnIndex < 0 || columnIndex >= ColumnsInternal.Count)
-        {
-            throw new ArgumentOutOfRangeException(nameof(columnIndex));
-        }
+    public void Filter(int columnIndex, IEnumerable filterValues) => Columns[columnIndex].Filter(filterValues);
 
-        var column = ColumnsInternal[columnIndex];
-        if (column is DataGridFillerColumn)
-        {
-            throw new ArgumentOutOfRangeException(nameof(columnIndex), "Column cannot be filled column.");
-        }
-
-        column.ClearFilter();
-    }
+    /// <summary>
+    /// Clears the filter of the column at the given index in <see cref="Columns" />.
+    /// </summary>
+    public void ClearFilter(int columnIndex) => Columns[columnIndex].ClearFilter();
 
     /// <summary>
     /// Removes every filter from the query after the current row edit is committed.
@@ -1242,7 +1196,8 @@ public partial class DataGrid
         // If the detached column was frozen, a new column needs to take its place
         if (removedColumn.IsFrozen)
         {
-            removedColumn.IsFrozen = false;
+            removedColumn.IsLeftFrozen  = false;
+            removedColumn.IsRightFrozen = false;
             CorrectColumnFrozenStates();
         }
 
@@ -1937,16 +1892,15 @@ public partial class DataGrid
 
     private void CorrectColumnFrozenStates(bool resetHorizontalOffset = true)
     {
-        int    displayedColumnCount = ColumnsInternal.GetDisplayedColumnCount();
-        for (int index = 0; index < displayedColumnCount; index++)
+        var count = ColumnsInternal.GetDisplayedColumnCount();
+        var leftCount = LeftFrozenColumnCountWithFiller;
+        var rightStart = ColumnsInternal.FirstRightFrozenDisplayIndex;
+        var isRtl = FlowDirection == Avalonia.Media.FlowDirection.RightToLeft;
+        for (var index = 0; index < count; index++)
         {
-            DataGridColumn column = ColumnsInternal.GetDisplayedColumnAtDisplayIndex(index);
-            bool isLeftFrozen  = index < LeftFrozenColumnCountWithFiller;
-            bool isRightFrozen = index >= (displayedColumnCount - RightFrozenColumnCountInLayout);
-            
-            var isRtl = FlowDirection == Avalonia.Media.FlowDirection.RightToLeft;
-            column.IsLeftFrozen = isRtl ? !isLeftFrozen && isRightFrozen : isLeftFrozen;
-            column.IsRightFrozen = isRtl ? isLeftFrozen : !isLeftFrozen && isRightFrozen;
+            var column = ColumnsInternal.GetDisplayedColumnAtDisplayIndex(index);
+            column.IsLeftFrozen  = isRtl ? index >= rightStart : index < leftCount;
+            column.IsRightFrozen = isRtl ? index < leftCount : index >= rightStart;
         }
 
         UpdateHorizontalOffset(resetHorizontalOffset ? 0 : HorizontalOffset);

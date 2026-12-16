@@ -17,6 +17,14 @@ public enum DataGridShowCaseLangResourceKind
     FilterAndSorterDescription,
     FilterInTreeTitle,
     FilterInTreeDescription,
+    /// <summary>
+    /// Title of the example combining name commands and a minimum age filter.
+    /// </summary>
+    ColumnFilterApiTitle,
+    /// <summary>
+    /// Instructions for the initial age filter, its menu and the name buttons.
+    /// </summary>
+    ColumnFilterApiDescription,
     MultipleSorterTitle,
     MultipleSorterDescription,
     ResetFiltersAndSortersTitle,

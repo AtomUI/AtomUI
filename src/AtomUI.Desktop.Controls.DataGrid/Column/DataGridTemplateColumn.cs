@@ -30,7 +30,7 @@ public class DataGridTemplateColumn : DataGridColumn
             nameof(CellTemplate),
             o => o.CellTemplate,
             (o, v) => o.CellTemplate = v);
-    
+
     /// <summary>
     /// Defines the <see cref="CellEditingTemplate" /> property.
     /// </summary>
@@ -39,6 +39,8 @@ public class DataGridTemplateColumn : DataGridColumn
             nameof(CellEditingTemplate),
             o => o.CellEditingTemplate,
             (o, v) => o.CellEditingTemplate = v);
+
+    private IDataTemplate? _cellTemplate;
 
     /// <summary>
     /// Template that builds the display content of the cells in this column. It receives the data item of the
@@ -55,8 +57,9 @@ public class DataGridTemplateColumn : DataGridColumn
         get => _cellTemplate;
         set => SetAndRaise(CellTemplateProperty, ref _cellTemplate, value);
     }
-    private IDataTemplate? _cellTemplate;
-    
+
+    private IDataTemplate? _cellEditingCellTemplate;
+
     /// <summary>
     /// Template that builds the editing content of the cells in this column. It receives the data item of the
     /// row the cell belongs to.
@@ -70,9 +73,7 @@ public class DataGridTemplateColumn : DataGridColumn
         get => _cellEditingCellTemplate;
         set => SetAndRaise(CellEditingTemplateProperty, ref _cellEditingCellTemplate, value);
     }
-    
-    private IDataTemplate? _cellEditingCellTemplate;
-    
+
     /// <summary>
     /// Always <see langword="true" /> while <see cref="CellEditingTemplate" /> is <see langword="null" />;
     /// otherwise the value of the base member. A value that is set is stored either way and applies once an
@@ -93,9 +94,9 @@ public class DataGridTemplateColumn : DataGridColumn
     }
 
     #endregion
-    
+
     private bool _forceGenerateCellFromTemplate;
-    
+
     /// <summary>
     /// Called by the grid when a cell of the column exits edit mode. It makes the next
     /// <see cref="GenerateElement" /> call build a new display element instead of reusing the current content of

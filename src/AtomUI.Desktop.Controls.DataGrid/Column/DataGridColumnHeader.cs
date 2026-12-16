@@ -1,12 +1,11 @@
-using System.Reactive.Disposables;
 // (c) Copyright Microsoft Corporation.
 // This source is subject to the Microsoft Public License (Ms-PL).
 // Please see http://go.microsoft.com/fwlink/?LinkID=131993 for details.
 // All other rights reserved.
 
 using System.ComponentModel;
-using System.Collections.Specialized;
 using System.Diagnostics;
+using System.Reactive.Disposables;
 using AtomUI.Controls;
 using AtomUI.Desktop.Controls.Utils;
 using AtomUI.Generated.AtomUIDesktopControlsDataGrid;
@@ -28,31 +27,22 @@ namespace AtomUI.Desktop.Controls;
 [PseudoClasses(StdPseudoClass.DragIndicator, StdPseudoClass.Pressed, StdPseudoClass.SortAscending, StdPseudoClass.SortDescending)]
 internal partial class DataGridColumnHeader : ContentControl
 {
-    internal enum DragMode
-    {
-        None = 0,
-        MouseDown = 1,
-        Drag = 2,
-        Resize = 3,
-        Reorder = 4
-    }
-
     #region 公共属性定义
 
     public static readonly StyledProperty<IBrush?> SeparatorBrushProperty =
         AvaloniaProperty.Register<DataGridColumnHeader, IBrush?>(nameof(SeparatorBrush));
-    
+
     public static readonly StyledProperty<bool> IsSeparatorsVisibleProperty =
         AvaloniaProperty.Register<DataGridColumnHeader, bool>(
             nameof(IsSeparatorsVisible),
             defaultValue: true);
-    
+
     public IBrush? SeparatorBrush
     {
         get => GetValue(SeparatorBrushProperty);
         set => SetValue(SeparatorBrushProperty, value);
     }
-    
+
     public bool IsSeparatorsVisible
     {
         get => GetValue(IsSeparatorsVisibleProperty);
@@ -68,28 +58,28 @@ internal partial class DataGridColumnHeader : ContentControl
     #endregion
 
     #region 内部属性定义
-    
+
     internal static readonly StyledProperty<CustomizableSizeType> SizeTypeProperty =
         CustomizableSizeTypeControlProperty.SizeTypeProperty.AddOwner<DataGridColumnHeader>();
-    
+
     internal static readonly DirectProperty<DataGridColumnHeader, bool> IsFirstVisibleProperty =
         AvaloniaProperty.RegisterDirect<DataGridColumnHeader, bool>(
             nameof(IsFirstVisible),
             o => o.IsFirstVisible,
             (o, v) => o.IsFirstVisible = v);
-    
+
     internal static readonly DirectProperty<DataGridColumnHeader, bool> IsLastVisibleProperty =
         AvaloniaProperty.RegisterDirect<DataGridColumnHeader, bool>(
             nameof(IsLastVisible),
             o => o.IsLastVisible,
             (o, v) => o.IsLastVisible = v);
-    
+
     internal static readonly DirectProperty<DataGridColumnHeader, bool> IsMiddleVisibleProperty =
         AvaloniaProperty.RegisterDirect<DataGridColumnHeader, bool>(
             nameof(IsMiddleVisible),
             o => o.IsMiddleVisible,
             (o, v) => o.IsMiddleVisible = v);
-    
+
     internal static readonly DirectProperty<DataGridColumnHeader, bool> IndicatorLayoutVisibleProperty =
         AvaloniaProperty.RegisterDirect<DataGridColumnHeader, bool>(
             nameof(IndicatorLayoutVisible),
@@ -101,19 +91,19 @@ internal partial class DataGridColumnHeader : ContentControl
             nameof(FilterIndicatorVisible),
             o => o.FilterIndicatorVisible,
             (o, v) => o.FilterIndicatorVisible = v);
-    
+
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<DataGridColumnHeader>();
 
     internal static readonly StyledProperty<bool> IsPopupPinnedOpenProperty =
         Flyout.IsPopupPinnedOpenProperty.AddOwner<DataGridColumnHeader>();
-    
+
     internal static readonly DirectProperty<DataGridColumnHeader, bool> IsFrozenProperty =
         AvaloniaProperty.RegisterDirect<DataGridColumnHeader, bool>(
             nameof(IsFrozen),
             o => o.IsFrozen, 
             (o, v) => o.IsFrozen = v);
-    
+
     internal static readonly DirectProperty<DataGridColumnHeader, bool> IsSeparatorFullHeightProperty =
         AvaloniaProperty.RegisterDirect<DataGridColumnHeader, bool>(
             nameof(IsSeparatorFullHeight),
@@ -125,7 +115,13 @@ internal partial class DataGridColumnHeader : ContentControl
             nameof(HeaderDragMode),
             o => o.HeaderDragMode, 
             (o, v) => o.HeaderDragMode = v);
-    
+
+    internal CustomizableSizeType SizeType
+    {
+        get => GetValue(SizeTypeProperty);
+        set => SetValue(SizeTypeProperty, value);
+    }
+
     private bool _isFirstVisible = false;
     internal bool IsFirstVisible
     {
@@ -136,7 +132,7 @@ internal partial class DataGridColumnHeader : ContentControl
             PseudoClasses.Set(DataGridPseudoClass.FirstColumnHeader, value);
         }
     }
-    
+
     private bool _isLastVisible = false;
     internal bool IsLastVisible
     {
@@ -147,14 +143,7 @@ internal partial class DataGridColumnHeader : ContentControl
             PseudoClasses.Set(DataGridPseudoClass.LastColumnHeader, value);
         }
     }
-    
-    private DragMode _headerDragMode =  DragMode.None;
-    internal DragMode HeaderDragMode
-    {
-        get => _headerDragMode;
-        set => SetAndRaise(HeaderDragModeProperty, ref _headerDragMode, value);
-    }
-    
+
     private bool _isMiddleVisible = false;
     internal bool IsMiddleVisible
     {
@@ -166,20 +155,6 @@ internal partial class DataGridColumnHeader : ContentControl
         }
     }
 
-    private bool _isSeparatorFullHeight;
-    internal bool IsSeparatorFullHeight
-    {
-        get => _isSeparatorFullHeight;
-        set => SetAndRaise(IsSeparatorFullHeightProperty, ref _isSeparatorFullHeight, value);
-    }
-
-    internal CustomizableSizeType SizeType
-    {
-        get => GetValue(SizeTypeProperty);
-        set => SetValue(SizeTypeProperty, value);
-    }
-
-    private DataGridColumn? _owningColumn;
     internal DataGridColumn? OwningColumn
     {
         get => _owningColumn;
@@ -191,9 +166,7 @@ internal partial class DataGridColumnHeader : ContentControl
             }
 
             CloseFilterPopupForLifecycle();
-            UnregisterFilterItems();
             _owningColumn = value;
-            RegisterFilterItems(value);
             if (_filterIndicator != null)
             {
                 _filterIndicator.OwningColumn = OwningColumn;
@@ -201,7 +174,7 @@ internal partial class DataGridColumnHeader : ContentControl
             ConfigureIndicatorLayoutVisible();
         }
     }
-    
+
     private bool _indicatorLayoutVisible = true;
     internal bool IndicatorLayoutVisible
     {
@@ -215,7 +188,7 @@ internal partial class DataGridColumnHeader : ContentControl
         get => _filterIndicatorVisible;
         set => SetAndRaise(FilterIndicatorVisibleProperty, ref _filterIndicatorVisible, value);
     }
-    
+
     internal bool IsMotionEnabled
     {
         get => GetValue(IsMotionEnabledProperty);
@@ -227,14 +200,28 @@ internal partial class DataGridColumnHeader : ContentControl
         get => GetValue(IsPopupPinnedOpenProperty);
         set => SetCurrentValue(IsPopupPinnedOpenProperty, value);
     }
-    
+
     bool _isFrozen = false;
     internal bool IsFrozen
     {
         get => _isFrozen;
         set => SetAndRaise(IsFrozenProperty, ref _isFrozen, value);
     }
-    
+
+    private bool _isSeparatorFullHeight;
+    internal bool IsSeparatorFullHeight
+    {
+        get => _isSeparatorFullHeight;
+        set => SetAndRaise(IsSeparatorFullHeightProperty, ref _isSeparatorFullHeight, value);
+    }
+
+    private DragMode _headerDragMode =  DragMode.None;
+    internal DragMode HeaderDragMode
+    {
+        get => _headerDragMode;
+        set => SetAndRaise(HeaderDragModeProperty, ref _headerDragMode, value);
+    }
+
     internal DataGrid? OwningGrid => OwningColumn?.OwningGrid;
 
     internal int ColumnIndex
@@ -252,11 +239,22 @@ internal partial class DataGridColumnHeader : ContentControl
     private bool IsMouseOver { get; set; }
 
     private bool IsPressed { get; set; }
-    
+
     #endregion
 
+    internal enum DragMode
+    {
+        None = 0,
+        MouseDown = 1,
+        Drag = 2,
+        Resize = 3,
+        Reorder = 4
+    }
+
+    private DataGridColumn? _owningColumn;
+
     private const int ResizeRegionWidth = 5;
-    
+
     private static Point? s_lastMousePositionHeaders;
     private static Cursor? s_originalCursor;
     private static double s_originalHorizontalOffset;
@@ -271,12 +269,10 @@ internal partial class DataGridColumnHeader : ContentControl
     private static double s_rightFrozenColumnsWidth;
     private bool _areHandlersSuspended;
     private bool _desiredSeparatorVisibility = true;
-    private IDisposable? _popupPinnedOpenRelay;
     private IDisposable? _owningGridBindings;
-    private INotifyCollectionChanged? _subscribedFilterItems;
     private RectangleGeometry? _clipGeometry;
     private static Lazy<Cursor> s_resizeCursor = new (() => new Cursor(StandardCursorType.SizeWestEast));
-    
+
     static DataGridColumnHeader()
     {
         AffectsMeasure<DataGridColumnHeader>(CanUserSortProperty);
@@ -295,6 +291,8 @@ internal partial class DataGridColumnHeader : ContentControl
     {
         Classes.Add(DataGridSemanticParts.HeaderCellClass);
     }
+
+    #region 内部协作 API
 
     // protected override AutomationPeer OnCreateAutomationPeer()
     // {
@@ -350,7 +348,7 @@ internal partial class DataGridColumnHeader : ContentControl
             Clip = null;
         }
     }
-    
+
     internal void HandleMouseLeftButtonUpClick(KeyModifiers keyModifiers, ref bool handled)
     {
         LeftClick?.Invoke(this, keyModifiers);
@@ -372,18 +370,10 @@ internal partial class DataGridColumnHeader : ContentControl
         }
         PseudoClasses.Set(StdPseudoClass.SortAscending, CurrentSortingState == ListSortDirection.Ascending);
         PseudoClasses.Set(StdPseudoClass.SortDescending, CurrentSortingState == ListSortDirection.Descending);
-        if (OwningColumn is not null)
-        {
-            OwningGrid?.UpdateRealizedSortState(OwningColumn, CurrentSortingState is not null);
-        }
     }
-    
-    // TODO DragDrop: verify that the column header handles drag and drop of its column and complete it where
-    // it is missing. Remove this TODO when that is done.
 
-    // The bindings to the grid's properties subscribe to the grid's property changes. They must be released when
-    // the column leaves the grid, because otherwise the grid keeps the removed column alive. The column calls
-    // this in pairs when its OwningGrid changes.
+    // A column creates its header outside the grid template. The grid can change while the
+    // header survives, so the previous bindings must be released before it is reused.
     internal void BindOwningGridProperties(DataGrid owningGrid)
     {
         _owningGridBindings?.Dispose();
@@ -489,7 +479,20 @@ internal partial class DataGridColumnHeader : ContentControl
         HandleMouseMoveReorder(ref handled, mousePosition, mousePositionHeaders);
         SetDragCursor(mousePosition);
     }
-    
+
+    internal void NotifyFilterItemsChanged()
+    {
+        ConfigureIndicatorLayoutVisible();
+        _filterIndicator?.RefreshFilterItems();
+    }
+
+    internal void NotifySelectedFilterValuesChanged()
+    {
+        _filterIndicator?.RefreshSelectedFilterValues();
+    }
+
+    #endregion
+
     private void HandleIsSeparatorsVisibleChanged(AvaloniaPropertyChangedEventArgs change)
     {
         if (!_areHandlersSuspended)
@@ -505,7 +508,7 @@ internal partial class DataGridColumnHeader : ContentControl
             }
         }
     }
-    
+
     private void SetValueNoCallback<T>(AvaloniaProperty<T> property, T value, BindingPriority priority = BindingPriority.LocalValue)
     {
         _areHandlersSuspended = true;
@@ -958,7 +961,7 @@ internal partial class DataGridColumnHeader : ContentControl
         }
         return content;
     }
-    
+
     // TODO DragEvents: verify that this member handles the drag events and complete it where it is missing.
     // Remove this TODO when that is done.
     private void HandleMouseMoveReorder(ref bool handled, Point mousePosition, Point mousePositionHeaders)
@@ -1084,9 +1087,8 @@ internal partial class DataGridColumnHeader : ContentControl
         if (_filterIndicator != null && OwningColumn != null)
         {
             _filterIndicator.OwningColumn = OwningColumn;
+            _filterIndicator.FilterRequest += HandleFilterRequest;
         }
-        
-        ConfigureFilterIndicator();
         ConfigureIndicatorLayoutVisible();
     }
 
@@ -1099,6 +1101,11 @@ internal partial class DataGridColumnHeader : ContentControl
         {
             ConfigureIndicatorLayoutVisible();
             _filterIndicator?.RefreshFilterFlyoutState();
+        }
+        else if (change.Property == HeaderDragModeProperty && OwningColumn is { } column &&
+                 (change.GetOldValue<DragMode>() == DragMode.Reorder || HeaderDragMode == DragMode.Reorder))
+        {
+            OwningGrid?.UpdateRealizedColumnState(column);
         }
         NotifyPropertyChangedForSorting(change);
     }
@@ -1116,56 +1123,11 @@ internal partial class DataGridColumnHeader : ContentControl
                                  OwningColumn?.HasFilterItems == true;
     }
 
-    private void RegisterFilterItems(DataGridColumn? column)
-    {
-        if (ReferenceEquals(_subscribedFilterItems, column?.Filters))
-        {
-            return;
-        }
-
-        UnregisterFilterItems();
-        if (column?.Filters is INotifyCollectionChanged filters)
-        {
-            _subscribedFilterItems = filters;
-            _subscribedFilterItems.CollectionChanged += HandleFilterItemsChanged;
-        }
-    }
-
-    private void UnregisterFilterItems()
-    {
-        if (_subscribedFilterItems != null)
-        {
-            _subscribedFilterItems.CollectionChanged -= HandleFilterItemsChanged;
-            _subscribedFilterItems = null;
-        }
-    }
-
-    private void HandleFilterItemsChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        ConfigureIndicatorLayoutVisible();
-        _filterIndicator?.RefreshFilterFlyoutState();
-    }
-
-    internal void NotifyFilterItemsChanged()
-    {
-        RegisterFilterItems(OwningColumn);
-        ConfigureIndicatorLayoutVisible();
-        _filterIndicator?.RefreshFilterFlyoutState();
-    }
-
-    internal void NotifySelectedFilterValuesChanged()
-    {
-        _filterIndicator?.RefreshSelectedFilterValues();
-    }
-
     private void ClearFilterIndicator()
     {
         if (_filterIndicator != null)
         {
             _filterIndicator.ClosePopupForLifecycle();
-            _popupPinnedOpenRelay?.Dispose();
-            _popupPinnedOpenRelay = null;
-            _filterIndicator.SetCurrentValue(DataGridFilterIndicator.IsPopupPinnedOpenProperty, false);
             _filterIndicator.FilterRequest -= HandleFilterRequest;
             _filterIndicator.OwningColumn = null;
             _filterIndicator = null;
@@ -1175,7 +1137,6 @@ internal partial class DataGridColumnHeader : ContentControl
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        RegisterFilterItems(OwningColumn);
         ConfigureIndicatorLayoutVisible();
         if (_filterIndicator != null)
         {
@@ -1191,7 +1152,5 @@ internal partial class DataGridColumnHeader : ContentControl
         ReleaseDragStateIfOwned(
             notifyDraggingOverCleared: removeDragIndicator,
             removeDragIndicator: removeDragIndicator);
-        UnregisterFilterItems();
     }
-
 }

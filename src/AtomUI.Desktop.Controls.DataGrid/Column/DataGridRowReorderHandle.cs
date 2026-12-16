@@ -10,6 +10,8 @@ namespace AtomUI.Desktop.Controls;
 
 internal class DataGridRowReorderHandle : TemplatedControl
 {
+    #region 内部属性定义
+
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<DataGridRowReorderHandle>();
 
@@ -20,13 +22,18 @@ internal class DataGridRowReorderHandle : TemplatedControl
     }
 
     internal DataGrid? OwningGrid { get; set; }
+
+    #endregion
+
     internal DataGridRow? OwningRow;
 
     private IconButton? _indicatorButton;
     private IDisposable? _owningGridBindings;
 
-    // The binding subscribes to the property changes of the grid. The column that created this control releases
-    // it through ReleaseOwningGridBindings when the row is discarded.
+    #region 内部协作 API
+
+    // The column creates the handle outside the grid template and releases the grid bindings
+    // when the handle is discarded.
     internal void BindOwningGridProperties(DataGrid owningGrid)
     {
         _owningGridBindings?.Dispose();
@@ -42,6 +49,28 @@ internal class DataGridRowReorderHandle : TemplatedControl
         _owningGridBindings?.Dispose();
         _owningGridBindings = null;
     }
+
+    // Moves, release and capture loss of an active drag are handled by DataGridRowsPresenter, which owns the
+    // pointer capture; this row may be recycled while the drag continues, so it must not end the session.
+    internal void NotifyLoadingRow(DataGridRow row)
+    {
+        OwningRow = row;
+    }
+
+    internal void NotifyUnLoadingRow(DataGridRow row)
+    {
+        if (ReferenceEquals(OwningRow, row))
+        {
+            OwningRow = null;
+        }
+    }
+
+    internal IDisposable? SuppressIndicatorTransitions()
+    {
+        return _indicatorButton is { } button ? new TransitionSuppressionScope(button) : null;
+    }
+
+    #endregion
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
@@ -63,31 +92,6 @@ internal class DataGridRowReorderHandle : TemplatedControl
             e.Handled = true;
         }
     }
-
-    // Moves, release and capture loss of an active drag are handled by DataGridRowsPresenter, which owns the
-    // pointer capture; this row may be recycled while the drag continues, so it must not end the session.
-
-    #region 内部协作 API
-
-    internal void NotifyLoadingRow(DataGridRow row)
-    {
-        OwningRow = row;
-    }
-
-    internal void NotifyUnLoadingRow(DataGridRow row)
-    {
-        if (ReferenceEquals(OwningRow, row))
-        {
-            OwningRow = null;
-        }
-    }
-
-    internal IDisposable? SuppressIndicatorTransitions()
-    {
-        return _indicatorButton is { } button ? new TransitionSuppressionScope(button) : null;
-    }
-
-    #endregion
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {

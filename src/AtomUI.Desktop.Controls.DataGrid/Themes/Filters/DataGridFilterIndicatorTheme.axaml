@@ -29,16 +29,16 @@
 
             <Style Selector="^[IsFilterActivated=True]">
                 <Setter Property="IconBrush"
-                        Value="{atom:OwnerTokenResource ColorPrimary}" />
+                        Value="{atom:DataGridTokenResource HeaderActiveIconColor}" />
 
                 <Style Selector="^:pointerover">
                     <Setter Property="IconBrush"
-                            Value="{atom:OwnerTokenResource ColorPrimary}" />
+                            Value="{atom:DataGridTokenResource HeaderActiveIconColor}" />
                 </Style>
 
                 <Style Selector="^:pressed">
                     <Setter Property="IconBrush"
-                            Value="{atom:OwnerTokenResource ColorPrimary}" />
+                            Value="{atom:DataGridTokenResource HeaderActiveIconColor}" />
                 </Style>
 
             </Style>

@@ -140,9 +140,8 @@ public static class DataGridSortPolicy
         ValidateAllowedDirections(allowedDirections);
 
         var existingIndex = Find(query.Sorts, field);
-        var nextDirection = existingIndex < 0
-            ? FirstDirection(allowedDirections)
-            : NextDirection(query.Sorts[existingIndex].Direction, allowedDirections);
+        var nextDirection = NextDirection(
+            existingIndex < 0 ? null : query.Sorts[existingIndex].Direction, allowedDirections);
 
         if (!append)
         {
@@ -168,25 +167,20 @@ public static class DataGridSortPolicy
                 allowedDirections);
     }
 
-    private static DataGridSortDirection FirstDirection(DataGridSortDirections allowedDirections) =>
-        (allowedDirections & DataGridSortDirections.Ascending) != 0
-            ? DataGridSortDirection.Ascending
-            : DataGridSortDirection.Descending;
-
-    private static DataGridSortDirection? NextDirection(
-        DataGridSortDirection current,
+    internal static DataGridSortDirection? NextDirection(
+        DataGridSortDirection? current,
         DataGridSortDirections allowedDirections)
     {
-        DataGridQueryValidation.ValidateDirection(current, nameof(current));
-        return current switch
+        if (current is null && (allowedDirections & DataGridSortDirections.Ascending) != 0)
         {
-            DataGridSortDirection.Ascending
-                when (allowedDirections & DataGridSortDirections.Descending) != 0 =>
-                DataGridSortDirection.Descending,
-            DataGridSortDirection.Ascending => null,
-            DataGridSortDirection.Descending => null,
-            _ => null
-        };
+            return DataGridSortDirection.Ascending;
+        }
+        if (current is null or DataGridSortDirection.Ascending &&
+            (allowedDirections & DataGridSortDirections.Descending) != 0)
+        {
+            return DataGridSortDirection.Descending;
+        }
+        return null;
     }
 
     private static int Find(ImmutableArray<DataGridSort> sorts, DataGridFieldId field)

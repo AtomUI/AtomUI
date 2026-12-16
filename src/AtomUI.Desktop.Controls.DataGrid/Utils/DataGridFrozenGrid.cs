@@ -15,6 +15,8 @@ namespace AtomUI.Desktop.Controls.Utils;
 /// </summary>
 public class DataGridFrozenGrid : Grid
 {
+    #region 公共属性定义
+
     /// <summary>
     /// Identifies the IsFrozen attached property, set in XAML as <c>DataGridFrozenGrid.IsFrozen</c> or with
     /// <see cref="SetIsFrozen" />. The value is carried by a direct child of the grid, is not inherited and
@@ -53,4 +55,6 @@ public class DataGridFrozenGrid : Grid
     {
         element.SetValue(IsFrozenProperty, value);
     }
+
+    #endregion
 }

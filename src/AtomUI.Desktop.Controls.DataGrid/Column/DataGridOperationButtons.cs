@@ -8,17 +8,17 @@ namespace AtomUI.Desktop.Controls;
 
 internal class DataGridOperationButtons : TemplatedControl
 {
-    #region 公共接口
+    #region 公共属性定义
 
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<DataGridOperationButtons>();
-    
+
     public static readonly StyledProperty<bool> IsEditEnabledProperty =
         AvaloniaProperty.Register<DataGridOperationButtons, bool>(nameof(IsEditEnabled));
-    
+
     public static readonly StyledProperty<bool> IsDeleteEnabledProperty =
         AvaloniaProperty.Register<DataGridOperationButtons, bool>(nameof(IsDeleteEnabled));
-    
+
     public bool IsMotionEnabled
     {
         get => GetValue(IsMotionEnabledProperty);
@@ -36,30 +36,36 @@ internal class DataGridOperationButtons : TemplatedControl
         get => GetValue(IsDeleteEnabledProperty);
         set => SetValue(IsDeleteEnabledProperty, value);
     }
+
     #endregion
-    
+
+    #region 内部属性定义
+
     internal static readonly DirectProperty<DataGridOperationButtons, bool> IsEditingProperty =
         AvaloniaProperty.RegisterDirect<DataGridOperationButtons, bool>(
             nameof(IsEditing),
             o => o.IsEditing,
             (o, v) => o.IsEditing = v);
-    
+
+    private bool _isEditing;
+
     internal bool IsEditing
     {
         get => _isEditing;
         set => SetAndRaise(IsEditingProperty, ref _isEditing, value);
     }
 
-    private bool _isEditing;
+    internal DataGrid? OwningGrid { get; set; }
+    internal DataGridRow? OwningRow { get; set; }
+
+    #endregion
 
     private HyperLinkTextBlock? _editAction;
     private PopupConfirm? _deleteAction;
     private HyperLinkTextBlock? _saveAction;
     private PopupConfirm? _cancelAction;
     private IDisposable? _owningGridBinding;
-    
-    internal DataGrid? OwningGrid { get; set; }
-    internal DataGridRow? OwningRow { get; set; }
+    private IDisposable? _editingModeBinding;
 
     static DataGridOperationButtons()
     {
@@ -69,8 +75,10 @@ internal class DataGridOperationButtons : TemplatedControl
             (buttons, args) => buttons.HandlePopupConfirmed(args));
     }
 
-    // The binding subscribes to the property changes of the grid. The column that created this control releases
-    // it through ReleaseOwningGridBinding when the row is discarded.
+    #region 内部协作 API
+
+    // The column creates the buttons outside a template. The grid and the assigned row
+    // have separate lifetimes because the buttons can be recycled before the column is removed.
     internal void BindOwningGridProperties(DataGrid owningGrid)
     {
         _owningGridBinding?.Dispose();
@@ -81,7 +89,36 @@ internal class DataGridOperationButtons : TemplatedControl
     {
         _owningGridBinding?.Dispose();
         _owningGridBinding = null;
+        OwningGrid = null;
+        if (OwningRow is { } row)
+        {
+            NotifyUnLoadingRow(row);
+        }
     }
+
+    internal void NotifyLoadingRow(DataGridRow row)
+    {
+        if (ReferenceEquals(OwningRow, row))
+        {
+            return;
+        }
+        _editingModeBinding?.Dispose();
+        OwningRow = row;
+        _editingModeBinding = Bind(IsEditingProperty, row[!DataGridRow.IsEditingModeProperty]);
+    }
+
+    internal void NotifyUnLoadingRow(DataGridRow row)
+    {
+        if (ReferenceEquals(OwningRow, row))
+        {
+            _editingModeBinding?.Dispose();
+            _editingModeBinding = null;
+            OwningRow = null;
+            IsEditing = false;
+        }
+    }
+
+    #endregion
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
@@ -139,23 +176,12 @@ internal class DataGridOperationButtons : TemplatedControl
             OwningGrid.BeginWholeRowEdit(OwningRow);
         }
     }
-    
+
     private void EndEditingRow(DataGridEditAction editAction)
     {
         if (OwningRow != null && OwningGrid != null)
         {
             OwningGrid.EndWholeRowEdit(OwningRow, editAction);
         }
-    }
-
-    internal void NotifyLoadingRow(DataGridRow row)
-    {
-        OwningRow                = row;
-        this[!IsEditingProperty] = row[!DataGridRow.IsEditingModeProperty];
-    }
-    
-    internal void NotifyUnLoadingRow(DataGridRow row)
-    {
-        OwningRow = null;
     }
 }

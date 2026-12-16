@@ -21,8 +21,15 @@ Token 按控件语义分类维护：
 | 颜色与状态视觉 | 文本、背景、边框、hover、selected、active、disabled 视觉。 | `HeaderBg`、`HeaderColor`、`HeaderSortActiveBg`、`HeaderSortHoverBg`、`BodySortBg`、`RowHoverBg`、`SelectedRowBackground`、`RowSelectedColor` |
 | 结构与装饰 | 圆角、阴影、指示器、弹层和装饰线相关变量。 | `HeaderBorderRadius`、`LeftFrozenShadows`、`RightFrozenShadows` |
 
-`RowSelectedColor` 是选中行文字色，默认取全局 `ControlItemColorActive`，由单元格继承。行背景常态读取
-`SelectedRowBackground`，悬停读取 `TableSelectedRowHoverBg`。`TableSelectedRowBg` 用于拖放提示，同时提供选中行常态背景的默认值。
+选中行常态读取 `SelectedRowBackground`，悬停读取 `TableSelectedRowHoverBg`。单元格继承
+`RowSelectedColor`。选中单元格内启用的 `HyperLinkTextBlock` 以 `RowSelectedLinkColor` 显示，
+指针悬停时使用 `RowSelectedColor`。默认链接颜色根据选中行的两种底色调整。
+`TableSelectedRowBg` 同时用于拖放提示和选中行常态底色推导。
+
+暗色下，PrimeNG 将主色叠加到行底色上，选中与选中悬停分别使用约 15% 和 20% 的主色。
+Shadcn 使用 `Muted` 的不同透明度区分排序列和悬停行，已选中的行在悬停时叠加约 7% 的主题前景色。
+Ant Design 保留主题的选中底色。三套语言的活动排序和筛选图标读取 `HeaderActiveIconColor`，
+普通和悬停图标分别读取 `HeaderIconColor` 与 `HeaderIconHoverColor`。
 
 未出现在上表中的 Token 仍按源码中的组件语义维护，不按代码顺序机械分类。
 

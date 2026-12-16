@@ -463,20 +463,26 @@ internal class DataGridColumnCollection : ObservableCollection<DataGridColumn>
         return visibleFrozenColumnsWidth;
     }
     
+    // CorrectColumnFrozenStates assigns the trailing display slots to the right edge. A leading
+    // frozen slot wins if the ranges overlap, including the spacer shown for grouped rows.
+    internal int FirstRightFrozenDisplayIndex => Math.Min(DisplayIndexMap.Count,
+        Math.Max(_owningGrid.LeftFrozenColumnCountWithFiller,
+            DisplayIndexMap.Count - _owningGrid.RightFrozenColumnCountInLayout));
+
     internal double GetVisibleRightFrozenEdgedColumnsWidth()
     {
-        Debug.Assert(ItemsInternal != null);
-        double visibleFrozenColumnsWidth = 0;
-        for (int columnIndex = 0; columnIndex < ItemsInternal.Count; columnIndex++)
+        double width = 0;
+        for (var index = FirstRightFrozenDisplayIndex; index < DisplayIndexMap.Count; index++)
         {
-            if (ItemsInternal[columnIndex].IsVisible && ItemsInternal[columnIndex].IsRightFrozenInLayout)
+            var column = GetDisplayedColumnAtDisplayIndex(index);
+            if (column.IsVisible)
             {
-                visibleFrozenColumnsWidth += ItemsInternal[columnIndex].ActualWidth;
+                width += column.ActualWidth;
             }
         }
-        return visibleFrozenColumnsWidth;
+        return width;
     }
-    
+
     internal double GetVisibleFrozenEdgedColumnsWidth()
     {
         Debug.Assert(ItemsInternal != null);

@@ -1,3 +1,4 @@
+using System.Reactive.Disposables;
 using AtomUI.Controls;
 using Avalonia;
 using Avalonia.Controls;
@@ -9,38 +10,17 @@ internal class DataGridMenuFilterFlyout : MenuFlyout
 {
     public event EventHandler<DataGridFilterValuesSelectedEventArgs>? FilterValuesSelected;
     internal Func<bool>? ShouldFilterOnPassiveClose { get; set; }
-    internal bool IsActiveShutdown = false;
-
-
+    internal bool IsActiveShutdown;
+    private CompositeDisposable? _presenterBindings;
 
     protected override Control CreatePresenter()
     {
-        foreach (var item in Items)
-        {
-            if (item is Control control)
-            {
-                control.SetLogicalParent(null);
-                control.SetVisualParent(null);
-            }
-        }
-
-        Presenter = new DataGridMenuFilterFlyoutPresenter
-        {
-            MenuFlyout = this
-        };
-        foreach (var item in Items)
-        {
-            Presenter.Items.Add(item);
-        }
-
-        Presenter[!MenuFlyoutPresenter.ItemTemplateProperty]          = this[!ItemTemplateProperty];
-        Presenter[!MenuFlyoutPresenter.ItemContainerThemeProperty]    = this[!ItemContainerThemeProperty];
-        Presenter[!MenuFlyoutPresenter.IsArrowVisibleProperty]           = this[!IsArrowVisibleEffectiveProperty];
-        Presenter[!MenuFlyoutPresenter.IsMotionEnabledProperty]       = this[!IsMotionEnabledProperty];
-        Presenter[!MenuFlyoutPresenter.ArrowPositionProperty]         = this[!ArrowPositionProperty];
-
-        ConfigureShowArrowEffective();
-        ConfigureArrowPosition();
+        // The popup creates its presenter outside a ControlTheme. Keep the live item source
+        // across reopens and release the old presenter before attaching the replacement.
+        _presenterBindings?.Dispose();
+        _presenterBindings = new CompositeDisposable(9);
+        Presenter = new DataGridMenuFilterFlyoutPresenter { MenuFlyout = this };
+        BindMenuPresenter(Presenter, _presenterBindings);
         return Presenter;
     }
 

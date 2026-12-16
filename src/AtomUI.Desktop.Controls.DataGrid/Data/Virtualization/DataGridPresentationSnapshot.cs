@@ -44,6 +44,8 @@ internal readonly struct DataGridDesiredViewport : IEquatable<DataGridDesiredVie
 
 internal sealed class DataGridGeneration
 {
+    internal DataGridLocalFilterPlan? LocalFilters { get; init; }
+
     internal DataGridGeneration(
         IDataGridSource source,
         DataGridSourceSchema schema,
@@ -111,6 +113,7 @@ internal sealed class DataGridPresentationSnapshot : IDisposable
         ImmutableArray<IDisposable> pins,
         DataGridSourceResultIdentity identity)
     {
+        LocalFilters = generation.LocalFilters;
         Source = generation.Source;
         Query = generation.Query;
         PageRequest = generation.PageRequest;
@@ -142,6 +145,8 @@ internal sealed class DataGridPresentationSnapshot : IDisposable
     public long Epoch { get; }
 
     public DataGridDesiredViewport CommittedViewport { get; }
+
+    internal DataGridLocalFilterPlan? LocalFilters { get; }
 
     public ImmutableArray<DataGridValidatedRangeBlock> Blocks { get; }
 

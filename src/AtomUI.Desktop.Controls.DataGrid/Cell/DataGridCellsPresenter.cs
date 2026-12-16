@@ -83,45 +83,15 @@ public sealed class DataGridCellsPresenter : Panel, IChildIndexProvider
         }
 
         double frozenLeftEdge  = 0;
-        double frozenRightEdge = OwningRowsPresenter.DesiredSize.Width;
-        double realFrozenRightEdge = OwningRowsPresenter.DesiredSize.Width;
-
-        var    rowHeader      = OwningRow.HeaderCell;
-        double rowHeaderWidth = 0.0;
-        if (rowHeader != null)
+        var frozenRightEdge = OwningRowsPresenter.DesiredSize.Width - (OwningRow.HeaderCell?.DesiredSize.Width ?? 0);
+        var columns = OwningGrid.ColumnsInternal;
+        var rightStart = columns.FirstRightFrozenDisplayIndex;
+        var realFrozenRightEdge = frozenRightEdge - columns.GetVisibleRightFrozenEdgedColumnsWidth();
+        var scrollingLeftEdge = -OwningGrid.HorizontalOffset;
+        for (var displayIndex = 0; displayIndex < rightStart; displayIndex++)
         {
-            rowHeaderWidth = rowHeader.DesiredSize.Width;
-        }
-        frozenRightEdge     -= rowHeaderWidth;
-        realFrozenRightEdge -= rowHeaderWidth;
-        
-        double scrollingLeftEdge  = -OwningGrid.HorizontalOffset;
-        var    hasRightFrozen     = false;
-        var columns              = OwningGrid.ColumnsInternal;
-        int displayedColumnCount = columns.GetDisplayedColumnCount();
-        // Compute the right edge of the frozen area first; clipping the scrolling cells below depends on it.
-        for (int displayIndex = 0; displayIndex < displayedColumnCount; displayIndex++)
-        {
-            DataGridColumn column = columns.GetDisplayedColumnAtDisplayIndex(displayIndex);
+            var column = columns.GetDisplayedColumnAtDisplayIndex(displayIndex);
             if (!column.IsVisible)
-            {
-                continue;
-            }
-
-            if (column.IsRightFrozenInLayout)
-            {
-                realFrozenRightEdge -= column.ActualWidth;
-                hasRightFrozen      =  true;
-            }
-        }
-        
-        
-        // Left-frozen and scrolling columns only. Right-frozen columns are arranged and added to the
-        // scrolling left edge exactly once, in the right-hand loop below.
-        for (int displayIndex = 0; displayIndex < displayedColumnCount; displayIndex++)
-        {
-            DataGridColumn column = columns.GetDisplayedColumnAtDisplayIndex(displayIndex);
-            if (!column.IsVisible || column.IsRightFrozenInLayout)
             {
                 continue;
             }
@@ -152,41 +122,32 @@ public sealed class DataGridCellsPresenter : Panel, IChildIndexProvider
             column.IsInitialDesiredWidthDetermined =  true;
         }
 
-        if (hasRightFrozen)
+        for (var displayIndex = columns.GetDisplayedColumnCount() - 1; displayIndex >= rightStart; displayIndex--)
         {
-            // right
-            for (int displayIndex = displayedColumnCount - 1; displayIndex >= 0; displayIndex--)
+            var column = columns.GetDisplayedColumnAtDisplayIndex(displayIndex);
+            if (!column.IsVisible)
             {
-                DataGridColumn column       = columns.GetDisplayedColumnAtDisplayIndex(displayIndex);
-                if (!column.IsVisible)
-                {
-                    continue;
-                }
-
-                double         cellLeftEdge = 0.0;
-                DataGridCell   cell         = OwningRow.Cells[column.Index];
-                Debug.Assert(cell.OwningColumn == column);
-                if (column.IsRightFrozenInLayout)
-                {
-                    frozenRightEdge           -= column.ActualWidth;
-                    // This can happen before or after clipping because frozen cells aren't clipped
-                    cellLeftEdge              = frozenRightEdge;
-                    cell.IsFrozen             = true;
-                    if (cell.IsVisible)
-                    {
-                        cell.Arrange(new Rect(cellLeftEdge, 0, column.LayoutRoundedWidth, finalSize.Height));
-                        // Frozen columns are not clipped; clear the clip that was set while the column was still a
-                        // scrolling column.
-                        cell.ClearClipGeometry();
-                    }
-                    // Right-frozen columns still advance the scrolling left edge: the filler cell is placed after
-                    // every column; without a horizontal offset they sit at their natural position.
-                    scrollingLeftEdge                      += column.ActualWidth;
-                    column.IsInitialDesiredWidthDetermined =  true;
-                }
+                continue;
             }
+
+            var cell = OwningRow.Cells[column.Index];
+            Debug.Assert(cell.OwningColumn == column);
+            frozenRightEdge           -= column.ActualWidth;
+            // This can happen before or after clipping because frozen cells aren't clipped
+            cell.IsFrozen             = true;
+            if (cell.IsVisible)
+            {
+                cell.Arrange(new Rect(frozenRightEdge, 0, column.LayoutRoundedWidth, finalSize.Height));
+                // Frozen columns are not clipped; clear the clip that was set while the column was still a
+                // scrolling column.
+                cell.ClearClipGeometry();
+            }
+            // Right-frozen columns still advance the scrolling left edge: the filler cell is placed after
+            // every column; without a horizontal offset they sit at their natural position.
+            scrollingLeftEdge                      += column.ActualWidth;
+            column.IsInitialDesiredWidthDetermined =  true;
         }
-        
+
         _fillerLeftEdge = scrollingLeftEdge;
         Debug.Assert(OwningGrid.ColumnsInternal.FillerColumn != null);
         OwningRow.FillerCell.Arrange(new Rect(_fillerLeftEdge, 0, OwningGrid.ColumnsInternal.FillerColumn.FillerWidth, finalSize.Height));

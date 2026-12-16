@@ -1,4 +1,3 @@
-using System.Collections.Specialized;
 using System.Diagnostics;
 using AtomUI.Controls;
 using AtomUI.Data;
@@ -26,11 +25,9 @@ internal class DataGridFilterIndicator : IconButton
             nameof(FilterPresenterMode),
             o => o.FilterPresenterMode,
             (o, v) => o.FilterPresenterMode = v);
-    
+
     public static readonly StyledProperty<bool> IsMultipleSelectionEnabledProperty =
         AvaloniaProperty.Register<DataGridFilterIndicator, bool>(nameof(IsMultipleSelectionEnabled));
-    
-    public event EventHandler<DataGridColumnFilterEventArgs>? FilterRequest;
 
     public bool IsFilterActivated
     {
@@ -45,12 +42,13 @@ internal class DataGridFilterIndicator : IconButton
         get => _filterPresenterMode;
         set => SetAndRaise(FilterPresenterModeProperty, ref _filterPresenterMode, value);
     }
-    
+
     public bool IsMultipleSelectionEnabled
     {
         get => GetValue(IsMultipleSelectionEnabledProperty);
         set => SetValue(IsMultipleSelectionEnabledProperty, value);
     }
+
     #endregion
 
     #region 内部属性定义
@@ -63,13 +61,14 @@ internal class DataGridFilterIndicator : IconButton
 
     internal static readonly StyledProperty<bool> IsPopupPinnedOpenProperty =
         FlyoutControl.IsPopupPinnedOpenProperty.AddOwner<DataGridFilterIndicator>();
-    
+
+    private string? _selectedAllText;
+
     internal string? SelectedAllText
     {
         get => _selectedAllText;
         set => SetAndRaise(SelectedAllTextProperty, ref _selectedAllText, value);
     }
-    private string? _selectedAllText;
 
     internal bool IsPopupPinnedOpen
     {
@@ -78,12 +77,16 @@ internal class DataGridFilterIndicator : IconButton
     }
 
     #endregion
-    
+
+    #region 内部协作 API
+
+    internal event Action<IReadOnlyList<object>>? FilterRequest;
+
+    #endregion
+
     private DataGridColumn? _owningColumn;
     private static int s_indicatorSeed = 0;
     private string? _treeRadioCheckGroupName;
-    private DataGrid? _subscribedGrid;
-    private INotifyCollectionChanged? _subscribedFilters;
     private bool _isFlyoutContentMaterialized;
     private IDisposable? _popupPinnedOpenRelay;
     // The binding that connects the flyout to the grid's motion switch subscribes to the grid's property
@@ -101,17 +104,10 @@ internal class DataGridFilterIndicator : IconButton
                 return;
             }
 
-            ClosePopupForLifecycle();
-            UnregisterOwningColumnSubscriptions();
+            ClearFlyout();
             _owningColumn = value;
             if (_owningColumn != null)
             {
-                // The column and grid subscriptions are held only while this control is attached, in pairs with
-                // OnAttached/OnDetachedFromVisualTree. Registering while detached leaks, because Detach never fires.
-                if (this.IsAttachedToVisualTree())
-                {
-                    RegisterOwningColumnSubscriptions(_owningColumn);
-                }
                 FilterPresenterMode      = _owningColumn.FilterPresenterMode;
                 IsMultipleSelectionEnabled = _owningColumn.FilterSelectionMode == DataGridFilterSelectionMode.Multiple;
             }
@@ -171,9 +167,12 @@ internal class DataGridFilterIndicator : IconButton
         }
     }
 
+    #region 内部协作 API
+
     internal void RefreshFilterFlyoutState()
     {
-        if (ShouldProvideFlyout())
+        UpdateFilterActivatedState();
+        if (this.IsAttachedToVisualTree() && ShouldProvideFlyout())
         {
             EnsureFlyoutShell();
             if (IsPopupPinnedOpen)
@@ -187,10 +186,43 @@ internal class DataGridFilterIndicator : IconButton
         }
     }
 
+    internal void RefreshFilterItems()
+    {
+        ClearFlyoutContent();
+        RefreshFilterFlyoutState();
+        if (Flyout?.IsOpen == true)
+        {
+            MaterializeFlyoutContent();
+        }
+    }
+
+    internal void RefreshSelectedFilterValues()
+    {
+        UpdateFilterActivatedState();
+        if (_isFlyoutContentMaterialized)
+        {
+            ClearFlyoutContent();
+            if (Flyout?.IsOpen == true)
+            {
+                MaterializeFlyoutContent();
+            }
+        }
+    }
+
+    internal void ClosePopupForLifecycle()
+    {
+        ++_pinnedOpenGeneration;
+        if (Flyout is FlyoutControl flyout)
+        {
+            flyout.CloseForLifecycle();
+        }
+    }
+
+    #endregion
+
     private bool ShouldProvideFlyout()
     {
-        return OwningColumn?.OwningGrid is not null &&
-               OwningColumn.HasFilterItems;
+        return OwningColumn is { EffectiveCanUserFilter: true, HasFilterItems: true };
     }
 
     private void RecreateFlyoutShell()
@@ -214,6 +246,8 @@ internal class DataGridFilterIndicator : IconButton
             return;
         }
 
+        // The menu and tree are runtime flyouts outside the header template. ClearFlyout releases
+        // their motion and pinned-open bindings on mode changes, owner replacement and detach.
         if (FilterPresenterMode == DataGridFilterPresenterMode.Menu && Flyout is not DataGridMenuFilterFlyout)
         {
             ClearFlyout();
@@ -287,29 +321,31 @@ internal class DataGridFilterIndicator : IconButton
 
     private void MaterializeFlyoutContent()
     {
-        if (_isFlyoutContentMaterialized || OwningColumn is null)
+        if (_isFlyoutContentMaterialized || OwningColumn is null || Flyout is null)
         {
             return;
         }
 
-        EnsureFlyoutShell();
+        var filter = ActiveFilter;
         if (Flyout is DataGridMenuFilterFlyout menuFlyout)
         {
-            PopulateMenuItems(menuFlyout.Items, OwningColumn.GetEffectiveFilterItems());
+            PopulateMenuItems(menuFlyout.Items, OwningColumn.GetEffectiveFilterItems(), filter);
             _isFlyoutContentMaterialized = true;
         }
         else if (Flyout is DataGridTreeFilterFlyout treeFlyout)
         {
             if (IsMultipleSelectionEnabled)
             {
-                var selectAllTreeItem = new DataGridFilterTreeViewItem();
+                // TreeView applies its initial expansion only once. Replacing items in an open
+                // popup creates a new root which must also expose its candidate leaves.
+                var selectAllTreeItem = new DataGridFilterTreeViewItem { IsExpanded = true };
                 selectAllTreeItem[!DataGridFilterTreeViewItem.HeaderProperty] = this[!SelectedAllTextProperty];
-                PopulateTreeItems(selectAllTreeItem.Items, OwningColumn.GetEffectiveFilterItems());
+                PopulateTreeItems(selectAllTreeItem.Items, OwningColumn.GetEffectiveFilterItems(), filter);
                 treeFlyout.Items.Add(selectAllTreeItem);
             }
             else
             {
-                PopulateTreeItems(treeFlyout.Items, OwningColumn.GetEffectiveFilterItems());
+                PopulateTreeItems(treeFlyout.Items, OwningColumn.GetEffectiveFilterItems(), filter);
             }
             _isFlyoutContentMaterialized = true;
         }
@@ -318,7 +354,7 @@ internal class DataGridFilterIndicator : IconButton
     private string TreeRadioCheckGroupName =>
         _treeRadioCheckGroupName ??= $"tree-{nameof(DataGridFilterIndicator)}-{s_indicatorSeed++}";
 
-    private void PopulateMenuItems(ItemCollection targetItems, IEnumerable<DataGridFilterItem> filterItems)
+    private void PopulateMenuItems(ItemCollection targetItems, IEnumerable<DataGridFilterItem> filterItems, DataGridFilter? filter)
     {
         foreach (var item in filterItems)
         {
@@ -326,7 +362,7 @@ internal class DataGridFilterIndicator : IconButton
             {
                 Header           = item.Text,
                 FilterValue      = item.Value,
-                IsChecked        = OwningColumn?.IsFilterValueSelected(item.Value) == true,
+                IsChecked        = IsSelected(filter, item.Value),
                 StaysOpenOnClick = true,
                 ToggleType       = IsMultipleSelectionEnabled
                     ? MenuItemToggleType.CheckBox
@@ -335,12 +371,12 @@ internal class DataGridFilterIndicator : IconButton
             targetItems.Add(menuItem);
             if (item.HasChildren)
             {
-                PopulateMenuItems(menuItem.Items, item.Children);
+                PopulateMenuItems(menuItem.Items, item.Children, filter);
             }
         }
     }
 
-    private void PopulateTreeItems(ItemCollection targetItems, IEnumerable<DataGridFilterItem> filterItems)
+    private void PopulateTreeItems(ItemCollection targetItems, IEnumerable<DataGridFilterItem> filterItems, DataGridFilter? filter)
     {
         foreach (var item in filterItems)
         {
@@ -349,13 +385,14 @@ internal class DataGridFilterIndicator : IconButton
                 Header      = item.Text,
                 FilterValue = item.Value,
                 GroupName   = TreeRadioCheckGroupName,
-                IsChecked   = OwningColumn?.IsFilterValueSelected(item.Value) == true
+                IsExpanded  = item.HasChildren,
+                IsChecked   = IsSelected(filter, item.Value)
             };
   
             targetItems.Add(treeItem);
             if (item.HasChildren)
             {
-                PopulateTreeItems(treeItem.Items, item.Children);
+                PopulateTreeItems(treeItem.Items, item.Children, filter);
             }
         }
     }
@@ -365,7 +402,7 @@ internal class DataGridFilterIndicator : IconButton
         Debug.Assert(OwningColumn != null);
         if (ShouldApplyFilterValues(args))
         {
-            FilterRequest?.Invoke(this, new DataGridColumnFilterEventArgs(OwningColumn, args.Values));
+            FilterRequest?.Invoke(args.Values);
         }
     }
 
@@ -381,17 +418,12 @@ internal class DataGridFilterIndicator : IconButton
         ++_pinnedOpenGeneration;
         base.OnDetachedFromVisualTree(e);
         _flyoutStateHelper.NotifyDetachedFromVisualTree();
-        UnregisterOwningColumnSubscriptions();
         ClearFlyout();
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        if (OwningColumn != null)
-        {
-            RegisterOwningColumnSubscriptions(OwningColumn);
-        }
         _flyoutStateHelper.NotifyAttachedToVisualTree();
         RefreshFilterFlyoutState();
     }
@@ -411,87 +443,17 @@ internal class DataGridFilterIndicator : IconButton
         }
     }
 
-    private void RegisterOwningColumnSubscriptions(DataGridColumn column)
-    {
-        if (!ReferenceEquals(_subscribedFilters, column.Filters))
-        {
-            if (_subscribedFilters != null)
-            {
-                _subscribedFilters.CollectionChanged -= HandleFiltersChanged;
-            }
-
-            _subscribedFilters = column.Filters as INotifyCollectionChanged;
-            if (_subscribedFilters != null)
-            {
-                _subscribedFilters.CollectionChanged += HandleFiltersChanged;
-            }
-        }
-
-        if (column.OwningGrid is { } grid && !ReferenceEquals(_subscribedGrid, grid))
-        {
-            UnregisterGrid();
-            _subscribedGrid = grid;
-            _subscribedGrid.PropertyChanged += HandleOwningGridPropertyChanged;
-            UpdateFilterActivatedState();
-        }
-    }
-
-    private void UnregisterOwningColumnSubscriptions()
-    {
-        if (_subscribedFilters != null)
-        {
-            _subscribedFilters.CollectionChanged -= HandleFiltersChanged;
-            _subscribedFilters = null;
-        }
-        UnregisterGrid();
-    }
-
-    private void UnregisterGrid()
-    {
-        if (_subscribedGrid != null)
-        {
-            _subscribedGrid.PropertyChanged -= HandleOwningGridPropertyChanged;
-            _subscribedGrid = null;
-        }
-        UpdateFilterActivatedState();
-    }
-
-    private void HandleOwningGridPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
-    {
-        if (change.Property == DataGrid.QueryProperty ||
-                 change.Property == DataGrid.ItemsSourceProperty)
-        {
-            RefreshSelectedFilterValues();
-        }
-    }
-
-    private void HandleFiltersChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        var rematerialize = _isFlyoutContentMaterialized;
-        ClearFlyoutContent();
-        RefreshFilterFlyoutState();
-        if (rematerialize)
-        {
-            MaterializeFlyoutContent();
-        }
-    }
-
-    internal void RefreshSelectedFilterValues()
-    {
-        if (!_isFlyoutContentMaterialized)
-        {
-            UpdateFilterActivatedState();
-            return;
-        }
-
-        ClearFlyoutContent();
-        MaterializeFlyoutContent();
-        UpdateFilterActivatedState();
-    }
-
     private void UpdateFilterActivatedState()
     {
-        IsFilterActivated = OwningColumn?.HasActiveQueryFilter == true;
+        IsFilterActivated = ActiveFilter.HasValue;
+    }
+
+    private DataGridFilter? ActiveFilter => OwningColumn?.OwningGrid?.GetColumnFilter(OwningColumn.FieldId);
+
+    private static bool IsSelected(DataGridFilter? filter, object? value)
+    {
+        return filter is { } condition && DataGridScalar.TryFromValue(value, out var scalar) &&
+               condition.Values.Contains(scalar);
     }
 
     private void ConfigureTreeFlyoutToggleType()
@@ -525,11 +487,6 @@ internal class DataGridFilterIndicator : IconButton
     private void ClearFlyout()
     {
         ++_pinnedOpenGeneration;
-        if (Flyout is FlyoutControl atomFlyout)
-        {
-            atomFlyout.CloseForLifecycle();
-        }
-
         _popupPinnedOpenRelay?.Dispose();
         _popupPinnedOpenRelay = null;
         _flyoutMotionBinding?.Dispose();
@@ -543,27 +500,20 @@ internal class DataGridFilterIndicator : IconButton
         {
             menuFlyout.FilterValuesSelected -= HandleFilterValuesSelected;
             menuFlyout.ShouldFilterOnPassiveClose = null;
+            menuFlyout.CloseForLifecycle();
             menuFlyout.Items.Clear();
         }
         else if (Flyout is DataGridTreeFilterFlyout treeFlyout)
         {
             treeFlyout.FilterValuesSelected -= HandleFilterValuesSelected;
             treeFlyout.ShouldFilterOnPassiveClose = null;
+            treeFlyout.CloseForLifecycle();
             treeFlyout.Items.Clear();
         }
 
         Flyout                    = null;
         _flyoutStateHelper.Flyout = null;
         _isFlyoutContentMaterialized = false;
-    }
-
-    internal void ClosePopupForLifecycle()
-    {
-        ++_pinnedOpenGeneration;
-        if (Flyout is FlyoutControl flyout)
-        {
-            flyout.CloseForLifecycle();
-        }
     }
 
     private void QueuePinnedOpen()

@@ -24,8 +24,6 @@ internal sealed class DataGridTokenRule : IControlTokenRule<ShadcnToken, DataGri
 
         var baseColorAction      = global.ColorIcon;
         var baseColorActionHover = global.ColorIconHover;
-        // Header and rows keep the Ant formula's reads of the shadcn globals (the table recipe returns those reads); the
-        // registry's text-muted-foreground header and hover:bg-muted/50 rows are not matched exactly.
         token.HeaderBg                    = colorFillAlterSolid;
         token.HeaderColor                 = table.HeaderForeground;
         token.HeaderSortActiveBg          = colorFillSecondarySolid;
@@ -34,6 +32,21 @@ internal sealed class DataGridTokenRule : IControlTokenRule<ShadcnToken, DataGri
         token.RowHoverBg                  = colorFillAlterSolid;
         token.RowSelectedBg               = table.RowSelectedBackground;
         token.RowSelectedHoverBg          = table.RowSelectedHoverBackground;
+        if (context.Variant.IsDark)
+        {
+            // Keep the muted selection distinct from the lighter wash on hovered rows.
+            var muted = context.Language.Muted;
+            token.RowHoverBg = ColorUtils.OnBackground(
+                Color.FromArgb(128, muted.R, muted.G, muted.B), table.RowBackground);
+            token.BodySortBg = ColorUtils.OnBackground(
+                Color.FromArgb(80, muted.R, muted.G, muted.B), table.RowBackground);
+            token.HeaderColor = ColorContrast.FitForeground(context.Language.MutedForeground, token.HeaderBg);
+            // The tertiary fill can equal the selected surface. A small amount of the
+            // theme foreground keeps the hover visible across the neutral palettes.
+            var ink = context.Language.Foreground;
+            token.RowSelectedHoverBg = ColorUtils.OnBackground(
+                Color.FromArgb(18, ink.R, ink.G, ink.B), token.RowSelectedBg);
+        }
         token.RowExpandedBg               = global.ColorFillAlter;
         token.CellPadding                 = table.CellPadding;
         token.CellPaddingMD               = table.CellPaddingMedium;
@@ -150,9 +163,20 @@ internal sealed class DataGridTokenRule : IControlTokenRule<ShadcnToken, DataGri
         token.PaginationPanelMargin   = new Thickness(global.UniformlyMargin, 0);
         token.PaginationPanelMarginSM = new Thickness(global.UniformlyMarginXS, 0);
 
-        var selection = new SurfaceStateInputs(table.RowSelectedForeground,
+        var selection = new SurfaceStateInputs(context.Variant.IsDark ? global.ColorText : table.RowSelectedForeground,
             target.FromOwn(nameof(token.TableSelectedRowBg), token.TableSelectedRowBg),
             target.FromOwn(nameof(token.RowSelectedHoverBg), token.RowSelectedHoverBg));
         target.SetSelectedRow(selection, ColorContrast.FitTextOnFixedFills);
+        var link = ColorContrast.FitForeground(global.ColorLink ?? global.ColorPrimary, token.SelectedRowBackground);
+        token.RowSelectedLinkColor = ColorContrast.FitForeground(link, token.TableSelectedRowHoverBg);
+        var activeIcon = ColorContrast.FitForeground(global.ColorPrimary, token.TableHeaderBg, ColorContrast.Indicator);
+        token.HeaderActiveIconColor = ColorContrast.FitForeground(activeIcon, token.TableHeaderSortBg, ColorContrast.Indicator);
+        if (context.Variant.IsDark)
+        {
+            token.HeaderIconColor = ColorContrast.FitForeground(
+                token.HeaderIconColor, token.TableHeaderSortBg, ColorContrast.Indicator);
+            token.HeaderIconHoverColor = ColorContrast.FitForeground(
+                token.HeaderIconHoverColor, token.TableHeaderSortHoverBg, ColorContrast.Text);
+        }
     }
 }

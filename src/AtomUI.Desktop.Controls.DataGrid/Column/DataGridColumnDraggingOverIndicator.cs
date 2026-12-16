@@ -8,31 +8,43 @@ namespace AtomUI.Desktop.Controls;
 
 internal class DataGridColumnDraggingOverIndicator : Control
 {
+    #region 内部属性定义
+
     internal static readonly DirectProperty<DataGridColumnDraggingOverIndicator, DataGridColumn?> DraggingOverColumnProperty =
         AvaloniaProperty.RegisterDirect<DataGridColumnDraggingOverIndicator, DataGridColumn?>(
             nameof(DraggingOverColumn),
             o => o.DraggingOverColumn,
             (o, v) => o.DraggingOverColumn = v);
-    
+
     internal static readonly DirectProperty<DataGridColumnDraggingOverIndicator, DataGridColumn?> DraggedColumnProperty =
         AvaloniaProperty.RegisterDirect<DataGridColumnDraggingOverIndicator, DataGridColumn?>(
             nameof(DraggedColumn),
             o => o.DraggedColumn,
             (o, v) => o.DraggedColumn = v);
-    
+
+    private DataGridColumn? _draggingOverColumn;
+
     internal DataGridColumn? DraggingOverColumn
     {
         get => _draggingOverColumn;
         set => SetAndRaise(DraggingOverColumnProperty, ref _draggingOverColumn, value);
     }
-    private DataGridColumn? _draggingOverColumn;
-    
+
+    private DataGridColumn? _draggedColumn;
+
     internal DataGridColumn? DraggedColumn
     {
         get => _draggedColumn;
         set => SetAndRaise(DraggedColumnProperty, ref _draggedColumn, value);
     }
-    private DataGridColumn? _draggedColumn;
+
+    #endregion
+
+    private double _indicatorOffsetX;
+    private const double IndicatorLineWidth = 1.0;
+    private Pen? _indicatorPen;
+    private IBrush? _indicatorPenBrush;
+    private double _indicatorPenThickness;
 
     static DataGridColumnDraggingOverIndicator()
     {
@@ -42,12 +54,6 @@ internal class DataGridColumnDraggingOverIndicator : Control
             TextElement.ForegroundProperty,
             UseLayoutRoundingProperty);
     }
-
-    private double _indicatorOffsetX;
-    private const double IndicatorLineWidth = 1.0;
-    private Pen? _indicatorPen;
-    private IBrush? _indicatorPenBrush;
-    private double _indicatorPenThickness;
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {

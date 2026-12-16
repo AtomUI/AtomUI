@@ -16,7 +16,7 @@ SHARED_PERFORMANCE_CHECKS = {
     "performance-buttonspinner", "performance-card", "performance-empty", "performance-imagepreviewer", "performance-lineedit", "performance-dialog", "performance-menu",
     "performance-autocomplete", "performance-mentions", "performance-collapse", "performance-expander", "performance-carousel", "performance-groupbox", "performance-numericupdown", "performance-message",
     "performance-notification", "performance-control-properties", "performance-icon", "performance-gallery",
-    "performance-breadcrumb",
+    "performance-breadcrumb", "performance-tabcontrol",
 }
 
 

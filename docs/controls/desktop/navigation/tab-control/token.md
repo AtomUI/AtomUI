@@ -56,6 +56,9 @@ TabControl 的控件专项模型通过 Theme 消费 Token：
 - Shadcn 将 `CardTabControl` 和 `CardTabStrip` 的默认外角限制在 8 DIP 以内。各样式较小的圆角及显式 Token 覆盖仍按原优先级生效，贴合内容的边保持直边。
 - 页签项使用命名主题（`TabItemTheme` / `CardTabItemTheme` / `TabStripItemTheme` / `CardTabStripItemTheme`），从页签项自身所在资源作用域查找，
   局部资源中的同名主题优先于应用资源；命名主题不注入 owner，页签项继承宿主为 owner（过渡时长随宿主）。
+- 独立的 `TabItem` 和 `TabStripItem` 没有继承页签宿主时，按自身形态和尺寸从当前资源作用域读取对应的页签 Token。
+  例如线型项分别读取 `TabControl` 和 `TabStrip` 的标题字号和颜色。找不到标题字号资源时使用 Avalonia 的属性默认值。
+  加入宿主后改为跟踪宿主资源，移出后恢复独立取值。此过程保持内容原有的 Token owner 继承关系。
 
 ## 4. 控件家族影响
 

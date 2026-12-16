@@ -65,15 +65,16 @@ internal sealed class TabTokenResourceBindingExtension(string name) : MarkupExte
         "AddTabButtonMarginVertical" => new(
             null, null,
             CardTabControlTokenKind.AddTabButtonMarginVertical, CardTabStripTokenKind.AddTabButtonMarginVertical, default(Thickness)),
+        // A missing title resource must leave Avalonia's font default intact. Text layout rejects zero.
         "TitleFontSize" => new(
             TabControlTokenKind.TitleFontSize, TabStripTokenKind.TitleFontSize,
-            CardTabControlTokenKind.TitleFontSize, CardTabStripTokenKind.TitleFontSize, 0d,
+            CardTabControlTokenKind.TitleFontSize, CardTabStripTokenKind.TitleFontSize, AvaloniaProperty.UnsetValue,
             Small: new(
                 TabControlTokenKind.TitleFontSizeSM, TabStripTokenKind.TitleFontSizeSM,
-                CardTabControlTokenKind.TitleFontSizeSM, CardTabStripTokenKind.TitleFontSizeSM, 0d),
+                CardTabControlTokenKind.TitleFontSizeSM, CardTabStripTokenKind.TitleFontSizeSM, AvaloniaProperty.UnsetValue),
             Large: new(
                 TabControlTokenKind.TitleFontSizeLG, TabStripTokenKind.TitleFontSizeLG,
-                CardTabControlTokenKind.TitleFontSizeLG, CardTabStripTokenKind.TitleFontSizeLG, 0d)),
+                CardTabControlTokenKind.TitleFontSizeLG, CardTabStripTokenKind.TitleFontSizeLG, AvaloniaProperty.UnsetValue)),
         "TitleFontWeight" => new(
             TabControlTokenKind.TitleFontWeight, TabStripTokenKind.TitleFontWeight,
             CardTabControlTokenKind.TitleFontWeight, CardTabStripTokenKind.TitleFontWeight, FontWeight.Normal),
@@ -146,10 +147,10 @@ internal sealed class TabTokenResourceBindingExtension(string name) : MarkupExte
     {
         internal object? GetKey(StyledElement owner) => owner switch
         {
-            TabControl => ControlKey,
-            TabStrip => StripKey,
-            CardTabControl => CardControlKey,
-            CardTabStrip => CardStripKey,
+            TabControl or TabItem { Shape: TabSharp.Line } => ControlKey,
+            TabStrip or TabStripItem { Shape: TabSharp.Line } => StripKey,
+            CardTabControl or TabItem { Shape: TabSharp.Card } => CardControlKey,
+            CardTabStrip or TabStripItem { Shape: TabSharp.Card } => CardStripKey,
             _ => null
         };
 
@@ -176,6 +177,8 @@ internal sealed class TabTokenResourceBindingExtension(string name) : MarkupExte
         {
             BaseTabControl tabs => tabs.GetObservable(BaseTabControl.SizeTypeProperty),
             BaseTabStrip strip => strip.GetObservable(BaseTabStrip.SizeTypeProperty),
+            TabItem item => item.GetObservable(TabItem.SizeTypeProperty),
+            TabStripItem item => item.GetObservable(TabStripItem.SizeTypeProperty),
             _ => Observable.Return(SizeType.Middle)
         };
         return sizes.Select(size => ObserveKey(owner, resource.ForSize(size))).Switch();
@@ -229,6 +232,17 @@ internal sealed class TabTokenResourceBindingExtension(string name) : MarkupExte
 
         private void ObserveOwner(StyledElement? owner)
         {
+            // A standalone item has no inherited tab owner. Resolve its shape tokens in its own
+            // scope without making the item a token owner for the content it hosts.
+            if (owner is null && reference.TryGetTarget(out var target) && target is StyledElement element)
+            {
+                var item = element is TabItem or TabStripItem ? element : element.TemplatedParent as StyledElement;
+                if (item is TabItem or TabStripItem)
+                {
+                    owner = item;
+                }
+            }
+
             _valueSubscription?.Dispose();
             var subscription = new SingleAssignmentDisposable();
             _valueSubscription = subscription;

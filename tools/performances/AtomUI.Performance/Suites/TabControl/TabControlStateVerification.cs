@@ -1,6 +1,9 @@
 using AtomUI.Controls;
 using AtomUI.Desktop.Controls;
+using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Icons.AntDesign;
+using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using AvaloniaButton = Avalonia.Controls.Button;
@@ -17,9 +20,9 @@ internal static partial class Program
     private static bool RunTabControlStateVerification()
     {
         var failures = new List<string>();
-        VerifyTabItemLazySlots(failures);
+        VerifyTabItemSlots(failures);
         VerifyTabItemCloseBehavior(failures);
-        VerifyTabStripItemLazySlots(failures);
+        VerifyTabStripItemSlots(failures);
         VerifyTabStripItemCloseBehavior(failures);
         VerifyCardAddButtonDoesNotDuplicateRetemplateHandlers(failures);
         VerifyTabControlOverflowPopupCleanup(failures);
@@ -40,7 +43,19 @@ internal static partial class Program
         return false;
     }
 
-    private static void VerifyTabItemLazySlots(ICollection<string> failures)
+    private static void VerifyStandaloneTabTitle(Avalonia.Controls.Primitives.TemplatedControl item,
+                                                  object fontSizeKey,
+                                                  ICollection<string> failures)
+    {
+        var title = FindVisualByName<ContentPresenter>(item, "ContentPresenter");
+        Expect(item.TryFindResource(fontSizeKey, item.ActualThemeVariant, out var size) &&
+               size is double fontSize && fontSize > 0 && item.FontSize == fontSize &&
+               title is { Bounds.Width: > 0, Bounds.Height: > 0, Foreground: not null } && title.FontSize == fontSize,
+            $"Standalone {item.GetType().Name} should measure its title using {fontSizeKey} ({size}), got {title?.FontSize}.",
+            failures);
+    }
+
+    private static void VerifyTabItemSlots(ICollection<string> failures)
     {
         var tabItem = new AtomTabItem
         {
@@ -48,28 +63,30 @@ internal static partial class Program
         };
 
         using var realized = RealizeControl(tabItem);
-        Expect(FindVisualByName<IconPresenter>(tabItem, "ItemIconPresenter") == null,
-            "Default TabItem without Icon should not create ItemIconPresenter.",
+        VerifyStandaloneTabTitle(tabItem, TabControlTokenKind.TitleFontSize, failures);
+        var iconPresenter = FindVisualByName<IconPresenter>(tabItem, "ItemIconPresenter");
+        Expect(iconPresenter is { IsVisible: false, Icon: null } && iconPresenter.DesiredSize == default,
+            "An empty TabItem icon slot should be hidden and occupy no space.",
             failures);
-        Expect(FindVisualByName<IconButton>(tabItem, "PART_ItemCloseButton") == null,
-            "Default non-closable TabItem should not create PART_ItemCloseButton.",
+        var closeButton = FindVisualByName<IconButton>(tabItem, "PART_ItemCloseButton");
+        Expect(closeButton is { IsVisible: false, Icon: null } && closeButton.DesiredSize == default,
+            "A non-closable TabItem should hide the close button without reserving space.",
             failures);
 
         var icon = new AppleOutlined();
         tabItem.Icon = icon;
         RefreshLayout(realized.Window);
-        var iconPresenter = FindVisualByName<IconPresenter>(tabItem, "ItemIconPresenter");
-        Expect(iconPresenter != null,
-            "TabItem should create ItemIconPresenter when Icon is assigned.",
+        Expect(iconPresenter is { IsEffectivelyVisible: true, Bounds.Width: > 0, Bounds.Height: > 0 },
+            "TabItem should show the existing icon slot when Icon is assigned.",
             failures);
         Expect(ReferenceEquals(iconPresenter?.Icon, icon),
-            "TabItem ItemIconPresenter should mirror the assigned Icon.",
+            "TabItem should present the assigned icon.",
             failures);
 
         tabItem.Icon = null;
         RefreshLayout(realized.Window);
-        Expect(FindVisualByName<IconPresenter>(tabItem, "ItemIconPresenter") == null,
-            "TabItem should remove ItemIconPresenter when Icon is cleared.",
+        Expect(iconPresenter is { IsVisible: false, Icon: null } && iconPresenter.DesiredSize == default,
+            "TabItem should clear and collapse its icon slot.",
             failures);
         Expect(icon.GetVisualParent() == null,
             "Removed TabItem icon should not keep a visual parent.",
@@ -78,9 +95,8 @@ internal static partial class Program
         tabItem.IsClosable = true;
         tabItem.IsAutoHideCloseButton = false;
         RefreshLayout(realized.Window);
-        var closeButton = FindVisualByName<IconButton>(tabItem, "PART_ItemCloseButton");
-        Expect(closeButton != null,
-            "TabItem should create PART_ItemCloseButton when IsClosable is true.",
+        Expect(closeButton is { IsEffectivelyVisible: true, Bounds.Width: > 0, Bounds.Height: > 0 },
+            "A closable TabItem should show the existing close button.",
             failures);
         Expect(closeButton?.Icon != null,
             "Closable TabItem should provide the default close icon.",
@@ -91,11 +107,11 @@ internal static partial class Program
 
         tabItem.IsClosable = false;
         RefreshLayout(realized.Window);
-        Expect(FindVisualByName<IconButton>(tabItem, "PART_ItemCloseButton") == null,
-            "TabItem should remove PART_ItemCloseButton when IsClosable is false.",
+        Expect(closeButton is { IsVisible: false, Icon: null } && closeButton.DesiredSize == default,
+            "TabItem should clear and collapse the close button when IsClosable is false.",
             failures);
-        Expect(closeButton?.GetVisualParent() == null,
-            "Removed TabItem close button should not keep a visual parent.",
+        Expect(ReferenceEquals(closeButton, FindVisualByName<IconButton>(tabItem, "PART_ItemCloseButton")),
+            "TabItem should retain the same close button in its template.",
             failures);
     }
 
@@ -126,7 +142,7 @@ internal static partial class Program
             failures);
     }
 
-    private static void VerifyTabStripItemLazySlots(ICollection<string> failures)
+    private static void VerifyTabStripItemSlots(ICollection<string> failures)
     {
         var tabStripItem = new AtomTabStripItem
         {
@@ -134,28 +150,30 @@ internal static partial class Program
         };
 
         using var realized = RealizeControl(tabStripItem);
-        Expect(FindVisualByName<IconPresenter>(tabStripItem, "ItemIconPresenter") == null,
-            "Default TabStripItem without Icon should not create ItemIconPresenter.",
+        VerifyStandaloneTabTitle(tabStripItem, TabStripTokenKind.TitleFontSize, failures);
+        var iconPresenter = FindVisualByName<ContentPresenter>(tabStripItem, "ItemIconPresenter");
+        Expect(iconPresenter is { IsVisible: false, Content: null } && iconPresenter.DesiredSize == default,
+            "An empty TabStripItem icon slot should be hidden and occupy no space.",
             failures);
-        Expect(FindVisualByName<IconButton>(tabStripItem, "PART_ItemCloseButton") == null,
-            "Default non-closable TabStripItem should not create PART_ItemCloseButton.",
+        var closeButton = FindVisualByName<IconButton>(tabStripItem, "PART_ItemCloseButton");
+        Expect(closeButton is { IsVisible: false, Icon: null } && closeButton.DesiredSize == default,
+            "A non-closable TabStripItem should hide the close button without reserving space.",
             failures);
 
         var icon = new AndroidOutlined();
         tabStripItem.Icon = icon;
         RefreshLayout(realized.Window);
-        var iconPresenter = FindVisualByName<IconPresenter>(tabStripItem, "ItemIconPresenter");
-        Expect(iconPresenter != null,
-            "TabStripItem should create ItemIconPresenter when Icon is assigned.",
+        Expect(iconPresenter is { IsEffectivelyVisible: true, Bounds.Width: > 0, Bounds.Height: > 0 },
+            "TabStripItem should show the existing icon slot when Icon is assigned.",
             failures);
-        Expect(ReferenceEquals(iconPresenter?.Icon, icon),
-            "TabStripItem ItemIconPresenter should mirror the assigned Icon.",
+        Expect(ReferenceEquals(iconPresenter?.Content, icon),
+            "TabStripItem should present the assigned icon.",
             failures);
 
         tabStripItem.Icon = null;
         RefreshLayout(realized.Window);
-        Expect(FindVisualByName<IconPresenter>(tabStripItem, "ItemIconPresenter") == null,
-            "TabStripItem should remove ItemIconPresenter when Icon is cleared.",
+        Expect(iconPresenter is { IsVisible: false, Content: null } && iconPresenter.DesiredSize == default,
+            "TabStripItem should clear and collapse its icon slot.",
             failures);
         Expect(icon.GetVisualParent() == null,
             "Removed TabStripItem icon should not keep a visual parent.",
@@ -164,21 +182,23 @@ internal static partial class Program
         tabStripItem.IsClosable = true;
         tabStripItem.IsAutoHideCloseButton = false;
         RefreshLayout(realized.Window);
-        var closeButton = FindVisualByName<IconButton>(tabStripItem, "PART_ItemCloseButton");
-        Expect(closeButton != null,
-            "TabStripItem should create PART_ItemCloseButton when IsClosable is true.",
+        Expect(closeButton is { IsEffectivelyVisible: true, Bounds.Width: > 0, Bounds.Height: > 0 },
+            "A closable TabStripItem should show the existing close button.",
             failures);
         Expect(closeButton?.Icon != null,
             "Closable TabStripItem should provide the default close icon.",
             failures);
+        Expect(closeButton?.Opacity == 1.0,
+            $"Non-auto-hidden TabStripItem close button should be opaque, actual {closeButton?.Opacity:0.###}.",
+            failures);
 
         tabStripItem.IsClosable = false;
         RefreshLayout(realized.Window);
-        Expect(FindVisualByName<IconButton>(tabStripItem, "PART_ItemCloseButton") == null,
-            "TabStripItem should remove PART_ItemCloseButton when IsClosable is false.",
+        Expect(closeButton is { IsVisible: false, Icon: null } && closeButton.DesiredSize == default,
+            "TabStripItem should clear and collapse the close button when IsClosable is false.",
             failures);
-        Expect(closeButton?.GetVisualParent() == null,
-            "Removed TabStripItem close button should not keep a visual parent.",
+        Expect(ReferenceEquals(closeButton, FindVisualByName<IconButton>(tabStripItem, "PART_ItemCloseButton")),
+            "TabStripItem should retain the same close button in its template.",
             failures);
     }
 

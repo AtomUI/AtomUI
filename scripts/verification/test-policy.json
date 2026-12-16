@@ -1384,6 +1384,56 @@
       }
     },
     {
+      "id": "performance-tabcontrol",
+      "changes": [
+        "tools/performances/AtomUI.Performance/Suites/TabControl/TabControlScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/TabControl/TabControlStateVerification.cs",
+        "scripts/verification/performance/verify_tabcontrol.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
+      ],
+      "description": "Verify standalone tab titles, icon and close slots, and overflow sessions. Compare the fourteen tab workloads.",
+      "verifier": ["python3", "scripts/verification/performance/verify_tabcontrol.py"],
+      "measurement": {
+        "mode": "compare-workload",
+        "coverage": [
+          "tools/performances/AtomUI.Performance/Suites/TabControl/TabControlScenarios.cs",
+          "tools/performances/AtomUI.Performance/Suites/TabControl/TabControlStateVerification.cs",
+          "scripts/verification/performance/verify_tabcontrol.py",
+          "scripts/verification/performance/paired.py",
+          "scripts/verification/affected/performance.py"
+        ],
+        "baseline": "b896c0f3854a736ee1dbe0169f77100f6dec396e",
+        "configuration": "Debug",
+        "configurations": ["Debug", "Release"],
+        "framework": "net10.0",
+        "suite": "tabcontrol",
+        "control": "TabControl",
+        "stateChecks": {"--verify-tabcontrol-states": "TabControl state verification passed."},
+        "products": [
+          {"project": "AtomUI.Desktop.Controls", "inputs": ["TabControl"]}
+        ],
+        "count": 20,
+        "rounds": 3,
+        "scenarios": [
+          "TabControl.Line.Basic3",
+          "TabControl.Line.Icon3",
+          "TabControl.Line.Closable3",
+          "TabControl.Line.Overflow20",
+          "TabControl.Card.Basic3",
+          "TabControl.Card.Icon3",
+          "TabControl.Card.Closable3",
+          "TabControl.Card.Overflow20",
+          "TabControl.Card.AddButton",
+          "TabStrip.Line.Basic3",
+          "TabStrip.Line.Icon3",
+          "TabStrip.Line.Closable3",
+          "TabStrip.Card.Mixed4",
+          "TabControl.GalleryShape.FirstSection"
+        ]
+      }
+    },
+    {
       "id": "performance-expander",
       "changes": [
         "tools/performances/AtomUI.Performance/Suites/Expander/ExpanderScenarios.cs",
@@ -2153,6 +2203,8 @@
         "tools/performances/AtomUI.Performance/Suites/Breadcrumb/BreadcrumbScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/Breadcrumb/BreadcrumbStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/Breadcrumb/Regression.md",
+        "tools/performances/AtomUI.Performance/Suites/TabControl/TabControlScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/TabControl/TabControlStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/Expander/ExpanderScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/Expander/ExpanderStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/GroupBox/GroupBoxScenarios.cs",

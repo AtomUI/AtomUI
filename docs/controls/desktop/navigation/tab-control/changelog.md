@@ -2,6 +2,10 @@
 
 本文档记录 TabControl 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-16
+
+- 修复独立 `TabItem` 缺少宿主时标题字号为零导致的布局异常。独立项从自身作用域读取页签资源，加入页签宿主后随宿主更新。
+
 ## 2026-12-13
 
 - 将整组居中属性 `TabAlignmentCenter` 改为 `IsTabStripCentered`。选中项滚动居中仍使用 `IsSelectedItemCentered`。

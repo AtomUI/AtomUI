@@ -1147,12 +1147,19 @@
         "control": "DropdownButton",
         "stateChecks": {"--verify-dropdownbutton-states": "DropdownButton state verification passed."},
         "products": [
-          {"project": "AtomUI.Desktop.Controls", "inputs": [
-            "DropdownButton", "Buttons/Button.cs", "Buttons/Themes/DropdownButtonBaseTheme.axaml",
-            "Buttons/Themes/DropdownButtonTheme.axaml", "Flyouts/FlyoutStateHelper.cs", "Flyouts/MenuFlyoutPresenter.cs"
-          ]},
+          {"project": "AtomUI.Controls", "inputs": ["Buttons/AbstractButton.cs", "Buttons/Converters/ButtonIconVisibleConverter.cs"]},
+          {"project": "AtomUI.Desktop.Controls", "references": ["AtomUI.Controls"], "inputs": [
+            "Buttons", "Form/Themes/SubmitButtonTheme.axaml", "Form/Themes/ResetButtonTheme.axaml",
+            "Form/Themes/SubmitButtonAppearanceResources.axaml", "Form/Themes/ResetButtonAppearanceResources.axaml",
+            "DropdownButton", "Flyouts/FlyoutStateHelper.cs", "Flyouts/MenuFlyoutPresenter.cs"
+          ], "sharedFiles": ["Buttons/Themes/ToggleIconButtonTheme.axaml"]},
+          {"project": "AtomUI.Desktop.Controls.Themes.AntDesign",
+           "directory": "src/DesignLanguages/AntDesign/AtomUI.Desktop.Controls.Themes.AntDesign",
+           "inputs": ["Buttons", "DropdownButton", "Form/SubmitButtonTokenRule.cs", "Form/ResetButtonTokenRule.cs"],
+           "references": ["AtomUI.Desktop.Controls"]},
           {"project": "AtomUI.Performance", "directory": "tools/performances/AtomUI.Performance",
-           "inputs": [], "references": ["AtomUI.Desktop.Controls"], "baselineDefine": "ATOMUI_DROPDOWNBUTTON_BASELINE"}
+           "inputs": [], "references": ["AtomUI.Desktop.Controls", "AtomUI.Desktop.Controls.Themes.AntDesign"],
+           "baselineDefine": "ATOMUI_DROPDOWNBUTTON_BASELINE"}
         ],
         "count": 60,
         "rounds": 3,
@@ -1780,6 +1787,8 @@
             "inputs": [
               "Avatar",
               "Badge",
+              "Buttons/AbstractButton.cs",
+              "Buttons/Converters/ButtonIconVisibleConverter.cs",
               "Primitives/DashedBorder.cs",
               "Primitives/VisualLayers/ScopeAwareOverlayLayer.cs",
               "TextEffects/Reveal/TextReveal.cs"
@@ -1810,6 +1819,10 @@
               "Descriptions",
               "DropdownButton",
               "Expander",
+              "Form/Themes/SubmitButtonTheme.axaml",
+              "Form/Themes/ResetButtonTheme.axaml",
+              "Form/Themes/SubmitButtonAppearanceResources.axaml",
+              "Form/Themes/ResetButtonAppearanceResources.axaml",
               "Flyouts",
               "ImagePreviewer",
               "ListBox",
@@ -1830,7 +1843,7 @@
               "TreeSelect",
               "Upload"
             ],
-            "sharedFiles": ["AutoComplete/AutoCompleteSearchEdit.cs"],
+            "sharedFiles": ["AutoComplete/AutoCompleteSearchEdit.cs", "Buttons/Themes/ToggleIconButtonTheme.axaml"],
             "references": [
               "AtomUI.Controls.Shared",
               "AtomUI.Controls"
@@ -1865,6 +1878,10 @@
               "AtomUI.Desktop.Controls"
             ]
           },
+          {"project": "AtomUI.Desktop.Controls.Themes.AntDesign",
+           "directory": "src/DesignLanguages/AntDesign/AtomUI.Desktop.Controls.Themes.AntDesign",
+           "inputs": ["Buttons", "DropdownButton", "Form/SubmitButtonTokenRule.cs", "Form/ResetButtonTokenRule.cs"],
+           "references": ["AtomUI.Desktop.Controls"]},
           {
             "project": "AtomUI.Performance",
             "directory": "tools/performances/AtomUI.Performance",
@@ -1875,6 +1892,7 @@
               "AtomUI.Controls",
               "AtomUI.Controls.Themes.AntDesign",
               "AtomUI.Desktop.Controls",
+              "AtomUI.Desktop.Controls.Themes.AntDesign",
               "AtomUI.Desktop.Controls.DataGrid",
               "AtomUI.Desktop.Controls.ColorPicker"
             ]
@@ -1908,7 +1926,27 @@
           "Badge.Count.StandaloneVisible": {"baseline": 8, "candidate": 7},
           "Badge.Dot.StandaloneStatus": {"baseline": 8, "candidate": 7},
           "Badge.Dot.StandaloneText": {"baseline": 9, "candidate": 8},
-          "Badge.GalleryShape": {"baseline": 431, "candidate": 401}
+          "Badge.GalleryShape": {"baseline": 431, "candidate": 395},
+          "FlyoutHost.Hover.Closed": {"baseline": 12, "candidate": 11},
+          "FlyoutHost.Click.Closed": {"baseline": 12, "candidate": 11},
+          "FlyoutHost.Focus.Closed": {"baseline": 12, "candidate": 11},
+          "PopupConfirm.Closed": {"baseline": 12, "candidate": 11},
+          "SplitButton.MenuFlyout.Closed": {"baseline": 25, "candidate": 23},
+          "Flyouts.GalleryShape": {"baseline": 367, "candidate": 338},
+          "InfoFlyout.Hover.Closed": {"baseline": 12, "candidate": 11},
+          "InfoFlyout.Click.Closed": {"baseline": 12, "candidate": 11},
+          "InfoFlyout.Focus.Closed": {"baseline": 12, "candidate": 11},
+          "InfoFlyout.Arrow.Closed": {"baseline": 12, "candidate": 11},
+          "InfoFlyout.PlacementGrid.Closed": {"baseline": 145, "candidate": 133},
+          "InfoFlyout.GalleryShape": {"baseline": 183, "candidate": 168},
+          "PopupConfirm.Closed.Basic": {"baseline": 12, "candidate": 11},
+          "PopupConfirm.Closed.TitleOnly": {"baseline": 12, "candidate": 11},
+          "PopupConfirm.Closed.NoCancel": {"baseline": 12, "candidate": 11},
+          "PopupConfirm.Closed.CustomIcon": {"baseline": 12, "candidate": 11},
+          "PopupConfirm.HostedContainer.Basic": {"baseline": 32, "candidate": 30},
+          "PopupConfirm.HostedContainer.TitleOnly": {"baseline": 31, "candidate": 29},
+          "PopupConfirm.HostedContainer.NoCancel": {"baseline": 23, "candidate": 22},
+          "PopupConfirm.GalleryShape.PopupConfirmShowCase": {"baseline": 182, "candidate": 167}
         },
         "scenarios": [
           "Badge.Count.Target",

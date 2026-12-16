@@ -227,7 +227,7 @@
             <atom:ColorPicker Name="CustomRenderText"
                               DefaultValue="#1677ff"
                               IsTextVisible="True"
-                              AttachedToVisualTree="HandleCustomRenderTextAttached" />
+                              ColorTextFormatter="{x:Static vm:ColorPickerViewModel.CustomColorText}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>

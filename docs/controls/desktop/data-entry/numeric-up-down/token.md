@@ -18,6 +18,8 @@ Global Token 给出（Ant Design 以共享辅助类 `ButtonSpinnerTokenCalculato
 NumericUpDown 只有 Small 一个 `InputFontSize*` Own Token，也没有承诺默认控件宽度。已有 `ButtonSpinner.ControlWidth` 仍为 Reserved，
 不向新终端复制这个无消费者字段。
 
+- `IsOutlineBorderTransparent` 使默认轮廓显示填充背景，`IsOutlineBottomOnly` 只绘制底边。两项均保留布局占位。Ant Design 与 PrimeNG 默认均关闭，Shadcn 的 Luma 和 Rhea 启用前者，Sera 启用后者。显式边框资源仍优先。
+
 ## 3. 输入与步进柄
 
 输入框、frame、禁用/错误/警告、focus shadow 与动效读取 NumericUpDown 的有效 Global Token。共享柄的具体样式输入由终端

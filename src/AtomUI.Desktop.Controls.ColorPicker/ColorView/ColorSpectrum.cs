@@ -12,6 +12,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -279,32 +280,9 @@ internal class ColorSpectrum : TemplatedControl
     private Canvas? _inputTarget;
     private Panel? _selectionEllipsePanel;
 
-    // Put the spectrum images in a bitmap, which is then given to an ImageBrush.
-    private Bitmap? _hueRedBitmap;
-    private Bitmap? _hueYellowBitmap;
-    private Bitmap? _hueGreenBitmap;
-    private Bitmap? _hueCyanBitmap;
-    private Bitmap? _hueBlueBitmap;
-    private Bitmap? _huePurpleBitmap;
+    private CancellationTokenSource? _bitmapRequest;
+    private ImageBrush[] _planes = [];
 
-    private Bitmap? _saturationMinimumBitmap;
-    private Bitmap? _saturationMaximumBitmap;
-
-    private Bitmap? _valueBitmap;
-    private Bitmap? _minBitmap;
-    private Bitmap? _maxBitmap;
-
-    private ImageBrush? _hueRedBrush;
-    private ImageBrush? _hueYellowBrush;
-    private ImageBrush? _hueGreenBrush;
-    private ImageBrush? _hueCyanBrush;
-    private ImageBrush? _hueBlueBrush;
-    private ImageBrush? _huePurpleBrush;
-
-    private ImageBrush? _saturationMinimumBrush;
-    private ImageBrush? _saturationMaximumBrush;
-
-    private ImageBrush? _valueBrush;
     private LinearGradientBrush? _saturationValueSpectrumBrush;
     private LinearGradientBrush? _saturationValueOverlayBrush;
     private GradientStop? _saturationValueHueStop;
@@ -348,7 +326,8 @@ internal class ColorSpectrum : TemplatedControl
     {
         base.OnApplyTemplate(e);
 
-        UnregisterEvents(); // Failsafe
+        UnregisterEvents();
+        ReleaseSpectrum();
 
         _inputTarget = e.NameScope.Find<Canvas>("PART_InputTarget");
         _layoutRoot = e.NameScope.Find<Panel>("PART_LayoutRoot");
@@ -364,27 +343,18 @@ internal class ColorSpectrum : TemplatedControl
             _inputTarget.PointerPressed += HandleInputTargetPointerPressed;
             _inputTarget.PointerMoved += HandleInputTargetPointerMoved;
             _inputTarget.PointerReleased += HandleInputTargetPointerReleased;
+            _inputTarget.PointerCaptureLost += HandlePointerCaptureLost;
         }
 
         if (_layoutRoot != null)
         {
-            _layoutRootDisposable = _layoutRoot.GetObservable(BoundsProperty).Subscribe(_ =>
-            {
-#pragma warning disable CS4014
-                CreateBitmapsAndColorMapAsync();
-#pragma warning restore CS4014
-            });
+            _layoutRootDisposable = _layoutRoot.GetObservable(BoundsProperty)
+                .Subscribe(bounds => { _ = CreateBitmapsAndColorMapAsync(); });
         }
 
         if (_selectionEllipsePanel != null)
         {
             _selectionEllipsePanel.PropertyChanged += HandleSelectionEllipsePanelPropertyChanged;
-        }
-
-        // If we haven't yet created our bitmaps, do so now.
-        if (_hsvValues.Count == 0)
-        {
-            _ = CreateBitmapsAndColorMapAsync();
         }
 
         UpdateEllipse();
@@ -396,19 +366,40 @@ internal class ColorSpectrum : TemplatedControl
     {
         base.OnAttachedToVisualTree(e);
 
-        // If the color was updated while this ColorSpectrum was not part of the visual tree,
-        // the selection ellipse may be in an incorrect position. This is because the spectrum
-        // renders based on layout scaling to avoid color banding; however, layout scale is only
-        // available when the control is attached to the visual tree. The ColorSpectrum's color
-        // may be updated from code-behind or from binding with another control when it's not
-        // part of the visual tree.
-        //
-        //  See discussion: https://github.com/AvaloniaUI/Avalonia/discussions/9077
-        //
-        // To work-around this issue the selection ellipse is refreshed here.
-        Dispatcher.Post(UpdateEllipse);
+        if (_layoutRoot != null)
+        {
+            _ = CreateBitmapsAndColorMapAsync();
+        }
+    }
 
-        // OnAttachedToVisualTree is called after OnApplyTemplate so events cannot be connected here
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        ReleaseSpectrum();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void ReleaseSpectrum()
+    {
+        _bitmapRequest?.Cancel();
+        _bitmapRequest = null;
+        _isPointerPressed = false;
+        _shouldShowLargeSelection = false;
+        _hsvValues = Array.Empty<Hsv>();
+        _imageWidthFromLastBitmapCreation = 0;
+        _imageHeightFromLastBitmapCreation = 0;
+        _spectrumRectangle?.ClearValue(Avalonia.Controls.Shapes.Shape.FillProperty);
+        _spectrumOverlayRectangle?.ClearValue(Avalonia.Controls.Shapes.Shape.FillProperty);
+        DisposePlanes();
+        UpdatePseudoClasses();
+    }
+
+    private void DisposePlanes()
+    {
+        foreach (var plane in _planes)
+        {
+            (plane.Source as Bitmap)?.Dispose();
+        }
+        _planes = [];
     }
 
     /// <summary>
@@ -431,6 +422,7 @@ internal class ColorSpectrum : TemplatedControl
             _inputTarget.PointerPressed -= HandleInputTargetPointerPressed;
             _inputTarget.PointerMoved -= HandleInputTargetPointerMoved;
             _inputTarget.PointerReleased -= HandleInputTargetPointerReleased;
+            _inputTarget.PointerCaptureLost -= HandlePointerCaptureLost;
         }
     }
 
@@ -633,15 +625,7 @@ internal class ColorSpectrum : TemplatedControl
                 throw new ArgumentException("MaxHue must be between 0 and 359.");
             }
 
-            ColorSpectrumComponents components = Components;
-
-            // If hue is one of the axes in the spectrum bitmap, then we'll need to regenerate it
-            // if the maximum or minimum value has changed.
-            if (components != ColorSpectrumComponents.SaturationValue &&
-                components != ColorSpectrumComponents.ValueSaturation)
-            {
-                _ = CreateBitmapsAndColorMapAsync();
-            }
+            _ = CreateBitmapsAndColorMapAsync();
         }
         else if (change.Property == MinSaturationProperty ||
                  change.Property == MaxSaturationProperty)
@@ -916,6 +900,10 @@ internal class ColorSpectrum : TemplatedControl
     /// </param>
     private void UpdateColorFromPoint(PointerPoint point)
     {
+        if (_componentsFromLastBitmapCreation != Components)
+        {
+            return;
+        }
         if (!TryGetHsvFromFastSpectrum(point, out var hsvAtPoint))
         {
             // If we haven't initialized our HSV value array yet, then we should just ignore any user input -
@@ -1045,9 +1033,9 @@ internal class ColorSpectrum : TemplatedControl
         double xPercent = 0;
         double yPercent = 0;
 
-        double hPercent = (hsvColor.H - _minHueFromLastBitmapCreation) / (_maxHueFromLastBitmapCreation - _minHueFromLastBitmapCreation);
-        double sPercent = (hsvColor.S * 100.0 - _minSaturationFromLastBitmapCreation) / (_maxSaturationFromLastBitmapCreation - _minSaturationFromLastBitmapCreation);
-        double vPercent = (hsvColor.V * 100.0 - _minValueFromLastBitmapCreation) / (_maxValueFromLastBitmapCreation - _minValueFromLastBitmapCreation);
+        double hPercent = (hsvColor.H - _minHueFromLastBitmapCreation) / Math.Max(1, _maxHueFromLastBitmapCreation - _minHueFromLastBitmapCreation);
+        double sPercent = (hsvColor.S * 100.0 - _minSaturationFromLastBitmapCreation) / Math.Max(1, _maxSaturationFromLastBitmapCreation - _minSaturationFromLastBitmapCreation);
+        double vPercent = (hsvColor.V * 100.0 - _minValueFromLastBitmapCreation) / Math.Max(1, _maxValueFromLastBitmapCreation - _minValueFromLastBitmapCreation);
 
         // In the case where saturation was an axis in the spectrum with hue, or value is an axis, full stop,
         // we inverted the direction of that axis in order to put more hue on the outside of the ring,
@@ -1217,11 +1205,25 @@ internal class ColorSpectrum : TemplatedControl
         args.Handled = true;
     }
 
+    private void HandlePointerCaptureLost(object? sender, PointerCaptureLostEventArgs args)
+    {
+        if (_isPointerPressed)
+        {
+            _isPointerPressed = false;
+            _shouldShowLargeSelection = false;
+            UpdatePseudoClasses();
+            UpdateEllipse();
+        }
+    }
+
     private async Task CreateBitmapsAndColorMapAsync()
     {
+        _bitmapRequest?.Cancel();
+        _bitmapRequest = null;
+        CancellationTokenSource? request = null;
         try
         {
-            if (_layoutRoot == null ||
+            if (!this.IsAttachedToVisualTree() || _layoutRoot == null ||
                 _sizingPanel == null ||
                 _inputTarget == null ||
                 _spectrumRectangle == null ||
@@ -1282,6 +1284,10 @@ internal class ColorSpectrum : TemplatedControl
             var scale = LayoutHelper.GetLayoutScale(this);
             int pixelWidth = (int)Math.Round(width * scale);
             int pixelHeight = (int)Math.Round(height * scale);
+            if (pixelWidth <= 0 || pixelHeight <= 0)
+            {
+                return;
+            }
             if (TryUseFastSaturationValueSpectrum(pixelWidth,
                     pixelHeight,
                     components,
@@ -1295,6 +1301,9 @@ internal class ColorSpectrum : TemplatedControl
                 return;
             }
 
+            request = new CancellationTokenSource();
+            _bitmapRequest = request;
+            var cancellation = request.Token;
             var pixelCount = pixelWidth * pixelHeight;
             var pixelDataSize = pixelCount * 4;
             // We'll only save pixel data for the middle bitmaps if our third dimension is hue.
@@ -1314,22 +1323,10 @@ internal class ColorSpectrum : TemplatedControl
 
             await Task.Run(() =>
             {
-                // As the user perceives it, every time the third dimension not represented in the ColorSpectrum changes,
-                // the ColorSpectrum will visually change to accommodate that value.  For example, if the ColorSpectrum handles hue and luminosity,
-                // and the saturation externally goes from 1.0 to 0.5, then the ColorSpectrum will visually change to look more washed out
-                // to represent that third dimension's new value.
-                // Internally, however, we don't want to regenerate the ColorSpectrum bitmap every single time this happens, since that's very expensive.
-                // In order to make it so that we don't have to, we implement an optimization where, rather than having only one bitmap,
-                // we instead have multiple that we blend together using opacity to create the effect that we want.
-                // In the case where the third dimension is saturation or luminosity, we only need two: one bitmap at the minimum value
-                // of the third dimension, and one bitmap at the maximum.  Then we set the second's opacity at whatever the value of
-                // the third dimension is - e.g., a saturation of 0.5 implies an opacity of 50%.
-                // In the case where the third dimension is hue, we need six: one bitmap corresponding to red, yellow, green, cyan, blue, and purple.
-                // We'll then blend between whichever colors our hue exists between - e.g., an orange color would use red and yellow with an opacity of 50%.
-                // This optimization does incur slightly more startup time initially since we have to generate multiple bitmaps at once instead of only one,
-                // but the running time savings after that are *huge* when we can just set an opacity instead of generating a brand new bitmap.
+                // Interpolate between two endpoint planes or six hue sectors as the third channel changes.
                 for (int y = 0; y < pixelHeight; ++y)
                 {
+                    cancellation.ThrowIfCancellationRequested();
                     for (int x = 0; x < pixelWidth; ++x)
                     {
                         FillPixelForBox(
@@ -1342,59 +1339,25 @@ internal class ColorSpectrum : TemplatedControl
 
             await Dispatcher.InvokeAsync(() =>
             {
-                ColorSpectrumComponents components2 = Components;
-                _minBitmap = ColorPickerHelpers.CreateBitmapFromPixelData(bgraMinPixelData, pixelWidth, pixelHeight);
-                _maxBitmap = ColorPickerHelpers.CreateBitmapFromPixelData(bgraMaxPixelData, pixelWidth, pixelHeight);
+                cancellation.ThrowIfCancellationRequested();
+                ImageBrush Plane(PooledList<byte> pixels) =>
+                    new(ColorPickerHelpers.CreateBitmapFromPixelData(pixels, pixelWidth, pixelHeight));
 
-                switch (components2)
-                {
-                    case ColorSpectrumComponents.HueValue:
-                    case ColorSpectrumComponents.ValueHue:
-                        _saturationMinimumBitmap?.Dispose();
-                        _saturationMinimumBitmap = _minBitmap;
-                        _saturationMaximumBitmap?.Dispose();
-                        _saturationMaximumBitmap = _maxBitmap;
-                        _saturationMinimumBrush = new ImageBrush(_saturationMinimumBitmap);
-                        _saturationMaximumBrush = new ImageBrush(_saturationMaximumBitmap);
-                        break;
-                    case ColorSpectrumComponents.HueSaturation:
-                    case ColorSpectrumComponents.SaturationHue:
-                        _valueBitmap?.Dispose();
-                        _valueBitmap = _maxBitmap;
-                        _valueBrush = new ImageBrush(_valueBitmap);
-                        break;
-                    case ColorSpectrumComponents.ValueSaturation:
-                    case ColorSpectrumComponents.SaturationValue:
-                        _hueRedBitmap?.Dispose();
-                        _hueRedBitmap = _minBitmap;
-                        _hueYellowBitmap?.Dispose();
-                        _hueYellowBitmap = ColorPickerHelpers.CreateBitmapFromPixelData(bgraMiddle1PixelData, pixelWidth, pixelHeight);
-                        _hueGreenBitmap?.Dispose();
-                        _hueGreenBitmap = ColorPickerHelpers.CreateBitmapFromPixelData(bgraMiddle2PixelData, pixelWidth, pixelHeight);
-                        _hueCyanBitmap?.Dispose();
-                        _hueCyanBitmap = ColorPickerHelpers.CreateBitmapFromPixelData(bgraMiddle3PixelData, pixelWidth, pixelHeight);
-                        _hueBlueBitmap?.Dispose();
-                        _hueBlueBitmap = ColorPickerHelpers.CreateBitmapFromPixelData(bgraMiddle4PixelData, pixelWidth, pixelHeight);
-                        _huePurpleBitmap?.Dispose();
-                        _huePurpleBitmap = _maxBitmap;
-                        _hueRedBrush = new ImageBrush(_hueRedBitmap);
-                        _hueYellowBrush = new ImageBrush(_hueYellowBitmap);
-                        _hueGreenBrush = new ImageBrush(_hueGreenBitmap);
-                        _hueCyanBrush = new ImageBrush(_hueCyanBitmap);
-                        _hueBlueBrush = new ImageBrush(_hueBlueBitmap);
-                        _huePurpleBrush = new ImageBrush(_huePurpleBitmap);
-                        break;
-                }
+                DisposePlanes();
+                _planes = middleBitmapsSize == 0
+                    ? [Plane(bgraMinPixelData), Plane(bgraMaxPixelData)]
+                    : [Plane(bgraMinPixelData), Plane(bgraMiddle1PixelData), Plane(bgraMiddle2PixelData),
+                       Plane(bgraMiddle3PixelData), Plane(bgraMiddle4PixelData), Plane(bgraMaxPixelData)];
 
-                _componentsFromLastBitmapCreation = Components;
+                _componentsFromLastBitmapCreation = components;
                 _imageWidthFromLastBitmapCreation = pixelWidth;
                 _imageHeightFromLastBitmapCreation = pixelHeight;
-                _minHueFromLastBitmapCreation = MinHue;
-                _maxHueFromLastBitmapCreation = MaxHue;
-                _minSaturationFromLastBitmapCreation = MinSaturation;
-                _maxSaturationFromLastBitmapCreation = MaxSaturation;
-                _minValueFromLastBitmapCreation = MinValue;
-                _maxValueFromLastBitmapCreation = MaxValue;
+                _minHueFromLastBitmapCreation = minHue;
+                _maxHueFromLastBitmapCreation = maxHue;
+                _minSaturationFromLastBitmapCreation = minSaturation;
+                _maxSaturationFromLastBitmapCreation = maxSaturation;
+                _minValueFromLastBitmapCreation = minValue;
+                _maxValueFromLastBitmapCreation = maxValue;
 
                 _hsvValues = newHsvValues;
 
@@ -1402,13 +1365,19 @@ internal class ColorSpectrum : TemplatedControl
                 UpdateEllipse();
             });
         }
-        catch (Exception ex)
+        catch (OperationCanceledException) when (request?.IsCancellationRequested == true)
         {
-            System.Diagnostics.Debug.WriteLine($"Error in CreateBitmapsAndColorMapAsync: {ex.Message}");
-            // Handle exception gracefully without crashing
+            // A new size, component pair or template superseded this raster.
+        }
+        finally
+        {
+            if (ReferenceEquals(request, _bitmapRequest))
+            {
+                _bitmapRequest = null;
+            }
+            request?.Dispose();
         }
     }
-
 
     private static void FillPixelForBox(
         double x,
@@ -1445,8 +1414,8 @@ internal class ColorSpectrum : TemplatedControl
         Hsv hsvMiddle4 = baseHsv;
         Hsv hsvMax = baseHsv;
 
-        double xPercent = x / (pixelWidth - 1);
-        double yPercent = y / (pixelHeight - 1);
+        double xPercent = pixelWidth > 1 ? x / (pixelWidth - 1) : 0;
+        double yPercent = pixelHeight > 1 ? y / (pixelHeight - 1) : 0;
 
         switch (components)
         {
@@ -1584,94 +1553,22 @@ internal class ColorSpectrum : TemplatedControl
             return;
         }
 
-        HsvColor hsvColor = HsvColor;
-        ColorSpectrumComponents components = Components;
-
-        // We'll set the base image and the overlay image based on which component is our third dimension.
-        // If it's saturation or luminosity, then the base image is that dimension at its minimum value,
-        // while the overlay image is that dimension at its maximum value.
-        // If it's hue, then we'll figure out where in the color wheel we are, and then use the two
-        // colors on either side of our position as our base image and overlay image.
-        // For example, if our hue is orange, then the base image would be red and the overlay image yellow.
-        switch (components)
+        if (_componentsFromLastBitmapCreation != Components || _planes.Length == 0)
         {
-            case ColorSpectrumComponents.HueValue:
-            case ColorSpectrumComponents.ValueHue:
-                {
-                    if (_saturationMinimumBrush == null ||
-                        _saturationMaximumBrush == null)
-                    {
-                        return;
-                    }
-
-                    SetSpectrumBrushes(_saturationMinimumBrush, _saturationMaximumBrush, hsvColor.S);
-                }
-                break;
-
-            case ColorSpectrumComponents.HueSaturation:
-            case ColorSpectrumComponents.SaturationHue:
-                {
-                    if (_valueBrush == null)
-                    {
-                        return;
-                    }
-
-                    SetSpectrumBrushes(_valueBrush, _valueBrush, 1.0);
-                }
-                break;
-
-            case ColorSpectrumComponents.ValueSaturation:
-            case ColorSpectrumComponents.SaturationValue:
-                {
-                    if (_hueRedBrush == null ||
-                        _hueYellowBrush == null ||
-                        _hueGreenBrush == null ||
-                        _hueCyanBrush == null ||
-                        _hueBlueBrush == null ||
-                        _huePurpleBrush == null)
-                    {
-                        return;
-                    }
-
-                    ImageBrush spectrumBrush;
-                    ImageBrush spectrumOverlayBrush;
-
-                    double sextant = hsvColor.H / 60.0;
-
-                    if (sextant < 1)
-                    {
-                        spectrumBrush = _hueRedBrush;
-                        spectrumOverlayBrush = _hueYellowBrush;
-                    }
-                    else if (sextant >= 1 && sextant < 2)
-                    {
-                        spectrumBrush = _hueYellowBrush;
-                        spectrumOverlayBrush = _hueGreenBrush;
-                    }
-                    else if (sextant >= 2 && sextant < 3)
-                    {
-                        spectrumBrush = _hueGreenBrush;
-                        spectrumOverlayBrush = _hueCyanBrush;
-                    }
-                    else if (sextant >= 3 && sextant < 4)
-                    {
-                        spectrumBrush = _hueCyanBrush;
-                        spectrumOverlayBrush = _hueBlueBrush;
-                    }
-                    else if (sextant >= 4 && sextant < 5)
-                    {
-                        spectrumBrush = _hueBlueBrush;
-                        spectrumOverlayBrush = _huePurpleBrush;
-                    }
-                    else
-                    {
-                        spectrumBrush = _huePurpleBrush;
-                        spectrumOverlayBrush = _hueRedBrush;
-                    }
-
-                    SetSpectrumBrushes(spectrumBrush, spectrumOverlayBrush, sextant - (int)sextant);
-                }
-                break;
+            return;
+        }
+        if (_planes.Length == 6)
+        {
+            var sector = HsvColor.H / 60.0;
+            var index = (int)sector % 6;
+            SetSpectrumBrushes(_planes[index], _planes[(index + 1) % 6], sector - Math.Floor(sector));
+        }
+        else
+        {
+            var amount = Components is ColorSpectrumComponents.HueValue or ColorSpectrumComponents.ValueHue
+                ? HsvColor.S
+                : HsvColor.V;
+            SetSpectrumBrushes(_planes[0], _planes[1], amount);
         }
     }
 
@@ -1710,6 +1607,7 @@ internal class ColorSpectrum : TemplatedControl
             return false;
         }
 
+        DisposePlanes();
         _componentsFromLastBitmapCreation = components;
         _imageWidthFromLastBitmapCreation = pixelWidth;
         _imageHeightFromLastBitmapCreation = pixelHeight;
@@ -1764,7 +1662,8 @@ internal class ColorSpectrum : TemplatedControl
             GradientStops = new GradientStops
             {
 #pragma warning disable ATOMUIGEN044 // Color-model data endpoints/default values, independent of theme chrome.
-                new(Colors.Transparent, 0),
+                // A transparent white endpoint would brighten midtones during straight-alpha interpolation.
+                new(Color.FromArgb(0, 0, 0, 0), 0),
                 new(Colors.Black, 1)
             }
         };

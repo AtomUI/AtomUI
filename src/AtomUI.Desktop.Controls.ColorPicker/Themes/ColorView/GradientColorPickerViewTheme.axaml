@@ -68,7 +68,7 @@
                             <StackPanel Orientation="Vertical" Name="ColorPickerContainer" ClipToBounds="False">
                                 <atom:ColorSpectrum
                                     Name="ColorSpectrum"
-                                    Components="SaturationValue"
+                                    Components="{TemplateBinding ColorSpectrumComponents}"
                                     HsvColor="{TemplateBinding HsvValue, Mode=TwoWay}"
                                     MaxHue="{TemplateBinding MaxHue}"
                                     MaxSaturation="{TemplateBinding MaxSaturation}"
@@ -85,6 +85,7 @@
                                                      Margin="0, 2, 0, 2" />
                                     <Panel Name="SliderContainer" ClipToBounds="False">
                                         <atom:ColorSlider Name="ColorSpectrumThirdComponentSlider" DockPanel.Dock="Top"
+                                                          ColorComponent="{CompiledBinding #ColorSpectrum.ThirdComponent}"
                                                           ColorModel="Hsva"
                                                           VerticalAlignment="Top"
                                                           HsvColor="{TemplateBinding HsvValue, Mode=TwoWay}"
@@ -101,6 +102,7 @@
                                     </Panel>
                                 </DockPanel>
                                 <atom:ColorPickerInput Name="PART_ColorInput"
+                                                       EditorSpacing="{atom:GradientColorPickerViewTokenResource EditorSpacing}"
                                                        IsNeedConfirm="{TemplateBinding IsNeedConfirm}"
                                                        IsInputValid="{TemplateBinding CanConfirm, Mode=TwoWay}"
                                                        ColorValue="{TemplateBinding HsvValue, Mode=TwoWay}"
@@ -128,10 +130,6 @@
                 </Border>
             </ControlTemplate>
         </Setter>
-
-        <Style Selector="^ /template/ atom|GradientColorSlider#PART_GradientColorSlider">
-            <Setter Property="IsVisible" Value="True" />
-        </Style>
 
     </ControlTheme>
 </ResourceDictionary>

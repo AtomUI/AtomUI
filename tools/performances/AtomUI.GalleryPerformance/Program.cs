@@ -413,7 +413,10 @@ internal static class Program
                 ColorPickerViewModel.ID,
                 "AtomUIGallery.ShowCases.ColorPicker.ColorPickerShowCase",
                 "controlgallery/AtomUIGallery/ShowCases/DataEntry/ColorPicker/Views/ColorPickerShowCase.axaml",
-                stats => stats.ColorPickerCount >= 20 && stats.GradientColorPickerCount >= 3),
+                // The standard viewport materializes the first fourteen pickers. The full-page run also
+                // requires the examples below the fold. Both modes include the binding and clear examples.
+                stats => stats.ColorPickerCount >= (GalleryShowCaseRuntimeOptions.IsDeferredLoadingDisabled ? 20 : 14) &&
+                         stats.GradientColorPickerCount >= 3),
             ["form"] = new(
                 "FormShowCase",
                 FormViewModel.ID,

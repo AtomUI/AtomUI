@@ -17,8 +17,8 @@
                         <Border HorizontalAlignment="Stretch"
                                 VerticalAlignment="Center"
                                 Height="{CompiledBinding $self.(atom:ColorPickerAttachedProperties.SliderTrackHeight)}"
-                                Background="{TemplateBinding GradientValue}"
                                 CornerRadius="{TemplateBinding CornerRadius}"
+                                Background="{CompiledBinding #PART_Track.Preview}"
                                 BoxShadow="{CompiledBinding $self.(atom:ColorPickerAttachedProperties.InsetShadows)}" />
                         <atom:GradientColorPickerTrack Name="PART_Track"
                                                        Height="{CompiledBinding $self.(atom:ColorPickerAttachedProperties.SliderTrackHeight)}"

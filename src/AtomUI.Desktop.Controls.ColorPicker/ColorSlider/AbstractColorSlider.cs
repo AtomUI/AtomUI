@@ -108,6 +108,12 @@ internal abstract class AbstractColorSlider : RangeBase
         IsDragging = false;
     }
 
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        IsDragging = false;
+        base.OnPointerCaptureLost(e);
+    }
+
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
         base.OnSizeChanged(e);
@@ -163,13 +169,16 @@ internal abstract class AbstractColorSlider : RangeBase
             return;
         }
 
-        var thumbLength = ThumbSize + double.Epsilon;
+        var thumbLength = Track is GradientColorPickerTrack ? 0 : ThumbSize;
         var trackLength = Track.Bounds.Width - thumbLength;
+        if (trackLength <= 0)
+        {
+            return;
+        }
         var trackPos = posOnTrack.Position.X;
         var logicalPos = Math.Clamp((trackPos - thumbLength * 0.5) / trackLength, 0.0d, 1.0d);
-        var calcVal = Math.Abs(-logicalPos);
         var range = Maximum - Minimum;
-        var finalValue = calcVal * range + Minimum;
+        var finalValue = logicalPos * range + Minimum;
 
         SetCurrentValue(ValueProperty, finalValue);
     }

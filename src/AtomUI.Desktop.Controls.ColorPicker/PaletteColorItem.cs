@@ -34,13 +34,6 @@ internal class PaletteColorItem : AvaloniaRadioButton
     internal static readonly StyledProperty<IBrush?> PreferredCheckedMarkProperty =
         AvaloniaProperty.Register<PaletteColorItem, IBrush?>(nameof(PreferredCheckedMark));
 
-    internal IBrush? PreferredCheckedMark
-    {
-        get => GetValue(PreferredCheckedMarkProperty);
-        set => SetValue(PreferredCheckedMarkProperty, value);
-    }
-
-
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<PaletteColorItem>();
 
@@ -57,6 +50,12 @@ internal class PaletteColorItem : AvaloniaRadioButton
     {
         get => GetValue(CheckedMarkForegroundProperty);
         set => SetValue(CheckedMarkForegroundProperty, value);
+    }
+
+    internal IBrush? PreferredCheckedMark
+    {
+        get => GetValue(PreferredCheckedMarkProperty);
+        set => SetValue(PreferredCheckedMarkProperty, value);
     }
 
     internal bool IsMotionEnabled

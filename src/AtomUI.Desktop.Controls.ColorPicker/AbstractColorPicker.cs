@@ -433,8 +433,7 @@ public abstract class AbstractColorPicker : AvaloniaButton,
     }
 
     /// <summary>
-    /// The style variant that the picker accepts as an input control. The default picker themes do not select
-    /// by it, so it does not change the trigger.
+    /// Selects the outlined, filled, borderless or underlined frame of the trigger. Defaults to outlined.
     /// </summary>
     public InputControlStyleVariant StyleVariant
     {
@@ -443,10 +442,8 @@ public abstract class AbstractColorPicker : AvaloniaButton,
     }
 
     /// <summary>
-    /// The validation state of the picker. The theme paints the border of the trigger in the error color while
-    /// it is <see cref="InputControlStatus.Error" /> and in the warning color while it is
-    /// <see cref="InputControlStatus.Warning" />. The validation result of a form item is mapped onto it by
-    /// <see cref="NotifyValidateStatus" />.
+    /// The requested validation status. A form status or native validation error can override its appearance
+    /// without changing the requested value.
     /// </summary>
     public InputControlStatus Status
     {
@@ -497,7 +494,6 @@ public abstract class AbstractColorPicker : AvaloniaButton,
 
     #region 内部属性定义
 
-
     internal static readonly DirectProperty<AbstractColorPicker, IBrush?> ColorBlockBackgroundProperty =
         AvaloniaProperty.RegisterDirect<AbstractColorPicker, IBrush?>(
             nameof(ColorBlockBackground),
@@ -513,9 +509,6 @@ public abstract class AbstractColorPicker : AvaloniaButton,
         AvaloniaProperty.RegisterDirect<AbstractColorPicker, double>(nameof(ColorBlockSize),
             o => o.ColorBlockSize,
             (o, v) => o.ColorBlockSize = v);
-
-    internal static readonly StyledProperty<Thickness> TriggerPaddingProperty =
-        AvaloniaProperty.Register<AbstractColorPicker, Thickness>(nameof(TriggerPadding));
 
     internal static readonly StyledProperty<SpaceItemPosition?> CompactSpaceItemPositionProperty =
         CompactSpaceAwareControlProperty.CompactSpaceItemPositionProperty.AddOwner<AbstractColorPicker>();
@@ -555,6 +548,10 @@ public abstract class AbstractColorPicker : AvaloniaButton,
             o => o.IsLightDismissEnabled,
             (o, v) => o.IsLightDismissEnabled = v);
 
+    internal static readonly DirectProperty<AbstractColorPicker, InputControlStatus> EffectiveStatusProperty =
+        AvaloniaProperty.RegisterDirect<AbstractColorPicker, InputControlStatus>(
+            nameof(EffectiveStatus), picker => picker.EffectiveStatus);
+
     private IBrush? _colorBlockBackground;
 
     internal IBrush? ColorBlockBackground
@@ -577,12 +574,6 @@ public abstract class AbstractColorPicker : AvaloniaButton,
     {
         get => _colorBlockSize;
         private set => SetAndRaise(ColorBlockSizeProperty, ref _colorBlockSize, value);
-    }
-
-    internal Thickness TriggerPadding
-    {
-        get => GetValue(TriggerPaddingProperty);
-        set => SetValue(TriggerPaddingProperty, value);
     }
 
     internal SpaceItemPosition? CompactSpaceItemPosition
@@ -655,6 +646,14 @@ public abstract class AbstractColorPicker : AvaloniaButton,
 
     internal bool IsConfirmationOperationActive => _confirmationOperation != ConfirmationOperation.None;
 
+    private InputControlStatus _effectiveStatus;
+
+    internal InputControlStatus EffectiveStatus
+    {
+        get => _effectiveStatus;
+        private set => SetAndRaise(EffectiveStatusProperty, ref _effectiveStatus, value);
+    }
+
     #endregion
 
     #region 运行时字段
@@ -663,6 +662,7 @@ public abstract class AbstractColorPicker : AvaloniaButton,
 
     private IDisposable? _deactivationSubscription;
 
+    private FormValidateStatus _formStatus;
     private Popup? _popup;
 
     private CompositeDisposable? _triggerSubscriptions;
@@ -696,7 +696,7 @@ public abstract class AbstractColorPicker : AvaloniaButton,
             FormatProperty,
             ColorBlockBackgroundProperty,
             ColorBlockSizeProperty,
-            TriggerPaddingProperty);
+            PaddingProperty);
         IsPickerOpenProperty.Changed.AddClassHandler<AbstractColorPicker>((picker, args) => picker.HandleIsPickerOpenChanged(args));
         TriggerTypeProperty.Changed.AddClassHandler<AbstractColorPicker>((picker, _) => picker.SetupTriggerHandler());
         InputElement.PointerPressedEvent.AddClassHandler<AbstractColorPicker>(
@@ -705,6 +705,9 @@ public abstract class AbstractColorPicker : AvaloniaButton,
             handledEventsToo: true);
     }
 
+    /// <summary>
+    /// Creates a picker with a presenter allocated on first open.
+    /// </summary>
     public AbstractColorPicker()
     {
     }
@@ -773,7 +776,12 @@ public abstract class AbstractColorPicker : AvaloniaButton,
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == IsTextVisibleProperty || change.Property == FormatProperty)
+        if (change.Property == StatusProperty || change.Property == DataValidationErrors.HasErrorsProperty)
+        {
+            EffectiveStatus = InputControlState.ResolveEffectiveStatus(this, Status, _formStatus);
+        }
+        if (change.Property == IsTextVisibleProperty || change.Property == FormatProperty ||
+            change.Property == EmptyColorTextProperty)
         {
             GenerateValueText();
         }
@@ -803,7 +811,7 @@ public abstract class AbstractColorPicker : AvaloniaButton,
 
         if (change.Property == SizeTypeProperty ||
             change.Property == HeightProperty ||
-            change.Property == TriggerPaddingProperty ||
+            change.Property == PaddingProperty ||
             change.Property == BorderThicknessProperty)
         {
             ConfigureColorBlockSize();
@@ -811,7 +819,7 @@ public abstract class AbstractColorPicker : AvaloniaButton,
 
         if (change.Property == IsNeedConfirmProperty && IsPickerOpen && !IsConfirmationOperationActive)
         {
-            ResetConfirmationDraft();
+            ResetDraft();
         }
 
         if (change.Property == IsPopupPinnedOpenProperty)
@@ -845,7 +853,7 @@ public abstract class AbstractColorPicker : AvaloniaButton,
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        if (IsNeedConfirm && PickerPresenter is AbstractColorPickerView view)
+        if (PickerPresenter is AbstractColorPickerView view)
         {
             view.EndEdit();
         }
@@ -864,7 +872,6 @@ public abstract class AbstractColorPicker : AvaloniaButton,
             // TemplateBinding cannot target them or express OneWayToSource.
             this[!IsPopupHorizontalFlippedProperty] = _popup[!Popup.IsHorizontalFlippedProperty];
             this[!IsPopupVerticalFlippedProperty] = _popup[!Popup.IsVerticalFlippedProperty];
-
 
             ApplyPopupTriggerSettings();
         }
@@ -918,6 +925,7 @@ public abstract class AbstractColorPicker : AvaloniaButton,
         StopMouseLeaveTimer();
         UnregisterRootPointerHandler();
         UnsubscribeFromPopupPointer();
+        ReleaseConfirmationHandlers();
         DetachPopupHandlers();
         _triggerSubscriptions?.Dispose();
         _triggerSubscriptions = null;
@@ -961,6 +969,14 @@ public abstract class AbstractColorPicker : AvaloniaButton,
             // ControlTheme cannot bind through this independent template owner.
             if (PickerPresenter is AbstractColorPickerView view)
             {
+                // The lazily created content has its own template root. These bindings live with the cached view.
+                view[!AbstractColorPickerView.HostIsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
+                view[!AbstractColorPickerView.IsClearEnabledProperty] = this[!IsClearEnabledProperty];
+                view[!AbstractColorPickerView.FormatProperty] = this[!FormatProperty];
+                view[!AbstractColorPickerView.IsAlphaEnabledProperty] = this[!IsAlphaEnabledProperty];
+                view[!AbstractColorPickerView.IsFormatEnabledProperty] = this[!IsFormatEnabledProperty];
+                view[!AbstractColorPickerView.IsPaletteGroupEnabledProperty] = this[!IsPaletteGroupEnabledProperty];
+                view[!AbstractColorPickerView.PaletteGroupProperty] = this[!PaletteGroupProperty];
                 view[!AbstractColorPickerView.IsNeedConfirmProperty] = this[!IsNeedConfirmProperty];
             }
             NotifyPickerPresenterCreated(PickerPresenter);
@@ -1091,12 +1107,14 @@ public abstract class AbstractColorPicker : AvaloniaButton,
         }
     }
 
+    internal bool IsLifecycleClosing => _popupLifecycleCloseDepth != 0;
+
     internal void NotifyFormValueChanged()
     {
         _formValueChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    internal virtual void ResetConfirmationDraft()
+    internal virtual void ResetDraft()
     {
     }
 
@@ -1175,28 +1193,12 @@ public abstract class AbstractColorPicker : AvaloniaButton,
     }
 
     /// <summary>
-    /// Called when a form item reports its validation status through
-    /// <see cref="IFormItemAware.NotifyValidateStatus" />. <see cref="FormValidateStatus.Error" /> and
-    /// <see cref="FormValidateStatus.Warning" /> are mapped to the matching <see cref="Status" />; every other
-    /// status sets <see cref="InputControlStatus.Default" />.
+    /// Projects the form status together with native validation errors and the application's explicit status.
     /// </summary>
-    /// <param name="status">
-    /// The validation status reported by the form item.
-    /// </param>
     protected virtual void NotifyValidateStatus(FormValidateStatus status)
     {
-        if (status == FormValidateStatus.Error)
-        {
-            SetCurrentValue(StatusProperty, InputControlStatus.Error);
-        }
-        else if (status == FormValidateStatus.Warning)
-        {
-            SetCurrentValue(StatusProperty, InputControlStatus.Warning);
-        }
-        else
-        {
-            SetCurrentValue(StatusProperty, InputControlStatus.Default);
-        }
+        _formStatus = status;
+        EffectiveStatus = InputControlState.ResolveEffectiveStatus(this, Status, status);
     }
 
     #endregion
@@ -1559,8 +1561,8 @@ public abstract class AbstractColorPicker : AvaloniaButton,
         }
 
         var colorBlockSize = Height -
-                             TriggerPadding.Top -
-                             TriggerPadding.Bottom -
+                             Padding.Top -
+                             Padding.Bottom -
                              BorderThickness.Top -
                              BorderThickness.Bottom;
         ColorBlockSize = Math.Max(0, colorBlockSize);
@@ -1590,9 +1592,9 @@ public abstract class AbstractColorPicker : AvaloniaButton,
 
     private void HandlePopupOpened(object? sender, EventArgs e)
     {
-        if (IsNeedConfirm && PickerPresenter is AbstractColorPickerView { IsEditing: false })
+        if (IsPickerOpen && PickerPresenter is AbstractColorPickerView { IsEditing: false })
         {
-            ResetConfirmationDraft();
+            ResetDraft();
         }
         AttachConfirmationHandlers();
         if (TriggerType == FlyoutTriggerType.Hover)
@@ -1604,7 +1606,7 @@ public abstract class AbstractColorPicker : AvaloniaButton,
     private void HandlePopupClosed(object? sender, EventArgs e)
     {
         ReleaseConfirmationHandlers();
-        if (IsNeedConfirm && PickerPresenter is AbstractColorPickerView view)
+        if (PickerPresenter is AbstractColorPickerView view)
         {
             view.EndEdit();
         }
@@ -1729,7 +1731,7 @@ public abstract class AbstractColorPicker : AvaloniaButton,
     {
         if (IsPopupPinnedOpen)
         {
-            ResetConfirmationDraft();
+            ResetDraft();
         }
         else
         {

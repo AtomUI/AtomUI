@@ -62,9 +62,6 @@ internal sealed class ColorPickerAttachedProperties
     public static readonly AttachedProperty<BoxShadows> ColorBlockInnerShadowsProperty =
         AvaloniaProperty.RegisterAttached<ColorPickerAttachedProperties, StyledElement, BoxShadows>("ColorBlockInnerShadows", inherits: true);
 
-    public static readonly AttachedProperty<Thickness> TriggerPaddingProperty =
-        AvaloniaProperty.RegisterAttached<ColorPickerAttachedProperties, StyledElement, Thickness>("TriggerPadding", inherits: true);
-
     public static readonly AttachedProperty<Thickness> TriggerTextMarginProperty =
         AvaloniaProperty.RegisterAttached<ColorPickerAttachedProperties, StyledElement, Thickness>("TriggerTextMargin", inherits: true);
 
@@ -125,8 +122,6 @@ internal sealed class ColorPickerAttachedProperties
     public static void SetPresetColorGroupPadding(StyledElement element, Thickness value) => element.SetValue(PresetColorGroupPaddingProperty, value);
     public static BoxShadows GetColorBlockInnerShadows(StyledElement element) => element.GetValue(ColorBlockInnerShadowsProperty);
     public static void SetColorBlockInnerShadows(StyledElement element, BoxShadows value) => element.SetValue(ColorBlockInnerShadowsProperty, value);
-    public static Thickness GetTriggerPadding(StyledElement element) => element.GetValue(TriggerPaddingProperty);
-    public static void SetTriggerPadding(StyledElement element, Thickness value) => element.SetValue(TriggerPaddingProperty, value);
     public static Thickness GetTriggerTextMargin(StyledElement element) => element.GetValue(TriggerTextMarginProperty);
     public static void SetTriggerTextMargin(StyledElement element, Thickness value) => element.SetValue(TriggerTextMarginProperty, value);
     public static Thickness GetSliderContainerMargin(StyledElement element) => element.GetValue(SliderContainerMarginProperty);

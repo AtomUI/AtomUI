@@ -60,11 +60,16 @@ internal class ColorPickerInput : TemplatedControl
     }
     #endregion
 
+    #region 内部属性定义
+
     internal static readonly StyledProperty<bool> IsNeedConfirmProperty =
         AbstractColorPickerView.IsNeedConfirmProperty.AddOwner<ColorPickerInput>();
 
     internal static readonly StyledProperty<bool> IsInputValidProperty =
         AvaloniaProperty.Register<ColorPickerInput, bool>(nameof(IsInputValid), true);
+
+    internal static readonly StyledProperty<double> EditorSpacingProperty =
+        AvaloniaProperty.Register<ColorPickerInput, double>(nameof(EditorSpacing));
 
     internal bool IsNeedConfirm
     {
@@ -78,41 +83,41 @@ internal class ColorPickerInput : TemplatedControl
         private set => SetCurrentValue(IsInputValidProperty, value);
     }
 
-    internal event EventHandler? ColorInputEdited;
+    internal double EditorSpacing
+    {
+        get => GetValue(EditorSpacingProperty);
+        set => SetValue(EditorSpacingProperty, value);
+    }
 
-    private bool _hasPendingInput;
+    #endregion
+
+    #region 内部协作 API
+
+    internal event EventHandler? ColorInputEdited;
 
     internal void ResetInput()
     {
         using var scope = BeginIgnoringConfigureValues();
         ConfigureColorValues();
-        foreach (var input in GetInputs().OfType<NumericUpDown>())
+        if (!IsInputValid)
         {
-            // Value equality must not preserve discarded invalid text.
-            input.SetCurrentValue(NumericUpDown.TextProperty,
-                input.Value?.ToString(input.FormatString, input.NumberFormat ?? CultureInfo.CurrentCulture.NumberFormat));
+            foreach (var input in _inputs.OfType<NumericUpDown>())
+            {
+                input.SetCurrentValue(NumericUpDown.TextProperty,
+                    input.Value?.ToString(input.FormatString, input.NumberFormat ?? CultureInfo.CurrentCulture.NumberFormat));
+            }
         }
-        _hasPendingInput = false;
         IsInputValid = true;
     }
 
     internal bool TryCommitInput()
     {
-        if (!TryReadInput(out var color))
-        {
-            IsInputValid = false;
-            return false;
-        }
-        IsInputValid = true;
-        if (_hasPendingInput)
-        {
-            using var scope = BeginIgnoringConfigureValues();
-            SetCurrentValue(ColorValueProperty, color);
-            ColorInputEdited?.Invoke(this, EventArgs.Empty);
-            _hasPendingInput = false;
-        }
-        return true;
+        // Valid text is projected synchronously, including edits that precede a focus change.
+        IsInputValid = TryReadInput(out _);
+        return IsInputValid;
     }
+
+    #endregion
 
     private bool TryReadInput(out HsvColor color)
     {
@@ -126,13 +131,21 @@ internal class ColorPickerInput : TemplatedControl
         {
             return false;
         }
+        // Displayed percentages are integral. Keep the original byte until the percentage itself changes.
+        if (alpha == Math.Round(ColorValue.A * 100))
+        {
+            alpha = ColorValue.A * 100;
+        }
+        var alphaByte = (byte)Math.Round(alpha * 255 / 100, MidpointRounding.AwayFromZero);
         if (Format == ColorFormat.Hex)
         {
-            if (!Color.TryParse((_hexValueInput.Text ?? string.Empty).AsSpan().Trim(), out var rgb))
+            var text = (_hexValueInput.Text ?? string.Empty).Trim();
+            if (!Color.TryParse(text.AsSpan(), out var rgb) &&
+                !Color.TryParse(("#" + text).AsSpan(), out rgb))
             {
                 return false;
             }
-            color = Color.FromArgb((byte)((decimal)alpha * 2.55m), rgb.R, rgb.G, rgb.B).ToHsv();
+            color = Color.FromArgb(alphaByte, rgb.R, rgb.G, rgb.B).ToHsv();
             return true;
         }
         if (Format == ColorFormat.Hsva)
@@ -150,16 +163,21 @@ internal class ColorPickerInput : TemplatedControl
         {
             return false;
         }
-        color = Color.FromArgb((byte)((decimal)alpha * 2.55m), (byte)red, (byte)green, (byte)blue).ToHsv();
+        color = Color.FromArgb(alphaByte, (byte)red, (byte)green, (byte)blue).ToHsv();
         return true;
     }
 
-    private static bool TryReadNumeric(NumericUpDown? input, out double value)
+    private bool TryReadNumeric(NumericUpDown? input, out double value)
     {
         value = 0;
         if (input == null)
         {
             return false;
+        }
+        if (!IsNeedConfirm)
+        {
+            value = (double)input.Value.GetValueOrDefault();
+            return input.Value.HasValue;
         }
         var text = input.Text?.Trim().TrimEnd('%').Trim();
         if (!decimal.TryParse(text, input.ParsingNumberStyle, input.NumberFormat ?? CultureInfo.CurrentCulture.NumberFormat, out var number) ||
@@ -171,16 +189,27 @@ internal class ColorPickerInput : TemplatedControl
         return true;
     }
 
-    private void HandleConfirmationInputChanged(object? sender, AvaloniaPropertyChangedEventArgs args)
+    private void HandleEditorChanged(object? sender, AvaloniaPropertyChangedEventArgs args)
     {
-        if (!IsNeedConfirm || _ignoringConfigureValues ||
-            (args.Property != LineEdit.TextProperty && args.Property != NumericUpDown.TextProperty))
+        if (_ignoringConfigureValues)
         {
             return;
         }
-        _hasPendingInput = true;
-        IsInputValid = TryReadInput(out var color);
-        if (IsInputValid)
+        if (sender == _hexValueInput)
+        {
+            if (Format != ColorFormat.Hex || args.Property != LineEdit.TextProperty)
+            {
+                return;
+            }
+        }
+        else if (args.Property != (IsNeedConfirm ? NumericUpDown.TextProperty : (AvaloniaProperty)NumericUpDown.ValueProperty))
+        {
+            return;
+        }
+
+        var valid = TryReadInput(out var color);
+        IsInputValid = !IsNeedConfirm || valid;
+        if (valid)
         {
             using var scope = BeginIgnoringConfigureValues();
             SetCurrentValue(ColorValueProperty, color);
@@ -188,11 +217,7 @@ internal class ColorPickerInput : TemplatedControl
         }
     }
 
-    private IEnumerable<Control> GetInputs()
-    {
-        return new Control?[] { _hexValueInput, _alphaInput, _hValueInput, _sValueInput, _vValueInput,
-            _rValueInput, _gValueInput, _bValueInput }.OfType<Control>();
-    }
+    private Control[] _inputs = [];
 
     private ComboBox? _colorFormatComboBox;
     private NumericUpDown? _alphaInput;
@@ -204,20 +229,12 @@ internal class ColorPickerInput : TemplatedControl
     private NumericUpDown? _gValueInput;
     private NumericUpDown? _bValueInput;
     private bool _ignoringConfigureValues;
-    private bool _alphaInputPassiveChanged;
-    private bool _hexValueInputPassiveChanged;
-    private bool _hValueInputPassiveChanged;
-    private bool _sValueInputPassiveChanged;
-    private bool _vValueInputPassiveChanged;
-    private bool _rValueInputPassiveChanged;
-    private bool _gValueInputPassiveChanged;
-    private bool _bValueInputPassiveChanged;
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        foreach (var input in GetInputs())
+        foreach (var input in _inputs)
         {
-            input.PropertyChanged -= HandleConfirmationInputChanged;
+            input.PropertyChanged -= HandleEditorChanged;
         }
         base.OnDetachedFromVisualTree(e);
     }
@@ -225,10 +242,12 @@ internal class ColorPickerInput : TemplatedControl
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        foreach (var input in GetInputs())
+        ConfigureComboBoxSelected();
+        ResetInput();
+        foreach (var input in _inputs)
         {
-            input.PropertyChanged -= HandleConfirmationInputChanged;
-            input.PropertyChanged += HandleConfirmationInputChanged;
+            input.PropertyChanged -= HandleEditorChanged;
+            input.PropertyChanged += HandleEditorChanged;
         }
     }
 
@@ -245,9 +264,10 @@ internal class ColorPickerInput : TemplatedControl
                 }
                 ResetInput();
             }
-            else if (change.Property == FormatProperty)
+            else if (change.Property == FormatProperty || change.Property == IsNeedConfirmProperty)
             {
                 ConfigureComboBoxSelected();
+                ResetInput();
             }
         }
     }
@@ -271,157 +291,12 @@ internal class ColorPickerInput : TemplatedControl
         }
     }
 
-    private void HandleAlphaInputValueChanged(object? sender, NumericUpDownValueChangedEventArgs args)
-    {
-        if (_alphaInputPassiveChanged)
-        {
-            _alphaInputPassiveChanged = false;
-            return;
-        }
-        if (IsNeedConfirm)
-        {
-            return;
-        }
-        SyncInputValue();
-    }
-
-    private void HandleHexValueInputTextChanged(object? sender, TextChangedEventArgs args)
-    {
-        if (_hexValueInputPassiveChanged)
-        {
-            _hexValueInputPassiveChanged = false;
-            return;
-        }
-        if (IsNeedConfirm)
-        {
-            return;
-        }
-        SyncInputValue();
-    }
-
-    private void HandleHValueInputValueChanged(object? sender, NumericUpDownValueChangedEventArgs args)
-    {
-        if (_hValueInputPassiveChanged)
-        {
-            _hValueInputPassiveChanged = false;
-            return;
-        }
-        if (IsNeedConfirm)
-        {
-            return;
-        }
-        SyncInputValue();
-    }
-
-    private void HandleSValueInputValueChanged(object? sender, NumericUpDownValueChangedEventArgs args)
-    {
-        if (_sValueInputPassiveChanged)
-        {
-            _sValueInputPassiveChanged = false;
-            return;
-        }
-        if (IsNeedConfirm)
-        {
-            return;
-        }
-        SyncInputValue();
-    }
-
-    private void HandleVValueInputValueChanged(object? sender, NumericUpDownValueChangedEventArgs args)
-    {
-        if (_vValueInputPassiveChanged)
-        {
-            _vValueInputPassiveChanged = false;
-            return;
-        }
-        if (IsNeedConfirm)
-        {
-            return;
-        }
-        SyncInputValue();
-    }
-
-    private void HandleRValueInputValueChanged(object? sender, NumericUpDownValueChangedEventArgs args)
-    {
-        if (_rValueInputPassiveChanged)
-        {
-            _rValueInputPassiveChanged = false;
-            return;
-        }
-        if (IsNeedConfirm)
-        {
-            return;
-        }
-        SyncInputValue();
-    }
-
-    private void HandleGValueInputValueChanged(object? sender, NumericUpDownValueChangedEventArgs args)
-    {
-        if (_gValueInputPassiveChanged)
-        {
-            _gValueInputPassiveChanged = false;
-            return;
-        }
-        if (IsNeedConfirm)
-        {
-            return;
-        }
-        SyncInputValue();
-    }
-
-    private void HandleBValueInputValueChanged(object? sender, NumericUpDownValueChangedEventArgs args)
-    {
-        if (_bValueInputPassiveChanged)
-        {
-            _bValueInputPassiveChanged = false;
-            return;
-        }
-        if (IsNeedConfirm)
-        {
-            return;
-        }
-        SyncInputValue();
-    }
-
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        foreach (var input in GetInputs())
+        foreach (var input in _inputs)
         {
-            input.PropertyChanged -= HandleConfirmationInputChanged;
+            input.PropertyChanged -= HandleEditorChanged;
         }
-        if (_alphaInput != null)
-        {
-            _alphaInput.ValueChanged -= HandleAlphaInputValueChanged;
-        }
-        if (_hexValueInput != null)
-        {
-            _hexValueInput.TextChanged -= HandleHexValueInputTextChanged;
-        }
-        if (_hValueInput != null)
-        {
-            _hValueInput.ValueChanged -= HandleHValueInputValueChanged;
-        }
-        if (_sValueInput != null)
-        {
-            _sValueInput.ValueChanged -= HandleSValueInputValueChanged;
-        }
-        if (_vValueInput != null)
-        {
-            _vValueInput.ValueChanged -= HandleVValueInputValueChanged;
-        }
-        if (_rValueInput != null)
-        {
-            _rValueInput.ValueChanged -= HandleRValueInputValueChanged;
-        }
-        if (_gValueInput != null)
-        {
-            _gValueInput.ValueChanged -= HandleGValueInputValueChanged;
-        }
-        if (_bValueInput != null)
-        {
-            _bValueInput.ValueChanged -= HandleBValueInputValueChanged;
-        }
-
         if (_colorFormatComboBox != null)
         {
             _colorFormatComboBox.SelectionChanged -= HandleFormatChanged;
@@ -444,48 +319,11 @@ internal class ColorPickerInput : TemplatedControl
             ConfigureComboBoxSelected();
         }
 
-        if (_alphaInput != null)
+        _inputs = new Control?[] { _hexValueInput, _alphaInput, _hValueInput, _sValueInput, _vValueInput,
+            _rValueInput, _gValueInput, _bValueInput }.OfType<Control>().ToArray();
+        foreach (var input in _inputs)
         {
-            _alphaInput.ValueChanged += HandleAlphaInputValueChanged;
-        }
-
-        if (_hexValueInput != null)
-        {
-            _hexValueInput.TextChanged += HandleHexValueInputTextChanged;
-        }
-
-        if (_hValueInput != null)
-        {
-            _hValueInput.ValueChanged += HandleHValueInputValueChanged;
-        }
-
-        if (_sValueInput != null)
-        {
-            _sValueInput.ValueChanged += HandleSValueInputValueChanged;
-        }
-
-        if (_vValueInput != null)
-        {
-            _vValueInput.ValueChanged += HandleVValueInputValueChanged;
-        }
-
-        if (_rValueInput != null)
-        {
-            _rValueInput.ValueChanged += HandleRValueInputValueChanged;
-        }
-
-        if (_gValueInput != null)
-        {
-            _gValueInput.ValueChanged += HandleGValueInputValueChanged;
-        }
-
-        if (_bValueInput != null)
-        {
-            _bValueInput.ValueChanged += HandleBValueInputValueChanged;
-        }
-        foreach (var input in GetInputs())
-        {
-            input.PropertyChanged += HandleConfirmationInputChanged;
+            input.PropertyChanged += HandleEditorChanged;
         }
         ResetInput();
     }
@@ -495,29 +333,18 @@ internal class ColorPickerInput : TemplatedControl
         if (_colorFormatComboBox?.SelectedItem is ComboBoxItem comboBoxItem &&
             comboBoxItem.Tag is ColorFormat colorFormat)
         {
-            Format = colorFormat;
-            using var scope = BeginIgnoringConfigureValues();
-            ResetInput();
+            SetCurrentValue(FormatProperty, colorFormat);
         }
     }
 
     private void ConfigureColorValues()
     {
-        _alphaInputPassiveChanged = false;
-        _hexValueInputPassiveChanged = false;
-        _hValueInputPassiveChanged = false;
-        _sValueInputPassiveChanged = false;
-        _vValueInputPassiveChanged = false;
-        _rValueInputPassiveChanged = false;
-        _gValueInputPassiveChanged = false;
-        _bValueInputPassiveChanged = false;
         if (Format == ColorFormat.Hex)
         {
             var rgbValue = ColorValue.ToRgb();
             if (_hexValueInput != null)
             {
                 var colorText = ColorToHexConverter.ToHexString(rgbValue, AlphaComponentPosition.Leading, false, true);
-                _hexValueInputPassiveChanged = _hexValueInput.Text != colorText;
                 _hexValueInput.Text = colorText;
             }
         }
@@ -526,19 +353,16 @@ internal class ColorPickerInput : TemplatedControl
             if (_hValueInput != null)
             {
                 var inputValue = (int)ColorValue.H;
-                _hValueInputPassiveChanged = _hValueInput.Value != inputValue;
                 _hValueInput.Value = inputValue;
             }
             if (_sValueInput != null)
             {
                 var inputValue = new decimal(ColorValue.S * 100);
-                _sValueInputPassiveChanged = _sValueInput.Value != inputValue;
                 _sValueInput.Value = inputValue;
             }
             if (_vValueInput != null)
             {
                 var inputValue = new decimal(ColorValue.V * 100);
-                _vValueInputPassiveChanged = _vValueInput.Value != inputValue;
                 _vValueInput.Value = inputValue;
             }
         }
@@ -548,75 +372,25 @@ internal class ColorPickerInput : TemplatedControl
             if (_rValueInput != null)
             {
                 var inputValue = rgbValue.R;
-                _rValueInputPassiveChanged = _rValueInput.Value != inputValue;
                 _rValueInput.Value = inputValue;
             }
 
             if (_gValueInput != null)
             {
                 var inputValue = rgbValue.G;
-                _gValueInputPassiveChanged = _gValueInput.Value != inputValue;
                 _gValueInput.Value = inputValue;
             }
 
             if (_bValueInput != null)
             {
                 var inputValue = rgbValue.B;
-                _bValueInputPassiveChanged = _bValueInput.Value != inputValue;
                 _bValueInput.Value = inputValue;
             }
         }
         if (_alphaInput != null)
         {
-            var alpha = (int)(ColorValue.A * 100);
-            _alphaInputPassiveChanged = _alphaInput.Value != alpha;
+            var alpha = (int)Math.Round(ColorValue.A * 100);
             _alphaInput.Value = alpha;
-        }
-    }
-
-    private void SyncInputValue()
-    {
-        if (Format == ColorFormat.Hex)
-        {
-            if (_hexValueInput?.Text is { } colorText)
-            {
-                if (Color.TryParse(colorText.AsSpan().Trim(), out var value))
-                {
-                    var percentage = _alphaInput?.Value ?? 100m;
-                    byte alphaValue = (byte)(percentage * 2.55m);
-                    var combineValue = Color.FromArgb(alphaValue, value.R, value.G, value.B);
-                    using var scope = BeginIgnoringConfigureValues();
-                    SetCurrentValue(ColorValueProperty, combineValue.ToHsv());
-                }
-            }
-        }
-        else if (Format == ColorFormat.Hsva)
-        {
-            var hValue = (double?)_hValueInput?.Value;
-            var sValue = (double?)_sValueInput?.Value;
-            var vValue = (double?)_vValueInput?.Value;
-            var percentage = _alphaInput?.Value ?? 100m;
-            var alphaValue = (double)percentage / 100;
-            if (hValue != null && sValue != null && vValue != null)
-            {
-                using var scope = BeginIgnoringConfigureValues();
-                var newColorValue = HsvColor.FromAhsv(alphaValue, hValue.Value, sValue.Value / 100, vValue.Value / 100);
-                SetCurrentValue(ColorValueProperty, newColorValue);
-            }
-        }
-        else if (Format == ColorFormat.Rgba)
-        {
-            var rValue = _rValueInput?.Value;
-            var gValue = _gValueInput?.Value;
-            var bValue = _bValueInput?.Value;
-            var percentage = _alphaInput?.Value ?? 100m;
-            byte alphaValue = (byte)(percentage * 2.55m);
-            if (rValue != null && gValue != null && bValue != null)
-            {
-                using var scope = BeginIgnoringConfigureValues();
-                var newColorValue = Color.FromArgb(alphaValue, (byte)rValue.Value, (byte)gValue.Value, (byte)bValue.Value);
-                SetCurrentValue(ColorValueProperty, newColorValue.ToHsv());
-            }
         }
     }
 
@@ -625,13 +399,15 @@ internal class ColorPickerInput : TemplatedControl
     private readonly struct IgnoreConfigureValues : IDisposable
     {
         private readonly ColorPickerInput _owner;
+        private readonly bool _previous;
 
         public IgnoreConfigureValues(ColorPickerInput owner)
         {
             _owner = owner;
+            _previous = owner._ignoringConfigureValues;
             _owner._ignoringConfigureValues = true;
         }
 
-        public void Dispose() => _owner._ignoringConfigureValues = false;
+        public void Dispose() => _owner._ignoringConfigureValues = _previous;
     }
 }

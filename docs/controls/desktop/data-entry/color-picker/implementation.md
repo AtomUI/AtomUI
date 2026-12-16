@@ -16,93 +16,23 @@ Token 声明由 `AbstractColorPickerToken`（trigger 公共字段）、`Abstract
 终端只拥有真实可渲染字段，显式基值的默认守卫使用终端自己的 TokenKind。`ColorPickerAttachedProperties` 注册可继承的内部附加属性，
 供共享模板取值。属性形态和命名见 [控件研发标准](../../../../engineering/development/control-development-guidelines.md#控件属性形态与命名)。
 
-主要源码文件：
-
-- `src/AtomUI.Desktop.Controls.ColorPicker`：代表文件包括 `AbstractColorPicker.cs`、`AtomUIColorPickerThemesProvider.cs`、`ThemeManagerBuilderExtensions.cs`、`ColorBlock.cs`、`ColorChangedEventArgs.cs` 等。
-- `src/AtomUI.Desktop.Controls.ColorPicker/ColorSlider`：10 个文件，代表文件 `AbstractColorPickerSliderTrack.cs`、`AbstractColorSlider.cs`、`ColorPickerSliderTrack.cs`、`ColorSlider.cs`、`ColorSliderPseudoClass.cs` 等。
-- `src/AtomUI.Desktop.Controls.ColorPicker/ColorView`：6 个文件，代表文件 `AbstractColorPickerView.cs`、`ColorPickerInput.cs`、`ColorPickerView.cs`、`ColorSpectrum.cs`、`ColorSpectrumPseudoClass.cs` 等。
-- `src/AtomUI.Desktop.Controls.ColorPicker/GeneratedFiles/AtomUI.Generator/AtomUI.Generator.Localization`：生成 Catalog descriptor、语言模块注册入口和 `ColorPickerLangResource` 扩展。
-- `src/AtomUI.Desktop.Controls.ColorPicker/GeneratedFiles/AtomUI.Generator/AtomUI.Generator.ResourceHost.ScopedResourceHostGenerator`：1 个文件，代表文件 `GenerateScopedResourceHostAttribute.g.cs`。
-- `src/AtomUI.Desktop.Controls.ColorPicker/GeneratedFiles/AtomUI.Generator/AtomUI.Generator.TokenResourceKeyGenerator`：生成 `GeneratedTypeMapRegistration.g.cs`、`GeneratedThemeSchema.g.cs` 和 `TokenResourceConst.g.cs`。
-- `src/AtomUI.Desktop.Controls.ColorPicker/GeneratedFiles/AtomUI.Generator/AtomUI.Generator.ThemeAssetManifestGenerator`：生成独立主题叶子的 `GeneratedControlThemeAssetManifest.g.cs`。
-- `src/AtomUI.Desktop.Controls.ColorPicker/Localization`：`ColorPickerLangResourceKind.cs` 定义稳定 Catalog，`en-US.xlf`、`zh-CN.xlf`、`zh-TW.xlf` 提供内置翻译。
-- `src/AtomUI.Desktop.Controls.ColorPicker/Properties`：1 个文件，代表文件 `AssemblyInfo.cs`。
-- `src/AtomUI.Desktop.Controls.ColorPicker/Themes`：21 个文件，代表文件 `AbstractColorPickerTheme.axaml`、`AbstractColorPickerTheme.cs`、`ColorBlockTheme.axaml`、`ColorPickerPaletteGroupTheme.axaml`、`ColorPickerTheme.axaml` 等。
-- `src/AtomUI.Desktop.Controls.ColorPicker/Utils`：5 个文件，代表文件 `ColorPickerHelpers.cs`、`Hsv.cs`、`IncrementAmount.cs`、`Rgb.cs`、`TransparentBgBrushUtils.cs`。
-
-职责边界：
-
-- 控件主文件保留 public/protected API、Avalonia 属性注册、事件和主要生命周期入口。
-- Theme 文件负责静态视觉结构、template part、selector 和资源绑定。
-- Token 文件只提供组件视觉变量，不保存实例状态。
-- Gallery 文件只展示用法和示例，不作为运行时逻辑 owner。
+| 源码区域 | 维护入口 |
+| --- | --- |
+| 宿主 | `AbstractColorPicker.cs` 管理 Popup、触发、Form 与编辑的开始和结束。两个派生类负责各自的提交值、触发器投影和选择事件。 |
+| `ColorView/` | 两种面板持有候选值。`ColorPickerInput` 读取活动格式，`ColorSpectrum` 管理指针、键盘与色谱图层。 |
+| `ColorSlider/` | 普通滑杆编辑单个通道。渐变滑杆负责活动色标，轨道管理色标位置和排序。 |
+| `Themes/` | 各终端模板负责静态结构、主题状态、配置传递与语义标记。 |
+| `Localization/` | 确认、取消与空值文案由生成的语言资源提供。 |
 
 ## 3. 核心类职责
 
-- `AbstractColorPicker`：跨平台或共享基类，承载公共 API、状态归一和模板生命周期。
-- `AbstractColorPickerSliderTrack`：跨平台或共享基类，承载公共 API、状态归一和模板生命周期。
-- `AbstractColorPickerSliderTrackTheme`：ControlTheme 类型入口，连接主题资源和控件类型。
-- `AbstractColorPickerTheme`：ControlTheme 类型入口，连接主题资源和控件类型。
-- `AbstractColorPickerView`：跨平台或共享基类，承载公共 API、状态归一和模板生命周期。
-- `AbstractColorPickerViewTheme`：ControlTheme 类型入口，连接主题资源和控件类型。
-- `AbstractColorSlider`：跨平台或共享基类，承载公共 API、状态归一和模板生命周期。
-- `AbstractColorSliderTheme`：ControlTheme 类型入口，连接主题资源和控件类型。
-- `AtomUIColorPickerThemesProvider`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorBlock`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorPicker`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorPickerCollapse`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorPickerInput`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorPickerLangResourceExtension`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorPickerPalette`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorPickerPaletteGroup`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorPickerPseudoClass`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorPickerSliderTrack`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorPickerToken`：ColorPicker Own Token builder，使用该 Control 的 Effective Global Token 计算默认值。
-- `ColorPickerTokenResourceExtension`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorPickerView`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorSlider`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorSliderThumb`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorSpectrum`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- 其他 11 个内部类型按源码目录分层维护，修改前应先确认所有引用路径。
-
-核心协作规则：
-
-- 控件实例是 public API 和运行时状态 owner。
-- Template part 是视觉协作对象，生命周期必须受 `OnApplyTemplate` 或模板加载流程管理。
-- 数据对象、选项对象、任务对象或节点对象只保存业务数据，不应反向持有不可释放的视觉对象。
-- 弹层、窗口、计时器、异步 loader 和全局管理器必须有明确关闭、解绑或释放路径。
+`AbstractColorPickerView` 负责透明度、默认色板、有效输入与预览。具体面板处理颜色与渐变的差异，必须调用基类属性处理。普通面板保留 HSV 游标的精度，只有有效 RGB 或 Alpha 改变才回写 `Value`。渐变面板在初始化、外部重置和确认时隔离画刷及色标，保留方向、透明度与平铺规则。
 
 ## 4. 状态与数据流
 
-ColorPicker 的状态流遵循下面路径：
+`Value` 是绑定、触发器和 Form 的提交值。弹层首次打开时创建面板，并在同一生命周期内传递配置。每次开始编辑均从最新提交值初始化候选。关闭提交模式只提交候选，空值显示所用的白色游标不参与提交。显式确认、取消、外部重置与钉住的顺序见[确认与取消设计](confirmation-design.md)。
 
-```text
-Public API / ItemsSource / Command / Event
-  -> 控件实例状态
-  -> internal state / effective state / pseudo-class
-  -> template part property / AXAML selector
-  -> renderer / popup / adorner / Gallery observable behavior
-```
-
-控件的状态入口按以下语义维护：
-
-- 内容与数据：`ColorValue`、`ColorValueBrush`、`DefaultValue`、`EmptyColorText`、`GradientValue`、`IsTextVisible`、`MaxValue`、`MinValue`、`Value`、`ValueSyncStrategy`。
-- 选择与集合：`ColorModel`、`IsEmptyColorMode`、`IsPaletteGroupEnabled`。
-- 交互与状态：`IsNeedConfirm`、`IsActivated`、`IsAlphaEnabled`、`IsAlphaVisible`、`IsArrowVisible`、`IsClearEnabled`、`IsColorSpectrumSliderVisible`、`IsFormatEnabled`、`IsMotionEnabled`、`IsPerceptive`、`IsPointAtCenter`。
-- 视觉与布局：`Color`、`ColorComponent`、`ColorSpectrumComponents`、`HsvColor`、`MarginToAnchor`、`Placement`、`PlacementAnchor`、`PlacementGravity`、`Shape`、`Size` 等 12 项。
-- 动效与异步：`MouseEnterDelay`、`MouseLeaveDelay`。
-- 其他稳定入口：`ActivatedThumb`、`Components`、`DecreaseButton`、`Format`、`IncreaseButton`、`MaxHue`、`MaxSaturation`、`Maximum`、`MinHue`、`MinSaturation` 等 14 项。
-
-维护要求：
-
-- 外部设置的 Avalonia 属性必须在模板应用前后保持一致。
-- 集合、选择、展开、过滤、分页、上传任务或异步 loader 必须能处理 reset、replace 和 clear。
-- 伪类和 internal state 必须从单一 owner 推导，避免双向同步导致循环更新。
-- `IsPickerOpen` 保存业务打开状态，`Popup.IsOpen` 保存物理宿主状态。`IsPopupPinnedOpen=true` 时，`CoerceIsPickerOpen` 拒绝普通关闭请求；只有 `ClosePickerForLifecycle` 持有的 lifecycle scope 可以把业务状态置为 false。物理 Popup 由代码在 template part、placement、pinned 模板绑定与 dismiss 设置完成后打开，不通过模板 TwoWay binding 竞争状态。
-- `ColorPicker.Value` / `GradientColorPicker.Value` 是 Form 和绑定的单一提交值 owner，默认 `TwoWay` 并启用 Avalonia 数据验证。确认模式中的面板输入、预设色、滑杆、渐变节点和 clear 路径只更新候选状态；确认后以 `SetCurrentValue` 写回宿主，再由属性变化刷新色块、文本、值事件和 Form 状态。
-- 候选空值与用于编辑的默认色分开表达，不能把白色、透明色或空渐变当作 `null` 的提交替代值。渐变候选拥有独立画刷与 stop，禁止通过共享引用修改宿主提交值。
-- 确认模式下外部值写入与 Form clear 使旧草稿失效；进入或退出确认模式也重置草稿，不隐式提交。取消只能丢弃当前草稿，不能用打开时的备份覆盖最新外部值。具体转换与事件顺序见确认专项设计。
-- overview.md 的 API 契约说明应与源码实际状态流一致。
+`ColorPickerInput` 订阅当前模板的编辑器，重套模板与卸载时解除旧订阅。确认模式直接读取正在编辑的文本，阻止无效提交。普通模式读取有效的数值属性。输入百分比按最接近的 Alpha 字节转换，仅切换格式或修改 RGB 分量时保留原透明度精度。
 
 ## 5. 生命周期与模板接入
 
@@ -158,23 +88,16 @@ ColorPicker 的交互事件应从输入源收敛到控件级语义事件：
 - 集合类路径必须稳定处理 container prepare、clear、过滤、分组和虚拟化回收。
 - 输入类路径必须保持 Form、validation、clear、placeholder 和键盘行为一致。
 
-稳定事件路径包括 `ClearRequest`、`GradientActiveStopChanged`。事件参数和触发时机属于兼容边界。
+清空操作先结束当前颜色的编辑投影，再通知宿主。活动色标按实际命中的滑块识别，按偏移稳定排序后用同一实例取得新的索引。替换渐变即使复用滑块，也要更新活动颜色。
 
 确认模式的输入事件收敛为候选编辑、确认、取消三类操作。候选编辑不通知 Form；确认先同步有效输入，再写回宿主，随后对非空值发出一次 `ValueSelected`，最后请求关闭。关闭回调不能重复提交或再次发出选择事件。默认模式仍按原有 `ValueSyncStrategy` 与关闭事件处理，完整矩阵见 [确认与取消设计](confirmation-design.md)。
 
 ## 7. 内部算法与关键流程
 
-维护者需要重点关注以下流程：
-
-- API 默认值到 effective state 的归一。
-- Template part 重新应用时的状态回放。
-- 主题资源、Token 和 SharedToken 计算后的视觉更新。
-- ItemsSource、selection、checked、expanded、filter、paging 或 upload task 的集合同步。
-- 动效启停、初始加载阶段 transition 抑制和卸载取消。
-- `ColorBlock` 的空颜色斜线使用最终 Bounds 定位端点，不计入外部 Margin，也不使用测量阶段的尺寸代替绘制区域。
-- 颜色候选与提交值的隔离、输入有效性检查、渐变深复制、外部值更新及 pinned 操作转换统一遵循 [确认与取消设计](confirmation-design.md)，不套用日期专用编辑会话。
-
-实现文档不逐行解释私有方法。若某个私有算法成为稳定维护入口，应在本节补充算法不变量，而不是把代码复述为说明书。
+- 色谱选色环的绘制中心受圆角与半径约束，取色仍使用完整栅格。标准饱和度与明度平面叠加水平色相渐变和透明黑至黑色的纵向渐变。透明黑确保中间明度不会混入白色。
+- 其他轴组合或受限范围按实际像素生成图层。新的请求、替换模板和卸载取消旧请求，发布使用同一批尺寸、范围、颜色表与图层。每个图层独占一张位图，失效后释放。
+- 通道滑杆复用线性画刷。色相在六个扇区内分别插值，其他通道由两个端点决定。触发器与编辑轨道分别持有水平画刷，沿同一方向显示 0% 到 100% 的色标。触发器从当前提交值读取色标集合和透明度，轨道按编辑中的滑块更新独立色标。原画刷坐标只用于业务值，后续拖动不会改写旧快照。
+- 输入行从两侧分配格式与透明度框，中间区域由当前格式占用。RGB 三列平分，HSV 给包含百分号的饱和度与明度预留更多宽度。水平间隔和列间隔读取面板的 `EditorSpacing`。
 
 ## 8. 资源、性能与 AOT 边界
 
@@ -188,7 +111,7 @@ Popup 中公开 View 与 NumericUpDown / LineEdit 等公开输入框保持独立
 
 预设项位于公开 Collapse 之后：Collapse 保留自身身份，`PaletteColorItem` 在 attach 时复用 `TokenOwnerForwarding` 跟随 PaletteGroup，detach 时释放并清除转发值。ThemeScope 的 internal attached setter 无法从 AXAML 访问。WrapPanel 间距通过 PaletteGroup 的普通 PaletteSpacing 属性声明式传入。勾选 Icon 保持自身身份，前景由 PaletteColorItem.CheckedMarkForeground 明确投射；分隔线保留 BorderBrush，厚度经既有过滤转换器只取左边。
 
-色谱按完整栅格坐标读取指针与 HSV。绘制选色环时，根据当前环半径内缩色谱边缘和圆角弧，令整圈留在色谱内。此投影只决定绘制位置，释放指针或改变选色环尺寸时仍保留已选的 HSV 值。
+色谱按完整栅格坐标读取指针与 HSV。绘制选色环时，根据当前环半径内缩色谱边缘和圆角弧，令整圈留在色谱内。内外描边在接缝处重叠，避免两条独立抗锯齿边缘之间透出底色。此投影只决定绘制位置，释放指针或改变选色环尺寸时仍保留已选的 HSV 值。
 
 ColorBlock 的 Size 由 ControlTheme 状态 Setter 投射至 Width/Height。色谱 bitmap、选中颜色和测量半径属于运行时数据，代码写入使用 SetCurrentValue。RGB/HSV 数据端点的诊断说明只围绕相应语句，不豁免主题 chrome。空色斜线使用每实例缓存 Pen，资源值变化更新画笔，无非 Visual 资源订阅。
 

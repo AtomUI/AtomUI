@@ -38,8 +38,9 @@
                                     HorizontalAlignment="Stretch"
                                     VerticalAlignment="Stretch">
                                 <Panel Name="PART_SelectionEllipsePanel">
+                                    <!-- Overlap the inner stroke so antialiasing at the shared edge cannot expose the spectrum. -->
                                     <Ellipse Stroke="{atom:OwnerTokenResource ColorText}"
-                                             StrokeThickness="{atom:OwnerTokenResource LineWidth}"
+                                             StrokeThickness="{atom:OwnerTokenResource LineWidthBold}"
                                              IsHitTestVisible="False" />
                                     <Ellipse x:Name="SelectionEllipse"
                                              Margin="{atom:OwnerTokenResource BorderThickness}"

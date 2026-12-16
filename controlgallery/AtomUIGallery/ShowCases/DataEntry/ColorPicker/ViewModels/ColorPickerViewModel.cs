@@ -1,8 +1,11 @@
 using System.Reactive;
 using AtomUI.Controls;
 using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Converters;
 using Avalonia.Media;
 using ReactiveUI;
+using ColorFormat = AtomUI.Desktop.Controls.ColorFormat;
 
 namespace AtomUIGallery.ShowCases.ColorPicker;
 
@@ -13,6 +16,15 @@ public class ColorPickerViewModel : ReactiveObject, IRoutableViewModel
     public IScreen HostScreen { get; }
     
     public string? UrlPathSegment => ID.ToString();
+
+    /// <summary>
+    /// Formats the current selection for the custom trigger example.
+    /// </summary>
+    public static Func<Color, ColorFormat, string> CustomColorText { get; } = static (color, _) =>
+    {
+        var hex = ColorToHexConverter.ToHexString(color, AlphaComponentPosition.Leading, false, true);
+        return $"Custom Text ({hex})";
+    };
 
     private Color? _boundColorValue = Color.Parse("#1677ff");
     private LinearGradientBrush? _boundGradientValue = CreateGradient("#108ee9", "#87d068");

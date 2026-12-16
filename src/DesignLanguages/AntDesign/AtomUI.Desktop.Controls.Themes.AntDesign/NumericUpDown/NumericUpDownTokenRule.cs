@@ -14,6 +14,8 @@ internal sealed class NumericUpDownTokenRule : IControlTokenRule<AntDesignToken,
         var token  = target.Own;
         var global = target.Global;
         ButtonSpinnerTokenCalculator.Calculate(in context, global, token);
+        token.IsOutlineBorderTransparent = false;
+        token.IsOutlineBottomOnly = false;
         token.InputFontSizeSM = global.FontSize;
         token.HandleBg = global.ColorBgContainer;
         token.FilledHandleBg = ButtonSpinnerTokenCalculator.CalculateFilledHandleBackground(token, global, token.HandleBg);

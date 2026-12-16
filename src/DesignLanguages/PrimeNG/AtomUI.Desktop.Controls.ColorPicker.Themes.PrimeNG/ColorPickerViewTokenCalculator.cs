@@ -20,6 +20,8 @@ public static class ColorPickerViewTokenCalculator
         // Ant Design formula kept as is: the PrimeNG mapping has no preset values for the color picker view
         // (the PrimeUIX colorpicker panel), so the rule takes the Ant Design formula over the PrimeNG global
         // tokens.
+        // Wider field insets leave less space for adjacent percentage values in the standard 262 DIP row.
+        token.EditorSpacing = Math.Min(global.SpacingXXS, 3);
         token.EditorFontSize = 11;
         token.ColorPickerWidth = 234;
         token.ColorPickerHandlerSizeLG = 32;

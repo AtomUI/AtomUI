@@ -18,9 +18,6 @@
         <Style Selector="^[HostIsMotionEnabled=False]">
             <Setter Property="IsMotionEnabled" Value="False" />
         </Style>
-        <Style Selector="^ /template/ atom|GradientColorSlider#PART_GradientColorSlider">
-            <Setter Property="IsVisible" Value="False"/>
-        </Style>
         <Style Selector="^ /template/ atom|ColorSpectrum#ColorSpectrum">
             <Setter Property="MinHeight"
                     Value="{CompiledBinding $self.(atom:ColorPickerAttachedProperties.SpectrumHeight)}" />

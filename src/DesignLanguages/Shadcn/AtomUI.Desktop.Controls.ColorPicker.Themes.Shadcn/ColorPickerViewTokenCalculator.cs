@@ -19,6 +19,7 @@ public static class ColorPickerViewTokenCalculator
     public static void Calculate(in TokenEvaluationContext<ShadcnToken> context, DesignToken global, AbstractColorPickerViewToken token)
     {
         // Ant Design formula kept as is: shadcn has no color picker, so the language has no values of its own.
+        token.EditorSpacing = global.SpacingXXS;
         token.EditorFontSize = 11;
         token.ColorPickerWidth = 234;
         token.ColorPickerHandlerSizeLG = 32;

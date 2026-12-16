@@ -121,6 +121,11 @@ public abstract partial class AbstractColorPickerViewToken : AbstractControlDesi
     public partial double TransparentBgSize { get; set; }
 
     /// <summary>
+    /// Horizontal gap between the format selector, each channel and the opacity editor.
+    /// </summary>
+    public partial double EditorSpacing { get; set; }
+
+    /// <summary>
     /// Font size of the textual color-value editors.
     /// </summary>
     public partial double EditorFontSize { get; set; }

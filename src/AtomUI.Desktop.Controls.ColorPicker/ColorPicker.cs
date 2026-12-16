@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
-using Avalonia.Interactivity;
 using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls;
@@ -33,13 +32,10 @@ public partial class ColorPicker : AbstractColorPicker
             enableDataValidation: true);
 
     /// <summary>
-    /// Identifies the ColorTextFormatter attached property, which holds a formatter that replaces the built-in
-    /// color text. Any control can carry the value, it is not inherited, and the picker reads it only from itself.
-    /// <see langword="null" /> selects the text built from the picker's color format; a formatter receives the
-    /// selected color and the format and returns the text.
+    /// Identifies the <see cref="ColorTextFormatter" /> property.
     /// </summary>
-    public static readonly AttachedProperty<Func<Color, ColorFormat, string>?> ColorTextFormatterProperty =
-        AvaloniaProperty.RegisterAttached<ColorPicker, Control, Func<Color, ColorFormat, string>?>("ColorTextFormatter");
+    public static readonly StyledProperty<Func<Color, ColorFormat, string>?> ColorTextFormatterProperty =
+        AvaloniaProperty.Register<ColorPicker, Func<Color, ColorFormat, string>?>(nameof(ColorTextFormatter));
 
     /// <summary>
     /// Identifies the <see cref="ValueSyncStrategy" /> property.
@@ -48,10 +44,8 @@ public partial class ColorPicker : AbstractColorPicker
         AvaloniaProperty.Register<ColorPicker, ColorPickerValueSyncMode>(nameof(ValueSyncStrategy), ColorPickerValueSyncMode.Immediate);
 
     /// <summary>
-    /// Color that stands in for <see cref="Value" /> while that is <see langword="null" />. It becomes
-    /// <see cref="Value" /> when the control is loaded, so a <see cref="Value" /> that is already set is not
-    /// replaced. Outside confirm mode the popup starts from it when <see cref="Value" /> is
-    /// <see langword="null" />, and from white when both are <see langword="null" />.
+    /// Initial selection when <see cref="Value" /> is empty at initialization. Clearing the picker or
+    /// applying a new template does not restore this value.
     /// </summary>
     public Color? DefaultValue
     {
@@ -72,30 +66,13 @@ public partial class ColorPicker : AbstractColorPicker
     }
 
     /// <summary>
-    /// Returns the formatter that replaces the built-in color text, or <see langword="null" /> when the built-in
-    /// text is used.
+    /// Formats each selected color using the current format. The default is <see langword="null" />,
+    /// which uses the built-in text. The picker owns the text elements and updates their layout.
     /// </summary>
-    /// <param name="colorPicker">
-    /// The picker that carries the value.
-    /// </param>
-    public static Func<Color, ColorFormat, string>? GetColorTextFormatter(ColorPicker colorPicker)
+    public Func<Color, ColorFormat, string>? ColorTextFormatter
     {
-        return colorPicker.GetValue(ColorTextFormatterProperty);
-    }
-
-    /// <summary>
-    /// Sets the formatter that replaces the built-in color text. The text is regenerated at once through
-    /// <see cref="GenerateValueText" />, which does nothing while the text is hidden.
-    /// </summary>
-    /// <param name="colorPicker">
-    /// The picker that carries the value.
-    /// </param>
-    /// <param name="formatter">
-    /// Returns the text for the selected color in the picker's color format.
-    /// </param>
-    public static void SetColorTextFormatter(ColorPicker colorPicker, Func<Color, ColorFormat, string> formatter)
-    {
-        colorPicker.SetValue(ColorTextFormatterProperty, formatter);
+        get => GetValue(ColorTextFormatterProperty);
+        set => SetValue(ColorTextFormatterProperty, value);
     }
 
     /// <summary>
@@ -143,8 +120,22 @@ public partial class ColorPicker : AbstractColorPicker
 
     #endregion
 
-    private ColorPickerView? _presenter;
-    private Color? _latestSyncValue;
+    #region 内部协作 API
+
+    internal override void ResetDraft() => Editor?.ResetDraft(Value);
+
+    internal override void CommitConfirmationDraft()
+    {
+        SetCurrentValue(ValueProperty, Editor?.DraftValue);
+        if (Value is { } value)
+        {
+            ValueSelected?.Invoke(this, new ColorSelectedEventArgs(value));
+        }
+    }
+
+    #endregion
+
+    private ColorPickerView? Editor => PickerPresenter as ColorPickerView;
     private ColorBlock? _colorIndicator;
 
     static ColorPicker()
@@ -152,83 +143,49 @@ public partial class ColorPicker : AbstractColorPicker
         AffectsMeasure<ColorPicker>(ColorTextFormatterProperty);
     }
 
-    /// <summary>
-    /// Applies the fallbacks once the control is loaded: an empty <see cref="Value" /> takes
-    /// <see cref="DefaultValue" /> when that is set, and a <see cref="Value" /> that is still
-    /// <see langword="null" /> is cleared through <see cref="ClearColor" />, which also resets the indicator.
-    /// </summary>
-    protected override void OnLoaded(RoutedEventArgs e)
+    /// <inheritdoc />
+    protected override void OnInitialized()
     {
-        base.OnLoaded(e);
-        if (DefaultValue != null && Value == null)
+        base.OnInitialized();
+        if (Value == null && DefaultValue != null)
         {
             SetCurrentValue(ValueProperty, DefaultValue);
         }
-
-        if (Value == null)
-        {
-            ClearColor();
-        }
     }
 
-    /// <summary>
-    /// Reacts to changes of the picker's properties. A changed <see cref="Value" /> resets an open confirmation
-    /// draft, regenerates the text and the color indicator, raises <see cref="ValueChanged" /> and notifies the
-    /// owning form. A changed <see cref="ValueSyncStrategy" /> resets an open confirmation draft while the
-    /// popup is open in confirm mode, and a changed formatter regenerates the text.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         if (change.Property == ValueProperty)
         {
-            if (IsNeedConfirm && _presenter is { IsEditing: true })
+            if (Editor is { IsEditing: true } view && (IsNeedConfirm || view.DraftValue != Value))
             {
-                ResetConfirmationDraft();
+                ResetDraft();
             }
             GenerateValueText();
             GenerateColorBlockBackground();
-            NotifyValueChanged(new ColorChangedEventArgs(change.GetOldValue<Color?>(), change.GetNewValue<Color?>()));
+            ValueChanged?.Invoke(this, new ColorChangedEventArgs(change.GetOldValue<Color?>(), change.GetNewValue<Color?>()));
             NotifyFormValueChanged();
         }
-
-        if (change.Property == ValueSyncStrategyProperty && IsNeedConfirm && IsPickerOpen && !IsConfirmationOperationActive)
-        {
-            ResetConfirmationDraft();
-        }
-
-        if (change.Property == ColorTextFormatterProperty)
+        else if (change.Property == ColorTextFormatterProperty)
         {
             GenerateValueText();
         }
+        else if (change.Property == ValueSyncStrategyProperty && IsPickerOpen && !IsConfirmationOperationActive)
+        {
+            ResetDraft();
+        }
     }
 
-    /// <summary>
-    /// Builds the text shown for <see cref="Value" /> from the custom formatter or, in the picker's color format,
-    /// from the built-in formatting, or shows the empty text when <see cref="Value" /> is
-    /// <see langword="null" />. Does nothing while the text is hidden.
-    /// </summary>
+    /// <inheritdoc />
     protected override void GenerateValueText()
     {
         if (IsTextVisible)
         {
-            if (Value != null)
-            {
-                var customFormatter = GetColorTextFormatter(this);
-                if (customFormatter != null)
-                {
-                    SetCurrentValue(ColorTextProperty, customFormatter(Value.Value, Format));
-                }
-                else
-                {
-                    SetCurrentValue(ColorTextProperty, FormatColor(Value.Value, Format));
-                }
-            }
-            else
-            {
-                SetCurrentValue(ColorTextProperty, EmptyColorText);
-                this[!ColorTextProperty] = this[!EmptyColorTextProperty];
-            }
+            ColorText = Value is { } color
+                ? ColorTextFormatter?.Invoke(color, Format) ?? FormatColor(color, Format)
+                : EmptyColorText;
         }
     }
 
@@ -239,180 +196,72 @@ public partial class ColorPicker : AbstractColorPicker
     /// </summary>
     protected override void GenerateColorBlockBackground()
     {
-        if (Value == null)
+        _colorIndicator?.SetCurrentValue(ColorBlock.IsEmptyColorModeProperty, Value == null);
+        if (Value is { } color)
         {
-            SetColorBlockBackgroundBrushIfChanged(Brushes.Transparent);
-            ClearColor();
+            SetColorBlockBackgroundColorIfChanged(color);
         }
         else
         {
-            if (_colorIndicator != null)
-            {
-                _colorIndicator.SetCurrentValue(ColorBlock.IsEmptyColorModeProperty, false);
-            }
-            SetColorBlockBackgroundColorIfChanged(Value.Value);
+            SetColorBlockBackgroundBrushIfChanged(Brushes.Transparent);
         }
     }
 
-    /// <summary>
-    /// Looks up the template part <c>PART_ColorIndicator</c>, the color indicator that <see cref="Value" /> drives.
-    /// </summary>
+    /// <inheritdoc />
+    protected override void UpdateDataValidation(AvaloniaProperty property, BindingValueType state, Exception? error)
+    {
+        base.UpdateDataValidation(property, state, error);
+        if (property == ValueProperty)
+        {
+            DataValidationErrors.SetError(this, error);
+        }
+    }
+
+    /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
         _colorIndicator = e.NameScope.Find<ColorBlock>("PART_ColorIndicator");
+        GenerateValueText();
+        GenerateColorBlockBackground();
     }
 
-    /// <summary>
-    /// Creates the <see cref="ColorPickerView" /> that edits the color in the popup and forwards the
-    /// host's motion switch and its clear, format, alpha and palette settings to it through bindings.
-    /// The base class calls it to obtain the popup's presenter.
-    /// </summary>
-    /// <returns>
-    /// The view shown in the popup.
-    /// </returns>
-    protected override Control CreatePresenter()
-    {
-        // The runtime-created presenter is outside the owner's template selector chain.
-        // Its independent Content subtree cannot receive these bindings from ControlTheme.
-        // Forward motion only as a host input; the View theme owns its default and the host-false gate.
-        var presenter = new ColorPickerView();
-        presenter[!AbstractColorPickerView.HostIsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
-        presenter[!ColorPickerView.IsClearEnabledProperty] = this[!IsClearEnabledProperty];
-        presenter[!ColorPickerView.FormatProperty] = this[!FormatProperty];
-        presenter[!ColorPickerView.IsAlphaEnabledProperty] = this[!IsAlphaEnabledProperty];
-        presenter[!ColorPickerView.IsFormatEnabledProperty] = this[!IsFormatEnabledProperty];
-        presenter[!ColorPickerView.IsPaletteGroupEnabledProperty] = this[!IsPaletteGroupEnabledProperty];
-        presenter[!ColorPickerView.PaletteGroupProperty] = this[!PaletteGroupProperty];
+    /// <inheritdoc />
+    protected override Control CreatePresenter() => new ColorPickerView();
 
-        return presenter;
-    }
-
-    /// <summary>
-    /// Stores the presenter created by <see cref="CreatePresenter" /> as the view whose value and clear events drive
-    /// the popup. Nothing is stored when the presenter is not a <see cref="ColorPickerView" />.
-    /// </summary>
-    /// <param name="pickerPresenter">
-    /// The presenter the base class created for the popup.
-    /// </param>
-    protected override void NotifyPickerPresenterCreated(Control pickerPresenter)
-    {
-        _presenter = pickerPresenter as ColorPickerView;
-    }
-
-    private void HandleColorPickerViewValueChanged(object? sender, ColorChangedEventArgs args)
-    {
-        if (!IsNeedConfirm && ValueSyncStrategy == ColorPickerValueSyncMode.Immediate)
-        {
-            SetCurrentValue(ValueProperty, args.NewColor);
-        }
-        else if (!IsNeedConfirm)
-        {
-            _latestSyncValue = args.NewColor;
-        }
-    }
-
-    /// <summary>
-    /// Prepares the popup view when the picker opens, after the base method. In confirm mode the view's draft is
-    /// reset to <see cref="Value" />; outside confirm mode the view shows <see cref="Value" />, falling back to
-    /// <see cref="DefaultValue" /> and then to white, and the value to sync on close starts from that color. The
-    /// view's value and clear events are subscribed.
-    /// </summary>
+    /// <inheritdoc />
     protected override void NotifyPickerOpened()
     {
         base.NotifyPickerOpened();
-        if (_presenter != null)
+        if (Editor is { } view)
         {
-            if (IsNeedConfirm)
-            {
-                _presenter.ResetDraft(Value);
-            }
-#pragma warning disable ATOMUIGEN044 // Color-model data endpoints/default values, independent of theme chrome.
-            var effectiveColor = Value ?? DefaultValue ?? Colors.White;
-#pragma warning restore ATOMUIGEN044
-            if (!IsNeedConfirm)
-            {
-                _presenter.SetCurrentValue(ColorPickerView.ValueProperty, effectiveColor);
-            }
-            _latestSyncValue = effectiveColor;
-            _presenter.ValueChanged += HandleColorPickerViewValueChanged;
-            _presenter.ColorValueCleared += HandleColorCleared;
+            view.ResetDraft(Value);
+            view.ValueChanged += HandleViewChanged;
+            view.ColorValueCleared += HandleColorCleared;
         }
     }
 
-    /// <summary>
-    /// Ends the view's edit session and unsubscribes the view's value and clear events before the base method runs.
-    /// Outside confirm mode and a confirmation operation, the change collected in the popup is written to
-    /// <see cref="Value" /> when <see cref="ValueSyncStrategy" /> is
-    /// <see cref="ColorPickerValueSyncMode.OnCompleted" />, and <see cref="ValueSelected" /> is raised when
-    /// <see cref="Value" /> is set.
-    /// </summary>
+    /// <inheritdoc />
     protected override void NotifyPickerClosed()
     {
-        if (_presenter != null)
+        var view = Editor;
+        if (view != null)
         {
-            _presenter.EndEdit();
-            if (!IsNeedConfirm && !IsConfirmationOperationActive && ValueSyncStrategy == ColorPickerValueSyncMode.OnCompleted)
-            {
-                SetCurrentValue(ValueProperty, _latestSyncValue);
-            }
-
-            if (!IsNeedConfirm && !IsConfirmationOperationActive && Value != null)
-            {
-                ValueSelected?.Invoke(this, new ColorSelectedEventArgs(Value.Value));
-            }
-            _presenter.ValueChanged -= HandleColorPickerViewValueChanged;
-            _presenter.ColorValueCleared -= HandleColorCleared;
+            view.EndEdit();
+            view.ColorValueCleared -= HandleColorCleared;
+            view.ValueChanged -= HandleViewChanged;
         }
         base.NotifyPickerClosed();
-    }
-
-    internal override void ResetConfirmationDraft()
-    {
-        if (_presenter == null)
+        if (view != null && !IsNeedConfirm && !IsConfirmationOperationActive && !IsLifecycleClosing)
         {
-            return;
-        }
-        _presenter.ValueChanged -= HandleColorPickerViewValueChanged;
-        _presenter.ResetDraft(Value);
-        _latestSyncValue = Value;
-        if (IsPickerOpen)
-        {
-            _presenter.ValueChanged += HandleColorPickerViewValueChanged;
-        }
-    }
-
-    internal override void CommitConfirmationDraft()
-    {
-        SetCurrentValue(ValueProperty, _presenter?.DraftValue);
-        if (Value is { } value)
-        {
-            ValueSelected?.Invoke(this, new ColorSelectedEventArgs(value));
-        }
-    }
-
-    internal void NotifyValueChanged(ColorChangedEventArgs e)
-    {
-        ValueChanged?.Invoke(this, e);
-    }
-
-    private void HandleColorCleared(object? sender, EventArgs args)
-    {
-        if (!IsNeedConfirm)
-        {
-            ClearColor();
-        }
-    }
-
-    private void ClearColor()
-    {
-        SetCurrentValue(ValueProperty, null);
-        _latestSyncValue = null;
-
-        if (_colorIndicator != null)
-        {
-            _colorIndicator.SetCurrentValue(ColorBlock.IsEmptyColorModeProperty, true);
-            this[!ColorTextProperty] = this[!EmptyColorTextProperty];
+            if (ValueSyncStrategy == ColorPickerValueSyncMode.OnCompleted)
+            {
+                SetCurrentValue(ValueProperty, view.DraftValue);
+            }
+            if (Value is { } value)
+            {
+                ValueSelected?.Invoke(this, new ColorSelectedEventArgs(value));
+            }
         }
     }
 
@@ -441,12 +290,31 @@ public partial class ColorPicker : AbstractColorPicker
     }
 
     /// <summary>
-    /// Empties the color for the owning form item through <see cref="ClearColor" />, which also switches the color
-    /// indicator to empty-color mode and shows the empty text.
+    /// Clears the committed value and any open draft.
     /// </summary>
     protected override void NotifyClearFormValue()
     {
-        ClearColor();
+        if (Value == null && IsPickerOpen)
+        {
+            ResetDraft();
+        }
+        SetCurrentValue(ValueProperty, null);
     }
     #endregion
+
+    private void HandleViewChanged(object? sender, ColorChangedEventArgs args)
+    {
+        if (Editor is { IsEditing: true } && !IsNeedConfirm && ValueSyncStrategy == ColorPickerValueSyncMode.Immediate)
+        {
+            SetCurrentValue(ValueProperty, args.NewColor);
+        }
+    }
+
+    private void HandleColorCleared(object? sender, EventArgs args)
+    {
+        if (!IsNeedConfirm)
+        {
+            SetCurrentValue(ValueProperty, null);
+        }
+    }
 }

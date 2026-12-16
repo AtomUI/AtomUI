@@ -2,6 +2,13 @@
 
 本文档记录 ColorPicker 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-16
+
+- **破坏性变更**。两个选择器改用实例属性 `ColorTextFormatter`。将 `ColorPicker.SetColorTextFormatter(picker, callback)` 改为 `picker.ColorTextFormatter = callback`。渐变移除 `SetPresetColor` 和操作子控件集合的委托，改用 `Func<GradientStop, ColorFormat, string>`。
+- 两种面板支持切换色谱轴，默认值为 `SaturationValue`。纯色面板的编辑会写回 `Value`，渐变面板默认双向绑定。默认颜色只在初始化时应用。
+- 空值与透明色独立处理，关闭提交不再覆盖外部更新。渐变触发器色块与轨道统一从左到右显示，业务画刷保留方向和透明度，Delete 可移除活动色标。
+- 触发器支持四种输入框外观。输入行通过 `EditorSpacing` 统一间距并按有效宽度分配各通道，切换主题时同步数值框与 HEX 的边框。色谱修正明度插值和选色环描边接缝，通道滑杆改用渐变画刷。
+
 ## 2026-12-14
 
 - AbstractColorPicker 的弹层宿主选项统一采用 `Is` 前缀。`ShouldUseOverlayPopup` → `IsOverlayPopupEnabled`。

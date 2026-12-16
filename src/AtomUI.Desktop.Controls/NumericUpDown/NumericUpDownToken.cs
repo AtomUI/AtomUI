@@ -14,4 +14,14 @@ public sealed partial class NumericUpDownToken : AbstractButtonSpinnerToken
     /// as the middle size, as in antd.
     /// </summary>
     public partial double InputFontSizeSM { get; set; }
+
+    /// <summary>
+    /// Whether the outlined field shows its fill through the resting border.
+    /// </summary>
+    public partial bool IsOutlineBorderTransparent { get; set; }
+
+    /// <summary>
+    /// Whether to paint only the bottom edge while preserving the field's layout insets.
+    /// </summary>
+    public partial bool IsOutlineBottomOnly { get; set; }
 }

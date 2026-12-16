@@ -1,4 +1,3 @@
-using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -57,23 +56,8 @@ internal class GradientColorSlider : AbstractColorSlider
 
     #endregion
 
-    #region 公共事件定义
-    public event EventHandler<GradientColorChangedEventArgs>? GradientValueChanged;
-    #endregion
-
-    internal static readonly RoutedEvent<GradientActiveStopChangedEventArgs> GradientActiveStopChangedEvent =
-        RoutedEvent.Register<GradientColorSlider, GradientActiveStopChangedEventArgs>(nameof(GradientActiveStopChanged), RoutingStrategies.Bubble);
-
-    public event EventHandler<GradientActiveStopChangedEventArgs>? GradientActiveStopChanged
-    {
-        add => AddHandler(GradientActiveStopChangedEvent, value);
-        remove => RemoveHandler(GradientActiveStopChangedEvent, value);
-    }
-
     private IDisposable? _pressDispose;
     private IDisposable? _releaseDispose;
-    private IDisposable? _activatedThumbDispose;
-    private bool _ignoreSetActiveThumb;
 
     static GradientColorSlider()
     {
@@ -82,17 +66,15 @@ internal class GradientColorSlider : AbstractColorSlider
             RoutingStrategies.Bubble);
     }
 
-    protected virtual void NotifyGradientValueChanged(GradientColorChangedEventArgs e)
-    {
-        GradientValueChanged?.Invoke(this, e);
-    }
-
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
         _pressDispose?.Dispose();
         _releaseDispose?.Dispose();
-        _activatedThumbDispose?.Dispose();
+        if (Track != null)
+        {
+            Track.PropertyChanged -= HandleTrackChanged;
+        }
         Track = e.NameScope.Find<GradientColorPickerTrack>("PART_Track");
 
         if (Track is GradientColorPickerTrack track)
@@ -100,8 +82,8 @@ internal class GradientColorSlider : AbstractColorSlider
             track.IsThumbDragIgnored = true;
             _pressDispose = this.AddDisposableHandler(PointerPressedEvent, TrackPressed, RoutingStrategies.Tunnel);
             _releaseDispose = this.AddDisposableHandler(PointerReleasedEvent, TrackReleased, RoutingStrategies.Tunnel);
-            _activatedThumbDispose = track.GetObservable(GradientColorPickerTrack.ActivatedThumbProperty)
-                .Subscribe(_ => HandleActivatedThumbChanged());
+            track.PropertyChanged += HandleTrackChanged;
+            UpdateActiveColor(track);
             if (ActivatedStopIndex != null)
             {
                 track.SetActiveThumb(ActivatedStopIndex.Value);
@@ -112,8 +94,10 @@ internal class GradientColorSlider : AbstractColorSlider
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
-        _activatedThumbDispose?.Dispose();
-        _activatedThumbDispose = null;
+        if (Track != null)
+        {
+            Track.PropertyChanged -= HandleTrackChanged;
+        }
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -121,69 +105,41 @@ internal class GradientColorSlider : AbstractColorSlider
         base.OnAttachedToVisualTree(e);
         if (Track is GradientColorPickerTrack track)
         {
-            _activatedThumbDispose?.Dispose();
-            _activatedThumbDispose = track.GetObservable(GradientColorPickerTrack.ActivatedThumbProperty)
-                .Subscribe(_ => HandleActivatedThumbChanged());
+            track.PropertyChanged -= HandleTrackChanged;
+            track.PropertyChanged += HandleTrackChanged;
+            UpdateActiveColor(track);
         }
-    }
-
-    private void HandleActivatedThumbChanged()
-    {
-        if (Track is GradientColorPickerTrack track && track.ActivatedThumb != null)
-        {
-            SyncValueFromActivatedThumb(track.ActivatedThumb);
-        }
-    }
-
-    private void SyncValueFromActivatedThumb(GradientColorSliderThumb thumb)
-    {
-        SetCurrentValue(ActivatedHsvValueProperty, thumb.Color.ToHsv());
     }
 
     protected override void TrackPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && Track is GradientColorPickerTrack track)
         {
-            ColorSliderThumb? thumb = null;
-            if (Track is GradientColorPickerTrack track)
-            {
-                thumb = track.NotifyTrackPressed(e);
-            }
-
-            if (thumb != null)
+            track.NotifyTrackPressed(e);
+            if (track.ActivatedThumb != null)
             {
                 IsDragging = true;
-                _ignoreSetActiveThumb = true;
-                SetCurrentValue(ActivatedStopIndexProperty, GetActivatedStopIndex());
+                SetCurrentValue(ActivatedStopIndexProperty, track.Thumbs.IndexOf(track.ActivatedThumb));
             }
         }
     }
 
-    private int? GetActivatedStopIndex()
+    protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (Track is GradientColorPickerTrack track && track.ActivatedThumb != null)
+        base.OnKeyDown(e);
+        if (!e.Handled && e.Key == Key.Delete && Track is GradientColorPickerTrack { ActivatedThumb: not null } track &&
+            track.Thumbs.Count > 1)
         {
-            var stops = GradientColorPickerTrack.CopyThumbsByValue(track.Thumbs);
-            for (int i = 0; i < stops.Count; i++)
-            {
-                if (MathUtils.AreClose(stops[i].Value, track.ActivatedThumb.Value))
-                {
-                    return i;
-                }
-            }
+            track.RemoveActiveStop();
+            SetCurrentValue(ActivatedStopIndexProperty, track.Thumbs.IndexOf(track.ActivatedThumb!));
+            e.Handled = true;
         }
-
-        return null;
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == GradientValueProperty)
-        {
-            NotifyGradientValueChanged(new GradientColorChangedEventArgs(change.GetOldValue<LinearGradientBrush>(), change.GetNewValue<LinearGradientBrush>()));
-        }
-        else if (change.Property == ActivatedHsvValueProperty)
+        if (change.Property == ActivatedHsvValueProperty)
         {
             if (Track is GradientColorPickerTrack track)
             {
@@ -192,22 +148,10 @@ internal class GradientColorSlider : AbstractColorSlider
         }
         else if (change.Property == ActivatedStopIndexProperty)
         {
-            RaiseEvent(new GradientActiveStopChangedEventArgs(GradientActiveStopChangedEvent, this)
+            if (Track is GradientColorPickerTrack track && ActivatedStopIndex is { } index &&
+                (track.ActivatedThumb == null || track.Thumbs.IndexOf(track.ActivatedThumb) != index))
             {
-                OldIndex = change.GetOldValue<int?>(),
-                NewIndex = change.GetNewValue<int?>()
-            });
-            if (_ignoreSetActiveThumb)
-            {
-                _ignoreSetActiveThumb = false;
-                return;
-            }
-            if (Track is GradientColorPickerTrack track)
-            {
-                if (ActivatedStopIndex != null)
-                {
-                    track.SetActiveThumb(ActivatedStopIndex.Value);
-                }
+                track.SetActiveThumb(index);
             }
         }
     }
@@ -228,10 +172,28 @@ internal class GradientColorSlider : AbstractColorSlider
     protected override void TrackMoved(object? sender, PointerEventArgs e)
     {
         base.TrackMoved(sender, e);
-        if (IsDragging)
+        if (IsDragging && Track is GradientColorPickerTrack { ActivatedThumb: { } active } track)
         {
-            _ignoreSetActiveThumb = true;
-            SetCurrentValue(ActivatedStopIndexProperty, GetActivatedStopIndex());
+            SetCurrentValue(ActivatedStopIndexProperty, track.Thumbs.IndexOf(active));
+        }
+    }
+
+    private void HandleTrackChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
+    {
+        // Replacing all stops can change the active color without replacing its thumb.
+        if (sender is GradientColorPickerTrack track &&
+            (change.Property == GradientColorPickerTrack.ActivatedThumbProperty ||
+             change.Property == GradientColorPickerTrack.GradientValueProperty))
+        {
+            UpdateActiveColor(track);
+        }
+    }
+
+    private void UpdateActiveColor(GradientColorPickerTrack track)
+    {
+        if (track.ActivatedThumb is { } thumb && ActivatedHsvValue.ToRgb() != thumb.Color)
+        {
+            SetCurrentValue(ActivatedHsvValueProperty, thumb.Color.ToHsv());
         }
     }
 }

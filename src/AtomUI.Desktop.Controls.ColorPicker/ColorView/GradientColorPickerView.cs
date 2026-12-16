@@ -1,6 +1,6 @@
 using Avalonia;
 using Avalonia.Media;
-using Avalonia.VisualTree;
+using Avalonia.Data;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -21,13 +21,10 @@ public class GradientColorPickerView : AbstractColorPickerView
     /// Identifies the <see cref="Value" /> property.
     /// </summary>
     public static readonly StyledProperty<LinearGradientBrush?> ValueProperty =
-        AvaloniaProperty.Register<GradientColorPickerView, LinearGradientBrush?>(nameof(Value));
+        AvaloniaProperty.Register<GradientColorPickerView, LinearGradientBrush?>(nameof(Value), defaultBindingMode: BindingMode.TwoWay);
 
     /// <summary>
-    /// The gradient that <see cref="Value" /> takes when <see cref="Value" /> is <see langword="null" />: when the
-    /// view initializes, and afterwards, while the view is attached to the visual tree, whenever this property
-    /// changes. The brush is assigned as is, without a copy. The default is <see langword="null" />, which does not
-    /// seed <see cref="Value" />.
+    /// Initial brush used when the view initializes without a selection.
     /// </summary>
     public LinearGradientBrush? DefaultValue
     {
@@ -36,9 +33,7 @@ public class GradientColorPickerView : AbstractColorPickerView
     }
 
     /// <summary>
-    /// The gradient being edited, or <see langword="null" /> when none is set. A change raises
-    /// <see cref="GradientValueChanged" />. While a confirmation is required and an edit is in progress, the
-    /// <c>Opacity</c> and <c>SpreadMethod</c> of the previous brush are copied to the new one.
+    /// The current gradient. Binds two-way and raises <see cref="GradientValueChanged" /> on replacement.
     /// </summary>
     public LinearGradientBrush? Value
     {
@@ -74,9 +69,11 @@ public class GradientColorPickerView : AbstractColorPickerView
 
     #endregion
 
+    #region 内部协作 API
+
     internal LinearGradientBrush? DraftValue { get; private set; }
 
-    internal void ResetDraft(LinearGradientBrush? value)
+    internal void ResetDraft(LinearGradientBrush? value, int? activeIndex = null)
     {
         EndEdit();
         // An empty committed value still needs an editable stop. The editor fallback
@@ -90,16 +87,13 @@ public class GradientColorPickerView : AbstractColorPickerView
         };
 #pragma warning restore ATOMUIGEN044
         SetCurrentValue(ValueProperty, editorValue);
-        SetCurrentValue(ActivatedStopIndexProperty, editorValue.GradientStops.Count > 0 ? 0 : null);
-#pragma warning disable ATOMUIGEN044 // Color-model data endpoints/default values, independent of theme chrome.
-        var activeColor = editorValue.GradientStops.Count > 0 ? editorValue.GradientStops[0].Color : Colors.White;
+        var stops = editorValue.GradientStops;
+        var index = activeIndex is >= 0 && activeIndex < stops.Count ? activeIndex.Value : 0;
+        SetCurrentValue(ActivatedStopIndexProperty, stops.Count > 0 ? index : null);
+#pragma warning disable ATOMUIGEN044 // White is the fallback editing cursor for an empty gradient.
+        var activeColor = stops.Count > 0 ? stops[index].Color : Colors.White;
 #pragma warning restore ATOMUIGEN044
         SetCurrentValue(HsvValueProperty, activeColor.ToHsv());
-        if (Value != null)
-        {
-            Value.Opacity = editorValue.Opacity;
-            Value.SpreadMethod = editorValue.SpreadMethod;
-        }
         DraftValue = value == null ? null : Value;
         SetCurrentValue(IsEmptyDraftProperty, IsNeedConfirm && value == null);
         BeginEdit();
@@ -148,6 +142,19 @@ public class GradientColorPickerView : AbstractColorPickerView
         return true;
     }
 
+    internal override void NotifyInputColorEdited()
+    {
+        DraftValue = Value;
+        SetCurrentValue(IsEmptyDraftProperty, false);
+    }
+
+    /// <summary>
+    /// Called after the user picks a color in the palette. It sets
+    /// <see cref="AbstractColorPickerView.HsvValue" /> to the picked color and, when a confirmation is required,
+    /// makes the current <see cref="Value" /> the draft and marks the draft as not empty.
+    /// </summary>
+    #endregion
+
     /// <summary>
     /// Calls the base member and then, when <see cref="Value" /> is <see langword="null" />, sets <see cref="Value" />
     /// to <see cref="DefaultValue" />.
@@ -162,53 +169,19 @@ public class GradientColorPickerView : AbstractColorPickerView
     }
 
     /// <summary>
-    /// Keeps the editor state in step with property changes. The base member is called only while
-    /// <c>IgnorePropertyChanged</c> is set. Otherwise a change of
-    /// <see cref="AbstractColorPickerView.IsNeedConfirm" /> recomputes
-    /// <see cref="AbstractColorPickerView.IsEmptyDraft" />, a <see cref="Value" /> change copies <c>Opacity</c> and
-    /// <c>SpreadMethod</c> from the previous brush to the new one while an edit that needs a confirmation is in
-    /// progress and reports the change, an <c>HsvValue</c> change refreshes the HSV brushes, and, while the view is
-    /// attached to the visual tree, a <see cref="DefaultValue" /> change sets <see cref="Value" /> when it is
-    /// <see langword="null" />.
+    /// Updates the draft and publishes the new gradient after a value change.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        if (IgnorePropertyChanged)
-        {
-            base.OnPropertyChanged(change);
-            return;
-        }
+        base.OnPropertyChanged(change);
         if (change.Property == IsNeedConfirmProperty)
         {
             SetCurrentValue(IsEmptyDraftProperty, IsNeedConfirm && DraftValue == null);
         }
-        if (change.Property == ValueProperty)
+        else if (change.Property == ValueProperty)
         {
-            // The track rebuilds stops; brush-level settings belong to the draft,
-            // not to the track's default-valued replacement brush.
-            if (IsNeedConfirm && IsEditing && change.GetOldValue<LinearGradientBrush?>() is { } previous && Value is { } current)
-            {
-                current.Opacity = previous.Opacity;
-                current.SpreadMethod = previous.SpreadMethod;
-            }
             NotifyGradientValueChanged(new GradientColorChangedEventArgs(
-                change.GetOldValue<LinearGradientBrush>(),
-                change.GetNewValue<LinearGradientBrush>()));
-        }
-        else if (change.Property == HsvValueProperty)
-        {
-            ConfigureHsvColorBrushes();
-        }
-
-        if (this.IsAttachedToVisualTree())
-        {
-            if (change.Property == DefaultValueProperty)
-            {
-                if (Value == null)
-                {
-                    SetCurrentValue(ValueProperty, DefaultValue);
-                }
-            }
+                change.GetOldValue<LinearGradientBrush?>(), Value));
         }
     }
 
@@ -219,7 +192,7 @@ public class GradientColorPickerView : AbstractColorPickerView
     /// </summary>
     protected virtual void NotifyGradientValueChanged(GradientColorChangedEventArgs e)
     {
-        if (IsNeedConfirm)
+        if (IsEditing)
         {
             DraftValue = e.NewColor;
             SetCurrentValue(IsEmptyDraftProperty, e.NewColor == null);
@@ -253,21 +226,11 @@ public class GradientColorPickerView : AbstractColorPickerView
         SetCurrentValue(IsEmptyDraftProperty, IsNeedConfirm);
     }
 
-    internal override void NotifyInputColorEdited()
-    {
-        DraftValue = Value;
-        SetCurrentValue(IsEmptyDraftProperty, false);
-    }
-
-    /// <summary>
-    /// Called after the user picks a color in the palette. It sets
-    /// <see cref="AbstractColorPickerView.HsvValue" /> to the picked color and, when a confirmation is required,
-    /// makes the current <see cref="Value" /> the draft and marks the draft as not empty.
-    /// </summary>
+    /// <inheritdoc />
     protected override void NotifyPaletteColorSelected(Color color)
     {
         SetCurrentValue(HsvValueProperty, color.ToHsv());
-        if (IsNeedConfirm)
+        if (IsEditing)
         {
             NotifyInputColorEdited();
         }

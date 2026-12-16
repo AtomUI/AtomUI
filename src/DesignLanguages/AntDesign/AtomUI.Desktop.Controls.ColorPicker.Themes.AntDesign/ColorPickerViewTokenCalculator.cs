@@ -20,6 +20,7 @@ public static class ColorPickerViewTokenCalculator
     /// </summary>
     public static void Calculate(in TokenEvaluationContext<AntDesignToken> context, DesignToken global, AbstractColorPickerViewToken token)
     {
+        token.EditorSpacing = global.SpacingXXS;
         token.EditorFontSize = 11;
         token.ColorPickerWidth = 234;
         token.ColorPickerHandlerSizeLG = 32;

@@ -1,7 +1,7 @@
-using System.Diagnostics;
 using Avalonia;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -27,15 +27,79 @@ internal class GradientColorPickerTrack : AbstractColorPickerSliderTrack
         set => SetValue(ActivatedThumbProperty, value);
     }
 
-    private bool _ignoringPropertyChanged;
 
     #endregion
 
     #region 内部协作 API
 
+    // An editor owns one horizontal strip. Its stops are separate from application brushes and exported snapshots.
+    internal LinearGradientBrush Preview { get; } = new()
+    {
+        StartPoint = new RelativePoint(0, 0.5, RelativeUnit.Relative),
+        EndPoint = new RelativePoint(1, 0.5, RelativeUnit.Relative)
+    };
+
     internal List<GradientColorSliderThumb> Thumbs { get; } = new();
 
+    internal void NotifyTrackPressed(PointerPressedEventArgs e)
+    {
+        var position = e.GetPosition(this);
+        if (Bounds.Width <= 0)
+        {
+            return;
+        }
+        // Coincident stops are distinct. Respect the actual hit target, including the raised active thumb.
+        var thumb = (e.Source as Visual)?.FindAncestorOfType<GradientColorSliderThumb>(includeSelf: true);
+        if (thumb == null || !Thumbs.Contains(thumb))
+        {
+            var offset = Math.Clamp(position.X / Bounds.Width, 0, 1);
+            var color = GetColorAtPosition(offset);
+            thumb = AddThumb();
+            thumb.Value = offset;
+            thumb.Color = color;
+            SyncGradientValueFromThumbs();
+        }
+        SetActiveThumb(Thumbs.IndexOf(thumb));
+    }
+
+    internal void RemoveActiveStop()
+    {
+        if (ActivatedThumb == null || Thumbs.Count < 2)
+        {
+            return;
+        }
+        var index = Thumbs.IndexOf(ActivatedThumb);
+        RemoveThumb(ActivatedThumb);
+        SetActiveThumb(Math.Min(index, Thumbs.Count - 1));
+        SyncGradientValueFromThumbs();
+    }
+
+    internal void SetActiveThumb(int index)
+    {
+        if ((uint)index >= (uint)Thumbs.Count)
+        {
+            return;
+        }
+        var thumb = Thumbs[index];
+        using (BeginIgnoringPropertyChanged())
+        {
+            SetCurrentValue(ValueProperty, thumb.Value);
+        }
+        SetCurrentValue(ActivatedThumbProperty, thumb);
+    }
+
+    internal void NotifyActivateStopColorChanged(HsvColor color)
+    {
+        if (ActivatedThumb != null && ActivatedThumb.Color != color.ToRgb())
+        {
+            ActivatedThumb.Color = color.ToRgb();
+            SyncGradientValueFromThumbs();
+        }
+    }
+
     #endregion
+
+    private bool _ignoringPropertyChanged;
 
     static GradientColorPickerTrack()
     {
@@ -44,9 +108,9 @@ internal class GradientColorPickerTrack : AbstractColorPickerSliderTrack
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
+        base.OnPropertyChanged(change);
         if (_ignoringPropertyChanged)
         {
-            base.OnPropertyChanged(change);
             return;
         }
 
@@ -72,146 +136,50 @@ internal class GradientColorPickerTrack : AbstractColorPickerSliderTrack
 
     private void ConfigureThumbs()
     {
-        if (GradientValue is null || GradientValue.GradientStops.Count == 0)
+        var stops = GradientValue?.GradientStops;
+        Preview.Opacity = GradientValue?.Opacity ?? 1;
+        var count = stops?.Count ?? 0;
+        while (Thumbs.Count > count)
         {
-            Thumbs.Clear();
-            LogicalChildren.Clear();
-            VisualChildren.Clear();
+            RemoveThumb(Thumbs[^1]);
+        }
+        for (var i = 0; i < count; i++)
+        {
+            var thumb = i < Thumbs.Count ? Thumbs[i] : AddThumb();
+            thumb.Color = stops![i].Color;
+            thumb.Value = stops[i].Offset;
+            Preview.GradientStops[i].Color = thumb.Color;
+            Preview.GradientStops[i].Offset = thumb.Value;
+        }
+
+        if (count == 0)
+        {
             SetCurrentValue(ActivatedThumbProperty, null);
         }
         else
         {
-            var stops = GradientValue.GradientStops;
-            if (Thumbs.Count > 0)
-            {
-                if (stops.Count > Thumbs.Count)
-                {
-                    var delta = stops.Count - Thumbs.Count;
-                    // Add the missing thumbs.
-                    for (var i = 0; i < delta; i++)
-                    {
-                        var thumb = new GradientColorSliderThumb();
-                        Thumbs.Add(thumb);
-                        LogicalChildren.Add(thumb);
-                        VisualChildren.Add(thumb);
-                    }
-                }
-                else if (stops.Count < Thumbs.Count)
-                {
-                    // Remove the surplus thumbs.
-                    var delta = Thumbs.Count - stops.Count;
-                    var tobeRemoved = new List<GradientColorSliderThumb>(delta);
-                    for (var i = 0; i < delta; i++)
-                    {
-                        var thumb = Thumbs[i];
-                        tobeRemoved.Add(thumb);
-                    }
-
-                    foreach (var thumb in tobeRemoved)
-                    {
-                        Thumbs.Remove(thumb);
-                        LogicalChildren.Remove(thumb);
-                        VisualChildren.Remove(thumb);
-                    }
-
-                }
-            }
-            else
-            {
-                for (var i = 0; i < stops.Count; i++)
-                {
-                    var thumb = new GradientColorSliderThumb();
-                    Thumbs.Add(thumb);
-                    LogicalChildren.Add(thumb);
-                    VisualChildren.Add(thumb);
-                }
-            }
+            var index = ActivatedThumb == null ? 0 : Math.Max(0, Thumbs.IndexOf(ActivatedThumb));
+            SetActiveThumb(index);
         }
-
-        ConfigureThumbsColor();
-        if (ActivatedThumb is { } active && Thumbs.Count > 0)
-        {
-            // Replacing the gradient sets the offsets of the entire thumbs collection. Keep the track value
-            // aligned with the active stop so a later arrange cannot put its old offset back into the brush.
-            var nextActive = Thumbs.Contains(active) ? active : Thumbs[0];
-            using (BeginIgnoringPropertyChanged())
-            {
-                SetCurrentValue(ValueProperty, nextActive.Value + Minimum);
-            }
-            SetCurrentValue(ActivatedThumbProperty, nextActive);
-        }
-
         InvalidateArrange();
     }
 
-    private void ConfigureThumbsColor()
+    private GradientColorSliderThumb AddThumb()
     {
-        if (GradientValue == null)
-        {
-            return;
-        }
-        Debug.Assert(Thumbs.Count == GradientValue.GradientStops.Count);
-        var gradientStops = GradientValue.GradientStops;
-        for (var i = 0; i < gradientStops.Count; i++)
-        {
-            var thumb = Thumbs[i];
-            var gradientStop = gradientStops[i];
-            thumb.Color = gradientStop.Color;
-            thumb.Value = gradientStop.Offset;
-        }
+        var thumb = new GradientColorSliderThumb();
+        Thumbs.Add(thumb);
+        Preview.GradientStops.Add(new GradientStop());
+        LogicalChildren.Add(thumb);
+        VisualChildren.Add(thumb);
+        return thumb;
     }
 
-    internal GradientColorSliderThumb? GetThumbAtPressed(PointerPressedEventArgs args)
+    private void RemoveThumb(GradientColorSliderThumb thumb)
     {
-        foreach (var thumb in Thumbs)
-        {
-            if (thumb.Bounds.Contains(args.GetPosition(this)))
-            {
-                return thumb;
-            }
-        }
-        return null;
-    }
-
-    internal GradientColorSliderThumb NotifyTrackPressed(PointerPressedEventArgs e)
-    {
-        {
-            var thumb = GetThumbAtPressed(e);
-            if (thumb == null)
-            {
-                var position = e.GetPosition(this);
-                var stopOffset = position.X / Bounds.Width;
-                var color = GetColorAtPosition(stopOffset);
-                thumb = new GradientColorSliderThumb()
-                {
-                    Value = stopOffset,
-                    Color = color
-                };
-                Thumbs.Add(thumb);
-                LogicalChildren.Add(thumb);
-                VisualChildren.Add(thumb);
-            }
-
-            SetCurrentValue(ActivatedThumbProperty, thumb);
-            using var scope = BeginIgnoringPropertyChanged();
-            SetCurrentValue(ValueProperty, thumb.Value);
-        }
-        foreach (var thumb in Thumbs)
-        {
-            ConfigureActivatedThumb(thumb, ActivatedThumb == thumb);
-        }
-        InvalidateMeasure();
-        Debug.Assert(ActivatedThumb != null);
-        return ActivatedThumb;
-    }
-
-    internal void SetActiveThumb(int index)
-    {
-        if (index >= 0 && index < Thumbs.Count)
-        {
-            SetCurrentValue(ActivatedThumbProperty, Thumbs[index]);
-            SetCurrentValue(ValueProperty, Thumbs[index].Value);
-        }
+        Preview.GradientStops.RemoveAt(Thumbs.IndexOf(thumb));
+        Thumbs.Remove(thumb);
+        LogicalChildren.Remove(thumb);
+        VisualChildren.Remove(thumb);
     }
 
     private void ConfigureActivatedThumb(GradientColorSliderThumb thumb, bool isActivated)
@@ -242,7 +210,7 @@ internal class GradientColorPickerTrack : AbstractColorPickerSliderTrack
 
     protected override Size ArrangeOverride(Size arrangeSize)
     {
-        Density = Math.Max(0, Maximum - Minimum) / arrangeSize.Width;
+        Density = arrangeSize.Width > 0 ? Math.Max(0, Maximum - Minimum) / arrangeSize.Width : 0;
         UpdateActivatedThumbOffset();
 
         foreach (var thumb in Thumbs)
@@ -325,25 +293,28 @@ internal class GradientColorPickerTrack : AbstractColorPickerSliderTrack
         }
     }
 
-    internal void NotifyActivateStopColorChanged(HsvColor color)
-    {
-        if (ActivatedThumb != null)
-        {
-            ActivatedThumb.Color = color.ToRgb();
-            SyncGradientValueFromThumbs();
-        }
-    }
-
     private void SyncGradientValueFromThumbs()
     {
-        var thumbs = CopyThumbsByValue(Thumbs);
+        StableSortThumbsByValue(Thumbs);
         var newLinearGradients = new LinearGradientBrush
         {
+            Opacity = GradientValue?.Opacity ?? 1,
+            SpreadMethod = GradientValue?.SpreadMethod ?? GradientSpreadMethod.Pad,
             StartPoint = GradientValue?.StartPoint ?? new RelativePoint(new Point(0, 0.5), RelativeUnit.Relative),
             EndPoint = GradientValue?.EndPoint ?? new RelativePoint(new Point(1, 0.5), RelativeUnit.Relative),
         };
-        foreach (var thumb in thumbs)
+        for (var i = 0; i < Thumbs.Count; i++)
         {
+            var thumb = Thumbs[i];
+            var stop = Preview.GradientStops[i];
+            if (stop.Color != thumb.Color)
+            {
+                stop.Color = thumb.Color;
+            }
+            if (stop.Offset != thumb.Value)
+            {
+                stop.Offset = thumb.Value;
+            }
             newLinearGradients.GradientStops.Add(new GradientStop(thumb.Color, thumb.Value));
         }
 
@@ -361,18 +332,6 @@ internal class GradientColorPickerTrack : AbstractColorPickerSliderTrack
 
         StableSortGradientStopsByOffset(colorStops);
         return colorStops;
-    }
-
-    internal static List<GradientColorSliderThumb> CopyThumbsByValue(IReadOnlyList<GradientColorSliderThumb> thumbs)
-    {
-        var sortedThumbs = new List<GradientColorSliderThumb>(thumbs.Count);
-        for (var i = 0; i < thumbs.Count; ++i)
-        {
-            sortedThumbs.Add(thumbs[i]);
-        }
-
-        StableSortThumbsByValue(sortedThumbs);
-        return sortedThumbs;
     }
 
     private static void StableSortGradientStopsByOffset(List<GradientStop> stops)
@@ -425,6 +384,7 @@ internal class GradientColorPickerTrack : AbstractColorPickerSliderTrack
             VisualChildren.Remove(thumb);
         }
         Thumbs.Clear();
+        Preview.GradientStops.Clear();
         SetCurrentValue(ActivatedThumbProperty, null);
     }
 

@@ -20,9 +20,9 @@ Token 按控件语义分类维护：
 | 色块装饰 | trigger 与面板分别拥有实际使用的阴影和透明格尺寸。 | `ColorBlockInnerShadows`、`TransparentBgSize` |
 | 面板几何 | 色谱、预设区、预览与滑块尺寸。 | `ColorPickerWidth`、`ColorSpectrumHeight`、`ColorPickerHandlerSize*`、`ColorPickerSlider*`、`ColorPickerPreviewSize`、`ColorPickerPreset*`、`CheckedMarkSize` |
 | 面板装饰与间距 | 指示圈明暗、内阴影及滑块外边距。 | `ColorPickerHandlerLightColor`、`ColorPickerHandlerDarkColor`、`ColorPickerInsetShadow`、`SliderContainerMargin` |
-| 编辑器布局与字号 | Alpha 宽度、数字按钮宽度和明确的紧凑字号。 | `ColorPickerAlphaInputWidth`、`ColorPickerInputNumberHandleWidth`、`EditorFontSize` |
+| 编辑器布局与字号 | Alpha 宽度、数字按钮宽度、列间距和紧凑字号。 | `ColorPickerAlphaInputWidth`、`ColorPickerInputNumberHandleWidth`、`EditorFontSize`、`EditorSpacing` |
 
-两个原未消费字段均为 Active：Alpha 宽度控制真实 `PART_AlphaInput`，默认为 30px 文本视口加两侧的边框、`InputPaddingSM.Left` 与 1px 内容内缩（Ant / Shadcn 仍为 48px，小号内边距更宽的 PrimeNG 为 50px，保证 "100%" 不被裁切；旧无效字段默认 44px）；handle 宽度控制真实 NumericUpDown 浮动按钮，默认仍为 16px。`EditorFontSize` 默认保持原紧凑编辑器的 11px。固定 262px 输入行和 48px 数值通道属于布局装配常量。
+透明度输入框为 `100%` 预留 30 DIP 文本视口，再加两侧边框、`InputPaddingSM.Left` 与 1 DIP 内容内缩。数字框浮动步进按钮默认宽度为 16 DIP。`EditorFontSize` 默认保持原紧凑编辑器的 11px。输入行基线宽度为 262 DIP，透明度框使用 `ColorPickerAlphaInputWidth`。RGB 和 HSV 在剩余空间内分列，格式选择器、通道之间和透明度框前统一使用 `EditorSpacing`。Ant Design 与 Shadcn 取 `SpacingXXS`，PrimeNG 的数字框内边距较大，将默认间距限制在 3 DIP 以内。
 
 `ColorPickerHandlerSizeSM` 派生滑块大小与 thumb 大小；`ColorPickerSliderTrackSize` 派生预览尺寸；`ColorPickerPresetColorSize` 派生勾选标记。显式覆盖先参与这些默认派生。业务颜色、HSV/RGB 端点和 Alpha 是数据，不随主题色替换；空色斜线读取 `ColorError` / `LineWidthBold`，预设色勾选前景读取 owner 的 `ColorTextSecondary` / `ColorWhite`。
 
@@ -84,8 +84,10 @@ ColorPicker 的控件专项模型通过 Theme 消费 Token：
 | `CheckedMarkSize` | `ColorPickerView` / `GradientColorPickerView` 面板 |
 | `ColorPickerPresetColorGroupPadding` | `ColorPickerView` / `GradientColorPickerView` 面板 |
 | `SliderContainerMargin` | `ColorPickerView` / `GradientColorPickerView` 面板 |
+| `EditorFontSize` | `ColorPickerView` / `GradientColorPickerView` 数值输入框 |
+| `EditorSpacing` | `ColorPickerView` / `GradientColorPickerView` 输入行 |
 
-新增 `EditorFontSize` 只属于两个 View。没有删除为无效项或保留为 Reserved 的字段。
+`EditorFontSize` 和 `EditorSpacing` 只属于两个 View。没有删除为无效项或保留为 Reserved 的字段。
 
 - 不把实例状态、交互状态或 `EffectiveXxx` 状态写成 Token。
 - 不在 Token 中展开颜色、variant 和状态的组合矩阵；组合关系应由 Theme selector 表达。

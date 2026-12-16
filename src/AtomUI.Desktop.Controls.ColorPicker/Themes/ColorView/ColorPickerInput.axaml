@@ -6,10 +6,11 @@
     <ControlTheme x:Key="{x:Type atom:ColorPickerInput}" TargetType="atom:ColorPickerInput">
         <Setter Property="Template">
             <ControlTemplate>
-                <DockPanel Name="PART_RootLayout" LastChildFill="True">
-                    <atom:ComboBox Name="PART_ColorFormatComboBox" 
-                                   StyleVariant="Borderless" 
-                                   SizeType="Small" 
+                <DockPanel Name="PART_RootLayout" LastChildFill="True"
+                           HorizontalSpacing="{TemplateBinding EditorSpacing}">
+                    <atom:ComboBox Name="PART_ColorFormatComboBox"
+                                   StyleVariant="Borderless"
+                                   SizeType="Small"
                                    SelectedIndex="0"
                                    DockPanel.Dock="Left"
                                    VerticalAlignment="Stretch"
@@ -18,10 +19,8 @@
                         <atom:ComboBoxItem Tag="{x:Static atom:ColorFormat.Hsva}">HSV</atom:ComboBoxItem>
                         <atom:ComboBoxItem Tag="{x:Static atom:ColorFormat.Rgba}">RGB</atom:ComboBoxItem>
                     </atom:ComboBox>
-                    <!-- layout: fixed raster inset, hit target or compact editor packing. -->
                     <atom:NumericUpDown Name="PART_AlphaInput"
                                         DockPanel.Dock="Right"
-                                        Margin="5, 0, 0, 0"
                                         Minimum="0"
                                         Maximum="100"
                                         FormatString="0'%'"
@@ -33,73 +32,73 @@
                                        SizeType="Small"
                                        VerticalAlignment="Stretch"
                                        IsVisible="False"/>
-                        <!-- layout: compact editor packing. -->
-                        <StackPanel Name="PART_HsvValuePanel" Spacing="5" Orientation="Horizontal" IsVisible="False">
-                            <atom:NumericUpDown Name="PART_HValueInput"
+                        <!-- Hue needs three digits. Reserve the width of the percent sign in both other columns. -->
+                        <Grid Name="PART_HsvValuePanel" ColumnDefinitions="7*,9*,9*"
+                              ColumnSpacing="{TemplateBinding EditorSpacing}" IsVisible="False">
+                            <atom:NumericUpDown Grid.Column="0" Name="PART_HValueInput"
                                                 Minimum="0"
                                                 Maximum="360"
                                                 Increment="1"/>
-                            <atom:NumericUpDown Name="PART_SValueInput"
+                            <atom:NumericUpDown Grid.Column="1" Name="PART_SValueInput"
                                                 Minimum="0"
                                                 Maximum="100"
                                                 FormatString="0'%'"
                                                 Increment="1"/>
-                            <atom:NumericUpDown Name="PART_VValueInput"
+                            <atom:NumericUpDown Grid.Column="2" Name="PART_VValueInput"
                                                 Minimum="0"
                                                 Maximum="100"
                                                 FormatString="0'%'"
                                                 Increment="1"/>
-                        </StackPanel>
-                        <!-- layout: compact editor packing. -->
-                        <StackPanel Name="PART_RgbValuePanel" Spacing="5" Orientation="Horizontal" IsVisible="False">
-                            <atom:NumericUpDown Name="PART_RValueInput"
+                        </Grid>
+                        <Grid Name="PART_RgbValuePanel" ColumnDefinitions="*,*,*"
+                              ColumnSpacing="{TemplateBinding EditorSpacing}" IsVisible="False">
+                            <atom:NumericUpDown Grid.Column="0" Name="PART_RValueInput"
                                                 Minimum="0"
                                                 Maximum="255"
                                                 Increment="1"/>
-                            <atom:NumericUpDown Name="PART_GValueInput"
+                            <atom:NumericUpDown Grid.Column="1" Name="PART_GValueInput"
                                                 Minimum="0"
                                                 Maximum="255"
                                                 Increment="1"/>
-                            <atom:NumericUpDown Name="PART_BValueInput"
+                            <atom:NumericUpDown Grid.Column="2" Name="PART_BValueInput"
                                                 Minimum="0"
                                                 Maximum="255"
                                                 Increment="1"/>
-                        </StackPanel>
+                        </Grid>
                     </Panel>
                 </DockPanel>
             </ControlTemplate>
         </Setter>
-        
+
         <Style Selector="^ /template/ atom|NumericUpDown">
             <Setter Property="SizeType" Value="Small"/>
-            <!-- layout: compact editor packing. -->
-            <Setter Property="Width" Value="48"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="SpinnerHandleWidth" Value="{CompiledBinding $self.(atom:ColorPickerAttachedProperties.NumberInputSpinnerHandleWidth)}"/>
             <Setter Property="IsCustomFontSize" Value="True"/>
             <Setter Property="FontSize" Value="{CompiledBinding $self.(atom:ColorPickerAttachedProperties.EditorFontSize)}"/>
         </Style>
-        
+
         <!-- layout: compact editor packing. -->
         <Setter Property="Width" Value="262"/>
-        
+
         <Style Selector="^[Format=Hex]">
             <Style Selector="^ /template/ atom|LineEdit#PART_HexValueInput">
                 <Setter Property="IsVisible" Value="True" />
             </Style>
         </Style>
-        
+
         <Style Selector="^[Format=Hsva]">
-            <Style Selector="^ /template/ StackPanel#PART_HsvValuePanel">
+            <Style Selector="^ /template/ Grid#PART_HsvValuePanel">
                 <Setter Property="IsVisible" Value="True" />
             </Style>
         </Style>
-        
+
         <Style Selector="^[Format=Rgba]">
-            <Style Selector="^ /template/ StackPanel#PART_RgbValuePanel">
+            <Style Selector="^ /template/ Grid#PART_RgbValuePanel">
                 <Setter Property="IsVisible" Value="True" />
             </Style>
         </Style>
-        
+
         <Style Selector="^ /template/ atom|NumericUpDown#PART_AlphaInput">
             <Setter Property="Width" Value="{CompiledBinding $self.(atom:ColorPickerAttachedProperties.AlphaInputWidth)}" />
         </Style>

@@ -13,6 +13,9 @@ internal sealed class NumericUpDownTokenRule : IControlTokenRule<ShadcnToken, Nu
     {
         var token  = target.Own;
         var global = target.Global;
+        var frame = InputTokenCalculator.CalculateFieldGlobal(in context, global);
+        token.IsOutlineBorderTransparent = frame.Transparent;
+        token.IsOutlineBottomOnly = frame.Bottom;
         ButtonSpinnerTokenCalculator.Calculate(in context, global, token);
         token.InputFontSizeSM = global.FontSize;
         token.HandleBg = global.ColorBgContainer;

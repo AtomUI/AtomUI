@@ -29,7 +29,7 @@ public abstract class AbstractColorPickerView : TemplatedControl, IMotionAwareCo
     public static readonly StyledProperty<ColorSpectrumComponents> ColorSpectrumComponentsProperty =
         AvaloniaProperty.Register<AbstractColorPickerView, ColorSpectrumComponents>(
             nameof(ColorSpectrumComponents),
-            ColorSpectrumComponents.HueSaturation);
+            ColorSpectrumComponents.SaturationValue);
 
     /// <summary>
     /// Identifies the <see cref="Format" /> property.
@@ -148,9 +148,8 @@ public abstract class AbstractColorPickerView : TemplatedControl, IMotionAwareCo
         ColorPickerPaletteGroup.PaletteGroupProperty.AddOwner<AbstractColorPickerView>();
 
     /// <summary>
-    /// The pair of HSV components that the two axes of the color spectrum represent, for a template that binds it to
-    /// <c>Components</c> of the <see cref="ColorSpectrum" />. The built-in templates do not bind it, so there it has
-    /// no effect. The default is <see cref="ColorSpectrumComponents.HueSaturation" />.
+    /// The horizontal and vertical components of the spectrum. The default is saturation and value.
+    /// The adjacent slider edits the remaining component.
     /// </summary>
     public ColorSpectrumComponents ColorSpectrumComponents
     {
@@ -177,8 +176,7 @@ public abstract class AbstractColorPickerView : TemplatedControl, IMotionAwareCo
     /// <see langword="false" />, the selector is hidden. The default is <see langword="true" />.
     /// </summary>
     /// <remarks>
-    /// The value is bound two-way to the color input in the template. When it changes to <see langword="false" />,
-    /// the view also calls <c>SetCurrentValue</c> on <see cref="Format" />.
+    /// Hiding the selector keeps the selected format.
     /// </remarks>
     public bool IsFormatEnabled
     {
@@ -197,21 +195,6 @@ public abstract class AbstractColorPickerView : TemplatedControl, IMotionAwareCo
     {
         get => GetValue(IsClearEnabledProperty);
         set => SetValue(IsClearEnabledProperty, value);
-    }
-
-    /// <summary>
-    /// Whether the palette group of the view plays its motion. The value is passed to <c>PART_PaletteGroup</c> in the
-    /// template.
-    /// </summary>
-    /// <remarks>
-    /// The theme sets it from the <c>EnableMotion</c> motion token and to <see langword="false" /> while the internal
-    /// <c>HostIsMotionEnabled</c> is <see langword="false" />. A value set on the view replaces both; clearing it
-    /// falls back to the theme.
-    /// </remarks>
-    public bool IsMotionEnabled
-    {
-        get => GetValue(IsMotionEnabledProperty);
-        set => SetValue(IsMotionEnabledProperty, value);
     }
 
     /// <summary>
@@ -270,6 +253,21 @@ public abstract class AbstractColorPickerView : TemplatedControl, IMotionAwareCo
     {
         get => GetValue(SliderTrackHeightProperty);
         set => SetValue(SliderTrackHeightProperty, value);
+    }
+
+    /// <summary>
+    /// Whether the palette group of the view plays its motion. The value is passed to <c>PART_PaletteGroup</c> in the
+    /// template.
+    /// </summary>
+    /// <remarks>
+    /// The theme sets it from the <c>EnableMotion</c> motion token and to <see langword="false" /> while the internal
+    /// <c>HostIsMotionEnabled</c> is <see langword="false" />. A value set on the view replaces both; clearing it
+    /// falls back to the theme.
+    /// </remarks>
+    public bool IsMotionEnabled
+    {
+        get => GetValue(IsMotionEnabledProperty);
+        set => SetValue(IsMotionEnabledProperty, value);
     }
 
     /// <summary>
@@ -347,11 +345,15 @@ public abstract class AbstractColorPickerView : TemplatedControl, IMotionAwareCo
     }
     #endregion
 
+    #region 公共事件定义
+
     /// <summary>
     /// Raised after the clear block of the template (<c>PART_ClearColor</c>) asked the view to clear its color.
     /// The color is fully transparent when the handlers run.
     /// </summary>
     public event EventHandler? ColorValueCleared;
+
+    #endregion
 
     #region 内部属性定义
 
@@ -383,6 +385,16 @@ public abstract class AbstractColorPickerView : TemplatedControl, IMotionAwareCo
             nameof(HsvColorWithoutAlphaBrush),
             o => o.HsvColorWithoutAlphaBrush);
 
+    internal static readonly StyledProperty<bool> IsNeedConfirmProperty =
+        AvaloniaProperty.Register<AbstractColorPickerView, bool>(nameof(IsNeedConfirm));
+
+    internal static readonly StyledProperty<bool> CanConfirmProperty =
+        AvaloniaProperty.Register<AbstractColorPickerView, bool>(nameof(CanConfirm), true);
+
+    internal static readonly StyledProperty<bool> IsEmptyDraftProperty =
+        AvaloniaProperty.Register<AbstractColorPickerView, bool>(nameof(IsEmptyDraft));
+
+
     internal bool HostIsMotionEnabled
     {
         get => GetValue(HostIsMotionEnabledProperty);
@@ -396,36 +408,29 @@ public abstract class AbstractColorPickerView : TemplatedControl, IMotionAwareCo
     }
 
     private bool _isAlphaEffectiveVisible;
-#pragma warning disable ATOMUIGEN044 // Color-model data endpoints/default values, independent of theme chrome.
-    private readonly SolidColorBrush _hsvColorBrush = new(Colors.White);
-    private readonly SolidColorBrush _hsvColorWithoutAlphaBrush = new(Colors.White);
-#pragma warning restore ATOMUIGEN044
-
     internal bool IsAlphaEffectiveVisible
     {
         get => _isAlphaEffectiveVisible;
         set => SetAndRaise(IsAlphaEffectiveVisibleProperty, ref _isAlphaEffectiveVisible, value);
     }
 
+#pragma warning disable ATOMUIGEN044 // White is the initial editor color.
+    private readonly SolidColorBrush _hsvColorBrush = new(Colors.White);
+#pragma warning restore ATOMUIGEN044
+
     internal IBrush HsvColorBrush => _hsvColorBrush;
 
-    internal IBrush HsvColorWithoutAlphaBrush => _hsvColorWithoutAlphaBrush;
-    #endregion
+#pragma warning disable ATOMUIGEN044 // White is the initial editor color.
+    private readonly SolidColorBrush _hsvColorWithoutAlphaBrush = new(Colors.White);
+#pragma warning restore ATOMUIGEN044
 
-    internal static readonly StyledProperty<bool> IsNeedConfirmProperty =
-        AvaloniaProperty.Register<AbstractColorPickerView, bool>(nameof(IsNeedConfirm));
+    internal IBrush HsvColorWithoutAlphaBrush => _hsvColorWithoutAlphaBrush;
 
     internal bool IsNeedConfirm
     {
         get => GetValue(IsNeedConfirmProperty);
         set => SetValue(IsNeedConfirmProperty, value);
     }
-
-    internal static readonly StyledProperty<bool> CanConfirmProperty =
-        AvaloniaProperty.Register<AbstractColorPickerView, bool>(nameof(CanConfirm), true);
-
-    internal static readonly StyledProperty<bool> IsEmptyDraftProperty =
-        AvaloniaProperty.Register<AbstractColorPickerView, bool>(nameof(IsEmptyDraft));
 
     internal bool CanConfirm
     {
@@ -439,9 +444,23 @@ public abstract class AbstractColorPickerView : TemplatedControl, IMotionAwareCo
         set => SetValue(IsEmptyDraftProperty, value);
     }
 
+    #endregion
+
+    #region 内部协作 API
+
     internal event EventHandler? ConfirmRequested;
     internal event EventHandler? CancelRequested;
     internal bool IsEditing { get; private set; }
+
+    internal static Color CoerceColor(AvaloniaObject instance, Color value)
+    {
+        if (instance is AbstractColorPickerView colorView)
+        {
+            return colorView.NotifyCoerceColor(value);
+        }
+
+        return value;
+    }
 
     internal void BeginEdit()
     {
@@ -470,17 +489,19 @@ public abstract class AbstractColorPickerView : TemplatedControl, IMotionAwareCo
         CancelRequested?.Invoke(this, EventArgs.Empty);
     }
 
-    private Avalonia.Controls.Button? _confirmButton;
-    private Avalonia.Controls.Button? _cancelButton;
-    private ColorPickerInput? _colorInput;
-
     internal virtual void NotifyInputColorEdited()
     {
     }
 
+    #endregion
+
+    private Avalonia.Controls.Button? _confirmButton;
+    private Avalonia.Controls.Button? _cancelButton;
+    private ColorPickerInput? _colorInput;
+
     private void HandleInputColorEdited(object? sender, EventArgs args)
     {
-        if (IsNeedConfirm && IsEditing)
+        if (IsEditing)
         {
             NotifyInputColorEdited();
         }
@@ -544,24 +565,19 @@ public abstract class AbstractColorPickerView : TemplatedControl, IMotionAwareCo
 
     private ColorBlock? _clearColorButton;
     private ColorPickerPaletteGroup? _paletteGroup;
-    private protected bool IgnorePropertyChanged = false;
 
+
+    /// <summary>
+    /// Initializes the preview brushes with the current editor color.
+    /// </summary>
     public AbstractColorPickerView()
     {
         ConfigureHsvColorBrushes();
     }
 
     /// <summary>
-    /// Keeps the view in step with changes of <see cref="IsAlphaEnabled" />, <see cref="IsAlphaVisible" />,
-    /// <see cref="IsFormatEnabled" />, <see cref="IsPaletteGroupEnabled" /> and the internal <c>HsvValue</c>.
+    /// Updates preview brushes, channel visibility and the default palette when the view configuration changes.
     /// </summary>
-    /// <remarks>
-    /// It recalculates <c>IsAlphaEffectiveVisible</c>, calls <c>SetCurrentValue</c> on <see cref="Format" /> when
-    /// <see cref="IsFormatEnabled" /> becomes <see langword="false" />, creates the default palette group when
-    /// <see cref="IsPaletteGroupEnabled" /> changes while <see cref="PaletteGroup" /> is <see langword="null" />, and
-    /// calls <see cref="ConfigureHsvColorBrushes" /> when <c>HsvValue</c> changes.
-    /// The base member runs first. An override must call it to keep this behavior.
-    /// </remarks>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -569,12 +585,9 @@ public abstract class AbstractColorPickerView : TemplatedControl, IMotionAwareCo
         if (change.Property == IsAlphaEnabledProperty || change.Property == IsAlphaVisibleProperty)
         {
             ConfigureAlphaEffectiveVisible();
-        }
-        else if (change.Property == IsFormatEnabledProperty)
-        {
-            if (!IsFormatEnabled)
+            if (change.Property == IsAlphaEnabledProperty)
             {
-                SetCurrentValue(FormatProperty, Format == ColorFormat.Hex);
+                CoerceValue(HsvValueProperty);
             }
         }
         else if (change.Property == HsvValueProperty)
@@ -616,16 +629,6 @@ public abstract class AbstractColorPickerView : TemplatedControl, IMotionAwareCo
         {
             IsAlphaEffectiveVisible = IsAlphaVisible;
         }
-    }
-
-    internal static Color CoerceColor(AvaloniaObject instance, Color value)
-    {
-        if (instance is AbstractColorPickerView colorView)
-        {
-            return colorView.NotifyCoerceColor(value);
-        }
-
-        return value;
     }
 
     private static HsvColor CoerceHsvColor(AvaloniaObject instance, HsvColor value)
@@ -736,27 +739,36 @@ public abstract class AbstractColorPickerView : TemplatedControl, IMotionAwareCo
 
     private void ConfigureDefaultPaletteGroup()
     {
-        PaletteGroup = new List<ColorPickerPalette>(4);
+        var palettes = new List<ColorPickerPalette>(4);
         {
             var paletteInfo = PresetPalettes.GetPresetPalette(PresetPrimaryColor.Blue);
-            PaletteGroup.Add(new ColorPickerPalette("primary", true, paletteInfo.ColorSequence));
+            palettes.Add(new ColorPickerPalette("primary", true, paletteInfo.ColorSequence));
         }
         {
             var paletteInfo = PresetPalettes.GetPresetPalette(PresetPrimaryColor.Red);
-            PaletteGroup.Add(new ColorPickerPalette("red", true, paletteInfo.ColorSequence));
+            palettes.Add(new ColorPickerPalette("red", true, paletteInfo.ColorSequence));
         }
         {
             var paletteInfo = PresetPalettes.GetPresetPalette(PresetPrimaryColor.Green);
-            PaletteGroup.Add(new ColorPickerPalette("green", true, paletteInfo.ColorSequence));
+            palettes.Add(new ColorPickerPalette("green", true, paletteInfo.ColorSequence));
         }
         {
             var paletteInfo = PresetPalettes.GetPresetPalette(PresetPrimaryColor.Cyan);
-            PaletteGroup.Add(new ColorPickerPalette("cyan", true, paletteInfo.ColorSequence));
+            palettes.Add(new ColorPickerPalette("cyan", true, paletteInfo.ColorSequence));
         }
+        SetCurrentValue(PaletteGroupProperty, palettes);
     }
 
     private void HandleColorClearRequest(object? sender, EventArgs args)
     {
+        // A clear is one nullable edit. The transparent cursor used by the panel must never be submitted.
+        if (IsEditing)
+        {
+            EndEdit();
+            NotifyColorClearRequest();
+            BeginEdit();
+            return;
+        }
         NotifyColorClearRequest();
     }
 

@@ -10,6 +10,8 @@ namespace AtomUI.Desktop.Controls;
 
 internal class ColorSliderThumb : Thumb
 {
+    #region 公共属性定义
+
     public static readonly StyledProperty<IBrush?> ColorValueBrushProperty =
         AvaloniaProperty.Register<ColorSliderThumb, IBrush?>(nameof(ColorValueBrush));
 
@@ -18,6 +20,8 @@ internal class ColorSliderThumb : Thumb
         get => GetValue(ColorValueBrushProperty);
         set => SetValue(ColorValueBrushProperty, value);
     }
+
+    #endregion
 
     #region 内部属性定义
 

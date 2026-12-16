@@ -15,16 +15,29 @@
         <Setter Property="IsMotionEnabled" Value="{atom:OwnerTokenResource EnableMotion}" />
         <Setter Property="BorderBrush" Value="{atom:OwnerTokenResource ColorBorder}" />
         <Setter Property="BorderThickness" Value="{atom:OwnerTokenResource BorderThickness}" />
+        <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadius}" />
+        <Setter Property="FontSize" Value="{atom:OwnerTokenResource FontSize}" />
         <Setter Property="Background" Value="{atom:OwnerTokenResource ColorBgElevated}" />
-        <Setter Property="Padding" Value="{CompiledBinding $self.(atom:ColorPickerAttachedProperties.TriggerPadding)}" />
-        <Setter Property="TriggerPadding" Value="{CompiledBinding $self.(atom:ColorPickerAttachedProperties.TriggerPadding)}" />
         <Setter Property="EmptyColorText" Value="{atom:ColorPickerLangResource EmptyColorText}" />
         <Setter Property="IsArrowVisible" Value="True" />
         <Setter Property="IsOverlayPopupEnabled" Value="True" />
         <Setter Property="MarginToAnchor" Value="{atom:OwnerTokenResource UniformlyMarginXXS}" />
 
-
-        <Style Selector="^:pointerover, ^:flyout-open">
+        <Style Selector="^[StyleVariant=Filled]">
+            <Setter Property="Background" Value="{atom:OwnerTokenResource ColorFillTertiary}" />
+            <Setter Property="BorderBrush" Value="{atom:OwnerTokenResource ColorTransparent}" />
+        </Style>
+        <Style Selector="^[StyleVariant=Underlined]">
+            <Setter Property="Background" Value="{atom:OwnerTokenResource ColorTransparent}" />
+            <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_Frame">
+                <Setter Property="DrawOnlyBottomBorder" Value="True" />
+                <Setter Property="CornerRadius" Value="0" />
+            </Style>
+        </Style>
+        <Style Selector="^[StyleVariant=Filled]:pointerover">
+            <Setter Property="Background" Value="{atom:OwnerTokenResource ColorFillSecondary}" />
+        </Style>
+        <Style Selector="^:pointerover, ^:flyout-open, ^:focus-visible">
             <Setter Property="BorderBrush" Value="{atom:OwnerTokenResource ColorPrimaryHover}" />
         </Style>
 
@@ -42,24 +55,32 @@
             </Setter>
         </Style>
 
-        <Style Selector="^[Status=Error]">
+        <Style Selector="^[EffectiveStatus=Error]">
             <Setter Property="BorderBrush"
                     Value="{atom:OwnerTokenResource ColorError}" />
         </Style>
 
-        <Style Selector="^[Status=Warning]">
+        <Style Selector="^[EffectiveStatus=Warning]">
             <Setter Property="BorderBrush"
                     Value="{atom:OwnerTokenResource ColorWarning}" />
+        </Style>
+
+        <Style Selector="^[StyleVariant=Filled][EffectiveStatus=Warning]">
+            <Setter Property="BorderBrush" Value="{atom:OwnerTokenResource ColorTransparent}" />
+            <Setter Property="Background" Value="{atom:OwnerTokenResource ColorWarningBg}" />
+        </Style>
+        <Style Selector="^[StyleVariant=Filled][EffectiveStatus=Error]">
+            <Setter Property="BorderBrush" Value="{atom:OwnerTokenResource ColorTransparent}" />
+            <Setter Property="Background" Value="{atom:OwnerTokenResource ColorErrorBg}" />
+        </Style>
+        <Style Selector="^[StyleVariant=Borderless]">
+            <Setter Property="Background" Value="{atom:OwnerTokenResource ColorTransparent}" />
+            <Setter Property="BorderBrush" Value="{atom:OwnerTokenResource ColorTransparent}" />
         </Style>
 
         <Style Selector="^[SizeType=Large]">
             <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusLG}" />
             <Setter Property="FontSize" Value="{atom:OwnerTokenResource FontSizeLG}" />
-        </Style>
-
-        <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-            <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadius}" />
-            <Setter Property="FontSize" Value="{atom:OwnerTokenResource FontSize}" />
         </Style>
 
         <Style Selector="^[SizeType=Small]">

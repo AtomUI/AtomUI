@@ -8,6 +8,10 @@
 - 不记录临时讨论、纯格式化或没有长期价值的实现细节。
 - 架构文档始终描述最新设计状态；历史变化记录在本文档。
 
+## 2026-12-16
+
+- 数字输入框使用设计语言的输入框配色与边框策略。Shadcn 的 Luma、Rhea 和 Sera 与同行的文本框保持一致，浮动步进柄的外框也遵循底边绘制规则。
+
 ## 2026-12-14
 
 - **破坏性变更**。左右 AddOn 和内侧内容的四个模板属性统一为 `IDataTemplate?`。将以 `object` 声明的模板变量改为该接口并重新编译。`Status`、`IsStringMode` 和 `StringValue` 直接继承自 `AbstractNumericUpDown`。依赖声明类型的工具需沿基类查找。`IsCustomFontSizeProperty` 公开并复用桌面输入属性。

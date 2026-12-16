@@ -355,7 +355,7 @@ internal class InputControlFrame : ContentControl,
     protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnAttachedToLogicalTree(e);
-        if (TemplatedParent is LineEdit or TextArea or Select)
+        if (TemplatedParent is LineEdit or TextArea or Select or NumericUpDownSpinner)
         {
             _themeSubscription = s_themeTokenResolver.Subscribe(this, UpdateAppearance);
             ResourcesChanged += OnAppearanceResourcesChanged;
@@ -430,6 +430,11 @@ internal class InputControlFrame : ContentControl,
         {
             transparent = s_themeTokenResolver.GetOwn<bool>(snapshot, slot, LineEditTokenKind.TransparentOutlineBorder);
             bottom      = s_themeTokenResolver.GetOwn<bool>(snapshot, slot, LineEditTokenKind.BottomOutlineBorder);
+        }
+        else if (identity == NumericUpDownTokens.Identity)
+        {
+            transparent = s_themeTokenResolver.GetOwn<bool>(snapshot, slot, NumericUpDownTokenKind.IsOutlineBorderTransparent);
+            bottom      = s_themeTokenResolver.GetOwn<bool>(snapshot, slot, NumericUpDownTokenKind.IsOutlineBottomOnly);
         }
         else if (identity == TextAreaTokens.Identity)
         {

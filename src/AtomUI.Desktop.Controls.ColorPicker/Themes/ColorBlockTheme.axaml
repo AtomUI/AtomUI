@@ -47,34 +47,23 @@
             </Style>
         </Style>
         
+        <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusSM}" />
         <Style Selector="^[IsCustomSize=False]">
+            <Setter Property="Width" Value="{atom:OwnerTokenResource ControlHeightSM}" />
+            <Setter Property="Height" Value="{atom:OwnerTokenResource ControlHeightSM}" />
             <Style Selector="^[SizeType=Large]">
                 <Setter Property="Width" Value="{atom:OwnerTokenResource ControlHeight}" />
                 <Setter Property="Height" Value="{atom:OwnerTokenResource ControlHeight}" />
-                <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadius}" />
             </Style>
-
-            <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-                <Setter Property="Width" Value="{atom:OwnerTokenResource ControlHeightSM}" />
-                <Setter Property="Height" Value="{atom:OwnerTokenResource ControlHeightSM}" />
-                <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusSM}" />
-            </Style>
-
             <Style Selector="^[SizeType=Small]">
                 <Setter Property="Width" Value="{atom:OwnerTokenResource ControlHeightXS}" />
                 <Setter Property="Height" Value="{atom:OwnerTokenResource ControlHeightXS}" />
-                <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusXS}" />
             </Style>
         </Style>
-        
+
         <Style Selector="^[SizeType=Large]">
             <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadius}" />
         </Style>
-
-        <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-            <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusSM}" />
-        </Style>
-
         <Style Selector="^[SizeType=Small]">
             <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusXS}" />
         </Style>

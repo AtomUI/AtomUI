@@ -130,7 +130,8 @@
 
                         <!-- The handle is clipped to the outer edge. Paint the frame stroke above it so the
                              button fill cannot cover the stroke along the rounded corners. -->
-                        <atom:PixelAlignedBorder IsHitTestVisible="False"
+                        <atom:PixelAlignedBorder Name="PART_SpinnerOutline"
+                                                 IsHitTestVisible="False"
                                                  BorderThickness="{TemplateBinding InnerBoxBorderThickness}"
                                                  CornerRadius="{TemplateBinding InnerBoxCornerRadius}"
                                                  BorderBrush="{TemplateBinding BorderBrush}"
@@ -141,6 +142,10 @@
                 </DockPanel>
             </ControlTemplate>
         </Setter>
+
+        <Style Selector="^:outline[UsesBottomOnlyBorder=True] /template/ atom|PixelAlignedBorder#PART_SpinnerOutline">
+            <Setter Property="DrawOnlyBottomBorder" Value="True" />
+        </Style>
 
         <Style Selector="^:is(atom|ButtonSpinnerDecoratedBox)">
             <Setter Property="Background" Value="Transparent" />

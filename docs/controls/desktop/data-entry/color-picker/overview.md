@@ -28,31 +28,31 @@ ColorPicker 不负责通用绘图编辑器或业务调色板持久化协议。�
 
 ## 2. 设计语言
 
-ColorPicker 的设计语言围绕控件职责、可观察状态和主题契约组织，而不是围绕模板节点组织。
+Ant Design、PrimeNG 的 Aura、Lara、Nora 和 Shadcn 的 Vega、Nova、Maia、Lyra、Mira、Luma、Sera、Rhea 共用同一套颜色编辑和提交规则。切换浅色、深色与密度时，主题控制边框、文字、间距和动效，用户选择的颜色和渐变方向保持不变。
 
-| 维度 | 含义 | ColorPicker 中的表达 |
-| --- | --- | --- |
-| 产品语义 | 控件在界面中承担的稳定职责。 | ColorPicker 是 AtomUI 桌面控件体系中的颜色选择控件，用于选择纯色、透明度、预设色和渐变色。 |
-| 内容承载 | 用户数据、展示内容、集合项或操作入口如何进入控件。 | `ColorValue`、`ColorValueBrush`、`DefaultValue`、`EmptyColorText`、`GradientValue`、`IsTextVisible`、`MaxValue`、`MinValue` 等 10 项。 |
-| 状态反馈 | public API、内部状态和伪类如何形成用户可感知反馈。 | open/close、collection/filter、input/value、motion、visual option。 |
-| 主题语义 | ControlTheme、SharedToken、Control Own Token 和模板绑定如何表达视觉。 | ColorPicker Token + ControlTheme。 |
+输入行的格式选择器、通道编辑器和透明度框使用同一行高和间距。Shadcn 的 Luma、Rhea 使用透明描边和填充背景，Sera 只画底边。数字框与 HEX 文本框分别从 NumericUpDown 和 LineEdit 的主题取得这些值。
 
 ## 3. API 与契约模型
 
 `IsOverlayPopupEnabled` 默认为真，纯色和渐变选择器均可设置。关闭时优先使用平台弹窗，平台不支持时仍可使用覆盖层。
 
-ColorPicker 的公共契约由 public/protected 类型成员、Avalonia 属性、事件、命令、template part、伪类、ControlTheme key 和资源 key 共同组成。维护时应先确认这些契约是否已经被源码、Gallery 示例或文档暴露。
+| 入口 | 值和职责 |
+| --- | --- |
+| `ColorPicker` | `Color?`，支持即时写回、关闭写回和确认。 |
+| `GradientColorPicker` | `LinearGradientBrush?`，支持即时写回和确认。 |
+| `ColorPickerView` | 独立编辑 `Color`，默认白色。指针、键盘、输入框和色板均更新双向绑定的 `Value`。 |
+| `GradientColorPickerView` | 独立编辑线性渐变，`Value` 默认双向绑定。选中色标后可拖动或按 Delete 删除，至少保留一个色标。 |
 
-核心 public surface 按语义分组维护：
+`DefaultValue` 只在初始化时为未选择的宿主提供初始值。清空之后重新挂载或重新应用模板会保留空值。`ColorSpectrumComponents` 默认采用 `SaturationValue`，横轴为饱和度，纵轴为明度。两种面板均支持六种轴排列，第三通道滑杆跟随轴选择。隐藏格式选择器时仍使用指定的 `Format`。
 
-| 契约组 | 代表成员 | 维护含义 |
-| --- | --- | --- |
-| 内容与数据 | `ColorValue`、`ColorValueBrush`、`DefaultValue`、`EmptyColorText`、`GradientValue`、`IsTextVisible`、`MaxValue`、`MinValue`、`Value`、`ValueSyncStrategy` | 定义控件展示内容、输入数据、模板或业务对象入口。 |
-| 选择与集合 | `ColorModel`、`IsEmptyColorMode`、`IsPaletteGroupEnabled` | 维护选择、展开、过滤、分页、分组或集合状态。 |
-| 交互与状态 | `IsNeedConfirm`、`IsActivated`、`IsAlphaEnabled`、`IsAlphaVisible`、`IsArrowVisible`、`IsClearEnabled`、`IsColorSpectrumSliderVisible`、`IsFormatEnabled`、`IsMotionEnabled`、`IsPerceptive`、`IsPointAtCenter` | 表达确认策略、用户可观察状态、可用性、清除和反馈语义。 |
-| 视觉与布局 | `Color`、`ColorComponent`、`ColorSpectrumComponents`、`HsvColor`、`MarginToAnchor`、`Placement`、`PlacementAnchor`、`PlacementGravity`、`Shape`、`Size` 等 12 项 | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
-| 动效与异步 | `MouseEnterDelay`、`MouseLeaveDelay` | 约束动效开关、异步加载、播放速度、超时和任务边界。 |
-| 其他稳定入口 | `ActivatedThumb`、`Components`、`DecreaseButton`、`Format`、`IncreaseButton`、`MaxHue`、`MaxSaturation`、`Maximum`、`MinHue`、`MinSaturation` 等 14 项 | 保留为 public surface，变更前需确认 Gallery 和用户 XAML 依赖。 |
+`ColorTextFormatter` 是可绑定的实例属性。纯色回调接收 `Color`，渐变回调逐项接收 `GradientStop`，第二个参数都是当前 `ColorFormat`。返回值仅包含该项文字，渐变各项间的分隔符由选择器添加。设为 `null` 恢复内置格式。
+
+```csharp
+picker.IsTextVisible = true;
+picker.ColorTextFormatter = static (color, _) => color.ToString();
+gradientPicker.IsTextVisible = true;
+gradientPicker.ColorTextFormatter = static (stop, _) => $"{stop.Color} at {stop.Offset:P0}";
+```
 
 `ColorPicker.Value` 和 `GradientColorPicker.Value` 是用户拥有的提交值：纯色选择器使用 `Color?`，渐变选择器使用 `LinearGradientBrush?`。两个 `Value` CLR wrapper 均可公开设置，默认 `TwoWay` 绑定，并接入 Avalonia `DataValidationErrors`。Form clear 和外部绑定写入 `null` 直接清空提交值；面板清除在确认模式下先将候选值置为 `null`，确认后才清空提交值。清空提交值必须由 `Value=null` 驱动文字、色块和 Form 状态，不能只清空视觉。
 
@@ -60,12 +60,7 @@ ColorPicker 的公共契约由 public/protected 类型成员、Avalonia 属性�
 
 `ValueChanged` / `GradientValueChanged` 报告提交值变化。确认模式下，面板编辑与取消不触发宿主值事件，确认非空值后 `ValueSelected` 触发一次；确认清空通过值变化事件报告 `null`，保持既有事件参数契约。默认模式保留原有关闭时 `ValueSelected` 的语义。
 
-稳定事件包括 `ClearRequest`、`GradientActiveStopChanged`。事件触发顺序属于兼容契约，不能因内部状态重排而改变。
-
-主要公开类型与枚举：
-
-- 类型：`AbstractColorPicker`、`AbstractColorPickerSliderTrack`、`AbstractColorPickerView`、`AbstractColorSlider`、`AtomUIColorPickerThemesProvider`、`ColorBlock`、`ColorChangedEventArgs`、`ColorPicker`、`ColorPickerCollapse`、`ColorPickerInput`、`ColorPickerLangResourceExtension`、`ColorPickerPalette`、`ColorPickerPaletteColorSelectedEventArgs`、`ColorPickerPaletteGroup` 等 36 项。
-- 枚举：`ColorFormat`、`ColorPickerLangResourceKind`、`ColorPickerTokenKind`、`ColorPickerValueSyncMode`。
+`StyleVariant` 支持 Outlined、Filled、Borderless 和 Underlined。原生校验错误优先，Form 的提示与调用方设置的 `Status` 分开保存。Filled 使用背景色提示错误或警告，Borderless 始终隐藏描边，Underlined 保留原布局空间并只画一条底线。
 
 稳定 template part：
 
@@ -172,41 +167,10 @@ ColorPicker 拥有独立 Control identity；`ColorPickerToken` 只表达 ColorPi
 
 ## 6. 控件家族或集成关系
 
-ColorPicker 与同分类控件共享尺寸、状态、Token、Gallery 展示和验证规则。组合或派生控件应显式说明哪些 API 被继承、覆盖或不支持。
-
-主要协作类型：
-
-- `AbstractColorPicker`：跨平台或共享基类，承载公共 API、状态归一和模板生命周期。
-- `AbstractColorPickerSliderTrack`：跨平台或共享基类，承载公共 API、状态归一和模板生命周期。
-- `AbstractColorPickerSliderTrackTheme`：ControlTheme 类型入口，连接主题资源和控件类型。
-- `AbstractColorPickerTheme`：ControlTheme 类型入口，连接主题资源和控件类型。
-- `AbstractColorPickerView`：跨平台或共享基类，承载公共 API、状态归一和模板生命周期。
-- `AbstractColorPickerViewTheme`：ControlTheme 类型入口，连接主题资源和控件类型。
-- `AbstractColorSlider`：跨平台或共享基类，承载公共 API、状态归一和模板生命周期。
-- `AbstractColorSliderTheme`：ControlTheme 类型入口，连接主题资源和控件类型。
-- `AtomUIColorPickerThemesProvider`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorBlock`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorPicker`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorPickerCollapse`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorPickerInput`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorPickerLangResourceExtension`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorPickerPalette`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorPickerPaletteGroup`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorPickerPseudoClass`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorPickerSliderTrack`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorPickerToken`：ColorPicker Own Token builder，使用该 Control 的 Effective Global Token 计算默认值。
-- `ColorPickerTokenResourceExtension`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorPickerView`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorSlider`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorSliderThumb`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ColorSpectrum`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- 其他 11 个内部类型按源码目录分层维护，修改前应先确认所有引用路径。
-
-集成关系：
-
-- 与 ThemeManager、SharedToken、ControlTheme、控件文档和 Gallery ShowCase 示例保持一致。
-- 涉及 ItemsSource、Popup、Flyout、Window、Form 或 CompactSpace 的路径必须保持生命周期释放和数据状态同步。
-- 源码目录中的共享基类和内部协作类型形成维护边界，不能只修改桌面包装类而忽略共享状态 owner。
+- 触发器和独立面板各自拥有 ControlTheme 和 Token 身份。运行时创建的面板从宿主接收格式、透明度、清除、色板和动效配置。
+- `ColorPickerPalette` 描述一个预设组，`Label`、`IsOpen` 与 `Colors` 分别控制标题、初始展开状态和颜色序列。
+- 渐变触发器的色块与编辑轨道都从左到右展示色标，左端对应 0%，右端对应 100%。打开弹层时，色块继续显示已提交的渐变。调用方画刷和提交值保留各自的起点、终点。
+- 外部样式通过[语义部件](semantic-part.md)定制触发器及弹层。内部色谱、滑杆和输入框由所属面板维护。
 
 ## 7. 兼容性不变量
 

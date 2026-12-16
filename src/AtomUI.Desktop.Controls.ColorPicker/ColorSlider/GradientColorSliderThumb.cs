@@ -7,9 +7,7 @@ namespace AtomUI.Desktop.Controls;
 
 internal class GradientColorSliderThumb : ColorSliderThumb
 {
-    protected override Type StyleKeyOverride { get; } = typeof(ColorSliderThumb);
-    public const int ActivatedZIndex = 1000;
-    public const int NormalZIndex = 1;
+    #region 公共属性定义
 
     public static readonly StyledProperty<double> ValueProperty =
         AvaloniaProperty.Register<GradientColorSliderThumb, double>(nameof(Value), 0.0);
@@ -38,6 +36,17 @@ internal class GradientColorSliderThumb : ColorSliderThumb
         set => SetValue(IsActivatedProperty, value);
     }
 
+    #endregion
+
+    #region 内部协作 API
+
+    internal const int ActivatedZIndex = 1000;
+    internal const int NormalZIndex = 1;
+
+    #endregion
+
+    protected override Type StyleKeyOverride => typeof(ColorSliderThumb);
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -47,7 +56,10 @@ internal class GradientColorSliderThumb : ColorSliderThumb
         }
         else if (change.Property == ColorProperty)
         {
-            SetCurrentValue(ColorValueBrushProperty, new SolidColorBrush(Color));
+            if (ColorValueBrush is SolidColorBrush brush)
+            {
+                brush.Color = Color;
+            }
         }
     }
 

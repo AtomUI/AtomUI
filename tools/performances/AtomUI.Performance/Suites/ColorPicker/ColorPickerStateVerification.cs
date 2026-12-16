@@ -113,31 +113,34 @@ internal static partial class Program
     private static void VerifyColorPickerWindowDeactivatedSubscriptionLifecycle(ICollection<string> failures)
     {
         var picker = CreateColorPicker();
-        var realized = RealizeControl(picker);
-        var deactivatedWindow = new AtomUI.Desktop.Controls.Window();
-
-        Expect(GetColorPickerDeactivatedWindow(picker) == null,
-            "Closed ColorPicker should not subscribe to Window.Deactivated.",
-            failures);
-
-        RegisterColorPickerWindowDeactivatedHandler(picker, deactivatedWindow);
-        RefreshLayout(realized.Window);
-        Expect(ReferenceEquals(GetColorPickerDeactivatedWindow(picker), deactivatedWindow),
-            "Open ColorPicker should subscribe to Window.Deactivated.",
-            failures);
-
-        InvokeColorPickerLifecycle(picker, "NotifyPickerClosed");
-        RefreshLayout(realized.Window);
-        Expect(GetColorPickerDeactivatedWindow(picker) == null,
-            "Closed ColorPicker should release Window.Deactivated.",
-            failures);
-
-        RegisterColorPickerWindowDeactivatedHandler(picker, deactivatedWindow);
-        RefreshLayout(realized.Window);
-        realized.Dispose();
-        Expect(GetColorPickerDeactivatedWindow(picker) == null,
-            "Detached ColorPicker should release Window.Deactivated.",
-            failures);
+        var window = new AtomUI.Desktop.Controls.Window { Width = 800, Height = 600, Content = picker };
+        window.Show();
+        try
+        {
+            RefreshLayout(window);
+            Expect(GetColorPickerDeactivatedWindow(picker) == null,
+                "A closed picker must release its activation owner.", failures);
+            RaisePrimaryPointerPressed(picker, window);
+            RefreshLayout(window);
+            Expect(GetColorPickerIsOpen(picker) && ReferenceEquals(GetColorPickerDeactivatedWindow(picker), window),
+                "Opening a picker must track its actual top level.", failures);
+            picker.ClosePicker();
+            RefreshLayout(window);
+            Expect(GetColorPickerDeactivatedWindow(picker) == null,
+                "Closing a picker must release its activation owner.", failures);
+            picker.IsPopupPinnedOpen = true;
+            RefreshLayout(window);
+            Expect(ReferenceEquals(GetColorPickerDeactivatedWindow(picker), window),
+                "Reopening must acquire the current top level.", failures);
+            window.Content = null;
+            RefreshLayout(window);
+            Expect(GetColorPickerDeactivatedWindow(picker) == null,
+                "Detaching must release the activation owner even when pinned.", failures);
+        }
+        finally
+        {
+            window.Close();
+        }
     }
 
     private static void VerifyGradientColorPickerTrackPropertyOwner(ICollection<string> failures)
@@ -235,47 +238,21 @@ internal static partial class Program
             return;
         }
 
-        SetControlProperty(spectrum, "HsvColor", new HsvColor(1, 220, 0.7, 0.8));
-        RefreshLayout(realized.Window);
-        var blueBaseBrush = spectrumRectangle.Fill;
-        var blueOverlayBrush = spectrumOverlayRectangle.Fill;
-        var blueOpacity = spectrumOverlayRectangle.Opacity;
-
-        SetControlProperty(spectrum, "HsvColor", new HsvColor(1, 230, 0.65, 0.75));
-        RefreshLayout(realized.Window);
-        Expect(ReferenceEquals(spectrumRectangle.Fill, blueBaseBrush),
-            "ColorSpectrum should reuse the base ImageBrush while hue stays in the same sextant.",
-            failures);
-        Expect(ReferenceEquals(spectrumOverlayRectangle.Fill, blueOverlayBrush),
-            "ColorSpectrum should reuse the overlay ImageBrush while hue stays in the same sextant.",
-            failures);
-        Expect(Math.Abs(spectrumOverlayRectangle.Opacity - blueOpacity) > 0.001,
-            "ColorSpectrum should still update overlay opacity when reusing brushes.",
-            failures);
-
-        SetControlProperty(spectrum, "HsvColor", new HsvColor(1, 30, 0.6, 0.7));
-        RefreshLayout(realized.Window);
-        var redBaseBrush = spectrumRectangle.Fill;
-        var redOverlayBrush = spectrumOverlayRectangle.Fill;
-        var redOpacity = spectrumOverlayRectangle.Opacity;
-        Expect(!ReferenceEquals(redBaseBrush, blueBaseBrush),
-            "ColorSpectrum should switch base ImageBrush when hue moves to another sextant.",
-            failures);
-        Expect(!ReferenceEquals(redOverlayBrush, blueOverlayBrush),
-            "ColorSpectrum should switch overlay ImageBrush when hue moves to another sextant.",
-            failures);
-
-        SetControlProperty(spectrum, "HsvColor", new HsvColor(1, 45, 0.55, 0.65));
-        RefreshLayout(realized.Window);
-        Expect(ReferenceEquals(spectrumRectangle.Fill, redBaseBrush),
-            "ColorSpectrum should reuse the new sextant base ImageBrush.",
-            failures);
-        Expect(ReferenceEquals(spectrumOverlayRectangle.Fill, redOverlayBrush),
-            "ColorSpectrum should reuse the new sextant overlay ImageBrush.",
-            failures);
-        Expect(Math.Abs(spectrumOverlayRectangle.Opacity - redOpacity) > 0.001,
-            "ColorSpectrum should keep updating opacity after a sextant switch.",
-            failures);
+        var spectrumBrush = spectrumRectangle.Fill;
+        var overlay = spectrumOverlayRectangle.Fill;
+        foreach (var hue in new[] { 220, 230, 30, 45 })
+        {
+            SetControlProperty(spectrum, "HsvColor", new HsvColor(1, hue, 0.7, 0.8));
+            RefreshLayout(realized.Window);
+            Expect(ReferenceEquals(spectrumRectangle.Fill, spectrumBrush) &&
+                   ReferenceEquals(spectrumOverlayRectangle.Fill, overlay),
+                "The full-range SV plane must reuse both brushes across hue sectors.", failures);
+            Expect(spectrumBrush is LinearGradientBrush { GradientStops.Count: 2 } plane &&
+                   plane.GradientStops[1].Color == HsvColor.ToRgb(hue, 1, 1) &&
+                   overlay is LinearGradientBrush { GradientStops.Count: 2 } shade &&
+                   shade.GradientStops[1].Color == Colors.Black && spectrumOverlayRectangle.Opacity == 1,
+                $"The saturation endpoint and value overlay must represent hue {hue}.", failures);
+        }
     }
 
     private static void VerifyColorPickerViewHsvBrushReuse(ICollection<string> failures)
@@ -369,7 +346,9 @@ internal static partial class Program
             "Alpha ColorSlider should share the token-derived transparent-background brush.",
             failures);
 
-        var originalSize = GetControlProperty<double>(thirdComponentSlider, "TransparentBgSize");
+        var owner = typeof(AtomColorPicker).Assembly.GetType("AtomUI.Desktop.Controls.ColorPickerAttachedProperties", true)!;
+        var tileSize = (Avalonia.AttachedProperty<double>)owner.GetField("CheckerboardTileSizeProperty")!.GetValue(null)!;
+        var originalSize = thirdComponentSlider.GetValue(tileSize);
         var originalInterval = GetControlProperty<IBrush?>(thirdComponentSlider, "TransparentBgIntervalColor");
         if (originalInterval is not ISolidColorBrush originalSolidBrush)
         {
@@ -382,14 +361,14 @@ internal static partial class Program
             "Direct transparent-background brush build should return the shared token brush.",
             failures);
 
-        SetControlProperty(thirdComponentSlider, "TransparentBgSize", originalSize + 1);
+        thirdComponentSlider.SetValue(tileSize, originalSize + 1);
         RefreshLayout(realized.Window);
         var resizedBrush = GetControlProperty<IBrush?>(thirdComponentSlider, "TransparentBgBrush");
         Expect(!ReferenceEquals(resizedBrush, previewBrush),
             "Different transparent-background size should use a different cached brush.",
             failures);
 
-        SetControlProperty(thirdComponentSlider, "TransparentBgSize", originalSize);
+        thirdComponentSlider.ClearValue(tileSize);
         RefreshLayout(realized.Window);
         Expect(ReferenceEquals(GetControlProperty<IBrush?>(thirdComponentSlider, "TransparentBgBrush"), previewBrush),
             "Restoring transparent-background size should reuse the original cached brush.",
@@ -504,34 +483,7 @@ internal static partial class Program
         => GetPrivateField(picker, "AtomUI.Desktop.Controls.AbstractColorPicker", "_triggerSubscriptions");
 
     private static object? GetColorPickerDeactivatedWindow(AbstractColorPicker picker)
-        => GetPrivateField(picker, "AtomUI.Desktop.Controls.AbstractColorPicker", "_deactivatedWindow");
-
-    private static void InvokeColorPickerLifecycle(AbstractColorPicker picker, string methodName)
-    {
-        var method = picker.GetType().GetMethod(
-            methodName,
-            BindingFlags.Instance | BindingFlags.NonPublic);
-        method?.Invoke(picker, null);
-    }
-
-    private static void RegisterColorPickerWindowDeactivatedHandler(AbstractColorPicker picker,
-                                                                    AtomUI.Desktop.Controls.Window window)
-    {
-        var method = typeof(AbstractColorPicker)
-            .GetMethod(
-                "RegisterWindowDeactivatedHandler",
-                BindingFlags.Instance | BindingFlags.NonPublic,
-                binder: null,
-                types: new[] { typeof(AtomUI.Desktop.Controls.Window) },
-                modifiers: null);
-        if (method is null)
-        {
-            throw new MissingMethodException(
-                typeof(AbstractColorPicker).FullName,
-                "RegisterWindowDeactivatedHandler");
-        }
-        method?.Invoke(picker, new object?[] { window });
-    }
+        => GetPrivateField(picker, "AtomUI.Desktop.Controls.AbstractColorPicker", "_deactivationTopLevel");
 
     private static bool RaisePointerPressedAttemptsColorPickerOpen(AtomColorPicker picker,
                                                                    Avalonia.Controls.Window window,

@@ -1,4 +1,3 @@
-using AtomUI.Collections.Pooled;
 using AtomUI.Desktop.Controls.Primitives;
 using Avalonia;
 using Avalonia.Controls;
@@ -6,10 +5,7 @@ using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Interactivity;
-using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
-using Avalonia.VisualTree;
 using AvaloniaButton = Avalonia.Controls.Button;
 
 namespace AtomUI.Desktop.Controls;
@@ -141,7 +137,11 @@ internal class ColorSlider : AbstractColorSlider
 
     #endregion
 
+    #region 公共事件定义
+
     public event EventHandler<ColorChangedEventArgs>? ColorChanged;
+
+    #endregion
 
     /// <summary>
     /// Defines the maximum hue component value
@@ -150,9 +150,13 @@ internal class ColorSlider : AbstractColorSlider
     /// <remarks>
     /// This should match the default <see cref="ColorSpectrum.MaxHue" /> property.
     /// </remarks>
-    internal const double MaxHue = 359;
+    private const double MaxHue = 359;
 
-    private Bitmap? _backgroundBitmap;
+    private readonly LinearGradientBrush _trackBrush = new()
+    {
+        StartPoint = new RelativePoint(0, 0.5, RelativeUnit.Relative),
+        EndPoint = new RelativePoint(1, 0.5, RelativeUnit.Relative)
+    };
     private AvaloniaButton? _decreaseButton;
     private AvaloniaButton? _increaseButton;
     private IDisposable? _decreaseButtonPressDispose;
@@ -207,67 +211,58 @@ internal class ColorSlider : AbstractColorSlider
         }
     }
 
-    /// <summary>
-    /// Generates a new background image for the color slider and applies it.
-    /// </summary>
-    private async Task UpdateBackgroundAsync()
+    private void UpdateBackground()
     {
-        try
+        // RGB, alpha, saturation and value are linear in a single channel. Hue is linear in each of six sectors.
+        var stops = _trackBrush.GradientStops;
+        var intervals = ColorModel == ColorModel.Hsva && ColorComponent == ColorComponent.Component1 ? 6 : 1;
+        if (stops.Count != intervals + 1)
         {
-            // In Avalonia, Bounds returns the actual device-independent pixel size of a control.
-            // However, this is not necessarily the size of the control rendered on a display.
-            // A desktop or application scaling factor may be applied which must be accounted for here.
-            // Remember bitmaps in Avalonia are rendered mapping to actual device pixels, not the device-
-            // independent pixels of controls.
-
-            var scale = LayoutHelper.GetLayoutScale(this);
-            int pixelWidth;
-            int pixelHeight;
-
-            if (Track != null)
+            stops.Clear();
+            for (var i = 0; i <= intervals; i++)
             {
-                pixelWidth = Convert.ToInt32(Track.Bounds.Width * scale);
-                pixelHeight = Convert.ToInt32(Track.Bounds.Height * scale);
-            }
-            else
-            {
-                // As a fallback, attempt to calculate using the overall control size
-                // This shouldn't happen as a track is a required template part of a slider
-                // However, if it does, the spectrum gradient will still be shown
-                pixelWidth = Convert.ToInt32(Bounds.Width * scale);
-                pixelHeight = Convert.ToInt32(Bounds.Height * scale);
-            }
-
-            if (pixelWidth != 0 && pixelHeight != 0)
-            {
-                // siteToCapacity = true, because CreateComponentBitmapAsync sets bytes via indexer over pre-allocated buffer. 
-                using var bgraPixelData = new PooledList<byte>(pixelWidth * pixelHeight * 4, ClearMode.Never, true);
-                await ColorPickerHelpers.CreateComponentBitmapAsync(
-                    bgraPixelData,
-                    pixelWidth,
-                    pixelHeight,
-                    Orientation.Horizontal,
-                    ColorModel,
-                    ColorComponent,
-                    HsvColor,
-                    IsAlphaVisible,
-                    IsPerceptive);
-
-                if (!this.IsAttachedToVisualTree())
-                {
-                    return;
-                }
-
-                _backgroundBitmap?.Dispose();
-                _backgroundBitmap = ColorPickerHelpers.CreateBitmapFromPixelData(bgraPixelData, pixelWidth, pixelHeight);
-
-                // Generated color-model bitmap is runtime data, not a theme brush.
-                SetCurrentValue(BackgroundProperty, new ImageBrush(_backgroundBitmap));
+                stops.Add(new GradientStop { Offset = (double)i / intervals });
             }
         }
-        catch (Exception ex)
+
+        if (ColorModel == ColorModel.Hsva)
         {
-            System.Diagnostics.Debug.WriteLine($"Error in UpdateBackgroundAsync: {ex.Message}");
+            var hsv = GetPerceptiveBackgroundColor(HsvColor);
+            for (var i = 0; i <= intervals; i++)
+            {
+                var color = ColorComponent switch
+                {
+                    ColorComponent.Component1 => HsvColor.ToRgb(i * 60 % 360, hsv.S, hsv.V, hsv.A),
+                    ColorComponent.Component2 => HsvColor.ToRgb(hsv.H, i, hsv.V, hsv.A),
+                    ColorComponent.Component3 => HsvColor.ToRgb(hsv.H, hsv.S, i, hsv.A),
+                    _ => HsvColor.ToRgb(hsv.H, hsv.S, hsv.V, i)
+                };
+                if (stops[i].Color != color)
+                {
+                    stops[i].Color = color;
+                }
+            }
+        }
+        else
+        {
+            var rgb = GetPerceptiveBackgroundColor(Color);
+            for (var i = 0; i <= intervals; i++)
+            {
+                var channel = (byte)(i * 255);
+                stops[i].Color = ColorComponent switch
+                {
+                    ColorComponent.Component1 => new Color(rgb.A, channel, rgb.G, rgb.B),
+                    ColorComponent.Component2 => new Color(rgb.A, rgb.R, channel, rgb.B),
+                    ColorComponent.Component3 => new Color(rgb.A, rgb.R, rgb.G, channel),
+                    _ => new Color(channel, rgb.R, rgb.G, rgb.B)
+                };
+            }
+        }
+
+        if (!ReferenceEquals(Background, _trackBrush))
+        {
+            // Runtime channel endpoints depend on the current editor color and component model.
+            SetCurrentValue(BackgroundProperty, _trackBrush);
         }
     }
 
@@ -532,7 +527,7 @@ internal class ColorSlider : AbstractColorSlider
             SetCurrentValue(HsvColorProperty, Color.ToHsv());
 
             SetColorToSliderValues();
-            _ = UpdateBackgroundAsync();
+            UpdateBackground();
             UpdatePseudoClasses();
 
             NotifyColorChanged(new ColorChangedEventArgs(
@@ -549,7 +544,7 @@ internal class ColorSlider : AbstractColorSlider
             IgnorePropertyChanged = true;
 
             SetColorToSliderValues();
-            _ = UpdateBackgroundAsync();
+            UpdateBackground();
             UpdatePseudoClasses();
 
             IgnorePropertyChanged = false;
@@ -562,7 +557,7 @@ internal class ColorSlider : AbstractColorSlider
             SetCurrentValue(ColorProperty, HsvColor.ToRgb());
 
             SetColorToSliderValues();
-            _ = UpdateBackgroundAsync();
+            UpdateBackground();
             UpdatePseudoClasses();
 
             NotifyColorChanged(new ColorChangedEventArgs(
@@ -574,16 +569,6 @@ internal class ColorSlider : AbstractColorSlider
         else if (change.Property == IsRoundingEnabledProperty)
         {
             SetColorToSliderValues();
-        }
-        else if (change.Property == BoundsProperty)
-        {
-            // If the control's overall dimensions have changed the background bitmap size also needs to change.
-            // This means the existing bitmap must be released to be recreated correctly in UpdateBackgroundAsync().
-            _backgroundBitmap?.Dispose();
-            _backgroundBitmap = null;
-
-            _ = UpdateBackgroundAsync();
-            UpdatePseudoClasses();
         }
         else if (change.Property == ValueProperty ||
                  change.Property == MinimumProperty ||
@@ -622,6 +607,7 @@ internal class ColorSlider : AbstractColorSlider
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
+        UpdateBackground();
 
         _decreaseButtonPressDispose?.Dispose();
         _decreaseButtonReleaseDispose?.Dispose();

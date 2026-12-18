@@ -30,10 +30,10 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
     /// <summary>
     /// Identifies the <see cref="Text" /> property.
     /// </summary>
-    public static readonly DirectProperty<AbstractOtpInput, string?> TextProperty =
-        AvaloniaProperty.RegisterDirect<AbstractOtpInput, string?>(
-            nameof(Text), o => o.Text, (o, value) => o.Text = value,
-            defaultBindingMode: BindingMode.TwoWay, enableDataValidation: true);
+    public static readonly StyledProperty<string?> TextProperty =
+        AvaloniaProperty.Register<AbstractOtpInput, string?>(nameof(Text),
+            defaultBindingMode: BindingMode.TwoWay, enableDataValidation: true,
+            coerce: static (owner, value) => ((AbstractOtpInput)owner).CoerceText(value));
 
     /// <summary>
     /// Identifies the <see cref="Length" /> property.
@@ -42,7 +42,7 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
         AvaloniaProperty.Register<AbstractOtpInput, int>(
             nameof(Length),
             6,
-            coerce: static (_, value) => Math.Max(1, value));
+            coerce: static (owner, value) => Math.Max(1, ((AbstractOtpInput)owner).NormalizeLength(value)));
 
     /// <summary>
     /// Identifies the <see cref="InputMode" /> property.
@@ -51,10 +51,16 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
         AvaloniaProperty.Register<AbstractOtpInput, OtpLineEditInputMode>(nameof(InputMode));
 
     /// <summary>
-    /// Identifies the <see cref="Formatter" /> property.
+    /// Identifies the <see cref="InputFormatter" /> property.
     /// </summary>
-    public static readonly StyledProperty<Func<string, string>?> FormatterProperty =
-        AvaloniaProperty.Register<AbstractOtpInput, Func<string, string>?>(nameof(Formatter));
+    public static readonly StyledProperty<Func<string, string>?> InputFormatterProperty =
+        AvaloniaProperty.Register<AbstractOtpInput, Func<string, string>?>(nameof(InputFormatter));
+
+    /// <summary>
+    /// Identifies the <see cref="TextFormatter" /> property.
+    /// </summary>
+    public static readonly StyledProperty<Func<string, string>?> TextFormatterProperty =
+        AvaloniaProperty.Register<AbstractOtpInput, Func<string, string>?>(nameof(TextFormatter));
 
     /// <summary>
     /// Identifies the <see cref="IsMasked" /> property.
@@ -94,16 +100,15 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
     protected static readonly DirectProperty<AbstractOtpInput, int> ActiveIndexProperty =
         AvaloniaProperty.RegisterDirect<AbstractOtpInput, int>(nameof(ActiveIndex), input => input.ActiveIndex);
 
-    private string? _text;
-
     /// <summary>
     /// The code, with one Unicode text element per cell. An assignment is formatted, filtered and limited
-    /// to <see cref="Length" /> cells. Binds two-way by default. Set the length before assigning a longer code.
+    /// to <see cref="Length" /> cells. Binds two-way by default. The initial value is committed when
+    /// initialization finishes, using the final length and formatters.
     /// </summary>
     public string? Text
     {
-        get => _text;
-        set => CommitText(value is null ? null : Normalize(value));
+        get => GetValue(TextProperty);
+        set => SetValue(TextProperty, value);
     }
 
     /// <summary>
@@ -127,13 +132,24 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
     }
 
     /// <summary>
-    /// Formats an assigned value or the incoming fragment of an edit before filtering. Already accepted
-    /// cells outside the edit remain unchanged. Changing the formatter reprocesses the current value.
+    /// Gets or sets the function applied to incoming text before filtering and counting the cells to replace.
+    /// Assigning <see cref="Text" /> supplies the entire replacement. Deletion skips this step.
     /// </summary>
-    public Func<string, string>? Formatter
+    public Func<string, string>? InputFormatter
     {
-        get => GetValue(FormatterProperty);
-        set => SetValue(FormatterProperty, value);
+        get => GetValue(InputFormatterProperty);
+        set => SetValue(InputFormatterProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the function applied to the complete code after an edit, including deletion.
+    /// The result must still satisfy <see cref="InputMode" /> and <see cref="Length" />.
+    /// <see cref="Clear" /> bypasses both formatters.
+    /// </summary>
+    public Func<string, string>? TextFormatter
+    {
+        get => GetValue(TextFormatterProperty);
+        set => SetValue(TextFormatterProperty, value);
     }
 
     /// <summary>
@@ -221,7 +237,7 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
 
     /// <summary>
     /// Raised after <see cref="Text" /> changed, whatever the cause: typing, deletion, assignment, normalization after
-    /// <see cref="Length" />, <see cref="InputMode" /> or <see cref="Formatter" /> changed, or <see cref="Clear" />.
+    /// <see cref="Length" />, <see cref="InputMode" /> or <see cref="TextFormatter" /> changed, or <see cref="Clear" />.
     /// </summary>
     public event EventHandler<TextChangedEventArgs>? TextChanged
     {
@@ -241,6 +257,7 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
     #endregion
 
     private bool _isCompleted;
+    private string? _preparedText;
     private EventHandler? _formValueChanged;
     private int _editVersion;
 
@@ -267,6 +284,31 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
         CommitText(null);
     }
 
+    /// <summary>
+    /// Returns the cell position measured from the left edge for a zero-based logical index.
+    /// </summary>
+    protected int GetVisualCellIndex(int logicalIndex)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(logicalIndex);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(logicalIndex, Length);
+        return FlowDirection == FlowDirection.RightToLeft ? Length - 1 - logicalIndex : logicalIndex;
+    }
+
+    /// <summary>
+    /// Adjusts the requested number of cells. The effective length is always at least one.
+    /// </summary>
+    protected virtual int NormalizeLength(int length) => Math.Max(1, length);
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        // Avalonia retains the uncoerced initial value. Re-evaluate it only once, after the last
+        // initial length and input mode have arrived, so two-way bindings never see a partial code.
+        CoerceValue(LengthProperty);
+        CoerceValue(TextProperty);
+        base.OnInitialized();
+    }
+
     /// <inheritdoc />
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -283,12 +325,17 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
         base.OnPropertyChanged(change);
 
         var property = change.Property;
-        if (property == LengthProperty || property == InputModeProperty || property == FormatterProperty)
+        if (property == LengthProperty || property == InputModeProperty ||
+            property == InputFormatterProperty || property == TextFormatterProperty)
         {
             _editVersion++;
-            if (Text is { } text)
+            if (property != InputFormatterProperty && Text is { } text)
             {
-                CommitText(property == FormatterProperty ? Normalize(text) : Filter(text));
+                var updated = property == TextFormatterProperty ? FormatText(text) : Filter(text, Length);
+                if (text != updated)
+                {
+                    CommitText(updated);
+                }
             }
         }
 
@@ -370,7 +417,7 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
             return false;
         }
 
-        var incoming = Normalize(text);
+        var incoming = FormatInput(text);
         if (incoming.Length == 0)
         {
             return true;
@@ -380,7 +427,7 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
         var current = Text ?? string.Empty;
         var start = Offset(current, ActiveIndex);
         var end = Offset(current, ActiveIndex + ElementCount(incoming));
-        CommitText(string.Concat(current.AsSpan(0, start), incoming, current.AsSpan(end)));
+        CommitText(FormatText(string.Concat(current.AsSpan(0, start), incoming, current.AsSpan(end))));
         ActiveIndex = GetActiveIndexUpperBound();
         return true;
     }
@@ -519,7 +566,7 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
 
     void IFormItemAware.SetFormValue(object? value)
     {
-        Text = value?.ToString();
+        SetCurrentValue(TextProperty, value?.ToString());
     }
 
     object? IFormItemAware.GetFormValue()
@@ -583,20 +630,37 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
         return offset;
     }
 
-    private string Normalize(string value) => Filter(Formatter is { } format ? format(value) ?? string.Empty : value);
+    private string? CoerceText(string? value)
+    {
+        if (!IsInitialized)
+        {
+            return null;
+        }
 
-    private string Filter(string value)
+        // A two-way source can publish the normalized value back to this binding. That echo is
+        // already the committed text, so it must not run either formatter again.
+        return value is null || ReferenceEquals(value, _preparedText) || value == Text
+            ? value
+            : FormatText(FormatInput(value));
+    }
+
+    private string FormatInput(string input) =>
+        Filter(InputFormatter is { } format ? format(input) ?? string.Empty : input, int.MaxValue);
+
+    private string FormatText(string text) =>
+        Filter(TextFormatter is { } format ? format(text) ?? string.Empty : text, Length);
+
+    private string Filter(string value, int limit)
     {
         var mode = InputMode;
         if (mode == OtpLineEditInputMode.Text)
         {
-            return value[..Offset(value, Length)];
+            return value[..Offset(value, limit)];
         }
 
         StringBuilder? filtered = null;
         var offset = 0;
         var count = 0;
-        var limit = Length;
         while (offset < value.Length && count < limit)
         {
             var width = StringInfo.GetNextTextElementLength(value.AsSpan(offset));
@@ -617,11 +681,18 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
 
     private void CommitText(string? value)
     {
-        if (value is not null && value.Length > Length)
+        // Only this already normalized value can skip coercion. A two-way binding may synchronously
+        // supply a different value while processing the same change.
+        var previous = _preparedText;
+        _preparedText = value;
+        try
         {
-            value = value[..Offset(value, Length)];
+            SetCurrentValue(TextProperty, value);
         }
-        SetAndRaise(TextProperty, ref _text, value);
+        finally
+        {
+            _preparedText = previous;
+        }
     }
 
     private void RemoveCell(int index)
@@ -634,7 +705,8 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
         var start = Offset(text, index);
         var remaining = text.Remove(start, StringInfo.GetNextTextElementLength(text.AsSpan(start)));
         ActiveIndex = index;
-        CommitText(remaining.Length == 0 ? null : remaining);
+        var updated = FormatText(remaining);
+        CommitText(updated.Length == 0 ? null : updated);
     }
 
     private int GetActiveIndexUpperBound() => Math.Min(ElementCount(Text), Length - 1);

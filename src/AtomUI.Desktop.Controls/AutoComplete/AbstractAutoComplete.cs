@@ -45,6 +45,7 @@ public enum AutoCompletePlacementMode
 /// </summary>
 [PseudoClasses(AutoCompletePseudoClass.CandidatePopupOpen)]
 public abstract partial class AbstractAutoComplete : TemplatedControl,
+                                                     IInputAffixes,
                                                      ICustomizableSizeTypeAware,
                                                      IMotionAwareControl,
                                                      IFormItemAware,
@@ -145,28 +146,28 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
             validate: static count => count > 0);
 
     /// <summary>
-    /// Identifies the <see cref="ContentLeftAddOn" /> property.
+    /// Identifies the <see cref="InnerLeftContent" /> property.
     /// </summary>
-    public static readonly StyledProperty<object?> ContentLeftAddOnProperty =
-        AddOnDecoratedBox.ContentLeftAddOnProperty.AddOwner<AbstractAutoComplete>();
+    public static readonly StyledProperty<object?> InnerLeftContentProperty =
+        AddOnDecoratedBox.InnerLeftContentProperty.AddOwner<AbstractAutoComplete>();
 
     /// <summary>
-    /// Identifies the <see cref="ContentLeftAddOnTemplate" /> property.
+    /// Identifies the <see cref="InnerLeftContentTemplate" /> property.
     /// </summary>
-    public static readonly StyledProperty<IDataTemplate?> ContentLeftAddOnTemplateProperty =
-        AddOnDecoratedBox.ContentLeftAddOnTemplateProperty.AddOwner<AbstractAutoComplete>();
+    public static readonly StyledProperty<IDataTemplate?> InnerLeftContentTemplateProperty =
+        AddOnDecoratedBox.InnerLeftContentTemplateProperty.AddOwner<AbstractAutoComplete>();
 
     /// <summary>
-    /// Identifies the <see cref="ContentRightAddOn" /> property.
+    /// Identifies the <see cref="InnerRightContent" /> property.
     /// </summary>
-    public static readonly StyledProperty<object?> ContentRightAddOnProperty =
-        AddOnDecoratedBox.ContentRightAddOnProperty.AddOwner<AbstractAutoComplete>();
+    public static readonly StyledProperty<object?> InnerRightContentProperty =
+        AddOnDecoratedBox.InnerRightContentProperty.AddOwner<AbstractAutoComplete>();
 
     /// <summary>
-    /// Identifies the <see cref="ContentRightAddOnTemplate" /> property.
+    /// Identifies the <see cref="InnerRightContentTemplate" /> property.
     /// </summary>
-    public static readonly StyledProperty<IDataTemplate?> ContentRightAddOnTemplateProperty =
-        AddOnDecoratedBox.ContentRightAddOnTemplateProperty.AddOwner<AbstractAutoComplete>();
+    public static readonly StyledProperty<IDataTemplate?> InnerRightContentTemplateProperty =
+        AddOnDecoratedBox.InnerRightContentTemplateProperty.AddOwner<AbstractAutoComplete>();
 
     /// <summary>
     /// Identifies the <see cref="StyleVariant" /> property.
@@ -449,37 +450,37 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
     /// <summary>
     /// Content shown in the prefix area, to the left of the text.
     /// </summary>
-    public object? ContentLeftAddOn
+    public object? InnerLeftContent
     {
-        get => GetValue(ContentLeftAddOnProperty);
-        set => SetValue(ContentLeftAddOnProperty, value);
+        get => GetValue(InnerLeftContentProperty);
+        set => SetValue(InnerLeftContentProperty, value);
     }
 
     /// <summary>
-    /// Template used to render <see cref="ContentLeftAddOn" />.
+    /// Template used to render <see cref="InnerLeftContent" />.
     /// </summary>
-    public IDataTemplate? ContentLeftAddOnTemplate
+    public IDataTemplate? InnerLeftContentTemplate
     {
-        get => GetValue(ContentLeftAddOnTemplateProperty);
-        set => SetValue(ContentLeftAddOnTemplateProperty, value);
+        get => GetValue(InnerLeftContentTemplateProperty);
+        set => SetValue(InnerLeftContentTemplateProperty, value);
     }
 
     /// <summary>
     /// Content shown in the suffix area, to the right of the text.
     /// </summary>
-    public object? ContentRightAddOn
+    public object? InnerRightContent
     {
-        get => GetValue(ContentRightAddOnProperty);
-        set => SetValue(ContentRightAddOnProperty, value);
+        get => GetValue(InnerRightContentProperty);
+        set => SetValue(InnerRightContentProperty, value);
     }
 
     /// <summary>
-    /// Template used to render <see cref="ContentRightAddOn" />.
+    /// Template used to render <see cref="InnerRightContent" />.
     /// </summary>
-    public IDataTemplate? ContentRightAddOnTemplate
+    public IDataTemplate? InnerRightContentTemplate
     {
-        get => GetValue(ContentRightAddOnTemplateProperty);
-        set => SetValue(ContentRightAddOnTemplateProperty, value);
+        get => GetValue(InnerRightContentTemplateProperty);
+        set => SetValue(InnerRightContentTemplateProperty, value);
     }
 
     /// <summary>

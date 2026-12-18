@@ -62,9 +62,12 @@
 | RuntimeCreated | `true` |
 | AtomUI 节点 | 字符格 |
 | 职责 | 显示字符、占位符、边框与编辑位置 |
-| 相关 API | CellWidth、CellBorderBrush、Status、IsMasked |
+| 相关 API | CellWidth、CellBorderBrush、CellTemplate、Status、IsMasked |
 | 相关 Token | CellWidth、CellWidthSM、CellWidthLG、ControlHeight |
 | 稳定性 | 自 6.2.0 起稳定 |
+
+`OtpLineEditCellStyle.CellIndex` 不设置时匹配所有格子，设置后仅匹配从零开始的逻辑位置。切换到 RTL 时仍跟随同一字符。
+`CellTemplate` 的只读上下文提供 `CellIndex`、`VisualIndex`、`DisplayText`、`PlaceholderText`、`IsActive` 和 `IsInputTarget`。掩码打开时 `DisplayText` 仅提供掩码。外框、光标和分隔符仍由控件维护。
 
 #### `separator`
 
@@ -105,6 +108,9 @@
     </atom:OtpLineEditCellListStyle>
     <atom:OtpLineEditCellStyle x:SetterTargetType="ContentControl">
         <Setter Property="BorderBrush" Value="#6E8CFB" />
+    </atom:OtpLineEditCellStyle>
+    <atom:OtpLineEditCellStyle CellIndex="1" x:SetterTargetType="ContentControl">
+        <Setter Property="Opacity" Value="0.8" />
     </atom:OtpLineEditCellStyle>
     <atom:OtpLineEditSeparatorStyle x:SetterTargetType="Border">
         <Setter Property="Opacity" Value="0.91" />

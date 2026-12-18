@@ -58,8 +58,8 @@ internal static partial class Program
         {
             Width             = 260,
             Content           = new Avalonia.Controls.TextBlock { Text = "content" },
-            ContentLeftAddOn  = leftText,
-            ContentRightAddOn = rightIcon,
+            InnerLeftContent  = leftText,
+            InnerRightContent = rightIcon,
             Status            = InputControlStatus.Error,
             IsMotionEnabled   = false
         };
@@ -95,12 +95,12 @@ internal static partial class Program
         ExpectBrush(leftPresenter?.Foreground, sourceForeground, "Source foreground update should refresh existing addon presenter.", failures);
 
         var runtimeIcon = new ProbeIcon();
-        box.SetCurrentValue(AddOnDecoratedBox.ContentRightAddOnProperty, runtimeIcon);
+        box.SetCurrentValue(AddOnDecoratedBox.InnerRightContentProperty, runtimeIcon);
         RefreshLayout(realized.Window);
         ExpectBrush(runtimeIcon.Foreground, sourceIconBrush, "Runtime content-right icon should receive current status brush.", failures);
 
         var runtimeText = new Avalonia.Controls.TextBlock { Text = "runtime-left" };
-        box.SetCurrentValue(AddOnDecoratedBox.ContentLeftAddOnProperty, runtimeText);
+        box.SetCurrentValue(AddOnDecoratedBox.InnerLeftContentProperty, runtimeText);
         RefreshLayout(realized.Window);
         leftPresenter = FindVisualByName<ContentPresenter>(box, AddOnDecoratedBoxThemeConstants.ContentLeftAddOnPart);
         ExpectBrush(leftPresenter?.Foreground, sourceForeground, "Runtime content-left presenter should receive current foreground.", failures);
@@ -151,8 +151,8 @@ internal static partial class Program
             Content           = new Avalonia.Controls.TextBlock { Text = "content" },
             LeftAddOn         = new Avalonia.Controls.TextBlock { Text = "left" },
             RightAddOn        = new Avalonia.Controls.TextBlock { Text = "right" },
-            ContentLeftAddOn  = new Avalonia.Controls.TextBlock { Text = "inner-left" },
-            ContentRightAddOn = new Avalonia.Controls.TextBlock { Text = "inner-right" },
+            InnerLeftContent  = new Avalonia.Controls.TextBlock { Text = "inner-left" },
+            InnerRightContent = new Avalonia.Controls.TextBlock { Text = "inner-right" },
             CornerRadius      = new CornerRadius(10),
             BorderThickness   = new Thickness(2),
             StyleVariant      = InputControlStyleVariant.Outlined,
@@ -696,20 +696,20 @@ internal static partial class Program
     {
         var leftTemplate  = new MarkerDataTemplate($"{label}-left");
         var rightTemplate = new MarkerDataTemplate($"{label}-right");
-        select.SetCurrentValue(AbstractSelect.ContentLeftAddOnTemplateProperty, leftTemplate);
-        select.SetCurrentValue(AbstractSelect.ContentRightAddOnProperty, $"{label}-content");
-        select.SetCurrentValue(AbstractSelect.ContentRightAddOnTemplateProperty, rightTemplate);
+        select.SetCurrentValue(AbstractSelect.InnerLeftContentTemplateProperty, leftTemplate);
+        select.SetCurrentValue(AbstractSelect.InnerRightContentProperty, $"{label}-content");
+        select.SetCurrentValue(AbstractSelect.InnerRightContentTemplateProperty, rightTemplate);
 
         using var realized = RealizeControl(select);
         var presenter = FindVisualByName<ContentPresenter>(select, "PART_ContentRightAddOnPresenter");
         Expect(presenter != null, $"{label} should create PART_ContentRightAddOnPresenter.", failures);
         Expect(ReferenceEquals(presenter?.ContentTemplate, rightTemplate),
-            $"{label} right addon presenter should bind ContentRightAddOnTemplate.", failures);
+            $"{label} right addon presenter should bind InnerRightContentTemplate.", failures);
 
         var updatedTemplate = new MarkerDataTemplate($"{label}-right-updated");
-        select.SetCurrentValue(AbstractSelect.ContentRightAddOnTemplateProperty, updatedTemplate);
+        select.SetCurrentValue(AbstractSelect.InnerRightContentTemplateProperty, updatedTemplate);
         RefreshLayout(realized.Window);
         Expect(ReferenceEquals(presenter?.ContentTemplate, updatedTemplate),
-            $"{label} right addon presenter should update when ContentRightAddOnTemplate changes.", failures);
+            $"{label} right addon presenter should update when InnerRightContentTemplate changes.", failures);
     }
 }

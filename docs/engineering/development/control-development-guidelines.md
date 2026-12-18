@@ -69,8 +69,8 @@ API 和主题契约包括但不限于：
 
 **强制执行。** 控件、控件接口及配套数据模型自有的布尔属性必须使用 `Is` 前缀，适用于所有访问级别、
 可空布尔值、普通 CLR 属性以及 Styled、Direct 和 Attached 属性。注册名与包装属性同名，字段追加 `Property`。
-例如 `IsShowWeek` 对应 `IsShowWeekProperty`。附加属性 `IsShowOnDisabled` 的访问器为
-`GetIsShowOnDisabled` 和 `SetIsShowOnDisabled`。同一选项在接口、模型、控件和 AXAML 中使用同一个名称。
+例如 `IsWeekNumberColumnVisible` 对应 `IsWeekNumberColumnVisibleProperty`。附加属性 `IsShownWhenDisabled` 的访问器为
+`GetIsShownWhenDisabled` 和 `SetIsShownWhenDisabled`。同一选项在接口、模型、控件和 AXAML 中使用同一个名称。
 
 先追溯所有者。Avalonia 已定义的继承、重写、接口或共享注册保留外部契约，不建立同义属性。
 字段、局部变量、方法和伪类常量按各自规范命名。新增或改名不得沿用存量不符合项。

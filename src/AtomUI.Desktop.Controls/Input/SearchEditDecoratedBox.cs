@@ -1,6 +1,8 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data.Converters;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
 using AtomUI.Desktop.Controls.Primitives.Themes;
@@ -14,8 +16,11 @@ internal class SearchEditDecoratedBox : AddOnDecoratedBox
     public static readonly StyledProperty<SearchButtonType> SearchButtonStyleProperty =
         SearchEdit.SearchButtonStyleProperty.AddOwner<SearchEditDecoratedBox>();
 
-    public static readonly StyledProperty<string?> SearchButtonTextProperty =
-        SearchEdit.SearchButtonTextProperty.AddOwner<SearchEditDecoratedBox>();
+    public static readonly StyledProperty<object?> SearchButtonContentProperty =
+        SearchEdit.SearchButtonContentProperty.AddOwner<SearchEditDecoratedBox>();
+
+    public static readonly StyledProperty<IDataTemplate?> SearchButtonContentTemplateProperty =
+        SearchEdit.SearchButtonContentTemplateProperty.AddOwner<SearchEditDecoratedBox>();
 
     public static readonly StyledProperty<bool> IsSearchButtonLoadingProperty = AvaloniaProperty.Register<SearchEditDecoratedBox, bool>(
         nameof(IsSearchButtonLoading));
@@ -29,10 +34,16 @@ internal class SearchEditDecoratedBox : AddOnDecoratedBox
         set => SetValue(SearchButtonStyleProperty, value);
     }
 
-    public string? SearchButtonText
+    public object? SearchButtonContent
     {
-        get => GetValue(SearchButtonTextProperty);
-        set => SetValue(SearchButtonTextProperty, value);
+        get => GetValue(SearchButtonContentProperty);
+        set => SetValue(SearchButtonContentProperty, value);
+    }
+
+    public IDataTemplate? SearchButtonContentTemplate
+    {
+        get => GetValue(SearchButtonContentTemplateProperty);
+        set => SetValue(SearchButtonContentTemplateProperty, value);
     }
     
     public bool IsSearchButtonLoading
@@ -49,7 +60,20 @@ internal class SearchEditDecoratedBox : AddOnDecoratedBox
 
     #endregion
     
+    public static readonly IValueConverter ButtonContent =
+        new FuncValueConverter<object?, object?>(static content =>
+            content is string text && string.IsNullOrWhiteSpace(text) ? null : content);
+
     private Button? _searchButton;
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == SearchButtonContentTemplateProperty)
+        {
+            PseudoClasses.Set(":search-content-template", SearchButtonContentTemplate is not null);
+        }
+    }
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {

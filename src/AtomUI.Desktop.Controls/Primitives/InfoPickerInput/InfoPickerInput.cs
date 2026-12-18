@@ -22,6 +22,7 @@ namespace AtomUI.Desktop.Controls.Primitives;
 /// </summary>
 [PseudoClasses(InfoPickerPseudoClass.Choosing, InfoPickerPseudoClass.FlyoutOpen, InfoPickerPseudoClass.Previewing)]
 public abstract class InfoPickerInput : TemplatedControl,
+                                        IInputAffixes,
                                         IMotionAwareControl,
                                         ICompactSpaceAware,
                                         IFormItemAware,
@@ -69,28 +70,28 @@ public abstract class InfoPickerInput : TemplatedControl,
         AddOnDecoratedBox.RightAddOnTemplateProperty.AddOwner<InfoPickerInput>();
 
     /// <summary>
-    /// Identifies the <see cref="ContentLeftAddOn" /> property.
+    /// Identifies the <see cref="InnerLeftContent" /> property.
     /// </summary>
-    public static readonly StyledProperty<object?> ContentLeftAddOnProperty =
-        AddOnDecoratedBox.ContentLeftAddOnProperty.AddOwner<InfoPickerInput>();
+    public static readonly StyledProperty<object?> InnerLeftContentProperty =
+        AddOnDecoratedBox.InnerLeftContentProperty.AddOwner<InfoPickerInput>();
 
     /// <summary>
-    /// Identifies the <see cref="ContentLeftAddOnTemplate" /> property.
+    /// Identifies the <see cref="InnerLeftContentTemplate" /> property.
     /// </summary>
-    public static readonly StyledProperty<IDataTemplate?> ContentLeftAddOnTemplateProperty =
-        AddOnDecoratedBox.ContentLeftAddOnTemplateProperty.AddOwner<InfoPickerInput>();
+    public static readonly StyledProperty<IDataTemplate?> InnerLeftContentTemplateProperty =
+        AddOnDecoratedBox.InnerLeftContentTemplateProperty.AddOwner<InfoPickerInput>();
 
     /// <summary>
-    /// Identifies the <see cref="ContentRightAddOn" /> property.
+    /// Identifies the <see cref="InnerRightContent" /> property.
     /// </summary>
-    public static readonly StyledProperty<object?> ContentRightAddOnProperty =
-        AddOnDecoratedBox.ContentRightAddOnProperty.AddOwner<InfoPickerInput>();
+    public static readonly StyledProperty<object?> InnerRightContentProperty =
+        AddOnDecoratedBox.InnerRightContentProperty.AddOwner<InfoPickerInput>();
 
     /// <summary>
-    /// Identifies the <see cref="ContentRightAddOnTemplate" /> property.
+    /// Identifies the <see cref="InnerRightContentTemplate" /> property.
     /// </summary>
-    public static readonly StyledProperty<IDataTemplate?> ContentRightAddOnTemplateProperty =
-        AddOnDecoratedBox.ContentRightAddOnTemplateProperty.AddOwner<InfoPickerInput>();
+    public static readonly StyledProperty<IDataTemplate?> InnerRightContentTemplateProperty =
+        AddOnDecoratedBox.InnerRightContentTemplateProperty.AddOwner<InfoPickerInput>();
 
     /// <summary>
     /// Identifies the <see cref="SizeType" /> property.
@@ -240,38 +241,38 @@ public abstract class InfoPickerInput : TemplatedControl,
     /// The content shown inside the input frame, to the left of the input text. A control set here is not
     /// part of the area where a click opens the picker. <see langword="null" /> shows nothing.
     /// </summary>
-    public object? ContentLeftAddOn
+    public object? InnerLeftContent
     {
-        get => GetValue(ContentLeftAddOnProperty);
-        set => SetValue(ContentLeftAddOnProperty, value);
+        get => GetValue(InnerLeftContentProperty);
+        set => SetValue(InnerLeftContentProperty, value);
     }
 
     /// <summary>
-    /// The data template used to present <see cref="ContentLeftAddOn" />. The template receives the supplied content.
+    /// The data template used to present <see cref="InnerLeftContent" />. The template receives the supplied content.
     /// </summary>
-    public IDataTemplate? ContentLeftAddOnTemplate
+    public IDataTemplate? InnerLeftContentTemplate
     {
-        get => GetValue(ContentLeftAddOnTemplateProperty);
-        set => SetValue(ContentLeftAddOnTemplateProperty, value);
+        get => GetValue(InnerLeftContentTemplateProperty);
+        set => SetValue(InnerLeftContentTemplateProperty, value);
     }
 
     /// <summary>
     /// The content after the suffix button, inside the frame. Interacting with this content does not open
     /// the picker. <see langword="null" /> shows nothing.
     /// </summary>
-    public object? ContentRightAddOn
+    public object? InnerRightContent
     {
-        get => GetValue(ContentRightAddOnProperty);
-        set => SetValue(ContentRightAddOnProperty, value);
+        get => GetValue(InnerRightContentProperty);
+        set => SetValue(InnerRightContentProperty, value);
     }
 
     /// <summary>
-    /// The data template used to present <see cref="ContentRightAddOn" />.
+    /// The data template used to present <see cref="InnerRightContent" />.
     /// </summary>
-    public IDataTemplate? ContentRightAddOnTemplate
+    public IDataTemplate? InnerRightContentTemplate
     {
-        get => GetValue(ContentRightAddOnTemplateProperty);
-        set => SetValue(ContentRightAddOnTemplateProperty, value);
+        get => GetValue(InnerRightContentTemplateProperty);
+        set => SetValue(InnerRightContentTemplateProperty, value);
     }
 
     /// <summary>

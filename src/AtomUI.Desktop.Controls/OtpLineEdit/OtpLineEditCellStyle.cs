@@ -1,0 +1,34 @@
+using AtomUI.Desktop.Controls;
+using Avalonia.Styling;
+
+namespace AtomUI.Theme.Styling;
+
+/// <summary>
+/// Styles every code cell or just the cell at a specific logical index.
+/// </summary>
+public sealed partial class OtpLineEditCellStyle : Style
+{
+    private Selector? _cellSelector;
+    private int? _cellIndex;
+
+    /// <summary>
+    /// Gets or sets the zero-based position from the beginning of the code.
+    /// The default, <see langword="null" />, matches every cell.
+    /// </summary>
+    public int? CellIndex
+    {
+        get => _cellIndex;
+        set
+        {
+            if (value is < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value));
+            }
+            _cellSelector ??= Selector;
+            _cellIndex = value;
+            Selector = value is { } index
+                ? _cellSelector.PropertyEquals(OtpLineEditCell.CellIndexProperty, index)
+                : _cellSelector;
+        }
+    }
+}

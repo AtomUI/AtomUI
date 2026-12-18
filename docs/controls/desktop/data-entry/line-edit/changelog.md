@@ -1,5 +1,10 @@
 # LineEdit Changelog
 
+## 2026-12-18
+
+- `TextArea.Lines` 改为正整数 `PreferredLines`，默认 2。原来设置 0 的场景改用 `IsAutoSize="True"`。自动模式和显式高度均保留首选行数。
+- 输入附件使用 `IInputAffixes`，框内内容统一为 `InnerLeftContent`、`InnerRightContent` 及对应模板。
+
 ## 2026-12-15
 
 - Changed

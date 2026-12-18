@@ -24,7 +24,7 @@ OtpLineEdit 的设计语言来自“单一验证码值”和“分格输入表�
 | --- | --- | --- |
 | 验证码语义 | 用户输入一个短文本验证码，提交时作为一个整体值。 | `Text`、`Length`、`Completed`。 |
 | 分格表达 | 每个字符拥有独立视觉 cell，增强位数感知和粘贴反馈。 | cell、focus cell、separator。 |
-| 输入约束 | 控制允许输入的字符范围和写入前格式化。 | `InputMode`、`Formatter`、`Length`。 |
+| 输入约束 | 控制允许输入的字符范围和写入前格式化。 | `InputMode`、`InputFormatter`、`TextFormatter`、`Length`。 |
 | 安全显示 | 可用掩码隐藏每个字符，但不改变提交值。 | `IsMasked`、`MaskChar`。 |
 | 输入密度 | 控件在表单、弹窗和验证流程中的尺寸等级。 | `SizeType=Large/Middle/Small/Custom`。 |
 | 输入表面 | cell 边框和背景的视觉强度。 | `Outlined`、`Filled`、`Borderless`、`Underlined`。 |
@@ -40,8 +40,8 @@ OtpLineEdit 的公共 API 以文本值、长度、输入约束、显示辅助和
 
 | API | 语义 |
 | --- | --- |
-| `Text` | 当前验证码文本，默认双向绑定。直接属性接受实例赋值与绑定，不能由 Style Setter 设置。 |
-| `Length` | 验证码位数，默认 `6`；控件按该值生成 cell，并把 `Text` 限制在该长度内。 |
+| `Text` | 当前验证码文本。默认双向绑定的 `StyledProperty`，启用数据校验，支持实例、绑定和条件样式。 |
+| `Length` | 验证码位数，默认 6，至少 1。初始化完成时按最终位数提交。运行时缩短会永久裁剪，增大不会恢复。 |
 | `PlaceholderText` | 空 cell 的占位提示；多字符占位按 cell 展示策略分配。 |
 | `IsReadOnly` | 允许查看和复制当前验证码文本，但禁止编辑、删除、粘贴和清除。 |
 | `ClearIcon` | 清除按钮的图标，未指定时使用按钮的默认图标。 |
@@ -52,7 +52,9 @@ OtpLineEdit 的公共 API 以文本值、长度、输入约束、显示辅助和
 | API | 语义 |
 | --- | --- |
 | `InputMode` | 输入字符范围，支持文本、数字、字母数字等稳定模式。 |
-| `Formatter` | 写入 `Text` 前的归一化函数，用于大写转换、空白裁剪或业务字符过滤。 |
+| `InputFormatter` | 处理输入片段，例如移除粘贴内容中的短横线。直接赋值时收到完整替换文本。 |
+| `TextFormatter` | 处理合并后的整段验证码，例如统一大写。删除时仅处理剩余文本。 |
+| `CellTemplate` | 以 `OtpLineEditCellContext` 定制单格字符呈现，保留输入框、光标和按键处理。 |
 | `IsMasked` | 是否以掩码显示已输入字符。 |
 | `MaskChar` | 掩码字符，默认使用密码输入常见圆点。 |
 
@@ -120,11 +122,11 @@ Disabled
 ```text
 User input / Paste / Form.SetValue / Binding update
       ↓
-Formatter
+InputFormatter → InputMode filter
       ↓
-InputMode filter
+Replace accepted cells
       ↓
-Length clamp
+TextFormatter → InputMode filter → Length clamp
       ↓
 Text
       ↓
@@ -133,7 +135,7 @@ Completion transition → Form value changed → TextChanged
 
 输入行为：
 
-- 键入、粘贴或输入法提交时只格式化新片段，按过滤后的有效格数覆盖。输入后定位首个空格，填满时定位末格。
+- 键入、粘贴或输入法提交时先格式化新片段，按过滤后的有效格数覆盖，再格式化整段。输入后定位首个空格，填满时定位末格。
 - 多字符输入或粘贴从 active cell 起顺序分发，超过 `Length` 的字符被丢弃。
 - 点击已填写的格子可定位替换，点击后方空格时最多定位到首个空格。
 - `Backspace` 在当前 cell 有值时清除当前字符；当前 cell 为空时回到前一位并清除。
@@ -194,7 +196,7 @@ OtpLineEdit 属于 Data Entry 输入控件家族，与 LineEdit、SearchEdit、T
 
 - `Text` 是唯一对外值源，内部 cell 不暴露独立绑定值。
 - `Length` 只控制 cell 数量和最大文本长度，不把 separator 或 mask 计入长度。
-- `Formatter`、`InputMode`、`Length` 的执行顺序必须稳定。
+- 每次输入的片段与整段格式化各执行至多一次。删除跳过片段格式化，`Clear()` 清除待提交输入并跳过两个格式化器。
 - 外部绑定、Form.SetValue、用户输入和粘贴必须进入同一归一化路径。
 - `Completed` 只在从未完成进入完成时触发，不因视觉刷新或模板重建重复触发。
 - `IsMasked` 和 `Separator` 只影响视觉，不改变 `Text`。
@@ -211,7 +213,7 @@ OtpLineEdit 以 `Text` 表达完整验证码。内部 cell 的显示字符从 `T
 
 ### 8.2 粘贴分发模型
 
-粘贴文本按 `Formatter` 和 `InputMode` 处理后，从 active cell 起写入。已有字符按位置被覆盖，未覆盖位置保持原值。该模型避免粘贴时先清空再逐格恢复导致的闪烁，也避免内部 cell 与根 `Text` 不同步。
+粘贴文本先经过 `InputFormatter` 和 `InputMode`。例如给 `123456` 的第二格粘贴 `9-8`，移除短横线后只覆盖两格，得到 `198456`。若整个片段被过滤，保留原值。随后 `TextFormatter` 可以处理整段候选，最终按输入模式和 Unicode 文本元素个数限制。
 
 ### 8.3 分隔符模型
 
@@ -245,7 +247,7 @@ OtpLineEdit 的 native validation error 挂在控件根节点。内部 cell 通�
 
 | 层次 | 验证内容 |
 | --- | --- |
-| Public API | `Text` 双向绑定、`Length` 裁剪、`InputMode` 过滤、`Formatter` 顺序、`Completed` 触发。 |
+| Public API | `Text` 双向绑定、`Length` 裁剪、`InputMode` 过滤、片段和整段格式化顺序、`Completed` 触发。 |
 | 交互状态 | 单字符输入、粘贴分发、Backspace、Delete、方向键、只读、禁用、清除和 focus cell。 |
 | Form/Validation | Form value、Form reset、Form trigger、`DataValidationErrors` error 投射和 warning 优先级。 |
 | AXAML/Theme | template part、SizeType、StyleVariant、Status、focus、disabled、masked、separator、clear、feedback。 |

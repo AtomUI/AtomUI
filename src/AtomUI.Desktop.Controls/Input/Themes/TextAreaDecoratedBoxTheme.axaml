@@ -31,8 +31,8 @@
                                 VerticalContentAlignment="Center"
                                 HorizontalAlignment="Left"
                                 Focusable="False"
-                                Content="{TemplateBinding ContentLeftAddOn}"
-                                ContentTemplate="{TemplateBinding ContentLeftAddOnTemplate}" />
+                                Content="{TemplateBinding InnerLeftContent}"
+                                ContentTemplate="{TemplateBinding InnerLeftContentTemplate}" />
                             <Panel Name="ScrollViewerLayout">
                                 <atom:ScrollViewer Name="PART_ScrollViewer"
                                                    IsLiteMode="{TemplateBinding atom:ScrollViewer.IsLiteMode}"
@@ -53,8 +53,8 @@
                                     VerticalContentAlignment="Center"
                                     HorizontalAlignment="Right"
                                     Focusable="False"
-                                    Content="{TemplateBinding ContentRightAddOn}"
-                                    ContentTemplate="{TemplateBinding ContentRightAddOnTemplate}" />
+                                    Content="{TemplateBinding InnerRightContent}"
+                                    ContentTemplate="{TemplateBinding InnerRightContentTemplate}" />
                             </Panel>
                         </DockPanel>
                     </Border>

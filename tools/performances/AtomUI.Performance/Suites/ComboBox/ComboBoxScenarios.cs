@@ -29,7 +29,7 @@ internal static partial class Program
                         VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
                     })
             }),
-            new PerfScenario("ComboBox.ContentRightAddOn.Closed", _ => CreateComboBoxWithItems(4, ".com")),
+            new PerfScenario("ComboBox.InnerRightContent.Closed", _ => CreateComboBoxWithItems(4, ".com")),
             new PerfScenario("ComboBox.FourItems.PopupMaterialized", _ => MaterializeComboBoxPopupAfterLoaded(CreateComboBoxWithItems(4))),
             new PerfScenario("ComboBox.FortyItems.PopupMaterialized", _ => MaterializeComboBoxPopupAfterLoaded(CreateComboBoxWithItems(40)))
         ];
@@ -42,7 +42,7 @@ internal static partial class Program
             Width             = 300,
             PlaceholderText   = "Please select",
             PopupHostMode = PopupHostMode.Native,
-            ContentRightAddOn = contentRightAddOn
+            InnerRightContent = contentRightAddOn
         };
 
         foreach (var item in CreateComboBoxData(itemCount))

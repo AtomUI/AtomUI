@@ -65,7 +65,7 @@ internal class TextAreaDecoratedBox : AddOnDecoratedBox
 
     internal ScrollViewer? ScrollViewer { get; private set; }
 
-    // Hosts the scroll viewer and the right add-on; TextArea puts the Lines natural height on it.
+    // Hosts the scroll viewer and the right add-on; TextArea puts the PreferredLines natural height on it.
     internal Panel? ScrollViewerLayout { get; private set; }
 
     private TextArea? _owner;

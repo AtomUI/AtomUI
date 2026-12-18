@@ -62,17 +62,17 @@
                         IsUsedInCompactSpace="{TemplateBinding IsUsedInCompactSpace}"
                         HostBorderBrush="{TemplateBinding BorderBrush}"
                         HostBackground="{TemplateBinding Background}">
-                        <atom:AddOnDecoratedBox.ContentLeftAddOn>
+                        <atom:AddOnDecoratedBox.InnerLeftContent>
                             <atom:AddOnContentPresenter
                                 Classes.semantic-prefix="True"
-                                Content="{CompiledBinding $parent[atom:Cascader].ContentLeftAddOn}"
-                                ContentTemplate="{CompiledBinding $parent[atom:Cascader].ContentLeftAddOnTemplate}"
+                                Content="{CompiledBinding $parent[atom:Cascader].InnerLeftContent}"
+                                ContentTemplate="{CompiledBinding $parent[atom:Cascader].InnerLeftContentTemplate}"
                                 VerticalAlignment="Stretch"
                                 VerticalContentAlignment="Center"
                                 HorizontalAlignment="Left"
                                 Focusable="False" />
-                        </atom:AddOnDecoratedBox.ContentLeftAddOn>
-                        <atom:AddOnDecoratedBox.ContentRightAddOn>
+                        </atom:AddOnDecoratedBox.InnerLeftContent>
+                        <atom:AddOnDecoratedBox.InnerRightContent>
                             <StackPanel Orientation="Horizontal"
                                         Classes.semantic-suffix="True"
                                         Spacing="{atom:CascaderTokenResource SpacingXS}">
@@ -82,9 +82,9 @@
                                     SelectedCount="{CompiledBinding $parent[atom:Cascader].SelectedCount}"
                                     IsVisible="{CompiledBinding $parent[atom:Cascader].IsShowMaxCountIndicator}" />
                                 <atom:AddOnContentPresenter
-                                    Name="PART_ContentRightAddOnPresenter"
-                                    Content="{CompiledBinding $parent[atom:Cascader].ContentRightAddOn}"
-                                    ContentTemplate="{CompiledBinding $parent[atom:Cascader].ContentRightAddOnTemplate}" />
+                                    Name="PART_InnerRightContentPresenter"
+                                    Content="{CompiledBinding $parent[atom:Cascader].InnerRightContent}"
+                                    ContentTemplate="{CompiledBinding $parent[atom:Cascader].InnerRightContentTemplate}" />
                                 <atom:SelectHandle
                                     Name="PART_SelectHandle"
                                     Classes.semantic-scope-handle="True"
@@ -101,7 +101,7 @@
                                     IsInputPressed="{CompiledBinding $parent[atom:HierarchicalSelectDecoratedBox].IsInnerBoxPressed}"
                                     IsDropDownOpen="{CompiledBinding $parent[atom:Cascader].IsDropDownOpen}" />
                             </StackPanel>
-                        </atom:AddOnDecoratedBox.ContentRightAddOn>
+                        </atom:AddOnDecoratedBox.InnerRightContent>
                         <Panel Classes.semantic-content="True">
                             <atom:TextBlock
                                 Name="PlaceholderText"

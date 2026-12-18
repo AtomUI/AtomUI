@@ -41,7 +41,7 @@
                                                       IsMotionEnabled="False"
                                                       IsPopupPinnedOpen="True"
                                                       IsPickerOpen="True"
-                                                      ContentLeftAddOn="prefix"
+                                                      InnerLeftContent="prefix"
                                                       StartDateTime="{Binding SemanticPreviewStart}"
                                                       EndDateTime="{Binding SemanticPreviewEnd}"
                                                       PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextStartDate}"
@@ -576,7 +576,7 @@
             <atom:DatePicker Classes="semantic-styles-demo"
                              Name="ObjectStylesDatePicker"
                              Width="300"
-                             ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
+                             InnerLeftContent="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
                              PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" />
             <atom:RangeDatePicker Classes="semantic-styles-filled-demo"
                                   Name="FunctionStylesRangeDatePicker"

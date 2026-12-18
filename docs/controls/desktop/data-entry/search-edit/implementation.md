@@ -24,7 +24,7 @@ SearchEdit 的实现以 `LineEdit` / `AbstractTextInput` 为文本输入内核�
 
 `SearchEdit` 只增加搜索相关契约。它不重写 LineEdit 文本输入算法，也不管理搜索任务。`RaiseSearchRequested()` 是统一内部事件出口，负责在 `IsOperating=false` 时抛出包含查询文本快照和触发来源的 `SearchRequested`。
 
-`SearchEditDecoratedBox` 是 SearchEdit 根模板中的组合布局节点。它继承 `AddOnDecoratedBox`，复用 `InputControlFrame` 的边框、圆角、effective status 和 CompactSpace 计算，并把 `SearchButtonStyle`、`SearchButtonText`、`IsSearchButtonLoading` 传给内部搜索按钮；它不重新计算 variant/status/error/warning/disabled。
+`SearchEditDecoratedBox` 是 SearchEdit 根模板中的组合布局节点。它继承 `AddOnDecoratedBox`，复用 `InputControlFrame` 的边框、圆角、effective status 和 CompactSpace 计算，并把 `SearchButtonStyle`、`SearchButtonContent`、`SearchButtonContentTemplate`、`IsSearchButtonLoading` 传给内部搜索按钮；它不重新计算 variant/status/error/warning/disabled。
 
 搜索按钮直接使用 public `Button`，没有 SearchEdit 专用 Button 子类。Button 保留自己的 identity、Own Token、
 loading、icon 和 wave 能力；`SearchEditDecoratedBoxTheme` 根据 owner 的 `StyleVariant` 与 effective status 把组合视觉
@@ -39,9 +39,9 @@ loading、icon 和 wave 能力；`SearchEditDecoratedBoxTheme` 根据 owner 的 
 搜索按钮属性流：
 
 ```text
-SearchEdit.SearchButtonStyle / SearchButtonText / SearchButtonTheme / IsOperating
+SearchEdit.SearchButtonStyle / SearchButtonContent / SearchButtonContentTemplate / SearchButtonTheme / IsOperating
       ↓ TemplateBinding
-SearchEditDecoratedBox.SearchButtonStyle / SearchButtonText / SearchButtonTheme / IsSearchButtonLoading
+SearchEditDecoratedBox.SearchButtonStyle / SearchButtonContent / SearchButtonContentTemplate / SearchButtonTheme / IsSearchButtonLoading
       ↓ TemplateBinding
 Button#PART_RightAddOn.ButtonType / Content / Theme / IsLoading
 ```

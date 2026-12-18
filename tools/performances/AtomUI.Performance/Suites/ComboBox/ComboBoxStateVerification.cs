@@ -52,13 +52,13 @@ internal static partial class Program
     {
         var comboBox = CreateComboBoxWithItems(4);
         using var realized = RealizeControl(comboBox);
-        var presenter = FindVisualByName<ContentPresenter>(comboBox, "PART_ContentRightAddOnPresenter");
+        var presenter = FindVisualByName<ContentPresenter>(comboBox, "PART_InnerRightContentPresenter");
         Expect(presenter is { Content: null }, "The right add-on slot should start empty.", failures);
-        comboBox.SetCurrentValue(AtomComboBox.ContentRightAddOnProperty, "ms");
+        comboBox.SetCurrentValue(AtomComboBox.InnerRightContentProperty, "ms");
         RefreshLayout(realized.Window);
         Expect(presenter is { Content: "ms", IsEffectivelyVisible: true },
             "The right add-on slot should show the supplied unit.", failures);
-        comboBox.SetCurrentValue(AtomComboBox.ContentRightAddOnProperty, null);
+        comboBox.SetCurrentValue(AtomComboBox.InnerRightContentProperty, null);
         RefreshLayout(realized.Window);
         Expect(presenter is { Content: null } && FindVisualByTypeName(comboBox, "ComboBoxHandle") != null,
             "Clearing the add-on should release its content and preserve the handle.", failures);

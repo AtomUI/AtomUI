@@ -165,6 +165,14 @@
             <Setter Property="BorderBrush"
                     Value="{Binding (atom:InputControlFrame).HostBorderBrush, RelativeSource={RelativeSource Self}}" />
         </Style>
+        <!-- An explicit brush changes the color only while the outline is visible. -->
+        <Style Selector="^:outline:conditional-outline:host-border-brush">
+            <Style Selector="^:disabled,
+                             ^[EffectiveStatus=Default][IsInnerBoxHover=False]:not(:input-focus-within):not(:pressed),
+                             ^[EffectiveStatus=Default][UsesTransparentHoverBorder=True]:not(:input-focus-within):not(:pressed)">
+                <Setter Property="BorderBrush" Value="Transparent" />
+            </Style>
+        </Style>
         <Style Selector="^:host-background">
             <Setter Property="Background"
                     Value="{Binding (atom:InputControlFrame).HostBackground, RelativeSource={RelativeSource Self}}" />

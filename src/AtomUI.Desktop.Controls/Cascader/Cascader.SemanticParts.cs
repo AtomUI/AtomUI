@@ -6,7 +6,7 @@ using AvaloniaButton = Avalonia.Controls.Button;
 
 namespace AtomUI.Desktop.Controls;
 
-// The left add-on area of the input box, which presents the ContentLeftAddOn of the control.
+// The left add-on area of the input box, which presents the InnerLeftContent of the control.
 // CascaderPrefixStyle applies to the presenter.
 [SemanticPart(
     "prefix",

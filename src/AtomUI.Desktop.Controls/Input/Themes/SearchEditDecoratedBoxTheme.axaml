@@ -36,7 +36,7 @@
                         IsEnabled="{TemplateBinding IsEnabled}"
                         BackgroundSizing="OuterBorderEdge"
                         IsLoading="{TemplateBinding IsSearchButtonLoading}"
-                        Content="{TemplateBinding SearchButtonText}"
+                        Content="{TemplateBinding SearchButtonContent, Converter={x:Static atom:SearchEditDecoratedBox.ButtonContent}}"
                         VerticalAlignment="Stretch"
                         SizeType="{TemplateBinding SizeType}"
                         Theme="{TemplateBinding SearchButtonTheme}"
@@ -63,8 +63,8 @@
                                 VerticalContentAlignment="Center"
                                 HorizontalAlignment="Left"
                                 Focusable="False"
-                                Content="{TemplateBinding ContentLeftAddOn}"
-                                ContentTemplate="{TemplateBinding ContentLeftAddOnTemplate}" />
+                                Content="{TemplateBinding InnerLeftContent}"
+                                ContentTemplate="{TemplateBinding InnerLeftContentTemplate}" />
 
                             <atom:AddOnContentPresenter
                                 DockPanel.Dock="Right"
@@ -74,8 +74,8 @@
                                 VerticalContentAlignment="Center"
                                 HorizontalAlignment="Right"
                                 Focusable="False"
-                                Content="{TemplateBinding ContentRightAddOn}"
-                                ContentTemplate="{TemplateBinding ContentRightAddOnTemplate}" />
+                                Content="{TemplateBinding InnerRightContent}"
+                                ContentTemplate="{TemplateBinding InnerRightContentTemplate}" />
 
                             <!-- Keep overflowing text and its hit region inside the input lane. -->
                             <ContentPresenter
@@ -92,6 +92,13 @@
         <Setter Property="ClipToBounds" Value="False" />
         <Style Selector="^ /template/ atom|AddOnDecoratedBoxContentFrame#PART_ContentFrame">
             <Setter Property="ZIndex" Value="{x:Static atom:AddOnDecoratedBoxThemeConstants.NormalZIndex}" />
+        </Style>
+
+        <Style Selector="^:search-content-template /template/ atom|Button#PART_RightAddOn">
+            <Setter Property="ContentTemplate" Value="{TemplateBinding SearchButtonContentTemplate}" />
+        </Style>
+        <Style Selector="^ /template/ atom|Button#PART_RightAddOn:icononly">
+            <Setter Property="AutomationProperties.Name" Value="{atom:SearchEditLangResource Search}" />
         </Style>
 
         <Style Selector="^[SearchButtonStyle=Default]">

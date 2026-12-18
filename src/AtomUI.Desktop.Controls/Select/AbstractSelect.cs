@@ -23,6 +23,7 @@ namespace AtomUI.Desktop.Controls;
 /// <see cref="EnsurePopupContent" />.
 /// </summary>
 public abstract class AbstractSelect : TemplatedControl,
+                                       IInputAffixes,
                                        IMotionAwareControl,
                                        ICustomizableSizeTypeAware,
                                        ICompactSpaceAware,
@@ -165,28 +166,28 @@ public abstract class AbstractSelect : TemplatedControl,
         AddOnDecoratedBox.RightAddOnTemplateProperty.AddOwner<AbstractSelect>();
 
     /// <summary>
-    /// Identifies the <see cref="ContentLeftAddOn" /> property.
+    /// Identifies the <see cref="InnerLeftContent" /> property.
     /// </summary>
-    public static readonly StyledProperty<object?> ContentLeftAddOnProperty =
-        AddOnDecoratedBox.ContentLeftAddOnProperty.AddOwner<AbstractSelect>();
+    public static readonly StyledProperty<object?> InnerLeftContentProperty =
+        AddOnDecoratedBox.InnerLeftContentProperty.AddOwner<AbstractSelect>();
 
     /// <summary>
-    /// Identifies the <see cref="ContentLeftAddOnTemplate" /> property.
+    /// Identifies the <see cref="InnerLeftContentTemplate" /> property.
     /// </summary>
-    public static readonly StyledProperty<IDataTemplate?> ContentLeftAddOnTemplateProperty =
-        AddOnDecoratedBox.ContentLeftAddOnTemplateProperty.AddOwner<AbstractSelect>();
+    public static readonly StyledProperty<IDataTemplate?> InnerLeftContentTemplateProperty =
+        AddOnDecoratedBox.InnerLeftContentTemplateProperty.AddOwner<AbstractSelect>();
 
     /// <summary>
-    /// Identifies the <see cref="ContentRightAddOn" /> property.
+    /// Identifies the <see cref="InnerRightContent" /> property.
     /// </summary>
-    public static readonly StyledProperty<object?> ContentRightAddOnProperty =
-        AddOnDecoratedBox.ContentRightAddOnProperty.AddOwner<AbstractSelect>();
+    public static readonly StyledProperty<object?> InnerRightContentProperty =
+        AddOnDecoratedBox.InnerRightContentProperty.AddOwner<AbstractSelect>();
 
     /// <summary>
-    /// Identifies the <see cref="ContentRightAddOnTemplate" /> property.
+    /// Identifies the <see cref="InnerRightContentTemplate" /> property.
     /// </summary>
-    public static readonly StyledProperty<IDataTemplate?> ContentRightAddOnTemplateProperty =
-        AddOnDecoratedBox.ContentRightAddOnTemplateProperty.AddOwner<AbstractSelect>();
+    public static readonly StyledProperty<IDataTemplate?> InnerRightContentTemplateProperty =
+        AddOnDecoratedBox.InnerRightContentTemplateProperty.AddOwner<AbstractSelect>();
 
     /// <summary>
     /// Identifies the <see cref="StyleVariant" /> property.
@@ -524,40 +525,40 @@ public abstract class AbstractSelect : TemplatedControl,
     /// Content shown inside the input, to the left of the selection area, like a prefix. The value is passed
     /// to the add-on decorated box of the template.
     /// </summary>
-    public object? ContentLeftAddOn
+    public object? InnerLeftContent
     {
-        get => GetValue(ContentLeftAddOnProperty);
-        set => SetValue(ContentLeftAddOnProperty, value);
+        get => GetValue(InnerLeftContentProperty);
+        set => SetValue(InnerLeftContentProperty, value);
     }
 
     /// <summary>
-    /// Template used to present <see cref="ContentLeftAddOn" />. When it is <see langword="null" />, the
+    /// Template used to present <see cref="InnerLeftContent" />. When it is <see langword="null" />, the
     /// presenter falls back to its own data templates.
     /// </summary>
-    public IDataTemplate? ContentLeftAddOnTemplate
+    public IDataTemplate? InnerLeftContentTemplate
     {
-        get => GetValue(ContentLeftAddOnTemplateProperty);
-        set => SetValue(ContentLeftAddOnTemplateProperty, value);
+        get => GetValue(InnerLeftContentTemplateProperty);
+        set => SetValue(InnerLeftContentTemplateProperty, value);
     }
 
     /// <summary>
     /// Content shown inside the input between the selection area and the count indicator and handle, like a
     /// suffix. The value is passed to the add-on decorated box of the template.
     /// </summary>
-    public object? ContentRightAddOn
+    public object? InnerRightContent
     {
-        get => GetValue(ContentRightAddOnProperty);
-        set => SetValue(ContentRightAddOnProperty, value);
+        get => GetValue(InnerRightContentProperty);
+        set => SetValue(InnerRightContentProperty, value);
     }
 
     /// <summary>
-    /// Template used to present <see cref="ContentRightAddOn" />. When it is <see langword="null" />, the
+    /// Template used to present <see cref="InnerRightContent" />. When it is <see langword="null" />, the
     /// presenter falls back to its own data templates.
     /// </summary>
-    public IDataTemplate? ContentRightAddOnTemplate
+    public IDataTemplate? InnerRightContentTemplate
     {
-        get => GetValue(ContentRightAddOnTemplateProperty);
-        set => SetValue(ContentRightAddOnTemplateProperty, value);
+        get => GetValue(InnerRightContentTemplateProperty);
+        set => SetValue(InnerRightContentTemplateProperty, value);
     }
 
     /// <summary>

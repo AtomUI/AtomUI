@@ -40,7 +40,8 @@ SearchEdit 的公共 API 由继承的 `LineEdit` 文本输入 API 和搜索专�
 | API | 类型 | 语义 |
 | --- | --- | --- |
 | `SearchButtonStyle` | `SearchButtonType` | 搜索按钮样式，支持 `Default` 和 `Primary`。 |
-| `SearchButtonText` | `string?` | 搜索按钮显示文本；未设置时按钮以搜索图标为主要视觉。 |
+| `SearchButtonContent` | `object?` | 搜索图标旁的内容，空值、空串和纯空白只显示图标并提供本地化名称。 |
+| `SearchButtonContentTemplate` | `IDataTemplate?` | 呈现按钮内容，留空时可由专用部件样式提供模板。 |
 | `IsOperating` | `bool` | 搜索进行中状态；为 `true` 时显示按钮 loading 并阻止重复触发搜索请求。 |
 | `IsSearchOnEnterEnabled` | `bool` | 是否允许未处理的 Enter `KeyUp` 触发搜索请求，默认值为 `true`。 |
 | `SearchButtonTheme` | `ControlTheme?` | 搜索按钮 Semantic Part Theme；`TargetType` 必须兼容 public `Button`。 |
@@ -165,7 +166,7 @@ SearchEdit 是 LineEdit 家族的搜索专用入口：
 维护 SearchEdit 时必须保持以下不变量：
 
 - 不改变继承自 LineEdit 的 `Text`、选择、光标、清除、reveal、Form 和 CompactSpace 语义。
-- 不删除或重命名 `SearchButtonStyle`、`SearchButtonText`、`IsOperating`、`IsSearchOnEnterEnabled`、`SearchRequested`、`SearchTriggerSource` 或 `SearchRequestedEventArgs`。
+- 不删除或重命名 `SearchButtonStyle`、`SearchButtonContent`、`SearchButtonContentTemplate`、`IsOperating`、`IsSearchOnEnterEnabled`、`SearchRequested`、`SearchTriggerSource` 或 `SearchRequestedEventArgs`。
 - `IsOperating=true` 必须阻止按钮和 Enter 键产生重复搜索请求，但不得自动管理异步任务或修改 `Text`。
 - `IsSearchOnEnterEnabled=false` 时不得消费 Enter 键；已经标记为 handled 的 Enter 键不得触发搜索。
 - `SearchRequestedEventArgs.Query` 必须是触发时的查询文本快照，`Trigger` 必须准确表示 `Button` 或 `EnterKey`。

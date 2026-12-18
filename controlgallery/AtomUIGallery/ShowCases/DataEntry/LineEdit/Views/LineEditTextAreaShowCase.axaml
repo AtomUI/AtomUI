@@ -11,10 +11,10 @@
             Title="{product:LineEditShowCaseLangResource TextAreaTitle}"
             Description="{product:LineEditShowCaseLangResource TextAreaDescription}">
             <StackPanel Orientation="Vertical" Spacing="10" Margin="0, 0, 20, 0">
-                <atom:TextArea Lines="4" />
-                <atom:TextArea Lines="4" PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextMaxlengthIsN6}" MaxLength="6" />
-                <atom:TextArea Lines="4" PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextMaxlengthIsN6}" MaxLength="6" StyleVariant="Filled" />
-                <atom:TextArea Lines="4" PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextDisabled}" MaxLength="6" IsEnabled="False" />
+                <atom:TextArea PreferredLines="4" />
+                <atom:TextArea PreferredLines="4" PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextMaxlengthIsN6}" MaxLength="6" />
+                <atom:TextArea PreferredLines="4" PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextMaxlengthIsN6}" MaxLength="6" StyleVariant="Filled" />
+                <atom:TextArea PreferredLines="4" PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextDisabled}" MaxLength="6" IsEnabled="False" />
             </StackPanel>
         </gallery:ShowCaseItem>
 
@@ -23,7 +23,7 @@
             Description="{product:LineEditShowCaseLangResource AutoSizeTextAreaDescription}">
             <StackPanel Orientation="Vertical" Spacing="10" Margin="0, 0, 20, 0">
                 <atom:TextArea PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextAutosizeHeightBasedOnContentLines}" IsAutoSize="True" />
-                <atom:TextArea PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextAutosizeHeightWithMinimumAndMaximumNumberOf}" MinLines="3"
+                <atom:TextArea PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextAutosizeHeightWithMinimumAndMaximumNumberOf}" IsAutoSize="True" MinLines="3"
                                MaxLines="6" />
             </StackPanel>
         </gallery:ShowCaseItem>

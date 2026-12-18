@@ -2,6 +2,12 @@
 
 本文档记录 OtpLineEdit 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- `Text` 改为默认双向、启用数据校验的 `StyledProperty`，支持条件样式。初始化统一按最终长度提交，运行时缩短长度会永久裁剪。
+- 将 `Formatter` 拆为处理片段的 `InputFormatter` 和处理整段验证码的 `TextFormatter`。删除跳过片段处理，清空跳过两个阶段。
+- `OtpLineEditCellStyle.CellIndex` 可筛选逻辑格。`CellTemplate` 接收只读 `OtpLineEditCellContext`。派生类可调用 `GetVisualCellIndex` 和重写 `NormalizeLength`。
+
 ## 2026-12-14
 
 - API 变更。把 `Text` 改为默认双向绑定、支持原生校验的直接属性。原先用 Style Setter 提供验证码的调用方应改为绑定或实例赋值。长度超过六位时先配置 `Length`。

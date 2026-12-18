@@ -40,17 +40,17 @@ internal class AddOnDecoratedBox : InputControlFrame
     public static readonly StyledProperty<IDataTemplate?> RightAddOnTemplateProperty =
         AvaloniaProperty.Register<AddOnDecoratedBox, IDataTemplate?>(nameof(RightAddOnTemplate));
 
-    public static readonly StyledProperty<object?> ContentLeftAddOnProperty =
-        AvaloniaProperty.Register<AddOnDecoratedBox, object?>(nameof(ContentLeftAddOn));
+    public static readonly StyledProperty<object?> InnerLeftContentProperty =
+        Avalonia.Controls.TextBox.InnerLeftContentProperty.AddOwner<AddOnDecoratedBox>();
 
-    public static readonly StyledProperty<IDataTemplate?> ContentLeftAddOnTemplateProperty =
-        AvaloniaProperty.Register<AddOnDecoratedBox, IDataTemplate?>(nameof(ContentLeftAddOnTemplate));
+    public static readonly StyledProperty<IDataTemplate?> InnerLeftContentTemplateProperty =
+        AvaloniaProperty.Register<AddOnDecoratedBox, IDataTemplate?>(nameof(InnerLeftContentTemplate));
 
-    public static readonly StyledProperty<object?> ContentRightAddOnProperty =
-        AvaloniaProperty.Register<AddOnDecoratedBox, object?>(nameof(ContentRightAddOn));
+    public static readonly StyledProperty<object?> InnerRightContentProperty =
+        Avalonia.Controls.TextBox.InnerRightContentProperty.AddOwner<AddOnDecoratedBox>();
 
-    public static readonly StyledProperty<IDataTemplate?> ContentRightAddOnTemplateProperty =
-        AvaloniaProperty.Register<AddOnDecoratedBox, IDataTemplate?>(nameof(ContentRightAddOnTemplate));
+    public static readonly StyledProperty<IDataTemplate?> InnerRightContentTemplateProperty =
+        AvaloniaProperty.Register<AddOnDecoratedBox, IDataTemplate?>(nameof(InnerRightContentTemplate));
 
     [DependsOn(nameof(LeftAddOnTemplate))]
     public object? LeftAddOn
@@ -78,30 +78,30 @@ internal class AddOnDecoratedBox : InputControlFrame
         set => SetValue(RightAddOnTemplateProperty, value);
     }
 
-    [DependsOn(nameof(ContentLeftAddOnTemplate))]
-    public object? ContentLeftAddOn
+    [DependsOn(nameof(InnerLeftContentTemplate))]
+    public object? InnerLeftContent
     {
-        get => GetValue(ContentLeftAddOnProperty);
-        set => SetValue(ContentLeftAddOnProperty, value);
+        get => GetValue(InnerLeftContentProperty);
+        set => SetValue(InnerLeftContentProperty, value);
     }
 
-    public IDataTemplate? ContentLeftAddOnTemplate
+    public IDataTemplate? InnerLeftContentTemplate
     {
-        get => GetValue(ContentLeftAddOnTemplateProperty);
-        set => SetValue(ContentLeftAddOnTemplateProperty, value);
+        get => GetValue(InnerLeftContentTemplateProperty);
+        set => SetValue(InnerLeftContentTemplateProperty, value);
     }
 
-    [DependsOn(nameof(ContentRightAddOnTemplate))]
-    public object? ContentRightAddOn
+    [DependsOn(nameof(InnerRightContentTemplate))]
+    public object? InnerRightContent
     {
-        get => GetValue(ContentRightAddOnProperty);
-        set => SetValue(ContentRightAddOnProperty, value);
+        get => GetValue(InnerRightContentProperty);
+        set => SetValue(InnerRightContentProperty, value);
     }
 
-    public IDataTemplate? ContentRightAddOnTemplate
+    public IDataTemplate? InnerRightContentTemplate
     {
-        get => GetValue(ContentRightAddOnTemplateProperty);
-        set => SetValue(ContentRightAddOnTemplateProperty, value);
+        get => GetValue(InnerRightContentTemplateProperty);
+        set => SetValue(InnerRightContentTemplateProperty, value);
     }
 
     #endregion
@@ -271,10 +271,10 @@ internal class AddOnDecoratedBox : InputControlFrame
             LeftAddOnTemplateProperty,
             RightAddOnProperty,
             RightAddOnTemplateProperty,
-            ContentLeftAddOnProperty,
-            ContentLeftAddOnTemplateProperty,
-            ContentRightAddOnProperty,
-            ContentRightAddOnTemplateProperty,
+            InnerLeftContentProperty,
+            InnerLeftContentTemplateProperty,
+            InnerRightContentProperty,
+            InnerRightContentTemplateProperty,
             EffectiveContentFramePaddingProperty);
     }
 

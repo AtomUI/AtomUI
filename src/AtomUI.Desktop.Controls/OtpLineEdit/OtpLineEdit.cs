@@ -30,6 +30,12 @@ public partial class OtpLineEdit : AbstractOtpInput,
     #region 公共属性定义
 
     /// <summary>
+    /// Identifies the <see cref="CellTemplate" /> property.
+    /// </summary>
+    public static readonly StyledProperty<IDataTemplate?> CellTemplateProperty =
+        AvaloniaProperty.Register<OtpLineEdit, IDataTemplate?>(nameof(CellTemplate));
+
+    /// <summary>
     /// Identifies the <see cref="PlaceholderText" /> property.
     /// </summary>
     public static readonly StyledProperty<string?> PlaceholderTextProperty =
@@ -88,6 +94,17 @@ public partial class OtpLineEdit : AbstractOtpInput,
     /// </summary>
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<OtpLineEdit>();
+
+    /// <summary>
+    /// Gets or sets the character template. Each cell supplies a read-only
+    /// <see cref="OtpLineEditCellContext" />. The default, <see langword="null" />, uses the built-in
+    /// character and placeholder. The cell frame and caret remain under the input's control.
+    /// </summary>
+    public IDataTemplate? CellTemplate
+    {
+        get => GetValue(CellTemplateProperty);
+        set => SetValue(CellTemplateProperty, value);
+    }
 
     /// <summary>
     /// Hint for inactive empty cells. A string with exactly <see cref="Length" /> Unicode text elements
@@ -334,6 +351,10 @@ public partial class OtpLineEdit : AbstractOtpInput,
             {
                 UpdateCharacters();
             }
+            else if (property == FlowDirectionProperty)
+            {
+                UpdateVisualIndices();
+            }
             else if (property == PlaceholderTextProperty)
             {
                 UpdatePlaceholders();
@@ -548,13 +569,23 @@ public partial class OtpLineEdit : AbstractOtpInput,
         }
         while (_cellItems.Count < length)
         {
-            _cellItems.Add(new OtpLineEditCellInfo());
+            var index = _cellItems.Count;
+            _cellItems.Add(new OtpLineEditCellInfo(index, GetVisualCellIndex(index)));
         }
 
+        UpdateVisualIndices();
         UpdateCharacters();
         UpdatePlaceholders();
         UpdateSeparators();
         UpdateAppearance();
+    }
+
+    private void UpdateVisualIndices()
+    {
+        foreach (var item in _cellItems)
+        {
+            item.Context.VisualIndex = GetVisualCellIndex(item.Context.CellIndex);
+        }
     }
 
     private void UpdateCharacters(string? previous = null)
@@ -584,7 +615,7 @@ public partial class OtpLineEdit : AbstractOtpInput,
 
         for (; index < limit; index++)
         {
-            var cell = _cellItems[index];
+            var cell = _cellItems[index].Context;
             if (remaining.IsEmpty)
             {
                 cell.DisplayText = null;
@@ -615,12 +646,12 @@ public partial class OtpLineEdit : AbstractOtpInput,
             if (split)
             {
                 var width = StringInfo.GetNextTextElementLength(remaining);
-                cell.PlaceholderText = remaining[..width].ToString();
+                cell.Context.PlaceholderText = remaining[..width].ToString();
                 remaining = remaining[width..];
             }
             else
             {
-                cell.PlaceholderText = placeholder;
+                cell.Context.PlaceholderText = placeholder;
             }
         }
     }
@@ -653,9 +684,9 @@ public partial class OtpLineEdit : AbstractOtpInput,
         }
 
         var cell = _cellItems[index];
-        cell.IsActive = index == ActiveIndex && IsFocused && IsEffectivelyEnabled;
-        cell.IsInputTarget = index == ActiveIndex && CanEdit();
-        cell.FocusZIndex = AreCellsJoined && cell.IsActive ? 1 : 0;
+        cell.Context.IsActive = index == ActiveIndex && IsFocused && IsEffectivelyEnabled;
+        cell.Context.IsInputTarget = index == ActiveIndex && CanEdit();
+        cell.FocusZIndex = AreCellsJoined && cell.Context.IsActive ? 1 : 0;
     }
 
     private void UpdateAppearance()

@@ -7,7 +7,7 @@ using AvaloniaListBoxItem = Avalonia.Controls.ListBoxItem;
 
 namespace AtomUI.Desktop.Controls;
 
-// The prefix content at the left end of the input area. It is empty unless ContentLeftAddOn is set.
+// The prefix content at the left end of the input area. It is empty unless InnerLeftContent is set.
 // RangeTimePickerPrefixStyle applies to it.
 [SemanticPart("prefix",
     SelectorClass = "semantic-prefix",
@@ -29,7 +29,7 @@ namespace AtomUI.Desktop.Controls;
     ContractType = typeof(TextBox),
     Since = "6.2.0")]
 // The suffix area at the right end of the input area.
-// It holds the info and clear handle and the ContentRightAddOn content.
+// It holds the info and clear handle and the InnerRightContent content.
 // RangeTimePickerSuffixStyle applies to the area.
 [SemanticPart("suffix",
     SelectorClass = "semantic-suffix",

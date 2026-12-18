@@ -34,7 +34,7 @@
                     IsUsedInCompactSpace="{TemplateBinding IsUsedInCompactSpace}"
                     Focusable="False"
                     ClipToBounds="{TemplateBinding ClipToBounds}">
-                    <atom:AddOnDecoratedBox.ContentLeftAddOn>
+                    <atom:AddOnDecoratedBox.InnerLeftContent>
                         <atom:AddOnContentPresenter
                             Classes.semantic-prefix="True"
                             Content="{Binding InnerLeftContent, RelativeSource={RelativeSource AncestorType=atom:LineEdit}}"
@@ -43,9 +43,9 @@
                             VerticalContentAlignment="Center"
                             HorizontalAlignment="Left"
                             Focusable="False" />
-                    </atom:AddOnDecoratedBox.ContentLeftAddOn>
+                    </atom:AddOnDecoratedBox.InnerLeftContent>
 
-                    <atom:AddOnDecoratedBox.ContentRightAddOn>
+                    <atom:AddOnDecoratedBox.InnerRightContent>
                         <atom:InputAccessoryPanel Orientation="Horizontal"
                                     Classes.semantic-suffix="True"
                                     Spacing="{atom:LineEditTokenResource UniformlyPaddingXXS}">
@@ -99,7 +99,7 @@
                                 </DataTemplate>
                             </atom:InputAccessoryPanel.CountTemplate>
                         </atom:InputAccessoryPanel>
-                    </atom:AddOnDecoratedBox.ContentRightAddOn>
+                    </atom:AddOnDecoratedBox.InnerRightContent>
 
                     <atom:ScrollViewer
                         Name="PART_ScrollViewer"

@@ -479,9 +479,9 @@
                 PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                 OptionsSource="{Binding PrefixAndSuffixCascaderNodes}"
                 IsAllowClear="True">
-                <atom:Cascader.ContentLeftAddOn>
+                <atom:Cascader.InnerLeftContent>
                     <antdicons:SmileOutlined />
-                </atom:Cascader.ContentLeftAddOn>
+                </atom:Cascader.InnerLeftContent>
                 <atom:Cascader.OptionTemplate>
                     <TreeDataTemplate ItemsSource="{Binding Children}"
                                       x:DataType="atom:ICascaderOption">
@@ -897,7 +897,7 @@
                                                Name="ObjectStylesCascader"
                                                Width="260"
                                                IsAllowClear="True"
-                                               ContentLeftAddOn="prefix"
+                                               InnerLeftContent="prefix"
                                                OptionsSource="{Binding StyleClassOptions}"
                                                PlaceholderText="object styles" />
                                 <atom:Cascader Classes="semantic-styles-demo semantic-styles-filled-demo"
@@ -905,7 +905,7 @@
                                                Width="260"
                                                IsAllowClear="True"
                                                StyleVariant="Filled"
-                                               ContentLeftAddOn="prefix"
+                                               InnerLeftContent="prefix"
                                                OptionsSource="{Binding StyleClassOptions}"
                                                PlaceholderText="function styles" />
                             </StackPanel>

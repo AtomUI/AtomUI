@@ -165,7 +165,7 @@ Token 变更要求：
 | --- | --- |
 | 修改 TextBox padding Token | 验证 TextBox 的 Large/Middle/Small/Custom padding、clear/reveal 对齐，并评估依赖 AtomUI TextBox 的组合控件。 |
 | 修改 LineEdit 字号 Token | 验证 LineEdit、SearchEdit 的 Large/Middle/Small/Custom 字号、line height、placeholder 和 clear/reveal 对齐。 |
-| 修改 TextArea 字号 Token | 验证 Lines、MinLines、MaxLines、IsAutoSize 和 IsResizable 下的高度计算。 |
+| 修改 TextArea 字号 Token | 验证 PreferredLines、MinLines、MaxLines、IsAutoSize 和 IsResizable 下的高度计算。 |
 | 修改 TextArea padding Token | 验证 clear button、Form feedback、InnerRightContent、字数统计和文本区域不重叠。 |
 | 修改 resize Token | 验证 resize handle 可见性、拖拽命中、线条颜色和尺寸。 |
 | 删除或重命名 Token | 默认不允许；如获授权，需同步 AXAML 引用、生成文件、Token 类型、生成数据和 token.md和控件文档。 |

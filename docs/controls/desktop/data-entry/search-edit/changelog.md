@@ -2,6 +2,11 @@
 
 本文档记录 SearchEdit 控件级设计、API、主题契约、Token 和实现结构的变化。它用于维护控件设计历史，不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- `SearchButtonText` 改为 `SearchButtonContent`，使用 `SearchButtonContentTemplate` 显示结构化内容。
+- 空白文案使用纯图标布局，按钮提供可本地化的无障碍名称，显式名称优先。
+
 ## 2026-12-15
 
 - Changed

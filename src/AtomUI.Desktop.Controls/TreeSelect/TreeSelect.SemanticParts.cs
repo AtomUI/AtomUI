@@ -6,8 +6,8 @@ using AvaloniaButton = Avalonia.Controls.Button;
 
 namespace AtomUI.Desktop.Controls;
 
-// The left add-on of the input. It presents ContentLeftAddOn through ContentLeftAddOnTemplate and is empty
-// while ContentLeftAddOn is null. TreeSelectPrefixStyle applies to the presenter.
+// The left add-on of the input. It presents InnerLeftContent through InnerLeftContentTemplate and is empty
+// while InnerLeftContent is null. TreeSelectPrefixStyle applies to the presenter.
 [SemanticPart(
     "prefix",
     SelectorClass = "semantic-prefix",

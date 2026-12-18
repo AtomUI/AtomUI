@@ -12,7 +12,7 @@ namespace AtomUI.Desktop.Controls;
 /// <see cref="RightAddOn" /> sit outside the border of the text area, while the add-ons built from
 /// <see cref="InnerLeftContentTemplate" /> and <see cref="InnerRightContentTemplate" /> sit inside it.
 /// </summary>
-public partial class LineEdit : AbstractTextInput
+public partial class LineEdit : AbstractTextInput, IInputAffixes
 {
     #region 公共属性定义
 
@@ -44,13 +44,13 @@ public partial class LineEdit : AbstractTextInput
     /// Identifies the <see cref="InnerLeftContentTemplate" /> property.
     /// </summary>
     public static readonly StyledProperty<IDataTemplate?> InnerLeftContentTemplateProperty =
-        AvaloniaProperty.Register<LineEdit, IDataTemplate?>(nameof(InnerLeftContentTemplate));
+        AddOnDecoratedBox.InnerLeftContentTemplateProperty.AddOwner<LineEdit>();
 
     /// <summary>
     /// Identifies the <see cref="InnerRightContentTemplate" /> property.
     /// </summary>
     public static readonly StyledProperty<IDataTemplate?> InnerRightContentTemplateProperty =
-        AvaloniaProperty.Register<LineEdit, IDataTemplate?>(nameof(InnerRightContentTemplate));
+        AddOnDecoratedBox.InnerRightContentTemplateProperty.AddOwner<LineEdit>();
 
     /// <summary>
     /// The leading add-on: content shown to the left of the text area, outside its border.

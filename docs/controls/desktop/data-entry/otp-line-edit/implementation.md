@@ -23,9 +23,11 @@
 
 ## 3. 核心类职责
 
-`AbstractOtpInput` 通过双向 `DirectProperty` 发布已经归一化的 `Text`。外部赋值以整个字符串为输入，键入或粘贴只格式化新片段。内部编辑完成后直接提交结果，避免重复调用用户的 `Formatter`。清除与删除也不重新格式化保留的字符。
+`AbstractOtpInput.Text` 是默认双向、启用数据校验的 `StyledProperty`。初始化期间保留未强制转换的输入，初始化完成时按最终长度处理一次。后续缩短长度直接提交裁剪结果，不再对旧输入重新求值。`NormalizeLength` 允许派生控件约束长度，外层仍保留至少一格。
 
-`OtpLineEdit` 按 `Length` 管理 `OtpLineEditCellInfo` 列表。列表第一次被模板读取时创建，改变长度只增减尾部元素。`OtpLineEditCell` 复用 `InputControlFrame` 的表面状态和过渡，在自己的模板内呈现字符和光标。
+输入先经过 `InputFormatter` 和 `InputMode`。按有效片段覆盖后，`TextFormatter` 处理整段，最后按字符模式和 Unicode 文本元素数校验。外部赋值视为整段替换。删除只处理剩余整段，清空跳过两个格式化器。控件编辑使用 `SetCurrentValue` 保留原绑定，已处理的值和绑定回传的相同文本不会再次格式化。
+
+`OtpLineEdit` 按 `Length` 管理 `OtpLineEditCellInfo` 列表。列表第一次被模板读取时创建，改变长度只增减尾部元素。`OtpLineEditCell` 复用 `InputControlFrame` 的表面状态和过渡，在自己的模板内呈现字符和光标。每个格子持有一个 `OtpLineEditCellContext`，字符模板只收到最终呈现文本，掩码状态下仅收到掩码。切换方向时更新 `VisualIndex`，保留 `CellIndex` 和原文。`GetVisualCellIndex` 按当前方向计算从左到右的视觉位置。
 
 ## 4. 状态与数据流
 

@@ -70,9 +70,9 @@ internal static partial class Program
                     SelectedOptions         = options.Take(2).ToList<ISelectOption>()
                 };
             }),
-            new PerfScenario("Select.ContentRightAddOn", _ => new Select
+            new PerfScenario("Select.InnerRightContent", _ => new Select
             {
-                ContentRightAddOn = new Avalonia.Controls.TextBlock { Text = "ms" },
+                InnerRightContent = new Avalonia.Controls.TextBlock { Text = "ms" },
                 OptionsSource     = CreateSelectOptions()
             }),
             new PerfScenario("Select.AsyncLoading", _ =>

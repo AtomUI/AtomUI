@@ -38,7 +38,7 @@
                                              IsMultiple="True"
                                              IsFilterEnabled="True"
                                              IsDefaultExpandAll="True"
-                                             ContentLeftAddOn="prefix"
+                                             InnerLeftContent="prefix"
                                              ItemsSource="{Binding SemanticPreviewTreeNodes}"
                                              SelectedItems="{Binding SemanticPreviewSelectedItems}"
                                              PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" />
@@ -431,7 +431,7 @@
                               IsAllowClear="True"
                              PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              IsDefaultExpandAll="True"
-                             ContentLeftAddOn="{product:TreeSelectShowCaseLangResource P2AddOnPrefix}"
+                             InnerLeftContent="{product:TreeSelectShowCaseLangResource P2AddOnPrefix}"
                              IsFilterEnabled="True"
                              ItemsSource="{Binding ContentLeftAddTreeNodes}" />
         </StackPanel>
@@ -482,7 +482,7 @@
                              Width="300"
                              IsAllowClear="True"
                              IsDefaultExpandAll="True"
-                             ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
+                             InnerLeftContent="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
                              ItemsSource="{Binding StyleClassTreeNodes}"
                              PlaceholderText="Object" />
             <atom:TreeSelect Classes="semantic-styles-demo semantic-styles-filled-demo"
@@ -491,7 +491,7 @@
                              IsAllowClear="True"
                              IsDefaultExpandAll="True"
                              StyleVariant="Filled"
-                             ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
+                             InnerLeftContent="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
                              ItemsSource="{Binding StyleClassTreeNodes}"
                              PlaceholderText="Function" />
         </StackPanel>

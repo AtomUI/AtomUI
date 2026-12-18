@@ -7,7 +7,7 @@ using Avalonia.Controls.Primitives;
 namespace AtomUI.Desktop.Controls;
 
 // The prefix content at the left end of the input area, before the start date field.
-// It presents the ContentLeftAddOn of the range picker. RangeDatePickerPrefixStyle applies to it.
+// It presents the InnerLeftContent of the range picker. RangeDatePickerPrefixStyle applies to it.
 [SemanticPart(
     "prefix",
     SelectorClass = "semantic-prefix",
@@ -31,7 +31,7 @@ namespace AtomUI.Desktop.Controls;
     ContractType = typeof(TextBox),
     Since = "6.2.0")]
 // The suffix area at the right end of the input area. It holds the handle with the info icon or the clear
-// button, and the ContentRightAddOn content of the range picker. RangeDatePickerSuffixStyle applies to the area.
+// button, and the InnerRightContent content of the range picker. RangeDatePickerSuffixStyle applies to the area.
 [SemanticPart(
     "suffix",
     SelectorClass = "semantic-suffix",

@@ -98,7 +98,7 @@ public partial class TreeSelectShowCase : GalleryReactiveUserControl<TreeSelectV
         InitCheckableTreeNodes(viewModel);
         InitAsyncLoadTreeNodes(viewModel);
         InitShowLineTreeNodes(viewModel);
-        InitContentLeftAddOnTreeNodes(viewModel);
+        InitInnerLeftContentTreeNodes(viewModel);
         InitPlacementTreeNodes(viewModel);
         InitMaxSelectedTreeNodes(viewModel);
         InitMaxCheckedTreeNodes(viewModel);
@@ -128,7 +128,7 @@ public partial class TreeSelectShowCase : GalleryReactiveUserControl<TreeSelectV
         viewModel.BoundSelectedItems       = new ObservableCollection<ITreeItemNode>();
     }
 
-    private void InitContentLeftAddOnTreeNodes(TreeSelectViewModel viewModel)
+    private void InitInnerLeftContentTreeNodes(TreeSelectViewModel viewModel)
     {
         viewModel.ContentLeftAddTreeNodes = CreatePersonalLeafTreeNodes();
     }

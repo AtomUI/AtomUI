@@ -15,7 +15,7 @@ namespace AtomUI.Desktop.Controls;
     ContractType = typeof(IconButton),
     Since = "6.2.14")]
 // The prefix area inside the frame, to the left of the selected value or the typed text. It shows the
-// ContentLeftAddOn content. ComboBoxPrefixStyle applies to it.
+// InnerLeftContent content. ComboBoxPrefixStyle applies to it.
 [SemanticPart(
     "prefix",
     SelectorClass = "semantic-prefix",
@@ -61,7 +61,7 @@ namespace AtomUI.Desktop.Controls;
     ContractType = typeof(Avalonia.Controls.TextBox),
     Since = "6.2.0")]
 // The suffix area inside the frame, to the right of the selected value or the typed text. It holds the
-// ContentRightAddOn content, the form feedback and the action group with the clear button and the dropdown
+// InnerRightContent content, the form feedback and the action group with the clear button and the dropdown
 // handle. ComboBoxSuffixStyle applies to the panel.
 [SemanticPart(
     "suffix",

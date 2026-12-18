@@ -472,11 +472,11 @@
                              Width="300"
                              IsNeedConfirm="False"
                              IsShowNow="True"
-                             ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
+                             InnerLeftContent="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
                              PlaceholderText="Object" />
             <atom:RangeTimePicker Classes="semantic-styles-demo"
                                   Width="420"
-                                  ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
+                                  InnerLeftContent="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
                                   PlaceholderText="Range" />
         </StackPanel>
             </DataTemplate>

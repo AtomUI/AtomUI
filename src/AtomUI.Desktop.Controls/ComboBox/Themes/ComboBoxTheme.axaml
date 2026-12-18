@@ -40,29 +40,29 @@
                         IsEnabled="{TemplateBinding IsEnabled}"
                         HostBorderBrush="{TemplateBinding BorderBrush}"
                         HostBackground="{TemplateBinding Background}">
-                        <atom:AddOnDecoratedBox.ContentLeftAddOn>
+                        <atom:AddOnDecoratedBox.InnerLeftContent>
                             <atom:AddOnContentPresenter
-                                Name="PART_ContentLeftAddOnPresenter"
+                                Name="PART_InnerLeftContentPresenter"
                                 Classes.semantic-prefix="True"
                                 KeyboardNavigation.TabNavigation="Local"
                                 KeyboardNavigation.TabIndex="0"
-                                Content="{CompiledBinding $parent[atom:ComboBox].ContentLeftAddOn}"
-                                ContentTemplate="{CompiledBinding $parent[atom:ComboBox].ContentLeftAddOnTemplate}"
+                                Content="{CompiledBinding $parent[atom:ComboBox].InnerLeftContent}"
+                                ContentTemplate="{CompiledBinding $parent[atom:ComboBox].InnerLeftContentTemplate}"
                                 VerticalAlignment="Stretch"
                                 VerticalContentAlignment="Center"
                                 HorizontalAlignment="Left"
                                 Focusable="False" />
-                        </atom:AddOnDecoratedBox.ContentLeftAddOn>
-                        <atom:AddOnDecoratedBox.ContentRightAddOn>
+                        </atom:AddOnDecoratedBox.InnerLeftContent>
+                        <atom:AddOnDecoratedBox.InnerRightContent>
                              <StackPanel Orientation="Horizontal"
                                         Classes.semantic-suffix="True"
                                         Spacing="{atom:ComboBoxTokenResource SpacingXS}">
                                  <atom:AddOnContentPresenter
-                                     Name="PART_ContentRightAddOnPresenter"
+                                     Name="PART_InnerRightContentPresenter"
                                      KeyboardNavigation.TabNavigation="Local"
                                      KeyboardNavigation.TabIndex="2"
-                                     Content="{CompiledBinding $parent[atom:ComboBox].ContentRightAddOn}"
-                                     ContentTemplate="{CompiledBinding $parent[atom:ComboBox].ContentRightAddOnTemplate}" />
+                                     Content="{CompiledBinding $parent[atom:ComboBox].InnerRightContent}"
+                                     ContentTemplate="{CompiledBinding $parent[atom:ComboBox].InnerRightContentTemplate}" />
                                  <ContentPresenter
                                      Name="PART_FormFeedBack"
                                      VerticalAlignment="Stretch"
@@ -91,7 +91,7 @@
                                          IsMotionEnabled="{CompiledBinding $parent[atom:ComboBox].IsMotionEnabled}" />
                                  </StackPanel>
                              </StackPanel>
-                        </atom:AddOnDecoratedBox.ContentRightAddOn>
+                        </atom:AddOnDecoratedBox.InnerRightContent>
                         <Panel Classes.semantic-content="True">
                             <atom:TextBlock
                                 Name="PlaceholderText"

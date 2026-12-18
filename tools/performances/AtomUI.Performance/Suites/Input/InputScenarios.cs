@@ -123,7 +123,7 @@ internal static partial class Program
             Text              = text,
             IsAllowClear      = isAllowClear,
             SearchButtonStyle = searchButtonStyle,
-            SearchButtonText  = searchButtonText,
+            SearchButtonContent  = searchButtonText,
             IsOperating       = isOperating,
             InnerRightContent = innerRightContent,
             LeftAddOn         = leftAddOn
@@ -146,7 +146,7 @@ internal static partial class Program
         {
             Width        = 260,
             Text         = text,
-            Lines        = lines,
+            PreferredLines        = lines,
             IsAutoSize   = isAutoSize,
             MinLines     = minLines,
             MaxLines     = maxLines,

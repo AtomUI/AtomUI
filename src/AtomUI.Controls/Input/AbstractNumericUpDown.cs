@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data;
 using Avalonia.Data.Converters;
 using Avalonia.Input;
 
@@ -31,7 +32,8 @@ public abstract class AbstractNumericUpDown : Avalonia.Controls.NumericUpDown, I
     /// Identifies the <see cref="StringValue" /> property.
     /// </summary>
     public static readonly StyledProperty<string?> StringValueProperty =
-        AvaloniaProperty.Register<AbstractNumericUpDown, string?>(nameof(StringValue));
+        AvaloniaProperty.Register<AbstractNumericUpDown, string?>(nameof(StringValue),
+            defaultBindingMode: BindingMode.TwoWay, enableDataValidation: true);
 
     /// <summary>
     /// Identifies the <see cref="Digits" /> property.
@@ -77,8 +79,9 @@ public abstract class AbstractNumericUpDown : Avalonia.Controls.NumericUpDown, I
     }
 
     /// <summary>
-    /// The text as it was entered, next to the parsed <see cref="NumericUpDown.Value" />. It is used only while
-    /// <see cref="IsStringMode" /> is <see langword="true" />.
+    /// The text as entered, including leading and trailing zeros. Binds two-way by default. While
+    /// <see cref="IsStringMode" /> is off, a replacement waits until the mode is enabled. A later numeric
+    /// edit, form assignment or reset takes precedence over the waiting text.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -144,6 +147,11 @@ public abstract class AbstractNumericUpDown : Avalonia.Controls.NumericUpDown, I
     /// </summary>
     internal void ClearInput()
     {
+        _editState = EditState.ValueChanged;
+        if (!IsStringMode && StringValue is not null)
+        {
+            SetRawText(null);
+        }
         if (UsesEditPolicy)
         {
             TryCommitText(null);
@@ -162,6 +170,7 @@ public abstract class AbstractNumericUpDown : Avalonia.Controls.NumericUpDown, I
     private FormatException? _parseError;
     private NumericUpDownTextConverter? _converter;
     private EditSource _source;
+    private EditState _editState;
 
     /// <summary>
     /// Creates a numeric editor with the native number format and range.
@@ -194,7 +203,15 @@ public abstract class AbstractNumericUpDown : Avalonia.Controls.NumericUpDown, I
     /// <inheritdoc />
     protected override void OnInitialized()
     {
-        UpdateConverter();
+        // Resolve the final binding values together. An explicit null clears the number, whereas a
+        // binding without a value yet must not take precedence over a supplied number.
+        _lastCommittedValue = Value;
+        _editState = IsSet(StringValueProperty) ? EditState.TextPending : EditState.ValueChanged;
+        if (UsesEditPolicy && !IsSet(ValueProperty) && !IsSet(StringValueProperty) && Text is not null)
+        {
+            ApplyEdit(Text, EditSource.Text);
+        }
+        SynchronizeEditor();
         base.OnInitialized();
     }
 
@@ -245,37 +262,59 @@ public abstract class AbstractNumericUpDown : Avalonia.Controls.NumericUpDown, I
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (!IsInitialized)
+        {
+            return;
+        }
+
         if (change.Property == IsStringModeProperty)
         {
-            if (IsStringMode)
-            {
-                if (!IsInitialized && StringValue is { } initial)
-                {
-                    ApplyEdit(initial, EditSource.StringValue);
-                }
-                else
-                {
-                    PublishValue(Value);
-                }
-            }
-            UpdateConverter();
+            SynchronizeEditor();
         }
         else if (change.Property == DigitsProperty)
         {
             UpdateConverter();
         }
-        else if (change.Property == StringValueProperty && IsStringMode && _source == EditSource.None)
+        else if (change.Property == StringValueProperty && _source == EditSource.None)
         {
-            ApplyEdit(StringValue, EditSource.StringValue);
+            _editState = EditState.TextPending;
+            if (IsStringMode)
+            {
+                ApplyEdit(StringValue, EditSource.StringValue);
+            }
         }
     }
 
-    /// <summary>
-    /// Keeps an application converter supplied during an edit available for parsing and for restoration.
-    /// </summary>
+    private void SynchronizeEditor()
+    {
+        if (IsStringMode)
+        {
+            if (_editState == EditState.TextPending)
+            {
+                ApplyEdit(StringValue, EditSource.StringValue);
+            }
+            else if (_editState == EditState.ValueChanged)
+            {
+                PublishValue(Value);
+            }
+        }
+
+        var previous = _source;
+        _source = EditSource.Value;
+        try
+        {
+            UpdateConverter();
+        }
+        finally
+        {
+            _source = previous;
+        }
+    }
+
+    /// <inheritdoc />
     protected override void OnTextConverterChanged(IValueConverter? oldValue, IValueConverter? newValue)
     {
-        if (UsesEditPolicy && !ReferenceEquals(newValue, _converter))
+        if (IsInitialized && UsesEditPolicy && !ReferenceEquals(newValue, _converter))
         {
             UpdateConverter();
             return;
@@ -286,7 +325,7 @@ public abstract class AbstractNumericUpDown : Avalonia.Controls.NumericUpDown, I
     /// <inheritdoc />
     protected override void OnTextChanged(string? oldValue, string? newValue)
     {
-        if (_source != EditSource.None)
+        if (!IsInitialized || _source != EditSource.None)
         {
             return;
         }
@@ -301,6 +340,10 @@ public abstract class AbstractNumericUpDown : Avalonia.Controls.NumericUpDown, I
         }
         else
         {
+            if (newValue != GetDisplayText())
+            {
+                _editState = EditState.ValueChanged;
+            }
             base.OnTextChanged(oldValue, newValue);
         }
     }
@@ -310,7 +353,7 @@ public abstract class AbstractNumericUpDown : Avalonia.Controls.NumericUpDown, I
     /// </summary>
     protected override void OnValueChanged(decimal? oldValue, decimal? newValue)
     {
-        if (_source == EditSource.None && UsesEditPolicy)
+        if (_source == EditSource.None && IsInitialized)
         {
             PublishValue(newValue);
         }
@@ -345,6 +388,13 @@ public abstract class AbstractNumericUpDown : Avalonia.Controls.NumericUpDown, I
         if (value is null)
         {
             ClearInput();
+            return;
+        }
+        if (Value == value)
+        {
+            // A form can reset an edit without changing its numeric value.
+            PublishValue(value);
+            SetDisplayText(GetDisplayText());
             return;
         }
         SetCurrentValue(ValueProperty, value);
@@ -422,19 +472,24 @@ public abstract class AbstractNumericUpDown : Avalonia.Controls.NumericUpDown, I
     {
         _lastCommittedValue = value;
         SetTextConversionError(false);
-        if (!IsStringMode)
+        _editState = IsStringMode ? EditState.Synchronized : EditState.ValueChanged;
+        if (IsStringMode)
         {
-            return;
+            SetRawText(value?.ToString("G", NumberFormat));
         }
+    }
 
+    private void SetRawText(string? text)
+    {
+        var previous = _source;
         _source = EditSource.Value;
         try
         {
-            SetCurrentValue(StringValueProperty, value?.ToString("G", NumberFormat));
+            SetCurrentValue(StringValueProperty, text);
         }
         finally
         {
-            _source = EditSource.None;
+            _source = previous;
         }
     }
 
@@ -444,6 +499,7 @@ public abstract class AbstractNumericUpDown : Avalonia.Controls.NumericUpDown, I
         _source = source;
         try
         {
+            _editState = IsStringMode ? EditState.Synchronized : EditState.ValueChanged;
             var raw = string.IsNullOrEmpty(text) ? null : text;
             if (IsStringMode && StringValue != raw)
             {
@@ -576,6 +632,14 @@ public abstract class AbstractNumericUpDown : Avalonia.Controls.NumericUpDown, I
         return format?.Contains("{0", StringComparison.Ordinal) == true
             ? string.Format(NumberFormat, format, number)
             : number.ToString(format, NumberFormat);
+    }
+
+    // Keep the spelling in StringValue. The state records which side, if any, still needs applying.
+    private enum EditState
+    {
+        Synchronized,
+        TextPending,
+        ValueChanged
     }
 
     // A draft can represent the same decimal in several ways. Only external values and spin results

@@ -113,7 +113,7 @@
                             <gallery:SemanticPartPreview.PreviewContent>
                                 <atom:TextArea x:Name="TextAreaSemanticOwner"
                                                Text="Hello, AtomUI"
-                                               Lines="3"
+                                               PreferredLines="3"
                                                IsAllowClear="True"
                                                IsShowCount="True"
                                                MaxLength="100" />
@@ -144,7 +144,7 @@
                                                  InnerLeftContent="{antdicons:AntDesignIconProvider Kind=UserOutlined}"
                                                  IsAllowClear="True"
                                                  SearchButtonStyle="Primary"
-                                                 SearchButtonText="Searching..."
+                                                 SearchButtonContent="Searching..."
                                                  IsOperating="True" />
                             </gallery:SemanticPartPreview.PreviewContent>
                             <gallery:SemanticPartPreview.PartDescriptions>
@@ -404,7 +404,8 @@
                 <atom:TextBlock Text="With formatter (Upcase)"
                                 FontSize="16"
                                 FontWeight="SemiBold" />
-                <atom:OtpLineEdit Formatter="{Binding OtpLineEditUppercaseFormatter}" />
+                <atom:OtpLineEdit InputFormatter="{Binding OtpLineEditInputFormatter}"
+                                  TextFormatter="{Binding OtpLineEditUppercaseFormatter}" />
             </StackPanel>
 
             <StackPanel Orientation="Vertical" Spacing="14">
@@ -578,11 +579,11 @@
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" MaxWidth="400"
                              LeftAddOn="https://" StyleVariant="Outlined" Status="Error"
                              SearchButtonStyle="Primary"
-                             SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
+                             SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" MaxWidth="400"
                              LeftAddOn="https://" StyleVariant="Outlined" Status="Warning"
                              SearchButtonStyle="Primary"
-                             SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
+                             SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
 
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" MaxWidth="400"
                              LeftAddOn="https://" StyleVariant="Filled" Status="Error" />
@@ -592,11 +593,11 @@
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" MaxWidth="400"
                              LeftAddOn="https://" StyleVariant="Filled" Status="Error"
                              SearchButtonStyle="Primary"
-                             SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
+                             SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" MaxWidth="400"
                              LeftAddOn="https://" StyleVariant="Filled" Status="Warning"
                              SearchButtonStyle="Primary"
-                             SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
+                             SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -612,28 +613,28 @@
             <atom:Separator Title="{product:LineEditShowCaseLangResource P2TitleSearch}" />
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch" SizeType="Large" />
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
-                             SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
+                             SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
 
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
-                             SearchButtonStyle="Primary" SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
+                             SearchButtonStyle="Primary" SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
-                             SearchButtonStyle="Primary" SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
+                             SearchButtonStyle="Primary" SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
 
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}"
                              HorizontalAlignment="Stretch"
                              SearchButtonStyle="Primary"
-                             SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
+                             SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
                              IsAllowClear="True" />
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}"
                              HorizontalAlignment="Stretch"
                              SearchButtonStyle="Primary"
-                             SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextText}"
+                             SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextText}"
                              InnerRightContent="{antdicons:AntDesignIconProvider Kind=AudioOutlined, StrokeBrush=#1677ff, Width=16, Height=16}"
                              IsAllowClear="True"
                              SizeType="Large" />
             <atom:Separator Title="{product:LineEditShowCaseLangResource P2TitleFilled}" />
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
-                             SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
+                             SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
                              LeftAddOn="https://"
                              StyleVariant="Filled" />
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
@@ -641,7 +642,7 @@
                              StyleVariant="Filled" />
             <atom:Separator Title="{product:LineEditShowCaseLangResource P2TitleBorderless}" />
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
-                             SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
+                             SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
                              LeftAddOn="https://"
                              StyleVariant="Borderless" />
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
@@ -649,7 +650,7 @@
                              StyleVariant="Borderless" />
             <atom:Separator Title="{product:LineEditShowCaseLangResource P2TitleUnderlined}" />
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
-                             SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
+                             SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
                              LeftAddOn="https://"
                              StyleVariant="Underlined" />
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
@@ -669,20 +670,20 @@
         <StackPanel Orientation="Vertical" Spacing="10" MaxWidth="360" Margin="0, 0, 20, 0">
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextLarge}"
                              SizeType="Large"
-                             SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
+                             SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextMiddle}"
                              SizeType="Middle"
-                             SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
+                             SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextSmall}"
                              SizeType="Small"
-                             SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
+                             SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
             <atom:SearchEdit Name="CustomSizeTypeSearchEdit"
                              PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextCustom}"
                              SizeType="Custom"
                              Height="38"
                              FontSize="15"
                              SearchButtonStyle="Primary"
-                             SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
+                             SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -698,20 +699,20 @@
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" SizeType="Large"
                              IsEnabled="False" />
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}"
-                             SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" IsEnabled="False" />
+                             SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" IsEnabled="False" />
 
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}"
-                             SearchButtonStyle="Primary" SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" IsEnabled="False" />
+                             SearchButtonStyle="Primary" SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" IsEnabled="False" />
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}"
-                             SearchButtonStyle="Primary" SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" IsEnabled="False" />
+                             SearchButtonStyle="Primary" SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" IsEnabled="False" />
 
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}"
                              SearchButtonStyle="Primary"
-                             SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
+                             SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
                              IsAllowClear="True" IsEnabled="False" />
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}"
                              SearchButtonStyle="Primary"
-                             SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextText}"
+                             SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextText}"
                              IsAllowClear="True"
                              SizeType="Large" IsEnabled="False">
                 <atom:SearchEdit.InnerRightContent>
@@ -745,7 +746,7 @@
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}"
                              IsOperating="True"
                              SearchButtonStyle="Primary"
-                             SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
+                             SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
                              SizeType="Large" />
         </StackPanel>
             </DataTemplate>
@@ -759,10 +760,10 @@
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:LineEditViewModel">
         <StackPanel Orientation="Vertical" Spacing="10" Margin="0, 0, 20, 0">
-            <atom:TextArea Lines="4" />
-            <atom:TextArea Lines="4" PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextMaxlengthIsN6}" MaxLength="6" />
-            <atom:TextArea Lines="4" PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextMaxlengthIsN6}" MaxLength="6" StyleVariant="Filled" />
-            <atom:TextArea Lines="4" PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextDisabled}" MaxLength="6" IsEnabled="False" />
+            <atom:TextArea PreferredLines="4" />
+            <atom:TextArea PreferredLines="4" PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextMaxlengthIsN6}" MaxLength="6" />
+            <atom:TextArea PreferredLines="4" PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextMaxlengthIsN6}" MaxLength="6" StyleVariant="Filled" />
+            <atom:TextArea PreferredLines="4" PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextDisabled}" MaxLength="6" IsEnabled="False" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -776,7 +777,7 @@
             <DataTemplate x:DataType="vm:LineEditViewModel">
         <StackPanel Orientation="Vertical" Spacing="10" Margin="0, 0, 20, 0">
             <atom:TextArea PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextAutosizeHeightBasedOnContentLines}" IsAutoSize="True" />
-            <atom:TextArea PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextAutosizeHeightWithMinimumAndMaximumNumberOf}" MinLines="3"
+            <atom:TextArea PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextAutosizeHeightWithMinimumAndMaximumNumberOf}" IsAutoSize="True" MinLines="3"
                            MaxLines="6" />
         </StackPanel>
             </DataTemplate>
@@ -850,6 +851,9 @@
                             <atom:OtpLineEditCellStyle x:SetterTargetType="ContentControl">
                                 <Setter Property="BorderBrush" Value="#6E8CFB" />
                             </atom:OtpLineEditCellStyle>
+                            <atom:OtpLineEditCellStyle CellIndex="1" x:SetterTargetType="ContentControl">
+                                <Setter Property="Opacity" Value="0.8" />
+                            </atom:OtpLineEditCellStyle>
                         </Style>
                         <Style Selector="atom|SearchEdit.style-class-search">
                             <Setter Property="Width" Value="320" />
@@ -890,9 +894,13 @@
                         IsEnableRevealButton="True"
                         SizeType="Middle" />
 
-                    <atom:OtpLineEdit
-                        Classes="style-class-otp"
-                        Length="6" />
+                    <atom:OtpLineEdit Classes="style-class-otp" Text="2468" Length="6">
+                        <atom:OtpLineEdit.CellTemplate>
+                            <DataTemplate x:DataType="atom:OtpLineEditCellContext">
+                                <TextBlock Text="{Binding DisplayText}" FontWeight="SemiBold" />
+                            </DataTemplate>
+                        </atom:OtpLineEdit.CellTemplate>
+                    </atom:OtpLineEdit>
 
                     <atom:SearchEdit
                         Classes="style-class-search"

@@ -34,6 +34,7 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 [PseudoClasses(MentionPseudoClass.CandidatePopupOpen)]
 public partial class Mentions : TemplatedControl,
+                        IInputAffixes,
                         IMotionAwareControl,
                         IFormItemAware,
                         IInputControlStatusAware,
@@ -130,28 +131,28 @@ public partial class Mentions : TemplatedControl,
         AvaloniaProperty.Register<Mentions, PopupHostMode>(nameof(PopupHostMode), PopupHostMode.Overlay);
     
     /// <summary>
-    /// Identifies the <see cref="ContentLeftAddOn" /> property.
+    /// Identifies the <see cref="InnerLeftContent" /> property.
     /// </summary>
-    public static readonly StyledProperty<object?> ContentLeftAddOnProperty =
-        AddOnDecoratedBox.ContentLeftAddOnProperty.AddOwner<Mentions>();
+    public static readonly StyledProperty<object?> InnerLeftContentProperty =
+        AddOnDecoratedBox.InnerLeftContentProperty.AddOwner<Mentions>();
     
     /// <summary>
-    /// Identifies the <see cref="ContentLeftAddOnTemplate" /> property.
+    /// Identifies the <see cref="InnerLeftContentTemplate" /> property.
     /// </summary>
-    public static readonly StyledProperty<IDataTemplate?> ContentLeftAddOnTemplateProperty =
-        AddOnDecoratedBox.ContentLeftAddOnTemplateProperty.AddOwner<Mentions>();
+    public static readonly StyledProperty<IDataTemplate?> InnerLeftContentTemplateProperty =
+        AddOnDecoratedBox.InnerLeftContentTemplateProperty.AddOwner<Mentions>();
 
     /// <summary>
-    /// Identifies the <see cref="ContentRightAddOn" /> property.
+    /// Identifies the <see cref="InnerRightContent" /> property.
     /// </summary>
-    public static readonly StyledProperty<object?> ContentRightAddOnProperty =
-        AddOnDecoratedBox.ContentRightAddOnProperty.AddOwner<Mentions>();
+    public static readonly StyledProperty<object?> InnerRightContentProperty =
+        AddOnDecoratedBox.InnerRightContentProperty.AddOwner<Mentions>();
     
     /// <summary>
-    /// Identifies the <see cref="ContentRightAddOnTemplate" /> property.
+    /// Identifies the <see cref="InnerRightContentTemplate" /> property.
     /// </summary>
-    public static readonly StyledProperty<IDataTemplate?> ContentRightAddOnTemplateProperty =
-        AddOnDecoratedBox.ContentRightAddOnTemplateProperty.AddOwner<Mentions>();
+    public static readonly StyledProperty<IDataTemplate?> InnerRightContentTemplateProperty =
+        AddOnDecoratedBox.InnerRightContentTemplateProperty.AddOwner<Mentions>();
     
     /// <summary>
     /// Identifies the <see cref="StyleVariant" /> property.
@@ -427,40 +428,40 @@ public partial class Mentions : TemplatedControl,
     /// Content shown in the add-on area at the left end of the input frame. The value is passed to the inner
     /// text area.
     /// </summary>
-    public object? ContentLeftAddOn
+    public object? InnerLeftContent
     {
-        get => GetValue(ContentLeftAddOnProperty);
-        set => SetValue(ContentLeftAddOnProperty, value);
+        get => GetValue(InnerLeftContentProperty);
+        set => SetValue(InnerLeftContentProperty, value);
     }
     
     /// <summary>
-    /// Template that presents <see cref="ContentLeftAddOn" />. When it is <see langword="null" />, the content
+    /// Template that presents <see cref="InnerLeftContent" />. When it is <see langword="null" />, the content
     /// is shown without a template.
     /// </summary>
-    public IDataTemplate? ContentLeftAddOnTemplate
+    public IDataTemplate? InnerLeftContentTemplate
     {
-        get => GetValue(ContentLeftAddOnTemplateProperty);
-        set => SetValue(ContentLeftAddOnTemplateProperty, value);
+        get => GetValue(InnerLeftContentTemplateProperty);
+        set => SetValue(InnerLeftContentTemplateProperty, value);
     }
 
     /// <summary>
     /// Content shown in the add-on area at the right end of the input frame. The value is passed to the inner
     /// text area.
     /// </summary>
-    public object? ContentRightAddOn
+    public object? InnerRightContent
     {
-        get => GetValue(ContentRightAddOnProperty);
-        set => SetValue(ContentRightAddOnProperty, value);
+        get => GetValue(InnerRightContentProperty);
+        set => SetValue(InnerRightContentProperty, value);
     }
     
     /// <summary>
-    /// Template that presents <see cref="ContentRightAddOn" />. When it is <see langword="null" />, the content
+    /// Template that presents <see cref="InnerRightContent" />. When it is <see langword="null" />, the content
     /// is shown without a template.
     /// </summary>
-    public IDataTemplate? ContentRightAddOnTemplate
+    public IDataTemplate? InnerRightContentTemplate
     {
-        get => GetValue(ContentRightAddOnTemplateProperty);
-        set => SetValue(ContentRightAddOnTemplateProperty, value);
+        get => GetValue(InnerRightContentTemplateProperty);
+        set => SetValue(InnerRightContentTemplateProperty, value);
     }
     
     /// <summary>

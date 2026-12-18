@@ -67,7 +67,7 @@
                                                            LastChildFill="True"
                                                            Background="Transparent">
                                 <atom:AddOnContentPresenter
-                                    Name="{x:Static atom:AddOnDecoratedBoxThemeConstants.ContentLeftAddOnPart}"
+                                    Name="{x:Static atom:AddOnDecoratedBoxThemeConstants.InnerLeftContentPart}"
                                     Classes.semantic-scope-prefix="True"
                                     Classes.semantic-inner-left-content="True"
                                     DockPanel.Dock="Left"
@@ -75,9 +75,9 @@
                                     VerticalContentAlignment="Center"
                                     HorizontalAlignment="Left"
                                     Focusable="False"
-                                    Classes.spinner-direct-content="{TemplateBinding ContentLeftAddOnTemplate, Converter={x:Static ObjectConverters.IsNull}}"
-                                    Content="{TemplateBinding ContentLeftAddOn}"
-                                    ContentTemplate="{TemplateBinding ContentLeftAddOnTemplate}"
+                                    Classes.spinner-direct-content="{TemplateBinding InnerLeftContentTemplate, Converter={x:Static ObjectConverters.IsNull}}"
+                                    Content="{TemplateBinding InnerLeftContent}"
+                                    ContentTemplate="{TemplateBinding InnerLeftContentTemplate}"
                                     ZIndex="{x:Static atom:AddOnDecoratedBoxThemeConstants.ActivatedZIndex}">
                                     <atom:AddOnContentPresenter.RenderTransform>
                                         <TranslateTransform X="{Binding ContentLeftShift, RelativeSource={RelativeSource TemplatedParent}}"/>
@@ -86,16 +86,16 @@
 
                                 <atom:AddOnContentPresenter
                                     DockPanel.Dock="Right"
-                                    Name="{x:Static atom:AddOnDecoratedBoxThemeConstants.ContentRightAddOnPart}"
+                                    Name="{x:Static atom:AddOnDecoratedBoxThemeConstants.InnerRightContentPart}"
                                     Classes.semantic-scope-suffix="True"
                                     Classes.semantic-inner-right-content="True"
                                     VerticalAlignment="Stretch"
                                     VerticalContentAlignment="Center"
                                     HorizontalAlignment="Right"
                                     Focusable="False"
-                                    Classes.spinner-direct-content="{TemplateBinding ContentRightAddOnTemplate, Converter={x:Static ObjectConverters.IsNull}}"
-                                    Content="{TemplateBinding ContentRightAddOn}"
-                                    ContentTemplate="{TemplateBinding ContentRightAddOnTemplate}"
+                                    Classes.spinner-direct-content="{TemplateBinding InnerRightContentTemplate, Converter={x:Static ObjectConverters.IsNull}}"
+                                    Content="{TemplateBinding InnerRightContent}"
+                                    ContentTemplate="{TemplateBinding InnerRightContentTemplate}"
                                     ZIndex="{x:Static atom:AddOnDecoratedBoxThemeConstants.ActivatedZIndex}">
                                     <atom:AddOnContentPresenter.RenderTransform>
                                         <TranslateTransform X="{Binding ContentRightShift, RelativeSource={RelativeSource TemplatedParent}}"/>

@@ -1,3 +1,4 @@
+using AtomUI.Controls;
 using AtomUI.Desktop.Controls.Utils;
 using Avalonia;
 using Avalonia.Controls;
@@ -9,17 +10,17 @@ using Avalonia.Media.TextFormatting;
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// Multi-line text input. Its height follows <see cref="Lines" />, or the content while
+/// Multi-line text input. Its height follows <see cref="PreferredLines" />, or the content while
 /// <see cref="IsAutoSize" /> is set, and <see cref="IsResizable" /> adds a grip for dragging the height.
 /// </summary>
-public partial class TextArea : AbstractTextInput
+public partial class TextArea : AbstractTextInput, IInputAffixes
 {
     #region 公共属性定义
     /// <summary>
-    /// Identifies the <see cref="Lines" /> property.
+    /// Identifies the <see cref="PreferredLines" /> property.
     /// </summary>
-    public static readonly StyledProperty<int> LinesProperty =
-        AvaloniaProperty.Register<TextArea, int>(nameof(Lines), 2, validate: static lines => lines >= 0);
+    public static readonly StyledProperty<int> PreferredLinesProperty =
+        AvaloniaProperty.Register<TextArea, int>(nameof(PreferredLines), 2, validate: static lines => lines > 0);
 
     /// <summary>
     /// Identifies the <see cref="IsAutoSize" /> property.
@@ -37,29 +38,29 @@ public partial class TextArea : AbstractTextInput
     /// Identifies the <see cref="InnerLeftContentTemplate" /> property.
     /// </summary>
     public static readonly StyledProperty<IDataTemplate?> InnerLeftContentTemplateProperty =
-        AvaloniaProperty.Register<TextArea, IDataTemplate?>(nameof(InnerLeftContentTemplate));
+        AddOnDecoratedBox.InnerLeftContentTemplateProperty.AddOwner<TextArea>();
 
     /// <summary>
     /// Identifies the <see cref="InnerRightContentTemplate" /> property.
     /// </summary>
     public static readonly StyledProperty<IDataTemplate?> InnerRightContentTemplateProperty =
-        AvaloniaProperty.Register<TextArea, IDataTemplate?>(nameof(InnerRightContentTemplate));
+        AddOnDecoratedBox.InnerRightContentTemplateProperty.AddOwner<TextArea>();
 
     /// <summary>
-    /// Preferred number of visible lines, initially two. Zero lets the content determine the height.
+    /// Preferred number of visible lines, initially two. Only positive values are accepted.
     /// </summary>
     /// <remarks>
     /// Layout limits a positive request to the current MinLines and MaxLines without replacing the supplied
     /// value. An explicit Height or <see cref="IsAutoSize" /> takes precedence.
     /// </remarks>
-    public int Lines
+    public int PreferredLines
     {
-        get => GetValue(LinesProperty);
-        set => SetValue(LinesProperty, value);
+        get => GetValue(PreferredLinesProperty);
+        set => SetValue(PreferredLinesProperty, value);
     }
 
     /// <summary>
-    /// Lets the text area take its height from its content instead of <see cref="Lines" />.
+    /// Lets the text area take its height from its content instead of <see cref="PreferredLines" />.
     /// </summary>
     public bool IsAutoSize
     {
@@ -178,7 +179,7 @@ public partial class TextArea : AbstractTextInput
 
     static TextArea()
     {
-        AffectsMeasure<TextArea>(IsAutoSizeProperty, LinesProperty);
+        AffectsMeasure<TextArea>(IsAutoSizeProperty, PreferredLinesProperty);
     }
 
     /// <summary>
@@ -225,7 +226,7 @@ public partial class TextArea : AbstractTextInput
             }
         }
 
-        var lines = IsAutoSize || !double.IsNaN(Height) ? 0 : Lines;
+        var lines = IsAutoSize || !double.IsNaN(Height) ? 0 : PreferredLines;
         if (lines > 0)
         {
             if (MaxLines > 0)

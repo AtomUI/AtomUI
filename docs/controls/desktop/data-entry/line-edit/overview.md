@@ -123,7 +123,7 @@ SearchEdit 专项 API：
 | API | 语义 |
 | --- | --- |
 | `SearchButtonStyle` | 搜索按钮样式，支持 `Default` 和 `Primary`。 |
-| `SearchButtonText` | 搜索按钮文字，类型为 `string?`。默认只显示图标。 |
+| `SearchButtonContent` | 搜索按钮内容，类型为 `object?`。使用 `SearchButtonContentTemplate` 呈现结构化内容，空白字符串只显示图标。 |
 | `IsOperating` | 搜索进行中状态；显示按钮 loading 并阻止重复搜索请求。 |
 | `IsSearchOnEnterEnabled` | 是否允许 Enter 键触发搜索请求，默认启用。 |
 | `SearchRequested` | 当前搜索按钮或本输入框内成对的 Enter 按下与释放触发。失焦、重套模板和进入组合输入会取消待处理的回车。 |
@@ -132,7 +132,7 @@ TextArea 专项 API：
 
 | API | 语义 |
 | --- | --- |
-| `Lines` | 期望行数，默认 2。0 表示按内容测量，负值无效。布局时按当前行数上下限约束正值，保留调用方传入的原值。 |
+| `PreferredLines` | 期望行数，默认 2，只接受正整数。按内容测量请设置 `IsAutoSize="True"`。布局时按当前行数上下限约束正值，保留调用方传入的原值。 |
 | `MinLines` / `MaxLines` | 自动高度和 resize 的行数边界。 |
 | `IsAutoSize` | 是否根据文本内容自动调整高度。 |
 | `IsResizable` | 是否展示右下角 resize handle。 |
@@ -264,7 +264,7 @@ LineEdit 是 Data Entry 文本输入家族的根入口，与 NumericUpDown、Dat
 - 输入主题不在 owner 层携带 `Background` / `BorderBrush` 默认值，frame 主题是 rest 态取值的唯一来源；`TextBox` 模板不以 `TemplateBinding` 绑定这两个属性。owner 值是“用户是否定制 root 表面”的判定输入，恢复任何 owner 层默认都会使中继判定失效。
 - root `Background` / `BorderBrush` 中继语义保持不变：owner 有值 → frame 以 LocalValue 接管（定制期间该属性槽的交互态变色冻结），owner 置空 → frame `ClearValue` 恢复状态机；focus 反馈依赖 `BoxShadow` 独立属性槽，不随边框定制失效。
 - `SearchEdit.IsOperating=true` 时按钮和 Enter 键不重复触发 `SearchRequested`。
-- `TextArea.Lines` 必须遵守 `MinLines` / `MaxLines`，resize 不得突破行数边界。
+- `TextArea.PreferredLines` 必须遵守 `MinLines` / `MaxLines`，resize 不得突破行数边界。
 - Form feedback 订阅必须在 detach 时释放。
 - TextPresenter 的 margin、placeholder、selection、caret 和 disabled 文本色属于输入模板契约，不应在业务控件中用 magic width 补偿。
 - LineEdit 的 `root`、`prefix`、`input`、`suffix`、`clear`、`count` Part 名称、route、最低 public `ContractType` 与 `Single` 数量语义必须保持稳定。
@@ -282,7 +282,7 @@ SearchEdit 将搜索按钮视为输入框的一部分。搜索按钮从 `InputCo
 
 ### 8.3 TextArea 高度模型
 
-TextArea 支持固定行数、自动高度和拖拽 resize。固定行数模式下，控件根据字体、line height 和文本 presenter/scroll viewer 的垂直间距计算自然高度；`Lines` 只决定未被父容器拉伸时的高度，父容器分配更高的槽位（Grid `*` 行、`Flex.Grow`）时文本视口填满框体，正文从首行开始。resize 模式记录拖拽开始时的高度，并把高度限制在 `MinLines` / `MaxLines` 对应的范围内。
+TextArea 支持固定行数、自动高度和拖拽 resize。固定行数模式下，控件根据字体、line height 和文本 presenter/scroll viewer 的垂直间距计算自然高度；`PreferredLines` 只决定未被父容器拉伸时的高度，父容器分配更高的槽位（Grid `*` 行、`Flex.Grow`）时文本视口填满框体，正文从首行开始。resize 模式记录拖拽开始时的高度，并把高度限制在 `MinLines` / `MaxLines` 对应的范围内。
 
 ### 8.4 Semantic Part
 

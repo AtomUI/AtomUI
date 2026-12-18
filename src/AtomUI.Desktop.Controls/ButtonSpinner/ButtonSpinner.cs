@@ -34,6 +34,7 @@ public enum ButtonSpinnerLocation
 /// </summary>
 [PseudoClasses(ButtonSpinnerPseudoClass.Left, ButtonSpinnerPseudoClass.Right)]
 public partial class ButtonSpinner : Spinner,
+                                     IInputAffixes,
                                      IMotionAwareControl,
                                      ICompactSpaceAware,
                                      ICustomizableSizeTypeAware,

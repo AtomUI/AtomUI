@@ -179,7 +179,7 @@ Button 级交互属性；清除命令仍必须进入 `NotifyClearButtonClicked()
 | CrossNestedOwners | `true` |
 | AtomUI 节点 | internal `SearchEditDecoratedBox` 模板内的 `atom:Button#PART_RightAddOn` |
 | 职责 | 承载搜索动作按钮的根视觉、文字与图标（loading 状态沿用按钮自身的 loading 呈现）。 |
-| 相关 API | `SearchButtonStyle`、`SearchButtonText`、`SearchButtonTheme`、`IsOperating` |
+| 相关 API | `SearchButtonStyle`、`SearchButtonContent`、`SearchButtonContentTemplate`、`SearchButtonTheme`、`IsOperating` |
 | 稳定性 | stable since 6.2.0 |
 
 `SearchEditDecoratedBoxTheme` 在按钮上声明 `Classes.semantic-button="True"`。
@@ -205,7 +205,7 @@ route、`ContractType` 与 LineEdit 同名 Part 一致（`TextArea*` Style 前�
 | RuntimeCreated | `false` |
 | AtomUI 节点 | `TextPresenter#PART_TextPresenter` |
 | 职责 | 承载多行文本的输入、光标、选择与换行展示。 |
-| 相关 API | `Text`、`Lines`、`MinLines`、`MaxLines`、`IsAutoSize`、`IsResizable` |
+| 相关 API | `Text`、`PreferredLines`、`MinLines`、`MaxLines`、`IsAutoSize`、`IsResizable` |
 | 稳定性 | stable since 6.2.0 |
 
 `TextArea` 的 `count` 位于 owner 模板底部（DockPanel 下缘），route 为默认 `/template/ .semantic-count`；`clear`

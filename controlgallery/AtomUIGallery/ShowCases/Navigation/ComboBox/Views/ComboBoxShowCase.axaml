@@ -44,7 +44,7 @@
                                            Classes="semantic-clear-preview"
                                            IsPopupPinnedOpen="True"
                                            IsDropDownOpen="True"
-                                           ContentLeftAddOn="prefix"
+                                           InnerLeftContent="prefix"
                                            ItemsSource="{Binding SemanticPreviewItems}"
                                            PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}">
                                 <atom:ComboBox.Styles>
@@ -404,7 +404,7 @@
 
             <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
                            LeftAddOn="http://"
-                           ContentRightAddOn=".com">
+                           InnerRightContent=".com">
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
@@ -425,8 +425,8 @@
             <DataTemplate x:DataType="vm:ComboBoxViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
-                           ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=UserOutlined, FillBrush=#D7D7D7}"
-                           ContentRightAddOn="{antdicons:AntDesignIconProvider Kind=InfoCircleOutlined, FillBrush=#8C8C8C}">
+                           InnerLeftContent="{antdicons:AntDesignIconProvider Kind=UserOutlined, FillBrush=#D7D7D7}"
+                           InnerRightContent="{antdicons:AntDesignIconProvider Kind=InfoCircleOutlined, FillBrush=#8C8C8C}">
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
@@ -434,8 +434,8 @@
             </atom:ComboBox>
 
             <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
-                           ContentLeftAddOn="￥"
-                           ContentRightAddOn="RMB">
+                           InnerLeftContent="￥"
+                           InnerRightContent="RMB">
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
@@ -443,8 +443,8 @@
             </atom:ComboBox>
 
             <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
-                           ContentLeftAddOn="￥"
-                           ContentRightAddOn="RMB" IsEnabled="False">
+                           InnerLeftContent="￥"
+                           InnerRightContent="RMB" IsEnabled="False">
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
@@ -481,7 +481,7 @@
 
             <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
                            Status="Error"
-                           ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}">
+                           InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}">
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
@@ -490,7 +490,7 @@
 
             <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
                            Status="Warning"
-                           ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}">
+                           InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}">
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
@@ -500,7 +500,7 @@
             <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
                            Status="Error"
                            StyleVariant="Filled"
-                           ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}">
+                           InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}">
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
@@ -510,7 +510,7 @@
             <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
                            Status="Warning"
                            StyleVariant="Filled"
-                           ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}">
+                           InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}">
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
@@ -520,7 +520,7 @@
             <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
                            Status="Error"
                            StyleVariant="Borderless"
-                           ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}">
+                           InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}">
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
@@ -530,7 +530,7 @@
             <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
                            Status="Warning"
                            StyleVariant="Borderless"
-                           ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}">
+                           InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}">
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
                 <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
@@ -599,7 +599,7 @@
             <atom:ComboBox Classes="semantic-styles-demo"
                            Name="ObjectStylesComboBox"
                            Width="300"
-                           ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
+                           InnerLeftContent="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
                            ItemsSource="{Binding StyleClassItems}"
                            PlaceholderText="Object">
                 <atom:ComboBox.ItemTemplate>
@@ -612,7 +612,7 @@
                            Name="FunctionStylesComboBox"
                            Width="300"
                            StyleVariant="Filled"
-                           ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
+                           InnerLeftContent="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
                            ItemsSource="{Binding StyleClassItems}"
                            PlaceholderText="Function">
                 <atom:ComboBox.ItemTemplate>

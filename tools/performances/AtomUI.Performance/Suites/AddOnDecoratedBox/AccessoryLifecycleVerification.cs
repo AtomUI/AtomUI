@@ -42,7 +42,7 @@ internal static partial class Program
             return;
         }
 
-        Expect(decoratedBox.ContentRightAddOn == null, "LineEdit default should not materialize ContentRightAddOn.", failures);
+        Expect(decoratedBox.InnerRightContent == null, "LineEdit default should not materialize InnerRightContent.", failures);
 
         lineEdit.SetCurrentValue(AtomTextBox.IsAllowClearProperty, true);
         RefreshLayout(realized.Window);
@@ -52,7 +52,7 @@ internal static partial class Program
         clearButton?.RaiseEvent(new RoutedEventArgs(Avalonia.Controls.Button.ClickEvent, clearButton));
         RefreshLayout(realized.Window);
         Expect(string.IsNullOrEmpty(lineEdit.Text), "LineEdit clear button should clear Text.", failures);
-        Expect(decoratedBox.ContentRightAddOn == null, "LineEdit clear host should be removed after text is cleared.", failures);
+        Expect(decoratedBox.InnerRightContent == null, "LineEdit clear host should be removed after text is cleared.", failures);
         Expect(clearHost?.Children.Count == 0, "LineEdit clear host should clear children after detach.", failures);
         Expect(clearHost?.GetVisualParent() == null, "LineEdit detached clear host should leave the visual tree.", failures);
         lineEdit.SetCurrentValue(AtomTextBox.IsAllowClearProperty, false);
@@ -73,7 +73,7 @@ internal static partial class Program
         Expect(!lineEdit.RevealPassword, "RevealButton should sync IsChecked back to LineEdit.RevealPassword.", failures);
         lineEdit.SetCurrentValue(AtomTextBox.IsEnableRevealButtonProperty, false);
         RefreshLayout(realized.Window);
-        Expect(decoratedBox.ContentRightAddOn == null, "LineEdit reveal host should be removed after disabling reveal.", failures);
+        Expect(decoratedBox.InnerRightContent == null, "LineEdit reveal host should be removed after disabling reveal.", failures);
         Expect(revealHost?.Children.Count == 0, "LineEdit reveal host should clear children after detach.", failures);
 
         lineEdit.SetCurrentValue(Avalonia.Controls.TextBox.TextProperty, "abc");
@@ -86,7 +86,7 @@ internal static partial class Program
         Expect(countText?.Text == "3 / 10", $"LineEdit count text should be '3 / 10', actual '{countText?.Text}'.", failures);
         lineEdit.SetCurrentValue(AtomTextBox.IsShowCountProperty, false);
         RefreshLayout(realized.Window);
-        Expect(decoratedBox.ContentRightAddOn == null, "LineEdit count host should be removed after hiding count.", failures);
+        Expect(decoratedBox.InnerRightContent == null, "LineEdit count host should be removed after hiding count.", failures);
         Expect(countHost?.Children.Count == 0, "LineEdit count host should clear children after detach.", failures);
 
         var innerRightContent = new Avalonia.Controls.TextBlock { Text = "kg" };
@@ -98,7 +98,7 @@ internal static partial class Program
         Expect(ReferenceEquals(innerRightPresenter?.Content, innerRightContent), "LineEdit inner right presenter should hold InnerRightContent.", failures);
         lineEdit.SetCurrentValue(Avalonia.Controls.TextBox.InnerRightContentProperty, null);
         RefreshLayout(realized.Window);
-        Expect(decoratedBox.ContentRightAddOn == null, "LineEdit inner right host should be removed after clearing content.", failures);
+        Expect(decoratedBox.InnerRightContent == null, "LineEdit inner right host should be removed after clearing content.", failures);
         Expect(innerRightHost?.Children.Count == 0, "LineEdit inner right host should clear children after detach.", failures);
         Expect(innerRightPresenter?.Content == null, "LineEdit inner right presenter should clear Content after detach.", failures);
 
@@ -115,7 +115,7 @@ internal static partial class Program
         Expect(ReferenceEquals(feedbackPresenter?.Content, feedback), "LineEdit form feedback presenter should hold FormFeedback.", failures);
         feedback.SetCurrentValue(FormValidateFeedback.ValidateStatusProperty, FormValidateStatus.Default);
         RefreshLayout(realized.Window);
-        Expect(decoratedBox.ContentRightAddOn == null, "LineEdit form feedback host should be removed when feedback status returns to default.", failures);
+        Expect(decoratedBox.InnerRightContent == null, "LineEdit form feedback host should be removed when feedback status returns to default.", failures);
         Expect(feedbackHost?.Children.Count == 0, "LineEdit feedback host should clear children after detach.", failures);
         Expect(feedbackPresenter?.Content == null, "LineEdit feedback presenter should clear Content after detach.", failures);
     }
@@ -134,7 +134,7 @@ internal static partial class Program
             return;
         }
 
-        Expect(decoratedBox.ContentRightAddOn == null, "TextArea default should not materialize ContentRightAddOn.", failures);
+        Expect(decoratedBox.InnerRightContent == null, "TextArea default should not materialize InnerRightContent.", failures);
 
         textArea.SetCurrentValue(TextArea.IsAllowClearProperty, true);
         RefreshLayout(realized.Window);
@@ -144,7 +144,7 @@ internal static partial class Program
         clearButton?.RaiseEvent(new RoutedEventArgs(Avalonia.Controls.Button.ClickEvent, clearButton));
         RefreshLayout(realized.Window);
         Expect(string.IsNullOrEmpty(textArea.Text), "TextArea clear button should clear Text.", failures);
-        Expect(decoratedBox.ContentRightAddOn == null, "TextArea clear host should be removed after text is cleared.", failures);
+        Expect(decoratedBox.InnerRightContent == null, "TextArea clear host should be removed after text is cleared.", failures);
         Expect(clearHost?.Children.Count == 0, "TextArea clear host should clear children after detach.", failures);
         Expect(clearHost?.GetVisualParent() == null, "TextArea detached clear host should leave the visual tree.", failures);
 
@@ -157,7 +157,7 @@ internal static partial class Program
         Expect(ReferenceEquals(innerRightPresenter?.Content, innerRightContent), "TextArea inner right presenter should hold InnerRightContent.", failures);
         textArea.SetCurrentValue(Avalonia.Controls.TextBox.InnerRightContentProperty, null);
         RefreshLayout(realized.Window);
-        Expect(decoratedBox.ContentRightAddOn == null, "TextArea inner right host should be removed after clearing content.", failures);
+        Expect(decoratedBox.InnerRightContent == null, "TextArea inner right host should be removed after clearing content.", failures);
         Expect(innerRightHost?.Children.Count == 0, "TextArea inner right host should clear children after detach.", failures);
         Expect(innerRightPresenter?.Content == null, "TextArea inner right presenter should clear Content after detach.", failures);
     }
@@ -178,7 +178,7 @@ internal static partial class Program
             return;
         }
 
-        Expect(decoratedBox.ContentRightAddOn == null, "SearchEdit count should not materialize LineEdit count accessory.", failures);
+        Expect(decoratedBox.InnerRightContent == null, "SearchEdit count should not materialize LineEdit count accessory.", failures);
 
         searchEdit.SetCurrentValue(AtomTextBox.IsAllowClearProperty, true);
         RefreshLayout(realized.Window);
@@ -188,7 +188,7 @@ internal static partial class Program
 
         searchEdit.SetCurrentValue(AtomTextBox.IsAllowClearProperty, false);
         RefreshLayout(realized.Window);
-        Expect(decoratedBox.ContentRightAddOn == null, "SearchEdit clear host should be removed after disabling clear.", failures);
+        Expect(decoratedBox.InnerRightContent == null, "SearchEdit clear host should be removed after disabling clear.", failures);
         Expect(clearHost?.Children.Count == 0, "SearchEdit clear host should clear children after detach.", failures);
     }
 
@@ -210,7 +210,7 @@ internal static partial class Program
                                                      ICollection<string> failures,
                                                      string label)
     {
-        if (decoratedBox.ContentRightAddOn is LineEditAccessoryHost host)
+        if (decoratedBox.InnerRightContent is LineEditAccessoryHost host)
         {
             return host;
         }
@@ -223,7 +223,7 @@ internal static partial class Program
                                                              ICollection<string> failures,
                                                              string label)
     {
-        if (decoratedBox.ContentRightAddOn is TextAreaAccessoryHost host)
+        if (decoratedBox.InnerRightContent is TextAreaAccessoryHost host)
         {
             return host;
         }

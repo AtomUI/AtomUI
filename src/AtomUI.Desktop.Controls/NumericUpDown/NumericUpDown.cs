@@ -36,6 +36,7 @@ public enum NumericUpDownMode
 /// <see langword="true" />. Parsing, range checks and validation come from <see cref="AbstractNumericUpDown" />.
 /// </summary>
 public partial class NumericUpDown : AbstractNumericUpDown,
+                                     IInputAffixes,
                                      IMotionAwareControl,
                                      ICompactSpaceAware,
                                      IInputControlStyleVariantAware,

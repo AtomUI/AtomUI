@@ -124,7 +124,7 @@ OverflowTip and other internal consumers
 - `TextBox` 的 `PART_InputControlFrame` 必须水平填满 TextBox 已分配宽度；placeholder、短文本和长文本只改变内部文本布局，不改变输入外框宽度。
 - `TextBox` 模板通过 `TemplateBinding` 将继承的 `InnerLeftContent` / `InnerRightContent` 交给独立的 `ContentPresenter`。左侧 presenter 停靠在编辑区左侧，右侧 presenter 位于 clear/reveal/Form feedback 之后、count 之前；两者均在文本 scroll viewer 外。模板把内容是否为空映射到布局容器的内部 class，ControlTheme 仅在至少一侧内容非空时为 `AdaptiveSpacingDockPanel` 设置 `SpacingXXS`；面板只为可见且具有宽度的辅助区分配间距。两侧内容均为空时撤销间距 setter，保留原有 clear/reveal/Form feedback/count 场景的编辑宽度。空值 presenter 折叠，避免辅助区内部的 `Spacing` 留下空隙。内容的创建、隐式 DataTemplate 查找、替换和释放由 presenter 管理，不增加代码绑定或内容订阅；重新套用模板时由新模板实例接管当前内容。
 - `AddOnDecoratedBox` 派生 part 只接收 frame 状态并建立 AddOn/内部内容布局，不再承担独立状态选择器。
-- clear/reveal/form/inner-right/count 等稳定 control-to-template 状态由 AXAML `TemplateBinding` 或显式 typed ancestor binding 表达；`AddOnDecoratedBox.ContentRightAddOn` 跨模板边界内的节点使用 `$parent[atom:<InputType>]` 绑定到对应输入控件。
+- clear/reveal/form/inner-right/count 等稳定 control-to-template 状态由 AXAML `TemplateBinding` 或显式 typed ancestor binding 表达；`AddOnDecoratedBox.InnerRightContent` 跨模板边界内的节点使用 `$parent[atom:<InputType>]` 绑定到对应输入控件。
 - `SearchEditDecoratedBox` 只转发当前模板搜索按钮的点击。转发前核对 `TemplatedParent` 及其当前装饰框。
 - `TextArea` 连接装饰框的 `Owner`。模板拆除时清空装饰框、滚动视口和拖拽起点。手柄从 `TemplatedParent` 取当前输入框。
 - `TextBox` / `TextArea` 每次套用模板时先释放旧文本 viewport source 订阅，再由当前模板中的 scroll viewer 和 text presenter 发布新的有效宽度；旧 part 后续变化不得再影响控件度量。
@@ -180,11 +180,11 @@ Pointer released→ NotifyResizeCompleted()
 
 ### 7.3 TextArea 固定行数测量
 
-固定行高只在 `IsAutoSize=false`、`Lines>0` 且没有显式 `Height` 时生效。先按正的 `MaxLines` 限制行数，再满足 `MinLines`。行数属性仍保留请求值，放宽约束时可直接恢复。给出有效行高时，行高乘以行数后加上视口与文字之间的垂直间距，最后向上取整。自动行高使用 `TextLayout` 取得排版高度。
+固定行高只在 `IsAutoSize=false`、`PreferredLines>0` 且没有显式 `Height` 时生效。先按正的 `MaxLines` 限制行数，再满足 `MinLines`。行数属性仍保留请求值，放宽约束时可直接恢复。给出有效行高时，行高乘以行数后加上视口与文字之间的垂直间距，最后向上取整。自动行高使用 `TextLayout` 取得排版高度。
 
-- 自然高度写入 `TextAreaDecoratedBox` 模板内承载 scroll viewer 与右侧附加内容的 `Panel#ScrollViewerLayout` 的 `MinHeight`，作为下限；内容少于 `Lines` 时控件仍保持该高度。
-- 内容超过 `Lines` 时，`MeasureOverride` 以自然高度为上限重新测量，期望高度不随内容增长，多出的内容在视口内滚动。
-- scroll viewer 自身的 `MinHeight` / `MaxHeight` 只由 Avalonia `TextBox` 按 `MinLines` / `MaxLines` 维护，TextArea 不再改写。父容器分配更高的槽位（Grid `*` 行、`FlexPanel` 的 `Flex.Grow`）时，视口随框体拉伸，首行贴顶；此前 scroll viewer 被钳成 `Lines` 高的一条，在框体中垂直居中（Gitee IKV2LQ）。
+- 自然高度写入 `TextAreaDecoratedBox` 模板内承载 scroll viewer 与右侧附加内容的 `Panel#ScrollViewerLayout` 的 `MinHeight`，作为下限；内容少于 `PreferredLines` 时控件仍保持该高度。
+- 内容超过 `PreferredLines` 时，`MeasureOverride` 以自然高度为上限重新测量，期望高度不随内容增长，多出的内容在视口内滚动。
+- scroll viewer 自身的 `MinHeight` / `MaxHeight` 只由 Avalonia `TextBox` 按 `MinLines` / `MaxLines` 维护，TextArea 不再改写。父容器分配更高的槽位（Grid `*` 行、`FlexPanel` 的 `Flex.Grow`）时，视口随框体拉伸，首行贴顶；此前 scroll viewer 被钳成 `PreferredLines` 高的一条，在框体中垂直居中（Gitee IKV2LQ）。
 - 显式 `Height`、`IsAutoSize=true` 或 resize 写入 `Height` 后，清除 `ScrollViewerLayout.MinHeight`，高度回到对应模式。
 
 ### 7.4 TextArea resize 边界
@@ -243,7 +243,7 @@ LineEdit 家族不依赖运行时反射发现模板结构。固定 control-to-te
 
 资源和生命周期边界：
 
-- 固定模板状态不创建 C# relay binding；`ContentRightAddOn` 内容边界内使用 typed ancestor binding，生命周期由模板拥有。
+- 固定模板状态不创建 C# relay binding；`InnerRightContent` 内容边界内使用 typed ancestor binding，生命周期由模板拥有。
 - `_feedbackStatusSubscription` 必须在 `FormFeedback` 变化和 logical detach 时释放，并在 logical attach 时重新建立。
 - clear button click 订阅必须在新模板接入前解绑旧按钮。
 - preedit 和文本 viewport source 订阅必须在新模板接入前释放旧 source；普通 logical detach 不释放当前模板仍需使用的订阅。
@@ -294,7 +294,7 @@ AOT 边界：
 - Variant/status：Outlined、Filled、Borderless、Underlined、Error、Warning、focus、disabled。
 - AddOn：外部 left/right AddOn、内部 left/right content、Form feedback、字数统计顺序。
 - SearchEdit：Default/Primary 搜索按钮、loading、搜索事件和 disabled。
-- TextArea：Lines、MinLines、MaxLines、IsAutoSize、IsResizable、resize 边界和字数统计。
+- TextArea：PreferredLines、MinLines、MaxLines、IsAutoSize、IsResizable、resize 边界和字数统计。
 - 文本 viewport：clear/feedback/addon 改变内部可用宽度但 owner Bounds 不变时发布新值；模板重套用后旧 source 不再发布；TextArea scroller padding 和 presenter margin 被正确扣除。
 - root 表面临时验收覆盖四控件的定制值直达 frame、hover / focus 边框变色让位、focus `BoxShadow` 存活、置空恢复状态机、模板应用前赋值中继和未定制 rest 基线。
 - 文档改动运行 `git diff --check`，并检查相对链接存在。

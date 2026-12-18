@@ -34,7 +34,7 @@
                                            IsMotionEnabled="False"
                                            IsDropDownOpen="True"
                                            IsPopupPinnedOpen="True"
-                                           ContentLeftAddOn="prefix"
+                                           InnerLeftContent="prefix"
                                            OptionsSource="{Binding SemanticPreviewOptions}"
                                            PlaceholderText="{product:MentionsShowCaseLangResource P2PlaceholderTextInputToMentionPeopleToMentionTag}" />
                         </gallery:SemanticPartPreview.PreviewContent>
@@ -134,17 +134,17 @@
                            OptionsSource="{Binding BasicMentionOptions}"
                            PlaceholderText="{product:MentionsShowCaseLangResource P2PlaceholderTextLarge}"
                            SizeType="Large"
-                           ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=UserOutlined}" />
+                           InnerLeftContent="{antdicons:AntDesignIconProvider Kind=UserOutlined}" />
             <atom:Mentions HorizontalAlignment="Stretch"
                            OptionsSource="{Binding BasicMentionOptions}"
                            PlaceholderText="{product:MentionsShowCaseLangResource P2PlaceholderTextMiddle}"
                            SizeType="Middle"
-                           ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=UserOutlined}" />
+                           InnerLeftContent="{antdicons:AntDesignIconProvider Kind=UserOutlined}" />
             <atom:Mentions HorizontalAlignment="Stretch"
                            OptionsSource="{Binding BasicMentionOptions}"
                            PlaceholderText="{product:MentionsShowCaseLangResource P2PlaceholderTextSmall}"
                            SizeType="Small"
-                           ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=UserOutlined}" />
+                           InnerLeftContent="{antdicons:AntDesignIconProvider Kind=UserOutlined}" />
             <atom:Mentions Name="CustomSizeTypeMentions"
                            HorizontalAlignment="Stretch"
                            OptionsSource="{Binding BasicMentionOptions}"
@@ -152,7 +152,7 @@
                            SizeType="Custom"
                            Height="38"
                            FontSize="15"
-                           ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=UserOutlined}" />
+                           InnerLeftContent="{antdicons:AntDesignIconProvider Kind=UserOutlined}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -331,7 +331,7 @@
                            Name="ObjectStylesMentions"
                            Width="300"
                            IsAllowClear="True"
-                           ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
+                           InnerLeftContent="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
                            OptionsSource="{Binding StyleClassOptions}"
                            PlaceholderText="Object" />
             <atom:Mentions Classes="semantic-styles-demo semantic-styles-filled-demo"
@@ -339,7 +339,7 @@
                            Width="300"
                            IsAllowClear="True"
                            StyleVariant="Filled"
-                           ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
+                           InnerLeftContent="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
                            OptionsSource="{Binding StyleClassOptions}"
                            PlaceholderText="Function" />
             <atom:Mentions Classes="semantic-styles-demo"

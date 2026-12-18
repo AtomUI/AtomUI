@@ -41,8 +41,17 @@ internal class OtpLineEditCell : InputControlFrame
 
     #region 内部属性定义
 
+    internal static readonly StyledProperty<int> CellIndexProperty =
+        AvaloniaProperty.Register<OtpLineEditCell, int>(nameof(CellIndex), -1);
+
     internal static readonly StyledProperty<bool> IsInputTargetProperty =
         AvaloniaProperty.Register<OtpLineEditCell, bool>(nameof(IsInputTarget));
+
+    internal int CellIndex
+    {
+        get => GetValue(CellIndexProperty);
+        set => SetValue(CellIndexProperty, value);
+    }
 
     internal bool IsInputTarget
     {

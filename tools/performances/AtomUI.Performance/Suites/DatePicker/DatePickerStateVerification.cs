@@ -164,26 +164,26 @@ internal static partial class Program
         var datePicker = CreateDatePicker();
         using var realized = RealizeControl(datePicker);
 
-        datePicker.ContentRightAddOn = "first";
+        datePicker.InnerRightContent = "first";
         RefreshLayout(realized.Window);
-        var contentPresenter = FindVisualByName<ContentPresenter>(datePicker, "PART_ContentRightAddOnPresenter");
+        var contentPresenter = FindVisualByName<ContentPresenter>(datePicker, "PART_InnerRightContentPresenter");
         Expect(contentPresenter != null,
-            "DatePicker should keep the static ContentRightAddOn presenter.",
+            "DatePicker should keep the static InnerRightContent presenter.",
             failures);
         Expect(Equals(contentPresenter?.Content, "first"),
-            $"DatePicker ContentRightAddOn presenter should show first content, actual '{contentPresenter?.Content ?? "<null>"}'.",
+            $"DatePicker InnerRightContent presenter should show first content, actual '{contentPresenter?.Content ?? "<null>"}'.",
             failures);
 
-        datePicker.ContentRightAddOn = "second";
+        datePicker.InnerRightContent = "second";
         RefreshLayout(realized.Window);
         Expect(Equals(contentPresenter?.Content, "second"),
-            $"Existing DatePicker accessory host should refresh ContentRightAddOn, actual '{contentPresenter?.Content ?? "<null>"}'.",
+            $"Existing DatePicker accessory host should refresh InnerRightContent, actual '{contentPresenter?.Content ?? "<null>"}'.",
             failures);
 
-        datePicker.ContentRightAddOn = null;
+        datePicker.InnerRightContent = null;
         RefreshLayout(realized.Window);
         Expect(contentPresenter?.Content == null,
-            "Removed DatePicker ContentRightAddOn presenter should clear Content.",
+            "Removed DatePicker InnerRightContent presenter should clear Content.",
             failures);
     }
 

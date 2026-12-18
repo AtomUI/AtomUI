@@ -35,7 +35,7 @@
                                                MinimumPrefixLength="0"
                                                IsDropDownOpen="True"
                                                IsPopupPinnedOpen="True"
-                                               ContentLeftAddOn="prefix"
+                                               InnerLeftContent="prefix"
                                                OptionsSource="{Binding SemanticPreviewOptions}"
                                                PlaceholderText="{product:AutoCompleteShowCaseLangResource P2PlaceholderTextInputHere}"
                                                Filter="{atom:ValueFilterProvider Contains}" />

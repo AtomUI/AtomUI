@@ -38,6 +38,10 @@ public class LineEditViewModel : ReactiveObject, IRoutableViewModel
     public ReactiveCommand<Unit, Unit> SetOtpLineEditBoundValueCommand { get; }
     public ReactiveCommand<Unit, Unit> ClearOtpLineEditBoundValueCommand { get; }
 
+    /// <summary>
+    /// Removes hyphens from incoming verification codes.
+    /// </summary>
+    public Func<string, string> OtpLineEditInputFormatter { get; } = value => value.Replace("-", string.Empty);
     public Func<string, string> OtpLineEditUppercaseFormatter { get; } = value => value.ToUpperInvariant();
 
     public LineEditViewModel(IScreen screen)

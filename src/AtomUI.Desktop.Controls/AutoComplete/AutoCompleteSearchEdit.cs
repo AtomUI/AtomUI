@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls.Templates;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -17,10 +18,16 @@ public partial class AutoCompleteSearchEdit : CompactSpaceAwareAutoComplete
         SearchEdit.SearchButtonStyleProperty.AddOwner<AutoCompleteSearchEdit>();
 
     /// <summary>
-    /// Identifies the <see cref="SearchButtonText" /> property.
+    /// Identifies the <see cref="SearchButtonContent" /> property.
     /// </summary>
-    public static readonly StyledProperty<string?> SearchButtonTextProperty =
-        SearchEdit.SearchButtonTextProperty.AddOwner<AutoCompleteSearchEdit>();
+    public static readonly StyledProperty<object?> SearchButtonContentProperty =
+        SearchEdit.SearchButtonContentProperty.AddOwner<AutoCompleteSearchEdit>();
+
+    /// <summary>
+    /// Identifies the <see cref="SearchButtonContentTemplate" /> property.
+    /// </summary>
+    public static readonly StyledProperty<IDataTemplate?> SearchButtonContentTemplateProperty =
+        SearchEdit.SearchButtonContentTemplateProperty.AddOwner<AutoCompleteSearchEdit>();
 
     /// <summary>
     /// Identifies the <see cref="IsOperating" /> property.
@@ -45,13 +52,22 @@ public partial class AutoCompleteSearchEdit : CompactSpaceAwareAutoComplete
     }
 
     /// <summary>
-    /// The caption of the search button. The value is passed to the inner search box, which shows it as the
-    /// content of the button.
+    /// Content shown next to the search icon. A null, empty or whitespace string shows just the icon.
+    /// Share a data object with a template when several buttons need their own visual.
     /// </summary>
-    public string? SearchButtonText
+    public object? SearchButtonContent
     {
-        get => GetValue(SearchButtonTextProperty);
-        set => SetValue(SearchButtonTextProperty, value);
+        get => GetValue(SearchButtonContentProperty);
+        set => SetValue(SearchButtonContentProperty, value);
+    }
+
+    /// <summary>
+    /// Template for the content next to the search icon. If null, the button can use its own content template.
+    /// </summary>
+    public IDataTemplate? SearchButtonContentTemplate
+    {
+        get => GetValue(SearchButtonContentTemplateProperty);
+        set => SetValue(SearchButtonContentTemplateProperty, value);
     }
 
     /// <summary>

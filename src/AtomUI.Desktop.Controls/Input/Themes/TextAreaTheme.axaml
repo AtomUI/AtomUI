@@ -52,7 +52,7 @@
                         HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
                         VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
                         IsScrollChainingEnabled="{TemplateBinding ScrollViewer.IsScrollChainingEnabled}">
-                        <atom:TextAreaDecoratedBox.ContentLeftAddOn>
+                        <atom:TextAreaDecoratedBox.InnerLeftContent>
                             <atom:AddOnContentPresenter
                                 Classes.semantic-prefix="True"
                                 Content="{Binding InnerLeftContent, RelativeSource={RelativeSource AncestorType=atom:TextArea}}"
@@ -61,8 +61,8 @@
                                 VerticalContentAlignment="Center"
                                 HorizontalAlignment="Left"
                                 Focusable="False" />
-                        </atom:TextAreaDecoratedBox.ContentLeftAddOn>
-                        <atom:TextAreaDecoratedBox.ContentRightAddOn>
+                        </atom:TextAreaDecoratedBox.InnerLeftContent>
+                        <atom:TextAreaDecoratedBox.InnerRightContent>
                             <atom:InputAccessoryPanel Orientation="Vertical"
                                         Classes.semantic-suffix="True"
                                         Spacing="{atom:OwnerTokenResource UniformlyPaddingXXS}">
@@ -97,7 +97,7 @@
                                     Content="{Binding $parent[atom:TextArea].InnerRightContent}"
                                     ContentTemplate="{Binding $parent[atom:TextArea].InnerRightContentTemplate}" />
                             </atom:InputAccessoryPanel>
-                        </atom:TextAreaDecoratedBox.ContentRightAddOn>
+                        </atom:TextAreaDecoratedBox.InnerRightContent>
 
                         <Panel Name="ContentLayout" Classes.semantic-content="True">
                             <atom:TextBlock

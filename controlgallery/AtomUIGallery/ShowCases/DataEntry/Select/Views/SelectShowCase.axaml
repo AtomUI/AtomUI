@@ -38,7 +38,7 @@
                                          IsPopupPinnedOpen="True"
                                          Mode="Multiple"
                                          IsFilterEnabled="True"
-                                         ContentLeftAddOn="prefix"
+                                         InnerLeftContent="prefix"
                                          SelectedOptions="{Binding SemanticPreviewSelectedOptions}"
                                          OptionsSource="{Binding SemanticPreviewOptions}"
                                          PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" />
@@ -533,14 +533,14 @@
                              DefaultValues="lucy"
                              HorizontalAlignment="Stretch"
                              Width="200"
-                             ContentLeftAddOn="{product:SelectShowCaseLangResource P2ContentUser}"
+                             InnerLeftContent="{product:SelectShowCaseLangResource P2ContentUser}"
                              OptionsSource="{Binding PrefixSuffixOptions}" />
                 <atom:Select Mode="Single" PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              HorizontalAlignment="Stretch"
                              DefaultValues="lucy"
                              IsFilterEnabled="True"
                              Width="200"
-                             ContentRightAddOn="{antdicons:AntDesignIconProvider Kind=SmileOutlined}"
+                             InnerRightContent="{antdicons:AntDesignIconProvider Kind=SmileOutlined}"
                              OptionsSource="{Binding PrefixSuffixOptions}" />
 
                 <atom:Select Mode="Single" PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
@@ -549,7 +549,7 @@
                              IsFilterEnabled="True"
                              Width="200"
                              IsEnabled="False"
-                             ContentRightAddOn="{antdicons:AntDesignIconProvider Kind=SmileOutlined}"
+                             InnerRightContent="{antdicons:AntDesignIconProvider Kind=SmileOutlined}"
                              OptionsSource="{Binding PrefixSuffixOptions}" />
             </StackPanel>
 
@@ -559,14 +559,14 @@
                              DefaultValues="lucy"
                              HorizontalAlignment="Stretch"
                              Width="200"
-                             ContentLeftAddOn="{product:SelectShowCaseLangResource P2ContentUser}"
+                             InnerLeftContent="{product:SelectShowCaseLangResource P2ContentUser}"
                              OptionsSource="{Binding PrefixSuffixOptions}" />
                 <atom:Select Mode="Multiple" PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              HorizontalAlignment="Stretch"
                              DefaultValues="lucy"
                              IsFilterEnabled="True"
                              Width="200"
-                             ContentRightAddOn="{antdicons:AntDesignIconProvider Kind=SmileOutlined}"
+                             InnerRightContent="{antdicons:AntDesignIconProvider Kind=SmileOutlined}"
                              OptionsSource="{Binding PrefixSuffixOptions}" />
 
                 <atom:Select Mode="Multiple" PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
@@ -575,7 +575,7 @@
                              IsFilterEnabled="True"
                              Width="200"
                              IsEnabled="False"
-                             ContentRightAddOn="{antdicons:AntDesignIconProvider Kind=SmileOutlined}"
+                             InnerRightContent="{antdicons:AntDesignIconProvider Kind=SmileOutlined}"
                              OptionsSource="{Binding PrefixSuffixOptions}" />
             </StackPanel>
         </StackPanel>
@@ -624,7 +624,7 @@
                          Mode="Single"
                          Width="300"
                          IsAllowClear="True"
-                         ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
+                         InnerLeftContent="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
                          OptionsSource="{Binding StyleClassOptions}"
                          PlaceholderText="Object" />
             <atom:Select Classes="semantic-styles-demo semantic-styles-filled-demo"
@@ -633,7 +633,7 @@
                          Width="300"
                          IsAllowClear="True"
                          StyleVariant="Filled"
-                         ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
+                         InnerLeftContent="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
                          OptionsSource="{Binding StyleClassOptions}"
                          PlaceholderText="Function" />
         </StackPanel>

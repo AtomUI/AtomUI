@@ -30,6 +30,7 @@ using AvaloniaTextBox = Avalonia.Controls.TextBox;
 /// selected item to a form and shows the feedback of that form.
 /// </summary>
 public partial class ComboBox : AvaloniaComboBox,
+                                IInputAffixes,
                                 IMotionAwareControl,
                                 ICustomizableSizeTypeAware,
                                 IInputControlStatusAware,
@@ -76,28 +77,28 @@ public partial class ComboBox : AvaloniaComboBox,
         AddOnDecoratedBox.RightAddOnTemplateProperty.AddOwner<ComboBox>();
     
     /// <summary>
-    /// Identifies the <see cref="ContentLeftAddOn" /> property.
+    /// Identifies the <see cref="InnerLeftContent" /> property.
     /// </summary>
-    public static readonly StyledProperty<object?> ContentLeftAddOnProperty =
-        AddOnDecoratedBox.ContentLeftAddOnProperty.AddOwner<ComboBox>();
+    public static readonly StyledProperty<object?> InnerLeftContentProperty =
+        AddOnDecoratedBox.InnerLeftContentProperty.AddOwner<ComboBox>();
     
     /// <summary>
-    /// Identifies the <see cref="ContentLeftAddOnTemplate" /> property.
+    /// Identifies the <see cref="InnerLeftContentTemplate" /> property.
     /// </summary>
-    public static readonly StyledProperty<IDataTemplate?> ContentLeftAddOnTemplateProperty =
-        AddOnDecoratedBox.ContentLeftAddOnTemplateProperty.AddOwner<ComboBox>();
+    public static readonly StyledProperty<IDataTemplate?> InnerLeftContentTemplateProperty =
+        AddOnDecoratedBox.InnerLeftContentTemplateProperty.AddOwner<ComboBox>();
 
     /// <summary>
-    /// Identifies the <see cref="ContentRightAddOn" /> property.
+    /// Identifies the <see cref="InnerRightContent" /> property.
     /// </summary>
-    public static readonly StyledProperty<object?> ContentRightAddOnProperty =
-        AddOnDecoratedBox.ContentRightAddOnProperty.AddOwner<ComboBox>();
+    public static readonly StyledProperty<object?> InnerRightContentProperty =
+        AddOnDecoratedBox.InnerRightContentProperty.AddOwner<ComboBox>();
     
     /// <summary>
-    /// Identifies the <see cref="ContentRightAddOnTemplate" /> property.
+    /// Identifies the <see cref="InnerRightContentTemplate" /> property.
     /// </summary>
-    public static readonly StyledProperty<IDataTemplate?> ContentRightAddOnTemplateProperty =
-        AddOnDecoratedBox.ContentRightAddOnTemplateProperty.AddOwner<ComboBox>();
+    public static readonly StyledProperty<IDataTemplate?> InnerRightContentTemplateProperty =
+        AddOnDecoratedBox.InnerRightContentTemplateProperty.AddOwner<ComboBox>();
 
     /// <summary>
     /// Identifies the <see cref="SizeType" /> property.
@@ -244,7 +245,7 @@ public partial class ComboBox : AvaloniaComboBox,
 
     /// <summary>
     /// Content of the add-on attached outside the input frame, on its left. The add-on box is shown only
-    /// while this value is not <see langword="null" />. <see cref="ContentLeftAddOn" /> places content
+    /// while this value is not <see langword="null" />. <see cref="InnerLeftContent" /> places content
     /// inside the frame.
     /// </summary>
     public object? LeftAddOn
@@ -264,7 +265,7 @@ public partial class ComboBox : AvaloniaComboBox,
 
     /// <summary>
     /// Content of the add-on attached outside the input frame, on its right. The add-on box is shown only
-    /// while this value is not <see langword="null" />. <see cref="ContentRightAddOn" /> places content
+    /// while this value is not <see langword="null" />. <see cref="InnerRightContent" /> places content
     /// inside the frame.
     /// </summary>
     public object? RightAddOn
@@ -286,19 +287,19 @@ public partial class ComboBox : AvaloniaComboBox,
     /// Content of the add-on inside the input frame, to the left of the text. <see cref="LeftAddOn" /> is
     /// the add-on attached outside the frame.
     /// </summary>
-    public object? ContentLeftAddOn
+    public object? InnerLeftContent
     {
-        get => GetValue(ContentLeftAddOnProperty);
-        set => SetValue(ContentLeftAddOnProperty, value);
+        get => GetValue(InnerLeftContentProperty);
+        set => SetValue(InnerLeftContentProperty, value);
     }
     
     /// <summary>
-    /// Template used to build <see cref="ContentLeftAddOn" />.
+    /// Template used to build <see cref="InnerLeftContent" />.
     /// </summary>
-    public IDataTemplate? ContentLeftAddOnTemplate
+    public IDataTemplate? InnerLeftContentTemplate
     {
-        get => GetValue(ContentLeftAddOnTemplateProperty);
-        set => SetValue(ContentLeftAddOnTemplateProperty, value);
+        get => GetValue(InnerLeftContentTemplateProperty);
+        set => SetValue(InnerLeftContentTemplateProperty, value);
     }
 
     /// <summary>
@@ -306,19 +307,19 @@ public partial class ComboBox : AvaloniaComboBox,
     /// icon and the action group with the clear button and the arrow handle.
     /// <see cref="RightAddOn" /> is the add-on attached outside the frame.
     /// </summary>
-    public object? ContentRightAddOn
+    public object? InnerRightContent
     {
-        get => GetValue(ContentRightAddOnProperty);
-        set => SetValue(ContentRightAddOnProperty, value);
+        get => GetValue(InnerRightContentProperty);
+        set => SetValue(InnerRightContentProperty, value);
     }
     
     /// <summary>
-    /// Template used to build <see cref="ContentRightAddOn" />.
+    /// Template used to build <see cref="InnerRightContent" />.
     /// </summary>
-    public IDataTemplate? ContentRightAddOnTemplate
+    public IDataTemplate? InnerRightContentTemplate
     {
-        get => GetValue(ContentRightAddOnTemplateProperty);
-        set => SetValue(ContentRightAddOnTemplateProperty, value);
+        get => GetValue(InnerRightContentTemplateProperty);
+        set => SetValue(InnerRightContentTemplateProperty, value);
     }
 
     /// <summary>
@@ -708,8 +709,8 @@ public partial class ComboBox : AvaloniaComboBox,
 
     #endregion
 
-    private const string ContentLeftAddOnPresenterPart = "PART_ContentLeftAddOnPresenter";
-    private const string ContentRightAddOnPresenterPart = "PART_ContentRightAddOnPresenter";
+    private const string InnerLeftContentPresenterPart = "PART_InnerLeftContentPresenter";
+    private const string InnerRightContentPresenterPart = "PART_InnerRightContentPresenter";
 
     private static readonly CandidatePopupLayoutTokenResourceKeys s_popupLayoutTokenResourceKeys =
         new(ComboBoxTokenKey.ItemHeight,
@@ -1377,8 +1378,8 @@ public partial class ComboBox : AvaloniaComboBox,
                 {
                     Name: AddOnDecoratedBoxThemeConstants.LeftAddOnPresenterPart or
                           AddOnDecoratedBoxThemeConstants.RightAddOnPresenterPart or
-                          ContentLeftAddOnPresenterPart or
-                          ContentRightAddOnPresenterPart
+                          InnerLeftContentPresenterPart or
+                          InnerRightContentPresenterPart
                 })
             {
                 return true;

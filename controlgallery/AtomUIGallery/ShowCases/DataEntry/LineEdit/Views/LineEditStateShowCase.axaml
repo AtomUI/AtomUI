@@ -93,11 +93,11 @@
                 <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left"
                                  LeftAddOn="https://" StyleVariant="Outlined" Status="Error"
                                  SearchButtonStyle="Primary"
-                                 SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
+                                 SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
                 <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left"
                                  LeftAddOn="https://" StyleVariant="Outlined" Status="Warning"
                                  SearchButtonStyle="Primary"
-                                 SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
+                                 SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
 
                 <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left"
                                  LeftAddOn="https://" StyleVariant="Filled" Status="Error" />
@@ -107,11 +107,11 @@
                 <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left"
                                  LeftAddOn="https://" StyleVariant="Filled" Status="Error"
                                  SearchButtonStyle="Primary"
-                                 SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
+                                 SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
                 <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left"
                                  LeftAddOn="https://" StyleVariant="Filled" Status="Warning"
                                  SearchButtonStyle="Primary"
-                                 SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
+                                 SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
             </StackPanel>
         </gallery:ShowCaseItem>
     </gallery:ShowCasePanel>

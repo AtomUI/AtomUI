@@ -55,17 +55,17 @@
                         CompactSpaceOrientation="{TemplateBinding CompactSpaceOrientation}"
                         IsUsedInCompactSpace="{TemplateBinding IsUsedInCompactSpace}"
                         HostBorderBrush="{TemplateBinding BorderBrush}">
-                        <atom:AddOnDecoratedBox.ContentLeftAddOn>
+                        <atom:AddOnDecoratedBox.InnerLeftContent>
                             <atom:AddOnContentPresenter
                                 Classes.semantic-prefix="True"
-                                Content="{CompiledBinding $parent[atom:RangeDatePicker].ContentLeftAddOn}"
-                                ContentTemplate="{CompiledBinding $parent[atom:RangeDatePicker].ContentLeftAddOnTemplate}"
+                                Content="{CompiledBinding $parent[atom:RangeDatePicker].InnerLeftContent}"
+                                ContentTemplate="{CompiledBinding $parent[atom:RangeDatePicker].InnerLeftContentTemplate}"
                                 VerticalAlignment="Stretch"
                                 VerticalContentAlignment="Center"
                                 HorizontalAlignment="Left"
                                 Focusable="False" />
-                        </atom:AddOnDecoratedBox.ContentLeftAddOn>
-                        <atom:AddOnDecoratedBox.ContentRightAddOn>
+                        </atom:AddOnDecoratedBox.InnerLeftContent>
+                        <atom:AddOnDecoratedBox.InnerRightContent>
                             <StackPanel Orientation="Horizontal"
                                         Classes.semantic-suffix="True"
                                         Spacing="{atom:RangeDatePickerTokenResource SpacingXS}">
@@ -76,11 +76,11 @@
                                     IsInClearMode="{CompiledBinding $parent[atom:InfoPickerInput].IsClearButtonVisible}"
                                     IsVisible="{CompiledBinding $parent[atom:InfoPickerInput].InfoIcon, Converter={x:Static ObjectConverters.IsNotNull}}"
                                     Classes.semantic-scope-handle="True" />
-                                <atom:AddOnContentPresenter Name="PART_ContentRightAddOnPresenter"
-                                                            Content="{CompiledBinding $parent[atom:InfoPickerInput].ContentRightAddOn}"
-                                                            ContentTemplate="{CompiledBinding $parent[atom:InfoPickerInput].ContentRightAddOnTemplate}" />
+                                <atom:AddOnContentPresenter Name="PART_InnerRightContentPresenter"
+                                                            Content="{CompiledBinding $parent[atom:InfoPickerInput].InnerRightContent}"
+                                                            ContentTemplate="{CompiledBinding $parent[atom:InfoPickerInput].InnerRightContentTemplate}" />
                             </StackPanel>
-                        </atom:AddOnDecoratedBox.ContentRightAddOn>
+                        </atom:AddOnDecoratedBox.InnerRightContent>
                         <atom:RangeDatePickerInputPanel EditorWidth="{TemplateBinding PreferredInputWidth}">
                             <atom:InfoPickerTextBox Name="PART_InfoInputBox"
                                                     KeyboardNavigation.TabIndex="0"

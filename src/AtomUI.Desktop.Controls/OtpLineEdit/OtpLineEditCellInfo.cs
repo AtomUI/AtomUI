@@ -8,29 +8,12 @@ namespace AtomUI.Desktop.Controls;
 
 internal sealed class OtpLineEditCellInfo : INotifyPropertyChanged
 {
-    public string? DisplayText
+    internal OtpLineEditCellInfo(int cellIndex, int visualIndex)
     {
-        get => _displayText;
-        set => SetField(ref _displayText, value);
+        Context = new OtpLineEditCellContext(cellIndex, visualIndex);
     }
 
-    public string? PlaceholderText
-    {
-        get => _placeholderText;
-        set => SetField(ref _placeholderText, value);
-    }
-
-    public bool IsActive
-    {
-        get => _isActive;
-        set => SetField(ref _isActive, value);
-    }
-
-    public bool IsInputTarget
-    {
-        get => _isInputTarget;
-        set => SetField(ref _isInputTarget, value);
-    }
+    public OtpLineEditCellContext Context { get; }
 
     public bool IsMotionEnabled
     {
@@ -101,10 +84,6 @@ internal sealed class OtpLineEditCellInfo : INotifyPropertyChanged
     }
 
     private IBrush? _hostBorderBrush;
-    private string? _displayText;
-    private string? _placeholderText;
-    private bool _isActive;
-    private bool _isInputTarget;
     private bool _isMotionEnabled;
     private InputControlStatus _effectiveStatus;
     private CustomizableSizeType _sizeType;

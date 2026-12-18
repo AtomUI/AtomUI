@@ -32,6 +32,17 @@ AddOnDecoratedBox 及其专用派生类型
 
 ## 3. 逻辑层模型
 
+框内前后缀通过 `AtomUI.Controls.IInputAffixes` 统一设置。文本、数值、日期时间、选择、自动完成、提及和步进输入控件的 `InnerLeftContent`、`InnerRightContent` 复用 Avalonia TextBox 的属性，左右 `InnerLeftContentTemplate` 和 `InnerRightContentTemplate` 也分别共享注册。原 `ContentLeftAddOn`、`ContentRightAddOn` 及其模板使用上述新名称。第三方控件可自行实现四个成员。仅支持内容的 TextBox 不实现该接口。
+
+```csharp
+static void SetUnit(IInputAffixes input, string unit)
+{
+    input.InnerRightContent = unit;
+}
+```
+
+对使用共享注册的内置控件，`editor.SetCurrentValue(LineEdit.InnerRightContentProperty, "kg")` 可保留既有绑定。外接块继续使用 `LeftAddOn`、`RightAddOn` 及各自的模板。SearchEdit 的右侧外接位置由搜索按钮占用，框内单位、清除按钮和校验反馈可独立显示。
+
 ### 3.1 `AbstractTextInput`
 
 `AbstractTextInput` 是公开但不作为直接实例化入口的抽象文本输入基类，统一拥有以下能力：
@@ -109,7 +120,7 @@ Native Error / Form Error
 - 键盘停靠点与 Ant Design 一致：输入本身，以及出现时的清除按钮。
   - `ComboBox`、`NumericUpDown` 等组合控件可让外框接收内边距点击，并通过 `IsTabStop=False` 排除额外停靠点。下拉箭头、数值步进按钮也不作停靠点。日期和时间选择器的外框不参与 Tab 导航，焦点依次进入输入框、可用的第二输入框和可见的清除按钮。
   - 清除按钮 `InputClearIconButton` 可聚焦，Enter / Space 触发，自动化名称由其 ControlTheme setter 绑定 `CommonLangResourceKind.Clear` 语言资源（应用 Style 与本地值可覆盖）。清除按钮在 frame 模板中排在内容之前（DockPanel 顺序），需要“输入 → 清除”顺序的宿主把 frame 设为 `TabNavigation=Local` 并用 `TabIndex` 排序，例如 ComboBox、日期/时间选择器；NumericUpDown 的宿主本身就是 `Local` 分组。
-  - `AddOnDecoratedBox` 作为 `Local` 分组时，左附加 presenter 成为最小 `TabIndex` 的分组、右附加成为最大值的分组，附加内容的可聚焦控件按视觉位置排在 frame 内停靠点的前后；宿主内附加（ContentLeft / ContentRight）的 presenter 在宿主模板中，由宿主按位置分配 `TabIndex`（ComboBox 已分配；日期/时间选择器尚未分配，其内附加排在清除按钮与右附加之后）。
+  - `AddOnDecoratedBox` 作为 `Local` 分组时，左附加 presenter 成为最小 `TabIndex` 的分组、右附加成为最大值的分组，附加内容的可聚焦控件按视觉位置排在 frame 内停靠点的前后；宿主内附加（InnerLeftContent / InnerRightContent）的 presenter 在宿主模板中，由宿主按位置分配 `TabIndex`（ComboBox 已分配；日期/时间选择器尚未分配，其内附加排在清除按钮与右附加之后）。
   - 清除后焦点回到输入：宿主在按钮点击前取 `InputClearIconButton.GetFocusReturnMethod()`（按钮有焦点时返回键盘或指针方式），清除后据此聚焦输入，避免按钮隐藏导致焦点丢失。
 - focus shadow 绘制在 frame 外侧，宿主不得裁剪它：派生自 `TemplatedControl` 的宿主默认 `ClipToBounds=True`，主题需显式设为 `False`。
 - 模板把内层 `AddOnContentPresenter` 作为外层 add-on 内容时，外层可见性跟随内层控件的 `IsVisible`；空的前缀/后缀不保留 margin 和面板间距。

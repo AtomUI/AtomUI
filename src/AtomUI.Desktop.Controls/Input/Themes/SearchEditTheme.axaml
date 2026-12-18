@@ -27,7 +27,8 @@
                     DataValidationErrors.Errors="{TemplateBinding DataValidationErrors.Errors}"
                     IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                     SearchButtonStyle="{TemplateBinding SearchButtonStyle}"
-                    SearchButtonText="{TemplateBinding SearchButtonText}"
+                    SearchButtonContent="{TemplateBinding SearchButtonContent}"
+                    SearchButtonContentTemplate="{TemplateBinding SearchButtonContentTemplate}"
                     SearchButtonTheme="{TemplateBinding SearchButtonTheme}"
                     IsSearchButtonLoading="{TemplateBinding IsOperating}"
                     IsEnabled="{TemplateBinding IsEnabled}"
@@ -37,7 +38,7 @@
                     CompactSpaceOrientation="{TemplateBinding CompactSpaceOrientation}"
                     IsUsedInCompactSpace="{TemplateBinding IsUsedInCompactSpace}"
                     Focusable="False">
-                    <atom:SearchEditDecoratedBox.ContentLeftAddOn>
+                    <atom:SearchEditDecoratedBox.InnerLeftContent>
                         <atom:AddOnContentPresenter
                             Classes.semantic-prefix="True"
                             Content="{Binding InnerLeftContent, RelativeSource={RelativeSource AncestorType=atom:SearchEdit}}"
@@ -46,8 +47,8 @@
                             VerticalContentAlignment="Center"
                             HorizontalAlignment="Left"
                             Focusable="False" />
-                    </atom:SearchEditDecoratedBox.ContentLeftAddOn>
-                    <atom:SearchEditDecoratedBox.ContentRightAddOn>
+                    </atom:SearchEditDecoratedBox.InnerLeftContent>
+                    <atom:SearchEditDecoratedBox.InnerRightContent>
                         <atom:InputAccessoryPanel Orientation="Horizontal"
                                     Classes.semantic-suffix="True"
                                     Spacing="{atom:SearchEditTokenResource UniformlyPaddingXXS}">
@@ -100,7 +101,7 @@
                                 </DataTemplate>
                             </atom:InputAccessoryPanel.CountTemplate>
                         </atom:InputAccessoryPanel>
-                    </atom:SearchEditDecoratedBox.ContentRightAddOn>
+                    </atom:SearchEditDecoratedBox.InnerRightContent>
 
                     <atom:ScrollViewer
                         Name="PART_ScrollViewer"

@@ -31,9 +31,13 @@
                         <!-- Size the caret host to the actual glyph advance, including shaped text. -->
                         <Panel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
                             <TextBlock Name="PART_Character"
+                                       IsVisible="{TemplateBinding ContentTemplate, Converter={x:Static ObjectConverters.IsNull}}"
                                        Text="{TemplateBinding DisplayText}"
                                        FontSize="{TemplateBinding FontSize}"
                                        Foreground="{TemplateBinding Foreground}" />
+                            <ContentPresenter Name="PART_CharacterPresenter"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              IsVisible="{TemplateBinding ContentTemplate, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <!-- The zero-width anchor puts the leading edge of the caret at the text advance. -->
                             <Canvas Width="0" Height="{TemplateBinding FontSize}"
                                     HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -119,6 +123,9 @@
 
         </Style>
 
+        <Style Selector="^ /template/ ContentPresenter#PART_CharacterPresenter[IsVisible=True]">
+            <Setter Property="Content" Value="{TemplateBinding Content}" />
+        </Style>
         <Style Selector="^:empty:not(:cell-active) /template/ TextBlock#PART_Character">
             <Setter Property="Text" Value="{TemplateBinding PlaceholderText}" />
             <Setter Property="Foreground" Value="{atom:OtpLineEditTokenResource ColorTextPlaceholder}" />

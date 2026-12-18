@@ -119,7 +119,7 @@ internal static partial class Program
         var timerStatistic = new TimerStatistic
         {
             Value           = DateTime.Now.AddMilliseconds(25),
-            RefreshDuration = TimeSpan.FromMilliseconds(5)
+            RefreshInterval = 5
         };
         var finishCount = 0;
         timerStatistic.CountdownFinished += (_, _) => finishCount++;
@@ -128,7 +128,7 @@ internal static partial class Program
         timerStatistic.IsVisible = false;
         Thread.Sleep(35);
         timerStatistic.IsVisible = true;
-        timerStatistic.RefreshDuration = TimeSpan.FromMilliseconds(20);
+        timerStatistic.RefreshInterval = 20;
         RefreshLayout(realized.Window);
 
         Expect(finishCount == 1,

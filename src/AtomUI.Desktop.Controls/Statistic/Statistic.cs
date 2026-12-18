@@ -19,8 +19,8 @@ public partial class Statistic : AbstractStatistic
     /// <summary>
     /// Identifies the <see cref="Formatter" /> property.
     /// </summary>
-    public static readonly StyledProperty<Func<Statistic, object?, string?>?> FormatterProperty =
-        AvaloniaProperty.Register<Statistic, Func<Statistic, object?, string?>?>(nameof(Formatter));
+    public static readonly StyledProperty<Func<StatisticFormatContext, string?>?> FormatterProperty =
+        AvaloniaProperty.Register<Statistic, Func<StatisticFormatContext, string?>?>(nameof(Formatter));
 
     /// <summary>
     /// Identifies the <see cref="Precision" /> property.
@@ -54,7 +54,7 @@ public partial class Statistic : AbstractStatistic
     /// Replaces built-in formatting. The callback receives the current value, including null,
     /// and can return null to leave the value area empty.
     /// </summary>
-    public Func<Statistic, object?, string?>? Formatter
+    public Func<StatisticFormatContext, string?>? Formatter
     {
         get => GetValue(FormatterProperty);
         set => SetValue(FormatterProperty, value);
@@ -87,18 +87,26 @@ public partial class Statistic : AbstractStatistic
         set => SetValue(DecimalSeparatorProperty, value);
     }
 
+    /// <summary>
+    /// Identifies the read-only <see cref="EffectiveContent" /> property.
+    /// </summary>
+    public static readonly DirectProperty<Statistic, object?> EffectiveContentProperty =
+        AvaloniaProperty.RegisterDirect<Statistic, object?>(nameof(EffectiveContent), o => o.EffectiveContent);
+
+    /// <summary>
+    /// The object passed to the value presenter. Non-null content, including an empty string,
+    /// takes precedence over the formatter and the built-in number format.
+    /// </summary>
+    public object? EffectiveContent => _effectiveContent;
+
     #endregion
 
     #region 内部属性定义
-
-    internal static readonly DirectProperty<Statistic, object?> EffectiveContentProperty =
-        AvaloniaProperty.RegisterDirect<Statistic, object?>(nameof(EffectiveContent), o => o.EffectiveContent);
 
     internal static readonly DirectProperty<Statistic, bool> IsGeneratedNumericValueProperty =
         AvaloniaProperty.RegisterDirect<Statistic, bool>(nameof(IsGeneratedNumericValue), o => o.IsGeneratedNumericValue);
 
     private object? _effectiveContent;
-    internal object? EffectiveContent => _effectiveContent;
 
     private bool _isGeneratedNumericValue;
     internal bool IsGeneratedNumericValue => _isGeneratedNumericValue;
@@ -106,6 +114,7 @@ public partial class Statistic : AbstractStatistic
     #endregion
 
     private NumberFormatInfo? _numberFormat;
+    private int _contentRevision;
 
     /// <summary>
     /// Updates the displayed content without writing through a caller's content binding.
@@ -133,24 +142,33 @@ public partial class Statistic : AbstractStatistic
         }
     }
 
+    internal string? FormatDefault(object? value, out bool isNumber)
+    {
+        if (value is null)
+        {
+            isNumber = false;
+            return null;
+        }
+        _numberFormat ??= StatisticUtils.GetFormat(Precision, GroupSeparator, DecimalSeparator);
+        return StatisticUtils.FormatNumber(value, _numberFormat, out isNumber);
+    }
+
     private void UpdateContent()
     {
-        var content = Content;
+        var revision = ++_contentRevision;
         var isNumber = false;
-        if (content is null)
-        {
-            if (Formatter is { } formatter)
-            {
-                content = formatter(this, Value);
-            }
-            else if (Value is { } value)
-            {
-                _numberFormat ??= StatisticUtils.GetFormat(Precision, GroupSeparator, DecimalSeparator);
-                content = StatisticUtils.FormatNumber(value, _numberFormat, out isNumber);
-            }
-        }
+        var content = Content ?? (Formatter is { } formatter
+            ? formatter(new StatisticFormatContext(this, Value))
+            : FormatDefault(Value, out isNumber));
 
-        SetAndRaise(IsGeneratedNumericValueProperty, ref _isGeneratedNumericValue, isNumber);
-        SetAndRaise(EffectiveContentProperty, ref _effectiveContent, content);
+        // A callback or a notification can synchronously supply newer content.
+        if (_contentRevision == revision)
+        {
+            SetAndRaise(IsGeneratedNumericValueProperty, ref _isGeneratedNumericValue, isNumber);
+        }
+        if (_contentRevision == revision)
+        {
+            SetAndRaise(EffectiveContentProperty, ref _effectiveContent, content);
+        }
     }
 }

@@ -87,7 +87,9 @@
                     <UniformGrid Columns="2" Rows="2">
                         <atom:Statistic Header="{product:StatisticShowCaseLangResource P2HeaderActiveUsers}" Value="112893" />
                         <StackPanel Orientation="Vertical" Spacing="16">
-                            <atom:Statistic Header="{product:StatisticShowCaseLangResource P2HeaderAccountBalanceCny}" Value="112893" Precision="2" />
+                            <atom:Statistic Header="{product:StatisticShowCaseLangResource P2HeaderAccountBalanceCny}"
+                                            Value="112893" Precision="2"
+                                            Formatter="{x:Static vm:StatisticViewModel.BalanceFormatter}" />
                             <atom:Button ButtonType="Primary" Content="{product:StatisticShowCaseLangResource P2ContentRecharge}" />
                         </StackPanel>
                         <atom:Statistic Header="{product:StatisticShowCaseLangResource P2HeaderActiveUsers}" Value="112893" IsLoading="True" />
@@ -167,6 +169,7 @@
                             <UniformGrid Columns="2" Rows="3" RowSpacing="10">
                                 <atom:TimerStatistic Value="{Binding Deadline}" />
                                 <atom:TimerStatistic Header="{product:StatisticShowCaseLangResource P2HeaderMilliseconds}"
+                                                     RefreshInterval="10"
                                                      Value="{Binding Deadline}"
                                                      Format="hh\:mm\:ss\.fff" />
                                 <atom:TimerStatistic Header="{product:StatisticShowCaseLangResource P2HeaderCountdown}"

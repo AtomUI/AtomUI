@@ -1,4 +1,5 @@
 using AtomUI.Controls;
+using AtomUI.Desktop.Controls;
 using ReactiveUI;
 
 namespace AtomUIGallery.ShowCases.Statistic;
@@ -18,6 +19,12 @@ public class StatisticViewModel : ReactiveObject, IRoutableViewModel
 
     /// <inheritdoc />
     public string? UrlPathSegment => ID.ToString();
+
+    /// <summary>
+    /// Formats the balance with the separators and precision of the current statistic.
+    /// </summary>
+    public static Func<StatisticFormatContext, string?> BalanceFormatter { get; } =
+        static context => context.FormatDefault() ?? "—";
 
     private double _values = 112893;
 

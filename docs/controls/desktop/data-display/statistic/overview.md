@@ -23,12 +23,25 @@ Ant Design、PrimeNG 和 Shadcn 共用控件 API 和模板。标题采用次要�
 | `Precision` | 0 | 小数位数，范围 0 到 99。按原数值类型的标准数字格式舍入 |
 | `GroupSeparator` | `,` | 整数每三位分组，空字符串取消分隔 |
 | `DecimalSeparator` | `.` | 小数分隔符，必须非空 |
-| `Statistic.Formatter` | `null` | 接收控件和当前值，含空值。返回空值时清空数值区 |
+| `Statistic.Formatter` | `null` | 接收 `StatisticFormatContext`，可读 `Owner`、`Value`。返回 null 时清空数值区 |
+| `Statistic.EffectiveContent` | `null` | 只读。呈现器收到的内容对象，可通过 TemplateBinding 读取 |
 | `TimerStatistic.Format` | `null` | 使用 .NET `TimeSpan` 格式，例如 `hh\:mm\:ss\.fff` |
-| `TimerStatistic.Formatter` | `null` | 接收剩余或累计时长，优先于 `Format` |
-| `TimerStatistic.RefreshDuration` | `TimeSpan.Zero` | 自动调度。显式间隔为 1 至 2,147,483,647 毫秒，向上取整到毫秒 |
+| `TimerStatistic.Formatter` | `null` | 接收 `TimerStatisticFormatContext`，可读 `Owner` 和剩余或累计的 `Duration`，优先于 `Format` |
+| `TimerStatistic.RefreshInterval` | `null` | 自动调度。显式间隔为 1 至 2,147,483,647 的整数毫秒，0 无效 |
 
 两个 `Formatter` 都是可绑定属性，替换与清除会重新计算有效显示。计时控件的 `CountdownFinished` 是 .NET 事件，无需注册命令。
+
+样式可用 `x:Static` 引用静态委托属性。两个上下文的 `FormatDefault()` 按当前控件设置调用内置算法，适合只定制部分值。
+
+```csharp
+public static Func<StatisticFormatContext, string?> Amount { get; } =
+    static context => context.FormatDefault() ?? "—";
+public static Func<TimerStatisticFormatContext, string?> Countdown { get; } =
+    static context => context.Duration == TimeSpan.Zero ? "已结束" : context.FormatDefault();
+```
+
+`RefreshInterval="250"` 每 250 毫秒刷新。设置 `{x:Null}` 覆盖样式并采用自动调度，清除本地值后恢复样式。
+自动模式按显示精度对齐整秒或十分之一秒。两位及以上小数、标准时长格式与自定义回调采用约 10 毫秒的间隔。
 
 ## 4. 行为与状态模型
 

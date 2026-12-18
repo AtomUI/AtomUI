@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using AtomCalendar = AtomUI.Desktop.Controls.Calendar;
 using AtomCalendarDateRange = AtomUI.Desktop.Controls.CalendarDateRange;
 using AtomCalendarMode = AtomUI.Desktop.Controls.CalendarMode;
+using DateViewerPresentation = AtomUI.Desktop.Controls.DateViewerPresentation;
 
 namespace AtomUI.Performance;
 
@@ -34,10 +35,10 @@ internal static partial class Program
     {
         var calendar = new AtomCalendar
         {
-            Mode         = mode,
-            IsShowWeek   = showWeek,
-            IsFullScreen = fullscreen,
-            ValidRange   = validRange
+            Mode                      = mode,
+            IsWeekNumberColumnVisible = showWeek,
+            Presentation              = fullscreen ? DateViewerPresentation.Content : DateViewerPresentation.Compact,
+            ValidRange                = validRange
         };
 
         if (selectedDate.HasValue)

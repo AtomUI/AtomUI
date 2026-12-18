@@ -62,7 +62,7 @@
                                 IsInClearMode="{CompiledBinding $parent[atom:InfoPickerInput].IsClearButtonVisible}"
                                 IsVisible="{CompiledBinding $parent[atom:InfoPickerInput].InfoIcon, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Classes.semantic-scope-handle="True" />
-                            <atom:AddOnContentPresenter Name="PART_InnerRightContentPresenter"
+                            <atom:AddOnContentPresenter Name="PART_ContentRightAddOnPresenter"
                                                         Content="{CompiledBinding $parent[atom:InfoPickerInput].InnerRightContent}"
                                                         ContentTemplate="{CompiledBinding $parent[atom:InfoPickerInput].InnerRightContentTemplate}" />
                         </StackPanel>
@@ -99,7 +99,7 @@
                             IsPointAtCenter="{TemplateBinding IsPointAtCenter}"
                             IsHorizontalFlipped="{TemplateBinding IsPopupHorizontalFlipped, Mode=TwoWay}"
                             IsVerticalFlipped="{TemplateBinding IsPopupVerticalFlipped, Mode=TwoWay}"
-                            MarginToAnchor="{TemplateBinding MarginToAnchor}">
+                            MarginToAnchor="{TemplateBinding PopupMarginToAnchor}">
                     <atom:ArrowDecoratedBox Classes.semantic-popup-root="True"
                                             Content="{TemplateBinding PickerPresenter}"
                                             IsArrowVisible="{TemplateBinding IsArrowVisibleEffective}"

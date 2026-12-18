@@ -19,7 +19,7 @@ Calendar 业务 Header 与 RangeBars 属于对应宿主。
 | 值与浏览 | Value、DisplayDate、焦点与 Hover 分开；浏览不提交选择。 |
 | 内容 | CellTemplate 增加内容，FullCellTemplate 接管内部内容，保留交互容器。 |
 | 呈现 | Compact 使用面板自然宽度；Content 展开列宽，日期位于带顶部分隔线的单元格右上方，内容位于其下。 |
-| 范围 | 一份 DateViewerRange 表达两端和中间状态，左右面板不分别写端点。 |
+| 范围 | 一份 DateTimeRange 表达两端和中间状态，左右面板不分别写端点。 |
 | 定制 | 生成专用 Semantic Style 封装真实 owner-relative route。 |
 
 Content 中普通 Today 日期的主色顶边、浅主色整格背景和主色文字独立于日期是否可选择；禁用状态仍阻止选择。
@@ -31,19 +31,19 @@ Content 中普通 Today 日期的主色顶边、浅主色整格背景和主色�
 | API | 类型 / 默认值 | 语义 |
 | --- | --- | --- |
 | DateViewer.Value | DateTime? / null | 单值，默认 TwoWay，启用数据验证。 |
-| RangeDateViewer.Value | DateViewerRange? / null | 不可变范围，默认 TwoWay，启用数据验证。 |
+| RangeDateViewer.Value | DateTimeRange? / null | 不可变范围，默认 TwoWay，启用数据验证。 |
 | DisplayDate | DateTime / 实例创建时 DateTime.Today | TwoWay 浏览锚点，不代表选择。 |
 | SelectionUnit | DateViewerSelectionUnit / Date | Date、Week、Month、Quarter、Year。 |
 | Presentation | DateViewerPresentation / Compact | Compact 或 Content。 |
 | MinDate / MaxDate | DateTime? / null | 包含式边界；与 DisabledDate 共同决定可选择周期。 |
 | DisabledDate | Func<DateTime, bool>? / null | 返回 true 表示禁用，不放宽边界。 |
 | FirstDayOfWeek | DayOfWeek? / null | 未指定时使用有效语言的周首。 |
-| IsShowWeek | bool / false | 日期网格显示周号列；Week 单位保留整周选择反馈。 |
-| IsShowHeader | bool / true | 显示独立导航 Header。 |
+| IsWeekNumberColumnVisible | bool? / null | 默认仅 Week 显示周号。显式 true 或 false 控制日期网格，其他面板不显示。 |
+| IsHeaderVisible | bool / true | 统一显示或隐藏所有面板的内置或自定义表头，保留模板和绑定。 |
 | HeaderTemplate | IDataTemplate? / null | DateViewerHeaderContext 强类型内容。 |
 | CellTemplate / FullCellTemplate | IDataTemplate? / null | DateViewerCellContext 强类型内容；FullCellTemplate 优先。 |
 
-DateViewerRange 是 `sealed record DateViewerRange(DateTime? Start, DateTime? End)`。允许单端点、反向、
+DateTimeRange 是 `sealed record DateTimeRange(DateTime? Start, DateTime? End)`。允许单端点、反向、
 含时间或失效输入；控件保留调用方输入，用户完成有效范围时提交升序的规范化端点。
 
 PanelKind 为 DateViewerPanelKind，只读值 Date、Month、Quarter、Year；FocusedValue 和 HoveredValue 为
@@ -66,9 +66,12 @@ IsDisabled、IsFocused、IsRangeStart/End/Middle、IsRangePreviewStart/End/Middl
 不接管 Pointer、键盘、焦点或 Automation。
 
 DateViewerHeaderContext 提供 DisplayDate、PanelKind、SelectionUnit、DisplayText、ParentPanelKind、
-PreviousPage、PreviousPeriod、NextPeriod、NextPage、IsShowPeriodNavigation、IsShowPreviousNavigation、
-IsShowNextNavigation、NavigateCommand、
-ChangePanelCommand。NavigateCommand 参数必须是 int；Date 面板单周期为一个月，Page 参数为 ±12；
+PreviousPage、PreviousPeriod、NextPeriod、NextPage、IsPeriodNavigationVisible、IsPreviousNavigationVisible、
+IsNextNavigationVisible、NavigateCommand、ChangePanelCommand。
+双面板左侧只显示后退组，右侧只显示前进组。翻页按钮直接绑定方向组属性。
+单步按钮可绑定只读的 IsPreviousPeriodButtonVisible 和 IsNextPeriodButtonVisible，分别组合方向组与日期面板的单步可见性。
+
+NavigateCommand 接受任意非零 int。Date 面板单周期为一个月，Page 参数为 ±12；
 其他面板 Page 参数为 ±1。向前翻页检查目标首个周期，向后翻页检查目标末个周期。跨度经过
 MinDate 或 MaxDate 所在周期之外时，对应命令不可用，调用 Execute 也不会改变浏览锚点。
 双面板在公历末尾显示最后两个不同的周期，保留外部传入的 DisplayDate。
@@ -93,7 +96,8 @@ CanExecute 限制有效层级。范围的每个可见 Header 接收对应面板�
 
 Week 的周首、首周规则、周号与跨年身份统一由有效语言计算；英语美国、繁体中文和葡萄牙语巴西使用
 Sunday 周首与包含元旦的首周，简体中文使用 Monday 周首与包含 1 月 4 日的首周。显式 FirstDayOfWeek
-覆盖周首。周模式 Hover、选中与范围端点覆盖周号和七个日期；周号使用半透明文字。
+覆盖周首。周模式的悬停、选中与范围端点横跨一行七个日期和可见的周号，首尾圆角按实际列数计算。
+切换列不改写日期、边界、周首或选择单位。周号使用半透明文字，不占用日期键盘焦点。
 
 DateViewer、RangeDateViewer、DateViewerHeader、DatePanel、DateViewerCell 分别维护自己的 ControlTheme。
 基础 Cell 是内部 TemplatedControl，使用同一激活路径，不要求用户依赖旧 Button 类型。

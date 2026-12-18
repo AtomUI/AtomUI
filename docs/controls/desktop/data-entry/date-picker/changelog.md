@@ -2,6 +2,12 @@
 
 本文档记录 DatePicker 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- `DateViewerRange` 改名为 `DateTimeRange`。范围新增 `SelectedRange` 和 `DefaultRange`，与独立端点、Form 和重置同步。默认值绑定不参与选择验证。
+- `ClearEndpoint`、`ResetEndpoint` 处理单端，保留 `Clear()` 和 `Reset()` 的整段语义。四种日期时间选择器公开 `CancelEdit()`，实例弹层间距统一使用 `PopupMarginToAnchor`。
+- `PickerPresenter` 只读，派生类按[生命周期约定](implementation.md)重写创建、打开、关闭和释放方法。清除条件改为 `HasValueToClear()`，范围活动端点通过 `OnActiveEndpointChanged(RangeEndpoint)` 通知。
+
 ## 2026-12-15
 
 ### 范围值迁移

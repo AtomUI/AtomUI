@@ -170,7 +170,7 @@ GeneratedLanguageModuleRegistration 接入，无反射控件发现。真实 Nati
 
 ## 10. 维护不变量
 
-- 每个选择只有一个 owner；范围始终通过一个 DateViewerRange 提交。
+- 每个选择只有一个 owner；范围始终通过一个 DateTimeRange 提交。
 - 内部宿主入口不公开，Cell 不写 Value。
 - 默认结构归 AXAML，子主题维护自己模板；专用 Semantic Style 使用完整生成 route。
 - 回收与 re-template 释放旧订阅和上下文；语言变化使用当前有效文化。

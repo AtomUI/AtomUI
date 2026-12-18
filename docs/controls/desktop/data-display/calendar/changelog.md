@@ -2,6 +2,12 @@
 
 本文档记录 Calendar 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- Calendar 和 LunarCalendar 保留完整的 DateTime。用户选择只替换日期。修复无绑定默认值、清除值和表头同步跨年时重复触发选择的问题。
+- `Presentation` 复用 DateViewerPresentation，默认 Content。`IsWeekNumberColumnVisible` 只在月视图生效。
+- 农历使用 `IsSolarTermVisible`、`IsTraditionalFestivalVisible`、`IsWeekendHighlightEnabled` 和 `HolidayDisplayMode`。仅改变标记名称、节气、节日或周末高亮时复用已查询数据。
+
 ## 2026-12-15
 
 - Calendar 在属性接收日期时去除时间部分。LunarCalendar 的选择事件按支持范围内实际选中的日期触发。

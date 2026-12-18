@@ -88,7 +88,7 @@
     </unit>
     <unit id="LunarCalendarCardDescription">
       <segment>
-        <source>A compact lunar calendar for limited spaces.</source>
+        <source>The compact calendar keeps holiday and workday markers and shows lunar information on the second line.</source>
       </segment>
     </unit>
     <unit id="LunarCalendarCardTitle">
@@ -233,7 +233,7 @@
     </unit>
     <unit id="ShowWeekDescription">
       <segment>
-        <source>Show week numbers in full-screen and card calendars by setting IsShowWeek to True.</source>
+        <source>Show week numbers in full-screen and card calendars by setting IsWeekNumberColumnVisible to True.</source>
       </segment>
     </unit>
     <unit id="ShowWeekTitle">

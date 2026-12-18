@@ -9,9 +9,9 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 internal sealed class DatePickerEditSession
 {
-    internal DateViewerRange Committed { get; private set; }
-    internal DateViewerRange OrderedSelection => Ordered(Committed);
-    internal DateViewerRange Draft { get; private set; }
+    internal DateTimeRange Committed { get; private set; }
+    internal DateTimeRange OrderedSelection => Ordered(Committed);
+    internal DateTimeRange Draft { get; private set; }
     internal DateRangeActivePart Part { get; private set; }
     internal DatePickerDateRangeConstraint Bounds { get; private set; }
     internal bool IsRange { get; }
@@ -29,11 +29,11 @@ internal sealed class DatePickerEditSession
     private TimeSpan _pendingTime;
     private DateRangeActivePart? _confirmedPart;
 
-    internal DatePickerEditSession(InfoPickerInput owner, DateViewerRange committed)
+    internal DatePickerEditSession(InfoPickerInput owner, DateTimeRange committed)
     {
         Committed = Draft = committed;
         IsRange = owner is RangeDatePicker;
-        Part = owner is RangeDatePicker { RangeActivatedPart: RangeActivatedPart.End }
+        Part = owner is RangeDatePicker { ActiveEndpoint: RangeEndpoint.End }
             ? DateRangeActivePart.End : DateRangeActivePart.Start;
         // Only a half-filled range carries a confirmation into a new edit.
         if (IsRange && committed.Start.HasValue != committed.End.HasValue)
@@ -102,7 +102,7 @@ internal sealed class DatePickerEditSession
         }
     }
 
-    internal DateViewerRange DisplayRange()
+    internal DateTimeRange DisplayRange()
     {
         return Preview is { } preview ? Ordered(WithActiveValue(Draft, preview)) : Draft;
     }
@@ -126,17 +126,17 @@ internal sealed class DatePickerEditSession
         return false;
     }
 
-    internal DateViewerRange Finish()
+    internal DateTimeRange Finish()
     {
         var range = InputText is not null && IsConfirmable && !IsConfirmationRequired
             ? WithActiveValue(Committed, Candidate) : Committed;
         return Ordered(range);
     }
 
-    private DateViewerRange WithActiveValue(DateViewerRange range, DateTime? value) =>
+    private DateTimeRange WithActiveValue(DateTimeRange range, DateTime? value) =>
         Part == DateRangeActivePart.Start ? range with { Start = value } : range with { End = value };
 
     // Equal dates retain the clock assigned to each endpoint.
-    private static DateViewerRange Ordered(DateViewerRange range) =>
-        range.End?.Date < range.Start?.Date ? new DateViewerRange(range.End, range.Start) : range;
+    private static DateTimeRange Ordered(DateTimeRange range) =>
+        range.End?.Date < range.Start?.Date ? new DateTimeRange(range.End, range.Start) : range;
 }

@@ -3,9 +3,30 @@ using System.Globalization;
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
+/// Controls how the lunar calendar uses holiday and adjusted workday data.
+/// </summary>
+public enum LunarCalendarHolidayDisplayMode
+{
+    /// <summary>
+    /// Skip provider queries and show no markers or adjusted workday overrides.
+    /// </summary>
+    Disabled,
+
+    /// <summary>
+    /// Show markers and apply adjusted workday overrides while reserving the second line for lunar information.
+    /// </summary>
+    MarkerOnly,
+
+    /// <summary>
+    /// Show markers, apply adjusted workday overrides and give nonblank names priority on the second line.
+    /// </summary>
+    NameAndMarker
+}
+
+/// <summary>
 /// The source of the holidays and adjusted workdays that a <see cref="LunarCalendar" /> marks on its date cells.
-/// Assign an implementation to <see cref="LunarCalendar.HolidayProvider" />; the calendar asks for data only while
-/// <see cref="LunarCalendar.IsShowHolidays" /> is <see langword="true" />.
+/// Assign an implementation to <see cref="LunarCalendar.HolidayProvider" />; the calendar asks for data only in month mode
+/// when <see cref="LunarCalendar.HolidayDisplayMode" /> allows it.
 /// </summary>
 public interface ILunarCalendarHolidayProvider
 {
@@ -30,7 +51,7 @@ public interface ILunarCalendarHolidayProvider
     /// </returns>
     /// <remarks>
     /// The calendar keeps the result for the panel it shows. It asks again when the panel, the culture, the provider
-    /// instance or the options of the calendar change. When the data of a provider changes while it stays assigned,
+    /// instance or the availability of holiday data changes. If the data changes while the provider stays assigned,
     /// call <see cref="LunarCalendar.RefreshHolidayData" /> to make the calendar ask again.
     /// </remarks>
     bool TryGetHolidays(
@@ -69,7 +90,8 @@ public sealed record LunarCalendarHoliday
     public DateTime Date { get; }
     /// <summary>
     /// The name of the holiday or adjusted workday, or an empty string when the entry was created with
-    /// <see langword="null" />. While holidays are shown, a date cell uses it as its second line.
+    /// <see langword="null" />. The calendar shows nonblank names only in
+    /// <see cref="LunarCalendarHolidayDisplayMode.NameAndMarker" /> mode.
     /// </summary>
     public string Name { get; }
     /// <summary>

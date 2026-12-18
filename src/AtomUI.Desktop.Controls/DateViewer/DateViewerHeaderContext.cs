@@ -30,24 +30,24 @@ namespace AtomUI.Desktop.Controls;
 /// </param>
 /// <param name="PreviousPeriod">
 /// The step of the previous-period button: <c>-1</c>. The button is visible only while
-/// <see cref="IsShowPeriodNavigation" /> is <see langword="true" />.
+/// <see cref="IsPeriodNavigationVisible" /> is <see langword="true" />.
 /// </param>
 /// <param name="NextPeriod">
 /// The step of the next-period button: <c>1</c>. The button is visible only while
-/// <see cref="IsShowPeriodNavigation" /> is <see langword="true" />.
+/// <see cref="IsPeriodNavigationVisible" /> is <see langword="true" />.
 /// </param>
 /// <param name="NextPage">
 /// The step of the next-page button, in periods of <see cref="PanelKind" />: <c>12</c> for a date panel and
 /// <c>1</c> for any other panel.
 /// </param>
-/// <param name="IsShowPeriodNavigation">
-/// Whether the previous-period and next-period buttons are visible. This is <see langword="true" /> only for a
+/// <param name="IsPeriodNavigationVisible">
+/// Whether the panel supports single-period buttons. This is <see langword="true" /> only for a
 /// date panel.
 /// </param>
-/// <param name="IsShowPreviousNavigation">
+/// <param name="IsPreviousNavigationVisible">
 /// Whether the buttons that step back are visible. A viewer with several panels shows them on its first panel only.
 /// </param>
-/// <param name="IsShowNextNavigation">
+/// <param name="IsNextNavigationVisible">
 /// Whether the buttons that step forward are visible. A viewer with several panels shows them on its last panel only.
 /// </param>
 /// <param name="NavigateCommand">
@@ -68,12 +68,22 @@ public sealed record DateViewerHeaderContext(
     int PreviousPeriod,
     int NextPeriod,
     int NextPage,
-    bool IsShowPeriodNavigation,
-    bool IsShowPreviousNavigation,
-    bool IsShowNextNavigation,
+    bool IsPeriodNavigationVisible,
+    bool IsPreviousNavigationVisible,
+    bool IsNextNavigationVisible,
     ICommand NavigateCommand,
     ICommand ChangePanelCommand)
 {
+    /// <summary>
+    /// Whether this panel shows the button that moves back one period.
+    /// </summary>
+    public bool IsPreviousPeriodButtonVisible => IsPreviousNavigationVisible && IsPeriodNavigationVisible;
+
+    /// <summary>
+    /// Whether this panel shows the button that moves forward one period.
+    /// </summary>
+    public bool IsNextPeriodButtonVisible => IsNextNavigationVisible && IsPeriodNavigationVisible;
+
     internal static bool IsCurrent(DatePanelInput? previous, DatePanelInput input) =>
         previous is not null && previous.DisplayDate == input.DisplayDate &&
         previous.PanelKind == input.PanelKind && previous.SelectionUnit == input.SelectionUnit &&

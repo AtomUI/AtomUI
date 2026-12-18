@@ -66,7 +66,7 @@
                     <viewer:DateViewerHeader DockPanel.Dock="Top" Classes.semantic-header="True"
                                              Context="{TemplateBinding HeaderContext}"
                                              HeaderTemplate="{TemplateBinding HeaderTemplate}"
-                                             IsVisible="{TemplateBinding IsShowHeader}" />
+                                             IsVisible="{TemplateBinding IsHeaderVisible}" />
                     <atom:PixelAlignedBorder Name="PART_DefaultFooter" Classes.semantic-footer="True"
                                              DockPanel.Dock="Bottom"
                                              IsVisible="{TemplateBinding IsDefaultFooterVisible}">

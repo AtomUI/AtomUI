@@ -75,6 +75,28 @@ public class TimePickerViewModel : ReactiveObject, IRoutableViewModel
     public string NoConfirmSelectedTimeText =>
         NoConfirmSelectedTime?.ToString("HH:mm:ss", GalleryLocalization.GetFormattingCulture()) ?? "-";
 
+    private TimeOnly? _boundStartTime = new(9, 0);
+
+    /// <summary>
+    /// Start time retained when the example clears the end.
+    /// </summary>
+    public TimeOnly? BoundStartTime
+    {
+        get => _boundStartTime;
+        set => this.RaiseAndSetIfChanged(ref _boundStartTime, value);
+    }
+
+    private TimeOnly? _boundEndTime = new(18, 0);
+
+    /// <summary>
+    /// End time updated independently by the clear and reset actions.
+    /// </summary>
+    public TimeOnly? BoundEndTime
+    {
+        get => _boundEndTime;
+        set => this.RaiseAndSetIfChanged(ref _boundEndTime, value);
+    }
+
     private TimeRange? _boundRange = new(new TimeOnly(9, 0), new TimeOnly(18, 0));
 
     /// <summary>

@@ -63,7 +63,7 @@
                                 IsInClearMode="{CompiledBinding $parent[atom:InfoPickerInput].IsClearButtonVisible}"
                                 IsVisible="{CompiledBinding $parent[atom:InfoPickerInput].InfoIcon, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 Classes.semantic-scope-handle="True" />
-                            <atom:AddOnContentPresenter Name="PART_InnerRightContentPresenter"
+                            <atom:AddOnContentPresenter Name="PART_ContentRightAddOnPresenter"
                                                         Content="{CompiledBinding $parent[atom:InfoPickerInput].InnerRightContent}"
                                                         ContentTemplate="{CompiledBinding $parent[atom:InfoPickerInput].InnerRightContentTemplate}" />
                         </StackPanel>
@@ -135,7 +135,7 @@
                             OverlayDismissEventPassThrough="True"
                             IsHorizontalFlipped="{TemplateBinding IsPopupHorizontalFlipped, Mode=TwoWay}"
                             IsVerticalFlipped="{TemplateBinding IsPopupVerticalFlipped, Mode=TwoWay}"
-                            MarginToAnchor="{TemplateBinding MarginToAnchor}">
+                            MarginToAnchor="{TemplateBinding PopupMarginToAnchor}">
                     <atom:ArrowDecoratedBox Classes.semantic-popup-root="True"
                                             Content="{TemplateBinding PickerPresenter}"
                                             IsArrowVisible="{TemplateBinding IsArrowVisibleEffective}"
@@ -153,13 +153,13 @@
                         Value="{atom:OwnerTokenResource ColorText}" />
             </Style>
             <!-- Only the hover preview of the active part is dimmed, as in Ant Design. -->
-            <Style Selector="^:previewing[RangeActivatedPart=Start]">
+            <Style Selector="^:previewing[ActiveEndpoint=Start]">
                 <Style Selector="^ /template/ atom|InfoPickerTextBox#PART_InfoInputBox">
                     <Setter Property="Foreground"
                             Value="{atom:OwnerTokenResource ColorTextPlaceholder}" />
                 </Style>
             </Style>
-            <Style Selector="^:previewing[RangeActivatedPart=End]">
+            <Style Selector="^:previewing[ActiveEndpoint=End]">
                 <Style Selector="^ /template/ atom|InfoPickerTextBox#PART_SecondaryInfoInputBox">
                     <Setter Property="Foreground"
                             Value="{atom:OwnerTokenResource ColorTextPlaceholder}" />

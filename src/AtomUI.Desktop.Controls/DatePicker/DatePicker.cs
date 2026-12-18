@@ -1,4 +1,5 @@
 ﻿using AtomUI.Desktop.Controls.Primitives;
+using AtomUI.Desktop.Controls.Localization;
 using AtomUI.Localization;
 using Avalonia;
 using Avalonia.Controls;
@@ -55,8 +56,7 @@ public partial class DatePicker : InfoPickerInput
     /// Identifies the <see cref="DefaultDateTime" /> property.
     /// </summary>
     public static readonly StyledProperty<DateTime?> DefaultDateTimeProperty =
-        AvaloniaProperty.Register<DatePicker, DateTime?>(nameof(DefaultDateTime),
-            enableDataValidation: true);
+        AvaloniaProperty.Register<DatePicker, DateTime?>(nameof(DefaultDateTime));
 
     /// <summary>
     /// Identifies the <see cref="PickerDisplayDate" /> property.
@@ -261,7 +261,7 @@ public partial class DatePicker : InfoPickerInput
 
     #endregion
 
-    private DatePickerPresenter? Presenter => OwnedPickerPresenter as DatePickerPresenter;
+    private DatePickerPresenter? Presenter => PickerPresenter as DatePickerPresenter;
     private ILanguageManager? _languageManager;
 
     static DatePicker()
@@ -346,12 +346,12 @@ public partial class DatePicker : InfoPickerInput
     }
 
     /// <inheritdoc />
-    protected override Control CreatePickerPresenter() => new DatePickerPresenter();
+    protected sealed override Control CreatePickerPresenter() => new DatePickerPresenter();
 
     /// <inheritdoc />
-    protected override void NotifyPickerOpened()
+    protected override void OnPickerOpening()
     {
-        base.NotifyPickerOpened();
+        base.OnPickerOpening();
         if (Presenter is { } presenter)
         {
             presenter.DisplayChanged += HandleDisplayChanged;
@@ -362,7 +362,7 @@ public partial class DatePicker : InfoPickerInput
     }
 
     /// <inheritdoc />
-    protected override void NotifyPickerClosing()
+    protected override void OnPickerClosing()
     {
         if (Presenter is { } presenter)
         {
@@ -379,7 +379,7 @@ public partial class DatePicker : InfoPickerInput
             }
         }
         ShowSelection();
-        base.NotifyPickerClosing();
+        base.OnPickerClosing();
     }
 
     /// <inheritdoc />
@@ -419,7 +419,7 @@ public partial class DatePicker : InfoPickerInput
     }
 
     /// <inheritdoc />
-    protected override bool ShowClearButtonPredicate() =>
+    protected override bool HasValueToClear() =>
         SelectedDateTime.HasValue;
 
     /// <inheritdoc />
@@ -483,7 +483,7 @@ public partial class DatePicker : InfoPickerInput
     #endregion
 
     private void BeginEdit(DatePickerPresenter presenter) =>
-        presenter.Begin(this, new DateViewerRange(SelectedDateTime, null));
+        presenter.Begin(this, new DateTimeRange(SelectedDateTime, null));
 
     private void ReplaceSelection(DateTime? value)
     {
@@ -507,8 +507,8 @@ public partial class DatePicker : InfoPickerInput
 
     private void HandleDismissed(object? sender, EventArgs e)
     {
-        var input = InfoInputBox;
-        CancelPickerEdit();
+        var input = InputBox;
+        CancelEdit();
         if (!IsPickerOpen)
         {
             input?.Focus(NavigationMethod.Tab);
@@ -520,6 +520,8 @@ public partial class DatePicker : InfoPickerInput
     private void ShowSelection()
     {
         var edit = Presenter?.Session;
+        UpdateInputValidation(edit is { InputText.Length: > 0, IsInputValid: false },
+            static () => Application.Current?.GetLocalizer()?.Get(DatePickerLangResourceKind.InvalidDate));
         IsChoosing = edit?.Preview is not null;
         SetPreviewing(edit?.IsPreviewing == true);
         UpdatePseudoClasses();

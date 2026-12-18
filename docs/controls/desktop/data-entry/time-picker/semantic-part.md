@@ -22,7 +22,7 @@ Semantic owner：单值 `TimePicker` 与范围 `RangeTimePicker`（语义对齐�
   （`PART_SecondaryInfoInputBox`）。
 - `prefix` 借用共享 `AddOnDecoratedBoxTheme` 的 `.semantic-scope-prefix` scope 锚点路由到宿主模板
   `AddOnContentPresenter` 投影节点（与 Select、DatePicker 家族同构；投影节点以
-  编译绑定读取所属选择器的 `ContentLeftAddOn` 和 `ContentLeftAddOnTemplate`）。
+  编译绑定读取所属选择器的 `InnerLeftContent` 和 `InnerLeftContentTemplate`）。
 - `clear` 的物理按钮在共享 `PickerClearUpButtonTheme.axaml` 模板内（`PART_ClearButton`），声明
   `CrossNestedOwners=true`，生成器沿 PickerClearUpButton 主题链校验。
 - 范围 `RangeTimePicker` 与单值 `TimePicker` 共用同一弹层 presenter（`TimePickerPresenter`），弹层 marker
@@ -80,9 +80,9 @@ Semantic owner：单值 `TimePicker` 与范围 `RangeTimePicker`（语义对齐�
 | Customization | `Selector` |
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
-| AtomUI 节点 | 宿主模板中承载 `ContentLeftAddOn` 的 `AddOnContentPresenter` 投影节点 |
-| 职责 | 输入区内容前缀区域，承载 `ContentLeftAddOn` 用户内容，在内容框内联展示。 |
-| 相关 API | `ContentLeftAddOn`、`ContentLeftAddOnTemplate` |
+| AtomUI 节点 | 宿主模板中承载 `InnerLeftContent` 的 `AddOnContentPresenter` 投影节点 |
+| 职责 | 输入区内容前缀区域，承载 `InnerLeftContent` 用户内容，在内容框内联展示。 |
+| 相关 API | `InnerLeftContent`、`InnerLeftContentTemplate` |
 | 相关 Token | SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -140,9 +140,9 @@ Semantic owner：单值 `TimePicker` 与范围 `RangeTimePicker`（语义对齐�
 | Customization | `Selector` |
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
-| AtomUI 节点 | 宿主模板中投影给 `ContentRightAddOn` 的水平 StackPanel（含清除按钮与 `PART_ContentRightAddOnPresenter`） |
+| AtomUI 节点 | 宿主模板中投影给 `InnerRightContent` 的水平 StackPanel（含清除按钮与 `PART_ContentRightAddOnPresenter`） |
 | 职责 | 输入区后缀区域，承载清除按钮、Form 反馈与用户后缀内容。 |
-| 相关 API | `ContentRightAddOn`、`ContentRightAddOnTemplate` |
+| 相关 API | `InnerRightContent`、`InnerRightContentTemplate` |
 | 相关 Token | SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -163,7 +163,7 @@ Semantic owner：单值 `TimePicker` 与范围 `RangeTimePicker`（语义对齐�
 | RuntimeCreated | `false` |
 | AtomUI 节点 | 共享 `PickerClearUpButtonTheme.axaml` 模板内的 `InputClearIconButton #PART_ClearButton` |
 | 职责 | 后缀区清除按钮，进入清除模式（hover / focus）时渲染。 |
-| 相关 API | `ShowClearButtonPredicate`、`Clear` / `Reset` |
+| 相关 API | `HasValueToClear`、`Clear` / `Reset` |
 | 相关 Token | SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -283,7 +283,7 @@ Semantic owner：单值 `TimePicker` 与范围 `RangeTimePicker`（语义对齐�
 | RuntimeCreated | `true` |
 | AtomUI 节点 | `TimePickerPresenterTheme.axaml` 的 `PixelAlignedBorder #PART_ButtonsFrame`（内含 `PART_NowButton` / `PART_ConfirmButton`） |
 | 职责 | 面板底部操作区，承载此刻 / 确认按钮。 |
-| 相关 API | `IsNeedConfirm`、`IsShowNow` |
+| 相关 API | `IsConfirmationRequired`、`IsShowNow` |
 | 相关 Token | TimePickerToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -297,7 +297,7 @@ Semantic owner：单值 `TimePicker` 与范围 `RangeTimePicker`（语义对齐�
 
 - 触发区 `prefix` / `suffix` 的路由借用共享 `AddOnDecoratedBoxTheme` 的 scope 锚点；marker 本体在宿主模板内，
   不声明 `CrossNestedOwners`。`clear` 的锚点 `semantic-scope-handle` 位于宿主模板 PickerClearUpButton 节点，
-  `>>` 首步覆盖该节点位于 `AddOnDecoratedBox.ContentRightAddOn` 属性值子树（无 `TemplatedParent` 传播）的场景，
+  `>>` 首步覆盖该节点位于 `AddOnDecoratedBox.InnerRightContent` 属性值子树（无 `TemplatedParent` 传播）的场景，
   生成器沿 PickerClearUpButton 主题链在 `PickerClearUpButtonTheme.axaml` 校验 marker 数量与类型。
 - `popup.root` 是宿主模板 `PART_Popup` 的静态子节点（Popup.Child），marker 为静态模板节点标注；
   `popup.container` / `popup.footer` / `popup.content` / `popup.column` 的 marker 静态写在 TimePicker 家族内部
@@ -305,7 +305,7 @@ Semantic owner：单值 `TimePicker` 与范围 `RangeTimePicker`（语义对齐�
   presenter 子树在首次打开时运行时组装，以上部件统一声明 `RuntimeCreated=true`，生成器豁免宿主模板校验，由行为
   测试验证 marker 存在性与路由命中。
 - 单值只有一个输入，范围增加 `secondaryInput`，切换活动端复用同一弹层。
-- `popup.footer` 在 `IsShowNow` 或 `IsNeedConfirm` 启用时可见。`clear` 在有值且允许清除时按悬停和焦点状态显示。
+- `popup.footer` 在 `IsShowNow` 或 `IsConfirmationRequired` 启用时可见。`clear` 在有值且允许清除时按悬停和焦点状态显示。
 - `Format` 或默认时钟配置决定秒列与时段列的可见性。步长决定值序列，不改变列的语义角色。
 - TimeView 头部仅由日期时间终端使用。
 
@@ -364,7 +364,7 @@ Style 遵循 Avalonia 原生属性优先级。`popup.column` 的 `Width` Setter 
 - `.semantic-root`、`PART_*`、Name selector、internal 类型或视觉祖先顺序作为应用主题契约。
 - 把 `ArrowDecoratedBox.semantic-popup-root` 等 `ContractType` 写入 Part 身份 selector。
 - 直接复制 `/template/ .semantic-scope-*` route；scope class 只用于生成 Style 的 owner-relative 路由。
-- 穿过 `ContentLeftAddOnTemplate`、`ContentRightAddOnTemplate` 等用户模板继续匹配内部 Visual。
+- 穿过 `InnerLeftContentTemplate`、`InnerRightContentTemplate` 等用户模板继续匹配内部 Visual。
 
 ## 5. 定制边界
 
@@ -430,7 +430,7 @@ class，不影响其弹层视觉与行为。
 - `popup.item` marker 在 `TimePickerColumn` 格子创建路径注入；循环与非循环滚动、
   `MinuteIncrement` / `SecondIncrement` 变化、`ClockIdentifier` 12↔24 切换与弹层重开后 marker 保持。
 - 生成的 `TimePicker*Style` / `RangeTimePicker*Style` 可编译并命中目标节点。
-- 弹层首次打开、关闭、重开与模板重套用后弹层部件 marker 保持；`IsShowNow` 和 `IsNeedConfirm` 同为假时 footer
+- 弹层首次打开、关闭、重开与模板重套用后弹层部件 marker 保持；`IsShowNow` 和 `IsConfirmationRequired` 同为假时 footer
   marker 存在。
 - 状态变化（清除模式、12/24 小时制、disabled、只读）不改变 marker 身份与数量语义。
 - 默认主题不消费 `.semantic-*`，未声明用户 Semantic Style 时不增加 selector activator；`TimeViewTheme` 的

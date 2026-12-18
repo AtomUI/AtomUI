@@ -12,26 +12,67 @@ internal enum TimeColumnKind
 }
 
 /// <summary>
-/// A local-time grid with inclusive bounds. Both the column choices and the editor
-/// validate against the same grid. An empty intersection has no selectable time.
+/// The columns follow a step grid within the inclusive time window. Typed values
+/// must also follow the grid while strict step validation is enabled.
 /// </summary>
 internal readonly record struct TimePickerRules(
     int HourStep, int MinuteStep, int SecondStep, bool HasSeconds, bool Is12Hour,
-    TimeOnly Minimum, TimeOnly Maximum)
+    TimeOnly Minimum, TimeOnly Maximum, bool IsStrictStepEnabled = true,
+    bool IsAllowOvernight = false, bool IsUnbounded = false)
 {
     internal static TimePickerRules From(InfoPickerInput owner, TimePickerFormattingHelper format) =>
         new(owner.GetValue(TimePicker.HourIncrementProperty), owner.GetValue(TimePicker.MinuteIncrementProperty),
             owner.GetValue(TimePicker.SecondIncrementProperty), format.HasSeconds, format.Is12Hour,
             owner.GetValue(TimePicker.MinTimeProperty) ?? TimeOnly.MinValue,
-            owner.GetValue(TimePicker.MaxTimeProperty) ?? TimeOnly.MaxValue);
+            owner.GetValue(TimePicker.MaxTimeProperty) ?? TimeOnly.MaxValue,
+            owner.GetValue(TimePicker.IsStrictStepEnabledProperty), owner.GetValue(TimePicker.IsAllowOvernightProperty),
+            owner.GetValue(TimePicker.MinTimeProperty) is null && owner.GetValue(TimePicker.MaxTimeProperty) is null);
 
     internal static bool AffectsRules(AvaloniaProperty property) =>
         property == TimePicker.HourIncrementProperty || property == TimePicker.MinuteIncrementProperty ||
         property == TimePicker.SecondIncrementProperty || property == TimePicker.MinTimeProperty ||
-        property == TimePicker.MaxTimeProperty || property == TimePicker.PickerDisplayTimeProperty;
+        property == TimePicker.MaxTimeProperty || property == TimePicker.PickerDisplayTimeProperty ||
+        property == TimePicker.IsStrictStepEnabledProperty || property == TimePicker.IsAllowOvernightProperty;
+
+    private bool IsWrapped => IsAllowOvernight && Minimum > Maximum;
+
+    private bool IsWithinBounds(TimeOnly time) => IsWrapped
+        ? time >= Minimum || time <= Maximum
+        : time >= Minimum && time <= Maximum;
+
+    internal bool CanCommit(TimeOnly time) => IsStrictStepEnabled ? Contains(time) : IsWithinBounds(time);
+
+    internal bool CanCommit(TimeRange range)
+    {
+        if (!CanCommit(range.Start) || !CanCommit(range.End))
+        {
+            return false;
+        }
+
+        if (IsAllowOvernight && IsUnbounded)
+        {
+            return true;
+        }
+
+        // Compare distances along a single permitted window so an early-morning start
+        // cannot be paired with a late-evening end across the excluded daytime gap.
+        return range.Start - Minimum <= range.End - Minimum;
+    }
+
+    internal TimePickerRules ForEndpoint(RangeEndpoint endpoint, TimeOnly other)
+    {
+        if (IsAllowOvernight && IsUnbounded || !IsWithinBounds(other))
+        {
+            return this;
+        }
+
+        return endpoint == RangeEndpoint.End
+            ? this with { Minimum = other }
+            : this with { Maximum = other };
+    }
 
     internal bool Contains(TimeOnly time) =>
-        time >= Minimum && time <= Maximum && time.Ticks % TimeSpan.TicksPerSecond == 0 &&
+        IsWithinBounds(time) && time.Ticks % TimeSpan.TicksPerSecond == 0 &&
         time.Hour % HourStep == 0 && time.Minute % MinuteStep == 0 &&
         (HasSeconds ? time.Second % SecondStep == 0 : time.Second == 0);
 
@@ -63,6 +104,10 @@ internal readonly record struct TimePickerRules(
 
     internal TimeOnly? Nearest(TimeOnly seed, int? period = null)
     {
+        if (IsWrapped)
+        {
+            return Closest(seed, Morning.Nearest(seed, period), Evening.Nearest(seed, period));
+        }
         if (Minimum > Maximum)
         {
             return null;
@@ -86,8 +131,19 @@ internal readonly record struct TimePickerRules(
         return best;
     }
 
+    private TimePickerRules Morning => this with { Minimum = TimeOnly.MinValue };
+    private TimePickerRules Evening => this with { Maximum = TimeOnly.MaxValue };
+
+    private static TimeOnly? Closest(TimeOnly seed, TimeOnly? first, TimeOnly? second) =>
+        first is null || second is not null && Math.Abs(second.Value.Ticks - seed.Ticks) <
+            Math.Abs(first.Value.Ticks - seed.Ticks) ? second : first;
+
     private TimeOnly? InHour(int hour, TimeOnly seed)
     {
+        if (IsWrapped)
+        {
+            return Closest(seed, Morning.InHour(hour, seed), Evening.InHour(hour, seed));
+        }
         if (hour < Minimum.Hour || hour > Maximum.Hour || hour % HourStep != 0)
         {
             return null;
@@ -113,6 +169,11 @@ internal readonly record struct TimePickerRules(
 
     private TimeOnly? InMinute(int hour, int minute, int second)
     {
+        if (IsWrapped)
+        {
+            return Closest(new TimeOnly(hour, minute, second),
+                Morning.InMinute(hour, minute, second), Evening.InMinute(hour, minute, second));
+        }
         if (hour % HourStep != 0 || minute % MinuteStep != 0)
         {
             return null;

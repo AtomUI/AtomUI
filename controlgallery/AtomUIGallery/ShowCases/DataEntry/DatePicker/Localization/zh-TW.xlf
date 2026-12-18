@@ -15,14 +15,14 @@
     </unit>
     <unit id="BindingDescription">
       <segment>
-        <source>SelectedDateTime, StartDateTime and EndDateTime use two-way binding by default.</source>
-        <target state="translated">SelectedDateTime、StartDateTime 和 EndDateTime 預設使用雙向繫結。</target>
+        <source>Bind the start and end separately or bind SelectedRange to keep both dates together. Clear or reset the end without changing the start.</source>
+        <target state="translated">可以分別繫結起迄日期，也可以透過 SelectedRange 繫結整個範圍。單獨清空或重設結束日期時，起始日期保持不變。</target>
       </segment>
     </unit>
     <unit id="BindingTitle">
       <segment>
-        <source>SelectedDateTime binding</source>
-        <target state="translated">SelectedDateTime 綁定</target>
+        <source>Two-way binding</source>
+        <target state="translated">雙向繫結</target>
       </segment>
     </unit>
     <unit id="ChooseTimeDescription">
@@ -441,8 +441,8 @@
     </unit>
     <unit id="SemanticPrefixDescription">
       <segment>
-        <source>Prefix area hosting the ContentLeftAddOn content inside the input.</source>
-        <target state="translated">輸入區內容前綴區域,承載 ContentLeftAddOn 使用者內容。</target>
+        <source>Prefix area hosting the InnerLeftContent content inside the input.</source>
+        <target state="translated">輸入區內容前綴區域,承載 InnerLeftContent 使用者內容。</target>
       </segment>
     </unit>
     <unit id="SemanticRootDescription">
@@ -533,6 +533,18 @@
       <segment>
         <source>The first picker uses FadeInMotion and FadeOutMotion. The second disables both directions with explicit null values.</source>
         <target state="translated">第一個選擇器使用 FadeInMotion 和 FadeOutMotion；第二個以明確的 null 停用開啟和關閉動效。</target>
+      </segment>
+    </unit>
+    <unit id="ClearEnd">
+      <segment>
+        <source>Clear end</source>
+        <target state="translated">清空結束值</target>
+      </segment>
+    </unit>
+    <unit id="ResetEnd">
+      <segment>
+        <source>Reset end</source>
+        <target state="translated">重設結束值</target>
       </segment>
     </unit>
   </file>

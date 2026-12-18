@@ -6,7 +6,7 @@ using Avalonia.Controls.Primitives;
 namespace AtomUI.Desktop.Controls;
 
 // The header above the calendar: the period title and the previous and next navigation.
-// It is shown only while IsShowHeader is true. DateViewerHeaderStyle applies to the header.
+// It is shown only while IsHeaderVisible is true. DateViewerHeaderStyle applies to the header.
 [SemanticPart("header", SelectorClass = "semantic-header", ContractType = typeof(TemplatedControl), Cardinality = SemanticPartCardinality.Optional, Since = "6.2.2")]
 // The area between the header and the footer that holds the calendar panels.
 // DateViewerBodyStyle applies to this area.

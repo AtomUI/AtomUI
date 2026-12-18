@@ -15,35 +15,36 @@ public partial class LunarCalendar : Calendar
 
     /// <summary>
     /// The range from 1900-01-01 to 2100-12-31, the dates the lunar calendar has lunar information for.
-    /// <see cref="Calendar.Value" /> is coerced into this range with its time of day dropped, and date cells
+    /// <see cref="Calendar.Value" /> is constrained to these dates, keeping the time of day and kind. Date cells
     /// outside it show no lunar text.
     /// </summary>
     public static CalendarDateRange SupportedRange { get; } =
         new(new DateTime(1900, 1, 1), new DateTime(2100, 12, 31));
 
     /// <summary>
-    /// Identifies the <see cref="IsShowSolarTerms" /> property.
+    /// Identifies the <see cref="IsSolarTermVisible" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsShowSolarTermsProperty =
-        AvaloniaProperty.Register<LunarCalendar, bool>(nameof(IsShowSolarTerms), true);
+    public static readonly StyledProperty<bool> IsSolarTermVisibleProperty =
+        AvaloniaProperty.Register<LunarCalendar, bool>(nameof(IsSolarTermVisible), true);
 
     /// <summary>
-    /// Identifies the <see cref="IsShowTraditionalFestivals" /> property.
+    /// Identifies the <see cref="IsTraditionalFestivalVisible" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsShowTraditionalFestivalsProperty =
-        AvaloniaProperty.Register<LunarCalendar, bool>(nameof(IsShowTraditionalFestivals), true);
+    public static readonly StyledProperty<bool> IsTraditionalFestivalVisibleProperty =
+        AvaloniaProperty.Register<LunarCalendar, bool>(nameof(IsTraditionalFestivalVisible), true);
 
     /// <summary>
-    /// Identifies the <see cref="IsShowHolidays" /> property.
+    /// Identifies the <see cref="HolidayDisplayMode" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsShowHolidaysProperty =
-        AvaloniaProperty.Register<LunarCalendar, bool>(nameof(IsShowHolidays), true);
+    public static readonly StyledProperty<LunarCalendarHolidayDisplayMode> HolidayDisplayModeProperty =
+        AvaloniaProperty.Register<LunarCalendar, LunarCalendarHolidayDisplayMode>(
+            nameof(HolidayDisplayMode), LunarCalendarHolidayDisplayMode.NameAndMarker);
 
     /// <summary>
-    /// Identifies the <see cref="IsHighlightWeekends" /> property.
+    /// Identifies the <see cref="IsWeekendHighlightEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsHighlightWeekendsProperty =
-        AvaloniaProperty.Register<LunarCalendar, bool>(nameof(IsHighlightWeekends), true);
+    public static readonly StyledProperty<bool> IsWeekendHighlightEnabledProperty =
+        AvaloniaProperty.Register<LunarCalendar, bool>(nameof(IsWeekendHighlightEnabled), true);
 
     /// <summary>
     /// Identifies the <see cref="HolidayProvider" /> property.
@@ -64,10 +65,10 @@ public partial class LunarCalendar : Calendar
     /// day name. A holiday name or a traditional festival still takes precedence. The default is
     /// <see langword="true" />.
     /// </summary>
-    public bool IsShowSolarTerms
+    public bool IsSolarTermVisible
     {
-        get => GetValue(IsShowSolarTermsProperty);
-        set => SetValue(IsShowSolarTermsProperty, value);
+        get => GetValue(IsSolarTermVisibleProperty);
+        set => SetValue(IsSolarTermVisibleProperty, value);
     }
 
     /// <summary>
@@ -75,23 +76,20 @@ public partial class LunarCalendar : Calendar
     /// instead of the lunar day name. A holiday name still takes precedence. The default is
     /// <see langword="true" />.
     /// </summary>
-    public bool IsShowTraditionalFestivals
+    public bool IsTraditionalFestivalVisible
     {
-        get => GetValue(IsShowTraditionalFestivalsProperty);
-        set => SetValue(IsShowTraditionalFestivalsProperty, value);
+        get => GetValue(IsTraditionalFestivalVisibleProperty);
+        set => SetValue(IsTraditionalFestivalVisibleProperty, value);
     }
 
     /// <summary>
-    /// Gets or sets whether the date panel asks <see cref="HolidayProvider" /> for holidays and adjusted workdays.
-    /// While it is <see langword="true" />, a holiday with a non-empty name is the second line of the date cell,
-    /// ahead of a traditional festival, a solar term or the lunar day name. While it is <see langword="false" />,
-    /// the provider is not asked and no cell is a holiday or an adjusted workday. The default is
-    /// <see langword="true" />.
+    /// Controls holiday and adjusted workday data, markers and names. The default is
+    /// <see cref="LunarCalendarHolidayDisplayMode.NameAndMarker" />.
     /// </summary>
-    public bool IsShowHolidays
+    public LunarCalendarHolidayDisplayMode HolidayDisplayMode
     {
-        get => GetValue(IsShowHolidaysProperty);
-        set => SetValue(IsShowHolidaysProperty, value);
+        get => GetValue(HolidayDisplayModeProperty);
+        set => SetValue(HolidayDisplayModeProperty, value);
     }
 
     /// <summary>
@@ -99,16 +97,16 @@ public partial class LunarCalendar : Calendar
     /// holiday provider marks as an adjusted workday is excluded. The theme forwards the value to the cell content
     /// of every date cell. The default is <see langword="true" />.
     /// </summary>
-    public bool IsHighlightWeekends
+    public bool IsWeekendHighlightEnabled
     {
-        get => GetValue(IsHighlightWeekendsProperty);
-        set => SetValue(IsHighlightWeekendsProperty, value);
+        get => GetValue(IsWeekendHighlightEnabledProperty);
+        set => SetValue(IsWeekendHighlightEnabledProperty, value);
     }
 
     /// <summary>
     /// Gets or sets the source of the holidays and adjusted workdays shown in the date cells, or
-    /// <see langword="null" /> to show none. It is asked only while <see cref="IsShowHolidays" /> is
-    /// <see langword="true" />. Call <see cref="RefreshHolidayData" /> when its data changes while the instance
+    /// <see langword="null" /> to show none. The month panel queries the provider unless
+    /// <see cref="HolidayDisplayMode" /> is <see cref="LunarCalendarHolidayDisplayMode.Disabled" />. Call <see cref="RefreshHolidayData" /> when its data changes while the instance
     /// stays the same. The default is <see langword="null" />.
     /// </summary>
     public ILunarCalendarHolidayProvider? HolidayProvider
@@ -152,7 +150,7 @@ public partial class LunarCalendar : Calendar
     /// <summary>
     /// Discards cached holiday data and refreshes the date cells and custom header. Call this method when
     /// the current <see cref="HolidayProvider" /> changes its data. Replacing the provider triggers a refresh
-    /// automatically. Only a month view with <see cref="IsShowHolidays" /> enabled queries the provider.
+    /// automatically. The month panel queries the provider only when holiday data is enabled.
     /// </summary>
     public void RefreshHolidayData()
     {
@@ -174,8 +172,8 @@ public partial class LunarCalendar : Calendar
     /// <summary>
     /// Updates <see cref="SelectedLunarDateInfo" /> before the base class is told about a change of
     /// <see cref="Calendar.Value" />, and after that call rebuilds the presentation when
-    /// <see cref="IsShowSolarTerms" />, <see cref="IsShowTraditionalFestivals" />, <see cref="IsShowHolidays" />,
-    /// <see cref="IsHighlightWeekends" /> or <see cref="HolidayProvider" /> changed. An override must call the base
+    /// <see cref="IsSolarTermVisible" />, <see cref="IsTraditionalFestivalVisible" />, <see cref="HolidayDisplayMode" />,
+    /// <see cref="IsWeekendHighlightEnabled" /> or <see cref="HolidayProvider" /> changed. An override must call the base
     /// implementation to keep both.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -192,13 +190,18 @@ public partial class LunarCalendar : Calendar
             return;
         }
 
-        if (change.Property == IsShowSolarTermsProperty ||
-            change.Property == IsShowTraditionalFestivalsProperty ||
-            change.Property == IsShowHolidaysProperty ||
-            change.Property == IsHighlightWeekendsProperty ||
+        if (change.Property == IsSolarTermVisibleProperty ||
+            change.Property == IsTraditionalFestivalVisibleProperty ||
+            change.Property == HolidayDisplayModeProperty ||
+            change.Property == IsWeekendHighlightEnabledProperty ||
             change.Property == HolidayProviderProperty)
         {
-            _lunarPresentationAdapter.InvalidatePanelData();
+            if (change.Property == HolidayProviderProperty ||
+                change.Property == HolidayDisplayModeProperty && HolidayDisplayMode == LunarCalendarHolidayDisplayMode.Disabled)
+            {
+                _lunarPresentationAdapter.InvalidatePanelData();
+            }
+
             RefreshPresentation();
         }
     }
@@ -211,11 +214,7 @@ public partial class LunarCalendar : Calendar
     private static DateTime ClampToSupportedRange(DateTime value)
     {
         var date = value.Date;
-        if (date < SupportedRange.Start)
-        {
-            return SupportedRange.Start;
-        }
-
-        return date > SupportedRange.End ? SupportedRange.End : date;
+        var clamped = Math.Clamp(date.Ticks, SupportedRange.Start.Ticks, SupportedRange.End.Ticks);
+        return value.AddTicks(clamped - date.Ticks);
     }
 }

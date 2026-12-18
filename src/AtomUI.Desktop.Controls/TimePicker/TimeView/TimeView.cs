@@ -122,8 +122,8 @@ internal class TimeView : TemplatedControl
     internal static readonly StyledProperty<Thickness> HeaderMarginProperty =
         AvaloniaProperty.Register<TimeView, Thickness>(nameof(HeaderMargin));
 
-    internal static readonly StyledProperty<bool> IsChangeOnScrollProperty =
-        TimePicker.IsChangeOnScrollProperty.AddOwner<TimeView>();
+    internal static readonly StyledProperty<bool> IsScrollSelectionEnabledProperty =
+        TimePicker.IsScrollSelectionEnabledProperty.AddOwner<TimeView>();
 
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty
         = MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<TimeView>();
@@ -214,10 +214,10 @@ internal class TimeView : TemplatedControl
         set => SetValue(HeaderMarginProperty, value);
     }
 
-    internal bool IsChangeOnScroll
+    internal bool IsScrollSelectionEnabled
     {
-        get => GetValue(IsChangeOnScrollProperty);
-        set => SetValue(IsChangeOnScrollProperty, value);
+        get => GetValue(IsScrollSelectionEnabledProperty);
+        set => SetValue(IsScrollSelectionEnabledProperty, value);
     }
 
     internal bool IsMotionEnabled
@@ -324,7 +324,7 @@ internal class TimeView : TemplatedControl
 
     #endregion
 
-    // The picker terminals' Own Tokens, keyed by their generated TokenKind values so the reads stay visible to the
+    // The picker terminals' Own Tokens, keyed by their generated TokenKey values so the reads stay visible to the
     // Token consumption analysis. Date pickers have no background inset or centered content; time pickers no header.
     private static readonly IReadOnlyList<(Type OwnerType, IReadOnlyList<(AvaloniaProperty Property, object Key)> Inputs)>
         s_ownerInputs =

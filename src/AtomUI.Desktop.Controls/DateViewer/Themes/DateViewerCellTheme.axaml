@@ -150,7 +150,7 @@
     <Style Selector="^:week-selection-end /template/ Border#PART_WeekSelection">
         <Setter Property="CornerRadius" Value="{TemplateBinding CornerRadius, Converter={StaticResource EndCorners}}" />
     </Style>
-    <Style Selector="^:week-mode:week /template/ Border#PART_WeekSelection">
+    <Style Selector="^:week-mode:first-week-day /template/ Border#PART_WeekSelection">
         <Setter Property="CornerRadius" Value="{TemplateBinding CornerRadius, Converter={StaticResource StartCorners}}" />
     </Style>
     <Style Selector="^:week-mode:last-week-day /template/ Border#PART_WeekSelection">

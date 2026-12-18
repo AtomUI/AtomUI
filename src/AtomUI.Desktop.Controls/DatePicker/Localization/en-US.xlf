@@ -11,5 +11,10 @@
         <source>Today</source>
       </segment>
     </unit>
+    <unit id="InvalidDate">
+      <segment>
+        <source>Enter a date that matches the format and limits.</source>
+      </segment>
+    </unit>
   </file>
 </xliff>

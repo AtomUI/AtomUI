@@ -15,14 +15,14 @@
     </unit>
     <unit id="BindingDescription">
       <segment>
-        <source>SelectedDateTime, StartDateTime and EndDateTime use two-way binding by default.</source>
-        <target state="translated">SelectedDateTime, StartDateTime e EndDateTime usam vinculação bidirecional por padrão.</target>
+        <source>Bind the start and end separately or bind SelectedRange to keep both dates together. Clear or reset the end without changing the start.</source>
+        <target state="translated">Vincule as datas separadamente ou use SelectedRange para o intervalo inteiro. Limpar ou restaurar a data final mantém a inicial.</target>
       </segment>
     </unit>
     <unit id="BindingTitle">
       <segment>
-        <source>SelectedDateTime binding</source>
-        <target state="translated">SelectedDateTime vinculação</target>
+        <source>Two-way binding</source>
+        <target state="translated">Vinculação bidirecional</target>
       </segment>
     </unit>
     <unit id="ChooseTimeDescription">
@@ -441,8 +441,8 @@
     </unit>
     <unit id="SemanticPrefixDescription">
       <segment>
-        <source>Prefix area hosting the ContentLeftAddOn content inside the input.</source>
-        <target state="translated">Área de prefixo do conteúdo da entrada, hospedando o conteúdo do usuário de ContentLeftAddOn.</target>
+        <source>Prefix area hosting the InnerLeftContent content inside the input.</source>
+        <target state="translated">Área de prefixo do conteúdo da entrada, hospedando o conteúdo do usuário de InnerLeftContent.</target>
       </segment>
     </unit>
     <unit id="SemanticRootDescription">
@@ -533,6 +533,18 @@
       <segment>
         <source>The first picker uses FadeInMotion and FadeOutMotion. The second disables both directions with explicit null values.</source>
         <target state="translated">O primeiro seletor usa FadeInMotion e FadeOutMotion. O segundo desativa as duas direções com valores null explícitos.</target>
+      </segment>
+    </unit>
+    <unit id="ClearEnd">
+      <segment>
+        <source>Clear end</source>
+        <target state="translated">Limpar fim</target>
+      </segment>
+    </unit>
+    <unit id="ResetEnd">
+      <segment>
+        <source>Reset end</source>
+        <target state="translated">Restaurar fim</target>
       </segment>
     </unit>
   </file>

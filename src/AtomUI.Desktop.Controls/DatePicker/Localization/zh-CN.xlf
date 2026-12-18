@@ -13,5 +13,11 @@
         <target state="translated">今天</target>
       </segment>
     </unit>
+    <unit id="InvalidDate">
+      <segment>
+        <source>Enter a date that matches the format and limits.</source>
+        <target state="translated">请输入格式正确且在可选范围内的日期。</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

@@ -31,7 +31,7 @@
                         </gallery:SemanticPartPreview.Styles>
                         <gallery:SemanticPartPreview.PreviewContent>
                             <atom:DateViewer x:Name="DateViewerSemanticOwner" Classes="semantic-footer-demo" HorizontalAlignment="Center"
-                                             DisplayDate="{Binding SampleDate, Mode=OneWay}" IsShowWeek="True" />
+                                             DisplayDate="{Binding SampleDate, Mode=OneWay}" IsWeekNumberColumnVisible="True" />
                         </gallery:SemanticPartPreview.PreviewContent>
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription Path="root" Description="{product:DateViewerShowCaseLangResource SemanticRootDescription}" />
@@ -81,8 +81,8 @@
                                     <atom:OptionButton Content="{product:DateViewerShowCaseLangResource UnitQuarter}" />
                                     <atom:OptionButton Content="{product:DateViewerShowCaseLangResource UnitYear}" />
                                 </atom:OptionButtonGroup>
-                                <atom:DateViewer DisplayDate="{Binding SampleDate, Mode=OneWay}" SelectionUnit="{Binding SelectionUnit}" IsShowWeek="True" />
-                                <atom:RangeDateViewer DisplayDate="{Binding SampleDate, Mode=OneWay}" SelectionUnit="{Binding SelectionUnit}" IsShowWeek="True" />
+                                <atom:DateViewer DisplayDate="{Binding SampleDate, Mode=OneWay}" SelectionUnit="{Binding SelectionUnit}" />
+                                <atom:RangeDateViewer DisplayDate="{Binding SampleDate, Mode=OneWay}" SelectionUnit="{Binding SelectionUnit}" IsWeekNumberColumnVisible="False" />
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -122,7 +122,7 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DateViewerViewModel">
                             <atom:DateViewer DisplayDate="{Binding SampleDate, Mode=OneWay}"
-                                             Presentation="Content" IsShowWeek="True" FirstDayOfWeek="Monday"
+                                             Presentation="Content" IsWeekNumberColumnVisible="True" FirstDayOfWeek="Monday"
                                              MinDate="{Binding MinDate}" MaxDate="{Binding MaxDate}" DisabledDate="{Binding DisableWeekends}">
                                 <atom:DateViewer.CellTemplate>
                                     <DataTemplate x:DataType="atom:DateViewerCellContext">
@@ -167,14 +167,20 @@
                                         <StackPanel Spacing="4">
                                             <TextBlock HorizontalAlignment="Center" Text="{Binding DisplayText}" />
                                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                                <atom:Button ButtonType="Text" Content="{product:DateViewerShowCaseLangResource Previous}" Command="{Binding NavigateCommand}">
-                                                    <atom:Button.CommandParameter><x:Int32>-1</x:Int32></atom:Button.CommandParameter>
-                                                </atom:Button>
+                                                <atom:Button ButtonType="Text" Content="{product:DateViewerShowCaseLangResource Previous}"
+                                                             IsVisible="{Binding IsPreviousPeriodButtonVisible}"
+                                                             Command="{Binding NavigateCommand}" CommandParameter="{Binding PreviousPeriod}" />
+                                                <atom:Button ButtonType="Text" Content="{product:DateViewerShowCaseLangResource Previous}"
+                                                             IsVisible="{Binding !IsPeriodNavigationVisible}"
+                                                             Command="{Binding NavigateCommand}" CommandParameter="{Binding PreviousPage}" />
                                                 <atom:Button ButtonType="Text" Content="{product:DateViewerShowCaseLangResource ChooseYear}"
                                                  Command="{Binding ChangePanelCommand}" CommandParameter="{x:Static atom:DateViewerPanelKind.Year}" />
-                                                <atom:Button ButtonType="Text" Content="{product:DateViewerShowCaseLangResource Next}" Command="{Binding NavigateCommand}">
-                                                    <atom:Button.CommandParameter><x:Int32>1</x:Int32></atom:Button.CommandParameter>
-                                                </atom:Button>
+                                                <atom:Button ButtonType="Text" Content="{product:DateViewerShowCaseLangResource Next}"
+                                                             IsVisible="{Binding IsNextPeriodButtonVisible}"
+                                                             Command="{Binding NavigateCommand}" CommandParameter="{Binding NextPeriod}" />
+                                                <atom:Button ButtonType="Text" Content="{product:DateViewerShowCaseLangResource Next}"
+                                                             IsVisible="{Binding !IsPeriodNavigationVisible}"
+                                                             Command="{Binding NavigateCommand}" CommandParameter="{Binding NextPage}" />
                                             </StackPanel>
                                         </StackPanel>
                                     </DataTemplate>

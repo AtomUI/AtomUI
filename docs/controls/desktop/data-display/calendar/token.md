@@ -7,7 +7,7 @@
 
 ## 1. 定位
 
-Calendar Token 表达业务日历根、Header、Mini/Fullscreen 内容布局与 overlay。
+Calendar Token 表达业务日历根、Header、Compact/Content 内容布局与 overlay。
 DateViewer 提供共享面板和独立默认资源；Calendar 通过完整产品主题提供自己的呈现，不反向要求面板依赖 Calendar。
 
 ## 2. 语义分类
@@ -76,6 +76,6 @@ LunarCalendar 在浅色外观和紧凑月视图中的选中日期使用主色和
 
 ## 6. 验证策略
 
-覆盖 Month/Year × Mini/Fullscreen、普通/农历、IsShowWeek、Cell/FullCell 模板与业务条。
+覆盖 Month/Year × Compact/Content、普通/农历、IsWeekNumberColumnVisible、Cell/FullCell 模板与业务条。
 比较行列几何、文本与内容高度；验证局部资源覆盖/移除、主题更新、Style 生效及资源释放。
 按 Calendar/LunarCalendar 与公共面板实际消费验证 TypeMap 和主题资产保留。

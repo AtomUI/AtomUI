@@ -14,17 +14,17 @@
                              Content="{Binding DisplayText}" Command="{Binding ChangePanelCommand}"
                              CommandParameter="{Binding ParentPanelKind}" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center"
-                            IsVisible="{Binding IsShowPreviousNavigation}">
+                            IsVisible="{Binding IsPreviousNavigationVisible}">
                     <atom:IconButton Icon="{antdicons:AntDesignIconProvider DoubleLeftOutlined}"
                                      Command="{Binding NavigateCommand}" CommandParameter="{Binding PreviousPage}" />
                     <atom:IconButton Icon="{antdicons:AntDesignIconProvider LeftOutlined}"
-                                     IsVisible="{Binding IsShowPeriodNavigation}"
+                                     IsVisible="{Binding IsPreviousPeriodButtonVisible}"
                                      Command="{Binding NavigateCommand}" CommandParameter="{Binding PreviousPeriod}" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
-                            IsVisible="{Binding IsShowNextNavigation}">
+                            IsVisible="{Binding IsNextNavigationVisible}">
                     <atom:IconButton Icon="{antdicons:AntDesignIconProvider RightOutlined}"
-                                     IsVisible="{Binding IsShowPeriodNavigation}"
+                                     IsVisible="{Binding IsNextPeriodButtonVisible}"
                                      Command="{Binding NavigateCommand}" CommandParameter="{Binding NextPeriod}" />
                     <atom:IconButton Icon="{antdicons:AntDesignIconProvider DoubleRightOutlined}"
                                      Command="{Binding NavigateCommand}" CommandParameter="{Binding NextPage}" />
@@ -38,17 +38,17 @@
                          Content="{Binding DisplayText}" Command="{Binding ChangePanelCommand}"
                          CommandParameter="{Binding ParentPanelKind}" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center"
-                        IsVisible="{Binding IsShowPreviousNavigation}">
+                        IsVisible="{Binding IsPreviousNavigationVisible}">
                 <atom:IconButton Icon="{antdicons:AntDesignIconProvider DoubleLeftOutlined}"
                                  Command="{Binding NavigateCommand}" CommandParameter="{Binding PreviousPage}" />
                 <atom:IconButton Icon="{antdicons:AntDesignIconProvider LeftOutlined}"
-                                 IsVisible="{Binding IsShowPeriodNavigation}"
+                                 IsVisible="{Binding IsPreviousPeriodButtonVisible}"
                                  Command="{Binding NavigateCommand}" CommandParameter="{Binding PreviousPeriod}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
-                        IsVisible="{Binding IsShowNextNavigation}">
+                        IsVisible="{Binding IsNextNavigationVisible}">
                 <atom:IconButton Icon="{antdicons:AntDesignIconProvider RightOutlined}"
-                                 IsVisible="{Binding IsShowPeriodNavigation}"
+                                 IsVisible="{Binding IsNextPeriodButtonVisible}"
                                  Command="{Binding NavigateCommand}" CommandParameter="{Binding NextPeriod}" />
                 <atom:IconButton Icon="{antdicons:AntDesignIconProvider DoubleRightOutlined}"
                                  Command="{Binding NavigateCommand}" CommandParameter="{Binding NextPage}" />

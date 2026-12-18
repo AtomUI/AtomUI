@@ -22,7 +22,7 @@
                     </Grid.ColumnDefinitions>
                     <Border Grid.Column="0"
                             Width="{atom:OwnerTokenResource UniformlyPaddingXS}"
-                            IsVisible="{TemplateBinding IsFullScreen, Converter={x:Static BoolConverters.Not}}" />
+                            Classes.compact-only="True" />
                     <StackPanel Orientation="Horizontal"
                                 Grid.Column="2"
                                 HorizontalAlignment="Right"
@@ -41,7 +41,7 @@
                     </StackPanel>
                     <Border Grid.Column="3"
                             Width="{atom:OwnerTokenResource UniformlyPaddingXS}"
-                            IsVisible="{TemplateBinding IsFullScreen, Converter={x:Static BoolConverters.Not}}" />
+                            Classes.compact-only="True" />
                 </Grid>
             </DockPanel>
         </ControlTemplate>
@@ -52,13 +52,16 @@
     <Style Selector="^ /template/ atom|OptionButtonGroup">
         <Setter Property="SizeType" Value="Middle" />
     </Style>
-    <Style Selector="^[IsFullScreen=False] /template/ atom|ComboBox">
+    <Style Selector="^[Presentation=Compact] /template/ atom|ComboBox">
         <Setter Property="SizeType" Value="Small" />
     </Style>
-    <Style Selector="^[IsFullScreen=False] /template/ atom|OptionButtonGroup">
+    <Style Selector="^[Presentation=Compact] /template/ atom|OptionButtonGroup">
         <Setter Property="SizeType" Value="Small" />
     </Style>
     <Style Selector="^[Mode=Year] /template/ atom|ComboBox#PART_MonthSelect">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="^[Presentation=Content] /template/ Border.compact-only">
         <Setter Property="IsVisible" Value="False" />
     </Style>
 </ControlTheme>

@@ -1,5 +1,6 @@
 ﻿using AtomUI.Desktop.Controls.Primitives;
 using AtomUI.Desktop.Controls.Internal.DateViewer;
+using AtomUI.Desktop.Controls.Localization;
 using AtomUI.Localization;
 using Avalonia;
 using Avalonia.Controls;
@@ -17,6 +18,21 @@ namespace AtomUI.Desktop.Controls;
 public partial class RangeDatePicker : RangeInfoPickerInput
 {
     #region 公共属性定义
+
+    /// <summary>
+    /// Identifies the <see cref="SelectedRange" /> property.
+    /// </summary>
+    public static readonly StyledProperty<DateTimeRange?> SelectedRangeProperty =
+        AvaloniaProperty.Register<RangeDatePicker, DateTimeRange?>(nameof(SelectedRange),
+            defaultBindingMode: BindingMode.TwoWay, enableDataValidation: true,
+            coerce: static (_, value) => value is { Start: null, End: null } ? null : value);
+
+    /// <summary>
+    /// Identifies the <see cref="DefaultRange" /> property.
+    /// </summary>
+    public static readonly StyledProperty<DateTimeRange?> DefaultRangeProperty =
+        AvaloniaProperty.Register<RangeDatePicker, DateTimeRange?>(nameof(DefaultRange),
+            coerce: static (_, value) => value is { Start: null, End: null } ? null : value);
 
     /// <summary>
     /// Identifies the <see cref="StartDateTime" /> property.
@@ -99,6 +115,26 @@ public partial class RangeDatePicker : RangeInfoPickerInput
         DatePicker.MaxDateProperty.AddOwner<RangeDatePicker>();
 
     /// <summary>
+    /// The two-way form value, preserving time components and partial ranges. Empty ranges map to null.
+    /// An explicit range takes precedence over individual endpoints at initialization.
+    /// </summary>
+    public DateTimeRange? SelectedRange
+    {
+        get => GetValue(SelectedRangeProperty);
+        set => SetValue(SelectedRangeProperty, value);
+    }
+
+    /// <summary>
+    /// Initial and reset values for both endpoints. An explicit range wins over individual defaults at
+    /// initialization. Later changes update the defaults without replacing the selection.
+    /// </summary>
+    public DateTimeRange? DefaultRange
+    {
+        get => GetValue(DefaultRangeProperty);
+        set => SetValue(DefaultRangeProperty, value);
+    }
+
+    /// <summary>
     /// Gets or sets the confirmed start date and time. The default is <see langword="null" />.
     /// Bindings are two-way by default and independent of <see cref="EndDateTime" />.
     /// </summary>
@@ -119,7 +155,7 @@ public partial class RangeDatePicker : RangeInfoPickerInput
     }
 
     /// <summary>
-    /// Gets or sets the start restored by <see cref="Reset" /> and used on first initialization
+    /// Gets or sets the start restored by <see cref="Reset()" /> and used on first initialization
     /// when <see cref="StartDateTime" /> is unset. Defaults to <see langword="null" />.
     /// </summary>
     public DateTime? DefaultStartDateTime
@@ -129,7 +165,7 @@ public partial class RangeDatePicker : RangeInfoPickerInput
     }
 
     /// <summary>
-    /// Gets or sets the end restored by <see cref="Reset" /> and used on first initialization
+    /// Gets or sets the end restored by <see cref="Reset()" /> and used on first initialization
     /// when <see cref="EndDateTime" /> is unset. Defaults to <see langword="null" />.
     /// </summary>
     public DateTime? DefaultEndDateTime
@@ -295,24 +331,71 @@ public partial class RangeDatePicker : RangeInfoPickerInput
 
     #endregion
 
-    private RangeDatePickerPresenter? Presenter => OwnedPickerPresenter as RangeDatePickerPresenter;
+    private RangeDatePickerPresenter? Presenter => PickerPresenter as RangeDatePickerPresenter;
     private ILanguageManager? _languageManager;
-    private int _rangeWriteDepth;
+    private readonly RangePickerValues<DateTime, DateTimeRange?> _selection;
+    private readonly RangePickerValues<DateTime, DateTimeRange?> _defaults;
 
     /// <summary>
-    /// Clears both endpoints and discards the current edit without applying defaults.
+    /// Creates a picker whose selection and reset values are initially empty.
     /// </summary>
-    public override void Clear()
+    public RangeDatePicker()
     {
-        ReplaceSelection(null, null);
-        base.Clear();
+        _selection = new(this, StartDateTimeProperty, EndDateTimeProperty, SelectedRangeProperty,
+            static range => (range?.Start, range?.End), CreateRange, PublishSelection);
+        _defaults = new(this, DefaultStartDateTimeProperty, DefaultEndDateTimeProperty, DefaultRangeProperty,
+            static range => (range?.Start, range?.End), CreateRange);
     }
 
+    private static DateTimeRange? CreateRange(DateTime? start, DateTime? end) =>
+        start.HasValue || end.HasValue ? new DateTimeRange(start, end) : null;
+
     /// <summary>
-    /// Discards the current edit and restores <see cref="DefaultStartDateTime" /> and
-    /// <see cref="DefaultEndDateTime" />. An unset default clears its endpoint.
+    /// Discards the draft and clears both endpoints without removing their bindings.
+    /// </summary>
+    public override void Clear() => ReplaceSelection(null, null);
+
+    /// <summary>
+    /// Clears only the specified endpoint and discards the draft. A missing parameter or
+    /// <see cref="RangeEndpoint.None" /> leaves both the selection and the draft unchanged.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// The endpoint is an undefined enumeration value.
+    /// </exception>
+    public void ClearEndpoint(RangeEndpoint? endpoint) => ReplaceEndpoint(endpoint, null);
+
+    /// <summary>
+    /// Discards the draft and restores the current defaults. An unset default clears its endpoint.
     /// </summary>
     public void Reset() => ReplaceSelection(DefaultStartDateTime, DefaultEndDateTime);
+
+    /// <summary>
+    /// Restores only the specified endpoint, clearing it if no default is set, and discards the draft.
+    /// A missing parameter or <see cref="RangeEndpoint.None" /> leaves the selection and draft unchanged.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// The endpoint is an undefined enumeration value.
+    /// </exception>
+    public void ResetEndpoint(RangeEndpoint? endpoint) =>
+        ReplaceEndpoint(endpoint, endpoint == RangeEndpoint.Start ? DefaultStartDateTime : DefaultEndDateTime);
+
+    private void ReplaceEndpoint(RangeEndpoint? endpoint, DateTime? value)
+    {
+        switch (endpoint)
+        {
+            case null:
+            case RangeEndpoint.None:
+                return;
+            case RangeEndpoint.Start:
+                ReplaceSelection(value, EndDateTime);
+                break;
+            case RangeEndpoint.End:
+                ReplaceSelection(StartDateTime, value);
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(endpoint));
+        }
+    }
 
     /// <summary>
     /// Formats an endpoint for its input box with <see cref="Format" />, <see cref="PickerMode" />,
@@ -334,8 +417,8 @@ public partial class RangeDatePicker : RangeInfoPickerInput
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        SetEndpoints(IsSet(StartDateTimeProperty) ? StartDateTime : DefaultStartDateTime,
-            IsSet(EndDateTimeProperty) ? EndDateTime : DefaultEndDateTime);
+        _defaults.Initialize();
+        _selection.Initialize(DefaultStartDateTime, DefaultEndDateTime);
     }
 
     /// <inheritdoc />
@@ -370,16 +453,16 @@ public partial class RangeDatePicker : RangeInfoPickerInput
     }
 
     /// <inheritdoc />
-    protected override Control CreatePickerPresenter() => new RangeDatePickerPresenter();
+    protected sealed override Control CreatePickerPresenter() => new RangeDatePickerPresenter();
 
     /// <inheritdoc />
-    protected override void NotifyPickerOpened()
+    protected override void OnPickerOpening()
     {
-        base.NotifyPickerOpened();
-        if (RangeActivatedPart == RangeActivatedPart.None)
+        base.OnPickerOpening();
+        if (ActiveEndpoint == RangeEndpoint.None)
         {
-            RangeActivatedPart = StartDateTime.HasValue && !EndDateTime.HasValue
-                ? RangeActivatedPart.End : RangeActivatedPart.Start;
+            ActiveEndpoint = StartDateTime.HasValue && !EndDateTime.HasValue
+                ? RangeEndpoint.End : RangeEndpoint.Start;
         }
         if (Presenter is { } presenter)
         {
@@ -392,7 +475,7 @@ public partial class RangeDatePicker : RangeInfoPickerInput
     }
 
     /// <inheritdoc />
-    protected override void NotifyPickerClosing()
+    protected override void OnPickerClosing()
     {
         if (Presenter is { } presenter)
         {
@@ -401,14 +484,14 @@ public partial class RangeDatePicker : RangeInfoPickerInput
             presenter.Dismissed -= HandleDismissed;
             presenter.PartConfirmed -= HandlePartConfirmed;
             var edit = presenter.End();
-            if (edit is not null && !IsLifecycleClosing && !IsReadOnly && IsEffectivelyEnabled)
+            if (edit is not null && !IsCancelingEdit && !IsLifecycleClosing && !IsReadOnly && IsEffectivelyEnabled)
             {
-                var range = IsCancelingEdit ? edit.OrderedSelection : edit.Finish();
-                SetEndpoints(range.Start, range.End);
+                var range = edit.Finish();
+                _selection.Replace(range.Start, range.End);
             }
         }
         ShowSelection();
-        base.NotifyPickerClosing();
+        base.OnPickerClosing();
     }
 
     /// <inheritdoc />
@@ -416,12 +499,14 @@ public partial class RangeDatePicker : RangeInfoPickerInput
     {
         base.OnPropertyChanged(change);
         var property = change.Property;
-        if (property == StartDateTimeProperty || property == EndDateTimeProperty)
+        if (property == SelectedRangeProperty || property == StartDateTimeProperty || property == EndDateTimeProperty)
         {
-            if (_rangeWriteDepth == 0)
-            {
-                PublishSelection();
-            }
+            _selection.OnPropertyChanged(property);
+            return;
+        }
+        if (property == DefaultRangeProperty || property == DefaultStartDateTimeProperty || property == DefaultEndDateTimeProperty)
+        {
+            _defaults.OnPropertyChanged(property);
             return;
         }
 
@@ -444,12 +529,12 @@ public partial class RangeDatePicker : RangeInfoPickerInput
     }
 
     /// <inheritdoc />
-    protected override void NotifyRangeActivatedPartChanged()
+    protected override void OnActiveEndpointChanged(RangeEndpoint endpoint)
     {
         UpdateArrowOffsets(Bounds.Width);
-        if (IsPickerOpen && RangeActivatedPart != RangeActivatedPart.None)
+        if (IsPickerOpen && endpoint != RangeEndpoint.None)
         {
-            Presenter?.Activate(RangeActivatedPart == RangeActivatedPart.Start
+            Presenter?.Activate(endpoint == RangeEndpoint.Start
                 ? DateRangeActivePart.Start : DateRangeActivePart.End);
         }
     }
@@ -465,7 +550,7 @@ public partial class RangeDatePicker : RangeInfoPickerInput
     }
 
     /// <inheritdoc />
-    protected override bool ShowClearButtonPredicate() => StartDateTime.HasValue || EndDateTime.HasValue;
+    protected override bool HasValueToClear() => StartDateTime.HasValue || EndDateTime.HasValue;
 
     /// <inheritdoc />
     private protected override bool HasPendingInputText => Presenter?.Session?.InputText is not null;
@@ -473,7 +558,7 @@ public partial class RangeDatePicker : RangeInfoPickerInput
     /// <inheritdoc />
     private protected override void OnInputTextChanged(TextBox input, string text)
     {
-        var current = ReferenceEquals(input, SecondaryInfoInputBox) ? SecondaryText : Text;
+        var current = ReferenceEquals(input, SecondaryInputBox) ? SecondaryText : Text;
         if (string.Equals(text, current ?? string.Empty, StringComparison.Ordinal))
         {
             return;
@@ -514,14 +599,14 @@ public partial class RangeDatePicker : RangeInfoPickerInput
             return false;
         }
 
-        var from = isBackward ? RangeActivatedPart.End : RangeActivatedPart.Start;
-        if (RangeActivatedPart != from)
+        var from = isBackward ? RangeEndpoint.End : RangeEndpoint.Start;
+        if (ActiveEndpoint != from)
         {
             return false;
         }
 
         presenter.Submit();
-        (isBackward ? InfoInputBox : SecondaryInfoInputBox)?.Focus(NavigationMethod.Tab);
+        (isBackward ? InputBox : SecondaryInputBox)?.Focus(NavigationMethod.Tab);
         return true;
     }
 
@@ -539,12 +624,12 @@ public partial class RangeDatePicker : RangeInfoPickerInput
     /// <inheritdoc />
     protected override void NotifySetFormValue(object? value)
     {
-        var range = value as DateViewerRange;
-        SetEndpoints(range?.Start, range?.End);
+        var range = value as DateTimeRange;
+        _selection.Replace(range?.Start, range?.End);
     }
 
     /// <inheritdoc />
-    protected override object? NotifyGetFormValue() => ReadSelection();
+    protected override object? NotifyGetFormValue() => SelectedRange;
 
     /// <inheritdoc />
     protected override void NotifyClearFormValue() => Clear();
@@ -553,7 +638,7 @@ public partial class RangeDatePicker : RangeInfoPickerInput
 
     private void UpdateArrowOffsets(double width)
     {
-        if (ActivatedInputBox is { } input && input.TranslatePoint(default, this) is { } offset)
+        if (ActiveInputBox is { } input && input.TranslatePoint(default, this) is { } offset)
         {
             // The dual-month popup uses the same anchor measured from either edge when it flips.
             var anchor = offset.X + input.Bounds.Width * 0.1;
@@ -562,48 +647,12 @@ public partial class RangeDatePicker : RangeInfoPickerInput
         }
     }
 
-    private DateViewerRange? ReadSelection() =>
-        StartDateTime.HasValue || EndDateTime.HasValue ? new DateViewerRange(StartDateTime, EndDateTime) : null;
-
     private void BeginEdit(RangeDatePickerPresenter presenter) =>
-        presenter.Begin(this, new DateViewerRange(StartDateTime, EndDateTime));
-
-    private void SetEndpoints(DateTime? start, DateTime? end)
-    {
-        var oldStart = StartDateTime;
-        var oldEnd = EndDateTime;
-        if (oldStart == start && oldEnd == end)
-        {
-            return;
-        }
-
-        // Both Avalonia bindings observe their own writes. Only the outermost range operation
-        // publishes the resulting pair to the form and the open editor.
-        _rangeWriteDepth++;
-        try
-        {
-            if (oldStart != start)
-            {
-                SetCurrentValue(StartDateTimeProperty, start);
-            }
-            if (oldEnd != end)
-            {
-                SetCurrentValue(EndDateTimeProperty, end);
-            }
-        }
-        finally
-        {
-            _rangeWriteDepth--;
-            if (_rangeWriteDepth == 0 && (oldStart != StartDateTime || oldEnd != EndDateTime))
-            {
-                PublishSelection();
-            }
-        }
-    }
+        presenter.Begin(this, new DateTimeRange(StartDateTime, EndDateTime));
 
     private void PublishSelection()
     {
-        var range = ReadSelection();
+        var range = SelectedRange;
         if (Presenter is { Session: { } edit } presenter)
         {
             // A partial confirmation has already moved the edit to the opposite endpoint.
@@ -622,7 +671,7 @@ public partial class RangeDatePicker : RangeInfoPickerInput
     private void ReplaceSelection(DateTime? start, DateTime? end)
     {
         Presenter?.End();
-        SetEndpoints(start, end);
+        _selection.Replace(start, end);
         ShowSelection();
         ClosePicker();
         if (IsPickerOpen && Presenter is { } presenter)
@@ -643,16 +692,16 @@ public partial class RangeDatePicker : RangeInfoPickerInput
     {
         if (Presenter?.Session is { } edit && !IsReadOnly && IsEffectivelyEnabled)
         {
-            SetEndpoints(edit.Committed.Start, edit.Committed.End);
-            RangeActivatedPart = edit.Part == DateRangeActivePart.Start
-                ? RangeActivatedPart.Start : RangeActivatedPart.End;
+            _selection.Replace(edit.Committed.Start, edit.Committed.End);
+            ActiveEndpoint = edit.Part == DateRangeActivePart.Start
+                ? RangeEndpoint.Start : RangeEndpoint.End;
         }
     }
 
     private void HandleDismissed(object? sender, EventArgs e)
     {
-        var input = ActivatedInputBox ?? InfoInputBox;
-        CancelPickerEdit();
+        var input = ActiveInputBox ?? InputBox;
+        CancelEdit();
         if (!IsPickerOpen)
         {
             input?.Focus(NavigationMethod.Tab);
@@ -664,6 +713,8 @@ public partial class RangeDatePicker : RangeInfoPickerInput
     private void ShowSelection()
     {
         var edit = Presenter?.Session;
+        UpdateInputValidation(edit is { InputText.Length: > 0, IsInputValid: false },
+            static () => Application.Current?.GetLocalizer()?.Get(DatePickerLangResourceKind.InvalidDate));
         IsChoosing = edit?.Preview is not null;
         SetPreviewing(edit?.IsPreviewing == true);
         UpdatePseudoClasses();

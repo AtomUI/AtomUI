@@ -37,7 +37,7 @@ Footer 报告操作，确认策略不进入 DatePanel。范围已有两端点只
 
 首次确认把活动端写入已确认范围，保留另一端已提交的值。输入控件只对变化的端点调用 `SetCurrentValue`，保留另一端的绑定。端点切换后同步焦点、指示条和锚点。确认另一端时按日期排序并结束本次编辑。两端原来已有值时，新编辑仍需分别确认。半选范围重新打开时默认编辑缺少的一端。
 
-范围提交值由 `StartDateTime` 和 `EndDateTime` 持有，编辑会话与 Form 从这两个属性读取 `DateViewerRange` 快照。控件写入两个端点时，每个双向绑定独立接收变化。最外层写入结束后比较实际起止值，值有变化才更新编辑器并通知 Form。外部属性赋值直接生效，部分确认产生的同一快照保留本轮确认进度。
+`RangePickerValues` 同步 `SelectedRange`、`StartDateTime` 和 `EndDateTime`，编辑会话与 Form 读取同一份 `DateTimeRange` 快照。控件写入两个端点时，每个双向绑定独立接收变化。最外层写入结束后比较实际起止值，值有变化才更新编辑器并通知 Form。外部属性赋值直接生效，部分确认产生的同一快照保留本轮确认进度。
 
 输入宽度只在模板、字体、尺寸、格式、语言或宽度约束变化时重算。范围输入面板先测量分隔箭头，测量时给两个输入框相同的预留宽度，排列时等分扣除箭头后的空间。长占位符在分配的输入区域内裁剪，不会挤占另一端。显式宽度与 Stretch 下外框由父布局决定，悬停、键入和选择不触发格式基线测量。
 
@@ -62,6 +62,10 @@ Footer 报告操作，确认策略不进入 DatePanel。范围已有两端点只
 输入基类在挂载时连接编辑器、外框、清除按钮和 Popup，离树或更换模板时断开连接。复用原模板重新挂载也要恢复订阅。
 窗口失活监听只在挂载且弹层打开时存在。更换模板结束编辑并保留自建 Presenter，替换 Presenter 或控件离树时释放自建实例和 Token 转发。
 单值和范围模板都把左侧附加内容和模板交给同一个呈现器。点击前后缀内容或清除按钮不触发选取。
+派生类在 `OnPickerPopupReady()` 读取 `PickerPopup`，此时基类已配置交互穿透，待处理的打开请求尚未应用。主编辑器为 `InputBox`，范围编辑器还可访问 `SecondaryInputBox`、`ActiveInputBox`。三者都由当前模板提供，重套模板后重新读取。活动端变化时基类移动指示条和焦点，派生类可通过 `OnActiveEndpointChanged(RangeEndpoint endpoint)` 调整定位。清除按钮由 `HasValueToClear()` 判断已提交值，再由基类结合焦点、悬停和可编辑状态控制显隐。
+
+四种内置选择器均封闭 `CreatePickerPresenter()` 重写。自定义面板需从 `InfoPickerInput` 或 `RangeInfoPickerInput` 派生。面板就绪后、弹层显示前调用 `OnPickerOpening()`；`OnPickerClosing()` 可读取活动端点，基类在回调后清除预览。离树时先调用 `OnPickerPresenterReleasing(Control presenter)`，再清空只读的 `PickerPresenter`。重写生命周期方法时调用基类实现，保留内置选择器的会话与缓存清理。
+
 弹层首次打开时创建 Presenter。每次打开都建立新的编辑会话并接入显示、确认、取消和范围部分确认事件。关闭前解除事件并取回当次会话，依据关闭原因处理有效键入，最后显示已提交值。模板部件与 Presenter 同寿命，重套模板先解除旧部件的事件。离树解除 Viewer 的宿主和 Token 转发，挂回后恢复。语言订阅由输入控件随挂载管理。
 
 ## 7. 交互与通知

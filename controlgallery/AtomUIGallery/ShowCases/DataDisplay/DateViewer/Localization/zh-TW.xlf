@@ -33,8 +33,8 @@
     </unit>
     <unit id="BasicDescription">
       <segment>
-        <source>Value binds TwoWay by default. RangeDateViewer writes one immutable DateViewerRange, including partial selection.</source>
-        <target state="translated">Value 預設雙向繫結。RangeDateViewer 以一個不可變 DateViewerRange 寫回範圍，包含單端點狀態。</target>
+        <source>Value binds TwoWay by default. RangeDateViewer writes one immutable DateTimeRange, including partial selection.</source>
+        <target state="translated">Value 預設雙向繫結。RangeDateViewer 以一個不可變 DateTimeRange 寫回範圍，包含單端點狀態。</target>
       </segment>
     </unit>
     <unit id="UnitsTitle">
@@ -45,8 +45,8 @@
     </unit>
     <unit id="UnitsDescription">
       <segment>
-        <source>One unit controls both panels. Week selects the entire week; other units output the first date of the selected period.</source>
-        <target state="translated">同一單位作用於單值與範圍面板。週選擇提供整週回饋，其他單位輸出所選週期的首日。</target>
+        <source>Choose Week to select whole weeks. The single viewer shows week numbers automatically. The range viewer hides the column.</source>
+        <target state="translated">選擇週時，兩個面板都按整週選擇。單值檢視自動顯示週號，範圍檢視明確隱藏週號欄。</target>
       </segment>
     </unit>
     <unit id="BrowsingTitle">
@@ -201,8 +201,8 @@
     </unit>
     <unit id="SemanticHeaderDescription">
       <segment>
-        <source>Navigation or custom header content; hidden when IsShowHeader is false.</source>
-        <target state="translated">導覽或自訂頁首，IsShowHeader 為 false 時隱藏。</target>
+        <source>Navigation or custom header content; hidden when IsHeaderVisible is false.</source>
+        <target state="translated">導覽或自訂頁首，IsHeaderVisible 為 false 時隱藏。</target>
       </segment>
     </unit>
     <unit id="SemanticBodyDescription">

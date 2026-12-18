@@ -88,7 +88,7 @@ internal sealed class LunarCalendarPresentationAdapter : ICalendarPresentationAd
         var monthText = LunarCalendarFormatter.FormatMonthRange(
             LunarCalendarMonthIntersectionResolver.Resolve(owner.Value.Year, owner.Value.Month));
         return new LunarCalendarHeaderContext(
-            owner.Value.Date,
+            owner.Value,
             owner.Mode,
             changeValueCommand,
             changeModeCommand,
@@ -143,20 +143,21 @@ internal sealed class LunarCalendarPresentationAdapter : ICalendarPresentationAd
             return (string.Empty, LunarCalendarSecondaryContentKind.LunarDay);
         }
 
-        if (_owner.IsShowHolidays && holiday is not null && !string.IsNullOrEmpty(holiday.Name))
+        if (_owner.HolidayDisplayMode == LunarCalendarHolidayDisplayMode.NameAndMarker &&
+            holiday is not null && !string.IsNullOrWhiteSpace(holiday.Name))
         {
             return (holiday.Name, holiday.Kind == LunarCalendarHolidayKind.Holiday
                 ? LunarCalendarSecondaryContentKind.Holiday
                 : LunarCalendarSecondaryContentKind.Workday);
         }
 
-        if (_owner.IsShowTraditionalFestivals && dateInfo.TraditionalFestivals.Count > 0)
+        if (_owner.IsTraditionalFestivalVisible && dateInfo.TraditionalFestivals.Count > 0)
         {
             return (LunarCalendarFormatter.FormatFestival(dateInfo.TraditionalFestivals[0]),
                 LunarCalendarSecondaryContentKind.TraditionalFestival);
         }
 
-        if (_owner.IsShowSolarTerms && dateInfo.SolarTerm is { } solarTerm)
+        if (_owner.IsSolarTermVisible && dateInfo.SolarTerm is { } solarTerm)
         {
             return (LunarCalendarFormatter.FormatSolarTerm(solarTerm),
                 LunarCalendarSecondaryContentKind.SolarTerm);
@@ -175,24 +176,26 @@ internal sealed class LunarCalendarPresentationAdapter : ICalendarPresentationAd
         var isDatePanel = panelKind == DateViewerPanelKind.Date;
         // Calendar hosts one panel in date order. A week number precedes the first date of each row.
         var cells = session.Models[0].Cells;
+        var provider = isDatePanel && _owner.HolidayDisplayMode != LunarCalendarHolidayDisplayMode.Disabled
+            ? _owner.HolidayProvider : null;
         var key = new LunarCalendarPanelDataKey(panelKind, displayDate.Year,
             isDatePanel ? displayDate.Month : 0,
-            isDatePanel ? cells[input.IsShowWeek ? 1 : 0].Value : null,
+            isDatePanel ? cells[input.IsWeekNumberColumnVisible ? 1 : 0].Value : null,
             isDatePanel ? cells[^1].Value : null,
-            culture.Name, _owner.IsShowSolarTerms, _owner.IsShowTraditionalFestivals, _owner.IsShowHolidays,
-            _owner.IsHighlightWeekends, _owner.HolidayProvider, _providerRevision);
+            culture.Name, provider, _providerRevision);
         if (_panelData is not null && _panelDataKey?.Matches(key) == true)
         {
             return _panelData;
         }
 
-        _panelData = isDatePanel ? BuildMonthPanelData(cells, culture) : BuildYearPanelData(displayDate.Year);
+        _panelData = isDatePanel ? BuildMonthPanelData(cells, culture, provider) : BuildYearPanelData(displayDate.Year);
         _panelDataKey = key;
         return _panelData;
     }
 
-    private LunarCalendarPanelData BuildMonthPanelData(IReadOnlyList<Internal.DateViewer.DateViewerCellModel> cells,
-        CultureInfo culture)
+    private static LunarCalendarPanelData BuildMonthPanelData(
+        IReadOnlyList<Internal.DateViewer.DateViewerCellModel> cells, CultureInfo culture,
+        ILunarCalendarHolidayProvider? provider)
     {
         var dates = new Dictionary<DateTime, LunarCalendarDateInfo>(cells.Count);
         DateTime? first = null;
@@ -211,7 +214,7 @@ internal sealed class LunarCalendarPresentationAdapter : ICalendarPresentationAd
         }
 
         var holidays = new Dictionary<DateTime, LunarCalendarHoliday>();
-        if (_owner.IsShowHolidays && _owner.HolidayProvider is { } provider && first.HasValue)
+        if (provider is not null && first.HasValue)
         {
             var visibleRange = new CalendarDateRange(first.Value, last);
             if (provider.TryGetHolidays(visibleRange, culture, out var providerRows))

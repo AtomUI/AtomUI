@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
+using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
@@ -144,10 +145,10 @@ public abstract class InfoPickerInput : TemplatedControl,
         Flyout.IsPointAtCenterProperty.AddOwner<InfoPickerInput>();
 
     /// <summary>
-    /// Identifies the <see cref="MarginToAnchor" /> property.
+    /// Identifies the <see cref="PopupMarginToAnchor" /> property.
     /// </summary>
-    public static readonly StyledProperty<double> MarginToAnchorProperty =
-        Popup.MarginToAnchorProperty.AddOwner<InfoPickerInput>();
+    public static readonly StyledProperty<double> PopupMarginToAnchorProperty =
+        AvaloniaProperty.Register<InfoPickerInput, double>(nameof(PopupMarginToAnchor));
 
     /// <summary>
     /// Identifies the <see cref="IsReadOnly" /> property.
@@ -164,8 +165,8 @@ public abstract class InfoPickerInput : TemplatedControl,
     /// <summary>
     /// Identifies the <see cref="PickerPresenter" /> property.
     /// </summary>
-    public static readonly StyledProperty<Control?> PickerPresenterProperty =
-        AvaloniaProperty.Register<InfoPickerInput, Control?>(nameof(PickerPresenter));
+    public static readonly DirectProperty<InfoPickerInput, Control?> PickerPresenterProperty =
+        AvaloniaProperty.RegisterDirect<InfoPickerInput, Control?>(nameof(PickerPresenter), o => o.PickerPresenter);
 
     /// <summary>
     /// Identifies the <see cref="IsPickerOpen" /> property.
@@ -363,10 +364,10 @@ public abstract class InfoPickerInput : TemplatedControl,
     /// The distance between the popup and the picker, in device-independent pixels. The value is forwarded
     /// to the popup. The theme supplies the picker's <c>PopupMarginToAnchor</c> token by default.
     /// </summary>
-    public double MarginToAnchor
+    public double PopupMarginToAnchor
     {
-        get => GetValue(MarginToAnchorProperty);
-        set => SetValue(MarginToAnchorProperty, value);
+        get => GetValue(PopupMarginToAnchorProperty);
+        set => SetValue(PopupMarginToAnchorProperty, value);
     }
 
     /// <summary>
@@ -391,16 +392,9 @@ public abstract class InfoPickerInput : TemplatedControl,
     }
 
     /// <summary>
-    /// The control shown inside the picker popup. When it is <see langword="null" /> as the picker opens,
-    /// the control returned by <see cref="CreatePickerPresenter" /> is created and assigned; that instance
-    /// is released on replacement or visual detach. Replacing it ends the current edit without committing.
-    /// A control assigned from outside is kept across visual detach.
+    /// The presenter created on first open and reused until visual detach. Null before creation and after release.
     /// </summary>
-    public Control? PickerPresenter
-    {
-        get => GetValue(PickerPresenterProperty);
-        set => SetValue(PickerPresenterProperty, value);
-    }
+    public Control? PickerPresenter => _pickerPresenter;
 
     /// <summary>
     /// Whether the picker popup is open. Setting it to <see langword="true" /> creates the presenter when
@@ -583,14 +577,19 @@ public abstract class InfoPickerInput : TemplatedControl,
     #endregion
 
     private protected AddOnDecoratedBox? DecoratedBox { get; private set; }
-    private protected Popup? PickerPopup { get; private set; }
-    private protected Control? OwnedPickerPresenter { get; private set; }
+    private Control? _pickerPresenter;
+
+    /// <summary>
+    /// Popup of the current template, or null before the template is applied or when the part is missing.
+    /// </summary>
+    protected Popup? PickerPopup { get; private set; }
+
     private protected bool IsChoosing { get; set; }
 
     /// <summary>
     /// The primary editor of the current template.
     /// </summary>
-    protected TextBox? InfoInputBox { get; private set; }
+    protected TextBox? InputBox { get; private set; }
 
     private PickerClearUpButton? _clearButton;
     private IDisposable? _deactivationSubscription;
@@ -599,6 +598,8 @@ public abstract class InfoPickerInput : TemplatedControl,
     private int _popupLifecycleCloseDepth;
     private bool _isCancelingEdit;
     private bool _isPreviewing;
+    private Dictionary<AvaloniaProperty, Exception>? _bindingErrors;
+    private FormatException? _inputError;
 
     static InfoPickerInput()
     {
@@ -613,7 +614,7 @@ public abstract class InfoPickerInput : TemplatedControl,
     /// </summary>
     public virtual void Clear()
     {
-        InfoInputBox?.Clear();
+        InputBox?.Clear();
     }
 
     /// <summary>
@@ -629,7 +630,7 @@ public abstract class InfoPickerInput : TemplatedControl,
     /// <summary>
     /// Returns whether the picker has a committed value that the user can clear.
     /// </summary>
-    protected abstract bool ShowClearButtonPredicate();
+    protected abstract bool HasValueToClear();
 
     /// <summary>
     /// Re-evaluates the clear action after a change to the committed value.
@@ -638,7 +639,7 @@ public abstract class InfoPickerInput : TemplatedControl,
     {
         IsClearButtonVisible = IsEffectivelyEnabled && !IsReadOnly &&
                                (IsKeyboardFocusWithin || DecoratedBox is { IsInnerBoxHover: true }) &&
-                               ShowClearButtonPredicate();
+                               HasValueToClear();
     }
 
     /// <summary>
@@ -649,24 +650,15 @@ public abstract class InfoPickerInput : TemplatedControl,
     /// <summary>
     /// Starts an edit after the presenter is ready and before the popup is shown.
     /// </summary>
-    protected virtual void NotifyPickerOpened()
+    protected virtual void OnPickerOpening()
     {
     }
 
     /// <summary>
     /// Settles the edit while the active endpoint is still known.
     /// </summary>
-    protected virtual void NotifyPickerClosing()
+    protected virtual void OnPickerClosing()
     {
-    }
-
-    /// <summary>
-    /// Releases the edit session and restores the committed display. Call the base method to end preview.
-    /// </summary>
-    protected virtual void NotifyPickerClosed()
-    {
-        IsChoosing = false;
-        _isPreviewing = false;
     }
 
     private protected bool IsPreviewing => _isPreviewing;
@@ -686,16 +678,9 @@ public abstract class InfoPickerInput : TemplatedControl,
     }
 
     /// <summary>
-    /// Called once after the picker assigns a presenter created by <see cref="CreatePickerPresenter" />.
+    /// Called once before releasing the current presenter on visual detach. Call the base method in overrides.
     /// </summary>
-    protected virtual void NotifyPickerPresenterCreated(Control pickerPresenter)
-    {
-    }
-
-    /// <summary>
-    /// Releases the picker's own presenter on replacement or visual detach.
-    /// </summary>
-    protected virtual void NotifyPickerPresenterCleared(Control pickerPresenter)
+    protected virtual void OnPickerPresenterReleasing(Control presenter)
     {
     }
 
@@ -733,17 +718,21 @@ public abstract class InfoPickerInput : TemplatedControl,
         base.OnApplyTemplate(e);
         PickerPopup  = e.NameScope.Find<Popup>("PART_Popup");
         DecoratedBox = e.NameScope.Get<AddOnDecoratedBox>(AddOnDecoratedBox.AddOnDecoratedBoxPart);
-        InfoInputBox = e.NameScope.Get<TextBox>("PART_InfoInputBox");
+        InputBox = e.NameScope.Get<TextBox>("PART_InfoInputBox");
         _clearButton = e.NameScope.Find<PickerClearUpButton>("PART_ClearUpButton");
         if (this.IsAttachedToVisualTree())
         {
             AttachTemplateHandlers();
         }
 
-        SetupPopupProperties();
+        ConfigurePickerPopup();
         ConfigureArrowPosition();
         ConfigureShowArrowEffective();
         ConfigureIsClearButtonVisible();
+        if (PickerPopup is not null)
+        {
+            OnPickerPopupReady();
+        }
         if (IsPopupPinnedOpen)
         {
             SetPickerOpenIfChanged(true);
@@ -758,12 +747,19 @@ public abstract class InfoPickerInput : TemplatedControl,
     /// <summary>
     /// Keeps the input interactive through the popup overlay. Called before opening a new template.
     /// </summary>
-    protected virtual void SetupPopupProperties()
+    private protected virtual void ConfigurePickerPopup()
     {
         if (PickerPopup is not null)
         {
-            PickerPopup.OverlayInputPassThroughElement = InfoInputBox;
+            PickerPopup.OverlayInputPassThroughElement = InputBox;
         }
+    }
+
+    /// <summary>
+    /// Called after the popup of a new template is configured and before applying a pending open request.
+    /// </summary>
+    protected virtual void OnPickerPopupReady()
+    {
     }
 
     /// <summary>
@@ -786,7 +782,7 @@ public abstract class InfoPickerInput : TemplatedControl,
             DetachTemplateHandlers();
             PickerPopup  = null;
             DecoratedBox = null;
-            InfoInputBox = null;
+            InputBox = null;
             _clearButton = null;
             if (borders is not null)
             {
@@ -869,9 +865,9 @@ public abstract class InfoPickerInput : TemplatedControl,
         {
             _clearButton.ClearRequest += HandleClearRequest;
         }
-        if (InfoInputBox is not null)
+        if (InputBox is not null)
         {
-            InfoInputBox.PropertyChanged += HandleInputTextChanged;
+            InputBox.PropertyChanged += HandleInputTextChanged;
         }
     }
 
@@ -892,9 +888,9 @@ public abstract class InfoPickerInput : TemplatedControl,
         {
             _clearButton.ClearRequest -= HandleClearRequest;
         }
-        if (InfoInputBox is not null)
+        if (InputBox is not null)
         {
-            InfoInputBox.PropertyChanged -= HandleInputTextChanged;
+            InputBox.PropertyChanged -= HandleInputTextChanged;
         }
     }
 
@@ -976,7 +972,7 @@ public abstract class InfoPickerInput : TemplatedControl,
     private protected virtual bool HasPendingInputText => false;
 
     /// <summary>
-    /// Determines whether an event source is the info input box (<c>InfoInputBox</c>) or one of its visual
+    /// Determines whether an event source is the info input box (<c>InputBox</c>) or one of its visual
     /// descendants. The key-down handler of the picker ignores keys that come from any other element. Call the
     /// base method from an override to keep the input box recognized.
     /// </summary>
@@ -988,8 +984,8 @@ public abstract class InfoPickerInput : TemplatedControl,
     /// <see langword="false" />.
     /// </returns>
     private protected virtual bool IsPickerInputElement(object? source) =>
-        source is Visual visual && InfoInputBox is not null &&
-        (ReferenceEquals(visual, InfoInputBox) || InfoInputBox.IsVisualAncestorOf(visual));
+        source is Visual visual && InputBox is not null &&
+        (ReferenceEquals(visual, InputBox) || InputBox.IsVisualAncestorOf(visual));
 
     /// <summary>
     /// Submits the current input on Enter. Derived pickers apply their own confirmation rules.
@@ -1014,8 +1010,16 @@ public abstract class InfoPickerInput : TemplatedControl,
     /// </summary>
     private protected virtual bool NotifyNavigationKey(Key key, KeyModifiers modifiers) => false;
 
-    private protected void CancelPickerEdit()
+    /// <summary>
+    /// Discards uncommitted edits just like Escape. A pinned popup remains open on the committed value.
+    /// </summary>
+    public void CancelEdit()
     {
+        if (!IsPickerOpen || _isCancelingEdit)
+        {
+            return;
+        }
+
         _isCancelingEdit = true;
         try
         {
@@ -1062,6 +1066,78 @@ public abstract class InfoPickerInput : TemplatedControl,
     }
 
     /// <summary>
+    /// Keeps validation errors for the range and each endpoint independent of the current draft.
+    /// Call the base implementation when overriding this method.
+    /// </summary>
+    protected override void UpdateDataValidation(AvaloniaProperty property, BindingValueType state, Exception? error)
+    {
+        if (error is null)
+        {
+            if (_bindingErrors?.Remove(property) != true)
+            {
+                return;
+            }
+        }
+        else
+        {
+            (_bindingErrors ??= [])[property] = error;
+        }
+        UpdateValidationErrors();
+    }
+
+    internal void UpdateInputValidation(bool invalid, Func<string?> getMessage)
+    {
+        if (invalid != (_inputError is not null))
+        {
+            _inputError = invalid ? new FormatException(getMessage()) : null;
+            UpdateValidationErrors();
+        }
+    }
+
+    private void UpdateValidationErrors()
+    {
+        // Control.UpdateDataValidation replaces the entire error list for each binding. Merge the
+        // original errors before Avalonia applies the error converter, keeping the value source intact.
+        List<object>? errors = null;
+        if (_bindingErrors is not null)
+        {
+            foreach (var error in _bindingErrors.Values)
+            {
+                Append(error);
+            }
+        }
+        if (_inputError is not null)
+        {
+            (errors ??= []).Add(_inputError);
+        }
+        SetCurrentValue(DataValidationErrors.ErrorsProperty, errors);
+
+        void Append(Exception error)
+        {
+            switch (error)
+            {
+                case AggregateException aggregate:
+                    foreach (var inner in aggregate.InnerExceptions)
+                    {
+                        Append(inner);
+                    }
+                    break;
+                case BindingChainException:
+                    break;
+                case DataValidationException validation:
+                    if (validation.ErrorData is { } data)
+                    {
+                        (errors ??= []).Add(data);
+                    }
+                    break;
+                default:
+                    (errors ??= []).Add(error);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
     /// The border width reported to the container that uses the picker in a compact space, through
     /// <c>ICompactSpaceAware</c>: the border width of the input frame when the style variant is
     /// <c>Outlined</c>, otherwise <c>0</c>.
@@ -1094,11 +1170,6 @@ public abstract class InfoPickerInput : TemplatedControl,
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == PickerPresenterProperty)
-        {
-            HandlePresenterChanged(change.GetOldValue<Control?>());
-        }
-
         if (change.Property == IsArrowVisibleProperty ||
             change.Property == PickerPlacementProperty)
         {
@@ -1129,7 +1200,7 @@ public abstract class InfoPickerInput : TemplatedControl,
             ConfigureIsClearButtonVisible();
             if (IsPickerOpen && (IsReadOnly || !IsEffectivelyEnabled))
             {
-                CancelPickerEdit();
+                CancelEdit();
             }
         }
 
@@ -1313,12 +1384,13 @@ public abstract class InfoPickerInput : TemplatedControl,
         if (IsPickerOpen)
         {
             EnsurePickerPresenter();
-            NotifyPickerOpened();
+            OnPickerOpening();
         }
         else
         {
-            NotifyPickerClosing();
-            NotifyPickerClosed();
+            OnPickerClosing();
+            IsChoosing = false;
+            _isPreviewing = false;
         }
         UpdatePseudoClasses();
         ApplyPopupOpenState();
@@ -1347,43 +1419,18 @@ public abstract class InfoPickerInput : TemplatedControl,
             return;
         }
 
-        var pickerPresenter = CreatePickerPresenter();
-        OwnedPickerPresenter = pickerPresenter;
-        SetCurrentValue(PickerPresenterProperty, pickerPresenter);
-        NotifyPickerPresenterCreated(pickerPresenter);
-    }
-
-    private void HandlePresenterChanged(Control? previous)
-    {
-        // Detach clears the owned presenter after closing. Only an active edit can transfer a pin.
-        var replacingOpenPresenter = previous is not null && IsPickerOpen;
-        if (replacingOpenPresenter)
-        {
-            ClosePickerForLifecycle();
-        }
-        if (previous is not null && ReferenceEquals(previous, OwnedPickerPresenter))
-        {
-            ClearOwnedPickerPresenter();
-        }
-        // A presenter can enter its own logical tree before the picker has a visual parent.
-        ForwardTokenOwner(PickerPresenter);
-        if (replacingOpenPresenter && IsPopupPinnedOpen && this.IsAttachedToVisualTree())
-        {
-            SetPickerOpenIfChanged(true);
-        }
+        var presenter = CreatePickerPresenter();
+        // Forward the owner before template bindings can attach the presenter to its own logical tree.
+        ForwardTokenOwner(presenter);
+        SetAndRaise(PickerPresenterProperty, ref _pickerPresenter, presenter);
     }
 
     private void ClearOwnedPickerPresenter()
     {
-        if (OwnedPickerPresenter is not { } presenter)
+        if (_pickerPresenter is { } presenter)
         {
-            return;
-        }
-        OwnedPickerPresenter = null;
-        NotifyPickerPresenterCleared(presenter);
-        if (ReferenceEquals(PickerPresenter, presenter))
-        {
-            SetCurrentValue(PickerPresenterProperty, null);
+            OnPickerPresenterReleasing(presenter);
+            SetAndRaise(PickerPresenterProperty, ref _pickerPresenter, null);
         }
     }
 
@@ -1454,7 +1501,7 @@ public abstract class InfoPickerInput : TemplatedControl,
         NotifyClearButtonClicked();
         if (hadFocus)
         {
-            InfoInputBox?.Focus(NavigationMethod.Tab);
+            InputBox?.Focus(NavigationMethod.Tab);
         }
     }
 
@@ -1481,7 +1528,7 @@ public abstract class InfoPickerInput : TemplatedControl,
                 e.Handled = true;
                 break;
             case Key.Escape when noModifiers && IsPickerOpen:
-                CancelPickerEdit();
+                CancelEdit();
                 e.Handled = true;
                 break;
             case Key.Tab:

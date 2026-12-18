@@ -105,8 +105,8 @@
     </unit>
     <unit id="LunarCalendarCardDescription">
       <segment>
-        <source>A compact lunar calendar for limited spaces.</source>
-        <target state="translated">适用于有限空间的紧凑农历日历。</target>
+        <source>The compact calendar keeps holiday and workday markers and shows lunar information on the second line.</source>
+        <target state="translated">紧凑日历保留假期和调休标记，第二行显示农历信息。</target>
       </segment>
     </unit>
     <unit id="LunarCalendarCardTitle">
@@ -279,8 +279,8 @@
     </unit>
     <unit id="ShowWeekDescription">
       <segment>
-        <source>Show week numbers in full-screen and card calendars by setting IsShowWeek to True.</source>
-        <target state="translated">通过将 IsShowWeek 设置为 True，在完整模式和卡片模式日历中显示周数。</target>
+        <source>Show week numbers in full-screen and card calendars by setting IsWeekNumberColumnVisible to True.</source>
+        <target state="translated">通过将 IsWeekNumberColumnVisible 设置为 True，在完整模式和卡片模式日历中显示周数。</target>
       </segment>
     </unit>
     <unit id="ShowWeekTitle">

@@ -13,7 +13,7 @@
         <ControlTheme.BasedOn>
             <atom:RangeInfoPickerInputTheme TargetType="atom:RangeTimePicker" />
         </ControlTheme.BasedOn>
-        <Setter Property="MarginToAnchor" Value="{atom:RangeTimePickerTokenResource PopupMarginToAnchor}" />
+        <Setter Property="PopupMarginToAnchor" Value="{atom:RangeTimePickerTokenResource PopupMarginToAnchor}" />
         <Setter Property="IsArrowVisible" Value="{atom:RangeTimePickerTokenResource PopupArrowVisible}" />
         <Setter Property="InfoIcon">
             <Template>

@@ -53,7 +53,7 @@
                                                  Value="{TemplateBinding Value}"
                                                  Mode="{TemplateBinding Mode}"
                                                  ValidRange="{TemplateBinding ValidRange}"
-                                                 IsFullScreen="{TemplateBinding IsFullScreen}"
+                                                 Presentation="{TemplateBinding Presentation}"
                                                  YearControlWidth="{TemplateBinding YearControlWidth}"
                                                  MonthControlWidth="{TemplateBinding MonthControlWidth}" />
                         <ContentControl Name="PART_CustomHeader"
@@ -68,7 +68,7 @@
                         <Border DockPanel.Dock="Top"
                                 Height="{atom:OwnerTokenResource LineWidth}"
                                 Background="{atom:OwnerTokenResource ColorSplit}"
-                                IsVisible="{TemplateBinding IsFullScreen, Converter={x:Static BoolConverters.Not}}" />
+                                Classes.compact-only="True" />
                         <Border DockPanel.Dock="Top"
                                 Height="{atom:OwnerTokenResource UniformlyPaddingXS}" />
                         <Border DockPanel.Dock="Bottom"
@@ -80,11 +80,11 @@
                                                    viewer:DateViewerCell.SelectedForeground="{TemplateBinding (viewer:DateViewerCell.SelectedForeground)}"
                                                    viewer:DateViewerCell.RangeBackground="{TemplateBinding (viewer:DateViewerCell.RangeBackground)}"
                                                    viewer:DateViewerCell.RangeForeground="{TemplateBinding (viewer:DateViewerCell.RangeForeground)}"
-                                                   IsShowHeader="False" Padding="0"
+                                                   IsHeaderVisible="False" Padding="0"
                                                    CellTheme="{TemplateBinding DateCellTheme}"
                                                    PanelTheme="{TemplateBinding DatePanelTheme}"
                                                    DefaultFullCellTemplate="{TemplateBinding DefaultDateCellTemplate}"
-                                                   Presentation="{TemplateBinding DatePresentation}"
+                                                   Presentation="{TemplateBinding Presentation}"
                                                    CellTemplate="{TemplateBinding CellTemplate}"
                                                    FullCellTemplate="{TemplateBinding FullCellTemplate}"
                                                    HorizontalAlignment="Stretch"
@@ -94,7 +94,7 @@
                             <calendar:CalendarRangeBarPanel Name="PART_RangeBarPanel"
                                                             LayoutSource="{TemplateBinding EffectiveDateViewer}"
                                                             Mode="{TemplateBinding Mode}"
-                                                            IsFullScreen="{TemplateBinding IsFullScreen}"
+                                                            Presentation="{TemplateBinding Presentation}"
                                                             RangeBars="{TemplateBinding RangeBars}"
                                                             RangeBarHeight="{TemplateBinding RangeBarHeight}"
                                                             RangeBarTopOffset="{TemplateBinding EffectiveRangeBarTopOffset}"
@@ -137,5 +137,8 @@
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="VerticalAlignment" Value="Top" />
         <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusLG}" />
+    </Style>
+    <Style Selector="^[Presentation=Content] /template/ Border.compact-only">
+        <Setter Property="IsVisible" Value="False" />
     </Style>
 </ControlTheme>

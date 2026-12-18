@@ -16,17 +16,27 @@ LunarCalendar 是 Calendar 的公历日期状态上的农历呈现，归属 Cale
 | API | 默认与语义 |
 | --- | --- |
 | SupportedRange | 1900-01-01 至 2100-12-31，两端包含。 |
-| IsShowSolarTerms | true，节气可进入次级内容。 |
-| IsShowTraditionalFestivals | true，内置传统节日可进入次级内容。 |
-| IsShowHolidays | true，允许应用 Provider 数据。 |
-| IsHighlightWeekends | true，调休工作日覆盖普通周末。 |
+| IsSolarTermVisible | true，节气可进入次级内容。 |
+| IsTraditionalFestivalVisible | true，内置传统节日可进入次级内容。 |
+| HolidayDisplayMode | LunarCalendarHolidayDisplayMode.NameAndMarker，显示名称与标记。 |
+| IsWeekendHighlightEnabled | true，调休工作日覆盖普通周末。 |
 | HolidayProvider | null，同步提供面板节假日/调休，不内置政策日历。 |
 | SelectedLunarDateInfo | 只读，从宿主公历 Value 投影。 |
 | RefreshHolidayData | 增加 Provider 数据 revision，失效当前面板投影。 |
 
-Value 规范化并收敛支持范围；ValidRange 保持原值，与支持范围求交集。
+Value 的日期限制在支持范围内，两端整日有效。时间和 Kind 保留，SelectedLunarDateInfo.SolarDate 只取日期。
+ValidRange 保持原值，与支持范围求交集。
 交集为空时全部业务 Cell 禁用，Header 无有效年月选项，Month/Year 模式仍可切换。
 程序赋值不模拟用户选择；DisabledDate 不参与程序值收敛。
+
+| HolidayDisplayMode | 查询与呈现 |
+| --- | --- |
+| Disabled | 停止查询，清除假期、标记和补班判定，保留 Provider 配置。 |
+| MarkerOnly | 保留标记、补班判定和 LunarCalendarCellContext.Holiday 原始数据，第二行跳过外部名称。 |
+| NameAndMarker | 额外显示非空白的外部名称。空白名称仍保留标记。 |
+
+HolidayProvider 为 null 时不查询，恢复后沿用当前模式。直接赋 Disabled 会替换当前模式。
+关闭周末高亮不改变 IsWeekend，调休工作日仍排除在周末之外。
 
 ## 3. 模式矩阵
 
@@ -37,7 +47,7 @@ Value 规范化并收敛支持范围；ValidRange 保持原值，与支持范围
 | 完整模式 Year | 公历月份与该月农历月范围，业务内容。 |
 | Mini Year | 紧凑公历月份与农历月范围。 |
 
-IsShowWeek 只增加周号，不改变日期列内容尺寸、算法或选择。
+IsWeekNumberColumnVisible 只增加周号，不改变日期列内容尺寸、算法或选择。
 公开 Header 使用 Calendar 的业务选择规则，农历年月文案由呈现投影提供。
 
 ## 4. 架构与 ownership
@@ -51,13 +61,14 @@ Calendar 拥有值/模式与事件；农历投影拥有缓存与 Provider revisi
 公历转换提供农历年/月/日、闰月、干支生肖；月份范围来自实际公历月交集，不通过选中日期猜测整月。
 节气使用纯日期数据，传统节日按农历/公历规则解析；法定政策与调休始终由 Provider 提供。
 次级内容优先级：应用 Holiday/Workday → 传统节日 → 节气 → 普通农历日；Year 模式显示农历月范围。
-关闭对应开关移除该候选，调休工作日不按普通周末高亮。
+第二行文字、SecondaryContentKind 与默认无障碍名称按实际显示同步。范围外日期没有农历附文。
 
 ## 6. 缓存、失效与生命周期
 
-缓存键包含 PanelKind、显示年月、真实可见日期首尾、Culture、呈现开关和 Provider identity/revision；
+缓存键包含 PanelKind、显示年月、可见日期首尾、Culture、有效 Provider 实例和数据版本。
 有效周首改变可见区时必须失效。Month 面板的农历月交集只依赖年份与 Culture，不查询节假日 Provider。
-同区域只改选择或焦点不重复查询 Provider。更换 Provider/刷新、换区域/模式/语言或开关使对应数据失效。
+只在启用假期数据的月视图查询可见日期与支持范围的交集。忽略区间外条目，同日取最后一项。
+同区域更改选择、焦点、名称显隐、节气、传统节日或周末高亮不重复查询。更换 Provider、主动刷新、范围或语言变化时按需重取。
 只保留有界当前面板数据；呈现解除、detach 或 owner 释放解除订阅并清除与旧 context/页面的联系。
 重新 attach 按当前 owner 状态恢复，不能复用已脱离面板的 Cell 引用。
 

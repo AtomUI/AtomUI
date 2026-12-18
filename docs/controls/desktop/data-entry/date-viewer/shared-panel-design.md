@@ -15,7 +15,7 @@ DateViewer 是可以直接嵌入页面的单值日期选择面板，提供日期
 RangeDateViewer 是范围选择面板，提供两端点编辑和连续范围预览。二者共享一个日期内核和内部 DatePanel，均不要求 Popup 宿主。
 RangeDatePicker 在 Popup 宿主中继续拥有提交、确认和活动端点轮转状态机。
 
-Calendar 组合 DateViewer 承载日历正文，拥有业务 Header、Fullscreen/Mini、公开日期与模式、业务内容和 RangeBars。
+Calendar 组合 DateViewer 承载日历正文，拥有业务 Header、Content/Compact、公开日期与模式、业务内容和 RangeBars。
 LunarCalendar 在同一公历模型上增加农历呈现。DatePicker 与 RangeDatePicker 组合日期面板、TimeView 和 Footer，拥有输入、格式化、
 原生数据校验、Form、弹层和编辑提交，不再各自生成日期网格。
 
@@ -38,7 +38,7 @@ LunarCalendar 在同一公历模型上增加农历呈现。DatePicker 与 RangeD
 
 ### 3.1 日期单位与显示面板
 
-日期值继续使用 `DateTime`，日期内核忽略时间部分；时间拼接只发生在 Picker 编辑会话。
+日期值继续使用 `DateTime`，日期内核忽略时间部分；Picker 编辑会话和 Calendar 各自处理时间。
 
 | 模型 | 取值或内容 | 责任 |
 | --- | --- | --- |
@@ -65,10 +65,10 @@ LunarCalendar 在同一公历模型上增加农历呈现。DatePicker 与 RangeD
 | SelectionUnit | 枚举 / Date | 最终选择单位，独立使用时非日期选择输出单位起始日。 |
 | MinDate / MaxDate | `DateTime?` / `null` | 包含式边界，空值表示对应方向无界，按选择单位解释。 |
 | DisabledDate | `Func<DateTime, bool>?` / `null` | 增加业务禁用约束，不能放宽边界；异常向调用方传播。 |
-| IsShowWeek | `bool` / `false` | 日期网格周序号；Week 选择仍必须显示周列与整周选择反馈。 |
+| IsWeekNumberColumnVisible | `bool?` / `null` | 日期面板默认只在 Week 显示周号，可显式显示或隐藏。两种布局均保留整周反馈。 |
 | FirstDayOfWeek | `DayOfWeek?` / `null` | 空值跟随当前语言；周身份、周号和行首必须来自同一有效周规则。 |
 | Presentation | 枚举 / Compact | Compact 或 Content；改变布局与呈现，不改变单位及选择。 |
-| IsShowHeader | `bool` / `true` | 显示内置导航 Header；Calendar 的业务 Header 由 Calendar 拥有。 |
+| IsHeaderVisible | `bool` / `true` | 显示内置或自定义表头。Calendar 独立管理业务表头。 |
 | HeaderTemplate | `IDataTemplate?` / `null` | 强类型上下文和导航命令，不暴露内部节点。 |
 | CellTemplate | `IDataTemplate?` / `null` | 替换默认日期值下面的内容。 |
 | FullCellTemplate | `IDataTemplate?` / `null` | 替换完整内部内容，优先于 CellTemplate。 |
@@ -128,7 +128,7 @@ DatePicker 的绑定通知、Form 通知、部分确认与最终确认时机以�
 | --- | --- | --- |
 | 独立 DateViewer | 单面板，Compact 默认 | 浏览 Header、单值选择；Date 单位含 Today 页脚。 |
 | 独立 RangeDateViewer | 双周期面板，Compact 默认 | 同一范围会话、端点与连续预览。 |
-| Calendar Month | DateViewer 日期面板 | Calendar Header、业务内容；Fullscreen 可显示 RangeBars。 |
+| Calendar Month | DateViewer 日期面板 | Calendar Header、业务内容；Content 可显示 RangeBars。 |
 | Calendar Year | DateViewer 月份面板 | Calendar Header；月份激活保留并截断宿主日号。 |
 | LunarCalendar | Calendar 对应面板 | 公历模型上的农历内容、支持范围和 Provider 投影。 |
 | 单值 Picker Date/Week | 单日期面板 | Footer；Week 使用整周反馈。 |
@@ -225,7 +225,7 @@ Picker、Calendar 以及 DateViewer 分别拥有自己的 Semantic owner。组�
 范围真实端点、候选端点和 hover preview 分别推导；预览中间区域与端点不污染真实选中标记。
 激活有效 Cell 时必须先清理旧 Hover preview，再让宿主提交和切换活动端，防止旧 hover 在新活动端上下文中覆盖已提交范围选中态。
 双面板范围选择中，非本面板周期的 outside cell 只作为浏览填充，不投影 selected、visual endpoint、range endpoint、range middle 或 preview 状态；同一个真实端点只能在所属面板周期内高亮一次。
-周模式按整行输出连续视觉，周号与七个日期参与同一范围；命中区域包含日期格间隙和两个面板，不只依赖 Cell PointerEntered。
+周模式按整行输出连续视觉，七个日期和可见的周号参与同一范围；命中区域包含日期格间隙和两个面板，不只依赖 Cell PointerEntered。
 
 ### 7.2 Picker 编辑会话
 
@@ -268,7 +268,7 @@ RangeDatePicker 每次打开都重建本次端点确认进度：空范围从 sta
 ## 8. Calendar、农历与业务范围条
 
 Calendar 组合结构为 CalendarHeader/HeaderTemplate 与 Body，其中 Body 叠放 DateViewer 和 RangeBarPanel。
-Calendar Value/Mode 及用户事件仍由 Calendar 提交；共享面板不改变其日期规范化、月份日号截断、周号来源或模板优先级。
+Calendar Value/Mode 及用户事件仍由 Calendar 提交；共享面板不改变其时间保留、月份日号截断、周号来源或模板优先级。
 
 LunarCalendar 使用公历日期、支持范围交集和有界农历数据投影。缓存键由显示区域、PanelKind、Culture、呈现开关、Provider identity
 与 revision 组成；同一区域只改变选择或焦点不重复查询 Provider。选中农历信息仍来自宿主公历 Value，不产生第二个选中日期。
@@ -318,7 +318,7 @@ Pointer 比较保留原尺寸、裁剪、格间隙、嵌套内容、可见滚动
 | Picker 操作 | 单值/范围/日期时间，默认值/reset/clear、显示锚点优先级、打开端点、hover 输入、部分/最终确认、全部关闭路径、运行时模式与边界变化。 |
 | Picker 视觉 | 五种颗粒度、单/双面板、时间与 Footer、全部选择/禁用/预览状态、Light/Dark、语言、尺寸、显式宽度和 Stretch 下输入宽度稳定。 |
 | 输入与 Automation | Pointer 按下释放/移出取消、跨格/整周命中、键盘、滚轮、外层滚动链、Selection/SelectionItem/激活的一致 owner。 |
-| Calendar 家族 | Month/Year × Fullscreen/Mini、日号截断、禁用规则、Header、事件、模板、RangeBars、农历支持范围、Provider 缓存与次级行避让。 |
+| Calendar 家族 | Month/Year × Content/Compact、日号截断、禁用规则、Header、事件、模板、RangeBars、农历支持范围、Provider 缓存与次级行避让。 |
 | Theme/Semantic | 真实 descriptor、marker、专用 Style 命中及 Setter 生效；静态 AXAML 绑定、主题边界与动态资源覆盖。 |
 | 生命周期 | re-template、detach/attach、关闭重开、宿主切换、容器收缩和回收；旧上下文、会话及页面可释放。 |
 | AOT/裁剪 | 独立 DateViewer/RangeDateViewer 消费与 Picker/Calendar/LunarCalendar 宿主消费，按实际平台支持分别验证。 |

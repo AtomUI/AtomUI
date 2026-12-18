@@ -28,7 +28,7 @@
     </unit>
     <unit id="BasicDescription">
       <segment>
-        <source>Value binds TwoWay by default. RangeDateViewer writes one immutable DateViewerRange, including partial selection.</source>
+        <source>Value binds TwoWay by default. RangeDateViewer writes one immutable DateTimeRange, including partial selection.</source>
       </segment>
     </unit>
     <unit id="UnitsTitle">
@@ -38,7 +38,7 @@
     </unit>
     <unit id="UnitsDescription">
       <segment>
-        <source>One unit controls both panels. Week selects the entire week; other units output the first date of the selected period.</source>
+        <source>Choose Week to select whole weeks. The single viewer shows week numbers automatically. The range viewer hides the column.</source>
       </segment>
     </unit>
     <unit id="BrowsingTitle">
@@ -168,7 +168,7 @@
     </unit>
     <unit id="SemanticHeaderDescription">
       <segment>
-        <source>Navigation or custom header content; hidden when IsShowHeader is false.</source>
+        <source>Navigation or custom header content; hidden when IsHeaderVisible is false.</source>
       </segment>
     </unit>
     <unit id="SemanticBodyDescription">

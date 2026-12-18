@@ -20,7 +20,7 @@ LunarCalendar 投影公历数据，RangeBars 消费同一面板拓扑/几何，�
 | Theme/Token | Calendar、农历和 overlay 的产品呈现。 |
 | DateViewer 模块 | 日期拓扑、CellModel、焦点、输入、容器池与 Automation。 |
 
-Calendar.DatePanelHost.cs 将 Value/Mode 投影为 DatePanelInput，并消费 DateCellSelection。
+Calendar.DatePanelHost.cs 将 Value.Date 和 Mode 投影为 DatePanelInput，并消费 DateCellSelection。
 CalendarCellContext 派生自 DateViewerCellContext，构造参数与 CellType 使用 DateViewerCellType。
 共享纯日期算法不引用 Calendar root 或 Token。
 
@@ -29,13 +29,14 @@ CalendarCellContext 派生自 DateViewerCellContext，构造参数与 CellType �
 Calendar root 是 Value/Mode 与公开通知的唯一 owner，日期面板只提供有效投影与意图。
 业务 Header 报告年、月和模式。日期变化时，同月内沿用现有选项，同年切月只同步所选月份。
 跨年、范围变化和语言切换时重新核对选项。下拉框关闭前保留当前列表，关闭后按最新值同步。
+表头同步期间忽略选项重建、选中项和模式变化引发的回调。用户操作只提交一次。
 农历呈现层消费公历模型，范围条层消费拓扑和实际布局，均不拥有选择。
 
 ## 4. 状态与数据流
 
 Calendar 属性/业务 Header → Calendar 转换 → 有效约束、选择与面板投影 → DateViewer → Cell。
 Cell 激活 → Calendar 提交 → 属性/公开事件 → 新投影。程序赋值仅更新状态与呈现。
-农历缓存以显示区域、PanelKind、Culture、开关与 Provider revision 失效，选择值不是唯一面板键。
+农历缓存以显示区域、PanelKind、Culture、有效 Provider 实例与数据版本 失效，选择值不是唯一面板键。
 RangeBars 变化只失效 overlay，不重建日期 CellModel。
 
 ## 5. 组合结构模型

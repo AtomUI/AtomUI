@@ -245,6 +245,7 @@ internal partial class DateViewerCell : TemplatedControl
         var model = _model;
         PseudoClasses.Set(":week-mode", _session?.Input is { PanelKind: DateViewerPanelKind.Date, SelectionUnit: DateViewerSelectionUnit.Week });
         PseudoClasses.Set(":hovered", model?.IsHovered == true);
+        PseudoClasses.Set(":first-week-day", model?.Column == 0);
         PseudoClasses.Set(":last-week-day", model is not null && _session is not null &&
             model.Column == _session.Models[0].Columns - 1);
         // One visual-endpoint state keeps selected-to-preview transitions atomic while

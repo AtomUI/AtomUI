@@ -13,12 +13,12 @@
     </unit>
     <unit id="BindingDescription">
       <segment>
-        <source>SelectedDateTime, StartDateTime and EndDateTime use two-way binding by default.</source>
+        <source>Bind the start and end separately or bind SelectedRange to keep both dates together. Clear or reset the end without changing the start.</source>
       </segment>
     </unit>
     <unit id="BindingTitle">
       <segment>
-        <source>SelectedDateTime binding</source>
+        <source>Two-way binding</source>
       </segment>
     </unit>
     <unit id="ChooseTimeDescription">
@@ -368,7 +368,7 @@
     </unit>
     <unit id="SemanticPrefixDescription">
       <segment>
-        <source>Prefix area hosting the ContentLeftAddOn content inside the input.</source>
+        <source>Prefix area hosting the InnerLeftContent content inside the input.</source>
       </segment>
     </unit>
     <unit id="SemanticRootDescription">
@@ -444,6 +444,16 @@
     <unit id="PopupMotionDescription">
       <segment>
         <source>The first picker uses FadeInMotion and FadeOutMotion. The second disables both directions with explicit null values.</source>
+      </segment>
+    </unit>
+    <unit id="ClearEnd">
+      <segment>
+        <source>Clear end</source>
+      </segment>
+    </unit>
+    <unit id="ResetEnd">
+      <segment>
+        <source>Reset end</source>
       </segment>
     </unit>
   </file>

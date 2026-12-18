@@ -30,22 +30,28 @@ public partial class TimePicker : InfoPickerInput
     #region 公共属性定义
 
     /// <summary>
-    /// Identifies the <see cref="IsNeedConfirm" /> property.
+    /// Identifies the <see cref="IsConfirmationRequired" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsNeedConfirmProperty =
-        AvaloniaProperty.Register<TimePicker, bool>(nameof(IsNeedConfirm), true);
+    public static readonly StyledProperty<bool> IsConfirmationRequiredProperty =
+        AvaloniaProperty.Register<TimePicker, bool>(nameof(IsConfirmationRequired), true);
 
     /// <summary>
-    /// Identifies the <see cref="IsChangeOnScroll" /> property.
+    /// Identifies the <see cref="IsScrollSelectionEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsChangeOnScrollProperty =
-        AvaloniaProperty.Register<TimePicker, bool>(nameof(IsChangeOnScroll), false);
+    public static readonly StyledProperty<bool> IsScrollSelectionEnabledProperty =
+        AvaloniaProperty.Register<TimePicker, bool>(nameof(IsScrollSelectionEnabled), false);
 
     /// <summary>
     /// Identifies the <see cref="IsShowNow" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsShowNowProperty =
         AvaloniaProperty.Register<TimePicker, bool>(nameof(IsShowNow), true);
+
+    /// <summary>
+    /// Identifies the <see cref="IsStrictStepEnabled" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsStrictStepEnabledProperty =
+        AvaloniaProperty.Register<TimePicker, bool>(nameof(IsStrictStepEnabled), true);
 
     /// <summary>
     /// Identifies the <see cref="HourIncrement" /> property.
@@ -84,6 +90,12 @@ public partial class TimePicker : InfoPickerInput
         AvaloniaProperty.Register<TimePicker, string?>(nameof(Format), validate: TimePickerFormattingHelper.IsSupported);
 
     /// <summary>
+    /// Identifies the <see cref="IsAllowOvernight" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsAllowOvernightProperty =
+        AvaloniaProperty.Register<TimePicker, bool>(nameof(IsAllowOvernight));
+
+    /// <summary>
     /// Identifies the <see cref="MinTime" /> property.
     /// </summary>
     public static readonly StyledProperty<TimeOnly?> MinTimeProperty =
@@ -118,19 +130,19 @@ public partial class TimePicker : InfoPickerInput
     /// Requires explicit confirmation before committing a draft. Defaults to true.
     /// When false, leaving the picker commits a valid edit. Escape and teardown always discard it.
     /// </summary>
-    public bool IsNeedConfirm
+    public bool IsConfirmationRequired
     {
-        get => GetValue(IsNeedConfirmProperty);
-        set => SetValue(IsNeedConfirmProperty, value);
+        get => GetValue(IsConfirmationRequiredProperty);
+        set => SetValue(IsConfirmationRequiredProperty, value);
     }
 
     /// <summary>
     /// Selects the nearest enabled row when the user scrolls. Defaults to false for browsing only.
     /// </summary>
-    public bool IsChangeOnScroll
+    public bool IsScrollSelectionEnabled
     {
-        get => GetValue(IsChangeOnScrollProperty);
-        set => SetValue(IsChangeOnScrollProperty, value);
+        get => GetValue(IsScrollSelectionEnabledProperty);
+        set => SetValue(IsScrollSelectionEnabledProperty, value);
     }
 
     /// <summary>
@@ -140,6 +152,16 @@ public partial class TimePicker : InfoPickerInput
     {
         get => GetValue(IsShowNowProperty);
         set => SetValue(IsShowNowProperty, value);
+    }
+
+    /// <summary>
+    /// Requires typed times to match the configured increments. Defaults to true.
+    /// Turning this off leaves the popup grid, format and allowed time window unchanged.
+    /// </summary>
+    public bool IsStrictStepEnabled
+    {
+        get => GetValue(IsStrictStepEnabledProperty);
+        set => SetValue(IsStrictStepEnabledProperty, value);
     }
 
     /// <summary>
@@ -198,7 +220,17 @@ public partial class TimePicker : InfoPickerInput
     }
 
     /// <summary>
-    /// Inclusive lower bound for user choices. Null by default. A bound above MaxTime leaves no valid choices.
+    /// Interprets a minimum later than the maximum as a window spanning midnight.
+    /// Defaults to false, which leaves such a window empty.
+    /// </summary>
+    public bool IsAllowOvernight
+    {
+        get => GetValue(IsAllowOvernightProperty);
+        set => SetValue(IsAllowOvernightProperty, value);
+    }
+
+    /// <summary>
+    /// Inclusive lower bound for user choices. Null by default. See <see cref="IsAllowOvernight" /> for inverted bounds.
     /// </summary>
     public TimeOnly? MinTime
     {
@@ -270,7 +302,7 @@ public partial class TimePicker : InfoPickerInput
 
     private TimePickerFormattingHelper? _format;
     private TimePickerFormattingHelper Formatter => _format ??= new TimePickerFormattingHelper(this);
-    private TimePickerPresenter? Presenter => OwnedPickerPresenter as TimePickerPresenter;
+    private TimePickerPresenter? Presenter => PickerPresenter as TimePickerPresenter;
 
     static TimePicker()
     {
@@ -289,14 +321,14 @@ public partial class TimePicker : InfoPickerInput
     public void Reset() => ReplaceSelection(DefaultTime);
 
     /// <inheritdoc />
-    protected override Control CreatePickerPresenter() => new TimePickerPresenter();
+    protected sealed override Control CreatePickerPresenter() => new TimePickerPresenter();
 
     /// <inheritdoc />
-    protected override void NotifyPickerPresenterCleared(Control pickerPresenter)
+    protected override void OnPickerPresenterReleasing(Control presenter)
     {
         // The old popup frame can retain the retired presenter through its composition children.
         PickerPopup?.ReleaseDetachedContentCompositionCaches();
-        base.NotifyPickerPresenterCleared(pickerPresenter);
+        base.OnPickerPresenterReleasing(presenter);
     }
 
     /// <inheritdoc />
@@ -310,9 +342,9 @@ public partial class TimePicker : InfoPickerInput
     }
 
     /// <inheritdoc />
-    protected override void NotifyPickerOpened()
+    protected override void OnPickerOpening()
     {
-        base.NotifyPickerOpened();
+        base.OnPickerOpening();
         if (Presenter is { } presenter)
         {
             presenter.DisplayChanged += HandleDisplayChanged;
@@ -324,7 +356,7 @@ public partial class TimePicker : InfoPickerInput
     }
 
     /// <inheritdoc />
-    protected override void NotifyPickerClosing()
+    protected override void OnPickerClosing()
     {
         if (Presenter is { } presenter)
         {
@@ -333,14 +365,14 @@ public partial class TimePicker : InfoPickerInput
             presenter.Dismissed -= HandleDismissed;
             presenter.FocusLeft -= HandleFocusLeft;
             var draft = presenter.End(this);
-            if (!IsNeedConfirm && !IsCancelingEdit && !IsLifecycleClosing && !IsReadOnly &&
+            if (!IsConfirmationRequired && !IsCancelingEdit && !IsLifecycleClosing && !IsReadOnly &&
                 IsEffectivelyEnabled && draft?.CanCommitOnClose == true)
             {
                 SetCurrentValue(SelectedTimeProperty, draft.Start);
             }
         }
         ShowCommitted();
-        base.NotifyPickerClosing();
+        base.OnPickerClosing();
     }
 
     /// <inheritdoc />
@@ -384,11 +416,11 @@ public partial class TimePicker : InfoPickerInput
             UpdateInputWidth();
         }
         if (Presenter is { Session: { } draft } editor &&
-            (formatChanged || TimePickerRules.AffectsRules(property) || property == IsNeedConfirmProperty ||
-             property == IsMotionEnabledProperty || property == IsChangeOnScrollProperty || property == IsShowNowProperty))
+            (formatChanged || TimePickerRules.AffectsRules(property) || property == IsConfirmationRequiredProperty ||
+             property == IsMotionEnabledProperty || property == IsScrollSelectionEnabledProperty || property == IsShowNowProperty))
         {
             editor.Configure(this);
-            draft.Configure(Formatter, TimePickerRules.From(this, Formatter), PickerDisplayTime, false);
+            draft.Configure(Formatter, TimePickerRules.From(this, Formatter), PickerDisplayTime);
             editor.Refresh();
         }
     }
@@ -401,7 +433,7 @@ public partial class TimePicker : InfoPickerInput
     }
 
     /// <inheritdoc />
-    protected override bool ShowClearButtonPredicate() => SelectedTime.HasValue;
+    protected override bool HasValueToClear() => SelectedTime.HasValue;
 
     /// <inheritdoc />
     private protected override bool HasPendingInputText => Presenter?.Session?.InputText is not null;
@@ -456,7 +488,7 @@ public partial class TimePicker : InfoPickerInput
     {
         presenter.Configure(this);
         presenter.Begin(new TimePickerEditSession(Formatter, TimePickerRules.From(this, Formatter),
-            PickerDisplayTime, SelectedTime, null, RangeActivatedPart.None, false));
+            PickerDisplayTime, SelectedTime, null, RangeEndpoint.None));
     }
 
     private void ReplaceSelection(TimeOnly? value)
@@ -479,7 +511,7 @@ public partial class TimePicker : InfoPickerInput
         }
     }
 
-    private void HandleDismissed(object? sender, EventArgs e) => CancelPickerEdit();
+    private void HandleDismissed(object? sender, EventArgs e) => CancelEdit();
 
     private void HandleFocusLeft(object? sender, FocusChangedEventArgs e) =>
         CloseIfFocusLeftPicker(e.NewFocusedElement);
@@ -493,7 +525,7 @@ public partial class TimePicker : InfoPickerInput
         presenter.UpdateValidation(this);
         IsChoosing = draft.Preview.HasValue;
         SetPreviewing(IsChoosing);
-        Text = draft.Display(RangeActivatedPart.None);
+        Text = draft.Display(RangeEndpoint.None);
     }
 
     private void ShowCommitted()

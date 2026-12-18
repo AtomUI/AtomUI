@@ -26,10 +26,6 @@ internal readonly struct LunarCalendarPanelDataKey
         DateTime? visibleStart,
         DateTime? visibleEnd,
         string cultureName,
-        bool showSolarTerms,
-        bool showTraditionalFestivals,
-        bool showHolidays,
-        bool highlightWeekends,
         ILunarCalendarHolidayProvider? provider,
         long providerRevision)
     {
@@ -39,10 +35,6 @@ internal readonly struct LunarCalendarPanelDataKey
         Year = year;
         Month = month;
         CultureName = cultureName;
-        IsShowSolarTerms = showSolarTerms;
-        IsShowTraditionalFestivals = showTraditionalFestivals;
-        IsShowHolidays = showHolidays;
-        IsHighlightWeekends = highlightWeekends;
         Provider = provider;
         ProviderRevision = providerRevision;
     }
@@ -53,10 +45,6 @@ internal readonly struct LunarCalendarPanelDataKey
     private int Year { get; }
     private int Month { get; }
     private string CultureName { get; }
-    private bool IsShowSolarTerms { get; }
-    private bool IsShowTraditionalFestivals { get; }
-    private bool IsShowHolidays { get; }
-    private bool IsHighlightWeekends { get; }
     private ILunarCalendarHolidayProvider? Provider { get; }
     private long ProviderRevision { get; }
 
@@ -75,10 +63,6 @@ internal readonly struct LunarCalendarPanelDataKey
                VisibleStart == other.VisibleStart &&
                VisibleEnd == other.VisibleEnd &&
                CultureName == other.CultureName &&
-               IsShowSolarTerms == other.IsShowSolarTerms &&
-               IsShowTraditionalFestivals == other.IsShowTraditionalFestivals &&
-               IsShowHolidays == other.IsShowHolidays &&
-               IsHighlightWeekends == other.IsHighlightWeekends &&
                ReferenceEquals(Provider, other.Provider) &&
                ProviderRevision == other.ProviderRevision;
     }

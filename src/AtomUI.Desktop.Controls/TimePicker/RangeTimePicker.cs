@@ -18,22 +18,28 @@ public partial class RangeTimePicker : RangeInfoPickerInput
     #region 公共属性定义
 
     /// <summary>
-    /// Identifies the <see cref="IsNeedConfirm" /> property.
+    /// Identifies the <see cref="IsConfirmationRequired" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsNeedConfirmProperty =
-        TimePicker.IsNeedConfirmProperty.AddOwner<RangeTimePicker>();
+    public static readonly StyledProperty<bool> IsConfirmationRequiredProperty =
+        TimePicker.IsConfirmationRequiredProperty.AddOwner<RangeTimePicker>();
 
     /// <summary>
-    /// Identifies the <see cref="IsChangeOnScroll" /> property.
+    /// Identifies the <see cref="IsScrollSelectionEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsChangeOnScrollProperty =
-        TimePicker.IsChangeOnScrollProperty.AddOwner<RangeTimePicker>();
+    public static readonly StyledProperty<bool> IsScrollSelectionEnabledProperty =
+        TimePicker.IsScrollSelectionEnabledProperty.AddOwner<RangeTimePicker>();
 
     /// <summary>
     /// Identifies the <see cref="IsShowNow" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsShowNowProperty =
         TimePicker.IsShowNowProperty.AddOwner<RangeTimePicker>();
+
+    /// <summary>
+    /// Identifies the <see cref="IsStrictStepEnabled" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsStrictStepEnabledProperty =
+        TimePicker.IsStrictStepEnabledProperty.AddOwner<RangeTimePicker>();
 
     /// <summary>
     /// Identifies the <see cref="HourIncrement" /> property.
@@ -90,6 +96,32 @@ public partial class RangeTimePicker : RangeInfoPickerInput
         TimePicker.PickerDisplayTimeProperty.AddOwner<RangeTimePicker>();
 
     /// <summary>
+    /// Identifies the <see cref="StartTime" /> property.
+    /// </summary>
+    public static readonly StyledProperty<TimeOnly?> StartTimeProperty =
+        AvaloniaProperty.Register<RangeTimePicker, TimeOnly?>(nameof(StartTime),
+            defaultBindingMode: BindingMode.TwoWay, enableDataValidation: true);
+
+    /// <summary>
+    /// Identifies the <see cref="EndTime" /> property.
+    /// </summary>
+    public static readonly StyledProperty<TimeOnly?> EndTimeProperty =
+        AvaloniaProperty.Register<RangeTimePicker, TimeOnly?>(nameof(EndTime),
+            defaultBindingMode: BindingMode.TwoWay, enableDataValidation: true);
+
+    /// <summary>
+    /// Identifies the <see cref="DefaultStartTime" /> property.
+    /// </summary>
+    public static readonly StyledProperty<TimeOnly?> DefaultStartTimeProperty =
+        AvaloniaProperty.Register<RangeTimePicker, TimeOnly?>(nameof(DefaultStartTime));
+
+    /// <summary>
+    /// Identifies the <see cref="DefaultEndTime" /> property.
+    /// </summary>
+    public static readonly StyledProperty<TimeOnly?> DefaultEndTimeProperty =
+        AvaloniaProperty.Register<RangeTimePicker, TimeOnly?>(nameof(DefaultEndTime));
+
+    /// <summary>
     /// Identifies the <see cref="SelectedRange" /> property.
     /// </summary>
     public static readonly StyledProperty<TimeRange?> SelectedRangeProperty =
@@ -106,25 +138,25 @@ public partial class RangeTimePicker : RangeInfoPickerInput
     /// Identifies the <see cref="IsAllowOvernight" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsAllowOvernightProperty =
-        AvaloniaProperty.Register<RangeTimePicker, bool>(nameof(IsAllowOvernight), false);
+        TimePicker.IsAllowOvernightProperty.AddOwner<RangeTimePicker>();
 
     /// <summary>
     /// Requires explicit confirmation before committing a draft. Defaults to true.
     /// When false, leaving the picker commits a valid edit. Escape and teardown always discard it.
     /// </summary>
-    public bool IsNeedConfirm
+    public bool IsConfirmationRequired
     {
-        get => GetValue(IsNeedConfirmProperty);
-        set => SetValue(IsNeedConfirmProperty, value);
+        get => GetValue(IsConfirmationRequiredProperty);
+        set => SetValue(IsConfirmationRequiredProperty, value);
     }
 
     /// <summary>
     /// Selects the nearest enabled row when the user scrolls. Defaults to false for browsing only.
     /// </summary>
-    public bool IsChangeOnScroll
+    public bool IsScrollSelectionEnabled
     {
-        get => GetValue(IsChangeOnScrollProperty);
-        set => SetValue(IsChangeOnScrollProperty, value);
+        get => GetValue(IsScrollSelectionEnabledProperty);
+        set => SetValue(IsScrollSelectionEnabledProperty, value);
     }
 
     /// <summary>
@@ -134,6 +166,16 @@ public partial class RangeTimePicker : RangeInfoPickerInput
     {
         get => GetValue(IsShowNowProperty);
         set => SetValue(IsShowNowProperty, value);
+    }
+
+    /// <summary>
+    /// Requires typed times to match the configured increments. Defaults to true.
+    /// Turning this off leaves the popup grid, format and allowed time window unchanged.
+    /// </summary>
+    public bool IsStrictStepEnabled
+    {
+        get => GetValue(IsStrictStepEnabledProperty);
+        set => SetValue(IsStrictStepEnabledProperty, value);
     }
 
     /// <summary>
@@ -192,7 +234,7 @@ public partial class RangeTimePicker : RangeInfoPickerInput
     }
 
     /// <summary>
-    /// Inclusive lower bound for user choices. Null by default. A bound above MaxTime leaves no valid choices.
+    /// Inclusive lower bound for user choices. Null by default. See <see cref="IsAllowOvernight" /> for inverted bounds.
     /// </summary>
     public TimeOnly? MinTime
     {
@@ -219,8 +261,44 @@ public partial class RangeTimePicker : RangeInfoPickerInput
     }
 
     /// <summary>
-    /// The complete local time range. Partial edits stay in the popup until both endpoints are committed.
-    /// Null means empty. Binds two-way by default and supplies the form value.
+    /// The committed start, bound two-way by default. A missing end leaves this value intact.
+    /// </summary>
+    public TimeOnly? StartTime
+    {
+        get => GetValue(StartTimeProperty);
+        set => SetValue(StartTimeProperty, value);
+    }
+
+    /// <summary>
+    /// The committed end, bound two-way by default. A missing start leaves this value intact.
+    /// </summary>
+    public TimeOnly? EndTime
+    {
+        get => GetValue(EndTimeProperty);
+        set => SetValue(EndTimeProperty, value);
+    }
+
+    /// <summary>
+    /// Initial and reset value for the start when supplied independently. Defaults to null.
+    /// </summary>
+    public TimeOnly? DefaultStartTime
+    {
+        get => GetValue(DefaultStartTimeProperty);
+        set => SetValue(DefaultStartTimeProperty, value);
+    }
+
+    /// <summary>
+    /// Initial and reset value for the end when supplied independently. Defaults to null.
+    /// </summary>
+    public TimeOnly? DefaultEndTime
+    {
+        get => GetValue(DefaultEndTimeProperty);
+        set => SetValue(DefaultEndTimeProperty, value);
+    }
+
+    /// <summary>
+    /// The two-way form value, null while either endpoint is missing. An explicit range wins over
+    /// individual endpoints at initialization. The editor publishes a complete range after confirmation.
     /// </summary>
     public TimeRange? SelectedRange
     {
@@ -229,8 +307,8 @@ public partial class RangeTimePicker : RangeInfoPickerInput
     }
 
     /// <summary>
-    /// The value used by Reset and during initialization if no selection was supplied.
-    /// Null by default. Clearing and reattaching never restore this value.
+    /// The initial and reset values when both defaults are present. An explicit range takes precedence
+    /// over individual defaults at initialization. Later changes leave the selection intact.
     /// </summary>
     public TimeRange? DefaultRange
     {
@@ -239,7 +317,8 @@ public partial class RangeTimePicker : RangeInfoPickerInput
     }
 
     /// <summary>
-    /// Allows an end earlier than the start to mean the following day. Defaults to false.
+    /// Allows the next day as the end of a range and enables windows spanning midnight.
+    /// The entire range must fit in one allowed window. Equal times have zero duration. Defaults to false.
     /// </summary>
     public bool IsAllowOvernight
     {
@@ -273,55 +352,101 @@ public partial class RangeTimePicker : RangeInfoPickerInput
 
     private TimePickerFormattingHelper? _format;
     private TimePickerFormattingHelper Formatter => _format ??= new TimePickerFormattingHelper(this);
-    private TimePickerPresenter? Presenter => OwnedPickerPresenter as TimePickerPresenter;
+    private TimePickerPresenter? Presenter => PickerPresenter as TimePickerPresenter;
 
-    static RangeTimePicker()
+    private readonly RangePickerValues<TimeOnly, TimeRange?> _selection;
+    private readonly RangePickerValues<TimeOnly, TimeRange?> _defaults;
+
+    /// <summary>
+    /// Creates a picker whose selection and reset values are initially empty.
+    /// </summary>
+    public RangeTimePicker()
     {
-        SelectedRangeProperty.Changed.AddClassHandler<RangeTimePicker>((picker, e) =>
-            picker.NotifyFormValueChanged(e.NewValue));
+        _selection = new(this, StartTimeProperty, EndTimeProperty, SelectedRangeProperty,
+            static range => (range?.Start, range?.End), CreateRange, PublishSelection);
+        _defaults = new(this, DefaultStartTimeProperty, DefaultEndTimeProperty, DefaultRangeProperty,
+            static range => (range?.Start, range?.End), CreateRange);
     }
 
-    /// <summary>
-    /// Discards the current edit and clears the selection without removing its binding.
-    /// </summary>
-    public override void Clear() => ReplaceSelection(null);
+    private static TimeRange? CreateRange(TimeOnly? start, TimeOnly? end) =>
+        start is { } first && end is { } last ? new TimeRange(first, last) : null;
 
     /// <summary>
-    /// Discards the current edit and restores <see cref="DefaultRange" />.
+    /// Discards the draft and clears both endpoints without removing their bindings.
     /// </summary>
-    public void Reset() => ReplaceSelection(DefaultRange);
+    public override void Clear() => ReplaceSelection(null, null);
+
+    /// <summary>
+    /// Clears only the specified endpoint and discards the draft. A missing parameter or
+    /// <see cref="RangeEndpoint.None" /> leaves both the selection and the draft unchanged.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// The endpoint is an undefined enumeration value.
+    /// </exception>
+    public void ClearEndpoint(RangeEndpoint? endpoint) => ReplaceEndpoint(endpoint, null);
+
+    /// <summary>
+    /// Discards the draft and restores the current defaults. An unset default clears its endpoint.
+    /// </summary>
+    public void Reset() => ReplaceSelection(DefaultStartTime, DefaultEndTime);
+
+    /// <summary>
+    /// Restores only the specified endpoint, clearing it if no default is set, and discards the draft.
+    /// A missing parameter or <see cref="RangeEndpoint.None" /> leaves the selection and draft unchanged.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// The endpoint is an undefined enumeration value.
+    /// </exception>
+    public void ResetEndpoint(RangeEndpoint? endpoint) =>
+        ReplaceEndpoint(endpoint, endpoint == RangeEndpoint.Start ? DefaultStartTime : DefaultEndTime);
+
+    private void ReplaceEndpoint(RangeEndpoint? endpoint, TimeOnly? value)
+    {
+        switch (endpoint)
+        {
+            case null:
+            case RangeEndpoint.None:
+                return;
+            case RangeEndpoint.Start:
+                ReplaceSelection(value, EndTime);
+                break;
+            case RangeEndpoint.End:
+                ReplaceSelection(StartTime, value);
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(endpoint));
+        }
+    }
 
     /// <inheritdoc />
-    protected override Control CreatePickerPresenter() => new TimePickerPresenter();
+    protected sealed override Control CreatePickerPresenter() => new TimePickerPresenter();
 
     /// <inheritdoc />
-    protected override void NotifyPickerPresenterCleared(Control pickerPresenter)
+    protected override void OnPickerPresenterReleasing(Control presenter)
     {
         // The old popup frame can retain the retired presenter through its composition children.
         PickerPopup?.ReleaseDetachedContentCompositionCaches();
-        base.NotifyPickerPresenterCleared(pickerPresenter);
+        base.OnPickerPresenterReleasing(presenter);
     }
 
     /// <inheritdoc />
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        if (!IsSet(SelectedRangeProperty) && DefaultRange is { } initial)
-        {
-            SetCurrentValue(SelectedRangeProperty, initial);
-        }
+        _defaults.Initialize();
+        _selection.Initialize(DefaultStartTime, DefaultEndTime);
     }
 
     /// <inheritdoc />
-    protected override void NotifyPickerOpened()
+    protected override void OnPickerOpening()
     {
-        if (RangeActivatedPart == RangeActivatedPart.None)
+        if (ActiveEndpoint == RangeEndpoint.None)
         {
-            RangeActivatedPart = SecondaryInfoInputBox?.IsFocused == true
-                ? RangeActivatedPart.End
-                : RangeActivatedPart.Start;
+            ActiveEndpoint = SecondaryInputBox?.IsFocused == true
+                ? RangeEndpoint.End
+                : RangeEndpoint.Start;
         }
-        base.NotifyPickerOpened();
+        base.OnPickerOpening();
         if (Presenter is { } presenter)
         {
             presenter.DisplayChanged += HandleDisplayChanged;
@@ -333,7 +458,7 @@ public partial class RangeTimePicker : RangeInfoPickerInput
     }
 
     /// <inheritdoc />
-    protected override void NotifyPickerClosing()
+    protected override void OnPickerClosing()
     {
         if (Presenter is { } presenter)
         {
@@ -342,30 +467,30 @@ public partial class RangeTimePicker : RangeInfoPickerInput
             presenter.Dismissed -= HandleDismissed;
             presenter.FocusLeft -= HandleFocusLeft;
             var draft = presenter.End(this);
-            if (!IsNeedConfirm && !IsCancelingEdit && !IsLifecycleClosing && !IsReadOnly &&
+            if (!IsConfirmationRequired && !IsCancelingEdit && !IsLifecycleClosing && !IsReadOnly &&
                 IsEffectivelyEnabled && draft?.CanCommitOnClose == true)
             {
-                SetCurrentValue(SelectedRangeProperty, draft.Range);
+                _selection.Replace(draft.Range?.Start, draft.Range?.End);
             }
         }
         ShowCommitted();
-        base.NotifyPickerClosing();
+        base.OnPickerClosing();
     }
 
     /// <inheritdoc />
-    protected override void SetupPopupProperties()
+    protected override void OnPickerPopupReady()
     {
-        base.SetupPopupProperties();
+        base.OnPickerPopupReady();
         UpdatePopupAnchor();
     }
 
     /// <inheritdoc />
-    protected override void NotifyRangeActivatedPartChanged()
+    protected override void OnActiveEndpointChanged(RangeEndpoint endpoint)
     {
         UpdatePopupAnchor();
-        if (IsPickerOpen && RangeActivatedPart != RangeActivatedPart.None)
+        if (IsPickerOpen && endpoint != RangeEndpoint.None)
         {
-            Presenter?.Activate(RangeActivatedPart);
+            Presenter?.Activate(endpoint);
         }
     }
 
@@ -373,9 +498,9 @@ public partial class RangeTimePicker : RangeInfoPickerInput
     protected override Size MeasureOverride(Size availableSize)
     {
         var size = base.MeasureOverride(availableSize);
-        if (PreferredInputWidth > 0 && InfoInputBox is not null && SecondaryInfoInputBox is not null)
+        if (PreferredInputWidth > 0 && InputBox is not null && SecondaryInputBox is not null)
         {
-            var content = InfoInputBox.DesiredSize.Width + SecondaryInfoInputBox.DesiredSize.Width;
+            var content = InputBox.DesiredSize.Width + SecondaryInputBox.DesiredSize.Width;
             return size.WithWidth(Math.Max(size.Width, size.Width - content + PreferredInputWidth * 2));
         }
         return size;
@@ -386,16 +511,14 @@ public partial class RangeTimePicker : RangeInfoPickerInput
     {
         base.OnPropertyChanged(change);
         var property = change.Property;
-        if (property == SelectedRangeProperty)
+        if (property == SelectedRangeProperty || property == StartTimeProperty || property == EndTimeProperty)
         {
-            if (Presenter is { Session: not null } presenter)
-            {
-                BeginEdit(presenter);
-            }
-            else
-            {
-                ShowCommitted();
-            }
+            _selection.OnPropertyChanged(property);
+            return;
+        }
+        if (property == DefaultRangeProperty || property == DefaultStartTimeProperty || property == DefaultEndTimeProperty)
+        {
+            _defaults.OnPropertyChanged(property);
             return;
         }
 
@@ -422,12 +545,11 @@ public partial class RangeTimePicker : RangeInfoPickerInput
             UpdateInputWidth();
         }
         if (Presenter is { Session: { } draft } editor &&
-            (formatChanged || TimePickerRules.AffectsRules(property) || property == IsNeedConfirmProperty ||
-             property == IsMotionEnabledProperty || property == IsChangeOnScrollProperty || property == IsShowNowProperty ||
-             property == IsAllowOvernightProperty))
+            (formatChanged || TimePickerRules.AffectsRules(property) || property == IsConfirmationRequiredProperty ||
+             property == IsMotionEnabledProperty || property == IsScrollSelectionEnabledProperty || property == IsShowNowProperty))
         {
             editor.Configure(this);
-            draft.Configure(Formatter, TimePickerRules.From(this, Formatter), PickerDisplayTime, IsAllowOvernight);
+            draft.Configure(Formatter, TimePickerRules.From(this, Formatter), PickerDisplayTime);
             editor.Refresh();
         }
     }
@@ -440,7 +562,7 @@ public partial class RangeTimePicker : RangeInfoPickerInput
     }
 
     /// <inheritdoc />
-    protected override bool ShowClearButtonPredicate() => SelectedRange.HasValue;
+    protected override bool HasValueToClear() => StartTime.HasValue || EndTime.HasValue;
 
     /// <inheritdoc />
     private protected override bool HasPendingInputText => Presenter?.Session?.InputText is not null;
@@ -474,7 +596,11 @@ public partial class RangeTimePicker : RangeInfoPickerInput
     #region 实现 IFormItemAware 接口
 
     /// <inheritdoc />
-    protected override void NotifySetFormValue(object? value) => SetCurrentValue(SelectedRangeProperty, value as TimeRange?);
+    protected override void NotifySetFormValue(object? value)
+    {
+        var range = value as TimeRange?;
+        _selection.Replace(range?.Start, range?.End);
+    }
 
     /// <inheritdoc />
     protected override object? NotifyGetFormValue() => SelectedRange;
@@ -488,13 +614,26 @@ public partial class RangeTimePicker : RangeInfoPickerInput
     {
         presenter.Configure(this);
         presenter.Begin(new TimePickerEditSession(Formatter, TimePickerRules.From(this, Formatter),
-            PickerDisplayTime, SelectedRange?.Start, SelectedRange?.End, RangeActivatedPart, IsAllowOvernight));
+            PickerDisplayTime, StartTime, EndTime, ActiveEndpoint));
     }
 
-    private void ReplaceSelection(TimeRange? value)
+    private void PublishSelection()
+    {
+        if (Presenter is { Session: not null } presenter)
+        {
+            BeginEdit(presenter);
+        }
+        else
+        {
+            ShowCommitted();
+        }
+        NotifyFormValueChanged(SelectedRange);
+    }
+
+    private void ReplaceSelection(TimeOnly? start, TimeOnly? end)
     {
         Presenter?.End(this);
-        SetCurrentValue(SelectedRangeProperty, value);
+        _selection.Replace(start, end);
         ShowCommitted();
         ClosePicker();
         if (IsPickerOpen && Presenter is { } presenter)
@@ -507,11 +646,11 @@ public partial class RangeTimePicker : RangeInfoPickerInput
     {
         if (!IsReadOnly && IsEffectivelyEnabled && Presenter?.Session is { } session)
         {
-            ReplaceSelection(session.Range);
+            ReplaceSelection(session.Range?.Start, session.Range?.End);
         }
     }
 
-    private void HandleDismissed(object? sender, EventArgs e) => CancelPickerEdit();
+    private void HandleDismissed(object? sender, EventArgs e) => CancelEdit();
 
     private void HandleFocusLeft(object? sender, FocusChangedEventArgs e) =>
         CloseIfFocusLeftPicker(e.NewFocusedElement);
@@ -525,15 +664,15 @@ public partial class RangeTimePicker : RangeInfoPickerInput
         presenter.UpdateValidation(this);
         IsChoosing = draft.Preview.HasValue;
         SetPreviewing(IsChoosing);
-        Text = draft.Display(RangeActivatedPart.Start);
-        SecondaryText = draft.Display(RangeActivatedPart.End);
-        RangeActivatedPart = draft.Part;
+        Text = draft.Display(RangeEndpoint.Start);
+        SecondaryText = draft.Display(RangeEndpoint.End);
+        ActiveEndpoint = draft.Part;
     }
 
     private void ShowCommitted()
     {
-        Text = Formatter.Display(SelectedRange?.Start);
-        SecondaryText = Formatter.Display(SelectedRange?.End);
+        Text = Formatter.Display(StartTime);
+        SecondaryText = Formatter.Display(EndTime);
     }
 
     private void UpdatePopupAnchor()
@@ -545,11 +684,11 @@ public partial class RangeTimePicker : RangeInfoPickerInput
 
         // The anchor is a runtime choice between sibling editors. Keep its alignment for the entire
         // lifetime of that target, including the exit motion after the edit has no active endpoint.
-        if (ActivatedInputBox is { } target && !ReferenceEquals(popup.PlacementTarget, target))
+        if (ActiveInputBox is { } target && !ReferenceEquals(popup.PlacementTarget, target))
         {
             popup.PlacementTarget = target;
         }
-        PseudoClasses.Set(":end-anchored", SecondaryInfoInputBox is not null && popup.PlacementTarget == SecondaryInfoInputBox);
+        PseudoClasses.Set(":end-anchored", SecondaryInputBox is not null && popup.PlacementTarget == SecondaryInputBox);
     }
 
     private void UpdateInputWidth()
@@ -562,7 +701,7 @@ public partial class RangeTimePicker : RangeInfoPickerInput
     /// <inheritdoc />
     private protected override void OnInputTextChanged(TextBox input, string text)
     {
-        var end = input == SecondaryInfoInputBox;
+        var end = input == SecondaryInputBox;
         if (text == ((end ? SecondaryText : Text) ?? string.Empty))
         {
             return;

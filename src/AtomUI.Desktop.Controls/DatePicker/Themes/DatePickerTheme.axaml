@@ -12,7 +12,7 @@
         <ControlTheme.BasedOn>
             <atom:InfoPickerInputTheme TargetType="atom:DatePicker" />
         </ControlTheme.BasedOn>
-        <Setter Property="MarginToAnchor" Value="{atom:DatePickerTokenResource PopupMarginToAnchor}" />
+        <Setter Property="PopupMarginToAnchor" Value="{atom:DatePickerTokenResource PopupMarginToAnchor}" />
         <Setter Property="IsArrowVisible" Value="{atom:DatePickerTokenResource PopupArrowVisible}" />
         <Setter Property="InfoIcon">
             <Template>

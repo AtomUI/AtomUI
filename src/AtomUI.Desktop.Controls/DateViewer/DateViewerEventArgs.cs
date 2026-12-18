@@ -21,18 +21,18 @@ public sealed class DateViewerValueChangedEventArgs(DateTime? oldValue, DateTime
 /// Provides data for the <see cref="RangeDateViewer.ValueChanged" /> event, which is raised after a cell pick
 /// changed <see cref="RangeDateViewer.Value" />.
 /// </summary>
-public sealed class RangeDateViewerValueChangedEventArgs(DateViewerRange? oldValue, DateViewerRange? value) : EventArgs
+public sealed class RangeDateViewerValueChangedEventArgs(DateTimeRange? oldValue, DateTimeRange? value) : EventArgs
 {
     /// <summary>
     /// The value of <see cref="RangeDateViewer.Value" /> before the pick. It is <see langword="null" /> when the
     /// viewer had no value.
     /// </summary>
-    public DateViewerRange? OldValue { get; } = oldValue;
+    public DateTimeRange? OldValue { get; } = oldValue;
     /// <summary>
     /// The value of <see cref="RangeDateViewer.Value" /> after the pick. After the first pick of a new range,
     /// only its start is set.
     /// </summary>
-    public DateViewerRange? Value { get; } = value;
+    public DateTimeRange? Value { get; } = value;
 }
 
 /// <summary>
@@ -55,13 +55,13 @@ public sealed class DateViewerSelectedEventArgs(DateTime value, DateViewerSelect
 /// Provides data for the <see cref="RangeDateViewer.Selected" /> event, which is raised after a cell pick was
 /// applied to <see cref="RangeDateViewer.Value" />, whether or not the value changed.
 /// </summary>
-public sealed class RangeDateViewerSelectedEventArgs(DateViewerRange value, DateTime selectedValue, DateViewerSelectionUnit unit) : EventArgs
+public sealed class RangeDateViewerSelectedEventArgs(DateTimeRange value, DateTime selectedValue, DateViewerSelectionUnit unit) : EventArgs
 {
     /// <summary>
     /// The value of <see cref="RangeDateViewer.Value" /> after the pick. After the first pick of a new range,
     /// only its start is set.
     /// </summary>
-    public DateViewerRange Value { get; } = value;
+    public DateTimeRange Value { get; } = value;
     /// <summary>
     /// The date that was picked, normalized for the selection unit. It becomes the start or the end of
     /// <see cref="Value" />, whichever keeps the range ascending.

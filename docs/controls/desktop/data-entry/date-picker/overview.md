@@ -26,15 +26,15 @@ DatePicker 提供单值日期时间输入，RangeDatePicker 提供范围日期�
 | 契约组 | 入口与语义 |
 | --- | --- |
 | 单值 | SelectedDateTime：可空日期时间，TwoWay，原生数据验证。 |
-| 范围 | `StartDateTime` 与 `EndDateTime` 都是 `DateTime?`，默认双向绑定，分别启用原生数据验证。 |
-| 默认/重置 | 单值使用 `DefaultDateTime`。范围使用 `DefaultStartDateTime` 与 `DefaultEndDateTime`。首次初始化时各端独立取默认值，显式赋值和绑定优先。`Clear()` 清空后重新挂载或更换模板仍为空，`Reset()` 恢复当前默认值。 |
+| 范围 | `SelectedRange` 为 `DateTimeRange?`，`StartDateTime` 与 `EndDateTime` 为 `DateTime?`。三个属性默认双向绑定，分别启用数据验证。 |
+| 默认/重置 | 单值使用 `DefaultDateTime`。范围使用 `DefaultRange` 或 `DefaultStartDateTime` 与 `DefaultEndDateTime`。默认值均为单向绑定，不启用绑定数据验证。首次初始化时各端独立取默认值，显式赋值和绑定优先。`Clear()` 清空后重新挂载或更换模板仍为空，`Reset()` 恢复当前默认值。 |
 | 单位 | PickerMode：Date、Week、Month、Quarter、Year，独立于 PanelKind。 |
 | 打开定位 | PickerDisplayDate：空选中时的锚点，不写入值或改变清除状态。 |
 | 约束 | MinDate / MaxDate：包含边界，忽略时间并按单位解释；反向有效边界收敛到最小单位。 |
 | 时间 | IsShowTime 与 ClockIdentifier：只有 Date 单位有效。 |
 | 提交 | IsNeedConfirm、IsShowNow：保持按钮、自动与显式确认规则。 |
 | 文本 | Format、Placeholder、Text/SecondaryText；保持格式化结果与预留宽度。 |
-| 输入与弹层 | 共享输入表面与 Popup 打开、关闭、定位能力。 |
+| 输入与弹层 | `PopupMarginToAnchor` 控制弹层和输入框的间距，清除局部值后恢复当前控件的主题默认值。 |
 
 起止日期和默认值都可以在 AXAML 中直接填写。只选日期时可以省略时间。显示和编辑时间需要设置 `IsShowTime="True"`。
 
@@ -56,14 +56,29 @@ DatePicker 提供单值日期时间输入，RangeDatePicker 提供范围日期�
 
 绑定初值为 `null` 的端点保持为空，调用 `Reset()` 才会写入该端的默认值。如果只绑定起点，终点仍可在初始化时采用自己的默认值。修改默认值不会立即覆盖已选日期。
 
-Form 读写 `DateViewerRange?`。两端都为空时读取 `null`，只确认一端时另一端为 `null`。
+如果 ViewModel 已经持有整段值，可以一次绑定整个范围。初次加载时，显式提供的整段选择或整段默认值分别优先于对应的端点配置；加载后以最新的外部更新为准。端点包含时间分量。
+
+```xml
+<StackPanel>
+    <atom:RangeDatePicker x:Name="Dates" SelectedRange="{Binding Stay}"
+                          DefaultRange="{Binding SuggestedStay}" />
+    <Button Command="{Binding #Dates.ClearEndpoint}" CommandParameter="{x:Static atom:RangeEndpoint.End}"
+            Content="清空结束日期" />
+    <Button Command="{Binding #Dates.ResetEndpoint}" CommandParameter="{x:Static atom:RangeEndpoint.End}"
+            Content="恢复结束日期" />
+</StackPanel>
+```
+
+`ClearEndpoint(RangeEndpoint? endpoint)` 和 `ResetEndpoint(RangeEndpoint? endpoint)` 只处理指定端，并撤销未提交的草稿。重置没有默认值的一端会清空该端。传入 `null` 或 `None` 时不改变值、草稿或打开状态。未定义的枚举值抛出 `ArgumentOutOfRangeException`。整段操作仍调用 `Clear()` 和 `Reset()`。
+
+Form 与 `SelectedRange` 共同读写 `DateTimeRange?`。两端都为空时读取 `null`，只确认一端时另一端为 `null`。
 控件执行一次确认、清空、重置或 Form 整体赋值时，在端点更新后通知一次实际变化。外部依次设置两个属性时，Form 可以分别收到两次变化。
 
 Picker owner 发布绑定、Form、部分/最终确认，不把 DateViewer.Selected 机械转发成提交。
 
-调用 `ClosePicker()` 或设置 `IsPickerOpen=false` 按当前确认规则关闭弹层。`IsPopupPinnedOpen=true` 时普通关闭请求无效，Escape 仍可撤销编辑。
+调用 `ClosePicker()` 或设置 `IsPickerOpen=false` 按当前确认规则关闭弹层。`IsPopupPinnedOpen=true` 时普通关闭请求无效，Escape 与 `CancelEdit()` 均撤销未提交的编辑，保留已确认端点。
 弹层打开期间外框保持激活，鼠标进入面板不改变边框和光晕。关闭后外框按焦点与悬停位置显示。
-更换 `PickerPresenter` 会结束当前编辑并丢弃未提交的草稿。控件离树时保留应用传入的 Presenter。
+`PickerPresenter` 只读。首次打开创建，普通关闭保留实例，离开视觉树后释放并清空引用。
 
 ### 打开与关闭动效配置
 
@@ -102,7 +117,7 @@ Hover 只预览活动输入文本，不污染端点。
 | 时间范围 | 保留有效显式确认、活动端点时间和单日期面板布局。 |
 | 外部越界 | 不改写输入值，面板不高亮无效值，不能确认提交该值。 |
 | 部分范围 | 端点存在、端点确认和范围完成分别建模。 |
-| 关闭 | 范围的普通、Escape、light-dismiss 与生命周期关闭丢弃未确认候选和 Hover 文本，保留已确认端点；显式 Clear 才清空范围提交值。单值的 Escape 回退到提交值，生命周期关闭（脱离逻辑树/视觉树、更换模板）丢弃键入草稿、不回写提交值，其余关闭沿用原策略。 |
+| 关闭 | 范围普通关闭按确认策略处理有效输入，Escape、CancelEdit 与生命周期关闭只保留已确认值。单值的 Escape 回退到提交值，生命周期关闭（脱离逻辑树/视觉树、更换模板）丢弃键入草稿、不回写提交值，其余关闭沿用原策略。 |
 
 RangeDatePicker 的范围编辑使用端点轮转状态机。每次用户成功设置当前活动端点后，活动端必须自动转移到另一端；
 输入焦点、下划线、Popup 箭头、日期面板 active part 和后续 Hover 预览必须同步到新的活动端。

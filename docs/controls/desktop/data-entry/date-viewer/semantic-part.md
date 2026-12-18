@@ -49,7 +49,7 @@ RuntimeCreated 的 Cell 在 DatePanel 容器池中创建；CrossNestedOwners 允
 ### header
 
 独立单值 Header 为 Optional；范围 Header 为 Multiple，日期双面板具有各自的标题与导航上下文。
-IsShowHeader=false 隐藏 Header 区域，层级或面板数量变化时第二 Header 随第二面板可见性变化。
+IsHeaderVisible=false 隐藏 Header 区域，层级或面板数量变化时第二 Header 随第二面板可见性变化。
 HeaderTemplate 替换内容，但 header marker 保持由 owner 模板拥有。
 适合字体、前景和有限布局调整；Header 内部按钮、Name 和 ContentControl 不属于独立 Part。
 

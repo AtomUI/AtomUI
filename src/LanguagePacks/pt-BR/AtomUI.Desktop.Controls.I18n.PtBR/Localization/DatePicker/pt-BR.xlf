@@ -13,5 +13,11 @@
         <target state="final">Hoje</target>
       </segment>
     </unit>
+    <unit id="InvalidDate">
+      <segment>
+        <source>Enter a date that matches the format and limits.</source>
+        <target state="final">Insira uma data no formato esperado e dentro dos limites permitidos.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

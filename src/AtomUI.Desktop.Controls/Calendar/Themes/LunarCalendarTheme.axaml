@@ -173,7 +173,7 @@
         <DataTemplate x:Key="LunarDefaultCellContent" x:DataType="controls:LunarCalendarCellContext">
             <calendar:LunarCalendarCellContent Classes.semantic-scope-lunar="True" Context="{Binding}"
                 Presentation="{Binding $parent[viewer:DateViewerCell].Presentation}"
-                IsHighlightWeekends="{Binding $parent[controls:LunarCalendar].IsHighlightWeekends}" />
+                IsWeekendHighlightEnabled="{Binding $parent[controls:LunarCalendar].IsWeekendHighlightEnabled}" />
         </DataTemplate>
         </ResourceDictionary>
     </ControlTheme.Resources>

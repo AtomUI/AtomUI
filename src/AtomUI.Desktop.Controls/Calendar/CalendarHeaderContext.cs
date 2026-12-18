@@ -43,7 +43,7 @@ public class CalendarHeaderContext
     public CalendarMode Mode { get; }
 
     /// <summary>
-    /// Submits a date as the new value of the calendar.
+    /// Submits a date while retaining the current time of day and <see cref="DateTime.Kind" />.
     /// Executing it with a <see cref="DateTime" /> commits a user selection. <see cref="Calendar.Selected" />
     /// reports it with the source <see cref="CalendarSelectSource.Customize" />. The valid range and the disabled
     /// dates of the calendar are not applied, so the custom header must enforce them itself.

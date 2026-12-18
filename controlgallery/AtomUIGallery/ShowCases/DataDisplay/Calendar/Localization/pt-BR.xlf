@@ -105,8 +105,8 @@
     </unit>
     <unit id="LunarCalendarCardDescription">
       <segment>
-        <source>A compact lunar calendar for limited spaces.</source>
-        <target state="translated">Um calendário lunar compacto para espaços limitados.</target>
+        <source>The compact calendar keeps holiday and workday markers and shows lunar information on the second line.</source>
+        <target state="translated">O calendário compacto mantém os indicadores de feriados e dias úteis e mostra os dados lunares na segunda linha.</target>
       </segment>
     </unit>
     <unit id="LunarCalendarCardTitle">
@@ -279,8 +279,8 @@
     </unit>
     <unit id="ShowWeekDescription">
       <segment>
-        <source>Show week numbers in full-screen and card calendars by setting IsShowWeek to True.</source>
-        <target state="translated">Mostrar semana numbers em completo-tela e cartão calendários por configuração IsShowWeek para True.</target>
+        <source>Show week numbers in full-screen and card calendars by setting IsWeekNumberColumnVisible to True.</source>
+        <target state="translated">Mostrar semana numbers em completo-tela e cartão calendários por configuração IsWeekNumberColumnVisible para True.</target>
       </segment>
     </unit>
     <unit id="ShowWeekTitle">

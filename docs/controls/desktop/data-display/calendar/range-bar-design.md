@@ -8,7 +8,7 @@
 
 RangeBars 是连续日期业务标记，Calendar 拥有其集合、资源宿主和 overlay。
 它不是 RangeDateViewer 选择范围，不参与候选端点、确认、焦点或命中。
-仅 Fullscreen Month 显示，Year、Mini 和周号不渲染业务条。
+仅 Content 月视图显示，年视图、Compact 和周号不渲染业务条。
 
 ## 2. 公共模型
 
@@ -59,5 +59,5 @@ overlay 不保存共享日期引擎的业务状态，不增加独立选择 Token
 ## 8. 验证
 
 验证单日/跨周/跨月、多个 lane、同起点稳定顺序、集合替换/重复引用/Reset、主题动态更新和 detach。
-验证共享几何与实际渲染一致，IsShowWeek 不偏移业务日期，农历不重叠，overlay 不命中，嵌套内容滚动保留。
+验证共享几何与实际渲染一致，IsWeekNumberColumnVisible 不偏移业务日期，农历不重叠，overlay 不命中，嵌套内容滚动保留。
 AOT 验证 generated resource host 和 Calendar 消费；独立 DateViewer 不保留业务条资源。

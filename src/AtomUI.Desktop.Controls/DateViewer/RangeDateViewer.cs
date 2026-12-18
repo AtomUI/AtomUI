@@ -20,7 +20,7 @@ public partial class RangeDateViewer : TemplatedControl, IDatePanelHost
     /// <summary>
     /// Identifies the <see cref="Value" /> property.
     /// </summary>
-    public static readonly StyledProperty<DateViewerRange?> ValueProperty = AvaloniaProperty.Register<RangeDateViewer, DateViewerRange?>(nameof(Value), defaultBindingMode: BindingMode.TwoWay, enableDataValidation: true);
+    public static readonly StyledProperty<DateTimeRange?> ValueProperty = AvaloniaProperty.Register<RangeDateViewer, DateTimeRange?>(nameof(Value), defaultBindingMode: BindingMode.TwoWay, enableDataValidation: true);
     /// <summary>
     /// Identifies the <see cref="DisplayDate" /> property.
     /// </summary>
@@ -50,13 +50,13 @@ public partial class RangeDateViewer : TemplatedControl, IDatePanelHost
     /// </summary>
     public static readonly StyledProperty<DayOfWeek?> FirstDayOfWeekProperty = DateViewer.FirstDayOfWeekProperty.AddOwner<RangeDateViewer>();
     /// <summary>
-    /// Identifies the <see cref="IsShowWeek" /> property.
+    /// Identifies the <see cref="IsWeekNumberColumnVisible" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsShowWeekProperty = DateViewer.IsShowWeekProperty.AddOwner<RangeDateViewer>();
+    public static readonly StyledProperty<bool?> IsWeekNumberColumnVisibleProperty = DateViewer.IsWeekNumberColumnVisibleProperty.AddOwner<RangeDateViewer>();
     /// <summary>
-    /// Identifies the <see cref="IsShowHeader" /> property.
+    /// Identifies the <see cref="IsHeaderVisible" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsShowHeaderProperty = DateViewer.IsShowHeaderProperty.AddOwner<RangeDateViewer>();
+    public static readonly StyledProperty<bool> IsHeaderVisibleProperty = DateViewer.IsHeaderVisibleProperty.AddOwner<RangeDateViewer>();
     /// <summary>
     /// Identifies the <see cref="HeaderTemplate" /> property.
     /// </summary>
@@ -82,13 +82,13 @@ public partial class RangeDateViewer : TemplatedControl, IDatePanelHost
     /// </summary>
     public static readonly DirectProperty<RangeDateViewer, DateTime?> HoveredValueProperty = AvaloniaProperty.RegisterDirect<RangeDateViewer, DateTime?>(nameof(HoveredValue), control => control.HoveredValue);
     /// <summary>
-    /// The selected date range. One pick sets <see cref="DateViewerRange.Start" /> and clears
-    /// <see cref="DateViewerRange.End" />; the next pick sets the end and orders the two dates, and the pick after
+    /// The selected date range. One pick sets <see cref="DateTimeRange.Start" /> and clears
+    /// <see cref="DateTimeRange.End" />; the next pick sets the end and orders the two dates, and the pick after
     /// that starts a new range. When only one endpoint is set, the next pick completes the range.
     /// <see langword="null" />, the default, means that nothing is selected.
     /// The default binding mode is <see cref="BindingMode.TwoWay" /> and data validation is enabled.
     /// </summary>
-    public DateViewerRange? Value { get => GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
+    public DateTimeRange? Value { get => GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
     /// <summary>
     /// The date that anchors the first panel; the second panel shows the period that follows it.
     /// Navigation inside the viewer moves it together with <see cref="PanelKind" />. It starts at today.
@@ -129,14 +129,15 @@ public partial class RangeDateViewer : TemplatedControl, IDatePanelHost
     /// </summary>
     public DayOfWeek? FirstDayOfWeek { get => GetValue(FirstDayOfWeekProperty); set => SetValue(FirstDayOfWeekProperty, value); }
     /// <summary>
-    /// Shows a column of week numbers in front of each date panel. The default is <see langword="false" />.
+    /// Shows a column of week numbers in front of each date panel. The default, <see langword="null" />,
+    /// shows the column only for <see cref="DateViewerSelectionUnit.Week" />. An explicit value overrides that choice.
     /// </summary>
-    public bool IsShowWeek { get => GetValue(IsShowWeekProperty); set => SetValue(IsShowWeekProperty, value); }
+    public bool? IsWeekNumberColumnVisible { get => GetValue(IsWeekNumberColumnVisibleProperty); set => SetValue(IsWeekNumberColumnVisibleProperty, value); }
     /// <summary>
     /// Shows the headers above the panels, whether they show the default navigation or the content of
     /// <see cref="HeaderTemplate" />. The default is <see langword="true" />.
     /// </summary>
-    public bool IsShowHeader { get => GetValue(IsShowHeaderProperty); set => SetValue(IsShowHeaderProperty, value); }
+    public bool IsHeaderVisible { get => GetValue(IsHeaderVisibleProperty); set => SetValue(IsHeaderVisibleProperty, value); }
     /// <summary>
     /// A template for custom header content. It replaces the default navigation of both panels while it is set.
     /// Each header passes its own <see cref="DateViewerHeaderContext" />, which exposes the state and the
@@ -273,7 +274,7 @@ public partial class RangeDateViewer : TemplatedControl, IDatePanelHost
 
         if (change.Property == ValueProperty || change.Property == DisplayDateProperty || change.Property == SelectionUnitProperty ||
             change.Property == MinDateProperty || change.Property == MaxDateProperty || change.Property == DisabledDateProperty ||
-            change.Property == FirstDayOfWeekProperty || change.Property == IsShowWeekProperty)
+            change.Property == FirstDayOfWeekProperty || change.Property == IsWeekNumberColumnVisibleProperty)
         {
             PanelSession?.UpdateInput();
         }
@@ -317,7 +318,8 @@ public partial class RangeDateViewer : TemplatedControl, IDatePanelHost
         DisplayDate = DisplayDate, PanelKind = _panelKind, SelectionUnit = SelectionUnit,
         Range = Value, PanelCount = 2, IsRangeSelection = true,
         ActiveRangePart = Value is { Start: not null, End: null } ? DateRangeActivePart.End : DateRangeActivePart.Start,
-        Today = DateTime.Today, Culture = _culture, FirstDayOfWeek = FirstDayOfWeek, IsShowWeek = IsShowWeek,
+        Today = DateTime.Today, Culture = _culture, FirstDayOfWeek = FirstDayOfWeek,
+        IsWeekNumberColumnVisible = IsWeekNumberColumnVisible ?? SelectionUnit == DateViewerSelectionUnit.Week,
         MinDate = MinDate, MaxDate = MaxDate, DisabledDate = DisabledDate
     };
 
@@ -368,15 +370,15 @@ public partial class RangeDateViewer : TemplatedControl, IDatePanelHost
             { Start: null, End: { } end } => end,
             _ => (DateTime?)null
         };
-        DateViewerRange result;
+        DateTimeRange result;
         if (fixedEndpoint is { } endpoint)
         {
             var other = DatePanelAlgorithms.Normalize(endpoint, SelectionUnit, firstDay);
-            result = other <= value ? new DateViewerRange(other, value) : new DateViewerRange(value, other);
+            result = other <= value ? new DateTimeRange(other, value) : new DateTimeRange(value, other);
         }
         else
         {
-            result = new DateViewerRange(value, null);
+            result = new DateTimeRange(value, null);
         }
 
         SetCurrentValue(ValueProperty, result);

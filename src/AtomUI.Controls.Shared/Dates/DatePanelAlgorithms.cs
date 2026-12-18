@@ -233,8 +233,8 @@ internal static class DatePanelAlgorithms
     private static DatePanelModel BuildDatePanel(DatePanelInput input, DateTime anchor, DayOfWeek firstDay,
         Func<DateTime, bool> isDateEnabled, Func<DateUnitRange, bool> isPeriodEnabled)
     {
-        var showWeek = input.IsShowWeek || input.SelectionUnit == DateViewerSelectionUnit.Week;
-        var columns = showWeek ? 8 : 7;
+        var showWeek = input.IsWeekNumberColumnVisible;
+        var columns = input.DateColumnCount;
         var layout = GetMonthLayout(DateOnly.FromDateTime(anchor), firstDay);
         var startTicks = anchor.Ticks - layout.LeadingDays * TimeSpan.TicksPerDay;
         var monthEnd = anchor.AddDays(layout.DaysInMonth - 1);
@@ -348,7 +348,8 @@ internal static class DatePanelAlgorithms
         var selected = preview == DateCellState.None && !disabled && selectableWeek && (Matches(input.SelectedDate) ||
             rangeVisualEligible && input.Range is { } range && (Matches(range.Start) || Matches(range.End)));
         var flags = GetCellState(period?.Contains(input.Today) == true && kind != DateViewerCellType.Week,
-            disabled, selected, committed);
+            disabled, selected, committed, isRowStart: input.PanelKind == DateViewerPanelKind.Date && column == 0,
+            isRowEnd: input.PanelKind == DateViewerPanelKind.Date && column == input.DateColumnCount - 1);
         if (!disabled && selectableWeek && Matches(input.HoveredValue))
         {
             flags |= DateCellState.Hovered;

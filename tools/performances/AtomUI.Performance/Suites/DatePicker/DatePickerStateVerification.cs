@@ -166,7 +166,7 @@ internal static partial class Program
 
         datePicker.InnerRightContent = "first";
         RefreshLayout(realized.Window);
-        var contentPresenter = FindVisualByName<ContentPresenter>(datePicker, "PART_InnerRightContentPresenter");
+        var contentPresenter = FindVisualByName<ContentPresenter>(datePicker, "PART_ContentRightAddOnPresenter");
         Expect(contentPresenter != null,
             "DatePicker should keep the static InnerRightContent presenter.",
             failures);
@@ -403,19 +403,11 @@ internal static partial class Program
 
     private static void SetRangeActivatedPartForTest(Control picker, string value)
     {
-        var enumType = typeof(AtomUI.Desktop.Controls.DatePicker)
-            .Assembly
-            .GetType("AtomUI.Desktop.Controls.Primitives.RangeActivatedPart");
-        if (enumType == null)
-        {
-            return;
-        }
-
         SetPrivateField(
             picker,
             "AtomUI.Desktop.Controls.Primitives.RangeInfoPickerInput",
-            "_rangeActivatedPart",
-            Enum.Parse(enumType, value));
+            "_activeEndpoint",
+            Enum.Parse<AtomUI.Desktop.Controls.RangeEndpoint>(value));
     }
 
     private static object CreateSpaceItemPosition(params string[] names)

@@ -8,7 +8,7 @@
 ## 1. 控件定位
 
 Calendar 是按日期组织业务内容的日历，归属 AtomUI.Desktop.Controls。它组合公共 DateViewer，
-拥有业务 Header、单值、模式、Fullscreen/Mini、模板和 RangeBars，不再拥有独立日期引擎。
+拥有业务 Header、单值、模式、Content/Compact、模板和 RangeBars，不再拥有独立日期引擎。
 LunarCalendar 以同一公历模型提供农历、节气、传统节日和应用节假日投影。
 
 Calendar 不提供日期输入、时间编辑、范围选择或复杂日程排布。独立轻量选择使用 DateViewer，内嵌范围选择使用 RangeDateViewer。
@@ -20,16 +20,16 @@ Calendar 不提供日期输入、时间编辑、范围选择或复杂日程排�
 | 产品语义 | 日历业务展示与单值日期/月区域选择。 |
 | 内容 | 默认日期值、CellTemplate、FullCellTemplate 和独立业务条 overlay。 |
 | 状态 | Calendar 拥有 Value/Mode，正文只接受投影并报告意图。 |
-| 视觉 | Mini/Fullscreen 与农历次级内容通过完整主题配置表达，不改变日期拓扑。 |
+| 视觉 | Compact/Content 与农历次级内容通过完整主题配置表达，不改变日期拓扑。 |
 
 ## 3. API 与契约模型
 
 | API | 默认值/语义 |
 | --- | --- |
-| Value | 创建时的今天，TwoWay，日期规范化；Calendar 自己决定提交。 |
+| Value | 实例创建时的今天，TwoWay。外部可写入完整 DateTime，用户只改变日期。 |
 | Mode | Month 默认；Month 显示日期，Year 显示月份。 |
-| IsFullScreen | true；完整内容布局或 Mini。 |
-| IsShowWeek | false；日期面板周号列。 |
+| Presentation | DateViewerPresentation.Content，使用完整布局。Compact 使用紧凑布局并隐藏范围条。 |
+| IsWeekNumberColumnVisible | bool，默认 false。月视图显示周号，年视图保留选项并隐藏周号。 |
 | ValidRange | null；首尾包含，范围对象拒绝反向端点。 |
 | DisabledDate | null；增加业务禁用，异常传播。 |
 | HeaderTemplate | null；业务 Header 的强类型上下文与提交命令。 |
@@ -54,8 +54,8 @@ Header 年月操作仍是 Calendar 选择，DateViewer 自身导航 Header 在�
 
 ## 5. 视觉与主题模型
 
-正文使用统一 DateViewerCell。Mini 是紧凑值布局，Fullscreen 是日期值/业务内容布局；共享内核不决定产品尺寸。
-Calendar 主题定义根、Header、日期正文、Mini/Fullscreen 和 overlay；Cell 主题自己处理内部结构。
+正文使用统一 DateViewerCell。Compact 是紧凑值布局，Content 是日期值/业务内容布局；共享内核不决定产品尺寸。
+Calendar 主题定义根、Header、日期正文、Compact/Content 和 overlay；Cell 主题自己处理内部结构。
 CellTemplate 保留值，FullCellTemplate 只替换内部内容，均不替换容器的禁用、焦点、命中和 Automation。
 
 农历主题添加次级内容与 markers，不通过根主题穿透内部日期 Cell。
@@ -79,4 +79,4 @@ DateViewer 默认资源不依赖 Calendar/农历，Calendar 按静态引用保�
 
 [行为设计](behavior-design.md)拥有 Calendar 提交和导航语义，[农历设计](lunar-calendar-design.md)拥有历法与 Provider，
 [范围条设计](range-bar-design.md)拥有业务 overlay。公共拓扑、Cell 和输入管线引用共享设计，不复制算法。
-验证 Month/Year × Mini/Fullscreen、Header、模板、事件、禁用、周列、农历与业务条，以及资源释放、Style 命中与 AOT。
+验证 Month/Year × Compact/Content、Header、模板、事件、禁用、周列、农历与业务条，以及资源释放、Style 命中与 AOT。

@@ -2,6 +2,11 @@
 
 本文记录 DateViewer 家族的设计、API、主题与文档变化，不替代发布说明。
 
+## 2026-12-18
+
+- 周号列改用可空的 `IsWeekNumberColumnVisible`。周选择也可隐藏周号，选中、悬停和范围预览按七列或八列确定行首与行尾。
+- `IsHeaderVisible` 控制全部面板的表头。自定义表头可绑定 `IsPreviousPeriodButtonVisible` 和 `IsNextPeriodButtonVisible`，分别控制双面板外侧的单步按钮。
+
 ## 2026-12-15
 
 - 自定义表头的三个布尔属性由 `ShowPeriodNavigation`、`ShowPreviousNavigation`、`ShowNextNavigation` 改为

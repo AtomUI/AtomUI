@@ -215,6 +215,20 @@
                                  Content="{product:DatePickerShowCaseLangResource P2ContentClear}" />
                 </StackPanel>
             </StackPanel>
+            <StackPanel Spacing="12">
+                <atom:RangeDatePicker x:Name="BoundDates" SelectedRange="{Binding BoundDates}"
+                                      DefaultEndDateTime="2026-07-12" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <atom:Button SizeType="Small"
+                                 Command="{Binding #BoundDates.ClearEndpoint}"
+                                 CommandParameter="{x:Static atom:RangeEndpoint.End}"
+                                 Content="{product:DatePickerShowCaseLangResource ClearEnd}" />
+                    <atom:Button SizeType="Small"
+                                 Command="{Binding #BoundDates.ResetEndpoint}"
+                                 CommandParameter="{x:Static atom:RangeEndpoint.End}"
+                                 Content="{product:DatePickerShowCaseLangResource ResetEnd}" />
+                </StackPanel>
+            </StackPanel>
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>

@@ -84,7 +84,7 @@ namespace AtomUI.Desktop.Controls;
     ContractType = typeof(AvaloniaListBoxItem),
     Since = "6.2.0")]
 // The bar at the bottom of the popup that holds the Now and OK buttons. It is visible only while
-// IsNeedConfirm or IsShowNow asks for one of them. It comes from the template of the presenter created in
+// IsConfirmationRequired or IsShowNow asks for one of them. It comes from the template of the presenter created in
 // code and is reached across the popup's visual root. TimePickerPopupFooterStyle applies to the bar.
 [SemanticPart("popup.footer",
     SelectorClass = "semantic-popup-footer",

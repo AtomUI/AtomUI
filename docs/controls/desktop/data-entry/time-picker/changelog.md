@@ -2,6 +2,12 @@
 
 本文档记录 TimePicker 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- 范围支持独立绑定和重置端点。整段仍用 `SelectedRange`、`DefaultRange`、`Clear()` 和 `Reset()`，单端使用 `ClearEndpoint`、`ResetEndpoint`。
+- `IsNeedConfirm` 改名为 `IsConfirmationRequired`，`IsChangeOnScroll` 改名为 `IsScrollSelectionEnabled`。提供 `CancelEdit()` 撤销草稿。
+- `IsStrictStepEnabled` 默认开启。关闭时允许在列表步长之间键入合法时刻。单值和范围都支持 `IsAllowOvernight`，整个范围需落在连续允许时段内。
+
 ## 2026-12-14
 
 - 弹层打开期间保持输入框激活样式，避免鼠标移入面板或焦点交接时边框短暂恢复默认颜色。

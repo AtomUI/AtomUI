@@ -27,7 +27,7 @@
                                 <atom:Button
                                     Name="PART_ConfirmButton"
                                     ButtonType="Primary"
-                                    IsVisible="{TemplateBinding IsNeedConfirm}"
+                                    IsVisible="{TemplateBinding IsConfirmationRequired}"
                                     IsEnabled="{TemplateBinding CanConfirm}"
                                     HorizontalAlignment="Right"
                                     SizeType="Small"
@@ -39,18 +39,18 @@
                                        SelectorRowCount="8"
                                        IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                        ViewState="{TemplateBinding ViewState}"
-                                       IsChangeOnScroll="{TemplateBinding IsChangeOnScroll}" />
+                                       IsScrollSelectionEnabled="{TemplateBinding IsScrollSelectionEnabled}" />
                     </DockPanel>
                 </Border>
                 
             </ControlTemplate>
         </Setter>
         
-        <Style Selector="^[IsNeedConfirm=False][IsShowNow=False] /template/ atom|PixelAlignedBorder#PART_ButtonsFrame">
+        <Style Selector="^[IsConfirmationRequired=False][IsShowNow=False] /template/ atom|PixelAlignedBorder#PART_ButtonsFrame">
             <Setter Property="IsVisible" Value="False" />
         </Style>
 
-        <Style Selector="^[IsNeedConfirm=False] /template/ atom|Button#PART_NowButton">
+        <Style Selector="^[IsConfirmationRequired=False] /template/ atom|Button#PART_NowButton">
             <Setter Property="HorizontalAlignment" Value="Center" />
         </Style>
 

@@ -154,7 +154,7 @@ internal partial class DatePickerPresenter : PickerPresenterBase, IDatePanelHost
 
     #region 内部协作 API
 
-    internal void Begin(InfoPickerInput owner, DateViewerRange committed)
+    internal void Begin(InfoPickerInput owner, DateTimeRange committed)
     {
         Session = new DatePickerEditSession(owner, committed);
         Configure(owner);
@@ -206,7 +206,7 @@ internal partial class DatePickerPresenter : PickerPresenterBase, IDatePanelHost
             Today = DateTime.Today,
             Culture = culture,
             FirstDayOfWeek = DatePanelAlgorithms.GetWeekFirstDay(culture),
-            IsShowWeek = unit == DateViewerSelectionUnit.Week,
+            IsWeekNumberColumnVisible = unit == DateViewerSelectionUnit.Week,
             PanelCount = session.IsRange && !session.IsTimed ? 2 : 1,
             IsRangeSelection = session.IsRange,
             ConstraintMode = DatePanelConstraintMode.Picker,

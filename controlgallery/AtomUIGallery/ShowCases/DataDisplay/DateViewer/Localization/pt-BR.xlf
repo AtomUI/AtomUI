@@ -33,8 +33,8 @@
     </unit>
     <unit id="BasicDescription">
       <segment>
-        <source>Value binds TwoWay by default. RangeDateViewer writes one immutable DateViewerRange, including partial selection.</source>
-        <target state="translated">Value usa vinculação bidirecional por padrão. RangeDateViewer grava um DateViewerRange imutável, incluindo a seleção parcial.</target>
+        <source>Value binds TwoWay by default. RangeDateViewer writes one immutable DateTimeRange, including partial selection.</source>
+        <target state="translated">Value usa vinculação bidirecional por padrão. RangeDateViewer grava um DateTimeRange imutável, incluindo a seleção parcial.</target>
       </segment>
     </unit>
     <unit id="UnitsTitle">
@@ -45,8 +45,8 @@
     </unit>
     <unit id="UnitsDescription">
       <segment>
-        <source>One unit controls both panels. Week selects the entire week; other units output the first date of the selected period.</source>
-        <target state="translated">Uma unidade controla ambos os painéis. Semana seleciona a semana inteira; as demais unidades retornam a primeira data do período.</target>
+        <source>Choose Week to select whole weeks. The single viewer shows week numbers automatically. The range viewer hides the column.</source>
+        <target state="translated">Selecione Semana para escolher semanas inteiras. A visualização individual mostra a numeração automaticamente e a de intervalo oculta essa coluna.</target>
       </segment>
     </unit>
     <unit id="BrowsingTitle">
@@ -201,8 +201,8 @@
     </unit>
     <unit id="SemanticHeaderDescription">
       <segment>
-        <source>Navigation or custom header content; hidden when IsShowHeader is false.</source>
-        <target state="translated">Navegação ou cabeçalho personalizado; oculto quando IsShowHeader é false.</target>
+        <source>Navigation or custom header content; hidden when IsHeaderVisible is false.</source>
+        <target state="translated">Navegação ou cabeçalho personalizado; oculto quando IsHeaderVisible é false.</target>
       </segment>
     </unit>
     <unit id="SemanticBodyDescription">

@@ -32,8 +32,9 @@ internal sealed partial class CalendarHeader : TemplatedControl
     public static readonly StyledProperty<CultureInfo?> CultureProperty =
         AvaloniaProperty.Register<CalendarHeader, CultureInfo?>(nameof(Culture));
 
-    public static readonly StyledProperty<bool> IsFullScreenProperty =
-        AvaloniaProperty.Register<CalendarHeader, bool>(nameof(IsFullScreen), true);
+    public static readonly StyledProperty<DateViewerPresentation> PresentationProperty =
+        AtomUI.Desktop.Controls.Calendar.PresentationProperty.AddOwner<CalendarHeader>(
+            new StyledPropertyMetadata<DateViewerPresentation>(DateViewerPresentation.Content));
 
     public DateTime Value
     {
@@ -59,10 +60,10 @@ internal sealed partial class CalendarHeader : TemplatedControl
         set => SetValue(CultureProperty, value);
     }
 
-    public bool IsFullScreen
+    public DateViewerPresentation Presentation
     {
-        get => GetValue(IsFullScreenProperty);
-        set => SetValue(IsFullScreenProperty, value);
+        get => GetValue(PresentationProperty);
+        set => SetValue(PresentationProperty, value);
     }
 
     #endregion
@@ -141,6 +142,7 @@ internal sealed partial class CalendarHeader : TemplatedControl
     private AtomUI.Desktop.Controls.ComboBox? _yearSelect;
     private AtomUI.Desktop.Controls.ComboBox? _monthSelect;
     private OptionButtonGroup? _modeSwitch;
+    private bool _isSynchronizing;
     private bool _yearDropDownActive;
     private bool _monthDropDownActive;
     private ICalendarPresentationAdapter _presentationAdapter = DefaultCalendarPresentationAdapter.Instance;
@@ -157,21 +159,21 @@ internal sealed partial class CalendarHeader : TemplatedControl
 
         if (_yearSelect is not null)
         {
-            _yearSelect.SelectionChanged += OnYearChanged;
-            _yearSelect.DropDownOpened += OnSelectDropDownOpened;
-            _yearSelect.DropDownClosed += OnSelectDropDownClosed;
+            _yearSelect.SelectionChanged += HandleYearChanged;
+            _yearSelect.DropDownOpened += HandleSelectDropDownOpened;
+            _yearSelect.DropDownClosed += HandleSelectDropDownClosed;
         }
 
         if (_monthSelect is not null)
         {
-            _monthSelect.SelectionChanged += OnMonthChanged;
-            _monthSelect.DropDownOpened += OnSelectDropDownOpened;
-            _monthSelect.DropDownClosed += OnSelectDropDownClosed;
+            _monthSelect.SelectionChanged += HandleMonthChanged;
+            _monthSelect.DropDownOpened += HandleSelectDropDownOpened;
+            _monthSelect.DropDownClosed += HandleSelectDropDownClosed;
         }
 
         if (_modeSwitch is not null)
         {
-            _modeSwitch.SelectionChanged += OnModeChanged;
+            _modeSwitch.SelectionChanged += HandleModeChanged;
         }
 
         SyncFromState();
@@ -188,7 +190,7 @@ internal sealed partial class CalendarHeader : TemplatedControl
                 // Days do not affect either list. Within a year only the selected month can change.
                 if (previous.Month != Value.Month && Mode == CalendarMode.Month && _monthSelect is not null)
                 {
-                    SetSelectedItem(_monthSelect, Value.Month);
+                    SyncFromState(monthOnly: true);
                 }
 
                 return;
@@ -208,21 +210,21 @@ internal sealed partial class CalendarHeader : TemplatedControl
     {
         if (_yearSelect is not null)
         {
-            _yearSelect.SelectionChanged -= OnYearChanged;
-            _yearSelect.DropDownOpened -= OnSelectDropDownOpened;
-            _yearSelect.DropDownClosed -= OnSelectDropDownClosed;
+            _yearSelect.SelectionChanged -= HandleYearChanged;
+            _yearSelect.DropDownOpened -= HandleSelectDropDownOpened;
+            _yearSelect.DropDownClosed -= HandleSelectDropDownClosed;
         }
 
         if (_monthSelect is not null)
         {
-            _monthSelect.SelectionChanged -= OnMonthChanged;
-            _monthSelect.DropDownOpened -= OnSelectDropDownOpened;
-            _monthSelect.DropDownClosed -= OnSelectDropDownClosed;
+            _monthSelect.SelectionChanged -= HandleMonthChanged;
+            _monthSelect.DropDownOpened -= HandleSelectDropDownOpened;
+            _monthSelect.DropDownClosed -= HandleSelectDropDownClosed;
         }
 
         if (_modeSwitch is not null)
         {
-            _modeSwitch.SelectionChanged -= OnModeChanged;
+            _modeSwitch.SelectionChanged -= HandleModeChanged;
         }
 
         _yearDropDownActive = false;
@@ -235,7 +237,32 @@ internal sealed partial class CalendarHeader : TemplatedControl
         _yearDropDownActive ||
         _monthDropDownActive;
 
-    private void SyncFromState()
+    private void SyncFromState(bool monthOnly = false)
+    {
+        if (_isSynchronizing)
+        {
+            return;
+        }
+
+        // Replacing either list can synchronously select an item from the previous panel.
+        _isSynchronizing = true;
+        try
+        {
+            if (monthOnly && _monthSelect is not null)
+            {
+                SetSelectedItem(_monthSelect, Value.Month);
+                return;
+            }
+
+            SyncHeaderControls();
+        }
+        finally
+        {
+            _isSynchronizing = false;
+        }
+    }
+
+    private void SyncHeaderControls()
     {
         if (_yearSelect is null || _monthSelect is null)
         {
@@ -342,7 +369,7 @@ internal sealed partial class CalendarHeader : TemplatedControl
         }
     }
 
-    private void OnSelectDropDownOpened(object? sender, EventArgs e)
+    private void HandleSelectDropDownOpened(object? sender, EventArgs e)
     {
         if (ReferenceEquals(sender, _yearSelect))
         {
@@ -354,7 +381,7 @@ internal sealed partial class CalendarHeader : TemplatedControl
         }
     }
 
-    private void OnSelectDropDownClosed(object? sender, EventArgs e)
+    private void HandleSelectDropDownClosed(object? sender, EventArgs e)
     {
         if (ReferenceEquals(sender, _yearSelect))
         {
@@ -368,9 +395,9 @@ internal sealed partial class CalendarHeader : TemplatedControl
         SyncFromState();
     }
 
-    private void OnYearChanged(object? sender, SelectionChangedEventArgs e)
+    private void HandleYearChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (_yearSelect?.SelectedItem is not CalendarHeaderItem item || item.Key == Value.Year)
+        if (_isSynchronizing || _yearSelect?.SelectedItem is not CalendarHeaderItem item || item.Key == Value.Year)
         {
             return;
         }
@@ -384,9 +411,9 @@ internal sealed partial class CalendarHeader : TemplatedControl
         YearSelected?.Invoke(this, new DateTime(year, month, day));
     }
 
-    private void OnMonthChanged(object? sender, SelectionChangedEventArgs e)
+    private void HandleMonthChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (_monthSelect?.SelectedItem is not CalendarHeaderItem item || item.Key == Value.Month)
+        if (_isSynchronizing || _monthSelect?.SelectedItem is not CalendarHeaderItem item || item.Key == Value.Month)
         {
             return;
         }
@@ -397,9 +424,9 @@ internal sealed partial class CalendarHeader : TemplatedControl
         MonthSelected?.Invoke(this, new DateTime(value.Year, month, day));
     }
 
-    private void OnModeChanged(object? sender, SelectionChangedEventArgs e)
+    private void HandleModeChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (_modeSwitch is null)
+        if (_isSynchronizing || _modeSwitch is null)
         {
             return;
         }

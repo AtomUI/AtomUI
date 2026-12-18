@@ -56,5 +56,5 @@ internal sealed class DefaultCalendarPresentationAdapter : ICalendarPresentation
         AtomUI.Desktop.Controls.Calendar owner,
         ICommand changeValueCommand,
         ICommand changeModeCommand) =>
-        new(owner.Value.Date, owner.Mode, changeValueCommand, changeModeCommand);
+        new(owner.Value, owner.Mode, changeValueCommand, changeModeCommand);
 }

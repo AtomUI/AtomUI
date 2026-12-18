@@ -13,18 +13,18 @@ internal partial class TimePickerPresenter : PickerPresenterBase
 {
     #region 公共属性定义
 
-    public static readonly StyledProperty<bool> IsNeedConfirmProperty =
-        TimePicker.IsNeedConfirmProperty.AddOwner<TimePickerPresenter>();
+    public static readonly StyledProperty<bool> IsConfirmationRequiredProperty =
+        TimePicker.IsConfirmationRequiredProperty.AddOwner<TimePickerPresenter>();
 
     public static readonly StyledProperty<bool> IsShowNowProperty =
         TimePicker.IsShowNowProperty.AddOwner<TimePickerPresenter>();
 
-    public static readonly StyledProperty<bool> IsChangeOnScrollProperty =
-        TimePicker.IsChangeOnScrollProperty.AddOwner<TimePickerPresenter>();
+    public static readonly StyledProperty<bool> IsScrollSelectionEnabledProperty =
+        TimePicker.IsScrollSelectionEnabledProperty.AddOwner<TimePickerPresenter>();
 
-    public bool IsNeedConfirm => GetValue(IsNeedConfirmProperty);
+    public bool IsConfirmationRequired => GetValue(IsConfirmationRequiredProperty);
     public bool IsShowNow => GetValue(IsShowNowProperty);
-    public bool IsChangeOnScroll => GetValue(IsChangeOnScrollProperty);
+    public bool IsScrollSelectionEnabled => GetValue(IsScrollSelectionEnabledProperty);
 
     #endregion
 
@@ -87,8 +87,8 @@ internal partial class TimePickerPresenter : PickerPresenterBase
     {
         SetCurrentValue(IsEnabledProperty, !owner.IsReadOnly && owner.IsEffectivelyEnabled);
         SetCurrentValue(IsShowNowProperty, owner.GetValue(TimePicker.IsShowNowProperty));
-        SetCurrentValue(IsNeedConfirmProperty, owner.GetValue(TimePicker.IsNeedConfirmProperty));
-        SetCurrentValue(IsChangeOnScrollProperty, owner.GetValue(TimePicker.IsChangeOnScrollProperty));
+        SetCurrentValue(IsConfirmationRequiredProperty, owner.GetValue(TimePicker.IsConfirmationRequiredProperty));
+        SetCurrentValue(IsScrollSelectionEnabledProperty, owner.GetValue(TimePicker.IsScrollSelectionEnabledProperty));
         SetCurrentValue(IsMotionEnabledProperty, owner.IsMotionEnabled);
     }
 
@@ -108,7 +108,7 @@ internal partial class TimePickerPresenter : PickerPresenterBase
         return session;
     }
 
-    internal void Activate(RangeActivatedPart part)
+    internal void Activate(RangeEndpoint part)
     {
         if (Session is { } session && session.Part != part)
         {
@@ -155,33 +155,15 @@ internal partial class TimePickerPresenter : PickerPresenterBase
         DisplayChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    internal void UpdateValidation(InfoPickerInput owner)
-    {
-        var invalid = Session?.HasInputError == true;
-        if (invalid == (_inputError is not null))
-        {
-            return;
-        }
-
-        // Avalonia materializes the errors again after applying the error converter.
-        // Remove only this edit's exception, preserving binding and form errors.
-        var errors = DataValidationErrors.GetErrors(owner)?.Where(error => !ReferenceEquals(error, _inputError)).ToList() ?? [];
-        _inputError = null;
-        if (invalid)
-        {
-            var message = Application.Current?.GetLocalizer()?.Get(TimePickerLangResourceKind.InvalidTime);
-            _inputError = new FormatException(message);
-            errors.Add(_inputError);
-        }
-        owner.SetCurrentValue(DataValidationErrors.ErrorsProperty, errors.Count == 0 ? null : errors);
-    }
+    internal void UpdateValidation(InfoPickerInput owner) =>
+        owner.UpdateInputValidation(Session?.HasInputError == true,
+            static () => Application.Current?.GetLocalizer()?.Get(TimePickerLangResourceKind.InvalidTime));
 
     #endregion
 
     // ButtonsMargin is declared in a separate partial. Resolve it after static initialization.
     private static PartTokenMapping[]? s_ownerInputs;
     private readonly IDisposable _ownerInputs;
-    private FormatException? _inputError;
     private Button? _nowButton;
     private Button? _confirmButton;
     private TimeView? _timeView;

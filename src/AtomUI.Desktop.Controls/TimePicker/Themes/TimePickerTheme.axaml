@@ -9,7 +9,7 @@
         <ControlTheme.BasedOn>
             <atom:InfoPickerInputTheme TargetType="atom:TimePicker" />
         </ControlTheme.BasedOn>
-        <Setter Property="MarginToAnchor" Value="{atom:TimePickerTokenResource PopupMarginToAnchor}" />
+        <Setter Property="PopupMarginToAnchor" Value="{atom:TimePickerTokenResource PopupMarginToAnchor}" />
         <Setter Property="IsArrowVisible" Value="{atom:TimePickerTokenResource PopupArrowVisible}" />
         <Setter Property="InfoIcon">
             <Template>

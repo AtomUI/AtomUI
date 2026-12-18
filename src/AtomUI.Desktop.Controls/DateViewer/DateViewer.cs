@@ -53,13 +53,13 @@ public partial class DateViewer : TemplatedControl, IDatePanelHost
     /// </summary>
     public static readonly StyledProperty<DayOfWeek?> FirstDayOfWeekProperty = AvaloniaProperty.Register<DateViewer, DayOfWeek?>(nameof(FirstDayOfWeek));
     /// <summary>
-    /// Identifies the <see cref="IsShowWeek" /> property.
+    /// Identifies the <see cref="IsWeekNumberColumnVisible" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsShowWeekProperty = AvaloniaProperty.Register<DateViewer, bool>(nameof(IsShowWeek));
+    public static readonly StyledProperty<bool?> IsWeekNumberColumnVisibleProperty = AvaloniaProperty.Register<DateViewer, bool?>(nameof(IsWeekNumberColumnVisible));
     /// <summary>
-    /// Identifies the <see cref="IsShowHeader" /> property.
+    /// Identifies the <see cref="IsHeaderVisible" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsShowHeaderProperty = AvaloniaProperty.Register<DateViewer, bool>(nameof(IsShowHeader), true);
+    public static readonly StyledProperty<bool> IsHeaderVisibleProperty = AvaloniaProperty.Register<DateViewer, bool>(nameof(IsHeaderVisible), true);
     /// <summary>
     /// Identifies the <see cref="HeaderTemplate" /> property.
     /// </summary>
@@ -136,14 +136,15 @@ public partial class DateViewer : TemplatedControl, IDatePanelHost
     /// </summary>
     public DayOfWeek? FirstDayOfWeek { get => GetValue(FirstDayOfWeekProperty); set => SetValue(FirstDayOfWeekProperty, value); }
     /// <summary>
-    /// Shows a column of week numbers in front of the date panel. The default is <see langword="false" />.
+    /// Shows a column of week numbers in front of the date panel. The default, <see langword="null" />,
+    /// shows the column only for <see cref="DateViewerSelectionUnit.Week" />. An explicit value overrides that choice.
     /// </summary>
-    public bool IsShowWeek { get => GetValue(IsShowWeekProperty); set => SetValue(IsShowWeekProperty, value); }
+    public bool? IsWeekNumberColumnVisible { get => GetValue(IsWeekNumberColumnVisibleProperty); set => SetValue(IsWeekNumberColumnVisibleProperty, value); }
     /// <summary>
     /// Shows the header above the panel, whether it shows the default navigation or the content of
     /// <see cref="HeaderTemplate" />. The default is <see langword="true" />.
     /// </summary>
-    public bool IsShowHeader { get => GetValue(IsShowHeaderProperty); set => SetValue(IsShowHeaderProperty, value); }
+    public bool IsHeaderVisible { get => GetValue(IsHeaderVisibleProperty); set => SetValue(IsHeaderVisibleProperty, value); }
     /// <summary>
     /// A template for custom header content. It replaces the default navigation of the panel while it is set. Its
     /// data context is a <see cref="DateViewerHeaderContext" />, which exposes the state and the navigation of the
@@ -313,7 +314,7 @@ public partial class DateViewer : TemplatedControl, IDatePanelHost
         }
         if (change.Property == ValueProperty || change.Property == DisplayDateProperty || change.Property == SelectionUnitProperty ||
             change.Property == MinDateProperty || change.Property == MaxDateProperty || change.Property == DisabledDateProperty ||
-            change.Property == FirstDayOfWeekProperty || change.Property == IsShowWeekProperty)
+            change.Property == FirstDayOfWeekProperty || change.Property == IsWeekNumberColumnVisibleProperty)
         {
             PanelSession?.UpdateInput();
         }
@@ -396,7 +397,8 @@ public partial class DateViewer : TemplatedControl, IDatePanelHost
     DatePanelInput IDatePanelHost.ReadInput() => _host?.ReadInput() ?? new()
     {
         DisplayDate = DisplayDate, PanelKind = _panelKind, SelectionUnit = SelectionUnit, SelectedDate = Value,
-        Today = DateTime.Today, Culture = _culture, FirstDayOfWeek = FirstDayOfWeek, IsShowWeek = IsShowWeek,
+        Today = DateTime.Today, Culture = _culture, FirstDayOfWeek = FirstDayOfWeek,
+        IsWeekNumberColumnVisible = IsWeekNumberColumnVisible ?? SelectionUnit == DateViewerSelectionUnit.Week,
         MinDate = MinDate, MaxDate = MaxDate, DisabledDate = DisabledDate
     };
 

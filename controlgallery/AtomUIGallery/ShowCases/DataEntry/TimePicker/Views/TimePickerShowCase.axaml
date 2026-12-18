@@ -109,8 +109,8 @@
             <DataTemplate x:DataType="vm:TimePickerViewModel">
                 <WrapPanel ItemSpacing="24" LineSpacing="20">
                     <StackPanel Width="190" Spacing="8">
-                        <TextBlock Text="IsNeedConfirm=True" FontWeight="Medium" />
-                        <atom:TimePicker IsNeedConfirm="True"
+                        <TextBlock Text="IsConfirmationRequired=True" FontWeight="Medium" />
+                        <atom:TimePicker IsConfirmationRequired="True"
                                          Width="160"
                                          HorizontalAlignment="Left"
                                          PickerDisplayTime="00:00:00"
@@ -123,8 +123,8 @@
                         </StackPanel>
                     </StackPanel>
                     <StackPanel Width="190" Spacing="8">
-                        <TextBlock Text="IsNeedConfirm=False" FontWeight="Medium" />
-                        <atom:TimePicker IsNeedConfirm="False"
+                        <TextBlock Text="IsConfirmationRequired=False" FontWeight="Medium" />
+                        <atom:TimePicker IsConfirmationRequired="False"
                                          Width="160"
                                          HorizontalAlignment="Left"
                                          PickerDisplayTime="00:00:00"
@@ -184,6 +184,22 @@
                     <atom:Button SizeType="Small"
                                  Click="ClearBoundSelectedTimeRange"
                                  Content="{product:TimePickerShowCaseLangResource P2ContentClear}" />
+                </StackPanel>
+            </StackPanel>
+            <StackPanel Spacing="12">
+                <atom:RangeTimePicker x:Name="BoundTimes"
+                                      StartTime="{Binding BoundStartTime}"
+                                      EndTime="{Binding BoundEndTime}"
+                                      DefaultEndTime="18:00" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <atom:Button SizeType="Small"
+                                 Command="{Binding #BoundTimes.ClearEndpoint}"
+                                 CommandParameter="{x:Static atom:RangeEndpoint.End}"
+                                 Content="{product:TimePickerShowCaseLangResource ClearEnd}" />
+                    <atom:Button SizeType="Small"
+                                 Command="{Binding #BoundTimes.ResetEndpoint}"
+                                 CommandParameter="{x:Static atom:RangeEndpoint.End}"
+                                 Content="{product:TimePickerShowCaseLangResource ResetEnd}" />
                 </StackPanel>
             </StackPanel>
         </StackPanel>
@@ -290,6 +306,7 @@
                              MinuteIncrement="15"
                              SecondIncrement="10" />
             <atom:TimePicker DefaultTime="12:30" HourIncrement="2" MinuteIncrement="15" IsShowSeconds="False" />
+            <atom:TimePicker DefaultTime="10:18" Format="HH:mm" MinuteIncrement="15" IsStrictStepEnabled="False" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -357,7 +374,7 @@
                                       Status="Default"
                                       PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextStartTime}"
                                       SecondaryPlaceholderText="{product:TimePickerShowCaseLangResource P2SecondaryPlaceholderTextEndTime}"
-                                      IsNeedConfirm="True"
+                                      IsConfirmationRequired="True"
                                       ClockIdentifier="HourClock24" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="5">
@@ -367,7 +384,7 @@
                                       Status="Warning"
                                       PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextStartTime}"
                                       SecondaryPlaceholderText="{product:TimePickerShowCaseLangResource P2SecondaryPlaceholderTextEndTime}"
-                                      IsNeedConfirm="True"
+                                      IsConfirmationRequired="True"
                                       ClockIdentifier="HourClock24" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="5">
@@ -377,7 +394,7 @@
                                       Status="Error"
                                       PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextStartTime}"
                                       SecondaryPlaceholderText="{product:TimePickerShowCaseLangResource P2SecondaryPlaceholderTextEndTime}"
-                                      IsNeedConfirm="True"
+                                      IsConfirmationRequired="True"
                                       ClockIdentifier="HourClock24" />
             </StackPanel>
         </StackPanel>
@@ -407,7 +424,7 @@
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TimePickerViewModel">
-                <atom:TimePicker DefaultTime="10:30:00" IsChangeOnScroll="True" IsNeedConfirm="False" />
+                <atom:TimePicker DefaultTime="10:30:00" IsScrollSelectionEnabled="True" IsConfirmationRequired="False" />
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
@@ -430,7 +447,12 @@
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TimePickerViewModel">
-                <atom:RangeTimePicker IsAllowOvernight="True" Format="HH:mm" DefaultRange="22:30/06:30" />
+                <StackPanel Spacing="12">
+                    <atom:TimePicker IsAllowOvernight="True" Format="HH:mm"
+                                     MinTime="22:00" MaxTime="06:00" DefaultTime="23:00" />
+                    <atom:RangeTimePicker IsAllowOvernight="True" Format="HH:mm"
+                                          MinTime="22:00" MaxTime="06:00" DefaultRange="22:30/05:30" />
+                </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
@@ -470,7 +492,7 @@
             </StackPanel.Styles>
             <atom:TimePicker Classes="semantic-styles-demo"
                              Width="300"
-                             IsNeedConfirm="False"
+                             IsConfirmationRequired="False"
                              IsShowNow="True"
                              InnerLeftContent="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
                              PlaceholderText="Object" />

@@ -26,8 +26,8 @@ public class DateViewerViewModel : ReactiveObject, IRoutableViewModel
         }
     }
 
-    private DateViewerRange? _rangeValue = new(new DateTime(2026, 10, 12), new DateTime(2026, 10, 20));
-    public DateViewerRange? RangeValue
+    private DateTimeRange? _rangeValue = new(new DateTime(2026, 10, 12), new DateTime(2026, 10, 20));
+    public DateTimeRange? RangeValue
     {
         get => _rangeValue;
         set

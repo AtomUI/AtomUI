@@ -94,5 +94,13 @@ public enum DatePickerShowCaseLangResourceKind
     SemanticPrefixDescription,
     SemanticRootDescription,
     SemanticSecondaryInputDescription,
-    SemanticSuffixDescription
+    SemanticSuffixDescription,
+    /// <summary>
+    /// Clears only the end of the selected range.
+    /// </summary>
+    ClearEnd,
+    /// <summary>
+    /// Restores the default end without changing the start.
+    /// </summary>
+    ResetEnd
 }

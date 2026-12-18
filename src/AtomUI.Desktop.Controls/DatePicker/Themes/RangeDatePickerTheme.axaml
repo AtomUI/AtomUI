@@ -14,7 +14,7 @@
         <ControlTheme.BasedOn>
             <atom:RangeInfoPickerInputTheme TargetType="atom:RangeDatePicker" />
         </ControlTheme.BasedOn>
-        <Setter Property="MarginToAnchor" Value="{atom:RangeDatePickerTokenResource PopupMarginToAnchor}" />
+        <Setter Property="PopupMarginToAnchor" Value="{atom:RangeDatePickerTokenResource PopupMarginToAnchor}" />
         <Setter Property="IsArrowVisible" Value="{atom:RangeDatePickerTokenResource PopupArrowVisible}" />
         <Setter Property="InfoIcon">
             <Template>
@@ -76,7 +76,7 @@
                                     IsInClearMode="{CompiledBinding $parent[atom:InfoPickerInput].IsClearButtonVisible}"
                                     IsVisible="{CompiledBinding $parent[atom:InfoPickerInput].InfoIcon, Converter={x:Static ObjectConverters.IsNotNull}}"
                                     Classes.semantic-scope-handle="True" />
-                                <atom:AddOnContentPresenter Name="PART_InnerRightContentPresenter"
+                                <atom:AddOnContentPresenter Name="PART_ContentRightAddOnPresenter"
                                                             Content="{CompiledBinding $parent[atom:InfoPickerInput].InnerRightContent}"
                                                             ContentTemplate="{CompiledBinding $parent[atom:InfoPickerInput].InnerRightContentTemplate}" />
                             </StackPanel>
@@ -144,7 +144,7 @@
                                 OverlayDismissEventPassThrough="True"
                                 IsHorizontalFlipped="{TemplateBinding IsPopupHorizontalFlipped, Mode=TwoWay}"
                                 IsVerticalFlipped="{TemplateBinding IsPopupVerticalFlipped, Mode=TwoWay}"
-                                MarginToAnchor="{TemplateBinding MarginToAnchor}">
+                                MarginToAnchor="{TemplateBinding PopupMarginToAnchor}">
                         <atom:DualMonthArrowDecoratedBox Classes.semantic-popup-root="True"
                                                          Content="{TemplateBinding PickerPresenter}"
                                                          IsArrowVisible="{TemplateBinding IsArrowVisibleEffective}"

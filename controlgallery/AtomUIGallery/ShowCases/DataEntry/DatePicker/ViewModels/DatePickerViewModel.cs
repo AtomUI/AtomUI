@@ -92,6 +92,17 @@ public class DatePickerViewModel : ReactiveObject, IRoutableViewModel
     public string BoundSelectedDateTimeText =>
         BoundSelectedDateTime?.ToString("yyyy-MM-dd", GalleryLocalization.GetFormattingCulture()) ?? "-";
 
+    private DateTimeRange? _boundDates = new(new DateTime(2026, 7, 6), new DateTime(2026, 7, 12));
+
+    /// <summary>
+    /// The complete or partial selection shared by the date editor and the endpoint actions.
+    /// </summary>
+    public DateTimeRange? BoundDates
+    {
+        get => _boundDates;
+        set => this.RaiseAndSetIfChanged(ref _boundDates, value);
+    }
+
     private DateTime? _boundStartDateTime = new DateTime(2026, 7, 6);
 
     /// <summary>

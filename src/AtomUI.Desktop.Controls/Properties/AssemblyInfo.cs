@@ -34,4 +34,4 @@ using Avalonia.Metadata;
 [assembly: TypeForwardedTo(typeof(DateViewerSelectionUnit))]
 [assembly: TypeForwardedTo(typeof(DateViewerPanelKind))]
 [assembly: TypeForwardedTo(typeof(DateViewerCellType))]
-[assembly: TypeForwardedTo(typeof(DateViewerRange))]
+[assembly: TypeForwardedTo(typeof(DateTimeRange))]

@@ -22,7 +22,8 @@ internal sealed record DatePanelInput
     public DateViewerSelectionUnit SelectionUnit { get; init; }
     public CultureInfo Culture { get; init; } = CultureInfo.CurrentCulture;
     public DayOfWeek? FirstDayOfWeek { get; init; }
-    public bool IsShowWeek { get; init; }
+    public bool IsWeekNumberColumnVisible { get; init; }
+    public int DateColumnCount => IsWeekNumberColumnVisible ? 8 : 7;
     public bool AbbreviatedWeekdays { get; init; }
     public string? DateNumberFormat { get; init; }
     public int PanelCount { get; init; } = 1;
@@ -34,7 +35,7 @@ internal sealed record DatePanelInput
     public DateTime? FocusedValue { get; init; }
     public DateTime? MinDate { get; init; }
     public DateTime? MaxDate { get; init; }
-    public DateViewerRange? Range { get; init; }
+    public DateTimeRange? Range { get; init; }
     public DateRangeActivePart ActiveRangePart { get; init; }
     public DateWeekNumbering WeekNumbering { get; init; }
     public DatePanelConstraintMode ConstraintMode { get; init; }
@@ -72,9 +73,11 @@ internal sealed record DateViewerCellModel(
     public bool IsRangePreviewStart => (Preview & DateCellState.RangeStart) != 0;
     public bool IsRangePreviewEnd => (Preview & DateCellState.RangeEnd) != 0;
     public bool IsRangePreviewMiddle => (Preview & DateCellState.RangeMiddle) != 0;
-    public bool IsWeekSelectionStart => (State & DateCellState.WeekSelection) != 0 && Column == 0;
-    public bool IsWeekSelectionMiddle => (State & DateCellState.WeekSelection) != 0 && Column is > 0 and < 7;
-    public bool IsWeekSelectionEnd => (State & DateCellState.WeekSelection) != 0 && Column == 7;
+    private bool IsRowStart => (State & DateCellState.RowStart) != 0;
+    private bool IsRowEnd => (State & DateCellState.RowEnd) != 0;
+    public bool IsWeekSelectionStart => (State & DateCellState.WeekSelection) != 0 && IsRowStart;
+    public bool IsWeekSelectionMiddle => (State & DateCellState.WeekSelection) != 0 && !IsRowStart && !IsRowEnd;
+    public bool IsWeekSelectionEnd => (State & DateCellState.WeekSelection) != 0 && IsRowEnd;
 }
 
 /// <summary>

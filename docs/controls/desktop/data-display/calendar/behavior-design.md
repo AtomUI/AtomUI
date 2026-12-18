@@ -11,7 +11,8 @@ Month/Year 是产品显示模式，不等同于日期内核 SelectionUnit。
 ## 2. 状态与提交 owner
 
 Calendar 拥有 Value、Mode 和公开事件，正文只读取有效投影。
-Value 按日期解释；LunarCalendar 另按支持范围收敛。程序赋值不触发用户事件。
+每个实例创建时取 DateTime.Today。清除局部值后恢复当前样式，未设置样式时恢复实例默认值。
+卸载重挂保留有效选择。LunarCalendar 仅约束日期部分。程序赋值不触发用户事件。
 改变语言、主题、RangeBars 或焦点不提交选择。
 
 ## 3. 操作来源
@@ -29,12 +30,14 @@ Value 按日期解释；LunarCalendar 另按支持范围收敛。程序赋值不
 
 ## 4. 事件顺序
 
-Value 在属性系统接收输入时去除时间部分。绑定和属性观察者只收到实际日期变化。
-一次有效提交先更新 Value，再按需发布 PanelChanged → ValueChanged → Selected。
-三个事件都使用提交后的日期。例如 LunarCalendar 已选中 2100-12-31，自定义表头请求 2110-01-01 时，
-实际日期仍是 2100-12-31，只触发一次 Selected，事件携带 2100-12-31。
+外部赋值和绑定保留完整 DateTime。只更新时间也会更新表头上下文，不派发用户事件。
+仅 Kind 不同时遵循 DateTime 的相等语义。网格、禁用、范围条和农历投影使用 Value.Date。
+用户选择、导航及自定义表头命令只替换年月日，保留原时间的全部 ticks 和 Kind，不换算时区。
+Calendar 通过 SetCurrentValue 提交并回读最终值，更新农历信息，再按条件派发 PanelChanged → ValueChanged → Selected。
+事件和表头报告完整值，ValueChanged 还提供提交前的完整值。例如 LunarCalendar 已选中 2100-12-31，自定义表头请求 2110-01-01 时，
+实际日期仍是 2100-12-31，只触发一次 Selected，事件携带 2100-12-31 和原时间。
 Month 跨自然月触发面板变化；Year 跨自然年触发。实际日期不变不触发 ValueChanged，有效同值重选仍 Selected。
-程序设置 Value/Mode 只渲染。宿主不重复转发 DateViewer 的内部或公开通知。
+程序设置 Value/Mode、样式撤销和表头选项同步都只更新呈现。宿主不重复转发 DateViewer 的内部或公开通知。
 
 ## 5. 约束与周规则
 
@@ -55,7 +58,7 @@ Calendar 周首、周号与文本跟随有效语言规则，与 Picker ISO 周�
 
 CellTemplate 保留日期值，FullCellTemplate 优先替换内部内容，两者不替换交互容器。
 日期/月内容使用强类型上下文，周标题/周号不消费业务日期模板。
-Fullscreen/Mini 只改变呈现与布局，RangeBars 仅 Fullscreen Month 显示且不命中。
+Content/Compact 只改变呈现与布局，RangeBars 仅 Fullscreen Month 显示且不命中。
 
 ## 8. 语言、生命周期与验证
 

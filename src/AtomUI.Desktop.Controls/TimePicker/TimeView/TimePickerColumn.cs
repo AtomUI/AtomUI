@@ -46,8 +46,8 @@ internal sealed class TimePickerColumn : Panel
     internal static readonly StyledProperty<bool> CenterItemContentProperty =
         AvaloniaProperty.Register<TimePickerColumn, bool>(nameof(CenterItemContent));
 
-    internal static readonly StyledProperty<bool> IsChangeOnScrollProperty =
-        TimePicker.IsChangeOnScrollProperty.AddOwner<TimePickerColumn>();
+    internal static readonly StyledProperty<bool> IsScrollSelectionEnabledProperty =
+        TimePicker.IsScrollSelectionEnabledProperty.AddOwner<TimePickerColumn>();
 
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<TimePickerColumn>();
@@ -62,7 +62,7 @@ internal sealed class TimePickerColumn : Panel
     internal Thickness ItemPadding => GetValue(ItemPaddingProperty);
     internal Thickness ItemBackgroundInset => GetValue(ItemBackgroundInsetProperty);
     internal bool CenterItemContent => GetValue(CenterItemContentProperty);
-    internal bool IsChangeOnScroll => GetValue(IsChangeOnScrollProperty);
+    internal bool IsScrollSelectionEnabled => GetValue(IsScrollSelectionEnabledProperty);
     internal bool IsMotionEnabled => GetValue(IsMotionEnabledProperty);
     internal string? AmText => GetValue(AmTextProperty);
     internal string? PmText => GetValue(PmTextProperty);
@@ -466,7 +466,7 @@ internal sealed class TimePickerColumn : Panel
             UpdateRows(Offset);
             InvalidateArrange();
         }
-        if (IsChangeOnScroll && _enabled != 0)
+        if (IsScrollSelectionEnabled && _enabled != 0)
         {
             var index = NearestEnabledIndex((int)Math.Round(Offset / ItemHeight));
             if (index != _selected)

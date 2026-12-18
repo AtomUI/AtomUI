@@ -9,12 +9,13 @@ public partial class Calendar : IDatePanelHost
         var range = PresentationAdapter.GetEffectiveRange(ValidRange);
         return new DatePanelInput
         {
-            DisplayDate = Value, SelectedDate = Value, Today = DateTime.Today,
+            DisplayDate = Value.Date, SelectedDate = Value.Date, Today = DateTime.Today,
             IsSelectionRequired = true,
             AllowWeekActivation = true,
             PanelKind = Mode == CalendarMode.Year ? DateViewerPanelKind.Month : DateViewerPanelKind.Date,
             SelectionUnit = Mode == CalendarMode.Year ? DateViewerSelectionUnit.Month : DateViewerSelectionUnit.Date,
-            Culture = CurrentCulture, IsShowWeek = IsShowWeek, WeekNumbering = DateWeekNumbering.Culture,
+            Culture = CurrentCulture, IsWeekNumberColumnVisible = IsWeekNumberColumnVisible,
+            WeekNumbering = DateWeekNumbering.Culture,
             MinDate = range.MinDate, MaxDate = range.MaxDate, DisabledDate = DisabledDate,
             ConstraintMode = DatePanelConstraintMode.Calendar, AbbreviatedWeekdays = true, DateNumberFormat = "D2"
         };

@@ -39,7 +39,7 @@
                                     VerticalScrollBarVisibility="Hidden">
                                     <atom:TimePickerColumn Name="PART_HourSelector"
                                                               PanelType="Hour"
-                                                              IsChangeOnScroll="{TemplateBinding IsChangeOnScroll}"
+                                                              IsScrollSelectionEnabled="{TemplateBinding IsScrollSelectionEnabled}"
                                                               IsMotionEnabled="{TemplateBinding IsMotionEnabled}" />
                                 </atom:ScrollViewer>
                             </Panel>
@@ -56,7 +56,7 @@
                                     VerticalScrollBarVisibility="Hidden">
                                     <atom:TimePickerColumn Name="PART_MinuteSelector"
                                                               PanelType="Minute"
-                                                              IsChangeOnScroll="{TemplateBinding IsChangeOnScroll}"
+                                                              IsScrollSelectionEnabled="{TemplateBinding IsScrollSelectionEnabled}"
                                                               IsMotionEnabled="{TemplateBinding IsMotionEnabled}" />
                                 </atom:ScrollViewer>
                             </Panel>
@@ -75,7 +75,7 @@
                                     VerticalScrollBarVisibility="Hidden">
                                     <atom:TimePickerColumn Name="PART_SecondSelector"
                                                               PanelType="Second"
-                                                              IsChangeOnScroll="{TemplateBinding IsChangeOnScroll}"
+                                                              IsScrollSelectionEnabled="{TemplateBinding IsScrollSelectionEnabled}"
                                                               IsMotionEnabled="{TemplateBinding IsMotionEnabled}" />
                                 </atom:ScrollViewer>
                             </Panel>
@@ -96,7 +96,7 @@
                                                               PanelType="TimePeriod"
                                                               AmText="{TemplateBinding AmText}"
                                                               PmText="{TemplateBinding PmText}"
-                                                              IsChangeOnScroll="{TemplateBinding IsChangeOnScroll}"
+                                                              IsScrollSelectionEnabled="{TemplateBinding IsScrollSelectionEnabled}"
                                                               IsMotionEnabled="{TemplateBinding IsMotionEnabled}" />
                                 </atom:ScrollViewer>
                             </Panel>

@@ -75,7 +75,7 @@
                 <DockPanel LastChildFill="True">
                     <Grid DockPanel.Dock="Top" ColumnDefinitions="*,*"
                           ColumnSpacing="{TemplateBinding PanelSpacing}"
-                          IsVisible="{TemplateBinding IsShowHeader}">
+                          IsVisible="{TemplateBinding IsHeaderVisible}">
                         <viewer:DateViewerHeader Classes.semantic-header="True"
                                                  Context="{TemplateBinding HeaderContext}"
                                                  HeaderTemplate="{TemplateBinding HeaderTemplate}" />
@@ -116,7 +116,7 @@
                         <viewer:DateViewerHeader DockPanel.Dock="Top" Classes.semantic-header="True"
                                                  Context="{TemplateBinding HeaderContext}"
                                                  HeaderTemplate="{TemplateBinding HeaderTemplate}"
-                                                 IsVisible="{TemplateBinding IsShowHeader}" />
+                                                 IsVisible="{TemplateBinding IsHeaderVisible}" />
                         <Panel Classes.semantic-body="True">
                             <viewer:DatePanel Classes.semantic-content="True" Name="PART_PrimaryPanel"
                                               Session="{TemplateBinding PanelSession}"

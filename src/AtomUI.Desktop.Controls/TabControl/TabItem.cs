@@ -172,8 +172,8 @@ public partial class TabItem : AbstractTabItem, ISelectable
 
     #region 内部属性定义
 
-    internal static readonly StyledProperty<SizeType> SizeTypeProperty =
-        SizeTypeControlProperty.SizeTypeProperty.AddOwner<TabItem>();
+    internal static readonly StyledProperty<SizeType> EffectiveSizeTypeProperty =
+        AvaloniaProperty.Register<TabItem, SizeType>(nameof(EffectiveSizeType), SizeType.Middle);
 
     internal static readonly StyledProperty<bool> IsTabReorderDraggingProperty =
         AvaloniaProperty.Register<TabItem, bool>(nameof(IsTabReorderDragging));
@@ -193,10 +193,10 @@ public partial class TabItem : AbstractTabItem, ISelectable
     internal static readonly StyledProperty<bool> IsIconSlotReservedProperty =
         AvaloniaProperty.Register<TabItem, bool>(nameof(IsIconSlotReserved));
 
-    internal SizeType SizeType
+    internal SizeType EffectiveSizeType
     {
-        get => GetValue(SizeTypeProperty);
-        set => SetValue(SizeTypeProperty, value);
+        get => GetValue(EffectiveSizeTypeProperty);
+        set => SetValue(EffectiveSizeTypeProperty, value);
     }
 
     internal bool IsTabReorderDragging

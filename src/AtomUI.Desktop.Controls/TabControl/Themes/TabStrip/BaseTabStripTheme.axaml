@@ -37,5 +37,29 @@
             <Setter Property="VerticalAlignment" Value="Stretch"/>
         </Style>
         
+
+        <Style Selector="^[TabStripPlacement=Top], ^[TabStripPlacement=Bottom]">
+            <Style Selector="^[TabStripAlignment=Start] /template/ :is(Control)#PART_TabsContainer">
+                <Setter Property="HorizontalAlignment" Value="Left" />
+            </Style>
+            <Style Selector="^[TabStripAlignment=Center] /template/ :is(Control)#PART_TabsContainer">
+                <Setter Property="HorizontalAlignment" Value="Center" />
+            </Style>
+            <Style Selector="^[TabStripAlignment=End] /template/ :is(Control)#PART_TabsContainer">
+                <Setter Property="HorizontalAlignment" Value="Right" />
+            </Style>
+        </Style>
+
+        <Style Selector="^[TabStripPlacement=Left], ^[TabStripPlacement=Right]">
+            <Style Selector="^[TabStripAlignment=Start] /template/ :is(Control)#PART_TabsContainer">
+                <Setter Property="VerticalAlignment" Value="Top" />
+            </Style>
+            <Style Selector="^[TabStripAlignment=Center] /template/ :is(Control)#PART_TabsContainer">
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+            <Style Selector="^[TabStripAlignment=End] /template/ :is(Control)#PART_TabsContainer">
+                <Setter Property="VerticalAlignment" Value="Bottom" />
+            </Style>
+        </Style>
     </Style>
 </ControlTheme> 

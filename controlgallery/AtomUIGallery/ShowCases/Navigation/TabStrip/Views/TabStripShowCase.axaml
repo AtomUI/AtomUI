@@ -264,19 +264,23 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{product:TabStripShowCaseLangResource TabStripCenteredTitle}"
-        Description="{product:TabStripShowCaseLangResource TabStripCenteredDescription}"
+        Title="{product:TabStripShowCaseLangResource TabStripAlignmentTitle}"
+        Description="{product:TabStripShowCaseLangResource TabStripAlignmentDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TabStripViewModel">
         <StackPanel Orientation="Vertical" Spacing="20">
-            <atom:TabStrip IsTabStripCentered="True">
+            <atom:TabStrip TabStripAlignment="Center"
+                           HeaderStartExtraContent="{product:TabStripShowCaseLangResource TabStripAlignmentStart}"
+                           HeaderEndExtraContent="{product:TabStripShowCaseLangResource TabStripAlignmentEnd}">
                 <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
                 <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
                 <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN3}" />
             </atom:TabStrip>
 
-            <atom:CardTabStrip IsTabStripCentered="True">
+            <atom:CardTabStrip TabStripAlignment="End"
+                               HeaderStartExtraContent="{product:TabStripShowCaseLangResource TabStripAlignmentStart}"
+                               HeaderEndExtraContent="{product:TabStripShowCaseLangResource TabStripAlignmentEnd}">
                 <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
                 <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
                 <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN3}" />

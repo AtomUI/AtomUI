@@ -140,16 +140,6 @@ public partial class TabStripItem : AvaloniaTabStripItem
     }
 
     /// <summary>
-    /// The preset size of the tab; the theme derives its padding from the value. The default theme reads
-    /// <see cref="BaseTabStrip.SizeType" /> from the strip unless the tab has its own value.
-    /// </summary>
-    public SizeType SizeType
-    {
-        get => GetValue(SizeTypeProperty);
-        set => SetValue(SizeTypeProperty, value);
-    }
-
-    /// <summary>
     /// The shape of the tab, which decides the control theme of the tab. The owning strip sets it when it creates
     /// the tab. A change of a tab that is attached to a logical tree applies the theme of the new shape.
     /// </summary>
@@ -163,8 +153,8 @@ public partial class TabStripItem : AvaloniaTabStripItem
 
     #region 内部属性定义
 
-    internal static readonly StyledProperty<SizeType> SizeTypeProperty =
-        SizeTypeControlProperty.SizeTypeProperty.AddOwner<TabStripItem>();
+    internal static readonly StyledProperty<SizeType> EffectiveSizeTypeProperty =
+        AvaloniaProperty.Register<TabStripItem, SizeType>(nameof(EffectiveSizeType), SizeType.Middle);
 
     internal static readonly StyledProperty<bool> IsTabReorderDraggingProperty =
         AvaloniaProperty.Register<TabStripItem, bool>(nameof(IsTabReorderDragging));
@@ -183,6 +173,12 @@ public partial class TabStripItem : AvaloniaTabStripItem
 
     internal static readonly StyledProperty<bool> IsIconSlotReservedProperty =
         AvaloniaProperty.Register<TabStripItem, bool>(nameof(IsIconSlotReserved));
+
+    internal SizeType EffectiveSizeType
+    {
+        get => GetValue(EffectiveSizeTypeProperty);
+        set => SetValue(EffectiveSizeTypeProperty, value);
+    }
 
     internal bool IsTabReorderDragging
     {

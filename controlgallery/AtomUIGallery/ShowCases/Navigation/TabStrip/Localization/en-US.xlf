@@ -291,14 +291,24 @@
         <source>Card type tab</source>
       </segment>
     </unit>
-    <unit id="TabStripCenteredDescription">
+    <unit id="TabStripAlignmentDescription">
       <segment>
-        <source>Centered tabs.</source>
+        <source>Line tabs are centered and card tabs align to the end of the space between the header actions.</source>
       </segment>
     </unit>
-    <unit id="TabStripCenteredTitle">
+    <unit id="TabStripAlignmentStart">
       <segment>
-        <source>Centered</source>
+        <source>Project</source>
+      </segment>
+    </unit>
+    <unit id="TabStripAlignmentEnd">
+      <segment>
+        <source>Recent activity</source>
+      </segment>
+    </unit>
+    <unit id="TabStripAlignmentTitle">
+      <segment>
+        <source>Tab alignment</source>
       </segment>
     </unit>
     <unit id="TabStripClosableDescription">

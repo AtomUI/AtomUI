@@ -40,10 +40,10 @@ public abstract class BaseTabStrip : AbstractTabStrip,
         AbstractTabStrip.TabStripPlacementProperty.AddOwner<BaseTabStrip>();
 
     /// <summary>
-    /// Identifies the <see cref="IsTabStripCentered" /> property.
+    /// Identifies the <see cref="TabStripAlignment" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsTabStripCenteredProperty =
-        AvaloniaProperty.Register<BaseTabStrip, bool>(nameof(IsTabStripCentered));
+    public static readonly StyledProperty<TabStripAlignment> TabStripAlignmentProperty =
+        BaseTabControl.TabStripAlignmentProperty.AddOwner<BaseTabStrip>();
 
     /// <summary>
     /// Identifies the <see cref="IsTabReorderEnabled" /> property.
@@ -144,15 +144,14 @@ public abstract class BaseTabStrip : AbstractTabStrip,
     }
 
     /// <summary>
-    /// When <see langword="true" />, the theme centers the tabs along the strip direction:
-    /// horizontally for a strip placed at the top or bottom, vertically for one placed at the left or
-    /// right. The <c>TabStrip</c> theme centers its whole header layout, extra content included; the
-    /// <c>CardTabStrip</c> theme centers the tab list only. The default is <see langword="false" />.
+    /// Aligns the tabs along the strip between the extra header contents. Defaults to
+    /// <see cref="TabStripAlignment.Start" />. The separate <see cref="IsSelectedItemCentered" />
+    /// property controls scrolling the selected tab into the center of the viewport.
     /// </summary>
-    public bool IsTabStripCentered
+    public TabStripAlignment TabStripAlignment
     {
-        get => GetValue(IsTabStripCenteredProperty);
-        set => SetValue(IsTabStripCenteredProperty, value);
+        get => GetValue(TabStripAlignmentProperty);
+        set => SetValue(TabStripAlignmentProperty, value);
     }
 
     /// <summary>

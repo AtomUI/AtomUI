@@ -177,8 +177,8 @@ internal sealed class TabTokenResourceBindingExtension(string name) : MarkupExte
         {
             BaseTabControl tabs => tabs.GetObservable(BaseTabControl.SizeTypeProperty),
             BaseTabStrip strip => strip.GetObservable(BaseTabStrip.SizeTypeProperty),
-            TabItem item => item.GetObservable(TabItem.SizeTypeProperty),
-            TabStripItem item => item.GetObservable(TabStripItem.SizeTypeProperty),
+            TabItem item => item.GetObservable(TabItem.EffectiveSizeTypeProperty),
+            TabStripItem item => item.GetObservable(TabStripItem.EffectiveSizeTypeProperty),
             _ => Observable.Return(SizeType.Middle)
         };
         return sizes.Select(size => ObserveKey(owner, resource.ForSize(size))).Switch();

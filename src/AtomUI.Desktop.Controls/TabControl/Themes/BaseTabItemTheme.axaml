@@ -4,7 +4,7 @@
               x:Class="AtomUI.Desktop.Controls.Themes.BaseTabItemTheme"
               TargetType="atom:TabItem"
               x:ClassModifier="internal">
-    <Setter Property="SizeType" Value="{CompiledBinding $parent[atom:BaseTabControl].SizeType}" />
+    <Setter Property="EffectiveSizeType" Value="{CompiledBinding $parent[atom:BaseTabControl].SizeType}" />
     <Setter Property="IsMotionEnabled" Value="{CompiledBinding $parent[atom:BaseTabControl].IsMotionEnabled}" />
     <Setter Property="Template">
         <ControlTemplate TargetType="atom:TabItem">
@@ -41,6 +41,7 @@
     <Style Selector="^:is(atom|TabItem)">
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Foreground" Value="{atom:TabTokenResourceBinding ItemColor}" />
+        <Setter Property="FontSize" Value="{atom:TabTokenResourceBinding TitleFontSize}" />
         <Setter Property="FontWeight" Value="{atom:TabTokenResourceBinding TitleFontWeight}" />
         <Setter Property="Background" Value="Transparent" />
 
@@ -84,8 +85,7 @@
             <Setter Property="Foreground" Value="{atom:TabTokenResourceBinding ItemSelectedColor}" />
         </Style>
 
-        <Style Selector="^[SizeType=Large]">
-            <Setter Property="FontSize" Value="{atom:TabTokenResourceBinding TitleFontSize}" />
+        <Style Selector="^[EffectiveSizeType=Middle], ^[EffectiveSizeType=Large]">
             <Style Selector="^ /template/ atom|IconPresenter#ItemIconPresenter">
                 <Setter Property="Width"
                         Value="{atom:TabItemTokenResource IconSize}" />
@@ -94,18 +94,7 @@
             </Style>
         </Style>
 
-        <Style Selector="^[SizeType=Middle]">
-            <Setter Property="FontSize" Value="{atom:TabTokenResourceBinding TitleFontSize}" />
-            <Style Selector="^ /template/ atom|IconPresenter#ItemIconPresenter">
-                <Setter Property="Width"
-                        Value="{atom:TabItemTokenResource IconSize}" />
-                <Setter Property="Height"
-                        Value="{atom:TabItemTokenResource IconSize}" />
-            </Style>
-        </Style>
-
-        <Style Selector="^[SizeType=Small]">
-            <Setter Property="FontSize" Value="{atom:TabTokenResourceBinding TitleFontSize}" />
+        <Style Selector="^[EffectiveSizeType=Small]">
             <Style Selector="^ /template/ atom|IconPresenter#ItemIconPresenter">
                 <Setter Property="Width"
                         Value="{atom:TabItemTokenResource IconSizeSM}" />

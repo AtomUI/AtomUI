@@ -13,8 +13,22 @@ public enum TabStripShowCaseLangResourceKind
     TabStripReorderPlacementDescription,
     TabStripDisabledTitle,
     TabStripDisabledDescription,
-    TabStripCenteredTitle,
-    TabStripCenteredDescription,
+    /// <summary>
+    /// Title of the tab alignment example.
+    /// </summary>
+    TabStripAlignmentTitle,
+    /// <summary>
+    /// Describes how to align the tabs between the leading and trailing content.
+    /// </summary>
+    TabStripAlignmentDescription,
+    /// <summary>
+    /// Label for aligning tabs to the start of the available space.
+    /// </summary>
+    TabStripAlignmentStart,
+    /// <summary>
+    /// Label for aligning tabs to the end of the available space.
+    /// </summary>
+    TabStripAlignmentEnd,
     TabStripIconTitle,
     TabStripIconDescription,
     TabStripSlideTitle,

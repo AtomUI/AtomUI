@@ -4,7 +4,7 @@
               x:Class="AtomUI.Desktop.Controls.Themes.BaseTabStripItemTheme"
               TargetType="atom:TabStripItem"
               x:ClassModifier="internal">
-    <Setter Property="SizeType" Value="{CompiledBinding $parent[atom:BaseTabStrip].SizeType}" />
+    <Setter Property="EffectiveSizeType" Value="{CompiledBinding $parent[atom:BaseTabStrip].SizeType}" />
     <Setter Property="IsMotionEnabled" Value="{CompiledBinding $parent[atom:BaseTabStrip].IsMotionEnabled}" />
     <Setter Property="Template">
         <ControlTemplate TargetType="atom:TabStripItem">
@@ -42,6 +42,7 @@
     <Style Selector="^:is(atom|TabStripItem)">
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Foreground" Value="{atom:TabTokenResourceBinding ItemColor}" />
+        <Setter Property="FontSize" Value="{atom:TabTokenResourceBinding TitleFontSize}" />
         <Setter Property="FontWeight" Value="{atom:TabTokenResourceBinding TitleFontWeight}" />
         <Setter Property="Background" Value="Transparent" />
 
@@ -87,8 +88,7 @@
             <Setter Property="Foreground" Value="{atom:TabTokenResourceBinding ItemSelectedColor}" />
         </Style>
 
-        <Style Selector="^[SizeType=Large]">
-            <Setter Property="FontSize" Value="{atom:TabTokenResourceBinding TitleFontSize}" />
+        <Style Selector="^[EffectiveSizeType=Middle], ^[EffectiveSizeType=Large]">
             <Style Selector="^ /template/ ContentPresenter#ItemIconPresenter">
                 <Setter Property="Width"
                         Value="{atom:TabStripItemTokenResource IconSize}" />
@@ -97,18 +97,7 @@
             </Style>
         </Style>
 
-        <Style Selector="^[SizeType=Middle]">
-            <Setter Property="FontSize" Value="{atom:TabTokenResourceBinding TitleFontSize}" />
-            <Style Selector="^ /template/ ContentPresenter#ItemIconPresenter">
-                <Setter Property="Width"
-                        Value="{atom:TabStripItemTokenResource IconSize}" />
-                <Setter Property="Height"
-                        Value="{atom:TabStripItemTokenResource IconSize}" />
-            </Style>
-        </Style>
-
-        <Style Selector="^[SizeType=Small]">
-            <Setter Property="FontSize" Value="{atom:TabTokenResourceBinding TitleFontSize}" />
+        <Style Selector="^[EffectiveSizeType=Small]">
             <Style Selector="^ /template/ ContentPresenter#ItemIconPresenter">
                 <Setter Property="Width"
                         Value="{atom:TabStripItemTokenResource IconSizeSM}" />

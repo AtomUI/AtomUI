@@ -261,19 +261,23 @@
             </gallery:ShowCaseItem>
 
             <gallery:ShowCaseItem
-                Title="{product:TabControlShowCaseLangResource TabControlCenteredTitle}"
-                Description="{product:TabControlShowCaseLangResource TabControlCenteredDescription}"
+                Title="{product:TabControlShowCaseLangResource TabControlAlignmentTitle}"
+                Description="{product:TabControlShowCaseLangResource TabControlAlignmentDescription}"
                 IsDeferredContentEnabled="True">
                 <gallery:ShowCaseItem.DeferredContentTemplate>
                     <DataTemplate x:DataType="vm:TabControlViewModel">
                 <StackPanel Orientation="Vertical" Spacing="20">
-                    <atom:TabControl IsTabStripCentered="True">
+                    <atom:TabControl TabStripAlignment="Center"
+                                     HeaderStartExtraContent="{product:TabControlShowCaseLangResource TabControlAlignmentStart}"
+                                     HeaderEndExtraContent="{product:TabControlShowCaseLangResource TabControlAlignmentEnd}">
                         <atom:TabItem Header="{product:TabControlShowCaseLangResource P2HeaderTabN1}" Content="{product:TabControlShowCaseLangResource P2ContentContentOfTabPaneN1}" />
                         <atom:TabItem Header="{product:TabControlShowCaseLangResource P2HeaderTabN2}" Content="{product:TabControlShowCaseLangResource P2ContentContentOfTabPaneN2}" />
                         <atom:TabItem Header="{product:TabControlShowCaseLangResource P2HeaderTabN3}" Content="{product:TabControlShowCaseLangResource P2ContentContentOfTabPaneN3}" />
                     </atom:TabControl>
 
-                    <atom:CardTabControl IsTabStripCentered="True">
+                    <atom:CardTabControl TabStripAlignment="End"
+                                         HeaderStartExtraContent="{product:TabControlShowCaseLangResource TabControlAlignmentStart}"
+                                         HeaderEndExtraContent="{product:TabControlShowCaseLangResource TabControlAlignmentEnd}">
                         <atom:TabItem Header="{product:TabControlShowCaseLangResource P2HeaderTabN1}" Content="{product:TabControlShowCaseLangResource P2ContentContentOfTabPaneN1}" />
                         <atom:TabItem Header="{product:TabControlShowCaseLangResource P2HeaderTabN2}" Content="{product:TabControlShowCaseLangResource P2ContentContentOfTabPaneN2}" />
                         <atom:TabItem Header="{product:TabControlShowCaseLangResource P2HeaderTabN3}" Content="{product:TabControlShowCaseLangResource P2ContentContentOfTabPaneN3}" />

@@ -13,8 +13,22 @@ public enum TabControlShowCaseLangResourceKind
     TabControlReorderPlacementDescription,
     TabControlDisabledTitle,
     TabControlDisabledDescription,
-    TabControlCenteredTitle,
-    TabControlCenteredDescription,
+    /// <summary>
+    /// Title of the tab alignment example.
+    /// </summary>
+    TabControlAlignmentTitle,
+    /// <summary>
+    /// Describes how to align the tabs between the leading and trailing content.
+    /// </summary>
+    TabControlAlignmentDescription,
+    /// <summary>
+    /// Label for aligning tabs to the start of the available space.
+    /// </summary>
+    TabControlAlignmentStart,
+    /// <summary>
+    /// Label for aligning tabs to the end of the available space.
+    /// </summary>
+    TabControlAlignmentEnd,
     TabControlIconTitle,
     TabControlIconDescription,
     TabControlSlideTitle,

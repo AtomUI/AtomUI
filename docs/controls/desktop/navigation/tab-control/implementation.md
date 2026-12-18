@@ -90,7 +90,7 @@ Public API / ItemsSource / Command / Event
 - 内容与数据：`CloseIcon`、`ContentPadding`、`ContentTemplate`、`HeaderEndEdgePadding`、`HeaderEndExtraContent`、`HeaderEndExtraContentTemplate`、`HeaderStartEdgePadding`、`HeaderStartExtraContent`、`HeaderStartExtraContentTemplate`、`HorizontalContentAlignment` 等 15 项。
 - 选择与集合：`IsSelected`、`IsTabReorderEnabled`、`TabActivationTrigger`、`SelectedIndex`、`SelectedItem`、`ItemsSource`。
 - 交互与状态：`IsAutoHideCloseButton`、`IsClosable`、`IsMotionEnabled`、`IsShowAddTabButton`、`IsTabAutoHideCloseButton`、`IsTabClosable`。
-- 视觉与布局：`SizeType`、`IsTabStripCentered`、`TabStripPlacement`。
+- 视觉与布局：`SizeType`、`TabStripAlignment`、`TabStripPlacement`。
 维护要求：
 
 - 外部设置的 Avalonia 属性必须在模板应用前后保持一致。
@@ -262,7 +262,7 @@ TabControl 的交互事件应从输入源收敛到控件级语义事件：
 - 异常边界：拖动期间集合 reset、item 被删除、控件禁用或模板失效时取消当前排序，不吞异常、不延迟强刷，也不把旧 index 当作可靠状态。
 - overflow action 边界：旧会话、disabled、不可关闭或源容器失效时返回 false；成功 close 必须按 owner 事件顺序完成集合和选择状态更新，collection invalidation 随后关闭过期快照。
 - 垂直图标槽计算：owner 只扫描当前有效 Tab item 容器或对应逻辑 item 的图标状态，得到同组 `HasAnyIconInVerticalPlacement` 语义后下发内部状态；主题结构应统一为稳定的 `IconSlot` + `ContentPresenter` + `CloseButton` 顺序。图标槽宽度沿用现有 `IconSize` / `IconSizeSM` 和 `ItemIconMargin` 语义，不新增 Token；无图标 item 的 `IconSlot` 保持占位但不显示内容。
-- 主轴布局：卡片容器测量时先为添加按钮保留空间，再测量页签视口；主轴期望尺寸为两者之和，极窄排列不产生负尺寸。Line 与 Card 均沿 placement 主轴居中。真实水平滚轮输入按 `FlowDirection` 转换方向，垂直滚轮的横向回退保持逻辑顺序；边界继续遵守 scroll chaining 设置。
+- 主轴布局：卡片容器测量时先为添加按钮保留空间，再测量页签视口；主轴期望尺寸为两者之和，极窄排列不产生负尺寸。Line 和 Card 通过基础主题只对齐 `PART_TabsContainer`，两侧附加内容由外层 DockPanel 保持在原位。顶端和底端按水平方向对齐，左侧和右侧按垂直方向对齐。真实水平滚轮输入按 `FlowDirection` 转换方向，垂直滚轮的横向回退保持逻辑顺序；边界继续遵守 scroll chaining 设置。
 - Placement 切换流程：owner 更新 pseudo-class、header padding、现有 container 的 `TabStripPlacement` 和内部布局状态即可；不得调用 `RefreshContainers()` 作为布局刷新手段。
 
 ### 8.1 Semantic Part 运行时 marker 同步
@@ -275,19 +275,17 @@ TabControl 的交互事件应从输入源收敛到控件级语义事件：
   `TabStripPlacement` 切换都不增删 marker。
 - overflow 菜单项（`TabControlOverflowMenuItem`）是独立呈现节点，不携带 marker；页签溢出进菜单只是切换呈现宿主，
   不迁移 `semantic-item` marker。
-- `SizeType` 通过 `tabItem[!TabItem.SizeTypeProperty] = this[!SizeTypeProperty]` 从 owner 单向下发到容器，
-  Semantic Style 不创建新的尺寸档。
+- 基础项主题将宿主的 `SizeType` 单向绑定到内部 `EffectiveSizeType`，只供图标尺寸选择器和独立项的资源回退使用。切换宿主时绑定改跟随当前父级。
 
 ### 8.2 尺寸与状态基线矩阵
 
-| SizeType | 默认值来源 | FontSize（`BaseTabItemTheme` `^[SizeType=...]`） | Line Padding（Top/Bottom） | Card Padding | 图标尺寸 |
+| SizeType | 默认值来源 | FontSize（`BaseTabItemTheme` `TitleFontSize`） | Line Padding（Top/Bottom） | Card Padding | 图标尺寸 |
 | --- | --- | --- | --- | --- | --- |
 | `Large` | 显式设置 | `TitleFontSizeLG` | `HorizontalItemPaddingLG` | `CardPaddingLG` | SharedToken `IconSize` |
 | `Middle` | `SizeTypeControlProperty.SizeTypeProperty` 默认值 | `TitleFontSize` | `HorizontalItemPadding` | `CardPadding` | SharedToken `IconSize` |
 | `Small` | 显式设置 | `TitleFontSizeSM` | `HorizontalItemPaddingSM` | `CardPaddingSM` | SharedToken `IconSizeSM` |
 
-- `BaseTabControl.SizeTypeProperty` 与 `TabItem.SizeTypeProperty` 都通过 `SizeTypeControlProperty.SizeTypeProperty.AddOwner`
-  注册，默认 `Middle`；owner 在 prepare 阶段用 binding 单向下发到容器。
+- 宿主 `SizeType` 默认 `Middle`。字号和内边距直接观察宿主的尺寸资源，切换尺寸或宿主会解除旧资源订阅。独立项读取本地作用域，标题字号缺失时交还 Avalonia 决定字号。
 - 垂直 placement（`Left` / `Right`）不按上表取值：Line item 三档全部固定 `Padding = 8,4`（`TabItemTheme.axaml`
   硬编码的紧凑垂直节奏），Card item 三档全部使用 `VerticalItemPadding`；`CardGutter` 属于 Card 视觉节奏，
   不受 Line 紧凑规则影响。

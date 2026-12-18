@@ -90,13 +90,6 @@
                 <Setter Property="VerticalAlignment" Value="Center"/>
             </Style>
             
-            <!-- Whether the tabs are centered -->
-            <Style Selector="^[IsTabStripCentered=True]">
-                <Style Selector="^ /template/ atom|TabsContainerPanel#PART_TabsContainer">
-                    <Setter Property="HorizontalAlignment" Value="Center" />
-                </Style>
-            </Style>
-
             <Style Selector="^ /template/ ItemsPresenter#PART_ItemsPresenter StackPanel">
                 <Setter Property="Spacing"
                         Value="{atom:TabTokenResourceBinding CardGutter}" />
@@ -125,13 +118,6 @@
                 <Setter Property="VerticalAlignment" Value="Center"/>
             </Style>
             
-            <!-- Whether the tabs are centered -->
-            <Style Selector="^[IsTabStripCentered=True]">
-                <Style Selector="^ /template/ atom|TabsContainerPanel#PART_TabsContainer">
-                    <Setter Property="VerticalAlignment" Value="Center" />
-                </Style>
-            </Style>
-
             <Style Selector="^ /template/ ItemsPresenter#PART_ItemsPresenter StackPanel">
                 <Setter Property="Spacing"
                         Value="{atom:TabTokenResourceBinding CardGutter}" />
@@ -160,13 +146,6 @@
                 <Setter Property="VerticalAlignment" Value="Center"/>
             </Style>
             
-            <!-- Whether the tabs are centered -->
-            <Style Selector="^[IsTabStripCentered=True]">
-                <Style Selector="^ /template/ atom|TabsContainerPanel#PART_TabsContainer">
-                    <Setter Property="HorizontalAlignment" Value="Center" />
-                </Style>
-            </Style>
-
             <Style Selector="^ /template/ ItemsPresenter#PART_ItemsPresenter StackPanel">
                 <Setter Property="Spacing"
                         Value="{atom:TabTokenResourceBinding CardGutter}" />
@@ -195,13 +174,6 @@
                 <Setter Property="HorizontalAlignment" Value="Center"/>
             </Style>
             
-            <!-- Whether the tabs are centered -->
-            <Style Selector="^[IsTabStripCentered=True]">
-                <Style Selector="^ /template/ atom|TabsContainerPanel#PART_TabsContainer">
-                    <Setter Property="VerticalAlignment" Value="Center" />
-                </Style>
-            </Style>
-
             <Style Selector="^ /template/ ItemsPresenter#PART_ItemsPresenter StackPanel">
                 <Setter Property="Spacing"
                         Value="{atom:TabTokenResourceBinding CardGutter}" />

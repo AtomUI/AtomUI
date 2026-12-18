@@ -8,6 +8,7 @@
         <ControlTheme.BasedOn>
             <themes:BaseTabItemTheme TargetType="atom:TabItem" />
         </ControlTheme.BasedOn>
+        <Setter Property="Padding" Value="{atom:TabTokenResourceBinding CardPadding}" />
         <Setter Property="CornerRadius" Value="{CompiledBinding $parent[atom:CardTabControl].EffectiveCardBorderRadius}" />
         <Setter Property="BorderThickness" Value="{CompiledBinding $parent[atom:CardTabControl].CardBorderThickness}" />
         <Setter Property="Template">
@@ -72,34 +73,11 @@
         <Style Selector="^[TabStripPlacement=Top], ^[TabStripPlacement=Bottom]">
 
             <Setter Property="Margin" Value="{atom:TabTokenResourceBinding HorizontalItemMargin}" />
-            <Style Selector="^[SizeType=Large]">
-                <Setter Property="Padding" Value="{atom:TabTokenResourceBinding CardPadding}" />
-            </Style>
-
-            <Style Selector="^[SizeType=Middle]">
-                <Setter Property="Padding" Value="{atom:TabTokenResourceBinding CardPadding}" />
-            </Style>
-
-            <Style Selector="^[SizeType=Small]">
-                <Setter Property="Padding" Value="{atom:TabTokenResourceBinding CardPadding}" />
-            </Style>
         </Style>
 
         <Style Selector="^[TabStripPlacement=Left], ^[TabStripPlacement=Right]">
-            <Style Selector="^[SizeType=Large]">
-                <Setter Property="Padding"
-                        Value="{atom:TabTokenResourceBinding VerticalItemPadding}" />
-            </Style>
-
-            <Style Selector="^[SizeType=Middle]">
-                <Setter Property="Padding"
-                        Value="{atom:TabTokenResourceBinding VerticalItemPadding}" />
-            </Style>
-
-            <Style Selector="^[SizeType=Small]">
-                <Setter Property="Padding"
-                        Value="{atom:TabTokenResourceBinding VerticalItemPadding}" />
-            </Style>
+            <Setter Property="Padding"
+                    Value="{atom:TabTokenResourceBinding VerticalItemPadding}" />
         </Style>
 
         <!-- Top, right, bottom, left -->

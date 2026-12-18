@@ -349,16 +349,28 @@
         <target state="translated">Cartão tipo guia</target>
       </segment>
     </unit>
-    <unit id="TabStripCenteredDescription">
+    <unit id="TabStripAlignmentDescription">
       <segment>
-        <source>Centered tabs.</source>
-        <target state="translated">Centered guias.</target>
+        <source>Line tabs are centered and card tabs align to the end of the space between the header actions.</source>
+        <target state="translated">As abas em linha ficam centralizadas e as abas em cartão se alinham ao fim do espaço entre as ações do cabeçalho.</target>
       </segment>
     </unit>
-    <unit id="TabStripCenteredTitle">
+    <unit id="TabStripAlignmentStart">
       <segment>
-        <source>Centered</source>
-        <target state="translated">Centered</target>
+        <source>Project</source>
+        <target state="translated">Projeto</target>
+      </segment>
+    </unit>
+    <unit id="TabStripAlignmentEnd">
+      <segment>
+        <source>Recent activity</source>
+        <target state="translated">Atividade recente</target>
+      </segment>
+    </unit>
+    <unit id="TabStripAlignmentTitle">
+      <segment>
+        <source>Tab alignment</source>
+        <target state="translated">Alinhamento das abas</target>
       </segment>
     </unit>
     <unit id="TabStripClosableDescription">

@@ -487,16 +487,28 @@
         <target state="translated">卡片式標籤</target>
       </segment>
     </unit>
-    <unit id="TabControlCenteredDescription">
+    <unit id="TabControlAlignmentDescription">
       <segment>
-        <source>Centered tabs.</source>
-        <target state="translated">標籤頁居中顯示。</target>
+        <source>Line tabs are centered and card tabs align to the end of the space between the header actions.</source>
+        <target state="translated">兩側操作保持原位。線型頁籤在剩餘空間內置中，卡片頁籤靠末端排列。</target>
       </segment>
     </unit>
-    <unit id="TabControlCenteredTitle">
+    <unit id="TabControlAlignmentStart">
       <segment>
-        <source>Centered</source>
-        <target state="translated">居中顯示</target>
+        <source>Project</source>
+        <target state="translated">專案</target>
+      </segment>
+    </unit>
+    <unit id="TabControlAlignmentEnd">
+      <segment>
+        <source>Recent activity</source>
+        <target state="translated">最近活動</target>
+      </segment>
+    </unit>
+    <unit id="TabControlAlignmentTitle">
+      <segment>
+        <source>Tab alignment</source>
+        <target state="translated">頁籤對齊</target>
       </segment>
     </unit>
     <unit id="TabControlClosableDescription">

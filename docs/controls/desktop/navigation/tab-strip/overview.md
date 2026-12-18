@@ -48,7 +48,7 @@ TabStrip 的公共契约由 public/protected 类型成员、Avalonia 属性、�
 | 内容与数据 | `CloseIcon`、`HeaderEndEdgePadding`、`HeaderEndExtraContent`、`HeaderEndExtraContentTemplate`、`HeaderStartEdgePadding`、`HeaderStartExtraContent`、`HeaderStartExtraContentTemplate`、`Icon`、`OverflowPopupTemplate` | 定义控件展示内容、输入数据、模板或业务对象入口；`OverflowPopupTemplate` 的 data item 固定为 `TabOverflowPopupContext`。 |
 | 选择与集合 | `IsTabReorderEnabled`、`TabActivationTrigger`、`SelectedIndex`、`SelectedItem`、`ItemsSource` | 维护页签选择触发时机、集合顺序和拖动排序状态。 |
 | 交互与状态 | `IsAutoHideCloseButton`、`IsClosable`、`IsMotionEnabled`、`IsShowAddTabButton`、`IsTabAutoHideCloseButton`、`IsTabClosable` | 表达用户可观察状态、可用性、清除、加载或反馈语义。 |
-| 视觉与布局 | `SizeType`、`IsTabStripCentered`、`TabStripPlacement` | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
+| 视觉与布局 | `SizeType`、`TabStripAlignment`、`TabStripPlacement` | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
 
 线型标签的 `IndicatorMode` 默认 `Full`，按整个标签项对齐。`Content` 跟随标题内容，`Fixed` 使用 `IndicatorFixedLength`（默认 30）并在标题处居中。`IsIndicatorLengthAnimated` 与 `IsSelectedItemCentered` 默认关闭，分别控制合成层长度过渡和选中标签居中滚动。
 
@@ -71,7 +71,9 @@ TabStrip 的公共契约由 public/protected 类型成员、Avalonia 属性、�
 
 - 对数据源生成的页签，`ItemTemplate` 接收原始项。省略模板时，`ITabItemData` 显示其 `Header`，普通项显示自身。直接声明的 `TabStripItem` 保留自己的内容和模板。
 - 设定额外高度或宽度时，卡片页签、更多按钮和添加按钮沿同一条靠内容侧的边缘排列。溢出视口保留独立的裁剪范围。
-- `IsTabStripCentered` 控制可用空间内整组页签的对齐。`IsSelectedItemCentered` 控制选中项在滚动视口内的位置，两项可以独立使用。
+- `TabStripAlignment` 默认为 `Start`，还可选 `Center` 和 `End`。两侧附加内容固定，页签和可见的添加按钮在剩余空间内整体对齐。横向起点遵循文字方向，纵向起点在顶部。旧的居中设置迁移为 `TabStripAlignment="Center"`。
+- `IsSelectedItemCentered` 默认关闭。开启后，选中项在可滚动范围内尽量居中，整组对齐方式保持不变。
+- 在 `TabStrip` 或 `CardTabStrip` 上设置 `SizeType`，标题字号、内边距和图标槽采用同一档位。独立的 `TabStripItem` 默认使用 `Middle`，标题字号资源缺失时沿用 Avalonia 默认字号。
 - `CloseIcon` 为空时，可关闭页签显示默认图标。属性保持空值，绑定后续仍可提供自定义图标。关闭按钮只响应所属模板的操作。
 - 更多按钮打开菜单并保有焦点时，按 Escape 关闭弹层。在默认菜单中，按 ↓ 或 ↑ 分别进入首个或末个可用项。
 

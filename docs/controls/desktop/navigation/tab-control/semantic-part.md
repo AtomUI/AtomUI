@@ -59,7 +59,7 @@
 | RuntimeCreated | `false` |
 | AtomUI 节点 | `TabControl` owner |
 | 职责 | 页签控件根语义区域，承载选择、集合、关闭、排序与内容页状态入口。 |
-| 相关 API | `SelectedIndex`、`SelectedItem`、`SelectedContent`、`ItemsSource`、`TabStripPlacement`、`SizeType`、`IsTabReorderEnabled`、`TabActivationTrigger`、`Closing`、`Closed`、`TabReordering`、`TabReordered` |
+| 相关 API | `SelectedIndex`、`SelectedItem`、`SelectedContent`、`ItemsSource`、`TabStripPlacement`、`TabStripAlignment`、`SizeType`、`IsTabReorderEnabled`、`TabActivationTrigger`、`Closing`、`Closed`、`TabReordering`、`TabReordered` |
 | 相关 Token | TabControl Token + SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -141,7 +141,7 @@ TemplateBinding 值，需按 §4 的尺寸基线验证。
 | RuntimeCreated | `true` |
 | AtomUI 节点 | 每个 tab 头项（`TabItem` container，Line shape） |
 | 职责 | 承载单个页签头的尺寸、状态与点击/关闭语义。 |
-| 相关 API | `Header`、`Icon`、`CloseIcon`、`IsClosable`、`IsAutoHideCloseButton`、`IsSelected`、`SizeType` |
+| 相关 API | `Header`、`Icon`、`CloseIcon`、`IsClosable`、`IsAutoHideCloseButton`、`IsSelected`、宿主 `BaseTabControl.SizeType` |
 | 相关 Token | `HorizontalItemPadding(SM/LG)`、`VerticalItemPadding`、`TitleFontSize(SM/LG)`、`ItemColor`、`ItemHoverColor`、`ItemSelectedColor` 等 |
 | 稳定性 | stable since 6.2.0 |
 
@@ -243,7 +243,7 @@ ink bar 的行为一致。
 | RuntimeCreated | `false` |
 | AtomUI 节点 | `TabItem` owner |
 | 职责 | 页签项根语义区域，承载单项选择、关闭、图标槽与拖动状态。 |
-| 相关 API | `Header`、`Icon`、`CloseIcon`、`IsSelected`、`IsClosable`、`IsAutoHideCloseButton`、`HasIcon`、`IsIconSlotReserved`、`SizeType`、`TabStripPlacement` |
+| 相关 API | `Header`、`Icon`、`CloseIcon`、`IsSelected`、`IsClosable`、`IsAutoHideCloseButton`、`HasIcon`、`IsIconSlotReserved`、宿主 `BaseTabControl.SizeType`、`TabStripPlacement` |
 | 相关 Token | TabControl Token + SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -266,7 +266,7 @@ ink bar 的行为一致。
 | RuntimeCreated | `false` |
 | AtomUI 节点 | `ItemIconPresenter`（`IconPresenter`） |
 | 职责 | 承载页签图标区域的尺寸、间距与视觉样式。 |
-| 相关 API | `Icon`、`HasIcon`、`IsIconSlotReserved`、`SizeType`、`TabStripPlacement` |
+| 相关 API | `Icon`、`HasIcon`、`IsIconSlotReserved`、宿主 `BaseTabControl.SizeType`、`TabStripPlacement` |
 | 相关 Token | `ItemIconMargin` + SharedToken（`IconSize`、`IconSizeSM`） |
 | 稳定性 | stable since 6.2.0 |
 
@@ -289,7 +289,7 @@ ink bar 的行为一致。
 | RuntimeCreated | `false` |
 | AtomUI 节点 | 页签标题 `ContentPresenter`（承载 `Header`） |
 | 职责 | 承载页签标题文本或标题模板的展示区域。 |
-| 相关 API | `Header`、`HeaderTemplate`、`SizeType` |
+| 相关 API | `Header`、`HeaderTemplate`、宿主 `BaseTabControl.SizeType` |
 | 相关 Token | `TitleFontSize(SM/LG)`、`ItemColor`、`ItemHoverColor`、`ItemSelectedColor` |
 | 稳定性 | stable since 6.2.0 |
 
@@ -373,7 +373,7 @@ selector 表达；Semantic Style 的 Setter 以 trigger 优先级覆盖主题值
 - `CardTabControl.add` 的 marker 数量恒为 1，`IsShowAddTabButton` 只改变可见性。
 - `TabItem` 的 `icon` / `label` / `close` 在 Line 与 Card 两套模板中各有恰好一个 marker，不随 `HasIcon`、
   `IsClosable`、`IsAutoHideCloseButton`、`IsSelected` 或 `SizeType` 增删。
-- 尺寸档 `Large` / `Middle` / `Small` 由 `BaseTabControl.SizeType` / `TabItem.SizeType` 归一（默认 `Middle`），
+- 尺寸档 `Large` / `Middle` / `Small` 由宿主 `BaseTabControl.SizeType` 统一设置（默认 `Middle`），
   Semantic Style 不创建新的尺寸档；未被 Semantic Setter 覆盖的属性继续由当前 `SizeType` 分支提供，不能跨档位
   拼接（详见 [TabControl 桌面版实现原理](implementation.md) 的 Semantic Part 尺寸与状态基线）。
 

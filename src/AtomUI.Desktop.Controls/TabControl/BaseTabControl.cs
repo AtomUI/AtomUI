@@ -91,10 +91,10 @@ public class BaseTabControl : AbstractTabControl, IMotionAwareControl, ITabOverf
         SizeTypeControlProperty.SizeTypeProperty.AddOwner<BaseTabControl>();
 
     /// <summary>
-    /// Identifies the <see cref="IsTabStripCentered" /> property.
+    /// Identifies the <see cref="TabStripAlignment" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsTabStripCenteredProperty =
-        AvaloniaProperty.Register<BaseTabControl, bool>(nameof(IsTabStripCentered));
+    public static readonly StyledProperty<TabStripAlignment> TabStripAlignmentProperty =
+        AvaloniaProperty.Register<BaseTabControl, TabStripAlignment>(nameof(TabStripAlignment), TabStripAlignment.Start);
 
     /// <summary>
     /// Identifies the <see cref="IsTabReorderEnabled" /> property.
@@ -297,13 +297,14 @@ public class BaseTabControl : AbstractTabControl, IMotionAwareControl, ITabOverf
     }
 
     /// <summary>
-    /// Centers the tab strip header, which holds the extra contents and the tabs, along the edge of the control
-    /// instead of stretching it across the whole control. The default is <see langword="false" />.
+    /// Aligns the tabs along the strip between the extra header contents. Defaults to
+    /// <see cref="TabStripAlignment.Start" />. The separate <see cref="IsSelectedItemCentered" />
+    /// property controls scrolling the selected tab into the center of the viewport.
     /// </summary>
-    public bool IsTabStripCentered
+    public TabStripAlignment TabStripAlignment
     {
-        get => GetValue(IsTabStripCenteredProperty);
-        set => SetValue(IsTabStripCenteredProperty, value);
+        get => GetValue(TabStripAlignmentProperty);
+        set => SetValue(TabStripAlignmentProperty, value);
     }
 
     /// <summary>

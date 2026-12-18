@@ -56,7 +56,7 @@ descriptor；它们是基类或 internal 协作类型，不能作为公共 descr
 | RuntimeCreated | `false` |
 | AtomUI 节点 | `TabStrip` owner |
 | 职责 | 页签条根语义区域，承载选择、集合、关闭与排序状态入口。 |
-| 相关 API | `SelectedIndex`、`SelectedItem`、`ItemsSource`、`TabStripPlacement`、`SizeType`、`IsTabReorderEnabled`、`TabActivationTrigger`、`Closing`、`Closed`、`TabReordering`、`TabReordered` |
+| 相关 API | `SelectedIndex`、`SelectedItem`、`ItemsSource`、`TabStripPlacement`、`TabStripAlignment`、`SizeType`、`IsTabReorderEnabled`、`TabActivationTrigger`、`Closing`、`Closed`、`TabReordering`、`TabReordered` |
 | 相关 Token | 关联控件 Token（TabControl Token）+ SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -80,7 +80,7 @@ descriptor；它们是基类或 internal 协作类型，不能作为公共 descr
 | RuntimeCreated | `true` |
 | AtomUI 节点 | 每个页签项（`TabStripItem` container，Line shape） |
 | 职责 | 承载单个页签项的尺寸、状态与点击/关闭语义。 |
-| 相关 API | `Content`、`ContentTemplate`、`Icon`、`CloseIcon`、`IsClosable`、`IsAutoHideCloseButton`、`IsSelected`、`SizeType` |
+| 相关 API | `Content`、`ContentTemplate`、`Icon`、`CloseIcon`、`IsClosable`、`IsAutoHideCloseButton`、`IsSelected`、宿主 `BaseTabStrip.SizeType` |
 | 相关 Token | `HorizontalItemPadding(SM/LG)`、`VerticalItemPadding`、`TitleFontSize(SM/LG)`、`ItemColor`、`ItemHoverColor`、`ItemSelectedColor` 等 |
 | 稳定性 | stable since 6.2.0 |
 
@@ -150,7 +150,7 @@ descriptor；它们是基类或 internal 协作类型，不能作为公共 descr
 | RuntimeCreated | `false` |
 | AtomUI 节点 | `TabStripItem` owner |
 | 职责 | 页签项根语义区域，承载单项选择、关闭、图标槽与拖动状态。 |
-| 相关 API | `Content`、`ContentTemplate`、`Icon`、`CloseIcon`、`IsSelected`、`IsClosable`、`IsAutoHideCloseButton`、`HasIcon`、`IsIconSlotReserved`、`SizeType`、`TabStripPlacement` |
+| 相关 API | `Content`、`ContentTemplate`、`Icon`、`CloseIcon`、`IsSelected`、`IsClosable`、`IsAutoHideCloseButton`、`HasIcon`、`IsIconSlotReserved`、宿主 `BaseTabStrip.SizeType`、`TabStripPlacement` |
 | 相关 Token | 关联控件 Token（TabControl Token）+ SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -173,7 +173,7 @@ descriptor；它们是基类或 internal 协作类型，不能作为公共 descr
 | RuntimeCreated | `false` |
 | AtomUI 节点 | `ItemIconPresenter`（`ContentPresenter`） |
 | 职责 | 承载页签图标区域的尺寸、间距与视觉样式。 |
-| 相关 API | `Icon`、`IconTemplate`、`HasIcon`、`IsIconSlotReserved`、`SizeType`、`TabStripPlacement` |
+| 相关 API | `Icon`、`IconTemplate`、`HasIcon`、`IsIconSlotReserved`、宿主 `BaseTabStrip.SizeType`、`TabStripPlacement` |
 | 相关 Token | `ItemIconMargin` + SharedToken（`IconSize`、`IconSizeSM`） |
 | 稳定性 | stable since 6.2.0 |
 
@@ -196,7 +196,7 @@ descriptor；它们是基类或 internal 协作类型，不能作为公共 descr
 | RuntimeCreated | `false` |
 | AtomUI 节点 | 页签标题 `ContentPresenter`（承载 `Content`） |
 | 职责 | 承载页签标题文本或标题模板的展示区域。 |
-| 相关 API | `Content`、`ContentTemplate`、`SizeType` |
+| 相关 API | `Content`、`ContentTemplate`、宿主 `BaseTabStrip.SizeType` |
 | 相关 Token | `TitleFontSize(SM/LG)`、`ItemColor`、`ItemHoverColor`、`ItemSelectedColor` |
 | 稳定性 | stable since 6.2.0 |
 
@@ -276,7 +276,7 @@ selector 表达；Semantic Style 的 Setter 以 trigger 优先级覆盖主题值
 - `CardTabStrip.add` 的 marker 数量恒为 1，`IsShowAddTabButton` 只改变可见性。
 - `TabStripItem` 的 `icon` / `label` / `close` 在 Line 与 Card 两套模板中各有恰好一个 marker，不随 `HasIcon`、
   `IsClosable`、`IsAutoHideCloseButton`、`IsSelected` 或 `SizeType` 增删。
-- 尺寸档 `Large` / `Middle` / `Small` 由 `BaseTabStrip.SizeType` / `TabStripItem.SizeType` 归一（默认 `Middle`），
+- 尺寸档 `Large` / `Middle` / `Small` 由宿主 `BaseTabStrip.SizeType` 统一设置（默认 `Middle`），
   Semantic Style 不创建新的尺寸档；未被 Semantic Setter 覆盖的属性继续由当前 `SizeType` 分支提供，不能跨档位
   拼接（详见 [TabStrip 桌面版实现原理](implementation.md) 的 Semantic Part 尺寸与状态基线）。
 

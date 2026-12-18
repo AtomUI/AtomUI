@@ -70,7 +70,7 @@ internal static partial class Program
     private static void VerifyCollapseNoArrowLifecycle(ICollection<string> failures)
     {
         var item = CreateVerificationItem();
-        item.IsShowExpandIcon = false;
+        item.IsExpandIconVisible = false;
         var collapse = CreateVerificationCollapse(item);
         using var realized = RealizeControl(collapse);
 
@@ -85,31 +85,31 @@ internal static partial class Program
             "No-arrow CollapseItem keeps the default expand icon for static template reuse.",
             failures);
 
-        item.IsShowExpandIcon = true;
+        item.IsExpandIconVisible = true;
         RefreshLayout(realized.Window);
         Expect(ReferenceEquals(firstButton, FindCollapseItemTemplatePart<IconButton>(item, "PART_ExpandButton")),
-            "CollapseItem should reuse the static PART_ExpandButton when IsShowExpandIcon becomes true.",
+            "CollapseItem should reuse the static PART_ExpandButton when IsExpandIconVisible becomes true.",
             failures);
         Expect(firstButton?.IsVisible == true,
-            "CollapseItem should show PART_ExpandButton when IsShowExpandIcon becomes true.",
+            "CollapseItem should show PART_ExpandButton when IsExpandIconVisible becomes true.",
             failures);
         Expect(firstButton?.Icon is not null,
             "CollapseItem should keep the default icon when expand button is visible.",
             failures);
 
-        item.IsShowExpandIcon = false;
+        item.IsExpandIconVisible = false;
         RefreshLayout(realized.Window);
         Expect(ReferenceEquals(firstButton, FindCollapseItemTemplatePart<IconButton>(item, "PART_ExpandButton")),
-            "CollapseItem should keep the static PART_ExpandButton when IsShowExpandIcon becomes false.",
+            "CollapseItem should keep the static PART_ExpandButton when IsExpandIconVisible becomes false.",
             failures);
         Expect(firstButton?.IsVisible == false,
-            "CollapseItem should hide PART_ExpandButton when IsShowExpandIcon becomes false.",
+            "CollapseItem should hide PART_ExpandButton when IsExpandIconVisible becomes false.",
             failures);
         Expect(firstButton?.Icon is not null,
             "CollapseItem should keep the default expand icon for static template reuse.",
             failures);
 
-        item.IsShowExpandIcon = true;
+        item.IsExpandIconVisible = true;
         RefreshLayout(realized.Window);
         var secondButton = FindCollapseItemTemplatePart<IconButton>(item, "PART_ExpandButton");
         Expect(ReferenceEquals(firstButton, secondButton),
@@ -269,19 +269,19 @@ internal static partial class Program
 
         var frame = FindVisualByName<PixelAlignedBorder>(collapse, "PART_Frame");
         collapse.BorderThickness = new Thickness(5);
-        SetMeasuredCollapseStyle(collapse, CollapseStyleVariant.Ghost);
+        SetMeasuredCollapseStyle(collapse, FrameStyleVariant.Ghost);
         RefreshLayout(realized.Window);
         Expect(frame?.BorderThickness == new Thickness(0),
             $"Ghost style should update effective frame border at runtime, actual {DescribeThickness(frame?.BorderThickness)}.",
             failures);
 
-        SetMeasuredCollapseStyle(collapse, CollapseStyleVariant.Borderless);
+        SetMeasuredCollapseStyle(collapse, FrameStyleVariant.Borderless);
         RefreshLayout(realized.Window);
         Expect(frame?.BorderThickness == new Thickness(0),
             $"Borderless style should update effective frame border at runtime, actual {DescribeThickness(frame?.BorderThickness)}.",
             failures);
 
-        SetMeasuredCollapseStyle(collapse, CollapseStyleVariant.Outlined);
+        SetMeasuredCollapseStyle(collapse, FrameStyleVariant.Outlined);
         RefreshLayout(realized.Window);
         Expect(frame?.BorderThickness == new Thickness(5),
             $"Collapse should restore effective frame border when ghost/borderless are cleared, actual {DescribeThickness(frame?.BorderThickness)}.",

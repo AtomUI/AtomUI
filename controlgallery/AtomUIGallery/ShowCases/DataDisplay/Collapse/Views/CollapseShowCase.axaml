@@ -245,7 +245,7 @@
                         <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
                             <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                         </atom:CollapseItem>
-                        <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN2}" IsShowExpandIcon="False">
+                        <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN2}" IsExpandIconVisible="False">
                             <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                         </atom:CollapseItem>
                     </atom:Collapse>

@@ -11,7 +11,7 @@ namespace AtomUI.Desktop.Controls;
     SelectorClass = "semantic-header",
     ContractType = typeof(PixelAlignedBorder),
     Since = "6.2.0")]
-// The expand icon button in the header. It stays in the visual tree but is hidden while IsShowExpandIcon is
+// The expand icon button in the header. It stays in the visual tree but is hidden while IsExpandIconVisible is
 // false. ExpanderIconStyle applies to the button.
 [SemanticPart(
     "icon",

@@ -28,7 +28,7 @@ internal static partial class Program
         bool isExpanded = false,
         bool isShowExpandIcon = true,
         bool hasAddOn = false,
-        ExpanderStyleVariant styleVariant = ExpanderStyleVariant.Outlined,
+        FrameStyleVariant styleVariant = FrameStyleVariant.Outlined,
         CustomizableSizeType sizeType = CustomizableSizeType.Middle,
         ExpandDirection expandDirection = ExpandDirection.Down,
         ExpanderIconPosition expandIconPosition = ExpanderIconPosition.Start,
@@ -42,7 +42,7 @@ internal static partial class Program
             Header             = "This is panel header 1",
             Content            = CreateExpanderText(),
             IsExpanded         = isExpanded,
-            IsShowExpandIcon   = isShowExpandIcon,
+            IsExpandIconVisible   = isShowExpandIcon,
             SizeType           = sizeType,
             ExpandDirection    = expandDirection,
             ExpandIconPosition = expandIconPosition,
@@ -68,7 +68,7 @@ internal static partial class Program
 
 #if ATOMUI_EXPANDER_STYLE_BASELINE
     // Only the historical assembly takes two independent switches for these three appearances.
-    private enum ExpanderStyleVariant
+    private enum FrameStyleVariant
     {
         Outlined,
         Borderless,
@@ -76,11 +76,11 @@ internal static partial class Program
     }
 #endif
 
-    private static void SetMeasuredExpanderStyle(AtomExpander expander, ExpanderStyleVariant variant)
+    private static void SetMeasuredExpanderStyle(AtomExpander expander, FrameStyleVariant variant)
     {
 #if ATOMUI_EXPANDER_STYLE_BASELINE
-        expander.IsBorderless = variant == ExpanderStyleVariant.Borderless;
-        expander.IsGhostStyle = variant == ExpanderStyleVariant.Ghost;
+        expander.IsBorderless = variant == FrameStyleVariant.Borderless;
+        expander.IsGhostStyle = variant == FrameStyleVariant.Ghost;
 #else
         expander.StyleVariant = variant;
 #endif
@@ -112,10 +112,10 @@ internal static partial class Program
                     Header = "This is panel header 1",
                     Content = CreateExpander()
                 },
-                CreateExpander(styleVariant: ExpanderStyleVariant.Borderless),
+                CreateExpander(styleVariant: FrameStyleVariant.Borderless),
                 CreateExpander(isShowExpandIcon: false),
                 CreateExpander(hasAddOn: true),
-                CreateExpander(styleVariant: ExpanderStyleVariant.Ghost),
+                CreateExpander(styleVariant: FrameStyleVariant.Ghost),
                 CreateExpanderCollapsibleExamples(),
                 new StackPanel
                 {
@@ -125,7 +125,7 @@ internal static partial class Program
                     {
                         CreateExpander(headerPadding: new Avalonia.Thickness(5), contentPadding: new Avalonia.Thickness(5)),
                         CreateExpander(
-                            styleVariant: ExpanderStyleVariant.Ghost,
+                            styleVariant: FrameStyleVariant.Ghost,
                             headerPadding: new Avalonia.Thickness(5),
                             contentPadding: new Avalonia.Thickness(5))
                     }

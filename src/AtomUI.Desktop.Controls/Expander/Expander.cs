@@ -49,25 +49,6 @@ public enum ExpanderIconPosition
 }
 
 /// <summary>
-/// Appearance of the frame, divider and surfaces of an <see cref="Expander" />.
-/// </summary>
-public enum ExpanderStyleVariant
-{
-    /// <summary>
-    /// Draw the outer frame and the divider between header and body. This is the default.
-    /// </summary>
-    Outlined,
-    /// <summary>
-    /// Use the header background for both surfaces and omit the frame and divider.
-    /// </summary>
-    Borderless,
-    /// <summary>
-    /// Leave both surfaces transparent and omit the frame and divider.
-    /// </summary>
-    Ghost
-}
-
-/// <summary>
 /// Shows or hides a single panel in the selected direction. <see cref="TriggerType" /> chooses
 /// whether the header or just its icon toggles the panel.
 /// </summary>
@@ -86,10 +67,10 @@ public partial class Expander : AvaloniaExpander, IMotionAwareControl, IFocusOut
         CustomizableSizeTypeControlProperty.SizeTypeProperty.AddOwner<Expander>();
 
     /// <summary>
-    /// Identifies the <see cref="IsShowExpandIcon" /> property.
+    /// Identifies the <see cref="IsExpandIconVisible" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsShowExpandIconProperty =
-        AvaloniaProperty.Register<Expander, bool>(nameof(IsShowExpandIcon), true);
+    public static readonly StyledProperty<bool> IsExpandIconVisibleProperty =
+        AvaloniaProperty.Register<Expander, bool>(nameof(IsExpandIconVisible), true);
 
     /// <summary>
     /// Identifies the <see cref="ExpandIcon" /> property.
@@ -112,8 +93,8 @@ public partial class Expander : AvaloniaExpander, IMotionAwareControl, IFocusOut
     /// <summary>
     /// Identifies the <see cref="StyleVariant" /> property.
     /// </summary>
-    public static readonly StyledProperty<ExpanderStyleVariant> StyleVariantProperty =
-        AvaloniaProperty.Register<Expander, ExpanderStyleVariant>(nameof(StyleVariant));
+    public static readonly StyledProperty<FrameStyleVariant> StyleVariantProperty =
+        AvaloniaProperty.Register<Expander, FrameStyleVariant>(nameof(StyleVariant));
 
     /// <summary>
     /// Identifies the <see cref="TriggerType" /> property.
@@ -163,10 +144,10 @@ public partial class Expander : AvaloniaExpander, IMotionAwareControl, IFocusOut
     /// the hidden icon leaves setting <see cref="Avalonia.Controls.Expander.IsExpanded" /> as the only way to
     /// expand or collapse.
     /// </summary>
-    public bool IsShowExpandIcon
+    public bool IsExpandIconVisible
     {
-        get => GetValue(IsShowExpandIconProperty);
-        set => SetValue(IsShowExpandIconProperty, value);
+        get => GetValue(IsExpandIconVisibleProperty);
+        set => SetValue(IsExpandIconVisibleProperty, value);
     }
 
     /// <summary>
@@ -200,11 +181,11 @@ public partial class Expander : AvaloniaExpander, IMotionAwareControl, IFocusOut
     }
 
     /// <summary>
-    /// Appearance of the panel. The default <see cref="ExpanderStyleVariant.Outlined" /> uses
+    /// Appearance of the panel. The default <see cref="FrameStyleVariant.Outlined" /> uses
     /// <see cref="TemplatedControl.BorderThickness" /> for the frame and its bottom thickness for the divider.
     /// The other variants omit both lines without changing the configured thickness.
     /// </summary>
-    public ExpanderStyleVariant StyleVariant
+    public FrameStyleVariant StyleVariant
     {
         get => GetValue(StyleVariantProperty);
         set => SetValue(StyleVariantProperty, value);
@@ -511,7 +492,7 @@ public partial class Expander : AvaloniaExpander, IMotionAwareControl, IFocusOut
 
     private void UpdateDivider()
     {
-        if (StyleVariant != ExpanderStyleVariant.Outlined)
+        if (StyleVariant != FrameStyleVariant.Outlined)
         {
             ContentBorderThickness = default;
             return;

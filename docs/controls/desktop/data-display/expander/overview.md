@@ -28,9 +28,9 @@ AntDesign、PrimeNG 和 Shadcn 共用交互、模板与样式入口。设计语�
 | --- | --- |
 | 标题、附加内容、正文 | `Header`、`AddOnContent`、`Content` 配合各自的 `HeaderTemplate`、`AddOnContentTemplate`、`ContentTemplate`。模板取得原始对象，包括字符串。 |
 | 展开 | 继承 `Avalonia.Controls.Expander` 的 `IsExpanded`，默认收起，默认双向绑定。`ExpandDirection` 默认 `Down`，也可设为 `Up`、`Left`、`Right`。 |
-| 触发 | `TriggerType` 默认 `Header`，也可设为 `Icon`。`IsShowExpandIcon` 默认开启。 |
+| 触发 | `TriggerType` 默认 `Header`，也可设为 `Icon`。`IsExpandIconVisible` 默认开启。 |
 | 图标 | `ExpandIcon` 接受 `PathIcon`，默认 `null` 时由模板显示右箭头。`ExpandIconPosition` 默认 `Start`，可选 `End`。 |
-| 外观 | `StyleVariant` 使用 `ExpanderStyleVariant`，默认 `Outlined`，另有 `Borderless` 和 `Ghost`。 |
+| 外观 | `StyleVariant` 使用 `FrameStyleVariant`，默认 `Outlined`，另有 `Borderless` 和 `Ghost`。 |
 | 尺寸 | `SizeType` 使用 `CustomizableSizeType`。`HeaderPadding`、`ContentPadding` 默认均为 `null`，分别跟随尺寸档。`Thickness(0)` 明确取消对应内边距。 |
 | 动效 | `IsMotionEnabled` 默认跟随主题的 `EnableMotion`。关闭时直接切换到目标布局。 |
 
@@ -80,3 +80,12 @@ DataGrid 行详情和树节点有独立的状态模型。嵌套 Expander 不共�
 [实现原理](implementation.md)说明部件、状态和释放路径。[语义部件](semantic-part.md)给出样式示例。
 [变更记录](changelog.md)提供迁移说明。核对 Gallery 的方向、嵌套、外观、触发和语义示例时，
 同时检查亮暗切换、紧凑密度、键盘停靠点与模板替换。
+
+
+## 外框与展开图标
+
+`Collapse` 和 `Expander` 的 `StyleVariant` 可绑定同一个 `FrameStyleVariant`。
+默认 `Outlined` 绘制外框与标题分隔线。`Borderless` 去掉外框和标题分隔线，折叠组保留面板间的分隔线。
+`Ghost` 使用透明背景并去掉分隔线。单个面板通过 `IsExpandIconVisible` 控制箭头，默认显示。
+`ExpandIcon` 为空时模板绘制默认箭头。隐藏期间图标及其绑定继续保留，再次显示时使用最新值。
+`ExpandIconPosition` 的 `Start` 和 `End` 指定图标在标题行的阅读顺序起点或终点。

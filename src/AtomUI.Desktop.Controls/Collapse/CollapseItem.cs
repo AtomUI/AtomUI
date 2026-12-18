@@ -72,8 +72,8 @@ public class CollapseItem : AbstractCollapseItem
     internal static readonly DirectProperty<CollapseItem, CustomizableSizeType> SizeTypeProperty =
         AvaloniaProperty.RegisterDirect<CollapseItem, CustomizableSizeType>(nameof(SizeType), o => o.SizeType);
 
-    internal static readonly DirectProperty<CollapseItem, CollapseStyleVariant> StyleVariantProperty =
-        AvaloniaProperty.RegisterDirect<CollapseItem, CollapseStyleVariant>(nameof(StyleVariant), o => o.StyleVariant);
+    internal static readonly DirectProperty<CollapseItem, FrameStyleVariant> StyleVariantProperty =
+        AvaloniaProperty.RegisterDirect<CollapseItem, FrameStyleVariant>(nameof(StyleVariant), o => o.StyleVariant);
 
     internal static readonly DirectProperty<CollapseItem, CollapseTriggerType> TriggerTypeProperty =
         AvaloniaProperty.RegisterDirect<CollapseItem, CollapseTriggerType>(nameof(TriggerType), o => o.TriggerType);
@@ -114,9 +114,9 @@ public class CollapseItem : AbstractCollapseItem
         private set => SetAndRaise(SizeTypeProperty, ref _sizeType, value);
     }
 
-    private CollapseStyleVariant _styleVariant;
+    private FrameStyleVariant _styleVariant;
 
-    internal CollapseStyleVariant StyleVariant
+    internal FrameStyleVariant StyleVariant
     {
         get => _styleVariant;
         set => SetAndRaise(StyleVariantProperty, ref _styleVariant, value);
@@ -255,7 +255,7 @@ public class CollapseItem : AbstractCollapseItem
             _itemTemplate = null;
             Classes.Set("semantic-scope-item", false);
             SizeType = CustomizableSizeType.Middle;
-            StyleVariant = CollapseStyleVariant.Outlined;
+            StyleVariant = FrameStyleVariant.Outlined;
             TriggerType = CollapseTriggerType.Header;
             ExpandIconPosition = CollapseExpandIconPosition.Start;
             ClearValue(IsMotionEnabledProperty);

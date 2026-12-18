@@ -80,7 +80,7 @@
 | RuntimeCreated | `true` |
 | AtomUI 节点 | 每个 `CollapseItem` 模板中的 `IconButton#PART_ExpandButton` |
 | 职责 | 统一表示展开/收起箭头的大小、对齐、边距与动效视觉；对应上游 `.ant-collapse-expand-icon` 的字体大小、过渡动画与旋转变换职责。 |
-| 相关 API | `ExpandIcon`、`ExpandIconPosition`、`IsShowExpandIcon`、`IsSelected` |
+| 相关 API | `ExpandIcon`、`ExpandIconPosition`、`IsExpandIconVisible`、`IsSelected` |
 | 相关 Token | `IconSizeSM`、`LeftExpandButtonMargin*`、`RightExpandButtonMargin*`、SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -179,7 +179,7 @@ Semantic `Padding` / 字体 Setter 的优先级高于主题尺寸档 Setter，�
 ### 2.3 icon
 
 `icon` 表示每个面板的展开/收起箭头，即 `IconButton#PART_ExpandButton`，cardinality 为 `Multiple`（每个面板各一个）。
-`IsShowExpandIcon=False` 时节点通过 `IsVisible=false` 隐藏，但节点与 marker 仍属于模板稳定结构，Part 身份与数量不变。
+`IsExpandIconVisible=False` 时节点通过 `IsVisible=false` 隐藏，但节点与 marker 仍属于模板稳定结构，Part 身份与数量不变。
 这一行为与上游一致：antd 在 `showExpandIcon=false` 时不渲染箭头元素。
 
 它负责：
@@ -287,7 +287,7 @@ marker 身份不随任何运行时状态切换增删；Part 节点数量只随�
 | --- | --- | --- | --- | --- | --- | --- |
 | 默认（N 个面板） | 1 | N | N | N | N | 每个面板各携带四个 Part 节点。 |
 | 全部收起 / 部分展开 | 1 | N | N | N | N | `IsSelected` 只改变 content motion 与箭头旋转，不增删节点。 |
-| `IsShowExpandIcon=False` | 1 | N | N | N | N | `PART_ExpandButton` 隐藏但节点与 marker 仍存在。 |
+| `IsExpandIconVisible=False` | 1 | N | N | N | N | `PART_ExpandButton` 隐藏但节点与 marker 仍存在。 |
 | `TriggerType` Icon/Header | 1 | N | N | N | N | 只改变命中区域与光标，不增删节点。 |
 | `ExpandIconPosition` Start/End | 1 | N | N | N | N | 只切换 `Grid.Column` 与边距，marker 不变。 |
 | `SizeType` Large/Middle/Small/Custom | 1 | N | N | N | N | 只改变 Padding/字体/边距 Token 档位。 |
@@ -353,7 +353,7 @@ Semantic Style 服从 Avalonia 原生属性优先级。Part Setter 命中只证�
   `.semantic-scope-item` 在准备容器时建立。
 - N 个面板时四个 Part 各 N 个节点；空集合为 0；items reset/replace/clear 后数量跟随容器；容器复用/回收与模板重应用
   不增删 marker。
-- `IsShowExpandIcon=False` 时 `semantic-icon` 节点隐藏但存在；`TriggerType`、`ExpandIconPosition`、`SizeType`、
+- `IsExpandIconVisible=False` 时 `semantic-icon` 节点隐藏但存在；`TriggerType`、`ExpandIconPosition`、`SizeType`、
   `IsAccordion`、`StyleVariant`、disabled 与展开/收起切换不改变 marker 数量。
 - root 表面投影生效：`Background`、`BorderBrush`、`BorderThickness`、`CornerRadius`、`Padding` 作用于 `PART_Frame`。
 - `header` / `body` 的背景与 Padding、`title` 的前景色、`icon` 的图标尺寸在 Light/Dark 下保持有效；Semantic Style 覆盖

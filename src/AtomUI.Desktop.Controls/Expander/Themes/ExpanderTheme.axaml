@@ -29,7 +29,7 @@
                                         VerticalAlignment="Center"
                                         IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                         Icon="{CompiledBinding ExpandIcon, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue={icons:AntDesignIconProvider Kind=RightOutlined}}"
-                                        IsVisible="{TemplateBinding IsShowExpandIcon}" />
+                                        IsVisible="{TemplateBinding IsExpandIconVisible}" />
                                     <ContentPresenter Name="PART_AddOnContentPresenter"
                                                       DockPanel.Dock="Right"
                                                       VerticalAlignment="Center"

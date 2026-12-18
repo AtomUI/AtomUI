@@ -41,25 +41,6 @@ public enum CollapseExpandIconPosition
 }
 
 /// <summary>
-/// Determines which panel backgrounds and dividers are painted.
-/// </summary>
-public enum CollapseStyleVariant
-{
-    /// <summary>
-    /// Draws a frame, panel separators and a divider above each body.
-    /// </summary>
-    Outlined,
-    /// <summary>
-    /// Keeps the panel separators and extends the header background over the body.
-    /// </summary>
-    Borderless,
-    /// <summary>
-    /// Leaves panel backgrounds transparent and omits all dividers and the frame.
-    /// </summary>
-    Ghost
-}
-
-/// <summary>
 /// A group of panels that expand independently or as an accordion. Each entry is a
 /// <see cref="CollapseItem" /> or data displayed by a generated panel.
 /// </summary>
@@ -78,8 +59,8 @@ public partial class Collapse : AbstractCollapse, IMotionAwareControl, ICustomiz
     /// <summary>
     /// Identifies the <see cref="StyleVariant" /> property.
     /// </summary>
-    public static readonly StyledProperty<CollapseStyleVariant> StyleVariantProperty =
-        AvaloniaProperty.Register<Collapse, CollapseStyleVariant>(nameof(StyleVariant));
+    public static readonly StyledProperty<FrameStyleVariant> StyleVariantProperty =
+        AvaloniaProperty.Register<Collapse, FrameStyleVariant>(nameof(StyleVariant));
 
     /// <summary>
     /// Identifies the <see cref="TriggerType" /> property.
@@ -121,9 +102,9 @@ public partial class Collapse : AbstractCollapse, IMotionAwareControl, ICustomiz
     }
 
     /// <summary>
-    /// Panel appearance. The default is <see cref="CollapseStyleVariant.Outlined" />.
+    /// Panel appearance. The default is <see cref="FrameStyleVariant.Outlined" />.
     /// </summary>
-    public CollapseStyleVariant StyleVariant
+    public FrameStyleVariant StyleVariant
     {
         get => GetValue(StyleVariantProperty);
         set => SetValue(StyleVariantProperty, value);
@@ -189,7 +170,7 @@ public partial class Collapse : AbstractCollapse, IMotionAwareControl, ICustomiz
     }
 
     /// <inheritdoc />
-    protected override AbstractCollapseItem CreateCollapseItem() => new CollapseItem();
+    protected override CollapseItem CreateCollapseItem() => new CollapseItem();
 
     /// <inheritdoc />
     protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey) =>
@@ -204,6 +185,24 @@ public partial class Collapse : AbstractCollapse, IMotionAwareControl, ICustomiz
         panel.ApplyItemTemplate(ItemTemplate);
         panel.ApplyOwnerSettings(this);
         ApplyEdges(panel, index);
+        OnCollapseItemPrepared(panel, item, index);
+    }
+
+    /// <summary>
+    /// Runs once after the panel has its item, owner settings, template and edge configuration.
+    /// An override can customize the panel without calling the base implementation.
+    /// </summary>
+    /// <param name="container">
+    /// The generated or explicitly supplied panel.
+    /// </param>
+    /// <param name="item">
+    /// The corresponding item in the collection.
+    /// </param>
+    /// <param name="index">
+    /// The zero-based index of the item at preparation time.
+    /// </param>
+    protected virtual void OnCollapseItemPrepared(CollapseItem container, object? item, int index)
+    {
     }
 
     /// <inheritdoc />
@@ -257,10 +256,10 @@ public partial class Collapse : AbstractCollapse, IMotionAwareControl, ICustomiz
         var radius = CornerRadius;
 
         panel.StyleVariant = StyleVariant;
-        panel.ItemBorderThickness = !last && StyleVariant != CollapseStyleVariant.Ghost
+        panel.ItemBorderThickness = !last && StyleVariant != FrameStyleVariant.Ghost
             ? new Thickness(0, 0, 0, line)
             : default;
-        panel.ContentBorderThickness = StyleVariant == CollapseStyleVariant.Outlined
+        panel.ContentBorderThickness = StyleVariant == FrameStyleVariant.Outlined
             ? new Thickness(0, line, 0, 0)
             : default;
         panel.HeaderCornerRadius = new CornerRadius(

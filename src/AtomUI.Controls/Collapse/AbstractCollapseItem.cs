@@ -24,10 +24,10 @@ public abstract class AbstractCollapseItem : HeaderedContentControl, ISelectable
         SelectingItemsControl.IsSelectedProperty.AddOwner<AbstractCollapseItem>();
 
     /// <summary>
-    /// Identifies the <see cref="IsShowExpandIcon" /> property.
+    /// Identifies the <see cref="IsExpandIconVisible" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsShowExpandIconProperty =
-        AvaloniaProperty.Register<AbstractCollapseItem, bool>(nameof(IsShowExpandIcon), true);
+    public static readonly StyledProperty<bool> IsExpandIconVisibleProperty =
+        AvaloniaProperty.Register<AbstractCollapseItem, bool>(nameof(IsExpandIconVisible), true);
 
     /// <summary>
     /// Identifies the <see cref="ExpandIcon" /> property.
@@ -60,17 +60,17 @@ public abstract class AbstractCollapseItem : HeaderedContentControl, ISelectable
 
     /// <summary>
     /// Gets or sets whether the expand icon is shown in the header.
-    /// A collapse sets the value on the panel from the <c>IsShowExpandIcon</c> of its data entry.
+    /// A collapse sets the value on the panel from the <c>IsExpandIconVisible</c> of its data entry.
     /// </summary>
-    public bool IsShowExpandIcon
+    public bool IsExpandIconVisible
     {
-        get => GetValue(IsShowExpandIconProperty);
-        set => SetValue(IsShowExpandIconProperty, value);
+        get => GetValue(IsExpandIconVisibleProperty);
+        set => SetValue(IsExpandIconVisibleProperty, value);
     }
 
     /// <summary>
     /// Gets or sets the icon shown beside the title. It is visible only while
-    /// <see cref="IsShowExpandIcon" /> is <see langword="true" />, and the theme rotates it by 90 degrees while the
+    /// <see cref="IsExpandIconVisible" /> is <see langword="true" />, and the theme rotates it by 90 degrees while the
     /// panel is expanded.
     /// A null value lets the template display its default icon while preserving the binding.
     /// </summary>

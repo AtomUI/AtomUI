@@ -52,7 +52,7 @@ public abstract class AbstractCollapse : SelectingItemsControl
     /// Determines initial expansion when data enters the collection. Recreating a container preserves
     /// the selection made since the item was added.
     /// </summary>
-    protected virtual bool IsItemInitiallySelected(object? item) => item is ICollapseItemData { IsSelected: true };
+    protected virtual bool IsItemInitiallyExpanded(object? item) => item is ICollapseItemData { IsSelected: true };
 
     /// <inheritdoc />
     protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey) =>
@@ -96,9 +96,9 @@ public abstract class AbstractCollapse : SelectingItemsControl
             {
                 panel.SetCurrentValue(IsEnabledProperty, dataItem.IsEnabled);
             }
-            if (!panel.IsSet(AbstractCollapseItem.IsShowExpandIconProperty))
+            if (!panel.IsSet(AbstractCollapseItem.IsExpandIconVisibleProperty))
             {
-                panel.SetCurrentValue(AbstractCollapseItem.IsShowExpandIconProperty, dataItem.IsShowExpandIcon);
+                panel.SetCurrentValue(AbstractCollapseItem.IsExpandIconVisibleProperty, dataItem.IsExpandIconVisible);
             }
         }
     }
@@ -122,7 +122,7 @@ public abstract class AbstractCollapse : SelectingItemsControl
         {
             base.ClearContainerForItemOverride(container);
             container.ClearValue(IsEnabledProperty);
-            container.ClearValue(AbstractCollapseItem.IsShowExpandIconProperty);
+            container.ClearValue(AbstractCollapseItem.IsExpandIconVisibleProperty);
         }
     }
 
@@ -195,7 +195,7 @@ public abstract class AbstractCollapse : SelectingItemsControl
                 {
                     return;
                 }
-                if (owner.IsItemInitiallySelected(ItemsView![i]))
+                if (owner.IsItemInitiallyExpanded(ItemsView![i]))
                 {
                     Select(i);
                     if (SingleSelect)

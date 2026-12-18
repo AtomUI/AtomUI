@@ -123,7 +123,7 @@
     </unit>
     <unit id="NoArrowDescription">
       <segment>
-        <source>Set IsShowExpandIcon to False on a CollapseItem to hide its arrow.</source>
+        <source>Set IsExpandIconVisible to False on a CollapseItem to hide its arrow.</source>
       </segment>
     </unit>
     <unit id="NoArrowTitle">

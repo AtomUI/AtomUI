@@ -24,7 +24,7 @@ Ant Design、PrimeNG 和 Shadcn 共用控件、状态模型、模板和语义部
 | `Collapse` | `IsMotionEnabled` | 默认取主题设置，关闭时立即到达目标状态。 |
 | `CollapseItem` | `IsSelected` | 当前展开状态，可绑定。组的选择变化通过继承的 `SelectionChanged` 通知。 |
 | `CollapseItem` | `Header`、`Content`、`AddOnContent` 及各自的模板 | 标题、正文和附加操作分别呈现。正文模板收到原始数据，包括字符串。 |
-| `CollapseItem` | `IsShowExpandIcon`、`ExpandIcon` | 默认显示箭头。图标值为 null 时，按钮使用模板默认图标。 |
+| `CollapseItem` | `IsExpandIconVisible`、`ExpandIcon` | 默认显示箭头。图标值为 null 时，按钮使用模板默认图标。 |
 | `CollapseItem` | `HeaderPadding`、`ContentPadding` | 覆盖组间距。null 恢复组设置，零表示无内边距。 |
 
 ```xml
@@ -39,7 +39,7 @@ Ant Design、PrimeNG 和 Shadcn 共用控件、状态模型、模板和语义部
 ## 4. 行为与状态模型
 
 数据项可实现 `AtomUI.Controls.ICollapseItemData`。桌面包提供不可变的 `CollapseItemData`。
-`Header`、`IsEnabled` 和 `IsShowExpandIcon` 决定生成面板的标题、可用性和箭头。
+`Header`、`IsEnabled` 和 `IsExpandIconVisible` 决定生成面板的标题、可用性和箭头。
 `IsSelected` 提供入集合时的初始值。需要持续双向控制时直接绑定 `CollapseItem.IsSelected`。
 移动项时展开状态随项移动。换模板、重挂或改外观不会重放初始值。替换条目时新数据提供自己的初始值。
 
@@ -78,3 +78,19 @@ Ant Design、PrimeNG 和 Shadcn 共用控件、状态模型、模板和语义部
 - [组件 Token](token.md)
 - [变更及迁移](changelog.md)
 - [内容展开与收起动效](../../../../architecture/systems/control-infrastructure/content-expansion.md)
+
+
+## 外框与展开图标
+
+`Collapse` 和 `Expander` 的 `StyleVariant` 可绑定同一个 `FrameStyleVariant`。
+默认 `Outlined` 绘制外框与标题分隔线。`Borderless` 去掉外框和标题分隔线，折叠组保留面板间的分隔线。
+`Ghost` 使用透明背景并去掉分隔线。单个面板通过 `IsExpandIconVisible` 控制箭头，默认显示。
+`ExpandIcon` 为空时模板绘制默认箭头。隐藏期间图标及其绑定继续保留，再次显示时使用最新值。
+`ExpandIconPosition` 的 `Start` 和 `End` 指定图标在标题行的阅读顺序起点或终点。
+
+## 从数据生成面板
+
+仅引用 `AtomUI.Controls` 即可创建 `CollapseItemData`。初始状态由 `IsItemInitiallyExpanded(object? item)`
+在数据项加入时读取，重建容器会保留用户的展开选择。桌面派生类可重写 `CreateCollapseItem()` 并返回
+`CollapseItem` 或其子类。默认配置完成后调用一次 `OnCollapseItemPrepared(CollapseItem container, object? item, int index)`，
+其中索引从零开始。重写此回调无需调用基类方法来恢复默认配置。

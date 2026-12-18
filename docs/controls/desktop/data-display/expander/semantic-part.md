@@ -67,7 +67,7 @@
 | RuntimeCreated | `false` |
 | AtomUI 节点 | `IconButton#PART_ExpandButton` |
 | 职责 | 统一表示展开/收起箭头的大小、位置、边距与旋转视觉。 |
-| 相关 API | `ExpandIcon`、`ExpandIconPosition`、`IsShowExpandIcon`、`IsExpanded`、`ExpandDirection`、`HeaderPadding`、`TriggerType`、`IsEnabled` |
+| 相关 API | `ExpandIcon`、`ExpandIconPosition`、`IsExpandIconVisible`、`IsExpanded`、`ExpandDirection`、`HeaderPadding`、`TriggerType`、`IsEnabled` |
 | 相关 Token | `IconSizeSM`、`LeftExpandButtonHMargin`、`RightExpandButtonHMargin`、SharedToken |
 | 稳定性 | stable since 6.2.0 |
 

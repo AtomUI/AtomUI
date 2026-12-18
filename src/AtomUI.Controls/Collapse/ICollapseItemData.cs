@@ -19,7 +19,7 @@ public interface ICollapseItemData
     /// <summary>
     /// Whether the panel that displays the item shows the expand icon in its header.
     /// </summary>
-    bool IsShowExpandIcon { get; }
+    bool IsExpandIconVisible { get; }
     /// <summary>
     /// The content shown in the header of the panel that displays the item. <see langword="null" /> leaves the
     /// header empty.

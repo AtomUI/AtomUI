@@ -28,7 +28,7 @@
                                     VerticalAlignment="Center"
                                     IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                     Icon="{CompiledBinding ExpandIcon, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue={icons:AntDesignIconProvider Kind=RightOutlined}}"
-                                    IsVisible="{TemplateBinding IsShowExpandIcon}" />
+                                    IsVisible="{TemplateBinding IsExpandIconVisible}" />
                                 <!-- layout: one pixel optical nudge that centres the title text on the expand icon -->
                                 <ContentPresenter Name="PART_HeaderPresenter"
                                                   Classes.semantic-title="True"

@@ -111,8 +111,8 @@
     </unit>
     <unit id="NoArrowDescription">
       <segment>
-        <source>Set IsShowExpandIcon to false to hide the arrow. The header still toggles the panel.</source>
-        <target state="translated">將 IsShowExpandIcon 設為 false 隱藏箭頭，仍可透過標題展開或收合面板。</target>
+        <source>Set IsExpandIconVisible to false to hide the arrow. The header still toggles the panel.</source>
+        <target state="translated">將 IsExpandIconVisible 設為 false 隱藏箭頭，仍可透過標題展開或收合面板。</target>
       </segment>
     </unit>
     <unit id="NoArrowTitle">

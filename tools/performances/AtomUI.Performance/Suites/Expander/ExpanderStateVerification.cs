@@ -57,13 +57,13 @@ internal static partial class Program
     private static void VerifyExpanderNoArrowLifecycle(ICollection<string> failures)
     {
         var expander = CreateVerificationExpander();
-        expander.IsShowExpandIcon = false;
+        expander.IsExpandIconVisible = false;
         using var realized = RealizeControl(expander);
         var button = FindVisualByName<IconButton>(expander, "PART_ExpandButton");
         Expect(button is { IsVisible: false, DesiredSize: { Width: 0, Height: 0 } },
             "A hidden icon must retain its semantic target without occupying layout space.", failures);
 
-        expander.IsShowExpandIcon = true;
+        expander.IsExpandIconVisible = true;
         RefreshLayout(realized.Window);
         Expect(button is { IsEffectivelyVisible: true, Icon: RightOutlined } && expander.ExpandIcon is null,
             "The default arrow belongs to the template.", failures);
@@ -72,12 +72,12 @@ internal static partial class Program
         RefreshLayout(realized.Window);
         Expect(ReferenceEquals(button?.Icon, custom), "The supplied icon must replace the default.", failures);
 
-        expander.IsShowExpandIcon = false;
+        expander.IsExpandIconVisible = false;
         RefreshLayout(realized.Window);
         Expect(button is { IsVisible: false } && button.DesiredSize == default && expander.ExpandIcon == custom,
             "Hiding the button must preserve the supplied icon.", failures);
         expander.ExpandIcon = null;
-        expander.IsShowExpandIcon = true;
+        expander.IsExpandIconVisible = true;
         RefreshLayout(realized.Window);
         Expect(button?.Icon is RightOutlined && custom.GetVisualParent() is null &&
                ReferenceEquals(button, FindVisualByName<IconButton>(expander, "PART_ExpandButton")),
@@ -170,19 +170,19 @@ internal static partial class Program
             $"Expander should sync normal border thickness, actual {DescribeThickness(frame?.BorderThickness)}.",
             failures);
 
-        SetMeasuredExpanderStyle(expander, ExpanderStyleVariant.Borderless);
+        SetMeasuredExpanderStyle(expander, FrameStyleVariant.Borderless);
         RefreshLayout(realized.Window);
         Expect(frame?.BorderThickness == new Thickness(0),
             $"Borderless should update effective frame border at runtime, actual {DescribeThickness(frame?.BorderThickness)}.",
             failures);
 
-        SetMeasuredExpanderStyle(expander, ExpanderStyleVariant.Ghost);
+        SetMeasuredExpanderStyle(expander, FrameStyleVariant.Ghost);
         RefreshLayout(realized.Window);
         Expect(frame?.BorderThickness == new Thickness(0),
             $"Ghost should update effective frame border at runtime, actual {DescribeThickness(frame?.BorderThickness)}.",
             failures);
 
-        SetMeasuredExpanderStyle(expander, ExpanderStyleVariant.Outlined);
+        SetMeasuredExpanderStyle(expander, FrameStyleVariant.Outlined);
         RefreshLayout(realized.Window);
         Expect(frame?.BorderThickness == new Thickness(5),
             $"Expander should restore effective frame border when ghost/borderless are cleared, actual {DescribeThickness(frame?.BorderThickness)}.",

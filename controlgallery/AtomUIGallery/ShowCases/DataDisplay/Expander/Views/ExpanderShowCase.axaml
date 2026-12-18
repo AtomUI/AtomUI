@@ -194,7 +194,7 @@
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ExpanderViewModel">
-                    <atom:Expander Header="{product:ExpanderShowCaseLangResource P2HeaderThisIsPanelHeaderN1}" IsShowExpandIcon="False">
+                    <atom:Expander Header="{product:ExpanderShowCaseLangResource P2HeaderThisIsPanelHeaderN1}" IsExpandIconVisible="False">
                         <atom:TextBlock TextWrapping="Wrap" Text="{product:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                     </atom:Expander>
                         </DataTemplate>

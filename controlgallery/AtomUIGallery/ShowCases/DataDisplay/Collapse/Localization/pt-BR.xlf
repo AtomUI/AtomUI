@@ -147,8 +147,8 @@
     </unit>
     <unit id="NoArrowDescription">
       <segment>
-        <source>Set IsShowExpandIcon to False on a CollapseItem to hide its arrow.</source>
-        <target state="translated">Defina IsShowExpandIcon como False no CollapseItem para ocultar a seta.</target>
+        <source>Set IsExpandIconVisible to False on a CollapseItem to hide its arrow.</source>
+        <target state="translated">Defina IsExpandIconVisible como False no CollapseItem para ocultar a seta.</target>
       </segment>
     </unit>
     <unit id="NoArrowTitle">

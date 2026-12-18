@@ -147,8 +147,8 @@
     </unit>
     <unit id="NoArrowDescription">
       <segment>
-        <source>Set IsShowExpandIcon to False on a CollapseItem to hide its arrow.</source>
-        <target state="translated">将 CollapseItem 的 IsShowExpandIcon 设为 False 可隐藏箭头。</target>
+        <source>Set IsExpandIconVisible to False on a CollapseItem to hide its arrow.</source>
+        <target state="translated">将 CollapseItem 的 IsExpandIconVisible 设为 False 可隐藏箭头。</target>
       </segment>
     </unit>
     <unit id="NoArrowTitle">

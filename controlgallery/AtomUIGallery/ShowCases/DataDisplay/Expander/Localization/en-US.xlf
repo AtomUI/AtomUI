@@ -93,7 +93,7 @@
     </unit>
     <unit id="NoArrowDescription">
       <segment>
-        <source>Set IsShowExpandIcon to false to hide the arrow. The header still toggles the panel.</source>
+        <source>Set IsExpandIconVisible to false to hide the arrow. The header still toggles the panel.</source>
       </segment>
     </unit>
     <unit id="NoArrowTitle">

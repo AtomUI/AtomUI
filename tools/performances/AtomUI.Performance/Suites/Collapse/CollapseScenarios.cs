@@ -33,7 +33,7 @@ internal static partial class Program
         int itemCount,
         IReadOnlySet<int>? selectedIndexes = null,
         bool isAccordion = false,
-        CollapseStyleVariant styleVariant = CollapseStyleVariant.Outlined,
+        FrameStyleVariant styleVariant = FrameStyleVariant.Outlined,
         bool hasAddOn = false,
         Avalonia.Thickness? itemHeaderPadding = null,
         Avalonia.Thickness? itemContentPadding = null,
@@ -73,7 +73,7 @@ internal static partial class Program
     }
 
 #if ATOMUI_COLLAPSE_STYLE_BASELINE
-    private enum CollapseStyleVariant
+    private enum FrameStyleVariant
     {
         Outlined,
         Borderless,
@@ -81,11 +81,11 @@ internal static partial class Program
     }
 #endif
 
-    private static void SetMeasuredCollapseStyle(Collapse collapse, CollapseStyleVariant variant)
+    private static void SetMeasuredCollapseStyle(Collapse collapse, FrameStyleVariant variant)
     {
 #if ATOMUI_COLLAPSE_STYLE_BASELINE
-        collapse.IsBorderless = variant == CollapseStyleVariant.Borderless;
-        collapse.IsGhostStyle = variant == CollapseStyleVariant.Ghost;
+        collapse.IsBorderless = variant == FrameStyleVariant.Borderless;
+        collapse.IsGhostStyle = variant == FrameStyleVariant.Ghost;
 #else
         collapse.StyleVariant = variant;
 #endif
@@ -122,7 +122,7 @@ internal static partial class Program
         collapse.Items.Add(new CollapseItem
         {
             Header           = "This is panel header 2",
-            IsShowExpandIcon = false,
+            IsExpandIconVisible = false,
             Content          = CreateCollapseText()
         });
         return collapse;
@@ -158,10 +158,10 @@ internal static partial class Program
                 CreateCollapseSizeExamples(),
                 CreateCollapse(itemCount: 3, isAccordion: true),
                 CreateNestedCollapse(),
-                CreateCollapse(itemCount: 3, styleVariant: CollapseStyleVariant.Borderless),
+                CreateCollapse(itemCount: 3, styleVariant: FrameStyleVariant.Borderless),
                 CreateNoArrowCollapse(),
                 CreateExpandIconPositionExample(),
-                CreateCollapse(itemCount: 3, styleVariant: CollapseStyleVariant.Ghost),
+                CreateCollapse(itemCount: 3, styleVariant: FrameStyleVariant.Ghost),
                 CreateCollapsibleExamples(),
                 new StackPanel
                 {
@@ -177,7 +177,7 @@ internal static partial class Program
                             itemCount: 3,
                             itemHeaderPadding: new Avalonia.Thickness(0),
                             itemContentPadding: new Avalonia.Thickness(0),
-                            styleVariant: CollapseStyleVariant.Ghost)
+                            styleVariant: FrameStyleVariant.Ghost)
                     }
                 }
             }

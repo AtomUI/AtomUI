@@ -90,7 +90,7 @@ ListBoxToken 主要参与以下专项模型：
 - SizeType：条目 padding 来自 `ItemPaddingSM`、`ItemPadding`、`ItemPaddingLG`，root 圆角和条目最小高度来自 SharedToken；条目不设圆角。
 - selected indicator：`SelectedIndicatorMargin` 控制右侧选中图标与内容之间的间距，图标尺寸（`IconSize`）和颜色（`ColorPrimary`）来自宿主的有效全局 Token。
 - hover / selected：`ItemHoverBgColor` 和 `ItemSelectedBgColor` 通过 public property 默认值传递给 ListBoxItem。
-- filter：`FilterHighlightColor` 通过 `FilterHighlightForeground` 传递到 `HighlightableTextBlock`。
+- filter：`FilterHighlightColor` 通过 `HighlightForeground` 传递到 `HighlightableTextBlock`。
 - CandidateList：CandidateList 基于共享列表结构，条目色彩、间距和过滤高亮通过宿主有效全局值的内部样式输入提供，不借用 ListBox Own。
 
 Token 不参与 selection 更新、CandidateList commit、filter 计算、container recycling 或 empty indicator 判定。
@@ -124,7 +124,7 @@ ListBoxToken 不影响 ListViewToken。ListView 和 ListBox 有相似的列表�
 - 不擅自重命名、删除或改变 `ListBoxTokenKey` 对应 Token 语义。
 - 不把 selection、filter、empty、candidate selected 或 virtualizing context 状态写入 Token。
 - 不把 `SizeType` 拆成实例状态 Token；SizeType 由 theme selector 选择已有尺寸 Token 和 SharedToken。
-- 不把 `FilterHighlightMode` 的策略结果写入 Token。
+- 不把 `HighlightMode` 的策略结果写入 Token。
 - 默认值应继续从 SharedToken 派生，保持 light / dark 主题一致性。
 - Token 变更必须同步 Theme 引用和 token.md 语义说明。
 

@@ -110,7 +110,7 @@ internal sealed class TextRangeSource : ITextSource
         }
 
         var face = original.Typeface;
-        if (_weight is { } weight && face.Weight < weight)
+        if (_weight is { } weight && face.Weight != weight)
         {
             face = new Typeface(face.FontFamily, face.Style, weight, face.Stretch, face.FontVariations);
         }

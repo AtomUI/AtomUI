@@ -58,12 +58,13 @@ ListBox 核心 API：
 | `IsMotionEnabled` | 是否启用条目背景和前景过渡动效。 |
 | `EmptyIndicator` / `EmptyIndicatorTemplate` / `EmptyIndicatorPadding` / `IsShowEmptyIndicator` | 空状态展示入口。 |
 | `Filter` / `FilterValue` / `FilterValueSelector` | 文本过滤入口。 |
-| `RefreshFilter()` | 在原地修改数据或过滤器内部条件后，按当前输入重新计算。 |
-| `FilterHighlightMode`、`IsFilterHighlightBoldEnabled` | 过滤匹配范围与加粗选项，默认 Match 并加粗。 |
+| `IsLiveFilteringEnabled` | 默认 `true`，按数据对象的属性通知自动更新匹配。 |
+| `RefreshFilter()` | 主动重算整个表的匹配结果，适合无通知数据和过滤器内部条件变化。 |
+| `HighlightMode`、`HighlightFontWeight` | 匹配范围与字重，默认 Match 和 Bold。字重传 null 时保留原值。 |
 | `IsUnmatchedItemHidden` | 过滤期间隐藏未命中行，默认为 true。 |
 | `FilterResultCount` | 当前过滤命中数量。 |
 | `IsFiltering` | 当前是否处于过滤状态。 |
-| `FilterHighlightForeground` | 过滤高亮前景色入口。 |
+| `HighlightForeground`、`HighlightBackground` | 命中内容的前景与背景画刷。默认前景来自 FilterHighlightColor，默认背景为空。 |
 
 ListBoxItem 容器 API：
 
@@ -120,7 +121,7 @@ ListBox 的状态模型由选择状态、交互状态、过滤状态、空状态
 过滤行为：
 
 - `Filter`、`FilterValue` 和 `FilterValueSelector` 共同决定条目是否命中。
-- `IsFiltering=true` 时条目进入过滤展示状态，并分别通过 `FilterHighlightMode` 和 `IsUnmatchedItemHidden` 决定高亮范围与未命中行的可见性。
+- `IsFiltering=true` 时条目进入过滤展示状态，并分别通过 `HighlightMode` 和 `IsUnmatchedItemHidden` 决定高亮范围与未命中行的可见性。
 - `FilterResultCount` 表示命中数量；启用 `IsUnmatchedItemHidden` 且零命中时显示过滤空态。仅高亮模式保持非空列表可见。
 - 未指定模板的字符串和 `IListItemData` 复用同一个文本节点。显式 `ItemTemplate`、行 `ContentTemplate` 和控件内容在过滤时保持原样，匹配条件仍可使用 `FilterValueSelector`。
 
@@ -214,9 +215,11 @@ ListBox 不实现 ListView 的分组、排序、分页和 collection view 管理
 
 ListBox 的过滤模型面向简单文本列表和候选项列表。`FilterValueSelector` 优先从 item 数据中提取过滤值；未提供 selector 时，`IListItemData.Content` 和字符串内容是默认文本来源。
 
-`FilterHighlightMode` 与 `IsFilterHighlightBoldEnabled` 控制匹配文字的外观。`IsUnmatchedItemHidden` 开启时，行的业务可见性与匹配结果共同决定可见性；过滤期间仍接受绑定更新，清除过滤后恢复最新业务值。
+`HighlightMode`、`HighlightFontWeight` 与高亮画刷仅控制文字外观。切换为 None 后依然执行过滤。`IsUnmatchedItemHidden` 开启时，行的业务可见性与匹配结果共同决定可见性；过滤期间仍接受绑定更新，清除过滤后恢复最新业务值。
 
-增删、移动、替换、重置集合或修改列表内直接提供的行内容时，列表自动更新匹配结果。数据对象自身的属性通知可以更新显示文字。修改对象内部字段或过滤规则后，调用 `RefreshFilter()` 重新判定命中与空状态。
+列表默认跟踪实现 `INotifyPropertyChanged` 的数据项。使用默认取值时，`IListItemData` 只需发送 `Content` 或全部属性变化通知。自定义 `FilterValueSelector` 或依赖对象自己的 `ToString()` 时，任意属性变化都会重新判断该对象。相同对象出现在多处时，一次更新所有位置，屏幕外的条目也计入 `FilterResultCount`。
+
+批量编辑前可设置 `IsLiveFilteringEnabled=false`。文字绑定继续更新，匹配结果等到主动刷新或重新开启时再按最新数据计算。集合增删、移动、替换、重置，直接行的 `Content`、筛选值和规则变化照常生效。数据没有通知、深层字段未向上通知或规则内部条件改变时，可调用 `RefreshFilter()`。
 
 ```csharp
 var item = new ListItemData { Content = "Pending" };
@@ -230,6 +233,12 @@ item.Content = "Ready";
 list.RefreshFilter();
 ```
 
+### 派生列表的行生命周期
+
+派生列表可重写 `OnItemPrepared(ListBoxItem container, object? item, int index)`。这时已应用默认行状态、筛选和选择，尚未触发 `ContainerPrepared`。索引对应 `Items` 中的位置，包含被隐藏的条目。需要跟踪索引变动时使用 `ContainerIndexChanged`。
+
+在 `OnItemClearing(ListBoxItem container)` 中解除本次准备时订阅的事件。旧内容此时仍可读取。两处回调都可省略基类调用。直接行、数据生成的行和复用行按每次使用配对。切换面板或撤下模板会结束旧行的使用，筛选、仅索引变化及整个列表临时离树重挂不会额外开启一次使用。
+
 ### 8.2 选中指示器模型
 
 `IsShowSelectedIndicator` 是 ListBox 级开关，ListBoxItem 根据 `IsSelected && IsShowSelectedIndicator` 计算 `IsSelectedIndicatorVisible`。选中指示器模板由 `SelectedIndicator` 提供，默认是 check icon。
@@ -241,12 +250,22 @@ list.RefreshFilter();
 CandidateList 继承 ListBox，并增加候选项键盘导航、候选高亮、commit / cancel 和最大选择数量控制。ListBox 的点击、选择、过滤、空状态和虚拟化上下文规则直接影响 CandidateList，因此 ListBox 变更必须走 CandidateList 验证。
 
 CandidateList 不使用 §8.4 的焦点模型：键盘焦点留在宿主输入框（AutoComplete、Mentions），宿主把按键转发给
-`CandidateList.HandleKeyDown`，候选高亮是列表内部的活动项。`CandidateListItemTheme` 因此固定 `Focusable=False`，点击候选项
+`CandidateList.ProcessKeyDown`，候选高亮是列表内部的活动项。`CandidateListItemTheme` 因此固定 `Focusable=False`，点击候选项
 不会把焦点从宿主移走。基于 ListBox 的 Cascader 搜索结果列表同样固定条目不可聚焦。
 
-- `CandidateSelectedIndex` 按源位置区分重复项，`CandidateSelectedItem` 表示同一位置的对象。正式选择仍由 `SelectedIndex` 和 `SelectedItems` 表示。
-- `IsCandidateItemNavigationEnabled` 默认为 `true`。关闭后，列表把方向键交还宿主。单选点击或按 Enter 时，只有有效候选才能触发 `Commit`，处理器可在回调中读取已选项。
+- `ActiveIndex` 按源位置区分重复项，`ActiveItem` 表示同一位置的对象。正式选择仍由 `SelectedIndex` 和 `SelectedItems` 表示。
+- `IsArrowKeyNavigationEnabled` 默认为 `true`。关闭后，列表把方向键交还宿主。单选点击或按 Enter 时，只有有效候选才能触发 `Committed`。列表先更新选择，再发送确认事件。回调结束后清除本轮高亮，保留选择。
 - 多选时 Enter 切换当前候选，Escape 退出候选导航并保留选择。达到 `MaxCount` 后仍可取消已选项。切回单选即解除数量限制。
+
+`TrySetActiveIndex(i)` 按源索引定位。`TrySetActiveItem(item)` 优先匹配当前引用及其他相同引用，再按相等性匹配。两个方法失败均保留当前候选，直接给属性赋无效值则清除候选。重复引用可用索引区分。
+
+```csharp
+list.Committed += (_, e) => Accept(e.Item, e.SourceIndex);
+list.Canceled += (_, e) => CloseSuggestions();
+editor.KeyDown += (_, e) => list.ProcessKeyDown(e);
+```
+
+事件参数 `CandidateEventArgs` 在路由前保存候选对象和源索引，后续处理器仍可读取原值。Escape 触发 `Canceled`。没有活动候选时其快照为 `null` 和 `-1`，Enter 不会提交旧选择。派生类可重写 `MoveToPreviousCandidate`、`MoveToNextCandidate`、`OnCommitted` 和 `OnCanceled`。
 
 ### 8.4 键盘焦点模型
 

@@ -13,6 +13,12 @@
         <target state="translated">文本继承所在区域的字体和颜色。</target>
       </segment>
     </unit>
+    <unit id="CaseSensitive">
+      <segment>
+        <source>Match case</source>
+        <target state="translated">区分大小写</target>
+      </segment>
+    </unit>
     <unit id="BasicTitle">
       <segment>
         <source>Plain text</source>

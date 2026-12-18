@@ -53,9 +53,9 @@ internal static partial class Program
             SplitTemplate = new SeparatorTemplate()
         };
 
-        space.Children.Add(new HyperLinkTextBlock { Text = "Link 1" });
-        space.Children.Add(new HyperLinkTextBlock { Text = "Link 2" });
-        space.Children.Add(new HyperLinkTextBlock { Text = "Link 3" });
+        space.Children.Add(new HyperLinkTextBlock { Content = "Link 1" });
+        space.Children.Add(new HyperLinkTextBlock { Content = "Link 2" });
+        space.Children.Add(new HyperLinkTextBlock { Content = "Link 3" });
         return space;
     }
 

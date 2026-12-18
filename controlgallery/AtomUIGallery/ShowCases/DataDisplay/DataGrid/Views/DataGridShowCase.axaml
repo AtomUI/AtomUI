@@ -111,7 +111,7 @@
                 <atom:DataGridTemplateColumn Header="{product:DataGridShowCaseLangResource P2HeaderName}">
                     <atom:DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:DataGridBaseInfo">
-                            <atom:HyperLinkTextBlock Text="{Binding Name}" />
+                            <atom:HyperLinkTextBlock Content="{Binding Name}" />
                         </DataTemplate>
                     </atom:DataGridTemplateColumn.CellTemplate>
                 </atom:DataGridTemplateColumn>
@@ -139,9 +139,9 @@
                     <atom:DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" Spacing="15">
-                                <atom:HyperLinkTextBlock Text="{product:DataGridShowCaseLangResource P2TextInvite}" />
-                                <atom:HyperLinkTextBlock Text="{product:DataGridShowCaseLangResource P2TextModify}" />
-                                <atom:HyperLinkTextBlock Text="{product:DataGridShowCaseLangResource P2TextDelete}" />
+                                <atom:HyperLinkTextBlock Content="{product:DataGridShowCaseLangResource P2TextInvite}" />
+                                <atom:HyperLinkTextBlock Content="{product:DataGridShowCaseLangResource P2TextModify}" />
+                                <atom:HyperLinkTextBlock Content="{product:DataGridShowCaseLangResource P2TextDelete}" />
                             </StackPanel>
                         </DataTemplate>
                     </atom:DataGridTemplateColumn.CellTemplate>
@@ -176,7 +176,7 @@
                     <atom:DataGridTemplateColumn Header="{product:DataGridShowCaseLangResource P2HeaderName}">
                         <atom:DataGridTemplateColumn.CellTemplate>
                             <DataTemplate x:DataType="vm:DataGridBaseInfo">
-                                <atom:HyperLinkTextBlock Text="{Binding Name}" />
+                                <atom:HyperLinkTextBlock Content="{Binding Name}" />
                             </DataTemplate>
                         </atom:DataGridTemplateColumn.CellTemplate>
                     </atom:DataGridTemplateColumn>
@@ -204,9 +204,9 @@
                         <atom:DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" Spacing="15">
-                                    <atom:HyperLinkTextBlock Text="{product:DataGridShowCaseLangResource P2TextInvite}" />
-                                    <atom:HyperLinkTextBlock Text="{product:DataGridShowCaseLangResource P2TextModify}" />
-                                    <atom:HyperLinkTextBlock Text="{product:DataGridShowCaseLangResource P2TextDelete}" />
+                                    <atom:HyperLinkTextBlock Content="{product:DataGridShowCaseLangResource P2TextInvite}" />
+                                    <atom:HyperLinkTextBlock Content="{product:DataGridShowCaseLangResource P2TextModify}" />
+                                    <atom:HyperLinkTextBlock Content="{product:DataGridShowCaseLangResource P2TextDelete}" />
                                 </StackPanel>
                             </DataTemplate>
                         </atom:DataGridTemplateColumn.CellTemplate>
@@ -232,7 +232,7 @@
                 <atom:DataGridTemplateColumn Header="{product:DataGridShowCaseLangResource P2HeaderName}" CanUserResize="True">
                     <atom:DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:DataGridBaseInfo">
-                            <atom:HyperLinkTextBlock Text="{Binding Name}" />
+                            <atom:HyperLinkTextBlock Content="{Binding Name}" />
                         </DataTemplate>
                     </atom:DataGridTemplateColumn.CellTemplate>
                 </atom:DataGridTemplateColumn>
@@ -261,9 +261,9 @@
                     <atom:DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" Spacing="15">
-                                <atom:HyperLinkTextBlock Text="{product:DataGridShowCaseLangResource P2TextInvite}" />
-                                <atom:HyperLinkTextBlock Text="{product:DataGridShowCaseLangResource P2TextModify}" />
-                                <atom:HyperLinkTextBlock Text="{product:DataGridShowCaseLangResource P2TextDelete}" />
+                                <atom:HyperLinkTextBlock Content="{product:DataGridShowCaseLangResource P2TextInvite}" />
+                                <atom:HyperLinkTextBlock Content="{product:DataGridShowCaseLangResource P2TextModify}" />
+                                <atom:HyperLinkTextBlock Content="{product:DataGridShowCaseLangResource P2TextDelete}" />
                             </StackPanel>
                         </DataTemplate>
                     </atom:DataGridTemplateColumn.CellTemplate>
@@ -340,7 +340,7 @@
                 <atom:DataGridTemplateColumn Header="{product:DataGridShowCaseLangResource P2HeaderName}">
                     <atom:DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:DataGridBaseInfo">
-                            <atom:HyperLinkTextBlock Text="{Binding Name}" />
+                            <atom:HyperLinkTextBlock Content="{Binding Name}" />
                         </DataTemplate>
                     </atom:DataGridTemplateColumn.CellTemplate>
                 </atom:DataGridTemplateColumn>
@@ -372,7 +372,7 @@
                                              >
                     <atom:DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:DataGridBaseInfo">
-                            <atom:HyperLinkTextBlock Text="{Binding Name}" />
+                            <atom:HyperLinkTextBlock Content="{Binding Name}" />
                         </DataTemplate>
                     </atom:DataGridTemplateColumn.CellTemplate>
                 </atom:DataGridTemplateColumn>
@@ -413,7 +413,7 @@
                                              FilterPresenterMode="Tree">
                     <atom:DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:DataGridBaseInfo">
-                            <atom:HyperLinkTextBlock Text="{Binding Name}" />
+                            <atom:HyperLinkTextBlock Content="{Binding Name}" />
                         </DataTemplate>
                     </atom:DataGridTemplateColumn.CellTemplate>
                 </atom:DataGridTemplateColumn>
@@ -563,7 +563,7 @@
                 <atom:DataGridTemplateColumn Header="{product:DataGridShowCaseLangResource P2HeaderName}">
                     <atom:DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:DataGridBaseInfo">
-                            <atom:HyperLinkTextBlock Text="{Binding Name}" />
+                            <atom:HyperLinkTextBlock Content="{Binding Name}" />
                         </DataTemplate>
                     </atom:DataGridTemplateColumn.CellTemplate>
                 </atom:DataGridTemplateColumn>
@@ -573,7 +573,7 @@
                     <atom:DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" Spacing="15">
-                                <atom:HyperLinkTextBlock Text="{product:DataGridShowCaseLangResource P2TextDelete}" />
+                                <atom:HyperLinkTextBlock Content="{product:DataGridShowCaseLangResource P2TextDelete}" />
                             </StackPanel>
                         </DataTemplate>
                     </atom:DataGridTemplateColumn.CellTemplate>
@@ -606,7 +606,7 @@
                 <atom:DataGridTemplateColumn Header="{product:DataGridShowCaseLangResource P2HeaderName}">
                     <atom:DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:DataGridBaseInfo">
-                            <atom:HyperLinkTextBlock Text="{Binding Name}" />
+                            <atom:HyperLinkTextBlock Content="{Binding Name}" />
                         </DataTemplate>
                     </atom:DataGridTemplateColumn.CellTemplate>
                 </atom:DataGridTemplateColumn>
@@ -618,7 +618,7 @@
                     <atom:DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" Spacing="15">
-                                <atom:HyperLinkTextBlock Text="{product:DataGridShowCaseLangResource P2TextDelete}" />
+                                <atom:HyperLinkTextBlock Content="{product:DataGridShowCaseLangResource P2TextDelete}" />
                             </StackPanel>
                         </DataTemplate>
                     </atom:DataGridTemplateColumn.CellTemplate>
@@ -655,7 +655,7 @@
                 <atom:DataGridTemplateColumn Header="{product:DataGridShowCaseLangResource P2HeaderName}">
                     <atom:DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:DataGridBaseInfo">
-                            <atom:HyperLinkTextBlock Text="{Binding Name}" />
+                            <atom:HyperLinkTextBlock Content="{Binding Name}" />
                         </DataTemplate>
                     </atom:DataGridTemplateColumn.CellTemplate>
                 </atom:DataGridTemplateColumn>
@@ -665,7 +665,7 @@
                     <atom:DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" Spacing="15">
-                                <atom:HyperLinkTextBlock Text="{product:DataGridShowCaseLangResource P2TextDelete}" />
+                                <atom:HyperLinkTextBlock Content="{product:DataGridShowCaseLangResource P2TextDelete}" />
                             </StackPanel>
                         </DataTemplate>
                     </atom:DataGridTemplateColumn.CellTemplate>
@@ -821,7 +821,7 @@
                         <atom:DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" Spacing="15">
-                                    <atom:HyperLinkTextBlock Text="{product:DataGridShowCaseLangResource P2TextModify}" />
+                                    <atom:HyperLinkTextBlock Content="{product:DataGridShowCaseLangResource P2TextModify}" />
                                 </StackPanel>
                             </DataTemplate>
                         </atom:DataGridTemplateColumn.CellTemplate>
@@ -851,7 +851,7 @@
                         <atom:DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" Spacing="15">
-                                    <atom:HyperLinkTextBlock Text="{product:DataGridShowCaseLangResource P2TextModify}" />
+                                    <atom:HyperLinkTextBlock Content="{product:DataGridShowCaseLangResource P2TextModify}" />
                                 </StackPanel>
                             </DataTemplate>
                         </atom:DataGridTemplateColumn.CellTemplate>
@@ -910,7 +910,7 @@
                     <atom:DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" Spacing="15">
-                                <atom:HyperLinkTextBlock Text="{product:DataGridShowCaseLangResource P2TextModify}" />
+                                <atom:HyperLinkTextBlock Content="{product:DataGridShowCaseLangResource P2TextModify}" />
                             </StackPanel>
                         </DataTemplate>
                     </atom:DataGridTemplateColumn.CellTemplate>
@@ -1091,7 +1091,7 @@
                                         Title="{product:DataGridShowCaseLangResource P2TitleSureToDelete}"
                                         Confirmed="HandleRemoveRowCellsEditableGrid"
                                         DataContext="{Binding Index, RelativeSource={RelativeSource AncestorType=atom:DataGridRow}}">
-                                        <atom:HyperLinkTextBlock Text="{product:DataGridShowCaseLangResource P2TextDelete}" />
+                                        <atom:HyperLinkTextBlock Content="{product:DataGridShowCaseLangResource P2TextDelete}" />
                                     </atom:PopupConfirm>
                                 </StackPanel>
                             </DataTemplate>
@@ -1172,7 +1172,7 @@
                     <atom:DataGridTemplateColumn MinWidth="170" Header="{product:DataGridShowCaseLangResource P2HeaderName}">
                         <atom:DataGridTemplateColumn.CellTemplate>
                             <DataTemplate x:DataType="vm:DataGridBaseInfo">
-                                <atom:HyperLinkTextBlock Text="{Binding Name}" />
+                                <atom:HyperLinkTextBlock Content="{Binding Name}" />
                             </DataTemplate>
                         </atom:DataGridTemplateColumn.CellTemplate>
                     </atom:DataGridTemplateColumn>
@@ -1200,9 +1200,9 @@
                         <atom:DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" Spacing="15">
-                                    <atom:HyperLinkTextBlock Text="{product:DataGridShowCaseLangResource P2TextInvite}" />
-                                    <atom:HyperLinkTextBlock Text="{product:DataGridShowCaseLangResource P2TextModify}" />
-                                    <atom:HyperLinkTextBlock Text="{product:DataGridShowCaseLangResource P2TextDelete}" />
+                                    <atom:HyperLinkTextBlock Content="{product:DataGridShowCaseLangResource P2TextInvite}" />
+                                    <atom:HyperLinkTextBlock Content="{product:DataGridShowCaseLangResource P2TextModify}" />
+                                    <atom:HyperLinkTextBlock Content="{product:DataGridShowCaseLangResource P2TextDelete}" />
                                 </StackPanel>
                             </DataTemplate>
                         </atom:DataGridTemplateColumn.CellTemplate>

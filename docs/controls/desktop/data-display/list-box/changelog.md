@@ -3,6 +3,13 @@
 本文档记录 ListBox 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- 提供配对的 `OnItemPrepared` 和 `OnItemClearing`。模板与面板退役会释放已准备的行，临时离树保留使用关系。
+- 默认跟踪数据对象的属性通知，支持 `IsLiveFilteringEnabled` 暂停和 `RefreshFilter()` 主动重算。重复引用与屏幕外条目同步更新命中数和空状态。
+- ListBox 通过 `HighlightMode`、`HighlightFontWeight`、`HighlightForeground` 和 `HighlightBackground` 传递高亮样式，未命中行仍由 `IsUnmatchedItemHidden` 控制。
+- CandidateList 用 `ActiveItem` 与 `ActiveIndex` 导航。单选确认与取消导航都保留已选值，`Committed` 和 `Canceled` 携带交互当时的对象及源索引。
+
 ## 2026-12-15
 
 - 新增 `RefreshFilter()`，支持数据原地更新后的重新匹配。移除 `PrepareListBoxItem` 扩展点，派生类改为重写 `PrepareContainerForItemOverride` 并调用基类实现。

@@ -1,5 +1,9 @@
 # TextBlock Changelog
 
+## 2026-12-18
+
+- 使用 `HighlightText` 和 `IsCaseSensitive` 匹配字面量。新增 `HighlightRanges` 指定完整字素区间，`HighlightFontWeight` 可以指定字重或保留各段原样。
+
 ## 2026-12-15
 
 - 段落行距通过缓存委托写入，文本运行缓存由 TextBlock 的专用兼容入口读取并在首次需要时建立。

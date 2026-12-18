@@ -11,6 +11,10 @@ public enum TextBlockShowCaseLangResourceKind
     /// </summary>
     ComponentCategory,
     /// <summary>
+    /// Label of the case-sensitive search option.
+    /// </summary>
+    CaseSensitive,
+    /// <summary>
     /// Stability badge in the header.
     /// </summary>
     ComponentStatusStable,

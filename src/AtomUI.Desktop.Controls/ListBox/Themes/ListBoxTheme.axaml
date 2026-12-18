@@ -67,7 +67,7 @@
         <Setter Property="BorderBrush" Value="{atom:OwnerTokenResource ColorSplit}" />
         <Setter Property="BorderThickness" Value="{atom:OwnerTokenResource BorderThickness}" />
         <Setter Property="Padding" Value="{atom:ListBoxTokenResource ContentPadding}" />
-        <Setter Property="FilterHighlightForeground" Value="{atom:ListBoxTokenResource FilterHighlightColor}" />
+        <Setter Property="HighlightForeground" Value="{atom:ListBoxTokenResource FilterHighlightColor}" />
         
         <Setter Property="SelectedIndicator">
             <atom:IconTemplate>

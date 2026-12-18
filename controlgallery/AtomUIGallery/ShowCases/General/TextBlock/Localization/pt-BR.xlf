@@ -13,6 +13,12 @@
         <target state="translated">O texto herda a fonte e a cor do elemento pai.</target>
       </segment>
     </unit>
+    <unit id="CaseSensitive">
+      <segment>
+        <source>Match case</source>
+        <target state="translated">Diferenciar maiúsculas de minúsculas</target>
+      </segment>
+    </unit>
     <unit id="BasicTitle">
       <segment>
         <source>Plain text</source>

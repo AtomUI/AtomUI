@@ -13,11 +13,15 @@ public partial class ListBox
     private int _lastPresentedIndex = -1;
     private string? _highlightQuery;
 
-    private void UpdateFilter(NotifyCollectionChangedEventArgs? change = null)
+    private void UpdateFilter(NotifyCollectionChangedEventArgs? change = null, FilterPosition? changedItem = null)
     {
         if (_filterPass != FilterPass.Idle)
         {
             _filterPass = FilterPass.Restart;
+            if (change is not null)
+            {
+                StopLiveFiltering();
+            }
             return;
         }
 
@@ -30,11 +34,13 @@ public partial class ListBox
                 _filterPass = FilterPass.Evaluating;
                 if (!this.IsAttachedToVisualTree() || Filter is not { } filter || FilterValue is not { } query)
                 {
+                    StopLiveFiltering();
                     _matches = null;
                     PublishFilter(false, 0, change, ref publishedActive, ref publishedCount);
                     continue;
                 }
 
+                UpdateLiveFiltering(change);
                 var selector = FilterValueSelector;
                 bool Matches(object? item)
                 {
@@ -49,7 +55,19 @@ public partial class ListBox
                 }
 
                 var count = FilterResultCount;
-                if (_matches is null || change is null || !TryUpdateMatches(change, Matches, ref count))
+                if (_matches is not null && changedItem is not null)
+                {
+                    var match = Matches(changedItem.Item);
+                    for (var slot = changedItem; slot is not null && _filterPass == FilterPass.Evaluating; slot = slot.Next)
+                    {
+                        if (_matches[slot.Index] != match)
+                        {
+                            _matches[slot.Index] = match;
+                            count += match ? 1 : -1;
+                        }
+                    }
+                }
+                else if (_matches is null || change is null || !TryUpdateMatches(change, Matches, ref count))
                 {
                     change = null;
                     var matches = new List<bool>(ItemCount);
@@ -75,6 +93,7 @@ public partial class ListBox
                 // A selector or observer can change the query or source synchronously. The next pass
                 // needs all slots of the new source, regardless of the original collection notification.
                 change = null;
+                changedItem = null;
             }
             while (_filterPass == FilterPass.Restart);
         }
@@ -154,6 +173,10 @@ public partial class ListBox
         _isFiltering = active;
         _highlightQuery = active ? FilterValue?.ToString() : null;
         RefreshRowPresentation(change);
+        if (_filterPass != FilterPass.Restart && change is null)
+        {
+            OnFilterRefreshed();
+        }
 
         if (_filterPass != FilterPass.Restart && publishedActive != active)
         {
@@ -167,6 +190,13 @@ public partial class ListBox
             publishedCount = count;
             RaisePropertyChanged(FilterResultCountProperty, previous, count);
         }
+    }
+
+    /// <summary>
+    /// Runs after the refreshed filter projection has been published.
+    /// </summary>
+    private protected virtual void OnFilterRefreshed()
+    {
     }
 
     private void RefreshRowPresentation(NotifyCollectionChangedEventArgs? change = null)

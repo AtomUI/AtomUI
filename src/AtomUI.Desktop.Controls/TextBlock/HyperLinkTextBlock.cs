@@ -2,11 +2,11 @@ using AtomUI.Controls;
 using AtomUI.Theme;
 using Avalonia;
 using Avalonia.Automation.Peers;
+using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
-using Avalonia.Metadata;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -17,16 +17,11 @@ namespace AtomUI.Desktop.Controls;
 // The link label in the control template. HyperLinkTextBlockTextStyle customizes its typography.
 [SemanticPart("text", SelectorClass = "semantic-text", SelectorRoute = "/template/ .semantic-text",
     ContractType = typeof(TextBlock), Since = "6.4.0")]
+[PseudoClasses(":text-content")]
 [TemplatePart("PART_Text", typeof(TextBlock))]
 public partial class HyperLinkTextBlock : Avalonia.Controls.Button, IMotionAwareControl
 {
     #region 公共属性定义
-
-    /// <summary>
-    /// Identifies the <see cref="Text" /> property.
-    /// </summary>
-    public static readonly StyledProperty<string?> TextProperty =
-        TextBlock.TextProperty.AddOwner<HyperLinkTextBlock>();
 
     /// <summary>
     /// Identifies the <see cref="TextAlignment" /> property.
@@ -51,16 +46,6 @@ public partial class HyperLinkTextBlock : Avalonia.Controls.Button, IMotionAware
     /// </summary>
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<HyperLinkTextBlock>();
-
-    /// <summary>
-    /// The displayed link label and default accessible name. A null value displays no text.
-    /// </summary>
-    [Content]
-    public string? Text
-    {
-        get => GetValue(TextProperty);
-        set => SetValue(TextProperty, value);
-    }
 
     /// <summary>
     /// Alignment of the label within the available width.
@@ -101,6 +86,16 @@ public partial class HyperLinkTextBlock : Avalonia.Controls.Button, IMotionAware
     #endregion
 
     /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ContentProperty || change.Property == ContentTemplateProperty)
+        {
+            PseudoClasses.Set(":text-content", Content is string && ContentTemplate is null);
+        }
+    }
+
+    /// <inheritdoc />
     protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnAttachedToLogicalTree(e);
@@ -119,6 +114,6 @@ public partial class HyperLinkTextBlock : Avalonia.Controls.Button, IMotionAware
     {
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Hyperlink;
 
-        protected override string? GetNameCore() => base.GetNameCore() ?? ((HyperLinkTextBlock)Owner).Text;
+        protected override string? GetNameCore() => base.GetNameCore() ?? ((HyperLinkTextBlock)Owner).Content as string;
     }
 }

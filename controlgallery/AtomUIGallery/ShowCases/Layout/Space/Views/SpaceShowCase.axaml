@@ -255,9 +255,9 @@
                     <atom:Separator Orientation="Vertical"/>
                 </Template>
             </atom:Space.SplitTemplate>
-            <atom:HyperLinkTextBlock Text="{product:SpaceShowCaseLangResource P2ContentLink}" />
-            <atom:HyperLinkTextBlock Text="{product:SpaceShowCaseLangResource P2ContentLink}" />
-            <atom:HyperLinkTextBlock Text="{product:SpaceShowCaseLangResource P2ContentLink}" />
+            <atom:HyperLinkTextBlock Content="{product:SpaceShowCaseLangResource P2ContentLink}" />
+            <atom:HyperLinkTextBlock Content="{product:SpaceShowCaseLangResource P2ContentLink}" />
+            <atom:HyperLinkTextBlock Content="{product:SpaceShowCaseLangResource P2ContentLink}" />
         </atom:Space>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>

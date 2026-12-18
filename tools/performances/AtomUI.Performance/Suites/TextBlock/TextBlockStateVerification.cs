@@ -33,12 +33,12 @@ internal static partial class Program
         var block = new HighlightableTextBlock
         {
             Text = "Lorem ipsum",
-            HighlightQuery = "ipsum"
+            HighlightText = "ipsum"
         };
         var original = block.Inlines;
         using var realized = RealizeControl(block);
         RefreshLayout(realized.Window);
-        Expect(block.IsMatchFound && block.MatchCount == 1 && block.IsHighlightBoldEnabled,
+        Expect(block.IsMatchFound && block.MatchCount == 1 && block.HighlightFontWeight == Avalonia.Media.FontWeight.Bold,
             "The default mode should emphasize one match.", failures);
         Expect(ReferenceEquals(original, block.Inlines) && block.Text == "Lorem ipsum",
             "Highlighting should preserve the source content.", failures);
@@ -46,9 +46,9 @@ internal static partial class Program
 
     private static void VerifyHighlightableEmptyQuery(ICollection<string> failures)
     {
-        var block = new HighlightableTextBlock { Text = "Lorem ipsum", HighlightQuery = "ipsum" };
+        var block = new HighlightableTextBlock { Text = "Lorem ipsum", HighlightText = "ipsum" };
         using var realized = RealizeControl(block);
-        block.HighlightQuery = string.Empty;
+        block.HighlightText = string.Empty;
         RefreshLayout(realized.Window);
         Expect(!block.IsMatchFound && block.MatchCount == 0 && block.Text == "Lorem ipsum",
             "Clearing the search should restore the original text.", failures);
@@ -59,13 +59,13 @@ internal static partial class Program
         var block = new HighlightableTextBlock
         {
             Text = "Lorem ipsum dolor",
-            HighlightQuery = "ipsum",
+            HighlightText = "ipsum",
             HighlightMode = TextHighlightMode.WholeText
         };
         using var realized = RealizeControl(block);
         RefreshLayout(realized.Window);
         Expect(block.MatchCount == 1, "Whole-text styling should keep the actual match count.", failures);
-        block.HighlightQuery = "missing";
+        block.HighlightText = "missing";
         RefreshLayout(realized.Window);
         Expect(!block.IsMatchFound, "Whole-text styling requires a match.", failures);
     }

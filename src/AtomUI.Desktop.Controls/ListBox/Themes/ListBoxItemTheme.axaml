@@ -35,7 +35,7 @@
                             <atom:HighlightableTextBlock Name="ItemText"
                                                          IsVisible="{TemplateBinding IsTextContent}"
                                                          Text="{TemplateBinding ContentText}"
-                                                         HighlightQuery="{TemplateBinding FilterHighlightQuery}"
+                                                         HighlightText="{TemplateBinding FilterHighlightQuery}"
                                                          HighlightForeground="{TemplateBinding FilterHighlightForeground}"
                                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
@@ -58,11 +58,12 @@
             <Setter Property="ContentText" Value="{CompiledBinding $self.((atom:IListItemData)Content).Content}" />
         </Style>
         <Style Selector="^[IsFiltering=True]:not(:disabled)">
-            <Setter Property="FilterHighlightForeground" Value="{CompiledBinding $parent[atom:ListBox].FilterHighlightForeground}" />
+            <Setter Property="FilterHighlightForeground" Value="{CompiledBinding $parent[atom:ListBox].HighlightForeground}" />
         </Style>
         <Style Selector="^[IsFiltering=True] /template/ atom|HighlightableTextBlock#ItemText">
-            <Setter Property="HighlightMode" Value="{CompiledBinding $parent[atom:ListBox].FilterHighlightMode}" />
-            <Setter Property="IsHighlightBoldEnabled" Value="{CompiledBinding $parent[atom:ListBox].IsFilterHighlightBoldEnabled}" />
+            <Setter Property="HighlightMode" Value="{CompiledBinding $parent[atom:ListBox].HighlightMode}" />
+            <Setter Property="HighlightBackground" Value="{CompiledBinding $parent[atom:ListBox].HighlightBackground}" />
+            <Setter Property="HighlightFontWeight" Value="{CompiledBinding $parent[atom:ListBox].HighlightFontWeight}" />
         </Style>
         <Style Selector="^:selected">
             <Setter Property="IsShowSelectedIndicator" Value="{CompiledBinding $parent[atom:ListBox].IsShowSelectedIndicator}" />

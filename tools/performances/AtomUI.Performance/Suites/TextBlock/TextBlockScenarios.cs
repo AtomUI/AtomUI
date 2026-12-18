@@ -19,29 +19,29 @@ internal static partial class Program
             new PerfScenario("TextBlock.Highlightable.NoQuery", _ => new HighlightableTextBlock
             {
                 Text           = TextBlockMediumText,
-                HighlightQuery = string.Empty
+                HighlightText = string.Empty
             }),
             new PerfScenario("TextBlock.Highlightable.Match.Short", _ => new HighlightableTextBlock
             {
                 Text           = TextBlockShortText,
-                HighlightQuery = TextBlockHighlightShortQ
+                HighlightText = TextBlockHighlightShortQ
             }),
             new PerfScenario("TextBlock.Highlightable.Match.Medium", _ => new HighlightableTextBlock
             {
                 Text           = TextBlockMediumText,
-                HighlightQuery = TextBlockHighlightMediumQ
+                HighlightText = TextBlockHighlightMediumQ
             }),
             new PerfScenario("TextBlock.Highlightable.Whole", _ => new HighlightableTextBlock
             {
                 Text           = TextBlockMediumText,
-                HighlightQuery = TextBlockHighlightMediumQ,
+                HighlightText = TextBlockHighlightMediumQ,
                 HighlightMode  = TextHighlightMode.WholeText
             }),
             new PerfScenario("TextBlock.Highlightable.Match.Bold", _ => new HighlightableTextBlock
             {
                 Text           = TextBlockMediumText,
-                HighlightQuery = TextBlockHighlightMediumQ,
-                IsHighlightBoldEnabled = true
+                HighlightText = TextBlockHighlightMediumQ,
+                HighlightFontWeight = Avalonia.Media.FontWeight.Bold
             }),
 
             new PerfScenario("TextBlock.Selectable.Plain", _ => new SelectableTextBlock { Text = TextBlockMediumText }),
@@ -53,7 +53,7 @@ internal static partial class Program
                 return block;
             }),
 
-            new PerfScenario("TextBlock.HyperLink.Default", _ => new HyperLinkTextBlock { Text = TextBlockShortText })
+            new PerfScenario("TextBlock.HyperLink.Default", _ => new HyperLinkTextBlock { Content = TextBlockShortText })
         ];
     }
 }

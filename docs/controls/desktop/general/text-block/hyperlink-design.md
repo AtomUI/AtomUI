@@ -16,7 +16,9 @@ CommandParameter 改变时重新计算。逻辑挂载接入当前 Command，更�
 
 ## 3. 模板及集成
 
-HyperLinkTextBlockTheme.axaml 用 PART_Text 呈现文字，维持父级表面透明和文本换行、对齐、省略。
+通过 `Content` 提供链接内容。内联文本 `<atom:HyperLinkTextBlock>打开详情</atom:HyperLinkTextBlock>` 与设置
+`Content="打开详情"` 等效。字符串默认由 `PART_Text` 呈现，支持换行、对齐和省略，也提供默认无障碍名称。
+设置 `ContentTemplate` 后，模板直接接收原始内容。自定义控件和模板内容由 `PART_ContentPresenter` 显示。
 [语义样式](semantic-part.md)定制正文。颜色和动效按 [Token 设计](token.md)投影。
 DataGrid 操作列只处理来自指定编辑或保存部件的 Click。Upload 文件名遵循预览权限。
 框架拥有命令和输入状态。模板不增加命令订阅。

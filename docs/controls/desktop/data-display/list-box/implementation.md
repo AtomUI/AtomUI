@@ -86,7 +86,7 @@ IsSelectedIndicatorVisible = IsShowSelectedIndicator && IsSelected
 过滤状态流：
 
 ```text
-Filter / FilterValue / FilterValueSelector / Items.CollectionChanged
+Filter / FilterValue / FilterValueSelector / Items.CollectionChanged / data item changes
       ↓
 ListBox.UpdateFilter
       ↓
@@ -130,6 +130,8 @@ root 模板的 `Frame`（`PixelAlignedBorder`）开启 `IsCornerClippingEnabled`
 hover / selected 背景不会溢出圆角口袋区，视觉上与 CSS `border-radius + overflow: hidden` 一致。外框环由 `Frame`
 自身一次绘制（`BorderBrush` = `ColorSplit`，与分割线同色同粗细），不存在二次叠加。实现见 7.6。
 
+`ContainerForItemPreparedOverride` 调用基类同步选择后才进入 `OnItemPrepared`。列表记录行的准备归属。正常回收与虚拟化面板退出共用释放路径，先结束归属再调用 `OnItemClearing`，避免重入重复清理。虚拟化面板从 ItemsPresenter 脱离时还会移除遗留的逻辑子级。仅视觉树临时卸载时保留行的使用关系。
+
 `ClearContainerForItemOverride` 重置行的过滤、输入和动效状态。数据生成的容器还清理内容与启用值。直接提供的行以自身作为不可池化的容器，离开视口时脱离面板，重新实现时使用原实例并与当前选择模型同步。
 
 `ListBoxItem.OnInitialized` 初始化选中指示器状态；初始过渡由共享初始化会话管理，见下节。
@@ -162,7 +164,7 @@ AtomUI 对应审计与映射：
   `ItemTemplate`）、`rowKey`（Avalonia selection 语义）、`onScroll`（ScrollViewer 事件）均有直接对应；`group`、
   `sticky`、`scrollTo` 不适用或不在本轮范围。
 - 排除范围：selection（`SelectedIndicator`）、filter 高亮（`HighlightableTextBlock` 与
-  `FilterHighlightForeground` / `FilterHighlightMode`）、empty 展示节点，均不发布为 Part。
+  `HighlightForeground` / `HighlightMode`）、empty 展示节点，均不发布为 Part。
 
 重新评估触发条件：ListBox 新增分组能力时，重新评估 `groupHeader` 映射；上游新稳定版调整语义键时重新核对契约。
 
@@ -226,6 +228,10 @@ context request：
 
 同一源槽位的文本展示和匹配结果分开维护。未指定模板的字符串与 `IListItemData` 由 `ItemText` 同时承担显示和高亮。可观察数据通过主题的编译绑定更新，普通数据在准备和显式刷新时读取。其他内容进入 `ContentPresenter`，不因查询变化切换模板。只向命中的文本行提供高亮查询，禁用行保留禁用文字色。
 
+启用 `IsLiveFilteringEnabled` 且筛选有效时，`LiveFilterIndex` 按对象引用维护每个数据项的一次弱事件订阅和所有出现位置。增删只变更受影响的订阅，移动仅调整索引。数据属性通知经 Avalonia 派发回 UI 线程，对该对象求值一次后统一发布命中数、空状态和行表现。专用候选列表同时复查活动项。直接行仅在内容变化时走自身刷新路径。
+
+筛选停用、列表卸载或关闭实时筛选时解除数据项订阅。重新挂载或开启时按当前集合校准。重置与换源会废弃原索引，旧订阅迟到的消息不能改写当前结果。
+
 数据源可能在选择器抛出异常前已完成等长替换。异常向调用方传播，同时使匹配表失效，下一次更新重新读取所有槽位。显式调用 `RefreshFilter()` 也会全量求值。
 
 ### 7.4 容器回收
@@ -284,7 +290,7 @@ context request：
 - `ListBoxItem.cs` 保持容器角色，不承载业务数据源请求、排序、分页或跨列表全局状态。
 - `PrepareContainerForItemOverride` 新增状态同步时，必须在 `ClearContainerForItemOverride` 或条目离开列表的路径对称清理。
 - `FilterValueSelector` 是复杂数据项的过滤值入口，不应在 ListBox 内部硬编码业务数据类型。
-- `FilterHighlightMode` 只控制过滤展示，不改变 selection model。
+- `HighlightMode` 只控制过滤展示，不改变 selection model。
 - 选中指示器可见性只能由 `IsShowSelectedIndicator && IsSelected` 推导。
 - `ItemClicked` 派发顺序必须允许 CandidateList 在 public event 前执行 `NotifyListBoxItemClicked`。
 - `IsBorderless` 影响边框厚度和尾项分割线，不改变 root padding、corner radius 或 scroll behavior。

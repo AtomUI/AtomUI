@@ -13,6 +13,12 @@
         <target state="translated">文字繼承所在區域的字型與色彩。</target>
       </segment>
     </unit>
+    <unit id="CaseSensitive">
+      <segment>
+        <source>Match case</source>
+        <target state="translated">區分大小寫</target>
+      </segment>
+    </unit>
     <unit id="BasicTitle">
       <segment>
         <source>Plain text</source>

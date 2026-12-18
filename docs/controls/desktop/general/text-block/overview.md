@@ -16,9 +16,9 @@
 | 类型 | 输入 | 默认与输出 |
 | --- | --- | --- |
 | TextBlock | Text 或 Inlines | FontStyle 为 Normal，ClipToBounds 为 false。Form 读写 Text |
-| HighlightableTextBlock | HighlightQuery、HighlightMode、HighlightComparison、IsHighlightBoldEnabled | 默认 Match、OrdinalIgnoreCase、加粗。IsMatchFound 与 MatchCount 报告实际命中 |
+| HighlightableTextBlock | HighlightText、HighlightRanges、IsCaseSensitive、HighlightMode、HighlightFontWeight、HighlightForeground、HighlightBackground | 默认 Match、OrdinalIgnoreCase、加粗。IsMatchFound 与 MatchCount 报告实际命中 |
 | SelectableTextBlock | SelectionStart、SelectionEnd、Select、SelectAll、ClearSelection | 初始空选区。通过 SelectedText、IsTextSelected、SelectionLength 和 CanCopy 读取结果 |
-| HyperLinkTextBlock | Text、Command、CommandParameter、ClickMode | 默认释放激活，支持 Tab。Click 已处理时跳过命令 |
+| HyperLinkTextBlock | Content、ContentTemplate、Command、CommandParameter、ClickMode | 默认释放激活，支持 Tab。Click 已处理时跳过命令 |
 
 ## 4. 行为与状态
 
@@ -36,10 +36,15 @@ GalleryKit 的复制菜单读取 CanCopy。使用示例见 Gallery 的 General /
 
 ```xml
 <atom:HighlightableTextBlock Text="AtomUI Desktop Controls"
-                            HighlightQuery="atomui"
+                            HighlightText="atomui"
                             HighlightMode="Match"
-                            IsHighlightBoldEnabled="True" />
+                            HighlightFontWeight="SemiBold" />
 ```
+
+使用已知位置时，可以在视图模型中公开只读区间列表，绑定到 `HighlightRanges`。例如，
+`new Range[] { 0..6, ^8.. }` 在上例中分别标出 AtomUI 和 Controls。空集合清除所有命中，
+赋 `null` 恢复按 `HighlightText` 匹配。要区分大小写，设置 `IsCaseSensitive="True"`。
+区间以合并文本的 UTF-16 索引表示，校验、合并和计数规则见[高亮设计](highlight-design.md)。
 
 ## 7. 定制与维护
 

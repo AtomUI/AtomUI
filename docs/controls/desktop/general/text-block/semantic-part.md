@@ -8,7 +8,7 @@
 | HyperLinkTextBlock | text | AtomUI.Desktop.Controls.TextBlock | 默认模板 1 个 | `/template/ .semantic-text` |
 
 普通、高亮和可选文本的根即绘制目标。没有独立的选区或命中范围视觉元素。根使用控件自身的样式。
-链接的 PART_Text 负责文字、背景与排版，模板声明 semantic-text 标记。正文与根在同一视觉树。
+链接的 PART_Text 负责默认字符串和排版，模板内容由独立的 PART_ContentPresenter 呈现，模板声明 semantic-text 标记。正文与根在同一视觉树。
 
 ## 2. 定制入口
 

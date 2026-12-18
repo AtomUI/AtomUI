@@ -64,24 +64,45 @@ public class SelectableTextBlock : Avalonia.Controls.SelectableTextBlock, IFormI
     }
 
     /// <summary>
-    /// Copies the current selection unless a CopyingToClipboard handler handles the request.
-    /// An empty selection or missing clipboard completes immediately. Clipboard errors reach the caller.
+    /// Selects a UTF-16 range in the current text, including text supplied by inline elements.
     /// </summary>
-    public Task CopyAsync()
+    /// <param name="range">
+    /// The inclusive start and exclusive end, optionally counted from the end.
+    /// </param>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// An endpoint is outside the current text or the end precedes the start.
+    /// </exception>
+    public void Select(Range range)
+    {
+        var text = Inlines is { Count: > 0 } inlines ? inlines.Text : Text;
+        var (start, length) = range.GetOffsetAndLength(text?.Length ?? 0);
+        Select(start, length);
+    }
+
+    /// <summary>
+    /// Copies the current selection unless a <c>CopyingToClipboard</c> handler handles the request.
+    /// Clipboard errors reach the caller.
+    /// </summary>
+    /// <returns>
+    /// True after the clipboard write succeeds. An empty selection, handled request or missing clipboard
+    /// returns false.
+    /// </returns>
+    public async Task<bool> CopyAsync()
     {
         if (!CanCopy || SelectedText is not { Length: > 0 } text)
         {
-            return Task.CompletedTask;
+            return false;
         }
 
         var args = new RoutedEventArgs(CopyingToClipboardEvent);
         RaiseEvent(args);
         if (args.Handled || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard)
         {
-            return Task.CompletedTask;
+            return false;
         }
 
-        return clipboard.SetTextAsync(text);
+        await clipboard.SetTextAsync(text);
+        return true;
     }
 
     /// <inheritdoc />

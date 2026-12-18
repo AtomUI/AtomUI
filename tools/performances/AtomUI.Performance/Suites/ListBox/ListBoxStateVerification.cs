@@ -98,9 +98,9 @@ internal static partial class Program
             KeyModifiers = Avalonia.Input.KeyModifiers.None
         };
 
-        candidateList.HandleKeyDown(keyDown);
+        candidateList.ProcessKeyDown(keyDown);
         RefreshLayout(realized.Window);
-        Expect(keyDown.Handled && candidateList.CandidateSelectedIndex == -1 && candidateList.CandidateSelectedItem == null,
+        Expect(keyDown.Handled && candidateList.ActiveIndex == -1 && candidateList.ActiveItem == null,
             "Empty CandidateList Down navigation should be handled without selecting an invalid candidate.",
             failures);
     }
@@ -113,7 +113,7 @@ internal static partial class Program
         Expect(FindSelectedIndicatorPresenter(listBox) is { IsVisible: false },
             "Default ListBox should keep the static selected indicator presenter hidden.",
             failures);
-        Expect(FindVisualByType<HighlightableTextBlock>(listBox) is { IsVisible: true, Text: "Content 0", HighlightQuery: null, MatchCount: 0 },
+        Expect(FindVisualByType<HighlightableTextBlock>(listBox) is { IsVisible: true, Text: "Content 0", HighlightText: null, MatchCount: 0 },
             "Default ListBox should present the first item without highlights.",
             failures);
     }
@@ -159,21 +159,21 @@ internal static partial class Program
         using var realized = RealizeControl(listBox);
 
         var text = FindVisualByType<HighlightableTextBlock>(listBox);
-        Expect(text is { IsVisible: true, HighlightQuery: null, MatchCount: 0 },
+        Expect(text is { IsVisible: true, HighlightText: null, MatchCount: 0 },
             "ListBox should present normal text before filtering starts.",
             failures);
 
         listBox.FilterValue = "car";
         RefreshLayout(realized.Window);
         Expect(ReferenceEquals(text, FindVisualByType<HighlightableTextBlock>(listBox)) &&
-               text is { IsVisible: true, HighlightQuery: "car", MatchCount: 1 } && listBox.FilterResultCount == 1,
+               text is { IsVisible: true, HighlightText: "car", MatchCount: 1 } && listBox.FilterResultCount == 1,
             "ListBox should highlight the one match in the existing text node.",
             failures);
 
         listBox.FilterValue = null;
         RefreshLayout(realized.Window);
         Expect(ReferenceEquals(text, FindVisualByType<HighlightableTextBlock>(listBox)) &&
-               text is { IsVisible: true, HighlightQuery: null, MatchCount: 0 } && !listBox.IsFiltering,
+               text is { IsVisible: true, HighlightText: null, MatchCount: 0 } && !listBox.IsFiltering,
             "ListBox should clear the highlight and reuse the original text node.",
             failures);
     }
@@ -194,21 +194,21 @@ internal static partial class Program
             return;
         }
 
-        candidateList.CandidateSelectedIndex = 0;
+        candidateList.ActiveIndex = 0;
         RefreshLayout(realized.Window);
-        Expect(first.IsCandidateSelected && !second.IsCandidateSelected && !third.IsCandidateSelected,
+        Expect(first.IsActiveCandidate && !second.IsActiveCandidate && !third.IsActiveCandidate,
             "CandidateList should mark only the first candidate when index 0 is selected.",
             failures);
 
-        candidateList.CandidateSelectedIndex = 1;
+        candidateList.ActiveIndex = 1;
         RefreshLayout(realized.Window);
-        Expect(!first.IsCandidateSelected && second.IsCandidateSelected && !third.IsCandidateSelected,
+        Expect(!first.IsActiveCandidate && second.IsActiveCandidate && !third.IsActiveCandidate,
             "CandidateList should clear the old candidate and mark only the second candidate when selection moves.",
             failures);
 
-        candidateList.CandidateSelectedIndex = -1;
+        candidateList.ActiveIndex = -1;
         RefreshLayout(realized.Window);
-        Expect(!first.IsCandidateSelected && !second.IsCandidateSelected && !third.IsCandidateSelected,
+        Expect(!first.IsActiveCandidate && !second.IsActiveCandidate && !third.IsActiveCandidate,
             "CandidateList should clear the active candidate when selected index resets.",
             failures);
     }

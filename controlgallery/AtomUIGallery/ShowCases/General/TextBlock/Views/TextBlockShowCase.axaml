@@ -28,7 +28,7 @@
                         SemanticOwner="{Binding #LinkOwner}"
                         SemanticOwnerType="{x:Type atom:HyperLinkTextBlock}">
                         <gallery:SemanticPartPreview.PreviewContent>
-                            <atom:HyperLinkTextBlock x:Name="LinkOwner" Text="{product:TextBlockShowCaseLangResource Invoke}" />
+                            <atom:HyperLinkTextBlock x:Name="LinkOwner" Content="{product:TextBlockShowCaseLangResource Invoke}" />
                         </gallery:SemanticPartPreview.PreviewContent>
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription Path="root" Description="{product:TextBlockShowCaseLangResource RootHint}" />
@@ -120,11 +120,14 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TextBlockViewModel">
                             <StackPanel Spacing="10">
-                                <atom:LineEdit x:Name="Query" Text="AtomUI" />
+                                <atom:LineEdit x:Name="Query" Text="atomui" />
+                                <atom:CheckBox x:Name="CaseSensitive"
+                                               Content="{product:TextBlockShowCaseLangResource CaseSensitive}" />
                                 <atom:HighlightableTextBlock x:Name="Results"
                                                               Text="{product:TextBlockShowCaseLangResource SearchText}"
                                                               TextWrapping="Wrap"
-                                                              HighlightQuery="{Binding #Query.Text}"
+                                                              HighlightText="{Binding #Query.Text}"
+                                                              IsCaseSensitive="{Binding #CaseSensitive.IsChecked}"
                                                               HighlightBackground="{atom:SharedTokenResource ColorWarningBg}" />
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <atom:TextBlock Text="{product:TextBlockShowCaseLangResource Matches}" Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
@@ -141,12 +144,16 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TextBlockViewModel">
                             <StackPanel Spacing="12">
-                                <atom:HighlightableTextBlock Text="{product:TextBlockShowCaseLangResource SearchText}" HighlightQuery="AtomUI"
+                                <atom:HighlightableTextBlock Text="{product:TextBlockShowCaseLangResource SearchText}" HighlightText="AtomUI"
                                                               TextWrapping="Wrap" HighlightForeground="{atom:SharedTokenResource ColorPrimary}" />
-                                <atom:HighlightableTextBlock Text="{product:TextBlockShowCaseLangResource SearchText}" HighlightQuery="AtomUI"
+                                <atom:HighlightableTextBlock Text="{product:TextBlockShowCaseLangResource SearchText}" HighlightText="AtomUI"
                                                               TextWrapping="Wrap" HighlightMode="WholeText"
-                                                              IsHighlightBoldEnabled="False"
+                                                              HighlightFontWeight="{x:Null}"
                                                               HighlightBackground="{atom:SharedTokenResource ColorPrimaryBg}" />
+                                <atom:HighlightableTextBlock Text="AtomUI.Desktop.Controls"
+                                                              HighlightRanges="{Binding NamespaceRanges}"
+                                                              HighlightFontWeight="SemiBold"
+                                                              HighlightBackground="{atom:SharedTokenResource ColorWarningBg}" />
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -182,7 +189,7 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TextBlockViewModel">
                             <StackPanel Spacing="10">
-                                <atom:HyperLinkTextBlock Text="{product:TextBlockShowCaseLangResource Invoke}" Command="{Binding $parent[vm:TextBlockShowCase].ViewModel.AddBookmark}" />
+                                <atom:HyperLinkTextBlock Content="{product:TextBlockShowCaseLangResource Invoke}" Command="{Binding $parent[vm:TextBlockShowCase].ViewModel.AddBookmark}" />
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <atom:TextBlock Text="{product:TextBlockShowCaseLangResource Count}" />
                                     <atom:TextBlock Text="{Binding $parent[vm:TextBlockShowCase].ViewModel.BookmarkCount}" FontWeight="Bold" />
@@ -199,7 +206,7 @@
                         <DataTemplate x:DataType="vm:TextBlockViewModel">
                             <StackPanel Spacing="10">
                                 <atom:CheckBox Content="{product:TextBlockShowCaseLangResource Allow}" IsChecked="{Binding $parent[vm:TextBlockShowCase].ViewModel.IsAllowed, Mode=TwoWay}" />
-                                <atom:HyperLinkTextBlock Text="{product:TextBlockShowCaseLangResource Invoke}" Command="{Binding $parent[vm:TextBlockShowCase].ViewModel.AddWhenAllowed}" />
+                                <atom:HyperLinkTextBlock Content="{product:TextBlockShowCaseLangResource Invoke}" Command="{Binding $parent[vm:TextBlockShowCase].ViewModel.AddWhenAllowed}" />
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <atom:TextBlock Text="{product:TextBlockShowCaseLangResource Count}" />
                                     <atom:TextBlock Text="{Binding $parent[vm:TextBlockShowCase].ViewModel.ConditionalCount}" FontWeight="Bold" />
@@ -225,7 +232,7 @@
                                 </StackPanel.Styles>
                                 <atom:SelectableTextBlock Text="AtomUI 6 · 中文 · العربية · Português" FlowDirection="LeftToRight" />
                                 <atom:SelectableTextBlock Text="AtomUI 6 · 中文 · العربية · Português" FlowDirection="RightToLeft" />
-                                <atom:HyperLinkTextBlock Classes="emphasis" Text="{product:TextBlockShowCaseLangResource Invoke}"
+                                <atom:HyperLinkTextBlock Classes="emphasis" Content="{product:TextBlockShowCaseLangResource Invoke}"
                                                          Command="{Binding $parent[vm:TextBlockShowCase].ViewModel.AddBookmark}" />
                             </StackPanel>
                         </DataTemplate>

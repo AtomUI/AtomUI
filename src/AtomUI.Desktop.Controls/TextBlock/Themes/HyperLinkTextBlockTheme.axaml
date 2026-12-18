@@ -6,15 +6,37 @@
     <ControlTheme x:Key="{x:Type atom:HyperLinkTextBlock}" TargetType="atom:HyperLinkTextBlock">
         <Setter Property="Template">
             <ControlTemplate>
-                <atom:TextBlock Name="PART_Text"
-                                Classes.semantic-text="True"
-                                Background="{TemplateBinding Background}"
-                                FontWeight="{TemplateBinding FontWeight}"
-                                FontStyle="{TemplateBinding FontStyle}"
-                                FontSize="{TemplateBinding FontSize}"
-                                Text="{TemplateBinding Text}"/>
+                <Panel Background="{TemplateBinding Background}">
+                    <atom:TextBlock Name="PART_Text"
+                                    Classes.semantic-text="True"
+                                    Padding="{TemplateBinding Padding}"
+                                    FontWeight="{TemplateBinding FontWeight}"
+                                    FontStyle="{TemplateBinding FontStyle}"
+                                    FontSize="{TemplateBinding FontSize}"
+                                    TextAlignment="{TemplateBinding TextAlignment}"
+                                    TextWrapping="{TemplateBinding TextWrapping}"
+                                    TextTrimming="{TemplateBinding TextTrimming}" />
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Padding="{TemplateBinding Padding}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}" />
+                </Panel>
             </ControlTemplate>
         </Setter>
+
+        <Style Selector="^:text-content /template/ atom|TextBlock#PART_Text">
+            <Setter Property="Text" Value="{CompiledBinding $parent[atom:HyperLinkTextBlock].Content}" />
+        </Style>
+        <Style Selector="^:text-content /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:not(:text-content) /template/ atom|TextBlock#PART_Text">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:not(:text-content) /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Content" Value="{CompiledBinding $parent[atom:HyperLinkTextBlock].Content}" />
+        </Style>
 
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Top" />

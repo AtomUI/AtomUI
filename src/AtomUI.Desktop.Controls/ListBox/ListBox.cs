@@ -1,3 +1,4 @@
+using System.Runtime.ExceptionServices;
 using System.Collections.Specialized;
 using AtomUI.Animations;
 using AtomUI.Controls;
@@ -122,16 +123,22 @@ public partial class ListBox : AvaloniaListBox,
         AvaloniaProperty.Register<ListBox, DefaultFilterValueSelector?>(nameof(FilterValueSelector));
 
     /// <summary>
-    /// Identifies the <see cref="FilterHighlightMode" /> property.
+    /// Identifies the <see cref="HighlightMode" /> property.
     /// </summary>
-    public static readonly StyledProperty<TextHighlightMode> FilterHighlightModeProperty =
-        AvaloniaProperty.Register<ListBox, TextHighlightMode>(nameof(FilterHighlightMode), TextHighlightMode.Match);
+    public static readonly StyledProperty<TextHighlightMode> HighlightModeProperty =
+        AvaloniaProperty.Register<ListBox, TextHighlightMode>(nameof(HighlightMode), TextHighlightMode.Match);
 
     /// <summary>
-    /// Identifies the <see cref="IsFilterHighlightBoldEnabled" /> property.
+    /// Identifies the <see cref="HighlightFontWeight" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsFilterHighlightBoldEnabledProperty =
-        AvaloniaProperty.Register<ListBox, bool>(nameof(IsFilterHighlightBoldEnabled), true);
+    public static readonly StyledProperty<FontWeight?> HighlightFontWeightProperty =
+        AvaloniaProperty.Register<ListBox, FontWeight?>(nameof(HighlightFontWeight), FontWeight.Bold);
+
+    /// <summary>
+    /// Identifies the <see cref="IsLiveFilteringEnabled" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsLiveFilteringEnabledProperty =
+        AvaloniaProperty.Register<ListBox, bool>(nameof(IsLiveFilteringEnabled), true);
 
     /// <summary>
     /// Identifies the <see cref="IsUnmatchedItemHidden" /> property.
@@ -154,10 +161,16 @@ public partial class ListBox : AvaloniaListBox,
             o => o.IsFiltering);
     
     /// <summary>
-    /// Identifies the <see cref="FilterHighlightForeground" /> property.
+    /// Identifies the <see cref="HighlightForeground" /> property.
     /// </summary>
-    public static readonly StyledProperty<IBrush?> FilterHighlightForegroundProperty =
-        AvaloniaProperty.Register<ListBox, IBrush?>(nameof(FilterHighlightForeground));
+    public static readonly StyledProperty<IBrush?> HighlightForegroundProperty =
+        AvaloniaProperty.Register<ListBox, IBrush?>(nameof(HighlightForeground));
+
+    /// <summary>
+    /// Identifies the <see cref="HighlightBackground" /> property.
+    /// </summary>
+    public static readonly StyledProperty<IBrush?> HighlightBackgroundProperty =
+        AvaloniaProperty.Register<ListBox, IBrush?>(nameof(HighlightBackground));
     
     /// <summary>
     /// Gets or sets whether the user can select rows with the pointer or the keyboard. The default is
@@ -325,19 +338,30 @@ public partial class ListBox : AvaloniaListBox,
     /// <summary>
     /// How matched text is styled in the filtered result. Defaults to individual matches.
     /// </summary>
-    public TextHighlightMode FilterHighlightMode
+    public TextHighlightMode HighlightMode
     {
-        get => GetValue(FilterHighlightModeProperty);
-        set => SetValue(FilterHighlightModeProperty, value);
+        get => GetValue(HighlightModeProperty);
+        set => SetValue(HighlightModeProperty, value);
     }
 
     /// <summary>
-    /// Whether to emphasize filtered matches in bold. Defaults to true.
+    /// The weight of highlighted text. Defaults to bold. Null preserves the original weight.
     /// </summary>
-    public bool IsFilterHighlightBoldEnabled
+    public FontWeight? HighlightFontWeight
     {
-        get => GetValue(IsFilterHighlightBoldEnabledProperty);
-        set => SetValue(IsFilterHighlightBoldEnabledProperty, value);
+        get => GetValue(HighlightFontWeightProperty);
+        set => SetValue(HighlightFontWeightProperty, value);
+    }
+
+    /// <summary>
+    /// Whether to re-evaluate items that raise property change notifications during filtering.
+    /// Defaults to true. Disabling this leaves collection edits and supplied rows active.
+    /// Re-enabling it refreshes all matches.
+    /// </summary>
+    public bool IsLiveFilteringEnabled
+    {
+        get => GetValue(IsLiveFilteringEnabledProperty);
+        set => SetValue(IsLiveFilteringEnabledProperty, value);
     }
 
     /// <summary>
@@ -369,10 +393,19 @@ public partial class ListBox : AvaloniaListBox,
     /// Gets or sets the foreground of the matched text of an item while filtering is active. The value is
     /// forwarded to every row; the theme sets it from the ListBox token <c>FilterHighlightColor</c>.
     /// </summary>
-    public IBrush? FilterHighlightForeground
+    public IBrush? HighlightForeground
     {
-        get => GetValue(FilterHighlightForegroundProperty);
-        set => SetValue(FilterHighlightForegroundProperty, value);
+        get => GetValue(HighlightForegroundProperty);
+        set => SetValue(HighlightForegroundProperty, value);
+    }
+
+    /// <summary>
+    /// The background of highlighted text. The default leaves the background unchanged.
+    /// </summary>
+    public IBrush? HighlightBackground
+    {
+        get => GetValue(HighlightBackgroundProperty);
+        set => SetValue(HighlightBackgroundProperty, value);
     }
     #endregion
 
@@ -516,6 +549,13 @@ public partial class ListBox : AvaloniaListBox,
         UpdateFilter();
     }
 
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        StopLiveFiltering();
+        base.OnDetachedFromVisualTree(e);
+    }
+
     private void HandleItemCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         UpdateFilter(e);
@@ -548,6 +588,17 @@ public partial class ListBox : AvaloniaListBox,
                  change.Property == FilterValueSelectorProperty)
         {
             UpdateFilter();
+        }
+        else if (change.Property == IsLiveFilteringEnabledProperty)
+        {
+            if (!IsLiveFilteringEnabled)
+            {
+                StopLiveFiltering();
+            }
+            else if (Filter is not null && FilterValue is not null)
+            {
+                UpdateFilter();
+            }
         }
         else if (change.Property == IsUnmatchedItemHiddenProperty)
         {
@@ -616,13 +667,13 @@ public partial class ListBox : AvaloniaListBox,
                 row.Classes.Set(ListBoxSemanticParts.ItemClass, true);
             }
             row.IsSuppliedContainer = ReferenceEquals(row, item);
-            if (row.IsSuppliedContainer && row.SelectionAtRetirement == row.IsSelected)
+            if (row.IsSuppliedContainer && row.IsSelectedAtRetirement == row.IsSelected)
             {
                 // A model change while this row was offscreen takes precedence over the retired projection.
                 // A row explicitly changed in the meantime still supplies its own selection to Avalonia.
                 row.SetCurrentValue(IsSelectedProperty, Selection.IsSelected(index));
             }
-            row.SelectionAtRetirement = null;
+            row.IsSelectedAtRetirement = null;
             if (!row.IsSuppliedContainer && item is IListItemData data)
             {
                 row.SetCurrentValue(IsEnabledProperty, data.IsEnabled);
@@ -910,23 +961,165 @@ public partial class ListBox : AvaloniaListBox,
         ItemCountChanged?.Invoke(this, new ItemCountChangedEventArgs(ItemCount));
     }
 
+    /// <summary>
+    /// Called after content, filter, enabled state and selection are applied to the row, before
+    /// <c>ContainerPrepared</c>. An index change alone does not start a new use of the row.
+    /// </summary>
+    /// <param name="container">
+    /// The prepared row, including a row supplied directly as an item.
+    /// </param>
+    /// <param name="item">
+    /// The corresponding entry in <see cref="ItemsControl.Items" />.
+    /// </param>
+    /// <param name="index">
+    /// The current item index, including hidden entries.
+    /// </param>
+    protected virtual void OnItemPrepared(ListBoxItem container, object? item, int index)
+    {
+    }
+
+    /// <summary>
+    /// Called once at the end of a prepared row's use, while its old content is still available.
+    /// Release any subscriptions established in <see cref="OnItemPrepared" /> here.
+    /// Neither callback requires a base call.
+    /// </summary>
+    /// <param name="container">
+    /// The row being released or recycled.
+    /// </param>
+    protected virtual void OnItemClearing(ListBoxItem container)
+    {
+    }
+
+    /// <inheritdoc />
+    protected override void ContainerForItemPreparedOverride(Control container, object? item, int index)
+    {
+        base.ContainerForItemPreparedOverride(container, item, index);
+        if (container is not ListBoxItem row)
+        {
+            return;
+        }
+
+        // VirtualizingPanel.Detach drops its children without calling the item generator. Track
+        // the panel's membership in the presenter, which survives a temporary visual detach.
+        if (row.GetVisualParent() is VirtualizingPanel panel && !ReferenceEquals(panel, _preparedPanel))
+        {
+            _preparedPanel = panel;
+            panel.PropertyChanged += HandlePanelPropertyChanged;
+        }
+        row.PreparationOwner = this;
+        try
+        {
+            OnItemPrepared(row, item, index);
+        }
+        catch
+        {
+            if (ReferenceEquals(row.PreparationOwner, this))
+            {
+                ReleaseRow(row);
+            }
+            throw;
+        }
+    }
+
+    private VirtualizingPanel? _preparedPanel;
+
+    private void HandlePanelPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
+    {
+        if (change.Property != ParentProperty || change.OldValue is not ItemsPresenter presenter ||
+            sender is not VirtualizingPanel panel)
+        {
+            return;
+        }
+
+        panel.PropertyChanged -= HandlePanelPropertyChanged;
+        if (ReferenceEquals(panel, _preparedPanel))
+        {
+            _preparedPanel = null;
+        }
+        // Detach bypasses the usual virtualizing panel recycle path, including anchor removal.
+        var anchors = presenter.FindAncestorOfType<IScrollAnchorProvider>();
+        ExceptionDispatchInfo? failure = null;
+        foreach (var row in panel.Children.OfType<ListBoxItem>().ToArray())
+        {
+            anchors?.UnregisterAnchorCandidate(row);
+            if (!ReferenceEquals(row.PreparationOwner, this))
+            {
+                continue;
+            }
+            try
+            {
+                ReleaseRow(row);
+            }
+            catch (Exception error)
+            {
+                failure ??= ExceptionDispatchInfo.Capture(error);
+            }
+            finally
+            {
+                if (row.PreparationOwner is null && ReferenceEquals(row.Parent, this))
+                {
+                    LogicalChildren.Remove(row);
+                }
+            }
+        }
+        failure?.Throw();
+    }
+
     /// <inheritdoc />
     protected override void ClearContainerForItemOverride(Control element)
     {
         if (element is ListBoxItem row)
         {
-            row.ResetRowState();
-            if (row.IsSuppliedContainer)
-            {
-                row.SelectionAtRetirement = row.IsSelected;
-                if (GetType() == typeof(ListBox))
-                {
-                    row.Classes.Set(ListBoxSemanticParts.ItemClass, false);
-                }
-                return;
-            }
-            row.ClearValue(IsEnabledProperty);
+            ReleaseRow(row);
         }
-        base.ClearContainerForItemOverride(element);
+        else
+        {
+            base.ClearContainerForItemOverride(element);
+        }
+    }
+
+    private void ReleaseRow(ListBoxItem row)
+    {
+        if (!ReferenceEquals(row.PreparationOwner, this))
+        {
+            return;
+        }
+
+        row.PreparationOwner = null;
+        try
+        {
+            OnItemClearing(row);
+        }
+        finally
+        {
+            if (row.PreparationOwner is null)
+            {
+                ClearRowState(row);
+            }
+        }
+    }
+
+    private void ClearRowState(ListBoxItem row)
+    {
+        if (ReferenceEquals(KeyboardNavigation.GetTabOnceActiveElement(this), row))
+        {
+            KeyboardNavigation.SetTabOnceActiveElement(this, null);
+        }
+        row.ResetRowState();
+        if (row.IsSuppliedContainer)
+        {
+            row.IsSelectedAtRetirement = row.IsSelected;
+            if (GetType() == typeof(ListBox))
+            {
+                row.Classes.Set(ListBoxSemanticParts.ItemClass, false);
+            }
+            return;
+        }
+        if (row.Content is not Control && ReferenceEquals(row.DataContext, row.Content))
+        {
+            row.ClearValue(DataContextProperty);
+        }
+        row.ClearValue(IsEnabledProperty);
+        base.ClearContainerForItemOverride(row);
     }
 }

@@ -30,6 +30,11 @@ public sealed class TextBlockViewModel : ReactiveObject, IRoutableViewModel
     /// </summary>
     public ICommand AddWhenAllowed => _conditionalBookmark;
 
+    /// <summary>
+    /// Highlights the first and last components of the sample namespace.
+    /// </summary>
+    public IReadOnlyList<Range> NamespaceRanges { get; } = [0..6, ^8..];
+
     private int _bookmarkCount;
 
     /// <summary>

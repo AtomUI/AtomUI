@@ -27,10 +27,10 @@ public class ListBoxItem : AvaloniaListBoxItem, ITransitionInitializationOwner
     #region 公共属性定义
 
     /// <summary>
-    /// Foreground of the filter matches that <see cref="ListBox.FilterHighlightMode" /> highlights in the text of the item
+    /// Foreground of the filter matches that <see cref="ListBox.HighlightMode" /> highlights in the text of the item
     /// while the list filters. The default is <see langword="null" />, which leaves them in the foreground of the item,
     /// so they then stand out only through the bold weight. <see cref="ListBox" /> binds this property on its items to
-    /// its own <see cref="ListBox.FilterHighlightForeground" />, whose theme value is
+    /// its own <see cref="ListBox.HighlightForeground" />, whose theme value is
     /// <see cref="ListBoxToken.FilterHighlightColor" />; set the value on the list or through that Token.
     /// </summary>
     public IBrush? FilterHighlightForeground
@@ -117,7 +117,7 @@ public class ListBoxItem : AvaloniaListBoxItem, ITransitionInitializationOwner
         AvaloniaProperty.RegisterDirect<ListBoxItem, bool>(nameof(IsDataTextBound), row => row.IsDataTextBound);
 
     internal static readonly StyledProperty<IBrush?> FilterHighlightForegroundProperty =
-        ListBox.FilterHighlightForegroundProperty.AddOwner<ListBoxItem>();
+        AvaloniaProperty.Register<ListBoxItem, IBrush?>(nameof(FilterHighlightForeground));
     
     internal static readonly DirectProperty<ListBoxItem, Thickness> EffectiveBorderThicknessProperty =
         AvaloniaProperty.RegisterDirect<ListBoxItem, Thickness>(nameof(EffectiveBorderThickness),
@@ -274,8 +274,9 @@ public class ListBoxItem : AvaloniaListBoxItem, ITransitionInitializationOwner
     
     #region 内部协作 API
 
+    internal ListBox? PreparationOwner { get; set; }
     internal bool IsSuppliedContainer { get; set; } = true;
-    internal bool? SelectionAtRetirement { get; set; }
+    internal bool? IsSelectedAtRetirement { get; set; }
 
     internal void SetFilterState(string? query, bool hidden)
     {
@@ -369,7 +370,7 @@ public class ListBoxItem : AvaloniaListBoxItem, ITransitionInitializationOwner
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == ParentProperty && change.OldValue is ListBox)
+        if (change.Property == ParentProperty && change.OldValue is ListBox && PreparationOwner is null)
         {
             // Application-supplied rows can leave without a generated-container clear callback.
             ResetRowState();

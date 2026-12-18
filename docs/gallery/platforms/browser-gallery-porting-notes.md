@@ -53,7 +53,7 @@ await AppBuilder.Configure<BrowserGalleryApplication>()
     .StartBrowserAppAsync("out");
 ```
 
-`AtomUI.Native` 通过 NuGet 的 `buildTransitive` 资产为使用 Avalonia.Browser 12.2.1 的单线程浏览器应用登记 .NET
+`AtomUI.Native` 通过 NuGet 的 `buildTransitive` 资产为使用 Avalonia.Browser 12.2.1 或 12.2.2 的单线程浏览器应用登记 .NET
 JavaScript 初始化器。运行时在 managed `Main` 前加载该模块，Gallery 和下游应用沿用 `StartBrowserAppAsync`。
 `UseDesktopControls()` 的应用级生命周期持有原始键盘输入订阅。路由 `KeyDown` 仍收到原键符号，DOM 编辑器接管输入时
 才抑制 Avalonia 随后的字符合成。模块将 `insertText` 送到 Avalonia 现有提交入口，并合并同一次编辑中的

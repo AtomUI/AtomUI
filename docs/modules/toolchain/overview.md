@@ -31,7 +31,7 @@ worker 的 Avalonia 托管依赖随工具资产白名单发布，不进入应用
 
 ### 控件主题首次装载
 
-仓库当前使用 Avalonia 12.2.1。[中央依赖版本](../../../build/Versions.props)
+仓库当前使用 Avalonia 12.2.2。[中央依赖版本](../../../build/Versions.props)
 
 `net10.0` 及以后的应用设置 `AtomUIEnableScopedControlThemes=true` 后，包内 Toolchain 从 SDK 解析的
 `Avalonia.Base.dll` 运行时资产读取程序集身份、目标框架和 IL。校验覆盖显式与隐式主题的优先级、样式事务、

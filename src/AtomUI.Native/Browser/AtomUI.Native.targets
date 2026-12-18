@@ -10,7 +10,8 @@
                                           Condition="'%(ReferencePath.Filename)' == 'AtomUI.Native'" />
             <_AtomUIBrowserAffectedBackend Include="@(RuntimeCopyLocalItems)"
                                            Condition="'%(RuntimeCopyLocalItems.NuGetPackageId)' == 'Avalonia.Browser' and
-                                                      '%(RuntimeCopyLocalItems.NuGetPackageVersion)' == '12.2.1'" />
+                                                      ('%(RuntimeCopyLocalItems.NuGetPackageVersion)' == '12.2.1' or
+                                                       '%(RuntimeCopyLocalItems.NuGetPackageVersion)' == '12.2.2')" />
             <_AtomUIBrowserInitializer Include="$(MSBuildThisFileDirectory)AtomUI.Native.lib.module.js"
                                       Condition="'@(_AtomUIBrowserNativeReference)' != '' and
                                                  '@(_AtomUIBrowserAffectedBackend)' != ''">

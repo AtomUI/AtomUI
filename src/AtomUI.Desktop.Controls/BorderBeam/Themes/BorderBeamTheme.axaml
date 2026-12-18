@@ -16,6 +16,7 @@
                                                IsHitTestVisible="False"
                                                Color="{TemplateBinding Color}"
                                                ColorStops="{TemplateBinding ColorStops}"
+                                               GradientVersion="{TemplateBinding GradientVersion}"
                                                Outset="{TemplateBinding Outset}"
                                                BorderBeamGeometry="{TemplateBinding EffectiveBorderBeamGeometry}"
                                                IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
@@ -28,8 +29,10 @@
         </Setter>
 
         <Setter Property="ClipToBounds" Value="False" />
-        <Setter Property="BorderThickness" Value="{atom:BorderBeamTokenResource BorderThickness}" />
-        <Setter Property="CornerRadius" Value="{atom:BorderBeamTokenResource BorderRadiusLG}" />
+        <Setter Property="ThemeBorderThickness" Value="{atom:BorderBeamTokenResource BorderThickness}" />
+        <Setter Property="ThemeCornerRadius" Value="{atom:BorderBeamTokenResource BorderRadiusLG}" />
+        <Setter Property="BorderThickness" Value="{CompiledBinding $self.DefaultBeamGeometry.BorderThickness}" />
+        <Setter Property="CornerRadius" Value="{CompiledBinding $self.DefaultBeamGeometry.CornerRadius}" />
         <Setter Property="IsBeamPaintTokenEnabled" Value="True" />
         <Setter Property="Duration" Value="{atom:BorderBeamTokenResource MotionDuration}" />
         <Setter Property="BeamSize" Value="{atom:BorderBeamTokenResource BeamSize}" />

@@ -2,8 +2,7 @@ namespace AtomUI.Desktop.Controls;
 
 /// <summary>
 /// Implemented by a control that is the content of a <see cref="BorderBeam" /> and reports the ring the beam
-/// paints on. The beam then follows the border of this control instead of the border set on the
-/// <see cref="BorderBeam" />.
+/// paints on. The default theme follows each reported component unless it is overridden on the beam.
 /// </summary>
 public interface IBorderBeamAwareControl
 {

@@ -68,16 +68,20 @@ internal sealed class ScopedResourceHostSourceWriter
         source.Append(indent);
         source.AppendLine("private long __atomuiResourceHostAttachmentGeneration;");
         source.AppendLine();
-        source.Append(indent);
-        source.AppendLine("public event global::System.EventHandler<global::Avalonia.Controls.ResourcesChangedEventArgs>? ResourcesChanged;");
-        source.Append(indent);
-        source.AppendLine("public event global::System.EventHandler? ActualThemeVariantChanged;");
+        AppendEvent(source, indent, "global::System.EventHandler<global::Avalonia.Controls.ResourcesChangedEventArgs>",
+            "global::Avalonia.Controls.IResourceHost", "ResourcesChanged");
+        AppendEvent(source, indent, "global::System.EventHandler",
+            "global::Avalonia.Styling.IThemeVariantHost", "ActualThemeVariantChanged");
         source.AppendLine();
         source.Append(indent);
-        source.AppendLine("public bool HasResources => true;");
+        source.AppendLine(_typeInfo.UseExplicitInterfaceImplementation
+            ? "bool global::Avalonia.Controls.IResourceNode.HasResources => true;"
+            : "public bool HasResources => true;");
         source.AppendLine();
         source.Append(indent);
-        source.AppendLine("public global::Avalonia.Styling.ThemeVariant ActualThemeVariant =>");
+        source.AppendLine(_typeInfo.UseExplicitInterfaceImplementation
+            ? "global::Avalonia.Styling.ThemeVariant global::Avalonia.Styling.IThemeVariantHost.ActualThemeVariant =>"
+            : "public global::Avalonia.Styling.ThemeVariant ActualThemeVariant =>");
         source.Append(indent);
         source.AppendLine("    (__atomuiResourceHost as global::Avalonia.Styling.IThemeVariantHost)?.ActualThemeVariant ??");
         source.Append(indent);
@@ -95,10 +99,29 @@ internal sealed class ScopedResourceHostSourceWriter
         AppendAttachmentDisposable(source, indent);
     }
 
+    private void AppendEvent(StringBuilder source, string indent, string type, string contract, string name)
+    {
+        var isExplicit = _typeInfo.UseExplicitInterfaceImplementation;
+        source.Append(indent).Append(isExplicit ? "private" : "public")
+            .Append(" event ").Append(type).Append("? ").Append(name).AppendLine(";");
+        if (isExplicit)
+        {
+            source.Append(indent).Append("event ").Append(type).Append("? ")
+                .Append(contract).Append('.').AppendLine(name);
+            source.Append(indent).AppendLine("{");
+            source.Append(indent).Append("    add => ").Append(name).AppendLine(" += value;");
+            source.Append(indent).Append("    remove => ").Append(name).AppendLine(" -= value;");
+            source.Append(indent).AppendLine("}");
+        }
+    }
+
     private void AppendTryGetResource(StringBuilder source, string indent)
     {
         source.Append(indent);
-        source.AppendLine("public bool TryGetResource(object key, global::Avalonia.Styling.ThemeVariant? theme, out object? value)");
+        source.Append(_typeInfo.UseExplicitInterfaceImplementation
+            ? "bool global::Avalonia.Controls.IResourceNode."
+            : "public bool ");
+        source.AppendLine("TryGetResource(object key, global::Avalonia.Styling.ThemeVariant? theme, out object? value)");
         source.Append(indent);
         source.AppendLine("{");
         source.Append(indent);

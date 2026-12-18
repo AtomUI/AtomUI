@@ -1,4 +1,3 @@
-using System.Collections.Specialized;
 using AtomUI.Animations;
 using AtomUI.Controls.Utils;
 using AtomUI.Utils;
@@ -24,6 +23,15 @@ internal sealed class BorderBeamPresenter : Control
 
     internal static readonly StyledProperty<AvaloniaList<BorderBeamColorStop>?> ColorStopsProperty =
         AvaloniaProperty.Register<BorderBeamPresenter, AvaloniaList<BorderBeamColorStop>?>(nameof(ColorStops));
+
+    internal static readonly StyledProperty<int> GradientVersionProperty =
+        AvaloniaProperty.Register<BorderBeamPresenter, int>(nameof(GradientVersion));
+
+    internal int GradientVersion
+    {
+        get => GetValue(GradientVersionProperty);
+        set => SetValue(GradientVersionProperty, value);
+    }
 
     internal static readonly StyledProperty<Thickness?> OutsetProperty =
         AvaloniaProperty.Register<BorderBeamPresenter, Thickness?>(nameof(Outset));
@@ -124,14 +132,13 @@ internal sealed class BorderBeamPresenter : Control
     private (Rect Bounds, double BeamSize)? _metricsCacheKey;
     private ImmutableLinearGradientBrush? _beamBrushCache;
     private Rect? _effectiveViewport;
-    private AvaloniaList<BorderBeamColorStop>? _subscribedColorStops;
-    private Dictionary<BorderBeamColorStop, (int Count, IDisposable Host)>? _stopAttachments;
 
     static BorderBeamPresenter()
     {
         AffectsRender<BorderBeamPresenter>(
             ColorProperty,
             ColorStopsProperty,
+            GradientVersionProperty,
             OutsetProperty,
             BorderBeamGeometryProperty,
             IsMotionEnabledProperty,
@@ -147,7 +154,6 @@ internal sealed class BorderBeamPresenter : Control
         base.OnAttachedToVisualTree(e);
         _effectiveViewport = null;
         EffectiveViewportChanged += HandleEffectiveViewportChanged;
-        ConfigureColorStopsSubscription(ColorStops);
         _beamBrushCache = null;
         UpdateAnimationState();
     }
@@ -157,7 +163,6 @@ internal sealed class BorderBeamPresenter : Control
         EffectiveViewportChanged -= HandleEffectiveViewportChanged;
         _effectiveViewport = null;
         StopAnimation();
-        ConfigureColorStopsSubscription(null);
         _beamBrushCache = null;
         base.OnDetachedFromVisualTree(e);
     }
@@ -172,12 +177,8 @@ internal sealed class BorderBeamPresenter : Control
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == ColorStopsProperty)
+        if (change.Property == ColorStopsProperty || change.Property == GradientVersionProperty)
         {
-            if (this.IsAttachedToVisualTree())
-            {
-                ConfigureColorStopsSubscription(ColorStops);
-            }
             _beamBrushCache = null;
         }
         else if (change.Property == ColorProperty || change.Property == BeamSizeProperty)
@@ -428,118 +429,6 @@ internal sealed class BorderBeamPresenter : Control
         return brush is ISolidColorBrush solidColorBrush
             ? solidColorBrush.Color
             : fallback;
-    }
-
-    private void ConfigureColorStopsSubscription(AvaloniaList<BorderBeamColorStop>? colorStops)
-    {
-        if (ReferenceEquals(_subscribedColorStops, colorStops))
-        {
-            return;
-        }
-
-        if (_subscribedColorStops is not null)
-        {
-            _subscribedColorStops.CollectionChanged -= HandleColorStopsChanged;
-        }
-
-        ReleaseColorStops();
-        _subscribedColorStops = colorStops;
-        if (colorStops is not null)
-        {
-            colorStops.CollectionChanged += HandleColorStopsChanged;
-            foreach (var stop in colorStops)
-            {
-                AttachColorStop(stop);
-            }
-        }
-    }
-
-    private void AttachColorStop(BorderBeamColorStop stop)
-    {
-        _stopAttachments ??= new(ReferenceEqualityComparer.Instance);
-        if (_stopAttachments.TryGetValue(stop, out var attachment))
-        {
-            _stopAttachments[stop] = (attachment.Count + 1, attachment.Host);
-            return;
-        }
-
-        // The presenter owns the active list and its resource scope, including re-templating.
-        _stopAttachments.Add(stop, (1, stop.AttachResourceHost(this)));
-        stop.PropertyChanged += HandleColorStopPropertyChanged;
-    }
-
-    private void DetachColorStop(BorderBeamColorStop stop)
-    {
-        var attachment = _stopAttachments![stop];
-        if (attachment.Count > 1)
-        {
-            _stopAttachments[stop] = (attachment.Count - 1, attachment.Host);
-            return;
-        }
-
-        _stopAttachments.Remove(stop);
-        stop.PropertyChanged -= HandleColorStopPropertyChanged;
-        attachment.Host.Dispose();
-    }
-
-    private void ReleaseColorStops()
-    {
-        if (_stopAttachments is null)
-        {
-            return;
-        }
-
-        foreach (var (stop, attachment) in _stopAttachments)
-        {
-            stop.PropertyChanged -= HandleColorStopPropertyChanged;
-            attachment.Host.Dispose();
-        }
-        _stopAttachments.Clear();
-    }
-
-    private void HandleColorStopsChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        if (e.Action == NotifyCollectionChangedAction.Reset)
-        {
-            ReleaseColorStops();
-            foreach (var stop in _subscribedColorStops!)
-            {
-                AttachColorStop(stop);
-            }
-        }
-        else if (e.Action != NotifyCollectionChangedAction.Move)
-        {
-            if (e.OldItems is { } removed)
-            {
-                foreach (BorderBeamColorStop stop in removed)
-                {
-                    DetachColorStop(stop);
-                }
-            }
-            if (e.NewItems is { } added)
-            {
-                foreach (BorderBeamColorStop stop in added)
-                {
-                    AttachColorStop(stop);
-                }
-            }
-        }
-        InvalidateGradient();
-    }
-
-    private void HandleColorStopPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-    {
-        if (e.Property == BorderBeamColorStop.ColorProperty || e.Property == BorderBeamColorStop.PercentProperty)
-        {
-            InvalidateGradient();
-        }
-    }
-
-    private void InvalidateGradient()
-    {
-        _beamBrushCache = null;
-        InvalidateVisual();
-        UpdateAnimationState();
     }
 }
 

@@ -13,7 +13,7 @@ BorderBeam 不表达业务状态，不承担 focus、validation、selected 或 e
 主要源码：
 
 - `src/AtomUI.Desktop.Controls/BorderBeam/BorderBeam.cs`：公共 API、内容几何感知、色标集合及主题绘制参数。
-- `src/AtomUI.Desktop.Controls/BorderBeam/BorderBeamPresenter.cs`：internal 渲染层，负责色标订阅、动画生命周期、
+- `src/AtomUI.Desktop.Controls/BorderBeam/BorderBeamPresenter.cs`：internal 渲染层，负责渐变缓存、动画生命周期、
   单时钟多相位路径采样以及边框环内的流动高光绘制。
 - `src/AtomUI.Desktop.Controls/BorderBeam/IBorderBeamAwareControl.cs`：被装饰控件边界感知接口。
 - `src/AtomUI.Desktop.Controls/BorderBeam/BorderBeamGeometry.cs`：边框厚度和圆角几何值。
@@ -45,10 +45,9 @@ BorderBeam public API
   IsMotionEnabled / Duration / BeamSize / Count
       ↓
 Geometry awareness
-  Content implements IBorderBeamAwareControl
-    → BorderBeamGeometry
-  otherwise
-    → BorderBeam explicit geometry
+  Content geometry or theme tokens
+    → DefaultBeamGeometry
+    → ControlTheme setters and external overrides
       ↓
 ControlTheme TemplateBinding
   effective border thickness
@@ -64,9 +63,9 @@ BorderBeamPresenter
 
 边界来源优先级：
 
-1. `Content` 实现 `IBorderBeamAwareControl` 时，使用 `GetBorderBeamGeometry()` 返回值。
-2. `Content` 未实现接口时，使用 `BorderBeam.BorderThickness` 和 `BorderBeam.CornerRadius`。
-3. 未显式设置时，使用 Theme 默认值。
+1. 默认主题通过编译绑定将 `DefaultBeamGeometry` 的厚度和圆角分别供给两个继承属性。应用样式、绑定与本地值可分别覆盖，显式零值有效。
+2. 直接内容实现 `IBorderBeamAwareControl` 时取接口返回值，含零值。普通 `Border`、`DashedBorder` 和 `PixelAlignedBorder` 取对应公开属性，四边全零时线宽使用主题值。
+3. 其他内容使用主题 Token。最终两项有效值组成 `EffectiveBorderBeamGeometry` 传入呈现器。
 
 颜色来源优先级：
 
@@ -114,10 +113,10 @@ BorderBeam (public)
 脱离视觉树后只读取属性值，不保留或新增事件订阅。普通内容使用基类的边框厚度和圆角。
 `IsBeamPaintTokenEnabled` 由默认主题启用，控件在挂树期间通过一个 `OwnerTokenSet` 成组更新绘制参数。
 
-`ColorStops` 的 DirectProperty 只通知集合引用替换。Presenter 挂树时监听集合，按对象身份记录每个色标的
-出现次数和作用域资源宿主。首次出现时绑定宿主并订阅属性变化，最后一次移除时解除订阅并释放宿主。
-移动条目仅使画刷失效。重置时按当前内容重建，替换集合、重套模板或卸载时释放旧关联。
-`BorderBeamColorStop` 使用 `[GenerateScopedResourceHost]`，使动态资源跟随当前呈现器的资源和主题。
+`ColorStops` 的 DirectProperty 只通知集合引用替换。BorderBeam 在逻辑树内监听集合，按对象身份比较变更前后的色标。
+首次出现时订阅属性并登记宿主，最后一次移除时释放。移动只改变绘制顺序。换源、重置和重套模板时仍在使用的色标继续保留原宿主。
+集合或条目变化经 `GradientVersion` 的模板绑定使画刷缓存失效。
+`BorderBeamColorStop` 显式实现资源接口。首个仍在使用的控件提供资源，该控件释放后直接切换至下一位，避免中途回退到应用资源。
 
 `Count` 只影响绘制。Gallery 的悬停示例使用根控件的 `:pointerover` 样式切换 `IsMotionEnabled`，复用同一启停流程。
 

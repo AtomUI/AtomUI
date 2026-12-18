@@ -45,15 +45,15 @@ BorderBeam 控件 API：
 | `Color` | `Color?` | 单色流光配置。 |
 | `ColorStops` | `AvaloniaList<BorderBeamColorStop>` | 渐变流光停靠点集合。 |
 | `Outset` | `Thickness?` | 流光层相对有效边界的渲染偏移；`null` 时贴合有效边界，不额外改变绘制范围。 |
-| `BorderThickness` | `Thickness` | 继承自 `TemplatedControl`。普通内容使用该线宽，默认取有效的边框厚度 Token。 |
-| `CornerRadius` | `CornerRadius` | 继承自 `TemplatedControl`。普通内容使用该圆角，默认取有效的 `BorderRadiusLG`。 |
+| `BorderThickness` | `Thickness` | 继承自 `TemplatedControl`。可单独覆盖内容线宽。没有可用线宽时取主题 Token。 |
+| `CornerRadius` | `CornerRadius` | 继承自 `TemplatedControl`。可单独覆盖内容圆角。没有可用圆角时取 `BorderRadiusLG`。 |
 | `IsMotionEnabled` | `bool` | 控制当前实例的流光动画是否启用；默认值不绑定全局 motion 设置。 |
 | `Duration` | `TimeSpan` | 运行一周的时长，默认 `6s`。非正值保留静止的光束。 |
 | `BeamSize` | `double` | 高光段的基准长度，默认 `100` DIP。只有有限正值才绘制。 |
 | `Count` | `int` | 沿同一边界均匀分布的光束数量；默认值为 `1`，小于 `1` 时按 `1` 渲染。 |
 
 `ColorStops` 非空时优先于 `Color`。`ColorStops` 为空且 `Color` 不为空时，使用单色流光。两者均为空时，使用主题默认渐变。
-替换集合会发出属性通知，原地编辑由集合通知。色标的 `DynamicResource` 优先取当前装饰层的作用域资源。
+替换集合会发出属性通知，原地编辑由集合通知。共享色标的 `DynamicResource` 由首个仍在使用它的控件提供，直到该控件离树或移除最后一个引用。
 同一列表可重复引用色标。两个同时显示且作用域不同的控件应分别创建依赖动态资源的色标。
 
 边界感知接口：
@@ -95,7 +95,7 @@ BorderBeam 不拦截鼠标、触控、键盘或焦点。流光 presenter 必须 
 
 effective state 由几何状态、颜色状态、数量状态和动效状态组成：
 
-- 几何状态：优先读取 `IBorderBeamAwareControl`，未命中时使用 BorderBeam 自身 `BorderThickness` 与 `CornerRadius`。
+- 几何状态：外层显式值分别优先，清除后恢复直接内容的当前几何或主题值。
 - 颜色状态：`ColorStops` 优先，其次 `Color`，最后使用主题默认渐变。
 - 数量状态：`effectiveCount = Math.Max(1, Count)`；`Count` 变化只触发 presenter 重绘，不替换模板或重启动画。
 - 动效状态：实例级 `IsMotionEnabled`、可见性和有效尺寸共同决定动画是否运行；默认主题不从全局 `EnableMotion` 覆盖该属性。
@@ -132,7 +132,7 @@ BorderBeam Theme 只负责装配内容层和流光 presenter，并设置默认 t
 ## 6. 控件家族或集成关系
 
 BorderBeam 与 AtomUI 控件家族的几何集成通过 opt-in 的 `IBorderBeamAwareControl` 完成。该接口是宿主主动提供
-有效边界的扩展契约，不表示 BorderBeam 会按内容类型自动发现或推断几何。
+有效边界的扩展契约，优先于普通边框的公开属性。
 
 适配对象应满足两个条件：
 
@@ -140,8 +140,7 @@ BorderBeam 与 AtomUI 控件家族的几何集成通过 opt-in 的 `IBorderBeamA
 - 控件边界是用户自然认为的视觉容器边界。
 
 `Card` 已实现该接口。即使设计语言的默认圆角为 26 DIP，设为 8 DIP 的卡片仍以 8 DIP 裁剪流光。
-卡片边框与圆角的运行时变化会同步到装饰层。包装普通 Avalonia `Border` 时，请在 BorderBeam 上显式对齐
-`BorderThickness` 和 `CornerRadius`。
+卡片边框与圆角的运行时变化会同步到装饰层。直接包装 Avalonia `Border`、`DashedBorder` 或 `PixelAlignedBorder` 时自动跟随边框和圆角。普通边框四边全零时保留主题流光线宽。外层显式零线宽关闭绘制，显式零圆角使用直角。
 
 ## 7. 兼容性不变量
 

@@ -1,11 +1,14 @@
+using System.Collections.Specialized;
 using System.Globalization;
 using AtomUI.Controls;
+using AtomUI.Controls.Primitives;
 using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Theme.Resources;
 using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Data;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using Avalonia.VisualTree;
@@ -14,8 +17,9 @@ namespace AtomUI.Desktop.Controls;
 
 /// <summary>
 /// Draws a light beam that travels along a ring around its content, on top of it and without taking pointer
-/// input. The ring comes from a content that implements <see cref="IBorderBeamAwareControl" />; for any other
-/// content it is given by the <see cref="BorderThickness" /> and <see cref="CornerRadius" /> of this control.
+/// input. The default theme follows the geometry of direct content implementing
+/// <see cref="IBorderBeamAwareControl" />, <see cref="Border" /> or <see cref="DashedBorder" />.
+/// Set <see cref="BorderThickness" /> and <see cref="CornerRadius" /> independently to override either default.
 /// </summary>
 public class BorderBeam : ContentControl,
                           IMotionAwareControl
@@ -149,6 +153,37 @@ public class BorderBeam : ContentControl,
 
     #region 内部属性定义
 
+    internal static readonly StyledProperty<Thickness> ThemeBorderThicknessProperty =
+        AvaloniaProperty.Register<BorderBeam, Thickness>(nameof(ThemeBorderThickness));
+
+    internal static readonly StyledProperty<CornerRadius> ThemeCornerRadiusProperty =
+        AvaloniaProperty.Register<BorderBeam, CornerRadius>(nameof(ThemeCornerRadius));
+
+    internal static readonly DirectProperty<BorderBeam, BorderBeamGeometry> DefaultBeamGeometryProperty =
+        AvaloniaProperty.RegisterDirect<BorderBeam, BorderBeamGeometry>(
+            nameof(DefaultBeamGeometry), o => o.DefaultBeamGeometry);
+
+    internal static readonly DirectProperty<BorderBeam, int> GradientVersionProperty =
+        AvaloniaProperty.RegisterDirect<BorderBeam, int>(nameof(GradientVersion), o => o.GradientVersion);
+
+    internal Thickness ThemeBorderThickness
+    {
+        get => GetValue(ThemeBorderThicknessProperty);
+        set => SetValue(ThemeBorderThicknessProperty, value);
+    }
+
+    internal CornerRadius ThemeCornerRadius
+    {
+        get => GetValue(ThemeCornerRadiusProperty);
+        set => SetValue(ThemeCornerRadiusProperty, value);
+    }
+
+    private BorderBeamGeometry _defaultBeamGeometry;
+    internal BorderBeamGeometry DefaultBeamGeometry => _defaultBeamGeometry;
+
+    private int _gradientVersion;
+    internal int GradientVersion => _gradientVersion;
+
     internal static readonly DirectProperty<BorderBeam, BorderBeamGeometry> EffectiveBorderBeamGeometryProperty =
         AvaloniaProperty.RegisterDirect<BorderBeam, BorderBeamGeometry>(
             nameof(EffectiveBorderBeamGeometry),
@@ -180,7 +215,11 @@ public class BorderBeam : ContentControl,
 
     #endregion
 
-    private IBorderBeamAwareControl? _awareContent;
+    private object? _geometrySource;
+    private AvaloniaList<BorderBeamColorStop>? _observedStops;
+    private HashSet<BorderBeamColorStop>? _activeStops;
+    private bool _isSynchronizingStops;
+    private bool _isStopSyncPending;
     private OwnerTokenSet? _paintTokens;
 
     private static readonly object[] PaintKeys =
@@ -192,16 +231,31 @@ public class BorderBeam : ContentControl,
     ];
 
     /// <summary>
-    /// Called when the control joins a visual tree. The base implementation is called first. After that the beam
-    /// follows the border geometry of a content that implements <see cref="IBorderBeamAwareControl" />, and the
-    /// fallback colors and the opacity of the beam are read from the theme tokens the style enabled. An override
-    /// in a derived class must call this implementation.
+    /// Resolves dynamic gradient resources in this control's scope while it belongs to a logical tree.
+    /// </summary>
+    protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToLogicalTree(e);
+        ObserveStops(ColorStops);
+    }
+
+    /// <summary>
+    /// Releases the gradient subscriptions and passes shared stops to their next active owner.
+    /// </summary>
+    protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
+    {
+        ObserveStops(null);
+        base.OnDetachedFromLogicalTree(e);
+    }
+
+    /// <summary>
+    /// Starts observing the direct content geometry and theme paint parameters.
     /// </summary>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        ConfigureAwareContent(Content as IBorderBeamAwareControl);
-        ConfigureEffectiveBorderBeamGeometry();
+        ObserveGeometry(Content);
+        UpdateDefaultGeometry();
         UpdatePaintTokenSubscription();
     }
 
@@ -212,19 +266,14 @@ public class BorderBeam : ContentControl,
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        ConfigureAwareContent(null);
+        ObserveGeometry(null);
         _paintTokens?.Dispose();
         _paintTokens = null;
         base.OnDetachedFromVisualTree(e);
     }
 
     /// <summary>
-    /// Called when a property of the control changes. The base implementation is called first. A new
-    /// <see cref="ContentControl.Content" /> becomes the geometry source of the beam when it implements
-    /// <see cref="IBorderBeamAwareControl" />. A change of <see cref="ContentControl.Content" />,
-    /// <see cref="BorderThickness" /> or <see cref="CornerRadius" /> recomputes the border geometry the beam
-    /// follows. Geometry events and theme updates are observed only while attached. Overrides must call
-    /// this implementation.
+    /// Updates the default and effective beam geometry, gradient subscriptions and theme paint inputs.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -233,14 +282,21 @@ public class BorderBeam : ContentControl,
         {
             if (this.IsAttachedToVisualTree())
             {
-                ConfigureAwareContent(Content as IBorderBeamAwareControl);
+                ObserveGeometry(Content);
             }
-            ConfigureEffectiveBorderBeamGeometry();
+            UpdateDefaultGeometry();
         }
-        else if ((change.Property == BorderThicknessProperty || change.Property == CornerRadiusProperty) &&
-                 Content is not IBorderBeamAwareControl)
+        else if (change.Property == ThemeBorderThicknessProperty || change.Property == ThemeCornerRadiusProperty)
         {
-            ConfigureEffectiveBorderBeamGeometry();
+            UpdateDefaultGeometry();
+        }
+        else if (change.Property == BorderThicknessProperty || change.Property == CornerRadiusProperty)
+        {
+            EffectiveBorderBeamGeometry = new BorderBeamGeometry(BorderThickness, CornerRadius);
+        }
+        else if (change.Property == ColorStopsProperty && _observedStops is not null)
+        {
+            ObserveStops(ColorStops);
         }
         else if (change.Property == IsBeamPaintTokenEnabledProperty && this.IsAttachedToVisualTree())
         {
@@ -307,34 +363,143 @@ public class BorderBeam : ContentControl,
         }
     }
 
-    private void ConfigureAwareContent(IBorderBeamAwareControl? content)
+    private void ObserveGeometry(object? content)
     {
-        if (ReferenceEquals(_awareContent, content))
+        if (_geometrySource is IBorderBeamAwareControl previous)
         {
+            previous.BorderBeamGeometryChanged -= HandleGeometryChanged;
+        }
+        else if (_geometrySource is AvaloniaObject border)
+        {
+            border.PropertyChanged -= HandleBorderPropertyChanged;
+        }
+
+        _geometrySource = null;
+        if (content is IBorderBeamAwareControl aware)
+        {
+            _geometrySource = aware;
+            aware.BorderBeamGeometryChanged += HandleGeometryChanged;
+        }
+        else if (content is Border or DashedBorder)
+        {
+            _geometrySource = content;
+            ((AvaloniaObject)content).PropertyChanged += HandleBorderPropertyChanged;
+        }
+    }
+
+    private void HandleGeometryChanged(object? sender, EventArgs e)
+    {
+        UpdateDefaultGeometry();
+    }
+
+    private void HandleBorderPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == Border.BorderThicknessProperty || e.Property == Border.CornerRadiusProperty ||
+            e.Property == DashedBorder.BorderThicknessProperty || e.Property == DashedBorder.CornerRadiusProperty)
+        {
+            UpdateDefaultGeometry();
+        }
+    }
+
+    private void UpdateDefaultGeometry()
+    {
+        var geometry = Content switch
+        {
+            IBorderBeamAwareControl aware => aware.GetBorderBeamGeometry(),
+            Border border => GetBorderGeometry(border.BorderThickness, border.CornerRadius),
+            DashedBorder dashed => GetBorderGeometry(dashed.BorderThickness, dashed.CornerRadius),
+            _ => new BorderBeamGeometry(ThemeBorderThickness, ThemeCornerRadius)
+        };
+        SetAndRaise(DefaultBeamGeometryProperty, ref _defaultBeamGeometry, geometry);
+    }
+
+    private BorderBeamGeometry GetBorderGeometry(Thickness thickness, CornerRadius radius)
+    {
+        return new BorderBeamGeometry(thickness == default ? ThemeBorderThickness : thickness, radius);
+    }
+
+    private void ObserveStops(AvaloniaList<BorderBeamColorStop>? stops)
+    {
+        if (_observedStops is not null)
+        {
+            _observedStops.CollectionChanged -= HandleStopsChanged;
+        }
+        _observedStops = stops;
+        if (stops is not null)
+        {
+            stops.CollectionChanged += HandleStopsChanged;
+        }
+        SynchronizeStops();
+    }
+
+    private void HandleStopsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.Action != NotifyCollectionChangedAction.Move)
+        {
+            SynchronizeStops();
+        }
+        InvalidateGradient();
+    }
+
+    private void SynchronizeStops()
+    {
+        // Resolving a dynamic color can synchronously replace the collection. Finish this snapshot first.
+        if (_isSynchronizingStops)
+        {
+            _isStopSyncPending = true;
             return;
         }
-
-        if (_awareContent is not null)
+        _isSynchronizingStops = true;
+        try
         {
-            _awareContent.BorderBeamGeometryChanged -= HandleAwareContentGeometryChanged;
+            do
+            {
+                _isStopSyncPending = false;
+                var previous = _activeStops;
+                var current = _observedStops is { Count: > 0 } stops
+                    ? new HashSet<BorderBeamColorStop>(stops, ReferenceEqualityComparer.Instance)
+                    : null;
+                _activeStops = current;
+                if (previous is not null)
+                {
+                    foreach (var stop in previous)
+                    {
+                        if (current?.Contains(stop) != true)
+                        {
+                            stop.PropertyChanged -= HandleStopPropertyChanged;
+                            stop.DetachOwner(this);
+                        }
+                    }
+                }
+                if (current is not null)
+                {
+                    foreach (var stop in current)
+                    {
+                        if (previous?.Contains(stop) != true)
+                        {
+                            stop.PropertyChanged += HandleStopPropertyChanged;
+                            stop.AttachOwner(this);
+                        }
+                    }
+                }
+            } while (_isStopSyncPending);
         }
-
-        _awareContent = content;
-        if (_awareContent is not null)
+        finally
         {
-            _awareContent.BorderBeamGeometryChanged += HandleAwareContentGeometryChanged;
+            _isSynchronizingStops = false;
         }
     }
 
-    private void ConfigureEffectiveBorderBeamGeometry()
+    private void HandleStopPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
-        EffectiveBorderBeamGeometry = Content is IBorderBeamAwareControl aware
-            ? aware.GetBorderBeamGeometry()
-            : new BorderBeamGeometry(BorderThickness, CornerRadius);
+        if (e.Property == BorderBeamColorStop.ColorProperty || e.Property == BorderBeamColorStop.PercentProperty)
+        {
+            InvalidateGradient();
+        }
     }
 
-    private void HandleAwareContentGeometryChanged(object? sender, EventArgs e)
+    private void InvalidateGradient()
     {
-        ConfigureEffectiveBorderBeamGeometry();
+        SetAndRaise(GradientVersionProperty, ref _gradientVersion, unchecked(_gradientVersion + 1));
     }
 }

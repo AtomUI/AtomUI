@@ -153,8 +153,6 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BorderBeamViewModel">
                             <atom:BorderBeam Width="420"
-                                             BorderThickness="1"
-                                             CornerRadius="8"
                                              HorizontalAlignment="Left">
                                 <Border MinHeight="160"
                                         Padding="24"
@@ -180,8 +178,6 @@
                         <DataTemplate x:DataType="vm:BorderBeamViewModel">
                             <atom:BorderBeam Width="360"
                                              Outset="0"
-                                             BorderThickness="1"
-                                             CornerRadius="20,20,0,0"
                                              HorizontalAlignment="Left">
                                 <atom:PixelAlignedBorder ClipToBounds="True"
                                                          CornerRadius="20,20,0,0"
@@ -401,8 +397,7 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BorderBeamViewModel">
                             <atom:BorderBeam Width="360"
-                                             BorderThickness="2"
-                                             CornerRadius="8"
+                                             BorderThickness="6"
                                              HorizontalAlignment="Left">
                                 <atom:Card Header="{product:BorderBeamShowCaseLangResource LineWidthCardTitle}"
                                            BorderThickness="2"

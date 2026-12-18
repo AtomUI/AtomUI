@@ -33,8 +33,8 @@
     </unit>
     <unit id="CustomContainerDescription">
       <segment>
-        <source>BorderBeam can decorate any Avalonia container. When the content does not implement IBorderBeamAwareControl, set matching BorderThickness and CornerRadius on BorderBeam.</source>
-        <target state="translated">BorderBeam pode decorar qualquer contêiner Avalonia. Quando o conteúdo não implementar IBorderBeamAwareControl, defina BorderThickness e CornerRadius correspondentes no BorderBeam.</target>
+        <source>A direct Border supplies the default beam thickness and corner radius.</source>
+        <target state="translated">Um Border como conteúdo direto define a espessura e o raio dos cantos do feixe.</target>
       </segment>
     </unit>
     <unit id="CustomContainerTitle">
@@ -111,8 +111,8 @@
     </unit>
     <unit id="LineWidthCardDescription">
       <segment>
-        <source>Set BorderThickness to match the border width of this container.</source>
-        <target state="translated">Defina BorderThickness para corresponder à largura da borda deste contêiner.</target>
+        <source>The beam is 6 DIP wide and follows the corners of this card.</source>
+        <target state="translated">O feixe tem 6 DIP de largura e acompanha os cantos do cartão.</target>
       </segment>
     </unit>
     <unit id="LineWidthCardTitle">
@@ -123,8 +123,8 @@
     </unit>
     <unit id="LineWidthDescription">
       <segment>
-        <source>Use BorderThickness to adjust the beam width. Its default value follows the shared border thickness token.</source>
-        <target state="translated">Use BorderThickness para ajustar a espessura do feixe. O valor padrão segue o token compartilhado de espessura da borda.</target>
+        <source>Set BorderThickness on the beam to override its width while keeping the card’s corners.</source>
+        <target state="translated">Defina BorderThickness no feixe para alterar sua largura e manter os cantos do cartão.</target>
       </segment>
     </unit>
     <unit id="LineWidthTitle">

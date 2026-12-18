@@ -1,3 +1,4 @@
+using System.Linq;
 using AtomUI.Generator.Diagnostics;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -42,6 +43,7 @@ public sealed class ScopedResourceHostGenerator : IIncrementalGenerator
                     [global::System.AttributeUsage(global::System.AttributeTargets.Class, Inherited = false)]
                     internal sealed class GenerateScopedResourceHostAttribute : global::System.Attribute
                     {
+                        public bool UseExplicitInterfaceImplementation { get; set; }
                     }
                 }
                 """));
@@ -124,7 +126,9 @@ public sealed class ScopedResourceHostGenerator : IIncrementalGenerator
                     ? null
                     : typeSymbol.ContainingNamespace.ToDisplayString(),
                 GetAccessibility(typeSymbol),
-                typeSymbol.Name),
+                typeSymbol.Name,
+                context.Attributes[0].NamedArguments.Any(static argument =>
+                    argument.Key == "UseExplicitInterfaceImplementation" && argument.Value.Value is true)),
             null);
     }
 

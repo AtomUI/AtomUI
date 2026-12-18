@@ -45,6 +45,45 @@ public class ScopedResourceHostGeneratorTests
         generatedSource.ShouldContain("global::Avalonia.Application.Current?.TryGetResource(key, theme, out value) == true");
     }
 
+    /// <summary>
+    /// Checks that explicit host members preserve the resource contracts without changing the default generated API.
+    /// </summary>
+    [Fact]
+    public void Explicit_Host_Members_Are_Opt_In_And_Preserve_The_Resource_Interfaces()
+    {
+        var compilation = CreateCompilation("""
+            using AtomUI.Controls;
+            using Avalonia;
+
+            [GenerateScopedResourceHost(UseExplicitInterfaceImplementation = true)]
+            public partial class ResourceItem : AvaloniaObject { }
+
+            [GenerateScopedResourceHost]
+            public partial class DefaultItem : AvaloniaObject { }
+            """);
+
+        var output = RunGenerator(compilation, out var diagnostics);
+        diagnostics.ShouldBeEmpty();
+        output.GetDiagnostics(TestContext.Current.CancellationToken)
+              .Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+              .ShouldBeEmpty();
+
+        var item = output.GetTypeByMetadataName("ResourceItem")!;
+        var ordinary = output.GetTypeByMetadataName("DefaultItem")!;
+        foreach (var contract in item.AllInterfaces)
+        {
+            foreach (var member in contract.GetMembers().Where(static m => m is IEventSymbol or IPropertySymbol ||
+                         m is IMethodSymbol { MethodKind: MethodKind.Ordinary }))
+            {
+                item.FindImplementationForInterfaceMember(member)!.DeclaredAccessibility.ShouldBe(Accessibility.Private);
+                if (member.Name != "NotifyHostedResourcesChanged")
+                {
+                    ordinary.FindImplementationForInterfaceMember(member)!.DeclaredAccessibility.ShouldBe(Accessibility.Public);
+                }
+            }
+        }
+    }
+
     [Fact]
     public void Reports_Diagnostic_For_Non_Partial_Target()
     {

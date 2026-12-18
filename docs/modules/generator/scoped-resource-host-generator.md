@@ -29,7 +29,10 @@ public partial class DescriptionItem : AvaloniaObject
 
 ## 生成输出
 
-生成的 partial class 实现：
+默认生成的 partial class 实现以下成员。仅需通过接口公开资源能力的类型可选择
+`[GenerateScopedResourceHost(UseExplicitInterfaceImplementation = true)]`，例如 `BorderBeamColorStop`。
+此时通过 `IResourceHost`、`IResourceNode` 和 `IThemeVariantHost` 访问属性、事件和方法。
+该选项不改变其他类型的可见性、宿主切换或订阅释放规则。
 
 ```csharp
 public partial class DescriptionItem : IResourceHost, IThemeVariantHost

@@ -33,8 +33,8 @@
     </unit>
     <unit id="CustomContainerDescription">
       <segment>
-        <source>BorderBeam can decorate any Avalonia container. When the content does not implement IBorderBeamAwareControl, set matching BorderThickness and CornerRadius on BorderBeam.</source>
-        <target state="translated">BorderBeam 可以裝飾任意 Avalonia 容器。當內容未實作 IBorderBeamAwareControl 時，請在 BorderBeam 上設定與容器一致的 BorderThickness 和 CornerRadius。</target>
+        <source>A direct Border supplies the default beam thickness and corner radius.</source>
+        <target state="translated">直接包裝 Border 時，流光自動跟隨框線粗細和圓角。</target>
       </segment>
     </unit>
     <unit id="CustomContainerTitle">
@@ -111,8 +111,8 @@
     </unit>
     <unit id="LineWidthCardDescription">
       <segment>
-        <source>Set BorderThickness to match the border width of this container.</source>
-        <target state="translated">設定 BorderThickness，使流光線寬與此容器的邊框寬度一致。</target>
+        <source>The beam is 6 DIP wide and follows the corners of this card.</source>
+        <target state="translated">流光寬 6 DIP，圓角跟隨卡片。</target>
       </segment>
     </unit>
     <unit id="LineWidthCardTitle">
@@ -123,8 +123,8 @@
     </unit>
     <unit id="LineWidthDescription">
       <segment>
-        <source>Use BorderThickness to adjust the beam width. Its default value follows the shared border thickness token.</source>
-        <target state="translated">使用 BorderThickness 調整流光線寬，其預設值跟隨共用邊框厚度 Token。</target>
+        <source>Set BorderThickness on the beam to override its width while keeping the card’s corners.</source>
+        <target state="translated">僅設定流光的 BorderThickness，圓角仍隨卡片變化。</target>
       </segment>
     </unit>
     <unit id="LineWidthTitle">

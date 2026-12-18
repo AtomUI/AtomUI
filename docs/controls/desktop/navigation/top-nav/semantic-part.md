@@ -87,7 +87,7 @@ Part 名称沿用上游 Menu horizontal 形态的键路径，层级含义与 [Si
 | AtomUI 节点 | `TopNavItem` 模板中的 `ContentPresenter#ItemTextPresenter` |
 | 职责 | 第一层项标题文字或自定义标题内容 |
 | 相关 API | `INavNode.Header`、`INavNode.HeaderTemplate`、导航控件的 `ItemTemplate` |
-| 相关 Token | `ItemColor` 系列、`HorizontalLineHeight` |
+| 相关 Token | `ItemColor` 系列、`LineHeight` |
 | 生成 Style | `TopNavItemContentStyle` |
 | 稳定性 | stable since 6.3.4 |
 
@@ -257,7 +257,7 @@ Part 名称沿用上游 Menu horizontal 形态的键路径，层级含义与 [Si
 
 ## 5. 定制边界
 
-- 改变 `item` 的外边距或高度会影响行高与活动指示条的位置；项所在行至少为 `MenuHorizontalHeight` 高，更高的 `item` 会撑高这一行。
+- 改变 `item` 的外边距或高度会影响行高与活动指示条的位置；项所在行至少为 `Height` 高，更高的 `item` 会撑高这一行。
 - `popup.root` 的定制作用于第一层与所有级联子菜单。
 - 应用放进 `TopNav` 逻辑子树的普通菜单会被 `>>` route 命中，需要自己的作用域。
 - 替换相关 ControlTheme 的实现方负责保留 marker 与 route 跳点。

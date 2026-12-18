@@ -69,7 +69,7 @@ public interface INavNode : ITreeNode<INavNode>, INavEntry
     /// <param name="parentNode">
     /// The node that owns this node from now on, or <see langword="null" /> when the node has no owner any more.
     /// </param>
-    void UpdateParentNode(INavNode? parentNode);
+    void SetParentNode(INavNode? parentNode);
 }
 
 /// <summary>
@@ -281,7 +281,7 @@ public partial class NavNode : AvaloniaObject, INavNode
 
     /// <summary>
     /// The node that owns this node: the node whose entries contain it directly or inside a group. It is set by
-    /// <see cref="INavNode.UpdateParentNode" /> and is <see langword="null" /> while the node has no owner.
+    /// <see cref="INavNode.SetParentNode" /> and is <see langword="null" /> while the node has no owner.
     /// </summary>
     public ITreeNode<INavNode>? ParentNode { get; private set; }
 
@@ -370,7 +370,7 @@ public partial class NavNode : AvaloniaObject, INavNode
 
     #region 实现 INavNode 接口
 
-    void INavNode.UpdateParentNode(INavNode? parentNode)
+    void INavNode.SetParentNode(INavNode? parentNode)
     {
         ParentNode = parentNode;
     }
@@ -390,7 +390,7 @@ public partial class NavNode : AvaloniaObject, INavNode
         switch (entry)
         {
             case INavNode node:
-                node.UpdateParentNode(this);
+                node.SetParentNode(this);
                 break;
 
             case NavGroup group:
@@ -404,7 +404,7 @@ public partial class NavNode : AvaloniaObject, INavNode
         switch (entry)
         {
             case INavNode node when ReferenceEquals(node.ParentNode, this):
-                node.UpdateParentNode(null);
+                node.SetParentNode(null);
                 break;
 
             case NavGroup group when ReferenceEquals(group.SemanticParentNode, this):

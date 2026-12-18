@@ -12,7 +12,7 @@
                                   Background="{TemplateBinding Background}"
                                   VerticalContentAlignment="Center"
                                   Content="{TemplateBinding Content}"
-                                  ContentTemplate="{TemplateBinding ContentTemplate}" />
+                                  ContentTemplate="{TemplateBinding EffectiveContentTemplate}" />
             </ControlTemplate>
         </Setter>
 
@@ -31,7 +31,7 @@
                                               VerticalAlignment="Center"
                                               VerticalContentAlignment="Center"
                                               Content="{TemplateBinding Content}"
-                                              ContentTemplate="{TemplateBinding ContentTemplate}" />
+                                              ContentTemplate="{TemplateBinding EffectiveContentTemplate}" />
                         </StackPanel>
                     </Border>
                 </ControlTemplate>

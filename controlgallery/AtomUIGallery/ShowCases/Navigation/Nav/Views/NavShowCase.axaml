@@ -839,7 +839,7 @@
                             <Setter Property="Padding" Value="8" />
                             <atom:TopNavItemStyle x:SetterTargetType="TemplatedControl">
                                 <Setter Property="Foreground" Value="{atom:SharedTokenResource ColorText}" />
-                                <Setter Property="MinHeight" Value="36" />
+                                <Setter Property="MinHeight" Value="{atom:TopNavTokenResource Height}" />
                             </atom:TopNavItemStyle>
                             <atom:TopNavItemIconStyle x:SetterTargetType="atom:IconPresenter">
                                 <Setter Property="IconBrush" Value="{atom:SharedTokenResource ColorInfoText}" />

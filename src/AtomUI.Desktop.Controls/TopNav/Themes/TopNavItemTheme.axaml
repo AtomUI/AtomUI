@@ -63,10 +63,10 @@
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FontSize" Value="{atom:TopNavTokenResource FontSize}" />
-        <!-- The vertical padding stays 0: the title fills the row through HorizontalLineHeight, which centers it the
+        <!-- The vertical padding stays 0: the title fills the row through LineHeight, which centers it the
              way a CSS line-height does. -->
         <Setter Property="Padding" Value="0" />
-        <Setter Property="CornerRadius" Value="{atom:TopNavTokenResource HorizontalItemBorderRadius}" />
+        <Setter Property="CornerRadius" Value="{atom:TopNavTokenResource ItemBorderRadius}" />
         <Setter Property="Foreground" Value="{atom:TopNavTokenResource ItemColor}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="ActiveBarScaleX" Value="{atom:TopNavTokenResource ActiveBarScaleX}" />
@@ -74,10 +74,10 @@
         <Setter Property="ActiveBarColor" Value="Transparent" />
 
         <Style Selector="^ /template/ Border#Frame">
-            <Setter Property="Margin" Value="{atom:TopNavTokenResource HorizontalItemMargin}" />
+            <Setter Property="Margin" Value="{atom:TopNavTokenResource ItemMargin}" />
         </Style>
         <Style Selector="^ /template/ ContentPresenter#ItemTextPresenter">
-            <Setter Property="LineHeight" Value="{atom:TopNavTokenResource HorizontalLineHeight}" />
+            <Setter Property="LineHeight" Value="{atom:TopNavTokenResource LineHeight}" />
         </Style>
         <Style Selector="^ /template/ atom|IconPresenter#ItemIconPresenter">
             <Setter Property="Margin" Value="{atom:TopNavTokenResource IconMargin}" />
@@ -115,11 +115,11 @@
                 <Setter Property="IsVisible" Value="True" />
             </Style>
             <Style Selector="^:pointerover, ^:open">
-                <Setter Property="Background" Value="{atom:TopNavTokenResource HorizontalItemHoverBg}" />
+                <Setter Property="Background" Value="{atom:TopNavTokenResource ItemHoverBg}" />
             </Style>
             <Style Selector="^:selected, ^:selected-path">
-                <Setter Property="Foreground" Value="{atom:TopNavTokenResource HorizontalItemSelectedColor}" />
-                <Setter Property="Background" Value="{atom:TopNavTokenResource HorizontalItemSelectedBg}" />
+                <Setter Property="Foreground" Value="{atom:TopNavTokenResource ItemSelectedColor}" />
+                <Setter Property="Background" Value="{atom:TopNavTokenResource ItemSelectedBg}" />
             </Style>
         </Style>
 
@@ -131,7 +131,7 @@
         </Style>
 
         <Style Selector="^:pointerover, ^:open, ^:selected, ^:selected-path">
-            <Setter Property="ActiveBarColor" Value="{atom:TopNavTokenResource HorizontalActiveBarColor}" />
+            <Setter Property="ActiveBarColor" Value="{atom:TopNavTokenResource ActiveBarColor}" />
         </Style>
 
         <!-- A disabled destination keeps its current-page marker but uses the disabled foreground. -->

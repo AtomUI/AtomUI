@@ -16,7 +16,7 @@ public sealed partial class TopNavToken : AbstractControlDesignToken
     /// Minimum height of the item row. The padding, the border and the bottom divider line of the navigation are
     /// added to it.
     /// </summary>
-    public partial double MenuHorizontalHeight { get; set; }
+    public partial double Height { get; set; }
 
     /// <summary>
     /// Fill of the row in the light style.
@@ -35,7 +35,7 @@ public sealed partial class TopNavToken : AbstractControlDesignToken
 
     /// <summary>
     /// Foreground of an item under the pointer in the light style, unless it is selected or on the selected path.
-    /// Pairs with <see cref="HorizontalItemHoverBg" />.
+    /// Pairs with <see cref="ItemHoverBg" />.
     /// </summary>
     public partial Color ItemHoverColor { get; set; }
 
@@ -56,40 +56,40 @@ public sealed partial class TopNavToken : AbstractControlDesignToken
 
     /// <summary>
     /// Foreground of a selected item, or of the item of an ancestor of the selected node, in the light style. Pairs
-    /// with <see cref="HorizontalItemSelectedBg" />.
+    /// with <see cref="ItemSelectedBg" />.
     /// </summary>
-    public partial Color HorizontalItemSelectedColor { get; set; }
+    public partial Color ItemSelectedColor { get; set; }
 
     /// <summary>
     /// Fill of a selected item, or of the item of an ancestor of the selected node, in the light style.
     /// </summary>
-    public partial Color HorizontalItemSelectedBg { get; set; }
+    public partial Color ItemSelectedBg { get; set; }
 
     /// <summary>
     /// Fill of an item under the pointer or with an open flyout in the light style.
     /// </summary>
-    public partial Color HorizontalItemHoverBg { get; set; }
+    public partial Color ItemHoverBg { get; set; }
 
     /// <summary>
     /// Color of the active bar of an item that is selected, on the selected path, under the pointer or with an open
     /// flyout, in the light style.
     /// </summary>
-    public partial Color HorizontalActiveBarColor { get; set; }
+    public partial Color ActiveBarColor { get; set; }
 
     /// <summary>
     /// Corner radius of an item.
     /// </summary>
-    public partial CornerRadius HorizontalItemBorderRadius { get; set; }
+    public partial CornerRadius ItemBorderRadius { get; set; }
 
     /// <summary>
     /// Margin around the frame of an item, which spaces the items of the row.
     /// </summary>
-    public partial Thickness HorizontalItemMargin { get; set; }
+    public partial Thickness ItemMargin { get; set; }
 
     /// <summary>
     /// Line height of the item title, which centers it in the row.
     /// </summary>
-    public partial double HorizontalLineHeight { get; set; }
+    public partial double LineHeight { get; set; }
 
     /// <summary>
     /// Margin around the icon of an item.

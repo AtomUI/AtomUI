@@ -3,6 +3,11 @@
 本文档记录 TopNav 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- 将 `MenuHorizontalHeight` 改为 `Height`，继续表示项所在行的最小高度。控件自身的 `Height` 仍由布局决定。
+- 下列键去掉 `Horizontal` 前缀，分别为 `ItemHoverBg`、`ItemSelectedColor`、`ItemSelectedBg`、`ActiveBarColor`、`ItemBorderRadius`、`ItemMargin` 和 `LineHeight`。悬停前景仍用 `ItemHoverColor`。自定义主题和资源引用需使用新键。
+
 ## 2026-12-13
 
 - API 迁移

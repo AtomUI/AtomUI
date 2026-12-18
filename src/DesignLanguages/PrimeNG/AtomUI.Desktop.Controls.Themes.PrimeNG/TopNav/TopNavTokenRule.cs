@@ -21,7 +21,7 @@ internal sealed class TopNavTokenRule : IControlTokenRule<PrimeNGToken, TopNavTo
 
         token.ActiveBarScaleX = 1.0d;
 
-        token.MenuHorizontalHeight = global.ControlHeightLG * 1.15;
+        token.Height = global.ControlHeightLG * 1.15;
         token.DarkMenuBg           = Color.Parse("#001529");
 
         token.ItemColor            = global.ColorText;
@@ -29,8 +29,8 @@ internal sealed class TopNavTokenRule : IControlTokenRule<PrimeNGToken, TopNavTo
         token.DangerItemColor      = global.ColorError;
         token.DangerItemHoverColor = global.ColorError;
 
-        token.HorizontalItemMargin = new Thickness(global.UniformlyPadding, 0);
-        token.HorizontalLineHeight = global.ControlHeightLG * 1.15;
+        token.ItemMargin = new Thickness(global.UniformlyPadding, 0);
+        token.LineHeight = global.ControlHeightLG * 1.15;
         token.ItemIconSize         = global.IconSize;
 
         // Dark: the dark row keeps AtomUI's fixed navy surface; its text is white-based in both appearances. The
@@ -50,14 +50,14 @@ internal sealed class TopNavTokenRule : IControlTokenRule<PrimeNGToken, TopNavTo
         var (background, color) = context.Language.GetVisualRecipes(global, context.Variant).NavigationItemActive;
         token.ItemBg                      = global.ColorBgElevated;
         token.ItemHoverColor              = color;
-        token.HorizontalItemSelectedBg    = background;
-        token.HorizontalItemSelectedColor = ColorContrast.OnSurface(color,
-            token.HorizontalItemSelectedBg, global.ColorBgContainer);
-        token.HorizontalItemHoverBg      = background;
-        token.HorizontalItemBorderRadius = global.BorderRadius;
+        token.ItemSelectedBg    = background;
+        token.ItemSelectedColor = ColorContrast.OnSurface(color,
+            token.ItemSelectedBg, global.ColorBgContainer);
+        token.ItemHoverBg      = background;
+        token.ItemBorderRadius = global.BorderRadius;
         token.ActiveBarHeight            = 0;
         token.IconMargin                 = new Thickness(0, 0, 8, 0);
 
-        token.HorizontalActiveBarColor = token.HorizontalItemSelectedColor;
+        token.ActiveBarColor = token.ItemSelectedColor;
     }
 }

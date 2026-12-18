@@ -51,8 +51,8 @@
     </unit>
     <unit id="GenerateByTemplateDescription">
       <segment>
-        <source>Generate BreadcrumbItem by template.</source>
-        <target state="translated">Generate BreadcrumbItem por template.</target>
+        <source>The first row uses ItemTemplate to display data. Text in the second row is bold by default. The last item uses its own italic template.</source>
+        <target state="translated">A primeira linha usa ItemTemplate para exibir dados. Na segunda, o texto aparece em negrito e o último item usa seu próprio modelo em itálico.</target>
       </segment>
     </unit>
     <unit id="GenerateByTemplateTitle">

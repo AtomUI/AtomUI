@@ -23,7 +23,7 @@
 它只为顶层条目生成容器，子条目不生成导航容器，只出现在弹层中。它不负责：
 
 - 路由、页面生命周期和业务命令编排（同 `SideNav`）。
-- 自身宽度与高度：控件从不设置或强制 `Width` / `Height`，项所在行的最小高度来自 `MenuHorizontalHeight` Token，`Padding`、边框与底部分隔线在此之外叠加。
+- 自身宽度与高度：控件从不设置或强制 `Width` / `Height`，项所在行的最小高度来自 `Height` Token，`Padding`、边框与底部分隔线在此之外叠加。
 - 溢出折叠：放不下的项不会收进溢出菜单。
 - 弹层交互：级联、悬停延时、窗口失活关闭和弹层滚动属于 `Menu` 家族；控件不创建 `Popup`、不订阅全局输入、不实现悬停计时器。
 
@@ -44,7 +44,7 @@
 | `IsMotionEnabled` | `bool` | 项的状态过渡与弹层开关动效；未设置时取 `EnableMotion` Token。 |
 | `IsPopupPinnedOpen` | `bool` | 让一个顶层项的弹层保持打开：保留已打开或已钉住的弹层，否则由第一个可用且带子条目的顶层项打开；值转发给该项的 `FlyoutHost`。 |
 
-`TopNav` 没有 `Header` / `Footer`、`ItemSpacing`、`IsItemBackgroundEnabled`、`IsAccordion`、`DefaultExpandedPaths` 或折叠状态；项之间的间距来自 `HorizontalItemMargin` Token。
+`TopNav` 没有 `Header` / `Footer`、`ItemSpacing`、`IsItemBackgroundEnabled`、`IsAccordion`、`DefaultExpandedPaths` 或折叠状态；项之间的间距来自 `ItemMargin` Token。
 
 ### 3.2 事件
 
@@ -120,11 +120,11 @@
 主题映射规则：
 
 - 行背景 `ItemBg`，Dark 为 `DarkMenuBg`。
-- Light：悬浮或 `:open` 时背景 `HorizontalItemHoverBg`；选中或位于选中路径时文字 `HorizontalItemSelectedColor`、背景 `HorizontalItemSelectedBg`。活动指示条只在 Light 样式显示，悬浮、`:open`、选中或位于选中路径时着色为 `HorizontalActiveBarColor`，宽度 `ActiveBarScaleX`、高度 `ActiveBarHeight`。
+- Light：悬浮或 `:open` 时背景 `ItemHoverBg`；选中或位于选中路径时文字 `ItemSelectedColor`、背景 `ItemSelectedBg`。活动指示条只在 Light 样式显示，悬浮、`:open`、选中或位于选中路径时着色为 `ActiveBarColor`，宽度 `ActiveBarScaleX`、高度 `ActiveBarHeight`。
 - Dark：选中或位于选中路径时文字 `DarkItemSelectedColor`、背景 `DarkItemSelectedBg`；不显示指示条。
 - 未选中且不在选中路径时悬浮文字为 `ItemHoverColor` / `DarkItemHoverColor`。
 - 危险项使用 `DangerItemColor` / `DangerItemHoverColor` 及 Dark 对应 Token；禁用文字颜色优先于选中与路径文字颜色，保留当前位置标记。
-- 项圆角 `HorizontalItemBorderRadius`，项外边距 `HorizontalItemMargin`。
+- 项圆角 `ItemBorderRadius`，项外边距 `ItemMargin`。
 
 ## 6. 控件家族或集成关系
 

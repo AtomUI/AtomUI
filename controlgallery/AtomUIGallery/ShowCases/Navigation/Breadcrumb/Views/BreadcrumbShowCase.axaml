@@ -171,7 +171,7 @@
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BreadcrumbViewModel">
-                            <StackPanel>
+                            <StackPanel Spacing="12">
                                 <atom:Breadcrumb Name="TplBreadcrumb"
                                                  ItemsSource="{CompiledBinding $parent[vm:BreadcrumbShowCase].ViewModel.BreadcrumbItems}">
                                     <atom:Breadcrumb.ItemTemplate>
@@ -179,6 +179,24 @@
                                             <TextBlock Text="{Binding Content}" />
                                         </DataTemplate>
                                     </atom:Breadcrumb.ItemTemplate>
+                                </atom:Breadcrumb>
+                                <atom:Breadcrumb>
+                                    <atom:Breadcrumb.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <TextBlock Text="{Binding}" FontWeight="SemiBold" />
+                                        </DataTemplate>
+                                    </atom:Breadcrumb.ItemTemplate>
+                                    <atom:BreadcrumbItem Icon="{antdicons:AntDesignIconProvider Kind=HomeOutlined}"
+                                                         AutomationProperties.Name="{product:BreadcrumbShowCaseLangResource P2ContentHome}" />
+                                    <atom:BreadcrumbItem Content="{product:BreadcrumbShowCaseLangResource P2ContentApplicationList}"
+                                                         ContentTemplate="{x:Null}" />
+                                    <atom:BreadcrumbItem Content="{product:BreadcrumbShowCaseLangResource P2ContentAnApplication}">
+                                        <atom:BreadcrumbItem.ContentTemplate>
+                                            <DataTemplate x:DataType="x:String">
+                                                <TextBlock Text="{Binding}" FontStyle="Italic" />
+                                            </DataTemplate>
+                                        </atom:BreadcrumbItem.ContentTemplate>
+                                    </atom:BreadcrumbItem>
                                 </atom:Breadcrumb>
                             </StackPanel>
                         </DataTemplate>

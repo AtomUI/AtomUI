@@ -16,7 +16,7 @@ Token 不承载选择、`:open`、键盘 active 等实例状态。
 
 | Token | 语义 |
 | --- | --- |
-| `MenuHorizontalHeight` | 项所在行的最小高度；导航的 `Padding`、边框与底部分隔线在此之外叠加。 |
+| `Height` | 项所在行的最小高度；导航的 `Padding`、边框与底部分隔线在此之外叠加。 |
 | `ItemBg` / `DarkMenuBg` | 行背景（Light / Dark）。 |
 
 ### 2.2 项文字
@@ -25,7 +25,7 @@ Token 不承载选择、`:open`、键盘 active 等实例状态。
 | --- | --- |
 | `ItemColor` / `DarkItemColor` | 可用项静止文字。 |
 | `ItemHoverColor` / `DarkItemHoverColor` | 未选中且不在选中路径的项的悬浮文字。 |
-| `HorizontalItemSelectedColor` / `DarkItemSelectedColor` | 选中项或选中路径顶层项的文字。 |
+| `ItemSelectedColor` / `DarkItemSelectedColor` | 选中项或选中路径顶层项的文字。 |
 | `ItemDisabledColor` / `DarkItemDisabledColor` | 禁用项文字。PrimeNG 深色导航使用浅色选中背景时，先将禁用文字色与导航底色混合为不透明色，避免文字融入选中背景。Shadcn 深色主题将半透明文字叠加在实际背景上。弹层遵循相同规则。 |
 | `DangerItemColor` / `DarkDangerItemColor` | 危险项静止文字。 |
 | `DangerItemHoverColor` / `DarkDangerItemHoverColor` | 未选中危险项的悬浮文字。 |
@@ -34,9 +34,9 @@ Token 不承载选择、`:open`、键盘 active 等实例状态。
 
 | Token | 语义 |
 | --- | --- |
-| `HorizontalItemHoverBg` | Light 样式下悬浮或弹层打开的项背景。 |
-| `HorizontalItemSelectedBg` / `DarkItemSelectedBg` | 选中项或选中路径顶层项的背景。 |
-| `HorizontalActiveBarColor` | Light 样式下悬浮、弹层打开、选中或位于选中路径时的指示条颜色。 |
+| `ItemHoverBg` | Light 样式下悬浮或弹层打开的项背景。 |
+| `ItemSelectedBg` / `DarkItemSelectedBg` | 选中项或选中路径顶层项的背景。 |
+| `ActiveBarColor` | Light 样式下悬浮、弹层打开、选中或位于选中路径时的指示条颜色。 |
 | `ActiveBarScaleX` | 指示条宽度占项宽的比例（0–1），以中心缩放。 |
 | `ActiveBarHeight` | 指示条高度；0 隐藏。 |
 
@@ -44,9 +44,9 @@ Token 不承载选择、`:open`、键盘 active 等实例状态。
 
 | Token | 语义 |
 | --- | --- |
-| `HorizontalItemMargin` | 项框外边距，决定行内项的间距。 |
-| `HorizontalItemBorderRadius` | 项圆角。 |
-| `HorizontalLineHeight` | 标题行高，使文字在行内居中。 |
+| `ItemMargin` | 项框外边距，决定行内项的间距。 |
+| `ItemBorderRadius` | 项圆角。 |
+| `LineHeight` | 标题行高，使文字在行内居中。 |
 | `IconMargin` / `ItemIconSize` | 项图标的边距与尺寸。 |
 
 ## 3. 控件专项模型中的 Token 使用

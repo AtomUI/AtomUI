@@ -21,7 +21,7 @@ internal sealed class TopNavTokenRule : IControlTokenRule<AntDesignToken, TopNav
         token.ActiveBarScaleX = 1.0d;
         token.ActiveBarHeight = global.LineWidthBold;
 
-        token.MenuHorizontalHeight = global.ControlHeightLG * 1.15;
+        token.Height = global.ControlHeightLG * 1.15;
         token.ItemBg               = global.ColorBgContainer;
         token.DarkMenuBg           = Color.Parse("#001529");
 
@@ -32,13 +32,13 @@ internal sealed class TopNavTokenRule : IControlTokenRule<AntDesignToken, TopNav
         token.DangerItemHoverColor     = global.ColorError;
 
         var pathColor = ColorContrast.FitForeground(global.ColorPrimary, global.ColorBgContainer);
-        token.HorizontalItemSelectedBg    = Colors.Transparent;
-        token.HorizontalItemSelectedColor = ColorContrast.OnSurface(pathColor,
-            token.HorizontalItemSelectedBg, global.ColorBgContainer);
-        token.HorizontalItemHoverBg      = Colors.Transparent;
-        token.HorizontalItemBorderRadius = new CornerRadius(0);
-        token.HorizontalItemMargin       = new Thickness(global.UniformlyPadding, 0);
-        token.HorizontalLineHeight       = global.ControlHeightLG * 1.15;
+        token.ItemSelectedBg    = Colors.Transparent;
+        token.ItemSelectedColor = ColorContrast.OnSurface(pathColor,
+            token.ItemSelectedBg, global.ColorBgContainer);
+        token.ItemHoverBg      = Colors.Transparent;
+        token.ItemBorderRadius = new CornerRadius(0);
+        token.ItemMargin       = new Thickness(global.UniformlyPadding, 0);
+        token.LineHeight       = global.ControlHeightLG * 1.15;
         token.IconMargin                 = new Thickness(0, 0, global.ControlHeightSM - global.FontSize, 0);
         token.ItemIconSize               = global.IconSize;
 
@@ -58,6 +58,6 @@ internal sealed class TopNavTokenRule : IControlTokenRule<AntDesignToken, TopNav
         token.DarkItemSelectedColor = ColorContrast.OnSurface(ColorContrast.OnSolid(lightText, token.DarkItemSelectedBg),
             token.DarkItemSelectedBg, token.DarkMenuBg);
 
-        token.HorizontalActiveBarColor = token.HorizontalItemSelectedColor;
+        token.ActiveBarColor = token.ItemSelectedColor;
     }
 }

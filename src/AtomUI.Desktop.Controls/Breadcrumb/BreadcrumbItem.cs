@@ -138,6 +138,13 @@ public class BreadcrumbItem : AvaloniaButton
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty = 
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<BreadcrumbItem>();
     
+    internal static readonly DirectProperty<BreadcrumbItem, IDataTemplate?> EffectiveContentTemplateProperty =
+        AvaloniaProperty.RegisterDirect<BreadcrumbItem, IDataTemplate?>(
+            nameof(EffectiveContentTemplate), item => item.EffectiveContentTemplate);
+
+    private IDataTemplate? _effectiveContentTemplate;
+    internal IDataTemplate? EffectiveContentTemplate => _effectiveContentTemplate;
+
     internal static readonly DirectProperty<BreadcrumbItem, bool> IsLastProperty =
         AvaloniaProperty.RegisterDirect<BreadcrumbItem, bool>(
             nameof(IsLast),
@@ -183,12 +190,10 @@ public class BreadcrumbItem : AvaloniaButton
         SetOwnerSeparator(owner.Separator);
         SetOwnerSeparatorTemplate(owner.SeparatorTemplate);
 
-        // ItemsControl applies the data template to generated items only. A direct item's own
-        // content template takes precedence over the breadcrumb's fallback.
-        if (ReferenceEquals(this, item) && owner.ItemTemplate is { } template)
-        {
-            _ownerContentTemplate = SetValue(ContentTemplateProperty, template, BindingPriority.Style);
-        }
+        // ItemsControl already supplies the effective template to generated containers. It
+        // prepares direct items again whenever the parent replaces its ItemTemplate.
+        _ownerContentTemplate = ReferenceEquals(this, item) ? owner.ItemTemplate : null;
+        UpdateEffectiveContentTemplate();
     }
 
     internal void SetOwnerSeparator(object? value)
@@ -213,7 +218,7 @@ public class BreadcrumbItem : AvaloniaButton
     #endregion
 
     private readonly TransitionInitializationSession _transitionInitialization;
-    private IDisposable? _ownerContentTemplate;
+    private IDataTemplate? _ownerContentTemplate;
     private IDisposable? _ownerSeparator;
     private IDisposable? _ownerSeparatorTemplate;
 
@@ -274,6 +279,10 @@ public class BreadcrumbItem : AvaloniaButton
         {
             UpdatePseudoClasses();
         }
+        else if (change.Property == ContentProperty || change.Property == ContentTemplateProperty)
+        {
+            UpdateEffectiveContentTemplate();
+        }
         else if (change.Property == NavigateUriProperty ||
                  change.Property == NavigateContextProperty)
         {
@@ -290,10 +299,10 @@ public class BreadcrumbItem : AvaloniaButton
         else if (change.Property == ParentProperty && change.OldValue is Breadcrumb)
         {
             // A direct container leaves the logical tree without a ClearContainerForItemOverride call.
-            _ownerContentTemplate?.Dispose();
+            _ownerContentTemplate = null;
+            UpdateEffectiveContentTemplate();
             _ownerSeparator?.Dispose();
             _ownerSeparatorTemplate?.Dispose();
-            _ownerContentTemplate = null;
             _ownerSeparator = null;
             _ownerSeparatorTemplate = null;
             ClearValue(IsMotionEnabledProperty);
@@ -339,6 +348,19 @@ public class BreadcrumbItem : AvaloniaButton
                 }
             });
         }
+    }
+
+    private void UpdateEffectiveContentTemplate()
+    {
+        // Keep the item's binding intact. A non-null template sends even an existing control
+        // through ContentPresenter's data-template lookup, which can turn it into text.
+        var template = ContentTemplate;
+        if (template is null && Content is { } content and not Control &&
+            _ownerContentTemplate is { } fallback && fallback.Match(content))
+        {
+            template = fallback;
+        }
+        SetAndRaise(EffectiveContentTemplateProperty, ref _effectiveContentTemplate, template);
     }
 
     private void UpdatePseudoClasses()

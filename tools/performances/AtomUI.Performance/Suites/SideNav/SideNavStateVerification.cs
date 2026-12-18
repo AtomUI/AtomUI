@@ -932,6 +932,6 @@ internal static partial class Program
             }
         }
 
-        public void UpdateParentNode(INavNode? parentNode) => ParentNode = parentNode;
+        public void SetParentNode(INavNode? parentNode) => ParentNode = parentNode;
     }
 }

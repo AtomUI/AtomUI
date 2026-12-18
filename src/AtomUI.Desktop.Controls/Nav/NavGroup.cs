@@ -79,13 +79,21 @@ public partial class NavGroup : AvaloniaObject, INavEntry
 
     internal void UpdateSemanticParentNode(INavNode? parentNode)
     {
+        var previous = SemanticParentNode;
         SemanticParentNode = parentNode;
         List<Exception>? callbackExceptions = null;
         foreach (var entry in _entries)
         {
             try
             {
-                AttachEntry(entry);
+                if (parentNode is null)
+                {
+                    DetachEntry(entry, previous);
+                }
+                else
+                {
+                    AttachEntry(entry);
+                }
             }
             catch (Exception exception)
             {
@@ -167,7 +175,7 @@ public partial class NavGroup : AvaloniaObject, INavEntry
         switch (entry)
         {
             case INavNode node:
-                node.UpdateParentNode(SemanticParentNode);
+                node.SetParentNode(SemanticParentNode);
                 break;
 
             case NavGroup group:
@@ -176,15 +184,17 @@ public partial class NavGroup : AvaloniaObject, INavEntry
         }
     }
 
-    private void DetachEntry(INavEntry entry)
+    private void DetachEntry(INavEntry entry) => DetachEntry(entry, SemanticParentNode);
+
+    private static void DetachEntry(INavEntry entry, INavNode? previous)
     {
         switch (entry)
         {
-            case INavNode node when ReferenceEquals(node.ParentNode, SemanticParentNode):
-                node.UpdateParentNode(null);
+            case INavNode node when ReferenceEquals(node.ParentNode, previous):
+                node.SetParentNode(null);
                 break;
 
-            case NavGroup group when ReferenceEquals(group.SemanticParentNode, SemanticParentNode):
+            case NavGroup group when ReferenceEquals(group.SemanticParentNode, previous):
                 group.UpdateSemanticParentNode(null);
                 break;
         }

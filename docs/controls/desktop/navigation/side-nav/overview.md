@@ -248,7 +248,7 @@ INavEntry
 - `NavNode.Entries` 和 `NavGroup.Entries` 是各自唯一可写的子条目集合。`NavNode.Children` 是随集合更新的 `IReadOnlyList<INavNode>`，展开同层分组、跳过分隔线，保留各节点的后代层级。普通 `DataTemplate` 可直接用作标题模板，子项来自 `Entries`。
 - 分组透明：分组可以出现在根、任意节点或另一个分组中，只改变视觉组合。分组中的节点以分组外最近的节点为 `ParentNode`，根分组中的节点 `ParentNode=null`；选择路径、展开、默认路径、手风琴同层判断和键盘遍历都忽略结构条目。
 - 结构 owner 唯一：同一个内置 `NavNode` / `NavGroup` 实例同时只能有一个直接结构 owner（根控件、节点或分组），不能在同一集合重复，也不能同时挂到两处；移除后可以重新挂载。同一条目树可以先后交给 `SideNav` 或 `TopNav`，不能同时交给两个控件。`NavDivider` 无状态，可以复用。
-- 自定义 `INavNode` 必须实现 `UpdateParentNode`，在调用返回前更新 `ParentNode`。仅含节点的实现可以沿用 `Entries` 的默认值 `Children`。自定义节点下的内置条目仍接受结构唯一性和循环校验。
+- 自定义 `INavNode` 必须实现 `SetParentNode`，在调用返回前更新 `ParentNode`。仅含节点的实现可以沿用 `Entries` 的默认值 `Children`。自定义节点下的内置条目仍接受结构唯一性和循环校验。
 - 写入原子性：`Entries` 的 Add、Insert、Replace 与批量初始化先完成类型、循环、owner 和批次重复校验，失败时不产生部分写入；成功写入先同步结构 owner，再投影父节点，最后发送集合通知。
 - 结构 owner 和集合订阅都是弱引用，外部长期持有节点不会保留已卸载的控件。
 - 节点命令：节点只保存 `Command` 和 `CommandParameter`；激活时由控件执行。`CommandParameter=null` 是显式空参数，不回退到 `ItemKey`。`CanExecute=false` 让该项显示为禁用，该节点及其后代都不能激活，但不写回节点 `IsEnabled`；`CanExecuteChanged` 在 UI 线程以 Input 优先级合并，同一同步周期内的 `false -> true` 只投影最终状态。

@@ -105,10 +105,10 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavItem
         AvaloniaProperty.Register<SideNavItem, PlacementMode>(nameof(CollapsedTooltipPlacement), PlacementMode.Right);
 
     public static readonly StyledProperty<int> CollapsedTooltipShowDelayProperty =
-        AvaloniaProperty.Register<SideNavItem, int>(nameof(CollapsedTooltipShowDelay), 400);
+        AvaloniaProperty.Register<SideNavItem, int>(nameof(CollapsedTooltipShowDelay), 400, validate: static delay => delay >= 0);
 
     public static readonly StyledProperty<int> CollapsedTooltipBetweenShowDelayProperty =
-        AvaloniaProperty.Register<SideNavItem, int>(nameof(CollapsedTooltipBetweenShowDelay), 100);
+        AvaloniaProperty.Register<SideNavItem, int>(nameof(CollapsedTooltipBetweenShowDelay), 100, validate: static delay => delay >= 0);
 
     public static readonly DirectProperty<SideNavItem, object?> EffectiveCollapsedTooltipProperty =
         AvaloniaProperty.RegisterDirect<SideNavItem, object?>(nameof(EffectiveCollapsedTooltip),

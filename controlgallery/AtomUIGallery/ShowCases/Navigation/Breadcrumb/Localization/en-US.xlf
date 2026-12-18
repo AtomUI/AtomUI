@@ -43,7 +43,7 @@
     </unit>
     <unit id="GenerateByTemplateDescription">
       <segment>
-        <source>Generate BreadcrumbItem by template.</source>
+        <source>The first row uses ItemTemplate to display data. Text in the second row is bold by default. The last item uses its own italic template.</source>
       </segment>
     </unit>
     <unit id="GenerateByTemplateTitle">

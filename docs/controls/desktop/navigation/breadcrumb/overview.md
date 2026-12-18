@@ -18,6 +18,18 @@ Ant Design、PrimeNG 和 Shadcn 共用一套条目、事件和分隔符契约。
 | 分隔符 | `Separator` 默认是 `/`，`SeparatorTemplate` 默认为空。逐项设置作用于该项之后的间隙，两者可独立覆盖。 |
 | 导航 | `NavigateContext` 传递业务目标，`NavigateUri` 指定系统启动目标。`NavigateRequest` 的参数通过 `BreadcrumbItem` 提供被激活的条目。 |
 
+直接条目可以单独指定模板，也可以跟随父级。条目自己的 `ContentTemplate` 非空时，由原生呈现器处理该模板，即使类型不匹配也不再尝试父级模板。未设置、显式设置为 `null` 或绑定返回 `null` 时，匹配当前内容的父级 `ItemTemplate` 生效。控件、空内容和纯图标条目跳过这一步。如果没有选中模板，保留框架的资源模板查找与默认呈现。
+
+```xml
+<atom:Breadcrumb ItemTemplate="{StaticResource PathTemplate}">
+    <atom:BreadcrumbItem Content="首页" ContentTemplate="{StaticResource HomeTemplate}" />
+    <atom:BreadcrumbItem Content="项目" ContentTemplate="{Binding ProjectTemplate}" />
+    <atom:BreadcrumbItem><TextBlock Text="配置" /></atom:BreadcrumbItem>
+</atom:Breadcrumb>
+```
+
+示例中的 `ProjectTemplate` 返回空值时，“项目”使用匹配字符串的 `PathTemplate`。最后一项直接显示传入的文字控件。
+
 数据对象上的空分隔值使用父级配置。直接条目显式设置空值会清空分隔内容或模板，清除本地值后重新使用默认配置。没有后继的条目不显示分隔符。
 
 ## 4. 行为与状态模型

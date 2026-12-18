@@ -22,7 +22,7 @@ public partial class ListView
     /// </summary>
     public static readonly StyledProperty<int> PageSizeProperty =
         AvaloniaProperty.Register<ListView, int>(
-            nameof(PageSize), 0);
+            nameof(PageSize), 0, validate: static size => size >= 0);
     
     private int _pageIndex = -1;
 
@@ -114,7 +114,10 @@ public partial class ListView
         {
             SetCurrentValue(PageSizeProperty, args.PageSize);
         }
-        view.MoveToPage(args.PageIndex - 1);
+        if (view.PageSize > 0 && view.TotalItemCount > 0)
+        {
+            view.MoveToPage(args.PageIndex - 1);
+        }
     }
 
     private void ClearViewPageSize()

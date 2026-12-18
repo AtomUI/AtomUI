@@ -34,6 +34,18 @@ public enum ListShowCaseLangResourceKind
     SimpleListBoxDescription,
     SimpleListBoxItemsSourceTitle,
     SimpleListBoxItemsSourceDescription,
+    /// <summary>
+    /// Title of the live filtering example.
+    /// </summary>
+    LiveFilterTitle,
+    /// <summary>
+    /// Explains how editing an item affects the filtered list.
+    /// </summary>
+    LiveFilterDescription,
+    /// <summary>
+    /// Label for updating the filter when item properties change.
+    /// </summary>
+    LiveFilterOption,
     SearchableTitle,
     SearchableDescription,
     PaginationListTitle,
@@ -52,7 +64,10 @@ public enum ListShowCaseLangResourceKind
     P2ContentToggle,
     P2TextSelectedItems,
     P2TextNoSelection,
-    P2ContentSelectColors,
+    /// <summary>
+    /// Label for toggling the green and yellow selections.
+    /// </summary>
+    P2ContentToggleColors,
     P2ContentClearSelection,
     P2ColorBlue,
     P2ColorGreen,
@@ -85,5 +100,13 @@ public enum ListShowCaseLangResourceKind
     P2ContentDynamicItem,
     P2ContentPaginationItemFormat,
     P2ContentAddItem,
-    P2ContentRemoveItem
+    P2ContentRemoveItem,
+    /// <summary>
+    /// Heading for the candidate navigation example.
+    /// </summary>
+    CandidateNavigationTitle,
+    /// <summary>
+    /// Explains how Enter and Escape affect the candidate and the selection.
+    /// </summary>
+    CandidateNavigationDescription
 }

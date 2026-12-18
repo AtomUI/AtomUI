@@ -166,7 +166,7 @@ ListTransfer 的源 / 目标列表面板（`TransferListView`，选择模式 `Mu
 - 条目 `TransferListItem` 是焦点目标，每个面板是一个 Tab 停靠点；条目内的 `CheckBox#SelectedIndicator` 不可聚焦，点击勾选框时焦点落在条目上。
 - 方向键、`Home` / `End` 只移动焦点，不勾选；`Space` / `Enter` 切换焦点条目的勾选，`Shift` + 方向键从锚点做范围勾选，平台 select-all 手势勾选全部。勾选结果照常回写 `SelectedKeys`。
 - 键盘焦点描边画在条目 `Frame` 内侧，与 ListView 一致。
-- 单向模式的目标面板不可勾选（`IsSelectable=false`），方向键只移动焦点。
+- 单向模式的列表目标面板不可勾选（`SelectionAccess=None`），方向键只移动焦点。
 
 TreeTransfer 的树面板沿用 TreeView 的键盘模型。
 

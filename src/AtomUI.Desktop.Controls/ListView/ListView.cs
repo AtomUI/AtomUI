@@ -32,11 +32,12 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
     #region 公共属性定义
     
     /// <summary>
-    /// Identifies the <see cref="IsSelectable" /> property.
+    /// Identifies the <see cref="SelectionAccess" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsSelectableProperty =
-        AvaloniaProperty.Register<ListView, bool>(nameof(IsSelectable), true);
-    
+    public static readonly StyledProperty<SelectionAccess> SelectionAccessProperty =
+        AvaloniaProperty.Register<ListView, SelectionAccess>(nameof(SelectionAccess), SelectionAccess.Full,
+            validate: static access => access is SelectionAccess.Full or SelectionAccess.ProgrammaticOnly or SelectionAccess.None);
+
     /// <summary>
     /// Identifies the <see cref="SizeType" /> property.
     /// </summary>
@@ -233,15 +234,16 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         AvaloniaProperty.Register<ListView, ClickMode>(nameof(ItemClickMode));
     
     /// <summary>
-    /// Enables selection by input and by the selection model. Disabling it takes precedence over AlwaysSelected.
-    /// It is <see langword="true" /> by default; setting it to <see langword="false" /> clears the selection.
+    /// Determines whether selection accepts user input, programmatic changes or neither.
+    /// Defaults to <see cref="SelectionAccess.Full" />. The selection mode still determines how many
+    /// items can be selected and which gestures toggle them.
     /// </summary>
-    public bool IsSelectable
+    public SelectionAccess SelectionAccess
     {
-        get => GetValue(IsSelectableProperty);
-        set => SetValue(IsSelectableProperty, value);
+        get => GetValue(SelectionAccessProperty);
+        set => SetValue(SelectionAccessProperty, value);
     }
-    
+
     /// <summary>
     /// Gets or sets the size step of the list; the default is <see cref="CustomizableSizeType.Middle" />.
     /// The theme derives the item padding, the corner radius of the list frame and
@@ -683,7 +685,7 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         ItemsPanelProperty.OverrideDefaultValue<ListView>(DefaultPanel);
         // One Tab stop: Tab enters on the last focused (or selected) item, arrow keys move between items.
         KeyboardNavigation.TabNavigationProperty.OverrideDefaultValue<ListView>(KeyboardNavigationMode.Once);
-        IsSelectedChangedEvent.AddClassHandler<ListView>((list, e) => list.ContainerSelectionChanged(e));
+        ListViewItem.IsSelectedChangedEvent.AddClassHandler<ListView>((list, e) => list.ContainerSelectionChanged(e));
         TotalItemCountProperty.Changed.AddClassHandler<ListView>((list, args) => list.HandleItemCountChanged());
         // Materialize deferred enumerables through the view before ItemsControl can enumerate them
         // independently. A notification source and all selected rows then share the same occurrences.
@@ -753,7 +755,7 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         {
             _viewSubscription = ViewSubscription.Attach(this, _collectionView, ownsView);
         }
-        _selection.SetMode(IsSelectable ? SelectionMode : null);
+        _selection.SetMode(SelectionAccess == SelectionAccess.None ? null : SelectionMode);
         _selection.AttachView(_entryView, ItemKeySelector);
         UpdateContainerSelection();
     }
@@ -993,30 +995,12 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         }
 
         ApplyRowTheme(row);
-        PrepareListViewItem(row, item, index);
         if (item is IListItemData data)
         {
-            NotifyRestoreDefaultContext(row, data);
+            row.SetCurrentValue(IsEnabledProperty, data.IsEnabled);
         }
     }
 
-    /// <summary>
-    /// Called for an item container after the list applied its content template and before
-    /// the item context is restored. The base implementation does nothing.
-    /// </summary>
-    /// <param name="listItem">
-    /// The container being prepared.
-    /// </param>
-    /// <param name="item">
-    /// The item the container displays.
-    /// </param>
-    /// <param name="index">
-    /// The index of the item in the item collection.
-    /// </param>
-    protected virtual void PrepareListViewItem(ListViewItem listItem, object? item, int index)
-    {
-    }
-    
     /// <summary>
     /// Recomputes whether the empty indicator area is visible and whether it shows the theme's default
     /// indicator rather than custom content. It runs on initialization, on template application and whenever
@@ -1071,7 +1055,7 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
     /// </returns>
     protected internal virtual bool UpdateSelectionFromPointerEvent(Control source, PointerEventArgs e)
     {
-        if (IsSelectable)
+        if (SelectionAccess == SelectionAccess.Full)
         {
             var hotkeys = this.GetPlatformSettings()?.HotkeyConfiguration;
             var toggle  = hotkeys is not null && e.KeyModifiers.HasAllFlags(hotkeys.CommandModifiers);
@@ -1128,7 +1112,7 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         var hotkeys = this.GetPlatformSettings()?.HotkeyConfiguration;
         if (hotkeys is not null && SelectionMode.HasAllFlags(SelectionMode.Multiple) && MatchesSelectAllHotkey(hotkeys.SelectAll, e))
         {
-            if (IsSelectable)
+            if (SelectionAccess == SelectionAccess.Full)
             {
                 Selection.SelectAll();
                 e.Handled = true;
@@ -1167,14 +1151,14 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         // The virtualizing panel realizes (scrolls into view) the target; non-navigable items are skipped.
         // PageUp / PageDown find no target (Avalonia's VirtualizingStackPanel has no page navigation): they bubble
         // to the ScrollViewer, which scrolls the viewport and leaves the focus where it is.
-        if (GetNextControl(panel, direction, from, IsWrapSelection) is not Control next)
+        if (GetNextControl(panel, direction, from, IsFocusWrapEnabled) is not Control next)
         {
             return false;
         }
 
         var hotkeys = this.GetPlatformSettings()?.HotkeyConfiguration;
         var command = hotkeys is not null && e.KeyModifiers.HasAllFlags(hotkeys.CommandModifiers);
-        if (IsSelectable && !command && TryGetSourceIndexFromContainer(next, out var index))
+        if (SelectionAccess == SelectionAccess.Full && !command && TryGetSourceIndex(next, out var index))
         {
             if (!SelectionMode.HasAllFlags(SelectionMode.Multiple))
             {
@@ -1194,13 +1178,13 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
 
     private bool HandleCommitKey(KeyEventArgs e, PlatformHotkeyConfiguration? hotkeys)
     {
-        if (!IsSelectable ||
+        if (SelectionAccess != SelectionAccess.Full ||
             e.Key is not (Key.Space or Key.Enter) ||
             e.KeyModifiers.HasAllFlags(KeyModifiers.Alt) ||
             // Only on the item itself: focusable content inside an item keeps its own Space / Enter.
             e.Source is not ListViewItem { IsGroupItem: false } source ||
             !ReferenceEquals(source.Parent, this) ||
-            !TryGetSourceIndexFromContainer(source, out var index))
+            !TryGetSourceIndex(source, out var index))
         {
             return false;
         }

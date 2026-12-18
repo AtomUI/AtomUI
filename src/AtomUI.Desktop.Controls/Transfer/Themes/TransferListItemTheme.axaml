@@ -45,7 +45,7 @@
         </Setter>
 
         <Style Selector="^:is(atom|TransferListItem)">
-            <Setter Property="IsCheckable" Value="{CompiledBinding $parent[atom:TransferListView].IsSelectable}" />
+            <Setter Property="IsCheckable" Value="{CompiledBinding $parent[atom:TransferListView].SelectionAccess, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static atom:SelectionAccess.Full}}" />
             <Style Selector="^ /template/ DockPanel#ContentLayout">
                 <Setter Property="HorizontalSpacing" Value="{atom:TransferListViewTokenResource SpacingXS}"/>
             </Style>

@@ -99,14 +99,32 @@
     </unit>
     <unit id="OrderedDescription">
       <segment>
-        <source>We can sort according to specified attributes.</source>
-        <target state="translated">可以根據指定屬性排序。</target>
+        <source>Create a view with CreateListCollectionView and sort the rows in each group by content.</source>
+        <target state="translated">用 CreateListCollectionView 建立檢視，按內容排列各組中的項目。</target>
       </segment>
     </unit>
     <unit id="OrderedTitle">
       <segment>
         <source>Ordered</source>
         <target state="translated">排序</target>
+      </segment>
+    </unit>
+    <unit id="LiveFilterDescription">
+      <segment>
+        <source>The list matches names containing Ada. Edit the first name to remove Ada, then restore it. Turn live filtering off to edit several times and back on to refresh the results.</source>
+        <target state="translated">列表只顯示包含 Ada 的姓名。編輯第一列姓名，刪除 Ada 後再還原。也可以關閉即時篩選，連續編輯後重新開啟，一次更新符合的結果。</target>
+      </segment>
+    </unit>
+    <unit id="LiveFilterOption">
+      <segment>
+        <source>Filter as items change</source>
+        <target state="translated">資料變更時自動篩選</target>
+      </segment>
+    </unit>
+    <unit id="LiveFilterTitle">
+      <segment>
+        <source>Live filtering</source>
+        <target state="translated">即時篩選</target>
       </segment>
     </unit>
     <unit id="P2ColorBeige">
@@ -295,10 +313,10 @@
         <target state="translated">移除項</target>
       </segment>
     </unit>
-    <unit id="P2ContentSelectColors">
+    <unit id="P2ContentToggleColors">
       <segment>
-        <source>Select Green / Yellow</source>
-        <target state="translated">選擇綠色 / 黃色</target>
+        <source>Toggle Green / Yellow</source>
+        <target state="translated">切換綠色 / 黃色</target>
       </segment>
     </unit>
     <unit id="P2ContentSingle">
@@ -423,8 +441,8 @@
     </unit>
     <unit id="SelectedItemsBindingDescription">
       <segment>
-        <source>Use Selection to select or clear items programmatically. SelectedItems reports the current selection.</source>
-        <target state="translated">使用 Selection 在程式碼中選取或清除選項，SelectedItems 提供目前選取的項目。</target>
+        <source>Only the buttons change the selection. Toggle reverses the selection of each color. SelectedItems reports the result.</source>
+        <target state="translated">本例只允許按鈕修改選取範圍。Toggle 逐項切換顏色的選取狀態，SelectedItems 顯示結果。</target>
       </segment>
     </unit>
     <unit id="SelectedItemsBindingTitle">
@@ -497,6 +515,18 @@
       <segment>
         <source>Simple listbox control</source>
         <target state="translated">簡單列表框控件</target>
+      </segment>
+    </unit>
+    <unit id="CandidateNavigationTitle">
+      <segment>
+        <source>Candidate navigation</source>
+        <target state="translated">候選項導覽</target>
+      </segment>
+    </unit>
+    <unit id="CandidateNavigationDescription">
+      <segment>
+        <source>Type to filter colors. Use ↑ and ↓ to move the highlight, Enter to select and Escape to keep your selection and clear the highlight.</source>
+        <target state="translated">輸入文字篩選顏色。按 ↑ 和 ↓ 移動反白，按 Enter 確認選擇，按 Escape 清除反白並保留原選擇。</target>
       </segment>
     </unit>
   </file>

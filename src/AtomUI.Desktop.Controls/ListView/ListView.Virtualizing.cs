@@ -1,5 +1,4 @@
 using AtomUI.Animations;
-using AtomUI.Controls.Data;
 using Avalonia.Controls;
 
 namespace AtomUI.Desktop.Controls;
@@ -16,62 +15,48 @@ public partial class ListView
     /// </param>
     protected sealed override void ClearContainerForItemOverride(Control element)
     {
-        if (element is ITransitionInitializationOwner owner)
-        {
-            owner.TransitionInitialization.Reset();
-        }
-
         if (element is ListViewItem row)
         {
+            OnItemClearing(row);
             // Clear identity before selection so recycling cannot deselect the previous occurrence.
             row.EntryId = null;
             row.ClearValue(IsSelectedProperty);
-            NotifyClearContainerForVirtualizingContext(row);
+            row.ClearValue(IsEnabledProperty);
+            row.ClearValue(ListViewItem.IsGroupItemProperty);
+        }
+        if (element is ITransitionInitializationOwner owner)
+        {
+            owner.TransitionInitialization.Reset();
         }
         base.ClearContainerForItemOverride(element);
     }
 
     /// <summary>
-    /// Applies the enabled and group state after the base items control has supplied the item content.
+    /// Called after the list has assigned the item, its row identity, enabled state and selection.
+    /// Overrides may attach item-specific subscriptions here. Calling the base method is optional.
     /// </summary>
+    /// <param name="container">
+    /// The prepared container.
+    /// </param>
     /// <param name="item">
-    /// The container that receives the values.
+    /// The item presented by the container.
     /// </param>
-    /// <param name="itemData">
-    /// The data of the item the container stands for.
+    /// <param name="viewIndex">
+    /// The item's position in the current view.
     /// </param>
-    /// <remarks>
-    /// <para>
-    /// The list applies these values whenever it prepares a container for the current row.
-    /// </para>
-    /// <para>
-    /// An override that does not call the base method must set these values itself.
-    /// </para>
-    /// </remarks>
-    protected virtual void NotifyRestoreDefaultContext(ListViewItem item, IListItemData itemData)
+    protected virtual void OnItemPrepared(ListViewItem container, object? item, int viewIndex)
     {
-        if (itemData is IGroupListItemData groupListItemData)
-        {
-            item.SetCurrentValue(ListViewItem.IsGroupItemProperty, groupListItemData.IsGroupItem);
-        }
-        item.SetCurrentValue(ListViewItem.IsEnabledProperty, itemData.IsEnabled);
     }
 
     /// <summary>
-    /// Clears row state before the base items control releases the content and template.
+    /// Called before the list clears the old item and row state. Release item-specific subscriptions
+    /// here. Calling the base method is optional.
     /// </summary>
-    /// <param name="item">
-    /// The container being recycled.
+    /// <param name="container">
+    /// The container being released.
     /// </param>
-    /// <remarks>
-    /// <para>
-    /// An override that owns additional container values must clear them here.
-    /// </para>
-    /// </remarks>
-    protected virtual void NotifyClearContainerForVirtualizingContext(ListViewItem item)
+    protected virtual void OnItemClearing(ListViewItem container)
     {
-        item.ClearValue(ListViewItem.IsEnabledProperty);
-        item.ClearValue(ListViewItem.IsGroupItemProperty);
     }
 
     #endregion

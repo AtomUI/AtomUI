@@ -66,6 +66,14 @@ public interface IListViewSelection
     /// </remarks>
     void Select(int sourceIndex);
     /// <summary>
+    /// Selects an unselected item or deselects a selected one, subject to the current selection mode.
+    /// Disabled items and invalid source indexes are ignored.
+    /// </summary>
+    /// <param name="sourceIndex">
+    /// The source index of the item.
+    /// </param>
+    void Toggle(int sourceIndex);
+    /// <summary>
     /// Removes the item at the given source index from the selection.
     /// </summary>
     /// <param name="sourceIndex">

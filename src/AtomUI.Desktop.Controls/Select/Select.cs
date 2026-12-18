@@ -316,7 +316,7 @@ public partial class Select : AbstractSelect
 
     /// <summary>
     /// Whether the dropdown list scrolls the selected option into view when its template is applied. The value
-    /// is passed to <see cref="ListView.IsAutoScrollToSelectedItem" /> of that list. The default is
+    /// is passed to <see cref="ListView.IsInitialScrollEnabled" /> of that list. The default is
     /// <see langword="false" />, which switches the scroll off.
     /// </summary>
     public bool IsAutoScrollToSelectedOptions
@@ -630,7 +630,7 @@ public partial class Select : AbstractSelect
                 bindings.Add(list.Bind(ListView.IsMotionEnabledProperty, this[!IsMotionEnabledProperty]));
                 bindings.Add(list.Bind(SelectCandidateList.IsHideSelectedOptionsProperty, this[!IsHideSelectedOptionsProperty]));
                 bindings.Add(list.Bind(SelectCandidateList.MaxCountProperty, this[!MaxCountProperty]));
-                bindings.Add(list.Bind(ListView.IsAutoScrollToSelectedItemProperty, this[!IsAutoScrollToSelectedOptionsProperty]));
+                bindings.Add(list.Bind(ListView.IsInitialScrollEnabledProperty, this[!IsAutoScrollToSelectedOptionsProperty]));
                 bindings.Add(list.Bind(ItemsControl.ItemTemplateProperty, this[!OptionTemplateProperty]));
             }
             catch

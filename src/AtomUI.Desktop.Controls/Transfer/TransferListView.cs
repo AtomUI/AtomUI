@@ -136,7 +136,7 @@ public partial class TransferListView : ListView, ITransferView
         SelectionChangedEvent.AddClassHandler<TransferListView>((view, args) => view.HandleSelectionChanged(args));
         TransferRemoveItemButton.ClickEvent.AddClassHandler<TransferListView>((view, args) => view.HandleRemoveButtonClicked(args));
         CheckBox.ClickEvent.AddClassHandler<TransferListView>((view, args) => view.HandleCheckBoxClicked(args));
-        IsAutoScrollToSelectedItemProperty.OverrideDefaultValue<TransferListView>(false);
+        IsInitialScrollEnabledProperty.OverrideDefaultValue<TransferListView>(false);
     }
 
     /// <summary>
@@ -188,9 +188,7 @@ public partial class TransferListView : ListView, ITransferView
     /// </summary>
     protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
     {
-        var listItem = new TransferListItem();
-        listItem.Classes.Add(ListViewSemanticParts.ItemClass);
-        return listItem;
+        return new TransferListItem();
     }
 
     /// <summary>
@@ -204,16 +202,23 @@ public partial class TransferListView : ListView, ITransferView
 
     /// <summary>
     /// Adds the list view item class and the source or target item class chosen by <see cref="ViewType" /> to a
-    /// <see cref="TransferListItem" />. The base member is called first.
+    /// <see cref="TransferListItem" />.
     /// </summary>
-    protected override void PrepareListViewItem(ListViewItem listItem, object? item, int index)
+    protected override void OnItemPrepared(ListViewItem container, object? item, int viewIndex)
     {
-        base.PrepareListViewItem(listItem, item, index);
-        if (listItem is TransferListItem transferListItem)
+        if (container is TransferListItem transferListItem)
         {
             transferListItem.Classes.Add(ListViewSemanticParts.ItemClass);
             transferListItem.Classes.Add(GetDirectionItemClass());
         }
+    }
+
+    /// <inheritdoc />
+    protected override void OnItemClearing(ListViewItem container)
+    {
+        container.Classes.Remove(ListViewSemanticParts.ItemClass);
+        container.Classes.Remove(ListTransferSemanticParts.SourceItemClass);
+        container.Classes.Remove(ListTransferSemanticParts.TargetItemClass);
     }
 
     /// <summary>
@@ -313,7 +318,7 @@ public partial class TransferListView : ListView, ITransferView
 
     void ITransferView.SetSelectionEnabled(bool enabled)
     {
-        SetCurrentValue(IsSelectableProperty, enabled);
+        SetCurrentValue(SelectionAccessProperty, enabled ? SelectionAccess.Full : SelectionAccess.None);
         if (enabled)
         {
             SetCurrentValue(SelectionModeProperty, SelectionMode.Multiple | SelectionMode.Toggle);
@@ -459,7 +464,7 @@ public partial class TransferListView : ListView, ITransferView
     {
         if (e.Source is CheckBox checkBox && GetContainerFromEventSource(e.Source) is TransferListItem listItem)
         {
-            if (TryGetSourceIndexFromContainer(listItem, out var index))
+            if (TryGetSourceIndex(listItem, out var index))
             {
                 if (checkBox.IsChecked == true)
                 {

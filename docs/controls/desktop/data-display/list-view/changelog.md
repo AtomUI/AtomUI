@@ -3,6 +3,12 @@
 本文档记录 ListView 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- 增加 `Selection.Toggle(i)`。用 `SelectionAccess` 决定用户、程序和绑定的选择权限。`IsInitialScrollEnabled` 与 `IsFocusWrapEnabled` 分别控制首次定位和键盘焦点循环。
+- 行事件由 `ListViewItem.IsSelectedChanged` 公开。公开 `TryGetSourceIndex` 的两个重载及 `TryGetViewIndex`。派生列表通过 `OnItemPrepared` 和 `OnItemClearing` 处理容器。
+- 增加 `CreateListCollectionView` 扩展方法，接受强类型工厂或局部描述器。自动推断不再由接口顺序或首条记录决定新增类型。
+
 ## 2026-12-15
 
 - 默认行在选中、换选和前景过渡时复用文字画刷。短单行文本能放下勾标时复用已有测量，长文本和换行内容保留停靠布局。

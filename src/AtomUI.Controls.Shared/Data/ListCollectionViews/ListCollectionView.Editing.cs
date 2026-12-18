@@ -11,21 +11,44 @@ namespace AtomUI.Controls.Data;
 
 internal sealed partial class ListCollectionView
 {
-    private Type? ItemType(ListCollectionEntryStore store)
+    private Type SortItemType(ListCollectionEntryStore store)
+    {
+        if (DeclaredItemType() is { } declared && (declared != typeof(object) || _descriptor is not null))
+        {
+            return declared;
+        }
+
+        // A non-generic collection may contain sibling types. Find a type valid for every stored
+        // occurrence without enumerating the source again. An empty view has no values to compare.
+        Type? common = null;
+        foreach (var entry in store.Entries)
+        {
+            if (entry.Item is not { } item)
+            {
+                continue;
+            }
+            var type = item.GetType();
+            common ??= type;
+            while (!common.IsAssignableFrom(type))
+            {
+                common = common.BaseType ?? typeof(object);
+            }
+            if (common == typeof(object))
+            {
+                break;
+            }
+        }
+        return common ?? typeof(object);
+    }
+
+    private Type? DeclaredItemType()
     {
         if (_descriptor is not null)
         {
             return _descriptor.DataType;
         }
 
-        var itemType = GetDeclaredItemType(SourceCollection);
-        return itemType is not null && itemType != typeof(object)
-            ? itemType
-            : store.Entries.FirstOrDefault(entry => entry.Item is not null)?.Item?.GetType();
-    }
-
-    private static Type? GetDeclaredItemType(IEnumerable source)
-    {
+        var source = SourceCollection;
         var sourceType = source.GetType();
         if (sourceType.IsSZArray)
         {
@@ -48,28 +71,18 @@ internal sealed partial class ListCollectionView
             }
         }
 
-        // A covariant cast alone would also match every base type of the row. The bound method
-        // retains the declared IEnumerator<T> and reading its signature never replays the source.
-        if (source is IEnumerable<object?> items)
-        {
-            Func<IEnumerator<object?>> getEnumerator = items.GetEnumerator;
-            var result = getEnumerator.Method.ReturnType;
-            if (result.IsConstructedGenericType && result.GetGenericTypeDefinition() == typeof(IEnumerator<>))
-            {
-                return result.GetGenericArguments()[0];
-            }
-        }
-
+        // A covariant IEnumerable<object> method group can resolve to whichever generic interface
+        // was declared first. Only accept an unambiguous collection match from registered descriptors.
         return DataMemberAccessorRegistry.FindCollectionItemType(source);
     }
 
     private Func<object>? GetFactory()
     {
-        if (_descriptor is not null)
+        if (_descriptor?.NewItemFactory is { } factory)
         {
-            return _descriptor.NewItemFactory;
+            return factory;
         }
-        return ItemType(_store) is { } type && DataMemberAccessorRegistry.TryGet(type, out var descriptor)
+        return DeclaredItemType() is { } type && DataMemberAccessorRegistry.TryGet(type, out var descriptor)
             ? descriptor.NewItemFactory : null;
     }
 
@@ -77,7 +90,14 @@ internal sealed partial class ListCollectionView
         Justification = "Dynamic runtimes may use a default constructor. NativeAOT requires a generated or explicit factory.")]
     private ConstructorInfo? FindConstructor()
     {
-        return RuntimeFeature.IsDynamicCodeSupported ? ItemType(_store)?.GetConstructor(Type.EmptyTypes) : null;
+        if (!RuntimeFeature.IsDynamicCodeSupported)
+        {
+            return null;
+        }
+        var type = DeclaredItemType();
+        return type is null || type.IsAbstract || type == typeof(object) && _descriptor is null
+            ? null
+            : type.GetConstructor(Type.EmptyTypes);
     }
 
     private IList EditableSource(bool resize = true)
@@ -102,8 +122,12 @@ internal sealed partial class ListCollectionView
             CommitNew();
         }
         var source = EditableSource();
-        var item = GetFactory()?.Invoke() ?? FindConstructor()?.Invoke(null)
-            ?? throw new InvalidOperationException("A factory or public default constructor is required to add a record.");
+        var factory = GetFactory();
+        var item = factory is null ? FindConstructor()?.Invoke(null) : factory();
+        if (item is null)
+        {
+            throw new InvalidOperationException("A factory or public default constructor must supply a non-null record.");
+        }
         int index;
         _sourceEdit = null;
         _writingSource = true;

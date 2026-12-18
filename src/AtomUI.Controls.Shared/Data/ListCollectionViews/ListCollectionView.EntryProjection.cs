@@ -120,7 +120,7 @@ internal sealed partial class ListCollectionView
         }
 
         var sorted = !_preSorted && _sorts is { Count: > 0 } && store.Entries.Count != 0;
-        var comparer = sorted ? new EntryComparer(_sorts!, ItemType(store), _descriptor, store) : null;
+        var comparer = sorted ? new EntryComparer(this, store) : null;
         if (incremental && change is { Action: NotifyCollectionChangedAction.Add or
             NotifyCollectionChangedAction.Move or NotifyCollectionChangedAction.Replace })
         {
@@ -218,15 +218,17 @@ internal sealed partial class ListCollectionView
         private readonly IComparer<object>[] _levels;
         private readonly ListCollectionEntryStore _store;
 
-        internal EntryComparer(SortDescriptionList sorts, Type? type, IDataMemberAccessorDescriptor? descriptor,
-                               ListCollectionEntryStore store)
+        internal EntryComparer(ListCollectionView view, ListCollectionEntryStore store)
         {
             _store = store;
+            var sorts = view._sorts!;
+            Type? type = null;
             _levels = new IComparer<object>[sorts.Count];
             for (var i = 0; i < sorts.Count; i++)
             {
-                _levels[i] = type is not null && sorts[i] is ListSortDescription sort
-                    ? sort.Bind(type, descriptor) : sorts[i].Comparer;
+                _levels[i] = sorts[i] is ListSortDescription { HasPropertyPath: true } sort
+                    ? sort.Bind(type ??= view.SortItemType(store), view._descriptor)
+                    : sorts[i].Comparer;
             }
         }
 

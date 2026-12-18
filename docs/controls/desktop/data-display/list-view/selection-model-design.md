@@ -83,11 +83,12 @@ internal sealed class ListCollectionEntry
 
 ### 3.4 选择命令与输入
 
-`Select(i)` 明确选中指定条目。交互层把反选手势解析为 `Select` 或 `Deselect`。关闭选择时清空选区，暂停所有选择命令和必选回退。
+`Select(i)` 明确选中指定条目。`Toggle(i)` 按源索引切换状态。`SelectionAccess.ProgrammaticOnly` 保留选区并阻止用户手势修改选择。`SelectionAccess.None` 清空选区，暂停所有选择命令和必选回退。
 
 | 操作 | 单选 | 多选 |
 | --- | --- | --- |
 | `Select(i)` | 只保留该项 | 加入该项，更新活动项与锚点 |
+| `Toggle(i)` | 选中或取消该项，遵守必选规则 | 切换该项，保留其他选中项 |
 | `SelectRange(start, end)` | 两端有效时选中可用终点 | 由起点朝终点遍历逻辑区间，跳过禁用项 |
 | `SelectAll()` | 选择首个可用项 | 加入过滤结果中所有可用项，跨页去重 |
 | 从多选切至单选 | 保留活动项，没有活动项则取已选源索引最小项 | — |

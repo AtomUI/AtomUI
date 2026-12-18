@@ -51,6 +51,23 @@ public class ListViewItem : ContentControl,
     #region 公共事件定义
 
     /// <summary>
+    /// Identifies the bubbling selection notification raised by Avalonia's selectable mixin.
+    /// </summary>
+    public static readonly RoutedEvent<RoutedEventArgs> IsSelectedChangedEvent =
+        SelectingItemsControl.IsSelectedChangedEvent;
+
+    /// <summary>
+    /// Occurs when this row's selected state changes. Use <see cref="ListView.SelectionChanged" />
+    /// to observe changes to the entire selection.
+    /// </summary>
+    public event EventHandler<RoutedEventArgs>? IsSelectedChanged
+    {
+        add => AddHandler(IsSelectedChangedEvent, value);
+        remove => RemoveHandler(IsSelectedChangedEvent, value);
+    }
+
+
+    /// <summary>
     /// Identifies the <see cref="Clicked" /> routed event.
     /// </summary>
     public static readonly RoutedEvent<RoutedEventArgs> ClickedEvent =

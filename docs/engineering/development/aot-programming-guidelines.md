@@ -485,6 +485,18 @@ var descriptor = new DataMemberAccessorDescriptor<PersonRow>(
     });
 ```
 
+ListView 绑定普通集合时可自动创建视图。自定义集合有多个候选项类型，或需要特定构造参数时，使用 `AtomUI.Controls.Data` 下的扩展方法显式指定。下例的两个视图互相独立。
+
+```csharp
+using var generated = rows.CreateListCollectionView<PersonRow>();
+using var local = rows.CreateListCollectionView(descriptor);
+local.SortDescriptions.Add(ListSortDescription.FromPath(nameof(PersonRow.Age)));
+```
+
+`rows.CreateListCollectionView(() => new PersonRow { Age = 18 })` 可为本视图指定新增工厂。此工厂优先于注册工厂。NativeAOT 下新增需要生成或显式工厂，也要求原集合可写且长度可变。按路径排序首先使用局部描述器，再尝试兼容的已注册描述器。若无访问器，可使用 `ListSortDescription.FromComparer`。AXAML 的 `x:DataType` 仅提供编译绑定类型。
+
+沿用 `IListItemData` 作为 ListView 的行契约。把外部视图绑定到列表时，创建者需将其持有到绑定结束并负责释放。使用可折叠分组时通过原始视图调用 `AddNew`、`CommitNew` 和 `CancelNew`。
+
 相关逻辑优先从 descriptor 取信息：
 
 - sort

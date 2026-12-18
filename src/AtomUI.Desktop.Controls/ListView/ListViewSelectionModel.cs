@@ -103,6 +103,23 @@ internal sealed class ListViewSelectionModel : IListViewSelection
         CommitSelection();
     }
 
+    public void Toggle(int sourceIndex)
+    {
+        if (_mode is null || !TryGetEntry(sourceIndex, out var entry) || !IsEnabled(entry!.Item))
+        {
+            return;
+        }
+
+        if (_selectedEntryIds.Contains(entry.Id))
+        {
+            Deselect(sourceIndex);
+        }
+        else
+        {
+            Select(sourceIndex);
+        }
+    }
+
     public void Deselect(int sourceIndex)
     {
         if (!TryGetEntry(sourceIndex, out var entry) || !_selectedEntryIds.Remove(entry!.Id))

@@ -3,8 +3,10 @@ using System.Reactive.Disposables.Fluent;
 using AtomUI.Controls;
 using AtomUI.Controls.Data;
 using AtomUI.Desktop.Controls;
+using AtomUI.Desktop.Controls.Primitives;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using AtomListView = AtomUI.Desktop.Controls.ListView;
 using IListItemData = AtomUI.Controls.Data.IListItemData;
@@ -25,8 +27,7 @@ public partial class ListShowCase : GalleryReactiveUserControl<ListViewModel>
             if (DataContext is ListViewModel viewModel)
             {
                 RefreshLocalizedListItems(viewModel);
-                viewModel.SelectionMode            = SelectionMode.Single;
-                viewModel.OrderedSortDescriptions  = [ListSortDescription.FromPath(nameof(IListItemData.Content))];
+                viewModel.SelectionMode = SelectionMode.Single;
 
                 var languageManager = GalleryLocalization.GetLanguageManager();
                 if (languageManager != null)
@@ -50,7 +51,6 @@ public partial class ListShowCase : GalleryReactiveUserControl<ListViewModel>
                     viewModel.PaginationListItems    = null;
                     viewModel.SemanticListItems      = null;
                     viewModel.SemanticListBoxItems   = null;
-                    viewModel.OrderedSortDescriptions = null;
                     viewModel.SearchFilterValue       = null;
                     _selectionExample = null;
                     viewModel.UpdateSelectionExampleText([]);
@@ -67,6 +67,14 @@ public partial class ListShowCase : GalleryReactiveUserControl<ListViewModel>
             e.Option.Tag is SelectionMode selectionMode)
         {
             viewModel.SelectionMode = selectionMode;
+        }
+    }
+
+    private void HandleCandidateKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (sender is AtomUI.Desktop.Controls.LineEdit { Tag: ICandidateList candidates, IsComposing: false })
+        {
+            candidates.ProcessKeyDown(e);
         }
     }
 
@@ -352,7 +360,9 @@ public partial class ListShowCase : GalleryReactiveUserControl<ListViewModel>
 
     private void InitializeOrderedGroupItems(ListViewModel viewModel)
     {
-        viewModel.OrderedGroupListItems = BuildGroupItems();
+        var view = BuildGroupItems().CreateListCollectionView<IListItemData>();
+        view.SortDescriptions.Add(ListSortDescription.FromPath(nameof(IListItemData.Content)));
+        viewModel.OrderedGroupListItems = view;
     }
 
     private void InitializeEmptyDemoItems(ListViewModel viewModel, int itemCount)

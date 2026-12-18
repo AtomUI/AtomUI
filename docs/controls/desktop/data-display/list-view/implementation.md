@@ -161,7 +161,7 @@ PART_ScrollViewer hidden / EmptyIndicator shown
 `ListView` 静态构造完成以下配置：
 
 - 覆盖默认 `ItemsPanel` 为 `VirtualizingStackPanel`。
-- `IsSelectedChangedEvent` 使用 `SelectableMixin` 实际派发的 `SelectingItemsControl.IsSelectedChangedEvent`。仅处理本列表的直接行，按条目标识检查状态差异后提交；禁用行、组标题或必选规则拒绝请求时回写有效值。
+- `ListViewItem.IsSelectedChangedEvent` 使用 `SelectableMixin` 实际派发的 `SelectingItemsControl.IsSelectedChangedEvent`。仅处理本列表的直接行，按条目标识检查状态差异后提交；禁用行、组标题或必选规则拒绝请求时回写有效值。
 - 注册 `ListViewItem.ClickedEvent` class handler，收敛到 `ItemClicked`。
 - 监听 `TotalItemCountProperty`，触发 `ItemCountChanged`。
 - 监听 `ItemsSourceProperty`，进入 collection view 归一流程。
@@ -276,8 +276,8 @@ keyboard navigation（契约见 [overview §8.5](overview.md#85-键盘焦点模�
   不可聚焦（组标题）、禁用和不可见的容器，虚拟化面板实现并滚入目标。随后按提交策略调用 `UpdateSelection`（单选跟随、
   多选只在 `Shift` 时做范围选择），最后 `Focus(NavigationMethod.Directional)`。
 - `MoveSelection` 保留为派生控件可用的 protected 入口（移动并选择），默认按键路径不再使用它。
-- `IsWrapSelection=true` 时同步 Avalonia focus wrap 行为。
-- 多选且 `IsSelectable=true` 时，平台 select-all 手势调用 `Selection.SelectAll()`。
+- `IsFocusWrapEnabled=true` 时同步 Avalonia focus wrap 行为。
+- 多选且 `SelectionAccess=Full` 时，平台 select-all 手势调用 `Selection.SelectAll()`。
 - Space / Enter 只在事件源是本列表的非组标题条目时处理：多选切换，单选选中（已选中时不处理并继续冒泡）。
 - `ContainerForItemPreparedOverride` 只在选择锚点有效（`AnchorIndex >= 0`）时把对应容器设为 Tab-once 目标；组标题没有
   source index，不会成为 Tab 目标。
@@ -464,7 +464,7 @@ git diff --check
 - ItemsSource 包装、替换、已有视图直连、外部配置保留和各自生命周期。
 - 默认列表、空列表、操作态、分组、过滤、排序和分页显示。
 - selected indicator 生命周期：选中、取消选中、切换选中项和虚拟化回收。
-- selection 生命周期：重复 item、单选、多选、AlwaysSelected、`IsSelectable=false`、SelectedValue、Reset key 恢复、分页和分组。
+- selection 生命周期：重复 item、单选、多选、AlwaysSelected、`SelectionAccess=None`、SelectedValue、Reset key 恢复、分页和分组。
 - pagination 生命周期：分页器替换、可见性、对齐、motion、page size、current page 和 detach 后不再被 mutation。
 - 虚拟化回收后 disabled、group item、content template 和 selected 状态不串扰。
 - Semantic Part 边界：N 个条目时 `semantic-item` 共 N 个、`semantic-group-header` 等于组数；空集合为 0；分组开关、

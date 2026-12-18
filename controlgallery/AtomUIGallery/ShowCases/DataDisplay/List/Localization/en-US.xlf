@@ -83,12 +83,27 @@
     </unit>
     <unit id="OrderedDescription">
       <segment>
-        <source>We can sort according to specified attributes.</source>
+        <source>Create a view with CreateListCollectionView and sort the rows in each group by content.</source>
       </segment>
     </unit>
     <unit id="OrderedTitle">
       <segment>
         <source>Ordered</source>
+      </segment>
+    </unit>
+    <unit id="LiveFilterDescription">
+      <segment>
+        <source>The list matches names containing Ada. Edit the first name to remove Ada, then restore it. Turn live filtering off to edit several times and back on to refresh the results.</source>
+      </segment>
+    </unit>
+    <unit id="LiveFilterOption">
+      <segment>
+        <source>Filter as items change</source>
+      </segment>
+    </unit>
+    <unit id="LiveFilterTitle">
+      <segment>
+        <source>Live filtering</source>
       </segment>
     </unit>
     <unit id="P2ColorBeige">
@@ -246,9 +261,9 @@
         <source>Remove Item</source>
       </segment>
     </unit>
-    <unit id="P2ContentSelectColors">
+    <unit id="P2ContentToggleColors">
       <segment>
-        <source>Select Green / Yellow</source>
+        <source>Toggle Green / Yellow</source>
       </segment>
     </unit>
     <unit id="P2ContentSingle">
@@ -353,7 +368,7 @@
     </unit>
     <unit id="SelectedItemsBindingDescription">
       <segment>
-        <source>Use Selection to select or clear items programmatically. SelectedItems reports the current selection.</source>
+        <source>Only the buttons change the selection. Toggle reverses the selection of each color. SelectedItems reports the result.</source>
       </segment>
     </unit>
     <unit id="SelectedItemsBindingTitle">
@@ -414,6 +429,16 @@
     <unit id="SimpleListBoxTitle">
       <segment>
         <source>Simple listbox control</source>
+      </segment>
+    </unit>
+    <unit id="CandidateNavigationTitle">
+      <segment>
+        <source>Candidate navigation</source>
+      </segment>
+    </unit>
+    <unit id="CandidateNavigationDescription">
+      <segment>
+        <source>Type to filter colors. Use ↑ and ↓ to move the highlight, Enter to select and Escape to keep your selection and clear the highlight.</source>
       </segment>
     </unit>
   </file>

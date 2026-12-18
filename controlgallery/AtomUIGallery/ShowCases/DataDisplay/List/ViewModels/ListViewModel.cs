@@ -52,12 +52,21 @@ public class ListViewModel : ReactiveObject, IRoutableViewModel
         set => this.RaiseAndSetIfChanged(ref _filteredGroupListItems, value);
     }
 
-    private List<IListItemData>? _orderedGroupListItems;
+    private IListCollectionView? _orderedGroupListItems;
 
-    public List<IListItemData>? OrderedGroupListItems
+    public IListCollectionView? OrderedGroupListItems
     {
         get => _orderedGroupListItems;
-        set => this.RaiseAndSetIfChanged(ref _orderedGroupListItems, value);
+        set
+        {
+            if (ReferenceEquals(_orderedGroupListItems, value))
+            {
+                return;
+            }
+            var previous = _orderedGroupListItems;
+            this.RaiseAndSetIfChanged(ref _orderedGroupListItems, value);
+            previous?.Dispose();
+        }
     }
 
     private List<IListItemData>? _groupListItems;
@@ -78,7 +87,6 @@ public class ListViewModel : ReactiveObject, IRoutableViewModel
 
     private SelectionMode _selectionMode;
     private string? _searchFilterValue;
-    private IList<IListSortDescription>? _orderedSortDescriptions;
 
     public SelectionMode SelectionMode
     {
@@ -92,11 +100,15 @@ public class ListViewModel : ReactiveObject, IRoutableViewModel
         set => this.RaiseAndSetIfChanged(ref _searchFilterValue, value);
     }
 
-    public IList<IListSortDescription>? OrderedSortDescriptions
-    {
-        get => _orderedSortDescriptions;
-        set => this.RaiseAndSetIfChanged(ref _orderedSortDescriptions, value);
-    }
+    /// <summary>
+    /// Editable names used to demonstrate filtering on property changes.
+    /// </summary>
+    public IReadOnlyList<EditableListItem> LiveFilterItems { get; } =
+    [
+        new("Ada Lovelace"),
+        new("Grace Hopper"),
+        new("Katherine Johnson")
+    ];
 
     private List<IListItemData>? _basicListBoxItems;
 
@@ -130,14 +142,17 @@ public class ListViewModel : ReactiveObject, IRoutableViewModel
         set => this.RaiseAndSetIfChanged(ref _semanticListBoxItems, value);
     }
 
-    public ReactiveCommand<IListViewSelection, Unit> SelectExampleItemsCommand { get; }
+    /// <summary>
+    /// Toggles the second and fourth entries through the list selection API.
+    /// </summary>
+    public ReactiveCommand<IListViewSelection, Unit> ToggleExampleItemsCommand { get; }
 
     public ReactiveCommand<IListViewSelection, Unit> ClearExampleSelectionCommand { get; }
 
     public ListViewModel(IScreen screen)
     {
         HostScreen                   = screen;
-        SelectExampleItemsCommand    = ReactiveCommand.Create<IListViewSelection>(SelectExampleItems);
+        ToggleExampleItemsCommand    = ReactiveCommand.Create<IListViewSelection>(ToggleExampleItems);
         ClearExampleSelectionCommand = ReactiveCommand.Create<IListViewSelection>(selection => selection.Clear());
     }
 
@@ -151,13 +166,34 @@ public class ListViewModel : ReactiveObject, IRoutableViewModel
         this.RaiseAndSetIfChanged(ref _selectionExampleText, text, nameof(SelectionExampleText));
     }
 
-    private void SelectExampleItems(IListViewSelection selection)
+    private void ToggleExampleItems(IListViewSelection selection)
     {
-        selection.Clear();
         if (SelectionListItems is { Count: > 3 })
         {
-            selection.Select(1);
-            selection.Select(3);
+            selection.Toggle(1);
+            selection.Toggle(3);
         }
     }
+}
+
+/// <summary>
+/// A list item that notifies the filter when its title changes.
+/// </summary>
+public sealed class EditableListItem(string title) : ReactiveObject
+{
+    private string _title = title;
+
+    /// <summary>
+    /// The editable text used to match this item against the filter.
+    /// </summary>
+    public string Title
+    {
+        get => _title;
+        set => this.RaiseAndSetIfChanged(ref _title, value);
+    }
+
+    /// <summary>
+    /// Returns the current title for display and filtering.
+    /// </summary>
+    public override string ToString() => Title;
 }

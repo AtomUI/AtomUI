@@ -101,6 +101,7 @@
                             </atom:OptionButtonGroup>
                         </WrapPanel>
                         <atom:ListView SelectionMode="{Binding SelectionMode}"
+                                       IsFocusWrapEnabled="True"
                                        ItemsSource="{Binding SelectionListItems}"
                                        IsShowSelectedIndicator="True" />
                     </StackPanel>
@@ -120,6 +121,8 @@
                                        Width="240"
                                        Height="180"
                                        SelectionMode="Multiple"
+                                       SelectionAccess="ProgrammaticOnly"
+                                       IsInitialScrollEnabled="True"
                                        Loaded="HandleSelectionExampleLoaded"
                                        Unloaded="HandleSelectionExampleUnloaded"
                                        SelectionChanged="HandleSelectionExampleChanged"
@@ -132,9 +135,9 @@
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <atom:Button SizeType="Small"
-                                         Command="{Binding SelectExampleItemsCommand}"
+                                         Command="{Binding ToggleExampleItemsCommand}"
                                          CommandParameter="{Binding #SelectionExample.Selection}"
-                                         Content="{product:ListShowCaseLangResource P2ContentSelectColors}" />
+                                         Content="{product:ListShowCaseLangResource P2ContentToggleColors}" />
                             <atom:Button SizeType="Small"
                                          Command="{Binding ClearExampleSelectionCommand}"
                                          CommandParameter="{Binding #SelectionExample.Selection}"
@@ -265,7 +268,6 @@
                         <DataTemplate x:DataType="vm:ListViewModel">
                     <atom:ListView Name="OrderedList"
                                    ItemsSource="{Binding OrderedGroupListItems}"
-                                   SortDescriptions="{Binding OrderedSortDescriptions}"
                                    IsGroupEnabled="True" />
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -284,6 +286,26 @@
                         <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentManChargedOverMissingWeddingGirl}" />
                         <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentLosAngelesBattlesHugeWildfires}" />
                     </atom:ListBox>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+
+                <gallery:ShowCaseItem
+                    Title="{product:ListShowCaseLangResource CandidateNavigationTitle}"
+                    Description="{product:ListShowCaseLangResource CandidateNavigationDescription}"
+                    IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:ListViewModel">
+                            <StackPanel Spacing="8" Width="280">
+                                <atom:LineEdit x:Name="CandidateQuery"
+                                               PlaceholderText="{product:ListShowCaseLangResource P2PlaceholderTextSearch}"
+                                               Tag="{Binding #Suggestions}" KeyDown="HandleCandidateKeyDown" />
+                                <atom:CandidateList x:Name="Suggestions"
+                                                    ItemsSource="{Binding SelectionListItems}"
+                                                    FilterValue="{Binding #CandidateQuery.Text}"
+                                                    IsArrowKeyNavigationEnabled="True"
+                                                    IsShowSelectedIndicator="True" />
+                            </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
@@ -319,6 +341,29 @@
                             <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentLosAngelesBattlesHugeWildfires}" />
                         </atom:ListBox>
                     </StackPanel>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+
+                <gallery:ShowCaseItem
+                    Title="{product:ListShowCaseLangResource LiveFilterTitle}"
+                    Description="{product:ListShowCaseLangResource LiveFilterDescription}"
+                    IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:ListViewModel">
+                            <StackPanel Spacing="8" Width="300">
+                                <atom:CheckBox x:Name="LiveUpdates" IsChecked="True"
+                                               Content="{product:ListShowCaseLangResource LiveFilterOption}" />
+                                <atom:LineEdit Text="{Binding LiveFilterItems[0].Title, Mode=TwoWay}" />
+                                <atom:ListBox ItemsSource="{Binding LiveFilterItems}" FilterValue="Ada"
+                                              IsLiveFilteringEnabled="{Binding #LiveUpdates.IsChecked}">
+                                    <atom:ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:EditableListItem">
+                                            <TextBlock Text="{Binding Title}" />
+                                        </DataTemplate>
+                                    </atom:ListBox.ItemTemplate>
+                                </atom:ListBox>
+                            </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>

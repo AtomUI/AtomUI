@@ -81,7 +81,10 @@ public abstract class IconProvider<TIconKind> : MarkupExtension
     /// </summary>
     public IconAnimation? Animation { get; set; }
 
-    public IconProvider()
+    /// <summary>
+    /// Leaves the icon kind unset for assignment by the markup loader.
+    /// </summary>
+    protected IconProvider()
     {
     }
 
@@ -91,7 +94,7 @@ public abstract class IconProvider<TIconKind> : MarkupExtension
     /// <param name="kind">
     /// The icon kind that <see cref="Kind" /> is set to.
     /// </param>
-    public IconProvider(TIconKind kind)
+    protected IconProvider(TIconKind kind)
     {
         Kind = kind;
     }

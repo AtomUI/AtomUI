@@ -17,7 +17,7 @@ public abstract class StringAbstractContainsFilter : IValueFilter
     /// <param name="mode">
     /// The value of <see cref="Mode" />. It does not change the comparison, which each derived class fixes.
     /// </param>
-    public StringAbstractContainsFilter(ValueFilterMode mode)
+    protected StringAbstractContainsFilter(ValueFilterMode mode)
     {
         Mode = mode;
     }

@@ -140,6 +140,10 @@ public abstract class AbstractRibbonBadge : Control
     private AbstractRibbonBadgeAdorner? _ribbon;
     private InstanceSurfaceTracker? _colors;
 
+    private protected AbstractRibbonBadge()
+    {
+    }
+
     static AbstractRibbonBadge()
     {
         HorizontalAlignmentProperty.OverrideDefaultValue<AbstractRibbonBadge>(Avalonia.Layout.HorizontalAlignment.Left);

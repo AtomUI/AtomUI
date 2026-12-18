@@ -93,6 +93,10 @@ public abstract class AbstractDotBadge : AbstractOverlayBadge
 
     #endregion
 
+    private protected AbstractDotBadge()
+    {
+    }
+
     /// <summary>
     /// Only named colors follow the palette. A literal dot color stays fixed across themes.
     /// </summary>

@@ -99,6 +99,14 @@ API 和主题契约包括但不限于：
 - **性能**。检查默认路径和高频路径中的绑定、订阅及继承成本。传播范围、绑定形态或创建时机发生变化时，在同一配置和场景下对比分配及耗时。可复现的回归必须处理后才能验收。
 - **资源释放**。涉及运行时绑定和资源订阅时，验证适用的脱离、重套模板、替换和关闭路径。复用现有回收用例，在缺少等价证据时补充最小的生命周期验证，确认旧对象可回收且反复挂接无重复回调。
 
+## 抽象基类和派生控件
+
+对外开放的抽象基类用 `protected` 构造函数提供派生入口。调用方可以从 `AbstractStatistic` 派生统计控件，或从 `InfoPickerInput` 派生选择器并实现 `CreatePickerPresenter()` 和 `HasValueToClear()`。具体控件需提供可供编译型 AXAML 调用的公开构造函数。
+
+需要程序集内部装饰层或几何协议的共享基类用 `private protected` 构造函数。自定义徽标从 `CountBadge`、`DotBadge` 或 `RibbonBadge` 派生，悬浮按钮从 `FloatButton` 或 `BackTopFloatButton` 派生。圆形进度可选择 `AbstractGeneralCircleProgress`、`AbstractGeneralDashboardProgress` 或对应具体控件。共享抽象类型仍可用于样式匹配和多态访问。
+
+控件包应在资源字典中为实际派生类型导出以该类型为键的 `ControlTheme` 并注册包。仅重写 `StyleKeyOverride` 会复用基类样式，无法登记派生类型的主题身份。没有自有 Token 的控件可直接导出主题。
+
 ## 控件文件拆分建议
 
 这是一条推荐规范，不作为强制约定边界。拆分文件时应优先保证控件契约容易发现，而不是单纯追求主文件行数变少。

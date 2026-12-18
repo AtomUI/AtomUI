@@ -15,7 +15,10 @@ namespace AtomUI.Theme.Resources;
 /// </summary>
 public abstract class BaseControlTheme : ControlTheme
 {
-    public BaseControlTheme()
+    /// <summary>
+    /// Creates a theme whose target type can be supplied by the derived theme.
+    /// </summary>
+    protected BaseControlTheme()
     {
     }
 
@@ -25,7 +28,7 @@ public abstract class BaseControlTheme : ControlTheme
     /// <param name="targetType">
     /// The type of the controls the theme applies to, and the key that <see cref="ThemeResourceKey" /> returns.
     /// </param>
-    public BaseControlTheme(Type targetType) : base(targetType)
+    protected BaseControlTheme(Type targetType) : base(targetType)
     {
     }
 

@@ -310,6 +310,10 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
     private protected override bool HasTemplateProgressVisuals =>
         _progressRail is not null && _progressTrack is not null && _progressSuccess is not null;
 
+    private protected AbstractCircleProgress()
+    {
+    }
+
     static AbstractCircleProgress()
     {
         AffectsRender<AbstractCircleProgress>(StepCountProperty, StepGapProperty);

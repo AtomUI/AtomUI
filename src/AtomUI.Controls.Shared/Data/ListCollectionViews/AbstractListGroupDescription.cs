@@ -21,7 +21,10 @@ public abstract class AbstractListGroupDescription : INotifyPropertyChanged, ILi
     /// </remarks>
     public AvaloniaList<object> GroupKeys { get; }
 
-    public AbstractListGroupDescription()
+    /// <summary>
+    /// Starts with an empty list of explicit group keys and tracks changes to that list.
+    /// </summary>
+    protected AbstractListGroupDescription()
     {
         GroupKeys = new AvaloniaList<object>();
         GroupKeys.CollectionChanged += OnGroupKeysCollectionChanged;

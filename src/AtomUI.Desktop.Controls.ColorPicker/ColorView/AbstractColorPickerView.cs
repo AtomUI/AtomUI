@@ -570,7 +570,7 @@ public abstract class AbstractColorPickerView : TemplatedControl, IMotionAwareCo
     /// <summary>
     /// Initializes the preview brushes with the current editor color.
     /// </summary>
-    public AbstractColorPickerView()
+    protected AbstractColorPickerView()
     {
         ConfigureHsvColorBrushes();
     }

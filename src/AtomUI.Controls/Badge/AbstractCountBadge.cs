@@ -133,6 +133,10 @@ public abstract class AbstractCountBadge : AbstractOverlayBadge
 
     #endregion
 
+    private protected AbstractCountBadge()
+    {
+    }
+
     /// <summary>
     /// Custom content takes precedence over the zero rule. An empty string hides the indicator.
     /// </summary>

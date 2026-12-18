@@ -140,6 +140,10 @@ public abstract class AbstractBackTopFloatButton : AbstractFloatButton
 
     private MotionFrameDriver? _scrollFrames;
 
+    private protected AbstractBackTopFloatButton()
+    {
+    }
+
     /// <summary>
     /// Called when the button is attached to a visual tree. It starts listening to the scroll events of
     /// <see cref="Target" />. Overrides must call the base implementation, otherwise the button does not follow

@@ -708,7 +708,7 @@ public abstract class AbstractColorPicker : AvaloniaButton,
     /// <summary>
     /// Creates a picker with a presenter allocated on first open.
     /// </summary>
-    public AbstractColorPicker()
+    protected AbstractColorPicker()
     {
     }
 

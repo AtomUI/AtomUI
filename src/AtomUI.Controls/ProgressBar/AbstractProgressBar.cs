@@ -686,7 +686,7 @@ public abstract class AbstractProgressBar : RangeBase,
     /// <summary>
     /// Initializes the progress state and tracks removal of the active template.
     /// </summary>
-    public AbstractProgressBar()
+    protected AbstractProgressBar()
     {
         _transitionInitialization = new TransitionInitializationSession(this);
         _effectiveSizeType = SizeType;

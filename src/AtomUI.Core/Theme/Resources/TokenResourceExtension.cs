@@ -24,7 +24,10 @@ public abstract class TokenResourceExtension<TTokenKind> : MarkupExtension
     /// </summary>
     public TTokenKind? Kind { get; set; }
 
-    public TokenResourceExtension()
+    /// <summary>
+    /// Leaves the resource key unset for assignment by the markup loader.
+    /// </summary>
+    protected TokenResourceExtension()
     {
     }
 
@@ -34,7 +37,7 @@ public abstract class TokenResourceExtension<TTokenKind> : MarkupExtension
     /// <param name="kind">
     /// The Token to read.
     /// </param>
-    public TokenResourceExtension(TTokenKind kind)
+    protected TokenResourceExtension(TTokenKind kind)
     {
         Kind = kind;
     }

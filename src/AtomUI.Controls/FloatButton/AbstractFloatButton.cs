@@ -411,6 +411,10 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
     private Control? _badge;
     private InstanceSurfaceTracker? _colorTracker;
 
+    private protected AbstractFloatButton()
+    {
+    }
+
     static AbstractFloatButton()
     {
         AffectsMeasure<AbstractFloatButton>(IsContentMeasuredProperty);

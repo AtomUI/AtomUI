@@ -773,7 +773,7 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     /// <summary>
     /// Initializes a new instance of the <see cref="T:AtomUI.Desktop.Controls.DataGridColumn" /> class.
     /// </summary>
-    protected internal DataGridColumn()
+    protected DataGridColumn()
     {
         _displayIndexWithFiller         = -1;
         IsInitialDesiredWidthDetermined = false;

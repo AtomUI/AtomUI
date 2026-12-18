@@ -302,7 +302,7 @@ public abstract class AbstractSegmented : SelectingItemsControl,
     /// <summary>
     /// Initializes a single-selection control that permits clearing the selection.
     /// </summary>
-    public AbstractSegmented()
+    protected AbstractSegmented()
     {
         _transitionInitialization = new TransitionInitializationSession(this);
         SelectionMode = SelectionMode.Single;

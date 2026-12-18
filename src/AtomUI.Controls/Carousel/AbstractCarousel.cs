@@ -150,6 +150,9 @@ public abstract class AbstractCarousel : SelectingItemsControl, IMotionAwareCont
     private bool _isAutoPlayHostAvailable = true;
     private CarouselChangeSource? _pendingSource;
 
+    // The desktop panel needs the intent of a relative request even when two pages wrap to the same target.
+    internal bool? IsPendingMoveForward { get; private set; }
+
     static AbstractCarousel()
     {
         SelectionModeProperty.OverrideDefaultValue<AbstractCarousel>(SelectionMode.AlwaysSelected);
@@ -208,7 +211,16 @@ public abstract class AbstractCarousel : SelectingItemsControl, IMotionAwareCont
         {
             target = Math.Clamp(target, 0, ItemCount - 1);
         }
-        RequestPageChange((int)target, source);
+        var previousDirection = IsPendingMoveForward;
+        IsPendingMoveForward = offset > 0;
+        try
+        {
+            RequestPageChange((int)target, source);
+        }
+        finally
+        {
+            IsPendingMoveForward = previousDirection;
+        }
     }
 
     /// <summary>
@@ -347,6 +359,7 @@ public abstract class AbstractCarousel : SelectingItemsControl, IMotionAwareCont
         if (pageChanged)
         {
             _pendingSource = null;
+            IsPendingMoveForward = null;
         }
         base.OnPropertyChanged(change);
 

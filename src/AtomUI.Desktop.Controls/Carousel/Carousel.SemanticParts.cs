@@ -11,14 +11,14 @@ namespace AtomUI.Desktop.Controls;
     Since = "6.4.0")]
 // The button that navigates toward the first page.
 [SemanticPart(
-    "previous",
-    SelectorClass = "semantic-previous",
+    "previousButton",
+    SelectorClass = "semantic-previous-button",
     ContractType = typeof(CarouselNavButton),
     Since = "6.4.0")]
 // The button that navigates toward the last page.
 [SemanticPart(
-    "next",
-    SelectorClass = "semantic-next",
+    "nextButton",
+    SelectorClass = "semantic-next-button",
     ContractType = typeof(CarouselNavButton),
     Since = "6.4.0")]
 // The entire pagination strip, including its rotation on vertical edges.

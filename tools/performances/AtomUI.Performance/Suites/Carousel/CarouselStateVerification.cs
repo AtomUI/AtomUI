@@ -47,7 +47,7 @@ internal static partial class Program
             "Each page needs a single indicator.", failures);
         Expect(carousel.GetVisualDescendants().OfType<CarouselPageIndicator>().All(dot => !dot.Classes.Contains(":progress")),
             "Default pagination must have no active progress animations.", failures);
-        Expect(carousel.PageTransition is null && GetBuiltInTransition(carousel) is null,
+        Expect(carousel.PageTransitionOverride is null && GetBuiltInTransition(carousel) is null,
             "Initial layout must not create a transition.", failures);
         Expect(GetTimer(carousel) is null, "Default Carousel should not create an autoplay timer.", failures);
     }
@@ -131,7 +131,7 @@ internal static partial class Program
         var first = carousel.GetVisualDescendants().OfType<CarouselPageIndicator>().First();
         carousel.PaginationPosition = CarouselPaginationPosition.Left;
         RefreshLayout(realized.Window);
-        var transform = FindVisualByName<LayoutTransformControl>(carousel, "PaginationLayoutTransform");
+        var transform = FindVisualByName<LayoutTransformControl>(carousel, "PART_PaginationHost");
         Expect(transform?.LayoutTransform is not null && CountVisualByTypeName(carousel, "CarouselPagination") == 1,
             "Vertical pagination should rotate one strip.", failures);
         carousel.PaginationPosition = CarouselPaginationPosition.Bottom;
@@ -181,7 +181,7 @@ internal static partial class Program
         using var realized = RealizeControl(carousel);
         carousel.Next();
         RefreshLayout(realized.Window);
-        Expect(carousel.PageTransition is null && GetBuiltInTransition(carousel) is not null,
+        Expect(carousel.PageTransitionOverride is null && GetBuiltInTransition(carousel) is not null,
             "The built-in transition should leave the custom transition property alone.", failures);
         carousel.IsMotionEnabled = false;
         RefreshLayout(realized.Window);

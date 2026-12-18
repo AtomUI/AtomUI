@@ -76,10 +76,10 @@ public partial class Carousel : AbstractCarousel
         AvaloniaProperty.Register<Carousel, CarouselTransitionEffect>(nameof(TransitionEffect));
 
     /// <summary>
-    /// Identifies the <see cref="PageTransition" /> property.
+    /// Identifies the <see cref="PageTransitionOverride" /> property.
     /// </summary>
-    public static readonly StyledProperty<IPageTransition?> PageTransitionProperty =
-        AvaloniaProperty.Register<Carousel, IPageTransition?>(nameof(PageTransition));
+    public static readonly StyledProperty<IPageTransition?> PageTransitionOverrideProperty =
+        AvaloniaProperty.Register<Carousel, IPageTransition?>(nameof(PageTransitionOverride));
 
     /// <summary>
     /// Gets or sets whether the previous/next buttons are shown; one click moves one page. The default is
@@ -158,7 +158,7 @@ public partial class Carousel : AbstractCarousel
     }
 
     /// <summary>
-    /// Gets or sets which page transition the carousel builds when <see cref="PageTransition" /> is
+    /// Gets or sets which page transition the carousel builds when <see cref="PageTransitionOverride" /> is
     /// <see langword="null" />. The default is <see cref="CarouselTransitionEffect.Scroll" />.
     /// </summary>
     public CarouselTransitionEffect TransitionEffect
@@ -171,11 +171,37 @@ public partial class Carousel : AbstractCarousel
     /// Custom page transition. The default is <see langword="null" />, which selects the built-in effect.
     /// A custom transition owns its timing and must honor cancellation. Disabling motion bypasses both kinds.
     /// </summary>
-    public IPageTransition? PageTransition
+    public IPageTransition? PageTransitionOverride
     {
-        get => GetValue(PageTransitionProperty);
-        set => SetValue(PageTransitionProperty, value);
+        get => GetValue(PageTransitionOverrideProperty);
+        set => SetValue(PageTransitionOverrideProperty, value);
     }
+
+    /// <summary>
+    /// Identifies the read-only <see cref="IsPreviousButtonVisible" /> property.
+    /// </summary>
+    public static readonly DirectProperty<Carousel, bool> IsPreviousButtonVisibleProperty =
+        AvaloniaProperty.RegisterDirect<Carousel, bool>(nameof(IsPreviousButtonVisible), o => o.IsPreviousButtonVisible);
+
+    /// <summary>
+    /// Identifies the read-only <see cref="IsNextButtonVisible" /> property.
+    /// </summary>
+    public static readonly DirectProperty<Carousel, bool> IsNextButtonVisibleProperty =
+        AvaloniaProperty.RegisterDirect<Carousel, bool>(nameof(IsNextButtonVisible), o => o.IsNextButtonVisible);
+
+    private bool _isPreviousButtonVisible;
+
+    /// <summary>
+    /// Gets whether the previous button is shown, taking the navigation setting and page boundaries into account.
+    /// </summary>
+    public bool IsPreviousButtonVisible => _isPreviousButtonVisible;
+
+    private bool _isNextButtonVisible;
+
+    /// <summary>
+    /// Gets whether the next button is shown, taking the navigation setting and page boundaries into account.
+    /// </summary>
+    public bool IsNextButtonVisible => _isNextButtonVisible;
 
     #endregion
 
@@ -186,12 +212,6 @@ public partial class Carousel : AbstractCarousel
 
     internal static readonly StyledProperty<double> ArrowOffsetProperty =
         AvaloniaProperty.Register<Carousel, double>(nameof(ArrowOffset));
-
-    internal static readonly DirectProperty<Carousel, bool> IsPreviousButtonVisibleProperty =
-        AvaloniaProperty.RegisterDirect<Carousel, bool>(nameof(IsPreviousButtonVisible), o => o.IsPreviousButtonVisible);
-
-    internal static readonly DirectProperty<Carousel, bool> IsNextButtonVisibleProperty =
-        AvaloniaProperty.RegisterDirect<Carousel, bool>(nameof(IsNextButtonVisible), o => o.IsNextButtonVisible);
 
     internal static readonly DirectProperty<Carousel, Thickness> PaginationMarginProperty =
         AvaloniaProperty.RegisterDirect<Carousel, Thickness>(nameof(PaginationMargin), o => o.PaginationMargin);
@@ -214,12 +234,6 @@ public partial class Carousel : AbstractCarousel
         set => SetValue(ArrowOffsetProperty, value);
     }
 
-    private bool _isPreviousButtonVisible;
-    internal bool IsPreviousButtonVisible => _isPreviousButtonVisible;
-
-    private bool _isNextButtonVisible;
-    internal bool IsNextButtonVisible => _isNextButtonVisible;
-
     private Thickness _paginationMargin;
     internal Thickness PaginationMargin => _paginationMargin;
 
@@ -236,7 +250,7 @@ public partial class Carousel : AbstractCarousel
     internal override bool IsAutoPlayAdvanceAvailable => CanLoop || SelectedIndex < ItemCount - 1;
 
     internal bool IsTransitionEnabled => IsMotionEnabled &&
-        (PageTransition switch
+        (PageTransitionOverride switch
         {
             PageSlide slide => slide.Duration > TimeSpan.Zero,
             CrossFade fade => fade.Duration > TimeSpan.Zero,
@@ -250,7 +264,7 @@ public partial class Carousel : AbstractCarousel
         {
             return null;
         }
-        if (PageTransition is { } custom)
+        if (PageTransitionOverride is { } custom)
         {
             return custom;
         }
@@ -270,15 +284,6 @@ public partial class Carousel : AbstractCarousel
             };
     }
 
-    internal bool IsForward(int from, int to)
-    {
-        if (CanLoop && ItemCount > 2 && Math.Abs(from - to) == ItemCount - 1)
-        {
-            return to == 0;
-        }
-        return to > from;
-    }
-
     // VirtualizingPanel drops its ItemsControl before notifying the old panel. At that point only the
     // original owner can release the logical children that AddInternalChild registered with it.
     internal void RemoveRetiredContainer(Control container) => LogicalChildren.Remove(container);
@@ -290,6 +295,7 @@ public partial class Carousel : AbstractCarousel
     private const double SwipeGestureThreshold = 30;
     private LayoutTransformControl? _paginationLayout;
     private CarouselPagination? _pagination;
+    private bool _ownsPagination;
     private AvaloniaWindow? _window;
     private IconButton? _previousButton;
     private IconButton? _nextButton;
@@ -316,8 +322,15 @@ public partial class Carousel : AbstractCarousel
     {
         base.OnApplyTemplate(e);
         VisualChildren.CollectionChanged += HandleTemplateRemoved;
-        _paginationLayout = e.NameScope.Find<LayoutTransformControl>("PaginationLayoutTransform");
-        _pagination = e.NameScope.Find<CarouselPagination>("PART_Pagination");
+        _paginationLayout = e.NameScope.Find<LayoutTransformControl>("PART_PaginationHost");
+        _pagination = _paginationLayout?.Child as CarouselPagination;
+        if (_paginationLayout is { Child: null } host && !host.IsSet(Decorator.ChildProperty))
+        {
+            // The optional host belongs to an external template, which cannot construct our internal panel.
+            _pagination = new CarouselPagination();
+            host.Child = _pagination;
+            _ownsPagination = true;
+        }
         _previousButton = e.NameScope.Find<IconButton>("PART_PreviousButton");
         _nextButton = e.NameScope.Find<IconButton>("PART_NextButton");
         UpdateNavigation();
@@ -351,8 +364,12 @@ public partial class Carousel : AbstractCarousel
     /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        base.OnPropertyChanged(change);
         var property = change.Property;
+        if (property == SelectedIndexProperty && ItemsPanelRoot is VirtualizingCarouselPanel panel)
+        {
+            panel.NotifySelectionChanged(IsPendingMoveForward);
+        }
+        base.OnPropertyChanged(change);
         if (property == SelectedIndexProperty)
         {
             ItemsPanelRoot?.InvalidateMeasure();
@@ -373,10 +390,10 @@ public partial class Carousel : AbstractCarousel
         }
         if (property == TransitionEffectProperty || property == PageTransitionDurationProperty ||
             property == PageInEasingProperty || property == PageOutEasingProperty || property == PaginationPositionProperty ||
-            property == IsMotionEnabledProperty || property == PageTransitionProperty)
+            property == IsMotionEnabledProperty || property == PageTransitionOverrideProperty)
         {
             _builtInTransition = null;
-            if (PageTransition is null || property == IsMotionEnabledProperty || property == PageTransitionProperty)
+            if (PageTransitionOverride is null || property == IsMotionEnabledProperty || property == PageTransitionOverrideProperty)
             {
                 (ItemsPanelRoot as VirtualizingCarouselPanel)?.EndTransition();
             }
@@ -501,6 +518,11 @@ public partial class Carousel : AbstractCarousel
         VisualChildren.CollectionChanged -= HandleTemplateRemoved;
         CancelSwipe();
         _pagination?.Disconnect();
+        if (_ownsPagination && _paginationLayout is { } host && ReferenceEquals(host.Child, _pagination))
+        {
+            host.ClearValue(Decorator.ChildProperty);
+        }
+        _ownsPagination = false;
         _pagination = null;
 
         // Logical detach leaves the position selectors subscribed to the owner. Release those frames

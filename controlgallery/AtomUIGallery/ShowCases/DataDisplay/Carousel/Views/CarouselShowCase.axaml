@@ -236,23 +236,23 @@
                                         <atom:CarouselViewportStyle x:SetterTargetType="Border">
                                             <Setter Property="CornerRadius" Value="16" />
                                         </atom:CarouselViewportStyle>
-                                        <atom:CarouselPreviousStyle x:SetterTargetType="atom:CarouselNavButton">
+                                        <atom:CarouselPreviousButtonStyle x:SetterTargetType="atom:CarouselNavButton">
                                             <Setter Property="IconWidth" Value="22" />
                                             <Setter Property="IconHeight" Value="22" />
-                                        </atom:CarouselPreviousStyle>
-                                        <atom:CarouselNextStyle x:SetterTargetType="atom:CarouselNavButton">
+                                        </atom:CarouselPreviousButtonStyle>
+                                        <atom:CarouselNextButtonStyle x:SetterTargetType="atom:CarouselNavButton">
                                             <Setter Property="IconWidth" Value="22" />
                                             <Setter Property="IconHeight" Value="22" />
-                                        </atom:CarouselNextStyle>
+                                        </atom:CarouselNextButtonStyle>
                                         <atom:CarouselPaginationStyle x:SetterTargetType="LayoutTransformControl">
                                             <Setter Property="Opacity" Value="0.85" />
                                         </atom:CarouselPaginationStyle>
                                     </Style>
                                 </StackPanel.Styles>
                                 <atom:Carousel Classes="custom" IsShowNavButtons="True">
-                                    <atom:Carousel.PageTransition>
+                                    <atom:Carousel.PageTransitionOverride>
                                         <CrossFade Duration="0:0:0.65" />
-                                    </atom:Carousel.PageTransition>
+                                    </atom:Carousel.PageTransitionOverride>
                                     <atom:CarouselPage Background="#38577B">1</atom:CarouselPage>
                                     <atom:CarouselPage Background="#514778">2</atom:CarouselPage>
                                     <atom:CarouselPage Background="#26665F">3</atom:CarouselPage>

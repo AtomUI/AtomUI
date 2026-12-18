@@ -529,7 +529,7 @@ internal sealed record TreeStats(
                 if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.Carousel"))
                 {
                     carouselCount++;
-                    if (visual is AtomUI.Desktop.Controls.Carousel carousel && carousel.PageTransition is not null)
+                    if (visual is AtomUI.Desktop.Controls.Carousel carousel && carousel.PageTransitionOverride is not null)
                     {
                         carouselPageTransitionFieldCount++;
                     }

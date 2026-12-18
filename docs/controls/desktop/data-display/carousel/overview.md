@@ -41,7 +41,7 @@
 
 `IsMotionEnabled` 默认跟随主题，关闭后立即换页，自动播放仍可运行。
 内置 `TransitionEffect` 默认为 Scroll，也可选 Fade。时长来自 `PageTransitionDuration`，
-进入和退出缓动分别为 `PageInEasing` 和 `PageOutEasing`。显式提供的 `PageTransition`
+进入和退出缓动分别为 `PageInEasing` 和 `PageOutEasing`。显式提供的 `PageTransitionOverride`
 优先于内置效果，自行决定时长和缓动，并须响应取消。置空后下次换页使用当前内置配置。
 
 ## 定制与维护

@@ -19,6 +19,15 @@ internal sealed class VirtualizingCarouselPanel : VirtualizingPanel
     private Page? _spare;
     private CancellationTokenSource? _transition;
 
+    private bool? _pendingForward;
+    private bool _transitionForward;
+
+    internal void NotifySelectionChanged(bool? forward)
+    {
+        _pendingForward = forward;
+        EndTransition();
+    }
+
     internal void EndTransition()
     {
         var transition = _transition;
@@ -33,12 +42,14 @@ internal sealed class VirtualizingCarouselPanel : VirtualizingPanel
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        _pendingForward = null;
         EndTransition();
         base.OnDetachedFromVisualTree(e);
     }
 
     protected override void OnItemsControlChanged(ItemsControl? oldValue)
     {
+        _pendingForward = null;
         if (oldValue is not null)
         {
             var transition = _transition;
@@ -53,6 +64,7 @@ internal sealed class VirtualizingCarouselPanel : VirtualizingPanel
 
     protected override void OnItemsChanged(IReadOnlyList<object?> items, NotifyCollectionChangedEventArgs e)
     {
+        _pendingForward = null;
         base.OnItemsChanged(items, e);
         EndTransition();
         if (_current is { } page)
@@ -115,6 +127,8 @@ internal sealed class VirtualizingCarouselPanel : VirtualizingPanel
         }
 
         var index = owner.SelectedIndex;
+        var forward = _pendingForward;
+        _pendingForward = null;
         if (_current?.Index != index)
         {
             EndTransition();
@@ -124,6 +138,8 @@ internal sealed class VirtualizingCarouselPanel : VirtualizingPanel
                 _current = null;
                 if (hasTarget && owner.IsTransitionEnabled && this.IsAttachedToVisualTree())
                 {
+                    // Relative moves retain their direction across wraparound. Direct selections follow index order.
+                    _transitionForward = forward ?? index > current.Index;
                     _outgoing = current;
                 }
                 else if (hasTarget && current.RecycleKey is not null &&
@@ -165,7 +181,7 @@ internal sealed class VirtualizingCarouselPanel : VirtualizingPanel
             {
                 var transition = new CancellationTokenSource();
                 _transition = transition;
-                _ = RunTransitionAsync(transition, effect, from, to, owner.IsForward(from.Index, to.Index));
+                _ = RunTransitionAsync(transition, effect, from, to, _transitionForward);
             }
             else
             {

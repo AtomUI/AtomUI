@@ -8,7 +8,7 @@
   返回前页或追加页面后可继续播放。指示点可通过键盘激活和导航。
 - `Carousel` 直接继承 `AbstractCarousel` 的五个共享属性和 `Next()`、`Previous()`。
   原有 C# 和 AXAML 名称可继续使用。按声明类型查找成员时应改为从基类读取。
-- `PageTransitionProperty` 公开。默认 `PageTransition` 为 null，内置动效按需创建。显式过渡优先，
+- `PageTransitionOverrideProperty` 公开。默认 `PageTransitionOverride` 为 null，内置动效按需创建。显式过渡优先，
   修改 `TransitionEffect` 不覆盖调用方实例。清除自定义过渡后按当前内置参数翻页。
 - 默认模板移除用于同步索引的 `PART_ScrollViewer`，改用裁剪视口。外部模板用 `PART_ItemsPresenter`
   承载页面，勿再写入滚动偏移。默认生成的呈现容器负责过渡，获取业务页请使用 `SelectedItem`，

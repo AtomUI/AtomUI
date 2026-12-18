@@ -2,6 +2,10 @@
 
 本文档记录 Upload 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- `IsAutoUploadEnabled` 默认启用。重新启用或稍后设置传输服务只影响后续新增文件，已有 Ready 文件仍可用 `UploadAsync()` 手动上传。
+
 ## 2026-12-14
 
 - Upload 的自动上传开关统一采用 `Is` 前缀。`AutoUpload` → `IsAutoUpload`。

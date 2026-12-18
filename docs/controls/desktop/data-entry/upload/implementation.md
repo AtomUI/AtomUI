@@ -77,7 +77,7 @@ UploadTrigger / UploadDropZone / AddFilesAsync
   -> UploadInputPipeline（串行 gate、取消代次）
   -> 线程池：顶层限制 / 目录展开 / 元数据 / 内置规则 / AdmissionPolicy
   -> UI 线程：Upload.CommitAcceptedFiles（数量规则、创建 UploadFile、移交租约、写入列表）
-  -> UploadScheduler.EnqueueAsync（IsAutoUpload 且有 transport）
+  -> UploadScheduler.EnqueueAsync（IsAutoUploadEnabled 且有 transport）
   -> 线程池：IUploadTransport.UploadAsync
   -> UI 线程：IUploadWorkItem.ApplyProgress / EndAttempt / ApplyResult
   -> UploadFile 属性变化
@@ -241,7 +241,7 @@ Upload (UploadTheme.axaml，PictureCard / PictureCircle 图片墙模板)
 2. 批次 `Task.Yield()` 后进入串行 gate，在 UI 线程取得不可变选项快照（文件类型规则、`MaxFileSize`、`AdmissionPolicy`、`CountOverflowBehavior`、`MaxCount`、`IsMultipleEnabled`）。
 3. 在一次 `Task.Run` 内：存储项批次应用顶层多选限制、展开目录、读取元数据并物化为租约内容源；然后逐个文件执行准入。内容源为租约但不属于本批次、或已被本批次前一个文件认领时，以 `UnsupportedStorageItem` 拒绝，保证租约只由其 owner 释放。
 4. 准入结果：接受 → 提交候选；`RejectInList` → 立即登记拒绝项并作为带消息的候选；其他拒绝 → 登记拒绝项并释放批次拥有的内容源。
-5. `CommitAcceptedFiles` 在 UI 线程执行：读取当前非 `Rejected` 文件数，按数量规则选出提交项；先为全部提交项创建 `UploadFile`（`ImageFilePredicate` 抛异常时列表与批次都不变，批次释放全部内容源）；然后无异常地逐个移交租约、登记带源标记、对 `RejectInList` 文件 `MarkRejected`、对接受文件登记 `Accept`，并订阅；`ReplaceExisting` 且本批至少接受一个文件时先清空并退役旧文件；写入列表，触发 `FileRemoved` 与表单通知；`IsAutoUpload` 且有 transport 时把 `Ready` 文件交给调度器。数量规则拒绝的文件返回给管线，以 `CountLimitExceeded` 登记并释放。
+5. `CommitAcceptedFiles` 在 UI 线程执行：读取当前非 `Rejected` 文件数，按数量规则选出提交项；先为全部提交项创建 `UploadFile`（`ImageFilePredicate` 抛异常时列表与批次都不变，批次释放全部内容源）；然后无异常地逐个移交租约、登记带源标记、对 `RejectInList` 文件 `MarkRejected`、对接受文件登记 `Accept`，并订阅；`ReplaceExisting` 且本批至少接受一个文件时先清空并退役旧文件；写入列表，触发 `FileRemoved` 与表单通知；`IsAutoUploadEnabled` 且有 transport 时把 `Ready` 文件交给调度器。数量规则拒绝的文件返回给管线，以 `CountLimitExceeded` 登记并释放。
 6. 批次 `Dispose` 释放全部未移交资源并聚合清理异常；终态优先级为失败 → 取消 → 完成；在 UI 线程触发一次 `BatchCompleted` 后释放 gate；取消批次的 Task 以 `OperationCanceledException` 结束，失败批次传播原异常或聚合异常。
 
 拖动协商、Drop 快照、目录遍历和平台矩阵见 [Upload 拖动上传设计](drag-drop-design.md)。
@@ -315,7 +315,7 @@ AOT：
 | --- | --- |
 | 调度器 | `tests/AtomUI.Controls.Shared.Tests/Upload/UploadSchedulerTests.cs`：并发上限、排队顺序、取消排队与进行中、修改并发数、更换 transport 只影响新上传、进度合并与终态后丢弃、取消源恰好释放一次。 |
 | 模型与 transport | 按[单元测试与验收规范](../../../../engineering/development/test-value-and-lifecycle.md)临时验收：`UploadResult` 工厂、`UploadFile.Restore` 约束、`HttpUploadTransport` 的结果分类、有界时间与重发。 |
-| 控件行为 | 临时验收（Headless 宿主，只用公开 API）：添加→自动上传→成功、`IsAutoUpload=false` + `UploadAsync`、重试、上传中移除、`ClearAsync`、`DefaultFiles` 替换、成功时表单 `ValueChanged`、离开再加入视觉树后上传继续、`RejectInList`、图片墙触发入口位置与 `semantic-item` 数量。 |
+| 控件行为 | 临时验收（Headless 宿主，只用公开 API）：添加→自动上传→成功、`IsAutoUploadEnabled=false` + `UploadAsync`、重试、上传中移除、`ClearAsync`、`DefaultFiles` 替换、成功时表单 `ValueChanged`、离开再加入视觉树后上传继续、`RejectInList`、图片墙触发入口位置与 `semantic-item` 数量。 |
 | 资源 | 计数替身断言每条释放路径恰好释放一次；`WeakReference` 确认控件丢弃后可被回收，且应用持有的 `UploadFile` 不让控件存活。 |
 | 输入与拖放 | fake StorageItem 覆盖目录模式、线程池准入、数量策略、租约认领与移交、取消、异常聚合和 `ReplaceExisting`；平台拖放验证见专项设计。 |
 | 渲染 | 四种 `ListType` 在 Light/Dark 下与基线一致。 |

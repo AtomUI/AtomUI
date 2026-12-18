@@ -60,7 +60,7 @@ Upload 的设计语言围绕“控件拥有文件状态 + 可组合输入入口 
 | --- | --- | --- |
 | 文件模型 | `UploadFile`、`UploadFileStatus`、`UploadFile.Restore` | 可绑定的只读状态；`UserData` 是唯一可写字段。 |
 | 文件列表 | `Files`、`DefaultFiles`、`IsUploading` | `Files` 只读；`DefaultFiles` 复制替换；`IsUploading` 在任一文件处于 `Queued` 或 `Uploading` 时为 `true`，已取消、仅等待 transport 退出的调用不计入。 |
-| 上传 | `UploadTransport`、`IsAutoUpload`、`MaxConcurrentUploads`、`UploadAsync`、`CancelAsync` | transport 只影响之后开始的上传；并发数修改立即生效。 |
+| 上传 | `UploadTransport`、`IsAutoUploadEnabled`、`MaxConcurrentUploads`、`UploadAsync`、`CancelAsync` | transport 只影响之后开始的上传；并发数修改立即生效。 |
 | 列表维护 | `RemoveAsync`、`ClearAsync`、`SuccessAutoRemoveDelay` | 列表立即改变；返回的 Task 在 transport 调用退出、内容源释放后完成。 |
 | 输入 | `SelectFilesAsync`、`SelectDirectoriesAsync`、`AddFilesAsync`、`UploadTrigger`、`UploadDropZone` | 所有入口进入同一条输入管线，每个批次触发一次 `BatchCompleted`。 |
 | 准入 | `AllowedFileTypes`、`MaxFileSize`、`AdmissionPolicy`、`MaxCount`、`CountOverflowBehavior`、`IsMultipleEnabled` | 内置规则 → 自定义策略 → 数量规则，见 3.6。 |
@@ -79,7 +79,7 @@ Upload 的设计语言围绕“控件拥有文件状态 + 可组合输入入口 
 | --- | --- | --- |
 | `DefaultFiles` | `null` | 赋值时复制序列替换 `Files`，不观察源集合；被替换掉的文件按 `RemoveAsync` 处理；`null` 清空列表；再次赋同一引用不做任何事。 |
 | `UploadTransport` | `null` | 为 `null` 时文件停在 `Ready`。 |
-| `IsAutoUpload` | `true` | 为 `false` 时新文件停在 `Ready`。之后改为 `true` 或设置 transport 都不会自动排队已有文件，需调用 `UploadAsync()`。 |
+| `IsAutoUploadEnabled` | `true` | 为 `false` 时新文件停在 `Ready`。之后改为 `true` 或设置 transport 都不会自动排队已有文件，需调用 `UploadAsync()`。 |
 | `MaxConcurrentUploads` | `3` | 必须 ≥ 1。调大立刻补位；调小不打断正在进行的上传。被取消或移除但 transport 尚未退出的调用继续占用槽位。 |
 | `AllowedFileTypes` | `null` | 不按类型拒绝；空集合含义相同。文件选择器使用同一组类型作为过滤器。 |
 | `MaxFileSize` | `null` | 不限制大小；负值被拒绝。大小未知的文件不受限制。 |
@@ -228,7 +228,7 @@ public enum UploadSourceKind { Files, Directories }
 ```xml
 <atom:Upload x:Name="AttachmentUpload"
              UploadTransport="{Binding UploadTransport}"
-             IsAutoUpload="False"
+             IsAutoUploadEnabled="False"
              MaxFileSize="10485760"
              ListMaxHeight="180"
              ListScrollBarVisibility="Auto">
@@ -261,7 +261,7 @@ AttachmentUpload.DefaultFiles = saved.Select(item => UploadFile.Restore(item.Nam
 ```text
            输入批次（准入通过）
                  │
-      IsAutoUpload=true 且有 transport ──┐
+      IsAutoUploadEnabled=true 且有 transport ──┐
                  │                     ▼
                Ready ──UploadAsync──▶ Queued ──槽位──▶ Uploading ──▶ Succeeded
                                       │                  │  └────────▶ Failed
@@ -354,7 +354,7 @@ Form 集成：Upload 实现 `IFormItemAware`，读取、写入、清空语义见
 - 一个文件同时只属于一个控件；带内容源的文件离开列表后不能再进入任何控件。
 - 每一项获取的资源都有不依赖应用配合的确定释放点；离开视觉树在下一次空闲时仍未重新挂接，才不取消进行中的上传而释放其他资源；重新挂接（换父级）不释放任何资源。
 - 移除与清空立即作用于列表，内容源释放推迟到 transport 调用退出之后。
-- 没有 transport 时文件停在 `Ready`；设置 transport 或打开 `IsAutoUpload` 不会自动排队已有文件。
+- 没有 transport 时文件停在 `Ready`；设置 transport 或打开 `IsAutoUploadEnabled` 不会自动排队已有文件。
 - 触发入口不进入 `Files`，不获得 `semantic-item`。
 - `root`、`list`、`item` 的 selector class、route、ContractType 和 cardinality 属于公共主题 API；所有内置模板变体实现相同契约。
 - `UploadDropZone` 与 `UploadDefaultDropArea` 的 ControlTheme、模板视觉树、Token 映射、布局和默认渲染保持稳定；默认四种列表在 Light/Dark 下的视觉保持稳定。

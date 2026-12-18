@@ -97,7 +97,7 @@
                                                          Focusable="{TemplateBinding ShowPreview}"
                                                          AutomationProperties.Name="{CompiledBinding Name}"
                                                          IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                                         Text="{CompiledBinding Name}"
+                                                         Content="{CompiledBinding Name}"
                                                          Command="{CompiledBinding $parent[atom:Upload].PreviewCommand}"
                                                          CommandParameter="{CompiledBinding}" />
                             </DockPanel>
@@ -108,7 +108,7 @@
                                 IsVisible="False">
                             <atom:ProgressBar Name="UploadItemProgressBar"
                                               SizeType="Small"
-                                              IndicatorThickness="{atom:UploadTokenResource TextListProgressLineHeight}"
+                                              StrokeThickness="{atom:UploadTokenResource TextListProgressLineHeight}"
                                               Value="{CompiledBinding Progress}"
                                               IsIndeterminate="{CompiledBinding IsProgressIndeterminate}"
                                               IsProgressInfoVisible="False" />
@@ -135,7 +135,7 @@
             <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorText}" />
         </Style>
         <Style Selector="^ /template/ atom|ProgressBar#UploadItemProgressBar">
-            <Setter Property="GrooveBrush" Value="{atom:UploadTokenResource ColorFillSecondary}" />
+            <Setter Property="RailBrush" Value="{atom:UploadTokenResource ColorFillSecondary}" />
             <Setter Property="StrokeBrush" Value="{atom:UploadTokenResource ColorPrimary}" />
         </Style>
 
@@ -298,7 +298,7 @@
                                                          Focusable="{TemplateBinding ShowPreview}"
                                                          AutomationProperties.Name="{CompiledBinding Name}"
                                                          IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                                         Text="{CompiledBinding Name}"
+                                                         Content="{CompiledBinding Name}"
                                                          Command="{CompiledBinding $parent[atom:Upload].PreviewCommand}"
                                                          CommandParameter="{CompiledBinding}" />
                                 <TextBlock Name="UploadItemStatusText" IsVisible="False" />

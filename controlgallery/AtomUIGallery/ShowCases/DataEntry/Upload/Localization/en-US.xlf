@@ -63,7 +63,7 @@
     </unit>
     <unit id="ManualUploadDescription">
       <segment>
-        <source>Set IsAutoUpload to False so that selected files wait in the list, and call UploadAsync() from a button to upload them. The button is disabled while IsUploading is true.</source>
+        <source>Set IsAutoUploadEnabled to False so that selected files wait in the list, and call UploadAsync() from a button to upload them. The button is disabled while IsUploading is true.</source>
       </segment>
     </unit>
     <unit id="ManualUploadTitle">

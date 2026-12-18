@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+using Avalonia.Interactivity;
 using System.Globalization;
 using AtomUI.Controls;
 using AtomUI.Generated.AtomUIDesktopControls;
@@ -32,7 +34,7 @@ namespace AtomUI.Desktop.Controls;
 [PseudoClasses(StdPseudoClass.Vertical, StdPseudoClass.Horizontal)]
 // The track resolves its sizes and label brushes in the owning slider's token scope.
 [TokenOwnerTransparent]
-public class SliderTrack : Panel, ICustomHitTest
+public partial class SliderTrack : Panel, ICustomHitTest
 {
     #region 公共属性定义
 
@@ -42,35 +44,42 @@ public class SliderTrack : Panel, ICustomHitTest
     public static readonly StyledProperty<Thickness> PaddingProperty =
         Decorator.PaddingProperty.AddOwner<SliderTrack>();
 
+    // AddOwner drops coercion for unrelated types. These callbacks read only the shared properties,
+    // so the standalone track can use the same boundary and snapshot rules as its host.
     /// <summary>
     /// Identifies the <see cref="Minimum" /> property.
     /// </summary>
     public static readonly StyledProperty<double> MinimumProperty =
-        RangeBase.MinimumProperty.AddOwner<SliderTrack>();
+        RangeBase.MinimumProperty.AddOwner<SliderTrack>(new StyledPropertyMetadata<double>(
+            coerce: RangeBase.MinimumProperty.GetMetadata(typeof(RangeBase)).CoerceValue));
 
     /// <summary>
     /// Identifies the <see cref="Maximum" /> property.
     /// </summary>
     public static readonly StyledProperty<double> MaximumProperty =
-        RangeBase.MaximumProperty.AddOwner<SliderTrack>();
+        RangeBase.MaximumProperty.AddOwner<SliderTrack>(new StyledPropertyMetadata<double>(
+            coerce: RangeBase.MaximumProperty.GetMetadata(typeof(RangeBase)).CoerceValue));
 
     /// <summary>
     /// Identifies the <see cref="Value" /> property.
     /// </summary>
     public static readonly StyledProperty<double> ValueProperty =
-        RangeBase.ValueProperty.AddOwner<SliderTrack>();
+        RangeBase.ValueProperty.AddOwner<SliderTrack>(new StyledPropertyMetadata<double>(
+            coerce: RangeBase.ValueProperty.GetMetadata(typeof(RangeBase)).CoerceValue));
 
     /// <summary>
     /// Identifies the <see cref="RangeValues" /> property.
     /// </summary>
     public static readonly StyledProperty<IReadOnlyList<double>?> RangeValuesProperty =
-        AbstractSlider.RangeValuesProperty.AddOwner<SliderTrack>();
+        AbstractSlider.RangeValuesProperty.AddOwner<SliderTrack>(new StyledPropertyMetadata<IReadOnlyList<double>?>(
+            coerce: AbstractSlider.RangeValuesProperty.GetMetadata(typeof(AbstractSlider)).CoerceValue));
 
     /// <summary>
-    /// Identifies the <see cref="DisabledHandles" /> property.
+    /// Identifies the <see cref="DisabledHandleIndices" /> property.
     /// </summary>
-    public static readonly StyledProperty<IReadOnlyList<bool>?> DisabledHandlesProperty =
-        AvaloniaProperty.Register<SliderTrack, IReadOnlyList<bool>?>(nameof(DisabledHandles));
+    public static readonly StyledProperty<IReadOnlyList<int>?> DisabledHandleIndicesProperty =
+        AvaloniaProperty.Register<SliderTrack, IReadOnlyList<int>?>(nameof(DisabledHandleIndices),
+            coerce: CoerceDisabledHandleIndices);
 
     /// <summary>
     /// Identifies the <see cref="IsRangeMode" /> property.
@@ -97,10 +106,35 @@ public class SliderTrack : Panel, ICustomHitTest
         AbstractSlider.IsIncludedProperty.AddOwner<SliderTrack>();
 
     /// <summary>
-    /// Identifies the <see cref="TrackBarBrush" /> property.
+    /// Identifies the <see cref="RailBrush" /> property.
     /// </summary>
-    public static readonly StyledProperty<IBrush?> TrackBarBrushProperty =
-        AvaloniaProperty.Register<SliderTrack, IBrush?>(nameof(TrackBarBrush));
+    public static readonly StyledProperty<IBrush?> RailBrushProperty =
+        AvaloniaProperty.Register<SliderTrack, IBrush?>(nameof(RailBrush));
+
+    /// <summary>
+    /// Identifies the <see cref="DragValueUpdateMode" /> property.
+    /// </summary>
+    public static readonly StyledProperty<DragValueUpdateMode> DragValueUpdateModeProperty =
+        AvaloniaProperty.Register<SliderTrack, DragValueUpdateMode>(nameof(DragValueUpdateMode),
+            validate: static mode => Enum.IsDefined(mode));
+
+    /// <summary>
+    /// Identifies the <see cref="SelectionBackground" /> property.
+    /// </summary>
+    public static readonly StyledProperty<IBrush?> SelectionBackgroundProperty =
+        AbstractSlider.SelectionBackgroundProperty.AddOwner<SliderTrack>();
+
+    /// <summary>
+    /// Identifies the <see cref="IsRangeDragEnabled" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsRangeDragEnabledProperty =
+        AvaloniaProperty.Register<SliderTrack, bool>(nameof(IsRangeDragEnabled));
+
+    /// <summary>
+    /// Identifies the <see cref="SegmentBrush" /> property.
+    /// </summary>
+    public static readonly StyledProperty<IBrush?> SegmentBrushProperty =
+        AvaloniaProperty.Register<SliderTrack, IBrush?>(nameof(SegmentBrush));
 
     /// <summary>
     /// Identifies the <see cref="Marks" /> property.
@@ -179,7 +213,7 @@ public class SliderTrack : Panel, ICustomHitTest
     }
 
     /// <summary>
-    /// The values of the handles, in ascending order, while <see cref="IsRangeMode" /> is set. Every
+    /// A snapshot of the values of the handles, in ascending order, while <see cref="IsRangeMode" /> is set. Every
     /// entry places one thumb, and a filled segment runs between each pair of adjacent entries. While
     /// <see cref="IsRangeMode" /> is cleared, <see cref="Value" /> is used instead.
     /// </summary>
@@ -196,17 +230,18 @@ public class SliderTrack : Panel, ICustomHitTest
     }
 
     /// <summary>
-    /// For each handle, whether it is disabled: entry <c>i</c> belongs to handle <c>i</c>. A disabled
+    /// Zero-based indices of disabled range handles in ascending value order. A disabled
     /// handle gets a disabled thumb that the track does not drag, and the drag of the whole range does not
     /// start while any handle is disabled. The default, <see langword="null" />, disables no handle.
     /// </summary>
     /// <remarks>
-    /// The <see cref="Slider" /> forwards its own <see cref="Slider.DisabledHandles" /> to this property.
+    /// Replace the list to change its snapshot. Duplicate indices collapse. Out-of-range indices are
+    /// ignored until handles at those indices exist. Reversing the axis does not change their meaning.
     /// </remarks>
-    public IReadOnlyList<bool>? DisabledHandles
+    public IReadOnlyList<int>? DisabledHandleIndices
     {
-        get => GetValue(DisabledHandlesProperty);
-        set => SetValue(DisabledHandlesProperty, value);
+        get => GetValue(DisabledHandleIndicesProperty);
+        set => SetValue(DisabledHandleIndicesProperty, value);
     }
 
     /// <summary>
@@ -271,17 +306,53 @@ public class SliderTrack : Panel, ICustomHitTest
     }
 
     /// <summary>
+    /// Brush of the full rail, behind the selected interval and its individual segments.
+    /// </summary>
+    public IBrush? RailBrush
+    {
+        get => GetValue(RailBrushProperty);
+        set => SetValue(RailBrushProperty, value);
+    }
+
+    /// <summary>
+    /// Controls when a drag writes its candidate. The default is <see cref="DragValueUpdateMode.Continuous" />.
+    /// </summary>
+    public DragValueUpdateMode DragValueUpdateMode
+    {
+        get => GetValue(DragValueUpdateModeProperty);
+        set => SetValue(DragValueUpdateModeProperty, value);
+    }
+
+    /// <summary>
+    /// Background of the selected interval, beneath the individual segments.
+    /// </summary>
+    public IBrush? SelectionBackground
+    {
+        get => GetValue(SelectionBackgroundProperty);
+        set => SetValue(SelectionBackgroundProperty, value);
+    }
+
+    /// <summary>
+    /// Enables moving an included range with no locked handles as one unit. The default is false.
+    /// </summary>
+    public bool IsRangeDragEnabled
+    {
+        get => GetValue(IsRangeDragEnabledProperty);
+        set => SetValue(IsRangeDragEnabledProperty, value);
+    }
+
+    /// <summary>
     /// The brush of each filled segment of the track. The theme supplies the <c>TrackBg</c> token, and the
     /// <c>TrackHoverBg</c> token while the slider is hovered. <see langword="null" /> leaves the segments
     /// unpainted.
     /// </summary>
     /// <remarks>
-    /// The <see cref="Slider" /> forwards its own <see cref="Slider.TrackBarBrush" /> to this property.
+    /// The <see cref="Slider" /> forwards its own <see cref="Slider.SegmentBrush" /> to this property.
     /// </remarks>
-    public IBrush? TrackBarBrush
+    public IBrush? SegmentBrush
     {
-        get => GetValue(TrackBarBrushProperty);
-        set => SetValue(TrackBarBrushProperty, value);
+        get => GetValue(SegmentBrushProperty);
+        set => SetValue(SegmentBrushProperty, value);
     }
 
     /// <summary>
@@ -389,8 +460,8 @@ public class SliderTrack : Panel, ICustomHitTest
         }
     }
 
-    internal double GetThumbValue(int index) => !IsRangeMode ? Value :
-        RangeValues is { } values && (uint)index < (uint)values.Count ? values[index] : Minimum;
+    internal double GetThumbValue(int index) => !IsRangeMode ? _candidate?.Value ?? Value :
+        (_candidate?.RangeValues ?? RangeValues) is { } values && (uint)index < (uint)values.Count ? values[index] : Minimum;
 
     internal void ConnectParts(INameScope scope)
     {
@@ -438,7 +509,7 @@ public class SliderTrack : Panel, ICustomHitTest
     internal bool CanDragRangeTrackAt(Point point)
     {
         return IsRangeMode && IsIncluded &&
-               _trackRangeRect.Contains(point) && !SliderRangeMath.HasDisabledHandle(_thumbs.Count, DisabledHandles);
+               _trackRangeRect.Contains(point) && !SliderRangeMath.HasDisabledHandle(_thumbs.Count, DisabledHandleIndices);
     }
 
     #endregion
@@ -456,6 +527,20 @@ public class SliderTrack : Panel, ICustomHitTest
 
     static SliderTrack()
     {
+        PointerPressedEvent.AddClassHandler<SliderTrack>(static (track, e) =>
+        {
+            if (track.TemplatedParent is not Slider)
+            {
+                track.BeginDrag(e);
+            }
+        }, RoutingStrategies.Tunnel);
+        PointerReleasedEvent.AddClassHandler<SliderTrack>(static (track, e) =>
+        {
+            if (track.TemplatedParent is not Slider)
+            {
+                track.ReleaseDrag(e);
+            }
+        }, RoutingStrategies.Tunnel);
         AffectsMeasure<SliderTrack>(MarksProperty, MarkLabelFontSizeProperty, MarkLabelFontFamilyProperty,
             OrientationProperty, TrackSizeProperty, PaddingProperty);
         AffectsArrange<SliderTrack>(IsDirectionReversedProperty, TickFrequencyProperty, IsDotsVisibleProperty,
@@ -506,12 +591,22 @@ public class SliderTrack : Panel, ICustomHitTest
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        if (TemplatedParent is not Slider && _railElement is null)
+        {
+            _railElement = new Border { Name = "PART_Rail", IsHitTestVisible = false };
+            _tracksElement = new Border { Name = "PART_Tracks", IsHitTestVisible = false };
+            _railElement.SetTemplatedParent(this);
+            _tracksElement.SetTemplatedParent(this);
+            Children.Insert(0, _railElement);
+            Children.Insert(1, _tracksElement);
+        }
         SyncHandles();
     }
 
     /// <inheritdoc />
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        CancelDrag();
         _focusProcessDisposable?.Dispose();
         _focusProcessDisposable = null;
         base.OnDetachedFromVisualTree(e);
@@ -595,11 +690,31 @@ public class SliderTrack : Panel, ICustomHitTest
     {
         base.OnPropertyChanged(change);
         var property = change.Property;
+        if (TemplatedParent is not Slider)
+        {
+            ValidateDrag(this, property);
+            if (property == MinimumProperty || property == MaximumProperty)
+            {
+                if (property == MinimumProperty)
+                {
+                    CoerceValue(MaximumProperty);
+                }
+                CoerceValue(ValueProperty);
+                if (!IsInitialized)
+                {
+                    CoerceValue(RangeValuesProperty);
+                }
+                else if (RangeValues is { Count: >= 2 } values && (values[0] < Minimum || values[^1] > Maximum))
+                {
+                    SetCurrentValue(RangeValuesProperty, SliderRangeMath.NormalizeRangeValues(values, Minimum, Maximum));
+                }
+            }
+        }
         if (property == OrientationProperty)
         {
             UpdatePseudoClasses(Orientation);
         }
-        else if (property == RangeValuesProperty || property == IsRangeModeProperty || property == DisabledHandlesProperty)
+        else if (property == RangeValuesProperty || property == IsRangeModeProperty || property == DisabledHandleIndicesProperty)
         {
             if (this.IsAttachedToVisualTree() && (property != RangeValuesProperty ||
                 (IsRangeMode && _thumbs.Count != (RangeValues?.Count ?? 2))))
@@ -641,6 +756,18 @@ public class SliderTrack : Panel, ICustomHitTest
         }
     }
 
+    internal static IReadOnlyList<int>? CoerceDisabledHandleIndices(AvaloniaObject sender, IReadOnlyList<int>? indices)
+    {
+        if (indices is null or { Count: 0 })
+        {
+            return null;
+        }
+
+        var snapshot = indices.Distinct().Order().ToImmutableArray();
+        var previous = sender.GetValue(DisabledHandleIndicesProperty);
+        return previous is not null && previous.SequenceEqual(snapshot) ? previous : snapshot;
+    }
+
     private void SyncHandles()
     {
         var count = IsRangeMode ? RangeValues?.Count ?? 2 : 1;
@@ -680,7 +807,7 @@ public class SliderTrack : Panel, ICustomHitTest
 
         for (var i = 0; i < count; i++)
         {
-            var enabled = !IsRangeMode || !SliderRangeMath.IsHandleDisabled(DisabledHandles, i);
+            var enabled = !IsRangeMode || !SliderRangeMath.IsHandleDisabled(DisabledHandleIndices, i);
             if (_thumbs[i].IsEnabled != enabled)
             {
                 _thumbs[i].IsEnabled = enabled;
@@ -695,7 +822,7 @@ public class SliderTrack : Panel, ICustomHitTest
         segment.Classes.Add(SliderSemanticParts.TrackClass);
         // Each gap has a runtime lifetime. Bind to the animated track brush at template priority so
         // SliderTrackStyle can still override it. SyncHandles disposes the binding when that gap disappears.
-        var binding = segment.Bind(Border.BackgroundProperty, this.GetObservable(TrackBarBrushProperty),
+        var binding = segment.Bind(Border.BackgroundProperty, this.GetObservable(SegmentBrushProperty),
             BindingPriority.Template);
         Children.Add(segment);
         _trackSegmentElements.Add((segment, binding));

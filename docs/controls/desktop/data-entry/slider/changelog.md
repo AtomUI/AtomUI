@@ -8,9 +8,15 @@
 - 不记录临时讨论、纯格式化或没有长期价值的实现细节。
 - 架构文档始终描述最新设计状态；历史变化记录在本文档。
 
+## 2026-12-18
+
+- `Slider` 与独立 `SliderTrack` 共用三层画刷、`IsRangeDragEnabled`、三种写值时机和拖动事件。
+- `DisabledHandleIndices` 按数值升序的零基索引禁用手柄。范围和禁用索引均按赋值快照更新。
+- `IsVisualFeedbackEnabled` 控制额外反馈，`IsMotionEnabled` 控制全部动效。
+
 ## 2026-12-13
 
-- `Slider` 直接继承 `AbstractSlider` 的七组属性和表单钩子。移除无视觉效果的 `IsVisualFeedbackEnabled`，
+- `Slider` 直接继承 `AbstractSlider` 的七组属性和表单钩子。移除无视觉效果的 `IsInteractionEffectEnabled`，
   动效仍由 `IsMotionEnabled` 控制。需要重新编译现有消费者。
 - `SliderTrack` 改为布局面板，移除 `IgnoreThumbDrag`、`DeferThumbDrag` 和独立的拖动写值路径。
   将整体拖动和底层画刷设置移到 `Slider.IsDraggableTrack` 与 `Slider.TracksBrush`。

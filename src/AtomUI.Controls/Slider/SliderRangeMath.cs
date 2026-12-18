@@ -50,7 +50,7 @@ internal static class SliderRangeMath
 
     public static int FindNearestEnabledHandleIndex(
         IReadOnlyList<double> values,
-        IReadOnlyList<bool>? disabledHandles,
+        IReadOnlyList<int>? disabledHandleIndices,
         double targetValue)
     {
         var nearestIndex = -1;
@@ -58,7 +58,7 @@ internal static class SliderRangeMath
 
         for (var i = 0; i < values.Count; i++)
         {
-            if (IsHandleDisabled(disabledHandles, i))
+            if (IsHandleDisabled(disabledHandleIndices, i))
             {
                 continue;
             }
@@ -93,7 +93,7 @@ internal static class SliderRangeMath
 
     public static IReadOnlyList<double> MoveHandle(
         IReadOnlyList<double> values,
-        IReadOnlyList<bool>? disabledHandles,
+        IReadOnlyList<int>? disabledHandleIndices,
         int handleIndex,
         double targetValue,
         double minimum,
@@ -101,7 +101,7 @@ internal static class SliderRangeMath
     {
         if (handleIndex < 0 ||
             handleIndex >= values.Count ||
-            IsHandleDisabled(disabledHandles, handleIndex))
+            IsHandleDisabled(disabledHandleIndices, handleIndex))
         {
             return values;
         }
@@ -120,12 +120,12 @@ internal static class SliderRangeMath
 
     public static IReadOnlyList<double> ApplyTrackOffset(
         IReadOnlyList<double> values,
-        IReadOnlyList<bool>? disabledHandles,
+        IReadOnlyList<int>? disabledHandleIndices,
         double offset,
         double minimum,
         double maximum)
     {
-        if (values.Count == 0 || offset == 0.0 || HasDisabledHandle(values.Count, disabledHandles))
+        if (values.Count == 0 || offset == 0.0 || HasDisabledHandle(values.Count, disabledHandleIndices))
         {
             return values;
         }
@@ -147,16 +147,16 @@ internal static class SliderRangeMath
         return ImmutableCollectionsMarshal.AsImmutableArray(updated);
     }
 
-    public static bool HasDisabledHandle(int handleCount, IReadOnlyList<bool>? disabledHandles)
+    public static bool HasDisabledHandle(int handleCount, IReadOnlyList<int>? disabledHandleIndices)
     {
-        if (disabledHandles is null)
+        if (disabledHandleIndices is null)
         {
             return false;
         }
 
-        for (var i = 0; i < handleCount; i++)
+        for (var i = 0; i < disabledHandleIndices.Count; i++)
         {
-            if (IsHandleDisabled(disabledHandles, i))
+            if ((uint)disabledHandleIndices[i] < (uint)handleCount)
             {
                 return true;
             }
@@ -165,12 +165,9 @@ internal static class SliderRangeMath
         return false;
     }
 
-    public static bool IsHandleDisabled(IReadOnlyList<bool>? disabledHandles, int handleIndex)
+    public static bool IsHandleDisabled(IReadOnlyList<int>? disabledHandleIndices, int handleIndex)
     {
-        return disabledHandles is not null &&
-               handleIndex >= 0 &&
-               handleIndex < disabledHandles.Count &&
-               disabledHandles[handleIndex];
+        return handleIndex >= 0 && disabledHandleIndices?.Contains(handleIndex) == true;
     }
 
     public static double ValueToRatio(double value, double minimum, double maximum)

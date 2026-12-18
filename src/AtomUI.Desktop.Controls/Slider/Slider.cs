@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+using AtomUI.Animations;
 using AtomUI.Controls;
 using AtomUI.Media;
 using Avalonia;
@@ -19,8 +19,47 @@ namespace AtomUI.Desktop.Controls;
 /// by moving a thumb along a track. Each thumb shows a tooltip with its value, and the rail can carry marks.
 /// </summary>
 [PseudoClasses(StdPseudoClass.Vertical, StdPseudoClass.Horizontal, StdPseudoClass.Pressed)]
-public partial class Slider : AbstractSlider, IMotionAwareControl
+public partial class Slider : AbstractSlider, IInteractionEffectAwareControl
 {
+    /// <summary>
+    /// Occurs once before a pointer drag changes the candidate.
+    /// </summary>
+    public event EventHandler<SliderDragEventArgs>? DragStarted;
+
+    /// <summary>
+    /// Occurs when the snapped and constrained candidate changes.
+    /// </summary>
+    public event EventHandler<SliderDragEventArgs>? DragPreviewChanged;
+
+    /// <summary>
+    /// Occurs after the final write, if any, or when a drag is canceled.
+    /// </summary>
+    public event EventHandler<SliderDragCompletedEventArgs>? DragCompleted;
+
+    /// <summary>
+    /// Raises <see cref="DragStarted" /> with the initial value.
+    /// </summary>
+    /// <param name="e">
+    /// The handle or interval and the values at pointer press.
+    /// </param>
+    protected virtual void OnDragStarted(SliderDragEventArgs e) => DragStarted?.Invoke(this, e);
+
+    /// <summary>
+    /// Raises <see cref="DragPreviewChanged" /> with a distinct candidate.
+    /// </summary>
+    /// <param name="e">
+    /// The handle or interval and its current candidate.
+    /// </param>
+    protected virtual void OnDragPreviewChanged(SliderDragEventArgs e) => DragPreviewChanged?.Invoke(this, e);
+
+    /// <summary>
+    /// Raises <see cref="DragCompleted" /> after the preview has ended.
+    /// </summary>
+    /// <param name="e">
+    /// The last candidate and the cancellation state.
+    /// </param>
+    protected virtual void OnDragCompleted(SliderDragCompletedEventArgs e) => DragCompleted?.Invoke(this, e);
+
     #region 公共属性定义
 
     /// <summary>
@@ -36,23 +75,35 @@ public partial class Slider : AbstractSlider, IMotionAwareControl
         SliderTrack.IsDirectionReversedProperty.AddOwner<Slider>();
 
     /// <summary>
-    /// Identifies the <see cref="DisabledHandles" /> property.
+    /// Identifies the <see cref="DisabledHandleIndices" /> property.
     /// </summary>
-    public static readonly StyledProperty<IReadOnlyList<bool>?> DisabledHandlesProperty =
-        SliderTrack.DisabledHandlesProperty.AddOwner<Slider>(new StyledPropertyMetadata<IReadOnlyList<bool>?>(
-            coerce: static (_, handles) => handles is null or ImmutableArray<bool> ? handles : handles.ToImmutableArray()));
+    public static readonly StyledProperty<IReadOnlyList<int>?> DisabledHandleIndicesProperty =
+        SliderTrack.DisabledHandleIndicesProperty.AddOwner<Slider>(new StyledPropertyMetadata<IReadOnlyList<int>?>(
+            coerce: SliderTrack.CoerceDisabledHandleIndices));
 
     /// <summary>
-    /// Identifies the <see cref="IsDraggableTrack" /> property.
+    /// Identifies the <see cref="IsRangeDragEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsDraggableTrackProperty =
-        AvaloniaProperty.Register<Slider, bool>(nameof(IsDraggableTrack));
+    public static readonly StyledProperty<bool> IsRangeDragEnabledProperty =
+        SliderTrack.IsRangeDragEnabledProperty.AddOwner<Slider>();
 
     /// <summary>
-    /// Identifies the <see cref="TrackBarBrush" /> property.
+    /// Identifies the <see cref="RailBrush" /> property.
     /// </summary>
-    public static readonly StyledProperty<IBrush?> TrackBarBrushProperty =
-        SliderTrack.TrackBarBrushProperty.AddOwner<Slider>();
+    public static readonly StyledProperty<IBrush?> RailBrushProperty =
+        SliderTrack.RailBrushProperty.AddOwner<Slider>();
+
+    /// <summary>
+    /// Identifies the <see cref="DragValueUpdateMode" /> property.
+    /// </summary>
+    public static readonly StyledProperty<DragValueUpdateMode> DragValueUpdateModeProperty =
+        SliderTrack.DragValueUpdateModeProperty.AddOwner<Slider>();
+
+    /// <summary>
+    /// Identifies the <see cref="SegmentBrush" /> property.
+    /// </summary>
+    public static readonly StyledProperty<IBrush?> SegmentBrushProperty =
+        SliderTrack.SegmentBrushProperty.AddOwner<Slider>();
 
     /// <summary>
     /// Identifies the <see cref="ValueFormatTemplate" /> property.
@@ -89,15 +140,16 @@ public partial class Slider : AbstractSlider, IMotionAwareControl
     }
 
     /// <summary>
-    /// Handles that the user cannot move, one entry per handle in the order of <see cref="RangeValues" />. A
+    /// Zero-based indices of locked range handles in ascending value order, even on a reversed rail. A
     /// disabled handle gets a disabled thumb and is never picked by a press on the track. While a handle is
-    /// disabled, the range cannot be dragged as a whole. Assign a new list to replace the snapshot.
+    /// disabled, the range cannot be dragged as a whole. Replace the list to change the snapshot.
+    /// Duplicate indices collapse and out-of-range indices have no effect until a handle exists there.
     /// <see langword="null" />, the default, leaves every handle movable.
     /// </summary>
-    public IReadOnlyList<bool>? DisabledHandles
+    public IReadOnlyList<int>? DisabledHandleIndices
     {
-        get => GetValue(DisabledHandlesProperty);
-        set => SetValue(DisabledHandlesProperty, value);
+        get => GetValue(DisabledHandleIndicesProperty);
+        set => SetValue(DisabledHandleIndicesProperty, value);
     }
 
     /// <summary>
@@ -105,10 +157,28 @@ public partial class Slider : AbstractSlider, IMotionAwareControl
     /// The default is
     /// <see langword="false" />.
     /// </summary>
-    public bool IsDraggableTrack
+    public bool IsRangeDragEnabled
     {
-        get => GetValue(IsDraggableTrackProperty);
-        set => SetValue(IsDraggableTrackProperty, value);
+        get => GetValue(IsRangeDragEnabledProperty);
+        set => SetValue(IsRangeDragEnabledProperty, value);
+    }
+
+    /// <summary>
+    /// Brush of the full rail, behind the selected interval and its individual segments.
+    /// </summary>
+    public IBrush? RailBrush
+    {
+        get => GetValue(RailBrushProperty);
+        set => SetValue(RailBrushProperty, value);
+    }
+
+    /// <summary>
+    /// Controls when a drag writes its candidate. The default is <see cref="DragValueUpdateMode.Continuous" />.
+    /// </summary>
+    public DragValueUpdateMode DragValueUpdateMode
+    {
+        get => GetValue(DragValueUpdateModeProperty);
+        set => SetValue(DragValueUpdateModeProperty, value);
     }
 
     /// <summary>
@@ -117,10 +187,10 @@ public partial class Slider : AbstractSlider, IMotionAwareControl
     /// that is set on the slider replaces these colors in every state; when it is cleared, the colors of the theme
     /// apply again.
     /// </summary>
-    public IBrush? TrackBarBrush
+    public IBrush? SegmentBrush
     {
-        get => GetValue(TrackBarBrushProperty);
-        set => SetValue(TrackBarBrushProperty, value);
+        get => GetValue(SegmentBrushProperty);
+        set => SetValue(SegmentBrushProperty, value);
     }
 
     /// <summary>
@@ -148,24 +218,31 @@ public partial class Slider : AbstractSlider, IMotionAwareControl
         set => SetValue(IsMotionEnabledProperty, value);
     }
 
+    /// <summary>
+    /// Identifies the <see cref="IsVisualFeedbackEnabled" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsVisualFeedbackEnabledProperty =
+        InteractionEffectAwareControlProperty.IsVisualFeedbackEnabledProperty.AddOwner<Slider>();
+
+    /// <summary>
+    /// Enables extra visual effects for a drag while <see cref="IsMotionEnabled" /> is set.
+    /// Hover, focus and value cues remain available. The theme uses the <c>EnableInteractionEffect</c> token.
+    /// </summary>
+    public bool IsVisualFeedbackEnabled
+    {
+        get => GetValue(IsVisualFeedbackEnabledProperty);
+        set => SetValue(IsVisualFeedbackEnabledProperty, value);
+    }
+
     #endregion
 
     #region 内部属性定义
-
-    internal static readonly StyledProperty<IBrush?> TrackGrooveBrushProperty =
-        AvaloniaProperty.Register<Slider, IBrush?>(nameof(TrackGrooveBrush));
 
     internal static readonly StyledProperty<IBrush?> MarkBorderBrushProperty =
         AvaloniaProperty.Register<Slider, IBrush?>(nameof(MarkBorderBrush));
 
     internal static readonly StyledProperty<IBrush?> MarkBorderActiveBrushProperty =
         AvaloniaProperty.Register<Slider, IBrush?>(nameof(MarkBorderActiveBrush));
-
-    internal IBrush? TrackGrooveBrush
-    {
-        get => GetValue(TrackGrooveBrushProperty);
-        set => SetValue(TrackGrooveBrushProperty, value);
-    }
 
     internal IBrush? MarkBorderBrush
     {
@@ -184,7 +261,7 @@ public partial class Slider : AbstractSlider, IMotionAwareControl
     /// <summary>
     /// Whether a pointer is dragging a handle or the selected interval.
     /// </summary>
-    protected bool IsDragging => _dragPointer is not null;
+    protected bool IsDragging => SliderTrack?.IsDragging == true;
 
     /// <summary>
     /// The track of the current template, or <see langword="null" /> if it has no <c>PART_Track</c>.
@@ -229,7 +306,7 @@ public partial class Slider : AbstractSlider, IMotionAwareControl
         }
 
         var values = EffectiveRange;
-        var next = SliderRangeMath.MoveHandle(values, DisabledHandles, index, value, Minimum, Maximum);
+        var next = SliderRangeMath.MoveHandle(values, DisabledHandleIndices, index, value, Minimum, Maximum);
         if (!ReferenceEquals(next, values))
         {
             SetCurrentValue(RangeValuesProperty, next);
@@ -238,24 +315,22 @@ public partial class Slider : AbstractSlider, IMotionAwareControl
 
     #endregion
 
-    private IPointer? _dragPointer;
-    private SliderThumb? _dragThumb;
-    private IReadOnlyList<double>? _dragRange;
-    private double _dragOrigin;
+    private InteractionEffectHost? _feedback;
     private double _tipHostWidth;
 
     static Slider()
     {
         PressedMixin.Attach<Slider>();
         OrientationProperty.OverrideDefaultValue(typeof(Slider), Orientation.Horizontal);
-        PointerPressedEvent.AddClassHandler<Slider>((slider, e) => slider.BeginDrag(e), RoutingStrategies.Tunnel);
-        PointerReleasedEvent.AddClassHandler<Slider>((slider, e) => slider.ReleaseDrag(e), RoutingStrategies.Tunnel);
+        PointerPressedEvent.AddClassHandler<Slider>((slider, e) => slider.SliderTrack?.BeginDrag(e), RoutingStrategies.Tunnel);
+        PointerReleasedEvent.AddClassHandler<Slider>((slider, e) => slider.SliderTrack?.ReleaseDrag(e), RoutingStrategies.Tunnel);
     }
 
     /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        CancelDrag();
+        SliderTrack?.CancelDrag();
+        CancelFeedback();
         base.OnApplyTemplate(e);
         SliderTrack = e.NameScope.Find<SliderTrack>("PART_Track");
         SliderTrack?.ConnectParts(e.NameScope);
@@ -266,7 +341,8 @@ public partial class Slider : AbstractSlider, IMotionAwareControl
     /// <inheritdoc />
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        CancelDrag();
+        SliderTrack?.CancelDrag();
+        CancelFeedback();
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -283,7 +359,7 @@ public partial class Slider : AbstractSlider, IMotionAwareControl
 
         var values = EffectiveRange;
         var index = SliderTrack?.FocusedThumb?.HandleIndex ?? 0;
-        while (index < values.Count && SliderRangeMath.IsHandleDisabled(DisabledHandles, index))
+        while (index < values.Count && SliderRangeMath.IsHandleDisabled(DisabledHandleIndices, index))
         {
             index++;
         }
@@ -306,20 +382,17 @@ public partial class Slider : AbstractSlider, IMotionAwareControl
             UpdatePseudoClasses();
         }
 
-        if (IsDragging && (property == IsEffectivelyEnabledProperty || property == IsRangeModeProperty ||
-            property == DisabledHandlesProperty || property == OrientationProperty ||
-            property == IsDirectionReversedProperty || property == FlowDirectionProperty ||
-            property == MinimumProperty || property == MaximumProperty || property == IsDraggableTrackProperty ||
-            property == IsIncludedProperty || (property == RangeValuesProperty &&
-                (change.GetOldValue<IReadOnlyList<double>?>()?.Count ?? 2) != (RangeValues?.Count ?? 2))))
+        if ((property == IsVisualFeedbackEnabledProperty && !IsVisualFeedbackEnabled) ||
+            (property == IsMotionEnabledProperty && !IsMotionEnabled))
         {
-            CancelDrag();
+            CancelFeedback();
         }
 
         if (SliderTrack is null)
         {
             return;
         }
+        SliderTrack.ValidateDrag(this, property);
 
         if (property == MaximumProperty || property == MinimumProperty || property == ValueFormatTemplateProperty ||
             property == FontSizeProperty || property == FontFamilyProperty)
@@ -345,177 +418,58 @@ public partial class Slider : AbstractSlider, IMotionAwareControl
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        if (e.Pointer != _dragPointer || SliderTrack is not { } track)
-        {
-            return;
-        }
-
-        var position = track.ValueFromPoint(e.GetPosition(track));
-        if (_dragThumb is { } thumb)
-        {
-            var value = QuantizeValue(position - _dragOrigin);
-            if (_dragRange is { } initial && value != initial[thumb.HandleIndex])
-            {
-                // At a shared position only the outermost handle can move in the requested direction.
-                // Resolve once, so reaching a neighbour later in the drag cannot push that neighbour.
-                var index = thumb.HandleIndex;
-                var step = value > initial[index] ? 1 : -1;
-                while ((uint)(index + step) < (uint)initial.Count && initial[index + step] == initial[index])
-                {
-                    index += step;
-                }
-                _dragRange = null;
-                if (index != thumb.HandleIndex && track.Thumbs[index].IsEffectivelyEnabled)
-                {
-                    ToolTip.SetIsCustomShowAndHide(thumb, false);
-                    ToolTip.SetIsOpen(thumb, false);
-                    thumb = track.Thumbs[index];
-                    _dragThumb = thumb;
-                    ToolTip.SetIsCustomShowAndHide(thumb, true);
-                    thumb.Focus();
-                }
-            }
-            MoveHandle(thumb.HandleIndex, value);
-        }
-        else if (_dragRange is { } range)
-        {
-            var offset = QuantizeValue(range[0] + (position - _dragOrigin)) - range[0];
-            offset = Math.Clamp(offset, Minimum - range[0], Maximum - range[^1]);
-            if (EffectiveRange[0] != range[0] + offset)
-            {
-                SetCurrentValue(RangeValuesProperty,
-                    SliderRangeMath.ApplyTrackOffset(range, DisabledHandles, offset, Minimum, Maximum));
-            }
-        }
+        SliderTrack?.ContinueDrag(e);
     }
 
     /// <inheritdoc />
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
     {
-        if (e.Pointer == _dragPointer)
-        {
-            CancelDrag();
-        }
+        SliderTrack?.NotifyCaptureLost(e);
         base.OnPointerCaptureLost(e);
     }
 
-    private void BeginDrag(PointerPressedEventArgs e)
+    internal double QuantizeDragValue(double value) => QuantizeValue(value);
+
+    internal void NotifyDragStarted(SliderDragEventArgs e, Point origin)
     {
-        if (IsDragging || !IsEffectivelyEnabled || SliderTrack is not { } track ||
-            !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        OnDragStarted(e);
+        if (IsDragging && IsMotionEnabled && IsVisualFeedbackEnabled && Motion.IsAnimationEnabled(this))
         {
-            return;
-        }
-
-        var point = e.GetPosition(track);
-        var value = track.ValueFromPoint(point);
-        var thumb = e.Source as SliderThumb;
-        if (thumb is null)
-        {
-            // A disabled thumb still occupies its hit box even though input is routed to the track.
-            foreach (var handle in track.Thumbs)
-            {
-                if (handle.Bounds.Contains(point) && !handle.IsEffectivelyEnabled)
-                {
-                    return;
-                }
-            }
-
-            if (IsDraggableTrack && track.CanDragRangeTrackAt(point))
-            {
-                _dragRange = EffectiveRange;
-                _dragOrigin = value;
-                _dragPointer = e.Pointer;
-                e.Pointer.Capture(this);
-                e.PreventGestureRecognition();
-                return;
-            }
-
-            var mark = track.GetMarkForPosition(point);
-            value = mark?.Value ?? value;
-            var index = IsRangeMode
-                ? SliderRangeMath.FindNearestEnabledHandleIndex(EffectiveRange, DisabledHandles, value)
-                : 0;
-            if ((uint)index >= (uint)track.Thumbs.Count)
-            {
-                return;
-            }
-            thumb = track.Thumbs[index];
-            if (mark is not null)
-            {
-                thumb.Focus();
-                MoveHandle(index, QuantizeValue(value));
-                return;
-            }
-        }
-
-        if (!thumb.IsEffectivelyEnabled || thumb.TemplatedParent != this)
-        {
-            return;
-        }
-
-        _dragThumb = thumb;
-        _dragPointer = e.Pointer;
-        var onThumb = thumb.Bounds.Contains(point);
-        _dragRange = onThumb && IsRangeMode ? EffectiveRange : null;
-        _dragOrigin = onThumb ? value - track.GetThumbValue(thumb.HandleIndex) : 0;
-        ToolTip.SetIsCustomShowAndHide(thumb, true);
-        if (e.Source != thumb)
-        {
-            e.Pointer.Capture(this);
-            e.PreventGestureRecognition();
-        }
-        thumb.Focus();
-        if (!onThumb)
-        {
-            MoveHandle(thumb.HandleIndex, QuantizeValue(value));
+            _feedback = InteractionEffectHost.Begin(this, InteractionEffect.None,
+                InteractionEffectInputSource.Pointer, origin, CornerRadius, SegmentBrush);
         }
     }
 
-    private void ReleaseDrag(PointerReleasedEventArgs e)
+    internal void NotifyDragPreviewChanged(SliderDragEventArgs e) => OnDragPreviewChanged(e);
+
+    internal void NotifyDragCompleted(SliderDragCompletedEventArgs e)
     {
-        if (e.Pointer == _dragPointer && e.InitialPressMouseButton == MouseButton.Left)
+        var feedback = _feedback;
+        _feedback = null;
+        if (e.IsCanceled)
         {
-            if (_dragThumb is { } thumb && !new Rect(thumb.Bounds.Size).Contains(e.GetPosition(thumb)))
-            {
-                ToolTip.SetIsOpen(thumb, false);
-            }
-            EndDrag();
+            feedback?.Cancel();
         }
+        else
+        {
+            feedback?.Complete(activated: true);
+        }
+        OnDragCompleted(e);
     }
 
-    private void CancelDrag()
+    private void CancelFeedback()
     {
-        var pointer = _dragPointer;
-        if (_dragThumb is { } thumb)
-        {
-            ToolTip.SetIsOpen(thumb, false);
-        }
-        EndDrag();
-        if (pointer?.Captured == this ||
-            (pointer?.Captured is SliderThumb captured && captured.TemplatedParent == this))
-        {
-            pointer.Capture(null);
-        }
+        _feedback?.Cancel();
+        _feedback = null;
+        InteractionEffectHost.CancelFor(this);
     }
 
-    private void EndDrag()
-    {
-        var thumb = _dragThumb;
-        _dragThumb = null;
-        _dragRange = null;
-        _dragPointer = null;
-        if (thumb is not null)
-        {
-            ToolTip.SetIsCustomShowAndHide(thumb, false);
-        }
-    }
-
-    private void UpdateTip(SliderThumb thumb)
+    internal void UpdateTip(SliderThumb thumb)
     {
         var index = thumb.HandleIndex;
-        var value = !IsRangeMode ? Value :
-            RangeValues is { } values && index < values.Count ? values[index] : Minimum;
+        var value = SliderTrack is { IsDragging: true } track
+            ? track.GetThumbValue(index)
+            : !IsRangeMode ? Value : RangeValues is { } values && index < values.Count ? values[index] : Minimum;
         ToolTip.SetTip(thumb, string.Format(ValueFormatTemplate, value));
     }
 

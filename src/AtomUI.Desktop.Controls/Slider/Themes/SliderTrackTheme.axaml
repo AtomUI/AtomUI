@@ -3,14 +3,23 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atom="https://atomui.net"
     x:ClassModifier="internal">
-    <!-- The track is a template part of the Slider only: every Token, global or Own, is read from the Slider, so
-         Controls[Slider] reaches the rail, marks and labels. -->
+    <!-- The track shares the Slider token scope when hosted. -->
     <ControlTheme x:Key="{x:Type atom:SliderTrack}" TargetType="atom:SliderTrack">
         <!-- The track reserves the hovered handle circle across the rail (SliderToken derives the padding from it). -->
+        <Setter Property="RailBrush" Value="{atom:SliderTokenResource RailBg}" />
+        <Setter Property="SegmentBrush" Value="{atom:SliderTokenResource TrackBg}" />
         <Setter Property="TrackSize" Value="{atom:SliderTokenResource ThumbCircleSizeHover}" />
         <Setter Property="RailSize" Value="{atom:SliderTokenResource RailSize}" />
         <Setter Property="MarkLabelBrush" Value="{atom:SliderTokenResource ColorText}" />
 
+        <!-- Standalone rails are panel children. Hosted parts get their brushes from the slider template. -->
+        <Style Selector="^ /template/ Border#PART_Rail">
+            <Setter Property="Background" Value="{CompiledBinding $parent[atom:SliderTrack].RailBrush}" />
+        </Style>
+        <Style Selector="^ /template/ Border#PART_Tracks">
+            <Setter Property="Background" Value="{CompiledBinding $parent[atom:SliderTrack].SelectionBackground}" />
+            <Setter Property="IsVisible" Value="{CompiledBinding $parent[atom:SliderTrack].IsIncluded}" />
+        </Style>
         <Style Selector="^:disabled">
             <Setter Property="MarkLabelBrush"
                     Value="{atom:SliderTokenResource ColorTextDisabled}" />

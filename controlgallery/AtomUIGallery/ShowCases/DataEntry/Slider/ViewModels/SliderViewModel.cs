@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Reactive;
 using AtomUI.Controls;
 using AtomUI.Desktop.Controls;
@@ -23,7 +24,7 @@ public class SliderViewModel : ReactiveObject, IRoutableViewModel
     public string? UrlPathSegment => ID.ToString();
 
     private IReadOnlyList<double> _boundRangeValues = [20, 60];
-    private IReadOnlyList<bool> _disabledHandles = [false, false, false];
+    private IReadOnlyList<int> _disabledHandleIndices = [];
     private bool _isHandle1Disabled;
     private bool _isHandle2Disabled;
     private bool _isHandle3Disabled;
@@ -78,7 +79,7 @@ public class SliderViewModel : ReactiveObject, IRoutableViewModel
     /// <summary>
     /// Snapshot of the locks in ascending handle order.
     /// </summary>
-    public IReadOnlyList<bool> DisabledHandles => _disabledHandles;
+    public IReadOnlyList<int> DisabledHandleIndices => _disabledHandleIndices;
 
     /// <summary>
     /// Locks the leftmost handle when set.
@@ -94,7 +95,7 @@ public class SliderViewModel : ReactiveObject, IRoutableViewModel
             }
 
             this.RaiseAndSetIfChanged(ref _isHandle1Disabled, value);
-            UpdateDisabledHandles();
+            UpdateDisabledHandleIndices();
         }
     }
 
@@ -112,7 +113,7 @@ public class SliderViewModel : ReactiveObject, IRoutableViewModel
             }
 
             this.RaiseAndSetIfChanged(ref _isHandle2Disabled, value);
-            UpdateDisabledHandles();
+            UpdateDisabledHandleIndices();
         }
     }
 
@@ -130,7 +131,7 @@ public class SliderViewModel : ReactiveObject, IRoutableViewModel
             }
 
             this.RaiseAndSetIfChanged(ref _isHandle3Disabled, value);
-            UpdateDisabledHandles();
+            UpdateDisabledHandleIndices();
         }
     }
 
@@ -189,9 +190,10 @@ public class SliderViewModel : ReactiveObject, IRoutableViewModel
         BoundRangeValues = [0, 0];
     }
 
-    private void UpdateDisabledHandles()
+    private void UpdateDisabledHandleIndices()
     {
-        _disabledHandles = [IsHandle1Disabled, IsHandle2Disabled, IsHandle3Disabled];
-        this.RaisePropertyChanged(nameof(DisabledHandles));
+        var locks = new[] { IsHandle1Disabled, IsHandle2Disabled, IsHandle3Disabled };
+        _disabledHandleIndices = Enumerable.Range(0, locks.Length).Where(index => locks[index]).ToArray();
+        this.RaisePropertyChanged(nameof(DisabledHandleIndices));
     }
 }

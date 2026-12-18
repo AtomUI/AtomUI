@@ -22,12 +22,12 @@ Slider 通过 `AtomUI.Controls.AbstractSlider` 继承 Avalonia `RangeBase` 的�
 | --- | --- | --- |
 | 数值范围 | 用户在有限区间中选择值。 | `Minimum`、`Maximum`、`Value`。 |
 | 多点范围 | 多个 thumb 表达多个边界和活动 segment。 | `IsRangeMode`、`RangeValues`。 |
-| Handle 状态 | 每个 thumb 可独立 disabled、聚焦和拖动。 | `DisabledHandles`。 |
-| 整体平移 | 首尾 handle 之间的范围整体移动。 | `IsDraggableTrack`。 |
+| Handle 状态 | 每个 thumb 可独立 disabled、聚焦和拖动。 | `DisabledHandleIndices`。 |
+| 整体平移 | 首尾 handle 之间的范围整体移动。 | `IsRangeDragEnabled`。 |
 | 操作方向 | 数值沿水平或垂直轨道变化。 | `Orientation`。 |
 | 方向语义 | 视觉方向与数值增长方向可反转。 | `IsDirectionReversed`。 |
 | 离散步进 | 数值吸附到固定 tick。 | `IsSnapToTickEnabled`、`TickFrequency`。 |
-| 轨道语义 | 局部 segment 和整体活动范围可独立绘制。 | `TrackBarBrush`、`TracksBrush`。 |
+| 轨道语义 | 局部 segment 和整体活动范围可独立绘制。 | `SegmentBrush`、`SelectionBackground`。 |
 | 刻度说明 | mark 展示关键点和标签。 | `Marks`、`SliderMark`、`IsIncluded`。 |
 | 反馈展示 | 每个 handle 的 Tooltip 展示当前值。 | `ValueFormatTemplate`。 |
 
@@ -55,21 +55,61 @@ Slider 通过 `AtomUI.Controls.AbstractSlider` 继承 Avalonia `RangeBase` 的�
 | `IsSnapToMarksOnly` | `bool` | 有可用的 `Marks` 时吸附到标记值，默认关闭。 |
 | `IsRangeMode` | `bool` | 是否使用 `RangeValues` 和多 handle 视觉。 |
 | `RangeValues` | `IReadOnlyList<double>?` | Range 模式下所有 handle 的当前值，至少两个值。 |
-| `DisabledHandles` | `IReadOnlyList<bool>?` | 按索引禁用指定 handle，替换列表时更新快照。 |
-| `IsDraggableTrack` | `bool` | 是否允许整体活动范围平移。 |
-| `TrackBarBrush` | `IBrush?` | 相邻 handle 之间局部轨道的画刷。 |
-| `TracksBrush` | `IBrush?` | 首个到最后一个 handle 的整体轨道画刷。 |
+| `DisabledHandleIndices` | `IReadOnlyList<int>?` | 锁定按数值升序排列的零基索引。替换列表更新快照。 |
+| `IsRangeDragEnabled` | `bool` | 是否允许整体活动范围平移。 |
+| `RailBrush` | `IBrush?` | 整条底轨的画刷。 |
+| `DragValueUpdateMode` | `DragValueUpdateMode` | 拖动时写值的时机，默认为 `Continuous`。 |
+| `SegmentBrush` | `IBrush?` | 相邻 handle 之间局部轨道的画刷。 |
+| `SelectionBackground` | `IBrush?` | 首个到最后一个 handle 的整体轨道画刷。 |
 | `Marks` | `List<SliderMark>?` | 刻度点和标签集合。 |
 | `ValueFormatTemplate` | `string` | Tooltip 文本格式，默认 `{0:0}`。 |
 | `IsIncluded` | `bool` | 是否绘制活动轨道和 mark 激活态。 |
-| `IsMotionEnabled` | `bool` | 是否启用轨道、thumb 和 mark 动效。 |
+| `IsMotionEnabled` | `bool` | 动效总开关，控制状态过渡和额外视觉反馈。 |
+| `IsVisualFeedbackEnabled` | `bool` | 允许应用或设计语言定义的额外拖动反馈。默认跟随 `EnableInteractionEffect`，不影响焦点和悬停等基础状态。 |
+
+### 选择写值时机
+
+`SliderTrack` 是可独立使用的面板。作为 `Slider` 的模板部件时，事件与写值由宿主统一提供。
+独立使用时在轨道自身订阅相同事件、设置画刷并绑定数值。要更换整个模板，请定制宿主的 `ControlTemplate`。
+`RailBrush` 绘制整条底轨，`SelectionBackground` 绘制选区底层，`SegmentBrush` 绘制相邻手柄间的分段。
+设置 `IsIncluded="False"` 可隐藏后两层。
+
+| `DragValueUpdateMode` | 移动时 | 正常松手 | 取消时 |
+| --- | --- | --- | --- |
+| `Continuous` | 每次候选发生变化时写值 | 保留最后一次写入 | 保留已发布值 |
+| `OnRelease` | 只更新预览 | 先写入最终候选，再通知结束 | 丢弃预览 |
+| `Manual` | 只更新预览 | 将最终候选交给调用方 | 丢弃预览 |
+
+程序赋值和键盘调值不触发拖动事件。手柄、选区整体和空白轨道起拖均先触发一次 `DragStarted`，
+仅在吸附与边界裁剪后的候选变化时触发 `DragPreviewChanged`。松手或中断各触发一次 `DragCompleted`。
+派生类可以重写对应的 `OnDragStarted`、`OnDragPreviewChanged`、`OnDragCompleted`，调用基类以发布事件。
+手柄原有的位移事件只描述原始指针运动。以下写法在拖动结束后应用范围。
+
+```csharp
+slider.DragValueUpdateMode = DragValueUpdateMode.Manual;
+slider.DragCompleted += (_, e) =>
+{
+    if (!e.IsCanceled && e.RangeValues is { } values)
+    {
+        slider.SetCurrentValue(Slider.RangeValuesProperty, values);
+    }
+};
+```
+
+事件中的 `HandleIndex` 在单值时为 0，整段拖动时为 `null`，其他情况与 `DisabledHandleIndices`
+一致，按数值升序从零计数，方向反转不改变索引。单值读 `Value`，范围读只读快照 `RangeValues`。
+两个列表都通过整体替换更新，原地修改不会改变当前快照。禁用索引自动去重，空集合与 `null`
+都表示不禁用，越界项在对应手柄出现前不生效。任何有效禁用项均阻止整体平移。
+更换模板、丢失捕获或禁用正在拖动的手柄会取消此次拖动。
+
+### 绑定范围
 
 将 `RangeValues` 绑定到 `IReadOnlyList<double>` 属性即可双向更新。以下示例中，视图模型的
 `Selection` 初值为 `[20, 50, 80]`，每次拖动整体区间时以第一个滑块为吸附基准。
 
 ```xml
 <atom:Slider IsRangeMode="True" RangeValues="{Binding Selection}"
-             IsDraggableTrack="True" IsSnapToTickEnabled="True" TickFrequency="5" />
+             IsRangeDragEnabled="True" IsSnapToTickEnabled="True" TickFrequency="5" />
 ```
 
 控件保存不可变的有序快照，允许相等的值。设置时会裁剪越界值，遇到非有限值保留上次的有效集合。
@@ -123,7 +163,7 @@ IsRangeMode=true
 - 点击轨道时选择最近的 enabled handle。
 - disabled handle 不响应 pointer、keyboard 和 focus。
 - disabled handle 作为 enabled handle 的固定边界。
-- `IsDraggableTrack=true` 时可从可见选区内部平移所有滑块，保持间距。
+- `IsRangeDragEnabled=true` 时可从可见选区内部平移所有滑块，保持间距。
 - 任意 handle disabled 时整体轨道拖动关闭。
 
 键盘行为：
@@ -155,17 +195,17 @@ Slider 的默认视觉由三层主题组成：
 视觉模型：
 
 - `SliderTrack` 管理 rail、整体活动范围、相邻 segment 与 mark 的**元素**节点并计算其几何：rail 元素（
-  `TrackGrooveBrush`）、tracks 元素（`TracksBrush`）、segment 元素（`TrackBarBrush`）按值比例排列，mark 点与文本
+  `RailBrush`）、tracks 元素（`SelectionBackground`）、segment 元素（`SegmentBrush`）按值比例排列，mark 点与文本
   由 internal `SliderMarksElement` 自绘；各层共用同一条数轴。
 - `SliderThumb` 绘制圆点、边框和 focus / hover outline。
-- `TrackBarBrush` 只表达相邻 handle 之间的 segment。
-- `TracksBrush` 只表达整体活动范围（Range 模式首尾 handle 之间；单值模式 `Minimum → Value`）。
+- `SegmentBrush` 只表达相邻 handle 之间的 segment。
+- `SelectionBackground` 只表达整体活动范围（Range 模式首尾 handle 之间；单值模式 `Minimum → Value`）。
 - `IsIncluded=false` 时不绘制两种活动轨道和 mark 激活态。
 - disabled handle 使用对应 thumb disabled token，不改变其他 handle 的颜色。
 - 所有滑块单独禁用时均不可移动。控件整体的禁用视觉由 `IsEnabled` 控制。
 - 水平布局使用 `SliderPaddingHorizontal`，垂直布局使用 `SliderPaddingVertical`。
 
-`TrackBarBrush` 和 `TracksBrush` 是实例级画刷，不属于 SliderToken。SliderToken 只提供默认视觉值。
+`SegmentBrush` 和 `SelectionBackground` 是实例级画刷，不属于 SliderToken。SliderToken 只提供默认视觉值。
 
 ## 6. 控件家族或集成关系
 
@@ -183,14 +223,14 @@ Slider 的默认视觉由三层主题组成：
 - Range 模式至少保留两个 handle。
 - disabled handle 不能被 pointer 或 keyboard 修改。
 - 任意 disabled handle 存在时，整体活动范围不可拖动。
-- `IsDraggableTrack` 平移所有 handle，并保持 handle 相对距离。
-- `TrackBarBrush` 和 `TracksBrush` 的职责不能互换。
+- `IsRangeDragEnabled` 平移所有 handle，并保持 handle 相对距离。
+- `SegmentBrush` 和 `SelectionBackground` 的职责不能互换。
 - `IsIncluded=false` 隐藏活动轨道和标记激活态，同时关闭从隐藏选区起始的整体拖动。
 - SliderTrack 负责动态 thumb 的创建、复用、回收和事件解绑。
 - 模板重建必须释放旧事件订阅和拖动状态。
 - SliderTrack detach 必须释放全局输入订阅。
 - Tooltip 只展示格式化值，不改变 Form 值。
-- Token 不承载 Value、RangeValues、DisabledHandles 或拖动状态。
+- Token 不承载 Value、RangeValues、DisabledHandleIndices 或拖动状态。
 
 ## 8. 专项模型
 
@@ -217,7 +257,7 @@ Slider 的多 handle 专项模型由 [Slider 多 Handle 设计](multi-handle-des
 
 | 层次 | 验证内容 |
 | --- | --- |
-| Public API | 检查 `RangeValues`、`DisabledHandles`、`IsDraggableTrack` 和画刷属性。 |
+| Public API | 检查 `RangeValues`、`DisabledHandleIndices`、`IsRangeDragEnabled` 和画刷属性。 |
 | 行为状态 | 验证多 handle、disabled handle、整体拖动、键盘、Tooltip、Form 和 tick。 |
 | AXAML | 验证 `PART_Track`、动态 thumb、horizontal / vertical 和 disabled 样式。 |
 | Token | 验证默认轨道、rail、thumb、mark、outline 和方向 padding。 |

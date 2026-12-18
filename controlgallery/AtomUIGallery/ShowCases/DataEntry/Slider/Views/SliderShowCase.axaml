@@ -114,15 +114,15 @@
                                     Maximum="100"
                                     Minimum="0"
                                     IsRangeMode="True"
-                                    TrackBarBrush="{x:Null}"
+                                    SegmentBrush="{x:Null}"
                                     RangeValues="{Binding MultiHandleRangeValues, Mode=OneWay}">
-                                    <atom:Slider.TracksBrush>
+                                    <atom:Slider.SelectionBackground>
                                         <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
                                             <GradientStop Color="#52C41A" Offset="0" />
                                             <GradientStop Color="#FAAD14" Offset="0.5" />
                                             <GradientStop Color="#FF4D4F" Offset="1" />
                                         </LinearGradientBrush>
-                                    </atom:Slider.TracksBrush>
+                                    </atom:Slider.SelectionBackground>
                                 </atom:Slider>
                             </Panel>
                         </DataTemplate>
@@ -143,7 +143,7 @@
                                     Minimum="0"
                                     IsRangeMode="True"
                                     RangeValues="{Binding DisabledHandleRangeValues, Mode=OneWay}"
-                                    DisabledHandles="{Binding DisabledHandles}" />
+                                    DisabledHandleIndices="{Binding DisabledHandleIndices}" />
                                 <WrapPanel Orientation="Horizontal"
                                            ItemSpacing="20"
                                            LineSpacing="12">
@@ -177,7 +177,7 @@
                                     IsRangeMode="True"
                                     IsSnapToTickEnabled="True"
                                     TickFrequency="5"
-                                    IsDraggableTrack="True"
+                                    IsRangeDragEnabled="True"
                                     RangeValues="{Binding BoundRangeValues}" />
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <atom:TextBlock VerticalAlignment="Center"

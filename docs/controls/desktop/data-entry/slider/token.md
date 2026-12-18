@@ -7,7 +7,7 @@
 ## 1. 定位
 
 `SliderToken` 负责轨道、把手、焦点环、标记和留白。数值、可用性、吸附、刻度文案及提示格式由控件和数据决定。
-实例画刷 `TrackBarBrush` 控制分段，`TracksBrush` 控制下层整体选区。
+实例画刷 `SegmentBrush` 控制分段，`SelectionBackground` 控制下层整体选区。
 
 ## 2. Token 分类
 
@@ -46,7 +46,7 @@ Aura 使用较大的把手，Lara 和 Nora 使用较小的把手。三种预设�
 
 ## 5. 定制边界
 
-将控件级 Token 配置写入 Slider 的作用域。实例设置的 `TrackBarBrush` 优先于默认状态画刷，
+将控件级 Token 配置写入 Slider 的作用域。实例设置的 `SegmentBrush` 优先于默认状态画刷，
 清除以后重新使用当前主题。整体选区默认透明。应用还可通过专用语义样式覆盖对应节点的背景和透明度。
 
 ## 6. 验证策略

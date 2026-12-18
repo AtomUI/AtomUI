@@ -29,7 +29,7 @@ descriptor 与真实模板/运行时节点映射见 [Slider 桌面版实现原�
 | RuntimeCreated | `false` |
 | AtomUI 节点 | Slider owner |
 | 职责 | 数值选择控件根：承载 `Minimum` / `Maximum` / `Value` / `RangeValues` 值状态、方向、轨道与 mark 配置、键盘与 pointer 交互会话、Tooltip 与 Form 集成；作为全部 Part 的 owner-scoped Selector 作用域边界。对应上游 `.ant-slider`。 |
-| 相关 API | `Orientation`、`IsDirectionReversed`、`IsSnapToTickEnabled`、`TickFrequency`、`IsRangeMode`、`RangeValues`、`DisabledHandles`、`IsDraggableTrack`、`TrackBarBrush`、`TracksBrush`、`Marks`、`IsIncluded`、`ValueFormatTemplate`、`IsMotionEnabled` |
+| 相关 API | `Orientation`、`IsDirectionReversed`、`IsSnapToTickEnabled`、`TickFrequency`、`IsRangeMode`、`RangeValues`、`DisabledHandleIndices`、`IsRangeDragEnabled`、`SegmentBrush`、`SelectionBackground`、`Marks`、`IsIncluded`、`ValueFormatTemplate`、`IsMotionEnabled` |
 | 相关 Token | `SliderPaddingHorizontal`、`SliderPaddingVertical`、SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -47,7 +47,7 @@ descriptor 与真实模板/运行时节点映射见 [Slider 桌面版实现原�
 | Customization | `Selector` |
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
-| AtomUI 节点 | `SliderTheme` 声明的 `Border#PART_Rail`（几何 = `GetRailRect`，胶囊圆角，背景 = `TrackGrooveBrush`） |
+| AtomUI 节点 | `SliderTheme` 声明的 `Border#PART_Rail`（几何 = `GetRailRect`，胶囊圆角，背景 = `RailBrush`） |
 | 职责 | 统一表示背景轨道区域：rail 画刷、胶囊圆角与过渡；对应上游 `.ant-slider-rail`。 |
 | 相关 API | `IsEnabled`、`Orientation` |
 | 相关 Token | `RailBg`、`RailHoverBg`、`RailSize` |
@@ -67,9 +67,9 @@ descriptor 与真实模板/运行时节点映射见 [Slider 桌面版实现原�
 | Customization | `Selector` |
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
-| AtomUI 节点 | `SliderTheme` 声明的 `Border#PART_Tracks`（Range 模式首值→末值；单值模式 `Minimum → Value`；背景 = `TracksBrush`） |
+| AtomUI 节点 | `SliderTheme` 声明的 `Border#PART_Tracks`（Range 模式首值→末值；单值模式 `Minimum → Value`；背景 = `SelectionBackground`） |
 | 职责 | 统一表示整体活动范围容器：Range 模式覆盖首尾 handle 之间的整段跨度，单值模式覆盖最小到当前值的跨度；对应上游 `.ant-slider-tracks`。 |
-| 相关 API | `TracksBrush`、`IsRangeMode`、`IsIncluded`、`IsDraggableTrack` |
+| 相关 API | `SelectionBackground`、`IsRangeMode`、`IsIncluded`、`IsRangeDragEnabled` |
 | 相关 Token | 无专属 Token（默认画刷为 null） |
 | 稳定性 | stable since 6.2.0 |
 
@@ -87,9 +87,9 @@ descriptor 与真实模板/运行时节点映射见 [Slider 桌面版实现原�
 | Customization | `Selector` |
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `true` |
-| AtomUI 节点 | `SliderTrack` 内代码创建的活动 segment `Border` 元素（单值模式 1 个：`Minimum → Value`；Range 模式每对相邻值 1 个；背景 = `TrackBarBrush`） |
+| AtomUI 节点 | `SliderTrack` 内代码创建的活动 segment `Border` 元素（单值模式 1 个：`Minimum → Value`；Range 模式每对相邻值 1 个；背景 = `SegmentBrush`） |
 | 职责 | 统一表示相邻 handle 之间的活动轨道段：segment 画刷、胶囊圆角与过渡；对应上游 `.ant-slider-track`。 |
-| 相关 API | `TrackBarBrush`、`RangeValues`、`IsIncluded`、`IsDraggableTrack` |
+| 相关 API | `SegmentBrush`、`RangeValues`、`IsIncluded`、`IsRangeDragEnabled` |
 | 相关 Token | `TrackBg`、`TrackHoverBg`、`TrackBgDisabled`、`RailSize` |
 | 稳定性 | stable since 6.2.0 |
 
@@ -109,7 +109,7 @@ descriptor 与真实模板/运行时节点映射见 [Slider 桌面版实现原�
 | RuntimeCreated | `true` |
 | AtomUI 节点 | 每个动态 `SliderThumb` 节点 |
 | 职责 | 统一表示滑块控制点：圆点背景、边框、outline、hover / focus / pressed / disabled 视觉与 Tooltip 宿主；对应上游 `.ant-slider-handle`。 |
-| 相关 API | `SliderThumb.OutlineBrush`、`SliderThumb.OutlineThickness`、`SliderThumb.ThumbCircleSize`、`DisabledHandles`、`ValueFormatTemplate` |
+| 相关 API | `SliderThumb.OutlineBrush`、`SliderThumb.OutlineThickness`、`SliderThumb.ThumbCircleSize`、`DisabledHandleIndices`、`ValueFormatTemplate` |
 | 相关 Token | `ThumbSize`、`ThumbCircleSize`、`ThumbCircleSizeHover`、`ThumbCircleBorderColor`、`ThumbCircleBorderActiveColor`、`ThumbCircleBorderColorDisabled`、`ThumbCircleBorderThickness`、`ThumbCircleBorderThicknessHover`、`ThumbOutlineColor`、`ThumbOutlineThickness`、`ThumbHoverOutlineThickness`、`ThumbBg`、`ThumbCornerRadius` |
 | 稳定性 | stable since 6.2.0 |
 
@@ -143,7 +143,7 @@ root 不表示模板中的 `SliderTrack#PART_Track`、任何 rail / tracks / tra
 ### 3.3 tracks
 
 `tracks` 表示整体活动范围容器，每个 Slider 恰好一个，恒存在。Range 模式覆盖首值到末值、单值模式覆盖
-`Minimum` 到当前值；默认 `TracksBrush` 为 null 时元素透明。`IsIncluded=false` 时元素隐藏但 marker 仍在（与上游
+`Minimum` 到当前值；默认 `SelectionBackground` 为 null 时元素透明。`IsIncluded=false` 时元素隐藏但 marker 仍在（与上游
 移除节点不同，AtomUI 保持 marker 恒在约定）。适合定制 `Background`、`Opacity`；与 `track` 并列渲染，`track`
 位于其上，二者同时设置背景时 `track` 覆盖 `tracks`（与上游 DOM 顺序一致）。
 
@@ -157,16 +157,16 @@ root 不表示模板中的 `SliderTrack#PART_Track`、任何 rail / tracks / tra
 ### 3.5 handle
 
 `handle` 表示滑块控制点，数量与 handle 一致（单值 1 个、Range N 个）。每个 `SliderThumb` 自绘圆点
-（`Background` + `BorderBrush`）与轮廓环（`OutlineBrush` + `OutlineThickness`）。悬停和聚焦时的大小与轮廓随设计语言变化，禁用时采用对应的边框色。`DisabledHandles[index]` 只改变对应 thumb 的 `IsEnabled`，不增删节点或 marker。
+（`Background` + `BorderBrush`）与轮廓环（`OutlineBrush` + `OutlineThickness`）。悬停和聚焦时的大小与轮廓随设计语言变化，禁用时采用对应的边框色。`DisabledHandleIndices` 中的索引只改变对应 thumb 的 `IsEnabled`，不增删节点或 marker。
 适合定制 `BorderBrush`、`Background`、`OutlineBrush`、`OutlineThickness`、`ThumbCircleSize`；与上游
 `styles.handle` 的 `boxShadow` 对应的是 AtomUI 的 outline 环（`OutlineBrush` / `OutlineThickness`）。
 
 ### 3.6 轨道元素与状态的关系
 
 - `IsIncluded=false`：`tracks` 与全部 `track` 元素隐藏（marker 仍在），`rail`、`handle` 不受影响，值计算不变。
-- `IsDraggableTrack=true`：只影响整体活动范围拖动入口与 thumb 拖动的值计算，不增删任何 Part 节点。
+- `IsRangeDragEnabled=true`：只影响整体活动范围拖动入口与 thumb 拖动的值计算，不增删任何 Part 节点。
 - `Orientation` / `IsDirectionReversed`：只改变几何与伪类，不增删节点或 marker。
-- `DisabledHandles`：只改变对应 thumb 的 `IsEnabled` 与整体拖动可用性，不增删节点或 marker。
+- `DisabledHandleIndices`：只改变对应 thumb 的 `IsEnabled` 与整体拖动可用性，不增删节点或 marker。
 - `Marks`：mark 点 / 标签不是 Semantic Part，其增删不影响五个 Part 的数量与 marker。
 
 ## 4. Selector 用法
@@ -223,7 +223,7 @@ root 不表示模板中的 `SliderTrack#PART_Track`、任何 rail / tracks / tra
 | `IsIncluded=false` | 1 | 1 | 1（隐藏） | N-1（隐藏） | N | 节点与 marker 恒在，只切换可见性。 |
 | `RangeValues` 快照增删 | 1 | 1 | 1 | 随 N-1 | 随 N | 节点随数量增删，marker 随实例。 |
 | `IsRangeMode` 切换 | 1 | 1 | 1 | 随模式 | 随模式 | 单值 1 个 track / handle，Range 按 N。 |
-| `DisabledHandles` | 1 | 1 | 1 | N-1 | N | 只改变 thumb `IsEnabled`。 |
+| `DisabledHandleIndices` | 1 | 1 | 1 | N-1 | N | 只改变 thumb `IsEnabled`。 |
 | `Orientation` / reverse 切换 | 1 | 1 | 1 | N-1 | N | 只改变几何与伪类。 |
 | Range 模式下 `RangeValues=null` | 1 | 1 | 1 | 1 | 2 | Range 回退 `[Minimum, Minimum]`。 |
 | `Marks` 增删 | 1 | 1 | 1 | N-1 | N | mark 不属于 Semantic Part。 |
@@ -255,7 +255,7 @@ rail / tracks / track 的公共定制路径：轨道几何由值比例与 rail �
 - `PART_*` 名称、internal 类型、Name 与模板层级。
 
 Semantic Style 服从 Avalonia 原生属性优先级。Part Setter 命中只证明目标属性已生效；如果最终视觉仍被
-`IsIncluded` 可见性、`IsDraggableTrack` 拖动几何、thumb 尺寸或 mark 布局约束，应按跨节点布局约束排查，不能把它
+`IsIncluded` 可见性、`IsRangeDragEnabled` 拖动几何、thumb 尺寸或 mark 布局约束，应按跨节点布局约束排查，不能把它
 解释为 Semantic Style 优先级失效。
 
 ## 8. 兼容性与验证
@@ -270,10 +270,10 @@ Semantic Style 服从 Avalonia 原生属性优先级。Part Setter 命中只证�
 - 单值模式 marker：rail / tracks / track / handle 各 1；Range N 值：rail / tracks 各 1、track N-1、handle N；
   `IsRangeMode` 切换与 `RangeValues` 快照增删同步节点数量，marker 随实例增删。
 - 模板包含且仅包含两个静态 marker，刻度层不携带 marker。
-- `IsIncluded=false`、`DisabledHandles`、`Orientation` / reverse、`IsDraggableTrack`、`Marks` 增删只改变有效视觉
+- `IsIncluded=false`、`DisabledHandleIndices`、`Orientation` / reverse、`IsRangeDragEnabled`、`Marks` 增删只改变有效视觉
   属性、可见性与伪类，不增删 rail / tracks 节点，track / handle 数量只随值数量变化。
 - 背景、选区和分段使用同一坐标映射，胶囊圆角等于 rail 厚度一半，画刷与绘制顺序（rail → tracks → track → mark → thumb）不变。
-- 单值模式下 `TracksBrush` 覆盖从 `Minimum` 到 `Value` 的区间。
+- 单值模式下 `SelectionBackground` 覆盖从 `Minimum` 到 `Value` 的区间。
 - owner-scoped Semantic Style（生成的 Style 类型）与 `x:SetterTargetType` 可以编译并命中对应最低 public 类型。
 - 默认主题不消费 `.semantic-*`，未声明用户 Semantic Style 时不增加 selector activator。
 - Generator 静态输出和 NativeAOT 路径不依赖反射或运行时扫描。

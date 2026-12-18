@@ -14,8 +14,12 @@
                                   Orientation="{TemplateBinding Orientation}"
                                   Value="{TemplateBinding Value}"
                                   RangeValues="{TemplateBinding RangeValues}"
-                                  DisabledHandles="{TemplateBinding DisabledHandles}"
-                                  TrackBarBrush="{TemplateBinding TrackBarBrush}"
+                                  DisabledHandleIndices="{TemplateBinding DisabledHandleIndices}"
+                                  RailBrush="{TemplateBinding RailBrush}"
+                                  SelectionBackground="{TemplateBinding SelectionBackground}"
+                                  DragValueUpdateMode="{TemplateBinding DragValueUpdateMode}"
+                                  IsRangeDragEnabled="{TemplateBinding IsRangeDragEnabled}"
+                                  SegmentBrush="{TemplateBinding SegmentBrush}"
                                   IsRangeMode="{TemplateBinding IsRangeMode}"
                                   Marks="{TemplateBinding Marks}"
                                   TickFrequency="{TemplateBinding TickFrequency}"
@@ -24,12 +28,12 @@
                     <Border Name="PART_Rail"
                             Classes.semantic-rail="True"
                             IsHitTestVisible="False"
-                            Background="{TemplateBinding TrackGrooveBrush}" />
+                            Background="{TemplateBinding RailBrush}" />
                     <Border Name="PART_Tracks"
                             Classes.semantic-tracks="True"
                             IsHitTestVisible="False"
                             IsVisible="{TemplateBinding IsIncluded}"
-                            Background="{TemplateBinding TracksBrush}" />
+                            Background="{TemplateBinding SelectionBackground}" />
                     <!-- layout -->
                     <atom:SliderMarksElement Name="PART_Marks"
                                              ZIndex="1"
@@ -44,8 +48,9 @@
         </Setter>
 
         <Setter Property="IsMotionEnabled" Value="{atom:SliderTokenResource EnableMotion}" />
-        <Setter Property="TrackBarBrush" Value="{atom:SliderTokenResource TrackBg}" />
-        <Setter Property="TrackGrooveBrush" Value="{atom:SliderTokenResource RailBg}" />
+        <Setter Property="IsVisualFeedbackEnabled" Value="{atom:SliderTokenResource EnableInteractionEffect}" />
+        <Setter Property="SegmentBrush" Value="{atom:SliderTokenResource TrackBg}" />
+        <Setter Property="RailBrush" Value="{atom:SliderTokenResource RailBg}" />
         <Setter Property="MarkBorderBrush" Value="{atom:SliderTokenResource MarkBorderColor}" />
         <Setter Property="MarkBorderActiveBrush" Value="{atom:SliderTokenResource MarkBorderColorActive}" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -61,8 +66,8 @@
             <Setter Property="Transitions">
                 <atom:TokenTransitions>
                     <Transitions>
-                        <atom:SolidColorBrushTransition Property="TrackGrooveBrush" atom:TokenTransitions.Duration="StateTransitionDuration" />
-                        <atom:SolidColorBrushTransition Property="TrackBarBrush" atom:TokenTransitions.Duration="StateTransitionDuration" />
+                        <atom:SolidColorBrushTransition Property="RailBrush" atom:TokenTransitions.Duration="StateTransitionDuration" />
+                        <atom:SolidColorBrushTransition Property="SegmentBrush" atom:TokenTransitions.Duration="StateTransitionDuration" />
                         <atom:SolidColorBrushTransition Property="MarkBorderBrush" atom:TokenTransitions.Duration="StateTransitionDuration" />
                     </Transitions>
                 </atom:TokenTransitions>
@@ -83,8 +88,8 @@
         </Style>
 
         <Style Selector="^:pointerover">
-            <Setter Property="TrackBarBrush" Value="{atom:SliderTokenResource TrackHoverBg}" />
-            <Setter Property="TrackGrooveBrush" Value="{atom:SliderTokenResource RailHoverBg}" />
+            <Setter Property="SegmentBrush" Value="{atom:SliderTokenResource TrackHoverBg}" />
+            <Setter Property="RailBrush" Value="{atom:SliderTokenResource RailHoverBg}" />
             <Setter Property="MarkBorderBrush" Value="{atom:SliderTokenResource MarkBorderColorHover}" />
             <Style Selector="^ /template/ atom|SliderThumb[IsFocused=False]:not(:pointerover):not(:disabled)">
                 <Setter Property="BorderBrush"
@@ -105,7 +110,7 @@
         </Style>
 
         <Style Selector="^:disabled">
-            <Setter Property="TrackBarBrush" Value="{atom:SliderTokenResource TrackBgDisabled}" />
+            <Setter Property="SegmentBrush" Value="{atom:SliderTokenResource TrackBgDisabled}" />
             <Setter Property="MarkBorderActiveBrush" Value="{atom:SliderTokenResource ThumbCircleBorderColorDisabled}" />
             <Setter Property="MarkBorderBrush" Value="{atom:SliderTokenResource ThumbCircleBorderColorDisabled}" />
 

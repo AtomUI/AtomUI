@@ -39,10 +39,10 @@ public abstract class AbstractSlider : RangeBase, IFormItemAware
             defaultBindingMode: BindingMode.TwoWay, coerce: CoerceRangeValues, enableDataValidation: true);
 
     /// <summary>
-    /// Identifies the <see cref="TracksBrush" /> property.
+    /// Identifies the <see cref="SelectionBackground" /> property.
     /// </summary>
-    public static readonly StyledProperty<IBrush?> TracksBrushProperty =
-        AvaloniaProperty.Register<AbstractSlider, IBrush?>(nameof(TracksBrush));
+    public static readonly StyledProperty<IBrush?> SelectionBackgroundProperty =
+        AvaloniaProperty.Register<AbstractSlider, IBrush?>(nameof(SelectionBackground));
 
     /// <summary>
     /// Identifies the <see cref="IsRangeMode" /> property.
@@ -118,10 +118,10 @@ public abstract class AbstractSlider : RangeBase, IFormItemAware
     /// while <see cref="IsRangeMode" /> is set, and from <see cref="RangeBase.Minimum" /> to
     /// <see cref="RangeBase.Value" /> otherwise. <see langword="null" />, the default, leaves it unpainted.
     /// </summary>
-    public IBrush? TracksBrush
+    public IBrush? SelectionBackground
     {
-        get => GetValue(TracksBrushProperty);
-        set => SetValue(TracksBrushProperty, value);
+        get => GetValue(SelectionBackgroundProperty);
+        set => SetValue(SelectionBackgroundProperty, value);
     }
 
     /// <summary>
@@ -146,7 +146,7 @@ public abstract class AbstractSlider : RangeBase, IFormItemAware
     }
 
     /// <summary>
-    /// Whether the strip that <see cref="TracksBrush" /> paints and the filled range segments of the track
+    /// Whether the strip that <see cref="SelectionBackground" /> paints and the filled range segments of the track
     /// are shown, and whether marks inside the selected range are drawn as included.
     /// <see langword="true" /> by default.
     /// </summary>

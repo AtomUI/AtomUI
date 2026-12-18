@@ -39,8 +39,8 @@
     </unit>
     <unit id="DisabledHandleDescription">
       <segment>
-        <source>DisabledHandles locks individual handles. Other handles cannot move past a locked handle.</source>
-        <target state="translated">使用 DisabledHandles 鎖定指定滑塊，其他滑塊不能越過它。</target>
+        <source>DisabledHandleIndices locks individual handles. Other handles cannot move past a locked handle.</source>
+        <target state="translated">使用 DisabledHandleIndices 鎖定指定滑塊，其他滑塊不能越過它。</target>
       </segment>
     </unit>
     <unit id="DisabledHandleTitle">
@@ -141,8 +141,8 @@
     </unit>
     <unit id="RangeValuesBindingDescription">
       <segment>
-        <source>RangeValues binds two ways by default. Drag either handle or use IsDraggableTrack to move both together in steps of five.</source>
-        <target state="translated">RangeValues 預設雙向繫結。拖曳任一滑塊調整邊界，或透過 IsDraggableTrack 以 5 為步長平移整個區間。</target>
+        <source>RangeValues binds two ways by default. Drag either handle or use IsRangeDragEnabled to move both together in steps of five.</source>
+        <target state="translated">RangeValues 預設雙向繫結。拖曳任一滑塊調整邊界，或透過 IsRangeDragEnabled 以 5 為步長平移整個區間。</target>
       </segment>
     </unit>
     <unit id="RangeValuesBindingTitle">

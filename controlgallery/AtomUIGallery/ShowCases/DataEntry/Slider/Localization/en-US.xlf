@@ -33,7 +33,7 @@
     </unit>
     <unit id="DisabledHandleDescription">
       <segment>
-        <source>DisabledHandles locks individual handles. Other handles cannot move past a locked handle.</source>
+        <source>DisabledHandleIndices locks individual handles. Other handles cannot move past a locked handle.</source>
       </segment>
     </unit>
     <unit id="DisabledHandleTitle">
@@ -118,7 +118,7 @@
     </unit>
     <unit id="RangeValuesBindingDescription">
       <segment>
-        <source>RangeValues binds two ways by default. Drag either handle or use IsDraggableTrack to move both together in steps of five.</source>
+        <source>RangeValues binds two ways by default. Drag either handle or use IsRangeDragEnabled to move both together in steps of five.</source>
       </segment>
     </unit>
     <unit id="RangeValuesBindingTitle">

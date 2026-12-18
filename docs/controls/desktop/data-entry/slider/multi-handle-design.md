@@ -23,7 +23,7 @@ Slider Range 模式使用一个有序数值集合表达任意数量的 handle。
 - handle 的索引是值集合归一化后的稳定位置。
 - disabled handle 是固定交互锚点，不参与拖动和键盘编辑。
 - 存在任意 disabled handle 时，整体活动范围不可拖动。
-- `TrackBarBrush` 表达相邻 handle 之间的轨道段，`TracksBrush` 表达首尾 handle 之间的整体区域。
+- `SegmentBrush` 表达相邻 handle 之间的轨道段，`SelectionBackground` 表达首尾 handle 之间的整体区域。
 - handle 数量变化只改变动态视觉节点数量，不改变 Slider 的公共模板结构。
 - 状态由 Slider 持有，SliderTrack 负责布局、绘制和输入几何，SliderThumb 负责单个 handle 的视觉与输入事件。
 
@@ -47,10 +47,10 @@ RangeValues 少于两个值时使用 `[Minimum, Minimum]`，避免 Range 模式�
 ### 3.2 Handle 状态
 
 ```csharp
-public IReadOnlyList<bool>? DisabledHandles { get; set; }
+public IReadOnlyList<int>? DisabledHandleIndices { get; set; }
 ```
 
-`DisabledHandles[index]` 对应归一化后的 handle 索引。缺失项按 `false` 处理，超出 handle 数量的项忽略。
+`DisabledHandleIndices` 包含归一化后的零基索引。重复项合并，越界项在对应手柄出现前不生效。
 
 单个 handle disabled 时：
 
@@ -63,14 +63,16 @@ public IReadOnlyList<bool>? DisabledHandles { get; set; }
 ### 3.3 轨道行为和视觉
 
 ```csharp
-public bool IsDraggableTrack { get; set; }
-public IBrush? TrackBarBrush { get; set; }
-public IBrush? TracksBrush { get; set; }
+public IBrush? RailBrush { get; set; }
+public DragValueUpdateMode DragValueUpdateMode { get; set; }
+public bool IsRangeDragEnabled { get; set; }
+public IBrush? SegmentBrush { get; set; }
+public IBrush? SelectionBackground { get; set; }
 ```
 
-`IsDraggableTrack=true` 仅在 Range 模式、handle 数量不少于两个且没有 disabled handle 时生效。拖动时所有 handle 平移相同数值并保持相对间距。
+`IsRangeDragEnabled=true` 仅在 Range 模式、handle 数量不少于两个且没有 disabled handle 时生效。拖动时所有 handle 平移相同数值并保持相对间距。
 
-`TrackBarBrush` 绘制每个相邻 handle 之间的 segment；`TracksBrush` 绘制首个 handle 到最后一个 handle 的整体范围。两种画刷都受 `IsIncluded` 控制。
+`SegmentBrush` 绘制每个相邻 handle 之间的 segment；`SelectionBackground` 绘制首个 handle 到最后一个 handle 的整体范围。两种画刷都受 `IsIncluded` 控制。
 
 ## 4. 架构与职责
 
@@ -78,7 +80,7 @@ public IBrush? TracksBrush { get; set; }
 
 Slider 是公共状态 owner，负责：
 
-- `Value`、`RangeValues`、`DisabledHandles` 和行为属性。
+- `Value`、`RangeValues`、`DisabledHandleIndices` 和行为属性。
 - 把模板绑定的数据传递给 SliderTrack。
 - 将指针、键盘及自动化输入转换为新值并提交。
 - Tooltip 文本、Form 值和数据校验。
@@ -106,13 +108,14 @@ SliderThumb 负责：
 
 ### 内部状态
 
-滑块索引对应有序快照的下标。布局使用当前值，拖动中的初始位置由 Slider 保存。相同数量的更新复用滑块和分段，
-数量变化时仅增删尾部节点。改变模式、数量、禁用条件或方向时结束当前拖动。
+滑块索引对应有序快照的下标。拖动时轨道保存初始位置和候选快照，布局优先采用预览值。相同数量的更新复用滑块和分段，
+数量变化时仅增删尾部节点。改变模式、数量、方向或禁用当前拖动目标时取消拖动。等效的集合更新不会中断拖动。
 
 ## 5. Template 与主题集成
 
 `SliderTheme` 将当前模式、值、禁用表、方向和刻度传给 `SliderTrack#PART_Track`。
 `PART_Rail`、`PART_Tracks`、`PART_Marks` 固定存在。模板绑定为单向，写入动作由 Slider 完成。
+独立轨道自行创建底轨和选区底层，复用同一套候选计算并独立报告事件，详见[写值时机](overview.md#选择写值时机)。
 生成的语义样式覆盖轨道画刷和滑块外观，详见 [语义部件契约](semantic-part.md)。
 
 ## 6. 核心算法
@@ -144,7 +147,7 @@ SliderThumb 负责：
 
 ### 6.3 整体轨道拖动
 
-从可见选区内部按下时，若所有滑块均可用且启用了 `IsDraggableTrack`，记录初始快照和按下位置。
+从可见选区内部按下时，若所有滑块均可用且启用了 `IsRangeDragEnabled`，记录初始快照和按下位置。
 每次移动以首值为基准计算同一个偏移。
 
 ```text
@@ -171,7 +174,7 @@ next[i] = initial[i] + offset
 
 ## 8. 定制边界
 
-- `TrackBarBrush` 和 `TracksBrush` 是实例级画刷，不属于 SliderToken。
+- `SegmentBrush` 和 `SelectionBackground` 是实例级画刷，不属于 SliderToken。
 - SliderToken 只提供默认轨道、rail、thumb、mark 和 outline 视觉值。
 - 外部可以替换 SliderTheme，但必须继续提供 `PART_Track`。
 - 外部不能依赖固定的 StartThumb 或 EndThumb；handle 数量由 RangeValues 决定。
@@ -200,6 +203,6 @@ next[i] = initial[i] + offset
 
 - `PART_Track` 模板结构。
 - SliderThumb disabled 样式不被 hover/focus 覆盖。
-- TrackBarBrush、TracksBrush 和 IsIncluded 的绘制关系。
+- SegmentBrush、SelectionBackground 和 IsIncluded 的绘制关系。
 - 多点组合和禁用指定滑块 Showcase。
 - Light / Dark 主题和 Gallery 页面结构。

@@ -39,8 +39,8 @@
     </unit>
     <unit id="DisabledHandleDescription">
       <segment>
-        <source>DisabledHandles locks individual handles. Other handles cannot move past a locked handle.</source>
-        <target state="translated">DisabledHandles bloqueia controles individuais. Os outros controles não podem ultrapassá-los.</target>
+        <source>DisabledHandleIndices locks individual handles. Other handles cannot move past a locked handle.</source>
+        <target state="translated">DisabledHandleIndices bloqueia controles individuais. Os outros controles não podem ultrapassá-los.</target>
       </segment>
     </unit>
     <unit id="DisabledHandleTitle">
@@ -141,8 +141,8 @@
     </unit>
     <unit id="RangeValuesBindingDescription">
       <segment>
-        <source>RangeValues binds two ways by default. Drag either handle or use IsDraggableTrack to move both together in steps of five.</source>
-        <target state="translated">RangeValues usa associação bidirecional por padrão. Arraste uma extremidade ou use IsDraggableTrack para mover o intervalo em passos de cinco.</target>
+        <source>RangeValues binds two ways by default. Drag either handle or use IsRangeDragEnabled to move both together in steps of five.</source>
+        <target state="translated">RangeValues usa associação bidirecional por padrão. Arraste uma extremidade ou use IsRangeDragEnabled para mover o intervalo em passos de cinco.</target>
       </segment>
     </unit>
     <unit id="RangeValuesBindingTitle">

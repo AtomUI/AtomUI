@@ -22,8 +22,8 @@ internal static partial class Program
             new PerfScenario("Empty.Simple.Small", _ => new Empty { PresetImage = PresetEmptyImage.Simple, SizeType = SizeType.Small }),
             new PerfScenario("Empty.Simple.Middle", _ => new Empty { PresetImage = PresetEmptyImage.Simple, SizeType = SizeType.Middle }),
             new PerfScenario("Empty.Simple.Large", _ => new Empty { PresetImage = PresetEmptyImage.Simple, SizeType = SizeType.Large }),
-            new PerfScenario("Empty.ImagePath", _ => new Empty { ImagePath = GetEmptySvgPath(), SizeType = SizeType.Large }),
-            new PerfScenario("Empty.ImageSource", _ => new Empty { ImageSource = EmptyInlineSvgSource }),
+            new PerfScenario("Empty.SvgPath", _ => new Empty { SvgPath = GetEmptySvgPath(), SizeType = SizeType.Large }),
+            new PerfScenario("Empty.SvgMarkup", _ => new Empty { SvgMarkup = EmptyInlineSvgSource }),
             new PerfScenario("Empty.NoDescription", _ => new Empty { PresetImage = PresetEmptyImage.Default, IsDescriptionVisible = false }),
             new PerfScenario("Empty.DescriptionOnly", _ => new Empty { PresetImage = null, Description = "No data" }),
             new PerfScenario("Empty.GalleryShape", _ => CreateEmptyGalleryShape())
@@ -44,7 +44,7 @@ internal static partial class Program
             new Empty { PresetImage = PresetEmptyImage.Simple, SizeType = SizeType.Large }));
         root.Children.Add(new Empty
         {
-            ImagePath   = GetEmptySvgPath(),
+            SvgPath   = GetEmptySvgPath(),
             SizeType    = SizeType.Large,
             Description = "Customize Description",
             Footer = new AtomUI.Desktop.Controls.Button

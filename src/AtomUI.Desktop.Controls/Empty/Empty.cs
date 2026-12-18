@@ -73,12 +73,7 @@ public partial class Empty : AbstractEmpty
             }
             RefreshPresetImage();
         }
-        else if (_presetPalette is not null &&
-                 (change.Property == TemplateProperty ||
-                  (change.Property == PresetImageProperty && PresetImage is null) ||
-                  (change.Property == ImageProperty && Image is not null) ||
-                  (change.Property == ImagePathProperty && ImagePath is not null) ||
-                  (change.Property == ImageSourceProperty && ImageSource is not null)))
+        else if (_presetPalette is not null && (change.Property == TemplateProperty || !IsUsingPresetImage))
         {
             ReleasePresetPalette();
         }

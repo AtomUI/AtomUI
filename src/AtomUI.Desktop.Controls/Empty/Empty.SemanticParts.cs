@@ -11,8 +11,7 @@ namespace AtomUI.Desktop.Controls;
     ContractType = typeof(Control),
     Cardinality = SemanticPartCardinality.Multiple,
     Since = "6.2.0")]
-// EmptyDescriptionStyle applies to text and custom content. A null description or
-// IsDescriptionVisible set to false removes the region from layout.
+// EmptyDescriptionStyle also sets the line metrics of a reserved blank description.
 [SemanticPart(
     "description",
     SelectorClass = "semantic-description",

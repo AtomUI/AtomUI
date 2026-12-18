@@ -11,7 +11,7 @@ internal static partial class Program
     {
         var failures = new List<string>();
         VerifyEmptyDescriptionVisibility(failures);
-        VerifyEmptyImageSourceExclusivity(failures);
+        VerifyEmptyImagePriority(failures);
         VerifyEmptyImageStateSwitching(failures);
 
         if (failures.Count == 0)
@@ -57,22 +57,38 @@ internal static partial class Program
             failures);
     }
 
-    private static void VerifyEmptyImageSourceExclusivity(ICollection<string> failures)
+    private static void VerifyEmptyImagePriority(ICollection<string> failures)
     {
         var empty = new Empty
         {
             PresetImage = PresetEmptyImage.Simple
         };
         using var realized = RealizeControl(empty);
-        try
-        {
-            empty.SetCurrentValue(Empty.ImagePathProperty, GetEmptySvgPath());
-            RefreshLayout(realized.Window);
-            failures.Add("Empty should reject runtime ImagePath while PresetImage is set.");
-        }
-        catch (InvalidOperationException)
-        {
-        }
+        var svg = FindVisualByName<SvgControl>(empty, "PART_SvgImage");
+        empty.SetCurrentValue(Empty.SvgPathProperty, GetEmptySvgPath());
+        empty.SetCurrentValue(Empty.SvgMarkupProperty, EmptyInlineSvgSource);
+        empty.SetCurrentValue(Empty.ImageProperty, "custom");
+        RefreshLayout(realized.Window);
+        Expect(svg is { IsVisible: false, Path: null, Source: null } &&
+               FindVisualByName<ContentPresenter>(empty, "ImageContent") is { IsVisible: true, Content: "custom" },
+            "Custom content should take precedence over both SVG inputs and the preset.", failures);
+        empty.SetCurrentValue(Empty.ImageProperty, null);
+        RefreshLayout(realized.Window);
+        Expect(svg is { IsVisible: true, Path: null } && svg.Source == EmptyInlineSvgSource,
+            "Clearing content should restore inline SVG.", failures);
+        empty.SetCurrentValue(Empty.SvgMarkupProperty, "  ");
+        RefreshLayout(realized.Window);
+        Expect(svg is { Source: null } && svg.Path == GetEmptySvgPath(),
+            "Blank markup should restore the SVG path.", failures);
+        empty.SetCurrentValue(Empty.IsImageVisibleProperty, false);
+        empty.SetCurrentValue(Empty.SvgPathProperty, null);
+        RefreshLayout(realized.Window);
+        Expect(svg is { IsVisible: false, Path: null, Source: null },
+            "Hidden images should release both SVG inputs.", failures);
+        empty.SetCurrentValue(Empty.IsImageVisibleProperty, true);
+        RefreshLayout(realized.Window);
+        Expect(svg is { IsVisible: true, Source: not null, Path: null } && empty.PresetImage == PresetEmptyImage.Simple,
+            "Showing the image should resolve the current preset.", failures);
     }
 
     private static void VerifyEmptyImageStateSwitching(ICollection<string> failures)
@@ -97,23 +113,23 @@ internal static partial class Program
             "Empty should clear Source and Path when image source is cleared.",
             failures);
 
-        empty.SetCurrentValue(Empty.ImageSourceProperty, EmptyInlineSvgSource);
+        empty.SetCurrentValue(Empty.SvgMarkupProperty, EmptyInlineSvgSource);
         RefreshLayout(realized.Window);
         Expect(ReferenceEquals(firstSvg, FindVisualByName<SvgControl>(empty, "PART_SvgImage")),
-            "Empty should reuse the template Svg presenter when switching to ImageSource.",
+            "Empty should reuse the template Svg presenter when switching to SvgMarkup.",
             failures);
         Expect(firstSvg is { Source: EmptyInlineSvgSource, Path: null },
-            "Empty ImageSource should use Source and clear Path.",
+            "Empty SvgMarkup should use Source and clear Path.",
             failures);
 
-        empty.SetCurrentValue(Empty.ImageSourceProperty, null);
-        empty.SetCurrentValue(Empty.ImagePathProperty, GetEmptySvgPath());
+        empty.SetCurrentValue(Empty.SvgMarkupProperty, null);
+        empty.SetCurrentValue(Empty.SvgPathProperty, GetEmptySvgPath());
         RefreshLayout(realized.Window);
         Expect(ReferenceEquals(firstSvg, FindVisualByName<SvgControl>(empty, "PART_SvgImage")),
-            "Empty should reuse the template Svg presenter when switching to ImagePath.",
+            "Empty should reuse the template Svg presenter when switching to SvgPath.",
             failures);
         Expect(firstSvg is { Source: null } && firstSvg.Path == GetEmptySvgPath(),
-            "Empty ImagePath should use Path and clear Source.",
+            "Empty SvgPath should use Path and clear Source.",
             failures);
     }
 }

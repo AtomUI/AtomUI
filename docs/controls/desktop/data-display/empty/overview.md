@@ -15,14 +15,14 @@ Ant Design、PrimeNG 和 Shadcn 共用模板与属性语义。每种语言按当
 | 用途 | 属性与默认行为 |
 | --- | --- |
 | 插画 | 桌面默认 `PresetImage=Default`，可选 `Simple`。显式设为 `null` 可去掉插画。 |
-| SVG | `ImagePath` 接受资源或文件路径，`ImageSource` 接受内联 SVG 字符串。 |
+| SVG | `SvgPath` 接受资源或文件路径，`SvgMarkup` 接受内联 SVG 字符串。 |
 | 自定义图片 | `Image` 接受控件或数据，`ImageTemplate` 指定数据模板。 |
 | 标题 | `Title` 和 `TitleTemplate` 均默认为 `null`，供自定义模板和派生控件使用。桌面默认模板不显示标题。 |
 | 描述 | `Description` 默认显示本地化的无数据文案。可传入字符串、控件或数据。`IsDescriptionVisible` 默认为 `true`。 |
 | 后续操作 | `Footer` 默认为 `null`，可放置按钮或其他内容。`FooterTemplate` 指定数据模板。 |
 | 尺寸与边框 | 桌面默认 `SizeType=Middle`，也支持 `Large` 和 `Small`。`StrokeDashArray` 控制边框虚线，空集合或 `null` 表示实线。 |
 
-`PresetEmptyImage` 位于 `AtomUI.Controls`。图片输入的互斥规则见[图片来源模型](#81-图片来源模型)。
+`PresetEmptyImage` 位于 `AtomUI.Controls`。图片输入的优先级见[图片来源模型](#81-图片来源模型)。
 控件没有专属事件、命令或公开伪类。自定义模板通过 `PART_SvgImage` 接入 SVG 渲染。
 
 ## 4. 行为与状态模型
@@ -43,7 +43,7 @@ Ant Design、PrimeNG 和 Shadcn 共用模板与属性语义。每种语言按当
 ```
 
 清除本地属性值会重新应用当前样式或默认值。例如 `ClearValue(Empty.PresetImageProperty)` 恢复预设；
-`PresetImage = null` 明确关闭预设。切换两个显式来源前先清空旧来源。
+`PresetImage = null` 明确关闭预设。切换来源时可保留其他输入。
 
 ## 5. 视觉与主题模型
 
@@ -65,14 +65,12 @@ ListBox、ListView、TreeView、CascaderView 和 ComboBox 默认使用小号 Sim
 
 ### 8.1 图片来源模型
 
-`Image`、`ImagePath`、`ImageSource`、`PresetImage` 最多显式指定一个非空值。派生类型提供的预设元数据默认值让位于自定义来源。
-在套用模板、挂树和已挂树时有效来源变化的同步点检查冲突，冲突抛出 `InvalidOperationException`。
+`IsImageVisible` 默认为 true。设为 false 可隐藏整个图片区域，保留输入和绑定，恢复后解析最新值。依次选取非空 `Image`、非空白 `SvgMarkup`、非空白 `SvgPath`、非空 `PresetImage`。清空高优先级输入会恢复下一个可用来源。仅设置 `ImageTemplate` 不显示图片。只有当前生效的 SVG 来源会被加载，文件缺失或标记错误由渲染器报告。
 预设所需资源暂缺时保留上一次的 SVG，恢复后重新着色；所有来源明确清空时立即收起图片区域。
 
 ### 8.2 描述与 Footer 模型
 
-未设置描述时，主题提供随界面语言更新的文案。`Description=null` 或 `IsDescriptionVisible=false` 收起描述及其间距。
-空字符串仍是文本内容。隐藏描述不影响页脚。只有 `Footer` 非空时才呈现页脚，按钮自行处理焦点、键盘和指针事件。
+未设置描述时，主题提供随界面语言更新的文案。null、空串和纯空白默认不占空间。`IsDescriptionSpaceReserved=true` 时为这些值保留一行，换行数量不影响占位高度。`IsDescriptionVisible=false` 始终收起说明及其间距。隐藏描述不影响页脚。只有 `Footer` 非空时才呈现页脚，按钮自行处理焦点、键盘和指针事件。
 
 ## 9. 文档导航与验证策略
 

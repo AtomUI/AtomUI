@@ -1,5 +1,7 @@
 using AtomUI.Generator.Diagnostics;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AtomUI.Generator;
 
@@ -54,7 +56,8 @@ internal sealed class SemanticPartStyleTypeValidator
 
         foreach (var candidate in candidates.Where(candidate => !invalidControls.Contains(candidate.Control)))
         {
-            if (_compilation.Assembly.GetTypeByMetadataName(candidate.MetadataName) is { } sourceType)
+            if (_compilation.Assembly.GetTypeByMetadataName(candidate.MetadataName) is { } sourceType &&
+                !IsStyleExtension(sourceType))
             {
                 ReportConflict(
                     candidate,
@@ -81,6 +84,16 @@ internal sealed class SemanticPartStyleTypeValidator
 
         return controls.Where(control => !invalidControls.Contains(control)).ToArray();
     }
+
+    // Only an explicit partial declaration of the generated style can add members. The generated
+    // constructor owns the nesting selector and route, even for controls with extra selector filters.
+    private static bool IsStyleExtension(INamedTypeSymbol type) =>
+        type.DeclaredAccessibility == Accessibility.Public && type.IsSealed &&
+        type.BaseType?.ToDisplayString() == "Avalonia.Styling.Style" &&
+        type.InstanceConstructors.All(constructor => constructor.IsImplicitlyDeclared) &&
+        type.DeclaringSyntaxReferences.All(reference =>
+            reference.GetSyntax() is ClassDeclarationSyntax declaration &&
+            declaration.Modifiers.Any(SyntaxKind.PartialKeyword));
 
     private void ReportConflict(StyleCandidate candidate, string conflictingIdentity)
     {

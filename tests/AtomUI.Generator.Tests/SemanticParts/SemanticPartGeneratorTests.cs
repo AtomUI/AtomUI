@@ -561,6 +561,50 @@ public class SemanticPartGeneratorTests
         HasGeneratedSource(output, "RepeatedContentStyle.g.cs").ShouldBeFalse();
     }
 
+    /// <summary>
+    /// Checks that a partial style can refine a generated route without replacing its owner selector.
+    /// </summary>
+    [Fact]
+    public void A_Sealed_Partial_Style_Extends_Its_Generated_Route()
+    {
+        const string source = """
+            using AtomUI.Theme;
+            using Avalonia.Controls;
+
+            namespace Demo
+            {
+                [SemanticPart(
+                    "item",
+                    SelectorClass = "semantic-item",
+                    ContractType = typeof(Control),
+                    RuntimeCreated = true,
+                    SelectorRoute = "> .semantic-item",
+                    Since = "6.2.0")]
+                public partial class ListOwner : Control
+                {
+                }
+            }
+
+            namespace AtomUI.Theme.Styling
+            {
+                public sealed partial class ListOwnerItemStyle : Avalonia.Styling.Style
+                {
+                    public int? ItemIndex { get; set; }
+                }
+            }
+            """;
+
+        var output = RunGenerator(source, out var diagnostics);
+
+        diagnostics.ShouldBeEmpty();
+        output.GetDiagnostics(TestContext.Current.CancellationToken)
+              .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).ShouldBeEmpty();
+        var style = GetGeneratedSource(output, "ListOwnerItemStyle.g.cs");
+        style.ShouldContain("public sealed partial class ListOwnerItemStyle");
+        style.ShouldContain(".Nesting()");
+        style.ShouldContain(".Class(\"semantic-item\")");
+    }
+
     [Fact]
     public void Reports_When_A_Source_Type_Already_Occupies_The_Generated_Style_Identity()
     {
@@ -2611,6 +2655,7 @@ public class SemanticPartGeneratorTests
             public readonly record struct ControlTokenIdentity(string Catalog, string Id)
             {
                 public static ControlTokenIdentity ForControl(System.Type controlType, string catalog, string id) => new(catalog, id);
+                public static ControlTokenIdentity ForControl<TKey>(System.Type controlType, string catalog, string id, int ownTokenCount) where TKey : struct, System.Enum => new(catalog, id);
             }
 
             public sealed class TokenDescriptor

@@ -47,7 +47,7 @@ ControlTemplate 和 Avalonia 样式优先级作为实现事实。
 | RuntimeCreated | `false` |
 | AtomUI 节点 | `Svg#PART_SvgImage` 和 `ContentPresenter#ImageContent` |
 | 职责 | 承载预设、外部 SVG 或自定义内容，同一时刻最多显示一个节点。 |
-| 相关 API | `PresetImage`、`ImagePath`、`ImageSource`、`Image`、`ImageTemplate`、`SizeType` |
+| 相关 API | `PresetImage`、`SvgPath`、`SvgMarkup`、`Image`、`ImageTemplate`、`IsImageVisible`、`SizeType` |
 | 相关 Token | `EmptyImgHeight`、`EmptyImgHeightMD`、`EmptyImgHeightSM`、图形颜色资源 |
 | 稳定性 | stable since 6.2.0 |
 
@@ -67,7 +67,7 @@ ControlTemplate 和 Avalonia 样式优先级作为实现事实。
 | RuntimeCreated | `false` |
 | AtomUI 节点 | 描述 `ContentPresenter#Description` |
 | 职责 | 展示本地化默认描述或调用方提供的 `Description`，文字与自定义内容都在该节点内（对应 Ant Design `.ant-empty-description`）。 |
-| 相关 API | `Description`、`IsDescriptionVisible`、`SizeType` |
+| 相关 API | `Description`、`IsDescriptionVisible`、`IsDescriptionSpaceReserved`、`SizeType` |
 | 相关 Token | `DescriptionMargin`、`DescriptionMarginSM`、SharedToken 文本颜色 |
 | 稳定性 | stable since 6.2.0 |
 
@@ -103,6 +103,7 @@ ControlTemplate 和 Avalonia 样式优先级作为实现事实。
 ### 2.2 `image`
 
 两个节点都静态标记为 `semantic-image`。`EmptyImageStyle` 对它们设置相同的高度、透明度或变换。
+需要分类设置时，在 `EmptyImageStyle` 中分别嵌套 `^:is(Svg)` 与 `^:is(ContentPresenter)`。同一属性只在公共层或分类层设置一次。移除外层类时两类设置都应撤销，说明和页脚不受影响。
 应用通过 `ImageTemplate` 定制内容内部的布局。不要在语义样式中改写 SVG 来源或强制显示隐藏的节点。
 同一模板切换来源和摘挂时两个节点保持身份，重套模板后样式命中新节点。
 图片同步规则见[生命周期与模板接入](implementation.md#6-生命周期与模板接入)。
@@ -111,7 +112,7 @@ ControlTemplate 和 Avalonia 样式优先级作为实现事实。
 
 `EmptyDescriptionStyle` 命中描述呈现器。字符串由 AtomUI `TextBlock` 展示，继承呈现器的文字颜色、对齐和换行设置。
 控件或模板化数据也由同一呈现器承载。用户内容的本地值优先于继承值。
-`Description=null` 或 `IsDescriptionVisible=false` 时描述不参与布局，空字符串仍是有效内容。
+空白内容默认收起，IsDescriptionSpaceReserved 可为其保留一行。IsDescriptionVisible=false 总会收起描述。
 
 ### 2.4 `footer`
 
@@ -168,7 +169,7 @@ ControlTemplate 和 Avalonia 样式优先级作为实现事实。
 | `IsDescriptionVisible=false` 或 `Description=null` | 1 | 2 | 1，隐藏 | 1，按内容决定可见性 |
 | `Description=""` | 1 | 2 | 1，空文本 | 1，按内容决定可见性 |
 | `Footer` 非空 | 1 | 2 | 1 | 1，可见 |
-| Default、Simple、ImagePath、ImageSource | 1 | 2，仅 SVG 可见 | 1 | 1 |
+| Default、Simple、SvgPath、SvgMarkup | 1 | 2，仅 SVG 可见 | 1 | 1 |
 | 自定义 Image | 1 | 2，仅内容呈现器可见 | 1 | 1 |
 | 清空所有图片来源 | 1 | 2，均隐藏 | 1 | 1 |
 

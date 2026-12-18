@@ -100,7 +100,7 @@
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:EmptyViewModel">
-                            <atom:Empty ImagePath="avares://AtomUIGallery/Assets/EmptyShowCase/empty.svg"
+                            <atom:Empty SvgPath="avares://AtomUIGallery/Assets/EmptyShowCase/empty.svg"
                                         SizeType="Large"
                                         Description="{product:EmptyShowCaseLangResource P2DescriptionCustomizeDescription}">
                                 <atom:Empty.Footer>
@@ -158,6 +158,12 @@
                                         <Setter Property="CornerRadius" Value="8" />
                                         <atom:EmptyImageStyle x:SetterTargetType="Control">
                                             <Setter Property="Height" Value="48" />
+                                            <Style Selector="^:is(Svg)">
+                                                <Setter Property="Opacity" Value="0.8" />
+                                            </Style>
+                                            <Style Selector="^:is(ContentPresenter)">
+                                                <Setter Property="Opacity" Value="0.95" />
+                                            </Style>
                                         </atom:EmptyImageStyle>
                                         <atom:EmptyDescriptionStyle x:SetterTargetType="ContentPresenter">
                                             <Setter Property="Foreground" Value="{atom:SharedTokenResource ColorText}" />

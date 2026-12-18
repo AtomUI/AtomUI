@@ -241,6 +241,8 @@ Select.popup.option  -> SelectPopupOptionStyle
 暴露 `AtomUI.Theme.Styling`，用户继续使用 `xmlns:atom="https://atomui.net"`，不引入第二套 xmlns。`root` 直接由外层普通
 Style 定制，不生成 Semantic Style type，其 descriptor `StyleType` 为 `null`。
 
+控件所在程序集可以用同名的 `public sealed partial class` 扩展生成样式。声明必须显式继承 `Avalonia.Styling.Style`，并把实例构造函数留给生成器。附加筛选条件应在生成的完整选择器后追加，例如 `OtpLineEditCellStyle.CellIndex`。其他同名类型仍按冲突处理。
+
 canonical XML namespace 映射按程序集生效：当前程序集已有完全等价映射时生成器去重；同一 CLR namespace 的其他 XML
 namespace 只是合法别名，引用程序集的等价映射也不能替代当前程序集输出。生成 Style 的完整 CLR identity 必须唯一；
 另一生成候选、当前程序集已有类型，或 canonical XML namespace 下可见的引用程序集 public 类型占用同一 identity 时，

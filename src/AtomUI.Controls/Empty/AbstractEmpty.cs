@@ -20,10 +20,8 @@ internal enum EmptyImageKind
 /// Displays an illustration, a description and an optional footer.
 /// </summary>
 /// <remarks>
-/// Only one of <see cref="Image" />, <see cref="ImagePath" />, <see cref="ImageSource" /> and
-/// <see cref="PresetImage" /> may be explicitly set to a non-null value. A metadata default for the preset
-/// yields to custom content. Conflicts throw <see cref="InvalidOperationException" /> on template application,
-/// attachment or a source change while attached. The template presents custom content itself and needs
+/// When images are visible, custom content takes precedence over inline SVG, an SVG path and finally
+/// the preset. Blank SVG inputs are ignored. The template presents custom content itself and needs
 /// <c>PART_SvgImage</c> for the other sources.
 /// </remarks>
 [TemplatePart("PART_SvgImage", typeof(Avalonia.Svg.Svg))]
@@ -38,16 +36,22 @@ public abstract class AbstractEmpty : TemplatedControl, ISizeTypeAware
         AvaloniaProperty.Register<AbstractEmpty, PresetEmptyImage?>(nameof(PresetImage));
 
     /// <summary>
-    /// Identifies the <see cref="ImagePath" /> property.
+    /// Identifies the <see cref="SvgPath" /> property.
     /// </summary>
-    public static readonly StyledProperty<string?> ImagePathProperty =
-        AvaloniaProperty.Register<AbstractEmpty, string?>(nameof(ImagePath));
+    public static readonly StyledProperty<string?> SvgPathProperty =
+        AvaloniaProperty.Register<AbstractEmpty, string?>(nameof(SvgPath));
 
     /// <summary>
-    /// Identifies the <see cref="ImageSource" /> property.
+    /// Identifies the <see cref="SvgMarkup" /> property.
     /// </summary>
-    public static readonly StyledProperty<string?> ImageSourceProperty =
-        AvaloniaProperty.Register<AbstractEmpty, string?>(nameof(ImageSource));
+    public static readonly StyledProperty<string?> SvgMarkupProperty =
+        AvaloniaProperty.Register<AbstractEmpty, string?>(nameof(SvgMarkup));
+
+    /// <summary>
+    /// Identifies the <see cref="IsImageVisible" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsImageVisibleProperty =
+        AvaloniaProperty.Register<AbstractEmpty, bool>(nameof(IsImageVisible), true);
 
     /// <summary>
     /// Identifies the <see cref="Image" /> property.
@@ -92,6 +96,12 @@ public abstract class AbstractEmpty : TemplatedControl, ISizeTypeAware
         AvaloniaProperty.Register<AbstractEmpty, bool>(nameof(IsDescriptionVisible), true);
 
     /// <summary>
+    /// Identifies the <see cref="IsDescriptionSpaceReserved" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsDescriptionSpaceReservedProperty =
+        AvaloniaProperty.Register<AbstractEmpty, bool>(nameof(IsDescriptionSpaceReserved), false);
+
+    /// <summary>
     /// Identifies the <see cref="Footer" /> property.
     /// </summary>
     public static readonly StyledProperty<object?> FooterProperty =
@@ -111,8 +121,8 @@ public abstract class AbstractEmpty : TemplatedControl, ISizeTypeAware
 
     /// <summary>
     /// The built-in illustration, drawn in the colors of the theme palette. The desktop default
-    /// <see cref="PresetEmptyImage.Default" /> yields to a custom image. An explicit non-null preset
-    /// conflicts with a custom image. Set this to <see langword="null" /> to omit the preset.
+    /// <see cref="PresetEmptyImage.Default" /> yields to a custom image.
+    /// Set this to <see langword="null" /> to omit the preset.
     /// </summary>
     /// <remarks>
     /// While one of its colors is unresolved, the illustration shown before is kept.
@@ -127,20 +137,29 @@ public abstract class AbstractEmpty : TemplatedControl, ISizeTypeAware
     /// The location of an SVG file to display in <c>PART_SvgImage</c> instead of the default illustration.
     /// The default is <see langword="null" />.
     /// </summary>
-    public string? ImagePath
+    public string? SvgPath
     {
-        get => GetValue(ImagePathProperty);
-        set => SetValue(ImagePathProperty, value);
+        get => GetValue(SvgPathProperty);
+        set => SetValue(SvgPathProperty, value);
     }
 
     /// <summary>
     /// Inline SVG markup to display in <c>PART_SvgImage</c> instead of the default illustration.
     /// The default is <see langword="null" />.
     /// </summary>
-    public string? ImageSource
+    public string? SvgMarkup
     {
-        get => GetValue(ImageSourceProperty);
-        set => SetValue(ImageSourceProperty, value);
+        get => GetValue(SvgMarkupProperty);
+        set => SetValue(SvgMarkupProperty, value);
+    }
+
+    /// <summary>
+    /// Shows the highest priority image. Hiding the region preserves the sources and their bindings.
+    /// </summary>
+    public bool IsImageVisible
+    {
+        get => GetValue(IsImageVisibleProperty);
+        set => SetValue(IsImageVisibleProperty, value);
     }
 
     /// <summary>
@@ -192,8 +211,8 @@ public abstract class AbstractEmpty : TemplatedControl, ISizeTypeAware
     /// is shown as text, and any other object is presented in the same region.
     /// </summary>
     /// <remarks>
-    /// The desktop theme supplies the localized "No data" text. An explicit <see langword="null" /> or
-    /// <see cref="IsDescriptionVisible" /> set to <see langword="false" /> removes the region from layout.
+    /// The desktop theme supplies the localized "No data" text. Blank values collapse unless
+    /// <see cref="IsDescriptionSpaceReserved" /> is set. Hiding the description always removes the region.
     /// </remarks>
     public object? Description
     {
@@ -212,13 +231,22 @@ public abstract class AbstractEmpty : TemplatedControl, ISizeTypeAware
     }
 
     /// <summary>
-    /// Whether a non-null description is laid out. <see langword="true" />, the default, shows the description;
+    /// Whether the description region is enabled. <see langword="true" />, the default, shows the description;
     /// <see langword="false" /> removes the region from the layout.
     /// </summary>
     public bool IsDescriptionVisible
     {
         get => GetValue(IsDescriptionVisibleProperty);
         set => SetValue(IsDescriptionVisibleProperty, value);
+    }
+
+    /// <summary>
+    /// Reserves one line for a blank description when the description region is enabled. Defaults to false.
+    /// </summary>
+    public bool IsDescriptionSpaceReserved
+    {
+        get => GetValue(IsDescriptionSpaceReservedProperty);
+        set => SetValue(IsDescriptionSpaceReservedProperty, value);
     }
 
     /// <summary>
@@ -273,6 +301,36 @@ public abstract class AbstractEmpty : TemplatedControl, ISizeTypeAware
 
     internal static readonly DirectProperty<AbstractEmpty, EmptyImageKind> ImageKindProperty =
         AvaloniaProperty.RegisterDirect<AbstractEmpty, EmptyImageKind>(nameof(ImageKind), o => o.ImageKind);
+
+    internal static readonly DirectProperty<AbstractEmpty, object?> PresentedDescriptionProperty =
+        AvaloniaProperty.RegisterDirect<AbstractEmpty, object?>(nameof(PresentedDescription), o => o.PresentedDescription);
+
+    private object? _presentedDescription;
+    internal object? PresentedDescription
+    {
+        get => _presentedDescription;
+        private set => SetAndRaise(PresentedDescriptionProperty, ref _presentedDescription, value);
+    }
+
+    internal static readonly DirectProperty<AbstractEmpty, object?> PresentedImageProperty =
+        AvaloniaProperty.RegisterDirect<AbstractEmpty, object?>(nameof(PresentedImage), o => o.PresentedImage);
+
+    private object? _presentedImage;
+    internal object? PresentedImage
+    {
+        get => _presentedImage;
+        private set => SetAndRaise(PresentedImageProperty, ref _presentedImage, value);
+    }
+
+    internal static readonly DirectProperty<AbstractEmpty, IDataTemplate?> PresentedImageTemplateProperty =
+        AvaloniaProperty.RegisterDirect<AbstractEmpty, IDataTemplate?>(nameof(PresentedImageTemplate), o => o.PresentedImageTemplate);
+
+    private IDataTemplate? _presentedImageTemplate;
+    internal IDataTemplate? PresentedImageTemplate
+    {
+        get => _presentedImageTemplate;
+        private set => SetAndRaise(PresentedImageTemplateProperty, ref _presentedImageTemplate, value);
+    }
 
     internal IBrush? BorderColor
     {
@@ -333,6 +391,7 @@ public abstract class AbstractEmpty : TemplatedControl, ISizeTypeAware
     {
         base.OnApplyTemplate(e);
         _svg = e.NameScope.Find<Avalonia.Svg.Svg>("PART_SvgImage");
+        UpdateDescription();
         UpdateImage();
     }
 
@@ -348,8 +407,14 @@ public abstract class AbstractEmpty : TemplatedControl, ISizeTypeAware
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == ImageProperty || change.Property == PresetImageProperty ||
-            change.Property == ImagePathProperty || change.Property == ImageSourceProperty)
+        if (change.Property == DescriptionProperty || change.Property == IsDescriptionSpaceReservedProperty ||
+            change.Property == IsDescriptionVisibleProperty)
+        {
+            UpdateDescription();
+        }
+        else if (change.Property == ImageProperty || change.Property == PresetImageProperty ||
+            change.Property == ImageTemplateProperty || change.Property == IsImageVisibleProperty ||
+            change.Property == SvgPathProperty || change.Property == SvgMarkupProperty)
         {
             if (this.IsAttachedToVisualTree())
             {
@@ -389,13 +454,26 @@ public abstract class AbstractEmpty : TemplatedControl, ISizeTypeAware
         return false;
     }
 
+    private void UpdateDescription()
+    {
+        var value = Description;
+        if (value is null || value is string text && string.IsNullOrWhiteSpace(text))
+        {
+            // One non-breaking space uses the actual text line metrics, including semantic style overrides.
+            value = IsDescriptionSpaceReserved ? "\u00A0" : null;
+        }
+        PresentedDescription = IsDescriptionVisible ? value : null;
+    }
+
+    private protected bool IsUsingPresetImage => IsImageVisible && Image is null &&
+        string.IsNullOrWhiteSpace(SvgMarkup) && string.IsNullOrWhiteSpace(SvgPath) && PresetImage.HasValue;
+
     /// <summary>
     /// Applies updated palette colors when an attached control is showing a preset.
     /// </summary>
     private protected void RefreshPresetImage()
     {
-        if (_svg is not null && this.IsAttachedToVisualTree() && PresetImage is { } preset &&
-            Image is null && ImagePath is null && ImageSource is null)
+        if (_svg is not null && this.IsAttachedToVisualTree() && IsUsingPresetImage && PresetImage is { } preset)
         {
             UpdatePresetImage(_svg, preset);
         }
@@ -403,32 +481,48 @@ public abstract class AbstractEmpty : TemplatedControl, ISizeTypeAware
 
     private void UpdateImage()
     {
-        var image = Image;
-        var path = ImagePath;
-        var source = ImageSource;
-        var preset = PresetImage;
-        var customCount = (image is null ? 0 : 1) + (path is null ? 0 : 1) + (source is null ? 0 : 1);
-        if (customCount > 1 || (customCount == 1 && preset.HasValue && IsSet(PresetImageProperty)))
+        var content = IsImageVisible ? Image : null;
+        if (content is null)
         {
-            throw new InvalidOperationException(
-                "Only one of Image, ImagePath, ImageSource and PresetImage can be set.");
+            // ContentPresenter can build a template even for null content. Release the template first.
+            PresentedImageTemplate = null;
+            PresentedImage = null;
+        }
+        else
+        {
+            PresentedImage = content;
+            PresentedImageTemplate = ImageTemplate;
         }
 
         if (_svg is not { } svg)
         {
-            ImageKind = image is null ? EmptyImageKind.None : EmptyImageKind.Content;
+            ImageKind = content is null ? EmptyImageKind.None : EmptyImageKind.Content;
             return;
         }
-
-        if (customCount == 0 && preset.HasValue)
+        if (!IsImageVisible || content is not null)
         {
-            UpdatePresetImage(svg, preset.Value);
-            return;
+            SetSvgImage(svg, null, null);
+            ImageKind = content is null ? EmptyImageKind.None : EmptyImageKind.Content;
         }
-
-        SetSvgImage(svg, path, source);
-        ImageKind = image is not null ? EmptyImageKind.Content :
-            customCount == 0 ? EmptyImageKind.None : EmptyImageKind.Svg;
+        else if (!string.IsNullOrWhiteSpace(SvgMarkup))
+        {
+            SetSvgImage(svg, null, SvgMarkup);
+            ImageKind = EmptyImageKind.Svg;
+        }
+        else if (!string.IsNullOrWhiteSpace(SvgPath))
+        {
+            SetSvgImage(svg, SvgPath, null);
+            ImageKind = EmptyImageKind.Svg;
+        }
+        else if (PresetImage is { } preset)
+        {
+            UpdatePresetImage(svg, preset);
+        }
+        else
+        {
+            SetSvgImage(svg, null, null);
+            ImageKind = EmptyImageKind.None;
+        }
     }
 
     private void UpdatePresetImage(Avalonia.Svg.Svg svg, PresetEmptyImage preset)

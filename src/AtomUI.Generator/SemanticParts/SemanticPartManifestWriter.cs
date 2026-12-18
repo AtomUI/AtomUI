@@ -246,7 +246,9 @@ internal sealed class SemanticPartManifestWriter
             source.AppendLine();
             source.AppendLine("namespace AtomUI.Theme.Styling;");
             source.AppendLine();
-            source.Append("public sealed class ").Append(styleTypeName)
+            var metadataName = SemanticPartStyleContract.GetMetadataName(control, part);
+            var hasExtension = control.ControlType.ContainingAssembly.GetTypeByMetadataName(metadataName) is not null;
+            source.Append(hasExtension ? "public sealed partial class " : "public sealed class ").Append(styleTypeName)
                   .AppendLine(" : global::Avalonia.Styling.Style");
             source.AppendLine("{");
             source.Append("    public ").Append(styleTypeName).AppendLine("()");

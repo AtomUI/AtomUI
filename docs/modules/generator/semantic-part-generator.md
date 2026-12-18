@@ -391,6 +391,8 @@ recycle 和 owner 切换后的实际 marker。
 | `ATOMUIGEN037` | Error | 生成 Style 的完整 CLR identity 与另一生成候选、当前程序集已有类型或 canonical XML namespace 下可见的引用程序集 public 类型冲突。 |
 
 生成 Style 的完整 CLR identity（程序集、namespace、type name）必须在当前 compilation 和可见 AtomUI Control 包中唯一。
+控件所在程序集可以用同名的 `public sealed partial class` 扩展生成样式。声明必须显式继承 `Avalonia.Styling.Style`，并把实例构造函数留给生成器。附加筛选条件应在生成的完整选择器后追加，例如 `OtpLineEditCellStyle.CellIndex`。其他同名类型仍按冲突处理。
+
 同一 XML namespace 下出现不可区分的 public Style type、同一 owner 内生成名称冲突，或已有用户类型占用生成 identity 时，
 生成器必须报告 `ATOMUIGEN037` 并阻断受影响 Control 的 Semantic manifest、常量和 Style 输出；不能静默改名、覆盖或生成
 第二个 alias。引用程序集只有同时通过 canonical XML namespace 导出同名 public 类型时才构成 AXAML identity 冲突；

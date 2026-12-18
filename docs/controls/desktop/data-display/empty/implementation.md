@@ -31,7 +31,7 @@
 
 `Title` 与 `TitleTemplate` 是共享基类的可样式化属性，任一变化都会使测量失效。自定义模板可以绑定这两个属性，桌面默认模板没有标题区域。
 
-模板直接绑定 `Description`、`Footer` 和各自的可见性条件。Empty 不复制描述值，不管理列表的集合、筛选或选择状态。
+模板绑定内部说明结果、`Footer` 和各自的可见性条件。Empty 不复制描述值，不管理列表的集合、筛选或选择状态。
 
 ## 5. 组合结构模型
 
@@ -63,7 +63,7 @@ Empty
 
 ### 8.1 图片计算与结果提交
 
-1. 统计自定义非空输入。多个自定义来源或任一自定义来源与显式非空预设并存时抛出 `InvalidOperationException`。
+1. 先判断 IsImageVisible，再按 Image、SvgMarkup、SvgPath、PresetImage 取首个有效值。退出自定义内容模式时先清除呈现模板，防止对空数据构造视觉节点。
 2. 预设使用当前作用域的一组颜色。显式内部画刷优先。配色不完整时保留原 SVG，整组恢复后重新生成。
 3. 路径模式先清除旧 `Source`，内联或预设模式先清除旧 `Path`。两个属性共享同一渲染器，独立绑定不能保证清除顺序。
    只写变化的值，避免重挂时先清空再解析。无图或自定义内容模式清空两者。
@@ -71,8 +71,7 @@ Empty
 
 ### 8.2 其他模板状态
 
-主题用 `CommonLangResource NoData` 提供未设置的描述。描述呈现器通过 `:empty` 隐藏空引用，
-`IsDescriptionVisible` 还能隐藏非空内容。页脚内容和模板分别绑定 `Footer` 与 `FooterTemplate`。
+主题用 `CommonLangResource NoData` 提供未设置的描述。内部 PresentedDescription 只在允许显示时提供内容。空白默认折叠，预留时用一个不换行空格按 FontHeight 测量。EmptyDescriptionStyle 可覆盖 LineHeight，原始值与绑定保持不变。页脚内容和模板分别绑定 `Footer` 与 `FooterTemplate`。
 
 ## 9. 资源、性能与 AOT 边界
 
@@ -87,6 +86,6 @@ Empty
 
 ## 11. 测试与验证
 
-覆盖图片来源互斥、离树更新、资源暂缺与恢复、重挂幂等、模板更换和旧对象回收。
+覆盖图片来源共存、逐层回退、离树更新、资源暂缺与恢复、重挂幂等、模板更换和旧对象回收。
 在每种设计语言的明暗、密度和样式组合下检查两种预设、三档尺寸、用户样式和局部资源覆盖。
 通过真实 Gallery 页面与列表、树、级联、下拉框和表格检查默认空态、自定义空态、页脚输入及切页回收。迁移记录见 [Changelog](changelog.md)。

@@ -264,8 +264,8 @@
 | 232 | CandidateList | B | `ActiveItem`、`ActiveIndex` 表达活动候选，提交保留选择，Escape 仅取消导航。`Committed`、`Canceled` 携带对象和源索引快照。见[已确认契约](#232-candidatelist-活动候选与确认选择)。 | 待实施 |
 | 233 | ButtonSpinner | B | 四个附件位置保留原始输入并直接支持 `IIconTemplate`，各设计语言必须提供默认呈现兜底。见[已确认契约](#233-buttonspinner-原始附件与图标模板)。 | 待实施 |
 | 234 | ButtonSpinner | C（命名 A） | `double? SpinnerHandleWidth` 为 null 时自动测量，设计语言宽度为下限。保留 Padding，新增 `IncreaseAutomationName`、`DecreaseAutomationName`。见[已确认契约](#234-buttonspinner-手柄布局和辅助功能名称)。 | 待实施 |
-| 235 | ArrowDecoratedBox | — | 布局后读取遮罩边界及锚点间距 | 待决策 |
-| 236 | Spin | — | 自定义图标尺寸与预设值的优先级 | 待评审 |
+| 235 | ArrowDecoratedBox | B+C | 保留实时查询 `GetMaskBounds()`，增加只读 `ArrangedMaskBounds` 及指定坐标系的 `TryGetMaskBounds`。锚点间距归宿主管理。见[已确认契约](#235-arrowdecoratedbox-遮罩边界与锚点间距)。 | 待实施 |
+| 236 | Spin | — | 自定义图标尺寸与预设值的优先级 | 待决策 |
 | 237 | Result | — | 空操作区、间距与状态图片模板 | 待评审 |
 | 238 | Empty | — | 默认插图、显式空值和图源冲突 | 待评审 |
 | 239 | Empty | — | 说明文字留白与两种图像的样式入口 | 待评审 |
@@ -4312,6 +4312,27 @@ public string? DecreaseAutomationName { get; set; }
 
 **版本与验证。** v6.3.5 允许无效宽度，Padding 未传入内容框。782406455 校验有限非负值，Padding 生效，新增本地化资源。外部 net10.0 编译 AXAML、Headless、Ant Design 实测，280 × 36 DIP、固定手柄 28、Padding 为 5,2,7,3 时，内容宽度由 228 变为 238，隐藏后为 266。当前版手柄设 MinWidth=44 时实际宽 44，仅预留 24，右侧重叠 12 DIP。专用样式透明度生效，名称因 LocalValue 被压住。临时主题原型按实际宽度让位，名称放到主题 Setter 后支持专用覆盖、撤销及中英文切换。可空宽度原型从 28 改为 null 后按内容需求取 36，继续绑定 32 和 28 均生效。临时工程已清理。正式浮动、裁剪、设计语言下限和共享宿主整合仍待实施和验收，未提交。
 
+### 235 ArrowDecoratedBox 遮罩边界与锚点间距
+
+**已确认 B+C，待实施。** 在 [AbstractArrowDecoratedBox](../../../src/AtomUI.Controls/Primitives/ArrowDecoratedBox/AbstractArrowDecoratedBox.cs) 实现以下契约，桌面 [ArrowDecoratedBox](../../../src/AtomUI.Desktop.Controls/Primitives/ArrowDecoratedBox/ArrowDecoratedBox.cs) 直接继承。A 仅保留方法，持续观察需要自行管理 LayoutUpdated 订阅和去重。B 提供最近一次排列结果，C 提供可判断有效性的跨坐标系查询。三条读取路径共享内部几何计算，不新增公开类型。
+
+```csharp
+public static readonly DirectProperty<AbstractArrowDecoratedBox, Rect> ArrangedMaskBoundsProperty;
+public Rect ArrangedMaskBounds { get; }
+public Rect GetMaskBounds();
+public bool TryGetMaskBounds(Visual relativeTo, out Rect bounds);
+public CornerRadius GetMaskCornerRadius();
+public IBrush? GetMaskBackground();
+```
+
+- 遮罩边界是主体装饰器的轴对齐外接矩形，以 DIP 计，不包括箭头和外部阴影。整体 Bounds 包含箭头，使用父级坐标。三个入口都不预测翻转后的未来位置，不为读取几何强制执行布局。
+- ArrangedMaskBounds 为只读、可绑定的 DirectProperty，公开 getter 和无写入委托的注册字段。首次排列前及清除模板后为 default(Rect)。主体与箭头完成排列后更新框体局部坐标中的结果。等待重新布局时保留最近一次有效值；矩形相同不重复通知。重套模板按新主体重新计算，释放旧部件和监听。单纯渲染变换不强制重排或改写历史快照。AXAML 可用 `Text="{Binding #ArrowBox.ArrangedMaskBounds}"`。
+- 保留 GetMaskBounds() 的即时查询能力。基于当前部件的已排列尺寸和调用时的视觉变换返回框体局部矩形，无可用部件或变换时返回空矩形。布局尚未完成时不预移。仅渲染变换改变时，结果可以和最近的排列快照不同。保留 GetMaskCornerRadius()、GetMaskBackground()。
+- TryGetMaskBounds(Visual relativeTo, out Rect bounds) 直接从实际主体转换到指定视觉对象的坐标系，对整个矩形应用变换，不能只平移原点。首次布局未完成、布局已失效或仍在排列、主体不可用、视觉根无共同祖先或变换不可建立时返回 false，输出 default(Rect)。已完成布局的合法零尺寸矩形可成功返回。用 `if (box.TryGetMaskBounds(maskLayer, out var bounds)) { UpdateMask(bounds); }` 消费。核对菜单、树形菜单呈现器和阴影容器，复用计算并保留各自缺少部件时的回退。
+- 保留 ArrowPosition、IsArrowVisible、ArrowAnchorOffset 和 AdjustArrowOffset。沿边偏移与锚点间距职责独立。MarginToAnchor 及 Token 仍归弹层宿主，ArrowDecoratedBox 不添加重复入口。保留 PrimeNG FlyoutHost 的 UniformlyMarginXXS（默认 4 DIP，含隐藏箭头）及 ToolTip 独立的 0.5 DIP。实例覆盖优先，清除后按当前样式和主题重新取值。保留箭头深度、阴影和翻转补偿。遵循 059、063、149 的已确认契约。
+
+**版本与证据。** v6.3.5 的 GetMaskBounds() 在翻转时按箭头尺寸预测位置，782406455 通过主体 TransformToVisual 和 TransformToAABB 计算。两个基线公开查询签名相同。外部 net10.0、Avalonia 12.2.1 Headless、编译 AXAML 对照，首次模板前旧版抛 NullReferenceException，当前版返回空矩形。同帧 Bottom → Top → Bottom 旧版曾返回 Y=-6，当前版与实际主体均为 0。160 × 84 DIP 外框换边，主体从 (0,0,160,78) 到 (0,6,160,78)，外框 Bounds 和 SizeChanged 未再次通知。B 原型绑定正确更新且同帧往返不重复通知。模板内部水平渲染变换加 11 后，即时查询 X 从 4 变为 15，排列属性保持 4 至重排。C 原型等待布局和无共同祖先时返回 false，转到宿主坐标后主体为 (34,45,160,78)。PrimeNG Overlay 实测默认 MarginToAnchor 从 0.5 变为 4，覆盖为 8、清除后回到 4。参照本地 /Users/chinboy/Projects/ReferenceProjects/Avalonia 的 12.2.1 标签 f82550b9cd 中 Visual、VisualExtensions、Layoutable。临时工程已清理，正式实现、验收和提交均未执行。
+
 ## 实施与验收
 
 - 001–004 已在 [Message](../../../src/AtomUI.Desktop.Controls/Message/Message.cs) 和 [MessageCard](../../../src/AtomUI.Desktop.Controls/Message/MessageCard.cs) 核对。改造前旧参数调用、继承和关闭请求均无法编译。改造后 21 项临时断言和 Message 状态验证通过。临时工程已删除，清理后模块验证通过 439 项，成员布局和注释检查通过。
@@ -4511,6 +4532,7 @@ public string? DecreaseAutomationName { get; set; }
 - 232 按[已确认契约](#232-candidatelist-活动候选与确认选择)验证外部接口和派生、双向绑定及重复引用、提交取消快照与重入、单多选、导航开关、过滤和限选、虚拟化、鼠标与触摸、宿主焦点及弹层关闭。核对三个 AutoComplete 宿主、Mentions、Select，更新主题、Gallery 与文档。
 - 233 按[已确认契约](#233-buttonspinner-原始附件与图标模板)核对三套设计语言的默认兜底、四处原始引用与双向绑定、共享模板独立构建、显式模板和尺寸优先、空结果、替换及回收。验证主内容不受影响、状态色、专用样式和 NumericUpDown。同步 Gallery 与文档。
 - 234 按[已确认契约](#234-buttonspinner-手柄布局和辅助功能名称)核对可空宽度、Token 下限、动态测量与恢复、左右固定及浮动布局、手柄约束与内容重叠、隐藏及步进。以最终名称编译绑定，验证专用样式覆盖、空白回落和自动化名称随语言切换。同步 NumericUpDown、ColorPicker、Gallery 与文档。
+- 235 按[已确认契约](#235-arrowdecoratedbox-遮罩边界与锚点间距)验证布局前后、同帧翻转、同尺寸换边、模板清除重套、零尺寸、渲染变换和跨坐标系查询。复核菜单、树形菜单、阴影及宿主间距覆盖和回落，保留 ToolTip 独立规则，同步示例与文档。
 
 ### 146 统一候选查询补充评审
 

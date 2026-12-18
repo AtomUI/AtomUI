@@ -11,18 +11,18 @@ internal partial class DataGridColumnHeader
 {
     #region 内部属性定义
 
-    internal static readonly DirectProperty<DataGridColumnHeader, bool> CanUserFilterProperty =
+    internal static readonly DirectProperty<DataGridColumnHeader, bool> IsUserFilteringEnabledProperty =
         AvaloniaProperty.RegisterDirect<DataGridColumnHeader, bool>(
-            nameof(CanUserFilter),
-            o => o.CanUserFilter,
-            (o, v) => o.CanUserFilter = v);
+            nameof(IsUserFilteringEnabled),
+            o => o.IsUserFilteringEnabled,
+            (o, v) => o.IsUserFilteringEnabled = v);
 
     private bool _canUserFilter = false;
 
-    internal bool CanUserFilter
+    internal bool IsUserFilteringEnabled
     {
         get => _canUserFilter;
-        set => SetAndRaise(CanUserFilterProperty, ref _canUserFilter, value);
+        set => SetAndRaise(IsUserFilteringEnabledProperty, ref _canUserFilter, value);
     }
 
     #endregion
@@ -70,7 +70,7 @@ internal partial class DataGridColumnHeader
             }
 
             var args = new DataGridColumnFilterEventArgs(column, values);
-            grid.NotifyColumnFiltering(args);
+            grid.OnFiltering(args);
             if (args.Handled)
             {
                 NotifySelectedFilterValuesChanged();

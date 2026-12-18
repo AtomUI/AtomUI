@@ -40,7 +40,7 @@ public partial class DataGrid
     internal ObservableCollection<IDataGridColumnGroupItem> ColumnGroupsInternal { get; }
 
     internal List<DataGridColumn> ColumnsItemsInternal => ColumnsInternal.ItemsInternal;
-    internal bool InDisplayIndexAdjustments { get; set; }
+    internal bool InDisplayIndexAdjustments { get; private set; }
 
     internal bool IsColumnHeadersVisible =>
         (HeadersVisibility & DataGridHeadersVisibility.Column) == DataGridHeadersVisibility.Column;
@@ -227,7 +227,7 @@ public partial class DataGrid
     /// <param name="e">
     /// The column to sort. A handler that applies the sort itself sets <c>Handled</c> to stop the default.
     /// </param>
-    protected internal virtual void NotifyColumnSorting(DataGridColumnEventArgs e)
+    protected internal virtual void OnSorting(DataGridColumnEventArgs e)
     {
         Sorting?.Invoke(this, e);
     }
@@ -238,7 +238,7 @@ public partial class DataGrid
     /// <param name="e">
     /// The column to filter. A handler that applies the filter itself sets <c>Handled</c> to stop the default.
     /// </param>
-    protected internal virtual void NotifyColumnFiltering(DataGridColumnFilterEventArgs e)
+    protected internal virtual void OnFiltering(DataGridColumnFilterEventArgs e)
     {
         Filtering?.Invoke(this, e);
     }
@@ -338,14 +338,14 @@ public partial class DataGrid
     }
 
     /// <summary>
-    /// Filters the column at the given index in <see cref="Columns" /> by one or more values.
+    /// Filters the column at the given index in <see cref="Columns" /> by one or more values. A null argument selects null.
     /// </summary>
-    public void Filter(int columnIndex, params object?[] filterValues) => Filter(columnIndex, (IEnumerable)filterValues);
+    public void SetFilter(int columnIndex, params object?[]? filterValues) => Columns[columnIndex].SetFilter(filterValues);
 
     /// <summary>
     /// Filters the column at the given index in <see cref="Columns" />. An empty collection clears its filter.
     /// </summary>
-    public void Filter(int columnIndex, IEnumerable filterValues) => Columns[columnIndex].Filter(filterValues);
+    public void SetFilter(int columnIndex, IEnumerable? filterValues) => Columns[columnIndex].SetFilter(filterValues);
 
     /// <summary>
     /// Clears the filter of the column at the given index in <see cref="Columns" />.
@@ -648,6 +648,7 @@ public partial class DataGrid
 
         // Removing all the column header cells
         RemoveDisplayedColumnHeaders();
+        ClearFrozenColumns();
 
         _horizontalOffset = _negHorizontalOffset = 0;
         if (_hScrollBar != null && _hScrollBar.IsVisible)
@@ -660,7 +661,7 @@ public partial class DataGrid
     /// Invalidates the widths of all columns because the resizing behavior of an individual column has changed.
     /// </summary>
     /// <param name="column">
-    /// Column with CanUserResize property that has changed.
+    /// Column with IsUserResizingEnabled property that has changed.
     /// </param>
     internal void HandleColumnCanUserResizeChanged(DataGridColumn column)
     {
@@ -711,86 +712,6 @@ public partial class DataGrid
         {
             NotifyColumnDisplayIndexChanged(e);
         }
-    }
-
-    internal void HandleColumnDisplayIndexChangedPostNotification()
-    {
-        // Notifications for adjusted display indexes.
-        FlushDisplayIndexChanged(true /*raiseEvent*/);
-
-        // Our displayed columns may have changed so recompute them
-        UpdateDisplayedColumns();
-
-        // Invalidate layout
-        CorrectColumnFrozenStates();
-        EnsureHorizontalLayout();
-        RefreshPopupPinnedOpenFilterTarget();
-    }
-
-    internal void HandleColumnDisplayIndexChanging(DataGridColumn targetColumn, int newDisplayIndex)
-    {
-        Debug.Assert(targetColumn != null);
-        Debug.Assert(newDisplayIndex != targetColumn.DisplayIndexWithFiller);
-
-        if (InDisplayIndexAdjustments)
-        {
-            // We are within columns display indexes adjustments. We do not allow changing display indexes while adjusting them.
-            throw DataGridError.DataGrid.CannotChangeColumnCollectionWhileAdjustingDisplayIndexes();
-        }
-
-        try
-        {
-            InDisplayIndexAdjustments = true;
-
-            bool trackChange = targetColumn != ColumnsInternal.RowGroupSpacerColumn;
-
-            DataGridColumn? column;
-            // Move is legal - let's adjust the affected display indexes.
-            if (newDisplayIndex < targetColumn.DisplayIndexWithFiller)
-            {
-                // DisplayIndex decreases. All columns with newDisplayIndex <= DisplayIndex < targetColumn.DisplayIndex
-                // get their DisplayIndex incremented.
-                for (int i = newDisplayIndex; i < targetColumn.DisplayIndexWithFiller; i++)
-                {
-                    column = ColumnsInternal.GetColumnAtDisplayIndex(i);
-                    Debug.Assert(column != null);
-                    column.DisplayIndexWithFiller += 1;
-                    if (trackChange)
-                    {
-                        column.DisplayIndexHasChanged = true; // OnColumnDisplayIndexChanged needs to be raised later on
-                    }
-                }
-            }
-            else
-            {
-                // DisplayIndex increases. All columns with targetColumn.DisplayIndex < DisplayIndex <= newDisplayIndex
-                // get their DisplayIndex decremented.
-                for (int i = newDisplayIndex; i > targetColumn.DisplayIndexWithFiller; i--)
-                {
-                    column = ColumnsInternal.GetColumnAtDisplayIndex(i);
-                    Debug.Assert(column != null);
-                    column.DisplayIndexWithFiller -= 1;
-                    if (trackChange)
-                    {
-                        column.DisplayIndexHasChanged = true; // OnColumnDisplayIndexChanged needs to be raised later on
-                    }
-                }
-            }
-
-            // Now let's actually change the order of the DisplayIndexMap
-            if (targetColumn.DisplayIndexWithFiller != -1)
-            {
-                ColumnsInternal.DisplayIndexMap.Remove(targetColumn.Index);
-            }
-
-            ColumnsInternal.DisplayIndexMap.Insert(newDisplayIndex, targetColumn.Index);
-        }
-        finally
-        {
-            InDisplayIndexAdjustments = false;
-        }
-
-        // Note that displayIndex of moved column is updated by caller.
     }
 
     internal void HandleColumnBindingChanged(DataGridBoundColumn column)
@@ -904,7 +825,8 @@ public partial class DataGrid
     {
         Debug.Assert(updatedColumn != null);
 
-        CorrectColumnFrozenStates();
+        UpdateColumnDisplayOrder();
+        UpdateHorizontalOffset(0);
         UpdateDisplayedColumns();
         EnsureRowsPresenterVisibility();
         EnsureHorizontalLayout();
@@ -966,7 +888,7 @@ public partial class DataGrid
         {
             if (column.HasHeaderCell)
             {
-                column.HeaderCell.CanUserFilter = column.CanUserFilter;
+                column.HeaderCell.IsUserFilteringEnabled = column.IsUserFilteringEnabled;
             }
         }
 
@@ -1002,7 +924,7 @@ public partial class DataGrid
         {
             if (column is not DataGridFillerColumn &&
                 column.IsVisible &&
-                column.CanUserFilter &&
+                column.IsUserFilteringEnabled &&
                 column.HasFilterItems &&
                 column.HasHeaderCell)
             {
@@ -1073,8 +995,7 @@ public partial class DataGrid
         }
     }
 
-    internal void HandleInsertedColumnPostNotification(DataGridCellCoordinates newCurrentCellCoordinates,
-                                                       int newDisplayIndex)
+    internal void HandleInsertedColumnPostNotification(DataGridCellCoordinates newCurrentCellCoordinates)
     {
         // Update current cell if needed
         if (newCurrentCellCoordinates.ColumnIndex != -1)
@@ -1083,28 +1004,7 @@ public partial class DataGrid
             SetAndSelectCurrentCell(newCurrentCellCoordinates.ColumnIndex,
                 newCurrentCellCoordinates.Slot,
                 ColumnsInternal.VisibleColumnCount == 1 /*forceCurrentCellSelection*/);
-            
-            if (IsFrozenColumnIndex(newDisplayIndex))
-            {
-                CorrectColumnFrozenStates();
-            }
         }
-    }
-
-    internal bool IsFrozenColumnIndex(int index)
-    {
-        if (index < LeftFrozenColumnCountWithFiller)
-        {
-            return true;
-        }
-
-        var displayColumnCount = ColumnsInternal.GetDisplayedColumnCount();
-        if (index >= displayColumnCount - RightFrozenColumnCountInLayout && index < displayColumnCount)
-        {
-            return true;
-        }
-
-        return false;
     }
 
     internal void HandleInsertedColumnPreNotification(DataGridColumn insertedColumn)
@@ -1116,7 +1016,7 @@ public partial class DataGrid
         Debug.Assert(insertedColumn.Index < ColumnsItemsInternal.Count);
         Debug.Assert(insertedColumn.OwningGrid == this);
 
-        CorrectColumnDisplayIndexesAfterInsertion(insertedColumn);
+        InsertColumnInDisplayOrder(insertedColumn);
 
         InsertDisplayedColumnHeader(insertedColumn);
 
@@ -1191,15 +1091,10 @@ public partial class DataGrid
         // Intentionally keep the DisplayIndex intact after detaching the column.
         CorrectColumnIndexesAfterDeletion(removedColumn);
 
-        CorrectColumnDisplayIndexesAfterDeletion(removedColumn);
-
-        // If the detached column was frozen, a new column needs to take its place
-        if (removedColumn.IsFrozen)
-        {
-            removedColumn.IsLeftFrozen  = false;
-            removedColumn.IsRightFrozen = false;
-            CorrectColumnFrozenStates();
-        }
+        _columnDisplayOrder.Remove(removedColumn);
+        removedColumn.IsLeftFrozen = false;
+        removedColumn.IsRightFrozen = false;
+        UpdateColumnDisplayOrder();
 
         UpdateDisplayedColumns();
 
@@ -1799,113 +1694,6 @@ public partial class DataGrid
         return dataGridColumn.Index;
     }
 
-    private void CorrectColumnDisplayIndexesAfterDeletion(DataGridColumn deletedColumn)
-    {
-        // Column indexes have already been adjusted.
-        // This column has already been detached and has retained its old Index and DisplayIndex
-
-        Debug.Assert(deletedColumn != null);
-        Debug.Assert(deletedColumn.OwningGrid == null);
-        Debug.Assert(deletedColumn.Index >= 0);
-        Debug.Assert(deletedColumn.DisplayIndexWithFiller >= 0);
-
-        try
-        {
-            InDisplayIndexAdjustments = true;
-
-            // The DisplayIndex of columns greater than the deleted column need to be decremented,
-            // as do the DisplayIndexMap values of modified column Indexes
-            DataGridColumn? column;
-            ColumnsInternal.DisplayIndexMap.RemoveAt(deletedColumn.DisplayIndexWithFiller);
-            for (int displayIndex = 0; displayIndex < ColumnsInternal.DisplayIndexMap.Count; displayIndex++)
-            {
-                if (ColumnsInternal.DisplayIndexMap[displayIndex] > deletedColumn.Index)
-                {
-                    ColumnsInternal.DisplayIndexMap[displayIndex]--;
-                }
-
-                if (displayIndex >= deletedColumn.DisplayIndexWithFiller)
-                {
-                    column = ColumnsInternal.GetColumnAtDisplayIndex(displayIndex);
-                    Debug.Assert(column != null);
-                    column.DisplayIndexWithFiller -= 1;
-                    column.DisplayIndexHasChanged =  true; // OnColumnDisplayIndexChanged needs to be raised later on
-                }
-            }
-
-            // Now raise all the OnColumnDisplayIndexChanged events
-            FlushDisplayIndexChanged(true /*raiseEvent*/);
-        }
-        finally
-        {
-            InDisplayIndexAdjustments = false;
-            FlushDisplayIndexChanged(false /*raiseEvent*/);
-        }
-    }
-
-    private void CorrectColumnDisplayIndexesAfterInsertion(DataGridColumn insertedColumn)
-    {
-        Debug.Assert(insertedColumn != null);
-        Debug.Assert(insertedColumn.OwningGrid == this);
-        if (insertedColumn.DisplayIndexWithFiller == -1 ||
-            insertedColumn.DisplayIndexWithFiller >= ColumnsItemsInternal.Count)
-        {
-            // Developer did not assign a DisplayIndex or picked a large number.
-            // Choose the Index as the DisplayIndex.
-            insertedColumn.DisplayIndexWithFiller = insertedColumn.Index;
-        }
-
-        try
-        {
-            InDisplayIndexAdjustments = true;
-
-            // The DisplayIndex of columns greater than the inserted column need to be incremented,
-            // as do the DisplayIndexMap values of modified column Indexes
-            DataGridColumn? column;
-            for (int displayIndex = 0; displayIndex < ColumnsInternal.DisplayIndexMap.Count; displayIndex++)
-            {
-                if (ColumnsInternal.DisplayIndexMap[displayIndex] >= insertedColumn.Index)
-                {
-                    ColumnsInternal.DisplayIndexMap[displayIndex]++;
-                }
-
-                if (displayIndex >= insertedColumn.DisplayIndexWithFiller)
-                {
-                    column = ColumnsInternal.GetColumnAtDisplayIndex(displayIndex);
-                    Debug.Assert(column != null);
-                    column.DisplayIndexWithFiller++;
-                    column.DisplayIndexHasChanged = true; // OnColumnDisplayIndexChanged needs to be raised later on
-                }
-            }
-
-            ColumnsInternal.DisplayIndexMap.Insert(insertedColumn.DisplayIndexWithFiller, insertedColumn.Index);
-
-            // Now raise all the OnColumnDisplayIndexChanged events
-            FlushDisplayIndexChanged(true /*raiseEvent*/);
-        }
-        finally
-        {
-            InDisplayIndexAdjustments = false;
-            FlushDisplayIndexChanged(false /*raiseEvent*/);
-        }
-    }
-
-    private void CorrectColumnFrozenStates(bool resetHorizontalOffset = true)
-    {
-        var count = ColumnsInternal.GetDisplayedColumnCount();
-        var leftCount = LeftFrozenColumnCountWithFiller;
-        var rightStart = ColumnsInternal.FirstRightFrozenDisplayIndex;
-        var isRtl = FlowDirection == Avalonia.Media.FlowDirection.RightToLeft;
-        for (var index = 0; index < count; index++)
-        {
-            var column = ColumnsInternal.GetDisplayedColumnAtDisplayIndex(index);
-            column.IsLeftFrozen  = isRtl ? index >= rightStart : index < leftCount;
-            column.IsRightFrozen = isRtl ? index < leftCount : index >= rightStart;
-        }
-
-        UpdateHorizontalOffset(resetHorizontalOffset ? 0 : HorizontalOffset);
-    }
-
     private void CorrectColumnIndexesAfterDeletion(DataGridColumn deletedColumn)
     {
         Debug.Assert(deletedColumn != null);
@@ -2196,9 +1984,9 @@ public partial class DataGrid
         {
             dataGridColumn.HeaderCell.IsVisible = dataGridColumn.IsVisible;
             Debug.Assert(!_columnHeadersPresenter.Children.Contains(dataGridColumn.HeaderCell));
-            dataGridColumn.HeaderCell.CanUserSort       = dataGridColumn.EffectiveCanUserSort;
+            dataGridColumn.HeaderCell.IsUserSortingEnabled       = dataGridColumn.EffectiveCanUserSort;
             dataGridColumn.HeaderCell.SupportedSortDirections = dataGridColumn.EffectiveSupportedSortDirections;
-            dataGridColumn.HeaderCell.CanUserFilter     = dataGridColumn.CanUserFilter;
+            dataGridColumn.HeaderCell.IsUserFilteringEnabled     = dataGridColumn.IsUserFilteringEnabled;
             dataGridColumn.HeaderCell.IsSorterTooltipVisible = dataGridColumn.IsSorterTooltipVisible;
             // In group-header mode the column headers are hosted by the group view items, which are placed when the
             // group view is rebuilt, so the regular header area stays empty.
@@ -2705,11 +2493,14 @@ public partial class DataGrid
 
     private void ProcessFrozenColumnCount()
     {
-        CorrectColumnFrozenStates();
+        UpdateColumnDisplayOrder();
+        UpdateHorizontalOffset(0);
+        UpdateDisplayedColumns();
         ComputeScrollBarsLayout();
 
         InvalidateColumnHeadersArrange();
         InvalidateCellsArrange();
+        RefreshPopupPinnedOpenFilterTarget();
     }
 
     private void HandleGroupColumnsInternalCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)

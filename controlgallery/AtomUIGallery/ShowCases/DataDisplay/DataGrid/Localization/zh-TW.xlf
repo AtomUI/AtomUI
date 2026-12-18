@@ -177,8 +177,8 @@
     </unit>
     <unit id="FixedColumnsDescription">
       <segment>
-        <source>When there are too many columns, we can make some columns fixed.</source>
-        <target state="translated">當列過多時，可以固定部分列。</target>
+        <source>The first table freezes columns by count. In the second, FrozenPosition keeps Age on the left and Actions on the right. Name fills the second place on the left.</source>
+        <target state="translated">第一個表格按數量凍結欄位。第二個表格使用 FrozenPosition 將年齡固定在左側、操作固定在右側，姓名補足左側的第二個位置。</target>
       </segment>
     </unit>
     <unit id="FixedColumnsTitle">

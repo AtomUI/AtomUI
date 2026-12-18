@@ -26,10 +26,10 @@ public abstract partial class DataGridColumn : IDataGridColumnGroupItemInternal
     #region 属性定义
 
     internal int Index { get; set; }
-    internal bool? CanUserReorderInternal { get; set; }
-    internal bool? CanUserResizeInternal { get; set; }
-    internal bool? CanUserSortInternal { get; set; }
-    internal bool? CanUserFilterInternal { get; set; }
+    internal bool? IsUserReorderingEnabledOverride { get; set; }
+    internal bool? IsUserResizingEnabledOverride { get; set; }
+    internal bool? IsUserSortingEnabledOverride { get; set; }
+    internal bool? IsUserFilteringEnabledOverride { get; set; }
     internal bool? IsSorterTooltipVisibleInternal { get; set; }
     
     DataGridHeaderViewItem? IDataGridColumnGroupItemInternal.GroupHeaderViewItem { get; set; }
@@ -43,7 +43,7 @@ public abstract partial class DataGridColumn : IDataGridColumnGroupItemInternal
                 return false;
             }
 
-            return CanUserResizeInternal ?? true;
+            return IsUserResizingEnabledOverride ?? true;
         }
     }
 
@@ -137,7 +137,7 @@ public abstract partial class DataGridColumn : IDataGridColumnGroupItemInternal
             }
 
             if (OwningGrid.ItemsSource is not { } source ||
-                !(CanUserSortInternal ?? OwningGrid.IsUserColumnSortingEnabled) ||
+                !(IsUserSortingEnabledOverride ?? OwningGrid.IsUserColumnSortingEnabled) ||
                 FieldId is not { IsValid: true } queryField ||
                 !source.Schema.TryGetField(queryField, out var schemaField) ||
                 (SupportedSortDirections & schemaField.SortDirections) == DataGridSortDirections.None ||
@@ -172,10 +172,10 @@ public abstract partial class DataGridColumn : IDataGridColumnGroupItemInternal
                 return false;
             }
             return OwningGrid.ItemsSource is { } source &&
-                   (CanUserFilterInternal ?? OwningGrid.IsUserColumnFilteringEnabled) &&
+                   (IsUserFilteringEnabledOverride ?? OwningGrid.IsUserColumnFilteringEnabled) &&
                    FieldId is { IsValid: true } queryField &&
                    source.Schema.TryGetField(queryField, out var schemaField) &&
-                   (!schemaField.FilterOperators.IsEmpty || source is IDataGridLocalSource && FilterEvaluator != null) &&
+                   (!schemaField.FilterOperators.IsEmpty || source is IDataGridLocalSource && OwningGrid.FindFilterEvaluator(queryField) != null) &&
                    OwningGrid.EditingRow is null;
         }
     }
@@ -198,9 +198,9 @@ public abstract partial class DataGridColumn : IDataGridColumnGroupItemInternal
     {
         if (HasHeaderCell)
         {
-            HeaderCell.CanUserSort = EffectiveCanUserSort;
+            HeaderCell.IsUserSortingEnabled = EffectiveCanUserSort;
             HeaderCell.SupportedSortDirections = EffectiveSupportedSortDirections;
-            HeaderCell.CanUserFilter = EffectiveCanUserFilter;
+            HeaderCell.IsUserFilteringEnabled = EffectiveCanUserFilter;
         }
         OwningGrid?.ProjectQueryToColumnsForColumn(this);
     }
@@ -387,9 +387,9 @@ public abstract partial class DataGridColumn : IDataGridColumnGroupItemInternal
         result.BindOwningGridProperties(OwningGrid);
         result[!DataGridColumnHeader.HorizontalContentAlignmentProperty] = this[!HeaderContentHorizontalAlignmentProperty];
         result[!DataGridColumnHeader.VerticalContentAlignmentProperty] = this[!HeaderContentVerticalAlignmentProperty];
-        result.CanUserSort = EffectiveCanUserSort;
+        result.IsUserSortingEnabled = EffectiveCanUserSort;
         result.SupportedSortDirections = EffectiveSupportedSortDirections;
-        result.CanUserFilter = EffectiveCanUserFilter;
+        result.IsUserFilteringEnabled = EffectiveCanUserFilter;
         result.UpdatePseudoClasses();
         return result;
     }
@@ -490,7 +490,7 @@ public abstract partial class DataGridColumn : IDataGridColumnGroupItemInternal
                                        OwningGrid.IncreaseColumnWidths(DisplayIndex + 1, -desiredChange, userInitiated);
             }
 
-            if (ActualCanUserResize || (oldWidth.IsStar && !userInitiated))
+            if (!userInitiated || ActualCanUserResize)
             {
                 newDisplayValue = limitedDisplayValue;
             }

@@ -151,13 +151,13 @@ public partial class DataGridShowCase : GalleryReactiveUserControl<DataGridViewM
 
     private void HandleSelectJoe(object? sender, RoutedEventArgs args)
     {
-        FindNamedControlNearSender<AtomDataGrid>(sender, "ColumnFilterApiGrid")?.Columns[0].Filter("Joe");
+        FindNamedControlNearSender<AtomDataGrid>(sender, "ColumnFilterApiGrid")?.Columns[0].SetFilter("Joe");
     }
 
     private void HandleSelectJoeAndJim(object? sender, RoutedEventArgs args)
     {
         FindNamedControlNearSender<AtomDataGrid>(sender, "ColumnFilterApiGrid")
-            ?.SetFilter(DataGridShowCaseFields.Name, "Joe", "Jim");
+            ?.SetFilter("name", "Joe", "Jim");
     }
 
     private void HandleClearColumnFilters(object? sender, RoutedEventArgs args)
@@ -167,12 +167,11 @@ public partial class DataGridShowCase : GalleryReactiveUserControl<DataGridViewM
 
     private void HandleMinimumAgeFiltering(object? sender, DataGridColumnFilterEventArgs args)
     {
-        if (sender is AtomDataGrid grid && args.Column.FieldId == DataGridShowCaseFields.Age &&
+        if (args.Column.FieldId == DataGridShowCaseFields.Age &&
             args.FilterValues.Count > 1)
         {
             // For overlapping lower bounds the most restrictive one is enough.
-            args.Handled = true;
-            grid.SetFilter(DataGridShowCaseFields.Age, args.FilterValues.Cast<int>().Max());
+            args.FilterValues = [args.FilterValues.Cast<int>().Max()];
         }
     }
 

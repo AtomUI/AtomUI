@@ -177,8 +177,8 @@
     </unit>
     <unit id="FixedColumnsDescription">
       <segment>
-        <source>When there are too many columns, we can make some columns fixed.</source>
-        <target state="translated">Quando há são too many colunas, nós pode make some colunas fixed.</target>
+        <source>The first table freezes columns by count. In the second, FrozenPosition keeps Age on the left and Actions on the right. Name fills the second place on the left.</source>
+        <target state="translated">A primeira tabela fixa as colunas por quantidade. Na segunda, FrozenPosition fixa a idade à esquerda e as ações à direita. O nome ocupa a segunda posição à esquerda.</target>
       </segment>
     </unit>
     <unit id="FixedColumnsTitle">

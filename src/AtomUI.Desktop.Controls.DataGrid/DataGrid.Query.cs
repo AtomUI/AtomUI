@@ -78,9 +78,24 @@ public partial class DataGrid
 
     /// <summary>
     /// Sets one field's filter without changing the other filters, sorting or grouping.
-    /// Pass one or more values, or no values to clear the filter.
+    /// A null argument selects null. Pass no values to clear the filter.
     /// </summary>
-    public void SetFilter(DataGridFieldId field, params object?[] values) => SetFilter(field, (IEnumerable)values);
+    public void SetFilter(DataGridFieldId field, params object?[]? values) => SetFilter(field, (IEnumerable?)values);
+
+    /// <summary>
+    /// Filters the field with the given case-sensitive name. A null argument selects null.
+    /// </summary>
+    public void SetFilter(string fieldName, params object?[]? values) => SetFilter(new DataGridFieldId(fieldName), values);
+
+    /// <summary>
+    /// Filters the named field by a collection of values. A string is one value. An empty collection clears it.
+    /// </summary>
+    public void SetFilter(string fieldName, IEnumerable? values) => SetFilter(new DataGridFieldId(fieldName), values);
+
+    /// <summary>
+    /// Clears just the filter for the given case-sensitive field name.
+    /// </summary>
+    public void ClearFilter(string fieldName) => ClearFilter(new DataGridFieldId(fieldName));
 
     /// <summary>
     /// Applies the field's first declared operator or its local column evaluator. A string is one value.
@@ -89,7 +104,7 @@ public partial class DataGrid
     /// <exception cref="InvalidOperationException">
     /// There is no data source to resolve the operator, or the source cannot filter the field.
     /// </exception>
-    public void SetFilter(DataGridFieldId field, IEnumerable values)
+    public void SetFilter(DataGridFieldId field, IEnumerable? values)
     {
         var next = WithFieldFilter(ItemsSource, Query, field, GetFilterValues(values));
         SetQuery(next, DataGridQueryChangeReason.FilterGesture);
@@ -100,11 +115,11 @@ public partial class DataGrid
     /// </summary>
     public void ClearFilter(DataGridFieldId field) => SetFilter(field, Array.Empty<object?>());
 
-    internal static IReadOnlyList<object?> GetFilterValues(IEnumerable values)
+    internal static IReadOnlyList<object?> GetFilterValues(IEnumerable? values)
     {
-        ArgumentNullException.ThrowIfNull(values);
         return values switch
         {
+            null => [null],
             string text => [text],
             IReadOnlyList<object?> list => list,
             _ => values.Cast<object?>().ToArray()
@@ -162,43 +177,88 @@ public partial class DataGrid
             : query.Filters.SetItem(oldIndex, filter));
     }
 
-    private Func<object, object?, bool>? FindFilterEvaluator(DataGridFieldId field)
+    internal DataGridFilterEvaluator? FindFilterEvaluator(DataGridFieldId field, DataGridColumn? except = null)
     {
+        DataGridFilterEvaluator? result = null;
         foreach (var column in ColumnsItemsInternal)
         {
-            if (column.FieldId == field && column.FilterEvaluator is { } evaluator)
+            if (column != except && column.FieldId == field && column.FilterEvaluator is { } evaluator)
             {
-                return evaluator;
+                EnsureSameEvaluator(field, result, evaluator);
+                result = evaluator;
             }
         }
-        return null;
+        return result;
     }
 
-    internal void OnFilterEvaluatorChanged(DataGridColumn column)
+    private static void EnsureSameEvaluator(
+        DataGridFieldId field, DataGridFilterEvaluator? current, DataGridFilterEvaluator proposed)
     {
-        if (ItemsSource is not IDataGridLocalSource || column.FieldId is not { } field)
+        if (current != null && current != proposed)
+        {
+            throw new DataGridSourceContractException(
+                $"Columns for local field '{field}' must share the same FilterEvaluator.");
+        }
+    }
+
+    internal void ValidateFilterEvaluator(
+        DataGridFieldId? field, DataGridFilterEvaluator? evaluator, DataGridColumn? except = null)
+    {
+        if (ItemsSource is IDataGridLocalSource && field is { } id && evaluator != null)
+        {
+            EnsureSameEvaluator(id, FindFilterEvaluator(id, except), evaluator);
+        }
+    }
+
+    internal void UpdateFieldFilter(DataGridFieldId? fieldId, bool preserveQuery)
+    {
+        if (ItemsSource is not IDataGridLocalSource || fieldId is not { } field)
         {
             return;
         }
+
+        var evaluator = FindFilterEvaluator(field);
+        DataGridColumn? pending = null;
+        foreach (var peer in ColumnsItemsInternal)
+        {
+            if (peer.FieldId != field)
+            {
+                continue;
+            }
+            if (peer.HasHeaderCell)
+            {
+                peer.HeaderCell.IsUserFilteringEnabled = peer.EffectiveCanUserFilter;
+            }
+            if (peer.PendingFilterValues is { Count: > 0 })
+            {
+                pending ??= peer;
+            }
+        }
+
+        if (IsPopupPinnedOpen)
+        {
+            RefreshPopupPinnedOpenFilterTarget();
+        }
+
         var active = GetColumnFilter(field);
         if (active is null)
         {
-            column.ApplySelectedValues();
+            pending?.ApplySelectedValues();
             return;
         }
         if (active.Value.Operator == DataGridLocalFilterPlan.Operator.Id)
         {
-            if (FindFilterEvaluator(field) != null)
+            if (evaluator != null)
             {
                 _localFilterPlan = CreateLocalFilterPlan(ItemsSource, Query);
                 Reload();
             }
-            else
+            else if (!preserveQuery)
             {
                 ClearFilter(field);
             }
         }
-        else if (column.FilterEvaluator != null)
+        else if (evaluator != null && !preserveQuery)
         {
             var replacement = new DataGridFilter(field, DataGridLocalFilterPlan.Operator.Id, active.Value.Values);
             SetQuery(Query.WithFilters(Query.Filters.SetItem(FindFilter(Query.Filters, field), replacement)),

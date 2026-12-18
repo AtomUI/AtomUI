@@ -332,7 +332,7 @@ internal static class DataGridStateVerifier
         {
             Width = 720,
             Height = 300,
-            IsAutoGenerateColumns = false,
+            IsColumnAutoGenerationEnabled = false,
             ItemsSource = source
         };
         grid.Columns.Add(new DataGridTextColumn

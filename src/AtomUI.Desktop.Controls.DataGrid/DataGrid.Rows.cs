@@ -131,35 +131,6 @@ public partial class DataGrid
 
     internal int FirstVisibleSlot => (SlotCount > 0) ? GetNextVisibleSlot(-1) : -1;
 
-    // The layout runs in item order and the resulting visuals are mirrored by RTL.
-    internal int LeftFrozenColumnCountInLayout => FlowDirection == FlowDirection.RightToLeft
-        ? RightFrozenColumnCount
-        : LeftFrozenColumnCount;
-
-    internal int RightFrozenColumnCountInLayout => FlowDirection == FlowDirection.RightToLeft
-        ? LeftFrozenColumnCount
-        : RightFrozenColumnCount;
-
-    internal int LeftFrozenColumnCountWithFiller
-    {
-        get
-        {
-            int count = LeftFrozenColumnCountInLayout;
-            if (ColumnsInternal.RowGroupSpacerColumn != null && 
-                ColumnsInternal.RowGroupSpacerColumn.IsRepresented && 
-                (IsRowGroupHeadersFrozen || count > 0))
-            {
-                // Either the RowGroupHeaders are frozen by default or the user set a frozen column count.  In both cases, we need to freeze
-                // one more column than the what the public value says
-                count++;
-            }
-
-            return count;
-        }
-    }
-
-    internal int FrozenColumnCountWithFiller => LeftFrozenColumnCountWithFiller + RightFrozenColumnCountInLayout;
-
     internal int LastVisibleSlot => SlotCount > 0 ? GetPreviousVisibleSlot(SlotCount) : -1;
 
     internal DataGridRow? EditingRow { get; private set; }

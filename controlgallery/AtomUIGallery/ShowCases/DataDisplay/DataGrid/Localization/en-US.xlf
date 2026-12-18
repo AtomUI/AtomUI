@@ -148,7 +148,7 @@
     </unit>
     <unit id="FixedColumnsDescription">
       <segment>
-        <source>When there are too many columns, we can make some columns fixed.</source>
+        <source>The first table freezes columns by count. In the second, FrozenPosition keeps Age on the left and Actions on the right. Name fills the second place on the left.</source>
       </segment>
     </unit>
     <unit id="FixedColumnsTitle">

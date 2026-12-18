@@ -28,7 +28,7 @@ Token 按控件语义分类维护：
 
 暗色下，PrimeNG 将主色叠加到行底色上，选中与选中悬停分别使用约 15% 和 20% 的主色。
 Shadcn 使用 `Muted` 的不同透明度区分排序列和悬停行，已选中的行在悬停时叠加约 7% 的主题前景色。
-Ant Design 保留主题的选中底色。三套语言的活动排序和筛选图标读取 `HeaderActiveIconColor`，
+Ant Design 保留主题的选中底色。三套语言的活动排序和筛选图标读取 `HeaderIconActiveColor`，
 普通和悬停图标分别读取 `HeaderIconColor` 与 `HeaderIconHoverColor`。
 
 未出现在上表中的 Token 仍按源码中的组件语义维护，不按代码顺序机械分类。

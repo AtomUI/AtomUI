@@ -76,7 +76,7 @@ public sealed partial class DataGridToken : AbstractControlDesignToken
     /// <summary>
     /// Active sort and filter glyphs against the normal and sorted column header backgrounds.
     /// </summary>
-    public partial Color HeaderActiveIconColor { get; set; }
+    public partial Color HeaderIconActiveColor { get; set; }
 
     /// <summary>
     /// Background color of table expanded row

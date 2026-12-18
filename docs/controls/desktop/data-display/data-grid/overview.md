@@ -35,7 +35,17 @@ DataGrid 的设计语言围绕控件职责、可观察状态和主题契约组�
 
 ## 3. API 与契约模型
 
-`IsAutoGenerateColumns` 控制是否根据数据生成列。用户列操作分别受 `IsUserColumnReorderingEnabled`、`IsUserColumnResizingEnabled`、`IsUserColumnSortingEnabled` 和 `IsUserColumnFilteringEnabled` 控制。行拖动由 `IsUserRowReorderingEnabled` 启用。单元格的 `IsOwningColumnDragging` 仅报告所在列的拖动状态。
+`IsColumnAutoGenerationEnabled` 默认为 `false`。开启后按数据源架构中带 `DisplayAccessor` 的字段生成列，替换数据源时重新生成，关闭只移除自动生成的列。
+
+| 用户操作 | 表格 | 列 | 生效条件 |
+|---|---|---|---|
+| 表头筛选 | `IsUserColumnFilteringEnabled` | `IsUserFilteringEnabled` | 列未设置时继承表格，还需字段及可用的筛选运算符或本地委托。 |
+| 表头排序 | `IsUserColumnSortingEnabled` | `IsUserSortingEnabled` | 列为 `null` 时继承表格，列与数据源需有共同允许的方向。 |
+| 拖动列宽 | `IsUserColumnResizingEnabled` | `IsUserResizingEnabled` | 表格允许、列未禁用且满足宽度约束。 |
+| 拖动列重排 | `IsUserColumnReorderingEnabled` | `IsUserReorderingEnabled` | 表格和列均显式开启，列未冻结，目标在可滚动区。 |
+
+这些开关只限制用户操作。程序可以设置 `Width`、合法的 `DisplayIndex`，或使用 `Sort`、`ClearSort`、`SetFilter`、`ClearFilter`。列排序不依赖表头是否已经创建，仍尊重编辑提交结果、字段能力、`SupportedSortDirections` 及 `Sorting` 处理器的 `Handled`。
+行拖动由 `IsUserRowReorderingEnabled` 启用。`DataGridCell.IsColumnBeingReordered` 仅在所属列被拖动重排时为真，调整列宽、取消或结束拖动时为假。
 
 DataGrid 的公共契约由 public/protected 类型成员、Avalonia 属性、事件、命令、template part、伪类、ControlTheme key 和资源 key 共同组成。维护时应先确认这些契约是否已经被源码、Gallery 示例或文档暴露。
 
@@ -43,12 +53,12 @@ DataGrid 的公共契约由 public/protected 类型成员、Avalonia 属性、�
 
 | 契约组 | 代表成员 | 维护含义 |
 | --- | --- | --- |
-| 内容与数据 | `ItemsSource`、`Query`、`AppliedQuery`、`GroupExpansion`、`TotalItemCount`、`TotalEntryCount`、`IsAutoGenerateColumns`、`CellTemplate`、`CellEditingTemplate` | 定义数据输入、查询、范围 presentation、模板和业务对象入口；`ItemsSource` 的类型是 `IDataGridSource?`。 |
+| 内容与数据 | `ItemsSource`、`Query`、`AppliedQuery`、`GroupExpansion`、`TotalItemCount`、`TotalEntryCount`、`IsColumnAutoGenerationEnabled`、`CellTemplate`、`CellEditingTemplate` | 定义数据输入、查询、范围 presentation、模板和业务对象入口；`ItemsSource` 的类型是 `IDataGridSource?`。 |
 | 选择与当前项 | `SelectionMode`、`SelectTriggerType`、`Selection`、`CurrentRowKey`、`SelectionChanged`、`ClipboardCopyMode` | 以稳定 row key、query scope 和 index interval 维护可跨 range/page 的声明式状态。 |
 | 交互与加载 | `IsUserColumnFilteringEnabled`、`IsUserRowReorderingEnabled`、`IsUserColumnResizingEnabled`、`IsUserColumnSortingEnabled`、`QueryChanged`、`LoadState`、`LoadError`、`IsDataStale`、`Reload()` | 表达用户查询意图、异步生命周期、错误与可提交能力。 |
 | 视觉与布局 | `BottomPaginationAlign`、`ColumnWidth`、`HorizontalAlignment`、`HorizontalScrollBarVisibility`、`IsShowPageSizeSelector`、`MaxColumnWidth`、`MinColumnWidth`、`RowHeight`、`RowSpacing`、`BodyPadding`、`SeparatorBrush`、`SizeType`、`SublevelIndent` 等 | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
 | 分页面板扩展 | `TopPaginationExtraContent`、`TopPaginationExtraContentTemplate`、`BottomPaginationExtraContent`、`BottomPaginationExtraContentTemplate` | 在顶部/底部分页区域提供与 Pagination 相反一侧的独立 Extra Content；默认均为 `null`，不拥有分页状态。 |
-| 列查询契约 | `FieldId`、`CanUserSort`、`SupportedSortDirections`、只读 `SortState`、过滤候选展示属性 | 让列声明协议字段与能力覆盖，显示 Binding 不参与查询 identity。 |
+| 列查询契约 | `FieldId`、`IsUserSortingEnabled`、`SupportedSortDirections`、只读 `SortState`、过滤候选展示属性 | 让列声明协议字段与能力覆盖，显示 Binding 不参与查询 identity。 |
 | 其他稳定入口 | `CellTheme`、`CustomOperatingIndicator`、`EmptyIndicator`、`Footer`、`FormatString`、`GridLinesVisibility`、`Level`、`Maximum`、`Minimum` 等 | 保留非数据架构 public surface，变更前需确认 Gallery 和用户 XAML 依赖。 |
 
 `ItemsSource` 只接受 `IDataGridSource?`，不是旧集合型 `IEnumerable` 入口。本地集合使用 `DataGridLocalSource.Create(...)`
@@ -99,12 +109,28 @@ Extra Content 使用独立 Content/Template 属性，完整契约见 [DataGrid �
 `FilterPresenterMode` 选择菜单或树，`FilterSelectionMode` 选择单选或多选，
 `FilterApplyMode` 决定在确认、关闭或每次选择变化时应用筛选。
 
-单列筛选可直接双向绑定 `SelectedFilterValues`，或调用列的 `Filter` 和 `ClearFilter`。
+单列筛选可直接双向绑定 `SelectedFilterValues`，或调用列的 `SetFilter` 和 `ClearFilter`。
 需要一次设置多个条件时，绑定整表的 `Query`。读取当前显示数据对应的条件用 `AppliedQuery.Filters`。
 参见[列筛选用法](#84-列过滤模型)。
 
-冻结区由表格的 `LeftFrozenColumnCount` 和 `RightFrozenColumnCount` 控制。
-列的 `IsFrozen` 是只读结果，`IsLeftFrozen` 和 `IsRightFrozen` 表示物理方向。
+`LeftFrozenColumnCount` 和 `RightFrozenColumnCount` 分别指定两侧最少冻结的可见列数。列的 `FrozenPosition` 默认为 `None`。设为 `Left` 或 `Right` 时，该列移到指定的物理边缘并计入该侧名额，在 RTL 下物理方向不变。
+
+```xml
+<atom:DataGrid LeftFrozenColumnCount="2">
+    <atom:DataGrid.Columns>
+        <atom:DataGridTextColumn Header="Name" />
+        <atom:DataGridTextColumn Header="Age" FrozenPosition="Left" />
+        <atom:DataGridTextColumn Header="Address" />
+        <atom:DataGridTextColumn Header="Actions" FrozenPosition="Right" />
+    </atom:DataGrid.Columns>
+</atom:DataGrid>
+```
+
+上例中，年龄和姓名固定在左侧，操作固定在右侧。隐藏年龄列后，地址列补到左侧。隐藏列保留配置，恢复显示后重新计算。名额不足时先保留两侧显式冻结的列，再从布局起始边、结束边顺序补齐。每列只计一次。
+
+`Columns` 的集合索引保持不变。`DisplayIndex` 反映当前显示顺序，同侧列保持相对次序。设回 `None` 恢复原本的相对位置，保留期间对其他列的增删与重排，仍可能因表格的数量设置而冻结。
+列的 `IsFrozen`、`IsLeftFrozen` 和 `IsRightFrozen` 为只读结果。
+分组表头中的列移动到另一组外侧时，仍属于原分组。原分组标题显示在本组最宽的一段连续可见列上，避免覆盖其他组的列。
 
 主要公开类型与枚举：
 
@@ -378,16 +404,18 @@ public ObservableCollection<string> SelectedNames { get; set; } = ["Joe"];
 
 #### 用代码筛选
 
-`IsUserColumnFilteringEnabled` 和 `CanUserFilter` 只控制用户从表头发起筛选的能力。
-命令式调用与绑定都能在表头菜单关闭时工作。字符串按单个值处理，集合按元素处理。
+`IsUserColumnFilteringEnabled` 和 `IsUserFilteringEnabled` 只控制用户从表头发起筛选的能力。
+命令式调用与绑定都能在表头菜单关闭时工作。字符串按单个值处理，集合按元素处理。字段名区分大小写。
+`SetFilter(null)` 选择一个空值，`SetFilter("")` 选择空字符串。无参数、空集合或 `ClearFilter()` 清除该列筛选。
 按字段调用 `SetFilter` 前应设置 `ItemsSource`，以便解析运算符。列上的初始值可以先于数据源设置。
 
 ```csharp
 var name = new DataGridFieldId("name");
-grid.Columns[0].Filter("Joe");
-grid.Filter(0, "Joe", "Jim");
+grid.Columns[0].SetFilter("Joe");
+grid.SetFilter(0, "Joe", "Jim");
+grid.SetFilter("name", "Joe", null);
 grid.SetFilter(name, selectedNames);
-grid.ClearFilter(name);
+grid.ClearFilter("name");
 grid.ClearFilters();
 ```
 
@@ -397,7 +425,8 @@ grid.ClearFilters();
 #### 本地自定义条件和事件接管
 
 使用 `DataGridLocalSource<T>` 时，`FilterEvaluator` 接收行对象和一个选中值，在后台对完整数据集执行。
-同一列的多个值只需匹配一个，不同列的条件必须同时满足。委托应为线程安全的纯函数，避免读取控件状态。
+同一字段的多个值只需匹配一个，不同字段的条件必须同时满足。
+相同字段的多列共用一个 `DataGridFilterEvaluator`。可只在其中一列提供，也可以重复使用相同委托。配置冲突会抛出 `DataGridSourceContractException`。委托应为线程安全的纯函数，避免读取控件状态。
 下例假设数据源声明了整型年龄字段，表头允许筛选。选择两个年龄下限时，事件处理器只提交较高的下限。
 
 ```csharp
@@ -409,13 +438,12 @@ grid.Filtering += (_, e) =>
 {
     if (e.Column == ageColumn && e.FilterValues.Count > 1)
     {
-        e.Handled = true;
-        ageColumn.Filter(e.FilterValues.Cast<int>().Max());
+        e.FilterValues = [e.FilterValues.Cast<int>().Max()];
     }
 };
 ```
 
-`Filtering` 在表头提交前提供只读值快照，空列表表示清除。设置 `Handled` 可以拦截或自行提交。
+`Filtering` 在表头提交前提供只读值快照，空列表表示清除。可整体赋值 `FilterValues`，后续处理器和默认提交使用新快照。设置 `Handled` 可以拦截或自行提交。
 程序调用和绑定回写不会再次触发 `Filtering`。需要观察所有查询变化时订阅 `QueryChanged`。
 提交编辑失败时保留原筛选值，加载失败并回滚时，列和绑定集合跟随恢复后的查询。
 
@@ -426,7 +454,7 @@ grid.Filtering += (_, e) =>
 
 DataGrid 的 internal pinned filter 只选择一个目标，目标顺序来自 `ColumnsInternal.GetDisplayedColumns()`，即当前
 DisplayIndex 顺序。候选列必须不是 filler、可见、允许过滤、具有过滤项并已创建 Header；前一目标因 DisplayIndex、
-可见性、`CanUserFilter`、过滤项或列集合变化而失效时，先对旧 Header 执行 lifecycle close 和 unpin，再 pin 新目标。
+可见性、`IsUserFilteringEnabled`、过滤项或列集合变化而失效时，先对旧 Header 执行 lifecycle close 和 unpin，再 pin 新目标。
 
 Pinned 状态只沿以下单向路径传播：
 

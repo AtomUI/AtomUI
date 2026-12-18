@@ -208,8 +208,14 @@ public void Reload();
 public void SetSort(DataGridFieldId field, DataGridSortDirection? direction,
                     DataGridSortUpdateMode mode = DataGridSortUpdateMode.Replace);
 public void ClearSorts();
-public void SetFilter(DataGridFieldId field, params object?[] values);
-public void SetFilter(DataGridFieldId field, IEnumerable values);
+public void SetFilter(int columnIndex, params object?[]? filterValues);
+public void SetFilter(int columnIndex, IEnumerable? filterValues);
+public void SetFilter(string fieldName, params object?[]? values);
+public void SetFilter(string fieldName, IEnumerable? values);
+public void SetFilter(DataGridFieldId field, params object?[]? values);
+public void SetFilter(DataGridFieldId field, IEnumerable? values);
+public void ClearFilter(int columnIndex);
+public void ClearFilter(string fieldName);
 public void ClearFilter(DataGridFieldId field);
 public void ClearFilters();
 public void CollapseGroup(DataGridGroupKey key);
@@ -227,23 +233,23 @@ GroupExpansion；目标状态相同是零请求 no-op。
 
 ```csharp
 public DataGridFieldId? FieldId { get; set; }
-public bool? CanUserSort { get; set; }
+public bool? IsUserSortingEnabled { get; set; }
 public DataGridSortDirections SupportedSortDirections { get; set; }
 public DataGridColumnSortState SortState { get; }
 public IEnumerable? Filters { get; set; }
 public IList? SelectedFilterValues { get; set; }
-public Func<object, object?, bool>? FilterEvaluator { get; set; }
-public void Filter(params object?[] filterValues);
-public void Filter(IEnumerable filterValues);
+public DataGridFilterEvaluator? FilterEvaluator { get; set; }
+public void SetFilter(params object?[]? filterValues);
+public void SetFilter(IEnumerable? filterValues);
 public void ClearFilter();
 ```
 
 `FieldId` 标识列对应的查询字段；显示 Binding 只负责单元格内容。TemplateColumn 即使没有 Binding，只要声明 FieldId 也能
-参与查询。`CanUserSort=null` 表示继承 DataGrid，最终能力由 grid、column、schema、方向交集和编辑事务共同决定：
+参与查询。`IsUserSortingEnabled=null` 表示继承 DataGrid，最终能力由 grid、column、schema、方向交集和编辑事务共同决定：
 
 ```text
 effectiveCanSort =
-    (column.CanUserSort ?? grid.IsUserColumnSortingEnabled)
+    (column.IsUserSortingEnabled ?? grid.IsUserColumnSortingEnabled)
     && column.FieldId is valid
     && source.Schema contains field
     && intersection(column directions, schema directions) is not empty
@@ -344,7 +350,7 @@ Schema 在 Source 生命周期内不可变。`Type` 只作为显式 metadata 和
 - Filter operator 满足 `0 <= MinimumValueCount <= MaximumValueCount <= 1024`，并明确 accepted scalar kinds。
 - display-only field 可以声明不支持 sort、filter 或 group；DataGrid 在请求前拒绝超出 schema 的 Query。
 
-`IsAutoGenerateColumns=true` 只为带 `DisplayAccessor` 的字段创建列。生成结果使用 compiled binding，不把 FieldId 解析成
+`IsColumnAutoGenerationEnabled=true` 只为带 `DisplayAccessor` 的字段创建列。生成结果使用 compiled binding，不把 FieldId 解析成
 CLR path；没有 accessor 的远端字段继续使用显式 Column/Binding。`PropertyChangedName=null` 表示任何
 `INotifyPropertyChanged` 通知都刷新该字段；显式名称只监听匹配成员。binding 回收时必须同步解除订阅。
 

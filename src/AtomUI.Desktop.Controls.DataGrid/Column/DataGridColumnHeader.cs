@@ -275,7 +275,7 @@ internal partial class DataGridColumnHeader : ContentControl
 
     static DataGridColumnHeader()
     {
-        AffectsMeasure<DataGridColumnHeader>(CanUserSortProperty);
+        AffectsMeasure<DataGridColumnHeader>(IsUserSortingEnabledProperty);
         IsSeparatorsVisibleProperty.Changed.AddClassHandler<DataGridColumnHeader>((x, e) => x.HandleIsSeparatorsVisibleChanged(e));
         PressedMixin.Attach<DataGridColumnHeader>();
         PointerPressedEvent.AddClassHandler<DataGridColumnHeader>((x, e) => x.HandlePointerPressed(e));
@@ -346,6 +346,14 @@ internal partial class DataGridColumnHeader : ContentControl
         if (Clip is not null)
         {
             Clip = null;
+        }
+    }
+
+    internal static void CancelDrag(DataGrid grid)
+    {
+        if (s_dragOwner is { } header && header.OwningGrid == grid)
+        {
+            header.HandleLostMouseCapture();
         }
     }
 
@@ -439,14 +447,12 @@ internal partial class DataGridColumnHeader : ContentControl
             }
             else if (HeaderDragMode == DragMode.Reorder)
             {
-                var displayedColumnCount = OwningGrid.ColumnsInternal.GetDisplayedColumnCount();
-                // Find header we're hovering over
-                int targetIndex = GetReorderingTargetDisplayIndex(mousePositionHeaders);
-                
-                Debug.Assert(OwningColumn != null);
-                if (!OwningColumn.IsFrozen && targetIndex >= OwningGrid.LeftFrozenColumnCountInLayout && (targetIndex < displayedColumnCount - OwningGrid.RightFrozenColumnCountInLayout))
+                var target = GetReorderingTargetColumn(mousePositionHeaders, scroll: false, out _) ??
+                             OwningGrid.ColumnsInternal.LastVisibleColumn;
+                if (OwningColumn is { } column && CanReorderColumn(column) &&
+                    target is { IsFrozen: false, IsVisible: true } and not DataGridFillerColumn)
                 {
-                    OwningColumn.DisplayIndex = targetIndex;
+                    column.DisplayIndex = target.DisplayIndex;
                     DataGridColumnEventArgs ea = new DataGridColumnEventArgs(OwningColumn);
                     OwningGrid.NotifyColumnReordered(ea);
                     OwningGrid.UpdateHorizontalOffset(horizontalOffset);
@@ -528,7 +534,7 @@ internal partial class DataGridColumnHeader : ContentControl
         return OwningGrid.IsUserColumnReorderingEnabled
                && !(column is DataGridFillerColumn)
                && !column.IsFrozen
-               && column.CanUserReorderInternal.HasValue && column.CanUserReorderInternal.Value;
+               && column.IsUserReorderingEnabledOverride == true;
     }
 
     /// <summary>
@@ -593,7 +599,6 @@ internal partial class DataGridColumnHeader : ContentControl
 
     private bool TrySetResizeColumn(DataGridColumn column, bool growsLeftward)
     {
-        // If datagrid.IsUserColumnResizingEnabled == false, then the column can still override it
         if (CanResizeColumn(column))
         {
             s_dragColumn = column;
@@ -762,24 +767,6 @@ internal partial class DataGridColumnHeader : ContentControl
         }
 
         return null;
-    }
-
-    /// <summary>
-    /// Returns the display index to set the column to
-    /// </summary>
-    /// <param name="mousePositionHeaders">
-    /// Mouse position relative to the column headers presenter
-    /// </param>
-    private int GetReorderingTargetDisplayIndex(Point mousePositionHeaders)
-    {
-        Debug.Assert(OwningGrid != null);
-        Debug.Assert(OwningColumn != null);
-        DataGridColumn? targetColumn = GetReorderingTargetColumn(mousePositionHeaders, false /*scroll*/, out double scrollAmount);
-        if (targetColumn != null)
-        {
-            return targetColumn.DisplayIndex;
-        }
-        return OwningGrid.Columns.Count - 1;
     }
 
     /// <summary>
@@ -1095,9 +1082,9 @@ internal partial class DataGridColumnHeader : ContentControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == CanUserSortProperty ||
+        if (change.Property == IsUserSortingEnabledProperty ||
             change.Property == IsSeparatorsVisibleProperty ||
-            change.Property == CanUserFilterProperty)
+            change.Property == IsUserFilteringEnabledProperty)
         {
             ConfigureIndicatorLayoutVisible();
             _filterIndicator?.RefreshFilterFlyoutState();
@@ -1113,13 +1100,13 @@ internal partial class DataGridColumnHeader : ContentControl
     private void ConfigureIndicatorLayoutVisible()
     {
         ConfigureFilterIndicatorVisible();
-        IndicatorLayoutVisible = CanUserSort || FilterIndicatorVisible;
+        IndicatorLayoutVisible = IsUserSortingEnabled || FilterIndicatorVisible;
     }
 
     private void ConfigureFilterIndicatorVisible()
     {
         FilterIndicatorVisible = IsSeparatorsVisible &&
-                                 CanUserFilter &&
+                                 IsUserFilteringEnabled &&
                                  OwningColumn?.HasFilterItems == true;
     }
 

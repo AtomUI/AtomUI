@@ -157,6 +157,7 @@ internal class DataGridColumnCollection : ObservableCollection<DataGridColumn>
                 columnIndexWithFiller++;
             }
 
+            _owningGrid.ValidateFilterEvaluator(dataGridColumn.FieldId, dataGridColumn.FilterEvaluator);
             // get the new current cell coordinates
             DataGridCellCoordinates newCurrentCellCoordinates = _owningGrid.HandleInsertingColumn(columnIndex, dataGridColumn);
 
@@ -179,9 +180,13 @@ internal class DataGridColumnCollection : ObservableCollection<DataGridColumn>
             {
                 base.InsertItem(columnIndex, dataGridColumn);
             }
-            _owningGrid.HandleInsertedColumnPostNotification(newCurrentCellCoordinates, dataGridColumn.DisplayIndex);
+            _owningGrid.HandleInsertedColumnPostNotification(newCurrentCellCoordinates);
             _owningGrid.HandleColumnCollectionChangedPostNotification(true /*columnsGrew*/);
             dataGridColumn.NotifyOwningGridAttachedAfterColumnCollectionUpdate();
+            if (dataGridColumn.FilterEvaluator != null)
+            {
+                _owningGrid.UpdateFieldFilter(dataGridColumn.FieldId, preserveQuery: true);
+            }
         }
         finally
         {
@@ -463,11 +468,8 @@ internal class DataGridColumnCollection : ObservableCollection<DataGridColumn>
         return visibleFrozenColumnsWidth;
     }
     
-    // CorrectColumnFrozenStates assigns the trailing display slots to the right edge. A leading
-    // frozen slot wins if the ranges overlap, including the spacer shown for grouped rows.
-    internal int FirstRightFrozenDisplayIndex => Math.Min(DisplayIndexMap.Count,
-        Math.Max(_owningGrid.LeftFrozenColumnCountWithFiller,
-            DisplayIndexMap.Count - _owningGrid.RightFrozenColumnCountInLayout));
+    // The first visible trailing column may be separated from its peers by hidden columns.
+    internal int FirstRightFrozenDisplayIndex { get; set; }
 
     internal double GetVisibleRightFrozenEdgedColumnsWidth()
     {
@@ -538,6 +540,10 @@ internal class DataGridColumnCollection : ObservableCollection<DataGridColumn>
             }
             _owningGrid.HandleRemovedColumnPostNotification(newCurrentCellCoordinates);
             _owningGrid.HandleColumnCollectionChangedPostNotification(false /*columnsGrew*/);
+            if (dataGridColumn.FilterEvaluator != null)
+            {
+                _owningGrid.UpdateFieldFilter(dataGridColumn.FieldId, preserveQuery: true);
+            }
         }
         finally
         {
@@ -552,6 +558,8 @@ internal class DataGridColumnCollection : ObservableCollection<DataGridColumn>
     
     protected override void SetItem(int columnIndex, DataGridColumn dataGridColumn)
     {
+        ArgumentNullException.ThrowIfNull(dataGridColumn);
+        _owningGrid.ValidateFilterEvaluator(dataGridColumn.FieldId, dataGridColumn.FilterEvaluator, this[columnIndex]);
         RemoveItem(columnIndex);
         InsertItem(columnIndex, dataGridColumn);
     }

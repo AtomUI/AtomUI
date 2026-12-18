@@ -72,17 +72,16 @@ public class DataGridCell : ContentControl
         internal set => SetAndRaise(IsSortingProperty, ref _isSorting, value);
     }
 
-    bool _owningColumnDragging = false;
+    private bool _isColumnBeingReordered;
 
     /// <summary>
-    /// Gets or sets whether the header of the owning column is being dragged in reorder mode. The cell
-    /// keeps this value bound to the drag mode of that header; <see langword="true" /> lets the theme
-    /// paint the cell with the column reorder background.
+    /// Whether the user is dragging this cell's column to a new position. Resizing its header
+    /// does not activate the reorder background.
     /// </summary>
-    public bool IsOwningColumnDragging
+    public bool IsColumnBeingReordered
     {
-        get => _owningColumnDragging;
-        internal set => SetAndRaise(IsOwningColumnDraggingProperty, ref _owningColumnDragging, value);
+        get => _isColumnBeingReordered;
+        private set => SetAndRaise(IsColumnBeingReorderedProperty, ref _isColumnBeingReordered, value);
     }
 
     #endregion
@@ -98,11 +97,10 @@ public class DataGridCell : ContentControl
             o => o.IsSorting, 
             (o, v) => o.IsSorting = v);
 
-    internal static readonly DirectProperty<DataGridCell, bool> IsOwningColumnDraggingProperty =
+    internal static readonly DirectProperty<DataGridCell, bool> IsColumnBeingReorderedProperty =
         AvaloniaProperty.RegisterDirect<DataGridCell, bool>(
-            nameof(IsOwningColumnDragging),
-            o => o.IsOwningColumnDragging,
-            (o, v) => o.IsOwningColumnDragging = v);
+            nameof(IsColumnBeingReordered),
+            o => o.IsColumnBeingReordered);
 
     internal static readonly DirectProperty<DataGridCell, bool> IsFrozenProperty =
         AvaloniaProperty.RegisterDirect<DataGridCell, bool>(
@@ -343,7 +341,7 @@ public class DataGridCell : ContentControl
     internal void UpdateColumnState()
     {
         IsSorting = OwningColumn?.SortState.Direction is not null;
-        IsOwningColumnDragging = OwningColumn is { HasHeaderCell: true } column &&
+        IsColumnBeingReordered = OwningColumn is { HasHeaderCell: true } column &&
                                  column.HeaderCell.HeaderDragMode == DataGridColumnHeader.DragMode.Reorder;
     }
 

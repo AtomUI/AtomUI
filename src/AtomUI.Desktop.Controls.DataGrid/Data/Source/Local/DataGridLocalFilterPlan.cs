@@ -16,7 +16,7 @@ internal sealed class DataGridLocalFilterPlan
 
     internal object Identity { get; } = new();
 
-    internal void Add(DataGridFieldId field, Func<object, object?, bool> evaluate, object?[] values)
+    internal void Add(DataGridFieldId field, DataGridFilterEvaluator evaluate, object?[] values)
     {
         _predicates.Add(field, item =>
         {

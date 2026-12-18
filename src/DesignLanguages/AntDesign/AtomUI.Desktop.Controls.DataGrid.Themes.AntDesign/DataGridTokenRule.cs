@@ -159,7 +159,7 @@ internal sealed class DataGridTokenRule : IControlTokenRule<AntDesignToken, Data
         var link = ColorContrast.FitForeground(global.ColorLink ?? global.ColorPrimary, token.SelectedRowBackground);
         token.RowSelectedLinkColor = ColorContrast.FitForeground(link, token.TableSelectedRowHoverBg);
         var activeIcon = ColorContrast.FitForeground(global.ColorPrimary, token.TableHeaderBg, ColorContrast.Indicator);
-        token.HeaderActiveIconColor = ColorContrast.FitForeground(activeIcon, token.TableHeaderSortBg, ColorContrast.Indicator);
+        token.HeaderIconActiveColor = ColorContrast.FitForeground(activeIcon, token.TableHeaderSortBg, ColorContrast.Indicator);
         if (context.Variant.IsDark)
         {
             token.HeaderIconColor = ColorContrast.FitForeground(

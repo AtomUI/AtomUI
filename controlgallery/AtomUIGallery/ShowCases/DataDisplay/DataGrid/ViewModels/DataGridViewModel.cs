@@ -81,7 +81,7 @@ public partial class DataGridViewModel : ReactiveObject, IRoutableViewModel, IDi
     /// <summary>
     /// Tests a local row against one age limit before the data source builds its page.
     /// </summary>
-    public static Func<object, object?, bool> MatchesMinimumAge { get; } =
+    public static DataGridFilterEvaluator MatchesMinimumAge { get; } =
         static (item, value) => item is DataGridBaseInfo row && value is int age && row.Age >= age;
 
     public DataGridViewModel(IScreen screen)

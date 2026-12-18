@@ -82,12 +82,27 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
         AvaloniaProperty.Register<DataGridColumn, DataGridSortDirections>(nameof(SupportedSortDirections), DataGridSortDirections.All);
 
     /// <summary>
+    /// Identifies the <see cref="FrozenPosition" /> property.
+    /// </summary>
+    public static readonly StyledProperty<DataGridFrozenPosition> FrozenPositionProperty =
+        AvaloniaProperty.Register<DataGridColumn, DataGridFrozenPosition>(
+            nameof(FrozenPosition),
+            validate: static value => value is DataGridFrozenPosition.None or
+                DataGridFrozenPosition.Left or DataGridFrozenPosition.Right);
+
+    /// <summary>
     /// Identifies the <see cref="FieldId" /> property.
     /// </summary>
     public static readonly StyledProperty<DataGridFieldId?> FieldIdProperty =
         AvaloniaProperty.Register<DataGridColumn, DataGridFieldId?>(
             nameof(FieldId),
-            validate: static value => !value.HasValue || value.Value.IsValid);
+            validate: static value => !value.HasValue || value.Value.IsValid,
+            coerce: static (owner, field) =>
+            {
+                var column = (DataGridColumn)owner;
+                column.OwningGrid?.ValidateFilterEvaluator(field, column.FilterEvaluator, column);
+                return field;
+            });
 
     /// <summary>
     /// Identifies the <see cref="SortState" /> property.
@@ -113,8 +128,14 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     /// <summary>
     /// Identifies the <see cref="FilterEvaluator" /> property.
     /// </summary>
-    public static readonly StyledProperty<Func<object, object?, bool>?> FilterEvaluatorProperty =
-        AvaloniaProperty.Register<DataGridColumn, Func<object, object?, bool>?>(nameof(FilterEvaluator));
+    public static readonly StyledProperty<DataGridFilterEvaluator?> FilterEvaluatorProperty =
+        AvaloniaProperty.Register<DataGridColumn, DataGridFilterEvaluator?>(nameof(FilterEvaluator),
+            coerce: static (owner, evaluator) =>
+            {
+                var column = (DataGridColumn)owner;
+                column.OwningGrid?.ValidateFilterEvaluator(column.FieldId, evaluator, column);
+                return evaluator;
+            });
 
     /// <summary>
     /// Identifies the <see cref="FilterPresenterMode" /> property.
@@ -263,9 +284,9 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     /// Optional local predicate receiving the row and one selected value. A row matches if any value matches.
     /// The local source runs it on a worker before paging. It must not access controls or other UI state.
     /// Remote sources always use the filter operators in their schema. When several columns share
-    /// a field, the first evaluator in the grid's column collection supplies its predicate.
+    /// a local field, they share one evaluator. Assigning conflicting delegates is a configuration error.
     /// </summary>
-    public Func<object, object?, bool>? FilterEvaluator
+    public DataGridFilterEvaluator? FilterEvaluator
     {
         get => GetValue(FilterEvaluatorProperty);
         set => SetValue(FilterEvaluatorProperty, value);
@@ -410,18 +431,15 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     }
 
     /// <summary>
-    /// Gets or sets a value that indicates whether the user can change the column display position by
-    /// dragging the column header.
+    /// Whether to allow dragging this column's header. Reordering requires explicit opt-in on both
+    /// this column and its grid. If unset, the getter reports the grid's setting.
     /// </summary>
-    /// <returns>
-    /// true if the user can drag the column header to a new position; otherwise, false. The default is the current <see cref="P:AtomUI.Desktop.Controls.DataGrid.IsUserColumnReorderingEnabled" /> property value.
-    /// </returns>
-    public bool CanUserReorder
+    public bool IsUserReorderingEnabled
     {
-        get => CanUserReorderInternal ??
+        get => IsUserReorderingEnabledOverride ??
                OwningGrid?.IsUserColumnReorderingEnabled ??
                DataGrid.DefaultCanUserReorderColumns;
-        set =>  CanUserReorderInternal = value;
+        set => IsUserReorderingEnabledOverride = value;
     }
 
     /// <summary>
@@ -430,14 +448,14 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     /// <returns>
     /// true if the user can resize the column; false if the user cannot resize the column. The default is the current <see cref="P:AtomUI.Desktop.Controls.DataGrid.IsUserColumnResizingEnabled" /> property value.
     /// </returns>
-    public bool CanUserResize
+    public bool IsUserResizingEnabled
     {
-        get => CanUserResizeInternal ??
+        get => IsUserResizingEnabledOverride ??
                OwningGrid?.IsUserColumnResizingEnabled ??
                DataGrid.DefaultCanUserResizeColumns;
         set
         {
-            CanUserResizeInternal = value;
+            IsUserResizingEnabledOverride = value;
             OwningGrid?.HandleColumnCanUserResizeChanged(this);
         }
     }
@@ -447,20 +465,20 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     /// passes it to the header cell. When the column has no value of its own, the owning grid decides; a
     /// column without a grid uses <see cref="DataGrid.DefaultCanUserFilterColumns" />.
     /// </summary>
-    public bool CanUserFilter
+    public bool IsUserFilteringEnabled
     {
         get
         {
             return OwningGrid is null
-                ? CanUserFilterInternal ?? DataGrid.DefaultCanUserFilterColumns
+                ? IsUserFilteringEnabledOverride ?? DataGrid.DefaultCanUserFilterColumns
                 : EffectiveCanUserFilter;
         }
         set
         {
-            CanUserFilterInternal = value;
+            IsUserFilteringEnabledOverride = value;
             if (HasHeaderCell)
             {
-                HeaderCell.CanUserFilter = EffectiveCanUserFilter;
+                HeaderCell.IsUserFilteringEnabled = EffectiveCanUserFilter;
             }
             OwningGrid?.RefreshPopupPinnedOpenFilterTarget();
         }
@@ -496,17 +514,15 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     }
 
     /// <summary>
-    /// Gets or sets a value that indicates whether the user can sort the column by clicking the column header.
+    /// Whether clicking the header requests sorting. A null value inherits
+    /// <see cref="DataGrid.IsUserColumnSortingEnabled" />. Programmatic sorts are independent of this setting.
     /// </summary>
-    /// <returns>
-    /// true if the user can sort the column; false if the user cannot sort the column. The default is the current <see cref="P:AtomUI.Desktop.Controls.DataGrid.IsUserColumnSortingEnabled" /> property value.
-    /// </returns>
-    public bool? CanUserSort
+    public bool? IsUserSortingEnabled
     {
-        get => CanUserSortInternal;
+        get => IsUserSortingEnabledOverride;
         set
         {
-            CanUserSortInternal = value;
+            IsUserSortingEnabledOverride = value;
             RefreshSortProjection();
         }
     }
@@ -529,7 +545,7 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     ///
     /// -or-
     ///
-    /// When setting this property, the specified value would result in a frozen column being displayed in the range of unfrozen columns, or an unfrozen column being displayed in the range of frozen columns.
+    /// The requested position belongs to a different explicit <see cref="FrozenPosition" /> group.
     /// </exception>
     public int DisplayIndex
     {
@@ -553,6 +569,10 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
             {
                 if (OwningGrid.ColumnsInternal.RowGroupSpacerColumn != null && OwningGrid.ColumnsInternal.RowGroupSpacerColumn.IsRepresented)
                 {
+                    if (value < 0)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(value));
+                    }
                     value++;
                 }
                 if (_displayIndexWithFiller != value)
@@ -561,19 +581,7 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
                     {
                         throw DataGridError.DataGrid.ValueMustBeBetween(nameof(value), nameof(DisplayIndex), 0, true, OwningGrid.Columns.Count, false);
                     }
-                    // Will throw an error if a visible frozen column is placed inside a non-frozen area or vice-versa.
-                    OwningGrid.HandleColumnDisplayIndexChanging(this, value);
-                    _displayIndexWithFiller = value;
-                    try
-                    {
-                        OwningGrid.InDisplayIndexAdjustments = true;
-                        OwningGrid.HandleColumnDisplayIndexChanged(this);
-                        OwningGrid.HandleColumnDisplayIndexChangedPostNotification();
-                    }
-                    finally
-                    {
-                        OwningGrid.InDisplayIndexAdjustments = false;
-                    }
+                    OwningGrid.MoveColumn(this, value);
                 }
             }
             else
@@ -641,8 +649,19 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     public bool IsAutoGenerated { get; internal set; }
 
     /// <summary>
-    /// Whether this column belongs to the range fixed by <see cref="DataGrid.LeftFrozenColumnCount" />
-    /// or <see cref="DataGrid.RightFrozenColumnCount" />.
+    /// Fixes this column at a physical edge while visible. This contributes to the grid's minimum
+    /// frozen count on that side. Returning to <see cref="DataGridFrozenPosition.None" /> restores
+    /// the column's position in the underlying display order without changing the collection order.
+    /// </summary>
+    public DataGridFrozenPosition FrozenPosition
+    {
+        get => GetValue(FrozenPositionProperty);
+        set => SetValue(FrozenPositionProperty, value);
+    }
+
+    /// <summary>
+    /// Whether the column is currently frozen by its own position or by the grid's edge counts.
+    /// Hidden columns do not occupy a frozen slot.
     /// </summary>
     public bool IsFrozen => IsLeftFrozen || IsRightFrozen;
 
@@ -893,7 +912,11 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property == IsVisibleProperty)
+        if (change.Property == FrozenPositionProperty)
+        {
+            OwningGrid?.NotifyFrozenPositionChanged();
+        }
+        else if (change.Property == IsVisibleProperty)
         {
             OwningGrid?.HandleColumnVisibleStateChanging(this);
             var isVisible = change.GetNewValue<bool>();
@@ -943,7 +966,9 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
             RefreshSortProjection();
             if (change.Property == FieldIdProperty && OwningGrid is not null)
             {
+                OwningGrid.UpdateFieldFilter(change.GetOldValue<DataGridFieldId?>(), preserveQuery: true);
                 ConnectSelectedFilterValues();
+                OwningGrid.UpdateFieldFilter(FieldId, preserveQuery: true);
                 _headerCell?.NotifySelectedFilterValuesChanged();
             }
         }
@@ -958,7 +983,7 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
         else if (change.Property == FilterEvaluatorProperty)
         {
             RefreshSortProjection();
-            OwningGrid?.OnFilterEvaluatorChanged(this);
+            OwningGrid?.UpdateFieldFilter(FieldId, preserveQuery: false);
         }
         else if (change.Property == FiltersProperty)
         {
@@ -1058,44 +1083,94 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     }
 
     /// <summary>
-    /// Clears the current sort direction
+    /// Removes the sort for this field, preserving other levels. The grid must first commit any row edit.
     /// </summary>
-    public void ClearSort()
-    {
-        //InvokeProcessSort is already validating if sorting is possible
-        _headerCell?.InvokeClearSort();
-    }
+    public void ClearSort() => ApplyColumnSort(null, clear: true);
 
     /// <summary>
-    /// Changes the sort direction of this column
+    /// Requests sorting by this field, independently of header permissions. The grid commits any row edit
+    /// and raises <see cref="DataGrid.Sorting" /> before applying a supported direction.
     /// </summary>
     /// <param name="direction">
-    /// New sort direction
+    /// A specific direction, or null to cycle through the directions allowed by the column and its source.
     /// </param>
-    public void Sort(ListSortDirection? direction = null)
+    public void Sort(ListSortDirection? direction = null) => ApplyColumnSort(direction, clear: false);
+
+    private void ApplyColumnSort(ListSortDirection? direction, bool clear)
     {
-        //InvokeProcessSort is already validating if sorting is possible
-        _headerCell?.InvokeProcessSort(KeyModifiers.None, direction);
+        var required = direction switch
+        {
+            ListSortDirection.Ascending => DataGridSortDirections.Ascending,
+            ListSortDirection.Descending => DataGridSortDirections.Descending,
+            null => DataGridSortDirections.All,
+            _ => throw new ArgumentOutOfRangeException(nameof(direction))
+        };
+        if (OwningGrid is not { } grid || FieldId is not { } field)
+        {
+            return;
+        }
+
+        void ApplyAfterLostFocus()
+        {
+            if (OwningGrid == grid && FieldId == field)
+            {
+                ApplyColumnSort(direction, clear);
+            }
+        }
+
+        if (grid.WaitForLostFocus(ApplyAfterLostFocus) ||
+            !grid.CommitEdit(DataGridEditingUnit.Row, exitEditingMode: true) ||
+            OwningGrid != grid || FieldId != field)
+        {
+            return;
+        }
+
+        var allowed = EffectiveSupportedSortDirections;
+        if ((allowed & required) == 0)
+        {
+            return;
+        }
+
+        var args = new DataGridColumnEventArgs(this);
+        grid.OnSorting(args);
+        if (args.Handled || OwningGrid != grid || FieldId != field)
+        {
+            return;
+        }
+
+        if (clear)
+        {
+            grid.SetSort(field, null, DataGridSortUpdateMode.AppendOrReplace);
+        }
+        else if (direction is null)
+        {
+            grid.ApplySortGesture(field, append: false, allowed);
+        }
+        else
+        {
+            grid.SetSort(field, direction == ListSortDirection.Ascending
+                ? DataGridSortDirection.Ascending
+                : DataGridSortDirection.Descending);
+        }
     }
 
     /// <summary>
     /// Clears this field without changing the other filters, sorts or groups.
     /// </summary>
-    public void ClearFilter() => Filter(Array.Empty<object?>());
+    public void ClearFilter() => SetFilter(Array.Empty<object?>());
 
     /// <summary>
-    /// Filters this column by one or more values. An empty argument list clears the filter.
+    /// Filters this column by one or more values. A null argument selects null. No arguments clear the filter.
     /// </summary>
-    public void Filter(params object?[] filterValues) => Filter((IEnumerable)filterValues);
+    public void SetFilter(params object?[]? filterValues) => SetFilter((IEnumerable?)filterValues);
 
     /// <summary>
     /// Filters this column by the values in a collection. A string represents one value.
     /// Before the column and source are ready, the selection supplies the initial filter.
     /// The grid resolves the filter operator independently of the header's user permissions.
     /// </summary>
-    public void Filter(IEnumerable filterValues)
+    public void SetFilter(IEnumerable? filterValues)
     {
-        ArgumentNullException.ThrowIfNull(filterValues);
         if (OwningGrid is { ItemsSource: not null } grid && FieldId is { } field)
         {
             grid.SetFilter(field, filterValues);

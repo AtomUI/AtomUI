@@ -842,6 +842,9 @@ public partial class DataGrid
         }
         if (clearRows)
         {
+            // Generated columns can be replaced before the next range arrives. Their old cell
+            // coordinates become invalid with the slots, but the current row key survives a reattach.
+            SetCurrentCellCore(-1, -1, commitEdit: false, endRowEdit: false, updateRangeCurrentKey: false);
             UnloadElements(recycle: false);
         }
         _rangeVisualPins?.Dispose();

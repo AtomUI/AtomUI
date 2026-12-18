@@ -56,7 +56,7 @@ public abstract partial class DataGridColumn
     // Compiled bindings can publish the selection before the evaluator. A local field with no
     // declared operators becomes filterable when the evaluator arrives.
     internal bool IsAwaitingFilterEvaluator(IDataGridSource source, DataGridFieldId field) =>
-        source is IDataGridLocalSource && FilterEvaluator is null &&
+        source is IDataGridLocalSource && OwningGrid?.FindFilterEvaluator(field) is null &&
         source.Schema.TryGetField(field, out var schemaField) && schemaField.FilterOperators.IsEmpty;
 
     internal void ApplySelectedValues()

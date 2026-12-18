@@ -115,7 +115,7 @@
                         </DataTemplate>
                     </atom:DataGridTemplateColumn.CellTemplate>
                 </atom:DataGridTemplateColumn>
-                <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderAge}" FieldId="{x:Static vm:DataGridShowCaseFields.Age}" Binding="{Binding Age}" CanUserResize="True" />
+                <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderAge}" FieldId="{x:Static vm:DataGridShowCaseFields.Age}" Binding="{Binding Age}" IsUserResizingEnabled="True" />
                 <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderAddress}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
                 <atom:DataGridTemplateColumn Header="{product:DataGridShowCaseLangResource P2HeaderTags}">
                     <atom:DataGridTemplateColumn.CellTemplate>
@@ -229,15 +229,15 @@
                                    x:DataType="vm:DataGridBaseInfo"
                            AttachedToVisualTree="HandleExampleDataGridAttached">
             <atom:DataGrid.Columns>
-                <atom:DataGridTemplateColumn Header="{product:DataGridShowCaseLangResource P2HeaderName}" CanUserResize="True">
+                <atom:DataGridTemplateColumn Header="{product:DataGridShowCaseLangResource P2HeaderName}" IsUserResizingEnabled="True">
                     <atom:DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:DataGridBaseInfo">
                             <atom:HyperLinkTextBlock Content="{Binding Name}" />
                         </DataTemplate>
                     </atom:DataGridTemplateColumn.CellTemplate>
                 </atom:DataGridTemplateColumn>
-                <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderAge}" FieldId="{x:Static vm:DataGridShowCaseFields.Age}" Binding="{Binding Age}" CanUserResize="True"
-                                         CanUserSort="True" />
+                <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderAge}" FieldId="{x:Static vm:DataGridShowCaseFields.Age}" Binding="{Binding Age}" IsUserResizingEnabled="True"
+                                         IsUserSortingEnabled="True" />
                 <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderAddress}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
                 <atom:DataGridTemplateColumn Header="{product:DataGridShowCaseLangResource P2HeaderTags}">
                     <atom:DataGridTemplateColumn.CellTemplate>
@@ -367,7 +367,7 @@
                                              FieldId="{x:Static vm:DataGridShowCaseFields.Name}"
                                          Filters="{CompiledBinding NameFilters, DataType={x:Type vm:DataGridViewModel}}"
                                          SelectedFilterValues="{CompiledBinding SelectedNames, Mode=TwoWay, DataType={x:Type vm:DataGridViewModel}}"
-                                             CanUserSort="True"
+                                             IsUserSortingEnabled="True"
                                              SupportedSortDirections="Descending"
                                              >
                     <atom:DataGridTemplateColumn.CellTemplate>
@@ -378,13 +378,13 @@
                 </atom:DataGridTemplateColumn>
                 <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderAge}" FieldId="{x:Static vm:DataGridShowCaseFields.Age}" Binding="{Binding Age}"
                                          SupportedSortDirections="All"
-                                         CanUserSort="True">
+                                         IsUserSortingEnabled="True">
                 </atom:DataGridTextColumn>
                 <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderAddress}"
                                          FieldId="{x:Static vm:DataGridShowCaseFields.Address}"
                                          Filters="{CompiledBinding AddressFilters, DataType={x:Type vm:DataGridViewModel}}" Binding="{Binding Address}"
 
-                                         CanUserSort="True"
+                                         IsUserSortingEnabled="True"
                                          FilterSelectionMode="Multiple"
                                          SupportedSortDirections="Ascending" />
             </atom:DataGrid.Columns>
@@ -408,7 +408,7 @@
                                              FieldId="{x:Static vm:DataGridShowCaseFields.Name}"
                                          Filters="{CompiledBinding NameFilters, DataType={x:Type vm:DataGridViewModel}}"
                                          SelectedFilterValues="{CompiledBinding SelectedTreeNames, Mode=TwoWay, DataType={x:Type vm:DataGridViewModel}}"
-                                             CanUserSort="True"
+                                             IsUserSortingEnabled="True"
                                              SupportedSortDirections="Descending"
                                              FilterPresenterMode="Tree">
                     <atom:DataGridTemplateColumn.CellTemplate>
@@ -419,13 +419,13 @@
                 </atom:DataGridTemplateColumn>
                 <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderAge}" FieldId="{x:Static vm:DataGridShowCaseFields.Age}" Binding="{Binding Age}"
 
-                                         CanUserSort="True">
+                                         IsUserSortingEnabled="True">
                 </atom:DataGridTextColumn>
                 <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderAddress}"
                                          FieldId="{x:Static vm:DataGridShowCaseFields.Address}"
                                          Filters="{CompiledBinding AddressFilters, DataType={x:Type vm:DataGridViewModel}}" Binding="{Binding Address}"
 
-                                         CanUserSort="True"
+                                         IsUserSortingEnabled="True"
                                          FilterSelectionMode="Multiple"
                                          SupportedSortDirections="Ascending" />
             </atom:DataGrid.Columns>
@@ -461,7 +461,7 @@
                                         <atom:DataGridNumericColumn Header="{product:DataGridShowCaseLangResource P2HeaderAge}"
                                                                     FieldId="{x:Static vm:DataGridShowCaseFields.Age}"
                                                                     Binding="{CompiledBinding Age, DataType={x:Type vm:DataGridBaseInfo}}"
-                                                                    CanUserFilter="True"
+                                                                    IsUserFilteringEnabled="True"
                                                                     Filters="{Binding MinimumAges}"
                                                                     SelectedFilterValues="{Binding SelectedMinimumAges, Mode=TwoWay}"
                                                                     FilterEvaluator="{x:Static vm:DataGridViewModel.MatchesMinimumAge}" />
@@ -489,19 +489,19 @@
                 <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderName}"
                                          FieldId="{x:Static vm:DataGridShowCaseFields.Name}" Binding="{Binding Name}"
 
-                                         CanUserSort="True" />
+                                         IsUserSortingEnabled="True" />
                 <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderChineseScore}"
                                          FieldId="{x:Static vm:DataGridShowCaseFields.Chinese}" Binding="{Binding Chinese}"
 
-                                         CanUserSort="True" />
+                                         IsUserSortingEnabled="True" />
                 <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderMathScore}"
                                          FieldId="{x:Static vm:DataGridShowCaseFields.Math}" Binding="{Binding Math}"
 
-                                         CanUserSort="True" />
+                                         IsUserSortingEnabled="True" />
                 <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderEnglishScore}"
                                          FieldId="{x:Static vm:DataGridShowCaseFields.English}" Binding="{Binding English}"
 
-                                         CanUserSort="True" />
+                                         IsUserSortingEnabled="True" />
             </atom:DataGrid.Columns>
         </atom:DataGrid>
                         </DataTemplate>
@@ -528,17 +528,17 @@
                     <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderName}"
                                              FieldId="{x:Static vm:DataGridShowCaseFields.Name}"
                                          Filters="{CompiledBinding NameFilters, DataType={x:Type vm:DataGridViewModel}}" Binding="{Binding Name}"
-                                             CanUserSort="True"
+                                             IsUserSortingEnabled="True"
                                              FilterSelectionMode="Multiple" />
                     <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderAge}" FieldId="{x:Static vm:DataGridShowCaseFields.Age}" Binding="{Binding Age}"
 
-                                             CanUserSort="True">
+                                             IsUserSortingEnabled="True">
                     </atom:DataGridTextColumn>
                     <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderAddress}"
                                              FieldId="{x:Static vm:DataGridShowCaseFields.Address}"
                                          Filters="{CompiledBinding AddressFilters, DataType={x:Type vm:DataGridViewModel}}" Binding="{Binding Address}"
 
-                                             CanUserSort="True"
+                                             IsUserSortingEnabled="True"
                                              FilterSelectionMode="Multiple" />
                 </atom:DataGrid.Columns>
             </atom:DataGrid>
@@ -710,7 +710,7 @@
                     <atom:DataGridColumnGroupItem Header="{product:DataGridShowCaseLangResource P2HeaderCompany}">
                         <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderCompanyAddress}" FieldId="{x:Static vm:DataGridShowCaseFields.CompanyAddress}" Binding="{Binding CompanyAddress}" />
                         <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderCompanyName}" FieldId="{x:Static vm:DataGridShowCaseFields.CompanyName}" Binding="{Binding CompanyName}"
-                                                 CanUserResize="False" />
+                                                 IsUserResizingEnabled="False" />
                     </atom:DataGridColumnGroupItem>
                     <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderGender}" FieldId="{x:Static vm:DataGridShowCaseFields.Gender}" Binding="{Binding Gender}" />
                 </atom:DataGrid.ColumnGroups>
@@ -842,12 +842,12 @@
                 </atom:DataGrid.RowHeaderContentTemplate>
                 <atom:DataGrid.Columns>
                     <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderName}" FieldId="{x:Static vm:DataGridShowCaseFields.Name}" Binding="{Binding Name}" />
-                    <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderAge}" FieldId="{x:Static vm:DataGridShowCaseFields.Age}" Binding="{Binding Age}" />
+                    <atom:DataGridTextColumn FrozenPosition="Left" Header="{product:DataGridShowCaseLangResource P2HeaderAge}" FieldId="{x:Static vm:DataGridShowCaseFields.Age}" Binding="{Binding Age}" />
                     <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderColumnN1}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
                     <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderColumnN2}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
                     <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderColumnN3}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
                     <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderColumnN4}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
-                    <atom:DataGridTemplateColumn Header="{product:DataGridShowCaseLangResource P2HeaderAction}">
+                    <atom:DataGridTemplateColumn FrozenPosition="Right" Header="{product:DataGridShowCaseLangResource P2HeaderAction}">
                         <atom:DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" Spacing="15">
@@ -936,10 +936,10 @@
                            x:DataType="vm:DragColumnDataType"
                            AttachedToVisualTree="HandleExampleDataGridAttached">
                 <atom:DataGrid.Columns>
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderGender}" FieldId="{x:Static vm:DataGridShowCaseFields.Gender}" Binding="{Binding Gender}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderEmail}" FieldId="{x:Static vm:DataGridShowCaseFields.Email}" Binding="{Binding Email}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderName}" FieldId="{x:Static vm:DataGridShowCaseFields.Name}" Binding="{Binding Name}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderAddress}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderGender}" FieldId="{x:Static vm:DataGridShowCaseFields.Gender}" Binding="{Binding Gender}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderEmail}" FieldId="{x:Static vm:DataGridShowCaseFields.Email}" Binding="{Binding Email}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderName}" FieldId="{x:Static vm:DataGridShowCaseFields.Name}" Binding="{Binding Name}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderAddress}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
                     <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderAge}" FieldId="{x:Static vm:DataGridShowCaseFields.Age}" Binding="{Binding Age}" />
                 </atom:DataGrid.Columns>
             </atom:DataGrid>
@@ -951,20 +951,20 @@
                            x:DataType="vm:DragColumnDataType"
                            AttachedToVisualTree="HandleExampleDataGridAttached">
                 <atom:DataGrid.Columns>
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderGender}" FieldId="{x:Static vm:DataGridShowCaseFields.Gender}" Binding="{Binding Gender}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderEmail}" FieldId="{x:Static vm:DataGridShowCaseFields.Email}" Binding="{Binding Email}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderName}" FieldId="{x:Static vm:DataGridShowCaseFields.Name}" Binding="{Binding Name}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderAddress}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderAge}" FieldId="{x:Static vm:DataGridShowCaseFields.Age}" Binding="{Binding Age}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn1}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn2}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn3}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn4}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn5}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn6}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn7}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn8}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn9}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderGender}" FieldId="{x:Static vm:DataGridShowCaseFields.Gender}" Binding="{Binding Gender}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderEmail}" FieldId="{x:Static vm:DataGridShowCaseFields.Email}" Binding="{Binding Email}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderName}" FieldId="{x:Static vm:DataGridShowCaseFields.Name}" Binding="{Binding Name}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderAddress}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderAge}" FieldId="{x:Static vm:DataGridShowCaseFields.Age}" Binding="{Binding Age}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn1}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn2}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn3}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn4}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn5}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn6}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn7}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn8}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn9}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
                 </atom:DataGrid.Columns>
             </atom:DataGrid>
 
@@ -977,20 +977,20 @@
                            x:DataType="vm:DragColumnDataType"
                            AttachedToVisualTree="HandleExampleDataGridAttached">
                 <atom:DataGrid.Columns>
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderGender}" FieldId="{x:Static vm:DataGridShowCaseFields.Gender}" Binding="{Binding Gender}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderEmail}" FieldId="{x:Static vm:DataGridShowCaseFields.Email}" Binding="{Binding Email}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderName}" FieldId="{x:Static vm:DataGridShowCaseFields.Name}" Binding="{Binding Name}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderAddress}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderAge}" FieldId="{x:Static vm:DataGridShowCaseFields.Age}" Binding="{Binding Age}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn1}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn2}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn3}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn4}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn5}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn6}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn7}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn8}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
-                    <atom:DataGridTextColumn CanUserReorder="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn9}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderGender}" FieldId="{x:Static vm:DataGridShowCaseFields.Gender}" Binding="{Binding Gender}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderEmail}" FieldId="{x:Static vm:DataGridShowCaseFields.Email}" Binding="{Binding Email}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderName}" FieldId="{x:Static vm:DataGridShowCaseFields.Name}" Binding="{Binding Name}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderAddress}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderAge}" FieldId="{x:Static vm:DataGridShowCaseFields.Age}" Binding="{Binding Age}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn1}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn2}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn3}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn4}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn5}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn6}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn7}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn8}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
+                    <atom:DataGridTextColumn IsUserReorderingEnabled="True" Header="{product:DataGridShowCaseLangResource P2HeaderColumn9}" FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
                 </atom:DataGrid.Columns>
             </atom:DataGrid>
         </StackPanel>

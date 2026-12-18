@@ -14,13 +14,13 @@
                                 Orientation="Horizontal"
                                 IsVisible="{TemplateBinding IsEditing, Converter={x:Static BoolConverters.Not}}">
                         <atom:HyperLinkTextBlock
-                            Text="{atom:CommonLangResource Edit}"
+                            Content="{atom:CommonLangResource Edit}"
                             Name="{x:Static atom:DataGridOperationButtonsThemeConstants.EditActionPart}" />
                         <atom:PopupConfirm
                             Name="{x:Static atom:DataGridOperationButtonsThemeConstants.DeleteActionPart}"
                             Title="{atom:DataGridLangResource DeleteConfirmText}">
                             <atom:HyperLinkTextBlock
-                                Text="{atom:CommonLangResource Delete}"
+                                Content="{atom:CommonLangResource Delete}"
                                 IsEnabled="{TemplateBinding IsEditing, Converter={x:Static BoolConverters.Not}}"/>
                         </atom:PopupConfirm>
                     </StackPanel>
@@ -29,14 +29,14 @@
                                 IsVisible="{TemplateBinding IsEditing}">
 
                         <atom:HyperLinkTextBlock
-                            Text="{atom:CommonLangResource Save}"
+                            Content="{atom:CommonLangResource Save}"
                             Name="{x:Static atom:DataGridOperationButtonsThemeConstants.SaveActionPart}" />
 
                         <atom:PopupConfirm
                             Name="{x:Static atom:DataGridOperationButtonsThemeConstants.CancelActionPart}"
                             Title="{atom:DataGridLangResource CancelConfirmText}">
                             <atom:HyperLinkTextBlock
-                                Text="{atom:CommonLangResource Cancel}"
+                                Content="{atom:CommonLangResource Cancel}"
                                 IsEnabled="{TemplateBinding IsEditing}"/>
                         </atom:PopupConfirm>
                     </StackPanel>

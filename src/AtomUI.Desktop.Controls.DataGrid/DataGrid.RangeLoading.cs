@@ -18,6 +18,22 @@ public partial class DataGrid
             return;
         }
         var initialQuery = Query;
+        if (value is IDataGridLocalSource)
+        {
+            // Check all configured predicates before replacing the current source, including inactive filters.
+            Dictionary<DataGridFieldId, DataGridFilterEvaluator>? evaluators = null;
+            foreach (var column in ColumnsItemsInternal)
+            {
+                if (column.FilterEvaluator is { } evaluator && column.FieldId is { } id)
+                {
+                    evaluators ??= new();
+                    if (!evaluators.TryAdd(id, evaluator))
+                    {
+                        EnsureSameEvaluator(id, evaluators[id], evaluator);
+                    }
+                }
+            }
+        }
         if (value != null)
         {
             foreach (var column in ColumnsItemsInternal)
@@ -47,6 +63,10 @@ public partial class DataGrid
         ClearRangePresentation(clearRows: true);
         _localFilterPlan = localFilters;
         SetAndRaise(ItemsSourceProperty, ref _source, value);
+        if (IsColumnAutoGenerationEnabled)
+        {
+            AutoGenerateColumnsPrivate();
+        }
         RefreshColumnSortCapabilities();
         SetSelectionState(DataGridSelectionState.Empty);
         SetAndRaise(CurrentRowKeyProperty, ref _currentRowKey, null);

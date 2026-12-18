@@ -319,144 +319,149 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
         for (var i = 0; i < columnGroups.Count; i++)
         {
             IDataGridColumnGroupItem item = columnGroups[i];
-            MeasureGroupRecursive(item, out var childTotalHeight);
-            totalHeight =  Math.Max(totalHeight, childTotalHeight);
+            totalHeight = Math.Max(totalHeight, MeasureGroupRecursive(item).Height);
         }
         
         return new Size(columns.VisibleEdgedColumnsWidth, totalHeight);
     }
 
-    private Size MeasureGroupRecursive(IDataGridColumnGroupItem item, out double totalHeight)
+    private Size MeasureGroupRecursive(IDataGridColumnGroupItem item)
     {
-        totalHeight = 0.0;
-        if (item is DataGridColumn leaf && item is IDataGridColumnGroupItemInternal { GroupHeaderViewItem: { } header })
+        if (item is not IDataGridColumnGroupItemInternal { GroupHeaderViewItem: { } header } groupItem)
+        {
+            return default;
+        }
+        if (item is DataGridColumn leaf)
         {
             header.SetCurrentValue(IsVisibleProperty, leaf.IsVisible);
-            if (!leaf.IsVisible)
-            {
-                return default;
-            }
+            return leaf.IsVisible ? new Size(leaf.ActualWidth, _columnHeight) : default;
         }
 
         var height = 0.0;
-        var width = double.NaN;
-        if (item is IDataGridColumnGroupItemInternal groupItem)
+        var width = 0.0;
+        foreach (var child in groupItem.GroupChildren)
         {
-            var hasChildren = groupItem.GroupChildren.Count > 0;
-            if (hasChildren)
-            {
-                var childHeight = 0.0;
-                var childWidth = 0.0;
-                var groupChildren = groupItem.GroupChildren;
-                for (var i = 0; i < groupChildren.Count; i++)
-                {
-                    var child = groupChildren[i];
-                    var childSize = MeasureGroupRecursive(child, out var childTotalHeight);
-                    childHeight =  Math.Max(childSize.Height, childHeight);
-                    childWidth  += childSize.Width;
-                    totalHeight = Math.Max(totalHeight, childTotalHeight);
-                }
-                
-                width = Math.Max(double.IsNaN(width) ? 0.0 : width, childWidth);
-            }
-            
-            if (groupItem.GroupHeaderViewItem != null)
-            {
-                if (hasChildren)
-                {
-                    groupItem.GroupHeaderViewItem.MinWidth = width;
-                    groupItem.GroupHeaderViewItem.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-                    height = groupItem.GroupHeaderViewItem.DesiredSize.Height;
-                    width  = groupItem.GroupHeaderViewItem.DesiredSize.Width;
-                }
-                else
-                {
-                    if (groupItem is DataGridColumn column)
-                    {
-                        height = _columnHeight;
-                        width  = column.ActualWidth;
-                    }
-                }
-            }
+            var size = MeasureGroupRecursive(child);
+            height = Math.Max(height, size.Height);
+            width += size.Width;
         }
 
-        totalHeight += height;
-        return new Size(width, height);
+        // The visible portion may shrink during scrolling. A minimum width here would let the
+        // group header extend over the next group even when arranged to the correct span.
+        header.Measure(new Size(width, double.PositiveInfinity));
+        return new Size(width, height + header.DesiredSize.Height);
     }
 
-    private Size ArrangeLeafItem(DataGridColumn dataGridColumn, Rect rect)
-    {
-        Debug.Assert(OwningGrid != null);
-        DataGridHeaderViewItem? headerViewItem = null;
-        if (dataGridColumn is IDataGridColumnGroupItemInternal groupItem)
-        {
-            headerViewItem = groupItem.GroupHeaderViewItem;
-        }
+    private readonly List<double> _leafOffsets = new();
+    private readonly Dictionary<IDataGridColumnGroupItem, GroupHeaderSpan> _groupSpans = new();
 
-        Debug.Assert(headerViewItem != null);
-        DataGridColumnHeader columnHeader = dataGridColumn.HeaderCell;
-        Debug.Assert(columnHeader.OwningColumn == dataGridColumn);
-            
-        if (dataGridColumn.IsLeftFrozenInLayout)
+    // A group has one header even when an explicit freeze splits its children across the viewport.
+    // Use its widest contiguous visible span so the label never covers another group's columns.
+    private struct GroupHeaderSpan
+    {
+        private double _runLeft;
+        private double _runRight;
+        public double Left { get; private set; }
+        public double Width { get; private set; }
+
+        public void Include(double left, double right)
         {
-            headerViewItem.Arrange(new Rect(_frozenLeftEdge, rect.Y, dataGridColumn.LayoutRoundedWidth, rect.Height));
-            headerViewItem.ClearClipGeometry(); // The layout system could have clipped this because it's not aware of our render transform
-            if (DragColumn == dataGridColumn && DragIndicator != null)
+            if (!MathUtils.AreClose(left, _runRight))
             {
-                _dragIndicatorLeftEdge = _frozenLeftEdge + DragIndicatorOffset;
+                _runLeft = left;
             }
-            _frozenLeftEdge += dataGridColumn.ActualWidth;
-            headerViewItem.IsFrozen             =  true;
+            _runRight = right;
+            if (right - _runLeft > Width)
+            {
+                Left = _runLeft;
+                Width = right - _runLeft;
+            }
         }
-        else if (dataGridColumn.IsRightFrozenInLayout)
+    }
+
+
+    // A frozen leaf can move past an entire sibling group. Compute its position in the same
+    // display order as the cells, independently of the traversal of the group hierarchy.
+    private double ComputeLeafOffsets(DataGrid grid)
+    {
+        var columns = grid.ColumnsInternal;
+        _leafOffsets.Clear();
+        _groupSpans.Clear();
+        _frozenLeftEdge = columns.GetVisibleLeftFrozenEdgedColumnsWidth();
+        _rightFrozenStart = DesiredSize.Width - columns.GetVisibleRightFrozenEdgedColumnsWidth();
+        var left = 0.0;
+        var right = _rightFrozenStart;
+        var scrolling = -grid.HorizontalOffset;
+        for (var index = 0; index < columns.GetDisplayedColumnCount(); index++)
         {
-            var columnFrozenRightEdge = _frozenRightEdge - RightFrozenWidth(dataGridColumn);
-            headerViewItem.Arrange(new Rect(columnFrozenRightEdge,  rect.Y, dataGridColumn.LayoutRoundedWidth, rect.Height));
-            headerViewItem.ClearClipGeometry(); // The layout system could have clipped this because it's not aware of our render transform
-            headerViewItem.IsFrozen             =  true;
+            var column = columns.GetDisplayedColumnAtDisplayIndex(index);
+            if (!column.IsVisible)
+            {
+                _leafOffsets.Add(0);
+                continue;
+            }
+
+            double offset;
+            if (column.IsLeftFrozenInLayout)
+            {
+                offset = left;
+                left += column.ActualWidth;
+            }
+            else if (column.IsRightFrozenInLayout)
+            {
+                offset = right;
+                right += column.ActualWidth;
+            }
+            else
+            {
+                offset = scrolling;
+            }
+            _leafOffsets.Add(offset);
+            var start = column.IsFrozen ? offset : Math.Max(offset, _frozenLeftEdge);
+            var end = offset + column.ActualWidth;
+            if (!column.IsFrozen)
+            {
+                end = Math.Min(end, _rightFrozenStart);
+            }
+            if (end > start)
+            {
+                var parent = ((IDataGridColumnGroupItem)column).GroupParent;
+                while (parent != null)
+                {
+                    _groupSpans.TryGetValue(parent, out var span);
+                    span.Include(start, end);
+                    _groupSpans[parent] = span;
+                    parent = parent.GroupParent;
+                }
+            }
+            scrolling += column.ActualWidth;
+        }
+        return scrolling;
+    }
+
+    private void ArrangeLeafItem(DataGridColumn column, DataGridHeaderViewItem header, double y, double height)
+    {
+        var left = _leafOffsets[column.DisplayIndexWithFiller];
+        header.Arrange(new Rect(left, y, column.LayoutRoundedWidth, height));
+        header.IsFrozen = column.IsFrozen;
+        if (column.IsFrozen)
+        {
+            header.ClearClipGeometry();
         }
         else
         {
-            headerViewItem.Arrange(new Rect(_scrollingLeftEdge, rect.Y, dataGridColumn.LayoutRoundedWidth, rect.Height));
-            EnsureColumnHeaderClip(headerViewItem, dataGridColumn.ActualWidth, rect.Height, _frozenLeftEdge, RightFrozenStart, _scrollingLeftEdge);
-            if (DragColumn == dataGridColumn && DragIndicator != null)
-            {
-                _dragIndicatorLeftEdge = _scrollingLeftEdge + DragIndicatorOffset;
-            }
-            headerViewItem.IsFrozen = false;
+            EnsureColumnHeaderClip(header, column.ActualWidth, height, _frozenLeftEdge, _rightFrozenStart, left);
         }
-        
-        _scrollingLeftEdge += dataGridColumn.ActualWidth;
-        return headerViewItem.Bounds.Size;
-    }
-
-    // The distance from the left edge of this right-frozen column to the right boundary: the width of this
-    // column plus the widths of every visible right-frozen column that follows it in display order.
-    private double RightFrozenWidth(DataGridColumn dataGridColumn)
-    {
-        var width = 0.0;
-        if (OwningGrid != null)
+        if (DragColumn == column && DragIndicator != null)
         {
-            var columns = OwningGrid.ColumnsInternal;
-            for (var displayIndex = dataGridColumn.DisplayIndexWithFiller;
-                 displayIndex < columns.GetDisplayedColumnCount();
-                 displayIndex++)
-            {
-                var column = columns.GetDisplayedColumnAtDisplayIndex(displayIndex);
-                if (column.IsVisible && column.IsRightFrozenInLayout)
-                {
-                    width += column.ActualWidth;
-                }
-            }
+            _dragIndicatorLeftEdge = left + DragIndicatorOffset;
         }
-        return width;
     }
 
     private double _leafHeight = 0.0;
     private double _dragIndicatorLeftEdge;
     private double _frozenLeftEdge;
-    private double _frozenRightEdge;
-    private double _scrollingLeftEdge;
+    private double _rightFrozenStart;
 
     /// <summary>
     /// Arranges the group headers and the header cells of the displayed columns in the header row. While
@@ -545,40 +550,16 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
         }
         
         _dragIndicatorLeftEdge = 0;
-        _frozenLeftEdge        = 0;
-        _frozenRightEdge       = DesiredSize.Width;
-        _scrollingLeftEdge     = -OwningGrid.HorizontalOffset;
-        DataGridFillerColumn? fillerColumn = columns.FillerColumn;
+        var fillerLeft = ComputeLeafOffsets(OwningGrid);
+        var fillerColumn = columns.FillerColumn;
         Debug.Assert(fillerColumn != null);
-    
-        var offsetX     = 0.0d;
-        var remainWidth = finalSize.Width;
-        foreach (var item in OwningGrid.ColumnGroups.OrderBy(GetFirstDisplayedColumnIndex))
+
+        foreach (var item in OwningGrid.ColumnGroups)
         {
-            if (item is DataGridColumn { IsVisible: false })
-            {
-                continue;
-            }
-            if (item is IDataGridColumnGroupItemInternal groupItem)
-            {
-                if (groupItem.GroupHeaderViewItem != null)
-                {
-                    ArrangeGroupRecursive(item, new Rect(offsetX, 0, remainWidth, finalSize.Height));
-                    if (groupItem is DataGridColumn column)
-                    {
-                        offsetX += column.ActualWidth;
-                        remainWidth -= column.ActualWidth;
-                    }
-                    else
-                    {
-                        var size = groupItem.GroupHeaderViewItem.DesiredSize;
-                        offsetX += size.Width;
-                        remainWidth -= size.Width;
-                    }
-                }
-            }
+            ArrangeGroupRecursive(item, 0, finalSize.Height);
         }
-    
+
+        _groupSpans.Clear();
         var arrangeLeafY = finalSize.Height - _leafHeight;
         if (DragColumn != null)
         {
@@ -609,7 +590,7 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
         if (fillerColumn.FillerWidth > 0)
         {
             fillerColumn.HeaderCell.IsVisible = true;
-            fillerColumn.HeaderCell.Arrange(new Rect(_scrollingLeftEdge, arrangeLeafY, fillerColumn.FillerWidth, _leafHeight));
+            fillerColumn.HeaderCell.Arrange(new Rect(fillerLeft, arrangeLeafY, fillerColumn.FillerWidth, _leafHeight));
         }
         else
         {
@@ -627,125 +608,29 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
         return finalSize;
     }
 
-    private void ArrangeGroupRecursive(IDataGridColumnGroupItem item, Rect rect)
+    private void ArrangeGroupRecursive(IDataGridColumnGroupItem item, double y, double height)
     {
-        if (item is IDataGridColumnGroupItemInternal groupItem)
+        if (item is not IDataGridColumnGroupItemInternal { GroupHeaderViewItem: { } header } groupItem)
         {
-            var selfHeight  = 0.0d;
-            var hasChildren = groupItem.GroupChildren.Count > 0;
-            if (groupItem.GroupHeaderViewItem != null)
-            {
-                if (hasChildren)
-                {
-                    // A group header is positioned over the range that its children actually occupy; the children are
-                    // arranged first, further down.
-                    selfHeight = groupItem.GroupHeaderViewItem.DesiredSize.Height;
-                }
-                else
-                {
-                    if (groupItem is DataGridColumn dataGridColumn)
-                    {
-                        var size = ArrangeLeafItem(dataGridColumn, rect);
-                        selfHeight = size.Height;
-                    }
-                }
-            }
-            if (hasChildren)
-            {
-                var offsetX     = rect.X;
-                var offsetY     = rect.Y + selfHeight;
-                var remainWidth = rect.Width;
-                foreach (var child in groupItem.GroupChildren.OrderBy(GetFirstDisplayedColumnIndex))
-                {
-                    if (child is DataGridColumn { IsVisible: false })
-                    {
-                        continue;
-                    }
-                    if (child is IDataGridColumnGroupItemInternal childGroupItem)
-                    {
-                        if (childGroupItem.GroupHeaderViewItem != null)
-                        {
-                            ArrangeGroupRecursive(childGroupItem, new Rect(offsetX, offsetY, remainWidth, rect.Height - selfHeight));
-                            if (childGroupItem is DataGridColumn column)
-                            {
-                                offsetX     += column.ActualWidth;
-                                remainWidth -= column.ActualWidth;
-                            }
-                            else
-                            {
-                                var size = childGroupItem.GroupHeaderViewItem.DesiredSize;
-                                offsetX     += size.Width;
-                                remainWidth -= size.Width;
-                            }
-                        }
-                    }
-                }
-
-                if (groupItem.GroupHeaderViewItem is { } groupHeaderViewItem)
-                {
-                    ArrangeGroupHeaderOverChildren(groupItem, groupHeaderViewItem, rect.Y, selfHeight);
-                }
-            }
+            return;
         }
-    }
-
-    // Group membership stays fixed while siblings follow the same display index as the body.
-    private static int GetFirstDisplayedColumnIndex(IDataGridColumnGroupItem item)
-    {
         if (item is DataGridColumn column)
         {
-            return column.IsVisible ? column.DisplayIndexWithFiller : int.MaxValue;
-        }
-
-        var first = int.MaxValue;
-        foreach (var child in item.GroupChildren)
-        {
-            first = Math.Min(first, GetFirstDisplayedColumnIndex(child));
-        }
-        return first;
-    }
-
-    // The children of frozen columns are pinned to the left or right edge, so a group header arranged at its
-    // own natural position would be misaligned with them. It spans the range that the children occupy after
-    // they are arranged instead, which gives the same result as the former natural position minus the
-    // horizontal offset while a group is scrolled.
-    private void ArrangeGroupHeaderOverChildren(IDataGridColumnGroupItemInternal groupItem,
-                                                DataGridHeaderViewItem groupHeaderViewItem,
-                                                double y,
-                                                double height)
-    {
-        var left  = double.PositiveInfinity;
-        var right = double.NegativeInfinity;
-        foreach (var child in groupItem.GroupChildren)
-        {
-            if (child is IDataGridColumnGroupItemInternal { GroupHeaderViewItem: { IsVisible: true } childView })
+            if (column.IsVisible)
             {
-                left  = Math.Min(left, childView.Bounds.X);
-                right = Math.Max(right, childView.Bounds.Right);
+                ArrangeLeafItem(column, header, y, height);
             }
-        }
-        if (double.IsInfinity(left))
-        {
-            groupHeaderViewItem.Arrange(new Rect(0, y, 0, height));
             return;
         }
 
-        var width = right - left;
-        groupHeaderViewItem.Arrange(new Rect(left, y, width, height));
-        if (groupItem is DataGridColumnGroupItem { IsFrozen: true })
+        var selfHeight = header.DesiredSize.Height;
+        foreach (var child in groupItem.GroupChildren)
         {
-            groupHeaderViewItem.ClearClipGeometry();
+            ArrangeGroupRecursive(child, y + selfHeight, height - selfHeight);
         }
-        else
-        {
-            EnsureColumnHeaderClip(groupHeaderViewItem, width, height, _frozenLeftEdge, RightFrozenStart, left);
-        }
+        _groupSpans.TryGetValue(item, out var span);
+        header.Arrange(new Rect(span.Left, y, span.Width, selfHeight));
     }
-
-    // The start of the right-frozen area. The part of the scrolling content to the right of it is covered by
-    // the right-frozen columns.
-    private double RightFrozenStart =>
-        _frozenRightEdge - (OwningGrid?.ColumnsInternal.GetVisibleRightFrozenEdgedColumnsWidth() ?? 0);
 
     private static void EnsureColumnHeaderClip(DataGridHeaderViewItem headerViewItem, double width, double height,
                                                double frozenLeftEdge, double rightFrozenStart, double columnHeaderLeftEdge)
@@ -805,7 +690,7 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
             {
                 leftEdge = frozenColumnsWidth;
             }
-            rightEdge = Math.Min(rightEdge, RightFrozenStart);
+            rightEdge = Math.Min(rightEdge, _rightFrozenStart);
         }
 
         Rect? clipRect = null;

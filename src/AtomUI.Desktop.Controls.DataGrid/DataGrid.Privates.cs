@@ -365,7 +365,7 @@ public partial class DataGrid
                     PopulateRowGroupHeadersTable();
                 }
 
-                if (IsAutoGenerateColumns)
+                if (IsColumnAutoGenerationEnabled)
                 {
                     //Column auto-generation refreshes the rows too
                     AutoGenerateColumnsPrivate();
@@ -446,9 +446,9 @@ public partial class DataGrid
                 column.HeaderCell.IsMiddleVisible = true;
             }
 
-            column.HeaderCell.CanUserSort       = column.EffectiveCanUserSort;
+            column.HeaderCell.IsUserSortingEnabled       = column.EffectiveCanUserSort;
             column.HeaderCell.SupportedSortDirections = column.EffectiveSupportedSortDirections;
-            column.HeaderCell.CanUserFilter     = column.CanUserFilter;
+            column.HeaderCell.IsUserFilteringEnabled     = column.IsUserFilteringEnabled;
             column.HeaderCell.IsSorterTooltipVisible = column.IsSorterTooltipVisible;
             visibleColumnIndex++;
         }
@@ -476,15 +476,6 @@ public partial class DataGrid
             e.Action == NotifyCollectionChangedAction.Reset)
         {
             UpdatePseudoClasses();
-            if (_templatedApplied)
-            {
-                if (IsGroupHeaderMode)
-                {
-                    SetupColumnGroupFrozenState();
-                }
-
-                CheckFrozenColumnCount();
-            }
         }
 
         RefreshPopupPinnedOpenFilterTarget();
@@ -497,22 +488,11 @@ public partial class DataGrid
             ClearGroupHeaderFrozenState(root);
         }
 
-        if (LeftFrozenColumnCountInLayout > 0)
+        foreach (var column in ColumnsItemsInternal)
         {
-            var stop = Math.Min(LeftFrozenColumnCountInLayout, Columns.Count);
-            for (var i = 0; i < stop; ++i)
+            if (column.IsFrozen && column is not DataGridFillerColumn)
             {
-                RecursiveSetupGroupHeaderItemFrozenState(Columns[i]);
-            }
-        }
-
-        if (RightFrozenColumnCountInLayout > 0)
-        {
-            var stop  = Math.Min(RightFrozenColumnCountInLayout, Columns.Count);
-            var count = Columns.Count;
-            for (var i = 0; i < stop; ++i)
-            {
-                RecursiveSetupGroupHeaderItemFrozenState(Columns[count - i - 1]);
+                RecursiveSetupGroupHeaderItemFrozenState(column);
             }
         }
     }
@@ -890,6 +870,7 @@ public partial class DataGrid
     {
         if (!IsEnabled)
         {
+            DataGridColumnHeader.CancelDrag(this);
             CancelRowReorder();
             SuspendPopupPinnedOpenFilterTarget();
         }
@@ -1280,17 +1261,6 @@ public partial class DataGrid
         else
         {
             HeaderCornerRadius = new CornerRadius(0);
-        }
-    }
-
-    private void CheckFrozenColumnCount()
-    {
-        // The total number of left frozen and right frozen columns must be less than or equal to the total number of columns
-        var totalFrozenCount = LeftFrozenColumnCount + RightFrozenColumnCount;
-        if (totalFrozenCount > Columns.Count)
-        {
-            throw DataGridError.DataGrid.ValueMustBeLessThanOrEqualTo("LeftFrozenColumnCount + RightFrozenColumnCount",
-                "Columns.Count", Columns.Count);
         }
     }
 

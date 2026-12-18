@@ -2,6 +2,15 @@
 
 本文档记录 DataGrid 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- 列新增 `FrozenPosition`，表格按可见列补足左右冻结的最低数量。解除显式冻结时恢复相对显示顺序，保留期间的增删和重排。
+- 列级开关改为 `IsUserFilteringEnabled`、`IsUserSortingEnabled`、`IsUserResizingEnabled`、`IsUserReorderingEnabled`。程序操作独立于用户权限，列排序无需先创建表头。
+- 通过 `IsColumnAutoGenerationEnabled` 开启列生成。只读的 `DataGridCell.IsColumnBeingReordered` 表示列重排状态。
+- 列、列索引、字段名和字段标识入口统一为 `SetFilter`、`ClearFilter`。传入 `null` 筛选空值。
+- 同一字段的本地列共用 `DataGridFilterEvaluator`。表头经 `OnFiltering`、`OnSorting` 请求操作，处理器可整体替换 `DataGridColumnFilterEventArgs.FilterValues`，事件参数支持派生。
+- 三套设计语言的排序和筛选激活色统一使用 `HeaderIconActiveColor`，保留 `RowSelectedLinkColor`。
+
 ## 2026-12-16
 
 - `SelectedFilterValues` 默认双向绑定，可观察集合支持原地增删、清空和回写。列重挂、提交失败或查询回滚时与表格查询一致。

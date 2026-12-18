@@ -26,7 +26,7 @@
                                         Name="{x:Static atom:DataGridColumnHeaderThemeConstants.SortIndicatorPart}"
                                         Margin="{atom:DataGridTokenResource SortIndicatorLayoutMargin}"
                                         VerticalAlignment="Center"
-                                        IsVisible="{TemplateBinding CanUserSort}"
+                                        IsVisible="{TemplateBinding IsUserSortingEnabled}"
                                         SupportedSortDirections="{TemplateBinding SupportedSortDirections}" />
                                     <atom:DataGridFilterIndicator
                                         Name="{x:Static atom:DataGridColumnHeaderThemeConstants.FilterIndicatorPart}"
@@ -148,7 +148,7 @@
             </Style>
         </Style>
 
-        <Style Selector="^[CanUserSort=True]">
+        <Style Selector="^[IsUserSortingEnabled=True]">
             <Style Selector="^:sort-ascending, ^:sort-descending">
                 <Setter Property="Background"
                         Value="{atom:DataGridTokenResource TableHeaderSortBg}" />

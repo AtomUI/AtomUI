@@ -16,8 +16,8 @@ Ant Design、PrimeNG 和 Shadcn 共用一个方形码面和一套交互契约。
 | --- | --- |
 | `Value`、`EccLevel` | 原样编码可空文本，包括空格。纠错等级为 L、M、Q、H，默认 M。 |
 | `Size`、`IsBordered` | 外框默认边长 160 DIP，最小 1。默认有边框，无边框模式下默认边线透明、内距和圆角为零。 |
-| `ModuleBrush`、`Background` | 前者填充码点，后者绘制整个底面。两者均接受画刷。底面默认透明。 |
-| `Icon`、`IconSize`、`IconBackground` | 图像由调用方持有。默认边长 40，在 0 与外框边长的三分之一向下取整之间取值。图标背景默认透明。 |
+| `CodeBrush`、`Background` | 前者填充码点，后者绘制整个底面。两者均接受画刷。底面默认透明。 |
+| `Icon`、`IconSize`、`IconBackground` | 图像由调用方持有。IconSize 默认 null，自动取外框边长的四分之一。显式 0 隐藏图标。EffectiveIconSize 只读，限制在 0 与外框边长的三分之一之间，按整数向下取整。图标背景默认透明。 |
 | `Status`、`RefreshRequested` | 由宿主写入状态。默认过期按钮激活时通知宿主一次。 |
 
 ```xml
@@ -48,7 +48,7 @@ Ant Design、PrimeNG 和 Shadcn 共用一个方形码面和一套交互契约。
 
 ## 5. 视觉与主题模型
 
-控件以 `{x:Type atom:QRCode}` 为主题键。`Foreground` 控制默认状态文字，单设 `ModuleBrush` 只改变码点。
+控件以 `{x:Type atom:QRCode}` 为主题键。`Foreground` 控制默认状态文字，单设 `CodeBrush` 只改变码点。
 显式空画刷回退到作用域文字色，清除本地值后重新应用样式和主题。外框与遮罩分别通过 `root` 和
 `cover` 定制，详见 [Semantic Part 契约](semantic-part.md) 和 [Token 设计](token.md)。
 

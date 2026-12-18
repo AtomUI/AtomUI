@@ -43,21 +43,8 @@ public class QRCodeViewModel : ReactiveObject, IRoutableViewModel
     public int Size
     {
         get => _size;
-        set
-        {
-            value = Math.Clamp(value, MinSize, MaxSize);
-            if (_size != value)
-            {
-                this.RaiseAndSetIfChanged(ref _size, value);
-                this.RaisePropertyChanged(nameof(IconSize));
-            }
-        }
+        set => this.RaiseAndSetIfChanged(ref _size, Math.Clamp(value, MinSize, MaxSize));
     }
-
-    /// <summary>
-    /// Reserves a quarter of the side for the logo.
-    /// </summary>
-    public int IconSize => Size / 4;
 
     /// <summary>
     /// Correction levels offered by the segmented selector.

@@ -14,8 +14,8 @@
 
 ## 3. 控件专项模型中的 Token 使用
 
-`ModuleBrush`、`Foreground` 可分别覆盖码点和文字。显式设置 `ModuleBrush="{x:Null}"` 时，
-路径填充直接使用当前 QRCode 的有效 `ColorText`。清除本地值后恢复样式或默认 `QRCodeTextColor`。
+`CodeBrush`、`Foreground` 可分别覆盖码点和文字。显式设置 `CodeBrush="{x:Null}"` 时，
+路径填充直接使用当前 QRCode 的有效 `QRCodeTextColor`。清除本地值后恢复样式或默认 `QRCodeTextColor`。
 主题切换、局部配置发布和画刷原位修改只影响绘制。
 
 边线宽度取 `BorderThickness`。有边框时，边线、圆角、内距分别取 `ColorSplit`、`BorderRadiusLG` 和

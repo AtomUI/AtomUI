@@ -31,10 +31,10 @@ public abstract class AbstractQRCode : TemplatedControl
         AvaloniaProperty.Register<AbstractQRCode, bool>(nameof(IsBordered), true);
 
     /// <summary>
-    /// Identifies the <see cref="ModuleBrush" /> property.
+    /// Identifies the <see cref="CodeBrush" /> property.
     /// </summary>
-    public static readonly StyledProperty<IBrush?> ModuleBrushProperty =
-        AvaloniaProperty.Register<AbstractQRCode, IBrush?>(nameof(ModuleBrush));
+    public static readonly StyledProperty<IBrush?> CodeBrushProperty =
+        AvaloniaProperty.Register<AbstractQRCode, IBrush?>(nameof(CodeBrush));
 
     /// <summary>
     /// Identifies the <see cref="EccLevel" /> property.
@@ -52,9 +52,14 @@ public abstract class AbstractQRCode : TemplatedControl
     /// <summary>
     /// Identifies the <see cref="IconSize" /> property.
     /// </summary>
-    public static readonly StyledProperty<int> IconSizeProperty =
-        AvaloniaProperty.Register<AbstractQRCode, int>(nameof(IconSize), 40,
-            coerce: static (owner, value) => Math.Clamp(value, 0, ((AbstractQRCode)owner).Size / 3));
+    public static readonly StyledProperty<int?> IconSizeProperty =
+        AvaloniaProperty.Register<AbstractQRCode, int?>(nameof(IconSize));
+
+    /// <summary>
+    /// Identifies the read-only <see cref="EffectiveIconSize" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractQRCode, int> EffectiveIconSizeProperty =
+        AvaloniaProperty.RegisterDirect<AbstractQRCode, int>(nameof(EffectiveIconSize), owner => owner.EffectiveIconSize);
 
     /// <summary>
     /// Identifies the <see cref="Icon" /> property.
@@ -133,12 +138,12 @@ public abstract class AbstractQRCode : TemplatedControl
 
     /// <summary>
     /// Paints the QR modules independently of the status text. The default comes from the QR code text token.
-    /// An explicit <see langword="null" /> uses the current scope's text color.
+    /// An explicit <see langword="null" /> uses the same QR code text token.
     /// </summary>
-    public IBrush? ModuleBrush
+    public IBrush? CodeBrush
     {
-        get => GetValue(ModuleBrushProperty);
-        set => SetValue(ModuleBrushProperty, value);
+        get => GetValue(CodeBrushProperty);
+        set => SetValue(CodeBrushProperty, value);
     }
 
     /// <summary>
@@ -162,15 +167,21 @@ public abstract class AbstractQRCode : TemplatedControl
     }
 
     /// <summary>
-    /// Side of the centered icon in the unpadded coordinate system of <see cref="Size" />. The default is 40.
-    /// The effective size is limited to one third of the side to keep the three finder patterns clear.
-    /// Zero or a negative value hides the icon and restores the full code.
+    /// Requested icon side in the coordinate system of <see cref="Size" />. The default,
+    /// <see langword="null" />, uses one quarter of the frame side. Zero or a negative value
+    /// hides the icon without cutting a hole in the code.
     /// </summary>
-    public int IconSize
+    public int? IconSize
     {
         get => GetValue(IconSizeProperty);
         set => SetValue(IconSizeProperty, value);
     }
+
+    /// <summary>
+    /// Icon side before the viewbox scales the code, limited to one third of the frame side.
+    /// The layout value is available even when the image or the code is absent.
+    /// </summary>
+    public int EffectiveIconSize => _effectiveIconSize;
 
     /// <summary>
     /// Image centered in the matching cutout of the code. The image and code scale together inside the padding.
@@ -293,6 +304,7 @@ public abstract class AbstractQRCode : TemplatedControl
         AvaloniaProperty.RegisterDirect<AbstractQRCode, IDataTemplate?>(
             nameof(StatusContentTemplate), owner => owner.StatusContentTemplate);
 
+    private int _effectiveIconSize = 40;
     private Geometry? _moduleGeometry;
     internal Geometry? ModuleGeometry => _moduleGeometry;
 
@@ -343,17 +355,16 @@ public abstract class AbstractQRCode : TemplatedControl
         {
             UpdateModules();
         }
-        else if (change.Property == SizeProperty)
+        else if (change.Property == SizeProperty || change.Property == IconSizeProperty)
         {
-            var previous = IconSize;
-            CoerceValue(IconSizeProperty);
-            if (IconSize == previous)
+            var size = Math.Clamp(IconSize ?? Size / 4, 0, Size / 3);
+            // A larger frame can move the cutout even if its requested side is unchanged.
+            if (SetAndRaise(EffectiveIconSizeProperty, ref _effectiveIconSize, size) || change.Property == SizeProperty)
             {
                 UpdateIconClip();
             }
         }
-        else if (change.Property == IconSizeProperty ||
-                 (change.Property == IconProperty && (change.OldValue is null || change.NewValue is null)))
+        else if (change.Property == IconProperty && (change.OldValue is null || change.NewValue is null))
         {
             UpdateIconClip();
         }
@@ -395,7 +406,7 @@ public abstract class AbstractQRCode : TemplatedControl
             ? Encode(Value, EccLevel)
             : null;
         SetAndRaise(ModuleGeometryProperty, ref _moduleGeometry, modules);
-        if ((modules is not null && Icon is not null && IconSize > 0) != (IconClip is not null))
+        if ((modules is not null && Icon is not null && EffectiveIconSize > 0) != (IconClip is not null))
         {
             UpdateIconClip();
         }
@@ -453,15 +464,15 @@ public abstract class AbstractQRCode : TemplatedControl
     private void UpdateIconClip()
     {
         StreamGeometry? clip = null;
-        if (ModuleGeometry is not null && Icon is not null && IconSize > 0)
+        if (ModuleGeometry is not null && Icon is not null && EffectiveIconSize > 0)
         {
             // The viewbox scales the clip and the icon together. An even-odd hole keeps translucent backgrounds intact.
-            var offset = (Size - IconSize) / 2.0;
+            var offset = (Size - EffectiveIconSize) / 2.0;
             clip = new StreamGeometry();
             using var context = clip.Open();
             context.SetFillRule(FillRule.EvenOdd);
             AddRectangle(context, new Rect(0, 0, Size, Size));
-            AddRectangle(context, new Rect(offset, offset, IconSize, IconSize));
+            AddRectangle(context, new Rect(offset, offset, EffectiveIconSize, EffectiveIconSize));
         }
 
         SetAndRaise(IconClipProperty, ref _iconClip, clip);

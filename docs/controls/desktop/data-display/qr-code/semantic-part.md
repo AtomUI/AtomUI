@@ -111,7 +111,7 @@ root 直接在 owner Style 中定制：
 | `Scanned` | 1 | 1，可见，展示 scanned 内容 |
 | 自定义状态内容 | 1 | 1，target 不变 |
 | Icon 有/无或 IconSize 更新 | 1 | 1；中心裁剪路径随有效图标区域变化，部件身份保持稳定。 |
-| Value/ModuleBrush/Background/EccLevel/Size 更新 | 1 | 1；仅 Value 和 EccLevel 影响编码。 |
+| Value/CodeBrush/Background/EccLevel/Size 更新 | 1 | 1；仅 Value 和 EccLevel 影响编码。 |
 | 模板重套用 | 原控件实例 | 1 个新 target |
 
 Static marker 表达稳定模板职责。状态与内容存在性通过 `IsVisible` 和 ContentPresenter 表达，不在属性变化时创建、删除或重新标记 cover。

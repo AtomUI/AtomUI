@@ -42,7 +42,7 @@ internal static partial class Program
         var initial = path?.Data;
         Expect(initial is not null, "Non-empty input should produce a module path.", failures);
 
-        code.ModuleBrush = Brushes.Blue;
+        code.CodeBrush = Brushes.Blue;
         code.Size = 200;
         RefreshLayout(realized.Window);
         Expect(path?.Data == initial && path?.Fill == Brushes.Blue,

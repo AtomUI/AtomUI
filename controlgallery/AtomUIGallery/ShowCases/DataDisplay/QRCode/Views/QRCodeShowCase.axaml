@@ -144,7 +144,7 @@
                                                  Icon="{antdicons:AntDesignIconProvider Kind=PlusOutlined}" Content="{product:QRCodeShowCaseLangResource P2ContentLarger}" />
                                 </StackPanel>
                                 <atom:QRCode Value="https://atomui.net" EccLevel="H" Icon="avares://AtomUIGallery/Assets/ATOMUI-LOGO.png"
-                                             Size="{Binding Size}" IconSize="{Binding IconSize}" />
+                                             Size="{Binding Size}" />
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -156,9 +156,9 @@
                         <DataTemplate x:DataType="vm:QRCodeViewModel">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <atom:QRCode Value="https://atomui.net"
-                                             ModuleBrush="{atom:SharedTokenResource ColorSuccessText}" />
+                                             CodeBrush="{atom:SharedTokenResource ColorSuccessText}" />
                                 <atom:QRCode Value="https://atomui.net"
-                                             ModuleBrush="{atom:SharedTokenResource ColorInfoText}"
+                                             CodeBrush="{atom:SharedTokenResource ColorInfoText}"
                                              Background="{atom:SharedTokenResource ColorBgLayout}" />
                             </StackPanel>
                         </DataTemplate>

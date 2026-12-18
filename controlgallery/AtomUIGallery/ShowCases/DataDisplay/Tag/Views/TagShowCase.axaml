@@ -105,8 +105,13 @@
                                              Click="HandleRestoreTag"
                                              Content="{product:TagShowCaseLangResource RestoreTag}" />
                                 <atom:Tag IsClosable="True"
-                                          CloseIcon="{antdicons:AntDesignIconProvider Kind=CloseCircleOutlined}"
-                                          Text="{product:TagShowCaseLangResource P2ContentTagN2}" />
+                                          Text="{product:TagShowCaseLangResource P2ContentTagN2}">
+                                    <atom:Tag.CloseIconTemplate>
+                                        <atom:IconTemplate>
+                                            <antdicons:CloseCircleOutlined />
+                                        </atom:IconTemplate>
+                                    </atom:Tag.CloseIconTemplate>
+                                </atom:Tag>
                             </WrapPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -131,9 +136,13 @@
                                                             CheckedItem="{Binding SingleCheckedTag, Mode=TwoWay}" />
                                 </atom:FormItem>
                                 <atom:FormItem LabelText="{product:TagShowCaseLangResource P2LabelMultiple}">
-                                    <atom:CheckableTagGroup IsMultiple="True"
+                                    <atom:CheckableTagGroup x:Name="MultipleTags"
+                                                            IsMultiple="True"
                                                             Options="{Binding CheckableTagOptions}"
                                                             CheckedItems="{Binding MultipleCheckedTags, Mode=TwoWay}" />
+                                </atom:FormItem>
+                                <atom:FormItem LabelText="{product:TagShowCaseLangResource P2LabelSelectedCount}">
+                                    <TextBlock Text="{Binding #MultipleTags.EffectiveCheckedItems.Count}" />
                                 </atom:FormItem>
                             </atom:Form>
                         </DataTemplate>

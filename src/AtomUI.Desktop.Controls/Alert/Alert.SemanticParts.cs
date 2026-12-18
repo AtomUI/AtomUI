@@ -30,7 +30,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "description",
     SelectorClass = "semantic-description",
-    ContractType = typeof(Avalonia.Controls.TextBlock),
+    ContractType = typeof(ContentPresenter),
     Since = "6.2.0")]
 // The action area at the trailing end of the alert, before the close button.
 // Visible only when ExtraAction is not null. AlertActionsStyle applies to the area.

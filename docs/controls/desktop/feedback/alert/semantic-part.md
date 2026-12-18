@@ -15,7 +15,7 @@ Alert 只有一个 public descriptor owner：`Alert`。
 | `icon` | `.semantic-icon` | `AlertIconStyle` | `Icon` | `Multiple` | 四个 `AlertType` 图标 | stable since 6.2.0 |
 | `section` | `.semantic-section` | `AlertSectionStyle` | `StackPanel` | `Single` | 消息与描述布局 | stable since 6.2.0 |
 | `title` | `.semantic-title` | `AlertTitleStyle` | `MarqueeLabel` | `Single` | 标题 | 当前契约 |
-| `description` | `.semantic-description` | `AlertDescriptionStyle` | `Avalonia.Controls.TextBlock` | `Single` | 描述 | 当前契约 |
+| `description` | `.semantic-description` | `AlertDescriptionStyle` | `ContentPresenter` | `Single` | 描述 | 当前契约 |
 | `actions` | `.semantic-actions` | `AlertActionsStyle` | `ContentPresenter` | `Single` | `ExtraActionPresenter` | stable since 6.2.0 |
 | `close` | `.semantic-close` | `AlertCloseStyle` | `IconButton` | `Single` | `PART_CloseBtn` | stable since 6.2.0 |
 
@@ -50,8 +50,7 @@ section 是纵向组织 title 与 description 的唯一 `StackPanel`。它始终
 
 ### 2.5 `description`
 
-描述直接使用 Avalonia 的 `TextBlock`。描述为空时保留节点并折叠其布局。使用 `AlertDescriptionStyle` 调整字号、前景、
-外边距与行高。
+描述使用 `ContentPresenter` 并接收原始字符串。默认主题提供显式换行文本模板，页面的通用字符串模板不会接管说明。使用 `AlertDescriptionStyle` 的 `ContentTemplate` 定制呈现。空白说明不占位。
 
 ### 2.6 `actions`
 
@@ -86,7 +85,7 @@ CornerRadius、Opacity、对齐以及 `IconButton` 的图标尺寸。点击只�
             <atom:AlertTitleStyle x:SetterTargetType="atom:MarqueeLabel">
                 <Setter Property="FontWeight" Value="SemiBold" />
             </atom:AlertTitleStyle>
-            <atom:AlertDescriptionStyle x:SetterTargetType="TextBlock">
+            <atom:AlertDescriptionStyle x:SetterTargetType="ContentPresenter">
                 <Setter Property="Margin" Value="0,4,0,0" />
             </atom:AlertDescriptionStyle>
         </Style>

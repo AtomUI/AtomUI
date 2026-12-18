@@ -16,7 +16,7 @@
 - `src/AtomUI.Desktop.Controls/Tag/Tag.cs`
 - `src/AtomUI.Desktop.Controls/Tag/TagToken.cs`
 - `src/AtomUI.Desktop.Controls/Tag/Themes/TagTheme.axaml`
-- `src/AtomUI.Desktop.Controls/Tag/Themes/TagTheme.cs`
+- `src/AtomUI.Desktop.Controls/Tag/Themes/TagBaseTheme.cs`
 
 职责边界：
 
@@ -29,7 +29,7 @@
 
 - `AbstractTag`：跨平台或共享基类，承载公共 API、状态归一和模板生命周期。
 - `Tag`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `TagTheme`：ControlTheme 类型入口，连接主题资源和控件类型。
+- `TagTheme.axaml` 导出默认主题与图标资源。Tag 和 SelectTag 复用 `TagBaseTheme` 的按钮模板。
 - `TagToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
 - `AbstractCheckableTag` / `CheckableTag`：以 ToggleButton 作为输入状态 owner，增加 Icon、动效和 Form 投影。
 - `AbstractCheckableTagGroup` / `CheckableTagGroup`：拥有 Options、模式、公开选择值、Default 初始化、事件和集合生命周期。
@@ -117,7 +117,7 @@ Batch 2 Gate A 审计结论：Tag 家族以两个独立 owner 公开 Semantic Pa
 AtomUI 对应审计与映射：
 
 - Tag 的 `icon`、`content`、`close` 是静态模板节点 Part：marker `.semantic-icon` / `.semantic-content` /
-  `.semantic-close` 声明在 `TagTheme.axaml` 模板内的 `IconPresenter#IconPresenter`、`TextBlock#TagTextLabel`、
+  `.semantic-close` 声明在 `TagBaseTheme.axaml` 模板内的 `IconPresenter#IconPresenter`、`TextBlock#TagTextLabel`、
   `IconButton#PART_CloseButton` 节点上（TemplatedParent 均为 Tag owner）。SelectorRoute 均为单跳
   `/template/ .semantic-*`，`ContractType` 分别为公开 `IconPresenter`、`TextBlock`、`IconButton`，
   `Cardinality` 均为 `Single`，`RuntimeCreated=false`（生成器按 Tag 主题资产静态校验 marker 与节点类型）。
@@ -128,13 +128,12 @@ AtomUI 对应审计与映射：
   非触发 Setter 投射到 `Background` / `Foreground` / `BorderBrush`，应用样式（含非触发的普通 Style）与本地值
   保持原生优先级，因此用户 root 样式 setter 统一覆盖全部颜色分支，移除后状态机恢复——覆盖颜色是受支持的定制入口，
   颜色算法本身不发布为 Part。
-- Group 的 `item` 是运行时容器 Part：Group 不是 ItemsControl，选项容器 `CheckableTag` 的逻辑父级是 internal
-  的 `CheckableTagItemsControl`，因此 route 必须先 `/template/` 进入 Group 模板命中
-  `.semantic-scope-items` 跳点（静态声明在 `CheckableTagGroupTheme.axaml` 的
-  `CheckableTagItemsControl#PART_CheckableTagItems` 节点上），再 `>` 一步到达容器（`Descriptions` 同款
-  `/template/ .semantic-scope-items > .semantic-scope-item` 链模式）。`.semantic-item` marker 在
-  `CheckableTagItemsControl` 容器创建路径用生成常量一次性添加；Part 声明
-  `RuntimeCreated=true`、`ContractType` 为公开 `CheckableTag`、`Cardinality` 为 `Multiple`。
+- `CheckableTagGroup` 的 `item` 选择器为 `/template/ .semantic-scope-items > .semantic-item`。默认宿主
+  `CheckableTagItemsControl` 创建容器。普通 `ItemsControl#PART_CheckableTagItems` 由组为每个选项创建对应的
+  `CheckableTag`，作为宿主的直接逻辑子项。两条路径复用生成的标记、`CheckableTagGroupItemStyle` 与
+  `CheckableTag` 主题中的动效绑定。单项插入、删除、移动与替换保留其他标签，换模板时解绑旧宿主和标签。
+- `EffectiveCheckedItems` 公开当前匹配值。事件复用两份只读快照，`AddedItems` 按新顺序给出，
+  `RemovedItems` 按旧顺序给出。选项恢复只更新当前匹配值和显示状态。
 - 排除范围：`CheckableTag` 不持有独立 descriptor；`AbstractTag` / `AbstractCheckableTag` /
   `AbstractCheckableTagGroup` 基类与 internal `CheckableTagItemsControl` 不声明；`FocusVisual`、
   `WrapPanel`、`PART_ItemsPresenter`、颜色伪类与用户 `ItemTemplate` 子树均不发布为 Part；
@@ -176,7 +175,7 @@ TagColor + Variant + ThemeSnapshot
 预设色直接复用快照色板。实底需要调整对比度时才读取相邻色阶，透明自定义描边无需生成色板。
 只发布颜色发生改变的画刷。桌面边框厚度直接读取 `BorderThickness` Token，遵守样式和本地值的优先级。
 
-`Outline` 变体：有颜色时背景透明，边框和文字取该颜色的主色；无颜色时由 `TagTheme.axaml` 的样式提供透明背景与主色边框和文字。
+`Outline` 变体：有颜色时背景透明，边框和文字取该颜色的主色；无颜色时由 `TagBaseTheme.axaml` 的样式提供透明背景与主色边框和文字。
 
 预设颜色读取快照预设色板的第 1、3、6、7 号色，暗色主题下为暗色色板；状态颜色读取 Tag 有效的 Success、Info、Warning、
 Error 语义 Token，实心文字读取有效 `ColorTextLightSolid`，因此 `Controls[Tag]` 与局部覆盖都会到达；`info` 和
@@ -189,7 +188,7 @@ Outlined 使用色板第 1 号色背景、原色边框和原色文字。antd 固
 有色实底状态经[实例配色设施](../../../../architecture/systems/theming/instance-surface-contrast.md)（`InstanceSurface`）按当前设计语言的 `SolidLabel` 规则求值，框架默认规则为白色系优先。预设与自定义色读取色阶中第 6 号色在较暗一侧的两个相邻色（浅色色板为第 7、8 号，暗色色板为第 5、4 号），状态色读取由该状态色生成的色阶中较暗一侧的相邻色（Tag 自身 Token 显式设置的状态色保持不动），文字、图标与底色出自同一次求值。浅染和描边状态按 `LabelOnFill` 规则只调整文字。
 浅染和描边状态继续按所画的底色与前景处理；Tag 自身状态色 Token 显式设置时，它作为浅染、描边文字原样保留。应用设置 `Background` 时文字按 `SolidLabel` 求值，计算文字来自的 Token（有色实底为 `ColorTextLightSolid`，浅染与描边状态为自身状态色 Token，无色时为 `DefaultColor`、`SolidTextColor` 或 `ColorPrimaryText`）显式设置时保留。颜色名经 `InstanceColor` 一次解析；无法解析的值回到主题默认，不跟踪主题。控件显式指定的画刷沿用 Avalonia 属性优先级。
 
-Default 颜色由 `TagTheme.axaml` 的 Variant selector 写入 `Calculated*` 输入的主题值；Preset、Status 和 Custom 颜色由控件根据
+Default 颜色由 `TagBaseTheme.axaml` 的 Variant selector 写入 `Calculated*` 输入的主题值；Preset、Status 和 Custom 颜色由控件根据
 当前主题计算并写入 `Calculated*` 的本地值，主题经非触发 Setter 投射到公开画刷；颜色类别回到 Default 时清除本地值。
 控件订阅主题快照，主题发布时重算。应用样式与用户本地 Brush 值优先于计算值。
 
@@ -245,7 +244,7 @@ child IsCheckedChanged
 - `TagVariant` 的数值（Filled 0、Solid 1、Outlined 2、Outline 3）是稳定契约，新成员只能追加。
 - 预设色板按快照共享、空颜色不订阅主题；按需关闭按钮的 `CreateCloseButton`、`PART_CloseButtonHost` 契约是 AtomUI.Mobile 依赖的扩展点。
 - CheckableTag 不继承 TagColor、Variant、IsClosable、CloseIcon 或 Closed；其二态选择由 ToggleButton.IsChecked 唯一表达。
-- CheckableTagGroup 默认可取消单选；CheckedItem(s) 始终表达 option Value，内部选项和快照 不得泄漏。
+- CheckableTagGroup 默认可取消单选；CheckedItem(s) 始终表达 option Value，内部选项和可变列表不得泄漏。
 - PART_CheckableTagItems 重应用、Options/CheckedItems 替换和 detach 必须释放旧订阅，容器回收必须清除旧状态。
 - Semantic Part 边界：`Tag` 只发布 `root` / `icon` / `content` / `close`，`CheckableTagGroup` 只发布
   `root` / `item`；Tag 三节点 marker 静态常驻、折叠节点 marker 不随数据状态增删；`item` 的 marker 在容器创建时一次性建立、不随 checked 切换、Options 集合变化或单选/多选模式转换增删，默认主题不消费

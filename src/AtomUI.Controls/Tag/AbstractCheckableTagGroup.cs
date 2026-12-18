@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using Avalonia;
@@ -21,8 +22,8 @@ namespace AtomUI.Controls.Commons;
 /// <see cref="CheckedItems" />, depending on <see cref="IsMultiple" />.
 /// </summary>
 /// <remarks>
-/// The template must provide the <c>PART_CheckableTagItems</c> part, an items control derived from
-/// <c>AbstractCheckableTagItemsControl</c>; without it no tag is shown. As <c>IFormItemAware</c>, the group
+/// The template supplies an <see cref="ItemsControl" /> named <c>PART_CheckableTagItems</c>.
+/// The desktop group accepts an ordinary items control as well as its optimized default host. The group
 /// reports <see cref="CheckedItems" /> in multiple mode and <see cref="CheckedItem" /> otherwise as its form
 /// value, and clearing the form value sets that property to <see langword="null" />.
 /// </remarks>
@@ -64,6 +65,13 @@ public abstract class AbstractCheckableTagGroup : TemplatedControl,
             (group, value) => group.CheckedItems = value,
             defaultBindingMode: BindingMode.TwoWay,
             enableDataValidation: true);
+
+    /// <summary>
+    /// Identifies the read-only <see cref="EffectiveCheckedItems" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractCheckableTagGroup, IReadOnlyList<object>> EffectiveCheckedItemsProperty =
+        AvaloniaProperty.RegisterDirect<AbstractCheckableTagGroup, IReadOnlyList<object>>(
+            nameof(EffectiveCheckedItems), static group => group.EffectiveCheckedItems);
 
     /// <summary>
     /// Identifies the <see cref="DefaultCheckedItem" /> property.
@@ -159,6 +167,12 @@ public abstract class AbstractCheckableTagGroup : TemplatedControl,
         get => GetValue(CheckedItemProperty);
         set => SetValue(CheckedItemProperty, value);
     }
+
+    /// <summary>
+    /// An ordered, read-only snapshot of the values present in the current options and checked in
+    /// the active mode. Unmatched requests stay in the input properties and can match later.
+    /// </summary>
+    public IReadOnlyList<object> EffectiveCheckedItems => _selection?.Values ?? ReadOnlyCollection<object>.Empty;
 
     private IList? _checkedItems;
 
@@ -314,7 +328,7 @@ public abstract class AbstractCheckableTagGroup : TemplatedControl,
 
     private AvaloniaList<CheckableTagOptionItem> _optionItems = new();
     private Dictionary<object, CheckableTagOptionItem> _optionIndex = new();
-    private AbstractCheckableTagItemsControl? _itemsControl;
+    private ICheckableTagItemsHost? _itemsControl;
     private INotifyCollectionChanged? _optionsCollectionChangedSource;
     private INotifyCollectionChanged? _checkedItemsCollectionChangedSource;
     private EventHandler? _formValueChanged;
@@ -323,7 +337,7 @@ public abstract class AbstractCheckableTagGroup : TemplatedControl,
 
     // A missing snapshot means defaults are still pending. The mode belongs to the snapshot so conversion
     // can publish exactly once even when the destination property already contains the converted value.
-    private sealed record SelectionSnapshot(bool IsMultiple, AvaloniaList<object?> Values);
+    private sealed record SelectionSnapshot(bool IsMultiple, ReadOnlyCollection<object> Values);
 
     static AbstractCheckableTagGroup()
     {
@@ -347,17 +361,14 @@ public abstract class AbstractCheckableTagGroup : TemplatedControl,
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        if (_itemsControl is not null)
-        {
-            _itemsControl.ItemsSource = null;
-        }
+        _itemsControl?.SetOptions(null);
         base.OnApplyTemplate(e);
-        _itemsControl = e.NameScope.Find<AbstractCheckableTagItemsControl>("PART_CheckableTagItems");
-        if (_itemsControl is not null)
-        {
-            _itemsControl.ItemsSource = _optionItems;
-        }
+        var host = e.NameScope.Find<ItemsControl>("PART_CheckableTagItems");
+        _itemsControl = host is null ? null : CreateItemsHost(host);
+        _itemsControl?.SetOptions(_optionItems);
     }
+
+    internal virtual ICheckableTagItemsHost? CreateItemsHost(ItemsControl host) => host as ICheckableTagItemsHost;
 
     /// <summary>
     /// Observes the current collections and catches up with edits made while detached.
@@ -388,7 +399,7 @@ public abstract class AbstractCheckableTagGroup : TemplatedControl,
         base.OnPropertyChanged(change);
         if (change.Property == TemplateProperty && _itemsControl is not null)
         {
-            _itemsControl.ItemsSource = null;
+            _itemsControl.SetOptions(null);
             _itemsControl = null;
         }
         else if (change.Property == OptionsProperty)
@@ -545,7 +556,7 @@ public abstract class AbstractCheckableTagGroup : TemplatedControl,
 
     private SelectionSnapshot ReadSelection()
     {
-        var values = new AvaloniaList<object?>();
+        var values = new List<object>();
         if (IsMultiple)
         {
             if (CheckedItems is not null)
@@ -564,11 +575,12 @@ public abstract class AbstractCheckableTagGroup : TemplatedControl,
         {
             values.Add(item.Value);
         }
-        return new SelectionSnapshot(IsMultiple, values);
+        return new SelectionSnapshot(IsMultiple, values.AsReadOnly());
     }
 
     private void ProjectSelection(SelectionSnapshot selection)
     {
+        var oldValues = EffectiveCheckedItems;
         if (_selection is { } previous)
         {
             foreach (var value in previous.Values)
@@ -585,6 +597,10 @@ public abstract class AbstractCheckableTagGroup : TemplatedControl,
             _optionIndex[value!].IsChecked = true;
         }
         _itemsControl?.ApplyCheckedStates();
+        if (ReferenceEquals(_selection, selection) && !oldValues.SequenceEqual(selection.Values))
+        {
+            RaisePropertyChanged(EffectiveCheckedItemsProperty, oldValues, selection.Values);
+        }
     }
 
     private void CommitSelection()
@@ -602,10 +618,9 @@ public abstract class AbstractCheckableTagGroup : TemplatedControl,
         RaiseEvent(new CheckableTagGroupCheckedChangedEventArgs(
             CheckedChangedEvent,
             current.IsMultiple,
-            current.IsMultiple ? null : previous.Values.FirstOrDefault(),
-            current.IsMultiple ? null : current.Values.FirstOrDefault(),
-            BuildDifference(current.Values, previous.Values),
-            BuildDifference(previous.Values, current.Values)));
+            current.IsMultiple != previous.IsMultiple,
+            previous.Values,
+            current.Values));
         _formValueChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -644,10 +659,7 @@ public abstract class AbstractCheckableTagGroup : TemplatedControl,
         }
         _optionItems = items;
         _optionIndex = index;
-        if (_itemsControl is not null)
-        {
-            _itemsControl.ItemsSource = items;
-        }
+        _itemsControl?.SetOptions(items);
         RefreshOptionsSelection();
     }
 
@@ -798,22 +810,5 @@ public abstract class AbstractCheckableTagGroup : TemplatedControl,
             }
         }
         return values;
-    }
-
-    private static AvaloniaList<object?> BuildDifference(AvaloniaList<object?> source, AvaloniaList<object?> target)
-    {
-        var difference = new AvaloniaList<object?>();
-        if (source.Count > 0)
-        {
-            var excluded = new HashSet<object?>(target);
-            foreach (var value in source)
-            {
-                if (!excluded.Contains(value))
-                {
-                    difference.Add(value);
-                }
-            }
-        }
-        return difference;
     }
 }

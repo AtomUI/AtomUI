@@ -15,11 +15,11 @@
 | 入口 | 含义 |
 | --- | --- |
 | `Message` | 可空字符串，也是 AXAML 内容属性。默认换行。 |
-| `Description` | 可空的补充说明。非空字符串使提示切换到带描述的布局。 |
+| `Description` | 可空的补充说明。标题与说明各自在 null、空串或纯空白时收起。仅说明时保留说明的排版与内边距，两行均显示时才有间距。 |
 | `IsShowIcon` | 显示与类型匹配的图标，默认关闭。 |
 | `IsMessageMarqueeEnabled` | 切换标题为单行，溢出时按 MarqueeLabel 的播放条件滚动，默认关闭。 |
 | `ExtraAction` | 调用方提供的可选控件，可以容纳一个或多个操作。 |
-| `IsClosable`、`CloseIcon` | 默认隐藏关闭按钮。显示按钮时，空图标使用模板默认值。读取属性始终得到调用方的有效输入。 |
+| `IsClosable`、`CloseIcon`、`CloseIconTemplate` | 仅开关启用时显示关闭按钮。优先使用实例图标，再使用样式或动态资源 `AtomUI.Alert.CloseIconTemplate`。模板缺失或返回空时显示 CloseOutlined，输入和绑定原样保留。 |
 | `StrokeDashArray` | 按线段与间隔交替设置边框虚线。空值或空列表绘制实线。 |
 
 ```xml

@@ -82,6 +82,7 @@ public class CheckableTagOption : ICheckableTagOption
 | `CheckedItem` | `null` | 单选模式当前值，默认 TwoWay binding。 |
 | `CheckedItems` | `null` | 多选模式当前值集合，默认 TwoWay binding；`null` 和空集合均表示无选择。 |
 | `DefaultCheckedItem` | `null` | 单选模式的一次性初始值。 |
+| `EffectiveCheckedItems` | 空集合 | 只读。按当前选择顺序保留首次出现且可匹配的非空业务值。单选时至多一项。 |
 | `DefaultCheckedItems` | `null` | 多选模式的一次性初始值集合。 |
 | `ItemTemplate` | `null` | 选项内容模板。 |
 | `Orientation` | `Horizontal` | 选项排列方向。 |
@@ -97,11 +98,13 @@ Group 级禁用直接使用继承的 `IsEnabled`。Ancestor disabled 必须使�
 
 | 成员 | 语义 |
 | --- | --- |
-| `IsMultiple` | 事件产生时的选择模式。 |
-| `OldCheckedItem` / `NewCheckedItem` | 单选模式的旧值与新值；多选模式为 `null`。 |
+| `IsMultiple` | 转换后的选择模式。 |
+| `IsSelectionModeChanged` | 仅切换单选与多选时为真。 |
+| `OldCheckedItems` / `NewCheckedItems` | 前后有序只读快照。仅顺序变化也会通知，两个差集均为空。 |
+| `OldCheckedItem` / `NewCheckedItem` | 结果为单选时分别取前后快照首项，空快照和结果为多选时取 `null`。 |
 | `AddedItems` / `RemovedItems` | 按新旧选择顺序报告完整增量。多选切回单选时，移除列表可含多个值。 |
 
-有效选择或模式改变时通知一次。默认值初始化、选项集合变动、模板同步及等价赋值不触发。模式变化即使增量为空也通知一次。
+有效选择或模式改变时通知一次。默认值初始化、选项集合变动、模板同步及等价赋值不触发。模式变化即使增量为空也通知一次。从 `[C, A, B]` 切换到单选时保留 C，移除列表为 `[A, B]`。再次切换到多选只包含 C。默认双向源和容器状态先更新，随后发布事件，最后通知 Form。Form 读写当前模式的输入属性。
 
 ## 4. 状态与模式策略
 
@@ -180,7 +183,7 @@ CheckableTagGroup
            -> CheckableTag containers
 ```
 
-`PART_CheckableTagItems` 的声明类型为 `ItemsControl`。默认模板使用内部 `CheckableTagItemsControl`，传递选项模板、间距、方向和动效。单选与多选共用相同的容器宿主。
+`PART_CheckableTagItems` 的声明类型为 `ItemsControl`。默认模板使用内部 `CheckableTagItemsControl`，传递选项模板、间距、方向和动效。单选与多选共用相同的容器宿主。自定义模板可以直接提供普通 `ItemsControl`。组负责创建和回收标签、更新有序列表并传入原始模板数据，应用无需设置部件的 `ItemsSource`。
 
 主题状态包括 unchecked、checked、pointerover、pressed、focus、disabled。checked 状态只读取 `IsChecked`，不通过 `TagColor` 或 `Variant` 派生。`CheckableTag` 复用 Tag 家族的尺寸、字号、圆角和内容间距语义，并从 SharedToken 读取 primary、text、hover、disabled 和 focus 颜色。
 

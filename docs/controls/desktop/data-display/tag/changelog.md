@@ -2,6 +2,11 @@
 
 本文档记录 Tag 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- `CheckableTagGroup` 提供只读的 `EffectiveCheckedItems`。事件参数增加模式切换标识与有序的前后选择快照，构造时传入完整快照，增删项由快照计算。
+- `PART_CheckableTagItems` 支持普通 `ItemsControl`，与默认宿主共享标签动效和专用语义样式。
+
 ## 2026-12-13
 
 - `CloseIcon` 保留调用方输入。空值只在显示时回落为默认图标。离树期间启用关闭后，重挂可直接显示图标。
@@ -37,7 +42,7 @@
   - `AbstractTag` 新增 `protected virtual AbstractIconButton? CreateCloseButton()`，以及受保护常量 `CloseButtonPartName`、`CloseButtonHostPartName`。
   - 模板契约：模板不含 `PART_CloseButton` 但含名为 `PART_CloseButtonHost` 的 `Decorator` 时，基类在 `IsClosable=true` 期间通过 `CreateCloseButton()` 按需创建关闭按钮并放入该宿主，`IsClosable=false` 时移除。按钮命名为 `PART_CloseButton`，设置 `TemplatedParent`，`Icon` 绑定 `CloseIcon`，`Click` 触发 `Closed`。
 - Theme
-  - Desktop `TagTheme.axaml` 为无 `TagColor` 的 `Variant=Outline` 增加样式：透明背景，主色边框与文字。
+  - Desktop `TagBaseTheme.axaml` 为无 `TagColor` 的 `Variant=Outline` 增加样式：透明背景，主色边框与文字。
 - Performance
   - 新增 `TagColorTable`，按 `ThemeSnapshot` 构建一次并缓存，持有预设色、五个状态色和 Solid 文字色，取代每个实例各自持有的字典。1000 个空颜色 Tag 的创建加布局分配约 17.9 MB 降至 14.9 MB。
   - `TagColor` 为空、空白或 `default` 时不订阅主题、不解析快照；设置颜色时才订阅，清除颜色时释放。`OnApplyTemplate` 不再重复构建快照。
@@ -66,7 +71,7 @@
     antd v6 `prepareComponentToken` 的 `defaultBg = colorFillTertiary.onBackground(colorBgContainer)`
     （Filled 变体同样消费该值）。此前浅一档，视觉上比 antd 默认 Tag 背景过浅。
 - Implementation
-  - `TagTheme.axaml` 的 `IconPresenter#IconPresenter` / `TextBlock#TagTextLabel` / `IconButton#PART_CloseButton`
+  - `TagBaseTheme.axaml` 的 `IconPresenter#IconPresenter` / `TextBlock#TagTextLabel` / `IconButton#PART_CloseButton`
     模板节点声明 `Classes.semantic-icon` / `Classes.semantic-content` / `Classes.semantic-close` 静态 marker。
   - `CheckableTagGroupTheme.axaml` 的 `CheckableTagItemsControl#PART_CheckableTagItems` 节点声明
     `.semantic-scope-items` route 跳点；`CheckableTagItemsControl` 容器创建路径用生成常量

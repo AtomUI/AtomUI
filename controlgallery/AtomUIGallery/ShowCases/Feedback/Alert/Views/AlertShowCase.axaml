@@ -313,11 +313,23 @@
                                         <atom:AlertSectionStyle x:SetterTargetType="StackPanel">
                                             <Setter Property="TextElement.FontWeight" Value="Medium" />
                                         </atom:AlertSectionStyle>
+                                        <Setter Property="CloseIconTemplate">
+                                            <atom:IconTemplate>
+                                                <antdicons:CloseSquareFilled />
+                                            </atom:IconTemplate>
+                                        </Setter>
                                         <atom:AlertTitleStyle x:SetterTargetType="atom:MarqueeLabel">
                                             <Setter Property="FontWeight" Value="SemiBold" />
+                                            <Setter Property="ScrollSpeed" Value="48" />
+                                            <Setter Property="RepeatSpacing" Value="24" />
                                         </atom:AlertTitleStyle>
-                                        <atom:AlertDescriptionStyle x:SetterTargetType="TextBlock">
+                                        <atom:AlertDescriptionStyle x:SetterTargetType="ContentPresenter">
                                             <Setter Property="Margin" Value="0,4,0,0" />
+                                            <Setter Property="ContentTemplate">
+                                                <DataTemplate x:DataType="x:String">
+                                                    <TextBlock Text="{CompiledBinding .}" TextWrapping="Wrap" FontStyle="Italic" />
+                                                </DataTemplate>
+                                            </Setter>
                                         </atom:AlertDescriptionStyle>
                                         <atom:AlertActionsStyle x:SetterTargetType="ContentPresenter">
                                             <Setter Property="Margin" Value="8,0,0,0" />

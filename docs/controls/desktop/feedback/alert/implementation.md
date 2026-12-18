@@ -30,7 +30,7 @@ Alert
       ├─ ContentPresenter → ExtraAction
       └─ StackPanel
          ├─ MarqueeLabel → Message
-         └─ TextBlock → Description
+         └─ ContentPresenter → Description → 文本或自定义模板
 ```
 
 | 协作节点 | 布局责任 |
@@ -51,7 +51,7 @@ Alert
 ## 8. 内部算法与关键流程
 
 - 标题默认使用 `Wrap`，开启跑马灯后改为 `NoWrap`。同一 MarqueeLabel 保持消息绑定和样式，只有溢出且满足播放条件时才启动滚动。祖先隐藏、恢复和卸载由标签的可见性门控管理。
-- 关闭按钮通过模板绑定读取 `CloseIcon`。允许关闭且缺少自定义图标时，样式通过 `Template` 为当前按钮创建默认图标。更新、置空和恢复绑定均不需要改写输入属性。
+- 关闭按钮模板绑定内部解析结果。仅按钮存在且启用关闭时，按 `CloseIcon`、`CloseIconTemplate.Build()`、内置叉号的顺序取图标。三套语言复用默认字典中的 `AtomUI.Alert.CloseIconTemplate`，页面和样式可覆盖。更新、置空和恢复绑定均不需要改写输入属性。
 - 布局失效由实际消费尺寸、文本和可见性的子节点向上传播。切换类型时复用原有图标，不在切换路径构造控件或重新绑定画刷。
 
 ## 9. 资源、性能与 AOT 边界

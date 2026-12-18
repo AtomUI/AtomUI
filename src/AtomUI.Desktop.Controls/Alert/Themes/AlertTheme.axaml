@@ -4,7 +4,11 @@
     xmlns:atom="https://atomui.net"
     xmlns:antdicons="https://atomui.net/icons/antdesign"
     x:ClassModifier="internal">
+    <atom:IconTemplate x:Key="AtomUI.Alert.CloseIconTemplate">
+        <antdicons:CloseOutlined />
+    </atom:IconTemplate>
     <ControlTheme x:Key="{x:Type atom:Alert}" TargetType="atom:Alert">
+        <Setter Property="CloseIconTemplate" Value="{DynamicResource AtomUI.Alert.CloseIconTemplate}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <atom:PixelAlignedBorder Background="{TemplateBinding Background}"
@@ -39,7 +43,7 @@
                                          DockPanel.Dock="Right"
                                          AutomationProperties.Name="{atom:DialogLangResource Close}"
                                          IsVisible="{TemplateBinding IsClosable}"
-                                         Icon="{TemplateBinding CloseIcon}" />
+                                         Icon="{TemplateBinding EffectiveCloseIcon}" />
                         <ContentPresenter Name="ExtraActionPresenter"
                                           Classes.semantic-actions="True"
                                           DockPanel.Dock="Right"
@@ -50,14 +54,15 @@
                                     ClipToBounds="True">
                             <atom:MarqueeLabel Name="MessageLabel"
                                                Classes.semantic-title="True"
+                                               IsVisible="False"
                                                HorizontalAlignment="Stretch"
                                                TextWrapping="Wrap"
                                                Text="{TemplateBinding Message}" />
-                            <TextBlock Name="DescriptionLabel"
-                                       Classes.semantic-description="True"
-                                       IsVisible="False"
-                                       TextWrapping="Wrap"
-                                       Text="{TemplateBinding Description}" />
+                            <ContentPresenter Name="DescriptionLabel"
+                                              Classes.semantic-description="True"
+                                              IsVisible="False"
+                                              HorizontalContentAlignment="Stretch"
+                                              Content="{TemplateBinding Description}" />
                         </StackPanel>
                     </DockPanel>
                 </atom:PixelAlignedBorder>
@@ -102,14 +107,20 @@
                 <Setter Property="IconBrush" Value="{atom:AlertTokenResource ColorText}" />
             </Style>
         </Style>
-        <Style Selector="^[IsClosable=True]:not(:has-close-icon) /template/ atom|IconButton#PART_CloseBtn">
-            <Setter Property="Icon">
-                <Template>
-                    <antdicons:CloseOutlined />
-                </Template>
+        <Style Selector="^:has-message /template/ atom|MarqueeLabel#MessageLabel">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^ /template/ ContentPresenter#DescriptionLabel">
+            <Setter Property="ContentTemplate">
+                <DataTemplate x:DataType="x:String">
+                    <TextBlock Text="{CompiledBinding .}" TextWrapping="Wrap"
+                               LineHeight="{atom:AlertTokenResource FontHeight}" />
+                </DataTemplate>
             </Setter>
         </Style>
-
+        <Style Selector="^:has-message:has-description /template/ ContentPresenter#DescriptionLabel">
+            <Setter Property="Margin" Value="{atom:AlertTokenResource DescriptionLabelMargin}" />
+        </Style>
         <Style Selector="^:has-extra-action /template/ ContentPresenter#ExtraActionPresenter">
             <Setter Property="IsVisible" Value="True" />
         </Style>
@@ -127,10 +138,8 @@
             <Style Selector="^ /template/ atom|MarqueeLabel#MessageLabel">
                 <Setter Property="FontSize" Value="{atom:AlertTokenResource FontSizeLG}" />
             </Style>
-            <Style Selector="^ /template/ TextBlock#DescriptionLabel">
+            <Style Selector="^ /template/ ContentPresenter#DescriptionLabel">
                 <Setter Property="IsVisible" Value="True" />
-                <Setter Property="LineHeight" Value="{atom:AlertTokenResource FontHeight}" />
-                <Setter Property="Margin" Value="{atom:AlertTokenResource DescriptionLabelMargin}" />
             </Style>
             <Style Selector="^ /template/ atom|IconButton#PART_CloseBtn">
                 <Setter Property="VerticalAlignment" Value="Top" />

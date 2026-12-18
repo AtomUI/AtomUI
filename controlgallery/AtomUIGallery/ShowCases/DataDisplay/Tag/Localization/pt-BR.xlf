@@ -259,6 +259,12 @@
         <target state="translated">Múltiplos</target>
       </segment>
     </unit>
+    <unit id="P2LabelSelectedCount">
+      <segment>
+        <source>Selected tags</source>
+        <target state="translated">Etiquetas selecionadas</target>
+      </segment>
+    </unit>
     <unit id="P2LabelSingle">
       <segment>
         <source>Single</source>

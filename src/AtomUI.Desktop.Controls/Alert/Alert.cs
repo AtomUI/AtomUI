@@ -1,4 +1,6 @@
 ﻿using System.Collections.Specialized;
+using AtomUI.Controls;
+using AtomUI.Icons.AntDesign;
 using AtomUI.Reflection;
 using Avalonia;
 using Avalonia.Controls;
@@ -39,8 +41,12 @@ public enum AlertType
 public static class AlertPseudoClass
 {
     /// <summary>
-    /// Set on an <see cref="Alert" /> while its <see cref="Alert.Description" /> is neither <see langword="null" />
-    /// nor empty.
+    /// Set while the alert has a non-blank message.
+    /// </summary>
+    internal const string HasMessage = ":has-message";
+
+    /// <summary>
+    /// Set while the alert has a non-blank description.
     /// </summary>
     public const string HasDescription = ":has-description";
     /// <summary>
@@ -60,7 +66,7 @@ public static class AlertPseudoClass
 /// The control never hides itself: the close button only raises <see cref="CloseRequest" />.
 /// </summary>
 [TemplatePart("PART_CloseBtn", typeof(IconButton))]
-[PseudoClasses(AlertPseudoClass.HasDescription, AlertPseudoClass.HasExtraAction, AlertPseudoClass.HasCloseIcon)]
+[PseudoClasses(AlertPseudoClass.HasMessage, AlertPseudoClass.HasDescription, AlertPseudoClass.HasExtraAction, AlertPseudoClass.HasCloseIcon)]
 public partial class Alert : TemplatedControl
 {
     #region 公共属性定义
@@ -94,6 +100,12 @@ public partial class Alert : TemplatedControl
     /// </summary>
     public static readonly StyledProperty<PathIcon?> CloseIconProperty =
         AvaloniaProperty.Register<Alert, PathIcon?>(nameof(CloseIcon));
+
+    /// <summary>
+    /// Identifies the <see cref="CloseIconTemplate" /> property.
+    /// </summary>
+    public static readonly StyledProperty<IIconTemplate?> CloseIconTemplateProperty =
+        AvaloniaProperty.Register<Alert, IIconTemplate?>(nameof(CloseIconTemplate));
 
     /// <summary>
     /// Identifies the <see cref="Message" /> property.
@@ -171,6 +183,16 @@ public partial class Alert : TemplatedControl
     }
 
     /// <summary>
+    /// Template used by a visible close button when no instance icon is supplied. The theme reads
+    /// <c>AtomUI.Alert.CloseIconTemplate</c>. Missing and empty templates fall back to <see cref="CloseOutlined" />.
+    /// </summary>
+    public IIconTemplate? CloseIconTemplate
+    {
+        get => GetValue(CloseIconTemplateProperty);
+        set => SetValue(CloseIconTemplateProperty, value);
+    }
+
+    /// <summary>
     /// The title text, initially <see langword="null" />. It wraps unless
     /// <see cref="IsMessageMarqueeEnabled" /> is <see langword="true" />.
     /// It is the XAML content property: a bare text child of an <see cref="Alert" /> element is assigned to it.
@@ -183,7 +205,7 @@ public partial class Alert : TemplatedControl
     }
 
     /// <summary>
-    /// The secondary text below <see cref="Message" />. It is hidden while <see langword="null" /> or empty.
+    /// The secondary text below <see cref="Message" />. Blank descriptions occupy no space.
     /// When it is set, the alert switches to the padding, status icon size and message font size of an alert with
     /// a description.
     /// </summary>
@@ -225,6 +247,16 @@ public partial class Alert : TemplatedControl
 
     #endregion
 
+    internal static readonly DirectProperty<Alert, PathIcon?> EffectiveCloseIconProperty =
+        AvaloniaProperty.RegisterDirect<Alert, PathIcon?>(nameof(EffectiveCloseIcon), alert => alert.EffectiveCloseIcon);
+
+    internal PathIcon? EffectiveCloseIcon
+    {
+        get => _effectiveCloseIcon;
+        private set => SetAndRaise(EffectiveCloseIconProperty, ref _effectiveCloseIcon, value);
+    }
+
+    private PathIcon? _effectiveCloseIcon;
     private INameScope? _parts;
 
     static Alert()
@@ -240,6 +272,7 @@ public partial class Alert : TemplatedControl
         base.OnApplyTemplate(e);
         _parts = e.NameScope;
         VisualChildren.CollectionChanged += HandleTemplateRemoved;
+        UpdateCloseIcon();
     }
 
     /// <summary>
@@ -248,9 +281,13 @@ public partial class Alert : TemplatedControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == DescriptionProperty)
+        if (change.Property == MessageProperty)
         {
-            PseudoClasses.Set(AlertPseudoClass.HasDescription, !string.IsNullOrEmpty(Description));
+            PseudoClasses.Set(AlertPseudoClass.HasMessage, !string.IsNullOrWhiteSpace(Message));
+        }
+        else if (change.Property == DescriptionProperty)
+        {
+            PseudoClasses.Set(AlertPseudoClass.HasDescription, !string.IsNullOrWhiteSpace(Description));
         }
         else if (change.Property == ExtraActionProperty)
         {
@@ -259,7 +296,20 @@ public partial class Alert : TemplatedControl
         else if (change.Property == CloseIconProperty)
         {
             PseudoClasses.Set(AlertPseudoClass.HasCloseIcon, CloseIcon is not null);
+            UpdateCloseIcon();
         }
+        else if (change.Property == IsClosableProperty ||
+                 (change.Property == CloseIconTemplateProperty && CloseIcon is null))
+        {
+            UpdateCloseIcon();
+        }
+    }
+
+    private void UpdateCloseIcon()
+    {
+        EffectiveCloseIcon = IsClosable && _parts?.Find<IconButton>("PART_CloseBtn") is not null
+            ? CloseIcon ?? CloseIconTemplate?.Build() ?? new CloseOutlined()
+            : null;
     }
 
     private void HandleTemplateRemoved(object? sender, NotifyCollectionChangedEventArgs e)
@@ -280,6 +330,7 @@ public partial class Alert : TemplatedControl
         _parts.Find<Control>("ExtraActionPresenter")?.ReleaseTemplatedParentTheme();
         _parts.Find<Control>("PART_CloseBtn")?.ReleaseTemplatedParentTheme();
         _parts = null;
+        EffectiveCloseIcon = null;
     }
 
     private void HandleButtonClick(RoutedEventArgs e)

@@ -44,7 +44,9 @@ Tag 的公共契约由 public/protected 类型成员、Avalonia 属性、事件�
 | 交互与状态 | `IsClosable`、`Variant` | 表达关闭能力和 Filled/Solid/Outlined/Outline 视觉形态；`Outline` 为透明背景、主色边框与文字。 |
 | 视觉与布局 | `TagColor` | 选择 Default、Preset、Status 或 Custom 颜色类别。 |
 
-`IsClosable` 控制关闭入口。`CloseIcon` 为 `null` 时按钮显示默认图标，读取属性仍返回 `null`，绑定可随时提供新图标。
+只有 `IsClosable` 启用关闭。按钮按 `CloseIcon`、`CloseIconTemplate.Build()`、内置 CloseOutlined 的顺序取得图标。三套设计语言通过共享字典 `TagTheme.axaml` 提供 `AtomUI.Tag.CloseIconTemplate`，可在页面资源中覆盖。实例图标清空后恢复当前模板。显式空模板使用内置图标，清除局部值恢复样式。
+
+只读的 `EffectiveCloseIcon` 是提供给当前按钮的图标，无有效按钮时为 null。模板可使用静态 `PART_CloseButton`，或用 `PART_CloseButtonHost` 与工厂按需创建按钮。每个按钮独占一个图标。一次有效点击冒泡一次 `Closed`，宿主负责移除。
 点击时 `Closed` 冒泡一次。控件保持可见，应用决定是否隐藏或删除标签。Gallery 的基础示例演示了隐藏、恢复和保留标签三种处理。
 
 主要公开类型与枚举：
@@ -61,10 +63,20 @@ Tag 的公共契约由 public/protected 类型成员、Avalonia 属性、事件�
 | 控件 | 主要契约 | 默认与状态 owner |
 | --- | --- | --- |
 | `CheckableTag` | `IsChecked`、`IsEnabled`、`Content`、`ContentTemplate`、`Command`、`Icon`、`IsMotionEnabled` | 复用 ToggleButton 二态状态；不继承普通 Tag 的颜色、Variant 或关闭 API。 |
-| `CheckableTagGroup` | `Options`、`IsMultiple`、`CheckedItem`、`CheckedItems`、Default 值、`ItemTemplate`、布局属性和 `CheckedChanged` | 默认可取消单选；Group 是公开选择值的唯一 owner。 |
+| `CheckableTagGroup` | `Options`、`IsMultiple`、`CheckedItem`、`CheckedItems`、`EffectiveCheckedItems`、Default 值、`ItemTemplate`、布局属性和 `CheckedChanged` | 默认可取消单选；Group 是公开选择值的唯一 owner。 |
 | `ICheckableTagOption` / `CheckableTagOption` | `Value`、`Content` | Value 非空且在同一 Group 中唯一。 |
 
-Group 的 `CheckedItem` 和 `CheckedItems` 默认支持 TwoWay binding；前者只在单选模式生效，后者只在多选模式生效。完整模式转换、Default 初始化和事件契约见选择模型专项文档。
+Group 的 `CheckedItem` 和 `CheckedItems` 默认支持 TwoWay binding；前者只在单选模式生效，后者只在多选模式生效。只读的 `EffectiveCheckedItems` 始终给出匹配到的值，适合绑定计数。临时移除一个选项会减少计数，恢复后重新匹配，原始输入仍然保留。
+
+```xml
+<StackPanel>
+    <atom:CheckableTagGroup x:Name="Categories" Options="{Binding Categories}"
+                            IsMultiple="True" CheckedItems="{Binding SelectedCategories}" />
+    <TextBlock Text="{Binding #Categories.EffectiveCheckedItems.Count}" />
+</StackPanel>
+```
+
+需要比较本次操作前后的顺序时，读取 `CheckedChanged` 的 `OldCheckedItems` 和 `NewCheckedItems`。两份只读快照在其他处理器再次改选后仍然有效。
 
 稳定 template part：
 
@@ -116,7 +128,7 @@ Tag 的视觉模型由控件模板、ControlTheme、SharedToken 和必要的控�
 
 | 主题文件 | 职责 |
 | --- | --- |
-| `TagTheme.axaml` | 提供控件模板、selector、资源绑定和状态视觉。 |
+| `TagBaseTheme.axaml` | 提供控件模板、selector、资源绑定和状态视觉。 |
 | `CheckableTagTheme.axaml` | 提供二态标签的内容结构以及 checked、focus、disabled 等状态视觉。 |
 | `CheckableTagGroupTheme.axaml` | 组合内部容器宿主、ItemsPresenter 和 WrapPanel。 |
 
@@ -148,7 +160,7 @@ Tag 与同分类控件共享尺寸、状态、Token、Gallery 展示和验证规
 
 - `AbstractTag`：跨平台或共享基类，承载公共 API、状态归一和模板生命周期。
 - `Tag`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `TagTheme`：ControlTheme 类型入口，连接主题资源和控件类型。
+- `TagTheme.axaml` 导出默认主题与图标资源。Tag 和 SelectTag 复用 `TagBaseTheme` 的按钮模板。
 - `TagToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
 - `AbstractCheckableTag` / `CheckableTag`：复用 ToggleButton 输入语义并提供标签选择视觉。
 - `AbstractCheckableTagGroup` / `CheckableTagGroup`：拥有 Options、模式、公开选择值、Form 和集合生命周期。

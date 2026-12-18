@@ -216,6 +216,11 @@
         <source>Multiple</source>
       </segment>
     </unit>
+    <unit id="P2LabelSelectedCount">
+      <segment>
+        <source>Selected tags</source>
+      </segment>
+    </unit>
     <unit id="P2LabelSingle">
       <segment>
         <source>Single</source>

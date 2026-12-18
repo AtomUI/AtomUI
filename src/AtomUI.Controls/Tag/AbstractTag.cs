@@ -64,6 +64,18 @@ public abstract class AbstractTag : TemplatedControl
         AvaloniaProperty.Register<AbstractTag, PathIcon?>(nameof(CloseIcon));
 
     /// <summary>
+    /// Identifies the <see cref="CloseIconTemplate" /> property.
+    /// </summary>
+    public static readonly StyledProperty<IIconTemplate?> CloseIconTemplateProperty =
+        AvaloniaProperty.Register<AbstractTag, IIconTemplate?>(nameof(CloseIconTemplate));
+
+    /// <summary>
+    /// Identifies the read-only <see cref="EffectiveCloseIcon" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractTag, PathIcon?> EffectiveCloseIconProperty =
+        AvaloniaProperty.RegisterDirect<AbstractTag, PathIcon?>(nameof(EffectiveCloseIcon), tag => tag.EffectiveCloseIcon);
+
+    /// <summary>
     /// Identifies the <see cref="Text" /> property.
     /// </summary>
     public static readonly StyledProperty<string?> TextProperty =
@@ -121,13 +133,32 @@ public abstract class AbstractTag : TemplatedControl
     }
 
     /// <summary>
-    /// Gets or sets the close icon. A <see langword="null" /> value displays the default
-    /// <see cref="CloseOutlined" /> while the tag is closable, leaving the binding and its value intact.
+    /// The close icon. A null value selects the current <see cref="CloseIconTemplate" />.
     /// </summary>
     public PathIcon? CloseIcon
     {
         get => GetValue(CloseIconProperty);
         set => SetValue(CloseIconProperty, value);
+    }
+
+    /// <summary>
+    /// Template used when no instance icon is supplied. The desktop theme reads
+    /// <c>AtomUI.Tag.CloseIconTemplate</c>. A missing or empty template falls back to <see cref="CloseOutlined" />.
+    /// </summary>
+    public IIconTemplate? CloseIconTemplate
+    {
+        get => GetValue(CloseIconTemplateProperty);
+        set => SetValue(CloseIconTemplateProperty, value);
+    }
+
+    /// <summary>
+    /// Icon supplied to this tag's close button, or null when there is no active close button.
+    /// The icon belongs to this button and cannot be presented by a second visual parent.
+    /// </summary>
+    public PathIcon? EffectiveCloseIcon
+    {
+        get => _effectiveCloseIcon;
+        private set => SetAndRaise(EffectiveCloseIconProperty, ref _effectiveCloseIcon, value);
     }
 
     /// <summary>
@@ -172,9 +203,6 @@ public abstract class AbstractTag : TemplatedControl
             o => o.RenderScaleAwareBorderThickness,
             (o, v) => o.RenderScaleAwareBorderThickness = v);
 
-    internal static readonly DirectProperty<AbstractTag, PathIcon?> EffectiveCloseIconProperty =
-        AvaloniaProperty.RegisterDirect<AbstractTag, PathIcon?>(nameof(EffectiveCloseIcon), tag => tag.EffectiveCloseIcon);
-
     // Runtime palette colors are projected by untriggered ControlTheme setters (unset = the Token defaults the theme
     // gives these inputs). Keeping them in internal inputs instead of writing Background/Foreground/BorderBrush lets
     // app Styles, Semantic Part Styles and local values override the visuals natively.
@@ -217,15 +245,6 @@ public abstract class AbstractTag : TemplatedControl
     }
 
     private PathIcon? _effectiveCloseIcon;
-
-    /// <summary>
-    /// The icon for the current button, including the per-tag default when the caller supplies none.
-    /// </summary>
-    internal PathIcon? EffectiveCloseIcon
-    {
-        get => _effectiveCloseIcon;
-        private set => SetAndRaise(EffectiveCloseIconProperty, ref _effectiveCloseIcon, value);
-    }
 
     /// <summary>
     /// Gets or sets the brush that the theme binds to <see cref="TemplatedControl.Background" />, which paints
@@ -387,8 +406,8 @@ public abstract class AbstractTag : TemplatedControl
         {
             _closeButtonHost = e.NameScope.Find<Decorator>(CloseButtonHostPartName);
         }
-        UpdateCloseIcon();
         SyncCloseButton();
+        UpdateCloseIcon();
     }
 
     /// <summary>
@@ -408,14 +427,15 @@ public abstract class AbstractTag : TemplatedControl
             _closeButtonHost = null;
             EffectiveCloseIcon = null;
         }
-        else if (change.Property == CloseIconProperty)
+        else if (change.Property == CloseIconProperty ||
+                 (change.Property == CloseIconTemplateProperty && CloseIcon is null))
         {
             UpdateCloseIcon();
         }
         else if (change.Property == IsClosableProperty)
         {
-            UpdateCloseIcon();
             SyncCloseButton();
+            UpdateCloseIcon();
         }
         else if (change.Property == TagColorProperty)
         {
@@ -647,8 +667,8 @@ public abstract class AbstractTag : TemplatedControl
     private void UpdateCloseIcon()
     {
         // A PathIcon belongs to one visual parent. Keep the fallback on the tag, never in a shared style value.
-        EffectiveCloseIcon = IsClosable && (CloseButton is not null || _closeButtonHost is not null)
-            ? CloseIcon ?? new CloseOutlined()
+        EffectiveCloseIcon = IsClosable && CloseButton is not null
+            ? CloseIcon ?? CloseIconTemplate?.Build() ?? new CloseOutlined()
             : null;
     }
 
@@ -674,6 +694,7 @@ public abstract class AbstractTag : TemplatedControl
         button.Name = CloseButtonPartName;
         button.SetTemplatedParent(this);
         // The host creates this button outside the AXAML template. Its binding ends with the button.
+        // A host-only template creates this button after template application, outside its name scope.
         _closeIconBinding = button.Bind(AbstractIconButton.IconProperty, this.GetObservable(EffectiveCloseIconProperty));
         button.Click += HandleCloseRequest;
         CloseButton = button;
@@ -699,8 +720,12 @@ public abstract class AbstractTag : TemplatedControl
         _closeIconBinding = null;
     }
 
-    private void HandleCloseRequest(object? sender, EventArgs e)
+    private void HandleCloseRequest(object? sender, RoutedEventArgs e)
     {
-        RaiseEvent(new RoutedEventArgs(ClosedEvent, this));
+        if (IsClosable && CloseButton is { IsEffectivelyEnabled: true, IsEffectivelyVisible: true } button &&
+            ReferenceEquals(sender, button) && ReferenceEquals(e.Source, button) && button.IsAttachedToVisualTree())
+        {
+            RaiseEvent(new RoutedEventArgs(ClosedEvent, this));
+        }
     }
 }

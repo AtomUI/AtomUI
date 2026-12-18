@@ -1,14 +1,21 @@
 using Avalonia;
+using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 
 namespace AtomUI.Controls.Commons;
 
+internal interface ICheckableTagItemsHost
+{
+    void SetOptions(AvaloniaList<CheckableTagOptionItem>? options);
+    void ApplyCheckedStates();
+}
+
 /// <summary>
 /// Generates the tags of a group. The group owns the selection and each tag receives the current state of its option.
 /// </summary>
-internal abstract class AbstractCheckableTagItemsControl : ItemsControl
+internal abstract class AbstractCheckableTagItemsControl : ItemsControl, ICheckableTagItemsHost
 {
     #region 公共属性定义
 
@@ -20,9 +27,6 @@ internal abstract class AbstractCheckableTagItemsControl : ItemsControl
 
     public static readonly StyledProperty<Orientation> OrientationProperty =
         AbstractCheckableTagGroup.OrientationProperty.AddOwner<AbstractCheckableTagItemsControl>();
-
-    public static readonly StyledProperty<bool> IsMotionEnabledProperty =
-        AbstractCheckableTagGroup.IsMotionEnabledProperty.AddOwner<AbstractCheckableTagItemsControl>();
 
     public double ItemSpacing
     {
@@ -42,12 +46,6 @@ internal abstract class AbstractCheckableTagItemsControl : ItemsControl
         set => SetValue(OrientationProperty, value);
     }
 
-    public bool IsMotionEnabled
-    {
-        get => GetValue(IsMotionEnabledProperty);
-        set => SetValue(IsMotionEnabledProperty, value);
-    }
-
     #endregion
 
     protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
@@ -62,8 +60,6 @@ internal abstract class AbstractCheckableTagItemsControl : ItemsControl
         {
             tag.SetCurrentValue(ContentControl.ContentProperty, ItemTemplate is null ? option.Content : option.Source);
             tag.SetCurrentValue(AbstractCheckableTag.IsCheckedProperty, option.IsChecked);
-            // Runtime containers are outside the group template. Clear the owner binding on recycle.
-            tag[!AbstractCheckableTag.IsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
             tag.IsCheckedChanged += HandleCheckedChanged;
         }
     }
@@ -73,7 +69,6 @@ internal abstract class AbstractCheckableTagItemsControl : ItemsControl
         if (container is AbstractCheckableTag tag)
         {
             tag.IsCheckedChanged -= HandleCheckedChanged;
-            tag.ClearValue(AbstractCheckableTag.IsMotionEnabledProperty);
             tag.ClearValue(AbstractCheckableTag.IsCheckedProperty);
         }
         base.ClearContainerForItemOverride(container);
@@ -81,7 +76,12 @@ internal abstract class AbstractCheckableTagItemsControl : ItemsControl
 
     #region 内部协作 API
 
-    internal void ApplyCheckedStates()
+    void ICheckableTagItemsHost.SetOptions(AvaloniaList<CheckableTagOptionItem>? options)
+    {
+        ItemsSource = options;
+    }
+
+    void ICheckableTagItemsHost.ApplyCheckedStates()
     {
         for (var index = 0; index < ItemCount; ++index)
         {

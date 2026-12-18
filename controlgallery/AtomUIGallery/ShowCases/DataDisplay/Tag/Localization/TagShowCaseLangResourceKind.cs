@@ -87,6 +87,10 @@ public enum TagShowCaseLangResourceKind
     /// </summary>
     P2LabelMultiple,
     /// <summary>
+    /// Number of selected tags that are present in the current options.
+    /// </summary>
+    P2LabelSelectedCount,
+    /// <summary>
     /// Affirmative choice shown by the independent toggle.
     /// </summary>
     P2ContentYes,

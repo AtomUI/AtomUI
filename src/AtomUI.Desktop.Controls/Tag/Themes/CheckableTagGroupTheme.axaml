@@ -9,7 +9,6 @@
             <ControlTemplate TargetType="atom:CheckableTagGroup">
                 <atom:CheckableTagItemsControl Name="PART_CheckableTagItems"
                                                Classes.semantic-scope-items="True"
-                                               IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                                ItemSpacing="{TemplateBinding ItemSpacing}"
                                                ItemTemplate="{TemplateBinding ItemTemplate}"
                                                LineSpacing="{TemplateBinding LineSpacing}"
@@ -21,5 +20,15 @@
         <Setter Property="IsMotionEnabled" Value="{atom:CheckableTagGroupTokenResource EnableMotion}" />
         <Setter Property="ItemSpacing" Value="{atom:CheckableTagGroupTokenResource SpacingXS}" />
         <Setter Property="LineSpacing" Value="{atom:CheckableTagGroupTokenResource SpacingXS}" />
+
+        <Style Selector="^ /template/ ItemsControl#PART_CheckableTagItems">
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate>
+                    <WrapPanel Orientation="{CompiledBinding $parent[atom:CheckableTagGroup].Orientation}"
+                               ItemSpacing="{CompiledBinding $parent[atom:CheckableTagGroup].ItemSpacing}"
+                               LineSpacing="{CompiledBinding $parent[atom:CheckableTagGroup].LineSpacing}" />
+                </ItemsPanelTemplate>
+            </Setter>
+        </Style>
     </ControlTheme>
 </ResourceDictionary>

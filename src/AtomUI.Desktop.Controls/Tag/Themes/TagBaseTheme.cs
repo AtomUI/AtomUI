@@ -2,6 +2,6 @@ using Avalonia.Styling;
 
 namespace AtomUI.Desktop.Controls.Themes;
 
-internal class TagTheme : ControlTheme
+internal class TagBaseTheme : ControlTheme
 {
 }

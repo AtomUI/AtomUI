@@ -259,6 +259,12 @@
         <target state="translated">多选</target>
       </segment>
     </unit>
+    <unit id="P2LabelSelectedCount">
+      <segment>
+        <source>Selected tags</source>
+        <target state="translated">已选标签数</target>
+      </segment>
+    </unit>
     <unit id="P2LabelSingle">
       <segment>
         <source>Single</source>

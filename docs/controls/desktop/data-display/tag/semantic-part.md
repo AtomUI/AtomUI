@@ -7,6 +7,9 @@ descriptor 与真实模板节点映射见 [Tag 桌面版实现原理](implementa
 
 ## 1. Semantic Parts
 
+`CheckableTagGroupItemStyle` 同时适用于默认宿主和普通 `ItemsControl`。替换模板时保留
+`Name="PART_CheckableTagItems"` 即可，由组连接其直接子项的样式。
+
 Tag 家族由两个独立 owner 公开 Semantic Part，与上游稳定 Semantic DOM 对齐：
 
 - `Tag` 公开 `root`、`icon`、`content` 与 `close` 四个职责区域，对齐上游 `TagSemanticType`
@@ -155,7 +158,7 @@ AtomUI 六个 Part 随本次 Semantic Part 改造同时公开，descriptor 的 `
 | 稳定性 | stable since 6.2.0 |
 
 `root` 是隐式 Part，不声明 `.semantic-root` marker。Tag 的 `icon`、`content`、`close` marker 声明在
-`TagTheme.axaml` 模板内的 `IconPresenter#IconPresenter`、`TextBlock#TagTextLabel` 与
+`TagBaseTheme.axaml` 模板内的 `IconPresenter#IconPresenter`、`TextBlock#TagTextLabel` 与
 `IconButton#PART_CloseButton` 节点上，静态存在，随 owner 模板实例化；descriptor 声明 `RuntimeCreated=false`，
 由生成器按 owner 主题资产静态校验。
 
@@ -200,7 +203,7 @@ root 不表示模板中的 `Frame`、`DockPanel` 布局节点本身；这些节�
   驱动），marker 不移除。
 - `content` 承载 `Text` 的文本呈现，行高 `TagLineHeight`，内联间距 `TagTextPaddingInline`；节点常驻，`Text`
   为空时渲染空文本（仍保留内联 padding 占位）。
-- `close` 承载关闭入口（`CloseIcon` 为空时显示 `CloseOutlined`），尺寸 `TagCloseIconSize`，画刷随 root 前景；
+- `close` 承载关闭入口（按实例图标、模板、内置叉号的顺序解析），尺寸 `TagCloseIconSize`，画刷随 root 前景；
   `IsClosable=false` 时节点折叠，marker 不移除；点击派发冒泡的 `Closed` 事件。
 
 节点可见性全部由数据驱动，Semantic Style 覆盖可见性（`IsVisible`）会绕过 `Icon` / `IsClosable` 状态机，属于

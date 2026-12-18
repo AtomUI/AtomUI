@@ -1,81 +1,107 @@
 using System.Collections;
+using System.Collections.ObjectModel;
 using Avalonia.Interactivity;
 
 namespace AtomUI.Controls;
 
 /// <summary>
-/// Carries the data of the <c>CheckedChanged</c> event of a checkable tag group: the value checked before and the
-/// value checked after the change when the group allows one checked tag, or the added and the removed values when
-/// it allows several.
+/// Reports one committed change to a checkable tag group. The ordered snapshots remain unchanged
+/// even if a handler modifies the current selection.
 /// </summary>
 public class CheckableTagGroupCheckedChangedEventArgs : RoutedEventArgs
 {
     /// <summary>
-    /// Creates the arguments of a change of the checked tags.
+    /// Creates an event with a copy of each ordered selection.
     /// </summary>
     /// <param name="routedEvent">
     /// The routed event that carries the arguments.
     /// </param>
     /// <param name="isMultiple">
-    /// The value for <see cref="IsMultiple" />.
+    /// Whether the resulting mode allows multiple selections.
     /// </param>
-    /// <param name="oldCheckedItem">
-    /// The value for <see cref="OldCheckedItem" />.
+    /// <param name="isSelectionModeChanged">
+    /// Whether the mode changed during this operation.
     /// </param>
-    /// <param name="newCheckedItem">
-    /// The value for <see cref="NewCheckedItem" />.
+    /// <param name="oldCheckedItems">
+    /// The effective values before the change.
     /// </param>
-    /// <param name="addedItems">
-    /// The value for <see cref="AddedItems" />.
-    /// </param>
-    /// <param name="removedItems">
-    /// The value for <see cref="RemovedItems" />.
+    /// <param name="newCheckedItems">
+    /// The effective values after the change.
     /// </param>
     public CheckableTagGroupCheckedChangedEventArgs(
         RoutedEvent routedEvent,
         bool isMultiple,
-        object? oldCheckedItem,
-        object? newCheckedItem,
-        IList addedItems,
-        IList removedItems)
+        bool isSelectionModeChanged,
+        IReadOnlyList<object> oldCheckedItems,
+        IReadOnlyList<object> newCheckedItems)
+        : this(routedEvent, isMultiple, isSelectionModeChanged,
+            Array.AsReadOnly(oldCheckedItems.ToArray()), Array.AsReadOnly(newCheckedItems.ToArray()))
+    {
+    }
+
+    internal CheckableTagGroupCheckedChangedEventArgs(
+        RoutedEvent routedEvent,
+        bool isMultiple,
+        bool isSelectionModeChanged,
+        ReadOnlyCollection<object> oldCheckedItems,
+        ReadOnlyCollection<object> newCheckedItems)
         : base(routedEvent)
     {
-        IsMultiple    = isMultiple;
-        OldCheckedItem = oldCheckedItem;
-        NewCheckedItem = newCheckedItem;
-        AddedItems    = addedItems;
-        RemovedItems  = removedItems;
+        IsMultiple             = isMultiple;
+        IsSelectionModeChanged = isSelectionModeChanged;
+        OldCheckedItems        = oldCheckedItems;
+        NewCheckedItems        = newCheckedItems;
+        AddedItems             = BuildDifference(newCheckedItems, oldCheckedItems);
+        RemovedItems           = BuildDifference(oldCheckedItems, newCheckedItems);
     }
 
     /// <summary>
-    /// Whether the group is in multiple mode after the change. Then <see cref="AddedItems" /> and
-    /// <see cref="RemovedItems" /> describe the change; otherwise <see cref="OldCheckedItem" /> and
-    /// <see cref="NewCheckedItem" /> do.
+    /// Whether the group allows multiple selections after this change.
     /// </summary>
     public bool IsMultiple { get; }
 
     /// <summary>
-    /// The value that was checked before the change, or <see langword="null" /> when nothing was. Always
-    /// <see langword="null" /> when <see cref="IsMultiple" /> is <see langword="true" />.
+    /// Whether this operation switched between single and multiple selection.
     /// </summary>
-    public object? OldCheckedItem { get; }
+    public bool IsSelectionModeChanged { get; }
 
     /// <summary>
-    /// The value that is checked after the change, or <see langword="null" /> when nothing is. Always
-    /// <see langword="null" /> when <see cref="IsMultiple" /> is <see langword="true" />.
+    /// The first previously checked value, or null if none or the resulting mode is multiple.
     /// </summary>
-    public object? NewCheckedItem { get; }
+    public object? OldCheckedItem => IsMultiple ? null : OldCheckedItems.FirstOrDefault();
 
     /// <summary>
-    /// The values that became checked with the change. When <see cref="IsMultiple" /> is <see langword="false" />,
-    /// the list contains <see cref="NewCheckedItem" /> when that is not <see langword="null" />, and is empty
-    /// otherwise.
+    /// The resulting checked value, or null if none or the resulting mode is multiple.
+    /// </summary>
+    public object? NewCheckedItem => IsMultiple ? null : NewCheckedItems.FirstOrDefault();
+
+    /// <summary>
+    /// The ordered, read-only selection before this change, in either mode.
+    /// </summary>
+    public IReadOnlyList<object> OldCheckedItems { get; }
+
+    /// <summary>
+    /// The ordered, read-only selection after this change, in either mode.
+    /// </summary>
+    public IReadOnlyList<object> NewCheckedItems { get; }
+
+    /// <summary>
+    /// Newly checked values in the order of the resulting selection.
     /// </summary>
     public IList AddedItems { get; }
 
     /// <summary>
-    /// All values that became unchecked, in their previous order. Switching to single mode keeps the first
-    /// effective value and reports every other previously checked value here.
+    /// Removed values in the order of the previous selection.
     /// </summary>
     public IList RemovedItems { get; }
+
+    private static IList BuildDifference(ReadOnlyCollection<object> values, ReadOnlyCollection<object> other)
+    {
+        if (other.Count == 0 || values.Count == 0)
+        {
+            return values;
+        }
+        var excluded = new HashSet<object>(other);
+        return Array.AsReadOnly(values.Where(value => !excluded.Contains(value)).ToArray());
+    }
 }

@@ -1,100 +1,12 @@
-<ControlTheme xmlns="https://github.com/avaloniaui"
-              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-              xmlns:atom="https://atomui.net"
-              x:ClassModifier="internal"
-              x:Class="AtomUI.Desktop.Controls.Themes.TagTheme"
-              TargetType="atom:Tag">
-    <Setter Property="Template">
-        <ControlTemplate TargetType="atom:Tag">
-            <Panel>
-                <atom:PixelAlignedBorder Name="Frame"
-                                         Background="{TemplateBinding Background}"
-                                         BorderBrush="{TemplateBinding BorderBrush}"
-                                         CornerRadius="{TemplateBinding CornerRadius}"
-                                         BorderThickness="{TemplateBinding BorderThickness}" />
-                <DockPanel LastChildFill="True"
-                           Margin="{TemplateBinding Padding}">
-                    <atom:IconPresenter Name="IconPresenter"
-                                        DockPanel.Dock="Left"
-                                        VerticalAlignment="Center"
-                                        Classes.semantic-icon="True"
-                                        Icon="{TemplateBinding Icon}"
-                                        IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                    <atom:IconButton Name="PART_CloseButton"
-                                     DockPanel.Dock="Right"
-                                     Classes.semantic-close="True"
-                                     Classes.semantic-item-remove="True"
-                                     IsVisible="{TemplateBinding IsClosable}"
-                                     Icon="{TemplateBinding EffectiveCloseIcon}"
-                                     VerticalAlignment="Center"/>
-                    <atom:TextBlock Name="TagTextLabel"
-                                    VerticalAlignment="Center"
-                                    Classes.semantic-content="True"
-                                    Classes.semantic-item-content="True"
-                                    Text="{TemplateBinding Text}"
-                                    Padding="{TemplateBinding TagTextPaddingInline}" />
-                </DockPanel>
-            </Panel>
-        </ControlTemplate>
-    </Setter>
-
-    <Style Selector="^:is(atom|Tag)">
-        <Setter Property="HorizontalAlignment" Value="Left" />
-        <Setter Property="VerticalAlignment" Value="Top" />
-        <!-- Palette colours computed at runtime are local values on the Calculated* inputs; the Token defaults (and the
-             default-colour variants below) are their theme values. Background / Foreground / BorderBrush follow them
-             through untriggered setters, so plain app Styles, Semantic Part Styles and local values keep native
-             precedence over every computed colour. -->
-        <Setter Property="CalculatedBackground" Value="{atom:TagTokenResource DefaultBg}" />
-        <Setter Property="CalculatedForeground" Value="{atom:TagTokenResource DefaultColor}" />
-        <Setter Property="CalculatedBorderBrush" Value="Transparent" />
-        <Setter Property="Background" Value="{CompiledBinding $self.CalculatedBackground}" />
-        <!-- The computed foreground on the computed fill; an application Background gets a fitted label. -->
-        <Setter Property="Foreground" Value="{x:Static atom:TagThemeBindings.LabelForeground}" />
-        <Setter Property="BorderBrush" Value="{CompiledBinding $self.CalculatedBorderBrush}" />
-        <Setter Property="FontSize" Value="{atom:TagTokenResource TagFontSize}" />
-        <Setter Property="FontWeight" Value="{atom:TagTokenResource TagFontWeight}" />
-        <Setter Property="IsFilledStatusSolid" Value="{atom:TagTokenResource FilledStatusSolid}" />
-        <Setter Property="Padding" Value="{atom:TagTokenResource TagPadding}" />
-        <Setter Property="BorderThickness" Value="{atom:TagTokenResource BorderThickness}" />
-        <Setter Property="CornerRadius" Value="{atom:TagTokenResource BorderRadiusSM}" />
-        <Setter Property="TagTextPaddingInline"
-                Value="{atom:TagTokenResource TagTextPaddingInline}" />
-
-        <Style Selector="^[Variant=Solid]:not(:preset-color):not(:status-color):not(:custom-color)">
-            <Setter Property="CalculatedBackground" Value="{atom:TagTokenResource ColorBgSolid}" />
-            <Setter Property="CalculatedForeground" Value="{atom:TagTokenResource SolidTextColor}" />
-        </Style>
-        <Style Selector="^[Variant=Outlined]:not(:preset-color):not(:status-color):not(:custom-color)">
-            <Setter Property="CalculatedBorderBrush" Value="{atom:TagTokenResource ColorBorder}" />
-        </Style>
-        <Style Selector="^[Variant=Outline]:not(:preset-color):not(:status-color):not(:custom-color)">
-            <Setter Property="CalculatedBackground" Value="Transparent" />
-            <Setter Property="CalculatedBorderBrush" Value="{atom:TagTokenResource ColorPrimary}" />
-            <Setter Property="CalculatedForeground" Value="{atom:TagTokenResource ColorPrimaryText}" />
-        </Style>
-
-        <Style Selector="^ /template/ atom|IconPresenter#IconPresenter">
-            <Setter Property="Width"
-                    Value="{atom:TagTokenResource TagIconSize}" />
-            <Setter Property="Height"
-                    Value="{atom:TagTokenResource TagIconSize}" />
-            <Setter Property="IconBrush"
-                    Value="{TemplateBinding Foreground}" />
-        </Style>
-
-        <Style Selector="^ /template/ atom|IconButton#PART_CloseButton">
-            <Setter Property="IconWidth"
-                    Value="{atom:TagTokenResource TagCloseIconSize}" />
-            <Setter Property="IconHeight"
-                    Value="{atom:TagTokenResource TagCloseIconSize}" />
-            <Setter Property="IconBrush"
-                    Value="{TemplateBinding Foreground}" />
-        </Style>
-
-        <Style Selector="^ /template/ atom|TextBlock#TagTextLabel">
-            <Setter Property="LineHeight" Value="{atom:TagTokenResource TagLineHeight}" />
-        </Style>
-    </Style>
-
-</ControlTheme>
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atom="https://atomui.net"
+    xmlns:icons="https://atomui.net/icons/antdesign"
+    xmlns:themes="using:AtomUI.Desktop.Controls.Themes"
+    x:ClassModifier="internal">
+    <atom:IconTemplate x:Key="AtomUI.Tag.CloseIconTemplate">
+        <icons:CloseOutlined />
+    </atom:IconTemplate>
+    <themes:TagBaseTheme x:Key="{x:Type atom:Tag}" TargetType="atom:Tag" />
+</ResourceDictionary>

@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xliff version="2.1" srcLang="en-US" xmlns="urn:oasis:names:tc:xliff:document:2.0">
   <file id="AtomUIGallery.Localization.ButtonSpinnerShowCaseLangResourceKind">
+    <unit id="IncreaseLine">
+      <segment>
+        <source>Next line</source>
+      </segment>
+    </unit>
+    <unit id="DecreaseLine">
+      <segment>
+        <source>Previous line</source>
+      </segment>
+    </unit>
     <unit id="BasicDescription">
       <segment>
         <source>Basic button spinner.</source>

@@ -16,12 +16,12 @@ public sealed partial class NumericUpDownToken : AbstractButtonSpinnerToken
     public partial double InputFontSizeSM { get; set; }
 
     /// <summary>
-    /// Whether the outlined field shows its fill through the resting border.
+    /// The edges of the outlined field to draw. Border thickness still supplies the layout insets.
     /// </summary>
-    public partial bool IsOutlineBorderTransparent { get; set; }
+    public partial OutlineEdges OutlineEdges { get; set; }
 
     /// <summary>
-    /// Whether to paint only the bottom edge while preserving the field's layout insets.
+    /// The states that show the outline. The field background fills hidden borders.
     /// </summary>
-    public partial bool IsOutlineBottomOnly { get; set; }
+    public partial OutlineVisibility OutlineVisibility { get; set; }
 }

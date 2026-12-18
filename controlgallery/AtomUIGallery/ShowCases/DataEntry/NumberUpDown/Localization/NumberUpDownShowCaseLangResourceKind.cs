@@ -55,6 +55,10 @@ public enum NumberUpDownShowCaseLangResourceKind
     SemanticPrefixDescription,
     SemanticInputDescription,
     SemanticSuffixDescription,
+    /// <summary>
+    /// Describes spacing and alignment between the clear button and the suffix.
+    /// </summary>
+    SemanticSuffixGroupDescription,
     SemanticClearDescription,
     SemanticSpinnerRootDescription,
     SemanticSpinnerPrefixDescription,

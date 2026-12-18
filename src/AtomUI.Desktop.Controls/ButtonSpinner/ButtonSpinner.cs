@@ -88,25 +88,25 @@ public partial class ButtonSpinner : Spinner,
     /// Identifies the <see cref="InnerLeftContent" /> property.
     /// </summary>
     public static readonly StyledProperty<object?> InnerLeftContentProperty =
-        AvaloniaProperty.Register<ButtonSpinner, object?>(nameof(InnerLeftContent));
+        AddOnDecoratedBox.InnerLeftContentProperty.AddOwner<ButtonSpinner>();
     
     /// <summary>
     /// Identifies the <see cref="InnerLeftContentTemplate" /> property.
     /// </summary>
     public static readonly StyledProperty<IDataTemplate?> InnerLeftContentTemplateProperty =
-        AvaloniaProperty.Register<ButtonSpinner, IDataTemplate?>(nameof(InnerLeftContentTemplate));
+        AddOnDecoratedBox.InnerLeftContentTemplateProperty.AddOwner<ButtonSpinner>();
 
     /// <summary>
     /// Identifies the <see cref="InnerRightContent" /> property.
     /// </summary>
     public static readonly StyledProperty<object?> InnerRightContentProperty =
-        AvaloniaProperty.Register<ButtonSpinner, object?>(nameof(InnerRightContent));
+        AddOnDecoratedBox.InnerRightContentProperty.AddOwner<ButtonSpinner>();
     
     /// <summary>
     /// Identifies the <see cref="InnerRightContentTemplate" /> property.
     /// </summary>
     public static readonly StyledProperty<IDataTemplate?> InnerRightContentTemplateProperty =
-        AvaloniaProperty.Register<ButtonSpinner, IDataTemplate?>(nameof(InnerRightContentTemplate));
+        AddOnDecoratedBox.InnerRightContentTemplateProperty.AddOwner<ButtonSpinner>();
 
     /// <summary>
     /// Identifies the <see cref="SizeType" /> property.
@@ -141,9 +141,21 @@ public partial class ButtonSpinner : Spinner,
     /// <summary>
     /// Identifies the <see cref="SpinnerHandleWidth" /> property.
     /// </summary>
-    public static readonly StyledProperty<double> SpinnerHandleWidthProperty =
-        AvaloniaProperty.Register<ButtonSpinner, double>(nameof(SpinnerHandleWidth),
-            validate: static width => double.IsFinite(width) && width >= 0);
+    public static readonly StyledProperty<double?> SpinnerHandleWidthProperty =
+        AvaloniaProperty.Register<ButtonSpinner, double?>(nameof(SpinnerHandleWidth),
+            validate: static width => width is null || (double.IsFinite(width.Value) && width.Value >= 0));
+
+    /// <summary>
+    /// Identifies the <see cref="IncreaseAutomationName" /> property.
+    /// </summary>
+    public static readonly StyledProperty<string?> IncreaseAutomationNameProperty =
+        AvaloniaProperty.Register<ButtonSpinner, string?>(nameof(IncreaseAutomationName));
+
+    /// <summary>
+    /// Identifies the <see cref="DecreaseAutomationName" /> property.
+    /// </summary>
+    public static readonly StyledProperty<string?> DecreaseAutomationNameProperty =
+        AvaloniaProperty.Register<ButtonSpinner, string?>(nameof(DecreaseAutomationName));
 
     /// <summary>
     /// Gets or sets whether the increase and decrease buttons, the Up and Down keys and the mouse wheel raise
@@ -180,8 +192,9 @@ public partial class ButtonSpinner : Spinner,
     /// <summary>
     /// Gets or sets the content of the add-on box attached to the left of the input frame. The box is absent
     /// while this value and <see cref="LeftAddOnTemplate" /> are both <see langword="null" />.
-    /// Without a content template, a <see cref="PathIcon" /> takes its default size from
-    /// <see cref="SizeType" />. The property keeps the original icon.
+    /// A matching template receives the original value. Otherwise a <see cref="PathIcon" /> is displayed
+    /// directly and an <see cref="IIconTemplate" /> creates a separate icon for each slot. Each unspecified
+    /// dimension follows <see cref="SizeType" />. The property keeps the original icon or template.
     /// </summary>
     [DependsOn(nameof(LeftAddOnTemplate))]
     public object? LeftAddOn
@@ -202,7 +215,7 @@ public partial class ButtonSpinner : Spinner,
     /// <summary>
     /// Gets or sets the content of the add-on box attached to the right of the input frame. The box is absent
     /// while this value and <see cref="RightAddOnTemplate" /> are both <see langword="null" />.
-    /// A <see cref="PathIcon" /> follows the same sizing rules as <see cref="LeftAddOn" />.
+    /// Icons and icon templates follow the same rules as <see cref="LeftAddOn" />.
     /// </summary>
     [DependsOn(nameof(RightAddOnTemplate))]
     public object? RightAddOn
@@ -223,7 +236,7 @@ public partial class ButtonSpinner : Spinner,
     /// <summary>
     /// Gets or sets the content shown inside the input frame, to the left of the main content. The slot is hidden
     /// while this value and <see cref="InnerLeftContentTemplate" /> are both <see langword="null" />.
-    /// A <see cref="PathIcon" /> follows the same sizing rules as <see cref="LeftAddOn" />.
+    /// Icons and icon templates follow the same rules as <see cref="LeftAddOn" />.
     /// </summary>
     [DependsOn(nameof(InnerLeftContentTemplate))]
     public object? InnerLeftContent
@@ -244,7 +257,7 @@ public partial class ButtonSpinner : Spinner,
     /// <summary>
     /// Gets or sets the content shown inside the input frame, to the right of the main content. The slot is hidden
     /// while this value and <see cref="InnerRightContentTemplate" /> are both <see langword="null" />.
-    /// A <see cref="PathIcon" /> follows the same sizing rules as <see cref="LeftAddOn" />.
+    /// Icons and icon templates follow the same rules as <see cref="LeftAddOn" />.
     /// </summary>
     [DependsOn(nameof(InnerRightContentTemplate))]
     public object? InnerRightContent
@@ -316,19 +329,48 @@ public partial class ButtonSpinner : Spinner,
     }
 
     /// <summary>
-    /// Gets or sets a finite, non-negative spinner handle width in DIPs. While the handle is shown and not floatable, the
-    /// frame reserves this width beside the content. When the value is not set on the control, the theme supplies
-    /// the ButtonSpinner <c>HandleWidth</c> token.
+    /// Gets or sets the requested handle width in DIPs. A finite non-negative value requests a fixed width.
+    /// The default, null, measures the buttons with the theme's <c>HandleWidth</c> as a minimum.
+    /// The frame reserves the resulting width in addition to the content padding for a fixed handle.
     /// </summary>
-    public double SpinnerHandleWidth
+    public double? SpinnerHandleWidth
     {
         get => GetValue(SpinnerHandleWidthProperty);
         set => SetValue(SpinnerHandleWidthProperty, value);
     }
 
+    /// <summary>
+    /// Gets or sets the accessible name of the increase button. A null, empty or whitespace value
+    /// uses the current language's default name. A style on the button can override the name.
+    /// </summary>
+    public string? IncreaseAutomationName
+    {
+        get => GetValue(IncreaseAutomationNameProperty);
+        set => SetValue(IncreaseAutomationNameProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the accessible name of the decrease button. A null, empty or whitespace value
+    /// uses the current language's default name. A style on the button can override the name.
+    /// </summary>
+    public string? DecreaseAutomationName
+    {
+        get => GetValue(DecreaseAutomationNameProperty);
+        set => SetValue(DecreaseAutomationNameProperty, value);
+    }
+
     #endregion
 
     #region 内部属性定义
+    internal static readonly StyledProperty<double> AutoHandleWidthProperty =
+        AvaloniaProperty.Register<ButtonSpinner, double>(nameof(AutoHandleWidth));
+
+    internal static readonly StyledProperty<string?> DefaultIncreaseNameProperty =
+        AvaloniaProperty.Register<ButtonSpinner, string?>(nameof(DefaultIncreaseName));
+
+    internal static readonly StyledProperty<string?> DefaultDecreaseNameProperty =
+        AvaloniaProperty.Register<ButtonSpinner, string?>(nameof(DefaultDecreaseName));
+
     // The four slots share one icon size resolved against the owner of this spinner.
     internal static readonly StyledProperty<double> AddOnIconSizeProperty =
         AvaloniaProperty.Register<ButtonSpinner, double>(nameof(AddOnIconSize), double.NaN);
@@ -371,6 +413,24 @@ public partial class ButtonSpinner : Spinner,
 
     internal static readonly StyledProperty<FormValidateStatus> FormStatusProperty =
         InputControlState.FormStatusProperty.AddOwner<ButtonSpinner>();
+
+    internal double AutoHandleWidth
+    {
+        get => GetValue(AutoHandleWidthProperty);
+        set => SetValue(AutoHandleWidthProperty, value);
+    }
+
+    internal string? DefaultIncreaseName
+    {
+        get => GetValue(DefaultIncreaseNameProperty);
+        set => SetValue(DefaultIncreaseNameProperty, value);
+    }
+
+    internal string? DefaultDecreaseName
+    {
+        get => GetValue(DefaultDecreaseNameProperty);
+        set => SetValue(DefaultDecreaseNameProperty, value);
+    }
 
     internal double AddOnIconSize
     {

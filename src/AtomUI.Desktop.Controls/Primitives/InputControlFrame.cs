@@ -25,7 +25,8 @@ internal enum InputFrameAppearance
 {
     TransparentOutlineBorder = 1,
     MutedSelectIndicator = 2,
-    BottomOutlineBorder = 4
+    BottomOutlineBorder = 4,
+    ShowOutlineOnHover = 8
 }
 
 /// <summary>
@@ -386,6 +387,7 @@ internal class InputControlFrame : ContentControl,
             !snapshot.Registry.TryGetControl(identity, out var owner) ||
             ReadAppearance(snapshot, identity, owner.Slot) is var appearance && appearance == 0)
         {
+            PseudoClasses.Set(":conditional-outline", false);
             UsesTransparentBorder = false;
             UsesTransparentHoverBorder = false;
             UsesBottomOnlyBorder = false;
@@ -394,13 +396,18 @@ internal class InputControlFrame : ContentControl,
         }
 
         var transparentBorder = (appearance & InputFrameAppearance.TransparentOutlineBorder) != 0;
-        UsesTransparentBorder = transparentBorder && !HasExplicitThemeResource(identity, SharedTokenKey.ColorBorder);
+        // Numeric fields choose their edges and states independently of the resolved brushes and insets.
+        var numeric = identity == NumericUpDownTokens.Identity;
+        PseudoClasses.Set(":conditional-outline", numeric && transparentBorder);
+        UsesTransparentBorder = transparentBorder &&
+                                (numeric || !HasExplicitThemeResource(identity, SharedTokenKey.ColorBorder));
         UsesTransparentHoverBorder = transparentBorder &&
-                                      !HasExplicitThemeResource(identity, SharedTokenKey.ColorPrimaryHover);
+                                      (numeric ? (appearance & InputFrameAppearance.ShowOutlineOnHover) == 0
+                                               : !HasExplicitThemeResource(identity, SharedTokenKey.ColorPrimaryHover));
         var usesMutedIndicator = (appearance & InputFrameAppearance.MutedSelectIndicator) != 0 &&
                                  !HasExplicitThemeResource(identity, SharedTokenKey.ColorTextQuaternary);
         UsesBottomOnlyBorder = (appearance & InputFrameAppearance.BottomOutlineBorder) != 0 &&
-                               !HasExplicitThemeResource(identity, SharedTokenKey.BorderThickness);
+                               (numeric || !HasExplicitThemeResource(identity, SharedTokenKey.BorderThickness));
         // The suffix presenter inherits its foreground. Resolve the new value during an appearance publish even
         // when the same selector remains active across a light/dark switch.
         if (!usesMutedIndicator)
@@ -433,8 +440,12 @@ internal class InputControlFrame : ContentControl,
         }
         else if (identity == NumericUpDownTokens.Identity)
         {
-            transparent = s_themeTokenResolver.GetOwn<bool>(snapshot, slot, NumericUpDownTokenKey.IsOutlineBorderTransparent);
-            bottom      = s_themeTokenResolver.GetOwn<bool>(snapshot, slot, NumericUpDownTokenKey.IsOutlineBottomOnly);
+            var edges = s_themeTokenResolver.GetOwn<OutlineEdges>(snapshot, slot, NumericUpDownTokenKey.OutlineEdges);
+            var visibility = s_themeTokenResolver.GetOwn<OutlineVisibility>(
+                snapshot, slot, NumericUpDownTokenKey.OutlineVisibility);
+            return (edges == OutlineEdges.Bottom ? InputFrameAppearance.BottomOutlineBorder : 0) |
+                   (visibility != OutlineVisibility.Always ? InputFrameAppearance.TransparentOutlineBorder : 0) |
+                   (visibility == OutlineVisibility.WhenHoveredOrActive ? InputFrameAppearance.ShowOutlineOnHover : 0);
         }
         else if (identity == TextAreaTokens.Identity)
         {

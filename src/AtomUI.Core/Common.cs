@@ -27,6 +27,40 @@ public enum TextDecorationLine
 }
 
 /// <summary>
+/// The edges to draw inside the space reserved for an outline.
+/// </summary>
+public enum OutlineEdges
+{
+    /// <summary>
+    /// Draw each edge that has a positive thickness.
+    /// </summary>
+    All,
+    /// <summary>
+    /// Draw only the bottom edge.
+    /// </summary>
+    Bottom
+}
+
+/// <summary>
+/// The interaction states that show an outline. Hidden outlines still reserve their layout space.
+/// </summary>
+public enum OutlineVisibility
+{
+    /// <summary>
+    /// Show the outline in every state.
+    /// </summary>
+    Always,
+    /// <summary>
+    /// Show it while enabled and focused, pressed, or reporting a warning or an error.
+    /// </summary>
+    WhenActive,
+    /// <summary>
+    /// Also show it while the pointer is over the enabled control.
+    /// </summary>
+    WhenHoveredOrActive
+}
+
+/// <summary>
 /// The stroke pattern of a line. The <c>LineType</c> seed token takes a value of this type, and so does
 /// <see cref="TextDecorationInfo.LineStyle" />.
 /// </summary>

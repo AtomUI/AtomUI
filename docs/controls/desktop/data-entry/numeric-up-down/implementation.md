@@ -12,8 +12,8 @@ NumericUpDown 的实现基于 Avalonia `NumericUpDown`，AtomUI 通过 `InputCon
 
 - `src/AtomUI.Controls/Input/AbstractNumericUpDown.cs` 管理文本、数值、精度、转换器、校验和 Form 契约。
 - `src/AtomUI.Desktop.Controls/NumericUpDown/NumericUpDown.cs` 管理桌面属性、清除按钮、键盘入口和 CompactSpace。
-- `src/AtomUI.Desktop.Controls/NumericUpDown/NumericUpDown.SemanticParts.cs`：Semantic Part 声明（`root`、`prefix`、`input`、`suffix`、`clear`）。
-- `src/AtomUI.Desktop.Controls/NumericUpDown/NumericUpDownInputPanel.cs`：同一次排列中分配编辑器、后缀与浮动操作区的空间。
+- `src/AtomUI.Desktop.Controls/NumericUpDown/NumericUpDown.SemanticParts.cs`：Semantic Part 声明（`root`、`prefix`、`input`、`suffix`、`suffixGroup`、`clear`）。
+- `src/AtomUI.Desktop.Controls/NumericUpDown/NumericUpDownInputPanel.cs`：在步进柄留出的视口内分配编辑器和前后缀的空间。
 - `src/AtomUI.Desktop.Controls/NumericUpDown/NumericUpDownSpinner.cs`：internal Spinner 子控件，复用 ButtonSpinner 的数值步进语义并承载 NumericUpDown 专用 inline 模板。
 - `src/AtomUI.Desktop.Controls/NumericUpDown/NumericUpDownToken.cs`：NumericUpDown Token scope。
 - `src/AtomUI.Desktop.Controls/NumericUpDown/Themes/NumericUpDownTheme.axaml`：两种模式共用的外层模板与状态样式。
@@ -110,7 +110,7 @@ IsStringMode=true
 - 偏移按 Handle 宽度扣除已有内容 padding，并保留半个侧 padding 作为间距；不能仅按 padding 倍数推导，以免小尺寸或自定义 Handle 宽度时重叠。
 - 禁用时取消悬停偏移，并按手柄显示开关保留禁用外观。
 
-`NumericUpDownInputPanel` 按模板顺序测量前缀、后缀和编辑器。前缀从左侧分配，后缀靠右，编辑器占据两者之间的剩余宽度。只有非空槽位参与间距计算。输入区使用外框动画的当前左右偏移量，限制到可用宽度并按布局缩放舍入，再给编辑器分配剩余空间。后缀与编辑器共享同一排列边界，光标和滚动由实际文本视口管理。
+`NumericUpDownInputPanel` 按模板顺序测量前缀、后缀和编辑器。前缀从左侧分配，后缀靠右，编辑器占据两者之间的剩余宽度。只有非空槽位参与间距计算。`ButtonSpinnerContentViewport` 使用外框动画的当前左右偏移量，限制到可用宽度并按布局缩放舍入，再给编辑器分配剩余空间。后缀与编辑器共享同一排列边界，光标和滚动由实际文本视口管理。
 
 面板挂接时订阅所在外框的属性变化，脱离时解除订阅并释放外框引用。左右位移仅使排列失效，不重测自然宽度，也不启动第二条动画。
 
@@ -140,7 +140,7 @@ DataValidationErrors → InputControlFrame.EffectiveStatus
 Form.ValidateStatus → FormStatus → InputControlFrame + feedback
 ```
 
-Form 不直接使用 `StringValue`。需要提交原始字符串时，由业务层绑定 `StringValue`。
+`EditSource` 隔离显示刷新和用户输入。`EditState` 区分已同步、待解析原文与更新后的数值，避免切换模式时重新解析已提交的原文。同值表单回填显式更新编辑状态。Form 不直接使用 `StringValue`。需要提交原始字符串时，由业务层绑定 `StringValue`。
 
 ## 8. 资源、性能与 AOT 边界
 

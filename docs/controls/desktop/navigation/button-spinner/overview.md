@@ -15,7 +15,20 @@ Ant Design、PrimeNG 和 Shadcn 使用同一套步进操作、内容槽和语义
 
 主内容通过 `Content` 和 `ContentTemplate` 提供。外框两侧使用 `LeftAddOn`、`RightAddOn`，
 输入框内使用 `InnerLeftContent`、`InnerRightContent`。每个槽位都接受自己的内容模板。
-直接传入图标时，控件保留原始对象和绑定，图标的显式宽高优先。使用模板时由模板决定尺寸。
+四个槽位都保留原始值和绑定。显式提供且匹配的 `IDataTemplate` 优先，尺寸也由它决定。直接传入 `PathIcon` 时使用该实例，不能把一个视觉实例同时放在多个位置。可在多处复用同一个 `IIconTemplate`，每个槽位独立构建，空结果不占空间。图标的显式宽高逐轴优先，其他维度跟随宿主尺寸。
+
+`IncreaseAutomationName` 和 `DecreaseAutomationName` 可独立绑定。null、空串或纯空白回到当前语言的默认名称。通过 `ButtonSpinnerIncreaseButtonStyle` 或 `ButtonSpinnerDecreaseButtonStyle` 设置的 `AutomationProperties.Name` 优先。
+
+```xml
+<atom:ButtonSpinner SpinnerHandleWidth="{Binding HandleWidth}"
+                    IncreaseAutomationName="{Binding IncreaseName}"
+                    DecreaseAutomationName="{Binding DecreaseName}">
+    <atom:ButtonSpinner.InnerLeftContent>
+        <atom:IconTemplate><icons:UserOutlined /></atom:IconTemplate>
+    </atom:ButtonSpinner.InnerLeftContent>
+    <TextBlock Text="{Binding Count}" />
+</atom:ButtonSpinner>
+```
 
 `ButtonSpinnerLocation` 默认是 `Right`，位置由互斥的 `:left` 和 `:right` 表示。
 `IsButtonSpinnerVisible` 默认开启，`IsButtonSpinnerFloatable` 默认关闭。
@@ -29,7 +42,7 @@ Ant Design、PrimeNG 和 Shadcn 使用同一套步进操作、内容槽和语义
 | 方向键 | 焦点在控件或内容内时，上下键请求对应方向。按钮不加入 Tab 顺序。 |
 | 滚轮 | 焦点在内部且垂直方向可用时步进，`UsingMouseWheel` 为真。其余情况允许外层接收滚轮。 |
 | 关闭按钮显示 | 手柄不占内容空间，也不拦截指针。方向键和滚轮仍遵守步进开关。 |
-| 允许浮动 | 指针进入时显示手柄，靠近手柄的内侧附加内容向内移动。指针离开时移回。 |
+| 允许浮动 | 指针进入时显示手柄，主内容和内侧附件共同让位。指针离开时移回。 |
 | 整体禁用 | 已开启显示的手柄保持可见并显示禁用色。单独关闭步进仍允许使用其他内容。 |
 
 ## 5. 视觉与主题模型
@@ -50,8 +63,8 @@ Ant Design、PrimeNG 和 Shadcn 使用同一套步进操作、内容槽和语义
 
 ## 8. 专项模型
 
-`SpinnerHandleWidth` 接受有限的非负 DIP 值。默认值来自当前宿主的 `HandleWidth`。
-固定手柄在对应侧的 `Padding` 上追加手柄宽度。浮动手柄保留自然宽度。
+`SpinnerHandleWidth` 为 `double?`，接受有限的非负 DIP 值。默认 null 按按钮内容和当前宿主的 `HandleWidth` 取较大值。显式 null 也请求自动测量。`ClearValue` 恢复样式值。
+固定手柄在对应侧的 `Padding` 上追加应用样式约束后的实际宽度。浮动手柄保留自然宽度。
 `SizeType="Custom"` 时可以设置 `Height`、`Padding` 和手柄宽度，清除显式值后恢复主题基线。
 
 ## 9. 文档导航与验证策略

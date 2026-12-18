@@ -50,6 +50,9 @@
                                     Path="suffix"
                                     Description="{product:NumberUpDownShowCaseLangResource SemanticSuffixDescription}" />
                                 <gallery:SemanticPartDescription
+                                    Path="suffixGroup"
+                                    Description="{product:NumberUpDownShowCaseLangResource SemanticSuffixGroupDescription}" />
+                                <gallery:SemanticPartDescription
                                     Path="clear"
                                     Description="{product:NumberUpDownShowCaseLangResource SemanticClearDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
@@ -83,6 +86,9 @@
                                 <gallery:SemanticPartDescription
                                     Path="suffix"
                                     Description="{product:NumberUpDownShowCaseLangResource SemanticSpinnerSuffixDescription}" />
+                                <gallery:SemanticPartDescription
+                                    Path="suffixGroup"
+                                    Description="{product:NumberUpDownShowCaseLangResource SemanticSuffixGroupDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="clear"
                                     Description="{product:NumberUpDownShowCaseLangResource SemanticSpinnerClearDescription}" />
@@ -185,7 +191,7 @@
             <DataTemplate x:DataType="vm:NumberUpDownViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <atom:NumericUpDown IsStringMode="True"
-                                StringValue="{Binding StringModeValue, Mode=TwoWay}"
+                                StringValue="{Binding StringModeValue}"
                                 Increment="0.0001"
                                 Minimum="0"
                                 Maximum="100"
@@ -341,10 +347,19 @@
         Description="{product:NumberUpDownShowCaseLangResource WithClearIconDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:NumberUpDownViewModel">
-        <atom:NumericUpDown PlaceholderText="{product:NumberUpDownShowCaseLangResource P2PlaceholderTextInputWithClearIcon}"
-                            Width="400"
-                            HorizontalAlignment="Left"
-                            IsAllowClear="True" />
+                <StackPanel Spacing="12">
+                    <atom:NumericUpDown PlaceholderText="{product:NumberUpDownShowCaseLangResource P2PlaceholderTextInputWithClearIcon}"
+                                        Width="400"
+                                        HorizontalAlignment="Left"
+                                        IsAllowClear="True" />
+                    <atom:NumericUpDown Width="400" Value="42" IsAllowClear="True">
+                        <atom:NumericUpDown.ClearIconTemplate>
+                            <atom:IconTemplate>
+                                <antdicons:CloseOutlined />
+                            </atom:IconTemplate>
+                        </atom:NumericUpDown.ClearIconTemplate>
+                    </atom:NumericUpDown>
+                </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
@@ -425,9 +440,12 @@
                         </Style>
                         <Style Selector="atom|NumericUpDown.weight">
                             <Setter Property="BorderBrush" Value="#722ED1" />
-                            <atom:NumericUpDownSuffixStyle x:SetterTargetType="StackPanel">
-                                <Setter Property="Spacing" Value="8" />
+                            <atom:NumericUpDownSuffixStyle x:SetterTargetType="ContentPresenter">
+                                <Setter Property="Opacity" Value="0.65" />
                             </atom:NumericUpDownSuffixStyle>
+                            <atom:NumericUpDownSuffixGroupStyle x:SetterTargetType="StackPanel">
+                                <Setter Property="Spacing" Value="8" />
+                            </atom:NumericUpDownSuffixGroupStyle>
                             <atom:NumericUpDownClearStyle x:SetterTargetType="Button">
                                 <Setter Property="Opacity" Value="0.8" />
                             </atom:NumericUpDownClearStyle>

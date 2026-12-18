@@ -243,12 +243,17 @@
     </unit>
     <unit id="SemanticSpinnerSuffixDescription">
       <segment>
-        <source>Suffix container element rendered after the input text area in spinner mode</source>
+        <source>Suffix content presented after the input text area in spinner mode</source>
+      </segment>
+    </unit>
+    <unit id="SemanticSuffixGroupDescription">
+      <segment>
+        <source>Controls spacing and alignment between the clear button and the suffix.</source>
       </segment>
     </unit>
     <unit id="SemanticSuffixDescription">
       <segment>
-        <source>Suffix container element rendered after the input text area</source>
+        <source>Suffix content presented after the input text area</source>
       </segment>
     </unit>
     <unit id="SizesDescription">

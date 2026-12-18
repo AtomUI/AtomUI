@@ -291,14 +291,20 @@
     </unit>
     <unit id="SemanticSpinnerSuffixDescription">
       <segment>
-        <source>Suffix container element rendered after the input text area in spinner mode</source>
-        <target state="translated">按钮步进模式下，渲染在输入文本区之后的后缀容器元素。</target>
+        <source>Suffix content presented after the input text area in spinner mode</source>
+        <target state="translated">按钮步进模式下，渲染在输入文本区之后的后缀内容。</target>
+      </segment>
+    </unit>
+    <unit id="SemanticSuffixGroupDescription">
+      <segment>
+        <source>Controls spacing and alignment between the clear button and the suffix.</source>
+        <target state="translated">控制清除按钮与后缀之间的间距和对齐方式。</target>
       </segment>
     </unit>
     <unit id="SemanticSuffixDescription">
       <segment>
-        <source>Suffix container element rendered after the input text area</source>
-        <target state="translated">渲染在输入文本区之后的后缀容器元素。</target>
+        <source>Suffix content presented after the input text area</source>
+        <target state="translated">渲染在输入文本区之后的后缀内容。</target>
       </segment>
     </unit>
     <unit id="SizesDescription">

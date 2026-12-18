@@ -1,6 +1,7 @@
 <ResourceDictionary
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:themes="using:AtomUI.Desktop.Controls.Themes"
     xmlns:atom="https://atomui.net"
     xmlns:antdicons="https://atomui.net/icons/antdesign"
     x:ClassModifier="internal">
@@ -10,6 +11,7 @@
                                          Left="False" Top="False" Bottom="False" />
 
     <ControlTheme x:Key="{x:Type atom:ButtonSpinnerHandle}" TargetType="atom:ButtonSpinnerHandle">
+        <Setter Property="Width" Value="{Binding $parent[atom:ButtonSpinner].SpinnerHandleWidth, Converter={x:Static themes:ButtonSpinnerThemeBindings.HandleWidth}}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel>
@@ -21,7 +23,6 @@
                         RowSpacing="1">
                         <atom:IconButton
                             Name="PART_IncreaseButton"
-                            AutomationProperties.Name="{atom:ButtonSpinnerLangResource Increase}"
                             IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                             IsTabStop="False"
                             Classes.semantic-increase-button="True"
@@ -31,7 +32,6 @@
                             BackgroundSizing="InnerBorderEdge"/>
                         <atom:IconButton
                             Name="PART_DecreaseButton"
-                            AutomationProperties.Name="{atom:ButtonSpinnerLangResource Decrease}"
                             IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                             IsTabStop="False"
                             Classes.semantic-decrease-button="True"
@@ -94,6 +94,22 @@
                     Value="{Binding $parent[atom:ButtonSpinner].HandlePressedColor}" />
             <Setter Property="Background"
                     Value="{Binding $parent[atom:ButtonSpinner].HandleActiveBg}" />
+        </Style>
+        <Style Selector="^ /template/ atom|IconButton#PART_IncreaseButton">
+            <Setter Property="AutomationProperties.Name">
+                <MultiBinding Converter="{x:Static themes:ButtonSpinnerThemeBindings.AutomationName}">
+                    <Binding Path="$parent[atom:ButtonSpinner].IncreaseAutomationName" />
+                    <Binding Path="$parent[atom:ButtonSpinner].DefaultIncreaseName" />
+                </MultiBinding>
+            </Setter>
+        </Style>
+        <Style Selector="^ /template/ atom|IconButton#PART_DecreaseButton">
+            <Setter Property="AutomationProperties.Name">
+                <MultiBinding Converter="{x:Static themes:ButtonSpinnerThemeBindings.AutomationName}">
+                    <Binding Path="$parent[atom:ButtonSpinner].DecreaseAutomationName" />
+                    <Binding Path="$parent[atom:ButtonSpinner].DefaultDecreaseName" />
+                </MultiBinding>
+            </Setter>
         </Style>
     </ControlTheme>
 </ResourceDictionary>

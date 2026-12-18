@@ -63,8 +63,8 @@ internal sealed class ButtonSpinnerDecoratedBox : AddOnDecoratedBox
     internal static readonly StyledProperty<Thickness> ContentPaddingProperty =
         AvaloniaProperty.Register<ButtonSpinnerDecoratedBox, Thickness>(nameof(ContentPadding));
 
-    internal static readonly StyledProperty<double> SpinnerHandleWidthProperty =
-        ButtonSpinner.SpinnerHandleWidthProperty.AddOwner<ButtonSpinnerDecoratedBox>();
+    internal static readonly StyledProperty<double> EffectiveHandleWidthProperty =
+        AvaloniaProperty.Register<ButtonSpinnerDecoratedBox, double>(nameof(EffectiveHandleWidth));
 
     internal static readonly DirectProperty<ButtonSpinnerDecoratedBox, Thickness> EffectiveContentPaddingProperty =
         AvaloniaProperty.RegisterDirect<ButtonSpinnerDecoratedBox, Thickness>(nameof(EffectiveContentPadding),
@@ -101,10 +101,10 @@ internal sealed class ButtonSpinnerDecoratedBox : AddOnDecoratedBox
         set => SetValue(ContentPaddingProperty, value);
     }
 
-    internal double SpinnerHandleWidth
+    internal double EffectiveHandleWidth
     {
-        get => GetValue(SpinnerHandleWidthProperty);
-        set => SetValue(SpinnerHandleWidthProperty, value);
+        get => GetValue(EffectiveHandleWidthProperty);
+        set => SetValue(EffectiveHandleWidthProperty, value);
     }
 
     private Thickness _effectiveContentPadding;
@@ -128,13 +128,13 @@ internal sealed class ButtonSpinnerDecoratedBox : AddOnDecoratedBox
         base.OnPropertyChanged(change);
         var property = change.Property;
         if (property == IsButtonSpinnerVisibleProperty || property == IsButtonSpinnerFloatableProperty ||
-            property == SpinnerHandleWidthProperty || property == ButtonSpinnerLocationProperty ||
-            property == ContentPaddingProperty)
+            property == IsEffectivelyEnabledProperty || property == ButtonSpinnerLocationProperty ||
+            property == ContentPaddingProperty || property == EffectiveHandleWidthProperty)
         {
             UpdateHandleLayout();
         }
         else if (IsButtonSpinnerVisible && IsButtonSpinnerFloatable &&
-                 (property == IsPointerOverProperty || property == IsEffectivelyEnabledProperty))
+                 property == IsPointerOverProperty)
         {
             UpdateHandlePosition();
         }
@@ -143,11 +143,11 @@ internal sealed class ButtonSpinnerDecoratedBox : AddOnDecoratedBox
     private void UpdateHandleLayout()
     {
         var padding = ContentPadding;
-        if (IsButtonSpinnerVisible && !IsButtonSpinnerFloatable)
+        if (IsButtonSpinnerVisible && (!IsButtonSpinnerFloatable || !IsEffectivelyEnabled))
         {
             padding += ButtonSpinnerLocation == ButtonSpinnerLocation.Left
-                ? new Thickness(SpinnerHandleWidth, 0, 0, 0)
-                : new Thickness(0, 0, SpinnerHandleWidth, 0);
+                ? new Thickness(EffectiveHandleWidth, 0, 0, 0)
+                : new Thickness(0, 0, EffectiveHandleWidth, 0);
         }
         EffectiveContentPadding = padding;
         UpdateHandlePosition();
@@ -158,13 +158,12 @@ internal sealed class ButtonSpinnerDecoratedBox : AddOnDecoratedBox
         var left = ButtonSpinnerLocation == ButtonSpinnerLocation.Left;
         var floating = IsButtonSpinnerFloatable && IsEffectivelyEnabled;
         var visible = IsButtonSpinnerVisible && (!floating || IsPointerOver);
-        var width = SpinnerHandleWidth;
+        var width = EffectiveHandleWidth;
 
         HandleOpacity = visible ? 1 : 0;
         HandleOffset = visible ? 0 : (left ? -width : width);
 
         // Keep half the padding between a floating handle and the nearest content slot.
-        // NumericUpDown arranges its editor against the same animated offsets.
         var shift = visible && floating
             ? Math.Max(0, width - (left ? ContentPadding.Left : ContentPadding.Right) / 2)
             : 0;

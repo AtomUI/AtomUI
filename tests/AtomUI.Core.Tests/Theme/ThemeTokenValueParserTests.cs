@@ -49,6 +49,32 @@ public class ThemeTokenValueParserTests
     }
 
     /// <summary>
+    /// Verifies that the runtime and compiler preserve each outline setting independently.
+    /// </summary>
+    [Fact]
+    public void Outline_Tokens_Round_Trip_Through_The_Runtime_And_Compiler()
+    {
+        AssertLiterals<OutlineEdges>();
+        AssertLiterals<OutlineVisibility>();
+        Should.Throw<InvalidOperationException>(() => ThemeTokenValueParser.Parse<OutlineEdges>("WhenActive"));
+        Should.Throw<InvalidOperationException>(() => ThemeTokenValueParser.Parse<OutlineVisibility>("Bottom"));
+
+        static void AssertLiterals<T>() where T : struct, Enum
+        {
+            TokenValueOperations.IsCompiledType(typeof(T)).ShouldBeTrue();
+            foreach (var expected in Enum.GetValues<T>())
+            {
+                var text = ThemeTokenValueFormatter.Format(expected);
+                ThemeTokenValueParser.Parse<T>(text).ShouldBe(expected);
+                var literal = BuiltInThemeLiteralCodec.Compile(text).Single(value => value.Type == typeof(T).FullName);
+                literal.Kind.ShouldBe("enum");
+                literal.Canonical.ShouldBe(text);
+                literal.Integer.ShouldBe(Convert.ToInt64(expected));
+            }
+        }
+    }
+
+    /// <summary>
     /// Verifies spring easing parsing produces identical parameters in both runtime and compiled theme paths.
     /// </summary>
     [Fact]

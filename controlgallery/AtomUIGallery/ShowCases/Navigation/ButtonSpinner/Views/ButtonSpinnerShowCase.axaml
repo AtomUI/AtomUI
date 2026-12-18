@@ -97,6 +97,9 @@
                 <StackPanel Spacing="12">
                     <atom:ButtonSpinner Width="280"
                                         ButtonSpinnerLocation="Left"
+                                        SpinnerHandleWidth="32"
+                                        IncreaseAutomationName="{product:ButtonSpinnerShowCaseLangResource IncreaseLine}"
+                                        DecreaseAutomationName="{product:ButtonSpinnerShowCaseLangResource DecreaseLine}"
                                         IsButtonSpinnerVisible="{Binding #ShowHandle.IsChecked}"
                                         IsButtonSpinnerFloatable="{Binding #FloatHandle.IsChecked}"
                                         IsSpinEnabled="{Binding #EnableSpin.IsChecked}"
@@ -270,9 +273,13 @@
             </atom:ButtonSpinner>
 
             <atom:ButtonSpinner
-                RightAddOn="{antdicons:AntDesignIconProvider Kind=SettingOutlined}"
                 Width="400"
                 HorizontalAlignment="Left">
+                <atom:ButtonSpinner.RightAddOn>
+                    <atom:IconTemplate>
+                        <antdicons:SettingOutlined />
+                    </atom:IconTemplate>
+                </atom:ButtonSpinner.RightAddOn>
                 <atom:TextBlock
                     HorizontalAlignment="Left"
                     VerticalAlignment="Center"

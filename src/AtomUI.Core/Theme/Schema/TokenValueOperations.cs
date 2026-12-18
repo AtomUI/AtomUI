@@ -20,6 +20,7 @@ internal static class TokenValueOperations
                type == typeof(TextDecorationInfo) || type == typeof(Dimension) ||
                type == typeof(Easing) || type == typeof(IBrush) || type == typeof(IImmutableBrush) ||
                type == typeof(SolidColorBrush) || type == typeof(ImmutableTransform) || type == typeof(LineStyle) ||
+               type == typeof(OutlineEdges) || type == typeof(OutlineVisibility) ||
                type == typeof(FontWeight) || type == typeof(PenLineCap) || type == typeof(PenLineJoin);
     }
 

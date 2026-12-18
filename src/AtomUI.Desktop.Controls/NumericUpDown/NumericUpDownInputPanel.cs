@@ -1,7 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Layout;
-using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -29,35 +27,9 @@ internal class NumericUpDownInputPanel : Panel
 
     #endregion
 
-    private ButtonSpinnerDecoratedBox? _frame;
-
     static NumericUpDownInputPanel()
     {
         AffectsMeasure<NumericUpDownInputPanel>(PrefixSpacingProperty, SuffixSpacingProperty);
-    }
-
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e);
-        // The current frame belongs to the nested spinner template. Only the layout pass needs its
-        // animated offsets. Binding two copies through ancestor paths allocates observers on every
-        // reparent. Read both from the same frame at arrange time and invalidate once per layout pass.
-        _frame = this.FindAncestorOfType<ButtonSpinnerDecoratedBox>();
-        if (_frame is not null)
-        {
-            _frame.PropertyChanged += HandleFramePropertyChanged;
-        }
-        InvalidateArrange();
-    }
-
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        if (_frame is not null)
-        {
-            _frame.PropertyChanged -= HandleFramePropertyChanged;
-            _frame = null;
-        }
-        base.OnDetachedFromVisualTree(e);
     }
 
     // Both modes supply the same three children. Only the occupied slots contribute a gap.
@@ -85,15 +57,8 @@ internal class NumericUpDownInputPanel : Panel
         var prefix = Children[0];
         var suffix = Children[1];
         var editor = Children[2];
-        var left = Math.Clamp(_frame?.ContentLeftShift ?? 0, 0d, finalSize.Width);
-        var right = Math.Clamp(finalSize.Width + (_frame?.ContentRightShift ?? 0), left, finalSize.Width);
-        if (UseLayoutRounding)
-        {
-            var scale = LayoutHelper.GetLayoutScale(this);
-            left = LayoutHelper.RoundLayoutValue(left, scale);
-            right = LayoutHelper.RoundLayoutValue(right, scale);
-        }
-
+        var left = 0d;
+        var right = finalSize.Width;
         var prefixWidth = Math.Min(prefix.DesiredSize.Width, right - left);
         prefix.Arrange(new Rect(left, 0, prefixWidth, finalSize.Height));
         if (prefixWidth > 0)
@@ -109,14 +74,5 @@ internal class NumericUpDownInputPanel : Panel
         suffix.Arrange(new Rect(right, 0, suffixWidth, finalSize.Height));
         editor.Arrange(new Rect(left, 0, right - left, finalSize.Height));
         return finalSize;
-    }
-
-    private void HandleFramePropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-    {
-        if (e.Property == ButtonSpinnerDecoratedBox.ContentLeftShiftProperty ||
-            e.Property == ButtonSpinnerDecoratedBox.ContentRightShiftProperty)
-        {
-            InvalidateArrange();
-        }
     }
 }

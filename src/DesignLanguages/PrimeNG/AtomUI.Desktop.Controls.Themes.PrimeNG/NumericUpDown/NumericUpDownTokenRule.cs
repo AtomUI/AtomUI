@@ -17,8 +17,8 @@ internal sealed class NumericUpDownTokenRule : IControlTokenRule<PrimeNGToken, N
         // the formulas below read ColorFillAlter and ColorIcon only (the spinner calculator).
         PrimeNGNumericUpDownTokens.EvaluateGlobal(in context, global);
         ButtonSpinnerTokenCalculator.Calculate(in context, global, token);
-        token.IsOutlineBorderTransparent = false;
-        token.IsOutlineBottomOnly = false;
+        token.OutlineEdges = OutlineEdges.All;
+        token.OutlineVisibility = OutlineVisibility.Always;
         token.InputFontSizeSM = global.FontSize;
         token.HandleBg = global.ColorBgContainer;
         token.FilledHandleBg = ButtonSpinnerTokenCalculator.CalculateFilledHandleBackground(token, global, token.HandleBg);

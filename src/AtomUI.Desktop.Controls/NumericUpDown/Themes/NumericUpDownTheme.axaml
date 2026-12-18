@@ -2,7 +2,6 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atom="https://atomui.net"
-    xmlns:icons="https://atomui.net/icons/antdesign"
     xmlns:themes="using:AtomUI.Desktop.Controls.Themes"
     x:ClassModifier="internal">
 
@@ -67,6 +66,7 @@
         </ControlTheme.Resources>
 
         <!-- Focus is shown by the spinner input frame; its outline shadow must not be clipped by the host. -->
+        <Setter Property="ClearIconTemplate" Value="{DynamicResource AtomUI.NumericUpDown.ClearIconTemplate}" />
         <Setter Property="FocusAdorner" Value="{x:Null}" />
         <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="Template">
@@ -109,7 +109,7 @@
                             Focusable="False" />
                         <StackPanel Orientation="Horizontal"
                                     Name="PART_SuffixGroup"
-                                    Classes.semantic-suffix="True"
+                                    Classes.semantic-suffix-group="True"
                                     Spacing="{atom:NumericUpDownTokenResource UniformlyPaddingXXS}">
                             <!-- The suffix group precedes the text box. The host is a local tab group
                                  (Avalonia NumericUpDown), so TabIndex keeps the input first and the clear button next. -->
@@ -118,12 +118,19 @@
                                 Classes.semantic-clear="True"
                                 KeyboardNavigation.TabIndex="1"
                                 VerticalAlignment="Center"
-                                Icon="{CompiledBinding ClearIcon, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue={icons:AntDesignIconProvider Kind=CloseCircleFilled}}"
                                 IsVisible="{TemplateBinding IsEffectiveShowClearButton}"
                                 IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                IsPassthroughMouseEvent="False" />
+                                IsPassthroughMouseEvent="False">
+                                <atom:InputClearIconButton.Icon>
+                                    <MultiBinding Converter="{x:Static themes:NumericUpDownThemeBindings.ResolveClearIcon}">
+                                        <Binding Path="ClearIcon" RelativeSource="{RelativeSource TemplatedParent}" />
+                                        <Binding Path="ClearIconTemplate" RelativeSource="{RelativeSource TemplatedParent}" />
+                                    </MultiBinding>
+                                </atom:InputClearIconButton.Icon>
+                            </atom:InputClearIconButton>
                             <atom:AddOnContentPresenter
                                 Name="PART_InnerRightContentPresenter"
+                                Classes.semantic-suffix="True"
                                 VerticalAlignment="Stretch"
                                 VerticalContentAlignment="Center"
                                 HorizontalAlignment="Right"
@@ -180,8 +187,6 @@
 
         <Setter Property="IsMotionEnabled"
                 Value="{atom:NumericUpDownTokenResource EnableMotion}" />
-        <Setter Property="SpinnerHandleWidth"
-                Value="{atom:NumericUpDownTokenResource HandleWidth}" />
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Top" />
         <Setter Property="FontSize" Value="{atom:NumericUpDownTokenResource FontSize}" />

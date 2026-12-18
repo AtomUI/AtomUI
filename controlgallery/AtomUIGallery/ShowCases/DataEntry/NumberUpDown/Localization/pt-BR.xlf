@@ -291,14 +291,20 @@
     </unit>
     <unit id="SemanticSpinnerSuffixDescription">
       <segment>
-        <source>Suffix container element rendered after the input text area in spinner mode</source>
-        <target state="translated">Elemento contêiner de sufixo renderizado após a área de texto de entrada no modo spinner</target>
+        <source>Suffix content presented after the input text area in spinner mode</source>
+        <target state="translated">Conteúdo de sufixo exibido após a área de texto de entrada no modo spinner</target>
+      </segment>
+    </unit>
+    <unit id="SemanticSuffixGroupDescription">
+      <segment>
+        <source>Controls spacing and alignment between the clear button and the suffix.</source>
+        <target state="translated">Controla o espaçamento e o alinhamento entre o botão de limpar e o sufixo.</target>
       </segment>
     </unit>
     <unit id="SemanticSuffixDescription">
       <segment>
-        <source>Suffix container element rendered after the input text area</source>
-        <target state="translated">Elemento contêiner de sufixo renderizado após a área de texto de entrada</target>
+        <source>Suffix content presented after the input text area</source>
+        <target state="translated">Conteúdo de sufixo exibido após a área de texto de entrada</target>
       </segment>
     </unit>
     <unit id="SizesDescription">

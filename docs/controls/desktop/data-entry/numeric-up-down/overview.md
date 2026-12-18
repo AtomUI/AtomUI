@@ -59,7 +59,7 @@ String mode API：
 | API | 类型 | 语义 |
 | --- | --- | --- |
 | `IsStringMode` | `bool` | 启用原始字符串值保存模式。 |
-| `StringValue` | `string?` | string mode 下的原始输入文本。 |
+| `StringValue` | `string?` | 字符串模式下的原始输入文本，默认双向绑定并参与原生校验。 |
 
 AtomUI 输入扩展 API：
 
@@ -71,7 +71,8 @@ AtomUI 输入扩展 API：
 | `StyleVariant` | `InputControlStyleVariant` | 输入表面样式。 |
 | `Status` | `InputControlStatus` | 显式输入反馈状态；最终视觉由 `InputControlFrame.EffectiveStatus` 计算，native validation error 以 `DataValidationErrors` 为唯一真源。 |
 | `IsAllowClear` | `bool` | 是否展示清除按钮。 |
-| `ClearIcon` | `PathIcon?` | 为 null 时由模板提供默认图标，移除自定义图标后自动恢复。 |
+| `ClearIcon` | `PathIcon?` | 实例图标，非空时优先使用。 |
+| `ClearIconTemplate` | `IIconTemplate?` | 未指定实例图标时为每个按钮独立创建图标。 |
 | `IsKeyboardEnabled` | `bool` | 是否允许方向键和 PageUp / PageDown 触发步进。 |
 | `IsMotionEnabled` | `bool` | 是否启用输入壳体、Handle 和清除按钮相关动效。 |
 | `LeftAddOn` / `RightAddOn` | `object?` | 外部前后附加内容。 |
@@ -119,6 +120,8 @@ Text display
 ```
 
 字符串模式下，编辑 `001.2350` 会保留前导零和尾零。当 `Digits=2` 时，按 Enter 或移出焦点后，`Value` 为 `1.24`，`StringValue` 与编辑器保留 `001.2350`。Form 读取 `Value`。需要完整原文时双向绑定 `StringValue`。
+
+初始化时优先使用已提供的原文，显式 null 表示清空，未提供时从数值初始化。切换模式保留已提交的数值和原始拼写。关闭字符串模式期间收到的新原文在开启时解析一次。后续数值编辑、步进、表单回填或重置会取消待处理原文。
 
 键入未完成的数字时保留已有数值。外部设置 `StringValue` 表示替换输入，无法解析时数值为空。两条路径都使用当前转换器和范围策略。启用 `ClipValueToMinMax` 时将数值限制到范围内。清除操作同时清除原文、编辑文本与本控件产生的转换错误，保留外部校验错误和绑定。
 
@@ -224,12 +227,32 @@ NumericUpDown 通过 `IFormItemAware` 暴露表单值能力。Form 集成只以 
 
 ### 8.6 Semantic Part
 
-`NumericUpDown` 公开 `root`、`prefix`、`input`、`suffix`、`clear` 五个职责区域。所有 Part 均为 `Single`，且在
+`NumericUpDown` 公开 `root`、`prefix`、`input`、`suffix`、`suffixGroup`、`clear` 六个职责区域。所有 Part 均为 `Single`，且在
 `Mode=Input` 与 `Mode=Spinner` 中提供相同的 marker 与 route。模式切换保留这些部件。完整 selector route、`ContractType`、模板变体矩阵和定制边界见
 [NumericUpDown Semantic Part 契约](semantic-part.md)。
 
 增减按钮区域（Spinner 模式的 +/− 按钮与 Input 模式的浮动 handle）尚未开放为 Semantic Part，其内部节点不属于
 公共契约。
+
+### 清除图标
+
+页面或应用可在资源中声明图标模板。默认主题通过动态资源读取该键。
+实例的 `ClearIcon` 优先，其为空时才调用当前 `ClearIconTemplate`。局部模板为 null 或模板构建结果为空时使用默认圆叉图标。
+调用 `editor.ClearValue(NumericUpDown.ClearIconTemplateProperty)` 恢复样式和作用域配置。显示清除按钮仍由 `IsAllowClear`、只读状态和输入内容决定。
+
+```xml
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:atom="https://atomui.net"
+            xmlns:icons="https://atomui.net/icons/antdesign">
+    <StackPanel.Resources>
+        <atom:IconTemplate x:Key="AtomUI.NumericUpDown.ClearIconTemplate">
+            <icons:CloseOutlined />
+        </atom:IconTemplate>
+    </StackPanel.Resources>
+    <atom:NumericUpDown Value="42" IsAllowClear="True" />
+</StackPanel>
+```
 
 ## 9. 文档导航与验证策略
 

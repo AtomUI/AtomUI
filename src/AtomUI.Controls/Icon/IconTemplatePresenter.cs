@@ -19,8 +19,8 @@ public class IconTemplatePresenter : Control
     /// <summary>
     /// Identifies the <see cref="IconTemplatePresenter.IconTemplate" /> property.
     /// </summary>
-    public static readonly StyledProperty<IconTemplate?> IconTemplateProperty =
-        AvaloniaProperty.Register<IconTemplatePresenter, IconTemplate?>(nameof(IconTemplate));
+    public static readonly StyledProperty<IIconTemplate?> IconTemplateProperty =
+        AvaloniaProperty.Register<IconTemplatePresenter, IIconTemplate?>(nameof(IconTemplate));
 
     /// <summary>
     /// Identifies the <see cref="IconTemplatePresenter.IconBrush" /> property.
@@ -36,7 +36,7 @@ public class IconTemplatePresenter : Control
     /// builds a new one. <see langword="null" /> removes the icon without building a new one.
     /// </value>
     [Content]
-    public IconTemplate? IconTemplate
+    public IIconTemplate? IconTemplate
     {
         get => GetValue(IconTemplateProperty);
         set => SetValue(IconTemplateProperty, value);
@@ -84,7 +84,7 @@ public class IconTemplatePresenter : Control
             }
         }
 
-        if (change.NewValue is IconTemplate template && template.Build() is { } pathIcon)
+        if (change.NewValue is IIconTemplate template && template.Build() is { } pathIcon)
         {
             ConfigureIcon(pathIcon);
         }

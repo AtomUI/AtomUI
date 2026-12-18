@@ -51,7 +51,8 @@ internal static partial class Program
         spinner.IsButtonSpinnerVisible = true;
         RefreshLayout(realized.Window);
         Expect(presenter is { Opacity: 1, HorizontalAlignment: Avalonia.Layout.HorizontalAlignment.Right } &&
-               clip is { IsHitTestVisible: true } && presenter.Bounds.Width == spinner.SpinnerHandleWidth,
+               clip is { IsHitTestVisible: true } && spinner.SpinnerHandleWidth is null &&
+               presenter.Bounds.Width > 0 && presenter.Bounds.Width == presenter.Child?.Bounds.Width,
             "The visible handle must occupy the requested width at the right edge.", failures);
         spinner.ButtonSpinnerLocation = AtomUI.Desktop.Controls.ButtonSpinnerLocation.Left;
         spinner.IsSpinEnabled = false;

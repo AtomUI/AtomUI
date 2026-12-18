@@ -327,6 +327,22 @@ internal class TextDecorationTokenValueConverter : ITokenValueConverter
 }
 
 [TokenValueConverter]
+internal sealed class OutlineEdgesTokenValueConverter : ITokenValueConverter
+{
+    public Type TargetType() => typeof(OutlineEdges);
+
+    public object Convert(string value) => TokenValueParserHelper.ParseEnum<OutlineEdges>(value);
+}
+
+[TokenValueConverter]
+internal sealed class OutlineVisibilityTokenValueConverter : ITokenValueConverter
+{
+    public Type TargetType() => typeof(OutlineVisibility);
+
+    public object Convert(string value) => TokenValueParserHelper.ParseEnum<OutlineVisibility>(value);
+}
+
+[TokenValueConverter]
 internal class LineStyleTokenValueConverter : ITokenValueConverter
 {
     public Type TargetType()

@@ -51,6 +51,12 @@ public partial class NumericUpDown : AbstractNumericUpDown,
         AvaloniaProperty.Register<NumericUpDown, PathIcon?>(nameof(ClearIcon));
 
     /// <summary>
+    /// Identifies the <see cref="ClearIconTemplate" /> property.
+    /// </summary>
+    public static readonly StyledProperty<IIconTemplate?> ClearIconTemplateProperty =
+        AvaloniaProperty.Register<NumericUpDown, IIconTemplate?>(nameof(ClearIconTemplate));
+
+    /// <summary>
     /// Identifies the <see cref="LeftAddOn" /> property.
     /// </summary>
     public static readonly StyledProperty<object?> LeftAddOnProperty =
@@ -78,13 +84,13 @@ public partial class NumericUpDown : AbstractNumericUpDown,
     /// Identifies the <see cref="InnerLeftContentTemplate" /> property.
     /// </summary>
     public static readonly StyledProperty<IDataTemplate?> InnerLeftContentTemplateProperty =
-        AvaloniaProperty.Register<NumericUpDown, IDataTemplate?>(nameof(InnerLeftContentTemplate));
+        AddOnDecoratedBox.InnerLeftContentTemplateProperty.AddOwner<NumericUpDown>();
 
     /// <summary>
     /// Identifies the <see cref="InnerRightContentTemplate" /> property.
     /// </summary>
     public static readonly StyledProperty<IDataTemplate?> InnerRightContentTemplateProperty =
-        AvaloniaProperty.Register<NumericUpDown, IDataTemplate?>(nameof(InnerRightContentTemplate));
+        AddOnDecoratedBox.InnerRightContentTemplateProperty.AddOwner<NumericUpDown>();
 
     /// <summary>
     /// Identifies the <see cref="SizeType" /> property.
@@ -129,12 +135,23 @@ public partial class NumericUpDown : AbstractNumericUpDown,
         AbstractTextInput.IsCustomFontSizeProperty.AddOwner<NumericUpDown>();
 
     /// <summary>
-    /// Icon of the clear button. A null value selects the default close-circle icon from the template.
+    /// Icon of the clear button. A null value selects <see cref="ClearIconTemplate" />.
     /// </summary>
     public PathIcon? ClearIcon
     {
         get => GetValue(ClearIconProperty);
         set => SetValue(ClearIconProperty, value);
+    }
+
+    /// <summary>
+    /// Creates an icon for this clear button when <see cref="ClearIcon" /> is null. The default theme reads
+    /// <c>AtomUI.NumericUpDown.ClearIconTemplate</c> from the current resource scope. If the template or its
+    /// result is null, the button displays the built-in close-circle icon.
+    /// </summary>
+    public IIconTemplate? ClearIconTemplate
+    {
+        get => GetValue(ClearIconTemplateProperty);
+        set => SetValue(ClearIconTemplateProperty, value);
     }
 
     /// <summary>
@@ -272,7 +289,7 @@ public partial class NumericUpDown : AbstractNumericUpDown,
 
     #region 内部属性定义
 
-    internal static readonly StyledProperty<double> SpinnerHandleWidthProperty =
+    internal static readonly StyledProperty<double?> SpinnerHandleWidthProperty =
         ButtonSpinner.SpinnerHandleWidthProperty.AddOwner<NumericUpDown>();
 
     internal static readonly DirectProperty<NumericUpDown, bool> IsEffectiveShowClearButtonProperty =
@@ -293,7 +310,7 @@ public partial class NumericUpDown : AbstractNumericUpDown,
     /// of the control and passes it to the decorated input frames of the template, which reserve this width for the
     /// spinner handle next to the content.
     /// </summary>
-    internal double SpinnerHandleWidth
+    internal double? SpinnerHandleWidth
     {
         get => GetValue(SpinnerHandleWidthProperty);
         set => SetValue(SpinnerHandleWidthProperty, value);

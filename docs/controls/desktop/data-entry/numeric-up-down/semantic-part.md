@@ -7,7 +7,7 @@
 
 ## 1. Semantic Parts
 
-`NumericUpDown` 公开 `root`、`prefix`、`input`、`suffix`、`clear` 五个职责区域（§1.1–1.5）。每个 Part 均为
+`NumericUpDown` 公开 `root`、`prefix`、`input`、`suffix`、`suffixGroup`、`clear` 六个职责区域（§1.1–1.6）。每个 Part 均为
 `Single`，且在 `Mode=Input` 与 `Mode=Spinner` 两种模式中提供相同的 marker 与 route。internal
 `NumericUpDownSpinner`、`ButtonSpinnerDecoratedBox` 与 `EmbeddedTextBox` 不注册独立 descriptor，也不能通过模板
 复用自动获得其他 owner 的 owner-scoped Semantic Style。
@@ -96,6 +96,26 @@ variant、effective status 与 CompactSpace 的状态归一仍由共享 frame �
 | Selector | `.semantic-suffix` |
 | SelectorRoute | `/template/ .semantic-suffix` |
 | Style Type | `NumericUpDownSuffixStyle` |
+| ContractType | `ContentPresenter` |
+| Cardinality | `Single` |
+| Customization | `Selector` |
+| CrossVisualRoot | `false` |
+| RuntimeCreated | `false` |
+| AtomUI 节点 | `AddOnContentPresenter#PART_InnerRightContentPresenter` |
+| 职责 | 呈现用户后缀内容，移除后缀时不占空间。 |
+| 相关 API | `InnerRightContent`、`InnerRightContentTemplate` |
+| 相关 Token | 所在组控制间距 |
+| 稳定性 | stable since 6.2.0 |
+
+### 1.5 `suffixGroup`
+
+| 字段 | 值 |
+| --- | --- |
+| Owner | `NumericUpDown` |
+| Part | `suffixGroup` |
+| Selector | `.semantic-suffix-group` |
+| SelectorRoute | `/template/ .semantic-suffix-group` |
+| Style Type | `NumericUpDownSuffixGroupStyle` |
 | ContractType | `StackPanel` |
 | Cardinality | `Single` |
 | Customization | `Selector` |
@@ -105,12 +125,11 @@ variant、effective status 与 CompactSpace 的状态归一仍由共享 frame �
 | 职责 | 组织 clear 与 `InnerRightContent` 的横向布局。 |
 | 相关 API | `InnerRightContent`、`InnerRightContentTemplate`、`IsAllowClear` |
 | 相关 Token | `UniformlyPaddingXXS`、输入尺寸 padding |
-| 稳定性 | stable since 6.2.0 |
+| 稳定性 | stable since 6.4.0 |
 
-`suffix` 是稳定的布局区域，不等于用户 `InnerRightContent` 本身。适合定制 `Spacing`、`Opacity`、`Margin` 和对齐；
-clear 与用户右侧内容仍各有边界，用户内容子树不由 `suffix` 契约继续展开。
+`NumericUpDownSuffixStyle` 仅影响用户提供的后缀。定制整组间距或对齐时使用 `NumericUpDownSuffixGroupStyle`，单独定制清除按钮时使用 `NumericUpDownClearStyle`。
 
-### 1.5 `clear`
+### 1.6 `clear`
 
 | 字段 | 值 |
 | --- | --- |
@@ -126,11 +145,11 @@ clear 与用户右侧内容仍各有边界，用户内容子树不由 `suffix` �
 | RuntimeCreated | `false` |
 | AtomUI 节点 | `InputClearIconButton#PART_ClearButton`（输入段内右缘，位于内部 + / 浮动 handle 之前） |
 | 职责 | 提供清空当前数值的操作入口。 |
-| 相关 API | `IsAllowClear`、`ClearIcon`、`IsReadOnly`、`Text` |
+| 相关 API | `IsAllowClear`、`ClearIcon`、`ClearIconTemplate`、`IsReadOnly`、`Text` |
 | 相关 Token | clear 按钮主题与 SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
-`clear` 节点始终存在于共用模板的输入段内（位于 `suffix` 内，排在右侧内容之前），`IsEffectiveShowClearButton` 只切换可见性。它适合定制 `Opacity`、`Margin`、`Cursor` 和
+`clear` 节点始终存在于共用模板的输入段内（位于 `suffixGroup` 内，排在右侧内容之前），`IsEffectiveShowClearButton` 只切换可见性。它适合定制 `Opacity`、`Margin`、`Cursor` 和
 Button 级交互属性；清除命令仍进入 `NotifyClearButtonClicked()` 的统一行为。
 
 ## 2. 模板变体与 route
@@ -151,9 +170,12 @@ Input 与 Spinner 共用一个外层模板。前缀、输入框、后缀组和�
     <atom:NumericUpDownInputStyle x:SetterTargetType="{x:Type atom:TextBox}">
         <Setter Property="Foreground" Value="#1677FF" />
     </atom:NumericUpDownInputStyle>
-    <atom:NumericUpDownSuffixStyle x:SetterTargetType="StackPanel">
+    <atom:NumericUpDownSuffixStyle x:SetterTargetType="ContentPresenter">
         <Setter Property="Opacity" Value="0.82" />
     </atom:NumericUpDownSuffixStyle>
+    <atom:NumericUpDownSuffixGroupStyle x:SetterTargetType="StackPanel">
+        <Setter Property="Spacing" Value="8" />
+    </atom:NumericUpDownSuffixGroupStyle>
     <atom:NumericUpDownClearStyle x:SetterTargetType="Button">
         <Setter Property="Opacity" Value="0.72" />
     </atom:NumericUpDownClearStyle>
@@ -171,18 +193,18 @@ Input 与 Spinner 共用一个外层模板。前缀、输入框、后缀组和�
 
 ## 4. 状态与数量语义
 
-五个 Part 均为 `Single`。prefix、suffix、clear 使用静态模板节点，状态变化只切换内容、可见性或有效视觉值，不增删
+六个 Part 均为 `Single`。prefix、suffix、suffixGroup、clear 使用静态模板节点，状态变化只切换内容、可见性或有效视觉值，不增删
 marker，也不改变对象身份。
 
-| 场景 | root | prefix | input | suffix | clear | 说明 |
-| --- | --- | --- | --- | --- | --- | --- |
-| 默认空值 | 1 | 1 | 1 | 1 | 1（隐藏） | 静态节点均已实例化。 |
-| 有值且 `IsAllowClear=true` | 1 | 1 | 1 | 1 | 1（可见） | clear 只改变可见性。 |
-| `InnerLeftContent=null` | 1 | 1 | 1 | 1 | 1 | prefix presenter 保持存在。 |
-| `InnerRightContent=null` | 1 | 1 | 1 | 1 | 1 | suffix 保持存在。 |
-| `Mode` 切换 | 1 | 1 | 1 | 1 | 1 | 编辑器和前后缀保持原实例。 |
-| disabled / read-only | 1 | 1 | 1 | 1 | 1 | 只读时隐藏清除按钮，禁用时不接受输入。 |
-| Error / Warning / focus / hover | 1 | 1 | 1 | 1 | 1 | 状态由 owner/frame 投影，marker 不变。 |
+| 场景 | root | prefix | input | suffix | suffixGroup | clear | 说明 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 默认空值 | 1 | 1 | 1 | 1 | 1 | 1（隐藏） | 静态节点均已实例化。 |
+| 有值且 `IsAllowClear=true` | 1 | 1 | 1 | 1 | 1 | 1（可见） | clear 只改变可见性。 |
+| `InnerLeftContent=null` | 1 | 1 | 1 | 1 | 1 | 1 | prefix presenter 保持存在。 |
+| `InnerRightContent=null` | 1 | 1 | 1 | 1 | 1 | 1 | suffix 保持存在。 |
+| `Mode` 切换 | 1 | 1 | 1 | 1 | 1 | 1 | 编辑器和前后缀保持原实例。 |
+| disabled / read-only | 1 | 1 | 1 | 1 | 1 | 1 | 只读时隐藏清除按钮，禁用时不接受输入。 |
+| Error / Warning / focus / hover | 1 | 1 | 1 | 1 | 1 | 1 | 状态由 owner/frame 投影，marker 不变。 |
 
 ## 5. 定制边界
 
@@ -206,8 +228,8 @@ marker，均属于公共主题契约变更。
 
 验证至少覆盖：
 
-- `NumericUpDown` descriptor 只有 `root`、`prefix`、`input`、`suffix`、`clear`，字段值与本文一致。
-- 两种模式共用的外层模板包含 `semantic-prefix`、`semantic-suffix`、`semantic-clear`、
+- `NumericUpDown` descriptor 只有 `root`、`prefix`、`input`、`suffix`、`suffixGroup`、`clear`，字段值与本文一致。
+- 两种模式共用的外层模板包含 `semantic-prefix`、`semantic-suffix`、`semantic-suffix-group`、`semantic-clear`、
   `semantic-input` 与 `semantic-scope-spinner` marker；spinner frame 结构提供 `semantic-scope-frame`、
   `semantic-scope-prefix`、`semantic-scope-suffix` 结构标记；root 不声明 `.semantic-root`。
 - 生成的 `NumericUpDown*Style` 可以编译并命中最低 public `ContractType`，

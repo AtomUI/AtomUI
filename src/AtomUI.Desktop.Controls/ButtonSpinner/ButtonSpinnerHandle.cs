@@ -49,6 +49,9 @@ internal sealed class ButtonSpinnerHandle : TemplatedControl
             o => o.SpinnerBorderThickness,
             (o, v) => o.SpinnerBorderThickness = v);
 
+    internal static readonly StyledProperty<double> AutoHandleWidthProperty =
+        ButtonSpinner.AutoHandleWidthProperty.AddOwner<ButtonSpinnerHandle>();
+
     internal static readonly DirectProperty<ButtonSpinnerHandle, Thickness> HandleContentMarginProperty =
         AvaloniaProperty.RegisterDirect<ButtonSpinnerHandle, Thickness>(nameof(HandleContentMargin),
             o => o.HandleContentMargin);
@@ -59,6 +62,12 @@ internal sealed class ButtonSpinnerHandle : TemplatedControl
     {
         get => _spinnerBorderThickness;
         set => SetAndRaise(SpinnerBorderThicknessProperty, ref _spinnerBorderThickness, value);
+    }
+
+    internal double AutoHandleWidth
+    {
+        get => GetValue(AutoHandleWidthProperty);
+        set => SetValue(AutoHandleWidthProperty, value);
     }
 
     private Thickness _handleContentMargin;
@@ -87,6 +96,7 @@ internal sealed class ButtonSpinnerHandle : TemplatedControl
 
     static ButtonSpinnerHandle()
     {
+        AffectsMeasure<ButtonSpinnerHandle>(AutoHandleWidthProperty);
         AffectsRender<ButtonSpinnerHandle>(
             ButtonSpinnerLocationProperty,
             CornerRadiusProperty,
@@ -117,6 +127,12 @@ internal sealed class ButtonSpinnerHandle : TemplatedControl
         {
             ConfigureHandleButtonRadii();
         }
+    }
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var size = base.MeasureOverride(availableSize);
+        return double.IsNaN(Width) ? size.WithWidth(Math.Max(size.Width, AutoHandleWidth)) : size;
     }
 
     public override void Render(DrawingContext context)

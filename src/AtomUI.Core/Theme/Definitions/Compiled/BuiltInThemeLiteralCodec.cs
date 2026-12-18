@@ -24,6 +24,8 @@ internal static class BuiltInThemeLiteralCodec
         new BoxShadowsTokenValueConverter(),
         new TextDecorationTokenValueConverter(),
         new LineStyleTokenValueConverter(),
+        new OutlineEdgesTokenValueConverter(),
+        new OutlineVisibilityTokenValueConverter(),
         new ThicknessTokenValueConverter(),
         new CornerRadiusTokenValueConverter(),
         new DimensionTokenValueConverter(),

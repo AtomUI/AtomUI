@@ -1,6 +1,7 @@
 <ResourceDictionary
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:themes="using:AtomUI.Desktop.Controls.Themes"
     xmlns:atom="https://atomui.net"
     xmlns:antdicons="https://atomui.net/icons/antdesign"
     x:ClassModifier="internal">
@@ -28,7 +29,7 @@
         <Setter Property="HandleActiveBg" Value="{atom:NumericUpDownTokenResource HandleActiveBg}" />
         <Setter Property="HandleIconSize" Value="{atom:NumericUpDownTokenResource HandleIconSize}" />
         <Setter Property="HandlePressedColor" Value="{atom:NumericUpDownTokenResource HandlePressedColor}" />
-        <Setter Property="SpinnerHandleWidth" Value="{atom:NumericUpDownTokenResource HandleWidth}" />
+        <Setter Property="AutoHandleWidth" Value="{atom:NumericUpDownTokenResource HandleWidth}" />
         <Style Selector="^[IsButtonSpinnerFloatable=False]">
             <Setter Property="Template">
                 <ControlTemplate TargetType="atom:NumericUpDownSpinner">
@@ -65,7 +66,6 @@
                                 IsVisible="{TemplateBinding IsButtonSpinnerVisible}">
                                 <atom:IconButton
                                     Name="PART_DecreaseButton"
-                                    AutomationProperties.Name="{atom:ButtonSpinnerLangResource Decrease}"
                                     IsTabStop="False"
                                     Icon="{antdicons:AntDesignIconProvider MinusOutlined}"
                                     CornerRadius="0"
@@ -85,7 +85,6 @@
                                 IsVisible="{TemplateBinding IsButtonSpinnerVisible}">
                                 <atom:IconButton
                                     Name="PART_IncreaseButton"
-                                    AutomationProperties.Name="{atom:ButtonSpinnerLangResource Increase}"
                                     IsTabStop="False"
                                     Icon="{antdicons:AntDesignIconProvider PlusOutlined}"
                                     CornerRadius="0"
@@ -118,6 +117,22 @@
         <Style Selector="^[IsButtonSpinnerFloatable=False] /template/ atom|IconButton#PART_DecreaseButton:pressed:not(:disabled),
                          ^[IsButtonSpinnerFloatable=False] /template/ atom|IconButton#PART_IncreaseButton:pressed:not(:disabled)">
             <Setter Property="Background" Value="{atom:NumericUpDownTokenResource HandleActiveBg}" />
+        </Style>
+        <Style Selector="^[IsButtonSpinnerFloatable=False] /template/ atom|IconButton#PART_IncreaseButton">
+            <Setter Property="AutomationProperties.Name">
+                <MultiBinding Converter="{x:Static themes:ButtonSpinnerThemeBindings.AutomationName}">
+                    <Binding Path="$parent[atom:ButtonSpinner].IncreaseAutomationName" />
+                    <Binding Path="$parent[atom:ButtonSpinner].DefaultIncreaseName" />
+                </MultiBinding>
+            </Setter>
+        </Style>
+        <Style Selector="^[IsButtonSpinnerFloatable=False] /template/ atom|IconButton#PART_DecreaseButton">
+            <Setter Property="AutomationProperties.Name">
+                <MultiBinding Converter="{x:Static themes:ButtonSpinnerThemeBindings.AutomationName}">
+                    <Binding Path="$parent[atom:ButtonSpinner].DecreaseAutomationName" />
+                    <Binding Path="$parent[atom:ButtonSpinner].DefaultDecreaseName" />
+                </MultiBinding>
+            </Setter>
         </Style>
     </ControlTheme>
 </ResourceDictionary>

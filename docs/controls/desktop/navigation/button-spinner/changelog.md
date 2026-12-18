@@ -2,6 +2,12 @@
 
 本文档记录 ButtonSpinner 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- 四个附件可直接使用 `IIconTemplate`，每处独立创建图标，属性和绑定保留原始对象。显式匹配的内容模板优先。
+- `SpinnerHandleWidth` 改为 `double?`。默认自动测量，固定和浮动布局都按实际宽度给内容让位。
+- 增加 `IncreaseAutomationName`、`DecreaseAutomationName`。按钮专用样式可以覆盖宿主名称，未提供名称时跟随当前语言。
+
 ## 2026-12-15
 
 - 步进方向在首次加载和重新套模板后立即生效。不可用方向不再消费上下键和滚轮，嵌套滚动可在边界继续。

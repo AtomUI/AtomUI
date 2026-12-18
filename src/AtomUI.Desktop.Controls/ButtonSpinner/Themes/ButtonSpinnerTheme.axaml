@@ -24,7 +24,6 @@
                 <atom:ButtonSpinnerDecoratedBox
                     Name="PART_DecoratedBox"
                     ContentPadding="{TemplateBinding Padding}"
-                    SpinnerHandleWidth="{TemplateBinding SpinnerHandleWidth}"
                     Classes.semantic-scope-frame="True"
                     IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                     LeftAddOn="{TemplateBinding LeftAddOn}"
@@ -61,7 +60,7 @@
                             StyleVariant="{Binding (atom:ButtonSpinner.StyleVariant), RelativeSource={RelativeSource AncestorType=atom:ButtonSpinner}}"
                             IsMotionEnabled="{Binding (atom:ButtonSpinner.IsMotionEnabled), RelativeSource={RelativeSource AncestorType=atom:ButtonSpinner}}"
                             CornerRadius="{Binding (atom:ButtonSpinner.CornerRadius), RelativeSource={RelativeSource AncestorType=atom:ButtonSpinner}}"
-                            Width="{Binding (atom:ButtonSpinner.SpinnerHandleWidth), RelativeSource={RelativeSource AncestorType=atom:ButtonSpinner}}"/>
+                            AutoHandleWidth="{Binding $parent[atom:ButtonSpinner].AutoHandleWidth}" />
                     </atom:ButtonSpinnerDecoratedBox.SpinnerContent>
                 </atom:ButtonSpinnerDecoratedBox>
             </ControlTemplate>
@@ -70,7 +69,9 @@
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Top" />
         <Setter Property="KeyboardNavigation.TabNavigation" Value="None" />
-        <Setter Property="SpinnerHandleWidth"
+        <Setter Property="DefaultIncreaseName" Value="{atom:ButtonSpinnerLangResource Increase}" />
+        <Setter Property="DefaultDecreaseName" Value="{atom:ButtonSpinnerLangResource Decrease}" />
+        <Setter Property="AutoHandleWidth"
                 Value="{atom:ButtonSpinnerTokenResource HandleWidth}" />
         <Setter Property="IsMotionEnabled" Value="{atom:OwnerTokenResource EnableMotion}" />
         <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadius}" />

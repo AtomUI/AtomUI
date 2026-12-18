@@ -9,7 +9,7 @@
 
 | 用途 | 参数 |
 | --- | --- |
-| 手柄与箭头 | `HandleWidth` 决定手柄宽度和占位，`HandleIconSize` 决定上下箭头尺寸。 |
+| 手柄与箭头 | `HandleWidth` 决定自动测量的宽度下限，`HandleIconSize` 决定上下箭头尺寸。 |
 | 常态 | `HandleBg` 和 `FilledHandleBg` 分别用于普通与填充外观，`HandleIconColor` 用于箭头。 |
 | 指针反馈 | 悬停使用 `HandleHoverBg` 和 `HandleHoverColor`，按下使用 `HandleActiveBg` 和 `HandlePressedColor`。 |
 | 分隔线 | `HandleBorderColor` 用于内容侧竖线和上下按钮之间的横线。 |
@@ -18,7 +18,7 @@
 
 ## 3. 控件专项模型中的 Token 使用
 
-`ButtonSpinnerTheme` 将 `HandleWidth` 设为 `SpinnerHandleWidth` 的默认值。
+`SpinnerHandleWidth` 默认为 null。`ButtonSpinnerTheme` 将 `HandleWidth` 作为自动测量的下限传给手柄。
 帧占位与手柄宽度读取同一个有效值。`ButtonSpinnerHandleTheme` 依据按钮状态选择背景与箭头色。
 分隔线粗细来自宿主的 `BorderThickness`，PrimeNG 使用透明分隔线。
 

@@ -8,6 +8,13 @@
 - 不记录临时讨论、纯格式化或没有长期价值的实现细节。
 - 架构文档始终描述最新设计状态；历史变化记录在本文档。
 
+## 2026-12-18
+
+- `NumericUpDownSuffixStyle` 只定制后缀内容。原先作用于整个尾部区域的间距、对齐等设置迁入 `NumericUpDownSuffixGroupStyle`。
+- `StringValue` 默认双向绑定并支持原生校验。切换显示模式保留原始拼写和已提交精度，新的数值或表单回填可撤销待处理原文。
+- 增加 `ClearIconTemplate` 和同名作用域资源，实例 `ClearIcon` 优先。
+- `OutlineEdges` 与 `OutlineVisibility` 分别选择边线范围与显示状态。旧布尔 Token 的迁移见 [Token 设计](token.md)。
+
 ## 2026-12-16
 
 - 数字输入框使用设计语言的输入框配色与边框策略。Shadcn 的 Luma、Rhea 和 Sera 与同行的文本框保持一致，浮动步进柄的外框也遵循底边绘制规则。

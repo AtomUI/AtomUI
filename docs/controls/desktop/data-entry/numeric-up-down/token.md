@@ -9,7 +9,7 @@ Global Token 给出（Ant Design 以共享辅助类 `ButtonSpinnerTokenCalculato
 
 ## 2. Own Token
 
-- `HandleWidth`、`HandleIconSize`：浮动步进柄的宽度与上下箭头尺寸。
+- `HandleWidth`、`HandleIconSize`：浮动步进柄的自动宽度下限与上下箭头尺寸。
 - `HandleBg`、`FilledHandleBg`、`HandleHoverBg`、`HandleActiveBg`、`HandleIconColor`、`HandleHoverColor`、`HandlePressedColor`、`HandleBorderColor`：正常、Filled、悬停、按下、图标与边框视觉。
 - `FilledHandleBg` 根据该终端的有效 `HandleBg` 派生；显式给出的 `HandleBg` 在推导之前冻结，派生值随之跟随。
 
@@ -18,7 +18,24 @@ Global Token 给出（Ant Design 以共享辅助类 `ButtonSpinnerTokenCalculato
 NumericUpDown 只有 Small 一个 `InputFontSize*` Own Token，也没有承诺默认控件宽度。已有 `ButtonSpinner.ControlWidth` 仍为 Reserved，
 不向新终端复制这个无消费者字段。
 
-- `IsOutlineBorderTransparent` 使默认轮廓显示填充背景，`IsOutlineBottomOnly` 只绘制底边。两项均保留布局占位。Ant Design 与 PrimeNG 默认均关闭，Shadcn 的 Luma 和 Rhea 启用前者，Sera 启用后者。显式边框资源仍优先。
+### 轮廓范围与时机
+
+`OutlineEdges` 选择 `All` 或 `Bottom`。各边按 `BorderThickness` 占位，厚度为零的边不绘制。
+`OutlineVisibility` 默认使用 `Always`。选择 `WhenActive` 时，仅启用状态下聚焦、按下、警告和错误显示轮廓。
+`WhenHoveredOrActive` 还会在指针悬停时显示。隐藏轮廓时填充背景延伸至边缘。
+显式画刷和状态色仅用于可见边线，焦点阴影单独配置。上述两项只作用于 `Outlined`，不改变 `Underlined`。
+
+Ant Design 和 PrimeNG 使用 `All`、`Always`。Shadcn 的 Luma 和 Rhea 使用 `All`、`WhenActive`，Sera 使用 `Bottom`、`Always`。
+旧 `IsOutlineBottomOnly` 的真、假值分别映射到 `Bottom`、`All`，旧 `IsOutlineBorderTransparent` 的真、假值分别映射到 `WhenActive`、`Always`。
+两个维度可以单独覆盖，移除局部配置后恢复父级值。
+
+```csharp
+var config = new ControlThemeConfigBuilder()
+    .WithToken("OutlineEdges", "Bottom")
+    .WithToken("OutlineVisibility", "WhenActive")
+    .WithToken("BorderThickness", "2")
+    .Build();
+```
 
 ## 3. 输入与步进柄
 

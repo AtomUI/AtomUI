@@ -34,7 +34,7 @@ ButtonSpinner 是 AtomUI 的带步进按钮输入基座，其公开语义区域�
 | RuntimeCreated | `false` |
 | AtomUI 节点 | ButtonSpinner owner |
 | 职责 | 承载尺寸档、variant、状态、步进开关和 owner-scoped Semantic Style 入口。 |
-| 相关 API | `SizeType`、`StyleVariant`、`Status`、`IsSpinEnabled`、`IsButtonSpinnerVisible`、`IsButtonSpinnerFloatable`、`ButtonSpinnerLocation`、`SpinnerHandleWidth`、`IsEnabled` |
+| 相关 API | `SizeType`、`StyleVariant`、`Status`、`IsSpinEnabled`、`IsButtonSpinnerVisible`、`IsButtonSpinnerFloatable`、`ButtonSpinnerLocation`、`SpinnerHandleWidth`、`IncreaseAutomationName`、`DecreaseAutomationName`、`IsEnabled` |
 | 相关 Token | SharedToken、`ButtonSpinnerToken` |
 | 稳定性 | stable since 6.2.0 |
 

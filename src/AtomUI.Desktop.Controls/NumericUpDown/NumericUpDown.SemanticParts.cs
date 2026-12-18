@@ -22,15 +22,18 @@ namespace AtomUI.Desktop.Controls;
     SelectorClass = "semantic-input",
     ContractType = typeof(TextBox),
     Since = "6.2.0")]
-// The group docked to the right of the text box. It holds the clear button and the presenter that
-// shows InnerRightContent through InnerRightContentTemplate.
-// NumericUpDownSuffixStyle applies to the group.
+// The user's suffix. Changes to this presenter leave the clear button untouched.
 [SemanticPart(
     "suffix",
     SelectorClass = "semantic-suffix",
-    SelectorRoute = "/template/ .semantic-suffix",
-    ContractType = typeof(StackPanel),
+    ContractType = typeof(ContentPresenter),
     Since = "6.2.0")]
+// The group controls the spacing and alignment of the clear button and the suffix.
+[SemanticPart(
+    "suffixGroup",
+    SelectorClass = "semantic-suffix-group",
+    ContractType = typeof(StackPanel),
+    Since = "6.4.0")]
 // The clear button inside the suffix group. It is visible only while IsAllowClear is true, the control
 // is not read-only and Text is not empty. Clicking it sets Value to null; focus returns to the text box.
 // NumericUpDownClearStyle applies to the button.

@@ -20,6 +20,7 @@ internal static class ThemeLiteralCodec
             "Avalonia.Media.FontFamily" or "Avalonia.Media.Color" or "Avalonia.Thickness" or "Avalonia.CornerRadius" or "Avalonia.Point" or "Avalonia.Size" or
             "AtomUI.TextDecorationInfo" or "Avalonia.Media.BoxShadow" or "Avalonia.Media.BoxShadows" or "AtomUI.Dimension" or "Avalonia.Animation.Easings.Easing" or "Avalonia.Media.IBrush" or "Avalonia.Media.IImmutableBrush" or
             "Avalonia.Media.SolidColorBrush" or "Avalonia.Media.Immutable.ImmutableTransform" or
-            "Avalonia.Media.FontWeight" or "Avalonia.Media.PenLineCap" or "Avalonia.Media.PenLineJoin" or "AtomUI.LineStyle";
+            "Avalonia.Media.FontWeight" or "Avalonia.Media.PenLineCap" or "Avalonia.Media.PenLineJoin" or "AtomUI.LineStyle" or
+            "AtomUI.OutlineEdges" or "AtomUI.OutlineVisibility";
     }
 }

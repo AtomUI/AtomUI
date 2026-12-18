@@ -38,13 +38,13 @@ internal static partial class Program
 
         ClickRateItem(realized.Window, rate, 2, 0.75, failures, "third item");
         RefreshLayout(realized.Window);
-        Expect(Math.Abs(rate.Value - 3.0) < 0.001,
+        Expect(rate.Value == 3.0,
             $"Rate should select value 3 on third item click. Actual={rate.Value:0.###}.",
             failures);
 
         ClickRateItem(realized.Window, rate, 2, 0.75, failures, "third item clear");
         RefreshLayout(realized.Window);
-        Expect(Math.Abs(rate.Value) < 0.001,
+        Expect(rate.Value is null,
             $"Rate should clear when clicking the same value and IsAllowClear=true. Actual={rate.Value:0.###}.",
             failures);
 
@@ -55,7 +55,7 @@ internal static partial class Program
         using var halfRealized = RealizeControl(halfRate);
         ClickRateItem(halfRealized.Window, halfRate, 1, 0.25, failures, "half-rate second item");
         RefreshLayout(halfRealized.Window);
-        Expect(Math.Abs(halfRate.Value - 1.5) < 0.001,
+        Expect(halfRate.Value == 1.5,
             $"Rate should select half value 1.5 on second item left-half click. Actual={halfRate.Value:0.###}.",
             failures);
 
@@ -67,7 +67,7 @@ internal static partial class Program
         using var disabledRealized = RealizeControl(disabledRate);
         ClickRateItem(disabledRealized.Window, disabledRate, 4, 0.75, failures, "disabled fifth item");
         RefreshLayout(disabledRealized.Window);
-        Expect(Math.Abs(disabledRate.Value - 2.0) < 0.001,
+        Expect(disabledRate.Value == 2.0,
             $"Disabled Rate should ignore pointer clicks. Actual={disabledRate.Value:0.###}.",
             failures);
 
@@ -75,7 +75,7 @@ internal static partial class Program
         using var canceledRealized = RealizeControl(canceledRate);
         PressRateItemAndReleaseOutside(canceledRealized.Window, canceledRate, 3, failures);
         RefreshLayout(canceledRealized.Window);
-        Expect(Math.Abs(canceledRate.Value) < 0.001,
+        Expect(canceledRate.Value is null,
             $"Rate should not commit selection when pointer releases outside. Actual={canceledRate.Value:0.###}.",
             failures);
     }

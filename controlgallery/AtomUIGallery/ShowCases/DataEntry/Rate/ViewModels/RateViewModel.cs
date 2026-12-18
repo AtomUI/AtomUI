@@ -13,8 +13,8 @@ public class RateViewModel : ReactiveObject, IRoutableViewModel
     public string? UrlPathSegment => ID.ToString();
 
     private IList<string>? _tooltips;
-    private double _tooltipValue;
-    private double _twoWayValue;
+    private double? _tooltipValue;
+    private double? _twoWayValue;
     private string? _twoWayValueSummary;
 
     public IList<string>? Tooltips
@@ -30,7 +30,7 @@ public class RateViewModel : ReactiveObject, IRoutableViewModel
     /// <summary>
     /// Committed rating of the label example, preserved when the interface language changes.
     /// </summary>
-    public double TooltipValue
+    public double? TooltipValue
     {
         get => _tooltipValue;
         set
@@ -47,12 +47,12 @@ public class RateViewModel : ReactiveObject, IRoutableViewModel
     {
         get
         {
-            var index = (int)Math.Ceiling(TooltipValue) - 1;
+            var index = (int)Math.Ceiling(TooltipValue.GetValueOrDefault()) - 1;
             return Tooltips is { } tips && index >= 0 && index < tips.Count ? tips[index] : null;
         }
     }
 
-    public double TwoWayValue
+    public double? TwoWayValue
     {
         get => _twoWayValue;
         set
@@ -97,7 +97,7 @@ public class RateViewModel : ReactiveObject, IRoutableViewModel
 
     private void HandleClearTwoWayValue()
     {
-        TwoWayValue = 0.0;
+        TwoWayValue = null;
     }
 
     private void UpdateTwoWayValueSummary()
@@ -105,6 +105,6 @@ public class RateViewModel : ReactiveObject, IRoutableViewModel
         TwoWayValueSummary = RateShowCaseLanguage.Format(
             RateShowCaseLangResourceKind.P2TwoWayValueSummaryFormat,
             "Rating {0:0.#}",
-            TwoWayValue);
+            (object?)TwoWayValue ?? "—");
     }
 }

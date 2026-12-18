@@ -20,7 +20,9 @@
 
 ## 4. 状态与数据流
 
-外部赋值、双向绑定、表单和交互提交都经过 `ValueProperty` 的强制取值回调。
+`DisplayValue` 取预览值或已提交值。提交先发出评分变化，再结束预览。
+处理器内同步更正评分时，按发生顺序交付每次变更快照，表单在本轮最后读取一次最终值。
+空评分和零分都显示空星，只有前者的值为 null。外部赋值、双向绑定、表单和交互提交都经过 `ValueProperty` 的强制取值回调。
 `Count` 或 `IsAllowHalf` 变化时取消旧手势，星数变化先调整容器，再重新计算评分。
 通知 `ValueChanged` 时读取到的星数与新上限一致。表单只观察已提交值，绑定错误经
 `UpdateDataValidation` 交给 `DataValidationErrors`。

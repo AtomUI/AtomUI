@@ -61,18 +61,24 @@ public abstract class AbstractRate : TemplatedControl,
     /// <summary>
     /// Identifies the <see cref="Value" /> property.
     /// </summary>
-    public static readonly StyledProperty<double> ValueProperty =
-        AvaloniaProperty.Register<AbstractRate, double>(
+    public static readonly StyledProperty<double?> ValueProperty =
+        AvaloniaProperty.Register<AbstractRate, double?>(
             nameof(Value),
-            coerce: static (owner, value) => ((AbstractRate)owner).NormalizeValue(value),
+            coerce: static (owner, value) => value is { } stars ? ((AbstractRate)owner).NormalizeValue(stars) : null,
             defaultBindingMode: BindingMode.TwoWay,
             enableDataValidation: true);
 
     /// <summary>
     /// Identifies the <see cref="DefaultValue" /> property.
     /// </summary>
-    public static readonly StyledProperty<double> DefaultValueProperty =
-        AvaloniaProperty.Register<AbstractRate, double>(nameof(DefaultValue), 0);
+    public static readonly StyledProperty<double?> DefaultValueProperty =
+        AvaloniaProperty.Register<AbstractRate, double?>(nameof(DefaultValue));
+
+    /// <summary>
+    /// Identifies the read-only <see cref="DisplayValue" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractRate, double?> DisplayValueProperty =
+        AvaloniaProperty.RegisterDirect<AbstractRate, double?>(nameof(DisplayValue), owner => owner.DisplayValue);
 
     /// <summary>
     /// Identifies the <see cref="IsKeyboardEnabled" /> property.
@@ -105,7 +111,7 @@ public abstract class AbstractRate : TemplatedControl,
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractRate>();
 
     /// <summary>
-    /// Clears the rating to zero when the user clicks the selected rating again. Defaults to true.
+    /// Clears the rating to null when the user clicks the selected rating again. Defaults to true.
     /// </summary>
     public bool IsAllowClear
     {
@@ -161,25 +167,32 @@ public abstract class AbstractRate : TemplatedControl,
     }
 
     /// <summary>
-    /// Rating in stars. Values are limited to the range from zero to <see cref="Count" /> and rounded to the
+    /// Committed rating in stars, or null when unrated. Values are limited to the range from zero to <see cref="Count" /> and rounded to the
     /// nearest permitted step, with ties rounded up. NaN maps to zero. The default binding is two-way and
     /// reports data validation errors.
     /// </summary>
-    public double Value
+    public double? Value
     {
         get => GetValue(ValueProperty);
         set => SetValue(ValueProperty, value);
     }
 
     /// <summary>
-    /// Initial rating when <see cref="Value" /> has no supplied value at initialization. Defaults to zero.
+    /// Initial rating when <see cref="Value" /> has neither a value nor a binding at initialization. Defaults to null.
     /// Changing it later does not change the current rating.
     /// </summary>
-    public double DefaultValue
+    public double? DefaultValue
     {
         get => GetValue(DefaultValueProperty);
         set => SetValue(DefaultValueProperty, value);
     }
+
+    private double? _displayValue;
+
+    /// <summary>
+    /// Gets the preview in stars while hovering, otherwise the committed rating. Null means unrated.
+    /// </summary>
+    public double? DisplayValue => _displayValue;
 
     /// <summary>
     /// Allows the focused control to respond to the Left and Right keys outside a pointer preview.
@@ -240,8 +253,8 @@ public abstract class AbstractRate : TemplatedControl,
     public event EventHandler<RateValueChangedEventArgs>? ValueChanged;
 
     /// <summary>
-    /// Raised when the preview changes the displayed rating, including the return to the committed rating
-    /// on exit. Both values are in stars. Setting a rating without a preview raises only <see cref="ValueChanged" />.
+    /// Raised when the preview starts, changes or ends, even when the displayed number of stars stays the same.
+    /// The old or new preview is null when the pointer enters or leaves the rating, respectively.
     /// </summary>
     public event EventHandler<RateValueChangedEventArgs>? HoverValueChanged;
 
@@ -278,9 +291,10 @@ public abstract class AbstractRate : TemplatedControl,
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        if (!IsSet(ValueProperty) && DefaultValue != 0)
+        if (DefaultValue is { } initial && !IsSet(ValueProperty) &&
+            BindingOperations.GetBindingExpressionBase(this, ValueProperty) is null)
         {
-            SetCurrentValue(ValueProperty, DefaultValue);
+            SetCurrentValue(ValueProperty, initial);
         }
     }
 
@@ -316,21 +330,9 @@ public abstract class AbstractRate : TemplatedControl,
         base.OnPropertyChanged(change);
         if (change.Property == ValueProperty)
         {
-            var oldValue = change.GetOldValue<double>();
-            var newValue = change.GetNewValue<double>();
-            var previous = _preview;
+            var previousPreview = _preview;
             _preview = null;
-            UpdateSelection();
-            if (_focusIndex >= 0)
-            {
-                SetFocusIndex(CurrentIndex);
-            }
-            ValueChanged?.Invoke(this, new RateValueChangedEventArgs(oldValue, newValue));
-            _formValueChanged?.Invoke(this, EventArgs.Empty);
-            if (previous.HasValue && previous.Value != newValue)
-            {
-                HoverValueChanged?.Invoke(this, new RateValueChangedEventArgs(previous.Value, newValue));
-            }
+            PublishRatingChange(change.GetOldValue<double?>(), change.GetNewValue<double?>(), previousPreview);
         }
         else if (change.Property == CountProperty || change.Property == IsAllowHalfProperty)
         {
@@ -397,7 +399,7 @@ public abstract class AbstractRate : TemplatedControl,
         }
 
         var rating = NormalizeValue(value);
-        SetCurrentValue(ValueProperty, IsAllowClear && rating == Value ? 0d : rating);
+        SetCurrentValue(ValueProperty, IsAllowClear && rating == Value ? null : rating);
         SetPreview(null);
     }
 
@@ -516,7 +518,7 @@ public abstract class AbstractRate : TemplatedControl,
 
         var increase = (e.Key == Key.Right) != (FlowDirection == FlowDirection.RightToLeft);
         var step = IsAllowHalf ? .5 : 1;
-        SetCurrentValue(ValueProperty, Math.Clamp(Value + (increase ? step : -step), 0, Count));
+        SetCurrentValue(ValueProperty, Math.Clamp(Value.GetValueOrDefault() + (increase ? step : -step), 0, Count));
         SetFocusIndex(CurrentIndex);
         e.Handled = true;
     }
@@ -537,7 +539,11 @@ public abstract class AbstractRate : TemplatedControl,
     /// <summary>
     /// Applies a form rating, treating null as a cleared field.
     /// </summary>
-    protected virtual void NotifySetFormValue(double? value) => SetCurrentValue(ValueProperty, value ?? 0);
+    protected virtual void NotifySetFormValue(double? value)
+    {
+        SetCurrentValue(ValueProperty, value);
+        SetPreview(null);
+    }
 
     /// <summary>
     /// Returns the committed rating to the form.
@@ -547,7 +553,7 @@ public abstract class AbstractRate : TemplatedControl,
     /// <summary>
     /// Clears the field without removing its binding.
     /// </summary>
-    protected virtual void NotifyClearFormValue() => SetCurrentValue(ValueProperty, 0d);
+    protected virtual void NotifyClearFormValue() => NotifySetFormValue(null);
 
     /// <summary>
     /// Receives the validation status from the form. The default theme leaves feedback to the form item.
@@ -558,7 +564,7 @@ public abstract class AbstractRate : TemplatedControl,
 
     #endregion
 
-    private int CurrentIndex => Count == 0 ? -1 : Math.Max(0, (int)Math.Ceiling(Value) - 1);
+    private int CurrentIndex => Count == 0 ? -1 : Math.Max(0, (int)Math.Ceiling(Value.GetValueOrDefault()) - 1);
 
     private double NormalizeValue(double value)
     {
@@ -613,7 +619,7 @@ public abstract class AbstractRate : TemplatedControl,
             return;
         }
 
-        var rating = _preview ?? Value;
+        var rating = DisplayValue.GetValueOrDefault();
         for (var index = 0; index < host.Items.Count; index++)
         {
             if (host.Items[index] is RateItem item)
@@ -648,13 +654,58 @@ public abstract class AbstractRate : TemplatedControl,
             return;
         }
 
-        var previous = _preview ?? Value;
+        var previous = _preview;
         _preview = value;
-        var current = value ?? Value;
-        if (previous != current)
+        UpdateDisplayValue();
+        HoverValueChanged?.Invoke(this, new RateValueChangedEventArgs(previous, value));
+    }
+
+    private void UpdateDisplayValue()
+    {
+        if (SetAndRaise(DisplayValueProperty, ref _displayValue, _preview ?? Value))
         {
             UpdateSelection();
-            HoverValueChanged?.Invoke(this, new RateValueChangedEventArgs(previous, current));
+        }
+    }
+
+    private bool _publishingRating;
+    private Queue<RateValueChangedEventArgs>? _pendingRatings;
+
+    private void PublishRatingChange(double? oldValue, double? newValue, double? previousPreview)
+    {
+        // A listener can synchronously correct the rating. Finish delivering each snapshot before the next one.
+        var change = new RateValueChangedEventArgs(oldValue, newValue);
+        if (_publishingRating)
+        {
+            (_pendingRatings ??= new Queue<RateValueChangedEventArgs>()).Enqueue(change);
+            UpdateDisplayValue();
+            return;
+        }
+
+        _publishingRating = true;
+        try
+        {
+            UpdateDisplayValue();
+            ValueChanged?.Invoke(this, change);
+            while (_pendingRatings is not null && _pendingRatings.TryDequeue(out var correction))
+            {
+                ValueChanged?.Invoke(this, correction);
+            }
+            if (_focusIndex >= 0)
+            {
+                SetFocusIndex(CurrentIndex);
+            }
+        }
+        finally
+        {
+            _publishingRating = false;
+            _pendingRatings?.Clear();
+        }
+
+        _formValueChanged?.Invoke(this, EventArgs.Empty);
+        if (previousPreview.HasValue && !_preview.HasValue)
+        {
+            HoverValueChanged?.Invoke(this, new RateValueChangedEventArgs(previousPreview, null));
         }
     }
 

@@ -86,7 +86,7 @@ internal static partial class Program
         };
         toolTipRate.ValueChanged += (_, e) =>
         {
-            var index = (int)Math.Round(e.NewValue, MidpointRounding.AwayFromZero) - 1;
+            var index = e.NewValue is > 0 and { } rating ? (int)Math.Ceiling(rating) - 1 : -1;
             activeTooltipText.Text = index >= 0 && index < tooltips.Length ? tooltips[index] : null;
         };
 

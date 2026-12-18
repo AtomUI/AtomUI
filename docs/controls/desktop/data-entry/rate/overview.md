@@ -20,16 +20,17 @@
 | 入口 | 默认值 | 语义 |
 | --- | --- | --- |
 | `Count` | 5 | 星数及评分上限。负数按零处理 |
-| `Value` | 0 | 以星为单位的 `double`，默认双向绑定，支持 Avalonia 数据验证 |
-| `DefaultValue` | 0 | 仅当初始化时未提供 `Value` 才作为起始评分。显式零分优先 |
+| `Value` | null | 以星为单位的 `double?`，null 表示未评分，0 表示零分，默认双向绑定，支持 Avalonia 数据验证 |
+| `DefaultValue` | null | 只在首次初始化且没有任何评分值或绑定时采用。显式 null、0、样式和暂未就绪的绑定优先 |
+| `DisplayValue` | null | 只读，悬停时显示预览星数，其他时间显示已提交值 |
 | `IsAllowHalf` | false | 开启后步长为 0.5，关闭时为 1 |
-| `IsAllowClear` | true | 再次点击已选分值时清零 |
+| `IsAllowClear` | true | 再次点击已选分值时清为 null |
 | `IsReadOnly` | false | 阻止用户打分，允许代码、绑定和表单改值 |
 | `IsHoverPreviewEnabled` | true | 控制指针预览，关闭后仍可点击 |
 | `IsKeyboardEnabled` | true | 控制左右方向键和星项键盘焦点标记 |
 
-`ValueChanged` 通知已提交评分的变化。`HoverValueChanged` 通知预览导致的显示变化，包括退出预览时恢复的评分。
-两者的 `RateValueChangedEventArgs.OldValue` 和 `NewValue` 均只读，使用实际分数。需要星项下标时，
+`ValueChanged` 通知已提交评分的变化。`HoverValueChanged` 只报告预览星数。进入和退出同分值也分别通知，未预览时为 null。
+两者的 `RateValueChangedEventArgs.OldValue` 和 `NewValue` 均为只读的 `double?`。清空会写回 null，双向绑定请选择可空源或显式映射。需要星项下标时，
 正分取 `(int)Math.Ceiling(value) - 1`，零分没有选中项。
 
 ## 4. 行为与状态模型
@@ -52,7 +53,7 @@
 
 ## 6. 控件家族或集成关系
 
-`AbstractRate` 提供评分、输入及 `IFormItemAware`。表单读写 `double`，清空或写入空值恢复零分。
+`AbstractRate` 提供评分、输入及 `IFormItemAware`。表单读写 `double?`，清空或写入空值恢复为未评分。
 预览不会回写表单或 ViewModel。桌面 `Rate.ToolTips` 接受按星序排列的字符串列表，
 缺失或空引用条目不显示提示。列表内容改变后应替换列表实例。
 

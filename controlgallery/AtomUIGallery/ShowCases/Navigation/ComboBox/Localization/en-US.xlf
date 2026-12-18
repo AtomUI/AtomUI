@@ -41,6 +41,26 @@
         <source>ViewModel value</source>
       </segment>
     </unit>
+    <unit id="CityCode">
+      <segment>
+        <source>Selected code</source>
+      </segment>
+    </unit>
+    <unit id="CityCommits">
+      <segment>
+        <source>Confirmations</source>
+      </segment>
+    </unit>
+    <unit id="CityDescription">
+      <segment>
+        <source>Each option shows a city and its code. The field displays the city and stores its code. Click an option or press Enter to confirm. Selecting the same city again also counts.</source>
+      </segment>
+    </unit>
+    <unit id="CityTitle">
+      <segment>
+        <source>City codes and selection confirmation</source>
+      </segment>
+    </unit>
     <unit id="ComponentCategory">
       <segment>
         <source>Navigation</source>
@@ -218,7 +238,7 @@
     </unit>
     <unit id="SemanticPrefixDescription">
       <segment>
-        <source>Inline prefix area of the input frame, hosting ContentLeftAddOn.</source>
+        <source>Inline prefix area of the input frame, hosting InnerLeftContent.</source>
       </segment>
     </unit>
     <unit id="SemanticRootDescription">

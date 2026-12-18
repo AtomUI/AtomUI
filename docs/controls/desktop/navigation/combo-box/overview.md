@@ -33,7 +33,7 @@ ComboBox 的设计语言围绕控件职责、可观察状态和主题契约组�
 | 维度 | 含义 | ComboBox 中的表达 |
 | --- | --- | --- |
 | 产品语义 | 控件在界面中承担的稳定职责。 | ComboBox 是 AtomUI 桌面控件体系中的组合框控件，用于在可输入文本框和候选列表之间完成选择。 |
-| 内容承载 | 用户数据、展示内容、集合项或操作入口如何进入控件。 | `ContentLeftAddOn`、`ContentLeftAddOnTemplate`、`ContentRightAddOn`、`ContentRightAddOnTemplate`、`FilterValue`、`FilterValueSelector`、`LeftAddOnTemplate`、`OptionFontSize` 等 9 项。 |
+| 内容承载 | 用户数据、展示内容、集合项或操作入口如何进入控件。 | `InnerLeftContent`、`InnerLeftContentTemplate`、`InnerRightContent`、`InnerRightContentTemplate`、`FilterValue`、`FilterValueSelector`、`LeftAddOnTemplate`、`OptionFontSize` 等 9 项。 |
 | 状态反馈 | public API、内部状态和伪类如何形成用户可感知反馈。 | open/close、collection/filter、input/value、motion、visual option。 |
 | 主题语义 | ControlTheme、SharedToken、控件 Token 和模板绑定如何表达视觉。 | ComboBox Token + ControlTheme。 |
 
@@ -45,14 +45,15 @@ ComboBox 的公共契约由 public/protected 类型成员、Avalonia 属性、�
 
 | 契约组 | 代表成员 | 维护含义 |
 | --- | --- | --- |
-| 内容与数据 | `ContentLeftAddOn`、`ContentLeftAddOnTemplate`、`ContentRightAddOn`、`ContentRightAddOnTemplate`、`FilterValue`、`FilterValueSelector`、`LeftAddOnTemplate`、`OptionFontSize`、`RightAddOnTemplate` | 定义控件展示内容、输入数据、模板或业务对象入口。 |
+| 内容与数据 | `InnerLeftContent`、`InnerLeftContentTemplate`、`InnerRightContent`、`InnerRightContentTemplate`、`FilterValue`、`FilterValueSelector`、`LeftAddOnTemplate`、`OptionFontSize`、`RightAddOnTemplate` | 定义控件展示内容、输入数据、模板或业务对象入口。 |
 | 空态 | `IsShowEmptyIndicator`、`EmptyIndicator`、`EmptyIndicatorTemplate`、`EmptyIndicatorPadding` | 控制空态开关、内容、模板和内容区域内边距；显示条件见 §4.1。 |
-| 选择与集合 | `SelectedItem`、`SelectedIndex`、`DropDownDisplayPageSize`、`Filter`、`IsFilterEnabled` | 维护选择、展开、过滤、分页、分组或集合状态。 |
-| 交互与状态 | `IsAllowClear`、`IsMotionEnabled`、`IsOverlayPopupEnabled`、`IsPopupPinnedOpen`、`Status`、`IsShowOverflowTip`、`OverflowTipDelay`、`OverflowTipPlacement` | 表达用户可观察状态、可用性、清除、加载、反馈和非编辑态选中内容溢出提示语义。Form 校验扩展状态进入内部 `FormStatus`，不覆盖显式 `Status`。 |
+| 选项模板 | `DropDownItemTemplate` | 只影响下拉行，按 `ItemsSource` 的元素类型推导绑定。 |
+| 选择与集合 | `SelectedItem`、`SelectedIndex`、`SelectedValue`、`SelectedValueBinding`、`DropDownDisplayPageSize`、`Filter`、`IsFilterEnabled` | 维护选择、展开、过滤、分页、分组或集合状态。 |
+| 交互与状态 | `IsAllowClear`、`IsMotionEnabled`、`PopupHostMode`、`IsPopupPinnedOpen`、`Status`、`IsShowOverflowTip`、`OverflowTipDelay`、`OverflowTipPlacement` | 表达用户可观察状态、可用性、清除、加载、反馈和非编辑态选中内容溢出提示语义。Form 校验扩展状态进入内部 `FormStatus`，不覆盖显式 `Status`。 |
 | 视觉与布局 | `SizeType`、`StyleVariant` | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
 | 其他稳定入口 | `LeftAddOn`、`RightAddOn` | 保留为 public surface，变更前需确认 Gallery 和用户 XAML 依赖。 |
 
-选择事件沿用 Avalonia 的 `SelectionChanged`。表单通过 `IFormItemAware.ValueChanged` 观察实际选中项，每次 `SelectedItem` 变化通知一次。切换到显示文字相同的另一项也触发通知，单独更换展示模板不会触发表单通知。表单赋值和重置保留应用的选择绑定。
+`SelectionChanged` 表示选择发生变化。`SelectionCommitted` 在用户按 Enter、点击或轻触有效候选并完成处理后触发一次。再次确认同一项仍会触发。方向键预览、取消、回填和程序选择不算确认。回调中切换到其他项或换源会取消原候选的确认通知。
 
 `StyleVariant` 支持 Outlined、Filled、Borderless 和 Underlined。`DropDownDisplayPageSize` 默认为 10，主题用行数、行高和弹层上下内边距计算默认最大高度。显式设置的 `MaxDropDownHeight` 优先，清除后回到当前主题的计算值。单行的 `Height`、`FontSize` 和 `ContentTemplate` 也接受应用覆盖。
 
@@ -101,7 +102,7 @@ ComboBox 的公共 Semantic Part 契约如下。契约字段（Selector、Contra
 | Part | 类型 | 职责 |
 | --- | --- | --- |
 | `root` | `ComboBox` | 数据源、选择、过滤、弹层与输入框状态的组织边界；不生成 Style。 |
-| `prefix` | `ContentPresenter` | 内容框内联前缀区，承载 `ContentLeftAddOn`。 |
+| `prefix` | `ContentPresenter` | 内容框内联前缀区，承载 `InnerLeftContent`。 |
 | `frame` | `PixelAlignedBorder` | 输入框边框盒，决定边框颜色、宽度、圆角与背景（最常用定制点）。 |
 | `content` | `Panel` | 输入内容面板，承载占位符、非编辑态选中内容与编辑态输入框。 |
 | `placeholder` | `Avalonia.Controls.TextBlock` | 未选择且非编辑态时的占位符文本。 |
@@ -149,7 +150,7 @@ Public API / inherited command / item source / user input
 - Disabled 或不可交互状态优先屏蔽 pointer、keyboard、motion 和提交类反馈。
 - `DataValidationErrors` 是 native error 唯一真源；`FormStatus` 承载 Form 的 warning、success、validating 和 error 投影，`Status` 只表示用户显式请求。输入表面通过 `InputControlState.ResolveEffectiveStatus` 计算有效状态，native/Form error 优先于 Form warning，再优先于显式 warning/error。
 - open/close、collection/filter、input/value、motion、visual option 状态由控件实例或明确的数据 owner 推导，不能在 template part 之间双向竞争。
-- 单选结果以继承的 `SelectedItem` / `SelectedIndex` 为准；AtomUI Form 集成使用 `SelectedItem` 作为 ComboBox 的默认表单值，`SetFormValue`、`GetFormValue` 和 `ClearFormValue` 不应转换为字符串或读取展示文本。
+- 单选结果由 `SelectedItem` 和 `SelectedIndex` 表达。Form 默认读写选中对象，配置 `SelectedValueBinding` 时读写选中键。
 - 下拉项的 active candidate 与 `SelectedItem` / `SelectedIndex` 分离。鼠标移动和键盘 `Up` / `Down` 共享同一个 active candidate；迁移只改变候选视觉，`Enter` 才提交 `SelectedItem`。`:pointerover` 不得形成第二个候选高亮，selected 视觉优先于 active 视觉。
 - 模板重套用时必须把 public API 对应状态回放到新的 part、伪类和主题变量。
 - 集合、弹层、异步、动效或窗口相关状态必须能处理 reset、close、cancel、detach 和 owner 释放。
@@ -248,12 +249,33 @@ ComboBox 的集合状态必须能处理 source replace、reset、clear 和 conta
 
 ### 8.3 Form 值模型
 
-ComboBox 实现 `IFormItemAware` 时以 `SelectedItem` 作为表单值 owner：
+未指定 `SelectedValueBinding` 时，`IFormItemAware` 读写 `SelectedItem`。指定映射时读写有效选中项的 `SelectedValue`，回填重复键按源顺序匹配第一项。没有匹配项时即使 `SelectedValue` 保留请求键，表单也返回 `null`。选中空键同样返回 `null`。清空和重置同时清理实际选择与保留的键，继续接受绑定更新。
 
-- `SetFormValue(value)` 设置 `SelectedItem`，保留业务对象实例。
-- `GetFormValue()` 返回当前 `SelectedItem`。
-- `ClearFormValue()` 清空 `SelectedItem`，并回到未选择状态。
-- `SelectionBoxItem` 只用于展示，不作为 Form 真实值，也不能把对象值降级为字符串。
+字段值变化才触发 `ValueChanged`。两个对象映射到同一键时，用户切换对象可以触发选择变化和确认事件，表单不会重复通知。单独改变行模板、选中区域的呈现对象或编辑文字也不会产生新的表单值。
+
+### 下拉行模板
+
+下面的示例在下拉行显示城市代码和名称，选中区域只显示名称，表单读取代码。模板内可以从 `ItemsSource` 推导城市类型。
+
+```xml
+<atom:ComboBox ItemsSource="{Binding Cities}"
+               DisplayMemberBinding="{CompiledBinding Name, DataType={x:Type local:City}}"
+               SelectedValueBinding="{CompiledBinding Code, DataType={x:Type local:City}}"
+               SelectionCommitted="HandleCitySelectionCommitted">
+    <atom:ComboBox.DropDownItemTemplate>
+        <DataTemplate>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <TextBlock Text="{Binding Code}" />
+                <TextBlock Text="{Binding Name}" />
+            </StackPanel>
+        </DataTemplate>
+    </atom:ComboBox.DropDownItemTemplate>
+</atom:ComboBox>
+```
+
+直接绑定页面提供的模板时，使用 `DropDownItemTemplate="{Binding RowTemplate, DataType={x:Type local:PageModel}}"` 明确绑定源类型。这样页面属性和模板内部的数据项绑定可以分别编译。
+
+下拉行优先使用匹配的单项 `ContentTemplate` 或行样式模板，其次使用 `DropDownItemTemplate`，再尝试共享 `ItemTemplate` 或 `DisplayMemberBinding`，最后使用默认呈现。共享模板和显示成员绑定保持互斥。字符串原样传入模板，现成控件保留自身内容。移除行样式、清空模板都会重新选择有效回退项。收起区独立使用 `SelectionBoxItemTemplate`。
 
 ### 8.4 动效模型
 

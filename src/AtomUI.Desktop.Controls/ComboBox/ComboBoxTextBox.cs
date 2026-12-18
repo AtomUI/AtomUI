@@ -3,12 +3,27 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 
 namespace AtomUI.Desktop.Controls;
 
 internal class ComboBoxTextBox : Avalonia.Controls.TextBox
 {
     private TextPresenter? _presenter;
+
+    internal bool IsComposing => !string.IsNullOrEmpty(_presenter?.PreeditText);
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        // A single-line TextBox can consume the first arrow to collapse its selection. Let the
+        // original key bubble to the open ComboBox before any caret movement in that case.
+        if (!IsComposing && e.KeyModifiers == KeyModifiers.None && e.Key is Key.Down or Key.Up &&
+            TemplatedParent is ComboBox { IsDropDownOpen: true })
+        {
+            return;
+        }
+        base.OnKeyDown(e);
+    }
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {

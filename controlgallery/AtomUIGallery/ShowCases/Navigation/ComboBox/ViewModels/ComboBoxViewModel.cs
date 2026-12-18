@@ -33,6 +33,27 @@ public class ComboBoxViewModel : ReactiveObject, IRoutableViewModel
 
     public string BoundSelectedItemText => BoundSelectedItem?.Text ?? "-";
 
+    /// <summary>
+    /// Cities shown by name and selected by code.
+    /// </summary>
+    public IReadOnlyList<ComboBoxCity> Cities { get; } =
+    [
+        new("OSL", "Oslo"),
+        new("PAR", "Paris"),
+        new("LIS", "Lisbon")
+    ];
+
+    private int _cityCommitCount;
+
+    /// <summary>
+    /// Number of confirmed selections reported by the city picker.
+    /// </summary>
+    public int CityCommitCount
+    {
+        get => _cityCommitCount;
+        set => this.RaiseAndSetIfChanged(ref _cityCommitCount, value);
+    }
+
     private List<ComboBoxItemData>? _semanticPreviewItems;
 
     public List<ComboBoxItemData>? SemanticPreviewItems
@@ -99,6 +120,11 @@ public class ComboBoxViewModel : ReactiveObject, IRoutableViewModel
     }
 
 }
+
+/// <summary>
+/// Pairs a city code used for binding with the name displayed by the picker.
+/// </summary>
+public sealed record ComboBoxCity(string Code, string Name);
 
 public class ComboBoxItemData
 {

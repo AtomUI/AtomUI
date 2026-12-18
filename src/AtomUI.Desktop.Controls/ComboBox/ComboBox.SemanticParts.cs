@@ -95,7 +95,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "popup.list",
     SelectorClass = "semantic-popup-list",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-popup-list",
+    SelectorRoute = "/template/ .semantic-popup-list",
     CrossVisualRoot = true,
     ContractType = typeof(Avalonia.Controls.ScrollViewer),
     Since = "6.2.0")]
@@ -105,7 +105,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "popup.empty",
     SelectorClass = "semantic-popup-empty",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-popup-empty",
+    SelectorRoute = "/template/ .semantic-popup-empty",
     CrossVisualRoot = true,
     ContractType = typeof(Border),
     Since = "6.2.0")]

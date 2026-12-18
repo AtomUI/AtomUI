@@ -62,9 +62,9 @@ Public API / ItemsSource / Command / Event
 
 源码中的状态入口按以下语义维护：
 
-- 内容与数据：`ContentLeftAddOn`、`ContentLeftAddOnTemplate`、`ContentRightAddOn`、`ContentRightAddOnTemplate`、`FilterValue`、`FilterValueSelector`、`LeftAddOnTemplate`、`OptionFontSize`、`RightAddOnTemplate`。
+- 内容与数据：`InnerLeftContent`、`InnerLeftContentTemplate`、`InnerRightContent`、`InnerRightContentTemplate`、`FilterValue`、`FilterValueSelector`、`LeftAddOnTemplate`、`OptionFontSize`、`RightAddOnTemplate`。
 - 选择与集合：`SelectedItem`、`SelectedIndex`、`DropDownDisplayPageSize`、`Filter`、`IsFilterEnabled`。
-- 交互与状态：`IsAllowClear`、`IsMotionEnabled`、`IsOverlayPopupEnabled`、`Status`、`FormStatus`、`IsShowOverflowTip`、`OverflowTipDelay`、`OverflowTipPlacement`。
+- 交互与状态：`IsAllowClear`、`IsMotionEnabled`、`PopupHostMode`、`Status`、`FormStatus`、`IsShowOverflowTip`、`OverflowTipDelay`、`OverflowTipPlacement`。
 - 视觉与布局：`SizeType`、`StyleVariant`。
 - 其他稳定入口：`LeftAddOn`、`RightAddOn`。
 
@@ -72,7 +72,7 @@ Public API / ItemsSource / Command / Event
 
 - 外部设置的 Avalonia 属性必须在模板应用前后保持一致。
 - 集合、选择、展开、过滤、分页、上传任务或异步 loader 必须能处理 reset、replace 和 clear。
-- `IFormItemAware` 的值读写直接映射到 `SelectedItem`：`SetFormValue(value)` 保留对象实例并设置选择，`GetFormValue()` 返回选择对象，`ClearFormValue()` 清空选择。
+- `IFormItemAware` 默认读写 `SelectedItem`，设置 `SelectedValueBinding` 后按键读写。没有对应行时返回 null，清空时同时重置索引和键。
 - 非编辑态选中内容溢出提示由 `OverflowTip` 托管，只在 `SelectedContentPresenter` 视觉溢出时写入 `ToolTip.Tip`，延迟和位置分别映射到 `ToolTip.ShowDelay` 与 `ToolTip.Placement`；非编辑态显示节点以外层 `AddOnDecoratedBox` 作为 `PlacementTarget`，避免 tooltip 左边按内部文本 padding 对齐；编辑态输入文本仍由 `PART_EditableTextBox` 自己承载，不自动开启该提示。
 - 伪类和 internal state 必须从单一 owner 推导，避免双向同步导致循环更新。
 - popup 候选必须由单一 active candidate owner 驱动：鼠标命中可用 `ComboBoxItem` 时只迁移候选，不滚动、不提交；`Up` / `Down` 复用同一状态并允许滚动，`Enter` 从 active candidate 写入真实 `SelectedItem`。容器 recycle、ItemsSource / filter 变化和 popup close 必须清理旧投影。
@@ -96,7 +96,7 @@ Items / 过滤条件变化
 
 一次有效查询按数据索引记录匹配结果，匹配数组只保存布尔值。候选导航、虚拟化容器准备和空态共同读取已发布结果。空态开关、内容和模板变化不调用过滤器。查询、选择器、显示绑定或集合变化会使结果失效。选择器同步改写查询时丢弃过期结果并重新计算。退出过滤或卸载时释放匹配数组。
 
-`ComboBoxItem` 对 `IsVisible` 做条件强制，应用的可见性绑定和样式保留在原来的优先级。回收生成行和移除显式项都要清理过滤、候选和指针按下状态。选项准备时才以 Style 优先级跟随组合框的行高、字号和动效，显式选项还跟随内容模板。生成项的内容及模板由基类提供。显式项在弹层关闭时也会获得主题，把这些绑定放进主题会提前订阅全部逻辑子项。行在回收或脱离所属组合框时释放订阅。
+`ComboBoxItem` 对 `IsVisible` 做条件强制，应用的可见性绑定和样式保留在原来的优先级。回收生成行和移除显式项都要清理过滤、候选和指针按下状态。选项准备时才以 Style 优先级跟随组合框的行高、字号和动效。生成行使用基类提供的原始内容。直接行继续使用原实例，回收键为 null，重用时重新准备。行的 `EffectiveContentTemplate` 只读输出独立于本地或样式提供的 `ContentTemplate`，可随下拉模板、显示成员绑定、单项内容及样式变化重新匹配。显式项在弹层关闭时也会获得主题，把这些绑定放进主题会提前订阅全部逻辑子项。行在回收或脱离所属组合框时释放订阅。
 
 ## 5. 生命周期与模板接入
 
@@ -148,16 +148,16 @@ marker 归属表：
 
 | Part | marker 位置 | 注入方式 | 路由依据 |
 | --- | --- | --- | --- |
-| `prefix` | `ComboBoxTheme.axaml` 投影给 `ContentLeftAddOn` 的 `AddOnContentPresenter` | 静态 `Classes.semantic-prefix="True"` | 经 `.semantic-scope-input` / `.semantic-scope-prefix`（由共享 `AddOnDecoratedBoxTheme` 提供）跨模板边界 |
+| `prefix` | `ComboBoxTheme.axaml` 投影给 `InnerLeftContent` 的 `AddOnContentPresenter` | 静态 `Classes.semantic-prefix="True"` | 经 `.semantic-scope-input` / `.semantic-scope-prefix`（由共享 `AddOnDecoratedBoxTheme` 提供）跨模板边界 |
 | `frame` | **共享** `AddOnDecoratedBoxTheme.axaml` 的 `PART_ContentFrame`（`AddOnDecoratedBoxContentFrame`） | 静态，`CrossNestedOwners=true` | 宿主模板 `AddOnDecoratedBox` 标 `.semantic-scope-input`，第二个 `/template/` 进入共享模板 |
 | `content` | decorated box 内容 `Panel` | 静态 | `/template/ .semantic-content` |
 | `placeholder` | `PlaceholderText`（`atom:TextBlock`） | 静态 | `/template/ .semantic-content > .semantic-placeholder` |
 | `input` | `PART_EditableTextBox`（`ComboBoxTextBox`） | 静态 | `/template/ .semantic-content > .semantic-input` |
-| `suffix` | `ContentRightAddOn` 的 `StackPanel` | 静态 | 经 `.semantic-scope-suffix` 跨模板边界 |
+| `suffix` | `InnerRightContent` 的 `StackPanel` | 静态 | 经 `.semantic-scope-suffix` 跨模板边界 |
 | `indicator` | `PART_OpenIndicatorButton`（`ComboBoxHandleTheme.axaml`） | 静态，`CrossNestedOwners=true` | 宿主模板 `PART_ComboBoxHandle` 标 `.semantic-scope-handle`，`>>` 起步跨入嵌套控件模板 |
 | `popup.root` | `PART_Popup` 的直接子节点 `PopupFrame` | 静态，`CrossVisualRoot=true` | `/template/ .semantic-popup-root` |
-| `popup.list` | `PopupFrame` 内 `atom:ScrollViewer` | 静态，`CrossVisualRoot=true` | `/template/ .semantic-popup-root >> .semantic-popup-list` |
-| `popup.empty` | `PART_EmptyIndicator` | 静态，`CrossVisualRoot=true` | `/template/ .semantic-popup-root >> .semantic-popup-empty` |
+| `popup.list` | `PopupFrame` 内 `atom:ScrollViewer` | 静态，`CrossVisualRoot=true` | `/template/ .semantic-popup-list` |
+| `popup.empty` | `PART_EmptyIndicator` | 静态，`CrossVisualRoot=true` | `/template/ .semantic-popup-empty` |
 | `popup.listItem` | `ComboBoxItem` 容器实例本身 | 运行时注入生成常量，`CrossVisualRoot` + `RuntimeCreated` + `Multiple` | 选项是组合框的直接逻辑子级，经 `>` 命中容器 |
 
 关于两类 marker 的关键约束：
@@ -168,14 +168,14 @@ marker 归属表：
   - `.semantic-scope-input` 标在 `ComboBoxTheme.axaml` 的 `AddOnDecoratedBox` 节点上（Gate B 已添加）；
   - `.semantic-scope-handle` 标在 `ComboBoxTheme.axaml` 的 `PART_ComboBoxHandle` 节点上（Gate B 已添加）。
   其余两个锚点复用共享 `AddOnDecoratedBoxTheme` 的既有 `.semantic-scope-prefix` / `.semantic-scope-suffix`，无需新增。
-- **`prefix` 需要一次模板投影改造**。改造前 `ComboBoxTheme.axaml` 把 `ContentLeftAddOn` 直接以属性
+- **`prefix` 需要一次模板投影改造**。改造前 `ComboBoxTheme.axaml` 把 `InnerLeftContent` 直接以属性
   `TemplateBinding` 交给 `AddOnDecoratedBox`，没有可挂 marker 的元素。Gate B 已改为元素形式
-  `<atom:AddOnDecoratedBox.ContentLeftAddOn><atom:AddOnContentPresenter Classes.semantic-prefix="True" Content="{CompiledBinding $parent[atom:ComboBox].ContentLeftAddOn}" ContentTemplate="{CompiledBinding $parent[atom:ComboBox].ContentLeftAddOnTemplate}" .../></atom:AddOnDecoratedBox.ContentLeftAddOn>`，
-  与 `Select` / `LineEdit` / `InfoPickerInput` 的既有写法一致（三处都如此）。该改造让 `ContentLeftAddOn` 多经过一层
+  `<atom:AddOnDecoratedBox.InnerLeftContent><atom:AddOnContentPresenter Classes.semantic-prefix="True" Content="{CompiledBinding $parent[atom:ComboBox].InnerLeftContent}" ContentTemplate="{CompiledBinding $parent[atom:ComboBox].InnerLeftContentTemplate}" .../></atom:AddOnDecoratedBox.InnerLeftContent>`，
+  与 `Select` / `LineEdit` / `InfoPickerInput` 的既有写法一致（三处都如此）。该改造让 `InnerLeftContent` 多经过一层
   `AddOnContentPresenter`，**行为语义不变**（仍是同一 ContentControl 投影同一属性值），但属布局可达路径变更，必须由
   Gate B 测试与真机视觉验收确认无尺寸/对齐位移；`.semantic-scope-prefix` 锚点位于共享
   `AddOnDecoratedBoxTheme` 的 `PART_ContentLeftAddOn` 上，无需新增。
-  注意 `suffix` 不需要同样改造：其 `ContentRightAddOn` 已经是元素形式（`StackPanel`），可直接挂 marker。
+  注意 `suffix` 不需要同样改造：其 `InnerRightContent` 已经是元素形式（`StackPanel`），可直接挂 marker。
 - **`frame` 的 marker 位于共享主题，但 owner 作用域由生成 Selector 保证**。marker 加在 `AddOnDecoratedBoxTheme` 的
   既有 `PART_ContentFrame` 节点上（不新增节点、不改共享结构），因此 `Select` / `LineEdit` / `InfoPickerInput` 等同样
   复用该主题的控件在此节点上也会带 `.semantic-frame`。这不构成串味：生成的 `ComboBoxFrameStyle` 以 `Nesting()`（owner）
@@ -228,7 +228,7 @@ ComboBox 的交互事件应从输入源收敛到控件级语义事件：
 - 集合类路径必须稳定处理 container prepare、clear、过滤、分组和虚拟化回收。
 - 输入类路径必须保持 Form、validation、clear、placeholder 和键盘行为一致。
 - `FormStatus` 由 `IFormItemAware.NotifyValidateStatus` 写入并绑定到 `AddOnDecoratedBox`；它不能覆盖 `Status`，也不能绕过 `DataValidationErrors` 另建 native error。`AddOnDecoratedBox` 通过共享 `EffectiveStatus` 负责 warning/error 视觉投影。
-- 表单的读写与变化通知统一使用 `SelectedItem`。`SelectionBoxItem` 只负责展示。表单设置和清空使用 `SetCurrentValue`，保留调用方绑定。
+- 有映射时，Avalonia 在 `SelectedItem` 变化之后更新 `SelectedValue`。表单等到映射完成再按有效值去重发布，原生选择事件补齐键未发生变化的路径。`SelectionBoxItem` 只负责展示。表单设置和清空使用 `SetCurrentValue`，保留调用方绑定。
 
 当前没有抽取到控件专属 public 事件；交互语义主要通过继承事件、命令、属性变化和 Gallery 可观察行为体现。
 
@@ -244,7 +244,7 @@ Small 规格的选中内容与占位符使用相同的纵向 margin，清除切�
 
 ### 选中提交与过滤投影
 
-选中提交中的显示文本回填仍同步更新 `Text`、`FilterValue` 和绑定；候选行的过滤投影则在提交与离场期间保持当前视图，避免列表先收缩或切到空态再执行关闭动画。鼠标和键盘提交使用相同的可嵌套提交边界，外部选中值引起的回填也在该边界内协调。既有 SelectionChanged 回调顺序保持。
+选中提交中的显示文本回填仍同步更新 `Text`、`FilterValue` 和绑定；候选行的过滤投影则在提交与离场期间保持当前视图，避免列表先收缩或切到空态再执行关闭动画。鼠标和键盘提交使用相同的可嵌套提交边界，外部选中值引起的回填也在该边界内协调。保留原生 `SelectionChanged`。键盘使用候选索引，指针沿用真实输入事件。完成提交后检查数据源版本和选中位置，仍是原候选才触发 `SelectionCommitted`。
 
 提交结束后，若物理关闭仍在播放则继续保持投影；收到实际 Popup.Closed 后应用最新查询，即使业务 IsDropDownOpen 已为 false 也要收尾。无动效和零时长关闭由提交调用栈同步收敛。重新打开会在打开前按最新查询准备视图，取消的旧离场不再阻挡刷新。钉住弹层和独立输入/外部查询仍实时过滤。
 

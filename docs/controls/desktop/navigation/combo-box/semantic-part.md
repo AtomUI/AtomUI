@@ -93,9 +93,9 @@ internal `ComboBoxHandle` 模板内，经宿主模板的 `.semantic-scope-handle
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
 | CrossNestedOwners | `false` |
-| AtomUI 节点 | `ComboBoxTheme.axaml` 中投影给 `AddOnDecoratedBox.ContentLeftAddOn` 的 `AddOnContentPresenter`（经 `$parent[atom:ComboBox]` 编译绑定呈现公共 API 值） |
-| 职责 | 内容框内联前缀区域，承载 `ContentLeftAddOn` 用户内容。 |
-| 相关 API | `ContentLeftAddOn`、`ContentLeftAddOnTemplate` |
+| AtomUI 节点 | `ComboBoxTheme.axaml` 中投影给 `AddOnDecoratedBox.InnerLeftContent` 的 `AddOnContentPresenter`（经 `$parent[atom:ComboBox]` 编译绑定呈现公共 API 值） |
+| 职责 | 内容框内联前缀区域，承载 `InnerLeftContent` 用户内容。 |
+| 相关 API | `InnerLeftContent`、`InnerLeftContentTemplate` |
 | 相关 Token | SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -198,9 +198,9 @@ internal `ComboBoxHandle` 模板内，经宿主模板的 `.semantic-scope-handle
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
 | CrossNestedOwners | `false` |
-| AtomUI 节点 | `ComboBoxTheme.axaml` 中 `ContentRightAddOn` 的 `StackPanel`（承载 `PART_ContentRightAddOnPresenter`、`PART_FormFeedBack`、`PART_ComboBoxHandle`） |
+| AtomUI 节点 | `ComboBoxTheme.axaml` 中 `InnerRightContent` 的 `StackPanel`（承载 `PART_ContentRightAddOnPresenter`、`PART_FormFeedBack`、`PART_ComboBoxHandle`） |
 | 职责 | 内容框右侧后缀区，承载用户后缀内容、Form 校验反馈与下拉指示器。 |
-| 相关 API | `ContentRightAddOn`、`ContentRightAddOnTemplate`、`FormFeedback` |
+| 相关 API | `InnerRightContent`、`InnerRightContentTemplate`、`FormFeedback` |
 | 相关 Token | SharedToken；`TextElement.Foreground` 默认取 `ColorTextQuaternary`（共享 `AddOnDecoratedBoxTheme` 提供，为本 Part 的下界） |
 | 稳定性 | stable since 6.2.0 |
 
@@ -253,7 +253,7 @@ internal `ComboBoxHandle` 模板内，经宿主模板的 `.semantic-scope-handle
 | Owner | `ComboBox` |
 | Part | `popup.list` |
 | Selector | `.semantic-popup-list` |
-| SelectorRoute | `/template/ .semantic-popup-root >> .semantic-popup-list` |
+| SelectorRoute | `/template/ .semantic-popup-list` |
 | Style Type | `ComboBoxPopupListStyle` |
 | ContractType | `Avalonia.Controls.ScrollViewer` |
 | Cardinality | `Single` |
@@ -295,7 +295,7 @@ internal `ComboBoxHandle` 模板内，经宿主模板的 `.semantic-scope-handle
 | Owner | `ComboBox` |
 | Part | `popup.empty` |
 | Selector | `.semantic-popup-empty` |
-| SelectorRoute | `/template/ .semantic-popup-root >> .semantic-popup-empty` |
+| SelectorRoute | `/template/ .semantic-popup-empty` |
 | Style Type | `ComboBoxPopupEmptyStyle` |
 | ContractType | `Border` |
 | Cardinality | `Single` |
@@ -320,12 +320,13 @@ internal `ComboBoxHandle` 模板内，经宿主模板的 `.semantic-scope-handle
   这与 `ToolTip` 的 `container` / `arrow` 由共享 `ArrowDecoratedBoxTheme` 承载是同一形态（先例）。共享主题中的 marker
   不新增任何节点，只标注既有 `PART_ContentFrame`，因此 `Select` / `LineEdit` 等复用同一主题的控件也会带上该 class；
   它们各自的 `frame` 契约（是否发布、route 如何写）由各自控件决定，互不冲突（见下方定制边界）。
-- `indicator` 的路由首段所需的 `.semantic-scope-handle` 由 ComboBox 在自身 `PART_ComboBoxHandle` 节点上声明；该锚点节点被赋给 `AddOnDecoratedBox.ContentRightAddOn` 属性值子树，不参与 `TemplatedParent` 传播，
+- `indicator` 的路由首段所需的 `.semantic-scope-handle` 由 ComboBox 在自身 `PART_ComboBoxHandle` 节点上声明；该锚点节点被赋给 `AddOnDecoratedBox.InnerRightContent` 属性值子树，不参与 `TemplatedParent` 传播，
   所以路由以 `>>` 起步。
-- `prefix` 要求宿主模板把 `ContentLeftAddOn` 从属性 `TemplateBinding` 投影为元素形式的
+- `prefix` 要求宿主模板把 `InnerLeftContent` 从属性 `TemplateBinding` 投影为元素形式的
   `AddOnContentPresenter`（marker 挂在该 presenter 上），与 `Select` / `LineEdit` / `InfoPickerInput` 的既有写法一致；
-  `suffix` 的 `ContentRightAddOn` 已是元素形式（`StackPanel`），无需改造。详见
+  `suffix` 的 `InnerRightContent` 已是元素形式（`StackPanel`），无需改造。详见
   [实现原理 §5.1](implementation.md) 的 marker 归属表与新增锚点清单。
+- `popup.list` 与 `popup.empty` 按模板父级限定作用域。空态内容中嵌套的组合框独立解析各自的部件样式。
 - `popup.listItem` 是 `RuntimeCreated=true`。生成、复用和显式提供的行统一在 `PrepareContainerForItemOverride` 注入 marker。清理行状态时保留 marker。
 - `placeholder` / `input` / `popup.list` / `popup.empty` 的存在条件是**状态性隐藏而非节点缺失**：`IsVisible` 在
   `IsEditable` / `IsEffectiveEmptyVisible` 变化时切换，节点与 marker 本身常驻，因此数量语义为 `Single`。
@@ -375,7 +376,7 @@ disabled、`Status`/`FormStatus`、`IsDropDownOpen`、集合空与非空、过�
     </Style>
 </StackPanel.Styles>
 <atom:ComboBox Classes="semantic-styles-demo"
-               ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=MehOutlined}" ... />
+               InnerLeftContent="{antdicons:AntDesignIconProvider Kind=MehOutlined}" ... />
 ```
 
 `prefix` 为文本内容时，`ComboBoxPrefixStyle` 上的 `TextElement.Foreground` 可着色前缀文本；`prefix` 为 `Icon`
@@ -393,7 +394,7 @@ disabled、`Status`/`FormStatus`、`IsDropDownOpen`、集合空与非空、过�
 - `.semantic-root`、`PART_*`、Name selector、internal 类型或视觉祖先顺序作为应用主题契约。
 - 把 `Border.semantic-popup-root` 等 `ContractType` 写入 Part 身份 selector。
 - 直接复制 `/template/ .semantic-scope-*` route；scope class 只用于生成 Style 的 owner-relative 路由。
-- 穿过 `ItemTemplate`、`ContentLeftAddOnTemplate`、`ContentRightAddOnTemplate` 等用户模板继续匹配内部 Visual。
+- 穿过 `ItemTemplate`、`InnerLeftContentTemplate`、`InnerRightContentTemplate` 等用户模板继续匹配内部 Visual。
 
 ## 5. 定制边界
 
@@ -424,7 +425,7 @@ disabled、`Status`/`FormStatus`、`IsDropDownOpen`、集合空与非空、过�
   [ComboBox 实现](implementation.md) §5.2。
 
 - **内置 AddOn 区**（`LeftAddOn` / `RightAddOn` 的 `PixelAlignedBorder`）：由共享 `AddOnDecoratedBox` 契约与
-  其 `ContentLeftAddOn` / `ContentRightAddOn` 投影承担，ComboBox 不重复声明嵌套 owner 的区域。
+  其 `InnerLeftContent` / `InnerRightContent` 投影承担，ComboBox 不重复声明嵌套 owner 的区域。
 - **`ComboBoxItem` 作为独立 owner**：不注册 descriptor。`ComboBoxItem` 模板内只有一个纯 `ContentPresenter`，
   容器级样式（背景、前景、内边距、圆角、hover/selected 视觉）已由 `popup.listItem` 完整覆盖；注册它会增加一份
   无独立职责的契约（对照：`TabStripItem` 有自己的 close/icon/label 才独立注册，`ListBoxItem` 不注册）。

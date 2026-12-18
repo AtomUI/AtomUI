@@ -3,20 +3,25 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atom="https://atomui.net"
     x:ClassModifier="internal">
-    <atom:StringToTextBlockConverter x:Key="StringToTextBlockConverter" VerticalAlignment="Center" />
     <ControlTheme x:Key="{x:Type atom:ComboBoxItem}" TargetType="atom:ComboBoxItem">
         <Setter Property="Template">
             <ControlTemplate>
                 <ContentPresenter
                     Name="ContentPresenter"
-                    Content="{TemplateBinding Content, Converter={StaticResource StringToTextBlockConverter}}"
-                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                    Content="{TemplateBinding Content}"
+                    ContentTemplate="{TemplateBinding EffectiveContentTemplate}"
                     HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                     VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
                     CornerRadius="{TemplateBinding CornerRadius}"
                     Background="{TemplateBinding Background}"
                     Padding="{TemplateBinding Padding}"
-                    Margin="{atom:ComboBoxTokenResource ItemMargin}" />
+                    Margin="{atom:ComboBoxTokenResource ItemMargin}">
+                    <ContentPresenter.DataTemplates>
+                        <DataTemplate DataType="x:String">
+                            <TextBlock Text="{Binding}" VerticalAlignment="Center" TextWrapping="NoWrap" />
+                        </DataTemplate>
+                    </ContentPresenter.DataTemplates>
+                </ContentPresenter>
             </ControlTemplate>
         </Setter>
 

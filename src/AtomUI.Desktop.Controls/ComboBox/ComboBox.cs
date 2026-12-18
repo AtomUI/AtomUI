@@ -26,8 +26,8 @@ using AvaloniaTextBox = Avalonia.Controls.TextBox;
 
 /// <summary>
 /// An Ant Design style combo box: a drop-down list of options with an optional editable text box that
-/// filters the options, add-ons outside and inside the input frame, and a clear button. It reports its
-/// selected item to a form and shows the feedback of that form.
+/// filters the options, add-ons outside and inside the input frame, and a clear button. A form reads
+/// the selected item or its mapped value when a selected value binding is set.
 /// </summary>
 public partial class ComboBox : AvaloniaComboBox,
                                 IInputAffixes,
@@ -39,6 +39,12 @@ public partial class ComboBox : AvaloniaComboBox,
                                 IFormItemFeedbackAware
 {
     #region 公共属性定义
+
+    /// <summary>
+    /// Identifies the <see cref="DropDownItemTemplate" /> property.
+    /// </summary>
+    public static readonly StyledProperty<IDataTemplate?> DropDownItemTemplateProperty =
+        AvaloniaProperty.Register<ComboBox, IDataTemplate?>(nameof(DropDownItemTemplate));
 
     /// <summary>
     /// Identifies the <see cref="OpenMotion" /> property.
@@ -220,6 +226,18 @@ public partial class ComboBox : AvaloniaComboBox,
     /// </summary>
     public static readonly StyledProperty<Thickness> EmptyIndicatorPaddingProperty =
         AvaloniaProperty.Register<ComboBox, Thickness>(nameof(EmptyIndicatorPadding));
+
+    /// <summary>
+    /// The template for options in the popup only. A matching row template takes precedence.
+    /// When unset or unmatched, rows use the item template or display member binding.
+    /// The selected value display and editable text are unaffected.
+    /// </summary>
+    [InheritDataTypeFromItems(nameof(ItemsSource))]
+    public IDataTemplate? DropDownItemTemplate
+    {
+        get => GetValue(DropDownItemTemplateProperty);
+        set => SetValue(DropDownItemTemplateProperty, value);
+    }
 
     /// <summary>
     /// Motion played when the drop-down opens. The theme sets it to <c>PopupMotionDefaults.SelectOpen</c>,
@@ -709,8 +727,8 @@ public partial class ComboBox : AvaloniaComboBox,
 
     #endregion
 
-    private const string InnerLeftContentPresenterPart = "PART_InnerLeftContentPresenter";
-    private const string InnerRightContentPresenterPart = "PART_InnerRightContentPresenter";
+    private const string ContentLeftAddOnPresenterPart = "PART_ContentLeftAddOnPresenter";
+    private const string ContentRightAddOnPresenterPart = "PART_ContentRightAddOnPresenter";
 
     private static readonly CandidatePopupLayoutTokenResourceKeys s_popupLayoutTokenResourceKeys =
         new(ComboBoxTokenKey.ItemHeight,
@@ -735,7 +753,15 @@ public partial class ComboBox : AvaloniaComboBox,
     private bool[]? _filterMatches;
     private FilterProjection _presentedFilterProjection;
     private FilterPass _filterPass;
+    /// <summary>
+    /// Raised once after the user commits a valid option, even if the same option was already selected.
+    /// Navigation, cancellation and programmatic selection do not raise this event.
+    /// </summary>
+    public event EventHandler? SelectionCommitted;
+
     private EventHandler? _formValueChanged;
+    private object? _lastFormValue;
+    private int _itemsRevision;
     // Selection commits include nested display-text updates; their view projection
     // is published after callbacks and the popup's physical closing boundary.
     private int _selectionCommitDepth;
@@ -745,6 +771,13 @@ public partial class ComboBox : AvaloniaComboBox,
     {
         ItemsPanelProperty.OverrideDefaultValue<ComboBox>(
             new FuncTemplate<Panel?>(() => new ComboBoxVirtualizingStackPanel()));
+        SelectionChangedEvent.AddClassHandler<ComboBox>(static (box, args) =>
+        {
+            if (ReferenceEquals(args.Source, box))
+            {
+                box.PublishFormValue();
+            }
+        });
         // Let the editor replace its selection before popup focus handling can change it.
         TextInputEvent.AddClassHandler<ComboBox>(
             (box, args) => box.HandleEditableTextBoxTextInput(args),
@@ -903,29 +936,41 @@ public partial class ComboBox : AvaloniaComboBox,
         _feedbackStatusSubscription = null;
     }
 
-    /// <summary>
-    /// Creates a container for a data item. Supplied and generated rows share the same preparation path.
-    /// </summary>
+    /// <inheritdoc />
     protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
     {
-        return new ComboBoxItem();
+        return item as ComboBoxItem ?? new ComboBoxItem();
     }
 
-    /// <summary>
-    /// Returns <see langword="true" /> for an item that is not a <see cref="ComboBoxItem" />, with
-    /// <paramref name="recycleKey" /> set to <c>DefaultRecycleKey</c>. For a <see cref="ComboBoxItem" /> the
-    /// result is <see langword="false" /> and the key is <see langword="null" />.
-    /// </summary>
+    /// <inheritdoc />
     protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
     {
-        if (item is ComboBoxItem)
-        {
-            recycleKey = null;
-            return false;
-        }
-
-        recycleKey = DefaultRecycleKey;
+        // Request preparation on every use of a supplied row. A null recycle key preserves its
+        // identity and lets it rejoin the panel after a template or display binding change.
+        NeedsContainer<ComboBoxItem>(item, out recycleKey);
         return true;
+    }
+
+    private IDataTemplate? _displayMemberTemplate;
+
+    internal IDataTemplate? ResolveDropDownTemplate(object? content)
+    {
+        if (DropDownItemTemplate is { } dropDown && dropDown.Match(content))
+        {
+            return dropDown;
+        }
+        if (ItemTemplate is { } shared && shared.Match(content))
+        {
+            return shared;
+        }
+        if (DisplayMemberBinding is { } binding)
+        {
+            // The native display template is private to ItemsControl. Build the same binding once
+            // per owner so supplied and generated rows share it even after a row style is removed.
+            return _displayMemberTemplate ??= new FuncDataTemplate<object?>((_, _) =>
+                new Avalonia.Controls.TextBlock { [!Avalonia.Controls.TextBlock.TextProperty] = binding });
+        }
+        return null;
     }
 
     /// <summary>
@@ -933,11 +978,24 @@ public partial class ComboBox : AvaloniaComboBox,
     /// </summary>
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
+        var hasRowTemplate = ReferenceEquals(container, item) || container.IsSet(ContentControl.ContentTemplateProperty);
         base.PrepareContainerForItemOverride(container, item, index);
         if (container is ComboBoxItem row)
         {
-            row.PrepareForOwner(this, item);
-            row.Classes.Add(ComboBoxSemanticParts.PopupListItemClass);
+            // ItemsControl supplies the shared template as a current value for generated rows.
+            // Let the row resolve it as a fallback so a style can be applied and removed at runtime.
+            if (!hasRowTemplate && row.ContentTemplate is not null)
+            {
+                row.ClearValue(ContentControl.ContentTemplateProperty);
+            }
+            row.IsSuppliedContainer = ReferenceEquals(row, item);
+            if (row.IsSuppliedContainer && row.IsSelectedAtRetirement == row.IsSelected)
+            {
+                row.SetCurrentValue(IsSelectedProperty, Selection.IsSelected(index));
+            }
+            row.IsSelectedAtRetirement = null;
+            row.PrepareForOwner(this);
+            row.Classes.Set(ComboBoxSemanticParts.PopupListItemClass, true);
             ApplyRowState(row, index);
         }
     }
@@ -966,15 +1024,36 @@ public partial class ComboBox : AvaloniaComboBox,
 
         if (element is ComboBoxItem comboBoxItem)
         {
+            if (ReferenceEquals(KeyboardNavigation.GetTabOnceActiveElement(this), comboBoxItem))
+            {
+                KeyboardNavigation.SetTabOnceActiveElement(this, null);
+            }
             if (ReferenceEquals(_candidateSelectedItem, comboBoxItem))
             {
                 _candidateSelectedItem = null;
             }
 
             comboBoxItem.ResetRowState();
+            if (comboBoxItem.IsSuppliedContainer)
+            {
+                comboBoxItem.IsSelectedAtRetirement = comboBoxItem.IsSelected;
+                return;
+            }
+            if (comboBoxItem.Content is not Control && ReferenceEquals(comboBoxItem.Content, comboBoxItem.DataContext))
+            {
+                comboBoxItem.ClearValue(DataContextProperty);
+            }
         }
 
         base.ClearContainerForItemOverride(element);
+    }
+
+    internal void NotifyPanelRowRetired(ComboBoxItem row)
+    {
+        // VirtualizingPanel.Detach also bypasses ordinary scroll anchor cleanup.
+        Presenter?.FindAncestorOfType<IScrollAnchorProvider>()?.UnregisterAnchorCandidate(row);
+        ClearContainerForItemOverride(row);
+        LogicalChildren.Remove(row);
     }
 
     /// <summary>
@@ -985,6 +1064,10 @@ public partial class ComboBox : AvaloniaComboBox,
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
+        if (change.Property == DisplayMemberBindingProperty)
+        {
+            _displayMemberTemplate = null;
+        }
         // Avalonia fills Text from SelectedItem inside its base property handler.
         // That nested Text update must not re-filter the view before close is requested.
         var selectionPropertyCommit = change.Property == SelectedItemProperty &&
@@ -999,9 +1082,13 @@ public partial class ComboBox : AvaloniaComboBox,
         {
             base.OnPropertyChanged(change);
 
-            if (change.Property == SelectedItemProperty)
+            // SelectingItemsControl raises SelectedItem before it projects SelectedValue. Wait for
+            // the projection, or SelectionChanged if the projected key did not change.
+            if (change.Property == SelectedValueBindingProperty ||
+                (change.Property == SelectedValueProperty && SelectedValueBinding is not null) ||
+                (change.Property == SelectedItemProperty && SelectedValueBinding is null))
             {
-                NotifyFormValueChanged(change.NewValue);
+                PublishFormValue();
             }
 
             if (change.Property == SelectedIndexProperty ||
@@ -1171,9 +1258,12 @@ public partial class ComboBox : AvaloniaComboBox,
     /// </summary>
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (!e.Handled && IsEnabled && IsDropDownOpen && HandleOpenDropDownKeyDown(e))
+        if (!e.Handled && IsEffectivelyEnabled && IsDropDownOpen)
         {
-            return;
+            if (_editableTextBox is ComboBoxTextBox { IsComposing: true } || HandleOpenDropDownKeyDown(e))
+            {
+                return;
+            }
         }
 
         base.OnKeyDown(e);
@@ -1243,22 +1333,7 @@ public partial class ComboBox : AvaloniaComboBox,
     /// </summary>
     public override bool UpdateSelectionFromEvent(Control container, RoutedEventArgs eventArgs)
     {
-        _selectionCommitDepth++;
-        try
-        {
-            var handled = base.UpdateSelectionFromEvent(container, eventArgs);
-            if (handled && IsDropDownOpen)
-            {
-                SetCurrentValue(IsDropDownOpenProperty, false);
-            }
-
-            return handled;
-        }
-        finally
-        {
-            _selectionCommitDepth--;
-            RefreshStaleFilteredItemVisibility();
-        }
+        return CommitSelection(IndexFromContainer(container), container, eventArgs);
     }
 
     /// <summary>
@@ -1286,39 +1361,82 @@ public partial class ComboBox : AvaloniaComboBox,
     void IFormItemAware.NotifyValidateStatus(FormValidateStatus status) => NotifyValidateStatus(status);
     void IFormItemFeedbackAware.SetFeedbackControl(FormValidateFeedback? value) => NotifySetFeedBackControl(value);
     
+    private void PublishFormValue()
+    {
+        var value = NotifyGetFormValue();
+        if (!Equals(value, _lastFormValue))
+        {
+            _lastFormValue = value;
+            NotifyFormValueChanged(value);
+        }
+    }
+
     /// <summary>
-    /// Notifies the form once per change of <c>SelectedItem</c>. The new item is already readable
-    /// through the form even when two different rows have identical display text.
+    /// Notifies the form once per change of its effective field value.
     /// </summary>
+    /// <param name="value">
+    /// The new value, already available through the form interface.
+    /// </param>
     protected virtual void NotifyFormValueChanged(object? value)
     {
         _formValueChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>
-    /// Applies a value handed over by a form: <paramref name="value" /> becomes <c>SelectedItem</c>.
-    /// <see langword="null" /> clears the selection.
+    /// Selects the supplied item or, when a selected value binding is present, the first item
+    /// with the supplied key. A null value resets the selection.
     /// </summary>
+    /// <param name="value">
+    /// The field value to restore.
+    /// </param>
     protected virtual void NotifySetFormValue(object? value)
     {
-        SetCurrentValue(SelectedItemProperty, value);
+        if (value is null)
+        {
+            NotifyClearFormValue();
+        }
+        else if (SelectedValueBinding is { } mapping)
+        {
+            if (!Equals(value, SelectedValue))
+            {
+                SetCurrentValue(SelectedValueProperty, value);
+                return;
+            }
+
+            // Reapplying the current key does not trigger Avalonia's lookup. It may now match an
+            // earlier duplicate or a row that arrived after the original request.
+            using var evaluator = BindingEvaluator<object?>.TryCreate(mapping);
+            for (var i = 0; i < ItemCount; i++)
+            {
+                if (Equals(evaluator.Evaluate(Items[i]), value))
+                {
+                    SetCurrentValue(SelectedIndexProperty, i);
+                    return;
+                }
+            }
+            SetCurrentValue(SelectedIndexProperty, -1);
+        }
+        else
+        {
+            SetCurrentValue(SelectedItemProperty, value);
+        }
     }
 
     /// <summary>
-    /// Returns the selected item as the value handed to a form, or <see langword="null" /> when nothing is
-    /// selected.
+    /// Returns the selected item or its mapped value. An unmatched key is not a selection.
     /// </summary>
     protected virtual object? NotifyGetFormValue()
     {
-        return SelectedItem;
+        return SelectedIndex < 0 ? null : SelectedValueBinding is null ? SelectedItem : SelectedValue;
     }
 
     /// <summary>
-    /// Clears the selection when a form resets the control.
+    /// Clears the selection and any outstanding key, including a request that had no matching item.
     /// </summary>
     protected virtual void NotifyClearFormValue()
     {
-        SetCurrentValue(SelectedItemProperty, null);
+        SetCurrentValue(SelectedIndexProperty, -1);
+        SetCurrentValue(SelectedValueProperty, null);
     }
 
     /// <summary>
@@ -1378,8 +1496,8 @@ public partial class ComboBox : AvaloniaComboBox,
                 {
                     Name: AddOnDecoratedBoxThemeConstants.LeftAddOnPresenterPart or
                           AddOnDecoratedBoxThemeConstants.RightAddOnPresenterPart or
-                          InnerLeftContentPresenterPart or
-                          InnerRightContentPresenterPart
+                          ContentLeftAddOnPresenterPart or
+                          ContentRightAddOnPresenterPart
                 })
             {
                 return true;
@@ -1691,6 +1809,7 @@ public partial class ComboBox : AvaloniaComboBox,
 
     private void HandleItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
+        ++_itemsRevision;
         ClearCandidateItemSelection();
         RefreshFilteredItemVisibility();
     }

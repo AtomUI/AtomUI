@@ -2,6 +2,11 @@
 
 本文档记录 ComboBox 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- 新增 `SelectionCommitted`，支持分别观察用户确认和实际选择变化。配置 `SelectedValueBinding` 后表单采用有效选中键。
+- 新增 `DropDownItemTemplate`，仅覆盖下拉行。字符串按原值交给模板，列表与空态的专用样式按模板父级隔离。
+
 ## 2026-12-15
 
 - `popup.listItem` 通过组合框的直接逻辑子级命中，使用 `ComboBoxPopupListItemStyle` 的代码无需调整。手写选择器改用 `atom|ComboBox > .semantic-popup-list-item`。

@@ -18,6 +18,22 @@ public enum ComboBoxShowCaseLangResourceKind
     BindingViewModelValueLabel,
     BindingSetButton,
     BindingClearButton,
+    /// <summary>
+    /// Title of the city selection example.
+    /// </summary>
+    CityTitle,
+    /// <summary>
+    /// Explains how the example tracks committed city selections.
+    /// </summary>
+    CityDescription,
+    /// <summary>
+    /// Label for the code bound to the selected city.
+    /// </summary>
+    CityCode,
+    /// <summary>
+    /// Label for the number of confirmed selections.
+    /// </summary>
+    CityCommits,
     EditableFilterTitle,
     EditableFilterDescription,
     EmptyIndicatorTitle,

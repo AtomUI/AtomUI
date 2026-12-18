@@ -4,6 +4,7 @@ using AtomUI.Animations;
 using AtomUI.Controls;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -21,6 +22,21 @@ using AvaloniaComboBoxItem = Avalonia.Controls.ComboBoxItem;
 public class ComboBoxItem : AvaloniaComboBoxItem, ITransitionInitializationOwner
 {
     #region 内部属性定义
+
+    internal static readonly DirectProperty<ComboBoxItem, IDataTemplate?> EffectiveContentTemplateProperty =
+        AvaloniaProperty.RegisterDirect<ComboBoxItem, IDataTemplate?>(nameof(EffectiveContentTemplate),
+            static row => row.EffectiveContentTemplate);
+
+    private IDataTemplate? _effectiveContentTemplate;
+
+    internal IDataTemplate? EffectiveContentTemplate
+    {
+        get => _effectiveContentTemplate;
+        private set => SetAndRaise(EffectiveContentTemplateProperty, ref _effectiveContentTemplate, value);
+    }
+
+    internal bool IsSuppliedContainer { get; set; }
+    internal bool? IsSelectedAtRetirement { get; set; }
 
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<ComboBoxItem>();
@@ -44,22 +60,55 @@ public class ComboBoxItem : AvaloniaComboBoxItem, ITransitionInitializationOwner
 
     #region 内部协作 API
 
-    internal void PrepareForOwner(ComboBox owner, object? item)
+    internal void PrepareForOwner(ComboBox owner)
     {
         // Supplied items receive their theme even while the popup is closed. Ancestor bindings in the
         // theme would subscribe every unprepared row. Only prepared containers follow the live owner.
-        _ownerBindings?.Dispose();
-        _ownerBindings = new CompositeDisposable(4)
+        ReleaseOwner();
+        _owner = owner;
+        owner.PropertyChanged += HandleOwnerPropertyChanged;
+        _ownerBindings = new CompositeDisposable(3)
         {
             Bind(HeightProperty, owner.GetObservable(ComboBox.ItemHeightProperty), BindingPriority.Style),
             Bind(FontSizeProperty, owner.GetObservable(ComboBox.OptionFontSizeProperty), BindingPriority.Style),
             Bind(IsMotionEnabledProperty, owner.GetObservable(ComboBox.IsMotionEnabledProperty), BindingPriority.Style)
         };
 
-        // ItemsControl already supplies the effective template for generated containers.
-        if (ReferenceEquals(this, item))
+        ConfigureContentTemplate();
+    }
+
+    private void HandleOwnerPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
+    {
+        if (change.Property == ComboBox.DropDownItemTemplateProperty || change.Property == ComboBox.ItemTemplateProperty ||
+            change.Property == ComboBox.DisplayMemberBindingProperty)
         {
-            _ownerBindings.Add(Bind(ContentTemplateProperty, owner.GetObservable(ComboBox.ItemTemplateProperty), BindingPriority.Style));
+            ConfigureContentTemplate();
+        }
+    }
+
+    private void ReleaseOwner()
+    {
+        if (_owner is not null)
+        {
+            _owner.PropertyChanged -= HandleOwnerPropertyChanged;
+            _owner = null;
+            ConfigureContentTemplate();
+        }
+        _ownerBindings?.Dispose();
+        _ownerBindings = null;
+    }
+
+    private void ConfigureContentTemplate()
+    {
+        // Keep the row's local or styled value separate from the owner fallback. Coercing the
+        // same property can replay the old style value after its selector has stopped matching.
+        if (ContentTemplate is { } template && template.Match(Content))
+        {
+            EffectiveContentTemplate = template;
+        }
+        else
+        {
+            EffectiveContentTemplate = Content is Control ? null : _owner?.ResolveDropDownTemplate(Content);
         }
     }
 
@@ -75,8 +124,7 @@ public class ComboBoxItem : AvaloniaComboBoxItem, ITransitionInitializationOwner
 
     internal void ResetRowState()
     {
-        _ownerBindings?.Dispose();
-        _ownerBindings = null;
+        ReleaseOwner();
         SetFilterMatch(true);
         SetCurrentValue(IsCandidateSelectedProperty, false);
         _pointerDownPoint = s_invalidPoint;
@@ -84,6 +132,7 @@ public class ComboBoxItem : AvaloniaComboBoxItem, ITransitionInitializationOwner
 
     #endregion
 
+    private ComboBox? _owner;
     private CompositeDisposable? _ownerBindings;
     private bool _isHiddenByFilter;
     private static readonly Point s_invalidPoint = new Point(double.NaN, double.NaN);
@@ -109,7 +158,18 @@ public class ComboBoxItem : AvaloniaComboBoxItem, ITransitionInitializationOwner
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == ParentProperty && change.OldValue is ComboBox)
+        if (change.Property == ContentProperty || change.Property == ContentTemplateProperty)
+        {
+            ConfigureContentTemplate();
+        }
+        else if (change.Property == VisualParentProperty && change.OldValue is VirtualizingPanel { Parent: null } &&
+                 change.NewValue is null && _owner is { } owner)
+        {
+            // A retiring virtual panel drops its rows without invoking the generator. A temporary
+            // visual detach keeps the panel as parent and must preserve the row's subscriptions.
+            owner.NotifyPanelRowRetired(this);
+        }
+        else if (change.Property == ParentProperty && change.OldValue is ComboBox)
         {
             // Supplied items can leave the list without a generated-container clear callback.
             ResetRowState();

@@ -42,7 +42,7 @@
                         HostBackground="{TemplateBinding Background}">
                         <atom:AddOnDecoratedBox.InnerLeftContent>
                             <atom:AddOnContentPresenter
-                                Name="PART_InnerLeftContentPresenter"
+                                Name="PART_ContentLeftAddOnPresenter"
                                 Classes.semantic-prefix="True"
                                 KeyboardNavigation.TabNavigation="Local"
                                 KeyboardNavigation.TabIndex="0"
@@ -58,7 +58,7 @@
                                         Classes.semantic-suffix="True"
                                         Spacing="{atom:ComboBoxTokenResource SpacingXS}">
                                  <atom:AddOnContentPresenter
-                                     Name="PART_InnerRightContentPresenter"
+                                     Name="PART_ContentRightAddOnPresenter"
                                      KeyboardNavigation.TabNavigation="Local"
                                      KeyboardNavigation.TabIndex="2"
                                      Content="{CompiledBinding $parent[atom:ComboBox].InnerRightContent}"

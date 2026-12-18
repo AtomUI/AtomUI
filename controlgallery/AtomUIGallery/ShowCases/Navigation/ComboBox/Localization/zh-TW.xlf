@@ -49,6 +49,30 @@
         <target state="translated">ViewModel 值</target>
       </segment>
     </unit>
+    <unit id="CityCode">
+      <segment>
+        <source>Selected code</source>
+        <target state="translated">已選代碼</target>
+      </segment>
+    </unit>
+    <unit id="CityCommits">
+      <segment>
+        <source>Confirmations</source>
+        <target state="translated">確認次數</target>
+      </segment>
+    </unit>
+    <unit id="CityDescription">
+      <segment>
+        <source>Each option shows a city and its code. The field displays the city and stores its code. Click an option or press Enter to confirm. Selecting the same city again also counts.</source>
+        <target state="translated">下拉選項同時顯示城市名稱和代碼，收合後只顯示城市名稱，表單取代碼。點擊選項或按 Enter 確認，再次確認同一城市也會計數。</target>
+      </segment>
+    </unit>
+    <unit id="CityTitle">
+      <segment>
+        <source>City codes and selection confirmation</source>
+        <target state="translated">城市代碼與選擇確認</target>
+      </segment>
+    </unit>
     <unit id="ComponentCategory">
       <segment>
         <source>Navigation</source>
@@ -261,8 +285,8 @@
     </unit>
     <unit id="SemanticPrefixDescription">
       <segment>
-        <source>Inline prefix area of the input frame, hosting ContentLeftAddOn.</source>
-        <target state="translated">輸入框內聯前綴區域，承載 ContentLeftAddOn。</target>
+        <source>Inline prefix area of the input frame, hosting InnerLeftContent.</source>
+        <target state="translated">輸入框內聯前綴區域，承載 InnerLeftContent。</target>
       </segment>
     </unit>
     <unit id="SemanticRootDescription">

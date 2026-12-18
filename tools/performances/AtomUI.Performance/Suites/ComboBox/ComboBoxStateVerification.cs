@@ -52,7 +52,7 @@ internal static partial class Program
     {
         var comboBox = CreateComboBoxWithItems(4);
         using var realized = RealizeControl(comboBox);
-        var presenter = FindVisualByName<ContentPresenter>(comboBox, "PART_InnerRightContentPresenter");
+        var presenter = FindVisualByName<ContentPresenter>(comboBox, "PART_ContentRightAddOnPresenter");
         Expect(presenter is { Content: null }, "The right add-on slot should start empty.", failures);
         comboBox.SetCurrentValue(AtomComboBox.InnerRightContentProperty, "ms");
         RefreshLayout(realized.Window);

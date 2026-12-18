@@ -221,6 +221,38 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
+        Title="{product:ComboBoxShowCaseLangResource CityTitle}"
+        Description="{product:ComboBoxShowCaseLangResource CityDescription}"
+        IsDeferredContentEnabled="True">
+        <gallery:ShowCaseItem.DeferredContentTemplate>
+            <DataTemplate x:DataType="vm:ComboBoxViewModel">
+                <StackPanel Spacing="8" Width="300">
+                    <atom:ComboBox x:Name="City" ItemsSource="{Binding Cities}"
+                                   SelectedIndex="0" IsAllowClear="True"
+                                   DisplayMemberBinding="{CompiledBinding Name, DataType={x:Type vm:ComboBoxCity}}"
+                                   SelectedValueBinding="{CompiledBinding Code, DataType={x:Type vm:ComboBoxCity}}"
+                                   SelectionCommitted="HandleCitySelectionCommitted">
+                        <atom:ComboBox.DropDownItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <TextBlock Text="{Binding Code}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Name}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </atom:ComboBox.DropDownItemTemplate>
+                    </atom:ComboBox>
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="4">
+                        <TextBlock Text="{product:ComboBoxShowCaseLangResource CityCode}" />
+                        <TextBlock Grid.Column="1" Text="{Binding #City.SelectedValue}" />
+                        <TextBlock Grid.Row="1" Text="{product:ComboBoxShowCaseLangResource CityCommits}" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CityCommitCount}" />
+                    </Grid>
+                </StackPanel>
+            </DataTemplate>
+        </gallery:ShowCaseItem.DeferredContentTemplate>
+    </gallery:ShowCaseItem>
+
+    <gallery:ShowCaseItem
         Title="{product:ComboBoxShowCaseLangResource EditableFilterTitle}"
         Description="{product:ComboBoxShowCaseLangResource EditableFilterDescription}"
         IsDeferredContentEnabled="True">

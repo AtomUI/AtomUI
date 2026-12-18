@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -21,7 +22,7 @@ public partial class ComboBox
                 return true;
 
             case Key.Enter:
-                CommitCandidateSelection();
+                CommitSelection(_candidateSelectedIndex);
                 e.Handled = true;
                 return true;
 
@@ -128,18 +129,27 @@ public partial class ComboBox
         }
     }
 
-    private void CommitCandidateSelection()
+    private bool CommitSelection(int index, Control? container = null, RoutedEventArgs? input = null)
     {
-        var index = _candidateSelectedIndex;
-        if (index == -1 || !IsCandidateItemSelectable(index))
+        if (!IsEffectivelyEnabled || !IsCandidateItemSelectable(index))
         {
-            return;
+            return false;
         }
 
+        var confirm = IsDropDownOpen && input is null or PointerEventArgs or KeyEventArgs;
+        var revision = _itemsRevision;
         _selectionCommitDepth++;
         try
         {
-            SetCurrentValue(SelectedIndexProperty, index);
+            if (container is null)
+            {
+                SetCurrentValue(SelectedIndexProperty, index);
+            }
+            else if (!base.UpdateSelectionFromEvent(container, input!))
+            {
+                return false;
+            }
+
             if (IsDropDownOpen)
             {
                 SetCurrentValue(IsDropDownOpenProperty, false);
@@ -150,6 +160,14 @@ public partial class ComboBox
             _selectionCommitDepth--;
             RefreshStaleFilteredItemVisibility();
         }
+
+        // A selection or popup callback can synchronously redirect the selection or replace the
+        // source. An index in the new source does not confirm the old candidate.
+        if (confirm && revision == _itemsRevision && SelectedIndex == index)
+        {
+            SelectionCommitted?.Invoke(this, EventArgs.Empty);
+        }
+        return true;
     }
 
     private void EnsureCandidateItemSelectionIsValid()
@@ -172,18 +190,11 @@ public partial class ComboBox
         var comboBoxItem = GetCandidateItemContainer(index);
         if (comboBoxItem != null)
         {
-            // A virtualizing panel hides the ComboBoxItem items it recycles and shows them again when it realizes
-            // them (ContainerFromIndex still returns such an item), so visibility only describes a realized
-            // container; filtering is checked from the item.
-            return (comboBoxItem.IsVisible || !IsRealizedContainer(comboBoxItem)) &&
-                   comboBoxItem.IsEnabled;
+            return comboBoxItem.IsVisible && comboBoxItem.IsEnabled;
         }
 
         return item is not Control control || (control.IsVisible && control.IsEnabled);
     }
-
-    // Only a container the panel has realized has an index; a recycled ComboBoxItem item has none.
-    private bool IsRealizedContainer(Control container) => IndexFromContainer(container) >= 0;
 
     private ComboBoxItem? GetCandidateItemContainer(int index)
     {

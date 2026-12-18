@@ -196,6 +196,11 @@
         <source>Presets</source>
       </segment>
     </unit>
+    <unit id="DisabledButton">
+      <segment>
+        <source>Disabled button</source>
+      </segment>
+    </unit>
     <unit id="P2TextTooltipWillShowOnMouseEnter">
       <segment>
         <source>Tooltip will show on mouse enter.</source>

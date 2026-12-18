@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data.Converters;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
@@ -10,6 +11,10 @@ namespace AtomUI.Desktop.Controls;
 internal sealed class PopupConfirmContainer : TemplatedControl
 {
     #region 公共属性定义
+
+    public static readonly IValueConverter HasTitle =
+        new FuncValueConverter<object?, bool>(static title =>
+            title is string text ? !string.IsNullOrWhiteSpace(text) : title is not null);
 
     public static readonly DirectProperty<PopupConfirmContainer, PopupConfirm?> OwnerProperty =
         AvaloniaProperty.RegisterDirect<PopupConfirmContainer, PopupConfirm?>(nameof(Owner), container => container.Owner);

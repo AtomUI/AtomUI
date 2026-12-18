@@ -24,7 +24,7 @@
 
 ## 4. 状态与数据流
 
-`Owner` 是容器只读的 DirectProperty。模板通过编译绑定读取标题、按钮属性、自定义图标和正文模板。
+`Owner` 是容器只读的 DirectProperty。模板通过编译绑定读取标题、标题模板、按钮属性、自定义图标和正文模板。
 容器仅为 `Description` 与 `ConfirmStatus` 复用属性注册，前者驱动正文呈现和 `:empty-content`，
 后者供状态色选择器使用。其余值直接来自 owner，宿主的业务数据上下文仍沿原路径继承。
 
@@ -36,16 +36,18 @@
 | 弹层框体 | FlyoutPresenter → PopupConfirmContainer | 提供箭头、阴影和内容面 |
 | 消息模板 | `PART_MainLayout`，DockPanel | 先为底部操作区留出高度，再排列图标与文本 |
 | 消息区 | `PART_IconPresenter`，IconPresenter | 呈现传入的 PathIcon，空值回退到模板实例的感叹号 |
-| 文字区 | `PART_Title`，TextBlock 和 `PART_Content`，ContentPresenter | 依次排列标题、正文，分别控制可见性 |
+| 文字区 | `PART_Title` 和 `PART_Content` 均为 ContentPresenter | 依次排列标题、正文，分别控制可见性 |
 | 操作区 | `PART_ButtonLayout`，StackPanel | 水平排列两枚 Small 按钮 |
 | 操作按钮 | `PART_OkButton` 和 `PART_CancelButton`，Button | 确定操作需要前者，启用取消操作时需要后者 |
 
 按钮名与所属模板共同标识操作。其他节点由内置样式和[语义部件](semantic-part.md)定位，不需要缓存实例引用。
+标题和正文的模板分别接收对应的原始数据。标题为 `null` 或空白时由内容转换器隐藏。
+按钮默认文案由主题的语言资源提供，切换语言时重新计算 `OkText` 和 `CancelText` 的有效值。
 隐藏正文或取消按钮仅切换静态槽位的可见性。按钮宽高由其主题和内容确定。
 
 ## 6. 生命周期与模板接入
 
-`FlyoutHost` 单独负责转发 `IsOverlayPopupEnabled`。首次显示前只配置 Flyout，修改外点关闭策略时只同步已经存在的 Popup。
+`FlyoutHost` 单独负责转发 `PopupHostMode`。首次显示前只配置 Flyout，修改外点关闭策略时只同步已经存在的 Popup。
 `CreatePopup` 会在创建时读取最新配置。两种宿主下的逻辑路径都从容器经 presenter、Popup、锚点回到 `PopupConfirm`。
 
 关闭时，模板中的正文呈现器只有在仍连接逻辑树时才能随内容变化释放数据上下文。容器在自己的

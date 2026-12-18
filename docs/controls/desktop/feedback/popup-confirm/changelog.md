@@ -2,6 +2,11 @@
 
 本文档记录 PopupConfirm 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- `Title` 扩展为 `object?` 并新增 `TitleTemplate`。使用 `PopupConfirmPopupTitleStyle` 时将 `x:SetterTargetType` 改为 `ContentPresenter`。
+- 确定和取消按钮在文案为空白时显示当前语言的默认值。隐藏取消按钮期间保留文案绑定。
+
 ## 2026-12-15
 
 - Breaking Changes

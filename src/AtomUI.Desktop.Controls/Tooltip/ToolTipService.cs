@@ -110,9 +110,9 @@ public sealed class ToolTipService : IDisposable
 
         var between = ToolTip.GetBetweenShowDelay(next);
         var delay = ToolTip.GetShowDelay(next);
-        var justClosed = _lastTipCloseTime is { } closed &&
-                         Stopwatch.GetElapsedTime(closed) <= TimeSpan.FromMilliseconds(between);
-        if (delay == 0 || (between >= 0 && (switching || justClosed)))
+        var skipDelay = between > 0 && (switching || (_lastTipCloseTime is { } closed &&
+            Stopwatch.GetElapsedTime(closed) <= TimeSpan.FromMilliseconds(between)));
+        if (delay == 0 || skipDelay)
         {
             Open(next);
             return;
@@ -173,7 +173,7 @@ public sealed class ToolTipService : IDisposable
         visual?.GetPresentationSource() as IInputRoot;
 
     private static bool CanShow(Control host) =>
-        host.IsEffectivelyVisible && (host.IsEffectivelyEnabled || ToolTip.GetIsShowOnDisabled(host));
+        host.IsEffectivelyVisible && (host.IsEffectivelyEnabled || ToolTip.GetIsShownWhenDisabled(host));
 
     private void SetTipControl(Control? control)
     {
@@ -221,7 +221,7 @@ public sealed class ToolTipService : IDisposable
             SetTipControl(null);
         }
         else if (e.Property == ToolTip.IsServiceEnabledProperty || e.Property == InputElement.IsEffectivelyEnabledProperty ||
-                 e.Property == Visual.IsVisibleProperty || e.Property == ToolTip.IsShowOnDisabledProperty)
+                 e.Property == Visual.IsVisibleProperty || e.Property == ToolTip.IsShownWhenDisabledProperty)
         {
             if (!ToolTip.GetIsServiceEnabled(host) || !CanShow(host))
             {

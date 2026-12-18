@@ -90,6 +90,11 @@
             CancelText="{product:PopupConfirmShowCaseLangResource P2CancelTextCancel}"
             Placement="Top"
             IsArrowVisible="True">
+            <atom:PopupConfirm.TitleTemplate>
+                <DataTemplate x:DataType="x:String">
+                    <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                </DataTemplate>
+            </atom:PopupConfirm.TitleTemplate>
             <atom:Button ButtonType="Default" IsDanger="True" Content="{product:PopupConfirmShowCaseLangResource P2ContentDelete}" />
         </atom:PopupConfirm>
             </DataTemplate>
@@ -288,7 +293,7 @@
                         <Setter Property="Background" Value="{atom:SharedTokenResource ColorFillAlter}" />
                         <Setter Property="Padding" Value="16" />
                     </atom:PopupConfirmPopupContainerStyle>
-                    <atom:PopupConfirmPopupTitleStyle x:SetterTargetType="TextBlock">
+                    <atom:PopupConfirmPopupTitleStyle x:SetterTargetType="ContentPresenter">
                         <Setter Property="Foreground" Value="{atom:SharedTokenResource ColorTextHeading}" />
                     </atom:PopupConfirmPopupTitleStyle>
                 </Style>
@@ -299,7 +304,7 @@
                         <Setter Property="Padding" Value="12" />
                         <Setter Property="CornerRadius" Value="4" />
                     </atom:PopupConfirmPopupRootStyle>
-                    <atom:PopupConfirmPopupTitleStyle x:SetterTargetType="TextBlock">
+                    <atom:PopupConfirmPopupTitleStyle x:SetterTargetType="ContentPresenter">
                         <Setter Property="Foreground" Value="White" />
                     </atom:PopupConfirmPopupTitleStyle>
                     <atom:PopupConfirmPopupActionsStyle x:SetterTargetType="StackPanel">

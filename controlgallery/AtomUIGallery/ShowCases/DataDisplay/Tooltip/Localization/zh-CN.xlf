@@ -235,6 +235,12 @@
         <target state="translated">预设</target>
       </segment>
     </unit>
+    <unit id="DisabledButton">
+      <segment>
+        <source>Disabled button</source>
+        <target state="translated">禁用的按钮</target>
+      </segment>
+    </unit>
     <unit id="P2TextTooltipWillShowOnMouseEnter">
       <segment>
         <source>Tooltip will show on mouse enter.</source>

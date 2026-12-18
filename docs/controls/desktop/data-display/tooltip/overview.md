@@ -36,7 +36,7 @@ Tooltip 不负责复杂弹层、菜单或模态对话框。这些职责应由业
 | 宿主内容与呈现 | `Tip`、`TipHostWidth`、`PresetColor`、`Color`、`IsArrowVisible` | 以附加属性配置在任意目标 `Control` 上，目标控件是这些值的 owner。 |
 | 宿主文本布局 | `TextWrapping`、`TextTrimming` | 附加属性；控制 Tip 文本在最大宽度约束内的换行与截断行为，默认 `Wrap` / `None`。 |
 | 宿主定位与时机 | `Placement`、`HorizontalOffset`、`VerticalOffset`、`MarginToAnchor`、`IsPointAtCenter`、`ShowDelay`、`BetweenShowDelay` | 附加属性；控制弹层相对宿主的定位与悬停出现时机。 |
-| 打开状态与服务开关 | `IsOpen`、`IsCustomShowAndHide`、`IsServiceEnabled`、`IsShowOnDisabled`、`IsUseOverlayHost` | `IsOpen` 是声明式期望打开状态（见第 4.1 节），赋值时序不影响最终物理状态。 |
+| 打开状态与服务开关 | `IsOpen`、`IsCustomShowAndHide`、`IsServiceEnabled`、`IsShownWhenDisabled`、`IsUseOverlayHost` | `IsOpen` 是声明式期望打开状态（见第 4.1 节），赋值时序不影响最终物理状态。 |
 
 两个公开事件都使用直接路由，挂接在目标控件上。
 
@@ -68,9 +68,11 @@ Tooltip 不负责复杂弹层、菜单或模态对话框。这些职责应由业
 ## 4. 行为与状态模型
 
 悬停服务沿命中位置的视觉祖先查找最近的有效提示宿主。指针移入提示本身时保持打开，移到无提示区域、按下鼠标键或离开窗口时结束显示。
-`ShowDelay` 默认 400 毫秒，零表示立即显示，不接受负值。直接切换宿主或在上次关闭后 `BetweenShowDelay` 毫秒内进入新宿主时跳过等待，默认窗口为 100 毫秒。负的 `BetweenShowDelay` 关闭这项行为。
+`ToolTip.ShowDelay` 默认 400 毫秒，`OverflowTip.ShowDelay` 默认 1200 毫秒，零表示立即显示。
+`ToolTip.BetweenShowDelay` 默认 100 毫秒。直接从已打开的提示切换宿主，或在上次关闭后进入此时间窗口内的新宿主时跳过等待。
+将新宿主的 `BetweenShowDelay` 设为零后，两种情况均按该宿主的 `ShowDelay` 等待。三个延时均只接受非负整数毫秒。
 
-- `IsShowOnDisabled` 默认关闭，启用后允许禁用控件显示提示。它与 `IsServiceEnabled` 均可从容器继承。
+- `IsShownWhenDisabled` 默认关闭，启用后允许禁用控件显示提示。它与 `IsServiceEnabled` 均可从容器继承。
 - `IsServiceEnabled=False` 停止悬停跟踪和待显示计时。切换为 `IsCustomShowAndHide=True` 时控制权交还调用方，当前开关值保留。
 - `IsUseOverlayHost` 在打开时选择同窗覆盖层。普通弹层使用独立输入根时，跨根移动仍可保持提示。
 
@@ -130,7 +132,7 @@ ToolTip、OverflowTip 和菜单折叠提示遵循 Tooltip：ZoomBig、MotionDura
 
 - 实例自身显式设置（`IsSet`）的呈现类附加属性优先于宿主的值；未设置的回落到宿主。参与实例级覆盖的属性：`Placement`、`HorizontalOffset`、`VerticalOffset`、`MarginToAnchor`、`IsPointAtCenter`、`IsArrowVisible`、`PresetColor`、`Color`、`TipHostWidth`、`TextWrapping`、`TextTrimming`。
 - 实例属性（如 `Background`、`ContentTemplate`、`IsMotionEnabled`）按普通控件语义直接生效。
-- 生命周期类附加属性（`ShowDelay`、`BetweenShowDelay`、`IsServiceEnabled`、`IsShowOnDisabled`、`IsCustomShowAndHide`、`IsUseOverlayHost`）不参与覆盖，始终归宿主与悬停服务。
+- 生命周期类附加属性（`ShowDelay`、`BetweenShowDelay`、`IsServiceEnabled`、`IsShownWhenDisabled`、`IsCustomShowAndHide`、`IsUseOverlayHost`）不参与覆盖，始终归宿主与悬停服务。
 - 打开期间，实例或宿主的有效属性发生变化时重新确定来源。清除实例覆盖后回落到宿主。两端都未设置 `MarginToAnchor` 时使用当前主题值。
 
 对于 SideNav 折叠项这类由控件内部创建宿主的场景，可直接在节点的 `Tooltip` 上提供定制实例。

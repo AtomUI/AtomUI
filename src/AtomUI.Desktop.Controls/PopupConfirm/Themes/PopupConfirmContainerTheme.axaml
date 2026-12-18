@@ -38,11 +38,12 @@
                             Icon="{CompiledBinding Owner.Icon, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue={icons:AntDesignIconProvider Kind=ExclamationCircleFilled}}"
                             DockPanel.Dock="Left" />
                         <StackPanel>
-                            <atom:TextBlock Name="PART_Title"
-                                            Classes.semantic-popup-title="True"
-                                            VerticalAlignment="Center"
-                                            Text="{CompiledBinding Owner.Title, RelativeSource={RelativeSource TemplatedParent}}"
-                                            IsVisible="{CompiledBinding $self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            <ContentPresenter Name="PART_Title"
+                                              Classes.semantic-popup-title="True"
+                                              VerticalAlignment="Center"
+                                              Content="{CompiledBinding Owner.Title, RelativeSource={RelativeSource TemplatedParent}}"
+                                              ContentTemplate="{CompiledBinding Owner.TitleTemplate, RelativeSource={RelativeSource TemplatedParent}}"
+                                              IsVisible="{CompiledBinding $self.Content, Converter={x:Static atom:PopupConfirmContainer.HasTitle}}" />
                             <ContentPresenter Name="PART_Content"
                                               Classes.semantic-popup-description="True"
                                               Content="{TemplateBinding Description}"
@@ -55,7 +56,7 @@
         </Setter>
 
         <Setter Property="ClipToBounds" Value="False" />
-        <Style Selector="^ /template/ atom|TextBlock#PART_Title">
+        <Style Selector="^ /template/ ContentPresenter#PART_Title">
             <Setter Property="Margin" Value="{atom:PopupConfirmTokenResource TitleMargin}" />
             <Setter Property="Foreground" Value="{atom:PopupConfirmTokenResource ColorTextHeading}" />
             <Setter Property="FontWeight" Value="{atom:PopupConfirmTokenResource FontWeightStrong}" />
@@ -73,7 +74,7 @@
         </Style>
 
         <Style Selector="^:empty-content">
-            <Style Selector="^ /template/ atom|TextBlock#PART_Title">
+            <Style Selector="^ /template/ ContentPresenter#PART_Title">
                 <Setter Property="Margin" Value="0" />
                 <Setter Property="FontWeight" Value="Normal" />
             </Style>

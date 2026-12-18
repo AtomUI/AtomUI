@@ -235,6 +235,12 @@
         <target state="translated">Presets</target>
       </segment>
     </unit>
+    <unit id="DisabledButton">
+      <segment>
+        <source>Disabled button</source>
+        <target state="translated">Botão desabilitado</target>
+      </segment>
+    </unit>
     <unit id="P2TextTooltipWillShowOnMouseEnter">
       <segment>
         <source>Tooltip will show on mouse enter.</source>

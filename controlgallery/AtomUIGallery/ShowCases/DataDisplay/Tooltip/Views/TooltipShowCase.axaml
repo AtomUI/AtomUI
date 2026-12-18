@@ -67,6 +67,12 @@
             <atom:TextBlock
                 HorizontalAlignment="Left"
                 atom:ToolTip.Tip="{product:TooltipShowCaseLangResource P2ToolTipTipPromptText}" Text="{product:TooltipShowCaseLangResource P2TextTooltipWillShowOnMouseEnter}" />
+            <atom:Button HorizontalAlignment="Left"
+                         IsEnabled="False"
+                         Content="{product:TooltipShowCaseLangResource DisabledButton}"
+                         atom:ToolTip.IsShownWhenDisabled="True"
+                         atom:ToolTip.BetweenShowDelay="0"
+                         atom:ToolTip.Tip="{product:TooltipShowCaseLangResource P2ToolTipTipPromptText}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>

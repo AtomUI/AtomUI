@@ -39,13 +39,15 @@ public partial class PopupConfirm : FlyoutHost
     /// Identifies the <see cref="OkText" /> property.
     /// </summary>
     public static readonly StyledProperty<string?> OkTextProperty =
-        AvaloniaProperty.Register<PopupConfirm, string?>(nameof(OkText));
+        AvaloniaProperty.Register<PopupConfirm, string?>(nameof(OkText),
+            coerce: static (owner, value) => string.IsNullOrWhiteSpace(value) ? ((PopupConfirm)owner).DefaultOkText : value);
 
     /// <summary>
     /// Identifies the <see cref="CancelText" /> property.
     /// </summary>
     public static readonly StyledProperty<string?> CancelTextProperty =
-        AvaloniaProperty.Register<PopupConfirm, string?>(nameof(CancelText));
+        AvaloniaProperty.Register<PopupConfirm, string?>(nameof(CancelText),
+            coerce: static (owner, value) => string.IsNullOrWhiteSpace(value) ? ((PopupConfirm)owner).DefaultCancelText : value);
 
     /// <summary>
     /// Identifies the <see cref="OkButtonType" /> property.
@@ -62,8 +64,14 @@ public partial class PopupConfirm : FlyoutHost
     /// <summary>
     /// Identifies the <see cref="Title" /> property.
     /// </summary>
-    public static readonly StyledProperty<string?> TitleProperty =
-        AvaloniaProperty.Register<PopupConfirm, string?>(nameof(Title));
+    public static readonly StyledProperty<object?> TitleProperty =
+        AvaloniaProperty.Register<PopupConfirm, object?>(nameof(Title));
+
+    /// <summary>
+    /// Identifies the <see cref="TitleTemplate" /> property.
+    /// </summary>
+    public static readonly StyledProperty<IDataTemplate?> TitleTemplateProperty =
+        AvaloniaProperty.Register<PopupConfirm, IDataTemplate?>(nameof(TitleTemplate));
 
     /// <summary>
     /// Identifies the <see cref="Description" /> property.
@@ -91,7 +99,7 @@ public partial class PopupConfirm : FlyoutHost
             PopupConfirmStatus.Warning);
 
     /// <summary>
-    /// The text of the OK button of the popup. When no value is set, the theme supplies the localized text for OK.
+    /// The text of the OK button of the popup. Null, empty and whitespace values use the localized default.
     /// </summary>
     public string? OkText
     {
@@ -101,7 +109,7 @@ public partial class PopupConfirm : FlyoutHost
 
     /// <summary>
     /// The text of the Cancel button of the popup, which is shown only while <see cref="IsCancelButtonVisible" /> is
-    /// <see langword="true" />. When no value is set, the theme supplies the localized text for Cancel.
+    /// <see langword="true" />. Null, empty and whitespace values use the localized default.
     /// </summary>
     public string? CancelText
     {
@@ -131,10 +139,20 @@ public partial class PopupConfirm : FlyoutHost
     /// <summary>
     /// The title above the description. A null or empty title takes no space.
     /// </summary>
-    public string? Title
+    [DependsOn(nameof(TitleTemplate))]
+    public object? Title
     {
         get => GetValue(TitleProperty);
         set => SetValue(TitleProperty, value);
+    }
+
+    /// <summary>
+    /// The template that presents <see cref="Title" />. A null value uses the default presentation.
+    /// </summary>
+    public IDataTemplate? TitleTemplate
+    {
+        get => GetValue(TitleTemplateProperty);
+        set => SetValue(TitleTemplateProperty, value);
     }
 
     /// <summary>
@@ -238,6 +256,28 @@ public partial class PopupConfirm : FlyoutHost
 
     #endregion
 
+    #region 内部属性定义
+
+    internal static readonly StyledProperty<string?> DefaultOkTextProperty =
+        AvaloniaProperty.Register<PopupConfirm, string?>(nameof(DefaultOkText));
+
+    internal static readonly StyledProperty<string?> DefaultCancelTextProperty =
+        AvaloniaProperty.Register<PopupConfirm, string?>(nameof(DefaultCancelText));
+
+    internal string? DefaultOkText
+    {
+        get => GetValue(DefaultOkTextProperty);
+        set => SetValue(DefaultOkTextProperty, value);
+    }
+
+    internal string? DefaultCancelText
+    {
+        get => GetValue(DefaultCancelTextProperty);
+        set => SetValue(DefaultCancelTextProperty, value);
+    }
+
+    #endregion
+
     #region 内部协作 API
 
     internal void InvokeAction(PopupConfirmContainer source, RoutedEvent<RoutedEventArgs> action)
@@ -260,6 +300,22 @@ public partial class PopupConfirm : FlyoutHost
     }
 
     #endregion
+
+    /// <summary>
+    /// Re-evaluates localized defaults when the language changes without replacing caller bindings.
+    /// </summary>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == DefaultOkTextProperty)
+        {
+            CoerceValue(OkTextProperty);
+        }
+        else if (change.Property == DefaultCancelTextProperty)
+        {
+            CoerceValue(CancelTextProperty);
+        }
+    }
 
     /// <summary>
     /// Attaches the trigger and supplies a confirmation flyout if none was provided.

@@ -154,18 +154,18 @@ public partial class ToolTip : ContentControl,
     /// <summary>
     /// Identifies the BetweenShowDelay attached property: the time window in milliseconds after a tooltip
     /// closes within which the tooltip of the next host opens without waiting for
-    /// <see cref="ShowDelayProperty" />. A negative value disables the window.
+    /// <see cref="ShowDelayProperty" />. Zero disables the window. Negative delays are invalid.
     /// </summary>
     public static readonly AttachedProperty<int> BetweenShowDelayProperty =
-        AvaloniaProperty.RegisterAttached<ToolTip, Control, int>("BetweenShowDelay", 100);
+        AvaloniaProperty.RegisterAttached<ToolTip, Control, int>("BetweenShowDelay", 100, validate: static delay => delay >= 0);
 
     /// <summary>
-    /// Identifies the IsShowOnDisabled attached property: when true, a disabled element still gets its
+    /// Identifies the IsShownWhenDisabled attached property: when true, a disabled element still gets its
     /// tooltip from the tooltip service. The value is inherited, so it can be set on a container for all
     /// of its descendants.
     /// </summary>
-    public static readonly AttachedProperty<bool> IsShowOnDisabledProperty =
-        AvaloniaProperty.RegisterAttached<ToolTip, Control, bool>("IsShowOnDisabled", defaultValue: false,
+    public static readonly AttachedProperty<bool> IsShownWhenDisabledProperty =
+        AvaloniaProperty.RegisterAttached<ToolTip, Control, bool>("IsShownWhenDisabled", defaultValue: false,
             inherits: true);
 
     /// <summary>
@@ -818,7 +818,7 @@ public partial class ToolTip : ContentControl,
     /// </param>
     /// <param name="value">
     /// The time window in milliseconds after a tooltip closes within which the tooltip of the next host
-    /// opens at once; a negative value disables the window.
+    /// opens at once. Zero disables the window. Negative delays are invalid.
     /// </param>
     public static void SetBetweenShowDelay(Control element, int value)
     {
@@ -826,7 +826,7 @@ public partial class ToolTip : ContentControl,
     }
 
     /// <summary>
-    /// Reads <see cref="IsShowOnDisabledProperty" /> from <paramref name="element" />.
+    /// Reads <see cref="IsShownWhenDisabledProperty" /> from <paramref name="element" />.
     /// </summary>
     /// <param name="element">
     /// The element that carries the value.
@@ -835,13 +835,13 @@ public partial class ToolTip : ContentControl,
     /// Whether a disabled element still gets its tooltip. The value is inherited from the nearest
     /// ancestor that sets it; <see langword="false" /> when none does.
     /// </returns>
-    public static bool GetIsShowOnDisabled(Control element)
+    public static bool GetIsShownWhenDisabled(Control element)
     {
-        return element.GetValue(IsShowOnDisabledProperty);
+        return element.GetValue(IsShownWhenDisabledProperty);
     }
 
     /// <summary>
-    /// Writes <see cref="IsShowOnDisabledProperty" /> on <paramref name="element" />.
+    /// Writes <see cref="IsShownWhenDisabledProperty" /> on <paramref name="element" />.
     /// </summary>
     /// <param name="element">
     /// The element that carries the value.
@@ -850,9 +850,9 @@ public partial class ToolTip : ContentControl,
     /// <see langword="true" /> to let a disabled element still get its tooltip. The value is inherited by
     /// the descendants that do not set their own.
     /// </param>
-    public static void SetIsShowOnDisabled(Control element, bool value)
+    public static void SetIsShownWhenDisabled(Control element, bool value)
     {
-        element.SetValue(IsShowOnDisabledProperty, value);
+        element.SetValue(IsShownWhenDisabledProperty, value);
     }
 
     /// <summary>

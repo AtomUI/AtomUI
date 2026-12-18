@@ -53,5 +53,9 @@ public enum TooltipShowCaseLangResourceKind
     SemanticContainerDescription,
     SemanticArrowDescription,
     SemanticPartStyleTitle,
-    SemanticPartStyleDescription
+    SemanticPartStyleDescription,
+    /// <summary>
+    /// Label for the disabled trigger in the tooltip example.
+    /// </summary>
+    DisabledButton
 }

@@ -14,8 +14,8 @@
             </ControlTemplate>
         </Setter>
 
-        <Setter Property="OkText" Value="{atom:CommonLangResource Ok}"/>
-        <Setter Property="CancelText" Value="{atom:CommonLangResource Cancel}"/>
+        <Setter Property="DefaultOkText" Value="{atom:CommonLangResource Ok}"/>
+        <Setter Property="DefaultCancelText" Value="{atom:CommonLangResource Cancel}"/>
         <!-- An arrow flyout like the Popover: its gap and shadows come from the FlyoutHost tokens. -->
         <Setter Property="MarginToAnchor" Value="{atom:FlyoutHostTokenResource MarginToAnchor}"/>
         <Setter Property="IsPointAtCenter" Value="True"/>

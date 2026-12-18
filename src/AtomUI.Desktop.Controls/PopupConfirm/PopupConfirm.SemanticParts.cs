@@ -84,7 +84,7 @@ namespace AtomUI.Desktop.Controls;
     SelectorRoute = ">> .semantic-popup-root >> .semantic-popup-title",
     CrossVisualRoot = true,
     RuntimeCreated = true,
-    ContractType = typeof(Avalonia.Controls.TextBlock),
+    ContractType = typeof(ContentPresenter),
     Since = "6.2.0")]
 // The description under the title. It is hidden while Description is null.
 // It takes the upstream description slot, because popup.content is the content surface of the popup box.

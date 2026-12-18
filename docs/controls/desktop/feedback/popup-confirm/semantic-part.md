@@ -25,7 +25,7 @@ PopupConfirm 的唯一 Semantic owner 是 `PopupConfirm`。`PopupConfirm` 继承
 | `popup.content` | 不适用（Popover 家族框体内容面） | `ContentPresenter#ContentPresenter` |
 | `popup.arrow` | `arrow` | `ArrowIndicator#PART_ArrowIndicator` |
 | `popup.icon` | `icon` | `IconPresenter#PART_IconPresenter` |
-| `popup.title` | `title` | `TextBlock#PART_Title` |
+| `popup.title` | `title` | `ContentPresenter#PART_Title` |
 | `popup.description` | `content` | `ContentPresenter#PART_Content` |
 | `popup.actions` | 不适用（上游按钮行未发布为语义 key） | `StackPanel#PART_ButtonLayout` |
 
@@ -78,7 +78,7 @@ PopupConfirm 的唯一 Semantic owner 是 `PopupConfirm`。`PopupConfirm` 继承
 | RuntimeCreated | `true` |
 | AtomUI 节点 | `Flyout.CreatePresenter()` 创建的 `FlyoutPresenter`（`ArrowDecoratedBox`） |
 | 职责 | 弹层根节点，承载弹层背景、边框、内边距与箭头，对应上游 Popconfirm `root` 槽位。 |
-| 相关 API | `Flyout`、`IsOverlayPopupEnabled`、`IsArrowVisible` |
+| 相关 API | `Flyout`、`PopupHostMode`、`IsArrowVisible` |
 | 相关 Token | FlyoutHostToken、SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -171,14 +171,14 @@ PopupConfirm 的唯一 Semantic owner 是 `PopupConfirm`。`PopupConfirm` 继承
 | Selector | `.semantic-popup-title` |
 | SelectorRoute | `>> .semantic-popup-root >> .semantic-popup-title` |
 | Style Type | `PopupConfirmPopupTitleStyle` |
-| ContractType | `Avalonia.Controls.TextBlock` |
+| ContractType | `Avalonia.Controls.Presenters.ContentPresenter` |
 | Cardinality | `Single` |
 | Customization | `Selector` |
 | CrossVisualRoot | `true` |
 | RuntimeCreated | `true` |
-| AtomUI 节点 | `PopupConfirmContainerTheme.axaml` 的 `TextBlock#PART_Title` |
+| AtomUI 节点 | `PopupConfirmContainerTheme.axaml` 的 `ContentPresenter#PART_Title` |
 | 职责 | 确认框标题，对应上游 Popconfirm `title` 槽位；标题使用 `ColorTextHeading`，有正文时取 `FontWeightStrong`，无正文时使用常规字重。 |
-| 相关 API | `Title` |
+| 相关 API | `Title`、`TitleTemplate` |
 | 相关 Token | PopupConfirmToken（`TitleMargin`）、SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -273,7 +273,7 @@ PopupConfirm 的唯一 Semantic owner 是 `PopupConfirm`。`PopupConfirm` 继承
 `PopupConfirmPopupActionsStyle` / `PopupConfirmPopupArrowStyle`。
 
 **标题前景色必须走 `PopupConfirmPopupTitleStyle`**：`PopupConfirmContainerTheme.axaml` 在
-`TextBlock#PART_Title` 上静态设置了 `PopupConfirmTokenResource ColorTextHeading`，其优先级高于 `popup.root` 的
+`ContentPresenter#PART_Title` 上静态设置了 `PopupConfirmTokenResource ColorTextHeading`，其优先级高于 `popup.root` 的
 `Foreground` 继承。因此在深色弹层上改变标题颜色（例如改为浅色文字）时只设置 `popup.root` 的 `Foreground`
 不会生效，必须用 `PopupConfirmPopupTitleStyle` 显式覆盖；`popup.description` 无静态前景色，继续跟随
 `popup.root` 的 `Foreground` 继承。

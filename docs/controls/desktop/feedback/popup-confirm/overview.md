@@ -23,11 +23,11 @@ Ant Design、PrimeNG 和 Shadcn 使用相同的触发器、消息和事件模型
 | 入口 | 用法与默认行为 |
 | --- | --- |
 | `Content`、`ContentTemplate` | 放置触发控件并定义其呈现。将按钮、超链接等控件作为锚点。 |
-| `Title` | 标题字符串。空串或 `null` 时隐藏标题并收回间距。 |
+| `Title`、`TitleTemplate` | 标题支持字符串、控件和数据对象。标题模板接收原始对象。空字符串、纯空白或 `null` 隐藏标题并收回间距。 |
 | `Description`、`DescriptionTemplate` | 正文可为字符串、控件或数据对象。数据对象用模板呈现。`Description` 为 `null` 时隐藏正文，仅有标题时使用常规字重。 |
 | `Icon`、`ConfirmStatus` | 默认使用实心感叹号。状态默认为 `Warning`，另有 `Info` 和 `Error`。状态选择图标颜色，图形由 `Icon` 指定。 |
-| `OkText`、`CancelText` | 默认显示当前语言的确定和取消文案。显式值优先，清除后重新使用当前语言。 |
-| `OkButtonType`、`IsCancelButtonVisible` | 确定按钮默认为 `Primary`。取消按钮默认可见，设为 `False` 时只保留确定操作。 |
+| `OkText`、`CancelText` | 未设置、`null`、空字符串和纯空白均显示当前语言的默认文案。自定义文案在切换语言时保持不变。 |
+| `OkButtonType`、`IsCancelButtonVisible` | 确定按钮默认为 `Primary`。取消按钮默认可见，设为 `False` 时只保留确定操作，按钮重新显示后使用最新的绑定值。 |
 
 `PopupConfirm` 继承 `FlyoutHost`。使用内置确认界面时让控件提供默认 Flyout。显式提供自定义 Flyout 时，
 其内容和操作由调用方定义。内部呈现类型与模板名称见[实现原理](implementation.md)。
@@ -50,7 +50,7 @@ Ant Design、PrimeNG 和 Shadcn 使用相同的触发器、消息和事件模型
 
 标题与正文共用消息区，图标靠近首行，操作区在下方靠右。只有标题与正文同时显示时才有两者之间的间距。
 操作区与消息之间的间距独立计算。位置默认在上方，`IsPointAtCenter` 默认开启，边缘对齐时箭头仍指向锚点中心。
-位置受可用空间约束。默认使用 Overlay，可通过 `IsOverlayPopupEnabled` 选择平台支持的独立弹层。
+位置受可用空间约束。默认使用 Overlay，可通过 `PopupHostMode=Native` 请求独立弹层。平台不支持时回退至 Overlay。
 
 ## 6. 控件家族或集成关系
 

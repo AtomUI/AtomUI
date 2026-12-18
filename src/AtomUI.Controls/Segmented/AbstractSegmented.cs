@@ -62,22 +62,22 @@ public abstract class AbstractSegmented : SelectingItemsControl,
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractSegmented>();
 
     /// <summary>
-    /// Identifies the <see cref="SelectedThumbCornerRadius" /> property.
+    /// Identifies the <see cref="IndicatorCornerRadius" /> property.
     /// </summary>
-    public static readonly StyledProperty<CornerRadius> SelectedThumbCornerRadiusProperty =
-        AvaloniaProperty.Register<AbstractSegmented, CornerRadius>(nameof(SelectedThumbCornerRadius));
+    public static readonly StyledProperty<CornerRadius> IndicatorCornerRadiusProperty =
+        AvaloniaProperty.Register<AbstractSegmented, CornerRadius>(nameof(IndicatorCornerRadius));
 
     /// <summary>
-    /// Identifies the <see cref="SelectedThumbBorderBrush" /> property.
+    /// Identifies the <see cref="IndicatorBorderBrush" /> property.
     /// </summary>
-    public static readonly StyledProperty<IBrush?> SelectedThumbBorderBrushProperty =
-        AvaloniaProperty.Register<AbstractSegmented, IBrush?>(nameof(SelectedThumbBorderBrush));
+    public static readonly StyledProperty<IBrush?> IndicatorBorderBrushProperty =
+        AvaloniaProperty.Register<AbstractSegmented, IBrush?>(nameof(IndicatorBorderBrush));
 
     /// <summary>
-    /// Identifies the <see cref="SelectedThumbBorderThickness" /> property.
+    /// Identifies the <see cref="IndicatorBorderThickness" /> property.
     /// </summary>
-    public static readonly StyledProperty<Thickness> SelectedThumbBorderThicknessProperty =
-        AvaloniaProperty.Register<AbstractSegmented, Thickness>(nameof(SelectedThumbBorderThickness));
+    public static readonly StyledProperty<Thickness> IndicatorBorderThicknessProperty =
+        AvaloniaProperty.Register<AbstractSegmented, Thickness>(nameof(IndicatorBorderThickness));
 
     /// <summary>
     /// Identifies the <see cref="IndicatorMotionMode" /> property.
@@ -86,24 +86,24 @@ public abstract class AbstractSegmented : SelectingItemsControl,
         AvaloniaProperty.Register<AbstractSegmented, IndicatorMotionMode>(nameof(IndicatorMotionMode), IndicatorMotionMode.Slide);
 
     /// <summary>
-    /// Identifies the <see cref="SelectedThumbBackground" /> property.
+    /// Identifies the <see cref="IndicatorBackground" /> property.
     /// </summary>
-    public static readonly StyledProperty<IBrush?> SelectedThumbBackgroundProperty =
-        AvaloniaProperty.Register<AbstractSegmented, IBrush?>(nameof(SelectedThumbBackground));
+    public static readonly StyledProperty<IBrush?> IndicatorBackgroundProperty =
+        AvaloniaProperty.Register<AbstractSegmented, IBrush?>(nameof(IndicatorBackground));
 
     /// <summary>
-    /// Identifies the <see cref="SelectedThumbBoxShadows" /> property.
+    /// Identifies the <see cref="IndicatorBoxShadows" /> property.
     /// </summary>
-    public static readonly StyledProperty<BoxShadows> SelectedThumbBoxShadowsProperty =
-        AvaloniaProperty.Register<AbstractSegmented, BoxShadows>(nameof(SelectedThumbBoxShadows));
+    public static readonly StyledProperty<BoxShadows> IndicatorBoxShadowsProperty =
+        AvaloniaProperty.Register<AbstractSegmented, BoxShadows>(nameof(IndicatorBoxShadows));
 
     /// <summary>
-    /// Identifies the <see cref="EffectiveSelectedThumbCornerRadius" /> property.
+    /// Identifies the <see cref="EffectiveIndicatorCornerRadius" /> property.
     /// </summary>
-    public static readonly DirectProperty<AbstractSegmented, CornerRadius> EffectiveSelectedThumbCornerRadiusProperty =
+    public static readonly DirectProperty<AbstractSegmented, CornerRadius> EffectiveIndicatorCornerRadiusProperty =
         AvaloniaProperty.RegisterDirect<AbstractSegmented, CornerRadius>(
-            nameof(EffectiveSelectedThumbCornerRadius),
-            o => o.EffectiveSelectedThumbCornerRadius);
+            nameof(EffectiveIndicatorCornerRadius),
+            o => o.EffectiveIndicatorCornerRadius);
 
     /// <summary>
     /// Identifies the <see cref="EffectiveCornerRadius" /> property.
@@ -178,28 +178,28 @@ public abstract class AbstractSegmented : SelectingItemsControl,
     /// precedence for the default shape. The item theme also uses this value for the hover and pressed
     /// surfaces unless the option overrides it. The thumb radius is limited to half the shorter side.
     /// </summary>
-    public CornerRadius SelectedThumbCornerRadius
+    public CornerRadius IndicatorCornerRadius
     {
-        get => GetValue(SelectedThumbCornerRadiusProperty);
-        set => SetValue(SelectedThumbCornerRadiusProperty, value);
+        get => GetValue(IndicatorCornerRadiusProperty);
+        set => SetValue(IndicatorCornerRadiusProperty, value);
     }
 
     /// <summary>
     /// Border brush drawn around the selected item thumb.
     /// </summary>
-    public IBrush? SelectedThumbBorderBrush
+    public IBrush? IndicatorBorderBrush
     {
-        get => GetValue(SelectedThumbBorderBrushProperty);
-        set => SetValue(SelectedThumbBorderBrushProperty, value);
+        get => GetValue(IndicatorBorderBrushProperty);
+        set => SetValue(IndicatorBorderBrushProperty, value);
     }
 
     /// <summary>
     /// Border thickness drawn around the selected item thumb.
     /// </summary>
-    public Thickness SelectedThumbBorderThickness
+    public Thickness IndicatorBorderThickness
     {
-        get => GetValue(SelectedThumbBorderThicknessProperty);
-        set => SetValue(SelectedThumbBorderThicknessProperty, value);
+        get => GetValue(IndicatorBorderThicknessProperty);
+        set => SetValue(IndicatorBorderThicknessProperty, value);
     }
 
     /// <summary>
@@ -216,30 +216,30 @@ public abstract class AbstractSegmented : SelectingItemsControl,
     /// Fill of the selection indicator. The theme uses ItemSelectedBg. Set this to <see langword="null" />
     /// for no fill, or clear the value to follow the theme again.
     /// </summary>
-    public IBrush? SelectedThumbBackground
+    public IBrush? IndicatorBackground
     {
-        get => GetValue(SelectedThumbBackgroundProperty);
-        set => SetValue(SelectedThumbBackgroundProperty, value);
+        get => GetValue(IndicatorBackgroundProperty);
+        set => SetValue(IndicatorBackgroundProperty, value);
     }
 
     /// <summary>
     /// Shadows behind the selection indicator. The theme uses BoxShadowsTertiary. An empty collection
     /// removes the shadows until the value is cleared.
     /// </summary>
-    public BoxShadows SelectedThumbBoxShadows
+    public BoxShadows IndicatorBoxShadows
     {
-        get => GetValue(SelectedThumbBoxShadowsProperty);
-        set => SetValue(SelectedThumbBoxShadowsProperty, value);
+        get => GetValue(IndicatorBoxShadowsProperty);
+        set => SetValue(IndicatorBoxShadowsProperty, value);
     }
 
-    private CornerRadius _effectiveSelectedThumbCornerRadius;
+    private CornerRadius _effectiveIndicatorCornerRadius;
 
     /// <summary>
     /// Effective corner radius of the selection thumb, taking the selected item's explicit corner radius in
     /// <see cref="CustomizableSizeType.Custom" /> mode with the default shape. Other modes use
-    /// <see cref="SelectedThumbCornerRadius" />. The radius is limited to half the shorter side.
+    /// <see cref="IndicatorCornerRadius" />. The radius is limited to half the shorter side.
     /// </summary>
-    public CornerRadius EffectiveSelectedThumbCornerRadius => _effectiveSelectedThumbCornerRadius;
+    public CornerRadius EffectiveIndicatorCornerRadius => _effectiveIndicatorCornerRadius;
 
     private CornerRadius _effectiveCornerRadius;
 
@@ -369,7 +369,7 @@ public abstract class AbstractSegmented : SelectingItemsControl,
             UpdateEffectiveCornerRadius(Bounds.Size);
         }
         else if (change.Property == SelectedThumbBoundsProperty ||
-                 change.Property == SelectedThumbCornerRadiusProperty ||
+                 change.Property == IndicatorCornerRadiusProperty ||
                  change.Property == ShapeProperty ||
                  change.Property == IndicatorMotionModeProperty ||
                  change.Property == SizeTypeProperty ||
@@ -648,11 +648,11 @@ public abstract class AbstractSegmented : SelectingItemsControl,
                         SelectedIndex >= 0 && ContainerFromIndex(SelectedIndex) is AbstractSegmentedItem item &&
                         item.IsSet(CornerRadiusProperty)
             ? item.CornerRadius
-            : SelectedThumbCornerRadius;
+            : IndicatorCornerRadius;
         var radius = bounds.Width > 0 && bounds.Height > 0
             ? CornerRadiusUtils.ClampToSize(rawRadius, bounds.Width, bounds.Height)
             : rawRadius;
-        SetAndRaise(EffectiveSelectedThumbCornerRadiusProperty, ref _effectiveSelectedThumbCornerRadius, radius);
+        SetAndRaise(EffectiveIndicatorCornerRadiusProperty, ref _effectiveIndicatorCornerRadius, radius);
         _selectedThumb.SetCurrentValue(SegmentedThumb.ThumbBoundsProperty, bounds);
         _selectedThumb.SetCurrentValue(SegmentedThumb.IsThumbVisibleProperty, bounds.Width > 0 && bounds.Height > 0);
     }

@@ -250,7 +250,7 @@ Segmented 通过 `SizeType` 提供 Large、Middle、Small 三档基线，`item`�
   `SegmentedItemPaddingSM`。
 - 图标尺寸：`IconSizeLG` / `IconSize` / `IconSizeSM`。
 
-选项默认从组的 `SelectedThumbCornerRadius` 读取圆角。Custom 使用可覆盖的基础值，显式选项圆角可影响当前滑块。
+选项默认从组的 `IndicatorCornerRadius` 读取圆角。Custom 使用可覆盖的基础值，显式选项圆角可影响当前滑块。
 
 `Shape=Round` 由组提供胶囊圆角，选项默认跟随。`Orientation=Vertical` 与 `IsExpanding`
 只影响布局度量，不改变 marker 数量与 Part 边界。
@@ -263,8 +263,8 @@ Semantic Style 覆盖 `item` 的 `MinHeight`、`Padding`、`CornerRadius` 或 `i
 
 以下区域明确不属于 Segmented Semantic Part：
 
-- 选中滑块使用根的 `SelectedThumbBackground`、`SelectedThumbBoxShadows`、`SelectedThumbCornerRadius`、
-  `SelectedThumbBorderBrush` 和 `SelectedThumbBorderThickness`。
+- 选中滑块使用根的 `IndicatorBackground`、`IndicatorBoxShadows`、`IndicatorCornerRadius`、
+  `IndicatorBorderBrush` 和 `IndicatorBorderThickness`。
 - `SegmentedItem` 容器自身不作为独立 owner：它的公开职责全部由 `item` Part 表达。
 - `SegmentedStackPanel`（internal 方向感知 items panel）、`Frame`、`DockPanel`、`PART_ItemsPresenter` 等模板结构
   节点。

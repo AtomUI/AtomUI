@@ -19,7 +19,7 @@
 | 布局 | `Orientation` 默认 Horizontal，`IsExpanding` 默认关闭，`Shape` 默认 Default。 |
 | 尺寸 | `SizeType` 支持 Large、Middle、Small、Custom，默认 Middle。 |
 | 动效 | `IsMotionEnabled` 跟随主题。指示器的 `IndicatorMotionMode` 默认 Slide，还支持 Stretch 和 None。 |
-| 滑块 | `SelectedThumbBackground`、`SelectedThumbBoxShadows`、`SelectedThumbBorderBrush`、`SelectedThumbBorderThickness`、`SelectedThumbCornerRadius` 可通过本地值、绑定或样式设置。 |
+| 滑块 | `IndicatorBackground`、`IndicatorBoxShadows`、`IndicatorBorderBrush`、`IndicatorBorderThickness`、`IndicatorCornerRadius` 可通过本地值、绑定或样式设置。 |
 
 桌面主题以 `Segmented` 和 `SegmentedItem` 的类型为键。根模板用 `PART_ItemsPresenter` 展示选项，
 用 `PART_SelectedThumb` 承载选中背景。选项通过 `:selected`、`:pointerover`、`:pressed`、`:disabled`
@@ -37,7 +37,11 @@
 ## 5. 视觉与主题模型
 
 `Background`、`BorderBrush`、`BorderThickness`、`CornerRadius` 和 `Padding` 控制轨道。
-`EffectiveCornerRadius` 与 `EffectiveSelectedThumbCornerRadius` 公布受实际几何限制的圆角。
+`IndicatorBackground` 和 `IndicatorBoxShadows` 直接返回指示器使用的画刷和阴影。显式 null 取消填充，
+`none` 取消阴影。清除本地值后恢复当前样式或主题。切到无选择时保留外观设置。
+局部资源支持颜色、画刷和阴影的强类型值，也支持颜色和阴影文本。
+
+`EffectiveCornerRadius` 与 `EffectiveIndicatorCornerRadius` 公布受实际几何限制的圆角。
 滑块位于选项下方，不参与命中测试。选项的悬停和按下背景默认使用组的滑块圆角。选中项默认背景透明，文字和图标随状态切换。
 显式设置滑块背景为 null 可取消填充，空阴影可关闭阴影。清除本地值后立即使用当前主题。
 

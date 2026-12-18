@@ -11,7 +11,7 @@
 | 部位 | 取值及用途 |
 | --- | --- |
 | 轨道 | `TrackBg`、`TrackBorderColor`、`TrackBorderThickness`、`TrackPadding` 提供背景、边框和选项区域内边距。 |
-| 滑块 | `ItemSelectedBg` 绑定到 `SelectedThumbBackground`，`ItemSelectedBorderColor` 与 `ItemSelectedBorderThickness` 控制内描边。阴影使用组作用域的 `BoxShadowsTertiary`。 |
+| 滑块 | `ItemSelectedBg` 绑定到 `IndicatorBackground`，`ItemSelectedBorderColor` 与 `ItemSelectedBorderThickness` 控制内描边。阴影使用组作用域的 `BoxShadowsTertiary`。 |
 | 文字和图标 | 常态用 `ItemColor`，悬停用 `ItemHoverColor`，按下与选中用 `ItemSelectedColor`，禁用用 `ColorTextDisabled`。图标默认跟随选项前景。 |
 | 交互底色 | 未选中的可用选项使用 `ItemHoverBg`、`ItemActiveBg`。滑块移动时撤去悬停和按下背景。 |
 | 尺寸 | `ItemMinHeightLG`、`ItemMinHeight`、`ItemMinHeightSM` 分别控制大、中、小档最小高度。默认取对应控件高度减去轨道上下内边距。 |

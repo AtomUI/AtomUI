@@ -2,6 +2,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atom="https://atomui.net"
+    xmlns:themes="using:AtomUI.Desktop.Controls.Themes"
     xmlns:atomc="https://atomui.net/common-controls"
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atom:Segmented}" TargetType="atom:Segmented">
@@ -16,11 +17,11 @@
                     <Panel>
                         <atomc:SegmentedThumb Name="PART_SelectedThumb"
                                               IsHitTestVisible="False"
-                                              Background="{TemplateBinding SelectedThumbBackground}"
-                                              BorderBrush="{TemplateBinding SelectedThumbBorderBrush}"
-                                              BorderThickness="{TemplateBinding SelectedThumbBorderThickness}"
-                                              CornerRadius="{TemplateBinding EffectiveSelectedThumbCornerRadius}"
-                                              BoxShadows="{TemplateBinding SelectedThumbBoxShadows}" />
+                                              Background="{TemplateBinding IndicatorBackground}"
+                                              BorderBrush="{TemplateBinding IndicatorBorderBrush}"
+                                              BorderThickness="{TemplateBinding IndicatorBorderThickness}"
+                                              CornerRadius="{TemplateBinding EffectiveIndicatorCornerRadius}"
+                                              BoxShadows="{TemplateBinding IndicatorBoxShadows}" />
                         <ItemsPresenter Name="PART_ItemsPresenter"
                                         Margin="{TemplateBinding Padding}"
                                         ItemsPanel="{TemplateBinding ItemsPanel}" />
@@ -41,34 +42,46 @@
         <Setter Property="Background" Value="{atom:SegmentedTokenResource TrackBg}" />
         <Setter Property="BorderBrush" Value="{atom:SegmentedTokenResource TrackBorderColor}" />
         <Setter Property="BorderThickness" Value="{atom:SegmentedTokenResource TrackBorderThickness}" />
-        <Setter Property="SelectedThumbBorderBrush" Value="{atom:SegmentedTokenResource ItemSelectedBorderColor}" />
-        <Setter Property="SelectedThumbBorderThickness" Value="{atom:SegmentedTokenResource ItemSelectedBorderThickness}" />
+        <Setter Property="IndicatorBorderBrush" Value="{atom:SegmentedTokenResource ItemSelectedBorderColor}" />
+        <Setter Property="IndicatorBorderThickness" Value="{atom:SegmentedTokenResource ItemSelectedBorderThickness}" />
         <Setter Property="HorizontalAlignment" Value="Left" />
-        <Setter Property="SelectedThumbBackground" Value="{atom:SegmentedTokenResource ItemSelectedBg}" />
-        <Setter Property="SelectedThumbBoxShadows" Value="{atom:SegmentedTokenResource BoxShadowsTertiary}" />
+        <Setter Property="IndicatorBackground">
+            <Setter.Value>
+                <MultiBinding Converter="{x:Static themes:SegmentedThemeBindings.Background}">
+                    <atom:SegmentedTokenResource Kind="ItemSelectedBg" />
+                </MultiBinding>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="IndicatorBoxShadows">
+            <Setter.Value>
+                <MultiBinding Converter="{x:Static themes:SegmentedThemeBindings.BoxShadows}">
+                    <atom:SegmentedTokenResource Kind="BoxShadowsTertiary" />
+                </MultiBinding>
+            </Setter.Value>
+        </Setter>
         <Setter Property="VerticalAlignment" Value="Top" />
         <Style Selector="^[IsExpanding=True]">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
         </Style>
 
         <Setter Property="CornerRadius" Value="{atom:SegmentedTokenResource BorderRadius}" />
-        <Setter Property="SelectedThumbCornerRadius" Value="{atom:SegmentedTokenResource BorderRadiusSM}" />
+        <Setter Property="IndicatorCornerRadius" Value="{atom:SegmentedTokenResource BorderRadiusSM}" />
 
         <Style Selector="^[SizeType=Large]">
             <Setter Property="CornerRadius" Value="{atom:SegmentedTokenResource BorderRadiusLG}" />
-            <Setter Property="SelectedThumbCornerRadius" Value="{atom:SegmentedTokenResource BorderRadius}" />
+            <Setter Property="IndicatorCornerRadius" Value="{atom:SegmentedTokenResource BorderRadius}" />
         </Style>
 
         <Style Selector="^[SizeType=Small]">
             <Setter Property="CornerRadius" Value="{atom:SegmentedTokenResource BorderRadiusSM}" />
-            <Setter Property="SelectedThumbCornerRadius" Value="{atom:SegmentedTokenResource BorderRadiusXS}" />
+            <Setter Property="IndicatorCornerRadius" Value="{atom:SegmentedTokenResource BorderRadiusXS}" />
         </Style>
 
         <Style Selector="^[Shape=Round]">
             <!-- layout: capsule shape, a radius larger than any half height (antd shape="round" uses the control height) -->
             <Setter Property="CornerRadius" Value="9999" />
             <!-- layout: capsule thumb, a radius larger than any half height -->
-            <Setter Property="SelectedThumbCornerRadius" Value="9999" />
+            <Setter Property="IndicatorCornerRadius" Value="9999" />
         </Style>
 
         <Style Selector="^[IsMotionEnabled=True][IndicatorMotionMode=Slide], ^[IsMotionEnabled=True][IndicatorMotionMode=Stretch]">

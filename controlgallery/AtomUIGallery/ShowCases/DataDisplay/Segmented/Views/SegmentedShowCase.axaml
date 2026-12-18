@@ -238,7 +238,7 @@
                                         Margin="20"
                                         Padding="3"
                                         CornerRadius="8"
-                                        SelectedThumbCornerRadius="6">
+                                        IndicatorCornerRadius="6">
                             <atom:Segmented.Styles>
                                 <Style Selector="atom|Segmented">
                                     <atom:SegmentedItemStyle x:SetterTargetType="atom:SegmentedItem">

@@ -35,7 +35,7 @@
         <Setter Property="SizeType" Value="{CompiledBinding $parent[atom:Segmented].SizeType}" />
         <Setter Property="IsMotionEnabled" Value="{CompiledBinding $parent[atom:Segmented].IsMotionEnabled}" />
         <!-- The hover surface follows the same size and shape as the selection indicator. -->
-        <Setter Property="CornerRadius" Value="{CompiledBinding $parent[atom:Segmented].SelectedThumbCornerRadius}" />
+        <Setter Property="CornerRadius" Value="{CompiledBinding $parent[atom:Segmented].IndicatorCornerRadius}" />
         <Setter Property="FontSize" Value="{atom:SegmentedTokenResource FontSize}" />
         <Setter Property="MinHeight" Value="{atom:SegmentedTokenResource ItemMinHeight}" />
         <Setter Property="Padding" Value="{atom:SegmentedTokenResource SegmentedItemPadding}" />

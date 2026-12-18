@@ -25,7 +25,7 @@ public partial class CarouselShowCase : GalleryReactiveUserControl<CarouselViewM
     /// <summary>
     /// Applies the selected edge to the position example.
     /// </summary>
-    public void HandlePositionOptionChanged(object? sender, OptionCheckedChangedEventArgs args)
+    public void HandlePositionOptionChanged(object? sender, OptionCheckedEventArgs args)
     {
         if (DataContext is CarouselViewModel viewModel && args.Index is >= 0 and <= 3)
         {

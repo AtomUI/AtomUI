@@ -18,7 +18,7 @@ internal static class OptionButtonThemeBindings
     public static IMultiValueConverter DisabledBackgroundInset { get; } =
         new FuncMultiValueConverter<object?, Thickness>(static values => values switch
         {
-            [Thickness border, _, OptionButtonPositionTrait.First or OptionButtonPositionTrait.OnlyOne] => border,
+            [Thickness border, _, OptionButtonPosition.First or OptionButtonPosition.Single] => border,
             [Thickness border, Orientation.Horizontal, _] => new Thickness(0, border.Top, border.Right, border.Bottom),
             [Thickness border, Orientation.Vertical, _] => new Thickness(border.Left, 0, border.Right, border.Bottom),
             _ => default

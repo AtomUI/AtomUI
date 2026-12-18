@@ -45,6 +45,13 @@ public abstract class AbstractOptionButton : ToggleButton
         AbstractOptionButtonGroup.ButtonStyleProperty.AddOwner<AbstractOptionButton>();
 
     /// <summary>
+    /// Identifies the read-only <see cref="GroupPosition" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractOptionButton, OptionButtonPosition> GroupPositionProperty =
+        AvaloniaProperty.RegisterDirect<AbstractOptionButton, OptionButtonPosition>(
+            nameof(GroupPosition), option => option.GroupPosition);
+
+    /// <summary>
     /// Identifies the <see cref="GroupOrientation" /> property.
     /// </summary>
     public static readonly DirectProperty<AbstractOptionButton, Orientation> GroupOrientationProperty =
@@ -104,6 +111,14 @@ public abstract class AbstractOptionButton : ToggleButton
         set => SetValue(ButtonStyleProperty, value);
     }
 
+    private OptionButtonPosition _groupPosition;
+
+    /// <summary>
+    /// The position of the option in collection order. An option outside a group or in a group
+    /// of one has position <see cref="OptionButtonPosition.Single" />.
+    /// </summary>
+    public OptionButtonPosition GroupPosition => _groupPosition;
+
     private Orientation _groupOrientation;
 
     /// <summary>
@@ -150,25 +165,15 @@ public abstract class AbstractOptionButton : ToggleButton
 
     #region 内部属性定义
 
-    internal static readonly DirectProperty<AbstractOptionButton, OptionButtonPositionTrait> GroupPositionTraitProperty =
-        AvaloniaProperty.RegisterDirect<AbstractOptionButton, OptionButtonPositionTrait>(
-            nameof(GroupPositionTrait),
-            o => o.GroupPositionTrait,
-            (o, v) => o.GroupPositionTrait = v,
-            OptionButtonPositionTrait.OnlyOne);
-
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractOptionButton>();
 
     internal static readonly StyledProperty<bool> IsVisualFeedbackEnabledProperty =
         InteractionEffectAwareControlProperty.IsVisualFeedbackEnabledProperty.AddOwner<AbstractOptionButton>();
 
-    private OptionButtonPositionTrait _groupPositionTrait = OptionButtonPositionTrait.OnlyOne;
-
-    internal OptionButtonPositionTrait GroupPositionTrait
+    internal void NotifyGroupPositionChanged(OptionButtonPosition position)
     {
-        get => _groupPositionTrait;
-        set => SetAndRaise(GroupPositionTraitProperty, ref _groupPositionTrait, value);
+        SetAndRaise(GroupPositionProperty, ref _groupPosition, position);
     }
 
     /// <summary>
@@ -276,8 +281,8 @@ public abstract class AbstractOptionButton : ToggleButton
         else if (change.Property == ParentProperty && Parent is null)
         {
             // Inline options also leave their group without a generated-container cleanup callback.
-            GroupOrientation   = Orientation.Horizontal;
-            GroupPositionTrait = OptionButtonPositionTrait.OnlyOne;
+            GroupOrientation = Orientation.Horizontal;
+            NotifyGroupPositionChanged(OptionButtonPosition.Single);
             ClearValue(SelectingItemsControl.IsSelectedProperty);
         }
         else if (change.Property == OutlineCheckedFillProperty ||
@@ -288,11 +293,11 @@ public abstract class AbstractOptionButton : ToggleButton
         }
 
         if (change.Property == CornerRadiusProperty ||
-            change.Property == GroupPositionTraitProperty ||
+            change.Property == GroupPositionProperty ||
             change.Property == GroupOrientationProperty)
         {
             EffectiveCornerRadius = BuildEffectiveCornerRadius(
-                GroupPositionTrait,
+                GroupPosition,
                 GroupOrientation,
                 CornerRadius);
         }
@@ -351,25 +356,25 @@ public abstract class AbstractOptionButton : ToggleButton
     }
 
     internal static CornerRadius BuildEffectiveCornerRadius(
-        OptionButtonPositionTrait positionTrait,
+        OptionButtonPosition position,
         Orientation orientation,
         CornerRadius cornerRadius)
     {
-        if (positionTrait == OptionButtonPositionTrait.First)
+        if (position == OptionButtonPosition.First)
         {
             return orientation == Orientation.Horizontal
                 ? new CornerRadius(cornerRadius.TopLeft, 0, 0, cornerRadius.BottomLeft)
                 : new CornerRadius(cornerRadius.TopLeft, cornerRadius.TopRight, 0, 0);
         }
 
-        if (positionTrait == OptionButtonPositionTrait.Last)
+        if (position == OptionButtonPosition.Last)
         {
             return orientation == Orientation.Horizontal
                 ? new CornerRadius(0, cornerRadius.TopRight, cornerRadius.BottomRight, 0)
                 : new CornerRadius(0, 0, cornerRadius.BottomRight, cornerRadius.BottomLeft);
         }
 
-        if (positionTrait == OptionButtonPositionTrait.Middle)
+        if (position == OptionButtonPosition.Middle)
         {
             return new CornerRadius(0);
         }

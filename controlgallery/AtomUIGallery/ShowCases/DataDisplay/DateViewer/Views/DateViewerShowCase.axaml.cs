@@ -9,7 +9,7 @@ public partial class DateViewerShowCase : GalleryReactiveUserControl<DateViewerV
 
     public DateViewerShowCase() => InitializeComponent();
 
-    private void HandleSelectionUnitChanged(object? sender, OptionCheckedChangedEventArgs args)
+    private void HandleSelectionUnitChanged(object? sender, OptionCheckedEventArgs args)
     {
         if (DataContext is DateViewerViewModel viewModel && args.Index is >= 0 and <= 4)
         {

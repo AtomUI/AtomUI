@@ -11,11 +11,11 @@ public partial class TimePickerShowCase : GalleryReactiveUserControl<TimePickerV
         InitializeComponent();
     }
 
-    private void HandlePickerSizeTypeOptionCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    private void HandlePickerSizeTypeOptionChecked(object? sender, OptionCheckedEventArgs args)
     {
         if (DataContext is TimePickerViewModel viewModel)
         {
-            viewModel.HandlePickerSizeTypeOptionCheckedChanged(sender, args);
+            viewModel.HandlePickerSizeTypeOptionChecked(sender, args);
         }
     }
 

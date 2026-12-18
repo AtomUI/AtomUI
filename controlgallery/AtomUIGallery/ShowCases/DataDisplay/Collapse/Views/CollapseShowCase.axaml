@@ -278,7 +278,7 @@
                         <StackPanel Orientation="Horizontal" Spacing="5">
                             <atom:TextBlock VerticalAlignment="Center" Text="{product:CollapseShowCaseLangResource P2TextExpandIconPosition}" />
                             <atom:OptionButtonGroup ButtonStyle="Outline"
-                                                    OptionCheckedChanged="HandleExpandButtonPosOptionCheckedChanged">
+                                                    OptionChecked="HandleExpandButtonPosOptionChecked">
                                 <atom:OptionButton IsChecked="True" Content="{product:CollapseShowCaseLangResource P2ContentStart}" />
                                 <atom:OptionButton Content="{product:CollapseShowCaseLangResource P2ContentEnd}" />
                             </atom:OptionButtonGroup>

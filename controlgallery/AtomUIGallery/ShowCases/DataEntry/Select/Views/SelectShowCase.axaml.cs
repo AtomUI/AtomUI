@@ -77,10 +77,10 @@ public partial class SelectShowCase : GalleryReactiveUserControl<SelectViewModel
         }
     }
 
-    private void HandleSizeTypeChanged(object? sender, OptionCheckedChangedEventArgs e)
+    private void HandleSizeTypeChanged(object? sender, OptionCheckedEventArgs e)
     {
         if (DataContext is SelectViewModel viewModel &&
-            e.CheckedOption.Tag is CustomizableSizeType sizeType)
+            e.Option.Tag is CustomizableSizeType sizeType)
         {
             viewModel.SelectSizeType = sizeType;
         }

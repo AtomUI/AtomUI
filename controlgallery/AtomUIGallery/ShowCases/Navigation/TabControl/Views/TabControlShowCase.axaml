@@ -203,7 +203,7 @@
                             <WrapPanel ItemSpacing="5" LineSpacing="8">
                                 <atom:TextBlock VerticalAlignment="Center" Text="{product:TabControlShowCaseLangResource P2TextTabPosition}" />
                                 <atom:OptionButtonGroup ButtonStyle="Outline" Name="ReorderPlacementTabControlOptionGroup"
-                                                        OptionCheckedChanged="HandleReorderPlacementOptionCheckedChanged">
+                                                        OptionChecked="HandleReorderPlacementOptionChecked">
                                     <atom:OptionButton IsChecked="True" Content="{product:TabControlShowCaseLangResource P2ContentTop}" />
                                     <atom:OptionButton Content="{product:TabControlShowCaseLangResource P2ContentBottom}" />
                                     <atom:OptionButton Content="{product:TabControlShowCaseLangResource P2ContentLeft}" />
@@ -467,7 +467,7 @@
                     <WrapPanel ItemSpacing="5" LineSpacing="8">
                         <atom:TextBlock VerticalAlignment="Center" Text="{product:TabControlShowCaseLangResource P2TextTabPosition}" />
                         <atom:OptionButtonGroup ButtonStyle="Outline" Name="PositionTabControlOptionGroup"
-                                                OptionCheckedChanged="HandlePlacementOptionCheckedChanged">
+                                                OptionChecked="HandlePlacementOptionChecked">
                             <atom:OptionButton IsChecked="True" Content="{product:TabControlShowCaseLangResource P2ContentTop}" />
                             <atom:OptionButton Content="{product:TabControlShowCaseLangResource P2ContentBottom}" />
                             <atom:OptionButton Content="{product:TabControlShowCaseLangResource P2ContentLeft}" />
@@ -503,7 +503,7 @@
                     <WrapPanel ItemSpacing="5" LineSpacing="8">
                         <atom:TextBlock VerticalAlignment="Center" Text="{product:TabControlShowCaseLangResource P2TextTabPosition}" />
                         <atom:OptionButtonGroup ButtonStyle="Outline" Name="PositionCardTabControlOptionGroup"
-                                                OptionCheckedChanged="HandleCardPlacementOptionCheckedChanged">
+                                                OptionChecked="HandleCardPlacementOptionChecked">
                             <atom:OptionButton IsChecked="True" Content="{product:TabControlShowCaseLangResource P2ContentTop}" />
                             <atom:OptionButton Content="{product:TabControlShowCaseLangResource P2ContentBottom}" />
                             <atom:OptionButton Content="{product:TabControlShowCaseLangResource P2ContentLeft}" />
@@ -544,7 +544,7 @@
                     <WrapPanel ItemSpacing="5" LineSpacing="8">
                         <atom:TextBlock VerticalAlignment="Center" Text="{product:TabControlShowCaseLangResource P2TextTabPosition}" />
                         <atom:OptionButtonGroup ButtonStyle="Outline" Name="SizeTypeTabControlOptionGroup"
-                                                OptionCheckedChanged="HandleSizeTypeOptionCheckedChanged">
+                                                OptionChecked="HandleSizeTypeOptionChecked">
                             <atom:OptionButton Content="{product:TabControlShowCaseLangResource P2ContentSmall}" />
                             <atom:OptionButton IsChecked="True" Content="{product:TabControlShowCaseLangResource P2ContentMiddle}" />
                             <atom:OptionButton Content="{product:TabControlShowCaseLangResource P2ContentLarge}" />

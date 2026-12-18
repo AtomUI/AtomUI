@@ -114,10 +114,10 @@ public partial class FormShowCase : GalleryReactiveUserControl<FormViewModel>
         }
     }
 
-    private void HandleFormLayoutOptionCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    private void HandleFormLayoutOptionChecked(object? sender, OptionCheckedEventArgs args)
     {
         if (DataContext is FormViewModel vm &&
-            args.CheckedOption.Tag is FormLayout formLayout)
+            args.Option.Tag is FormLayout formLayout)
         {
             vm.FormLayout = formLayout;
         }
@@ -134,19 +134,19 @@ public partial class FormShowCase : GalleryReactiveUserControl<FormViewModel>
         }
     }
 
-    private void HandleFormRequiredMarkChanged(object? sender, OptionCheckedChangedEventArgs args)
+    private void HandleFormRequiredMarkChanged(object? sender, OptionCheckedEventArgs args)
     {
         if (DataContext is FormViewModel vm &&
-            args.CheckedOption.Tag is FormRequiredMark requiredMark)
+            args.Option.Tag is FormRequiredMark requiredMark)
         {
             vm.FormRequiredMark = requiredMark;
         }
     }
 
-    private void HandleFormSizeTypeChanged(object? sender, OptionCheckedChangedEventArgs args)
+    private void HandleFormSizeTypeChanged(object? sender, OptionCheckedEventArgs args)
     {
         if (DataContext is FormViewModel vm &&
-            args.CheckedOption.Tag is CustomizableSizeType sizeType)
+            args.Option.Tag is CustomizableSizeType sizeType)
         {
             vm.FormSizeType = sizeType;
         }

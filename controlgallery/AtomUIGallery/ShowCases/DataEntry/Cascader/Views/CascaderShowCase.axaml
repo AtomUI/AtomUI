@@ -561,7 +561,7 @@
                         <DataTemplate x:DataType="vm:CascaderViewModel">
         <StackPanel Orientation="Vertical" Spacing="20">
             <atom:TextBlock VerticalAlignment="Center" Text="{product:CascaderShowCaseLangResource P2TextPlacement}" />
-            <atom:OptionButtonGroup ButtonStyle="Outline" OptionCheckedChanged="HandlePlacementOptionCheckedChanged">
+            <atom:OptionButtonGroup ButtonStyle="Outline" OptionChecked="HandlePlacementOptionChecked">
                 <atom:OptionButton IsChecked="True" Content="{product:CascaderShowCaseLangResource P2ContentTopleft}" />
                 <atom:OptionButton Content="{product:CascaderShowCaseLangResource P2ContentTopright}" />
                 <atom:OptionButton Content="{product:CascaderShowCaseLangResource P2ContentBottomleft}" />

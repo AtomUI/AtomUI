@@ -228,7 +228,7 @@
                 <MultiBinding x:CompileBindings="True" Converter="{x:Static atom:OptionButtonThemeBindings.DisabledBackgroundInset}">
                     <Binding Path="$parent[atom:OptionButtonGroup].BorderThickness" />
                     <Binding Path="$self.GroupOrientation" />
-                    <Binding Path="$self.GroupPositionTrait" />
+                    <Binding Path="$self.GroupPosition" />
                 </MultiBinding>
             </Setter>
         </Style>

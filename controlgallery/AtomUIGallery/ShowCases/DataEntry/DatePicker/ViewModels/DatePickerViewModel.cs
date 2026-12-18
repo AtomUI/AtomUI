@@ -160,7 +160,10 @@ public class DatePickerViewModel : ReactiveObject, IRoutableViewModel
         set => this.RaiseAndSetIfChanged(ref _semanticPreviewEnd, value);
     }
 
-    public void HandlePickerSizeTypeOptionCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    /// <summary>
+    /// Sets the picker size from the index of the checked option.
+    /// </summary>
+    public void HandlePickerSizeTypeOptionChecked(object? sender, OptionCheckedEventArgs args)
     {
         PickerSizeType = args.Index switch
         {
@@ -171,7 +174,7 @@ public class DatePickerViewModel : ReactiveObject, IRoutableViewModel
         };
     }
 
-    public void HandlePickerPlacementCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    public void HandlePickerPlacementCheckedChanged(object? sender, OptionCheckedEventArgs args)
     {
         if (args.Index == 0)
         {

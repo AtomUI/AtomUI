@@ -405,7 +405,7 @@
                     <Setter Property="FontSize" Value="15" />
                 </Style>
             </StackPanel.Styles>
-            <atom:OptionButtonGroup ButtonStyle="Outline" OptionCheckedChanged="HandleSizeTypeChanged">
+            <atom:OptionButtonGroup ButtonStyle="Outline" OptionChecked="HandleSizeTypeChanged">
                 <atom:OptionButton Tag="{x:Static atom:CustomizableSizeType.Large}" Content="{product:SelectShowCaseLangResource P2ContentLarge}" />
                 <atom:OptionButton IsChecked="True" Tag="{x:Static atom:CustomizableSizeType.Middle}" Content="{product:SelectShowCaseLangResource P2ContentDefault}" />
                 <atom:OptionButton Tag="{x:Static atom:CustomizableSizeType.Small}" Content="{product:SelectShowCaseLangResource P2ContentSmall}" />

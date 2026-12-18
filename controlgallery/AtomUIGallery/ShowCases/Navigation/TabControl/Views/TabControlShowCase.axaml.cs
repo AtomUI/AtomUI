@@ -45,35 +45,35 @@ public partial class TabControlShowCase : GalleryReactiveUserControl<TabControlV
         RefreshViewModelData();
     }
 
-    private void HandlePlacementOptionCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    private void HandlePlacementOptionChecked(object? sender, OptionCheckedEventArgs args)
     {
         if (DataContext is TabControlViewModel viewModel)
         {
-            viewModel.HandlePlacementOptionCheckedChanged(sender, args);
+            viewModel.HandlePlacementOptionChecked(sender, args);
         }
     }
 
-    private void HandleCardPlacementOptionCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    private void HandleCardPlacementOptionChecked(object? sender, OptionCheckedEventArgs args)
     {
         if (DataContext is TabControlViewModel viewModel)
         {
-            viewModel.HandleCardPlacementOptionCheckedChanged(sender, args);
+            viewModel.HandleCardPlacementOptionChecked(sender, args);
         }
     }
 
-    private void HandleReorderPlacementOptionCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    private void HandleReorderPlacementOptionChecked(object? sender, OptionCheckedEventArgs args)
     {
         if (DataContext is TabControlViewModel viewModel)
         {
-            viewModel.HandleReorderPlacementOptionCheckedChanged(sender, args);
+            viewModel.HandleReorderPlacementOptionChecked(sender, args);
         }
     }
 
-    private void HandleSizeTypeOptionCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    private void HandleSizeTypeOptionChecked(object? sender, OptionCheckedEventArgs args)
     {
         if (DataContext is TabControlViewModel viewModel)
         {
-            viewModel.HandleSizeTypeOptionCheckedChanged(sender, args);
+            viewModel.HandleSizeTypeOptionChecked(sender, args);
         }
     }
 

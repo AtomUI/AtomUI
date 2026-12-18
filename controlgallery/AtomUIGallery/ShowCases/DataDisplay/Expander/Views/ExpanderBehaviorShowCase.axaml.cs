@@ -9,19 +9,19 @@ public partial class ExpanderBehaviorShowCase : GalleryReactiveUserControl<Expan
         InitializeComponent();
     }
 
-    private void HandleExpandButtonPosOptionCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    private void HandleExpandButtonPosOptionChecked(object? sender, OptionCheckedEventArgs args)
     {
         if (DataContext is ExpanderViewModel viewModel)
         {
-            viewModel.HandleExpandButtonPosOptionCheckedChanged(sender, args);
+            viewModel.HandleExpandButtonPosOptionChecked(sender, args);
         }
     }
 
-    private void HandleExpandDirectionOptionCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    private void HandleExpandDirectionOptionChecked(object? sender, OptionCheckedEventArgs args)
     {
         if (DataContext is ExpanderViewModel viewModel)
         {
-            viewModel.HandleExpandDirectionOptionCheckedChanged(sender, args);
+            viewModel.HandleExpandDirectionOptionChecked(sender, args);
         }
     }
 }

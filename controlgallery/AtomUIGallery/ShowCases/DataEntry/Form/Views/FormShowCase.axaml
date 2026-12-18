@@ -213,7 +213,7 @@
         <StackPanel Orientation="Vertical" Spacing="20">
             <StackPanel Orientation="Horizontal" Spacing="10">
                 <atom:TextBlock VerticalAlignment="Center" Text="{product:FormShowCaseLangResource P2TextFormLayout}" />
-                <atom:OptionButtonGroup ButtonStyle="Outline" OptionCheckedChanged="HandleFormLayoutOptionCheckedChanged">
+                <atom:OptionButtonGroup ButtonStyle="Outline" OptionChecked="HandleFormLayoutOptionChecked">
                     <atom:OptionButton  Tag="{x:Static atom:FormLayout.Horizontal}" Content="{product:FormShowCaseLangResource P2ContentHorizontal}" />
                     <atom:OptionButton Tag="{x:Static atom:FormLayout.Vertical}" Content="{product:FormShowCaseLangResource P2ContentVertical}" />
                     <atom:OptionButton IsChecked="True" Tag="{x:Static atom:FormLayout.Inline}" Content="{product:FormShowCaseLangResource P2ContentInline}" />
@@ -653,7 +653,7 @@
         <StackPanel Orientation="Vertical" Spacing="20">
             <StackPanel Orientation="Horizontal" Spacing="10">
                 <atom:TextBlock VerticalAlignment="Center" Text="{product:FormShowCaseLangResource P2TextRequiredMark}" />
-                <atom:OptionButtonGroup ButtonStyle="Outline" OptionCheckedChanged="HandleFormRequiredMarkChanged">
+                <atom:OptionButtonGroup ButtonStyle="Outline" OptionChecked="HandleFormRequiredMarkChanged">
                     <atom:OptionButton IsChecked="True" Tag="{x:Static atom:FormRequiredMark.Default}" Content="{product:FormShowCaseLangResource P2ContentDefault}" />
                     <atom:OptionButton Tag="{x:Static atom:FormRequiredMark.Optional}" Content="{product:FormShowCaseLangResource P2ContentOptional}" />
                     <atom:OptionButton Tag="{x:Static atom:FormRequiredMark.Hidden}" Content="{product:FormShowCaseLangResource P2ContentHidden}" />
@@ -701,7 +701,7 @@
         <StackPanel Orientation="Vertical" Spacing="20">
             <StackPanel Orientation="Horizontal" Spacing="10">
                 <atom:TextBlock VerticalAlignment="Center" Text="{product:FormShowCaseLangResource P2TextRequiredMark}" />
-                <atom:OptionButtonGroup ButtonStyle="Outline" OptionCheckedChanged="HandleFormSizeTypeChanged">
+                <atom:OptionButtonGroup ButtonStyle="Outline" OptionChecked="HandleFormSizeTypeChanged">
                     <atom:OptionButton Tag="{x:Static atom:CustomizableSizeType.Small}" Content="{product:FormShowCaseLangResource P2ContentSmall}" />
                     <atom:OptionButton Tag="{x:Static atom:CustomizableSizeType.Middle}" IsChecked="True" Content="{product:FormShowCaseLangResource P2ContentMiddle}" />
                     <atom:OptionButton Tag="{x:Static atom:CustomizableSizeType.Large}" Content="{product:FormShowCaseLangResource P2ContentLarge}" />

@@ -99,7 +99,7 @@
                                 <WrapPanel>
                                     <atom:TextBlock VerticalAlignment="Center" Margin="0,0,6,0"
                                                     Text="{product:CarouselShowCaseLangResource P2TextPaginationPosition}" />
-                                    <atom:OptionButtonGroup ButtonStyle="Outline" OptionCheckedChanged="HandlePositionOptionChanged">
+                                    <atom:OptionButtonGroup ButtonStyle="Outline" OptionChecked="HandlePositionOptionChanged">
                                         <atom:OptionButton Content="{product:CarouselShowCaseLangResource P2ContentTop}" />
                                         <atom:OptionButton IsChecked="True" Content="{product:CarouselShowCaseLangResource P2ContentBottom}" />
                                         <atom:OptionButton Content="{product:CarouselShowCaseLangResource P2ContentLeft}" />

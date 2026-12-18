@@ -59,7 +59,7 @@ public class CollapseViewModel : ReactiveObject, IRoutableViewModel
     /// <summary>
     /// Maps the two placement options to the start and end of the header.
     /// </summary>
-    public void HandleExpandButtonPosOptionCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    public void HandleExpandButtonPosOptionChecked(object? sender, OptionCheckedEventArgs args)
     {
         if (args.Index == 0)
         {

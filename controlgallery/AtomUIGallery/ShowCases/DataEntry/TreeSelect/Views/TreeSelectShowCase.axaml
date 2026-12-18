@@ -246,7 +246,7 @@
             <atom:TextBlock VerticalAlignment="Center" Text="{product:TreeSelectShowCaseLangResource P2TextPlacement}" />
             <atom:OptionButtonGroup ButtonStyle="Outline"
                                     Name="PlacementOptionGroup"
-                                    OptionCheckedChanged="HandlePlacementOptionCheckedChanged">
+                                    OptionChecked="HandlePlacementOptionChecked">
                 <atom:OptionButton IsChecked="True" Content="{product:TreeSelectShowCaseLangResource P2ContentTopleft}" />
                 <atom:OptionButton Content="{product:TreeSelectShowCaseLangResource P2ContentTopright}" />
                 <atom:OptionButton Content="{product:TreeSelectShowCaseLangResource P2ContentBottomleft}" />
@@ -336,7 +336,7 @@
                     <Setter Property="FontSize" Value="15" />
                 </Style>
             </StackPanel.Styles>
-            <atom:OptionButtonGroup ButtonStyle="Outline" OptionCheckedChanged="HandleSizeTypeChanged">
+            <atom:OptionButtonGroup ButtonStyle="Outline" OptionChecked="HandleSizeTypeChanged">
                 <atom:OptionButton Tag="{x:Static atom:CustomizableSizeType.Large}" Content="{product:TreeSelectShowCaseLangResource P2ContentLarge}" />
                 <atom:OptionButton IsChecked="True" Tag="{x:Static atom:CustomizableSizeType.Middle}" Content="{product:TreeSelectShowCaseLangResource P2ContentDefault}" />
                 <atom:OptionButton Tag="{x:Static atom:CustomizableSizeType.Small}" Content="{product:TreeSelectShowCaseLangResource P2ContentSmall}" />

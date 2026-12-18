@@ -196,7 +196,7 @@
                                         <atom:TextBlock VerticalAlignment="Center"
                                                         Text="{product:SkeletonShowCaseLangResource P2TextSize}" />
                                         <atom:OptionButtonGroup ButtonStyle="Outline"
-                                                                OptionCheckedChanged="HandleSizeTypeChanged">
+                                                                OptionChecked="HandleSizeTypeChanged">
                                             <atom:OptionButton IsChecked="True"
                                                                Content="{product:SkeletonShowCaseLangResource P2ContentDefault}" />
                                             <atom:OptionButton
@@ -210,7 +210,7 @@
                                         <atom:TextBlock VerticalAlignment="Center"
                                                         Text="{product:SkeletonShowCaseLangResource P2TextButtonShape}" />
                                         <atom:OptionButtonGroup ButtonStyle="Outline"
-                                                                OptionCheckedChanged="HandleButtonShapeChanged">
+                                                                OptionChecked="HandleButtonShapeChanged">
                                             <atom:OptionButton IsChecked="True"
                                                                Content="{product:SkeletonShowCaseLangResource P2ContentSquare}" />
                                             <atom:OptionButton
@@ -224,7 +224,7 @@
                                         <atom:TextBlock VerticalAlignment="Center"
                                                         Text="{product:SkeletonShowCaseLangResource P2TextAvatarShape}" />
                                         <atom:OptionButtonGroup ButtonStyle="Outline" SelectedIndex="1"
-                                                                OptionCheckedChanged="HandleButtonAvatarChanged">
+                                                                OptionChecked="HandleButtonAvatarChanged">
                                             <atom:OptionButton
                                                 Content="{product:SkeletonShowCaseLangResource P2ContentSquare}" />
                                             <atom:OptionButton

@@ -354,7 +354,7 @@ public partial class DataGridShowCase : GalleryReactiveUserControl<DataGridViewM
         }
     }
 
-    private void HandleTopPaginationAlignChanged(object? sender, OptionCheckedChangedEventArgs args)
+    private void HandleTopPaginationAlignChanged(object? sender, OptionCheckedEventArgs args)
     {
         var dataGrid = FindNamedControlNearSender<AtomDataGrid>(sender, "BasicPagingCaseGrid");
         if (dataGrid is not null)
@@ -363,7 +363,7 @@ public partial class DataGridShowCase : GalleryReactiveUserControl<DataGridViewM
         }
     }
 
-    private void HandleBottomPaginationAlignChanged(object? sender, OptionCheckedChangedEventArgs args)
+    private void HandleBottomPaginationAlignChanged(object? sender, OptionCheckedEventArgs args)
     {
         var dataGrid = FindNamedControlNearSender<AtomDataGrid>(sender, "BasicPagingCaseGrid");
         if (dataGrid is not null)

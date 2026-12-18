@@ -38,10 +38,10 @@ public partial class NotificationShowCase : GalleryReactiveUserControl<Notificat
     public NotificationShowCase()
     {
         InitializeComponent();
-        AddHandler(AbstractOptionButtonGroup.OptionCheckedChangedEvent, HandleHoverOptionGroupCheckedChanged);
+        AddHandler(AbstractOptionButtonGroup.OptionCheckedEvent, HandleHoverOptionGroupCheckedChanged);
     }
 
-    private void HandleHoverOptionGroupCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    private void HandleHoverOptionGroupCheckedChanged(object? sender, OptionCheckedEventArgs args)
     {
         _isPauseOnHover = args.Index == 0;
         if (_basicManager is not null)

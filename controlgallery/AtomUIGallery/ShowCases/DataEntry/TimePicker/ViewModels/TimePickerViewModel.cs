@@ -102,7 +102,10 @@ public class TimePickerViewModel : ReactiveObject, IRoutableViewModel
         HostScreen = screen;
     }
 
-    public void HandlePickerSizeTypeOptionCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    /// <summary>
+    /// Sets the picker size from the index of the checked option.
+    /// </summary>
+    public void HandlePickerSizeTypeOptionChecked(object? sender, OptionCheckedEventArgs args)
     {
         PickerSizeType = args.Index switch
         {

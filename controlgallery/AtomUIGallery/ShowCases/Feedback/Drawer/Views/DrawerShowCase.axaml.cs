@@ -107,9 +107,9 @@ public partial class DrawerShowCase : GalleryReactiveUserControl<DrawerViewModel
         }
     }
 
-    private void HandleMultiLevelPlacementChanged(object? sender, OptionCheckedChangedEventArgs args)
+    private void HandleMultiLevelPlacementChanged(object? sender, OptionCheckedEventArgs args)
     {
-        var option = args.CheckedOption;
+        var option = args.Option;
         if (option.IsChecked == true && option.Tag is AtomDrawerPlacement placement)
         {
             if (DataContext is DrawerViewModel vm)
@@ -119,9 +119,9 @@ public partial class DrawerShowCase : GalleryReactiveUserControl<DrawerViewModel
         }
     }
 
-    private void HandleExtraAndFooterPlacementChanged(object? sender, OptionCheckedChangedEventArgs args)
+    private void HandleExtraAndFooterPlacementChanged(object? sender, OptionCheckedEventArgs args)
     {
-        var option = args.CheckedOption;
+        var option = args.Option;
         if (option.IsChecked == true && option.Tag is AtomDrawerPlacement placement)
         {
             if (DataContext is DrawerViewModel vm)
@@ -131,9 +131,9 @@ public partial class DrawerShowCase : GalleryReactiveUserControl<DrawerViewModel
         }
     }
 
-    private void HandleCustomPlacementChanged(object? sender, OptionCheckedChangedEventArgs args)
+    private void HandleCustomPlacementChanged(object? sender, OptionCheckedEventArgs args)
     {
-        var option = args.CheckedOption;
+        var option = args.Option;
         if (option.IsChecked == true && option.Tag is AtomDrawerPlacement placement)
         {
             if (DataContext is DrawerViewModel vm)

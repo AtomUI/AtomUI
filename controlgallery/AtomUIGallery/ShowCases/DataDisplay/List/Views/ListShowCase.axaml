@@ -94,7 +94,7 @@
                     <StackPanel Spacing="20">
                         <WrapPanel ItemSpacing="5" LineSpacing="8">
                             <atom:TextBlock VerticalAlignment="Center" Text="{product:ListShowCaseLangResource P2TextSelectionMode}" />
-                            <atom:OptionButtonGroup ButtonStyle="Solid" OptionCheckedChanged="HandleSelectionModeOptionCheckedChanged">
+                            <atom:OptionButtonGroup ButtonStyle="Solid" OptionChecked="HandleSelectionModeOptionChecked">
                                 <atom:OptionButton IsChecked="True" Tag="{x:Static SelectionMode.Single}" Content="{product:ListShowCaseLangResource P2ContentSingle}" />
                                 <atom:OptionButton Tag="{x:Static SelectionMode.Multiple}" Content="{product:ListShowCaseLangResource P2ContentMultiple}" />
                                 <atom:OptionButton Tag="{x:Static SelectionMode.Toggle}" Content="{product:ListShowCaseLangResource P2ContentToggle}" />

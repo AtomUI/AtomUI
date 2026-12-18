@@ -240,7 +240,7 @@
                 <atom:TextBlock VerticalAlignment="Center" Text="{product:TimePickerShowCaseLangResource P2TextExpandDirection}" />
                 <atom:OptionButtonGroup ButtonStyle="Outline"
                                         Name="PickerSizeTypeOptionGroup"
-                                        OptionCheckedChanged="HandlePickerSizeTypeOptionCheckedChanged">
+                                        OptionChecked="HandlePickerSizeTypeOptionChecked">
                     <atom:OptionButton Content="{product:TimePickerShowCaseLangResource P2ContentLarge}" />
                     <atom:OptionButton IsChecked="True" Content="{product:TimePickerShowCaseLangResource P2ContentDefault}" />
                     <atom:OptionButton Content="{product:TimePickerShowCaseLangResource P2ContentSmall}" />

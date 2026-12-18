@@ -1143,7 +1143,7 @@
 
                 <StackPanel Orientation="Horizontal" Spacing="10">
                     <atom:TextBlock Width="180" VerticalAlignment="Center" Text="{product:DataGridShowCaseLangResource P2TextTopPaginationAlign}" />
-                    <atom:OptionButtonGroup ButtonStyle="Solid" Name="TopPaginationOptionGroup" OptionCheckedChanged="HandleTopPaginationAlignChanged">
+                    <atom:OptionButtonGroup ButtonStyle="Solid" Name="TopPaginationOptionGroup" OptionChecked="HandleTopPaginationAlignChanged">
                         <atom:OptionButton Content="{product:DataGridShowCaseLangResource P2ContentStart}" />
                         <atom:OptionButton Content="{product:DataGridShowCaseLangResource P2ContentCenter}" />
                         <atom:OptionButton IsChecked="True" Content="{product:DataGridShowCaseLangResource P2ContentEnd}" />
@@ -1152,7 +1152,7 @@
 
                 <StackPanel Orientation="Horizontal" Spacing="10">
                     <atom:TextBlock Width="180" VerticalAlignment="Center" Text="{product:DataGridShowCaseLangResource P2TextBottomPaginationAlign}" />
-                    <atom:OptionButtonGroup ButtonStyle="Solid" Name="BottomPaginationOptionGroup" OptionCheckedChanged="HandleBottomPaginationAlignChanged">
+                    <atom:OptionButtonGroup ButtonStyle="Solid" Name="BottomPaginationOptionGroup" OptionChecked="HandleBottomPaginationAlignChanged">
                         <atom:OptionButton Content="{product:DataGridShowCaseLangResource P2ContentStart}" />
                         <atom:OptionButton Content="{product:DataGridShowCaseLangResource P2ContentCenter}" />
                         <atom:OptionButton IsChecked="True" Content="{product:DataGridShowCaseLangResource P2ContentEnd}" />

@@ -26,7 +26,10 @@ public partial class ButtonShowCase : GalleryReactiveUserControl<ButtonViewModel
         _viewModel                   = DataContext as ButtonViewModel;
     }
 
-    public void HandleButtonSizeTypeOptionCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    /// <summary>
+    /// Applies the checked size to the example buttons.
+    /// </summary>
+    public void HandleButtonSizeTypeOptionChecked(object? sender, OptionCheckedEventArgs args)
     {
         if (_viewModel != null)
         {
@@ -42,7 +45,10 @@ public partial class ButtonShowCase : GalleryReactiveUserControl<ButtonViewModel
         }
     }
 
-    public void HandleButtonIconPlacementOptionCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    /// <summary>
+    /// Applies the checked icon position to the example buttons.
+    /// </summary>
+    public void HandleButtonIconPlacementOptionChecked(object? sender, OptionCheckedEventArgs args)
     {
         if (_viewModel != null)
         {

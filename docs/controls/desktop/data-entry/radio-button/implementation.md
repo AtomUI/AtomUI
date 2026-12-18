@@ -33,7 +33,7 @@
 - `src/AtomUI.Controls/OptionButtonGroup/OptionButtonGroupChrome.cs`
 - `src/AtomUI.Desktop.Controls/OptionButtonGroup/Themes/OptionButtonThemeBindings.cs`
 - `src/AtomUI.Controls/OptionButtonGroup/OptionButtonGroupEnums.cs`
-- `src/AtomUI.Controls/OptionButtonGroup/OptionCheckedChangedEventArgs.cs`
+- `src/AtomUI.Controls/OptionButtonGroup/OptionCheckedEventArgs.cs`
 
 职责边界：
 
@@ -80,7 +80,7 @@
 `AbstractOptionButton` 继承 `ToggleButton`，再次激活保持选中，互斥只由组管理。
 自动化接口将组公开为单选容器，将按钮公开为单选项。
 
-在选中容器生成之前提交的选择，等对应容器准备好再发出 `OptionCheckedChanged`。
+在选中容器生成之前提交的选择，等对应容器准备好再发出 `OptionChecked`。
 表单值通知来自 `SelectedItem`，清空使用空索引，布尔值 `false` 可作为正常数据。
 默认内容由 `ContentPresenter` 呈现。组只在没有模板和显示绑定时把 `OptionButtonData.Header` 用作内容。
 
@@ -139,7 +139,7 @@ Radio.Group 不提供 Semantic API，`RadioIndicator` 是 internal 类型，上�
 `IsChecked` 的有效变化。组收到直属容器的选中事件后维护 `CheckedItem`，已处理的事件也能同步，内容中的嵌套按钮不会改写外组。
 容器状态同步后，组依次发出 `CheckedChanged` 和表单值变化通知。表单写值和清空使用 `SetCurrentValue` 保留绑定。
 
-`RadioButtonGroup.CheckedChanged` 和 `OptionButtonGroup.OptionCheckedChanged` 是两条独立的控件级通知路径。OptionButtonGroup 的方向切换不改变事件时序、SelectionMode 或当前选择；横向使用 Left/Right 导航，纵向使用 Up/Down 导航。
+`RadioButtonGroup.CheckedChanged` 和 `OptionButtonGroup.OptionChecked` 是两条独立的控件级通知路径。OptionButtonGroup 的方向切换不改变事件时序、SelectionMode 或当前选择；横向使用 Left/Right 导航，纵向使用 Up/Down 导航。
 
 ## 7. 内部算法与关键流程
 

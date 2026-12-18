@@ -21,22 +21,25 @@ public enum OptionButtonStyle
 /// Position of an option within its group. The group assigns it to each option button, and it decides
 /// which corners of the option keep the corner radius.
 /// </summary>
-internal enum OptionButtonPositionTrait
+public enum OptionButtonPosition
 {
     /// <summary>
-    /// The first of at least two options; only the corners at the start of the group are rounded.
+    /// The option stands alone and keeps all four corner radii.
+    /// </summary>
+    Single,
+
+    /// <summary>
+    /// The first of at least two options, with rounded corners at the start of the group.
     /// </summary>
     First,
+
     /// <summary>
-    /// The last of at least two options; only the corners at the end of the group are rounded.
-    /// </summary>
-    Last,
-    /// <summary>
-    /// An option that is neither first nor last; all of its corners are square.
+    /// An option flanked by two neighbors, with square corners.
     /// </summary>
     Middle,
+
     /// <summary>
-    /// The only option of the group; all of its corners are rounded.
+    /// The last of at least two options, with rounded corners at the end of the group.
     /// </summary>
-    OnlyOne
+    Last
 }

@@ -181,7 +181,7 @@ OptionButtonGroup.Orientation
 - 尺寸、动效和反馈由按钮主题读取，样式由组继承。清理生成容器时释放组提供的内容、模板、图标和数据状态。
 - 移除直接声明的按钮和清理生成容器都通过逻辑父级变化重置方向和位置。
 - 不为每个 Item 建立 Group 方向 observable、timer、异步任务或全局事件。
-- 方向变化不改变 `SelectedIndex`、`SelectedItem`、`SelectionMode`、`OptionCheckedChanged` 或 Form value。
+- 方向变化不改变 `SelectedIndex`、`SelectedItem`、`SelectionMode`、`OptionChecked` 或 Form value。
 
 ## 9. 资源、性能与 AOT 边界
 

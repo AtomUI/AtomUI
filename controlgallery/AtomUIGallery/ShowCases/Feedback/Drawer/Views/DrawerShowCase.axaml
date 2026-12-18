@@ -141,7 +141,7 @@
                                         <atom:TextBlock VerticalAlignment="Center" Text="{product:DrawerShowCaseLangResource P2TextPlacement}" />
                                         <atom:OptionButtonGroup ButtonStyle="Outline"
                                                                 Name="MultiLevelPlacementGroup"
-                                                                OptionCheckedChanged="HandleMultiLevelPlacementChanged">
+                                                                OptionChecked="HandleMultiLevelPlacementChanged">
                                             <atom:OptionButton Tag="{x:Static atom:DrawerPlacement.Left}" Content="{product:DrawerShowCaseLangResource P2ContentLeft}" />
                                             <atom:OptionButton Tag="{x:Static atom:DrawerPlacement.Top}" Content="{product:DrawerShowCaseLangResource P2ContentTop}" />
                                             <atom:OptionButton IsChecked="True" Tag="{x:Static atom:DrawerPlacement.Right}" Content="{product:DrawerShowCaseLangResource P2ContentRight}" />
@@ -186,7 +186,7 @@
                                         <atom:TextBlock VerticalAlignment="Center" Text="{product:DrawerShowCaseLangResource P2TextPlacement}" />
                                         <atom:OptionButtonGroup ButtonStyle="Outline"
                                                                 Name="ExtraAndFooterPlacementGroup"
-                                                                OptionCheckedChanged="HandleExtraAndFooterPlacementChanged">
+                                                                OptionChecked="HandleExtraAndFooterPlacementChanged">
                                             <atom:OptionButton Tag="{x:Static atom:DrawerPlacement.Left}" Content="{product:DrawerShowCaseLangResource P2ContentLeft}" />
                                             <atom:OptionButton Tag="{x:Static atom:DrawerPlacement.Top}" Content="{product:DrawerShowCaseLangResource P2ContentTop}" />
                                             <atom:OptionButton IsChecked="True" Tag="{x:Static atom:DrawerPlacement.Right}" Content="{product:DrawerShowCaseLangResource P2ContentRight}" />
@@ -350,7 +350,7 @@
                                         <atom:TextBlock VerticalAlignment="Center" Text="{product:DrawerShowCaseLangResource P2TextPlacement}" />
                                         <atom:OptionButtonGroup ButtonStyle="Outline"
                                                                 Name="CustomPlacementGroup"
-                                                                OptionCheckedChanged="HandleCustomPlacementChanged">
+                                                                OptionChecked="HandleCustomPlacementChanged">
                                             <atom:OptionButton Tag="{x:Static atom:DrawerPlacement.Left}" Content="{product:DrawerShowCaseLangResource P2ContentLeft}" />
                                             <atom:OptionButton Tag="{x:Static atom:DrawerPlacement.Top}" Content="{product:DrawerShowCaseLangResource P2ContentTop}" />
                                             <atom:OptionButton IsChecked="True" Tag="{x:Static atom:DrawerPlacement.Right}" Content="{product:DrawerShowCaseLangResource P2ContentRight}" />

@@ -6,13 +6,13 @@ namespace AtomUI.Controls;
 /// <summary>
 /// Describes the option that became checked in an option button group.
 /// </summary>
-public class OptionCheckedChangedEventArgs : RoutedEventArgs
+public class OptionCheckedEventArgs : RoutedEventArgs
 {
     /// <summary>
-    /// Creates the arguments for the <see cref="AbstractOptionButtonGroup.OptionCheckedChanged" /> event.
+    /// Creates the arguments for the <see cref="AbstractOptionButtonGroup.OptionChecked" /> event.
     /// </summary>
     /// <param name="routedEvent">
-    /// The routed event to raise, <see cref="AbstractOptionButtonGroup.OptionCheckedChangedEvent" />.
+    /// The routed event to raise, <see cref="AbstractOptionButtonGroup.OptionCheckedEvent" />.
     /// </param>
     /// <param name="option">
     /// The option button that became checked.
@@ -20,19 +20,19 @@ public class OptionCheckedChangedEventArgs : RoutedEventArgs
     /// <param name="index">
     /// The index of the option among the items of the group.
     /// </param>
-    public OptionCheckedChangedEventArgs(RoutedEvent routedEvent, AbstractOptionButton option, int index)
+    public OptionCheckedEventArgs(RoutedEvent routedEvent, AbstractOptionButton option, int index)
         : base(routedEvent)
     {
-        CheckedOption = option;
-        Index         = index;
+        Option = option;
+        Index  = index;
     }
 
     /// <summary>
     /// The option button that became checked.
     /// </summary>
-    public AbstractOptionButton CheckedOption { get; }
+    public AbstractOptionButton Option { get; }
     /// <summary>
-    /// The index of <see cref="CheckedOption" /> among the items of the group.
+    /// The index of <see cref="Option" /> among the items of the group.
     /// </summary>
     public int Index { get; }
 }

@@ -366,7 +366,7 @@
                 <atom:TextBlock VerticalAlignment="Center" Text="{product:DatePickerShowCaseLangResource P2TextExpandDirection}" />
                 <atom:OptionButtonGroup ButtonStyle="Outline"
                                         Name="PickerSizeTypeOptionGroup"
-                                        OptionCheckedChanged="HandlePickerSizeTypeOptionCheckedChanged">
+                                        OptionChecked="HandlePickerSizeTypeOptionChecked">
                     <atom:OptionButton Content="{product:DatePickerShowCaseLangResource P2ContentLarge}" />
                     <atom:OptionButton IsChecked="True" Content="{product:DatePickerShowCaseLangResource P2ContentDefault}" />
                     <atom:OptionButton Content="{product:DatePickerShowCaseLangResource P2ContentSmall}" />
@@ -504,7 +504,7 @@
                 <atom:TextBlock Text="{product:DatePickerShowCaseLangResource P2TextPlacement}" />
                 <atom:OptionButtonGroup ButtonStyle="Outline"
                                         Name="PickerPlacementOptionGroup"
-                                        OptionCheckedChanged="HandlePickerPlacementCheckedChanged">
+                                        OptionChecked="HandlePickerPlacementCheckedChanged">
                     <atom:OptionButton Content="{product:DatePickerShowCaseLangResource P2ContentTopleft}" />
                     <atom:OptionButton Content="{product:DatePickerShowCaseLangResource P2ContentTopright}" />
                     <atom:OptionButton IsChecked="true" Content="{product:DatePickerShowCaseLangResource P2ContentBottomleft}" />

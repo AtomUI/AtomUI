@@ -74,7 +74,7 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DateViewerViewModel">
                             <StackPanel HorizontalAlignment="Left" Spacing="12">
-                                <atom:OptionButtonGroup ButtonStyle="Outline" OptionCheckedChanged="HandleSelectionUnitChanged">
+                                <atom:OptionButtonGroup ButtonStyle="Outline" OptionChecked="HandleSelectionUnitChanged">
                                     <atom:OptionButton Content="{product:DateViewerShowCaseLangResource UnitDate}" IsChecked="True" />
                                     <atom:OptionButton Content="{product:DateViewerShowCaseLangResource UnitWeek}" />
                                     <atom:OptionButton Content="{product:DateViewerShowCaseLangResource UnitMonth}" />

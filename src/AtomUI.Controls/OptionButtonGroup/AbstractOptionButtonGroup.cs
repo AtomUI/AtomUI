@@ -126,6 +126,9 @@ public abstract class AbstractOptionButtonGroup : SelectingItemsControl,
     /// <see cref="IsMotionEnabled" /> to be <see langword="true" />. The theme sets it from the shared
     /// <c>EnableInteractionEffect</c> token, and every option follows the value set on the group.
     /// </summary>
+    /// <remarks>
+    /// Only extra visual effects are affected. Hover and focus cues remain available.
+    /// </remarks>
     public bool IsVisualFeedbackEnabled
     {
         get => GetValue(IsVisualFeedbackEnabledProperty);
@@ -160,11 +163,11 @@ public abstract class AbstractOptionButtonGroup : SelectingItemsControl,
     #region 公共事件定义
 
     /// <summary>
-    /// Identifies the <see cref="OptionCheckedChanged" /> routed event.
+    /// Identifies the <see cref="OptionChecked" /> routed event.
     /// </summary>
-    public static readonly RoutedEvent<OptionCheckedChangedEventArgs> OptionCheckedChangedEvent =
-        RoutedEvent.Register<AbstractOptionButtonGroup, OptionCheckedChangedEventArgs>(
-            nameof(OptionCheckedChanged),
+    public static readonly RoutedEvent<OptionCheckedEventArgs> OptionCheckedEvent =
+        RoutedEvent.Register<AbstractOptionButtonGroup, OptionCheckedEventArgs>(
+            nameof(OptionChecked),
             RoutingStrategies.Bubble);
 
     /// <summary>
@@ -172,10 +175,10 @@ public abstract class AbstractOptionButtonGroup : SelectingItemsControl,
     /// is not available yet, the event waits for its preparation. Clearing selection or applying
     /// the template again does not raise this event.
     /// </summary>
-    public event EventHandler<OptionCheckedChangedEventArgs>? OptionCheckedChanged
+    public event EventHandler<OptionCheckedEventArgs>? OptionChecked
     {
-        add => AddHandler(OptionCheckedChangedEvent, value);
-        remove => RemoveHandler(OptionCheckedChangedEvent, value);
+        add => AddHandler(OptionCheckedEvent, value);
+        remove => RemoveHandler(OptionCheckedEvent, value);
     }
 
     #endregion
@@ -265,7 +268,7 @@ public abstract class AbstractOptionButtonGroup : SelectingItemsControl,
             var index = Math.Min(oldCount, newCount) - 1;
             if (index >= 0 && ContainerFromIndex(index) is AbstractOptionButton button)
             {
-                button.GroupPositionTrait = GetPositionTrait(index, newCount);
+                button.NotifyGroupPositionChanged(GetGroupPosition(index, newCount));
             }
         }
 
@@ -350,8 +353,8 @@ public abstract class AbstractOptionButtonGroup : SelectingItemsControl,
             button.SetCurrentValue(AbstractOptionButton.IconProperty, data.Icon);
             button.SetCurrentValue(IsEnabledProperty, data.IsEnabled);
         }
-        button.GroupOrientation   = Orientation;
-        button.GroupPositionTrait = GetPositionTrait(index, ItemCount);
+        button.GroupOrientation = Orientation;
+        button.NotifyGroupPositionChanged(GetGroupPosition(index, ItemCount));
         PrepareOptionButton(button, item, index);
     }
 
@@ -398,7 +401,7 @@ public abstract class AbstractOptionButtonGroup : SelectingItemsControl,
         base.ContainerIndexChangedOverride(container, oldIndex, newIndex);
         if (container is AbstractOptionButton button)
         {
-            button.GroupPositionTrait = GetPositionTrait(newIndex, ItemCount);
+            button.NotifyGroupPositionChanged(GetGroupPosition(newIndex, ItemCount));
         }
     }
 
@@ -611,24 +614,24 @@ public abstract class AbstractOptionButtonGroup : SelectingItemsControl,
     private void RaiseOptionChecked(AbstractOptionButton button, int index)
     {
         _checkedNotificationPending = false;
-        RaiseEvent(new OptionCheckedChangedEventArgs(OptionCheckedChangedEvent, button, index));
+        RaiseEvent(new OptionCheckedEventArgs(OptionCheckedEvent, button, index));
     }
 
-    private static OptionButtonPositionTrait GetPositionTrait(int index, int count)
+    private static OptionButtonPosition GetGroupPosition(int index, int count)
     {
         if (count <= 1)
         {
-            return OptionButtonPositionTrait.OnlyOne;
+            return OptionButtonPosition.Single;
         }
 
         if (index == 0)
         {
-            return OptionButtonPositionTrait.First;
+            return OptionButtonPosition.First;
         }
 
         return index == count - 1
-            ? OptionButtonPositionTrait.Last
-            : OptionButtonPositionTrait.Middle;
+            ? OptionButtonPosition.Last
+            : OptionButtonPosition.Middle;
     }
 
     private static bool TryGetChromeLocalBounds(Control container, Control chrome, out Rect bounds)
@@ -713,7 +716,7 @@ public abstract class AbstractOptionButtonGroup : SelectingItemsControl,
         _borderRenderHelper.Render(context,
             selectedBounds.Size,
             renderBorderThickness,
-            AbstractOptionButton.BuildEffectiveCornerRadius(GetPositionTrait(selectedIndex, ItemCount), Orientation, CornerRadius),
+            AbstractOptionButton.BuildEffectiveCornerRadius(GetGroupPosition(selectedIndex, ItemCount), Orientation, CornerRadius),
             BackgroundSizing.InnerBorderEdge,
             fill,
             SelectedOptionBorderColor);

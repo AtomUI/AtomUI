@@ -33,15 +33,15 @@ public partial class DatePickerShowCase : GalleryReactiveUserControl<DatePickerV
         });
     }
 
-    private void HandlePickerSizeTypeOptionCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    private void HandlePickerSizeTypeOptionChecked(object? sender, OptionCheckedEventArgs args)
     {
         if (DataContext is DatePickerViewModel viewModel)
         {
-            viewModel.HandlePickerSizeTypeOptionCheckedChanged(sender, args);
+            viewModel.HandlePickerSizeTypeOptionChecked(sender, args);
         }
     }
 
-    private void HandlePickerPlacementCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    private void HandlePickerPlacementCheckedChanged(object? sender, OptionCheckedEventArgs args)
     {
         if (DataContext is DatePickerViewModel viewModel)
         {

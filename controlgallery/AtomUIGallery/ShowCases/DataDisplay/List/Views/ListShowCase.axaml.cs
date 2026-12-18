@@ -60,11 +60,11 @@ public partial class ListShowCase : GalleryReactiveUserControl<ListViewModel>
         InitializeComponent();
     }
 
-    private void HandleSelectionModeOptionCheckedChanged(object? sender, OptionCheckedChangedEventArgs e)
+    private void HandleSelectionModeOptionChecked(object? sender, OptionCheckedEventArgs e)
     {
         if (DataContext is ListViewModel viewModel &&
-            e.CheckedOption.IsChecked == true &&
-            e.CheckedOption.Tag is SelectionMode selectionMode)
+            e.Option.IsChecked == true &&
+            e.Option.Tag is SelectionMode selectionMode)
         {
             viewModel.SelectionMode = selectionMode;
         }

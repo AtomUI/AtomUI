@@ -39,7 +39,7 @@ public partial class SkeletonShowCase : GalleryReactiveUserControl<SkeletonViewM
         base.OnDetachedFromVisualTree(e);
     }
 
-    private void HandleSizeTypeChanged(object? sender, OptionCheckedChangedEventArgs e)
+    private void HandleSizeTypeChanged(object? sender, OptionCheckedEventArgs e)
     {
         if (DataContext is SkeletonViewModel viewModel)
         {
@@ -53,7 +53,7 @@ public partial class SkeletonShowCase : GalleryReactiveUserControl<SkeletonViewM
         }
     }
 
-    private void HandleButtonShapeChanged(object? sender, OptionCheckedChangedEventArgs e)
+    private void HandleButtonShapeChanged(object? sender, OptionCheckedEventArgs e)
     {
         if (DataContext is SkeletonViewModel viewModel)
         {
@@ -67,7 +67,7 @@ public partial class SkeletonShowCase : GalleryReactiveUserControl<SkeletonViewM
         }
     }
 
-    private void HandleButtonAvatarChanged(object? sender, OptionCheckedChangedEventArgs e)
+    private void HandleButtonAvatarChanged(object? sender, OptionCheckedEventArgs e)
     {
         if (DataContext is SkeletonViewModel viewModel && e.Index >= 0)
         {

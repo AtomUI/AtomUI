@@ -15,7 +15,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="5" DockPanel.Dock="Top">
                     <atom:TextBlock VerticalAlignment="Center" Text="{product:ExpanderShowCaseLangResource P2TextExpandDirection}" />
                     <atom:OptionButtonGroup ButtonStyle="Outline"
-                                            OptionCheckedChanged="HandleExpandDirectionOptionCheckedChanged">
+                                            OptionChecked="HandleExpandDirectionOptionChecked">
                         <atom:OptionButton IsChecked="True" Content="{product:ExpanderShowCaseLangResource P2ContentDown}" />
                         <atom:OptionButton Content="{product:ExpanderShowCaseLangResource P2ContentUp}" />
                         <atom:OptionButton Content="{product:ExpanderShowCaseLangResource P2ContentLeft}" />
@@ -64,7 +64,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="5">
                     <atom:TextBlock VerticalAlignment="Center" Text="{product:ExpanderShowCaseLangResource P2TextExpandIconPosition}" />
                     <atom:OptionButtonGroup ButtonStyle="Outline"
-                                            OptionCheckedChanged="HandleExpandButtonPosOptionCheckedChanged">
+                                            OptionChecked="HandleExpandButtonPosOptionChecked">
                         <atom:OptionButton IsChecked="True" Content="{product:ExpanderShowCaseLangResource P2ContentStart}" />
                         <atom:OptionButton Content="{product:ExpanderShowCaseLangResource P2ContentEnd}" />
                     </atom:OptionButtonGroup>

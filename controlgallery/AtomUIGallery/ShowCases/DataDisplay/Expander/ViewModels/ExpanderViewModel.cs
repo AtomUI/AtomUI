@@ -34,7 +34,10 @@ public class ExpanderViewModel : ReactiveObject, IRoutableViewModel
         HostScreen = screen;
     }
 
-    public void HandleExpandButtonPosOptionCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    /// <summary>
+    /// Moves the toggle icon to the edge chosen in the position example.
+    /// </summary>
+    public void HandleExpandButtonPosOptionChecked(object? sender, OptionCheckedEventArgs args)
     {
         if (args.Index == 0)
         {
@@ -46,7 +49,10 @@ public class ExpanderViewModel : ReactiveObject, IRoutableViewModel
         }
     }
 
-    public void HandleExpandDirectionOptionCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    /// <summary>
+    /// Applies the selected expansion direction to the example.
+    /// </summary>
+    public void HandleExpandDirectionOptionChecked(object? sender, OptionCheckedEventArgs args)
     {
         if (args.Index == 0)
         {

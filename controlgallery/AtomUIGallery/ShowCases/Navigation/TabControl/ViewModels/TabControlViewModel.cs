@@ -65,7 +65,10 @@ public class TabControlViewModel : ReactiveObject, IRoutableViewModel
         }
     }
 
-    public void HandlePlacementOptionCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    /// <summary>
+    /// Sets the edge used by the tab placement example.
+    /// </summary>
+    public void HandlePlacementOptionChecked(object? sender, OptionCheckedEventArgs args)
     {
         PositionTabControlPlacement = args.Index switch
         {
@@ -76,7 +79,10 @@ public class TabControlViewModel : ReactiveObject, IRoutableViewModel
         };
     }
 
-    public void HandleCardPlacementOptionCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    /// <summary>
+    /// Sets the edge used by the card tab example.
+    /// </summary>
+    public void HandleCardPlacementOptionChecked(object? sender, OptionCheckedEventArgs args)
     {
         PositionCardTabControlPlacement = args.Index switch
         {
@@ -87,7 +93,10 @@ public class TabControlViewModel : ReactiveObject, IRoutableViewModel
         };
     }
 
-    public void HandleReorderPlacementOptionCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    /// <summary>
+    /// Moves the reorderable tabs to the selected edge.
+    /// </summary>
+    public void HandleReorderPlacementOptionChecked(object? sender, OptionCheckedEventArgs args)
     {
         ReorderTabControlPlacement = args.Index switch
         {
@@ -98,7 +107,10 @@ public class TabControlViewModel : ReactiveObject, IRoutableViewModel
         };
     }
 
-    public void HandleSizeTypeOptionCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    /// <summary>
+    /// Updates the host size for the tab size example.
+    /// </summary>
+    public void HandleSizeTypeOptionChecked(object? sender, OptionCheckedEventArgs args)
     {
         SizeTypeTabControl = args.Index switch
         {

@@ -159,7 +159,7 @@
                             </WrapPanel.Styles>
                             <atom:TextBlock VerticalAlignment="Center" Text="{product:ButtonShowCaseLangResource P2TextExpandDirection}" />
                             <atom:OptionButtonGroup ButtonStyle="Outline"
-                                                    OptionCheckedChanged="HandleButtonSizeTypeOptionCheckedChanged">
+                                                    OptionChecked="HandleButtonSizeTypeOptionChecked">
                                 <atom:OptionButton IsChecked="True" Content="{product:ButtonShowCaseLangResource P2ContentLarge}" />
                                 <atom:OptionButton Content="{product:ButtonShowCaseLangResource P2ContentDefault}" />
                                 <atom:OptionButton Content="{product:ButtonShowCaseLangResource P2ContentSmall}" />
@@ -270,7 +270,7 @@
                                     <atom:TextBlock VerticalAlignment="Center"
                                                     Text="{product:ButtonShowCaseLangResource P2TextIconPlacement}" />
                                     <atom:OptionButtonGroup ButtonStyle="Outline"
-                                                            OptionCheckedChanged="HandleButtonIconPlacementOptionCheckedChanged">
+                                                            OptionChecked="HandleButtonIconPlacementOptionChecked">
                                         <atom:OptionButton IsChecked="True"
                                                            Content="{product:ButtonShowCaseLangResource P2ContentStart}" />
                                         <atom:OptionButton Content="{product:ButtonShowCaseLangResource P2ContentEnd}" />

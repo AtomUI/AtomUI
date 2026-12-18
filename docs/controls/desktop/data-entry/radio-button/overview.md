@@ -47,11 +47,11 @@ RadioButton 的公共契约由 public/protected 类型成员、Avalonia 属性�
 | 交互与状态 | `IsEnabled`、`IsMotionEnabled`、`IsVisualFeedbackEnabled`、`ButtonStyle` | 表达可用性、动效和 Outline/Solid 状态视觉。 |
 | 视觉与布局 | `Orientation`、`ItemSpacing`、`LineSpacing`、`SizeType`、`CornerRadius`、`BorderThickness` | 控制普通组排列、按钮组方向、尺寸和组合几何。 |
 
-`RadioButtonGroup.CheckedChanged` 通知普通组当前项变化；`OptionButtonGroup.OptionCheckedChanged` 通知按钮组选项进入 checked 状态。两者不互相代理，继承的选择和输入事件继续遵循 Avalonia 事件语义。
+`RadioButtonGroup.CheckedChanged` 通知普通组当前项变化；`OptionButtonGroup.OptionChecked` 通知按钮组选项进入 checked 状态。两者不互相代理，继承的选择和输入事件继续遵循 Avalonia 事件语义。
 
 主要公开类型与枚举：
 
-- 类型：`AbstractRadioButton`、`AbstractRadioButtonGroup`、`RadioButton`、`RadioButtonGroup`、`RadioButtonGroupCheckedChangedEventArgs`、`IRadioButtonOption`、`RadioButtonOption`、`AbstractOptionButton`、`AbstractOptionButtonGroup`、`OptionButton`、`OptionButtonGroup`、`OptionButtonData`、`OptionCheckedChangedEventArgs`。
+- 类型：`AbstractRadioButton`、`AbstractRadioButtonGroup`、`RadioButton`、`RadioButtonGroup`、`RadioButtonGroupCheckedChangedEventArgs`、`IRadioButtonOption`、`RadioButtonOption`、`AbstractOptionButton`、`AbstractOptionButtonGroup`、`OptionButton`、`OptionButtonGroup`、`OptionButtonData`、`OptionCheckedEventArgs`。
 - 按钮样式使用 `OptionButtonStyle`，可选 `Outline` 和 `Solid`。
 
 稳定 template part：
@@ -166,7 +166,7 @@ RadioButton 的视觉选项通过 public API 归一为 theme variables、伪类�
 | 操作 | 结果 |
 | --- | --- |
 | 首次显示或空组收到首批选项 | 组的选择值或绑定优先，显式 `-1` 和 `null` 表示空选。没有输入时，采用首个声明 `IsChecked="True"` 的按钮，再回退到首个可见且启用的选项。 |
-| 切换选项 | 选中容器就绪后触发 `OptionCheckedChanged`，从 `CheckedOption` 和 `Index` 读取按钮及位置。再次点击同一项或重套模板不重复触发。 |
+| 切换选项 | 选中容器就绪后触发 `OptionChecked`，从 `CheckedOption` 和 `Index` 读取按钮及位置。再次点击同一项或重套模板不重复触发。 |
 | 清空 | 将 `SelectedIndex` 设为 `-1` 或将 `SelectedItem` 设为 `null`。表单无初始值时重置也会清空。需要观察清空时使用 `SelectionChanged`。 |
 | 移动、删除或替换 | 选择跟随移动的项。移除或替换当前项后清空。 |
 | 键盘 | 横排按左右键、竖排按上下键，跳过不可选项并在端点循环。横排方向遵循实际显示顺序。空格和回车激活焦点项。 |

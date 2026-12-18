@@ -31,11 +31,11 @@ public partial class CollapseShowCase : GalleryReactiveUserControl<CollapseViewM
         }
     }
 
-    private void HandleExpandButtonPosOptionCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    private void HandleExpandButtonPosOptionChecked(object? sender, OptionCheckedEventArgs args)
     {
         if (DataContext is CollapseViewModel viewModel)
         {
-            viewModel.HandleExpandButtonPosOptionCheckedChanged(sender, args);
+            viewModel.HandleExpandButtonPosOptionChecked(sender, args);
         }
     }
 }

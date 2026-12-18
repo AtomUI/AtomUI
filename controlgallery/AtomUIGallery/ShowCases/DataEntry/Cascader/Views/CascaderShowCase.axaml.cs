@@ -67,7 +67,7 @@ public partial class CascaderShowCase : GalleryReactiveUserControl<CascaderViewM
         AddHandler(LostFocusEvent, HandleExternalSearchLostFocus, RoutingStrategies.Bubble);
     }
 
-    private void HandlePlacementOptionCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    private void HandlePlacementOptionChecked(object? sender, OptionCheckedEventArgs args)
     {
         if (DataContext is not CascaderViewModel viewModel)
         {

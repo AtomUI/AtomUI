@@ -64,7 +64,7 @@ public partial class TreeSelectShowCase : GalleryReactiveUserControl<TreeSelectV
         InitializeComponent();
     }
 
-    private void HandlePlacementOptionCheckedChanged(object? sender, OptionCheckedChangedEventArgs args)
+    private void HandlePlacementOptionChecked(object? sender, OptionCheckedEventArgs args)
     {
         if (DataContext is not TreeSelectViewModel viewModel)
         {
@@ -80,10 +80,10 @@ public partial class TreeSelectShowCase : GalleryReactiveUserControl<TreeSelectV
         };
     }
 
-    private void HandleSizeTypeChanged(object? sender, OptionCheckedChangedEventArgs e)
+    private void HandleSizeTypeChanged(object? sender, OptionCheckedEventArgs e)
     {
         if (DataContext is TreeSelectViewModel viewModel &&
-            e.CheckedOption.Tag is CustomizableSizeType sizeType)
+            e.Option.Tag is CustomizableSizeType sizeType)
         {
             viewModel.TreeSelectSizeType = sizeType;
         }

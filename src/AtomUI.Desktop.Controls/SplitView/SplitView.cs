@@ -3,6 +3,11 @@ using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Data;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -15,6 +20,26 @@ using AvaloniaSplitView = Avalonia.Controls.SplitView;
 public class SplitView : AvaloniaSplitView, IMotionAwareControl
 {
     #region 公共属性定义
+
+    /// <summary>
+    /// Identifies the <see cref="PaneDismissTriggers" /> property.
+    /// </summary>
+    public static readonly StyledProperty<SplitViewPaneDismissTriggers> PaneDismissTriggersProperty =
+        AvaloniaProperty.Register<SplitView, SplitViewPaneDismissTriggers>(
+            nameof(PaneDismissTriggers), SplitViewPaneDismissTriggers.All);
+
+    /// <summary>
+    /// Gets or sets which input actions can dismiss an open overlay pane. The default is
+    /// <see cref="SplitViewPaneDismissTriggers.All" />. Inline panes and programmatic changes
+    /// to <see cref="AvaloniaSplitView.IsPaneOpen" /> are unaffected.
+    /// </summary>
+    public SplitViewPaneDismissTriggers PaneDismissTriggers
+    {
+        get => GetValue(PaneDismissTriggersProperty);
+        set => SetValue(PaneDismissTriggersProperty, value);
+    }
+
+
     /// <summary>
     /// Identifies the <see cref="PaneMotionEasing" /> property.
     /// </summary>
@@ -110,24 +135,73 @@ public class SplitView : AvaloniaSplitView, IMotionAwareControl
 
     #endregion
 
+    private Panel? _paneRoot;
+    private Control? _contentPresenter;
+    private TopLevel? _dismissRoot;
+    private IPointer? _pressedPointer;
+    private InputElement? _pressTarget;
+    private WeakReference<Control>? _focusBeforeOpen;
+
+    static SplitView()
+    {
+        IsPaneOpenProperty.OverrideMetadata<SplitView>(
+            new StyledPropertyMetadata<bool>(false, BindingMode.TwoWay));
+    }
+
+    private bool IsOverlayOpen =>
+        IsPaneOpen && DisplayMode is SplitViewDisplayMode.Overlay or SplitViewDisplayMode.CompactOverlay;
+
+    /// <inheritdoc />
+    protected override bool OnCoerceIsPaneOpen(bool value)
+    {
+        return value == IsPaneOpen ? value : base.OnCoerceIsPaneOpen(value);
+    }
+
+    /// <inheritdoc />
+    protected override void OnPaneOpened(RoutedEventArgs args)
+    {
+        // Avalonia also installs unconditional pointer and back handlers here. Keep the routed
+        // event and let the same trigger policy handle first attachment and reattachment.
+        UpdateDismissSubscription();
+        RaiseEvent(args);
+    }
+
+    /// <inheritdoc />
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        ClearDismissSubscription();
+        base.OnApplyTemplate(e);
+        this.ReleaseNativeLightDismiss();
+        _paneRoot = e.NameScope.Find<Panel>("PART_PaneRoot");
+        _contentPresenter = e.NameScope.Find<Control>("PART_ContentPresenter");
+        UpdateDismissSubscription();
+    }
+
     /// <inheritdoc />
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-
-        // Avalonia releases the window handlers on detach. An open pane with a retained
-        // template receives neither OnApplyTemplate nor OnPaneOpened on reattachment.
-        if (IsPaneOpen && DisplayMode is SplitViewDisplayMode.Overlay or SplitViewDisplayMode.CompactOverlay)
-        {
-            this.RestoreLightDismissSubscription();
-        }
+        UpdateDismissSubscription();
     }
 
     /// <inheritdoc />
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        ClearDismissSubscription();
+        _focusBeforeOpen = null;
         PaneTransitions = null;
         base.OnDetachedFromVisualTree(e);
+    }
+
+    /// <inheritdoc />
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && IsOverlayOpen &&
+            !PaneDismissTriggers.HasFlag(SplitViewPaneDismissTriggers.Escape))
+        {
+            return;
+        }
+        base.OnKeyDown(e);
     }
 
     /// <inheritdoc />
@@ -146,7 +220,36 @@ public class SplitView : AvaloniaSplitView, IMotionAwareControl
             PaneTransitions = null;
         }
 
+        if (change.Property == IsPaneOpenProperty)
+        {
+            if (IsPaneOpen)
+            {
+                _focusBeforeOpen = TopLevel.GetTopLevel(this)?.FocusManager.GetFocusedElement() is Control focus
+                    ? new WeakReference<Control>(focus)
+                    : null;
+            }
+            else
+            {
+                ClearDismissSubscription();
+                RestorePaneFocus();
+                _focusBeforeOpen = null;
+            }
+        }
+        else if (!IsPaneOpen && (change.Property == DisplayModeProperty || change.Property == CompactPaneLengthProperty))
+        {
+            RestorePaneFocus();
+        }
+
         base.OnPropertyChanged(change);
+
+        if (change.Property == DisplayModeProperty)
+        {
+            this.ReleaseNativeLightDismiss();
+        }
+        if (change.Property == DisplayModeProperty || change.Property == PaneDismissTriggersProperty)
+        {
+            UpdateDismissSubscription();
+        }
 
         if (change.Property == DisplayModeProperty || change.Property == PanePlacementProperty ||
             change.Property == CompactPaneLengthProperty)
@@ -159,6 +262,155 @@ public class SplitView : AvaloniaSplitView, IMotionAwareControl
         {
             UpdatePaneTransition();
         }
+    }
+
+    private void UpdateDismissSubscription()
+    {
+        ClearDismissSubscription();
+        if (!IsOverlayOpen || _paneRoot is null || TopLevel.GetTopLevel(this) is not { } root)
+        {
+            return;
+        }
+
+        _dismissRoot = root;
+        if (PaneDismissTriggers.HasFlag(SplitViewPaneDismissTriggers.PointerOutside))
+        {
+            root.AddHandler(PointerPressedEvent, HandleOutsidePressed, RoutingStrategies.Tunnel, true);
+            root.AddHandler(PointerReleasedEvent, HandleOutsideReleased, RoutingStrategies.Tunnel, true);
+        }
+        if (PaneDismissTriggers.HasFlag(SplitViewPaneDismissTriggers.Back))
+        {
+            root.BackRequested += HandleBackRequested;
+        }
+    }
+
+    private void ClearDismissSubscription()
+    {
+        ClearPointerPress();
+        if (_dismissRoot is { } root)
+        {
+            root.RemoveHandler(PointerPressedEvent, HandleOutsidePressed);
+            root.RemoveHandler(PointerReleasedEvent, HandleOutsideReleased);
+            root.BackRequested -= HandleBackRequested;
+            _dismissRoot = null;
+        }
+    }
+
+    private void HandleBackRequested(object? sender, RoutedEventArgs e)
+    {
+        if (!e.Handled && IsOverlayOpen && ReferenceEquals(sender, _dismissRoot) &&
+            PaneDismissTriggers.HasFlag(SplitViewPaneDismissTriggers.Back))
+        {
+            SetCurrentValue(IsPaneOpenProperty, false);
+            e.Handled = true;
+        }
+    }
+
+    private bool IsOutsidePane(PointerEventArgs e)
+    {
+        if (_dismissRoot is not { } root || _paneRoot is null || !IsOverlayOpen ||
+            !PaneDismissTriggers.HasFlag(SplitViewPaneDismissTriggers.PointerOutside) ||
+            root.InputHitTest(e.GetPosition(root)) is not Visual hit)
+        {
+            return false;
+        }
+
+        for (var current = hit; current is not null; current = current.GetVisualParent())
+        {
+            if (ReferenceEquals(current, _paneRoot) || current is PopupRoot or OverlayPopupHost)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void HandleOutsidePressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.Pointer.IsPrimary && e.GetCurrentPoint(this).Properties.PointerUpdateKind == PointerUpdateKind.LeftButtonPressed)
+        {
+            ClearPointerPress();
+            if (IsOutsidePane(e) && (e.Pointer.Captured ?? e.Source as IInputElement) is InputElement target)
+            {
+                _pressedPointer = e.Pointer;
+                _pressTarget = target;
+                target.PointerCaptureLost += HandleOutsideCaptureLost;
+            }
+        }
+    }
+
+    private void HandleOutsideReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (!ReferenceEquals(_pressedPointer, e.Pointer))
+        {
+            return;
+        }
+
+        ClearPointerPress();
+        if (e.InitialPressMouseButton == MouseButton.Left && IsOutsidePane(e))
+        {
+            SetCurrentValue(IsPaneOpenProperty, false);
+            e.Handled = true;
+        }
+    }
+
+    private void HandleOutsideCaptureLost(object? sender, PointerCaptureLostEventArgs e)
+    {
+        if (ReferenceEquals(_pressedPointer, e.Pointer))
+        {
+            ClearPointerPress();
+        }
+    }
+
+    private void ClearPointerPress()
+    {
+        if (_pressTarget is { } target)
+        {
+            target.PointerCaptureLost -= HandleOutsideCaptureLost;
+        }
+        _pressedPointer = null;
+        _pressTarget = null;
+    }
+
+    private void RestorePaneFocus()
+    {
+        if (_paneRoot is not { } pane || TopLevel.GetTopLevel(this) is not { } root ||
+            root.FocusManager.GetFocusedElement() is not Control focus || !pane.IsVisualAncestorOf(focus))
+        {
+            return;
+        }
+
+        if (DisplayMode is SplitViewDisplayMode.CompactOverlay or SplitViewDisplayMode.CompactInline &&
+            CompactPaneLength > 0 && focus.TransformToVisual(pane) is { } transform)
+        {
+            var bounds = new Rect(focus.Bounds.Size).TransformToAABB(transform);
+            if (IsHorizontal(PanePlacement)
+                    ? bounds.Left < CompactPaneLength && bounds.Right > 0
+                    : bounds.Top < CompactPaneLength && bounds.Bottom > 0)
+            {
+                return;
+            }
+        }
+
+        if (_focusBeforeOpen?.TryGetTarget(out var previous) == true &&
+            ReferenceEquals(TopLevel.GetTopLevel(previous), root) && !pane.IsVisualAncestorOf(previous) &&
+            previous.IsEffectivelyVisible && previous.IsEffectivelyEnabled && previous.Focus())
+        {
+            return;
+        }
+
+        if (_contentPresenter is not null)
+        {
+            foreach (var visual in _contentPresenter.GetVisualDescendants())
+            {
+                if (visual is Control { Focusable: true, IsTabStop: true, IsEffectivelyEnabled: true,
+                        IsEffectivelyVisible: true } target && target.Focus())
+                {
+                    return;
+                }
+            }
+        }
+        root.FocusManager.Focus(null);
     }
 
     private static bool IsHorizontal(SplitViewPanePlacement placement)

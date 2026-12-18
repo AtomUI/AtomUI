@@ -6,12 +6,20 @@ namespace AtomUI.Desktop.Controls;
 
 internal static class SplitViewReflectionExtensions
 {
-    private static readonly Lazy<Action<AvaloniaSplitView>> InvalidateSubscription = new(static () =>
-        FixedMemberReflection.RequireMethod(
-            typeof(AvaloniaSplitView).GetMethod("InvalidateLightDismissSubscription",
-                BindingFlags.Instance | BindingFlags.NonPublic, null, Type.EmptyTypes, null),
-            typeof(AvaloniaSplitView), "InvalidateLightDismissSubscription()").CreateDelegate<Action<AvaloniaSplitView>>());
+    private static readonly Lazy<FieldInfo> NativeSubscription = new(static () =>
+        FixedMemberReflection.RequireField(
+            typeof(AvaloniaSplitView).GetField("_pointerDisposable", BindingFlags.Instance | BindingFlags.NonPublic),
+            typeof(AvaloniaSplitView), "_pointerDisposable", typeof(IDisposable)));
 
-    // The base class owns disposal. Reopening the pane to subscribe again would raise a duplicate pane event.
-    internal static void RestoreLightDismissSubscription(this AvaloniaSplitView splitView) => InvalidateSubscription.Value(splitView);
+    // Avalonia reinstalls a combined pointer and back subscription on template and display mode changes.
+    // It has no public switch for disabling that subscription while retaining overlay layout.
+    internal static void ReleaseNativeLightDismiss(this AvaloniaSplitView splitView)
+    {
+        var field = NativeSubscription.Value;
+        if (field.GetValue(splitView) is IDisposable subscription)
+        {
+            field.SetValue(splitView, null);
+            subscription.Dispose();
+        }
+    }
 }

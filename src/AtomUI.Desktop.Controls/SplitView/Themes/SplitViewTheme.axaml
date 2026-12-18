@@ -57,6 +57,10 @@
         <Style Selector="^ /template/ Panel#PART_PaneRoot">
             <Setter Property="Transitions" Value="{TemplateBinding PaneTransitions}" />
         </Style>
+        <Style Selector="^:closed:overlay /template/ Panel#PART_PaneRoot, ^:closed:inline /template/ Panel#PART_PaneRoot">
+            <Setter Property="IsEnabled" Value="False" />
+            <Setter Property="KeyboardNavigation.TabNavigation" Value="None" />
+        </Style>
         <Style Selector="^:left /template/ Panel#PART_PaneRoot">
             <Setter Property="HorizontalAlignment" Value="Left" />
         </Style>

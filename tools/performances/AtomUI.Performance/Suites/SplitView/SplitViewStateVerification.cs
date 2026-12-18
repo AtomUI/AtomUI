@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Shapes;
 using AtomSplitView = AtomUI.Desktop.Controls.SplitView;
+using PaneTriggers = AtomUI.Desktop.Controls.SplitViewPaneDismissTriggers;
 
 namespace AtomUI.Performance;
 
@@ -39,6 +40,10 @@ internal static partial class Program
     private static void VerifySplitViewEventOrder(ICollection<string> failures)
     {
         var splitView = CreateSplitView();
+        Expect(AtomSplitView.IsPaneOpenProperty.GetMetadata(splitView).DefaultBindingMode == Avalonia.Data.BindingMode.TwoWay &&
+               splitView.PaneDismissTriggers == PaneTriggers.All,
+            "SplitView should bind IsPaneOpen two-way and enable every dismissal trigger by default.",
+            failures);
         var events    = new List<string>();
         splitView.PaneOpening += (_, _) => events.Add("opening");
         splitView.PaneOpened += (_, _) => events.Add("opened");
@@ -46,8 +51,11 @@ internal static partial class Program
         splitView.PaneClosed += (_, _) => events.Add("closed");
 
         using var realized = RealizeControl(splitView);
+        splitView.PaneDismissTriggers = PaneTriggers.None;
+        splitView.IsPaneOpen = true;
         splitView.IsPaneOpen = true;
         RefreshLayout(realized.Window);
+        splitView.IsPaneOpen = false;
         splitView.IsPaneOpen = false;
         RefreshLayout(realized.Window);
 

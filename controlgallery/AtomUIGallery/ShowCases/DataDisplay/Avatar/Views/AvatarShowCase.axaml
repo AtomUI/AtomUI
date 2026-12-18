@@ -30,7 +30,7 @@
                             <gallery:SemanticPartPreview.PreviewContent>
                                 <StackPanel Orientation="Horizontal" Spacing="12">
                                     <atom:Avatar x:Name="TextOwner" Size="64" Text="AB" />
-                                    <atom:Avatar Size="64" Icon="{antdicons:AntDesignIconProvider UserOutlined}" />
+                                    <atom:Avatar Size="64" IconSize="28" Icon="{antdicons:AntDesignIconProvider UserOutlined}" />
                                     <atom:Avatar Size="64" Source="avares://AtomUIGallery/Assets/AvatarShowCase/PeopleAvatar1.svg" />
                                 </StackPanel>
                             </gallery:SemanticPartPreview.PreviewContent>
@@ -46,7 +46,7 @@
                                                      SemanticOwner="{Binding #GroupOwner}"
                                                      SemanticOwnerType="{x:Type atom:AvatarGroup}">
                             <gallery:SemanticPartPreview.PreviewContent>
-                                <atom:AvatarGroup x:Name="GroupOwner" MaxDisplayCount="2" SizeType="Large"
+                                <atom:AvatarGroup x:Name="GroupOwner" MaxVisibleCount="2" SizeType="Large"
                                                   IsPopupPinnedOpen="True" HorizontalAlignment="Center">
                                     <atom:Avatar Text="A" />
                                     <atom:Avatar Text="B" />
@@ -186,7 +186,7 @@
                                     <atom:Avatar Icon="{antdicons:AntDesignIconProvider AntDesignOutlined}" Background="#1677ff" />
                                 </atom:AvatarGroup>
                                 <atom:Separator/>
-                                <atom:AvatarGroup MaxDisplayCount="2"
+                                <atom:AvatarGroup MaxVisibleCount="2"
                                                   OverflowForeground="#f56a00"
                                                   OverflowBackground="#fde3cf">
                                     <atom:Avatar Source="https://api.dicebear.com/10.x/lorelei/svg?seed=2" />
@@ -195,7 +195,7 @@
                                     <atom:Avatar Icon="{antdicons:AntDesignIconProvider AntDesignOutlined}" Background="#1677ff" />
                                 </atom:AvatarGroup>
                                 <atom:Separator/>
-                                <atom:AvatarGroup MaxDisplayCount="2"
+                                <atom:AvatarGroup MaxVisibleCount="2"
                                                   OverflowForeground="#f56a00"
                                                   OverflowBackground="#fde3cf"
                                                   SizeType="Large">
@@ -205,11 +205,11 @@
                                     <atom:Avatar Icon="{antdicons:AntDesignIconProvider AntDesignOutlined}" Background="#1677ff" />
                                 </atom:AvatarGroup>
                                 <atom:Separator/>
-                                <atom:AvatarGroup MaxDisplayCount="2"
+                                <atom:AvatarGroup MaxVisibleCount="2"
                                                   OverflowForeground="#f56a00"
                                                   OverflowBackground="#fde3cf"
                                                   SizeType="Large"
-                                                  OverflowTriggerType="Click">
+                                                  OverflowTrigger="Click">
                                     <atom:Avatar Source="https://zos.alipayobjects.com/rmsportal/ODTLcjxAfvqbxHnVXCYX.png" />
                                     <atom:Avatar Background="#f56a00" Text="{product:AvatarShowCaseLangResource P2ContentK}" />
                                     <atom:Avatar Background="#87d068" Icon="{antdicons:AntDesignIconProvider UserOutlined}" />
@@ -233,7 +233,7 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:AvatarViewModel">
                             <StackPanel Orientation="Horizontal" Spacing="12">
-                                <atom:AvatarGroup x:Name="Members" MaxDisplayCount="3" OverflowTriggerType="Click">
+                                <atom:AvatarGroup x:Name="Members" MaxVisibleCount="3" OverflowTrigger="Click">
                                     <atom:Avatar Text="A" />
                                     <atom:Avatar Text="B" />
                                     <atom:Avatar Text="C" />
@@ -271,6 +271,9 @@
                                         </atom:AvatarImageStyle>
                                     </Style>
                                     <Style Selector="atom|AvatarGroup.example">
+                                        <atom:AvatarGroupItemStyle x:SetterTargetType="atom:Avatar">
+                                            <Setter Property="Opacity" Value="0.9" />
+                                        </atom:AvatarGroupItemStyle>
                                         <atom:AvatarGroupOverflowStyle x:SetterTargetType="atom:Avatar">
                                             <Setter Property="FontWeight" Value="Bold" />
                                         </atom:AvatarGroupOverflowStyle>
@@ -285,7 +288,7 @@
                                 <atom:Avatar Classes="example" SizeType="Large" Text="AB" />
                                 <atom:Avatar Classes="example" SizeType="Large" Icon="{antdicons:AntDesignIconProvider UserOutlined}" />
                                 <atom:Avatar Classes="example" SizeType="Large" Source="avares://AtomUIGallery/Assets/AvatarShowCase/PeopleAvatar2.svg" />
-                                <atom:AvatarGroup Classes="example" SizeType="Large" MaxDisplayCount="2" OverflowTriggerType="Click">
+                                <atom:AvatarGroup Classes="example" SizeType="Large" MaxVisibleCount="2" OverflowTrigger="Click">
                                     <atom:Avatar Text="A" />
                                     <atom:Avatar Text="B" />
                                     <atom:Avatar Text="C" />

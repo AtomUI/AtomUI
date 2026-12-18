@@ -6,7 +6,7 @@
 
 - 修正三种内置设计语言下多图预览页码文字紧贴圆角背景的问题。单封面和组图入口共用新的 `FloatToolbarIndicatorPadding` 默认值，操作栏位置与按钮间距保持不变。
 - 将 `CoverIndex` 和对应的 Avalonia 属性移至 `ImagePreviewer`。在单封面实例上仍可使用原有 AXAML。删除组图上无效的设置，组图通过 `CurrentIndex` 选择预览项。
-- 将 `IsShowCoverMask` 更名为 `IsCoverMaskVisible`，默认仍为 `true`。同步替换绑定、Setter 和注册字段引用。
+- 将单封面开关移到 AbstractImagePreviewer 并统一为 `IsCoverMaskEnabled`，默认仍为 `true`。同步替换绑定、Setter 和注册字段引用。
 - 移除桌面程序集对 `ImagePreviewItem` 和 `ImageSwitchMode` 的类型转发。两者由 `AtomUI.Controls` 提供，CLR 命名空间不变。消费方需重新编译。
 - 预览窗口与浮层共用一个会话。取消关闭保留打开状态，正常关闭在释放原图后通知。页码和导航从实际显示的索引计算。
 - 组图只响应命中封面的轻触或主键点击。支持聚焦时用 Enter 或空格打开，Esc 关闭。

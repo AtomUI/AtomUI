@@ -44,6 +44,7 @@ Avatar 使用有限面积内的强识别内容表达主体身份。图片是首�
 | `FallbackSource: ImageSource?` | `null` | 主来源终态失败后的单次备用来源 |
 | `RequestOptions: ImageRequestOptions?` | `null` | cache read/storage policy、partition、variant、timeout 和 HTTP headers |
 | `Text: string?` | `null` | 无已加载图片时优先于 Icon 展示的文字内容，也是 content property |
+| `IconSize: double` | `NaN` | 显式图标边长优先，自动时取显式 Size 的一半或对应 SizeType 的主题值。文字独立使用 FontSize。 |
 | `Icon: PathIcon?` | `null` | 无已加载图片和 Text 时展示的图标 |
 | `Gap: double` | `4` | 文本与头像边缘的最小逻辑间距，用于文本缩放 |
 | `SizeType: CustomizableSizeType` | `Middle` | Small、Middle、Large 或 Custom 尺寸语义 |
@@ -57,7 +58,7 @@ Avatar 使用有限面积内的强识别内容表达主体身份。图片是首�
 - `LoadState: ImageLoadState`
 - `LoadError: ImageLoadError?`
 - `LoadProgress: ImageLoadProgress?`
-- `IsLoading`、`IsImageLoaded`、`IsFailed`。通过 `IImageLoadControl.IsLoaded` 也可读取图片状态，继承的 `Control.IsLoaded` 表示视觉生命周期。
+- `IsImageLoading`、`IsImageLoaded`、`IsImageLoadFailed`。通过 `IImageLoadControl.IsImageLoaded` 也可读取图片状态，继承的 `Control.IsLoaded` 表示视觉生命周期。
 
 命令式入口与事件：
 
@@ -72,7 +73,7 @@ Avatar 不公开 URL、Bitmap 或 loader 属性族，也不允许单个控件替
 专属属性，`RequestOptions`、`Source` 和 `FallbackSource` 也不能覆盖应用级模式。DTD、script、外部资源、危险 CSS 和资源预算在
 两种模式下始终执行同一套拒绝规则。
 
-`AvatarGroup` 的桌面端 API 包括 `Children`、`MaxDisplayCount`、`OverflowTriggerType`、
+`AvatarGroup` 的桌面端 API 包括 `Children`、`MaxVisibleCount`、`OverflowTrigger`、
 `OverflowBackground`、`OverflowForeground`、`SizeType`、`Size` 和 `Shape`。Group 只组织子控件，不接管
 每个 Avatar 的 Source、加载状态、结果租约或 Reload。
 
@@ -129,7 +130,7 @@ HTTP 条件重验证、非网络来源 Reload 强制重读、source/decode 两�
 
 `AvatarGroupTheme.axaml` 使用 `AvatarGroupToken` 的行内重叠量和弹层间距。计数头像沿用 `AvatarToken` 的背景和前景。
 
-[语义部件](semantic-part.md)支持单头像的外框、图标、图片和文字，以及组内的计数、弹层和折叠列表。
+[语义部件](semantic-part.md)支持单头像的外框、图标、图片和文字，以及组内的成员、计数、弹层和折叠列表。
 
 ## 6. 控件家族或集成关系
 
@@ -176,7 +177,7 @@ Avatar 只观察统一 loader 的最终结果：默认 `Compatible` 下含重复
 
 ### 8.5 分组
 
-`MaxDisplayCount` 仅计入行内的实际成员，空值展示全部，非正值只保留计数。组级尺寸、形状、边框和动效为子项提供默认值，子项的本地值或绑定优先。
+`MaxVisibleCount` 仅计入行内的实际成员，空值展示全部，非正值只保留计数。组级尺寸、形状、边框和动效为子项提供默认值，子项的本地值或绑定优先。
 计数支持 Hover、Click、Focus 三种触发方式。Click 模式下聚焦计数后可用 Enter 或空格切换弹层。删除、替换、移动和清空操作同步更新两处成员顺序。
 
 ## 9. 文档导航与验证策略

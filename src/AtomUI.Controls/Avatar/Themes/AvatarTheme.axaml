@@ -100,5 +100,8 @@
             <Setter Property="CornerRadius"
                     Value="{CompiledBinding $self.Width, Converter={x:Static atom:AvatarThemeBindings.CircleRadius}}" />
         </Style>
+        <Style Selector="^[IsCustomIconSize=True]">
+            <Setter Property="EffectiveIconSize" Value="{CompiledBinding $self.IconSize}" />
+        </Style>
     </ControlTheme>
 </ResourceDictionary>

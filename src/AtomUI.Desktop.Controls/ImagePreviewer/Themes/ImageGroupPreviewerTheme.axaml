@@ -37,6 +37,10 @@
         <Setter Property="atom:ImageViewer.SpacingXXS" Value="{atom:ImageGroupPreviewerTokenResource SpacingXXS}" />
         <Setter Property="atom:ImageViewer.TitleBarBackground" Value="{atom:ImageGroupPreviewerTokenResource TitleBarBackgroundColor}" />
 
+        <Style Selector="^:focus-visible:not(:pointerover)">
+            <Setter Property="IsKeyboardCueVisible" Value="True" />
+        </Style>
+
         <Setter Property="Template">
             <ControlTemplate>
                 <atom:PixelAlignedBorder Background="{TemplateBinding Background}"
@@ -55,6 +59,9 @@
                                                           OwnerBorderThickness="{Binding BorderThickness, RelativeSource={RelativeSource AncestorType=atom:ImageGroupPreviewer}}"
                                                           OwnerCornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=atom:ImageGroupPreviewer}}"
                                                           IsLoading="{Binding IsThumbnailLoading}"
+                                                          IsKeyboardTarget="{CompiledBinding IsKeyboardTarget}"
+                                                          IsMotionEnabled="{CompiledBinding $parent[atom:ImageGroupPreviewer].IsMotionEnabled}"
+                                                          IsCoverMaskEnabled="{CompiledBinding $parent[atom:ImageGroupPreviewer].IsCoverMaskEnabled}"
                                                           IsFailed="{Binding IsThumbnailFailed}"
                                                           LoadingContent="{Binding LoadingContent, RelativeSource={RelativeSource AncestorType=atom:ImageGroupPreviewer}}"
                                                           LoadingContentTemplate="{Binding LoadingContentTemplate, RelativeSource={RelativeSource AncestorType=atom:ImageGroupPreviewer}}"

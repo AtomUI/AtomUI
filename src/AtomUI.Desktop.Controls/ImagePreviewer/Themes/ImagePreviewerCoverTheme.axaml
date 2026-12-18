@@ -12,7 +12,7 @@
                                          BorderThickness="{TemplateBinding BorderThickness}"
                                          BorderBrush="{TemplateBinding BorderBrush}"
                                          CornerRadius="{TemplateBinding OwnerCornerRadius}">
-                    <Panel>
+                    <Panel Background="Transparent">
                         <atom:ImagePreviewRenderer Source="{TemplateBinding ImageSource}"
                                                    Classes.semantic-image="True"
                                                    Stretch="Uniform"
@@ -68,10 +68,9 @@
                         </Border>
                         <Border Name="Mask"
                                 Classes.semantic-cover="True"
+                                IsHitTestVisible="False"
                                 Opacity="{TemplateBinding MaskOpacity}"
-                                IsVisible="{TemplateBinding IsCoverMaskVisible}"
-                                Background="{CompiledBinding $self.(atom:ImageViewer.MaskBackground)}"
-                                TextBlock.Foreground="{CompiledBinding $self.(atom:ImageViewer.InverseTextForeground)}"
+                                IsVisible="{TemplateBinding IsCoverMaskEnabled}"
                                 CornerRadius="{TemplateBinding OwnerCornerRadius}"
                                 Margin="{Binding OwnerMaskMargin, RelativeSource={RelativeSource TemplatedParent}}">
                             <ContentPresenter Name="MaskContentPresenter"
@@ -83,10 +82,13 @@
             </ControlTemplate>
         </Setter>
 
-        <Style Selector="^[IsCoverMaskVisible=True]">
-            <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Cursor" Value="Hand" />
+
+        <Style Selector="^ /template/ Border#Mask">
+            <Setter Property="Background" Value="{CompiledBinding $self.(atom:ImageViewer.MaskBackground)}" />
+            <Setter Property="TextBlock.Foreground" Value="{CompiledBinding $self.(atom:ImageViewer.InverseTextForeground)}" />
         </Style>
-      
+
         <Setter Property="IsMotionEnabled" Value="{CompiledBinding $self.(atom:ImageViewer.DefaultMotionEnabled)}" />
         <Style Selector="^ /template/ TextBlock#DefaultErrorText">
             <Setter Property="Foreground" Value="{CompiledBinding $self.(atom:ImageViewer.TertiaryTextForeground)}" />
@@ -104,7 +106,7 @@
             <Setter Property="IsShimmerEnabled" Value="True" />
         </Style>
 
-        <Style Selector="^[IsCoverMaskVisible=True]:pointerover">
+        <Style Selector="^[IsCoverMaskEnabled=True]:pointerover, ^[IsCoverMaskEnabled=True][IsKeyboardTarget=True]">
             <Setter Property="MaskOpacity" Value="1" />
         </Style>
 

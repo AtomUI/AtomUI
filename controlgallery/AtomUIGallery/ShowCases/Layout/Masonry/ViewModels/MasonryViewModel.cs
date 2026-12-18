@@ -202,9 +202,7 @@ public class MasonryViewModel : ReactiveObject, IRoutableViewModel
 
         foreach (var layout in layouts)
         {
-            if (layout.Column >= 0 && layout.Index >= 0 && layout.Index < DynamicItems.Count &&
-                layout.Element.DataContext is MasonryDynamicItem item &&
-                ReferenceEquals(DynamicItems[layout.Index], item))
+            if (layout.Column >= 0 && layout.Item is MasonryDynamicItem item && item.Column != layout.Column)
             {
                 item.Column = layout.Column;
             }

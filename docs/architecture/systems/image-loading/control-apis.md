@@ -20,9 +20,9 @@ public interface IImageLoadControl
     ImageLoadState LoadState { get; }
     ImageLoadError? LoadError { get; }
     ImageLoadProgress? LoadProgress { get; }
-    bool IsLoading { get; }
-    bool IsLoaded { get; }
-    bool IsFailed { get; }
+    bool IsImageLoading { get; }
+    bool IsImageLoaded { get; }
+    bool IsImageLoadFailed { get; }
 
     event EventHandler<ImageOpenedEventArgs>? ImageOpened;
     event EventHandler<ImageFailedEventArgs>? ImageFailed;
@@ -70,9 +70,9 @@ public class AsyncImage : TemplatedControl, IImageLoadControl
     public ImageLoadState LoadState { get; }
     public ImageLoadError? LoadError { get; }
     public ImageLoadProgress? LoadProgress { get; }
-    public bool IsLoading { get; }
-    public bool IsLoaded { get; }
-    public bool IsFailed { get; }
+    public bool IsImageLoading { get; }
+    public bool IsImageLoaded { get; }
+    public bool IsImageLoadFailed { get; }
 
     public void Reload();
 }
@@ -122,9 +122,9 @@ public abstract class AbstractAvatar : TemplatedControl, IImageLoadControl
     public ImageLoadState LoadState { get; }
     public ImageLoadError? LoadError { get; }
     public ImageLoadProgress? LoadProgress { get; }
-    public bool IsLoading { get; }
-    public bool IsLoaded { get; }
-    public bool IsFailed { get; }
+    public bool IsImageLoading { get; }
+    public bool IsImageLoaded { get; }
+    public bool IsImageLoadFailed { get; }
 
     public void Reload();
 }
@@ -138,7 +138,7 @@ HTTP/HTTPS 与本地 SVG 直接进入同一 `Source`；loader 只接受通过统
 
 ## ImagePreviewer
 
-Previewer 使用不可变配置项，而不是把加载状态写进调用方集合：
+`ImagePreviewItem` 和 `ImageSwitchMode` 由 `AtomUI.Controls.Shared` 提供，命名空间为 `AtomUI.Controls`。模型项目与图源只需引用该包。内部条目和显示跟踪保留在 `AtomUI.Controls`，桌面宿主负责交互与打开策略。
 
 ```csharp
 public sealed record ImagePreviewItem
@@ -166,6 +166,8 @@ fit、zoom、rotate 和 viewport 尺寸变化不把 SVG 预栅格化成低分辨
 public abstract class AbstractImagePreviewer : TemplatedControl
 {
     public IEnumerable<ImagePreviewItem>? ItemsSource { get; set; }
+    public bool IsCoverMaskEnabled { get; set; } = true;
+    public ImageSwitchMode ImageSwitchMode { get; set; }
     public int CurrentIndex { get; set; }
     public int PreloadCount { get; set; } = 1;
 
@@ -219,10 +221,10 @@ current item 的公共事件。
 ```csharp
 public class ImagePreviewer : AbstractImagePreviewer
 {
-    public int CoverIndex { get; set; }
+    public int? CoverIndex { get; set; }
+    public ImagePreviewCoverAction CoverAction { get; set; } = ImagePreviewCoverAction.OpenCover;
     public object? CoverIndicatorContent { get; set; }
     public IDataTemplate? CoverIndicatorContentTemplate { get; set; }
-    public bool IsCoverMaskVisible { get; set; } = true;
 
     public ImageLoadState CoverLoadState { get; }
     public ImageLoadError? CoverLoadError { get; }

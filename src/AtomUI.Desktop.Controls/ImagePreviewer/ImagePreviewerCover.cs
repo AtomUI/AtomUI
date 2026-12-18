@@ -16,8 +16,8 @@ internal class ImagePreviewerCover : ContentControl, IMotionAwareControl
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<ImagePreviewerCover>();
 
-    public static readonly StyledProperty<bool> IsCoverMaskVisibleProperty =
-        ImagePreviewer.IsCoverMaskVisibleProperty.AddOwner<ImagePreviewerCover>();
+    public static readonly StyledProperty<bool> IsCoverMaskEnabledProperty =
+        AbstractImagePreviewer.IsCoverMaskEnabledProperty.AddOwner<ImagePreviewerCover>();
 
     public static readonly StyledProperty<bool> IsLoadingProperty =
         AvaloniaProperty.Register<ImagePreviewerCover, bool>(nameof(IsLoading));
@@ -49,10 +49,10 @@ internal class ImagePreviewerCover : ContentControl, IMotionAwareControl
         set => SetValue(IsMotionEnabledProperty, value);
     }
 
-    public bool IsCoverMaskVisible
+    public bool IsCoverMaskEnabled
     {
-        get => GetValue(IsCoverMaskVisibleProperty);
-        set => SetValue(IsCoverMaskVisibleProperty, value);
+        get => GetValue(IsCoverMaskEnabledProperty);
+        set => SetValue(IsCoverMaskEnabledProperty, value);
     }
 
     public bool IsLoading
@@ -99,6 +99,15 @@ internal class ImagePreviewerCover : ContentControl, IMotionAwareControl
         AvaloniaProperty.RegisterDirect<ImagePreviewerCover, bool>(
             nameof(IsErrorVisible),
             control => control.IsErrorVisible);
+
+    internal static readonly StyledProperty<bool> IsKeyboardTargetProperty =
+        AvaloniaProperty.Register<ImagePreviewerCover, bool>(nameof(IsKeyboardTarget));
+
+    internal bool IsKeyboardTarget
+    {
+        get => GetValue(IsKeyboardTargetProperty);
+        set => SetValue(IsKeyboardTargetProperty, value);
+    }
 
     internal static readonly StyledProperty<double> MaskOpacityProperty =
         AvaloniaProperty.Register<ImagePreviewerCover, double>(nameof(MaskOpacity), 0.0);

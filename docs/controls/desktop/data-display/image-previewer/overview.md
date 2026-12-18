@@ -233,16 +233,17 @@ public enum ImageCacheStoragePolicy
 
 单封面 `ImagePreviewer` 增加以下属性和操作。
 
-- `CoverIndex=0` 只选择封面，负值按 0 处理，超出末项时显示最后一张。
+- `int? CoverIndex` 默认为 null，跟随 CurrentIndex。固定索引时负值按 0 处理，超出末项时保留请求值并显示最后一张。
 - `CoverIndicatorContent`、`CoverIndicatorContentTemplate`；
-- `IsCoverMaskVisible=true`；
+- `CoverAction` 默认为 `OpenCover`，改用 `OpenCurrent` 可固定封面并继续上次浏览。
 - `CoverLoadState/Error/Progress`；
 - `IsCoverLoading`、`IsCoverLoaded`、`IsCoverFailed`；
 - `ReloadCover()`，只刷新当前封面的 Thumbnail 通道。
 
 `ImageGroupPreviewer` 只增加 `ItemsPanel`。关闭态下它为每个 effective item 请求缩略图；点击某个封面时先把
-`CurrentIndex` 设置为该项索引，再打开预览。单封面控件的 CoverIndex 只决定关闭态封面；点击单封面只打开预览，不隐式把
-CurrentIndex 同步为 CoverIndex。
+`CurrentIndex` 设置为该项索引，再打开预览。单封面默认按当前实际显示的条目打开。等待新图时若旧图仍在集合中，打开该出现位置；否则取有效目标。程序调用 OpenDialog 或设置 IsOpen 始终按 CurrentIndex 打开。
+
+两个控件均继承 `IsCoverMaskEnabled`，默认 true。关闭只隐藏提示，保留手形指针及整个封面的命中范围，预览浮层的遮罩独立。组图悬停优先；键盘焦点可见且指针在组外时，只提示有效当前项。
 
 聚焦入口后可按 Enter 或空格打开。组图只响应实际封面的点击或轻触，间隙、次键和取消的手势保持原状态。
 窗口和浮层都支持左右键切换及 Esc 关闭。标题、页码、首尾按钮和导航都从当前有效索引计算，用户导航时才写回 `CurrentIndex`。

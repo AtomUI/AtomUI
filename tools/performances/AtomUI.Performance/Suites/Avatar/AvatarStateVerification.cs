@@ -113,7 +113,7 @@ internal static partial class Program
 
     private static void VerifyAvatarGroupFoldLifecycle(ICollection<string> failures)
     {
-        var noFoldGroup = CreateAvatarGroup(maxDisplayCount: null);
+        var noFoldGroup = CreateAvatarGroup(maxVisibleCount: null);
         using (var realized = RealizeControl(noFoldGroup))
         {
             Expect(CountVisualByTypeName(noFoldGroup, "FlyoutHost") == 0,
@@ -127,7 +127,7 @@ internal static partial class Program
                 failures);
         }
 
-        var foldGroup = CreateAvatarGroup(maxDisplayCount: 2);
+        var foldGroup = CreateAvatarGroup(maxVisibleCount: 2);
         using (var realized = RealizeControl(foldGroup))
         {
             Expect(CountVisualByTypeName(foldGroup, "FlyoutHost") == 1,
@@ -137,7 +137,7 @@ internal static partial class Program
                 "Folded AvatarGroup should show two children plus one fold avatar.",
                 failures);
 
-            foldGroup.SetCurrentValue(AvatarGroup.MaxDisplayCountProperty, null);
+            foldGroup.SetCurrentValue(AvatarGroup.MaxVisibleCountProperty, null);
             RefreshLayout(realized.Window);
             Expect(CountVisualByTypeName(foldGroup, "FlyoutHost") == 0,
                 "AvatarGroup should remove FlyoutHost when folding is disabled.",
@@ -149,7 +149,7 @@ internal static partial class Program
                 "AvatarGroup should restore all child avatars when folding is disabled.",
                 failures);
 
-            foldGroup.SetCurrentValue(AvatarGroup.MaxDisplayCountProperty, 2);
+            foldGroup.SetCurrentValue(AvatarGroup.MaxVisibleCountProperty, 2);
             RefreshLayout(realized.Window);
             Expect(CountVisualByTypeName(foldGroup, "FlyoutHost") == 1,
                 "AvatarGroup should recreate FlyoutHost when folding is re-enabled.",

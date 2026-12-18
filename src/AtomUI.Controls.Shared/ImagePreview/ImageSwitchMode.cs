@@ -1,4 +1,4 @@
-namespace AtomUI.Desktop.Controls;
+namespace AtomUI.Controls;
 
 /// <summary>
 /// Chooses what the preview window shows while it switches to another image.
@@ -15,4 +15,3 @@ public enum ImageSwitchMode
     /// </summary>
     WaitForLoaded = 1,
 }
-

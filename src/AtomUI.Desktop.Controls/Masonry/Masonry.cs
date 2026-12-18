@@ -205,10 +205,24 @@ public partial class Masonry : ItemsControl
 
     #endregion
 
+    /// <summary>
+    /// Returns the latest completed assignment in child order without forcing layout or publishing an event.
+    /// </summary>
+    /// <returns>
+    /// A read-only snapshot, empty for an arranged empty collection, or <see langword="null" /> while
+    /// detached, before the first arrangement or after layout has been invalidated.
+    /// </returns>
+    public IReadOnlyList<MasonryItemLayout>? GetLayoutSnapshot()
+    {
+        return IsMeasureValid && IsArrangeValid && ItemsPanelRoot is MasonryPanel panel
+            ? panel.GetLayoutSnapshot()
+            : null;
+    }
+
     #region 公共事件定义
 
     /// <summary>
-    /// Reports the latest arrangement after layout when container identity, order, column or full-span
+    /// Reports the latest arrangement after layout when item or container identity, order, column or full-span
     /// status changes. Intermediate arrangements are coalesced. Size or position changes alone are silent.
     /// </summary>
     public event EventHandler<MasonryLayoutChangedEventArgs>? LayoutChanged;

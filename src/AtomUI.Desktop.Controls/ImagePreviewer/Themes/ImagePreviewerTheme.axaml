@@ -37,6 +37,10 @@
         <Setter Property="atom:ImageViewer.SpacingXXS" Value="{atom:ImagePreviewerTokenResource SpacingXXS}" />
         <Setter Property="atom:ImageViewer.TitleBarBackground" Value="{atom:ImagePreviewerTokenResource TitleBarBackgroundColor}" />
 
+        <Style Selector="^:focus-visible:not(:pointerover)">
+            <Setter Property="IsKeyboardCueVisible" Value="True" />
+        </Style>
+
         <Setter Property="Template">
             <ControlTemplate>
                 <atom:PixelAlignedBorder Background="{TemplateBinding Background}"
@@ -59,7 +63,9 @@
                                               ErrorContentTemplate="{TemplateBinding ErrorContentTemplate}"
                                               Content="{TemplateBinding CoverIndicatorContent}"
                                               ContentTemplate="{TemplateBinding CoverIndicatorContentTemplate}"
-                                              IsCoverMaskVisible="{TemplateBinding IsCoverMaskVisible}"/>
+                                              IsKeyboardTarget="{TemplateBinding IsKeyboardCueVisible}"
+                                              IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                                              IsCoverMaskEnabled="{TemplateBinding IsCoverMaskEnabled}" />
                 </atom:PixelAlignedBorder>
             </ControlTemplate>
         </Setter>

@@ -47,6 +47,21 @@ internal sealed class ImagePreviewEntry : INotifyPropertyChanged, IDisposable
 
     internal ImagePreviewItem Item { get; }
 
+    private bool _isKeyboardTarget;
+
+    internal bool IsKeyboardTarget
+    {
+        get => _isKeyboardTarget;
+        set
+        {
+            if (_isKeyboardTarget != value)
+            {
+                _isKeyboardTarget = value;
+                RaisePropertyChanged(nameof(IsKeyboardTarget));
+            }
+        }
+    }
+
     internal IImage? FullImage => _fullResult?.Image;
 
     internal IImage? ThumbnailImage => _thumbnailResult?.Image ?? FullImage;

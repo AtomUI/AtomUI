@@ -20,9 +20,13 @@ using ControlList = Avalonia.Controls.Controls;
 
 /// <summary>
 /// Lays out the avatars in <see cref="Children" /> in one row, each one overlapping the previous one.
-/// When <see cref="MaxDisplayCount" /> hides avatars, a "+N" avatar at the end opens them in a flyout.
+/// When <see cref="MaxVisibleCount" /> hides avatars, a "+N" avatar at the end opens them in a flyout.
 /// The size, shape and motion settings of the group are passed down to every avatar in it.
 /// </summary>
+// Both the visible row and the popup retain the same logical group owner.
+[SemanticPart("item", SelectorClass = "semantic-avatar-group-item", SelectorRoute = ">> .semantic-avatar-group-item",
+    ContractType = typeof(Avatar), Cardinality = SemanticPartCardinality.Multiple,
+    CrossVisualRoot = true, RuntimeCreated = true, Since = "6.4.0")]
 // AvatarGroupOverflowStyle targets the count avatar inside the runtime flyout host.
 [SemanticPart("overflow", SelectorClass = "semantic-overflow", SelectorRoute = ">> .semantic-overflow",
     ContractType = typeof(Avatar), Cardinality = SemanticPartCardinality.Optional, RuntimeCreated = true, Since = "6.3.5")]
@@ -51,16 +55,16 @@ public partial class AvatarGroup : TemplatedControl, IMotionAwareControl, ICusto
         AvaloniaProperty.Register<AvatarGroup, IBrush?>(nameof(OverflowForeground));
 
     /// <summary>
-    /// Identifies the <see cref="OverflowTriggerType" /> property.
+    /// Identifies the <see cref="OverflowTrigger" /> property.
     /// </summary>
-    public static readonly StyledProperty<FlyoutTriggerType> OverflowTriggerTypeProperty =
-        AvaloniaProperty.Register<AvatarGroup, FlyoutTriggerType>(nameof(OverflowTriggerType), FlyoutTriggerType.Hover);
+    public static readonly StyledProperty<FlyoutTriggerType> OverflowTriggerProperty =
+        AvaloniaProperty.Register<AvatarGroup, FlyoutTriggerType>(nameof(OverflowTrigger), FlyoutTriggerType.Hover);
 
     /// <summary>
-    /// Identifies the <see cref="MaxDisplayCount" /> property.
+    /// Identifies the <see cref="MaxVisibleCount" /> property.
     /// </summary>
-    public static readonly StyledProperty<int?> MaxDisplayCountProperty =
-        AvaloniaProperty.Register<AvatarGroup, int?>(nameof(MaxDisplayCount));
+    public static readonly StyledProperty<int?> MaxVisibleCountProperty =
+        AvaloniaProperty.Register<AvatarGroup, int?>(nameof(MaxVisibleCount));
 
     /// <summary>
     /// Identifies the <see cref="SizeType" /> property.
@@ -93,7 +97,7 @@ public partial class AvatarGroup : TemplatedControl, IMotionAwareControl, ICusto
         FlyoutHost.IsPopupPinnedOpenProperty.AddOwner<AvatarGroup>();
 
     /// <summary>
-    /// Background of the "+N" avatar that stands in for the avatars hidden by <see cref="MaxDisplayCount" />.
+    /// Background of the "+N" avatar that stands in for the avatars hidden by <see cref="MaxVisibleCount" />.
     /// The default theme sets it from a design token, which applies again when the value is cleared.
     /// <see langword="null" /> leaves the "+N" avatar without a background.
     /// </summary>
@@ -104,7 +108,7 @@ public partial class AvatarGroup : TemplatedControl, IMotionAwareControl, ICusto
     }
 
     /// <summary>
-    /// Foreground of the "+N" avatar that stands in for the avatars hidden by <see cref="MaxDisplayCount" />.
+    /// Foreground of the "+N" avatar that stands in for the avatars hidden by <see cref="MaxVisibleCount" />.
     /// By default or when cleared, the avatar chooses a readable foreground for its fill.
     /// </summary>
     public IBrush? OverflowForeground
@@ -117,10 +121,10 @@ public partial class AvatarGroup : TemplatedControl, IMotionAwareControl, ICusto
     /// Interaction that opens the flyout of folded avatars; <see cref="FlyoutTriggerType.Hover" /> by default.
     /// With <see cref="FlyoutTriggerType.Click" /> the "+N" avatar shows a hand cursor, otherwise an arrow.
     /// </summary>
-    public FlyoutTriggerType OverflowTriggerType
+    public FlyoutTriggerType OverflowTrigger
     {
-        get => GetValue(OverflowTriggerTypeProperty);
-        set => SetValue(OverflowTriggerTypeProperty, value);
+        get => GetValue(OverflowTriggerProperty);
+        set => SetValue(OverflowTriggerProperty, value);
     }
 
     /// <summary>
@@ -128,10 +132,10 @@ public partial class AvatarGroup : TemplatedControl, IMotionAwareControl, ICusto
     /// When the group holds more, the rest move into a flyout and a "+N" avatar closes the row.
     /// A value of 0 or less hides every avatar. <see langword="null" />, the default, shows all avatars.
     /// </summary>
-    public int? MaxDisplayCount
+    public int? MaxVisibleCount
     {
-        get => GetValue(MaxDisplayCountProperty);
-        set => SetValue(MaxDisplayCountProperty, value);
+        get => GetValue(MaxVisibleCountProperty);
+        set => SetValue(MaxVisibleCountProperty, value);
     }
 
     /// <summary>
@@ -356,7 +360,7 @@ public partial class AvatarGroup : TemplatedControl, IMotionAwareControl, ICusto
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == MaxDisplayCountProperty && this.IsAttachedToVisualTree())
+        if (change.Property == MaxVisibleCountProperty && this.IsAttachedToVisualTree())
         {
             UpdatePresentation(0);
         }
@@ -364,7 +368,7 @@ public partial class AvatarGroup : TemplatedControl, IMotionAwareControl, ICusto
         {
             UpdateOverflowForeground();
         }
-        else if (change.Property == OverflowTriggerTypeProperty)
+        else if (change.Property == OverflowTriggerProperty)
         {
             UpdateOverflowInput();
         }
@@ -376,7 +380,7 @@ public partial class AvatarGroup : TemplatedControl, IMotionAwareControl, ICusto
     private void UpdatePresentation(int first)
     {
         var count = Children.Count;
-        var visible = Math.Clamp(MaxDisplayCount ?? count, 0, count);
+        var visible = Math.Clamp(MaxVisibleCount ?? count, 0, count);
         if (visible < count)
         {
             EnsureOverflow();
@@ -388,7 +392,10 @@ public partial class AvatarGroup : TemplatedControl, IMotionAwareControl, ICusto
             var child = Children[i];
             if (child is Avatar avatar && !_bindings.ContainsKey(avatar))
             {
-                _bindings.Add(avatar, BindAvatar(avatar));
+                var bindings = BindAvatar(avatar);
+                avatar.Classes.Add(AvatarGroupSemanticParts.ItemClass);
+                bindings.Add(Disposable.Create(() => avatar.Classes.Remove(AvatarGroupSemanticParts.ItemClass)));
+                _bindings.Add(avatar, bindings);
             }
             if (i < visible)
             {
@@ -500,7 +507,7 @@ public partial class AvatarGroup : TemplatedControl, IMotionAwareControl, ICusto
         _overflowBindings.Add(panel.Bind(StackPanel.SpacingProperty,
             this.GetObservable(GroupSpaceProperty), BindingPriority.Template));
         _overflowBindings.Add(host.Bind(FlyoutHost.TriggerTypeProperty,
-            this.GetObservable(OverflowTriggerTypeProperty), BindingPriority.Template));
+            this.GetObservable(OverflowTriggerProperty), BindingPriority.Template));
         _overflowBindings.Add(host.Bind(IsMotionEnabledProperty,
             this.GetObservable(IsMotionEnabledProperty), BindingPriority.Template));
         _overflowBindings.Add(BindUtils.RelayBind(this, IsPopupPinnedOpenProperty, host, FlyoutHost.IsPopupPinnedOpenProperty));
@@ -526,8 +533,15 @@ public partial class AvatarGroup : TemplatedControl, IMotionAwareControl, ICusto
     {
         if (_overflowAvatar is { } avatar)
         {
-            avatar.Focusable = OverflowTriggerType is FlyoutTriggerType.Click or FlyoutTriggerType.Focus;
-            avatar.Cursor = OverflowTriggerType == FlyoutTriggerType.Click ? HandCursor : Cursor.Default;
+            // A standard popup transfers focus away from the trigger and immediately dismisses a focus flyout.
+            if (_foldCountFlyout?.Flyout is { } flyout)
+            {
+                flyout.ShowMode = OverflowTrigger == FlyoutTriggerType.Focus
+                    ? FlyoutShowMode.Transient
+                    : FlyoutShowMode.Standard;
+            }
+            avatar.Focusable = OverflowTrigger is FlyoutTriggerType.Click or FlyoutTriggerType.Focus;
+            avatar.Cursor = OverflowTrigger == FlyoutTriggerType.Click ? HandCursor : Cursor.Default;
         }
     }
 

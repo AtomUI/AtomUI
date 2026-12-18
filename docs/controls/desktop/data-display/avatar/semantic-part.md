@@ -125,9 +125,22 @@
 | RuntimeCreated | `false` |
 | AtomUI 节点 | 头像组 |
 | 职责 | 排列可见成员，控制折叠边界 |
-| 相关 API | Children、MaxDisplayCount |
+| 相关 API | Children、MaxVisibleCount |
 | 相关 Token | GroupOverlapping |
 | 稳定性 | stable since 6.3.5 |
+
+#### `item`
+
+`AvatarGroupItemStyle` 通过 `>> .semantic-avatar-group-item` 选择本组的成员 `Avatar`。
+成员在主行与弹层之间移动时保留标记，离组时移除。计数头像单独使用 `AvatarGroupOverflowStyle`。
+
+```xml
+<Style Selector="atom|AvatarGroup.example">
+    <atom:AvatarGroupItemStyle x:SetterTargetType="atom:Avatar">
+        <Setter Property="Opacity" Value="0.9" />
+    </atom:AvatarGroupItemStyle>
+</Style>
+```
 
 #### `overflow`
 
@@ -145,7 +158,7 @@
 | RuntimeCreated | `true` |
 | AtomUI 节点 | 计数头像 |
 | 职责 | 显示隐藏成员数量并触发弹层 |
-| 相关 API | OverflowBackground、OverflowForeground、OverflowTriggerType |
+| 相关 API | OverflowBackground、OverflowForeground、OverflowTrigger |
 | 相关 Token | AvatarBg、AvatarColor |
 | 稳定性 | stable since 6.3.5 |
 
@@ -165,7 +178,7 @@
 | RuntimeCreated | `true` |
 | AtomUI 节点 | 弹层外框 |
 | 职责 | 承载弹层背景、内边距和内容 |
-| 相关 API | IsPopupPinnedOpen、OverflowTriggerType |
+| 相关 API | IsPopupPinnedOpen、OverflowTrigger |
 | 相关 Token | FlyoutHost 的弹层资源 |
 | 稳定性 | stable since 6.3.5 |
 
@@ -185,7 +198,7 @@
 | RuntimeCreated | `true` |
 | AtomUI 节点 | 折叠面板 |
 | 职责 | 按集合顺序展示其余成员 |
-| 相关 API | Children、MaxDisplayCount |
+| 相关 API | Children、MaxVisibleCount |
 | 相关 Token | GroupSpace |
 | 稳定性 | stable since 6.3.5 |
 

@@ -68,7 +68,7 @@ flowchart LR
 | --- | --- |
 | Avatar 使用 `Src`、`BitmapSrc`，Issue 需求提出 `BitmapUrl` | 三者全部由 `Source: ImageSource?` 取代 |
 | ImagePreviewer 使用 `IImagePreviewSource`、`Source`、`Sources` 和控件私有 loader/scheduler | 使用 `ItemsSource: IEnumerable<ImagePreviewItem>?`，全部请求进入应用级 loader |
-| Gallery Masonry 使用 `AsyncImageLoader.Avalonia` 附加属性 | 使用 AtomUI `AsyncImage` 和 `IsLoading`/`LoadState` |
+| Gallery Masonry 使用 `AsyncImageLoader.Avalonia` 附加属性 | 使用 AtomUI `AsyncImage` 和 `IsImageLoading`/`LoadState` |
 | Previewer loader 同时识别 Bitmap 和 SVG | raster 由 Shared codec 处理；网络和本地 SVG 由 Controls 显式 `SvgImageCodec` 处理，全部请求复用应用级 loader |
 
 仓库不保留上述旧入口的兼容 shim。后续修改必须原子地同步源码、Control 文档、Gallery API/示例、测试和包引用，不能重新暴露平行来源属性或控件私有加载管线。

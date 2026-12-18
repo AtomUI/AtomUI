@@ -39,6 +39,48 @@ public partial class ImageGroupPreviewer : AbstractImagePreviewer
 
     #endregion
 
+    private ImagePreviewEntry? _keyboardTarget;
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsKeyboardCueVisibleProperty || change.Property == CurrentIndexProperty)
+        {
+            UpdateKeyboardTarget();
+        }
+    }
+
+    /// <summary>
+    /// Moves the keyboard cue to the active item in the updated collection.
+    /// </summary>
+    private protected override void OnEffectiveItemsChanged()
+    {
+        base.OnEffectiveItemsChanged();
+        UpdateKeyboardTarget();
+    }
+
+    private void UpdateKeyboardTarget()
+    {
+        var next = IsKeyboardCueVisible && EffectiveItems is { Count: > 0 } entries
+            ? entries[ClampIndex(CurrentIndex, entries.Count)]
+            : null;
+        if (ReferenceEquals(next, _keyboardTarget))
+        {
+            return;
+        }
+
+        if (_keyboardTarget is not null)
+        {
+            _keyboardTarget.IsKeyboardTarget = false;
+        }
+        _keyboardTarget = next;
+        if (next is not null)
+        {
+            next.IsKeyboardTarget = true;
+        }
+    }
+
     private ItemsControl? _itemsControl;
 
     /// <summary>

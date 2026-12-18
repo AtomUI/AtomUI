@@ -95,7 +95,7 @@ AvatarGroup
 | Text `Viewbox` | layout presenter | `AvatarTheme.axaml` | visual tree | Text、Gap、Size、Font | internal-observable | 负责自然尺寸测量、向下缩放和居中，不作为独立 API 暴露 |
 | `PART_TextPresenter` | `TextBlock` | `AvatarTheme.axaml` | template | Text、Font | template-stable | 提供自然排版尺寸；改名需同步实现、主题和文档 |
 | `AvatarGroup` | public control | `AvatarGroupTheme.axaml` | visual tree | Children、折叠和尺寸投影 | public | 用户可直接使用 |
-| fold Avatar/Flyout | internal visual | C# + Theme | `AvatarGroup` | MaxDisplayCount、trigger、fold colors | internal-observable | 不作为独立 API 暴露 |
+| fold Avatar/Flyout | internal visual | C# + Theme | `AvatarGroup` | MaxVisibleCount、trigger、fold colors | internal-observable | 不作为独立 API 暴露 |
 
 内容选择只有三个结果：
 
@@ -150,7 +150,7 @@ generation 和 attach 状态，再提交结果。成功时先保存 lease、状�
 等比缩小到可用区域。缩放和居中由同一个模板布局坐标系负责，不单独调用文字测量工具，也不叠加横向补偿 transform；Text、
 Font、Gap 或控件尺寸变化通过 Avalonia measure/arrange 自动重新计算。
 
-显式边长通过只读的 `IsCustomSize` 选择模板分支。主题将 `Size` 投射到宽高，图标取其一半。
+显式边长通过只读的 `IsCustomSize` 选择模板分支。主题将 `Size` 投射到宽高，自动图标取其一半。显式 IconSize 独立覆盖图标边长，不改变 SizeType 或 FontSize。
 撤销覆盖时直接读取当前预设。圆形默认圆角为有效宽度的一半，方形按尺寸档位读取圆角。图片置于 PixelAlignedBorder 内，仅显示图片时启用圆角裁剪，避免可复用子项通过额外的 Border 合成缓存持有旧宿主。
 `Stretch` 同时控制显示和解码覆盖策略。Fill 与 UniformToFill 要求覆盖整个头像框，其余模式按框内适配解码。
 

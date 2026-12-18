@@ -84,7 +84,7 @@ ImagePreviewer 家族公开 8 个 Semantic Part，由两个 public owner 分别�
 | RuntimeCreated | `ImagePreviewer`：`false`；`ImageGroupPreviewer`：`true` |
 | AtomUI 节点 | `ImagePreviewerCover` 模板内 `#Mask`（单封面静态 / 多封面 ItemsControl 项运行时物化） |
 | 职责 | 封面悬浮提示层：遮罩 + 指示内容。遮罩经负 Margin 铺满整个 owner root（含 padding 环与边框），对齐上游 `genImageCoverStyle` 的 `position:absolute; inset:0` cover 几何 |
-| 相关 API | `IsCoverMaskVisible`、`CoverIndicatorContent(Template)`、owner `Padding` / `BorderThickness`（经中继参与遮罩几何） |
+| 相关 API | `IsCoverMaskEnabled`、`CoverIndicatorContent(Template)`、owner `Padding` / `BorderThickness`（经中继参与遮罩几何） |
 | 相关 Token | `MaskBgColor`、mask 透明度与圆角 Token |
 | 稳定性 | stable since 6.2.0 |
 

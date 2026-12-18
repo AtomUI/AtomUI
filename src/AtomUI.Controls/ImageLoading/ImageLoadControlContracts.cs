@@ -54,20 +54,20 @@ public interface IImageLoadControl
     /// Gets a value indicating whether an image load is running. This includes a re-decode of the shown image,
     /// which stays visible meanwhile.
     /// </summary>
-    bool IsLoading { get; }
+    bool IsImageLoading { get; }
 
     /// <summary>
     /// Gets a value indicating whether the last image load ended with a shown image, the fallback image included.
     /// It is <see langword="false" /> again while the shown image is decoded anew. It reports the image, not
     /// whether the control is loaded in the visual tree.
     /// </summary>
-    bool IsLoaded { get; }
+    bool IsImageLoaded { get; }
 
     /// <summary>
     /// Gets a value indicating whether the image load ended with an error and no image is shown. It is
     /// <see langword="false" /> while the fallback image is shown.
     /// </summary>
-    bool IsFailed { get; }
+    bool IsImageLoadFailed { get; }
 
     /// <summary>
     /// Raised on the UI thread after a loaded image has become the shown image and <see cref="LoadState" /> has

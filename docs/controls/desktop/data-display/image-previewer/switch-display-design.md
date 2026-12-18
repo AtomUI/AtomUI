@@ -7,7 +7,7 @@
 
 预览窗口（Desktop native dialog 与 Browser overlay）在 `CurrentIndex` 变化或集合变化切换目标图片时，必须决定当前渲染内容：目标图已加载则立即显示；
 目标图未加载时，`Immediate` 清空旧图并进入加载占位，`WaitForLoaded` 保持上一张已加载图直到目标图就绪。单封面在 `CoverIndex`
-变化时遵守相同模式语义。高频追加图片并跟踪最新项时，封面索引与预览索引是否同步由应用绑定决定，控件不隐式耦合两个公共属性。
+变化时遵守相同模式语义。封面默认跟随当前索引，指定 CoverIndex 可独立固定。
 
 本设计覆盖：
 
@@ -83,7 +83,7 @@ public enum ImageSwitchMode
 | 预览会话 | 无 | 两种宿主共用会话逻辑，控件在索引或集合变化时提交有效条目、索引和数量 |
 | 模式（Immediate / WaitForLoaded） | 目标无图时分别选择立即占位或保留帧（见 3.3 矩阵） | 目标状态、失败呈现、事件与租约语义完全一致 |
 | 显示面（预览窗口 / 封面） | 预览 Full 通道可从“最近完成目标”种子单调补充保留帧；单封面 Thumbnail 通道保留直接前一张可用封面 | `Immediate` 都不持有保留帧；`WaitForLoaded` 都至多持有一个；封面项被集合移除时保留帧随之失效并回退占位 |
-| Loading 指示器门控 | 无 | `:loading:not(:has-image)`；mask（悬停操作层）只由 `IsCoverMaskVisible` 决定，与加载/失败状态解耦 |
+| Loading 指示器门控 | 无 | `:loading:not(:has-image)`；mask（悬停操作层）只由 `IsCoverMaskEnabled` 决定，与加载/失败状态解耦 |
 
 ## 5. 架构、文件结构与职责
 
@@ -185,7 +185,7 @@ tracker 构造时接收模式访问器（`Func<ImageSwitchMode>`，读取 owner 
 - `ImageOpened` / `ImageFailed` 的触发条件与时序不变；取消一律不产生失败事件。
 - `LoadingContent` / `ErrorContent` 只替换占位内容的契约不变；占位呈现时机由显示矩阵决定。
 - viewer 加载指示器与封面 mask 的门控语义（`:loading:not(:has-image)`、mask 只由
-  `IsCoverMaskVisible` 决定）为主题契约，自定义模板必须保留。
+  `IsCoverMaskEnabled` 决定）为主题契约，自定义模板必须保留。
 - 自定义 viewer 模板必须保留 `PART_ImageViewerScene` 可见性契约。
 
 ## 10. 验证要求
@@ -198,4 +198,4 @@ tracker 构造时接收模式访问器（`Func<ImageSwitchMode>`，读取 owner 
 | 主题契约 | `PART_LoadingPresenter` 门控选择器断言；伪类由显示状态同步；mask 与加载状态解耦 |
 | 模式矩阵回归 | 3.3 矩阵逐格覆盖；高频切换中 Immediate 每次均为无图 + loading，WaitForLoaded 在有保留帧时不出现空白；运行时模式切换立即重算 |
 | 资源 | 保留帧上界与订阅配对不变量；长跑高频切换内存平稳、无单调增长 |
-| Gallery / 实机视觉 | 高频追加并跟踪最新项时显式绑定 `CoverIndex` 与 `CurrentIndex`，确认封面和预览目标同步；慢加载下 Immediate 显示 loading 占位、WaitForLoaded 保持旧图；mask 悬停稳定；首图、失败与默认回归走查 |
+| Gallery / 实机视觉 | 高频追加并跟踪最新项时只绑定 `CurrentIndex`，确认封面和预览目标同步；慢加载下 Immediate 显示 loading 占位、WaitForLoaded 保持旧图；mask 悬停稳定；首图、失败与默认回归走查 |

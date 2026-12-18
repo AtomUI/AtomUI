@@ -2,7 +2,7 @@ using System.Collections;
 using System.Reflection;
 using AtomUI.Controls;
 using Avalonia.Threading;
-using ImagePreviewItem = AtomUI.Desktop.Controls.ImagePreviewItem;
+using ImagePreviewItem = AtomUI.Controls.ImagePreviewItem;
 using ImageSource = AtomUI.Controls.ImageSource;
 using AtomImagePreviewer = AtomUI.Desktop.Controls.ImagePreviewer;
 using AtomImageGroupPreviewer = AtomUI.Desktop.Controls.ImageGroupPreviewer;

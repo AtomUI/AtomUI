@@ -92,6 +92,12 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractImagePreviewer>();
 
     /// <summary>
+    /// Identifies the <see cref="IsCoverMaskEnabled" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsCoverMaskEnabledProperty =
+        AvaloniaProperty.Register<AbstractImagePreviewer, bool>(nameof(IsCoverMaskEnabled), true);
+
+    /// <summary>
     /// Identifies the <see cref="CoverWidth" /> property.
     /// </summary>
     public static readonly StyledProperty<double> CoverWidthProperty =
@@ -334,6 +340,17 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
     }
 
     /// <summary>
+    /// Gets or sets whether hovering a cover or focusing it with the keyboard shows its mask.
+    /// The default is <see langword="true" />. Hiding the mask preserves the entire cover's hit area
+    /// and does not affect the overlay of an open preview.
+    /// </summary>
+    public bool IsCoverMaskEnabled
+    {
+        get => GetValue(IsCoverMaskEnabledProperty);
+        set => SetValue(IsCoverMaskEnabledProperty, value);
+    }
+
+    /// <summary>
     /// Gets or sets the width of the cover shown while the preview is closed, in logical pixels. It also determines
     /// the width the cover bitmap is decoded at. <see cref="double.NaN" /> (the default) lets the cover take its
     /// size from the control. <see cref="ImageGroupPreviewer" /> takes the value from
@@ -549,6 +566,15 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
     #endregion
 
     #region 内部属性定义
+
+    internal static readonly StyledProperty<bool> IsKeyboardCueVisibleProperty =
+        AvaloniaProperty.Register<AbstractImagePreviewer, bool>(nameof(IsKeyboardCueVisible));
+
+    internal bool IsKeyboardCueVisible
+    {
+        get => GetValue(IsKeyboardCueVisibleProperty);
+        set => SetValue(IsKeyboardCueVisibleProperty, value);
+    }
 
     internal static readonly DirectProperty<AbstractImagePreviewer, IList<ImagePreviewEntry>?> EffectiveItemsProperty =
         AvaloniaProperty.RegisterDirect<AbstractImagePreviewer, IList<ImagePreviewEntry>?>(
@@ -920,7 +946,7 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
         base.OnTapped(e);
         if (!e.Handled)
         {
-            OpenDialog();
+            ActivateCover();
         }
     }
 
@@ -930,9 +956,17 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
         base.OnKeyDown(e);
         if (!e.Handled && IsFocused && e.Key is Key.Enter or Key.Space)
         {
-            OpenDialog();
+            ActivateCover();
             e.Handled = IsOpen;
         }
+    }
+
+    /// <summary>
+    /// Opens the preview in response to a pointer or keyboard activation of the cover.
+    /// </summary>
+    private protected virtual void ActivateCover()
+    {
+        OpenDialog();
     }
 
     /// <summary>

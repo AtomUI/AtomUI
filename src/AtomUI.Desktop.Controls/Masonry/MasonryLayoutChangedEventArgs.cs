@@ -35,6 +35,11 @@ public class MasonryLayoutChangedEventArgs : EventArgs
 public readonly record struct MasonryItemLayout
 {
     /// <summary>
+    /// The original data item at arrangement time, or the child itself for directly supplied controls.
+    /// </summary>
+    public object? Item { get; init; }
+
+    /// <summary>
     /// The child element reference.
     /// </summary>
     public Control Element { get; init; }
@@ -73,6 +78,7 @@ public readonly record struct MasonryItemLayout
     /// </param>
     public MasonryItemLayout(Control element, int index, int column, bool isFullSpan)
     {
+        Item        = element;
         Element     = element;
         Index       = index;
         Column      = column;

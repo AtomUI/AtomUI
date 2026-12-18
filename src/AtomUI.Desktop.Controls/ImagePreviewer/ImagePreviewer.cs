@@ -11,7 +11,7 @@ namespace AtomUI.Desktop.Controls;
 /// <summary>
 /// Image previewer that shows a single cover while closed and opens the full preview of
 /// <see cref="AbstractImagePreviewer.ItemsSource" />.
-/// The cover is the item at <see cref="ImagePreviewer.CoverIndex" />, clamped into the range of the items.
+/// The cover follows <see cref="AbstractImagePreviewer.CurrentIndex" /> unless <see cref="CoverIndex" /> is set.
 /// The theme sizes the cover with <see cref="AbstractImagePreviewer.CoverWidth" />
 /// and <see cref="AbstractImagePreviewer.CoverHeight" />.
 /// </summary>
@@ -22,11 +22,17 @@ public partial class ImagePreviewer : AbstractImagePreviewer
     /// <summary>
     /// Identifies the <see cref="CoverIndex" /> property.
     /// </summary>
-    public static readonly StyledProperty<int> CoverIndexProperty =
-        AvaloniaProperty.Register<ImagePreviewer, int>(
+    public static readonly StyledProperty<int?> CoverIndexProperty =
+        AvaloniaProperty.Register<ImagePreviewer, int?>(
             nameof(CoverIndex),
-            0,
-            coerce: CoerceNonNegativeValue);
+            coerce: static (_, value) => value is < 0 ? 0 : value);
+
+    /// <summary>
+    /// Identifies the <see cref="CoverAction" /> property.
+    /// </summary>
+    public static readonly StyledProperty<ImagePreviewCoverAction> CoverActionProperty =
+        AvaloniaProperty.Register<ImagePreviewer, ImagePreviewCoverAction>(
+            nameof(CoverAction), ImagePreviewCoverAction.OpenCover);
 
     /// <summary>
     /// Identifies the <see cref="CoverIndicatorContent" /> property.
@@ -39,12 +45,6 @@ public partial class ImagePreviewer : AbstractImagePreviewer
     /// </summary>
     public static readonly StyledProperty<IDataTemplate?> CoverIndicatorContentTemplateProperty =
         AvaloniaProperty.Register<ImagePreviewer, IDataTemplate?>(nameof(CoverIndicatorContentTemplate));
-
-    /// <summary>
-    /// Identifies the <see cref="IsCoverMaskVisible" /> property.
-    /// </summary>
-    public static readonly StyledProperty<bool> IsCoverMaskVisibleProperty =
-        AvaloniaProperty.Register<ImagePreviewer, bool>(nameof(IsCoverMaskVisible), true);
 
     /// <summary>
     /// Identifies the <see cref="CoverLoadState" /> property.
@@ -95,21 +95,30 @@ public partial class ImagePreviewer : AbstractImagePreviewer
             control => control.IsCoverFailed);
 
     /// <summary>
-    /// Gets or sets the zero-based index in <see cref="ItemsSource" /> of the item shown on the cover while the
-    /// preview is closed, counting only non-null entries. Negative values are treated as 0 and values beyond the
-    /// last item are clamped when the cover item is determined. Only <see cref="ImagePreviewer" /> reads it;
-    /// <see cref="ImageGroupPreviewer" /> shows every item.
+    /// Gets or sets the fixed zero-based cover index among non-null items. The default,
+    /// <see langword="null" />, follows <see cref="AbstractImagePreviewer.CurrentIndex" />.
+    /// Negative values become zero. An index past the end shows the last item without changing the request.
     /// </summary>
-    public int CoverIndex
+    public int? CoverIndex
     {
         get => GetValue(CoverIndexProperty);
         set => SetValue(CoverIndexProperty, value);
     }
 
     /// <summary>
+    /// Gets or sets what tapping the cover or pressing Enter or Space opens.
+    /// Defaults to <see cref="ImagePreviewCoverAction.OpenCover" />. Programmatic opens always use the current index.
+    /// </summary>
+    public ImagePreviewCoverAction CoverAction
+    {
+        get => GetValue(CoverActionProperty);
+        set => SetValue(CoverActionProperty, value);
+    }
+
+    /// <summary>
     /// Data that <see cref="CoverIndicatorContentTemplate" /> builds the cover indicator from.
     /// The indicator is drawn on the cover mask, which appears on pointer over and only while
-    /// <see cref="IsCoverMaskVisible" /> is <see langword="true" />.
+    /// <see cref="AbstractImagePreviewer.IsCoverMaskEnabled" /> is <see langword="true" />.
     /// The default is <see langword="null" />. The theme's default template does not use this value.
     /// </summary>
     [DependsOn(nameof(CoverIndicatorContentTemplate))]
@@ -128,17 +137,6 @@ public partial class ImagePreviewer : AbstractImagePreviewer
     {
         get => GetValue(CoverIndicatorContentTemplateProperty);
         set => SetValue(CoverIndicatorContentTemplateProperty, value);
-    }
-
-    /// <summary>
-    /// Whether the cover has its mask, the layer that carries the cover indicator.
-    /// The mask is transparent at rest and appears while the pointer is over the cover, with a hand cursor.
-    /// The default is <see langword="true" />. The mask is independent of the loading, image and failure states.
-    /// </summary>
-    public bool IsCoverMaskVisible
-    {
-        get => GetValue(IsCoverMaskVisibleProperty);
-        set => SetValue(IsCoverMaskVisibleProperty, value);
     }
 
     private ImageLoadState _coverLoadState;
@@ -237,7 +235,7 @@ public partial class ImagePreviewer : AbstractImagePreviewer
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == CoverIndexProperty)
+        if (change.Property == CoverIndexProperty || (change.Property == CurrentIndexProperty && CoverIndex is null))
         {
             ConfigureCoverEntry();
         }
@@ -298,10 +296,33 @@ public partial class ImagePreviewer : AbstractImagePreviewer
         base.OnDetachedFromVisualTree(e);
     }
 
+    /// <summary>
+    /// Selects the displayed cover entry when requested before opening the preview.
+    /// </summary>
+    private protected override void ActivateCover()
+    {
+        if (CoverAction == ImagePreviewCoverAction.OpenCover && EffectiveItems is { Count: > 0 } entries)
+        {
+            // Each occurrence has its own entry, even when two slots share a source or decoded image.
+            var index = _retainedCoverEntry is { ThumbnailImage: not null } retained
+                ? entries.IndexOf(retained)
+                : -1;
+            if (index < 0)
+            {
+                index = ClampIndex(CoverIndex ?? CurrentIndex, entries.Count);
+            }
+            if (CurrentIndex != index)
+            {
+                SetCurrentValue(CurrentIndexProperty, index);
+            }
+        }
+        base.ActivateCover();
+    }
+
     private void ConfigureCoverEntry()
     {
         var entry = EffectiveItems is { Count: > 0 } entries
-            ? entries[ClampIndex(CoverIndex, entries.Count)]
+            ? entries[ClampIndex(CoverIndex ?? CurrentIndex, entries.Count)]
             : null;
         SetCoverEntry(entry);
     }

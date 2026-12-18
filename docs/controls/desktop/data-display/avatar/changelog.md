@@ -7,7 +7,7 @@
 - **破坏性变更**。图片加载成功改读 `IsImageLoaded`，继承的 `IsLoaded` 表示控件已加载。`IImageLoadControl.IsLoaded` 保留图片语义。
 - `Size` 只覆盖尺寸，不再改写 `SizeType`。头像和组接入 `ICustomizableSizeTypeAware`。移除未使用的 `AvatarPseudoClass`，改用尺寸属性选择器。
 - 原 `TextFontSize`、`TextFontSizeLG`、`TextFontSizeSM` 分别迁移至 `AvatarIconSize`、`AvatarIconSizeLG`、`AvatarIconSizeSM`。自定义取值包及资源引用需要同步更新。
-- `FoldInfoAvatarBackground`、`FoldInfoAvatarForeground`、`FoldAvatarFlyoutTriggerType` 分别改为 `OverflowBackground`、`OverflowForeground`、`OverflowTriggerType`。开放 `IsPopupPinnedOpen`。
+- `FoldInfoAvatarBackground`、`FoldInfoAvatarForeground`、`FoldAvatarFlyoutTriggerType` 分别改为 `OverflowBackground`、`OverflowForeground`、`OverflowTrigger`。开放 `IsPopupPinnedOpen`。
 - 组内局部更新保留未移动成员的图片与绑定。单头像和头像组开放专用[语义样式](semantic-part.md)。
 
 ## 2026-11-11

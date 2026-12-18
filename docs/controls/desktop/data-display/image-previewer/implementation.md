@@ -96,7 +96,7 @@ result field、记录该结果对应的请求 bucket、更新状态并通知 ren
 `ConfigureCurrentEntry()` 使用 clamp 后的 CurrentIndex 选择 entry，但不写回 public CurrentIndex。current entry 的 FullState、
 FullError 和 FullProgress 投影为控件的 `CurrentLoad*` 属性。只有 current entry 的终态变化触发 ImageOpened/ImageFailed。
 
-单封面 `ImagePreviewer.ConfigureCoverEntry()` 使用 clamp 后的 CoverIndex 选择 entry，订阅它的 Thumbnail 状态并投影为
+单封面 `ImagePreviewer.ConfigureCoverEntry()` 按有效范围截取 `CoverIndex ?? CurrentIndex` 并选择对应条目，订阅它的 Thumbnail 状态并投影为
 `CoverLoad*`。CoverIndex、CoverWidth、CoverHeight 或 EffectiveItems 变化都会重配封面。设置新 cover entry 时必须先解除旧 entry
 订阅。
 
@@ -312,7 +312,7 @@ image-cache/
 
 会话依次使用非空的 `PreviewTitle`、当前图片的 `Title` 和标题解析器的结果。解析器收到有效索引和有效总数。
 两种宿主的页码和首尾状态来自同一有效索引。集合暂时缩短时保留外部索引，用户导航时从当前显示项移动并写回。
-`CoverIndex` 只决定单封面的显示项。
+单封面按 `CoverIndex ?? CurrentIndex` 选择显示项，用户激活时由 `CoverAction` 决定是否定位到实际显示的条目。
 
 ### 8.9 Theme 与 renderer 边界
 
@@ -373,7 +373,7 @@ Loading/error 自定义模板只替换内容。模板不能通过视觉存在与
 - entry `Dispose()` 必须先广播 Full/Thumbnail 重置通知再清空 subscriber；显示持有者不得在通知后继续引用已释放位图。
 - Full/Thumbnail 卸载与失败提交必须先断开旧 result，再发布一致状态，最后释放旧 lease；禁止暴露“Failed + 旧图”或
   “lease 已释放 + 显示仍持有旧图”的中间状态。
-- viewer 加载指示器只在无显示图时呈现（`:loading:not(:has-image)` 门控）；封面 mask 只由 `IsCoverMaskVisible` 决定，
+- viewer 加载指示器只在无显示图时呈现（`:loading:not(:has-image)` 门控）；封面 mask 只由 `IsCoverMaskEnabled` 决定，
   与加载/失败状态解耦；错误呈现仍绑定 `IsCurrentImageFailed`。
 - 封面 mask 铺满整个 owner root（含 padding 环与边框），对齐上游 `genImageCoverStyle` 的 `position:absolute; inset:0`
   cover：`ImagePreviewerCover` 以 internal `OwnerPadding` / `OwnerBorderThickness` 中继 owner 几何（单封面经
@@ -441,7 +441,7 @@ Loading/error 自定义模板只替换内容。模板不能通过视觉存在与
   （`renderer.CornerRadius == 4`，对齐上游 `styles.image.borderRadius`）。
 - current/cover clamp 不破坏 TwoWay CurrentIndex。
 - PreviewTitle、item.Title、resolver 的优先级与默认 DisplayName。
-- Gallery 高频场景显式把 `CoverIndex` 与 `CurrentIndex` 绑定到同一索引，验证封面与预览目标同步；同时维护 Browser、NativeAOT 和 public API baseline。
+- Gallery 高频场景仅绑定 `CurrentIndex`，验证封面与预览目标同步；同时维护 Browser、NativeAOT 和 public API baseline。
 - Semantic descriptor 断言：两个 owner 的部件名集合、Selector、SelectorRoute、ContractType、Cardinality 与
   cross-root/runtime 标志；内置模板不消费 `.semantic-*` selector。
 - 模板 marker 完整性：`ImagePreviewerTheme`、`ImageGroupPreviewerTheme`、`ImagePreviewerCoverTheme`、`ImageViewerTheme`、

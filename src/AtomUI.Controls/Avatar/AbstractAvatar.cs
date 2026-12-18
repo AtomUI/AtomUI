@@ -85,6 +85,13 @@ public abstract class AbstractAvatar : TemplatedControl, IMotionAwareControl, IC
             validate: static size => double.IsNaN(size) || (double.IsFinite(size) && size >= 0));
 
     /// <summary>
+    /// Identifies the <see cref="IconSize" /> property.
+    /// </summary>
+    public static readonly StyledProperty<double> IconSizeProperty =
+        AvaloniaProperty.Register<AbstractAvatar, double>(nameof(IconSize), double.NaN,
+            validate: static size => double.IsNaN(size) || (double.IsFinite(size) && size >= 0));
+
+    /// <summary>
     /// Identifies the <see cref="Shape" /> property.
     /// </summary>
     public static readonly StyledProperty<AvatarShape> ShapeProperty =
@@ -121,10 +128,10 @@ public abstract class AbstractAvatar : TemplatedControl, IMotionAwareControl, IC
         AvaloniaProperty.RegisterDirect<AbstractAvatar, ImageLoadProgress?>(nameof(LoadProgress), control => control.LoadProgress);
 
     /// <summary>
-    /// Identifies the <see cref="IsLoading" /> property.
+    /// Identifies the <see cref="IsImageLoading" /> property.
     /// </summary>
-    public static readonly DirectProperty<AbstractAvatar, bool> IsLoadingProperty =
-        AvaloniaProperty.RegisterDirect<AbstractAvatar, bool>(nameof(IsLoading), control => control.IsLoading);
+    public static readonly DirectProperty<AbstractAvatar, bool> IsImageLoadingProperty =
+        AvaloniaProperty.RegisterDirect<AbstractAvatar, bool>(nameof(IsImageLoading), control => control.IsImageLoading);
 
     /// <summary>
     /// Identifies the <see cref="IsImageLoaded" /> property.
@@ -133,10 +140,10 @@ public abstract class AbstractAvatar : TemplatedControl, IMotionAwareControl, IC
         AvaloniaProperty.RegisterDirect<AbstractAvatar, bool>(nameof(IsImageLoaded), control => control.IsImageLoaded);
 
     /// <summary>
-    /// Identifies the <see cref="IsFailed" /> property.
+    /// Identifies the <see cref="IsImageLoadFailed" /> property.
     /// </summary>
-    public static readonly DirectProperty<AbstractAvatar, bool> IsFailedProperty =
-        AvaloniaProperty.RegisterDirect<AbstractAvatar, bool>(nameof(IsFailed), control => control.IsFailed);
+    public static readonly DirectProperty<AbstractAvatar, bool> IsImageLoadFailedProperty =
+        AvaloniaProperty.RegisterDirect<AbstractAvatar, bool>(nameof(IsImageLoadFailed), control => control.IsImageLoadFailed);
 
     /// <summary>
     /// Space, in DIPs, between the left and right edges of the avatar and the area that <see cref="Text" /> is
@@ -181,7 +188,7 @@ public abstract class AbstractAvatar : TemplatedControl, IMotionAwareControl, IC
     /// </summary>
     /// <remarks>
     /// A shown fallback raises <see cref="ImageOpened" /> with <see cref="ImageOpenedEventArgs.IsFallback" /> set
-    /// and leaves <see cref="IsFailed" /> <see langword="false" />.
+    /// and leaves <see cref="IsImageLoadFailed" /> <see langword="false" />.
     /// </remarks>
     public ImageSource? FallbackSource
     {
@@ -233,6 +240,17 @@ public abstract class AbstractAvatar : TemplatedControl, IMotionAwareControl, IC
     {
         get => GetValue(SizeProperty);
         set => SetValue(SizeProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the icon size in device-independent units. The default, <see cref="double.NaN" />,
+    /// uses half the explicit <see cref="Size" /> or the theme icon size for <see cref="SizeType" />.
+    /// This setting leaves the avatar dimensions and text size unchanged.
+    /// </summary>
+    public double IconSize
+    {
+        get => GetValue(IconSizeProperty);
+        set => SetValue(IconSizeProperty, value);
     }
 
     /// <summary>
@@ -292,12 +310,12 @@ public abstract class AbstractAvatar : TemplatedControl, IMotionAwareControl, IC
     /// </summary>
     public ImageLoadProgress? LoadProgress => _loadProgress;
 
-    private bool _isLoading;
+    private bool _isImageLoading;
 
     /// <summary>
     /// <see langword="true" /> while an image load is running.
     /// </summary>
-    public bool IsLoading => _isLoading;
+    public bool IsImageLoading => _isImageLoading;
 
     private bool _isImageLoaded;
 
@@ -311,13 +329,13 @@ public abstract class AbstractAvatar : TemplatedControl, IMotionAwareControl, IC
     /// </remarks>
     public bool IsImageLoaded => _isImageLoaded;
 
-    private bool _isFailed;
+    private bool _isImageLoadFailed;
 
     /// <summary>
     /// <see langword="true" /> when the image load ended with an error and no image is shown. It is
     /// <see langword="false" /> while the fallback image is shown.
     /// </summary>
-    public bool IsFailed => _isFailed;
+    public bool IsImageLoadFailed => _isImageLoadFailed;
 
     #endregion
 
@@ -350,6 +368,11 @@ public abstract class AbstractAvatar : TemplatedControl, IMotionAwareControl, IC
 
     internal static readonly StyledProperty<double> EffectiveIconSizeProperty =
         AvaloniaProperty.Register<AbstractAvatar, double>(nameof(EffectiveIconSize));
+
+    internal static readonly DirectProperty<AbstractAvatar, bool> IsCustomIconSizeProperty =
+        AvaloniaProperty.RegisterDirect<AbstractAvatar, bool>(nameof(IsCustomIconSize), control => control.IsCustomIconSize);
+
+    internal bool IsCustomIconSize => !double.IsNaN(IconSize);
 
     internal static readonly DirectProperty<AbstractAvatar, bool> IsCustomSizeProperty =
         AvaloniaProperty.RegisterDirect<AbstractAvatar, bool>(nameof(IsCustomSize), control => control.IsCustomSize);
@@ -412,6 +435,14 @@ public abstract class AbstractAvatar : TemplatedControl, IMotionAwareControl, IC
             if (wasCustom != IsCustomSize)
             {
                 RaisePropertyChanged(IsCustomSizeProperty, wasCustom, IsCustomSize);
+            }
+        }
+        else if (change.Property == IconSizeProperty)
+        {
+            var wasCustom = !double.IsNaN(change.GetOldValue<double>());
+            if (wasCustom != IsCustomIconSize)
+            {
+                RaisePropertyChanged(IsCustomIconSizeProperty, wasCustom, IsCustomIconSize);
             }
         }
         else if (change.Property == GapProperty)
@@ -480,12 +511,6 @@ public abstract class AbstractAvatar : TemplatedControl, IMotionAwareControl, IC
         base.OnDetachedFromVisualTree(e);
     }
 
-    #region 实现 IImageLoadControl 接口
-
-    bool IImageLoadControl.IsLoaded => IsImageLoaded;
-
-    #endregion
-
     #region 实现 IImageLoadControllerHost 接口
 
     Visual IImageLoadControllerHost.Visual => this;
@@ -518,9 +543,9 @@ public abstract class AbstractAvatar : TemplatedControl, IMotionAwareControl, IC
         SetAndRaise(LoadStateProperty, ref _loadState, state);
         SetAndRaise(LoadErrorProperty, ref _loadError, error);
         SetAndRaise(LoadProgressProperty, ref _loadProgress, progress);
-        SetAndRaise(IsLoadingProperty, ref _isLoading, state == ImageLoadState.Loading);
+        SetAndRaise(IsImageLoadingProperty, ref _isImageLoading, state == ImageLoadState.Loading);
         SetAndRaise(IsImageLoadedProperty, ref _isImageLoaded, state == ImageLoadState.Loaded);
-        SetAndRaise(IsFailedProperty, ref _isFailed, state == ImageLoadState.Failed);
+        SetAndRaise(IsImageLoadFailedProperty, ref _isImageLoadFailed, state == ImageLoadState.Failed);
         PseudoClasses.Set(":loading", state == ImageLoadState.Loading);
         PseudoClasses.Set(":loaded", state == ImageLoadState.Loaded);
         PseudoClasses.Set(":failed", state == ImageLoadState.Failed);

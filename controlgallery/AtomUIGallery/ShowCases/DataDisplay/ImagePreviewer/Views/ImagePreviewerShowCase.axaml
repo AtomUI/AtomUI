@@ -198,7 +198,8 @@
                         <DataTemplate x:DataType="vm:ImagePreviewerViewModel">
                             <atom:ImagePreviewer Width="200"
                                                  ItemsSource="{Binding ThreeImages}"
-                                                 CoverIndex="1" />
+                                                 CoverIndex="1"
+                                                 CoverAction="OpenCover" />
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
@@ -214,7 +215,6 @@
                                         HorizontalAlignment="Left">
                                 <atom:ImagePreviewer Width="200"
                                                      ItemsSource="{Binding RapidImages}"
-                                                     CoverIndex="{Binding RapidCurrentIndex}"
                                                      CurrentIndex="{Binding RapidCurrentIndex, Mode=TwoWay}"
                                                      ImageSwitchMode="{Binding RapidSwitchMode}" />
                                 <StackPanel Orientation="Horizontal"

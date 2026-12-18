@@ -4,7 +4,7 @@ using Avalonia.VisualTree;
 using ImagePreviewerCover = AtomUI.Desktop.Controls.ImagePreviewerCover;
 using AtomImagePreviewer = AtomUI.Desktop.Controls.ImagePreviewer;
 using AtomImageGroupPreviewer = AtomUI.Desktop.Controls.ImageGroupPreviewer;
-using ImagePreviewItem = AtomUI.Desktop.Controls.ImagePreviewItem;
+using ImagePreviewItem = AtomUI.Controls.ImagePreviewItem;
 using ImageSource = AtomUI.Controls.ImageSource;
 
 namespace AtomUI.Performance;

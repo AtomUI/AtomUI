@@ -20,8 +20,8 @@ internal static partial class Program
             new PerfScenario("Avatar.Text.Long.Custom40", _ => new Avatar { Size = 40, Text = "USER" }),
             new PerfScenario("Avatar.Svg", _ => new Avatar { Source = CreateAvatarFileSource() }),
             new PerfScenario("Avatar.Bitmap", _ => new Avatar { Source = AvatarBitmapSource.Value }),
-            new PerfScenario("Avatar.Group.NoFold", _ => CreateAvatarGroup(maxDisplayCount: null)),
-            new PerfScenario("Avatar.Group.Fold2", _ => CreateAvatarGroup(maxDisplayCount: 2)),
+            new PerfScenario("Avatar.Group.NoFold", _ => CreateAvatarGroup(maxVisibleCount: null)),
+            new PerfScenario("Avatar.Group.Fold2", _ => CreateAvatarGroup(maxVisibleCount: 2)),
             new PerfScenario("Avatar.GalleryShape", _ => CreateAvatarGalleryShape())
         ];
     }
@@ -35,11 +35,11 @@ internal static partial class Program
         };
     }
 
-    private static AvatarGroup CreateAvatarGroup(int? maxDisplayCount)
+    private static AvatarGroup CreateAvatarGroup(int? maxVisibleCount)
     {
         var group = new AvatarGroup
         {
-            MaxDisplayCount           = maxDisplayCount,
+            MaxVisibleCount           = maxVisibleCount,
             OverflowForeground  = AvatarBrush("#f56a00"),
             OverflowBackground  = AvatarBrush("#fde3cf")
         };
@@ -105,13 +105,13 @@ internal static partial class Program
                 Content    = "ChangeGap"
             }));
 
-        root.Children.Add(CreateAvatarGroup(maxDisplayCount: null));
+        root.Children.Add(CreateAvatarGroup(maxVisibleCount: null));
         root.Children.Add(new AtomUI.Desktop.Controls.Separator());
-        root.Children.Add(CreateAvatarGroup(maxDisplayCount: 2));
+        root.Children.Add(CreateAvatarGroup(maxVisibleCount: 2));
         root.Children.Add(new AtomUI.Desktop.Controls.Separator());
         root.Children.Add(new AvatarGroup
         {
-            MaxDisplayCount          = 2,
+            MaxVisibleCount          = 2,
             SizeType                 = CustomizableSizeType.Large,
             OverflowForeground = AvatarBrush("#f56a00"),
             OverflowBackground = AvatarBrush("#fde3cf"),
@@ -126,9 +126,9 @@ internal static partial class Program
         root.Children.Add(new AtomUI.Desktop.Controls.Separator());
         root.Children.Add(new AvatarGroup
         {
-            MaxDisplayCount             = 2,
+            MaxVisibleCount             = 2,
             SizeType                    = CustomizableSizeType.Large,
-            OverflowTriggerType = FlyoutTriggerType.Click,
+            OverflowTrigger = FlyoutTriggerType.Click,
             OverflowForeground    = AvatarBrush("#f56a00"),
             OverflowBackground    = AvatarBrush("#fde3cf"),
             Children =

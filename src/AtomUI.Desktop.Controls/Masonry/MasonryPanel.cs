@@ -132,6 +132,7 @@ internal class MasonryPanel : Panel
     private Masonry? _owner;
     private Rect? _motionViewport;
     private readonly Dictionary<Control, CancellationTokenSource> _itemMotions = new(ReferenceEqualityComparer.Instance);
+    private bool _hasArrangement;
     private MasonryItemLayout[]? _published;
     private DispatcherOperation? _notification;
 
@@ -177,6 +178,7 @@ internal class MasonryPanel : Panel
         _published = null;
         CancelAppearMotions();
         _motionViewport = null;
+        _hasArrangement = false;
         _owner = null;
         _arranged.Clear();
         _stableColumnCount = 0;
@@ -201,6 +203,7 @@ internal class MasonryPanel : Panel
 
     protected override void ChildrenChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
+        _hasArrangement = false;
         _measuredLayout = null;
         base.ChildrenChanged(sender, e);
         if (e.Action is not (NotifyCollectionChangedAction.Remove or NotifyCollectionChangedAction.Replace) ||
@@ -244,6 +247,7 @@ internal class MasonryPanel : Panel
 
     protected override Size ArrangeOverride(Size finalSize)
     {
+        _hasArrangement = false;
         var width = ResolveEffectiveWidth(finalSize.Width);
         _arrangedEffectiveWidth = width;
         var layout = _measuredLayout is { } measured && measured.Count == Children.Count &&
@@ -262,10 +266,16 @@ internal class MasonryPanel : Panel
             child.Arrange(bounds);
         }
 
+        if (layout.Count != Children.Count || _owner is null || _owner.ItemsView.Count != layout.Count)
+        {
+            return finalSize;
+        }
         for (var i = 0; i < layout.Count; i++)
         {
-            _arranged[Children[i]] = _slots[i];
+            // A later measure may overwrite the scratch slots. Keep item identity with the committed placement.
+            _arranged[Children[i]] = _slots[i] with { Item = _owner.ItemsView[i] };
         }
+        _hasArrangement = true;
         _stableColumnCount = LayoutStrategy == MasonryLayoutStrategy.StableColumns ? layout.ColumnCount : 0;
         QueueLayoutChanged();
         return finalSize;
@@ -433,6 +443,26 @@ internal class MasonryPanel : Panel
         return columnIndex;
     }
 
+    private bool IsArrangementValid => _hasArrangement && IsMeasureValid && IsArrangeValid &&
+        _owner is { IsMeasureValid: true, IsArrangeValid: true } && ReferenceEquals(_owner.ItemsPanelRoot, this);
+
+    internal IReadOnlyList<MasonryItemLayout>? GetLayoutSnapshot()
+    {
+        return IsArrangementValid ? Array.AsReadOnly(CaptureLayout()) : null;
+    }
+
+    private MasonryItemLayout[] CaptureLayout()
+    {
+        var items = new MasonryItemLayout[Children.Count];
+        for (var i = 0; i < items.Length; i++)
+        {
+            var child = Children[i];
+            var slot = _arranged[child];
+            items[i] = new MasonryItemLayout(child, i, slot.Column, slot.IsFullSpan) { Item = slot.Item };
+        }
+        return items;
+    }
+
     private void QueueLayoutChanged()
     {
         if (_owner?.IsLayoutChangedObserved != true)
@@ -460,8 +490,10 @@ internal class MasonryPanel : Panel
         for (var i = 0; i < _published.Length; i++)
         {
             ref readonly var item = ref _published[i];
-            if (!ReferenceEquals(item.Element, Children[i]) || item.Column != _slots[i].Column ||
-                item.IsFullSpan != _slots[i].IsFullSpan)
+            var child = Children[i];
+            var slot = _arranged[child];
+            if (!ReferenceEquals(item.Element, child) || !ReferenceEquals(item.Item, slot.Item) ||
+                item.Column != slot.Column || item.IsFullSpan != slot.IsFullSpan)
             {
                 return false;
             }
@@ -474,16 +506,11 @@ internal class MasonryPanel : Panel
         _notification = null;
         // A new measure or collection change can precede this callback. The next arrange will queue
         // the current result. A sequence that returned to its published assignment stays silent.
-        if (!IsArrangeValid || _owner?.IsLayoutChangedObserved != true || MatchesPublishedLayout())
+        if (!IsArrangementValid || _owner?.IsLayoutChangedObserved != true || MatchesPublishedLayout())
         {
             return;
         }
-        var items = new MasonryItemLayout[Children.Count];
-        for (var i = 0; i < items.Length; i++)
-        {
-            var slot = _slots[i];
-            items[i] = new MasonryItemLayout(Children[i], i, slot.Column, slot.IsFullSpan);
-        }
+        var items = CaptureLayout();
         _published = items;
         _owner.NotifyLayoutChanged(Array.AsReadOnly(items));
     }
@@ -583,6 +610,6 @@ internal class MasonryPanel : Panel
         }
     }
 
-    private readonly record struct ItemSlot(Rect Bounds, int Column, bool IsFullSpan);
+    private readonly record struct ItemSlot(Rect Bounds, int Column, bool IsFullSpan, object? Item = null);
     private readonly record struct LayoutSize(double Width, double Height, int ColumnCount, int Count);
 }

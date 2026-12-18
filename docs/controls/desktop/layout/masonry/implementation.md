@@ -26,7 +26,7 @@ Masonry 的实现由公开 `ItemsControl` 外壳和 internal `Panel` 布局引�
 
 `MasonryPanel` 是默认布局引擎。它只读取自身 `Children` 中的 item container，不进入 `ItemTemplate` 内部查找 attached property。这样直接子元素和 `ItemsSource` 两种模式可以共享同一布局路径。
 
-`MasonryLayoutChangedEventArgs` 表达有效布局分配，不表达像素矩形。业务 key 由用户数据模型维护，事件只暴露 item container、顺序索引、有效列和整行状态。
+`MasonryLayoutChangedEventArgs` 表达有效布局分配，不表达像素矩形。业务 key 由用户数据模型维护，事件和查询都保留排列时的数据项、容器、索引、有效列和整行状态。面板在排列完成时从 ItemsView 捕获原始数据引用，后续查询从已提交的记录构造只读结果，不读取容器的当前 DataContext。只有面板与宿主都具有有效布局并且面板仍归当前模板使用时，GetLayoutSnapshot() 才返回结果。没有订阅和查询时无需分配公开快照。
 
 ## 4. 状态与数据流
 
@@ -94,7 +94,7 @@ Masonry 不拦截 pointer、keyboard、focus、drag/drop、context menu 或子�
 
 `LayoutChanged` 派发必须避开 Avalonia layout pass。布局过程中只记录最新有效分配快照；需要通知时通过 dispatcher 或等价机制延后派发，避免用户 handler 修改属性造成 layout re-entry。事件比较不包含像素矩形，因此 `StableColumns` 下仅有宽高或纵向位置变化时不派发；`Reflow` 重新计算后若有效列分配未变化，也不派发。
 
-面板在有订阅者时按引用比较每一项的容器、顺序、列和跨列状态。每个面板至多排队一次，回调在布局外检查排列是否仍然有效，再比较最终分配并生成独立只读快照。待派发时发生的新布局会合并到最终结果。面板脱离视觉树时取消回调、清除历史快照。
+面板在有订阅者时比较每一项的数据和容器引用、顺序、列和跨列状态。每个面板至多排队一次，回调在布局外检查排列是否仍然有效，再比较最终分配并生成独立只读快照。待派发时发生的新布局会合并到最终结果。面板脱离视觉树时取消回调、清除历史快照。
 
 空集合也是有效布局状态。从非空布局变为空布局时派发一次空结果；布局持续为空时不重复派发。
 
@@ -273,7 +273,7 @@ Masonry 不使用反射读取 item template 内部元素，不创建不可见测
 - Measure→Arrange 同一有效宽度必须复用已测量的布局结果；不得在正常布局周期中无条件重复执行第二次 `O(items × columns)` 计算。
 - 布局缓存不得跨越宽度、断点或下一次 Measure；Arrange 消费后必须释放缓存引用。
 - `LayoutChanged` 不在 layout pass 内同步派发。
-- `LayoutChanged` 只比较 item container 数量、顺序、有效列和整行状态，不因像素矩形、列宽或列内纵向位置变化派发。
+- `LayoutChanged` 只比较数据与容器引用、数量、顺序、有效列和整行状态，不因像素矩形、列宽或列内纵向位置变化派发。
 - `StableColumns` 的持久状态只由 `MasonryPanel` 拥有，并按 item container 引用关联；不得退化为按索引保存。
 - `StableColumns` 只在 Arrange 后提交分配；Measure 不得修改已提交快照。
 - `StableColumns` 不等待异步内容加载完成；调用方通过尺寸约束控制首次分配依据。

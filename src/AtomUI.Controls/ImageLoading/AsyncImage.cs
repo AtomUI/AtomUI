@@ -131,22 +131,22 @@ public class AsyncImage : TemplatedControl, IImageLoadControl, IImageLoadControl
         AvaloniaProperty.RegisterDirect<AsyncImage, ImageLoadProgress?>(nameof(LoadProgress), control => control.LoadProgress);
 
     /// <summary>
-    /// Identifies the <see cref="IsLoading" /> property.
+    /// Identifies the <see cref="IsImageLoading" /> property.
     /// </summary>
-    public static readonly DirectProperty<AsyncImage, bool> IsLoadingProperty =
-        AvaloniaProperty.RegisterDirect<AsyncImage, bool>(nameof(IsLoading), control => control.IsLoading);
+    public static readonly DirectProperty<AsyncImage, bool> IsImageLoadingProperty =
+        AvaloniaProperty.RegisterDirect<AsyncImage, bool>(nameof(IsImageLoading), control => control.IsImageLoading);
 
     /// <summary>
-    /// Identifies the <see cref="IsLoaded" /> property.
+    /// Identifies the <see cref="IsImageLoaded" /> property.
     /// </summary>
-    public static readonly DirectProperty<AsyncImage, bool> IsLoadedProperty =
-        AvaloniaProperty.RegisterDirect<AsyncImage, bool>(nameof(IsLoaded), control => control.IsLoaded);
+    public static readonly DirectProperty<AsyncImage, bool> IsImageLoadedProperty =
+        AvaloniaProperty.RegisterDirect<AsyncImage, bool>(nameof(IsImageLoaded), control => control.IsImageLoaded);
 
     /// <summary>
-    /// Identifies the <see cref="IsFailed" /> property.
+    /// Identifies the <see cref="IsImageLoadFailed" /> property.
     /// </summary>
-    public static readonly DirectProperty<AsyncImage, bool> IsFailedProperty =
-        AvaloniaProperty.RegisterDirect<AsyncImage, bool>(nameof(IsFailed), control => control.IsFailed);
+    public static readonly DirectProperty<AsyncImage, bool> IsImageLoadFailedProperty =
+        AvaloniaProperty.RegisterDirect<AsyncImage, bool>(nameof(IsImageLoadFailed), control => control.IsImageLoadFailed);
 
     // True while a Source waits for the viewport gate, so the theme can show the lazy placeholder.
     internal static readonly DirectProperty<AsyncImage, bool> IsViewportPendingProperty =
@@ -159,9 +159,9 @@ public class AsyncImage : TemplatedControl, IImageLoadControl, IImageLoadControl
     private ImageLoadState _loadState;
     private ImageLoadError? _loadError;
     private ImageLoadProgress? _loadProgress;
-    private bool _isLoading;
-    private bool _isLoaded;
-    private bool _isFailed;
+    private bool _isImageLoading;
+    private bool _isImageLoaded;
+    private bool _isImageLoadFailed;
     private IImage? _loadedImage;
     private bool _isAttached;
     private Size _lastMeasureAvailableSize;
@@ -398,21 +398,19 @@ public class AsyncImage : TemplatedControl, IImageLoadControl, IImageLoadControl
     /// Gets a value indicating whether an image load is running. This includes a re-decode of the shown image,
     /// which stays visible meanwhile.
     /// </summary>
-    public bool IsLoading => _isLoading;
+    public bool IsImageLoading => _isImageLoading;
 
     /// <summary>
     /// Gets a value indicating whether the last image load ended with a shown image, the fallback image
-    /// included. It is <see langword="false" /> again while the shown image is decoded anew. This property
-    /// hides <see cref="Avalonia.Controls.Control.IsLoaded" />, which tells whether the control itself is
-    /// loaded in the visual tree.
+    /// included. The value is <see langword="false" /> while the next image is loading.
     /// </summary>
-    public new bool IsLoaded => _isLoaded;
+    public bool IsImageLoaded => _isImageLoaded;
 
     /// <summary>
     /// Gets a value indicating whether the image load ended with an error and no image is shown. It is
     /// <see langword="false" /> while the fallback image is shown.
     /// </summary>
-    public bool IsFailed => _isFailed;
+    public bool IsImageLoadFailed => _isImageLoadFailed;
 
     internal IImage? LoadedImage => _loadedImage;
 
@@ -613,9 +611,9 @@ public class AsyncImage : TemplatedControl, IImageLoadControl, IImageLoadControl
         SetAndRaise(LoadStateProperty, ref _loadState, state);
         SetAndRaise(LoadErrorProperty, ref _loadError, error);
         SetAndRaise(LoadProgressProperty, ref _loadProgress, progress);
-        SetAndRaise(IsLoadingProperty, ref _isLoading, state == ImageLoadState.Loading);
-        SetAndRaise(IsLoadedProperty, ref _isLoaded, state == ImageLoadState.Loaded);
-        SetAndRaise(IsFailedProperty, ref _isFailed, state == ImageLoadState.Failed);
+        SetAndRaise(IsImageLoadingProperty, ref _isImageLoading, state == ImageLoadState.Loading);
+        SetAndRaise(IsImageLoadedProperty, ref _isImageLoaded, state == ImageLoadState.Loaded);
+        SetAndRaise(IsImageLoadFailedProperty, ref _isImageLoadFailed, state == ImageLoadState.Failed);
         PseudoClasses.Set(":loading", state == ImageLoadState.Loading);
         PseudoClasses.Set(":loaded", state == ImageLoadState.Loaded);
         PseudoClasses.Set(":failed", state == ImageLoadState.Failed);

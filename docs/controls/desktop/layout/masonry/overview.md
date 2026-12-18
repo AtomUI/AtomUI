@@ -109,9 +109,12 @@ Semantic Parts 摘要：Masonry 公开 `root` 与 `item` 两个职责区域。`r
 
 ```csharp
 public event EventHandler<MasonryLayoutChangedEventArgs>? LayoutChanged;
+public IReadOnlyList<MasonryItemLayout>? GetLayoutSnapshot();
 ```
 
-`LayoutChanged` 是有效布局分配通知，不是像素级滚动或动画事件。它按引用比较容器，同时比较顺序、有效列和整行状态。即使列号相同，容器换序或被替换也会触发通知。多次排列合并后只派发最近一次有效结果，若最终状态与上次通知一致则保持静默。事件处理器可以保留只读快照。面板卸载时取消待派发通知。`StableColumns` 下仅有尺寸或纵向位置变化时不派发；`Reflow` 也只有最终有效列分配实际变化时才派发。
+使用 `GetLayoutSnapshot()` 读取最新的有效排列。尚未排列、布局失效或卸载时返回 `null`，有效的空布局返回空集合。查询不会强制布局、派发或消费通知。返回值和事件的 `Items` 都按子项顺序排列，`Item` 保存当时的原始引用（允许空值，直接放置控件时为控件自身），`Element` 是容器。隐藏项的 `Column` 为 -1，可见整行项为 0 且 `IsFullSpan` 为真。写回列号时使用 `Item` 并先比较新旧值。即使回调中发生换序，后续处理器仍会收到同一份记录。
+
+`LayoutChanged` 是有效布局分配通知，不是像素级滚动或动画事件。它按引用比较原始数据项和容器，同时比较顺序、有效列和整行状态。即使列号相同，容器换序或被替换也会触发通知。多次排列合并后只派发最近一次有效结果，若最终状态与上次通知一致则保持静默。事件处理器可以保留只读快照。面板卸载时取消待派发通知。`StableColumns` 下仅有尺寸或纵向位置变化时不派发；`Reflow` 也只有最终有效列分配实际变化时才派发。
 
 ## 4. 行为与状态模型
 

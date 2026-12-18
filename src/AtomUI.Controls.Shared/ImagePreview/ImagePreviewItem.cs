@@ -1,6 +1,4 @@
-using AtomUI.Controls;
-
-namespace AtomUI.Desktop.Controls;
+namespace AtomUI.Controls;
 
 /// <summary>
 /// One image of the collection that an image previewer shows, with its optional thumbnail, fallback image,

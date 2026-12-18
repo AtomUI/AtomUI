@@ -107,7 +107,7 @@ class ListViewComparisonTests(unittest.TestCase):
                         continue
                     baseline_imports(temp, commit, [product])
                 linked = temp / "inputs" / folder
-                self.assertEqual(b"IsAutoScrollToSelectedItemProperty IsWrapSelection "
+                self.assertEqual(b"IsInitialScrollEnabledProperty IsFocusWrapEnabled "
                                  b"AutoScrollToSelectedItemIfNecessary IsWrapSelection",
                                  (linked / "View.cs").read_bytes())
                 self.assertEqual(b'<Panel IsCornerClippingEnabled="True" />', (linked / "View.axaml").read_bytes())

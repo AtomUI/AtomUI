@@ -35,6 +35,7 @@ def prepare_inputs(temp, profile):
     # and the old Mentions completion call only in the historical build.
     suites = Path(PROJECT).parent / "Suites"
     avatar = suites / "Avatar/AvatarScenarios.cs"
+    calendar = suites / "Calendar/CalendarScenarios.cs"
     mentions = suites / "Mentions/MentionsStateVerification.cs"
     for path in [*profile["coverage"], avatar.as_posix(), mentions.as_posix()]:
         if not path.endswith(".cs"):
@@ -42,7 +43,20 @@ def prepare_inputs(temp, profile):
         relative = Path(path).relative_to(Path(PROJECT).parent).as_posix()
         source = (ROOT / path).read_text()
         seen.update(pattern.findall(source))
-        historical = pattern.sub(lambda match: aliases[match[0]], source)
+        historical = source
+        if "PopupHostMode" in source:
+            # The old workload requests an overlay with true and a native popup with false.
+            historical = historical.replace("using PopupHostMode = AtomUI.Desktop.Controls.PopupHostMode;\n", "")
+            historical = historical.replace(" ? PopupHostMode.Overlay : PopupHostMode.Native", "")
+            historical = historical.replace("PopupHostMode.Overlay", "true").replace("PopupHostMode.Native", "false")
+        historical = pattern.sub(lambda match: aliases[match[0]], historical)
+        if Path(path) == calendar:
+            # The historical Calendar took a Boolean. Preserve both layouts and the scenario inputs.
+            historical, count = re.subn(
+                r"\bPresentation\s*= fullscreen \? DateViewerPresentation\.Content : DateViewerPresentation\.Compact,",
+                "Fullscreen = fullscreen,", historical)
+            if count != 1:
+                raise ValueError("Unexpected Calendar presentation mapping in the benchmark host")
         if Path(path) == mentions:
             call = "mentions.PopulateComplete(request, CreateMentionOptions());"
             if source.count(call) != 1:

@@ -756,7 +756,11 @@
         "products": [
           {"project": "AtomUI.Controls.Shared", "inputs": ["Data/ListCollectionViews", "IListVirtualizingContextAware.cs"]},
           {"project": "AtomUI.Desktop.Controls", "inputs": ["ListView"], "references": ["AtomUI.Controls.Shared"],
-           "isPrefixProperties": ["AutoScrollToSelectedItem", "WrapSelection", "ClipContentToCornerRadius"]}
+           "booleanRenames": {
+             "AutoScrollToSelectedItem": "IsInitialScrollEnabled",
+             "WrapSelection": "IsFocusWrapEnabled",
+             "ClipContentToCornerRadius": "IsCornerClippingEnabled"
+           }}
         ],
         "count": 12,
         "rounds": 3,
@@ -1719,8 +1723,9 @@
         "rounds": 3,
         "products": [
           {"project": "AtomUI.Controls", "inputs": ["Feedback/FeedbackLifetimeScheduler.cs"]},
-          {"project": "AtomUI.Desktop.Controls", "inputs": ["Notifications", "Primitives/FeedbackStack"],
-           "sharedFiles": ["Notifications/NotificationPseudoClass.cs"],
+          {"project": "AtomUI.Desktop.Controls",
+           "inputs": ["Notifications", "Primitives/FeedbackStack", "Message/IMessageManager.cs", "Message/WindowMessageManager.cs"],
+           "sharedFiles": ["Notifications/NotificationPseudoClass.cs", "Primitives/FeedbackStack/FeedbackHoverPauseMode.cs"],
            "references": ["AtomUI.Controls"]},
           {"project": "AtomUI.Performance", "directory": "tools/performances/AtomUI.Performance",
            "inputs": [], "references": ["AtomUI.Controls", "AtomUI.Desktop.Controls"]}
@@ -1928,14 +1933,13 @@
           "textblock": "TextBlock"
         },
         "historicalNames": {
-          "IsAutoGenerateColumns": "AutoGenerateColumns",
+          "IsColumnAutoGenerationEnabled": "AutoGenerateColumns",
           "IsBadgeVisible": "BadgeIsVisible",
           "IsUserColumnFilteringEnabled": "CanUserFilterColumns",
           "IsUserColumnResizingEnabled": "CanUserResizeColumns",
-          "IsFullScreen": "Fullscreen",
           "IsMatchFound": "HasMatch",
-          "IsOverlayPopupEnabled": "ShouldUseOverlayPopup",
-          "IsShowWeek": "ShowWeek",
+          "PopupHostMode": "ShouldUseOverlayPopup",
+          "IsWeekNumberColumnVisible": "ShowWeek",
           "TriggerType": "Trigger",
           "OverflowBackground": "FoldInfoAvatarBackground",
           "OverflowForeground": "FoldInfoAvatarForeground",

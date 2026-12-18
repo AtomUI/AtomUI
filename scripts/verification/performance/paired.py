@@ -31,6 +31,43 @@ def project_directory(product):
     return Path(product.get("directory", "src/" + product["project"]))
 
 
+def adapt_menu_popup_host(source):
+    # Historical menu and button templates share the current Flyout, MenuItem and SplitButton registrations.
+    source = source.replace(b"IsOverlayPopupEnabled", b"PopupHostMode")
+    source = source.replace(b"StyledProperty<bool> PopupHostModeProperty", b"StyledProperty<PopupHostMode> PopupHostModeProperty")
+    source = source.replace(b"bool PopupHostMode\n", b"PopupHostMode PopupHostMode\n")
+    source = source.replace(b"Register<DropdownButton, bool>(nameof(PopupHostMode), true)",
+                            b"Register<DropdownButton, PopupHostMode>(nameof(PopupHostMode), PopupHostMode.Overlay)")
+    source = source.replace(b"Register<MenuItem, bool>(nameof(PopupHostMode))",
+                            b"Register<MenuItem, PopupHostMode>(nameof(PopupHostMode), PopupHostMode.Native)")
+    source = source.replace(b"PopupHostModeProperty.OverrideDefaultValue<MenuFlyout>(true)",
+                            b"PopupHostModeProperty.OverrideDefaultValue<MenuFlyout>(PopupHostMode.Overlay)")
+    source = source.replace(b"_popup[!Popup.ShouldUseOverlayLayerProperty] = this[!PopupHostModeProperty];",
+                            b"_popup.Bind(Popup.ShouldUseOverlayLayerProperty, this.GetObservable(PopupHostModeProperty, PopupHostModeConverter.ShouldUseOverlayLayer));")
+    source = source.replace(b'Property="PopupHostMode" Value="True"', b'Property="PopupHostMode" Value="Overlay"')
+    source = source.replace(b"[PopupHostMode=False]", b"[PopupHostMode=Native]")
+    return source.replace(b"{TemplateBinding PopupHostMode}",
+                          b"{TemplateBinding PopupHostMode, Converter={x:Static atom:PopupHostModeConverter.UseOverlayLayer}}")
+
+
+def adapt_popup_placement(relative, source):
+    # The linked templates use Popup, while Flyout still owns a nullable override.
+    if relative.endswith(".axaml"):
+        return re.sub(rb"(<atom:Popup\b[^>]*)\bRequestedPlacement=", rb"\1Placement=", source)
+    if relative in ("Menu/ContextMenu.cs", "TabControl/TabScrollViewer.cs", "Tooltip/ToolTip.cs"):
+        return source.replace(b"RequestedPlacement", b"Placement")
+    if relative == "Flyouts/Flyout.cs":
+        source = source.replace(b"PopupControl.RequestedPlacementProperty.AddOwner<Flyout>()",
+                                b"AvaloniaProperty.Register<Flyout, PlacementMode?>(nameof(RequestedPlacement))")
+        return re.sub(rb"popup\[!PopupControl\.RequestedPlacementProperty\]\s*= this\[!RequestedPlacementProperty\];",
+                      b"popup.Bind(PopupControl.PlacementProperty, "
+                      b"this.GetObservable(RequestedPlacementProperty, value => value ?? Placement));\n"
+                      b"        popup.Bind(PopupControl.PlacementStrategyProperty, "
+                      b"this.GetObservable(RequestedPlacementProperty, static value => value.HasValue ? "
+                      b"PopupPlacementStrategy.Enhanced : PopupPlacementStrategy.Native));", source)
+    return source
+
+
 def baseline_imports(temp, baseline, products):
     # Link preserves the logical resource path of historical AXAML stored outside the checkout.
     try:
@@ -71,7 +108,10 @@ def baseline_imports(temp, baseline, products):
             ET.SubElement(host, "DefineConstants").text = "$(DefineConstants);" + product["baselineDefine"]
         inputs = ET.SubElement(targets, "ItemGroup", Condition=condition)
         catalogs = {}
-        boolean_names = {key.encode("ascii") for key in product.get("isPrefixProperties", [])}
+        boolean_names = {key.encode("ascii"): ("Is" + key).encode("ascii")
+                         for key in product.get("isPrefixProperties", [])}
+        boolean_names.update({key.encode("ascii"): value.encode("ascii")
+                              for key, value in product.get("booleanRenames", {}).items()})
         matched = set()
         for path in sorted(changed):
             relative = Path(path).relative_to(project_dir).as_posix()
@@ -82,16 +122,33 @@ def baseline_imports(temp, baseline, products):
             if original is not None:
                 original.parent.mkdir(parents=True, exist_ok=True)
                 source = git("show", baseline + ":" + path)
-                # Only the linked historical sources need the current Boolean property spelling.
-                # Match the CLR property and its Avalonia field, leaving longer method names intact.
                 # Historical controls build against the current resource key generator.
                 if path.endswith((".cs", ".axaml")):
                     source = re.sub(rb"\b(?!(?:Design|Compiled|T)TokenKind\b)([A-Za-z_]\w*)TokenKind\b",
                                     rb"\1TokenKey", source)
+                    if (relative.startswith(("Menu/", "Flyouts/", "DropdownButton/", "Buttons/Themes/SplitButtonTheme"))
+                            and b"IsOverlayPopupEnabled" in source):
+                        source = adapt_menu_popup_host(source)
+                    if (relative == "Flyouts/MenuFlyoutPresenter.cs" and
+                            "Flyouts/MenuFlyoutPresenter.cs" in product["inputs"]):
+                        # Both suites use the current presenter template. The dropdown suite also
+                        # uses the current Menu registration and its optional DIP limit.
+                        source = source.replace(b"MaxPopupHeight", b"EffectiveMaxPopupHeight")
+                        if "Menu" not in product["inputs"]:
+                            source = source.replace(b"DisplayPageSize", b"MaxVisibleRows")
+                            source = source.replace(b"CalculateMaxHeight(IsScrollEnabled, MaxVisibleRows,",
+                                                    b"CalculateMaxHeight(IsScrollEnabled, MaxVisibleRows, null,")
+                    if relative == "TopNav/Themes/TopNavItemTheme.axaml":
+                        # The control-properties baseline links this template against the current TopNavToken.
+                        source = source.replace(b"TopNavTokenResource Horizontal", b"TopNavTokenResource ")
+                    if b"RequestedPlacement" in source:
+                        source = adapt_popup_placement(relative, source)
+                # Only the linked historical sources need the current Boolean property spelling.
+                # Match the CLR property and its Avalonia field, leaving longer method names intact.
                 if boolean_names and path.endswith((".cs", ".axaml")):
-                    for key in boolean_names:
+                    for key, replacement in boolean_names.items():
                         token = rb"\b" + re.escape(key) + rb"(?=Property\b|\b)"
-                        source, count = re.subn(token, b"Is" + key, source)
+                        source, count = re.subn(token, replacement, source)
                         if count:
                             matched.add(key)
                 original.write_bytes(source)
@@ -108,8 +165,8 @@ def baseline_imports(temp, baseline, products):
             ET.SubElement(inputs, item, Remove=relative)
             if original is not None:
                 ET.SubElement(inputs, item, Include=str(original), Link=relative)
-        if matched != boolean_names:
-            raise ValueError(f"Unused Boolean property mappings for {name}: {sorted(boolean_names - matched)}")
+        if matched != boolean_names.keys():
+            raise ValueError(f"Unused Boolean property mappings for {name}: {sorted(boolean_names.keys() - matched)}")
         if catalogs:
             languages[name] = catalogs
             items = ET.SubElement(props, "ItemGroup", Condition=condition)
@@ -161,6 +218,9 @@ def measure(profile, temp):
     config, framework = profile["configuration"], profile["framework"]
     build = ["--configuration", config, "--framework", framework, "--nologo", "--verbosity", "minimal", "-m:1", "-nr:false"]
     languages = baseline_imports(temp, profile["baseline"], projects)
+    if suite == "message":
+        from verify_message import adapt_baseline
+        adapt_baseline(temp)
     info = subprocess.check_output(["dotnet", "--info"], cwd=ROOT, text=True)
     subprocess.run(["dotnet", "build", project_file, *build], cwd=ROOT, check=True)
     candidate = ROOT / ".artifacts/bin" / config / framework

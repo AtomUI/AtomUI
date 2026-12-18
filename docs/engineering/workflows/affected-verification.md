@@ -347,6 +347,7 @@ Gallery 在同一示例页上复用这两份控件产物，每侧三轮，每轮
 
 `performance-message` 用同一份测量代码比较五种卡片、空管理器、单条展示和限量展示。
 基线为 `98803871a69f5e795f78aef0c437e13fb6bae0e8` 的 Message 目录。
+两侧使用当前共享队列。核验器只在临时历史源码中适配请求引用槽位、入队参数及悬停布尔值到枚举的映射。
 在 Debug/net10.0 下，核验器先执行新版 `--verify-message-states`，再交替运行三轮，每场景每侧每轮 20 份。
 按 `compare-workload` 复核场景顺序、节点数、分配和用时。对照有效与性能收益分别判断。
 
@@ -373,7 +374,10 @@ python3 scripts/verification/test.py run --scope iterate \
 
 控件或验证工具同时改动时，将其路径追加到同一次 `run`。基线固定为重构前的
 `3d80c786079707f305c49cf5696ed34e088e7bb5`。核验器使用临时 MSBuild 导入恢复历史调度器、通知和共享堆叠，
-以两版控件分别编译当前的测量代码和 Gallery 启动映像。基线侧只在临时测量源码中将通知数据模型初始化器的 `IsShowProgress` 映射到旧名 `ShowProgress`，卡片属性始终为 `IsShowProgress`。
+以两版控件分别编译当前的测量代码和 Gallery 启动映像。基线侧在临时测量源码中将 `IsProgressBarEnabled`
+按所属类型映射到模型的 `ShowProgress` 和卡片的 `IsShowProgress`，同时适配参与编译的状态检查。
+共享堆叠同时服务两类管理器。历史侧使用对应的消息管理器及接口，保留当前消息卡片和模板，
+仅在卡片临时副本中移除历史队列没有的请求引用槽位。
 两边使用同一 Gallery 运行依赖清单，核对编译引用、实际加载的控件路径和运行文件哈希。
 两个无头宿主共用输出目录。按照模块验证的构建顺序，先构建 GalleryPerformance，再构建 AtomUI.Performance，
 确保实测与最终验证使用同一个 Avalonia.Base。桌面 Gallery 的适配版本保留在独立输出目录。

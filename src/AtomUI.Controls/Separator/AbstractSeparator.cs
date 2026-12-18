@@ -1,9 +1,11 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
+using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Metadata;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Controls.Commons;
 
@@ -54,9 +56,14 @@ public abstract class AbstractSeparator : AvaloniaSeparator, ICustomizableSizeTy
     /// <summary>
     /// Identifies the <see cref="TitleEdgeDistance" /> property.
     /// </summary>
-    public static readonly StyledProperty<double> TitleEdgeDistanceProperty =
-        AvaloniaProperty.Register<AbstractSeparator, double>(nameof(TitleEdgeDistance), double.NaN,
-            validate: static value => double.IsNaN(value) || (double.IsFinite(value) && value >= 0));
+    public static readonly StyledProperty<double?> TitleEdgeDistanceProperty =
+        AvaloniaProperty.Register<AbstractSeparator, double?>(nameof(TitleEdgeDistance), validate: IsValidDistance);
+
+    /// <summary>
+    /// Identifies the <see cref="IsTitleEdgeLineVisible" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsTitleEdgeLineVisibleProperty =
+        AvaloniaProperty.Register<AbstractSeparator, bool>(nameof(IsTitleEdgeLineVisible), true);
 
     /// <summary>
     /// Identifies the <see cref="Variant" /> property.
@@ -84,10 +91,19 @@ public abstract class AbstractSeparator : AvaloniaSeparator, ICustomizableSizeTy
         CustomizableSizeTypeControlProperty.SizeTypeProperty.AddOwner<AbstractSeparator>();
 
     /// <summary>
-    /// Identifies the <see cref="VerticalMarginBlock" /> property.
+    /// Identifies the <see cref="TopInset" /> property.
     /// </summary>
-    public static readonly StyledProperty<Thickness?> VerticalMarginBlockProperty =
-        AvaloniaProperty.Register<AbstractSeparator, Thickness?>(nameof(VerticalMarginBlock));
+    public static readonly StyledProperty<double?> TopInsetProperty =
+        AvaloniaProperty.Register<AbstractSeparator, double?>(nameof(TopInset), validate: IsValidDistance);
+
+    /// <summary>
+    /// Identifies the <see cref="BottomInset" /> property.
+    /// </summary>
+    public static readonly StyledProperty<double?> BottomInsetProperty =
+        AvaloniaProperty.Register<AbstractSeparator, double?>(nameof(BottomInset), validate: IsValidDistance);
+
+    private static bool IsValidDistance(double? value) =>
+        value is null || (double.IsFinite(value.Value) && value.Value >= 0);
 
     /// <summary>
     /// Text that breaks a horizontal separator line into two rails. Set it as the XAML content of the control.
@@ -143,14 +159,23 @@ public abstract class AbstractSeparator : AvaloniaSeparator, ICustomizableSizeTy
     }
 
     /// <summary>
-    /// Nonnegative distance in DIPs from the physical left or right edge to the title padding.
-    /// The default, <see cref="double.NaN" />, uses the theme ratio and shows both rails. An explicit
-    /// distance hides the near rail and stops at the centered position. A centered title ignores this value.
+    /// Distance in DIPs from the physical left or right edge to the title box. A null value follows
+    /// the theme. The box stops at the center even when a larger distance was requested.
     /// </summary>
-    public double TitleEdgeDistance
+    public double? TitleEdgeDistance
     {
         get => GetValue(TitleEdgeDistanceProperty);
         set => SetValue(TitleEdgeDistanceProperty, value);
+    }
+
+    /// <summary>
+    /// Whether the short rail next to a left or right title is visible. Hiding it keeps the title in place.
+    /// The default is true. Centered titles and continuous rails ignore this setting.
+    /// </summary>
+    public bool IsTitleEdgeLineVisible
+    {
+        get => GetValue(IsTitleEdgeLineVisibleProperty);
+        set => SetValue(IsTitleEdgeLineVisibleProperty, value);
     }
 
     /// <summary>
@@ -196,14 +221,23 @@ public abstract class AbstractSeparator : AvaloniaSeparator, ICustomizableSizeTy
     }
 
     /// <summary>
-    /// Top and bottom insets of a vertical rail in DIPs. Zero fills its height. The default,
-    /// <see langword="null" />, follows the theme. With zero theme insets, an unsized, non-stretched
-    /// separator reserves a rounded fifth of its height at each end. Negative insets count as zero.
+    /// Distance in DIPs from the top edge to the vertical rail. Zero reaches the edge.
+    /// A null value uses the automatic inset independently of the opposite edge.
     /// </summary>
-    public Thickness? VerticalMarginBlock
+    public double? TopInset
     {
-        get => GetValue(VerticalMarginBlockProperty);
-        set => SetValue(VerticalMarginBlockProperty, value);
+        get => GetValue(TopInsetProperty);
+        set => SetValue(TopInsetProperty, value);
+    }
+
+    /// <summary>
+    /// Distance in DIPs from the bottom edge to the vertical rail. Zero reaches the edge.
+    /// A null value uses the automatic inset independently of the opposite edge.
+    /// </summary>
+    public double? BottomInset
+    {
+        get => GetValue(BottomInsetProperty);
+        set => SetValue(BottomInsetProperty, value);
     }
 
     #endregion
@@ -285,6 +319,69 @@ public abstract class AbstractSeparator : AvaloniaSeparator, ICustomizableSizeTy
 
     #endregion
 
+    private SeparatorLayout? _customLayout;
+
+    /// <inheritdoc />
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        _customLayout = null;
+        if (e.NameScope.Find("PART_RailStart") is SeparatorRail start &&
+            start.GetVisualParent() is Panel panel && panel.GetType() == typeof(Panel) &&
+            e.NameScope.Find("PART_Title") is TextBlock title && title.GetVisualParent() == panel &&
+            e.NameScope.Find("PART_RailEnd") is SeparatorRail end && end.GetVisualParent() == panel)
+        {
+            _customLayout = new SeparatorLayout(panel, start, title, end);
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnTemplateChanged(AvaloniaPropertyChangedEventArgs e)
+    {
+        _customLayout = null;
+        base.OnTemplateChanged(e);
+    }
+
+    /// <inheritdoc />
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var desired = base.MeasureOverride(availableSize);
+        if (_customLayout is not { } layout)
+        {
+            return desired;
+        }
+
+        // Preserve any space measured by wrappers outside the shared panel, including nested borders.
+        var panelSize = layout.Panel.DesiredSize;
+        var extra = new Size(Math.Max(0, desired.Width - panelSize.Width), Math.Max(0, desired.Height - panelSize.Height));
+        var inner = new Size(Math.Max(0, availableSize.Width - extra.Width), Math.Max(0, availableSize.Height - extra.Height));
+        var size = layout.Measure(this, inner);
+        return new Size(size.Width + extra.Width, size.Height + extra.Height);
+    }
+
+    /// <inheritdoc />
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        var size = base.ArrangeOverride(finalSize);
+        if (_customLayout is { } layout)
+        {
+            layout.Arrange(this, layout.Panel.Bounds.Size);
+        }
+        return size;
+    }
+
+    internal void NotifyRailWidthChanged(SeparatorRail rail)
+    {
+        if (rail.GetVisualParent() is SeparatorPanel panel)
+        {
+            panel.InvalidateMeasure();
+        }
+        else if (_customLayout is { } layout && (rail == layout.Start || rail == layout.End))
+        {
+            InvalidateMeasure();
+        }
+    }
+
     /// <summary>
     /// Updates the title selector and invalidates the template panel when its layout inputs change.
     /// Overrides must call the base implementation.
@@ -299,19 +396,21 @@ public abstract class AbstractSeparator : AvaloniaSeparator, ICustomizableSizeTy
         }
 
         // The panel reads owner metrics during layout. Its slot may stay the same when those metrics change.
-        if (VisualChildren is not [SeparatorPanel panel])
+        Layoutable? panel = _customLayout is not null ? this : VisualChildren is [SeparatorPanel root] ? root : null;
+        if (panel is null)
         {
             return;
         }
 
         if (property == OrientationProperty || property == LineWidthProperty || property == FontSizeProperty ||
-            property == VerticalMarginInlineProperty || property == TextPaddingInlineProperty)
+            property == VerticalMarginInlineProperty || property == TextPaddingInlineProperty ||
+            property == TitleProperty || property == IsTitleVisibleProperty || property == IsTitleEdgeLineVisibleProperty ||
+            property == TitlePositionProperty || property == FlowDirectionProperty)
         {
             panel.InvalidateMeasure();
         }
-        else if (property == TitlePositionProperty || property == FlowDirectionProperty ||
-                 property == TitleEdgeDistanceProperty || property == OrientationMarginPercentProperty ||
-                 property == VerticalMarginBlockProperty || property == DefaultVerticalMarginBlockProperty ||
+        else if (property == TitleEdgeDistanceProperty || property == OrientationMarginPercentProperty ||
+                 property == TopInsetProperty || property == BottomInsetProperty || property == DefaultVerticalMarginBlockProperty ||
                  property == HeightProperty || property == VerticalAlignmentProperty)
         {
             panel.InvalidateArrange();

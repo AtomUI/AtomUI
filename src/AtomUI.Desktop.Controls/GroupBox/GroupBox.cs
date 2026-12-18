@@ -7,6 +7,7 @@ using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls;
@@ -34,8 +35,8 @@ public enum GroupBoxTitlePosition
 /// Groups related content inside a frame. The built-in template places the optional title and icon
 /// in a gap in the top border. A template without <c>PART_HeaderContent</c> supplies its own frame.
 /// </summary>
-[TemplatePart("PART_HeaderContent", typeof(Border))]
-[PseudoClasses(":has-title", ":has-icon")]
+[TemplatePart("PART_HeaderContent", typeof(Control))]
+[PseudoClasses(":has-title", ":has-icon", ":custom-title")]
 public partial class GroupBox : ContentControl
 {
     #region 公共属性定义
@@ -45,6 +46,12 @@ public partial class GroupBox : ContentControl
     /// </summary>
     public static readonly StyledProperty<string?> HeaderTitleProperty =
         AvaloniaProperty.Register<GroupBox, string?>(nameof(HeaderTitle));
+
+    /// <summary>
+    /// Identifies the <see cref="HeaderTitleTemplate" /> property.
+    /// </summary>
+    public static readonly StyledProperty<IDataTemplate?> HeaderTitleTemplateProperty =
+        AvaloniaProperty.Register<GroupBox, IDataTemplate?>(nameof(HeaderTitleTemplate));
 
     /// <summary>
     /// Identifies the <see cref="HeaderTitleColor" /> property.
@@ -90,6 +97,17 @@ public partial class GroupBox : ContentControl
     {
         get => GetValue(HeaderTitleProperty);
         set => SetValue(HeaderTitleProperty, value);
+    }
+
+    /// <summary>
+    /// Presents a nonblank <see cref="HeaderTitle" /> in place of the default text.
+    /// The template receives the original string and owns its typography and trimming.
+    /// A null template restores the default text. The icon and accessible name are independent.
+    /// </summary>
+    public IDataTemplate? HeaderTitleTemplate
+    {
+        get => GetValue(HeaderTitleTemplateProperty);
+        set => SetValue(HeaderTitleTemplateProperty, value);
     }
 
     /// <summary>
@@ -152,7 +170,7 @@ public partial class GroupBox : ContentControl
 
     #endregion
 
-    private Border? _header;
+    private Control? _header;
     private Rect _frameBounds;
     private Thickness _renderThickness;
     private CornerRadius _cornerRadius;
@@ -180,7 +198,7 @@ public partial class GroupBox : ContentControl
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        _header = e.NameScope.Find<Border>("PART_HeaderContent");
+        _header = e.NameScope.Find<Control>("PART_HeaderContent");
         if (_header is not null)
         {
             _header.PropertyChanged += HandleHeaderChanged;
@@ -195,6 +213,10 @@ public partial class GroupBox : ContentControl
         if (change.Property == HeaderTitleProperty)
         {
             PseudoClasses.Set(":has-title", !string.IsNullOrWhiteSpace(HeaderTitle));
+        }
+        else if (change.Property == HeaderTitleTemplateProperty)
+        {
+            PseudoClasses.Set(":custom-title", HeaderTitleTemplate is not null);
         }
         else if (change.Property == HeaderIconProperty)
         {
@@ -358,6 +380,12 @@ internal sealed class GroupBoxHeaderPanel : DockPanel
 {
     protected override Size MeasureOverride(Size availableSize)
     {
+        if (TemplatedParent is GroupBox { HeaderTitleTemplate: not null })
+        {
+            // A custom grid can reserve an auto-sized badge before trimming its title column.
+            return base.MeasureOverride(availableSize);
+        }
+
         // Measure the single line at its natural width so resizing the group does not reformat
         // a title that still fits. DockPanel arranges the title in the space left by the icon.
         return base.MeasureOverride(availableSize.WithWidth(double.PositiveInfinity)).Constrain(availableSize);

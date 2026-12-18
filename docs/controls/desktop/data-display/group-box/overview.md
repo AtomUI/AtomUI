@@ -31,6 +31,7 @@ Header 可以位于左侧、居中或右侧，但标题本身始终是分组名�
 | --- | --- | --- |
 | `HeaderTitle` | `string?` | 默认空。空白文本隐藏标题。完整标题也用作分组的默认无障碍名称。 |
 | `HeaderIcon` | `PathIcon?` | 默认空。可与标题并列，也可单独显示。 |
+| `HeaderTitleTemplate` | `IDataTemplate?` | 模板直接接收标题字符串，默认空。清除后恢复内置文字。 |
 | `HeaderTitlePosition` | `GroupBoxTitlePosition` | 默认 `Left`。`Left` 与 `Right` 表示物理边，`Center` 居中。 |
 | `HeaderTitleColor` | `IBrush?` | 默认取 `ColorText`，只影响文字。 |
 | `HeaderFontSize` | `double` | 以 DIP 表示，默认取 `FontSize`。 |
@@ -56,6 +57,11 @@ Header 可以位于左侧、居中或右侧，但标题本身始终是分组名�
 | `icon` | `IconPresenter#PART_HeaderIconPresenter` | `GroupBoxIconStyle` |
 | `title` | `TextBlock#PART_HeaderPresenter` | `GroupBoxTitleStyle` |
 | `content` | `ContentPresenter#PART_ContentPresenter` | `GroupBoxContentStyle` |
+
+完整自定义模板可把 `PART_HeaderContent` 命名在任意 `Control` 上。边框缺口使用它的实际布局范围。
+隐藏该部件时上边框闭合，省略时由模板自行绘制外框和背景。内置 `GroupBoxHeaderStyle` 仍以 `Border` 为目标。
+`GroupBoxTitleStyle` 与标题字体只定制默认文字。自定义模板自行处理排版、样式与截断，空白标题不会创建模板内容。
+`GroupBoxContentStyle.Padding` 覆盖正文总内边距，移除样式后重新跟随控件的 `Padding`。
 
 ## 4. 行为与状态模型
 

@@ -9,7 +9,7 @@
 
 - [共享控件](../../../../../src/AtomUI.Controls/Separator) 中的 `AbstractSeparator.cs` 声明属性，
   `SeparatorEnums.cs` 和 `SeparatorPseudoClass.cs` 定义线型、位置与状态名。
-  `SeparatorPanel.cs` 和 `SeparatorRail.cs` 分别实现布局和绘制。
+  `SeparatorPanel.cs` 和 `SeparatorLayout.cs` 实现布局，`SeparatorRail.cs` 负责绘制。
 - [桌面控件](../../../../../src/AtomUI.Desktop.Controls/Separator) 中的 `Separator.cs` 提供两个入口，
   `SeparatorToken.cs` 声明取值，`Separator.SemanticParts.cs` 声明语义区域，
   `Themes/SeparatorTheme.axaml` 定义模板和状态样式。
@@ -42,7 +42,9 @@ Separator / VerticalSeparator
 | PART_RailStart、PART_RailEnd | template-stable | 两条 SeparatorRail 各绘制一个线段 |
 | PART_Title | template-stable | TextBlock 显示文字，窄宽时裁剪并省略 |
 
-公开定制使用[专用语义样式](semantic-part.md)。替换整个模板时，由替换模板负责子元素的排列。
+公开定制使用[专用语义样式](semantic-part.md)。完整模板中，若两个同名 `SeparatorRail` 与标题 `TextBlock` 共享同一个普通 `Panel` 父节点，
+控件按名称识别三者，沿用默认布局计算。测量保留外部容器占用的空间，排列使用该面板的实际尺寸。
+构建新模板时释放旧节点。使用 Grid 或其他自定义布局容器时，由容器自行排列。
 
 ## 6. 生命周期与模板接入
 
@@ -56,10 +58,10 @@ Separator / VerticalSeparator
 
 ## 8. 内部算法与关键流程
 
-- 无标题横线高度为三倍设计线宽。有标题时取标题期望高度与线宽中的较大值。无界宽度按
+- 无标题横线高度为起始段有效线宽的三倍。有标题时取标题期望高度与参与线段有效宽度的最大值。无界宽度按
   （文字自然宽度 + 两侧留白）÷ 0.75 请求，使排列后仍能显示完整标题。
 - 文字和两侧留白最多占总宽的四分之三。每侧留白最多占该区域的三分之一。居中时平分剩余宽度，
-  靠边时依次计算近侧距离和远侧余量。RTL 下将物理边映射到局部坐标。启用布局舍入时对文字起点、宽度和
+  显式靠边距离落在标题布局框近端，短线只使用扣除留白后的剩余宽度。RTL 下将物理边映射到局部坐标。启用布局舍入时对文字起点、宽度和
   线段长度按布局比例取整，避免起点与尺寸独立取整导致越界。
 - 竖线宽度为至少 1 DIP 的线宽加横向占位，无界高度取一个 em。上下内缩按可用高度截断，
   第一段承载竖线，第二段归零。
@@ -74,7 +76,7 @@ Separator / VerticalSeparator
 
 ## 10. 维护不变量
 
-面板独占子元素排列，测量与排列使用相同的标题宽度上限。隐藏与归零不改变静态标记数量。
+默认模板和具名普通面板共用布局算法，测量与排列使用相同的标题宽度上限。隐藏与归零不改变静态标记数量。
 保留自动内缩与显式零的区别，并允许宿主用 Custom 接管外距。
 
 ## 11. 测试与验证

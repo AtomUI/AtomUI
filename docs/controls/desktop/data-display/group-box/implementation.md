@@ -39,14 +39,14 @@ GroupBox
    ├─ Border PART_HeaderContent                    [header]
    │  └─ GroupBoxHeaderPanel
    │     ├─ IconPresenter PART_HeaderIconPresenter  [icon]
-   │     └─ TextBlock PART_HeaderPresenter          [title]
+   │     └─ Panel → TextBlock PART_HeaderPresenter          [title]
    └─ ContentPresenter PART_ContentPresenter       [content]
 ```
 
 | 节点 | 职责及稳定性 |
 | --- | --- |
 | `PART_Frame` | 内置模板的布局根，内部实现。外边距取 `BorderThickness`，为控件绘制预留空间。 |
-| `PART_HeaderContent` | 内置缺口绘制需要的 `Border`，顶部停靠。可替换模板省略它并自行绘制。 |
+| `PART_HeaderContent` | 缺口绘制接受任意 `Control`。内置模板采用顶部停靠的 `Border`，可替换模板省略它并自行绘制。 |
 | `GroupBoxHeaderPanel` | 内部的 `DockPanel` 子类。以自然宽度测量图文组合，排列时把图标以外的剩余空间分配给标题。 |
 | `PART_HeaderIconPresenter`、`PART_HeaderPresenter` | 图标与文字的静态承载节点。外部定制使用语义 Style。 |
 | `PART_ContentPresenter` | 按 `ContentControl` 约定注册。接收内容、模板、内边距和两轴对齐。 |

@@ -21,7 +21,7 @@
 
 桌面主题仅在水平且有标题时读取文字布局参数，显式 `TitleEdgeDistance` 优先于自动比例。
 标题字号从 `FontSizeLG` 取得，Plain 使用 `FontSize` 和常规字重。标题字号不改变留白的 em 基准。
-竖线主题把 `VerticalMarginBlock` 传给内部默认值。实例同名属性为 null 时才采用该默认值。
+竖线主题把 `VerticalMarginBlock` 传给内部默认值。`TopInset` 和 `BottomInset` 各自为 null 时才采用对应端的自动值。
 主题默认内缩为零时，行内竖线按[自动模式](overview.md)计算。
 
 线色、标题色与线宽分别取当前控件作用域的 `ColorSplit`、`ColorTextHeading` 与 `LineWidth`。

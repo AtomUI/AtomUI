@@ -17,10 +17,10 @@ Ant Design、PrimeNG 与 Shadcn 共用桌面模板和布局规则。颜色、字
 | --- | --- |
 | 内容 | `Title` 接受字符串，也是 AXAML 内容属性。`TitleColor` 指定文字画刷。 |
 | 标题位置 | `TitlePosition` 默认 `Center`。`Left`、`Right` 在 LTR 和 RTL 下始终指屏幕物理左、右两侧。 |
-| 靠边距离 | `TitleEdgeDistance` 默认为 `NaN`，按主题比例保留近侧线段。显式设置有限非负 DIP 值时隐藏近侧线段。距离从控件边缘量到标题留白外缘，最大到居中位置。居中标题忽略此值。 |
+| 靠边距离 | `TitleEdgeDistance` 为可空距离。null 按主题比例与留白定位，显式值从物理边量到标题框，最大到居中位置。`IsTitleEdgeLineVisible` 默认 true，关闭时保留标题位置。居中标题忽略两项设置。 |
 | 文字排版 | `IsPlain` 默认关闭，使用标题字号与字重。开启后使用正文字号和常规字重。实例 `FontWeight` 可覆盖主题，`FontSize` 是标题两侧 em 留白的基准。单独定制标题字号使用 `SeparatorContentStyle`。 |
 | 线条 | `Variant` 默认 `Solid`，也支持 `Dotted`、`Dashed`。`LineWidth` 为有限非负 DIP 值，零不绘线。`LineColor` 和 `TitleColor` 显式设为 null 时，相应区域不着色。 |
-| 竖线 | `VerticalMarginBlock` 为可空 `Thickness`。只读取上、下分量，负值按零处理。显式零铺满高度，null 采用自动模式。 |
+| 竖线 | `TopInset` 和 `BottomInset` 各自接受有限非负 DIP 值或 null。零延伸到对应边缘，null 使用该端自动值。 |
 
 ## 4. 行为与状态模型
 

@@ -51,7 +51,7 @@ Semantic Style 只覆盖 `rail` 连接线节点与 `content` 文本节点的视�
 `Classes.semantic-rail="True"`，标题静态声明 `Classes.semantic-content="True"`。
 尺寸归零和可见性变化都保留标记与节点数量。
 
-- 有标题的水平线按 `TitlePosition` 分配两段线。显式 `TitleEdgeDistance` 使靠边标题近侧线段归零。
+- 有标题的水平线按 `TitlePosition` 分配两段线。`IsTitleEdgeLineVisible="False"` 使靠边标题近侧线段归零，保留 `TitleEdgeDistance`。
   RTL 下起始线段位于物理右侧，标题位置仍按物理边解释。
 - 无标题的水平线用起始线段贯穿可用宽度。竖线用起始线段承载上下内缩后的高度。
   两种情况下均隐藏标题，并将结束线段归零。
@@ -65,7 +65,7 @@ Semantic Style 只覆盖 `rail` 连接线节点与 `content` 文本节点的视�
 请在该变体中使用专用线段样式覆盖通用线段样式。
 
 水平外距由 `SizeType` 控制，只有带标题的大号使用专属外距。`Custom` 允许宿主接管外距。
-竖线忽略水平尺寸档，使用 `VerticalMarginBlock` 决定内缩。
+竖线忽略水平尺寸档，按 `TopInset` 和 `BottomInset` 独立决定内缩。
 
 ## 5. 验证不变量
 

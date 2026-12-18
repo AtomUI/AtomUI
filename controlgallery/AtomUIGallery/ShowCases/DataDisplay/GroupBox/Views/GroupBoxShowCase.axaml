@@ -149,6 +149,19 @@
                                 <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{product:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
                             </Panel>
                         </atom:GroupBox>
+                        <atom:GroupBox HeaderTitle="{product:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}">
+                            <atom:GroupBox.HeaderTitleTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                        <atom:TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
+                                        <Border Grid.Column="1" CornerRadius="3" Padding="5,1" Background="#DBEAFE">
+                                            <atom:TextBlock Text="VPN" Foreground="#1D4ED8" />
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </atom:GroupBox.HeaderTitleTemplate>
+                            <atom:TextBlock HorizontalAlignment="Center" Text="{product:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
+                        </atom:GroupBox>
                     </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>

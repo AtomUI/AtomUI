@@ -16,15 +16,19 @@
                                                 DockPanel.Dock="Left"
                                                 Classes.semantic-icon="True"
                                                 Icon="{TemplateBinding HeaderIcon}" />
-                            <atom:TextBlock Name="PART_HeaderPresenter"
-                                            Classes.semantic-title="True"
-                                            VerticalAlignment="Center"
-                                            TextTrimming="CharacterEllipsis"
-                                            Text="{TemplateBinding HeaderTitle}"
-                                            FontSize="{TemplateBinding HeaderFontSize}"
-                                            Foreground="{TemplateBinding HeaderTitleColor}"
-                                            FontStyle="{TemplateBinding HeaderFontStyle}"
-                                            FontWeight="{TemplateBinding HeaderFontWeight}" />
+                            <Panel>
+                                <atom:TextBlock Name="PART_HeaderPresenter"
+                                                Classes.semantic-title="True"
+                                                VerticalAlignment="Center"
+                                                TextTrimming="CharacterEllipsis"
+                                                Text="{TemplateBinding HeaderTitle}"
+                                                FontSize="{TemplateBinding HeaderFontSize}"
+                                                Foreground="{TemplateBinding HeaderTitleColor}"
+                                                FontStyle="{TemplateBinding HeaderFontStyle}"
+                                                FontWeight="{TemplateBinding HeaderFontWeight}" />
+                                <ContentPresenter Name="PART_CustomTitle"
+                                                  VerticalAlignment="Center" />
+                            </Panel>
                         </atom:GroupBoxHeaderPanel>
                     </Border>
                     <ContentPresenter Name="PART_ContentPresenter"
@@ -64,7 +68,14 @@
         <Style Selector="^:not(:has-title):not(:has-icon) /template/ Border#PART_HeaderContent">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="^:not(:has-title) /template/ atom|TextBlock#PART_HeaderPresenter">
+        <Style Selector="^:not(:has-title) /template/ atom|TextBlock#PART_HeaderPresenter, ^:custom-title /template/ atom|TextBlock#PART_HeaderPresenter">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:has-title:custom-title /template/ ContentPresenter#PART_CustomTitle">
+            <Setter Property="ContentTemplate" Value="{CompiledBinding $parent[atom:GroupBox].HeaderTitleTemplate}" />
+            <Setter Property="Content" Value="{CompiledBinding $parent[atom:GroupBox].HeaderTitle}" />
+        </Style>
+        <Style Selector="^:not(:has-title) /template/ ContentPresenter#PART_CustomTitle, ^:not(:custom-title) /template/ ContentPresenter#PART_CustomTitle">
             <Setter Property="IsVisible" Value="False" />
         </Style>
         <Style Selector="^:not(:has-icon) /template/ atom|IconPresenter#PART_HeaderIconPresenter">

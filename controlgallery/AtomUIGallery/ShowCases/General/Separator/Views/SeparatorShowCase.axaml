@@ -113,7 +113,7 @@
 
             <atom:Separator Title="{product:SeparatorShowCaseLangResource P2TitleRightTextWithN50pxOrientationmargin}" TitlePosition="Right" TitleColor="Coral"
                             FontWeight="Medium"
-                            TitleEdgeDistance="50" />
+                            TitleEdgeDistance="50" IsTitleEdgeLineVisible="False" />
             <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
         </StackPanel>
             </DataTemplate>
@@ -168,7 +168,7 @@
             <atom:TextBlock Text="{product:SeparatorShowCaseLangResource P2TextItem1}" />
             <atom:VerticalSeparator Title="{product:SeparatorShowCaseLangResource P2TitleRightText}" />
             <atom:TextBlock Text="{product:SeparatorShowCaseLangResource P2TextItem2}" />
-            <atom:VerticalSeparator />
+            <atom:VerticalSeparator Height="28" TopInset="4" BottomInset="8" />
             <atom:TextBlock Text="{product:SeparatorShowCaseLangResource P2TextItem3}" />
         </StackPanel>
             </DataTemplate>

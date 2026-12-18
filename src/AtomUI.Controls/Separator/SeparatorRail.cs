@@ -104,6 +104,10 @@ public class SeparatorRail : Control
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == LineWidthProperty && TemplatedParent is AbstractSeparator owner)
+        {
+            owner.NotifyRailWidthChanged(this);
+        }
         if (change.Property == LineColorProperty ||
             change.Property == LineWidthProperty ||
             change.Property == VariantProperty)

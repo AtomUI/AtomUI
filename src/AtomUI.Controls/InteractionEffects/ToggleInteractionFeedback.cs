@@ -92,7 +92,7 @@ internal static class ToggleInteractionFeedback
 
         InputElement.PointerCaptureLostEvent.AddClassHandler<T>(static (target, _) => Cancel(target), handledEventsToo: true);
         InputElement.LostFocusEvent.AddClassHandler<T>(static (target, _) => Cancel(target), handledEventsToo: true);
-        InteractionEffectAwareControlProperty.IsInteractionEffectEnabledProperty.Changed.AddClassHandler<T>((target, args) =>
+        InteractionEffectAwareControlProperty.IsVisualFeedbackEnabledProperty.Changed.AddClassHandler<T>((target, args) =>
         {
             if (!args.GetNewValue<bool>())
             {

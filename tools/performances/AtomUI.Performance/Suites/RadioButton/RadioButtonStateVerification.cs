@@ -51,7 +51,7 @@ internal static partial class Program
             "RadioButton should create wave decorator when a checked interaction needs it.",
             failures);
 
-        uncheckedRadio.SetCurrentValue(AtomRadioButton.IsInteractionEffectEnabledProperty, false);
+        uncheckedRadio.SetCurrentValue(AtomRadioButton.IsVisualFeedbackEnabledProperty, false);
         RefreshLayout(uncheckedRealized.Window);
         Expect(FindInteractionAdornment(uncheckedRadio) == null,
             "RadioButton should remove wave decorator when wave is disabled.",

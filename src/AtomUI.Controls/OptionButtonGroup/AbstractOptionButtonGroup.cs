@@ -57,10 +57,10 @@ public abstract class AbstractOptionButtonGroup : SelectingItemsControl,
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractOptionButtonGroup>();
 
     /// <summary>
-    /// Identifies the <see cref="IsInteractionEffectEnabled" /> property.
+    /// Identifies the <see cref="IsVisualFeedbackEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsInteractionEffectEnabledProperty =
-        InteractionEffectAwareControlProperty.IsInteractionEffectEnabledProperty.AddOwner<AbstractOptionButtonGroup>();
+    public static readonly StyledProperty<bool> IsVisualFeedbackEnabledProperty =
+        InteractionEffectAwareControlProperty.IsVisualFeedbackEnabledProperty.AddOwner<AbstractOptionButtonGroup>();
 
     /// <summary>
     /// Identifies the <see cref="EffectiveBorderThickness" /> property.
@@ -126,10 +126,10 @@ public abstract class AbstractOptionButtonGroup : SelectingItemsControl,
     /// <see cref="IsMotionEnabled" /> to be <see langword="true" />. The theme sets it from the shared
     /// <c>EnableInteractionEffect</c> token, and every option follows the value set on the group.
     /// </summary>
-    public bool IsInteractionEffectEnabled
+    public bool IsVisualFeedbackEnabled
     {
-        get => GetValue(IsInteractionEffectEnabledProperty);
-        set => SetValue(IsInteractionEffectEnabledProperty, value);
+        get => GetValue(IsVisualFeedbackEnabledProperty);
+        set => SetValue(IsVisualFeedbackEnabledProperty, value);
     }
 
     private Thickness _effectiveBorderThickness;

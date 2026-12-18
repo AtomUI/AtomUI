@@ -14,7 +14,7 @@ Ant Design、PrimeNG 和 Shadcn 使用同一套选择和输入契约。指示框
 | --- | --- |
 | `CheckBox.IsChecked` | `false` 未选，`true` 已选，`null` 半选。继承的 `IsThreeState` 控制用户能否循环到半选 |
 | `Content`、`ContentTemplate` | 控制指示框旁的内容。空内容隐藏标签并释放其布局空间 |
-| `IsMotionEnabled`、`IsInteractionEffectEnabled` | 分别控制状态动效和操作反馈。关闭状态动效也关闭反馈 |
+| `IsMotionEnabled`、`IsVisualFeedbackEnabled` | 分别控制状态动效和操作反馈。关闭状态动效也关闭反馈 |
 | `CheckBoxGroup.Items`、`ItemsSource` | 直接声明子项或提供数据源，两种模式遵循 Avalonia ItemsControl 的互斥规则 |
 | `ItemTemplate`、`DisplayMemberBinding` | 自定义项模板接收原始数据。两种显示方式互斥 |
 | `CheckedItems` | 可空的 `IList`，默认双向绑定，支持数据验证。用户切换时发布新列表 |

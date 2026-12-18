@@ -10,7 +10,7 @@
 
 ## 2026-12-13
 
-- `Slider` 直接继承 `AbstractSlider` 的七组属性和表单钩子。移除无视觉效果的 `IsInteractionEffectEnabled`，
+- `Slider` 直接继承 `AbstractSlider` 的七组属性和表单钩子。移除无视觉效果的 `IsVisualFeedbackEnabled`，
   动效仍由 `IsMotionEnabled` 控制。需要重新编译现有消费者。
 - `SliderTrack` 改为布局面板，移除 `IgnoreThumbDrag`、`DeferThumbDrag` 和独立的拖动写值路径。
   将整体拖动和底层画刷设置移到 `Slider.IsDraggableTrack` 与 `Slider.TracksBrush`。

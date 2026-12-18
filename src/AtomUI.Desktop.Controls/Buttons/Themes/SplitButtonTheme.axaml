@@ -32,7 +32,7 @@
                                  IsDanger="{TemplateBinding IsDanger}"
                                  ButtonType="{TemplateBinding ButtonType}"
                                  IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                 IsInteractionEffectEnabled="{TemplateBinding IsInteractionEffectEnabled}" />
+                                 IsVisualFeedbackEnabled="{TemplateBinding IsVisualFeedbackEnabled}" />
                     <atom:Button Name="PART_SecondaryButton"
                                  Classes.semantic-secondary="True"
                                  HorizontalAlignment="Stretch"
@@ -43,7 +43,7 @@
                                  IsDanger="{TemplateBinding IsDanger}"
                                  ButtonType="{TemplateBinding ButtonType}"
                                  IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                 IsInteractionEffectEnabled="{TemplateBinding IsInteractionEffectEnabled}" />
+                                 IsVisualFeedbackEnabled="{TemplateBinding IsVisualFeedbackEnabled}" />
                     <Border Name="PART_SeparatorBackground"
                             IsVisible="False"
                             IsHitTestVisible="False"
@@ -62,7 +62,7 @@
         <Setter Property="IsOverlayPopupEnabled" Value="True" />
         <Setter Property="GutterToFlyout" Value="{atom:SplitButtonTokenResource GutterToFlyout}" />
         <Setter Property="IsMotionEnabled" Value="{atom:SplitButtonTokenResource EnableMotion}" />
-        <Setter Property="IsInteractionEffectEnabled" Value="{atom:SplitButtonTokenResource EnableInteractionEffect}" />
+        <Setter Property="IsVisualFeedbackEnabled" Value="{atom:SplitButtonTokenResource EnableInteractionEffect}" />
         <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="BorderThickness" Value="{atom:SplitButtonTokenResource BorderThickness}" />
 

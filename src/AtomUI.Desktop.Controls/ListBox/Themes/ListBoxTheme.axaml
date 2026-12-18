@@ -15,7 +15,7 @@
                                      BorderThickness="{TemplateBinding EffectiveBorderThickness}"
                                      CornerRadius="{TemplateBinding CornerRadius}"
                                      Padding="{TemplateBinding Padding}"
-                                     IsClipContentToCornerRadius="True">
+                                     IsCornerClippingEnabled="True">
                 <Panel>
                     <atom:ScrollViewer Name="PART_ScrollViewer"
                                        IsLiteMode="{TemplateBinding atom:ScrollViewer.IsLiteMode}"

@@ -10,7 +10,7 @@
                 <!-- Clip both painted surfaces to the rounded inner edge even with opaque semantic backgrounds. -->
                 <atom:PixelAlignedBorder Name="PART_Frame"
                                          ClipToBounds="True"
-                                         IsClipContentToCornerRadius="True"
+                                         IsCornerClippingEnabled="True"
                                          BorderThickness="{TemplateBinding BorderThickness}"
                                          BorderBrush="{TemplateBinding BorderBrush}"
                                          CornerRadius="{TemplateBinding CornerRadius}">

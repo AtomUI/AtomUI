@@ -38,7 +38,7 @@ ToggleSwitch 主控件公开 `root`、`content` 与 `indicator` 三个职责区�
 | RuntimeCreated | `false` |
 | AtomUI 节点 | ToggleSwitch owner |
 | 职责 | ToggleSwitch root 是开关值、状态、内容与根视觉样式的统一 owner。 |
-| 相关 API | `IsChecked`、`GrooveBackground`、`OnContent`、`OffContent`、`OnContentTemplate`、`OffContentTemplate`、`SizeType`、`IsLoading`、`IsMotionEnabled`、`IsInteractionEffectEnabled`、`TrackHeight`、`TrackMinWidth`、`TrackPadding`、`KnobSize` |
+| 相关 API | `IsChecked`、`GrooveBackground`、`OnContent`、`OffContent`、`OnContentTemplate`、`OffContentTemplate`、`SizeType`、`IsLoading`、`IsMotionEnabled`、`IsVisualFeedbackEnabled`、`TrackHeight`、`TrackMinWidth`、`TrackPadding`、`KnobSize` |
 | 相关 Token | ToggleSwitchToken、SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -96,7 +96,7 @@ ToggleSwitch 主控件公开 `root`、`content` 与 `indicator` 三个职责区�
 
 它负责：
 
-- 承载 `IsChecked`、`OnContent`、`OffContent`、`SizeType`、`IsLoading`、`IsMotionEnabled`、`IsInteractionEffectEnabled` 等公共状态。
+- 承载 `IsChecked`、`OnContent`、`OffContent`、`SizeType`、`IsLoading`、`IsMotionEnabled`、`IsVisualFeedbackEnabled` 等公共状态。
 - 承载 `:checked`、`:unchecked`、`:indeterminate`（`IsChecked` 为 `null`）、`:pointerover`、`:pressed`、`:disabled` 等伪类。
 - 提供轨道背景（`GrooveBackground`）、整体前景色（`Foreground`）、对齐、光标和整体透明度等根视觉属性。
 - 承载轨道与把手的几何属性 `TrackHeight`、`TrackMinWidth`、`TrackPadding`、`KnobSize`，对应 antd Switch `ComponentToken`

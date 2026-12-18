@@ -110,7 +110,7 @@ class ListViewComparisonTests(unittest.TestCase):
                 self.assertEqual(b"IsAutoScrollToSelectedItemProperty IsWrapSelection "
                                  b"AutoScrollToSelectedItemIfNecessary IsWrapSelection",
                                  (linked / "View.cs").read_bytes())
-                self.assertEqual(b'<Panel IsClipContentToCornerRadius="True" />', (linked / "View.axaml").read_bytes())
+                self.assertEqual(b'<Panel IsCornerClippingEnabled="True" />', (linked / "View.axaml").read_bytes())
 
     def test_historical_build_requires_pinned_commit_and_historical_shared_reference(self):
         with tempfile.TemporaryDirectory() as directory:

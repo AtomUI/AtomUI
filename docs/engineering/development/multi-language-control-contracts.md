@@ -68,7 +68,7 @@ flowchart TD
 
 **公共属性与优先级硬约束：**
 
-1. **同一注册字段与语言中性命名**：所有设计语言共享控件类上唯一注册的 `AvaloniaProperty` 与 `RoutedEvent`。公开属性与接口必须使用设计语言中性命名——原带 Ant Design 专名的 `IWaveSpiritAwareControl`、`IsWaveSpiritEnabled` 与全局种子 `EnableWaveSpirit`在本次重构中直接统一升级为 **`IInteractionEffectAwareControl`、`IsInteractionEffectEnabled` 与 `EnableInteractionEffect`**（不保留旧名转发别名，按[变更日志规范](../contributing/changelog-guidelines.md)记录破坏性迁移）。
+1. **同一注册字段与语言中性命名**：所有设计语言共享控件类上唯一注册的 `AvaloniaProperty` 与 `RoutedEvent`。公开属性与接口必须使用设计语言中性命名——原带 Ant Design 专名的 `IWaveSpiritAwareControl`、`IsWaveSpiritEnabled` 与全局种子 `EnableWaveSpirit`在本次重构中直接统一升级为 **`IInteractionEffectAwareControl`、`IsVisualFeedbackEnabled` 与 `EnableInteractionEffect`**（不保留旧名转发别名，按[变更日志规范](../contributing/changelog-guidelines.md)记录破坏性迁移）。
 2. **显式配置跨语言同义**：应用显式指定的交互与动效属性（如 `<atom:SplitButton TriggerType="Hover" />`、`<atom:Select OpenMotion="{x:Null}" />`）在任何设计语言与任何语言模板下语义完全一致。
 3. **单一状态提交点**：程序写属性值、UI 自动化操作（`AutomationPeer`）与指针/键盘输入汇聚到控件受控的内部提交入口，严格区分触发源——代码修改选中值绝不能伪造一次用户 `Click` 或触发点击交互动效。
 4. **原生属性优先级。** 对同一 StyledProperty，Avalonia 12.2 按 `Animation > LocalValue > StyleTrigger > Template > Style > Inherited` 选择有效值，最终使用注册默认值。普通应用 Style、普通 ControlTheme Setter 与框架普通 Style 都可能处于 Style 级；同级胜负还取决于样式宿主、帧和声明顺序。Semantic Part Style 的实际 selector 决定其优先级。语言默认必须放在应用可覆盖的位置，具体装载规则见第 5.1 节。不得用写入实例 LocalValue 修正优先级。
@@ -191,7 +191,7 @@ public enum InteractionEffectClip { InsideShape, OutsideShape }
 | **Fluent 2 / Apple 触感缩放** | `PressScaleInteractionEffect` | `OnPressStarted` 通过 `Playback.PlayOnSurface` 请求宿主驱动 `TargetSurface` 合成层 `Scale`（如 `1.0 -> 0.97`）；`Complete(_)` 经 `SpringEasing` 弹回 `1.0` 并释放通道。 | **0 个** |
 | **Shadcn / PrimeNG Nora / 极简** | `InteractionEffect.None` | 空方法内联短路，零分配、零挂载。 | **0 个** |
 
-`IsInteractionEffectEnabled=false` 使反馈短路。启用时按第 2.1 节读取实例上的有效 `InteractionEffect`。语言仅为框架默认层提供定义；缺席沿父语言链解析，显式 `None` 停止回退。应用清除本地来源后重新取当前有效值。
+`IsVisualFeedbackEnabled=false` 使反馈短路。启用时按第 2.1 节读取实例上的有效 `InteractionEffect`。语言仅为框架默认层提供定义；缺席沿父语言链解析，显式 `None` 停止回退。应用清除本地来源后重新取当前有效值。
 
 ### 3.4 第三层：组件编排动效方案（`MotionScheme`）与 `{atom:MotionResource}`
 
@@ -335,7 +335,7 @@ public enum InteractionEffectClip { InsideShape, OutsideShape }
 
 | 验收维度 | 注入场景与故障条件 | 必须满足的判定标准 |
 | --- | --- | --- |
-| **正交替换（行为×模板×动效）** | 同一份业务 AXAML 分别运行默认与语言覆盖的行为、模板、`MotionScheme` 与 `InteractionEffect` 组合 | 业务事件次数、命令执行与受控绑定结果完全一致；显式属性（含 `OpenMotion={x:Null}`、`IsInteractionEffectEnabled=False`）始终优先，清除后回落当前作用域。 |
+| **正交替换（行为×模板×动效）** | 同一份业务 AXAML 分别运行默认与语言覆盖的行为、模板、`MotionScheme` 与 `InteractionEffect` 组合 | 业务事件次数、命令执行与受控绑定结果完全一致；显式属性（含 `OpenMotion={x:Null}`、`IsVisualFeedbackEnabled=False`）始终优先，清除后回落当前作用域。 |
 | **交互反馈零常驻节点与多形态** | 实例化 100 个静置 `Button` / `CheckBox` / `ToggleSwitch`；分别在 Ant Design（外扩波浪）、Material/PrimeNG（指针坐标水波纹，含连点双波）、Fluent（按压缩放）与 Shadcn（无反馈）下触发点击/按住取消 | 静置态视觉树中 **0 个波浪/水波纹装饰节点**；Ant Design 仅在有效激活后挂载 `AdornerLayer` 并在结束后完全回收；水波纹准确从按下局部坐标扩散并在取消时淡出回收。 |
 | **状态过渡与编排时长解耦** | 用锁定的 Ant 6.7.0 对照横向 Menu 的背景/边框与普通 Button 状态过渡；切到 Nora 后触发按钮悬停与 Select 开闭 | Ant Menu 为 Slow（300 ms），Button 的普通状态为 Mid（200 ms），曲线/延迟逐通道匹配上游。Nora 微状态为 0 ms，Select 仍按其编排配方播放；显式关闭开启动效只影响对应方向。 |
 | **同窗多作用域与内层回退** | 同一窗口内根作用域为 Shadcn（中心缩放 Dialog + 锚点微移弹层 + 自定义模板），局部 `ThemeConfigProvider` 为 Ant Design（点击原点缩放 + 外扩波浪 + 默认模板） | 两个局部区域各自呈现对应语言的模板、行为、弹层轨迹与点击反馈，内层默认模板与默认动效不向上穿透残留外层覆盖。 |

@@ -160,8 +160,8 @@ public abstract class AbstractOptionButton : ToggleButton
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractOptionButton>();
 
-    internal static readonly StyledProperty<bool> IsInteractionEffectEnabledProperty =
-        InteractionEffectAwareControlProperty.IsInteractionEffectEnabledProperty.AddOwner<AbstractOptionButton>();
+    internal static readonly StyledProperty<bool> IsVisualFeedbackEnabledProperty =
+        InteractionEffectAwareControlProperty.IsVisualFeedbackEnabledProperty.AddOwner<AbstractOptionButton>();
 
     private OptionButtonPositionTrait _groupPositionTrait = OptionButtonPositionTrait.OnlyOne;
 
@@ -185,13 +185,13 @@ public abstract class AbstractOptionButton : ToggleButton
 
     /// <summary>
     /// Whether the option may play interaction feedback. The default theme takes it from
-    /// <see cref="AbstractOptionButtonGroup.IsInteractionEffectEnabled" /> unless overridden.
+    /// <see cref="AbstractOptionButtonGroup.IsVisualFeedbackEnabled" /> unless overridden.
     /// Feedback also requires <see cref="IsMotionEnabled" />.
     /// </summary>
-    internal bool IsInteractionEffectEnabled
+    internal bool IsVisualFeedbackEnabled
     {
-        get => GetValue(IsInteractionEffectEnabledProperty);
-        set => SetValue(IsInteractionEffectEnabledProperty, value);
+        get => GetValue(IsVisualFeedbackEnabledProperty);
+        set => SetValue(IsVisualFeedbackEnabledProperty, value);
     }
 
     #endregion

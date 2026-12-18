@@ -50,7 +50,7 @@
         <Setter Property="GrooveBackground" Value="{CompiledBinding $self.ThemeGrooveBackground}" />
         <Setter Property="Foreground" Value="{x:Static atom:ToggleSwitchThemeBindings.ContentForeground}" />
         <Setter Property="IsMotionEnabled" Value="{atom:ToggleSwitchTokenResource EnableMotion}" />
-        <Setter Property="IsInteractionEffectEnabled"
+        <Setter Property="IsVisualFeedbackEnabled"
                 Value="{atom:ToggleSwitchTokenResource EnableInteractionEffect}" />
 
         <Setter Property="TrackPadding" Value="{atom:ToggleSwitchTokenResource TrackPadding}" />

@@ -14,7 +14,7 @@
                                          BorderBrush="{TemplateBinding BorderBrush}"
                                          CornerRadius="{TemplateBinding EffectiveCornerRadius}"
                                          Background="{TemplateBinding Background}"
-                                         IsClipContentToCornerRadius="{TemplateBinding IsClipContentToCornerRadius}"
+                                         IsCornerClippingEnabled="{TemplateBinding IsCornerClippingEnabled}"
                                          ClipToBounds="False"
                                          BoxShadow="{TemplateBinding BoxShadow}">
                     <DockPanel LastChildFill="True">

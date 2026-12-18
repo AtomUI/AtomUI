@@ -64,7 +64,7 @@
         <Style Selector="^[ContentType=Image]">
             <Setter Property="ThemeBackground" Value="Transparent" />
             <Style Selector="^ /template/ atom|PixelAlignedBorder#Frame">
-                <Setter Property="IsClipContentToCornerRadius" Value="True" />
+                <Setter Property="IsCornerClippingEnabled" Value="True" />
             </Style>
             <Style Selector="^ /template/ Image#ImagePresenter">
                 <Setter Property="IsVisible" Value="True" />

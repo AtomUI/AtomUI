@@ -102,10 +102,10 @@ public abstract class AbstractToggleSwitch : ToggleButton,
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractToggleSwitch>();
 
     /// <summary>
-    /// Identifies the <see cref="IsInteractionEffectEnabled" /> property.
+    /// Identifies the <see cref="IsVisualFeedbackEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsInteractionEffectEnabledProperty =
-        InteractionEffectAwareControlProperty.IsInteractionEffectEnabledProperty.AddOwner<AbstractToggleSwitch>();
+    public static readonly StyledProperty<bool> IsVisualFeedbackEnabledProperty =
+        InteractionEffectAwareControlProperty.IsVisualFeedbackEnabledProperty.AddOwner<AbstractToggleSwitch>();
 
     /// <summary>
     /// Identifies the <see cref="TrackHeight" /> property.
@@ -317,10 +317,10 @@ public abstract class AbstractToggleSwitch : ToggleButton,
     /// Feedback plays only while <see cref="IsMotionEnabled" /> is also <see langword="true" />.
     /// The theme sets the value from the <c>EnableInteractionEffect</c> token.
     /// </remarks>
-    public bool IsInteractionEffectEnabled
+    public bool IsVisualFeedbackEnabled
     {
-        get => GetValue(IsInteractionEffectEnabledProperty);
-        set => SetValue(IsInteractionEffectEnabledProperty, value);
+        get => GetValue(IsVisualFeedbackEnabledProperty);
+        set => SetValue(IsVisualFeedbackEnabledProperty, value);
     }
 
     /// <summary>

@@ -26,7 +26,7 @@
 | `SizeType` | 默认 `Middle`。`Small` 使用小号值，`Large` 使用普通值，`Custom` 接受实例或样式指定的尺寸。 |
 | `TrackHeight`、`TrackMinWidth`、`TrackPadding`、`KnobSize` | 控制轨道自然高度、自然最小宽度、把手水平端距及静止尺寸，单位为 DIP。 |
 | `GrooveBackground`、`GrooveBorderBrush`、`GrooveBorderThickness` | 设置轨道填充和内描边。`TrackCornerRadius` 和 `HandleCornerRadius` 分别控制轨道和把手圆角。 |
-| `IsMotionEnabled`、`IsInteractionEffectEnabled` | 分别控制状态过渡和用户激活反馈，默认值来自当前主题。 |
+| `IsMotionEnabled`、`IsVisualFeedbackEnabled` | 分别控制状态过渡和用户激活反馈，默认值来自当前主题。 |
 
 `KnobRenderTransform`、`KnobWidthExtension`、`OnContentOffset`、`OffContentOffset` 是供模板读取的动画目标。应用通过尺寸和内容属性改变布局。
 

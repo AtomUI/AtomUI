@@ -123,11 +123,11 @@
 
         <Style Selector="^ /template/ atom|CheckBox#PART_ToggleCheckbox">
             <Setter Property="IsVisible" Value="False" />
-            <Setter Property="IsInteractionEffectEnabled" Value="False" />
+            <Setter Property="IsVisualFeedbackEnabled" Value="False" />
         </Style>
         <Style Selector="^ /template/ atom|RadioButton#PART_ToggleRadio">
             <Setter Property="IsVisible" Value="False" />
-            <Setter Property="IsInteractionEffectEnabled" Value="False" />
+            <Setter Property="IsVisualFeedbackEnabled" Value="False" />
         </Style>
 
         <Style Selector="^[ToggleType=CheckBox]">

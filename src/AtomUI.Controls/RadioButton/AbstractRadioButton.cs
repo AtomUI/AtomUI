@@ -27,10 +27,10 @@ public abstract class AbstractRadioButton : AvaloniaRadioButton,
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractRadioButton>();
 
     /// <summary>
-    /// Identifies the <see cref="IsInteractionEffectEnabled" /> property.
+    /// Identifies the <see cref="IsVisualFeedbackEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsInteractionEffectEnabledProperty =
-        InteractionEffectAwareControlProperty.IsInteractionEffectEnabledProperty.AddOwner<AbstractRadioButton>();
+    public static readonly StyledProperty<bool> IsVisualFeedbackEnabledProperty =
+        InteractionEffectAwareControlProperty.IsVisualFeedbackEnabledProperty.AddOwner<AbstractRadioButton>();
     
     /// <summary>
     /// Gets or sets whether changes of the indicator animate: the border brush, the background and the size of the
@@ -50,10 +50,10 @@ public abstract class AbstractRadioButton : AvaloniaRadioButton,
     /// Feedback plays only while <see cref="IsMotionEnabled" /> is also <see langword="true" /> and the radio button
     /// is enabled.
     /// </remarks>
-    public bool IsInteractionEffectEnabled
+    public bool IsVisualFeedbackEnabled
     {
-        get => GetValue(IsInteractionEffectEnabledProperty);
-        set => SetValue(IsInteractionEffectEnabledProperty, value);
+        get => GetValue(IsVisualFeedbackEnabledProperty);
+        set => SetValue(IsVisualFeedbackEnabledProperty, value);
     }
 
     #endregion

@@ -83,7 +83,7 @@ internal static partial class Program
                 "OptionButton should create feedback decoration on first press/release.",
                 failures);
 
-            group.SetCurrentValue(OptionButtonGroup.IsInteractionEffectEnabledProperty, false);
+            group.SetCurrentValue(OptionButtonGroup.IsVisualFeedbackEnabledProperty, false);
             RefreshLayout(realized.Window);
             Expect(FindInteractionAdornment(first) == null,
                 "OptionButton should remove feedback decoration when wave is disabled.",

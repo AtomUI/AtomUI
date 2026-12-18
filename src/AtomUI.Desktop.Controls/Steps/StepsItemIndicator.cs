@@ -68,8 +68,8 @@ internal class StepsItemIndicator : TemplatedControl
 
     #region 内部属性定义
 
-    internal static readonly StyledProperty<bool> IsInteractionEffectEnabledProperty =
-        InteractionEffectAwareControlProperty.IsInteractionEffectEnabledProperty.AddOwner<StepsItemIndicator>();
+    internal static readonly StyledProperty<bool> IsVisualFeedbackEnabledProperty =
+        InteractionEffectAwareControlProperty.IsVisualFeedbackEnabledProperty.AddOwner<StepsItemIndicator>();
 
     internal static readonly DirectProperty<StepsItemIndicator, int> StepNumberProperty =
         AvaloniaProperty.RegisterDirect<StepsItemIndicator, int>(
@@ -121,10 +121,10 @@ internal class StepsItemIndicator : TemplatedControl
     internal static readonly StyledProperty<bool> UseProgressRingTokenResourcesProperty =
         AvaloniaProperty.Register<StepsItemIndicator, bool>(nameof(UseProgressRingTokenResources));
 
-    internal bool IsInteractionEffectEnabled
+    internal bool IsVisualFeedbackEnabled
     {
-        get => GetValue(IsInteractionEffectEnabledProperty);
-        set => SetValue(IsInteractionEffectEnabledProperty, value);
+        get => GetValue(IsVisualFeedbackEnabledProperty);
+        set => SetValue(IsVisualFeedbackEnabledProperty, value);
     }
 
     private int _stepNumber;
@@ -211,7 +211,7 @@ internal class StepsItemIndicator : TemplatedControl
 
     internal void PlayInteractionEffect(InteractionEffectInputSource input, Point? origin)
     {
-        if (Type != StepsType.OutlineDot && IsEffectivelyEnabled && IsMotionEnabled && IsInteractionEffectEnabled && IsLoaded)
+        if (Type != StepsType.OutlineDot && IsEffectivelyEnabled && IsMotionEnabled && IsVisualFeedbackEnabled && IsLoaded)
         {
             InteractionEffectHost.Activate(this, AntDesignWaveEffect.Default, input, origin, CornerRadius,
                 AntDesignWaveEffect.ResolveBrush(BorderBrush, Foreground));

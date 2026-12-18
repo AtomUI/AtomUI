@@ -171,9 +171,9 @@ public partial class Card : AbstractCard,
     internal static readonly StyledProperty<Thickness> BodyPaddingProperty =
         AvaloniaProperty.Register<Card, Thickness>(nameof(BodyPadding));
 
-    internal static readonly DirectProperty<Card, bool> IsClipContentToCornerRadiusProperty =
+    internal static readonly DirectProperty<Card, bool> IsCornerClippingEnabledProperty =
         AvaloniaProperty.RegisterDirect<Card, bool>(
-            nameof(IsClipContentToCornerRadius), card => card.IsClipContentToCornerRadius);
+            nameof(IsCornerClippingEnabled), card => card.IsCornerClippingEnabled);
 
     internal static readonly DirectProperty<Card, CornerRadius> CoverCornerRadiusProperty =
         AvaloniaProperty.RegisterDirect<Card, CornerRadius>(
@@ -219,7 +219,7 @@ public partial class Card : AbstractCard,
 
     private bool _isClipContentToCornerRadius;
 
-    internal bool IsClipContentToCornerRadius => _isClipContentToCornerRadius;
+    internal bool IsCornerClippingEnabled => _isClipContentToCornerRadius;
 
     private CornerRadius _coverCornerRadius;
 
@@ -328,7 +328,7 @@ public partial class Card : AbstractCard,
             : CornerRadius;
         SetAndRaise(EffectiveCornerRadiusProperty, ref _effectiveCornerRadius, radius);
         // Derive clipping together with the actual outline. Square frames need no clip or scale subscription.
-        SetAndRaise(IsClipContentToCornerRadiusProperty, ref _isClipContentToCornerRadius,
+        SetAndRaise(IsCornerClippingEnabledProperty, ref _isClipContentToCornerRadius,
             radius != default && (IsInnerMode || ContentType == CardContentType.Grid));
         SetAndRaise(CoverCornerRadiusProperty, ref _coverCornerRadius,
             IsHeaderVisible ? default : new CornerRadius(radius.TopLeft, radius.TopRight, 0, 0));

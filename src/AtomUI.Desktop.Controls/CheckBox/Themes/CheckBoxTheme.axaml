@@ -20,7 +20,7 @@
                                                 VerticalAlignment="Center"
                                                 DockPanel.Dock="Left"
                                                 IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                                IsInteractionEffectEnabled="{TemplateBinding IsInteractionEffectEnabled}"
+                                                IsVisualFeedbackEnabled="{TemplateBinding IsVisualFeedbackEnabled}"
                                                 IsChecked="{TemplateBinding IsChecked}" />
                         <ContentPresenter Name="ContentPresenter"
                                           Classes.semantic-label="True"
@@ -41,7 +41,7 @@
         <Setter Property="VerticalAlignment" Value="Top" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{atom:CheckBoxTokenResource ColorText}" />
-        <Setter Property="IsInteractionEffectEnabled"
+        <Setter Property="IsVisualFeedbackEnabled"
                 Value="{atom:CheckBoxTokenResource EnableInteractionEffect}" />
         <Setter Property="IsMotionEnabled" Value="{atom:CheckBoxTokenResource EnableMotion}" />
 

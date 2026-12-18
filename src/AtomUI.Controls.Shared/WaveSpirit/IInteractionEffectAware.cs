@@ -13,26 +13,29 @@ public interface IInteractionEffectAwareControl : IMotionAwareControl
     /// <summary>
     /// Gets whether interaction feedback is enabled on this control.
     /// </summary>
-    bool IsInteractionEffectEnabled { get; }
+    /// <remarks>
+    /// Only extra visual effects are affected. Hover and focus cues remain available.
+    /// </remarks>
+    bool IsVisualFeedbackEnabled { get; }
 }
 
 /// <summary>
-/// Defines the shared <see cref="IsInteractionEffectEnabledProperty" /> owned by interaction-effect-aware controls.
+/// Defines the shared <see cref="IsVisualFeedbackEnabledProperty" /> owned by interaction-effect-aware controls.
 /// </summary>
 public abstract class InteractionEffectAwareControlProperty : MotionAwareControlProperty
 {
     /// <summary>
-    /// Name of the <see cref="IsInteractionEffectEnabledProperty" /> styled property.
+    /// Name of the <see cref="IsVisualFeedbackEnabledProperty" /> styled property.
     /// </summary>
-    public const string IsInteractionEffectEnabledPropertyName = "IsInteractionEffectEnabled";
+    public const string IsVisualFeedbackEnabledPropertyName = "IsVisualFeedbackEnabled";
 
     /// <summary>
-    /// Identifies the shared <see cref="IInteractionEffectAwareControl.IsInteractionEffectEnabled" /> styled property.
+    /// Identifies the shared <see cref="IInteractionEffectAwareControl.IsVisualFeedbackEnabled" /> styled property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsInteractionEffectEnabledProperty =
-        AvaloniaProperty.Register<StyledElement, bool>(IsInteractionEffectEnabledPropertyName);
+    public static readonly StyledProperty<bool> IsVisualFeedbackEnabledProperty =
+        AvaloniaProperty.Register<StyledElement, bool>(IsVisualFeedbackEnabledPropertyName);
 
-    internal static bool IsEnabled(Control target) => target.IsSet(IsInteractionEffectEnabledProperty)
-        ? target.GetValue(IsInteractionEffectEnabledProperty)
+    internal static bool IsEnabled(Control target) => target.IsSet(IsVisualFeedbackEnabledProperty)
+        ? target.GetValue(IsVisualFeedbackEnabledProperty)
         : MotionPreparation.ReadToken(target, SharedTokenKey.EnableInteractionEffect) is true;
 }

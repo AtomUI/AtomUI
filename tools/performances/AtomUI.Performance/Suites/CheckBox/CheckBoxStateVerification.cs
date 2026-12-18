@@ -57,7 +57,7 @@ internal static partial class Program
             var wave = FindInteractionAdornment(checkBox);
             Expect(checkBox.IsChecked == true && wave is not null,
                 "A user checking the box should change the value and attach feedback.", failures);
-            checkBox.IsInteractionEffectEnabled = false;
+            checkBox.IsVisualFeedbackEnabled = false;
             RefreshLayout(realized.Window);
             Expect(FindInteractionAdornment(checkBox) is null && wave?.GetVisualParent() is null,
                 "Disabling CheckBox feedback should release its decoration.", failures);

@@ -27,7 +27,7 @@
 
         <Setter Property="SizeType" Value="{CompiledBinding $parent[atom:OptionButtonGroup].SizeType}" />
         <Setter Property="IsMotionEnabled" Value="{CompiledBinding $parent[atom:OptionButtonGroup].IsMotionEnabled}" />
-        <Setter Property="IsInteractionEffectEnabled" Value="{CompiledBinding $parent[atom:OptionButtonGroup].IsInteractionEffectEnabled}" />
+        <Setter Property="IsVisualFeedbackEnabled" Value="{CompiledBinding $parent[atom:OptionButtonGroup].IsVisualFeedbackEnabled}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="FontSize" Value="{atom:OptionButtonTokenResource ContentFontSize}" />

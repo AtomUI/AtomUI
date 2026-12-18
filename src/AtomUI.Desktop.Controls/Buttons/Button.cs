@@ -146,10 +146,10 @@ public partial class Button : AbstractButton,
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<Button>();
 
     /// <summary>
-    /// Identifies the <see cref="IsInteractionEffectEnabled" /> property.
+    /// Identifies the <see cref="IsVisualFeedbackEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsInteractionEffectEnabledProperty =
-        InteractionEffectAwareControlProperty.IsInteractionEffectEnabledProperty.AddOwner<Button>();
+    public static readonly StyledProperty<bool> IsVisualFeedbackEnabledProperty =
+        InteractionEffectAwareControlProperty.IsVisualFeedbackEnabledProperty.AddOwner<Button>();
 
     /// <summary>
     /// Identifies the <see cref="Color" /> property.
@@ -334,10 +334,10 @@ public partial class Button : AbstractButton,
     /// <see cref="ButtonVariant.Outlined" /> or <see cref="ButtonVariant.Dashed" />. The default theme sets it
     /// from the <c>EnableInteractionEffect</c> token; a value set on the button replaces that.
     /// </summary>
-    public bool IsInteractionEffectEnabled
+    public bool IsVisualFeedbackEnabled
     {
-        get => GetValue(IsInteractionEffectEnabledProperty);
-        set => SetValue(IsInteractionEffectEnabledProperty, value);
+        get => GetValue(IsVisualFeedbackEnabledProperty);
+        set => SetValue(IsVisualFeedbackEnabledProperty, value);
     }
 
     /// <summary>
@@ -697,7 +697,7 @@ public partial class Button : AbstractButton,
             PseudoClasses.Set(":popup-trigger", Flyout is not null);
         }
 
-        if ((change.Property == IsInteractionEffectEnabledProperty && !IsInteractionEffectEnabled) ||
+        if ((change.Property == IsVisualFeedbackEnabledProperty && !IsVisualFeedbackEnabled) ||
             (change.Property == IsLoadingProperty && IsLoading))
         {
             CancelFeedback();

@@ -39,7 +39,7 @@
                                      CornerRadius="{TemplateBinding CornerRadius}"
                                      Padding="{TemplateBinding Padding}"
                                      Margin="{TemplateBinding Margin}"
-                                     IsClipContentToCornerRadius="True">
+                                     IsCornerClippingEnabled="True">
                 <DockPanel LastChildFill="True">
                     <ContentPresenter Name="TopPaginationPresenter" DockPanel.Dock="Top" 
                                       IsVisible="{TemplateBinding TopPagination, Converter={x:Static ObjectConverters.IsNotNull}}" 

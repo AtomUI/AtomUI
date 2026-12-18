@@ -183,7 +183,7 @@ internal static partial class Program
         var active = FindInteractionAdornment(toggleSwitch);
         Expect(active is not null, "User activation should attach Switch feedback.", failures);
 
-        toggleSwitch.IsInteractionEffectEnabled = false;
+        toggleSwitch.IsVisualFeedbackEnabled = false;
         RefreshLayout(realized.Window);
         Expect(FindInteractionAdornment(toggleSwitch) is null && active?.GetVisualParent() is null,
             "Disabling Switch feedback should detach the active decoration.", failures);
@@ -225,7 +225,7 @@ internal static partial class Program
 
     private static void VerifySwitchDisabledWaveDoesNotPlay(ICollection<string> failures)
     {
-        var toggleSwitch = new AtomSwitch { IsInteractionEffectEnabled = false };
+        var toggleSwitch = new AtomSwitch { IsVisualFeedbackEnabled = false };
         using var realized = RealizeFeedbackControl(toggleSwitch);
         ClickControl(realized.Window, toggleSwitch, failures, "Switch with disabled feedback");
         Expect(toggleSwitch.IsChecked == true && FindInteractionAdornment(toggleSwitch) is null,

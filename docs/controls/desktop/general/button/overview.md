@@ -55,7 +55,7 @@ Button 的公共 API 是控件最重要的稳定契约。公共属性、事件�
 - `ButtonShape`: `Default`、`Circle`、`Round`、`Rectangular`。`Rectangular` 对按钮、焦点轮廓和点击波纹使用直角。
 - `IsDanger`、`IsGhost`、`IsLoading`。
 - `SizeType`、`Icon`、`IconPlacement`、`IconWidth`、`IconHeight`。
-- `IsMotionEnabled`、`IsInteractionEffectEnabled`。
+- `IsMotionEnabled`、`IsVisualFeedbackEnabled`。
 
 Root 表面定制 API：
 

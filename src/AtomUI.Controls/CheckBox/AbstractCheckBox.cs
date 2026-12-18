@@ -27,10 +27,10 @@ public abstract class AbstractCheckBox : AvaloniaCheckBox,
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractCheckBox>();
 
     /// <summary>
-    /// Identifies the <see cref="IsInteractionEffectEnabled" /> property.
+    /// Identifies the <see cref="IsVisualFeedbackEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsInteractionEffectEnabledProperty =
-        InteractionEffectAwareControlProperty.IsInteractionEffectEnabledProperty.AddOwner<AbstractCheckBox>();
+    public static readonly StyledProperty<bool> IsVisualFeedbackEnabledProperty =
+        InteractionEffectAwareControlProperty.IsVisualFeedbackEnabledProperty.AddOwner<AbstractCheckBox>();
 
     /// <summary>
     /// Enables the animated transitions of the indicator when the checked state changes. When the value is not set,
@@ -47,10 +47,10 @@ public abstract class AbstractCheckBox : AvaloniaCheckBox,
     /// <see cref="IsMotionEnabled" /> is <see langword="true" /> and the check box is enabled. When the value is not
     /// set, the theme supplies it from the <c>EnableInteractionEffect</c> token.
     /// </summary>
-    public bool IsInteractionEffectEnabled
+    public bool IsVisualFeedbackEnabled
     {
-        get => GetValue(IsInteractionEffectEnabledProperty);
-        set => SetValue(IsInteractionEffectEnabledProperty, value);
+        get => GetValue(IsVisualFeedbackEnabledProperty);
+        set => SetValue(IsVisualFeedbackEnabledProperty, value);
     }
 
     #endregion

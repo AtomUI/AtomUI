@@ -62,10 +62,10 @@ public sealed class TextReveal : TextBlock, IMotionAwareControl
         AvaloniaProperty.Register<TextReveal, double>(nameof(ViewportThreshold), 0.45, validate: static value => value is >= 0 and <= 1);
 
     /// <summary>
-    /// Identifies the <see cref="IsRepeatOnViewportEntry" /> property.
+    /// Identifies the <see cref="IsViewportReplayEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsRepeatOnViewportEntryProperty =
-        AvaloniaProperty.Register<TextReveal, bool>(nameof(IsRepeatOnViewportEntry), false);
+    public static readonly StyledProperty<bool> IsViewportReplayEnabledProperty =
+        AvaloniaProperty.Register<TextReveal, bool>(nameof(IsViewportReplayEnabled), false);
 
     /// <summary>
     /// Whether this control permits motion.
@@ -143,10 +143,10 @@ public sealed class TextReveal : TextBlock, IMotionAwareControl
     /// <summary>
     /// Whether the viewport trigger can replay after the text leaves completely.
     /// </summary>
-    public bool IsRepeatOnViewportEntry
+    public bool IsViewportReplayEnabled
     {
-        get => GetValue(IsRepeatOnViewportEntryProperty);
-        set => SetValue(IsRepeatOnViewportEntryProperty, value);
+        get => GetValue(IsViewportReplayEnabledProperty);
+        set => SetValue(IsViewportReplayEnabledProperty, value);
     }
 
     #endregion
@@ -377,7 +377,7 @@ public sealed class TextReveal : TextBlock, IMotionAwareControl
         if (!_session.IsInViewport)
         {
             StopSettling();
-            if (!_pending && IsRepeatOnViewportEntry && Trigger == TextRevealTrigger.OnEnterViewport)
+            if (!_pending && IsViewportReplayEnabled && Trigger == TextRevealTrigger.OnEnterViewport)
             {
                 _pending = true;
                 _session.Arm();

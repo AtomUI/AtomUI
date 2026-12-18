@@ -26,7 +26,7 @@ public static class InteractionEffectAwareControlExtensions
                     SharedTokenKey.EnableMotion),
                 TokenResourceBinder.CreateControlTokenBinding(
                     control,
-                    InteractionEffectAwareControlProperty.IsInteractionEffectEnabledProperty,
+                    InteractionEffectAwareControlProperty.IsVisualFeedbackEnabledProperty,
                     SharedTokenKey.EnableInteractionEffect)
             };
         }
@@ -40,7 +40,7 @@ public static class InteractionEffectAwareControlExtensions
                     SharedTokenKey.EnableMotion),
                 TokenResourceBinder.CreateGlobalTokenBinding(
                     styledElement,
-                    InteractionEffectAwareControlProperty.IsInteractionEffectEnabledProperty,
+                    InteractionEffectAwareControlProperty.IsVisualFeedbackEnabledProperty,
                     SharedTokenKey.EnableInteractionEffect)
             }
             : null;

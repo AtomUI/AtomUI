@@ -34,7 +34,7 @@
                             <TextBlock Height="224" Text="Scroll to reveal the section title." />
                             <atom:TextReveal Text="A title inside the scroll viewport"
                                              TextWrapping="Wrap" FontSize="24" Mode="Wipe"
-                                             Trigger="OnEnterViewport" IsRepeatOnViewportEntry="True"
+                                             Trigger="OnEnterViewport" IsViewportReplayEnabled="True"
                                              AutomationProperties.HeadingLevel="2" />
                             <Border Height="170" />
                         </StackPanel>

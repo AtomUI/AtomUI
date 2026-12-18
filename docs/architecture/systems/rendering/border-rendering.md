@@ -249,7 +249,7 @@ Render：当前 scale → 有效厚度 / 绘制尺寸 → BorderRenderHelper →
 | 入口 | 裁剪维护职责 |
 | --- | --- |
 | `ArrangeOverride()` 完成子控件排列后 | 使用当前 `Child.Bounds.Size` 更新裁剪；Padding、内容尺寸或布局约束的变化由该入口收敛 |
-| `IsClipContentToCornerRadius` 变化 | 开启时按现有条件应用裁剪；关闭时仅释放本控件仍拥有的裁剪，并解除缩放订阅 |
+| `IsCornerClippingEnabled` 变化 | 开启时按现有条件应用裁剪；关闭时仅释放本控件仍拥有的裁剪，并解除缩放订阅 |
 | `BorderThickness`、`CornerRadius`、`BackgroundSizing` 变化 | 保持既有属性更新语义，使用当前已排列的尺寸维护裁剪 |
 | `Child` 移除或替换 | 释放旧子控件上仍由本控件拥有的裁剪；新子控件排列后建立自己的裁剪 |
 | 所属 `TopLevel.ScalingChanged` | 在绘制前用新 scale 和当前已排列的子控件尺寸更新裁剪 |
@@ -278,7 +278,7 @@ detach 本身不改变现有裁剪的视觉语义；旧子控件裁剪的释放�
 
 ### 7.4 裁剪坐标与所有权
 
-`IsClipContentToCornerRadius` 默认关闭。开启时，`DashedBorder` 在子控件的局部坐标系中建立内边缘裁剪，计算保持：
+`IsCornerClippingEnabled` 默认关闭。开启时，`DashedBorder` 在子控件的局部坐标系中建立内边缘裁剪，计算保持：
 
 ```text
 ChildRect = Rect(Child.Bounds.Size)

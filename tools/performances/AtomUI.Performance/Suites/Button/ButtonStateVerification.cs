@@ -153,7 +153,7 @@ internal static partial class Program
         ClickControl(realized.Window, button, failures, "Button feedback");
         var active = FindInteractionAdornment(button);
         Expect(active is not null, "Button activation should attach a decoration.", failures);
-        button.IsInteractionEffectEnabled = false;
+        button.IsVisualFeedbackEnabled = false;
         RefreshLayout(realized.Window);
         Expect(FindInteractionAdornment(button) is null && active?.GetVisualParent() is null,
             "Disabling Button feedback should release the active decoration.", failures);
@@ -161,7 +161,7 @@ internal static partial class Program
         foreach (var variant in new[] { ButtonType.Text, ButtonType.Link })
         {
             button.ButtonType = variant;
-            button.IsInteractionEffectEnabled = true;
+            button.IsVisualFeedbackEnabled = true;
             RefreshLayout(realized.Window);
             ClickControl(realized.Window, button, failures, variant + " Button");
             Expect(FindInteractionAdornment(button) is null, variant + " Button should use its silent default.", failures);
@@ -170,7 +170,7 @@ internal static partial class Program
 
     private static void VerifyWaveSpiritPropertyRegistration(ICollection<string> failures)
     {
-        Expect(AtomUI.Desktop.Controls.Button.IsInteractionEffectEnabledProperty.Name == "IsInteractionEffectEnabled",
+        Expect(AtomUI.Desktop.Controls.Button.IsVisualFeedbackEnabledProperty.Name == "IsVisualFeedbackEnabled",
             "Button should register the neutral feedback property.", failures);
     }
 

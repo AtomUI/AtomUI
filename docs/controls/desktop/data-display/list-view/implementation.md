@@ -187,7 +187,7 @@ PART_ScrollViewer hidden / EmptyIndicator shown
 
 勾标显示时，已经测量过的单行文本若能完整放下，就沿用整行宽度的测量约束，再核对内容与勾标的实际宽度之和。剩余宽度不足、文本换行或内容类型不匹配时，按 DockPanel 的停靠顺序测量。排列始终按实际勾标宽度为内容分配空间。Transfer 和 Select 使用各自的行模板。
 
-root 模板的 `Frame`（`PixelAlignedBorder`）开启 `IsClipContentToCornerRadius`：内容被裁剪到外框圆角的内边缘，条目
+root 模板的 `Frame`（`PixelAlignedBorder`）开启 `IsCornerClippingEnabled`：内容被裁剪到外框圆角的内边缘，条目
 hover / selected 背景不会溢出圆角口袋区，视觉上与 CSS `border-radius + overflow: hidden` 一致。外框环由 `Frame`
 自身一次绘制（`BorderBrush` = `ColorSplit`，与分割线同色同粗细），不存在二次叠加。实现见 7.8。
 
@@ -243,7 +243,7 @@ AtomUI 对应审计与映射：
   `LineWidth`）与分组标题背景（`ColorFillAlter` 叠加于 `ColorBgContainer`，同 Listy 的
   `backgroundColor: colorBgContainer` + `backgroundImage: linear-gradient(colorFillAlter, colorFillAlter)`）、字重
   （`FontWeightStrong`）与 padding；root 外框与分割线统一为
-  `ColorSplit`、条目表面直角、`ContentPadding` / `ItemMargin` 归零、root `Frame` 开启 `IsClipContentToCornerRadius`
+  `ColorSplit`、条目表面直角、`ContentPadding` / `ItemMargin` 归零、root `Frame` 开启 `IsCornerClippingEnabled`
   内容裁剪；最后一项分割线由 root 外框下边缘闭合（`BottomPagination` 或 `IsBorderless` 时保留）。内容裁剪对应 Listy
   style-class demo 的 `overflow: hidden`（背景不溢出圆角口袋区），最后项规则对应 antd `List` split 样式的
   `:last-child` 抑制（最后一项之后仍有内容时恢复分割线，映射为 `BottomPagination` 场景）；Gallery List 页面与既有
@@ -371,7 +371,7 @@ Style 对容器 `BorderThickness` / `BorderBrush` 的覆盖直接作用到分割
 `BottomPagination` 与 `IsBorderless` 变化时，ListView 对所有已实现容器重新同步，保证追加条目后原最后一项恢复分割线、
 删除后新最后一项被抑制。
 
-圆角闭合由内容裁剪承担：root 模板的 `Frame`（`PixelAlignedBorder`）设置 `IsClipContentToCornerRadius="True"`，
+圆角闭合由内容裁剪承担：root 模板的 `Frame`（`PixelAlignedBorder`）设置 `IsCornerClippingEnabled="True"`，
 `DashedBorder` 按 `Frame` 自身的 `BorderThickness` / `CornerRadius` 用
 `RoundRectGeometryBuilder.CalculateRoundedCornersRectangleWinUI`（`BackgroundSizing.InnerBorderEdge`，即外框环的
 内边缘：边界缩小一个边框厚度、半径减半线宽）构建圆角矩形几何并赋给内容（`DockPanel`）的 `Visual.Clip`。裁剪几何在
@@ -434,7 +434,7 @@ ListView 不通过反射访问模板内部结构。模板接入依赖稳定 part
   不得自行决定；集合变化、分页器与 borderless 变化必须重新同步已实现容器；Semantic Style 不能绕过最后一项抑制。
 - 条目模板保持 `SplitLineFrame` 绑定 `EffectiveBorderThickness` / `IsSplitLineEffectiveVisible`，默认分割线为 1 DIP
   `ColorSplit`；root 外框与分割线共享同一 `ColorSplit` 基线。
-- root 模板保持 `Frame` 开启 `IsClipContentToCornerRadius`：内容被裁剪到外框圆角内边缘，条目状态背景不溢出圆角
+- root 模板保持 `Frame` 开启 `IsCornerClippingEnabled`：内容被裁剪到外框圆角内边缘，条目状态背景不溢出圆角
   口袋区；外框环由 `Frame` 自身一次绘制（`ColorSplit`，与分割线同色），不得再叠加任何覆盖节点。裁剪应用前必须通过
   `SupportsGeometryClipHitTesting` 探测平台几何命中能力，无法正确判定圆角几何包含的平台降级为不应用裁剪。
 - 条目表面保持直角与贴边：不恢复条目圆角，`ContentPadding` / `ItemMargin` 保持 `Thickness(0)`。

@@ -133,7 +133,7 @@ Button 交互沿 Avalonia Button 基类处理点击、命令、键盘和 enabled
 
 当前变体使用的颜色和阴影资源由同一个 `OwnerTokenSet` 观察。资源变化只更新发生变化的槽位。固定值与预设色继续由变体计算提供。
 
-Button 在交给 Avalonia 的输入流程中报告按下和有效激活。`IsInteractionEffectEnabled`、动效开关、禁用及加载状态共同决定是否播放。默认轮廓从有效 `BorderBrush`、`Background` 和当前作用域主色依次取值。独立效果通过 `InteractionEffect.Effect` 提供。
+Button 在交给 Avalonia 的输入流程中报告按下和有效激活。`IsVisualFeedbackEnabled`、动效开关、禁用及加载状态共同决定是否播放。默认轮廓从有效 `BorderBrush`、`Background` 和当前作用域主色依次取值。独立效果通过 `InteractionEffect.Effect` 提供。
 
 默认模板在静置时没有反馈装饰节点。成功激活时，宿主从当前表面的 AdornerLayer 挂接视觉并管理租约。Ant Design 6.7.0 普通按钮的轮廓扩张与淡出分别为 400 ms 和 2 s，采用 `motionEaseOutCirc`。
 

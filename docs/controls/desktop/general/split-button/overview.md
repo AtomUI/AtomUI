@@ -57,7 +57,7 @@
 
 普通和虚线外框共用一条边。实心类型可用 `SplitSeparatorBrush` 覆盖分隔线颜色。
 文字和链接类型不占用分隔槽。
-`IsMotionEnabled` 控制动效，`IsInteractionEffectEnabled` 控制按钮交互反馈。弹层的
+`IsMotionEnabled` 控制动效，`IsVisualFeedbackEnabled` 控制按钮交互反馈。弹层的
 `OpenMotion`、`CloseMotion` 默认来自主题的 Dropdown 动效，显式设为 `null` 可关闭相应方向，清除本地值后恢复主题值。
 
 ## 6. 控件家族或集成关系

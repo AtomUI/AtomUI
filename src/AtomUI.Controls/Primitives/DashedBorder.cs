@@ -67,20 +67,20 @@ public class DashedBorder : Decorator
         AvaloniaProperty.Register<DashedBorder, double>(nameof(StrokeDaskOffset), 0.0);
 
     /// <summary>
-    /// Identifies the <see cref="IsClipContentToCornerRadius" /> property.
+    /// Identifies the <see cref="IsCornerClippingEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsClipContentToCornerRadiusProperty =
-        AvaloniaProperty.Register<DashedBorder, bool>(nameof(IsClipContentToCornerRadius));
+    public static readonly StyledProperty<bool> IsCornerClippingEnabledProperty =
+        AvaloniaProperty.Register<DashedBorder, bool>(nameof(IsCornerClippingEnabled));
 
     /// <summary>
     /// Gets or sets a value indicating whether the child content is clipped to the
     /// inner edge of the rounded border. When enabled, this border owns the child's
     /// <see cref="Visual.Clip" />.
     /// </summary>
-    public bool IsClipContentToCornerRadius
+    public bool IsCornerClippingEnabled
     {
-        get => GetValue(IsClipContentToCornerRadiusProperty);
-        set => SetValue(IsClipContentToCornerRadiusProperty, value);
+        get => GetValue(IsCornerClippingEnabledProperty);
+        set => SetValue(IsCornerClippingEnabledProperty, value);
     }
     
     /// <summary>
@@ -248,7 +248,7 @@ public class DashedBorder : Decorator
 
     /// <summary>
     /// Releases the clip of a replaced child and rebuilds the child clip when
-    /// <see cref="IsClipContentToCornerRadius" />, <see cref="BorderThickness" />, <see cref="CornerRadius" /> or
+    /// <see cref="IsCornerClippingEnabled" />, <see cref="BorderThickness" />, <see cref="CornerRadius" /> or
     /// <see cref="BackgroundSizing" /> changes. A change of <see cref="BorderThickness" /> or layout rounding
     /// also invalidates the cached render thickness.
     /// </summary>
@@ -271,12 +271,12 @@ public class DashedBorder : Decorator
             _bottomBorderRenderHelper = null;
         }
 
-        if (change.Property == IsClipContentToCornerRadiusProperty ||
+        if (change.Property == IsCornerClippingEnabledProperty ||
             change.Property == BorderThicknessProperty ||
             change.Property == CornerRadiusProperty ||
             change.Property == BackgroundSizingProperty)
         {
-            if (change.Property == IsClipContentToCornerRadiusProperty)
+            if (change.Property == IsCornerClippingEnabledProperty)
             {
                 UpdateClipScaleSubscription();
             }
@@ -286,7 +286,7 @@ public class DashedBorder : Decorator
     }
 
     /// <summary>
-    /// Subscribes to scaling changes of the owning top level while <see cref="IsClipContentToCornerRadius" /> is set,
+    /// Subscribes to scaling changes of the owning top level while <see cref="IsCornerClippingEnabled" /> is set,
     /// so that the child clip is rebuilt when the layout scale changes.
     /// </summary>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -330,7 +330,7 @@ public class DashedBorder : Decorator
             return;
         }
 
-        if (!IsClipContentToCornerRadius)
+        if (!IsCornerClippingEnabled)
         {
             ReleaseManagedClip();
             return;
@@ -383,7 +383,7 @@ public class DashedBorder : Decorator
     /// clip figure. The clip narrows pointer input to the rounded shape, so it must
     /// only be applied when the platform reports containment for the figure's
     /// interior and rejects its exterior.
-    /// Called on every arrange pass while <see cref="IsClipContentToCornerRadius" /> is enabled, with the figure
+    /// Called on every arrange pass while <see cref="IsCornerClippingEnabled" /> is enabled, with the figure
     /// built for the child's current size. When it returns <c>false</c>, the border applies no clip.
     /// </summary>
     protected virtual bool SupportsGeometryClipHitTesting(Geometry figure)
@@ -430,7 +430,7 @@ public class DashedBorder : Decorator
 
     private void UpdateClipScaleSubscription()
     {
-        var root = IsClipContentToCornerRadius && this.IsAttachedToVisualTree()
+        var root = IsCornerClippingEnabled && this.IsAttachedToVisualTree()
             ? TopLevel.GetTopLevel(this)
             : null;
         if (ReferenceEquals(root, _clipScaleRoot))

@@ -10,7 +10,7 @@
         <Setter Property="FontSize" Value="{atom:StepsTokenResource IconFontSize}" />
         <Setter Property="UseProgressRingTokenResources" Value="True" />
         <Setter Property="ProgressLineThickness" Value="{atom:StepsTokenResource LineWidthBold}" />
-        <Setter Property="IsInteractionEffectEnabled" Value="{atom:StepsTokenResource EnableInteractionEffect}" />
+        <Setter Property="IsVisualFeedbackEnabled" Value="{atom:StepsTokenResource EnableInteractionEffect}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel Margin="{TemplateBinding Padding}">

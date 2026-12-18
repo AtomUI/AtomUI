@@ -48,7 +48,7 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="BorderThickness" Value="{atom:DropdownButtonTokenResource BorderThickness}" />
         <Setter Property="IsMotionEnabled" Value="{atom:DropdownButtonTokenResource EnableMotion}" />
-        <Setter Property="IsInteractionEffectEnabled"
+        <Setter Property="IsVisualFeedbackEnabled"
                 Value="{atom:DropdownButtonTokenResource EnableInteractionEffect}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="ClipToBounds" Value="False" />

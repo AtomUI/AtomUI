@@ -175,10 +175,10 @@ public partial class SplitButton : ContentControl,
         Flyout.IsPopupPinnedOpenProperty.AddOwner<SplitButton>();
 
     /// <summary>
-    /// Identifies the <see cref="IsInteractionEffectEnabled" /> property.
+    /// Identifies the <see cref="IsVisualFeedbackEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsInteractionEffectEnabledProperty =
-        InteractionEffectAwareControlProperty.IsInteractionEffectEnabledProperty.AddOwner<SplitButton>();
+    public static readonly StyledProperty<bool> IsVisualFeedbackEnabledProperty =
+        InteractionEffectAwareControlProperty.IsVisualFeedbackEnabledProperty.AddOwner<SplitButton>();
 
     /// <summary>
     /// Identifies the <see cref="SplitSeparatorBrush" /> property.
@@ -426,10 +426,10 @@ public partial class SplitButton : ContentControl,
     /// <see cref="IsMotionEnabled" /> is <see langword="true" />. The value is forwarded to both buttons, and the
     /// theme takes it from the <c>EnableInteractionEffect</c> token.
     /// </summary>
-    public bool IsInteractionEffectEnabled
+    public bool IsVisualFeedbackEnabled
     {
-        get => GetValue(IsInteractionEffectEnabledProperty);
-        set => SetValue(IsInteractionEffectEnabledProperty, value);
+        get => GetValue(IsVisualFeedbackEnabledProperty);
+        set => SetValue(IsVisualFeedbackEnabledProperty, value);
     }
 
     /// <summary>

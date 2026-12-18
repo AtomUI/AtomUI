@@ -66,8 +66,8 @@ internal sealed class CheckBoxIndicator : TemplatedControl
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<CheckBoxIndicator>();
 
-    internal static readonly StyledProperty<bool> IsInteractionEffectEnabledProperty =
-        InteractionEffectAwareControlProperty.IsInteractionEffectEnabledProperty.AddOwner<CheckBoxIndicator>();
+    internal static readonly StyledProperty<bool> IsVisualFeedbackEnabledProperty =
+        InteractionEffectAwareControlProperty.IsVisualFeedbackEnabledProperty.AddOwner<CheckBoxIndicator>();
 
     internal double? TristateMarkHeight
     {
@@ -81,10 +81,10 @@ internal sealed class CheckBoxIndicator : TemplatedControl
         set => SetValue(IsMotionEnabledProperty, value);
     }
 
-    internal bool IsInteractionEffectEnabled
+    internal bool IsVisualFeedbackEnabled
     {
-        get => GetValue(IsInteractionEffectEnabledProperty);
-        set => SetValue(IsInteractionEffectEnabledProperty, value);
+        get => GetValue(IsVisualFeedbackEnabledProperty);
+        set => SetValue(IsVisualFeedbackEnabledProperty, value);
     }
 
     #endregion

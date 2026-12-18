@@ -79,10 +79,10 @@ public partial class Popup : AvaloniaPopup, IMotionAwareControl
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<Popup>();
 
     /// <summary>
-    /// Identifies the <see cref="IsInteractionEffectEnabled" /> property.
+    /// Identifies the <see cref="IsVisualFeedbackEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsInteractionEffectEnabledProperty =
-        InteractionEffectAwareControlProperty.IsInteractionEffectEnabledProperty.AddOwner<Popup>();
+    public static readonly StyledProperty<bool> IsVisualFeedbackEnabledProperty =
+        InteractionEffectAwareControlProperty.IsVisualFeedbackEnabledProperty.AddOwner<Popup>();
 
     /// <summary>
     /// Identifies the <see cref="OpenMotion" /> property.
@@ -206,10 +206,10 @@ public partial class Popup : AvaloniaPopup, IMotionAwareControl
     /// this value; it only exposes the property. The default is <see langword="false" /> and the Popup theme sets no
     /// value.
     /// </summary>
-    public bool IsInteractionEffectEnabled
+    public bool IsVisualFeedbackEnabled
     {
-        get => GetValue(IsInteractionEffectEnabledProperty);
-        set => SetValue(IsInteractionEffectEnabledProperty, value);
+        get => GetValue(IsVisualFeedbackEnabledProperty);
+        set => SetValue(IsVisualFeedbackEnabledProperty, value);
     }
 
     /// <summary>

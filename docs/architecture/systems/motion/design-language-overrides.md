@@ -55,7 +55,7 @@ InteractionEffect 取代现有按钮模板的常驻波浪节点。默认从目�
 
 **必须覆盖没有返回会话的尾动画。** OnActivated 返回 void，Ant 波浪在该调用返回后还在播放。两种回调的公开 Playback 提供 PlayDecoration 和 PlayOnSurface，签名由主规范第 3.3 节统一定义。每次调用先登记目标、操作、代次与唯一租约，再创建或连接视觉并启动；装饰句柄扩展 IDisposable 并只增加 TryBeginExit；表面播放仍返回 IDisposable。即使调用者丢弃句柄，宿主仍负责自然完成、失败与撤销。工厂内重入切换时须释放部分连接，已失效的上下文不能租用新节点。收束旧语言、换模板或关闭页面时既取消按下会话，也收回这些激活后租约。宿主先使租约失效并停止呈现，取消在途播放，待其结束后 Reset 并清理。第三方工厂创建的节点按次释放。只有框架能确定重配和清理方式的内置节点才可归池，归池前清除目标、画刷、Clip、变换、合成动画及订阅。重复完成或迟到回调必须比对租约身份，不能把已借给下一次点击的节点摘走。
 
-**迁移边界。** 按控件规范 v1.0，将 IWaveSpiritAwareControl、IsWaveSpiritEnabled、EnableWaveSpirit 迁移到 IInteractionEffectAwareControl、IsInteractionEffectEnabled、EnableInteractionEffect，不保留旧名别名，需写 API Break 及配置迁移说明。必须审查旧布尔值的意图：若要关闭所有交互装饰，写新开关 false；若要取消 Ant 波浪而采用其他反馈，保持通用开关启用并选择其他效果。原有波浪指标的归零行为只用于对应波浪定义，不应抹去替换效果的输入。
+**迁移边界。** 按控件规范 v1.0，将 IWaveSpiritAwareControl、IsWaveSpiritEnabled、EnableWaveSpirit 迁移到 IInteractionEffectAwareControl、IsVisualFeedbackEnabled、EnableInteractionEffect，不保留旧名别名，需写 API Break 及配置迁移说明。必须审查旧布尔值的意图：若要关闭所有交互装饰，写新开关 false；若要取消 Ant 波浪而采用其他反馈，保持通用开关启用并选择其他效果。原有波浪指标的归零行为只用于对应波浪定义，不应抹去替换效果的输入。
 
 ## 4. 定义、接管与切换
 

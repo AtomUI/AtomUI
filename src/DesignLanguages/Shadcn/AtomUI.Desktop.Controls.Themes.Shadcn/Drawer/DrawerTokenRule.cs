@@ -24,7 +24,7 @@ internal sealed class DrawerTokenRule : IControlTokenRule<ShadcnToken, DrawerTok
         token.CloseIconPadding  = global.PaddingXXS;
         token.CloseIconMargin   = new Thickness(0, 0, global.UniformlyMarginXS, 0);
         token.ContentPadding    = global.PaddingLG;
-        token.PushOffsetPercent = 0.4;
+        token.PushDistance = new Dimension(40, DimensionUnitType.Percentage);
         var drawerShadows = context.Language.DrawerShadow;
         token.BoxShadowDrawerLeft  = drawerShadows;
         token.BoxShadowDrawerRight = drawerShadows;

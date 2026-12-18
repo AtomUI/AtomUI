@@ -11,13 +11,13 @@ internal static partial class Program
         return
         [
             new PerfScenario("Drawer.Closed.Basic", _ => CreateDrawer()),
-            new PerfScenario("Drawer.Closed.NoMask", _ => CreateDrawer(isShowMask: false)),
+            new PerfScenario("Drawer.Closed.NoMask", _ => CreateDrawer(isMaskVisible: false)),
             new PerfScenario("Drawer.Closed.ExtraFooter", _ => CreateDrawer(includeExtra: true, includeFooter: true)),
             new PerfScenario("Drawer.Closed.Nested", _ => CreateNestedDrawer())
         ];
     }
 
-    private static Drawer CreateDrawer(bool isShowMask = true,
+    private static Drawer CreateDrawer(bool isMaskVisible = true,
                                        bool includeExtra = false,
                                        bool includeFooter = false)
     {
@@ -25,7 +25,7 @@ internal static partial class Program
         {
             Title      = "Basic Drawer",
             DialogSize = new Dimension(50, DimensionUnitType.Percentage),
-            IsShowMask = isShowMask,
+            IsMaskVisible = isMaskVisible,
             Content    = CreateDrawerContent()
         };
 

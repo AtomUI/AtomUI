@@ -17,7 +17,7 @@ Token 按控件语义分类维护：
 | 分类 | 语义 | 代表 Token |
 | --- | --- | --- |
 | 尺寸与密度 | 控件高度、宽度、图标尺寸、内容最小尺寸。 | `MiddleSize`、`LargeSize`、`SmallSize` |
-| 间距与布局 | padding、margin、gap、offset、popup content padding。 | `HeaderMargin`、`FooterPadding`、`CloseIconPadding`、`CloseIconMargin`、`ContentPadding`、`PushOffsetPercent` |
+| 间距与布局 | padding、margin、gap、offset、popup content padding。 | `HeaderMargin`、`FooterPadding`、`CloseIconPadding`、`CloseIconMargin`、`ContentPadding`、`PushDistance` |
 | 颜色与状态视觉 | 文本、背景、边框、hover、selected、active、disabled 视觉。 | 按源码 Token 语义维护 |
 | 结构与装饰 | 圆角、阴影、指示器、弹层和装饰线相关变量。 | `BoxShadowDrawerLeft`、`BoxShadowDrawerRight`、`BoxShadowDrawerUp`、`BoxShadowDrawerDown`、`EdgeBorderColor`、`EdgeBorderThickness` |
 
@@ -31,7 +31,7 @@ Drawer 的控件专项模型通过 Theme 消费 Token：
 - AXAML/ControlTheme 负责把 Token 映射到背景、前景、边框、padding、尺寸和动效。
 - Token 默认值从 SharedToken 派生，不直接读取控件实例状态。
 - Token 类型、生成数据和 token.md 应显式维护，不依赖运行时反射扫描。
-- `Drawer` 挂载后共用一组资源监听，为当前尺寸档的 `DialogSize`、`PushOffsetPercent`、`EdgeBorderColor` 和
+- `Drawer` 挂载后共用一组资源监听，为当前尺寸档的 `DialogSize`、`PushDistance`、`EdgeBorderColor` 和
   `EdgeBorderThickness` 提供 Template 优先级默认值。公开属性可覆盖，卸载时释放监听。
 - `DrawerContainer` 按方位把边框厚度组合成单边 `Thickness`，通过 `SetCurrentValue` 写入内容容器，颜色由模板绑定传递。边框朝向底层内容，左侧抽屉画右边框，RTL 下保持物理方向。
 - Ant Design 提供四向阴影，边框默认透明且厚度为 0。PrimeNG 直接使用预设的模态阴影、边框、间距和标题排版。Shadcn 的四个方向共用当前样式的抽屉阴影，Vega 额外使用轮廓色和 1 DIP 边框。
@@ -66,4 +66,4 @@ Drawer 的控件专项模型通过 Theme 消费 Token：
 面板、遮罩、标题排版、关闭按钮装饰和内边距显式读取 `DrawerTokenResource`，使用 `Controls[Drawer]`
 的有效值。运行时创建的容器在覆盖层边界桥接 Drawer 的主题上下文，打开期间的局部 Publish 会刷新同一面板；
 关闭/脱离时移除并释放桥接，重新打开按当前上下文重建。嵌套的已注册内容控件保留自己的 Token 身份。
-`PushOffsetPercent` 在同方向的父子 Drawer 同时打开时设置父面板推移比例；三档尺寸和四边阴影只在对应大小/方向验收。
+`PushDistance` 使用 `Dimension`。三套主题均默认为 `40%`，按父面板完成排列的尺寸计算。显式长度使用 DIP，清除局部配置后重新采用当前主题。

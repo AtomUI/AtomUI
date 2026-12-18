@@ -55,7 +55,7 @@ internal partial class DrawerContainer
 
     private bool IsDragAllowed =>
         IsDragToCloseEnabled && Placement == DrawerPlacement.Bottom && IsEffectivelyEnabled &&
-        _presentation == Presentation.Settled && Owner is { IsOpen: true, IsEffectivelyEnabled: true } &&
+        _presentation == Presentation.Settled && Owner is { IsOpen: true, IsEffectivelyEnabled: true, IsPinnedOpen: false, IsOnActiveBranch: true } &&
         ActiveChild is null;
 
     private void HandleDragPressed(object? sender, PointerPressedEventArgs e)
@@ -276,7 +276,7 @@ internal partial class DrawerContainer
 
     private void RememberFocusBeforeOpen(Drawer drawer)
     {
-        _focusBeforeOpen = TopLevel.GetTopLevel(drawer.OpenOn ?? drawer)?.FocusManager.GetFocusedElement() is { } focus
+        _focusBeforeOpen = TopLevel.GetTopLevel(drawer.EffectiveHost ?? drawer)?.FocusManager.GetFocusedElement() is { } focus
             ? new WeakReference<IInputElement>(focus)
             : null;
     }

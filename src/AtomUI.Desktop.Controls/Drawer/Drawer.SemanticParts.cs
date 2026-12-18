@@ -78,7 +78,7 @@ namespace AtomUI.Desktop.Controls;
     RuntimeCreated = true,
     ContractType = typeof(ContentPresenter),
     Since = "6.2.0")]
-// The close button at the start of the header. Visible only while IsShowCloseButton is true.
+// The close button at the start of the header. Visible only while IsCloseButtonVisible is true.
 // DrawerCloseStyle applies to the close button.
 [SemanticPart("close",
     SelectorClass = "semantic-close",

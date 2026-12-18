@@ -33,15 +33,15 @@ internal partial class DrawerContainer : ContentControl
     internal static readonly DirectProperty<DrawerContainer, TranslateTransform?> DragTransformProperty =
         AvaloniaProperty.RegisterDirect<DrawerContainer, TranslateTransform?>(nameof(DragTransform), o => o.DragTransform);
 
-    internal static readonly DirectProperty<DrawerContainer, bool> IsShowCloseButtonProperty =
-        AvaloniaProperty.RegisterDirect<DrawerContainer, bool>(nameof(IsShowCloseButton),
-            o => o.IsShowCloseButton,
-            (o, v) => o.IsShowCloseButton = v);
+    internal static readonly DirectProperty<DrawerContainer, bool> IsCloseButtonVisibleProperty =
+        AvaloniaProperty.RegisterDirect<DrawerContainer, bool>(nameof(IsCloseButtonVisible),
+            o => o.IsCloseButtonVisible,
+            (o, v) => o.IsCloseButtonVisible = v);
 
-    internal static readonly DirectProperty<DrawerContainer, bool> IsShowMaskProperty =
-        AvaloniaProperty.RegisterDirect<DrawerContainer, bool>(nameof(IsShowMask),
-            o => o.IsShowMask,
-            (o, v) => o.IsShowMask = v);
+    internal static readonly DirectProperty<DrawerContainer, bool> IsMaskVisibleProperty =
+        AvaloniaProperty.RegisterDirect<DrawerContainer, bool>(nameof(IsMaskVisible),
+            o => o.IsMaskVisible,
+            (o, v) => o.IsMaskVisible = v);
 
     internal static readonly DirectProperty<DrawerContainer, string> TitleProperty =
         AvaloniaProperty.RegisterDirect<DrawerContainer, string>(nameof(Title),
@@ -84,10 +84,10 @@ internal partial class DrawerContainer : ContentControl
     internal static readonly StyledProperty<TimeSpan> MotionDurationProperty =
         MotionAwareControlProperty.MotionDurationProperty.AddOwner<DrawerContainer>();
     
-    internal static readonly DirectProperty<DrawerContainer, double> PushOffsetPercentProperty =
-        AvaloniaProperty.RegisterDirect<DrawerContainer, double>(nameof(PushOffsetPercent),
-            o => o.PushOffsetPercent,
-            (o, v) => o.PushOffsetPercent = v);
+    internal static readonly DirectProperty<DrawerContainer, Dimension> PushDistanceProperty =
+        AvaloniaProperty.RegisterDirect<DrawerContainer, Dimension>(nameof(PushDistance),
+            o => o.PushDistance,
+            (o, v) => o.PushDistance = v);
 
     internal static readonly StyledProperty<IBrush?> EdgeBorderColorProperty =
         AvaloniaProperty.Register<DrawerContainer, IBrush?>(nameof(EdgeBorderColor));
@@ -129,20 +129,20 @@ internal partial class DrawerContainer : ContentControl
         private set => SetAndRaise(DragTransformProperty, ref _dragTransform, value);
     }
 
-    private bool _isShowCloseButton = true;
+    private bool _isCloseButtonVisible = true;
 
-    internal bool IsShowCloseButton
+    internal bool IsCloseButtonVisible
     {
-        get => _isShowCloseButton;
-        set => SetAndRaise(IsShowCloseButtonProperty, ref _isShowCloseButton, value);
+        get => _isCloseButtonVisible;
+        set => SetAndRaise(IsCloseButtonVisibleProperty, ref _isCloseButtonVisible, value);
     }
 
-    private bool _isShowMask;
+    private bool _isMaskVisible;
 
-    internal bool IsShowMask
+    internal bool IsMaskVisible
     {
-        get => _isShowMask;
-        set => SetAndRaise(IsShowMaskProperty, ref _isShowMask, value);
+        get => _isMaskVisible;
+        set => SetAndRaise(IsMaskVisibleProperty, ref _isMaskVisible, value);
     }
 
     private string _title = string.Empty;
@@ -213,14 +213,14 @@ internal partial class DrawerContainer : ContentControl
         set => SetValue(MotionDurationProperty, value);
     }
 
-    private double _pushOffsetPercent;
+    private Dimension _pushDistance;
 
-    internal double PushOffsetPercent
+    internal Dimension PushDistance
     {
-        get => _pushOffsetPercent;
+        get => _pushDistance;
         set
         {
-            if (SetAndRaise(PushOffsetPercentProperty, ref _pushOffsetPercent, value))
+            if (SetAndRaise(PushDistanceProperty, ref _pushDistance, value))
             {
                 RefreshActiveChildDrawerPushTransform();
             }
@@ -253,6 +253,8 @@ internal partial class DrawerContainer : ContentControl
 
     internal Drawer? Owner => _owner is not null && _owner.TryGetTarget(out var drawer) ? drawer : null;
     internal bool IsClosing => _presentation == Presentation.Closing;
+    internal bool IsSuspended { get; private set; }
+    internal bool IsChildBranchPinned => _openChildren?.Exists(static child => child.IsOpen && child.IsBranchPinned) == true;
 
     #endregion
     
@@ -304,11 +306,11 @@ internal partial class DrawerContainer : ContentControl
             Bind(DialogSizeProperty, drawer[!AtomUI.Desktop.Controls.Drawer.EffectiveDialogSizeProperty]),
             Bind(PlacementProperty, drawer[!AtomUI.Desktop.Controls.Drawer.PlacementProperty]),
             Bind(TitleProperty, drawer[!AtomUI.Desktop.Controls.Drawer.TitleProperty]),
-            Bind(IsShowMaskProperty, drawer[!AtomUI.Desktop.Controls.Drawer.IsShowMaskProperty]),
-            Bind(IsShowCloseButtonProperty, drawer[!AtomUI.Desktop.Controls.Drawer.IsShowCloseButtonProperty]),
+            Bind(IsMaskVisibleProperty, drawer[!AtomUI.Desktop.Controls.Drawer.IsMaskVisibleProperty]),
+            Bind(IsCloseButtonVisibleProperty, drawer[!AtomUI.Desktop.Controls.Drawer.IsCloseButtonVisibleProperty]),
             Bind(IsMotionEnabledProperty, drawer[!AtomUI.Desktop.Controls.Drawer.IsMotionEnabledProperty]),
             Bind(IsDragToCloseEnabledProperty, drawer[!AtomUI.Desktop.Controls.Drawer.IsDragToCloseEnabledProperty]),
-            Bind(PushOffsetPercentProperty, drawer[!AtomUI.Desktop.Controls.Drawer.PushOffsetPercentProperty]),
+            Bind(PushDistanceProperty, drawer[!AtomUI.Desktop.Controls.Drawer.PushDistanceProperty]),
             Bind(EdgeBorderColorProperty, drawer[!AtomUI.Desktop.Controls.Drawer.EdgeBorderColorProperty]),
             Bind(EdgeBorderThicknessProperty, drawer[!AtomUI.Desktop.Controls.Drawer.EdgeBorderThicknessProperty]),
             Bind(ThemeVariantScope.ActualThemeVariantProperty,
@@ -344,10 +346,46 @@ internal partial class DrawerContainer : ContentControl
 
     internal void UpdateHost(Drawer drawer, ScopeAwareAdornerLayer layer)
     {
-        ResetDrag();
-        _maskPress = null;
+        var opening = _presentation == Presentation.Opening;
+        var version = ++_lifecycleVersion;
+        CancelInput();
         _focusBeforeOpen = null;
+        IsSuspended = false;
+        ClearEntryPreparation();
+        ResetPresentation();
         AttachHost(drawer, layer);
+        if (opening)
+        {
+            SchedulePresentation(version, drawer, layer, true);
+        }
+    }
+
+    internal bool SuspendHost()
+    {
+        if (IsSuspended || this.GetVisualParent() is not ScopeAwareAdornerLayer layer)
+        {
+            return false;
+        }
+
+        ++_lifecycleVersion;
+        IsSuspended = true;
+        CancelInput();
+        _focusBeforeOpen = null;
+        ClearEntryPreparation();
+        ResetPresentation();
+        DetachFromLayer(layer);
+        return true;
+    }
+
+    internal bool CloseSuspendedHost()
+    {
+        if (!IsSuspended)
+        {
+            return false;
+        }
+        IsSuspended = false;
+        _presentation = Presentation.Settled;
+        return true;
     }
 
     internal void Close(ScopeAwareAdornerLayer layer)
@@ -438,7 +476,7 @@ internal partial class DrawerContainer : ContentControl
                         new Rect(surface.Bounds.Size), default, false, surface.CornerRadius.TopLeft);
                     var definition = ComponentMotionSelection.Resolve(drawer, property, slot);
                     surfacePlayback = PlaySurfaceMotion(definition, surface, geometry, opening);
-                    if (mask is not null && IsShowMask && IsCurrentPresentation(version, surface, drawer, opening))
+                    if (mask is not null && IsMaskVisible && IsCurrentPresentation(version, surface, drawer, opening))
                     {
                         var maskSlot = opening ? MotionSlot.OverlayMaskOpen : MotionSlot.OverlayMaskClose;
                         if (!ScopedMotionSelection.TryResolve(drawer, maskSlot, out var maskMotion))
@@ -606,11 +644,11 @@ internal partial class DrawerContainer : ContentControl
         TryCleanup(() => ClearValue(DialogSizeProperty), ref failures);
         TryCleanup(() => ClearValue(PlacementProperty), ref failures);
         TryCleanup(() => ClearValue(TitleProperty), ref failures);
-        TryCleanup(() => ClearValue(IsShowMaskProperty), ref failures);
-        TryCleanup(() => ClearValue(IsShowCloseButtonProperty), ref failures);
+        TryCleanup(() => ClearValue(IsMaskVisibleProperty), ref failures);
+        TryCleanup(() => ClearValue(IsCloseButtonVisibleProperty), ref failures);
         TryCleanup(() => ClearValue(IsMotionEnabledProperty), ref failures);
         TryCleanup(() => ClearValue(IsDragToCloseEnabledProperty), ref failures);
-        TryCleanup(() => ClearValue(PushOffsetPercentProperty), ref failures);
+        TryCleanup(() => ClearValue(PushDistanceProperty), ref failures);
 
         if (infoContainer == null)
         {
@@ -669,8 +707,8 @@ internal partial class DrawerContainer : ContentControl
         // The layer inherits from its host. A moved drawer can acquire a different local theme
         // even if both hosts share the same layer.
         ConfigureThemeResources(drawer);
-        ScopeAwareAdornerLayer.SetAdornedElement(this, drawer.OpenOn);
-        ConfigureHostMargin(drawer.OpenOn);
+        ScopeAwareAdornerLayer.SetAdornedElement(this, drawer.EffectiveHost);
+        ConfigureHostMargin(drawer.EffectiveHost);
         if (this.GetVisualParent() is Panel currentParent)
         {
             if (ReferenceEquals(currentParent, layer))
@@ -790,11 +828,22 @@ internal partial class DrawerContainer : ContentControl
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        if (ReferenceEquals(e.Source, _mask) && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed &&
-            Owner is { IsCloseOnMaskClick: true, IsPinnedOpen: false, IsEffectivelyEnabled: true })
+        if (e.Pointer.IsPrimary && e.GetCurrentPoint(this).Properties.PointerUpdateKind == PointerUpdateKind.LeftButtonPressed &&
+            IsDismissibleMaskHit(e))
         {
             _maskPress = e.Pointer;
         }
+    }
+
+    private bool IsDismissibleMaskHit(PointerEventArgs e)
+    {
+        // Capture can keep the mask as the event source even after a child or another layer covers it.
+        return IsMaskVisible && IsEffectivelyEnabled && !IsClosing && ActiveChild is null &&
+               Owner is { IsOpen: true, IsMaskDismissEnabled: true, IsPinnedOpen: false, IsEffectivelyEnabled: true,
+                   IsOnActiveBranch: true } &&
+               _mask is { IsEffectivelyVisible: true } && ReferenceEquals(e.Source, _mask) &&
+               TopLevel.GetTopLevel(this) is { } root &&
+               ReferenceEquals(root.InputHitTest(e.GetPosition(root)), _mask);
     }
 
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
@@ -814,16 +863,15 @@ internal partial class DrawerContainer : ContentControl
         }
 
         _maskPress = null;
-        if (IsShowMask && ReferenceEquals(e.Source, _mask) && e.InitialPressMouseButton == MouseButton.Left &&
-            Owner is { IsCloseOnMaskClick: true } drawer &&
-            ReferenceEquals(this.InputHitTest(e.GetPosition(this)), _mask))
+        if (e.InitialPressMouseButton == MouseButton.Left && IsDismissibleMaskHit(e))
         {
-            drawer.RequestUserClose();
+            Owner?.RequestUserClose();
         }
     }
 
     protected override void OnTemplateChanged(AvaloniaPropertyChangedEventArgs e)
     {
+        _maskPress = null;
         // Detaching a captured handle transfers capture to the nearest surviving input element.
         // End the gesture while the handle still owns it.
         if (_dragGesture is not null)
@@ -884,7 +932,7 @@ internal partial class DrawerContainer : ContentControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == IsShowMaskProperty)
+        if (change.Property == IsMaskVisibleProperty)
         {
             _maskPress = null;
         }
@@ -924,14 +972,35 @@ internal partial class DrawerContainer : ContentControl
 
     private void HandleCloseRequested(object? sender, EventArgs e)
     {
-        Owner?.RequestUserClose();
+        if (IsCloseButtonVisible && IsEffectivelyEnabled && ReferenceEquals(sender, _infoContainer))
+        {
+            Owner?.RequestUserClose();
+        }
     }
 
     #region 内部协作 API
 
+    internal void CancelInput()
+    {
+        _maskPress = null;
+        ResetDrag();
+        ActiveChild?.CancelBranchInput();
+    }
+
+    internal bool IsActiveChild(Drawer child)
+    {
+        return ReferenceEquals(ActiveChild, child) && Owner?.IsOnActiveBranch == true;
+    }
+
+    internal void RefreshChildState()
+    {
+        CancelInput();
+        RefreshActiveChildDrawerPushTransform();
+    }
+
     internal void AddChildDrawer(Drawer child)
     {
-        ResetDrag();
+        CancelInput();
         (_openChildren ??= []).Add(child);
         RefreshActiveChildDrawerPushTransform();
     }
@@ -940,7 +1009,7 @@ internal partial class DrawerContainer : ContentControl
     {
         if (_openChildren?.Remove(child) == true)
         {
-            RefreshActiveChildDrawerPushTransform();
+            RefreshChildState();
         }
     }
 
@@ -969,7 +1038,7 @@ internal partial class DrawerContainer : ContentControl
 
     #endregion
 
-    private Drawer? ActiveChild => _openChildren is { Count: > 0 } children ? children[^1] : null;
+    private Drawer? ActiveChild => _openChildren?.FindLast(static child => child.IsPresented);
 
     // A theme setter cannot compose a one-sided Thickness from a scalar token, placement and flow direction.
     private void ApplyEdgeBorder()
@@ -1027,10 +1096,10 @@ internal partial class DrawerContainer : ContentControl
         var size = _surface.Bounds.Size;
         var offset = Placement switch
         {
-            DrawerPlacement.Left => new Vector(size.Width * PushOffsetPercent, 0),
-            DrawerPlacement.Right => new Vector(-size.Width * PushOffsetPercent, 0),
-            DrawerPlacement.Top => new Vector(0, size.Height * PushOffsetPercent),
-            _ => new Vector(0, -size.Height * PushOffsetPercent)
+            DrawerPlacement.Left => new Vector(PushDistance.Resolve(size.Width), 0),
+            DrawerPlacement.Right => new Vector(-PushDistance.Resolve(size.Width), 0),
+            DrawerPlacement.Top => new Vector(0, PushDistance.Resolve(size.Height)),
+            _ => new Vector(0, -PushDistance.Resolve(size.Height))
         };
         if (offset == default)
         {

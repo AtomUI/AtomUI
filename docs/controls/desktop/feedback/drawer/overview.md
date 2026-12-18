@@ -41,8 +41,8 @@ Drawer 的公共契约由 public/protected 类型成员、Avalonia 属性、事�
 | 契约组 | 代表成员 | 维护含义 |
 | --- | --- | --- |
 | 内容与数据 | `Content`、`ContentTemplate`、`ExtraTemplate`、`FooterTemplate`、`Title` | 定义控件展示内容、输入数据、模板或业务对象入口。 |
-| 交互与状态 | `IsCloseOnMaskClick`、`IsDragToCloseEnabled`、`IsMotionEnabled`、`IsOpen`、`IsPinnedOpen`、`IsShowCloseButton`、`IsShowMask` | `IsDragToCloseEnabled` 默认关闭，仅底部 Drawer 生效。`IsPinnedOpen` 拦截用户关闭，外部 `IsOpen` 赋值仍可关闭。 |
-| 视觉与布局 | `DialogSize`、`Placement`、`PushOffsetPercent`、`SizeType` | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
+| 交互与状态 | `IsMaskDismissEnabled`、`IsDragToCloseEnabled`、`IsMotionEnabled`、`IsOpen`、`IsPinnedOpen`、`IsCloseButtonVisible`、`IsMaskVisible` | `IsDragToCloseEnabled` 默认关闭，仅底部 Drawer 生效。`IsPinnedOpen` 拦截用户关闭，外部 `IsOpen` 赋值仍可关闭。 |
+| 视觉与布局 | `DialogSize`、`Placement`、`PushDistance`、`SizeType` | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
 | 其他稳定入口 | `Extra`、`Footer`、`OpenOn` | 保留为 public surface，变更前需确认 Gallery 和用户 XAML 依赖。 |
 
 `Opened` 在入场完成时发出。`Closed` 在退场结束且面板离开呈现层时发出，其后发出 `CrossRootsChanged`。
@@ -68,16 +68,27 @@ Drawer 的公共契约由 public/protected 类型成员、Avalonia 属性、事�
 
 | 操作 | 结果 |
 | --- | --- |
-| 从遮罩按下并在遮罩松开 | 同一指针的左键操作在 `IsCloseOnMaskClick=true` 时请求关闭。内容与遮罩之间的跨区松手不会关闭抽屉。 |
+| 从遮罩按下并在遮罩松开 | 仅活动层接收自身遮罩的关闭手势。同一主指针用左键按下和松开，两个落点均须命中该遮罩。 |
 | 隐藏遮罩 | 面板之外的区域可继续操作底层内容。 |
 | 钉住或禁用抽屉 | 遮罩、关闭按钮和手柄无法提交关闭。应用仍可将 `IsOpen` 设为 `false`。 |
 | 关闭过程中再次打开 | 以最近的请求为准。被打断的退场不会移除重开的面板或发出迟到的 `Closed`。 |
 
 ### 嵌套抽屉
 
-子抽屉通过逻辑树继承数据，可以设置独立的 `DataContext`。未显式设置时，子抽屉跟随父级的 `OpenOn` 和 `IsMotionEnabled`。
+`IsMaskVisible`、`IsMaskDismissEnabled` 和 `IsCloseButtonVisible` 默认均为 `true`。
+隐藏遮罩后，面板外的输入交给实际命中的下层内容。关闭遮罩响应时，遮罩仍拦截输入。
+需要透明且拦截输入的遮罩时，通过 `DrawerMaskStyle` 将 `Background` 设为 `Transparent`。
+无罩子抽屉处于活动状态时，祖先遮罩阻挡背景输入，点击它会保留所有抽屉。
+用户关闭请求不能越过钉住的子抽屉。应用可以主动将父级 `IsOpen` 设为 `false` 关闭整个分支。
 
-每层以最后打开且尚未关闭的直接子抽屉决定推移。两者同向时，推移距离等于父面板当前宽度或高度乘以 `PushOffsetPercent`。关闭最上层子抽屉会恢复前一个子抽屉对应的推移。关闭父级时，其各层子抽屉随之关闭，保留 `IsOpen` 的绑定。
+子抽屉通过逻辑树继承数据，可以设置独立的 `DataContext` 或绑定。未覆盖时，子抽屉跟随父级的动效设置。
+`OpenOn` 的非空值指定宿主。未设置、显式 `null` 或绑定返回 `null` 时，嵌套抽屉跟随父级宿主，根抽屉使用所在 TopLevel。
+清除局部值后，样式中的有效宿主配置重新生效。面板等待尚未挂载的目标时保留打开请求，旧宿主立即停止拦截输入。
+
+每层以最后打开且正在显示的直接子抽屉决定推移。同向时，父级的 `PushDistance` 决定移动量。默认 `40%`，
+也可用固定 DIP，例如 `PushDistance="64"`。百分比按父面板实际宽度或高度计算，合法范围为 0% 至 100%。
+固定值需要有限且非负，零关闭推移。左、右、上、下停靠分别向右、左、下、上移动。
+关闭活动子抽屉会恢复前一个子抽屉的推移。关闭父级时，各层子抽屉随之关闭并保留 `IsOpen` 绑定。
 
 ### 底部手柄关闭
 
@@ -135,9 +146,9 @@ TopLevel Drawer 的宿主和几何遵循以下规则：
 2. Window Drawer 活跃时获取 drawn chrome suppression lease，使 mask 覆盖 managed/drawn titlebar 区域；最后一个 Dialog/Drawer lease 释放后恢复 chrome。
 3. 无论 CSD 状态，Drawer root 和百分比 `DialogSize` 都使用 Window visible frame；visible frame 由完整 layer 只排除 `FrameShadowThickness` 得到，标题栏仍属于可用范围。
 4. Window CornerRadius 只用于 Drawer root clip；窗口最终外轮廓继续由 `WindowVisualLayerClip` 统一裁剪。
-5. 嵌套 Drawer 复用父 Drawer container 当前所在的呈现层，不得重新注入平行 layer；`OpenOn` 指向父 Drawer 之外时也始终复用父层。
+5. 嵌套 Drawer 默认复用父级的有效宿主和作用域。显式传入其他目标时以该目标为准。
 6. 任意 popup-bearing 内容沿 placement target 解析同一 TopLevel 的 Avalonia popup/light-dismiss 层；关闭时直接从 container 实际所在的呈现层（视觉父）移除 container，并对称释放 host geometry 与 chrome lease。直接 Popup、Flyout、ToolTip、ContextMenu 及控件家族清单统一维护在 [Modal 内容弹层叠放设计](../modal/popup-layering-design.md)，Drawer 不复制第二份清单。
-7. Drawer 已打开时修改 `OpenOn`，container 必须同步迁移 adorned target、scope layer、visible-frame 订阅和 Window chrome lease；嵌套 Drawer 跟随同一 effective target，旧 Window 不得残留 suppression 引用。
+7. 打开时修改 `OpenOn` 会迁移承载层、尺寸订阅和窗口装饰租约。迁移保留面板与内容，不重放开合事件。
 
 ### 8.2 动效模型
 

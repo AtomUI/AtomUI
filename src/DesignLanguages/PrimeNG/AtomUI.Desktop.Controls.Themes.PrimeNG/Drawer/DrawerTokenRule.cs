@@ -21,6 +21,6 @@ internal sealed class DrawerTokenRule : IControlTokenRule<PrimeNGToken, DrawerTo
         token.LargeSize         = new Dimension(736);
         token.CloseIconPadding  = global.PaddingXXS;
         token.CloseIconMargin   = new Thickness(0, 0, global.UniformlyMarginXS, 0);
-        token.PushOffsetPercent = 0.4;
+        token.PushDistance = new Dimension(40, DimensionUnitType.Percentage);
     }
 }

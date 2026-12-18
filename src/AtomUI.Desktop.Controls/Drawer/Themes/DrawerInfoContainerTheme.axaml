@@ -40,7 +40,7 @@
                                              Icon="{antdicons:AntDesignIconProvider CloseOutlined}"
                                              VerticalAlignment="Center"
                                              IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                             IsVisible="{TemplateBinding IsShowCloseButton}" />
+                                             IsVisible="{TemplateBinding IsCloseButtonVisible}" />
                             <atom:TextBlock Name="HeaderText"
                                             Classes.semantic-title="True"
                                             HorizontalAlignment="Left"

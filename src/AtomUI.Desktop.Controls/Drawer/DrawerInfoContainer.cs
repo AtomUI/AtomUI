@@ -20,10 +20,10 @@ internal class DrawerInfoContainer : HeaderedContentControl
             o => o.Placement,
             (o, v) => o.Placement = v);
     
-    internal static readonly DirectProperty<DrawerInfoContainer, bool> IsShowCloseButtonProperty =
-        AvaloniaProperty.RegisterDirect<DrawerInfoContainer, bool>(nameof(IsShowCloseButton),
-            o => o.IsShowCloseButton,
-            (o, v) => o.IsShowCloseButton = v);
+    internal static readonly DirectProperty<DrawerInfoContainer, bool> IsCloseButtonVisibleProperty =
+        AvaloniaProperty.RegisterDirect<DrawerInfoContainer, bool>(nameof(IsCloseButtonVisible),
+            o => o.IsCloseButtonVisible,
+            (o, v) => o.IsCloseButtonVisible = v);
     
     internal static readonly DirectProperty<DrawerInfoContainer, string> TitleProperty =
         AvaloniaProperty.RegisterDirect<DrawerInfoContainer, string>(nameof(Title),
@@ -80,12 +80,12 @@ internal class DrawerInfoContainer : HeaderedContentControl
         set => SetAndRaise(PlacementProperty, ref _placement, value);
     }
 
-    private bool _isShowCloseButton = true;
+    private bool _isCloseButtonVisible = true;
 
-    internal bool IsShowCloseButton
+    internal bool IsCloseButtonVisible
     {
-        get => _isShowCloseButton;
-        set => SetAndRaise(IsShowCloseButtonProperty, ref _isShowCloseButton, value);
+        get => _isCloseButtonVisible;
+        set => SetAndRaise(IsCloseButtonVisibleProperty, ref _isCloseButtonVisible, value);
     }
 
     private string _title = string.Empty;
@@ -227,6 +227,10 @@ internal class DrawerInfoContainer : HeaderedContentControl
 
     private void HandleCloseButtonClick(object? sender, RoutedEventArgs e)
     {
-        CloseRequested?.Invoke(this, EventArgs.Empty);
+        if (IsCloseButtonVisible && _closeButton is { IsEffectivelyVisible: true, IsEffectivelyEnabled: true } &&
+            ReferenceEquals(sender, _closeButton))
+        {
+            CloseRequested?.Invoke(this, EventArgs.Empty);
+        }
     }
 }

@@ -11,7 +11,7 @@ Drawer 的语义 owner 是 `AtomUI.Desktop.Controls.Drawer` 本身（无模板�
 | 上游 Drawer 槽位 | AtomUI 部件 | 说明 |
 | --- | --- | --- |
 | `root` | `root`（隐式，owner 契约） | 上游 root 是 fixed 定位容器；AtomUI 遵循系统契约 root=owner 控件，上游 root 对应内部 `DrawerContainer` 基础设施，不作为部件暴露。内联语义预览中 owner 拉伸铺满舞台，root 高亮即整个内联容器，视觉语义对齐上游。 |
-| `mask` | `mask` | 一一对应；`IsShowMask=false` 时不呈现（Optional）。 |
+| `mask` | `mask` | 一一对应；`IsMaskVisible=false` 时不呈现（Optional）。 |
 | `section` | `section` | 上游 v6 由 `content` 改名而来；AtomUI 由 `DrawerInfoContainer` 模板中的 `Frame` Border 承载（背景/阴影层）。 |
 | `header` | `header` | 一一对应（`InfoHeader` Grid）。 |
 | `title` | `title` | 一一对应（`HeaderText`）。 |
@@ -33,11 +33,11 @@ Drawer 的语义 owner 是 `AtomUI.Desktop.Controls.Drawer` 本身（无模板�
 | SelectorRoute | `>> .semantic-mask` |
 | Style Type | `AtomUI.Theme.Styling.DrawerMaskStyle` |
 | ContractType | `Avalonia.Controls.Border` |
-| Cardinality | Optional（`IsShowMask=false` 时不呈现） |
+| Cardinality | Optional（`IsMaskVisible=false` 时不呈现） |
 | CrossVisualRoot / RuntimeCreated | true / true |
 | AtomUI 节点 | `DrawerContainerTheme.axaml` 的 `PART_Mask`（静态 marker） |
 | 职责 | 遮罩层：绝对定位、层级、`ColorBgMask` 背景、指针事件命中 |
-| 相关 API | `IsShowMask`、`IsCloseOnMaskClick` |
+| 相关 API | `IsMaskVisible`、`IsMaskDismissEnabled` |
 | 相关 Token | `ColorBgMask` |
 
 #### `section`
@@ -69,7 +69,7 @@ Drawer 的语义 owner 是 `AtomUI.Desktop.Controls.Drawer` 本身（无模板�
 | CrossVisualRoot / RuntimeCreated | true / true |
 | AtomUI 节点 | `DrawerInfoContainerTheme.axaml` 的 `InfoHeader`（静态 marker） |
 | 职责 | 头部区域：标题/关闭按钮/额外操作的排布、内边距 |
-| 相关 API | `Title`、`Extra`、`IsShowCloseButton` |
+| 相关 API | `Title`、`Extra`、`IsCloseButtonVisible` |
 | 相关 Token | `HeaderMargin` |
 
 #### `title`
@@ -148,7 +148,7 @@ Drawer 的语义 owner 是 `AtomUI.Desktop.Controls.Drawer` 本身（无模板�
 | CrossVisualRoot / RuntimeCreated | true / true |
 | AtomUI 节点 | `DrawerInfoContainerTheme.axaml` 的 `PART_CloseButton`（静态 marker） |
 | 职责 | 关闭按钮：图标、hover/pressed 反馈；钉住预览时忽略其关闭请求 |
-| 相关 API | `IsShowCloseButton`、`IsPinnedOpen` |
+| 相关 API | `IsCloseButtonVisible`、`IsPinnedOpen` |
 | 相关 Token | `CloseIconPadding`、`CloseIconMargin` |
 
 #### `dragHandle`

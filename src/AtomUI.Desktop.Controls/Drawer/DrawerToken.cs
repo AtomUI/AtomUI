@@ -74,9 +74,9 @@ public sealed partial class DrawerToken : AbstractControlDesignToken
     public partial Thickness ContentPadding { get; set; }
     
     /// <summary>
-    /// Share of the drawer's own width or height by which it is pushed aside when a child drawer opens over it.
+    /// Distance a child on the same edge pushes the drawer, in pixels or as a percentage of the drawer's size.
     /// </summary>
-    public partial double PushOffsetPercent { get; set; }
+    public partial Dimension PushDistance { get; set; }
 
     /// <summary>
     /// The border color drawn on the side facing the underlying content. Defaults to

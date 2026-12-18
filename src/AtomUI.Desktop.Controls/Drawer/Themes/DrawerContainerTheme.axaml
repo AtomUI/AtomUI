@@ -18,7 +18,7 @@
                         <Panel Name="RootLayout" FlowDirection="LeftToRight">
                             <Border Name="PART_Mask"
                                     Classes.semantic-mask="True"
-                                    IsVisible="{TemplateBinding IsShowMask}"
+                                    IsVisible="{TemplateBinding IsMaskVisible}"
                                     Background="{TemplateBinding Background}"
                                     atom:Motion.IsEnabled="{TemplateBinding IsMotionEnabled}" />
                             <Border Name="PART_Surface"
@@ -36,7 +36,7 @@
                                     Content="{TemplateBinding Content}"
                                     ContentTemplate="{TemplateBinding ContentTemplate}"
                                     IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                    IsShowCloseButton="{TemplateBinding IsShowCloseButton}"
+                                    IsCloseButtonVisible="{TemplateBinding IsCloseButtonVisible}"
                                     BorderBrush="{TemplateBinding EdgeBorderColor}"
                                     RenderTransform="{TemplateBinding PushTransform}" />
                             </Border>

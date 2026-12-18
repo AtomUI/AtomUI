@@ -129,7 +129,7 @@ internal sealed class DrawerTokenRule : IControlTokenRule<AntDesignToken, Drawer
         token.CloseIconPadding  = global.PaddingXXS;
         token.CloseIconMargin   = new Thickness(0, 0, global.UniformlyMarginXS, 0);
         token.ContentPadding    = global.PaddingLG;
-        token.PushOffsetPercent = 0.4;
+        token.PushDistance = new Dimension(40, DimensionUnitType.Percentage);
         token.EdgeBorderColor   = Colors.Transparent;
         token.EdgeBorderThickness = 0;
     }

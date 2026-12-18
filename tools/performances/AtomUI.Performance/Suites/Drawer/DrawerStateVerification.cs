@@ -39,6 +39,10 @@ internal static partial class Program
     private static void VerifyDrawerClosedStateIsLazy(ICollection<string> failures)
     {
         var drawer = CreateVerificationDrawer();
+        Expect(drawer.PushDistance == new Dimension(40, DimensionUnitType.Percentage) &&
+               drawer.IsMaskVisible && drawer.IsMaskDismissEnabled && drawer.IsCloseButtonVisible,
+            "Drawer defaults should use a 40 percent parent push and a dismissible mask.",
+            failures);
         using var realized = RealizeControl(drawer);
 
         Expect(GetDrawerContainer(drawer) == null,
@@ -237,7 +241,7 @@ internal static partial class Program
     private static void VerifyDrawerTemplateSlotState(ICollection<string> failures)
     {
         var noMaskDrawer = CreateVerificationDrawer();
-        noMaskDrawer.IsShowMask = false;
+        noMaskDrawer.IsMaskVisible = false;
         using (var realized = RealizeControl(noMaskDrawer))
         {
             noMaskDrawer.IsOpen = true;
@@ -245,26 +249,26 @@ internal static partial class Program
             var container = GetDrawerContainer(noMaskDrawer);
             var mask = container == null ? null : FindVisualByName<Border>(container, "PART_Mask");
             Expect(mask != null && !mask.IsVisible,
-                "Drawer with IsShowMask=false should keep mask hidden.",
+                "Drawer with IsMaskVisible=false should keep mask hidden.",
                 failures);
         }
 
         var noCloseDrawer = CreateVerificationDrawer();
-        noCloseDrawer.IsShowCloseButton = false;
+        noCloseDrawer.IsCloseButtonVisible = false;
         using (var realized = RealizeControl(noCloseDrawer))
         {
             noCloseDrawer.IsOpen = true;
             RefreshLayout(realized.Window);
             var container = GetDrawerContainer(noCloseDrawer);
             var infoContainer = GetDrawerInfoContainer(container);
-            Expect(ReadInternalBoolProperty(infoContainer, "IsShowCloseButton") == false,
-                "Drawer with IsShowCloseButton=false should sync the hidden close button state to DrawerInfoContainer.",
+            Expect(ReadInternalBoolProperty(infoContainer, "IsCloseButtonVisible") == false,
+                "Drawer with IsCloseButtonVisible=false should sync the hidden close button state to DrawerInfoContainer.",
                 failures);
 
-            noCloseDrawer.IsShowCloseButton = true;
+            noCloseDrawer.IsCloseButtonVisible = true;
             RefreshLayout(realized.Window);
-            Expect(ReadInternalBoolProperty(infoContainer, "IsShowCloseButton") == true,
-                "Drawer should sync visible close button state when IsShowCloseButton becomes true.",
+            Expect(ReadInternalBoolProperty(infoContainer, "IsCloseButtonVisible") == true,
+                "Drawer should sync visible close button state when IsCloseButtonVisible becomes true.",
                 failures);
         }
 
@@ -345,6 +349,19 @@ internal static partial class Program
         Expect(GetRenderOffsetX(parentInfoContainer) < 0,
             "Right-placement parent Drawer should be pushed left when child Drawer is open.",
             failures);
+
+        parentDrawer.PushDistance = new Dimension(24);
+        RefreshLayout(realized.Window);
+        Expect(Math.Abs(GetRenderOffsetX(parentInfoContainer) + 24) < 0.5,
+            "An absolute push should move the parent by the requested distance.",
+            failures);
+        parentDrawer.PushDistance = new Dimension(0);
+        RefreshLayout(realized.Window);
+        Expect(Math.Abs(GetRenderOffsetX(parentInfoContainer)) < 0.5,
+            "An explicit zero push should keep the parent in place.",
+            failures);
+        parentDrawer.ClearValue(Drawer.PushDistanceProperty);
+        RefreshLayout(realized.Window);
 
         var parentContentPanel = parentDrawer.Content as StackPanel;
         if (parentContentPanel != null)

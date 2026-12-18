@@ -2,6 +2,12 @@
 
 本文档记录 Drawer 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- `PushOffsetPercent` 改为 `Dimension PushDistance`，由父级配置。原来的 `0.4` 对应 `40%`。
+- `IsShowMask`、`IsShowCloseButton`、`IsCloseOnMaskClick` 分别改为 `IsMaskVisible`、`IsCloseButtonVisible`、`IsMaskDismissEnabled`。
+- 活动层仅响应自身遮罩，用户关闭保留钉住分支。切换宿主时保留打开请求并取消旧输入。
+
 ## 2026-12-15
 
 - 嵌套抽屉保留各自的数据上下文和开关绑定。父级按直接子级的打开顺序管理推移，并随面板尺寸变化更新距离。

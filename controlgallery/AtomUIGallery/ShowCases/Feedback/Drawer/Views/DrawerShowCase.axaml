@@ -152,6 +152,7 @@
                                 </StackPanel>
 
                                 <atom:Drawer Title="{product:DrawerShowCaseLangResource P2TitleFirstLevelDrawer}"
+                                             PushDistance="40%"
                                              IsOpen="{Binding $parent[Panel].((Panel)Children[0]).((atom:ToggleSwitch)Children[1]).IsChecked}"
                                              Placement="{Binding MultiLevelPlacement}">
                                     <StackPanel Orientation="Vertical" Spacing="5">
@@ -249,7 +250,7 @@
                                           ColumnSpacing="16">
                                         <atom:Form FormLayout="Vertical"
                                                    RequiredMark="Hidden"
-                                                   IsShowColon="False">
+                                                   IsColonVisible="False">
                                             <atom:FormItem LabelText="{product:DrawerShowCaseLangResource P2LabelTextName}"
                                                            FieldName="name"
                                                            IsRequired="True">
@@ -275,7 +276,7 @@
                                         <atom:Form Grid.Column="1"
                                                    FormLayout="Vertical"
                                                    RequiredMark="Hidden"
-                                                   IsShowColon="False">
+                                                   IsColonVisible="False">
                                             <atom:FormItem LabelText="{product:DrawerShowCaseLangResource P2LabelTextUrl}"
                                                            FieldName="url"
                                                            IsRequired="True">
@@ -305,11 +306,11 @@
                                                    Margin="0,12,0,0"
                                                    FormLayout="Vertical"
                                                    RequiredMark="Hidden"
-                                                   IsShowColon="False">
+                                                   IsColonVisible="False">
                                             <atom:FormItem LabelText="{product:DrawerShowCaseLangResource P2LabelTextDescription}"
                                                            FieldName="description"
                                                            IsRequired="True">
-                                                <atom:TextArea Lines="4"
+                                                <atom:TextArea PreferredLines="4"
                                                                HorizontalAlignment="Stretch"
                                                                PlaceholderText="{product:DrawerShowCaseLangResource P2PlaceholderTextPleaseEnterUrlDescription}" />
                                             </atom:FormItem>
@@ -328,7 +329,7 @@
                                 <atom:ToggleSwitch Content="{product:DrawerShowCaseLangResource P2ContentOpen}" />
                                 <atom:Drawer IsOpen="{Binding $parent[Panel].((atom:ToggleSwitch)Children[0]).IsChecked}"
                                              Title="{product:DrawerShowCaseLangResource P2TitleBasicDrawer}"
-                                             IsShowMask="False">
+                                             IsMaskVisible="False">
                                     <StackPanel Orientation="Vertical" Spacing="5">
                                         <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
                                         <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />

@@ -124,7 +124,7 @@ public partial class Result : AbstractResult
 
     private void UpdateStatusIcon()
     {
-        if (!UseStatusIconTokens || _statusIconPresenter?.Child is not { } child || !this.IsAttachedToVisualTree())
+        if (!UseStatusIconTokens || IsTemplateStatusImage || _statusIconPresenter?.Child is not { } child || !this.IsAttachedToVisualTree())
         {
             ReleaseIconValues();
             return;

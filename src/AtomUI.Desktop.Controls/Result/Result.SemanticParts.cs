@@ -5,7 +5,7 @@ using Avalonia.Controls.Presenters;
 namespace AtomUI.Desktop.Controls;
 
 // The status image above the title. The template holds two nodes of this part, the status icon and the
-// error-code illustration; Status decides which of them is visible. ResultIconStyle applies to both.
+// error-code illustration. Custom images use the first slot. ResultIconStyle applies to both.
 [SemanticPart(
     "icon",
     SelectorClass = "semantic-icon",
@@ -25,8 +25,8 @@ namespace AtomUI.Desktop.Controls;
     SelectorClass = "semantic-sub-title",
     ContractType = typeof(ContentPresenter),
     Since = "6.2.0")]
-// The area for the extra content between the subtitle and the main content. Hidden when Extra is
-// null. ResultExtraStyle applies to it.
+// The area for the extra content between the subtitle and the main content. ResultExtraStyle
+// applies to it. Empty or hidden actions reserve no layout space.
 [SemanticPart(
     "extra",
     SelectorClass = "semantic-extra",

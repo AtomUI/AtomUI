@@ -1,9 +1,11 @@
+using System.Collections.Specialized;
+using System.Reactive.Linq;
+using Avalonia.VisualTree;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Metadata;
-using AtomUI.Icons.AntDesign;
 
 namespace AtomUI.Controls.Commons;
 
@@ -26,6 +28,12 @@ public abstract class AbstractResult : ContentControl
     /// </summary>
     public static readonly StyledProperty<IDataTemplate?> ExtraTemplateProperty =
         AvaloniaProperty.Register<AbstractResult, IDataTemplate?>(nameof(ExtraTemplate));
+
+    /// <summary>
+    /// Identifies the <see cref="StatusImageTemplate" /> property.
+    /// </summary>
+    public static readonly StyledProperty<IDataTemplate?> StatusImageTemplateProperty =
+        AvaloniaProperty.Register<AbstractResult, IDataTemplate?>(nameof(StatusImageTemplate));
 
     /// <summary>
     /// Identifies the <see cref="Icon" /> property.
@@ -82,8 +90,8 @@ public abstract class AbstractResult : ContentControl
         AvaloniaProperty.Register<AbstractResult, IReadOnlyList<double>?>(nameof(StrokeDashArray));
 
     /// <summary>
-    /// Content of the area under the sub-header, typically the actions. <see langword="null" />, the default, leaves
-    /// the area empty.
+    /// Content under the sub-header, typically the actions. The area collapses when the presentation
+    /// has no visible height. A template can supply actions even for a null value.
     /// Without <see cref="ExtraTemplate" />, a string is shown as text and a control as is.
     /// </summary>
     [DependsOn(nameof(ExtraTemplate))]
@@ -104,9 +112,20 @@ public abstract class AbstractResult : ContentControl
     }
 
     /// <summary>
-    /// Icon shown above the header in place of the built-in status icon. <see langword="null" />, the default, shows
-    /// the built-in icon. <see cref="ResultStatus.ErrorCode403" />, <see cref="ResultStatus.ErrorCode404" /> and
-    /// <see cref="ResultStatus.ErrorCode500" /> show an illustration instead, so this value does not apply to them.
+    /// Presents the current <see cref="ResultStatus" /> above the header. A null template, a mismatch or
+    /// an empty result uses the scoped image template and then the built-in image. An explicit
+    /// <see cref="Icon" /> takes precedence for statuses other than HTTP errors.
+    /// </summary>
+    public IDataTemplate? StatusImageTemplate
+    {
+        get => GetValue(StatusImageTemplateProperty);
+        set => SetValue(StatusImageTemplateProperty, value);
+    }
+
+    /// <summary>
+    /// Icon shown above the header in place of the status image. A null value lets
+    /// <see cref="StatusImageTemplate" /> or the theme select the image. HTTP error statuses ignore
+    /// this property while retaining its value and binding.
     /// A control set here is shown as is, so the same instance cannot be used by two results.
     /// </summary>
     public object? Icon
@@ -116,11 +135,8 @@ public abstract class AbstractResult : ContentControl
     }
 
     /// <summary>
-    /// Outcome the result reports. It selects what is shown above the header: <see cref="ResultStatus.Info" />,
-    /// <see cref="ResultStatus.Success" />, <see cref="ResultStatus.Warning" />, <see cref="ResultStatus.Error" />
-    /// and <see cref="ResultStatus.Waiting" /> show the status icon, and <see cref="ResultStatus.ErrorCode403" />,
-    /// <see cref="ResultStatus.ErrorCode404" /> and <see cref="ResultStatus.ErrorCode500" /> show a built-in
-    /// illustration. The default is <see cref="ResultStatus.Info" />.
+    /// Outcome shown by the status image. The default is <see cref="ResultStatus.Info" />.
+    /// HTTP errors use illustrations by default. Other outcomes use status icons.
     /// </summary>
     public ResultStatus Status
     {
@@ -251,13 +267,14 @@ public abstract class AbstractResult : ContentControl
     #endregion
 
     /// <summary>
-    /// Updates the applied template even while it is detached. Reattaching the same template does not
-    /// call <see cref="OnApplyTemplate" /> again. Overrides must call the base implementation.
+    /// Updates the active image and typography. Overrides must call the base implementation.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == StatusProperty || change.Property == IconProperty)
+        if (change.Property == StatusProperty ||
+            (change.Property == IconProperty && !IsErrorCode) ||
+            (change.Property == StatusImageTemplateProperty && (IsErrorCode || Icon is null)))
         {
             UpdateStatusImage();
         }
@@ -271,48 +288,121 @@ public abstract class AbstractResult : ContentControl
         }
     }
 
+    private IDisposable? _imageResource;
+    private bool _hasTemplate;
+
+    internal bool IsTemplateStatusImage { get; private set; }
+
+    private bool IsErrorCode =>
+        Status is ResultStatus.ErrorCode403 or ResultStatus.ErrorCode404 or ResultStatus.ErrorCode500;
+
     /// <summary>
-    /// Initializes the image from the current status and icon. Overrides must call the base implementation.
+    /// Initializes the image from the current status, content and resource scope.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
+        _hasTemplate = true;
+        VisualChildren.CollectionChanged += HandleTemplateRemoved;
         UpdateStatusImage();
     }
 
-    /// <summary>
-    /// Creates a distinct control for each default status icon. An illustration status has no default icon.
-    /// </summary>
-    /// <param name="status">
-    /// The outcome to illustrate when the caller has not supplied an icon.
-    /// </param>
-    /// <returns>
-    /// The icon for this result, or <see langword="null" /> when the status has no icon.
-    /// </returns>
-    private protected virtual object? CreateDefaultStatusIcon(ResultStatus status)
+    /// <inheritdoc />
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        return status switch
+        base.OnAttachedToVisualTree(e);
+        UpdateStatusImage();
+    }
+
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        ReleaseStatusImage();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void HandleTemplateRemoved(object? sender, NotifyCollectionChangedEventArgs change)
+    {
+        if (change.Action == NotifyCollectionChangedAction.Remove)
         {
-            ResultStatus.Info    => new ExclamationCircleFilled(),
-            ResultStatus.Success => new CheckCircleFilled(),
-            ResultStatus.Warning => new WarningFilled(),
-            ResultStatus.Error   => new CloseCircleFilled(),
-            ResultStatus.Waiting => new ClockCircleFilled(),
-            _                    => null
-        };
+            VisualChildren.CollectionChanged -= HandleTemplateRemoved;
+            _hasTemplate = false;
+            ReleaseStatusImage();
+        }
+    }
+
+    private void ReleaseStatusImage()
+    {
+        _imageResource?.Dispose();
+        _imageResource = null;
+        SetStatusImage(null, null);
     }
 
     private void UpdateStatusImage()
     {
-        var source = Status switch
+        if (!_hasTemplate || !this.IsAttachedToVisualTree())
         {
-            ResultStatus.ErrorCode403 => ResultIndicator.UnauthorizedImageSource(),
-            ResultStatus.ErrorCode404 => ResultIndicator.NotFoundImageSource(),
-            ResultStatus.ErrorCode500 => ResultIndicator.ServerErrorImageSource(),
-            _                         => null
-        };
-        // Release the previous child even if the template was removed. Only materialize a new icon for a live slot.
-        var icon = source is null && VisualChildren.Count > 0 ? Icon ?? CreateDefaultStatusIcon(Status) : null;
+            return;
+        }
+
+        _imageResource?.Dispose();
+        _imageResource = null;
+        if (!IsErrorCode && Icon is { } icon)
+        {
+            SetStatusImage(icon, null);
+            return;
+        }
+
+        if (BuildTemplate(StatusImageTemplate) is { } custom)
+        {
+            SetStatusImage(custom, null, isTemplate: true);
+            return;
+        }
+
+        // The key follows the active status. A static theme setter cannot subscribe only after a
+        // higher-priority template fails to match or returns null, or release that subscription on detach.
+        var key = $"AtomUI.Result.{Status}.ImageTemplate";
+        _imageResource = this.GetResourceObservable(key).DistinctUntilChanged().Subscribe(HandleImageResourceChanged);
+    }
+
+    private Control? BuildTemplate(IDataTemplate? template) =>
+        template is not null && template.Match(Status) ? template.Build(Status) : null;
+
+    private void HandleImageResourceChanged(object? resource)
+    {
+        if (resource is IDataTemplate template && template is not ResultImageTemplate &&
+            BuildTemplate(template) is { } image)
+        {
+            SetStatusImage(image, null, isTemplate: true);
+            return;
+        }
+
+        // Native templates render into the two permanent semantic slots instead of allocating
+        // another SVG host for each error. A missing or unusable template uses the same artwork.
+        if (IsErrorCode)
+        {
+            SetStatusImage(null, ResultImageTemplate.GetSource(Status));
+        }
+        else
+        {
+            SetStatusImage(CreateDefaultStatusIcon(Status), null);
+        }
+    }
+
+    /// <summary>
+    /// Creates an independent icon when the theme supplies the built-in image or has no matching template.
+    /// </summary>
+    /// <param name="status">
+    /// The current outcome.
+    /// </param>
+    /// <returns>
+    /// The status icon, or null when the state has no default icon.
+    /// </returns>
+    private protected virtual object? CreateDefaultStatusIcon(ResultStatus status) => ResultImageTemplate.CreateIcon(status);
+
+    private void SetStatusImage(object? icon, string? source, bool isTemplate = false)
+    {
+        IsTemplateStatusImage = isTemplate;
         SetAndRaise(StatusIconProperty, ref _statusIcon, icon);
         SetAndRaise(ErrorCodeImageSourceProperty, ref _errorCodeImageSource, source);
     }

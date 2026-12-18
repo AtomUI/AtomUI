@@ -32,27 +32,29 @@
                                  Fill="{TemplateBinding DotBgBrush}"
                                  Opacity="0.3" />
                     </atomc:SpinIndicatorDotPanel>
-                    <ContentPresenter
+                    <atomc:SpinIndicatorPresenter
                         Name="PART_CustomIndicatorPresenter"
                         Classes.semantic-content="True"
                         Content="{TemplateBinding CustomIndicator}"
-                        ContentTemplate="{TemplateBinding CustomIndicatorTemplate}"
-                        Width="{TemplateBinding IndicatorSize}"
-                        Height="{TemplateBinding IndicatorSize}"
+                        IndicatorSize="{TemplateBinding IndicatorSize}"
                         HorizontalContentAlignment="Center"
                         VerticalContentAlignment="Center"
                         IsVisible="{TemplateBinding CustomIndicator, Converter={x:Static ObjectConverters.IsNotNull}}">
-                        <!-- The icon is the presenter's logical child, outside the indicator's template selector. -->
-                        <ContentPresenter.Styles>
-                            <Style Selector="ContentPresenter#PART_CustomIndicatorPresenter > :is(PathIcon)">
-                                <Setter Property="Width" Value="{CompiledBinding $parent[ContentPresenter].Width}" />
-                                <Setter Property="Height" Value="{CompiledBinding $parent[ContentPresenter].Height}" />
+                        <!-- Suppress the generic icon size only on the root. Local dimensions and bindings win. -->
+                        <atomc:SpinIndicatorPresenter.Styles>
+                            <Style Selector="atomc|SpinIndicatorPresenter > :is(PathIcon)">
+                                <Setter Property="Width" Value="NaN" />
+                                <Setter Property="Height" Value="NaN" />
                             </Style>
-                        </ContentPresenter.Styles>
-                    </ContentPresenter>
+                        </atomc:SpinIndicatorPresenter.Styles>
+                    </atomc:SpinIndicatorPresenter>
                 </Panel>
             </ControlTemplate>
         </Setter>
+
+        <Style Selector="^ /template/ atomc|SpinIndicatorPresenter[IsVisible=True]">
+            <Setter Property="ContentTemplate" Value="{TemplateBinding CustomIndicatorTemplate}" />
+        </Style>
 
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Top" />

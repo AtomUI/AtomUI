@@ -257,7 +257,13 @@
                         <DataTemplate x:DataType="vm:ResultViewModel">
                             <atom:Result Status="Waiting"
                                          Header="{product:ResultShowCaseLangResource WaitingHeader}"
-                                         SubHeader="{product:ResultShowCaseLangResource WaitingSubHeader}" />
+                                         SubHeader="{product:ResultShowCaseLangResource WaitingSubHeader}">
+                                <atom:Result.StatusImageTemplate>
+                                    <DataTemplate x:DataType="x:Object">
+                                        <atom:SpinIndicator SizeType="Large" />
+                                    </DataTemplate>
+                                </atom:Result.StatusImageTemplate>
+                            </atom:Result>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>

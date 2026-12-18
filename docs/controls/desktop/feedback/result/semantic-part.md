@@ -120,7 +120,7 @@ Padding、Opacity、换行和对齐；SubHeaderTemplate 创建的用户子树不
 | 相关 Token | `ExtraMargin` |
 | 稳定性 | stable since 6.2.0 |
 
-`extra` presenter 始终存在，横向拉伸到 Result 内容区宽度，并在区域内部居中排列 Extra 内容；`Extra=null` 时隐藏整个操作区，不保留外间距。
+`extra` presenter 始终存在，横向拉伸到 Result 内容区宽度，并在区域内部居中排列 Extra 内容。没有有效呈现内容时，操作区及其外距均不占位。
 它适合定制 Background、Padding、Margin、Opacity、对齐和 TextAlignment。调用方放入的 Button、Panel 或其他内容子树
 拥有自己的主题契约，Result 不继续匹配其内部节点。
 
@@ -197,7 +197,7 @@ owner-scoped AXAML Style 表达相同结果，不引入 React `classNames` / `st
 | ErrorCode403 / ErrorCode404 / ErrorCode500 | 2 个 target，异常 SVG 可见 | 1 | 1 | 1 | 1 |
 | 自定义 `Icon` | 2 个 target，普通 presenter Child 替换 | 不变 | 不变 | 不变 | 不变 |
 | Header / SubHeader 为空 | 不变 | 1，按空值隐藏 | 1，按空值隐藏 | 不变 | 不变 |
-| Extra 为空 | 不变 | 不变 | 不变 | 1，隐藏 | 不变 |
+| 操作内容无有效高度 | 不变 | 不变 | 不变 | 1，零占位 | 不变 |
 | Content 为空 | 不变 | 不变 | 不变 | 不变 | 1，隐藏 |
 | 模板重套用 | 2 个新 target | 1 个新 target | 1 个新 target | 1 个新 target | 1 个新 target |
 

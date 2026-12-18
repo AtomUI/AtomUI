@@ -22,6 +22,7 @@ Ant Design、PrimeNG 和 Shadcn 共用一个模板。状态图像位于顶部，
 | 状态 | `Status`、`Icon` | 默认 `Info`。普通状态下 `Icon=null` 使用默认图标，异常状态固定显示插画。 |
 | 标题 | `Header`、`HeaderTemplate`、`HeaderFontSize` | 标题字号默认取主题值。 |
 | 说明 | `SubHeader`、`SubHeaderTemplate`、`SubHeaderFontSize` | 独立控制副标题内容和字号。 |
+| 图片模板 | `StatusImageTemplate` | 接收当前 `ResultStatus`，返回独立视觉对象。可通过样式、绑定和动态资源指定。 |
 | 操作 | `Extra`、`ExtraTemplate` | 操作区域横向铺满，内部居中。按钮组自行安排间距。 |
 | 正文 | `Content`、`ContentTemplate` | 继承 `ContentControl`，承载详情或纠错信息。 |
 | 外框 | `Padding`、`Background`、`BorderBrush`、`BorderThickness`、`CornerRadius`、`StrokeDashArray` | 虚线数组为空时使用实线。 |
@@ -43,10 +44,24 @@ Ant Design、PrimeNG 和 Shadcn 共用一个模板。状态图像位于顶部，
 | `Waiting` | 时钟 | `ResultSuccessIconColor` |
 | `ErrorCode403`、`ErrorCode404`、`ErrorCode500` | 权限不足、页面不存在、服务器错误插画 | 插画自带配色 |
 
-普通状态的 `Icon` 接受任意内容，清除后恢复当前状态的默认图标。切入异常状态会释放原图标的呈现关系，
+普通状态的 `Icon` 接受任意内容，优先级最高。未指定图标或处于 HTTP 错误状态时，依次使用
+`StatusImageTemplate`、当前作用域的 `AtomUI.Result.{状态名}.ImageTemplate` 动态资源、内置图形。
+三套设计语言为上表八种状态共用默认模板，普通图标的尺寸与颜色由各自的 Token 决定。
+实例设为 `null` 可屏蔽样式模板，清除本地值后恢复样式。模板不匹配或返回空时继续查找，
+模板生成的内容自行决定布局和配色。页面可按状态覆盖，例如为等待状态设置独立指示器。
+
+```xml
+<DataTemplate x:Key="AtomUI.Result.Waiting.ImageTemplate" x:DataType="x:Object">
+    <atom:SpinIndicator SizeType="Large" />
+</DataTemplate>
+```
+
+切入异常状态会释放原图标的呈现关系，
 保留调用方设置的 `Icon`。返回普通状态时读取最新值。脱离视觉树期间也可以修改状态和内容。
 
 `Waiting` 表示业务结果待定。调用方在业务完成后设置新状态。Result 没有专属事件、轮询、动画或焦点操作。
+操作区根据有效内容高度保留间距。无模板的空白文本、隐藏按钮、空面板和返回空的模板都不占位。
+`Extra` 为空时，显式 `ExtraTemplate` 仍可生成操作按钮。透明度为零的可见按钮继续占位。
 `Extra` 和 `Content` 中的交互控件保留自身的命令、键盘和指针行为。
 
 ## 5. 视觉与主题模型

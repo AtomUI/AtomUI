@@ -18,12 +18,13 @@ Result 把调用方提供的状态和内容投影到静态模板。公开行为�
 
 ## 4. 状态与数据流
 
-`Status` 和 `Icon` 变化或模板应用时，基类选择当前图像。403、404、500 把对应 SVG 文本写入
-`ErrorCodeImageSource`，并清空 `StatusIcon`。普通状态清空插画源，使用调用方提供的图标或
-`CreateDefaultStatusIcon` 返回的独立实例。模板从这两个只读属性分别绑定内容和可见性。
+控件挂接且模板已存在时解析图像。普通状态的 `Icon`、`StatusImageTemplate`、当前状态的动态模板资源按顺序尝试。
+HTTP 错误跳过 `Icon`。高优先级命中时不订阅低优先级资源，也不提前构建图形。
+默认模板或最终兜底为普通状态创建独立图标，为错误状态提供 SVG 文本。
+脱离视觉树或移除模板时释放订阅及图形，重新挂载时读取最新输入。
 
-控件首次获得模板前不创建图标。即使模板已移除，清空 `Icon` 也会释放先前投影的子节点引用。
-已应用的模板在脱离视觉树时仍可复用，因此属性更新不依赖视觉树挂接状态。
+默认主题通过部件样式向两个图像节点提供内容、图源与可见性。只替换 `ControlTemplate` 时保留以下
+两个图像节点的名称和类型即可。完全替换 `ControlTheme` 的模板自行负责显示图像。
 
 ## 5. 组合结构模型
 
@@ -34,7 +35,7 @@ Result 把调用方提供的状态和内容投影到静态模板。公开行为�
 | `PART_StatusIconPresenter` | `StatusIcon` | 没有当前图标 |
 | `PART_ErrorCodeImage` | `ErrorCodeImageSource` | 没有插画源 |
 | `Header`、`SubHeader` | 对应的内容、模板、字号和行高 | 对应内容为 `null` |
-| `ExtraContent` | `Extra` 和 `ExtraTemplate` | `Extra=null` |
+| `ExtraContent` | `Extra` 和 `ExtraTemplate` | 无有效高度或无模板的空白文本，按零占位测量 |
 | `Content` | `Content` 和 `ContentTemplate` | `Content=null` |
 
 两个图像目标共用 `icon` 标记。其余四个内容呈现器分别标记独立区域。

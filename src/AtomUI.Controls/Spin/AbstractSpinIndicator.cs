@@ -93,8 +93,9 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
     /// <summary>
     /// Content shown in place of the built-in dots, or <see langword="null" /> to show the dots. Use
     /// <see cref="CustomIndicatorTemplate" /> to build the content from a data object. When the content is a
-    /// <see cref="PathIcon" />, the theme supplies <see cref="IndicatorSize" /> for each dimension without a local
-    /// value or binding. A change restarts the animation.
+    /// <see cref="PathIcon" />, a missing dimension follows the specified one. With neither dimension set,
+    /// both follow <see cref="IndicatorSize" />. The same rules apply to a template whose root is an icon.
+    /// A change restarts the animation.
     /// </summary>
     [DependsOn(nameof(CustomIndicatorTemplate))]
     public object? CustomIndicator
@@ -137,7 +138,7 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
     }
 
     /// <summary>
-    /// Width and height of the indicator area. The built-in dots are laid out in it, and a custom indicator is centered
+    /// Side length of the dot area and minimum side length for custom icons. A custom indicator is centered
     /// in it; a custom indicator that is a <see cref="PathIcon" /> uses it as its default width and height. The
     /// SpinIndicator theme sets it from the token of the <see cref="SizeType" /> step. The registered default is
     /// <see cref="double.NaN" />, so clearing an explicit value returns to that token.

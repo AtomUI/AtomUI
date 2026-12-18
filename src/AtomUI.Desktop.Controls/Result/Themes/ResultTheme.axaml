@@ -2,7 +2,17 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atom="https://atomui.net"
+    xmlns:atomc="https://atomui.net/common-controls"
     x:ClassModifier="internal">
+    <atomc:ResultImageTemplate x:Key="AtomUI.Result.Info.ImageTemplate" Status="Info" />
+    <atomc:ResultImageTemplate x:Key="AtomUI.Result.Success.ImageTemplate" Status="Success" />
+    <atomc:ResultImageTemplate x:Key="AtomUI.Result.Warning.ImageTemplate" Status="Warning" />
+    <atomc:ResultImageTemplate x:Key="AtomUI.Result.Error.ImageTemplate" Status="Error" />
+    <atomc:ResultImageTemplate x:Key="AtomUI.Result.Waiting.ImageTemplate" Status="Waiting" />
+    <atomc:ResultImageTemplate x:Key="AtomUI.Result.ErrorCode403.ImageTemplate" Status="ErrorCode403" />
+    <atomc:ResultImageTemplate x:Key="AtomUI.Result.ErrorCode404.ImageTemplate" Status="ErrorCode404" />
+    <atomc:ResultImageTemplate x:Key="AtomUI.Result.ErrorCode500.ImageTemplate" Status="ErrorCode500" />
+
     <ControlTheme x:Key="{x:Type atom:Result}" TargetType="atom:Result">
         <Setter Property="Template">
             <ControlTemplate>
@@ -16,14 +26,10 @@
                     <StackPanel Name="RootLayout">
                         <ContentPresenter Name="PART_StatusIconPresenter"
                                           Classes.semantic-icon="True"
-                                          HorizontalAlignment="Center"
-                                          IsVisible="{TemplateBinding StatusIcon, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                          Content="{TemplateBinding StatusIcon}" />
+                                          HorizontalAlignment="Center" />
                         <Svg Name="PART_ErrorCodeImage"
                              Classes.semantic-icon="True"
-                             HorizontalAlignment="Center"
-                             Source="{TemplateBinding ErrorCodeImageSource}"
-                             IsVisible="{TemplateBinding ErrorCodeImageSource, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                             HorizontalAlignment="Center" />
                         <ContentPresenter Name="Header"
                                           Classes.semantic-title="True"
                                           HorizontalAlignment="Center"
@@ -46,11 +52,10 @@
                                           LineHeight="{TemplateBinding SubHeaderLineHeight}"
                                           ContentTemplate="{TemplateBinding SubHeaderTemplate}"
                                           IsVisible="{TemplateBinding SubHeader, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        <ContentPresenter Name="ExtraContent"
+                        <atom:ResultExtraPresenter Name="ExtraContent"
                                           Classes.semantic-extra="True"
                                           HorizontalAlignment="Stretch"
                                           HorizontalContentAlignment="Center"
-                                          IsVisible="{TemplateBinding Extra, Converter={x:Static ObjectConverters.IsNotNull}}"
                                           Content="{TemplateBinding Extra}"
                                           ContentTemplate="{TemplateBinding ExtraTemplate}"
                                           TextAlignment="Center" />
@@ -72,10 +77,14 @@
         <Setter Property="HeaderFontSize" Value="{atom:ResultTokenResource HeaderFontSize}" />
         <Setter Property="SubHeaderFontSize" Value="{atom:ResultTokenResource SubHeaderFontSize}" />
         <Style Selector="^ /template/ ContentPresenter#PART_StatusIconPresenter">
+            <Setter Property="Content" Value="{TemplateBinding StatusIcon}" />
+            <Setter Property="IsVisible" Value="{TemplateBinding StatusIcon, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <Setter Property="Margin" Value="{atom:ResultTokenResource StatusImageMargin}" />
         </Style>
 
         <Style Selector="^ /template/ Svg#PART_ErrorCodeImage">
+            <Setter Property="Source" Value="{TemplateBinding ErrorCodeImageSource}" />
+            <Setter Property="IsVisible" Value="{TemplateBinding ErrorCodeImageSource, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <Setter Property="Margin" Value="{atom:ResultTokenResource StatusImageMargin}" />
             <Setter Property="Width" Value="{atom:ResultTokenResource ImageWidth}" />
             <Setter Property="Height" Value="{atom:ResultTokenResource ImageHeight}" />
@@ -96,7 +105,7 @@
             <Setter Property="Background" Value="{atom:ResultTokenResource ColorFillAlter}" />
         </Style>
 
-        <Style Selector="^ /template/ ContentPresenter#ExtraContent">
+        <Style Selector="^ /template/ :is(ContentPresenter)#ExtraContent">
             <Setter Property="Margin" Value="{atom:ResultTokenResource ExtraMargin}" />
         </Style>
     </ControlTheme>

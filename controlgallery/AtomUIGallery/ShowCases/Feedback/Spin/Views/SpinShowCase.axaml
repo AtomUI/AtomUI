@@ -202,7 +202,7 @@
                                 </atom:SpinIndicator>
                                 <atom:SpinIndicator SizeType="Middle" VerticalAlignment="Center">
                                     <atom:SpinIndicator.CustomIndicator>
-                                        <antdicons:LoadingOutlined StrokeBrush="{atom:SpinTokenResource ColorPrimary}" />
+                                        <antdicons:LoadingOutlined Width="17" StrokeBrush="{atom:SpinTokenResource ColorPrimary}" />
                                     </atom:SpinIndicator.CustomIndicator>
                                 </atom:SpinIndicator>
                                 <atom:SpinIndicator SizeType="Large" VerticalAlignment="Center">

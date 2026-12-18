@@ -188,15 +188,18 @@ internal static partial class Program
         RefreshLayout(realized.Window);
         Expect(!panel.IsVisible && presenter.IsVisible && ReferenceEquals(presenter.Child, icon),
             "A custom icon should replace the dots.", failures);
-        var large = icon.Width;
+        var large = icon.Bounds.Width;
         indicator.SizeType = CustomizableSizeType.Small;
         RefreshLayout(realized.Window);
-        Expect(icon.Width < large && icon.Width == indicator.IndicatorSize && icon.Height == icon.Width,
+        Expect(icon.Bounds.Width < large && Math.Abs(icon.Bounds.Width - indicator.IndicatorSize) <= 1 &&
+               icon.Bounds.Height == icon.Bounds.Width && double.IsNaN(icon.Width) && double.IsNaN(icon.Height),
             "An unsized icon should follow the indicator size.", failures);
         icon.Width = 17;
         indicator.SizeType = CustomizableSizeType.Large;
         RefreshLayout(realized.Window);
-        Expect(icon.Width == 17 && icon.Height == large, "An explicit icon width should survive preset changes.", failures);
+        Expect(icon.Width == 17 && double.IsNaN(icon.Height) && icon.Bounds.Width == 17 && icon.Bounds.Height == 17 &&
+               presenter.Bounds.Width >= large,
+            "A single explicit dimension should yield a square icon inside the preset area.", failures);
         indicator.CustomIndicator = null;
         RefreshLayout(realized.Window);
         Expect(panel.IsVisible && !presenter.IsVisible && !icon.IsAttachedToVisualTree(),

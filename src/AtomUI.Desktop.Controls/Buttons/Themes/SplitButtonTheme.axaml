@@ -23,6 +23,7 @@
                     </atom:SplitButtonPanel.Styles>
                     <atom:Button Name="PART_PrimaryButton"
                                  Classes.semantic-primary="True"
+                                 IsEnabled="{TemplateBinding IsPrimaryActionEnabled}"
                                  Content="{TemplateBinding Content}"
                                  ContentTemplate="{TemplateBinding ContentTemplate}"
                                  HorizontalAlignment="Stretch"
@@ -31,6 +32,8 @@
                                  Icon="{TemplateBinding Icon}"
                                  IsDanger="{TemplateBinding IsDanger}"
                                  ButtonType="{TemplateBinding ButtonType}"
+                                 Color="{TemplateBinding Color}"
+                                 Variant="{TemplateBinding Variant}"
                                  IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                  IsVisualFeedbackEnabled="{TemplateBinding IsVisualFeedbackEnabled}" />
                     <atom:Button Name="PART_SecondaryButton"
@@ -42,6 +45,8 @@
                                  IsExternalPopupTrigger="True"
                                  IsDanger="{TemplateBinding IsDanger}"
                                  ButtonType="{TemplateBinding ButtonType}"
+                                 Color="{TemplateBinding Color}"
+                                 Variant="{TemplateBinding Variant}"
                                  IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                  IsVisualFeedbackEnabled="{TemplateBinding IsVisualFeedbackEnabled}" />
                     <Border Name="PART_SeparatorBackground"
@@ -74,27 +79,34 @@
             <Setter Property="FontSize" Value="{CompiledBinding $parent[atom:SplitButton].FontSize}" />
         </Style>
 
-        <Style Selector="^[ButtonType=Primary][IsDanger=False]">
+        <Style Selector="^:solid:not(:danger)">
             <Setter Property="SplitSeparatorBrush" Value="{atom:SplitButtonTokenResource SolidSeparatorColor}" />
         </Style>
-        <Style Selector="^[ButtonType=Primary][IsDanger=True]">
+        <Style Selector="^[UseInsetSeparator=False]:solid:not(:primary):not(:danger)">
+            <Setter Property="SplitSeparatorBrush" Value="{CompiledBinding $self.SeparatorHoverBrush}" />
+        </Style>
+        <Style Selector="^:solid:danger">
             <Setter Property="SplitSeparatorBrush" Value="{atom:SplitButtonTokenResource DangerSeparatorColor}" />
         </Style>
 
-        <Style Selector="^[ButtonType=Primary] /template/ Border#PART_SeparatorBackground">
+        <Style Selector="^:solid /template/ Border#PART_SeparatorBackground">
             <Setter Property="IsVisible" Value="True" />
         </Style>
 
-        <Style Selector="^[UseInsetSeparator=False][ButtonType=Primary]">
+        <Style Selector="^[UseInsetSeparator=False]:solid">
             <!-- Keep the fill alive across pointer exit so the outgoing transition
                  always has a brush while the button returns to its resting state. -->
-            <Style Selector="^[IsDanger=False] /template/ atom|Button#PART_SecondaryButton:not(:disabled)">
+            <Style Selector="^:primary /template/ atom|Button#PART_SecondaryButton:not(:disabled)">
                 <Setter Property="ThemeFill" Value="{atom:SplitButtonTokenResource ColorPrimaryHover}" />
             </Style>
-            <Style Selector="^[IsDanger=True] /template/ atom|Button#PART_SecondaryButton:not(:disabled)">
+            <Style Selector="^:danger /template/ atom|Button#PART_SecondaryButton:not(:disabled)">
                 <Setter Property="ThemeFill" Value="{atom:SplitButtonTokenResource ColorErrorHover}" />
             </Style>
-            <Style Selector="^ /template/ atom|Button#PART_SecondaryButton:pointerover:not(:pressed):not(:disabled)">
+            <Style Selector="^:not(:primary):not(:danger) /template/ atom|Button#PART_SecondaryButton:not(:disabled)">
+                <Setter Property="ThemeFill" Value="{CompiledBinding $self.VariantAppearance.BackgroundHover}" />
+            </Style>
+            <Style Selector="^ /template/ atom|Button#PART_SecondaryButton:pointerover:not(:pressed):not(:disabled),
+                             ^:flyout-open /template/ atom|Button#PART_SecondaryButton:not(:pressed):not(:disabled)">
                 <Setter Property="Background" Value="{CompiledBinding $self.ThemeFill}" />
                 <Setter Property="BorderBrush" Value="{CompiledBinding $self.ThemeFill}" />
             </Style>
@@ -110,19 +122,20 @@
         <Style Selector="^[UseInsetSeparator=False] /template/ Border#PART_SeparatorSpace.trigger-hover">
             <Setter Property="Opacity" Value="0" />
         </Style>
-        <Style Selector="^[UseInsetSeparator=True][ButtonType=Primary] /template/ Border#PART_SeparatorSpace">
+        <Style Selector="^[UseInsetSeparator=True]:solid /template/ Border#PART_SeparatorSpace">
             <!-- layout: the inset line leaves one DIP free at each end. -->
             <Setter Property="Margin" Value="0,1,0,1" />
         </Style>
-        <Style Selector="^[UseInsetSeparator=True][ButtonType=Primary]:disabled /template/ Border#PART_SeparatorSpace">
+        <Style Selector="^[UseInsetSeparator=True]:solid:disabled /template/ Border#PART_SeparatorSpace">
             <Setter Property="Opacity" Value="{x:Static atom:ButtonStyleValues.DisabledOpacity}" />
         </Style>
 
-        <Style Selector="^[UseInsetSeparator=True][ButtonType=Primary][IsDanger=True] /template/ atom|Button">
+        <Style Selector="^[UseInsetSeparator=True]:solid:danger /template/ atom|Button">
             <Setter Property="BackgroundSizing" Value="OuterBorderEdge" />
         </Style>
 
-        <Style Selector="^[UseInsetSeparator=True][ButtonType=Primary]:flyout-open /template/ atom|Button#PART_SecondaryButton">
+        <Style Selector="^[UseInsetSeparator=True]:solid:flyout-open /template/ atom|Button#PART_SecondaryButton:not(:disabled),
+                         ^:flyout-open /template/ atom|Button#PART_SecondaryButton[EffectiveVariant=Filled]:not(:disabled)">
             <Setter Property="Background" Value="{CompiledBinding $self.VariantAppearance.BackgroundHover}" />
         </Style>
 

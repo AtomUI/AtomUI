@@ -2,6 +2,11 @@
 
 本文档记录 SplitButton 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- 两段共用 `Color` 和 `Variant` 覆盖，接缝随最终外观更新。
+- 主命令不可执行时仍能操作菜单。若要同时关闭两段交互，请绑定宿主的 `IsEnabled`。
+
 ## 2026-12-14
 
 - SplitButton 的菜单弹层开关统一采用 `Is` 前缀。`ShouldUseOverlayPopup` → `IsOverlayPopupEnabled`。

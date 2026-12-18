@@ -26,7 +26,7 @@ internal sealed class SplitButtonPanel : Panel
     static SplitButtonPanel()
     {
         AffectsMeasure<SplitButtonPanel>(UseInsetSeparatorProperty);
-        AffectsParentArrange<SplitButtonPanel>(Button.ButtonTypeProperty, Button.BorderThicknessProperty);
+        AffectsParentArrange<SplitButtonPanel>(Button.EffectiveVariantProperty, Button.BorderThicknessProperty);
     }
 
     protected override Size MeasureOverride(Size availableSize)
@@ -57,7 +57,7 @@ internal sealed class SplitButtonPanel : Panel
         var seam      = Math.Min(separator.DesiredSize.Width, finalSize.Width);
         var split     = Math.Max(0, finalSize.Width - secondary.DesiredSize.Width - (UseInsetSeparator ? seam : 0));
         var start     = Math.Min(finalSize.Width, split + seam);
-        if (secondary.ButtonType is ButtonType.Default or ButtonType.Dashed)
+        if (secondary.EffectiveVariant is ButtonVariant.Outlined or ButtonVariant.Dashed)
         {
             start = Math.Max(0, split - BorderUtils.BuildRenderScaleAwareThickness(this, secondary.BorderThickness.Left));
         }

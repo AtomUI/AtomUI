@@ -8,6 +8,7 @@
         <ControlTemplate TargetType="atom:ToggleIconButton">
             <atom:PixelAlignedBorder
                 Name="Frame"
+                IsHitTestVisible="False"
                 BorderThickness="{TemplateBinding BorderThickness}"
                 BorderBrush="{TemplateBinding BorderBrush}"
                 CornerRadius="{TemplateBinding CornerRadius}"

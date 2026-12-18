@@ -32,7 +32,9 @@
 ```
 
 - 主按钮显示 `Content`、`ContentTemplate` 和 `Icon`。副按钮显示 `OpenIndicator`，初始化时未指定图标则使用省略号。
-- `ButtonType` 同时设置两段的类型，默认 `Default`，可选 `Primary`、`Dashed`、`Text`、`Link`。`IsDanger` 独立控制危险色。
+- `ButtonType` 同时设置两段的类型，默认 `Default`，可选 `Primary`、`Dashed`、`Text`、`Link`。`IsDanger` 在未提供 `Color` 时启用危险色。
+- `Color`、`Variant` 默认均为 `null`，分别覆盖预设颜色与变体。清除任一值即恢复当前预设的对应维度。例如 `Color="Success" Variant="Filled"` 让两段共用成功色浅填充。
+- `Width` 指整个组合的宽度。`HotKey` 仅触发主操作。
 - `SizeType` 默认 `Middle`，另有 `Small`、`Large` 和 `Custom`。`Width`、`MinWidth` 约束整个组合。
   `Custom` 下可在组合上设置高度、内边距和字号，两段共用内边距与字号。
 - `ControlTheme` 以 `SplitButton` 类型为键。自定义模板应提供 `Button` 类型的 `PART_PrimaryButton` 和
@@ -43,7 +45,8 @@
 | 操作 | 结果 |
 | --- | --- |
 | 激活主按钮或按下 `HotKey` | 先冒泡 `Click`。事件未被处理且当前命令允许执行时，以 `CommandParameter` 调用一次 `Command` |
-| 主命令不可执行，或控件被禁用 | 两段都不可交互 |
+| 主命令不可执行 | 主按钮和快捷键不可用，副按钮仍可聚焦、展开菜单并执行独立操作 |
+| 宿主或祖先被禁用 | 两段都不可交互 |
 | 在有焦点的按钮上按 Enter 或 Space | 由该按钮处理按键。副按钮不会代替主按钮提交命令 |
 | `TriggerType="Click"`（默认） | 副按钮点击切换弹层，外部点击关闭 |
 | `TriggerType="Hover"` | 移入副按钮后等待 `MouseEnterDelay`，离开副按钮和弹层后等待 `MouseLeaveDelay`，两者默认均为 200 毫秒 |
@@ -74,7 +77,7 @@
 
 弹层默认相对副按钮右下对齐，`PlacementAnchor` 和 `PlacementGravity` 可细化方向。
 `IsArrowVisible` 默认为假，`IsPointAtCenter` 在显示箭头时调整指向。`GutterToFlyout` 以 DIP 表示间距。
-`IsOverlayPopupEnabled` 默认启用窗口覆盖层。
+`PopupHostMode` 默认使用 `Overlay`。请求 `Native` 时若平台不支持独立弹窗，仍使用窗口覆盖层。
 
 `IsPopupPinnedOpen` 供语义预览和诊断使用。设为真会在锚点可用时请求打开，设回假只解除关闭拦截。
 生命周期关闭与普通关闭的区别见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。

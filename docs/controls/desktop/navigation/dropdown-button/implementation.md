@@ -48,7 +48,7 @@ DropdownButton
 | `PART_DropdownIndicator` | `IconPresenter`，template-stable | 停靠在逻辑尾端，独立于内容对齐和主图标尺寸。 |
 | `PART_RootLayout` | `DockPanel`，template-stable | 在指示器预留后的空间内排列内容。 |
 | `PART_ButtonIcon` | `IconPresenter`，template-stable | 使用按钮前景色及有效图标可见性，按 `IconPlacement` 停靠。 |
-| `PART_LoadingIcon` | `ContentPresenter`，template-stable | 加载期间消费按钮的 `LoadingIndicatorTemplate`，退出时释放模板内容。 |
+| `PART_LoadingIcon` | `ContentPresenter`，template-stable | 加载期间通过 `IconPresenter` 承载 `LoadingIcon` 或应用 `LoadingIndicatorTemplate`，退出时释放模板内容。 |
 | `PART_ContentPresenter` | `ContentPresenter`，template-stable | 展示按钮的内容与内容模板。 |
 
 弹层根由 presenter 标记，菜单项由容器准备路径标记。分组标题、菜单项文字及图标在各自模板中声明标记。
@@ -71,8 +71,9 @@ Click 服从按钮的点击判定。Hover 在按钮与弹层间移动时保留�
 
 ## 8. 内部算法与关键流程
 
-- **测量**。打开时使复用的 presenter 重新测量。启用宽度匹配时，若当前目标确实以此菜单为 `DropdownFlyout`，
-  取内容期望宽度和按钮 `Bounds.Width` 的较大值。按钮宽度或匹配开关变化只使当前打开的菜单测量失效。
+- **测量**。打开时使复用的 presenter 重新测量。当前目标以此菜单为 `DropdownFlyout` 时才读取其 `PopupWidth`。
+  自动模式保留内容宽度，下限模式取内容和按钮宽度的较大值。等宽与固定模式按请求宽度和可用空间重新测量。
+  更改模式或所依赖的按钮宽度只使当前打开的菜单测量失效。
   此路径不写 presenter 的 `MinWidth`，因此取消打开、重开和换主均保留原样式与本地约束。
 - **方向**。默认相对阅读起始边对齐。RTL 下显式左右边转换为弹层所用的锚点坐标，实际翻转由 Popup 处理。
 - **钉住**。仅在已挂载、已钉住并有关联菜单时跟踪视觉祖先可见性。重新显示时由触发器请求打开。

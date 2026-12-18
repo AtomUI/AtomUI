@@ -161,7 +161,19 @@
         <Style Selector="^:loading">
             <Style Selector="^ /template/ ContentPresenter#PART_LoadingIcon">
                 <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="^:not(:custom-loading-icon) /template/ ContentPresenter#PART_LoadingIcon">
                 <Setter Property="ContentTemplate" Value="{TemplateBinding LoadingIndicatorTemplate}" />
+            </Style>
+            <Style Selector="^:custom-loading-icon /template/ ContentPresenter#PART_LoadingIcon">
+                <Setter Property="ContentTemplate">
+                    <DataTemplate>
+                        <atom:IconPresenter Icon="{CompiledBinding $parent[atom:Button].LoadingIcon}"
+                                            IconBrush="{CompiledBinding $parent[ContentPresenter].Foreground}"
+                                            Width="{CompiledBinding $parent[ContentPresenter].Width}"
+                                            Height="{CompiledBinding $parent[ContentPresenter].Height}" />
+                    </DataTemplate>
+                </Setter>
             </Style>
             <Setter Property="Opacity" Value="{atom:OwnerTokenResource OpacityLoading}" />
         </Style>

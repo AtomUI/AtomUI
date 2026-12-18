@@ -137,8 +137,18 @@
         </Style>
 
         <Style Selector="^:loading">
-            <Style Selector="^ /template/ ContentPresenter#PART_LoadingIcon">
+            <Style Selector="^:not(:custom-loading-icon) /template/ ContentPresenter#PART_LoadingIcon">
                 <Setter Property="ContentTemplate" Value="{TemplateBinding LoadingIndicatorTemplate}" />
+            </Style>
+            <Style Selector="^:custom-loading-icon /template/ ContentPresenter#PART_LoadingIcon">
+                <Setter Property="ContentTemplate">
+                    <DataTemplate>
+                        <atom:IconPresenter Icon="{CompiledBinding $parent[atom:DropdownButton].LoadingIcon}"
+                                            IconBrush="{CompiledBinding $parent[ContentPresenter].Foreground}"
+                                            Width="{CompiledBinding $parent[ContentPresenter].Width}"
+                                            Height="{CompiledBinding $parent[ContentPresenter].Height}" />
+                    </DataTemplate>
+                </Setter>
             </Style>
             <Setter Property="Opacity" Value="{atom:DropdownButtonTokenResource OpacityLoading}" />
         </Style>

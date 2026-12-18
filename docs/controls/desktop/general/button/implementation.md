@@ -137,7 +137,9 @@ Button 在交给 Avalonia 的输入流程中报告按下和有效激活。`IsVis
 
 默认模板在静置时没有反馈装饰节点。成功激活时，宿主从当前表面的 AdornerLayer 挂接视觉并管理租约。Ant Design 6.7.0 普通按钮的轮廓扩张与淡出分别为 400 ms 和 2 s，采用 `motionEaseOutCirc`。
 
-`LoadingIndicatorTemplate` 提供加载指示器。默认模板在加载状态进入后才建树，在状态退出时释放视觉。加载状态保留已有命令与禁用语义。
+按钮按 `IsIconVisible`、`Icon` 和加载状态计算只读的 `IsEffectiveIconVisible`。主题直接绑定该值。
+加载槽保留 ContentPresenter。`LoadingIcon` 非空时，`:custom-loading-icon` 选用内部 IconPresenter 同步槽的尺寸与前景色。
+清空图标后，`LoadingIndicatorTemplate` 提供加载指示器。默认模板在加载状态进入后才建树，在状态退出时释放视觉。加载状态保留已有命令与禁用语义。
 
 ## 7. 内部算法与关键流程
 

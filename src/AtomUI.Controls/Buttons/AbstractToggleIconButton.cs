@@ -2,17 +2,32 @@ using AtomUI.Animations;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Rendering;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Controls.Commons;
 
 /// <summary>
 /// Base class of toggle buttons that show one icon while unchecked and another while checked, with no text.
 /// </summary>
-public abstract class AbstractToggleIconButton : ToggleButton, IMotionAwareControl
+public abstract class AbstractToggleIconButton : ToggleButton, IMotionAwareControl, ICustomHitTest
 {
     #region 公共属性定义
+
+    /// <summary>
+    /// Identifies the read-only <see cref="IsFlyoutOpen" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractToggleIconButton, bool> IsFlyoutOpenProperty =
+        AvaloniaProperty.RegisterDirect<AbstractToggleIconButton, bool>(
+            nameof(IsFlyoutOpen), static button => button.IsFlyoutOpen);
+
+    /// <summary>
+    /// Gets whether this button is the current anchor of its open flyout.
+    /// </summary>
+    public bool IsFlyoutOpen => _isFlyoutOpen;
 
     /// <summary>
     /// Identifies the <see cref="CheckedIcon" /> property.
@@ -112,6 +127,9 @@ public abstract class AbstractToggleIconButton : ToggleButton, IMotionAwareContr
     #endregion
 
     private readonly TransitionInitializationSession _transitionInitialization;
+    private IconButtonFlyoutState? _flyoutState;
+    private bool _isFlyoutOpen;
+    private bool _isReleaseOutside;
 
     static AbstractToggleIconButton()
     {
@@ -124,6 +142,81 @@ public abstract class AbstractToggleIconButton : ToggleButton, IMotionAwareContr
         // Parent templates assign IconBrush and checked appearance through styles after
         // this control is attached, so the initial appearance must commit without transitions.
         _transitionInitialization = new TransitionInitializationSession(this);
+    }
+
+    /// <summary>
+    /// Tests a point in button coordinates using <see cref="OnHitTest" />.
+    /// </summary>
+    /// <param name="point">
+    /// The local point to test.
+    /// </param>
+    /// <returns>
+    /// True when the button accepts the point.
+    /// </returns>
+    public bool HitTest(Point point) => OnHitTest(point);
+
+    /// <summary>
+    /// Determines whether a point belongs to the button's input region.
+    /// </summary>
+    /// <param name="point">
+    /// The local point to test.
+    /// </param>
+    /// <returns>
+    /// True for points inside the local bounds by default.
+    /// </returns>
+    protected virtual bool OnHitTest(Point point) => new Rect(Bounds.Size).Contains(point);
+
+    /// <inheritdoc />
+    protected override void OnClick()
+    {
+        if (!_isReleaseOutside)
+        {
+            base.OnClick();
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        // Avalonia clears IsPressed here, but its captured release also accepts descendant
+        // visuals inside a region the button excluded from pointer hits.
+        _isReleaseOutside = IsPressed && e.InitialPressMouseButton == MouseButton.Left &&
+                            ClickMode == ClickMode.Release && !HitTest(e.GetPosition(this));
+        try
+        {
+            base.OnPointerReleased(e);
+        }
+        finally
+        {
+            _isReleaseOutside = false;
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == FlyoutProperty && this.IsAttachedToVisualTree())
+        {
+            UpdateFlyoutState();
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        UpdateFlyoutState();
+    }
+
+    private void UpdateFlyoutState()
+    {
+        if (_flyoutState is null && Flyout is not null)
+        {
+            _flyoutState = new IconButtonFlyoutState(this,
+                value => SetAndRaise(IsFlyoutOpenProperty, ref _isFlyoutOpen, value));
+        }
+        _flyoutState?.Observe(Flyout);
     }
 
     /// <summary>
@@ -142,6 +235,7 @@ public abstract class AbstractToggleIconButton : ToggleButton, IMotionAwareContr
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        _flyoutState?.Observe(null);
         _transitionInitialization.Reset();
         base.OnDetachedFromVisualTree(e);
     }

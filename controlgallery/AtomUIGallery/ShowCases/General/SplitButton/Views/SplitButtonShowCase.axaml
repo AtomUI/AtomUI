@@ -448,6 +448,14 @@
                             </atom:MenuFlyout>
                         </atom:SplitButton.Flyout>
                     </atom:SplitButton>
+                    <atom:SplitButton Color="Success" Variant="Filled" Content="Success + Filled">
+                        <atom:SplitButton.Flyout>
+                            <atom:MenuFlyout>
+                                <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCut}" />
+                                <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCopy}" />
+                            </atom:MenuFlyout>
+                        </atom:SplitButton.Flyout>
+                    </atom:SplitButton>
                 </WrapPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>

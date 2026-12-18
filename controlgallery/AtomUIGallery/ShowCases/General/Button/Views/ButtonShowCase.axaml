@@ -335,7 +335,11 @@
                                      Icon="{antdicons:AntDesignIconProvider Kind=PoweroffOutlined}" />
                         <WrapPanel>
                             <atom:Button ButtonType="Primary" IsLoading="True" Content="{product:ButtonShowCaseLangResource P2ContentLoading}" />
-                            <atom:Button ButtonType="Primary" SizeType="Small" IsLoading="True" Content="{product:ButtonShowCaseLangResource P2ContentLoading}" />
+                            <atom:Button ButtonType="Primary" SizeType="Small" IsLoading="True" Content="{product:ButtonShowCaseLangResource P2ContentLoading}">
+                                <atom:Button.LoadingIcon>
+                                    <antdicons:SyncOutlined LoadingAnimation="Spin" />
+                                </atom:Button.LoadingIcon>
+                            </atom:Button>
                             <atom:Button ButtonType="Primary" IsLoading="True"
                                          Icon="{antdicons:AntDesignIconProvider Kind=PoweroffOutlined}" />
                         </WrapPanel>

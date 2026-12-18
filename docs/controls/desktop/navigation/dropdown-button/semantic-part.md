@@ -190,7 +190,7 @@ Gallery 在按钮作用域中嵌套生成的专用 Style。设置 `x:SetterTarge
 ```xml
 <StackPanel Spacing="24">
     <atom:DropdownButton Classes="semantic-object-style-demo"
-                         IsPopupMatchButtonWidth="True"
+                         PopupWidth="AtLeastButtonWidth"
                          Content="{product:DropdownButtonShowCaseLangResource SemanticStylesObjectButton}">
         <atom:DropdownButton.DropdownFlyout>
             <atom:MenuFlyout>
@@ -231,7 +231,7 @@ Gallery 在按钮作用域中嵌套生成的专用 Style。设置 `x:SetterTarge
     <atom:DropdownButton Classes="semantic-function-style-demo"
                          ButtonType="Primary"
                          TriggerType="Click"
-                         IsPopupMatchButtonWidth="True"
+                         PopupWidth="AtLeastButtonWidth"
                          Content="{product:DropdownButtonShowCaseLangResource SemanticStylesFunctionButton}">
         <atom:DropdownButton.DropdownFlyout>
             <atom:MenuFlyout>
@@ -259,7 +259,7 @@ Gallery 在按钮作用域中嵌套生成的专用 Style。设置 `x:SetterTarge
 
 Gallery 的第一个按钮用五种专用样式分别设置灰色边框和 4 DIP 圆角、分组标题字重、菜单项前景色、
 图标透明度和内容字重。第二个按钮只设置弹层根的蓝色边框与 8 DIP 圆角，菜单项沿用自身样式。
-两个按钮都启用 `IsPopupMatchButtonWidth`。菜单可随按钮变宽，也能按内容继续撑开。
+两个按钮都使用 `PopupWidth="AtLeastButtonWidth"`。菜单可随按钮变宽，也能按内容继续撑开。
 
 `x:SetterTargetType` 对应各部件的 `ContractType`。标题和内容均为 Avalonia 的 `ContentPresenter`。
 弹层根的目标是 `ArrowDecoratedBox`。设置非零边框厚度时，

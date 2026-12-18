@@ -10,7 +10,7 @@
 | 用途 | Token | 消费端 |
 | --- | --- | --- |
 | 弹层定位 | `GutterToFlyout` | 按钮与弹层之间的间距，单位为 DIP，三套语言均取 `UniformlyMarginXXS` |
-| 实心分隔 | `SolidSeparatorColor`、`DangerSeparatorColor` | `Primary` 下根据 `IsDanger` 为 `SplitSeparatorBrush` 提供默认颜色 |
+| 实心分隔 | `SolidSeparatorColor`、`DangerSeparatorColor` | 实心主色和危险色按最终颜色为 `SplitSeparatorBrush` 提供默认值。其他贯通分隔线采用当前副按钮的悬停色 |
 | 布局 | `InsetSeparator` | 是否在组合的自然宽度中为内嵌分隔线预留独立空间 |
 
 ## 3. 控件专项模型中的 Token 使用

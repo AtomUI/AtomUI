@@ -114,10 +114,10 @@ public partial class DropdownButton : Button, IFlyoutConfigurationOwner
         AvaloniaProperty.Register<DropdownButton, PopupHostMode>(nameof(PopupHostMode), PopupHostMode.Overlay);
 
     /// <summary>
-    /// Identifies the <see cref="IsPopupMatchButtonWidth" /> property.
+    /// Identifies the <see cref="PopupWidth" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsPopupMatchButtonWidthProperty =
-        AvaloniaProperty.Register<DropdownButton, bool>(nameof(IsPopupMatchButtonWidth));
+    public static readonly StyledProperty<DropdownButtonPopupWidth> PopupWidthProperty =
+        AvaloniaProperty.Register<DropdownButton, DropdownButtonPopupWidth>(nameof(PopupWidth));
 
     /// <summary>
     /// Identifies the <see cref="IsPopupPinnedOpen" /> property.
@@ -290,13 +290,13 @@ public partial class DropdownButton : Button, IFlyoutConfigurationOwner
     }
 
     /// <summary>
-    /// Uses the current button width as a lower bound for the open menu, subject to layout constraints.
-    /// A wider menu keeps its natural width. The default is <see langword="false" />.
+    /// The requested menu width, subject to the menu's layout constraints and available space.
+    /// The default is <see cref="DropdownButtonPopupWidth.Auto" />.
     /// </summary>
-    public bool IsPopupMatchButtonWidth
+    public DropdownButtonPopupWidth PopupWidth
     {
-        get => GetValue(IsPopupMatchButtonWidthProperty);
-        set => SetValue(IsPopupMatchButtonWidthProperty, value);
+        get => GetValue(PopupWidthProperty);
+        set => SetValue(PopupWidthProperty, value);
     }
 
     /// <summary>
@@ -444,8 +444,8 @@ public partial class DropdownButton : Button, IFlyoutConfigurationOwner
         {
             RequestPinnedOpen(IsEffectivelyVisible);
         }
-        else if (change.Property == IsPopupMatchButtonWidthProperty ||
-                 (change.Property == BoundsProperty && IsPopupMatchButtonWidth &&
+        else if (change.Property == PopupWidthProperty ||
+                 (change.Property == BoundsProperty && PopupWidth.IsButtonWidthDependent &&
                   change.GetOldValue<Rect>().Width != change.GetNewValue<Rect>().Width))
         {
             if (_registeredDropdownFlyout is { IsOpen: true } flyout && ReferenceEquals(flyout.Target, this))

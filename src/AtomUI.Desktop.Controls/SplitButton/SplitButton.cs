@@ -26,7 +26,7 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 [TemplatePart("PART_PrimaryButton", typeof(Button))]
 [TemplatePart("PART_SecondaryButton", typeof(Button))]
-[PseudoClasses(StdPseudoClass.FlyoutOpen, StdPseudoClass.Pressed)]
+[PseudoClasses(StdPseudoClass.FlyoutOpen, StdPseudoClass.Pressed, ":solid", ":danger", ":primary")]
 public partial class SplitButton : ContentControl,
                                    ICommandSource,
                                    ICustomizableSizeTypeAware,
@@ -151,6 +151,18 @@ public partial class SplitButton : ContentControl,
         Button.IsDangerProperty.AddOwner<SplitButton>();
 
     /// <summary>
+    /// Identifies the <see cref="Color" /> property.
+    /// </summary>
+    public static readonly StyledProperty<ButtonColor?> ColorProperty =
+        Button.ColorProperty.AddOwner<SplitButton>();
+
+    /// <summary>
+    /// Identifies the <see cref="Variant" /> property.
+    /// </summary>
+    public static readonly StyledProperty<ButtonVariant?> VariantProperty =
+        Button.VariantProperty.AddOwner<SplitButton>();
+
+    /// <summary>
     /// Identifies the <see cref="ButtonType" /> property.
     /// </summary>
     public static readonly StyledProperty<ButtonType> ButtonTypeProperty =
@@ -209,8 +221,8 @@ public partial class SplitButton : ContentControl,
 
     /// <summary>
     /// The command that runs when the primary part is activated and the <see cref="Click" /> event was not marked
-    /// handled. It runs only while it can execute with <see cref="CommandParameter" />, and while it cannot the
-    /// control is effectively disabled.
+    /// handled. If it cannot execute with <see cref="CommandParameter" />, only the primary action and
+    /// its shortcut are disabled. The secondary button can still open the menu.
     /// </summary>
     public ICommand? Command
     {
@@ -370,8 +382,7 @@ public partial class SplitButton : ContentControl,
     }
 
     /// <summary>
-    /// Draws both parts in the danger style of their button type. In the primary form it also switches the seam
-    /// separator to the danger separator color.
+    /// Uses the danger color for both parts unless <see cref="Color" /> supplies an explicit color.
     /// </summary>
     public bool IsDanger
     {
@@ -380,8 +391,28 @@ public partial class SplitButton : ContentControl,
     }
 
     /// <summary>
-    /// The visual kind of both buttons. The default is <see cref="ButtonType.Default" />.
-    /// <see cref="ButtonType.Primary" /> adds the solid separator.
+    /// The color of both parts. A value takes precedence over <see cref="IsDanger" /> and
+    /// <see cref="ButtonType" />. The default is <see langword="null" />.
+    /// </summary>
+    public ButtonColor? Color
+    {
+        get => GetValue(ColorProperty);
+        set => SetValue(ColorProperty, value);
+    }
+
+    /// <summary>
+    /// The variant of both parts. A value overrides the variant supplied by <see cref="ButtonType" />.
+    /// The default is <see langword="null" />.
+    /// </summary>
+    public ButtonVariant? Variant
+    {
+        get => GetValue(VariantProperty);
+        set => SetValue(VariantProperty, value);
+    }
+
+    /// <summary>
+    /// The preset for both parts. The default is <see cref="ButtonType.Default" />.
+    /// The separator follows the resulting variant.
     /// </summary>
     public ButtonType ButtonType
     {
@@ -425,6 +456,9 @@ public partial class SplitButton : ContentControl,
     /// <see cref="IsMotionEnabled" /> is <see langword="true" />. The value is forwarded to both buttons, and the
     /// theme takes it from the <c>EnableInteractionEffect</c> token.
     /// </summary>
+    /// <remarks>
+    /// Only extra visual effects are affected. Hover and focus cues remain available.
+    /// </remarks>
     public bool IsVisualFeedbackEnabled
     {
         get => GetValue(IsVisualFeedbackEnabledProperty);
@@ -453,8 +487,8 @@ public partial class SplitButton : ContentControl,
             RoutingStrategies.Bubble);
 
     /// <summary>
-    /// Occurs when the primary part is activated, by pointer, keyboard or shortcut, while the control is
-    /// effectively enabled. It is raised before <see cref="Command" /> runs, and a handler that marks the event
+    /// Occurs when the primary part is activated, by pointer, keyboard or shortcut, while the primary
+    /// action is enabled. It is raised before <see cref="Command" /> runs, and a handler that marks the event
     /// handled prevents the command from running.
     /// </summary>
     public event EventHandler<RoutedEventArgs>? Click
@@ -485,6 +519,16 @@ public partial class SplitButton : ContentControl,
         set => SetValue(UseInsetSeparatorProperty, value);
     }
 
+    internal static readonly DirectProperty<SplitButton, bool> IsPrimaryActionEnabledProperty =
+        AvaloniaProperty.RegisterDirect<SplitButton, bool>(nameof(IsPrimaryActionEnabled), button => button.IsPrimaryActionEnabled);
+
+    internal bool IsPrimaryActionEnabled => _commandCanExecute;
+
+    internal static readonly DirectProperty<SplitButton, IBrush?> SeparatorHoverBrushProperty =
+        AvaloniaProperty.RegisterDirect<SplitButton, IBrush?>(nameof(SeparatorHoverBrush), button => button.SeparatorHoverBrush);
+
+    internal IBrush? SeparatorHoverBrush => _separatorHoverBrush;
+
     internal SpaceItemPosition? CompactSpaceItemPosition
     {
         get => GetValue(CompactSpaceItemPositionProperty);
@@ -511,6 +555,7 @@ public partial class SplitButton : ContentControl,
     private CompositeDisposable? _flyoutBindings;
     private PrimaryHotKey? _hotKey;
     private bool _commandCanExecute = true;
+    private IBrush? _separatorHoverBrush;
     private Key? _pressedKey;
 
     static SplitButton()
@@ -536,12 +581,6 @@ public partial class SplitButton : ContentControl,
     }
 
     /// <summary>
-    /// Also disables the control while <see cref="Command" /> cannot execute with
-    /// <see cref="CommandParameter" />.
-    /// </summary>
-    protected override bool IsEnabledCore => base.IsEnabledCore && _commandCanExecute;
-
-    /// <summary>
     /// Calls the base method and then replaces a <see langword="null" /> <see cref="OpenIndicator" /> with the
     /// default ellipsis icon.
     /// </summary>
@@ -558,6 +597,10 @@ public partial class SplitButton : ContentControl,
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         ReleaseAnchor();
+        if (_secondaryButton is not null)
+        {
+            _secondaryButton.PropertyChanged -= HandleSecondaryAppearanceChanged;
+        }
         if (_primaryButton is not null)
         {
             _primaryButton.Click -= HandlePrimaryButtonClick;
@@ -570,7 +613,30 @@ public partial class SplitButton : ContentControl,
         {
             _primaryButton.Click += HandlePrimaryButtonClick;
         }
+        if (_secondaryButton is not null)
+        {
+            _secondaryButton.PropertyChanged += HandleSecondaryAppearanceChanged;
+        }
+        UpdateSeparatorState();
         AttachAnchor();
+    }
+
+    private void HandleSecondaryAppearanceChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == Button.EffectiveVariantProperty || e.Property == Button.EffectiveColorProperty ||
+            e.Property == Button.VariantAppearanceProperty)
+        {
+            UpdateSeparatorState();
+        }
+    }
+
+    private void UpdateSeparatorState()
+    {
+        // The seam uses the trigger's resolved appearance, including independent preset overrides.
+        PseudoClasses.Set(":solid", _secondaryButton?.EffectiveVariant == ButtonVariant.Solid);
+        PseudoClasses.Set(":danger", _secondaryButton?.EffectiveColor == ButtonColor.Danger);
+        PseudoClasses.Set(":primary", _secondaryButton?.EffectiveColor == ButtonColor.Primary);
+        SetAndRaise(SeparatorHoverBrushProperty, ref _separatorHoverBrush, _secondaryButton?.VariantAppearance.BackgroundHover);
     }
 
     /// <inheritdoc />
@@ -717,7 +783,7 @@ public partial class SplitButton : ContentControl,
     protected override void OnKeyDown(KeyEventArgs e)
     {
         // A focused template Button owns its complete gesture, including Enter on key down.
-        if (IsFocused && IsEffectivelyEnabled && e.Key is Key.Space or Key.Enter)
+        if (IsFocused && IsEffectivelyEnabled && IsPrimaryActionEnabled && e.Key is Key.Space or Key.Enter)
         {
             _pressedKey = e.Key;
             UpdatePseudoClasses();
@@ -769,7 +835,7 @@ public partial class SplitButton : ContentControl,
     /// </param>
     protected virtual void OnClickPrimary(RoutedEventArgs? e)
     {
-        if (!IsEffectivelyEnabled)
+        if (!IsEffectivelyEnabled || !IsPrimaryActionEnabled || Command?.CanExecute(CommandParameter) == false)
         {
             return;
         }
@@ -854,10 +920,14 @@ public partial class SplitButton : ContentControl,
     private void UpdateCommandState()
     {
         var canExecute = Command?.CanExecute(CommandParameter) ?? true;
-        if (_commandCanExecute != canExecute)
+        if (SetAndRaise(IsPrimaryActionEnabledProperty, ref _commandCanExecute, canExecute))
         {
-            _commandCanExecute = canExecute;
-            UpdateIsEffectivelyEnabled();
+            if (!canExecute && _pressedKey is not null)
+            {
+                _pressedKey = null;
+                UpdatePseudoClasses();
+            }
+            _hotKey?.NotifyCanExecuteChanged();
         }
     }
 
@@ -1082,7 +1152,7 @@ public partial class SplitButton : ContentControl,
 
         internal void NotifyCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
 
-        public bool CanExecute(object? parameter) => _owner.IsEffectivelyEnabled;
+        public bool CanExecute(object? parameter) => _owner.IsEffectivelyEnabled && _owner.IsPrimaryActionEnabled;
 
         public void Execute(object? parameter) => _owner.OnClickPrimary(null);
 

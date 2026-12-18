@@ -8,6 +8,12 @@
 - 不记录临时讨论、纯格式化或没有长期价值的实现细节。
 - 架构文档始终描述最新设计状态；历史变化记录在本文档。
 
+## 2026-12-18
+
+- 公开 `IsIconVisible` 和注册字段，保留只读的 `IsEffectiveIconVisible`。
+- Button、派生按钮及 HyperLinkButton 支持 `LoadingIcon`，未提供时使用原模板。
+- 两种图标按钮支持只读 `IsFlyoutOpen` 和自定义命中测试，派生类使用 `OnHitTest(Point)`。
+
 ## 2026-12-15
 
 | 变更 | 迁移方式 |

@@ -2,6 +2,11 @@
 
 本文档记录 DropdownButton 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- 用 `PopupWidth` 和 `PopupWidthProperty` 替换 `IsPopupMatchButtonWidth` 及其注册字段。原 `true` 迁移到 `AtLeastButtonWidth`，原 `false` 迁移到 `Auto`。布尔绑定源改用 `DropdownButtonPopupWidth` 或转换器。
+- 保留 `PART_LoadingIcon` 内容宿主，优先显示继承自 Button 的 `LoadingIcon`。
+
 ## 2026-12-15
 
 - API

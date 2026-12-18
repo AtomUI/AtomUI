@@ -487,7 +487,7 @@
             <DataTemplate x:DataType="vm:DropdownButtonViewModel">
                 <StackPanel Spacing="24">
                     <atom:DropdownButton Classes="semantic-object-style-demo"
-                                         IsPopupMatchButtonWidth="True"
+                                         PopupWidth="AtLeastButtonWidth"
                                          Content="{product:DropdownButtonShowCaseLangResource SemanticStylesObjectButton}">
                         <atom:DropdownButton.DropdownFlyout>
                             <atom:MenuFlyout>
@@ -528,7 +528,7 @@
                     <atom:DropdownButton Classes="semantic-function-style-demo"
                                          ButtonType="Primary"
                                          TriggerType="Click"
-                                         IsPopupMatchButtonWidth="True"
+                                         PopupWidth="AtLeastButtonWidth"
                                          Content="{product:DropdownButtonShowCaseLangResource SemanticStylesFunctionButton}">
                         <atom:DropdownButton.DropdownFlyout>
                             <atom:MenuFlyout>

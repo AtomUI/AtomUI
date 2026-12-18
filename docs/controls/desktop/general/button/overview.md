@@ -45,6 +45,7 @@ Button 的预设映射、`Color + Variant` 状态矩阵、控件 Token 派生以
 
 ## 3. API 与契约模型
 
+`IsIconVisible` 默认 `true`，可用样式和绑定控制普通图标。隐藏时收回图标间距，保留图标和绑定。
 `IsEffectiveIconVisible` 是只读状态。按钮有可用图标、允许显示图标且未处于加载状态时为真，模板按此值决定图标区域的可见性。
 
 Button 的公共 API 是控件最重要的稳定契约。公共属性、事件和方法集中在 `Button.cs`，内部主题变量和实现细节不得替代公共 API。
@@ -171,7 +172,8 @@ Button 的 effective state 由 C# 层归一，AXAML 主题只消费已经归一�
 
 - `AtomUI.Controls.Commons.SimpleButton` 是 AtomUI 为 `Avalonia.Controls.Button` 提供的别名类型，直接继承该控件。AXAML 命名空间为 `https://atomui.net/common-controls`。
 - `Button` 同时支持 Avalonia `PathIcon` 和 AtomUI 图标。仅有图标时采用图标内边距。
-- `HyperLinkButton` 的 `NavigateUri` 可为空。链接成功打开后才更新 `IsVisited`。更换地址或卸载后，旧操作不能写回。加载时通过 `LoadingIndicatorTemplate` 提供指示器，默认旋转图标，显式空值保留空槽。自定义尺寸不固定高度。
+- `IconButton` 与 `ToggleIconButton` 的只读 `IsFlyoutOpen` 仅在当前按钮为已打开弹层的锚点时为真。派生类可重写 `OnHitTest(Point)` 限制命中区域，默认使用按钮的本地边界。
+- `HyperLinkButton` 的 `NavigateUri` 可为空。链接成功打开后才更新 `IsVisited`。更换地址或卸载后，旧操作不能写回。加载时优先显示 `LoadingIcon`，清空后恢复 `LoadingIndicatorTemplate`，默认旋转图标，显式空模板保留空槽。自定义尺寸不固定高度。
 - `IconButton` 使用 `IconBrush`，默认处理指针事件。需要由父控件同时接收时可设 `IsPassthroughMouseEvent`。
 - `ToggleIconButton` 仅在 `IsChecked=True` 时显示 `CheckedIcon`。未选和不确定状态显示 `UncheckedIcon`，状态颜色用 `IconBrush` 与伪类样式设置。
 
@@ -230,7 +232,8 @@ Button 与 CompactSpace、FormItem、Wave 和宿主注册协同。`Color + Varia
   `IconHeight` 等现有属性必须按 Avalonia 原生优先级生效。
 - CompactSpace 下的有效圆角、有效边框和 z-index 行为不变。
 - 默认反馈使用当前最终视觉属性，依次从有效实色 `BorderBrush`、`Background` 和作用域主色取值。应用可用 `InteractionEffect.Effect` 替换效果。
-- `LoadingIndicatorTemplate` 定义按钮进入加载状态时创建的指示器。
+- `LoadingIcon` 接收单个 `PathIcon`，加载时优先显示。可在 Button、DropdownButton、SubmitButton、ResetButton、DialogButton 和 HyperLinkButton 上使用。
+- `LoadingIndicatorTemplate` 在未指定加载图标时按需构建内容。多个按钮共用样式时用模板，避免共享同一视觉实例。
 - root 表面定制语义保持不变：用户在 Button 上设置的本地 `Background` / `BorderBrush` 直接由模板 `Frame`
   渲染并冻结该属性槽在 hover / pressed / disabled 的状态变色，清除后恢复主题状态机；不得重新引入平行
   定制属性或模板内定制覆层。

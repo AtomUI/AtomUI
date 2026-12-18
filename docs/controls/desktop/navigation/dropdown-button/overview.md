@@ -18,7 +18,7 @@ AntDesign、PrimeNG 与 Shadcn 共用同一套触发、菜单和事件契约。�
 `Item` 指向被点击的菜单项。按钮不保存菜单选择。
 
 ```xml
-<atom:DropdownButton ButtonType="Dashed" Content="导出" IsPopupMatchButtonWidth="True">
+<atom:DropdownButton ButtonType="Dashed" Content="导出" PopupWidth="AtLeastButtonWidth">
     <atom:DropdownButton.DropdownFlyout>
         <atom:MenuFlyout>
             <atom:MenuItem Header="导出为 CSV" />
@@ -32,8 +32,8 @@ AntDesign、PrimeNG 与 Shadcn 共用同一套触发、菜单和事件契约。�
 | --- | --- |
 | `IsOpenIndicatorVisible`、`OpenIndicator` | 默认在按钮尾端显示向下图标。隐藏时收回空间。清除自定义图标的本地值后恢复主题默认值。 |
 | `IsArrowVisible`、`IsPointAtCenter` | 弹层尖角默认隐藏。定位允许显示尖角时，可选择指向按钮中心。 |
-| `IsPopupMatchButtonWidth` | 默认为 `false`。启用后按钮当前宽度参与菜单最小宽度计算，较宽内容可继续撑开，仍受可用空间与最大宽度约束。 |
-| `IsOverlayPopupEnabled` | 默认为 `true`。关闭后在支持原生弹窗的平台请求独立宿主。 |
+| `PopupWidth` | 类型为 `DropdownButtonPopupWidth`。`Auto`（默认）按内容测量，`AtLeastButtonWidth` 以按钮宽度作下限，`MatchButton` 请求等宽。固定宽度用 `PopupWidth="240"` 或 `new DropdownButtonPopupWidth(240)`，数值须有限且非负。菜单自身尺寸与可用空间仍约束最终宽度。 |
+| `PopupHostMode` | 默认 `Overlay`。设为 `Native` 请求独立弹窗，平台不支持时回退至覆盖层。 |
 | `Placement`、`PlacementAnchor`、`PlacementGravity`、`MarginToAnchor` | 默认在下方沿阅读起始边对齐。显式左右边表示物理边。间距单位为 DIP。 |
 
 ## 4. 行为与状态模型
@@ -53,8 +53,8 @@ AntDesign、PrimeNG 与 Shadcn 共用同一套触发、菜单和事件契约。�
 `DropdownButtonTheme` 的触发器模板。虚线仅随有效变体切换描边。大小档为 Large、Middle、Small 和
 Custom。Custom 接受实例或样式指定的尺寸，未指定的基础尺寸由主题提供。
 
-`IconWidth` 与 `IconHeight` 同时约束按钮图标和加载槽，支持非正方形尺寸。进入 `:loading` 时由
-`LoadingIndicatorTemplate` 提供加载内容，默认显示旋转图标。尾端指示器单独定尺寸。
+`IconWidth` 与 `IconHeight` 同时约束按钮图标和加载槽，支持非正方形尺寸。进入 `:loading` 时优先显示继承的 `LoadingIcon`。
+清空后恢复 `LoadingIndicatorTemplate`，默认显示旋转图标。显式空模板保留空槽。尾端指示器和弹层尖角分别由 `IsOpenIndicatorVisible` 与 `IsArrowVisible` 控制。
 `OpenMotion` 与 `CloseMotion` 控制菜单根弹层，嵌套菜单保留自己的动效。
 
 ## 6. 控件家族或集成关系

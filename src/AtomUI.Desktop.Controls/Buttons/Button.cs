@@ -53,7 +53,7 @@ public enum ButtonType
 /// (<see cref="ButtonType" />), the shape of the frame (<see cref="Shape" />), the ghost, danger and loading looks,
 /// a size step and icon placement. The effective shape also determines the focus outline and interaction feedback.
 /// </summary>
-[PseudoClasses(ButtonPseudoClass.DefaultType,
+[PseudoClasses(":custom-loading-icon", ButtonPseudoClass.DefaultType,
     ButtonPseudoClass.DashedType,
     ButtonPseudoClass.PrimaryType,
     ButtonPseudoClass.LinkType,
@@ -98,6 +98,22 @@ public partial class Button : AbstractButton,
         AbstractButton.IsLoadingProperty.AddOwner<Button>();
 
     /// <summary>
+    /// Identifies the <see cref="LoadingIcon" /> property.
+    /// </summary>
+    public static readonly StyledProperty<PathIcon?> LoadingIconProperty =
+        AvaloniaProperty.Register<Button, PathIcon?>(nameof(LoadingIcon));
+
+    /// <summary>
+    /// Gets or sets the icon used while loading. A non-null icon takes precedence over
+    /// <see cref="LoadingIndicatorTemplate" />. Use the template to share a style across buttons.
+    /// </summary>
+    public PathIcon? LoadingIcon
+    {
+        get => GetValue(LoadingIconProperty);
+        set => SetValue(LoadingIconProperty, value);
+    }
+
+    /// <summary>
     /// Identifies the <see cref="LoadingIndicatorTemplate" /> property.
     /// </summary>
     public static readonly StyledProperty<IDataTemplate?> LoadingIndicatorTemplateProperty =
@@ -114,6 +130,12 @@ public partial class Button : AbstractButton,
     /// </summary>
     public static readonly StyledProperty<Thickness> ContentPaddingProperty =
         AvaloniaProperty.Register<Button, Thickness>(nameof(ContentPadding));
+
+    /// <summary>
+    /// Identifies the <see cref="IsIconVisible" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsIconVisibleProperty =
+        AvaloniaProperty.Register<Button, bool>(nameof(IsIconVisible), true);
 
     /// <summary>
     /// Identifies the <see cref="Icon" /> property.
@@ -273,6 +295,16 @@ public partial class Button : AbstractButton,
     }
 
     /// <summary>
+    /// Gets or sets whether the regular icon may be shown. The default is true.
+    /// Hiding the icon preserves its binding and does not hide the loading indicator.
+    /// </summary>
+    public bool IsIconVisible
+    {
+        get => GetValue(IsIconVisibleProperty);
+        set => SetValue(IsIconVisibleProperty, value);
+    }
+
+    /// <summary>
     /// Icon displayed next to the content. The loading indicator takes its place during loading.
     /// An icon without content selects the icon-only padding.
     /// </summary>
@@ -334,6 +366,9 @@ public partial class Button : AbstractButton,
     /// <see cref="ButtonVariant.Outlined" /> or <see cref="ButtonVariant.Dashed" />. The default theme sets it
     /// from the <c>EnableInteractionEffect</c> token; a value set on the button replaces that.
     /// </summary>
+    /// <remarks>
+    /// Only extra visual effects are affected. Hover and focus cues remain available.
+    /// </remarks>
     public bool IsVisualFeedbackEnabled
     {
         get => GetValue(IsVisualFeedbackEnabledProperty);
@@ -403,9 +438,6 @@ public partial class Button : AbstractButton,
     internal static readonly StyledProperty<IBrush?> ThemeFillProperty =
         AvaloniaProperty.Register<Button, IBrush?>(nameof(ThemeFill));
 
-    internal static readonly StyledProperty<bool> IsIconVisibleProperty =
-        AvaloniaProperty.Register<Button, bool>(nameof(IsIconVisible), true);
-
     internal static readonly DirectProperty<Button, ButtonVariantAppearance> VariantAppearanceProperty =
         AvaloniaProperty.RegisterDirect<Button, ButtonVariantAppearance>(
             nameof(VariantAppearance), button => button.VariantAppearance);
@@ -455,12 +487,6 @@ public partial class Button : AbstractButton,
     {
         get => GetValue(ThemeFillProperty);
         set => SetValue(ThemeFillProperty, value);
-    }
-
-    internal bool IsIconVisible
-    {
-        get => GetValue(IsIconVisibleProperty);
-        set => SetValue(IsIconVisibleProperty, value);
     }
 
     private ButtonVariantAppearance _variantAppearance;
@@ -685,6 +711,11 @@ public partial class Button : AbstractButton,
         {
             UpdateApplicationBackground();
         }
+        if (change.Property == LoadingIconProperty)
+        {
+            PseudoClasses.Set(":custom-loading-icon", LoadingIcon is not null);
+        }
+
         if (change.Property == IconProperty ||
             change.Property == IsIconVisibleProperty ||
             change.Property == IsLoadingProperty)

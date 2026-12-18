@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using AtomUI;
 using AtomUI.Controls;
-using AtomUI.Desktop.Controls;
 using ReactiveUI;
 
 namespace AtomUIGallery.ShowCases.Descriptions;
@@ -25,11 +24,11 @@ public class DescriptionsViewModel : ReactiveObject, IRoutableViewModel
     /// <summary>
     /// Server specifications displayed by the live collection example.
     /// </summary>
-    public ObservableCollection<DescriptionItem> Specifications { get; } =
+    public ObservableCollection<ServerSpecification> Specifications { get; } =
     [
-        new() { Label = "CPU", Content = "8 vCPU" },
-        new() { Label = "RAM", Content = "32 GiB" },
-        new() { Label = "SSD", Content = "512 GiB" }
+        new("CPU", "8 vCPU"),
+        new("RAM", "32 GiB"),
+        new("SSD", "512 GiB")
     ];
 
     private SizeType _descriptionsSizeType;
@@ -51,3 +50,14 @@ public class DescriptionsViewModel : ReactiveObject, IRoutableViewModel
         HostScreen = screen;
     }
 }
+
+/// <summary>
+/// One server specification supplied by the application, independent of the control library.
+/// </summary>
+/// <param name="Name">
+/// Name of the resource.
+/// </param>
+/// <param name="Value">
+/// Capacity shown for the resource.
+/// </param>
+public sealed record ServerSpecification(string Name, string Value);

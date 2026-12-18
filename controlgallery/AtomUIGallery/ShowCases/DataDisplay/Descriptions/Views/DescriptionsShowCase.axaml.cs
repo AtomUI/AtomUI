@@ -43,10 +43,10 @@ public partial class DescriptionsShowCase : GalleryReactiveUserControl<Descripti
         if (DataContext is DescriptionsViewModel model)
         {
             var specs = model.Specifications;
-            var drive = specs.FirstOrDefault(item => item.Label == "SSD");
+            var drive = specs.FirstOrDefault(item => item.Name == "SSD");
             if (drive is null)
             {
-                specs.Add(new DescriptionItem { Label = "SSD", Content = "512 GiB" });
+                specs.Add(new ServerSpecification("SSD", "512 GiB"));
             }
             else
             {

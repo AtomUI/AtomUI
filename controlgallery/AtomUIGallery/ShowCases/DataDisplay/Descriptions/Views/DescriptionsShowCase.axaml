@@ -365,7 +365,9 @@
                             <StackPanel Spacing="16">
                                 <atom:Descriptions IsBordered="True"
                                                    ColumnInfo="xs:1, sm:2, lg:3"
-                                                   ItemsSource="{CompiledBinding $parent[vm:DescriptionsShowCase].ViewModel.Specifications}" />
+                                                   ItemsSource="{CompiledBinding $parent[vm:DescriptionsShowCase].ViewModel.Specifications}"
+                                                   LabelBinding="{CompiledBinding Name}"
+                                                   ContentBinding="{CompiledBinding Value}" />
                                 <WrapPanel>
                                     <atom:Button Margin="0,0,8,4" ButtonType="Primary" Click="MoveFirst"
                                                  Content="{product:DescriptionsShowCaseLangResource MoveFirst}" />

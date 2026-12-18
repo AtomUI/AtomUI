@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Specialized;
 using AtomUI.Controls;
 using Avalonia;
@@ -6,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
+using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.Metadata;
 using Avalonia.VisualTree;
@@ -15,8 +17,8 @@ namespace AtomUI.Desktop.Controls;
 /// <summary>
 /// Displays label and content pairs in a grid whose column count follows the media breakpoint, below an optional
 /// bar with a title and an extra area.
-/// The entries are <see cref="DescriptionItem" /> objects supplied by <see cref="Items" /> or
-/// <see cref="ItemsSource" />; this control creates the visual of each entry.
+/// Displays local <see cref="DescriptionItem" /> entries or an external sequence of entries and data objects.
+/// Use <see cref="LabelBinding" /> and <see cref="ContentBinding" /> to map data objects to cells.
 /// </summary>
 public partial class Descriptions : TemplatedControl, ISizeTypeAware
 {
@@ -79,8 +81,20 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
     /// <summary>
     /// Identifies the <see cref="ItemsSource" /> property.
     /// </summary>
-    public static readonly StyledProperty<IEnumerable<DescriptionItem>?> ItemsSourceProperty =
-        AvaloniaProperty.Register<Descriptions, IEnumerable<DescriptionItem>?>(nameof(ItemsSource));
+    public static readonly StyledProperty<IEnumerable?> ItemsSourceProperty =
+        AvaloniaProperty.Register<Descriptions, IEnumerable?>(nameof(ItemsSource));
+
+    /// <summary>
+    /// Identifies the <see cref="LabelBinding" /> property.
+    /// </summary>
+    public static readonly StyledProperty<BindingBase?> LabelBindingProperty =
+        AvaloniaProperty.Register<Descriptions, BindingBase?>(nameof(LabelBinding));
+
+    /// <summary>
+    /// Identifies the <see cref="ContentBinding" /> property.
+    /// </summary>
+    public static readonly StyledProperty<BindingBase?> ContentBindingProperty =
+        AvaloniaProperty.Register<Descriptions, BindingBase?>(nameof(ContentBinding));
 
     /// <summary>
     /// Gets or sets whether the items are drawn as bordered cells inside a bordered item area.
@@ -210,10 +224,34 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
     /// Sources implementing <see cref="INotifyCollectionChanged" /> update the view as they change.
     /// Other sources are read when the view is populated. Replace the source to refresh its entries.
     /// </remarks>
-    public IEnumerable<DescriptionItem>? ItemsSource
+    public IEnumerable? ItemsSource
     {
         get => GetValue(ItemsSourceProperty);
         set => SetValue(ItemsSourceProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the string label binding evaluated on each data object in <see cref="ItemsSource" />.
+    /// Required for entries other than <see cref="DescriptionItem" />, which always provide their own label.
+    /// </summary>
+    [AssignBinding]
+    [InheritDataTypeFromItems(nameof(ItemsSource))]
+    public BindingBase? LabelBinding
+    {
+        get => GetValue(LabelBindingProperty);
+        set => SetValue(LabelBindingProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the content binding evaluated on each data object in <see cref="ItemsSource" />.
+    /// Required for entries other than <see cref="DescriptionItem" />, which always provide their own content.
+    /// </summary>
+    [AssignBinding]
+    [InheritDataTypeFromItems(nameof(ItemsSource))]
+    public BindingBase? ContentBinding
+    {
+        get => GetValue(ContentBindingProperty);
+        set => SetValue(ContentBindingProperty, value);
     }
 
     /// <summary>
@@ -265,6 +303,8 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
     private Grid? _gridLayout;
     private IMediaBreakAwareControl? _mediaOwner;
     private INotifyCollectionChanged? _observedSource;
+    private List<DescriptionItem>? _projectedEntries;
+    private Dictionary<object, ProjectedDescriptionItem>? _projections;
     private IReadOnlyList<DescriptionItem> _entries = Array.Empty<DescriptionItem>();
     private readonly Dictionary<DescriptionItem, DescriptionItemAttachment> _itemAttachments = new(ReferenceEqualityComparer.Instance);
 
@@ -344,7 +384,8 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
         {
             IsHeaderLayoutVisible = Header is not null || Extra is not null;
         }
-        else if (change.Property == ItemsSourceProperty)
+        else if (change.Property == ItemsSourceProperty ||
+                 (ItemsSource is not null && (change.Property == LabelBindingProperty || change.Property == ContentBindingProperty)))
         {
             ResetItems();
         }
@@ -377,9 +418,7 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
             return;
         }
 
-        // Sources without an indexer and notifications without positions need a fresh ordered view.
-        if (!ReferenceEquals(_entries, _observedSource) ||
-            e.Action == NotifyCollectionChangedAction.Reset ||
+        if (e.Action == NotifyCollectionChangedAction.Reset ||
             (e.NewItems is not null && e.NewStartingIndex < 0) ||
             (e.OldItems is not null && e.OldStartingIndex < 0))
         {
@@ -389,32 +428,45 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
 
         if (e.Action == NotifyCollectionChangedAction.Move)
         {
-            // AvaloniaList.MoveRange uses the last destination slot for a forward move.
-            // Other collection notifications use the first slot in the final order.
             var stride = CellsPerEntry;
-            var count  = e.OldItems!.Count;
-            var target = e.NewStartingIndex * stride;
-            if (e.NewStartingIndex > e.OldStartingIndex)
+            var count = e.OldItems!.Count;
+            var target = e.NewStartingIndex;
+            // AvaloniaList.MoveRange reports the last destination slot for a forward move.
+            if (target > e.OldStartingIndex && _observedSource is IAvaloniaReadOnlyList<object>)
             {
-                target += (_entries is AvaloniaList<DescriptionItem> ? stride : count * stride) - 1;
+                target -= count - 1;
             }
-            _gridLayout.Children.MoveRange(e.OldStartingIndex * stride, count * stride, target);
+            if (_projectedEntries is { } entries)
+            {
+                var moved = entries.GetRange(e.OldStartingIndex, count);
+                entries.RemoveRange(e.OldStartingIndex, count);
+                entries.InsertRange(target, moved);
+            }
+            var cellTarget = target * stride + (target > e.OldStartingIndex ? count * stride - 1 : 0);
+            _gridLayout.Children.MoveRange(e.OldStartingIndex * stride, count * stride, cellTarget);
         }
         else
         {
             if (e.OldItems is { } removed)
             {
                 RemoveCells(e.OldStartingIndex, removed.Count);
-                foreach (DescriptionItem item in removed)
+                for (var i = 0; i < removed.Count; i++)
                 {
+                    var item = _projectedEntries is { } entries
+                        ? entries[e.OldStartingIndex + i]
+                        : (DescriptionItem)removed[i]!;
                     DetachItem(item);
                 }
+                _projectedEntries?.RemoveRange(e.OldStartingIndex, removed.Count);
             }
 
             if (e.NewItems is { } added)
             {
-                foreach (DescriptionItem item in added)
+                for (var i = 0; i < added.Count; i++)
                 {
+                    var index = e.NewStartingIndex + i;
+                    var item = GetEntry(added[i], index);
+                    _projectedEntries?.Insert(index, item);
                     AttachItem(item);
                 }
                 InsertCells(e.NewStartingIndex, added.Count);
@@ -438,19 +490,66 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
         }
 
         var source = ItemsSource ?? Items;
-        _observedSource = source as INotifyCollectionChanged;
-        _entries = _observedSource is IReadOnlyList<DescriptionItem> list ? list : source.ToArray();
-        if (_observedSource is not null)
+        try
         {
-            _observedSource.CollectionChanged += HandleCollectionChanged;
+            if (source is IReadOnlyList<DescriptionItem> native && source is INotifyCollectionChanged)
+            {
+                _entries = native;
+                for (var i = 0; i < native.Count; i++)
+                {
+                    AttachItem(native[i]);
+                }
+            }
+            else
+            {
+                _projectedEntries = new List<DescriptionItem>();
+                _entries = _projectedEntries;
+                foreach (var value in source)
+                {
+                    var item = GetEntry(value, _projectedEntries.Count);
+                    _projectedEntries.Add(item);
+                    AttachItem(item);
+                }
+            }
+            _observedSource = source as INotifyCollectionChanged;
+            if (_observedSource is not null)
+            {
+                _observedSource.CollectionChanged += HandleCollectionChanged;
+            }
+            InsertCells(0, _entries.Count);
+            LayoutCells();
         }
+        catch
+        {
+            ReleaseItems();
+            throw;
+        }
+    }
 
-        for (var i = 0; i < _entries.Count; i++)
+    private DescriptionItem GetEntry(object? value, int index)
+    {
+        if (value is DescriptionItem native)
         {
-            AttachItem(_entries[i]);
+            return native;
         }
-        InsertCells(0, _entries.Count);
-        LayoutCells();
+        if (value is null)
+        {
+            throw new InvalidOperationException($"Descriptions.ItemsSource[{index}] is null. Supply an item or a data object.");
+        }
+        if (LabelBinding is not { } label || ContentBinding is not { } content)
+        {
+            var missing = LabelBinding is null
+                ? ContentBinding is null ? "LabelBinding and ContentBinding" : nameof(LabelBinding)
+                : nameof(ContentBinding);
+            throw new InvalidOperationException($"Descriptions.ItemsSource[{index}] requires {missing}.");
+        }
+        _projections ??= new Dictionary<object, ProjectedDescriptionItem>(ReferenceEqualityComparer.Instance);
+        if (!_projections.TryGetValue(value, out var entry))
+        {
+            entry = new ProjectedDescriptionItem(value, label, content);
+            _projections.Add(value, entry);
+        }
+        return entry;
     }
 
     private void ReleaseItems()
@@ -468,6 +567,15 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
             attachment.Dispose();
         }
         _itemAttachments.Clear();
+        if (_projections is not null)
+        {
+            foreach (var entry in _projections.Values)
+            {
+                entry.Dispose();
+            }
+            _projections = null;
+        }
+        _projectedEntries = null;
         _entries = Array.Empty<DescriptionItem>();
     }
 
@@ -491,6 +599,11 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
             item.PropertyChanged -= HandleDescriptionItemPropertyChanged;
             _itemAttachments.Remove(item);
             attachment.Dispose();
+            if (item is ProjectedDescriptionItem entry)
+            {
+                _projections!.Remove(entry.Source);
+                entry.Dispose();
+            }
         }
     }
 

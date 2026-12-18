@@ -46,7 +46,9 @@ Descriptions 的公共 API 分为控件级属性、内容集合入口和描述�
 | `Extra` / `ExtraTemplate` | `object?` / `IDataTemplate?` | 标题行右侧辅助内容及模板。 |
 | `Layout` | `Orientation` | 描述项 label/content 排列方向，默认 `Horizontal`。 |
 | `SizeType` | `SizeType` | 展示尺寸，默认 `Large`，支持 `Large/Middle/Small` 三种主题分支。 |
-| `ItemsSource` | `IEnumerable<DescriptionItem>?` | 外部数据源。非空引用优先，支持集合变更通知。 |
+| `ItemsSource` | `IEnumerable?` | 外部数据源。非空引用优先，支持集合变更通知。 |
+| `LabelBinding` | `BindingBase?` | 以当前数据对象为源的标签绑定。 |
+| `ContentBinding` | `BindingBase?` | 以当前数据对象为源的内容绑定。 |
 | `Items` | `DescriptionItems` | 本地 XAML 内容集合。`ItemsSource` 为 `null` 时生效。 |
 
 描述项模型：
@@ -96,6 +98,14 @@ PART_GridLayout row/column/column-span
 ```
 
 ### 数据源的优先级
+
+`DescriptionItem` 及派生类保留标签、内容、跨度和填满规则。普通对象需同时提供两项映射，默认占一列，末项仍填满剩余列。两类对象可以同时出现在外部源。缺少映射时诊断会指出对象索引和缺少的属性。
+
+```xml
+<atom:Descriptions ItemsSource="{CompiledBinding Specifications}"
+                   LabelBinding="{CompiledBinding Name}"
+                   ContentBinding="{CompiledBinding Value}" />
+```
 
 - `ItemsSource` 默认为 `null`。直接在 AXAML 中声明的描述项保存在 `Items`，设置外部源不会清空本地集合。
 - 外部源即使没有条目也优先生效。将 `ItemsSource` 设回 `null` 后显示当前本地集合，包括外部源生效期间对本地集合所做的修改。

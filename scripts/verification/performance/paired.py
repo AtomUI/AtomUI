@@ -84,6 +84,10 @@ def baseline_imports(temp, baseline, products):
                 source = git("show", baseline + ":" + path)
                 # Only the linked historical sources need the current Boolean property spelling.
                 # Match the CLR property and its Avalonia field, leaving longer method names intact.
+                # Historical controls build against the current resource key generator.
+                if path.endswith((".cs", ".axaml")):
+                    source = re.sub(rb"\b(?!(?:Design|Compiled|T)TokenKind\b)([A-Za-z_]\w*)TokenKind\b",
+                                    rb"\1TokenKey", source)
                 if boolean_names and path.endswith((".cs", ".axaml")):
                     for key in boolean_names:
                         token = rb"\b" + re.escape(key) + rb"(?=Property\b|\b)"

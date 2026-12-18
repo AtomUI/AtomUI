@@ -24,7 +24,7 @@ public sealed class TransitionUtils : BaseTransitionUtils
     /// </param>
     /// <param name="durationResourceKey">
     /// The token that holds the duration. It is looked up once, on the application and for the theme variant
-    /// current at the call. <see langword="null" /> uses <see cref="SharedTokenKind.MotionDurationMid" />.
+    /// current at the call. <see langword="null" /> uses <see cref="SharedTokenKey.MotionDurationMid" />.
     /// When the token is not found or holds no <see cref="TimeSpan" />, the transition keeps the duration it was
     /// created with.
     /// </param>
@@ -38,13 +38,13 @@ public sealed class TransitionUtils : BaseTransitionUtils
     /// A new transition. It animates changes of the property once it is added to the <c>Transitions</c> of an element.
     /// </returns>
     public static ITransition CreateTransition<T>(AvaloniaProperty targetProperty,
-                                                  SharedTokenKind? durationResourceKey = null,
+                                                  SharedTokenKey? durationResourceKey = null,
                                                   Easing? easing = null,
                                                   TimeSpan? delay = null)
         where T : TransitionBase, new()
     {
         easing              ??= new LinearEasing();
-        durationResourceKey ??= SharedTokenKind.MotionDurationMid;
+        durationResourceKey ??= SharedTokenKey.MotionDurationMid;
         var transition = new T
         {
             Property = targetProperty,

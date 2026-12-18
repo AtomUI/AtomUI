@@ -25,8 +25,8 @@ public class ThemeTokenResourceProviderTests
     {
         var identity = ControlTokenIdentity.ForControl(typeof(ButtonThemeTestControl), "AtomUI", CompilerButtonToken.ID);
         object key = qualified
-            ? ControlTokenResourceKey.Own(identity, CompilerButtonTokenKind.Height)
-            : CompilerButtonTokenKind.Height;
+            ? ControlTokenResourceKey.Own(identity, CompilerButtonTokenKey.Height)
+            : CompilerButtonTokenKey.Height;
         var child = new Border();
         child.Resources.MergedDictionaries.Add(new ThemeTokenResourceProvider(Compile()));
         var parent = new Border { Child = child };
@@ -52,13 +52,13 @@ public class ThemeTokenResourceProviderTests
         var provider = new ThemeTokenResourceProvider(Compile());
         var correct = ControlTokenIdentity.ForControl(typeof(ButtonThemeTestControl), "AtomUI", CompilerButtonToken.ID);
         var wrong = ControlTokenIdentity.ForControl(typeof(DerivedButtonThemeTestControl), "AtomUI", CompilerButtonToken.ID);
-        provider.TryGetResource(ControlTokenResourceKey.Own(correct, CompilerButtonTokenKind.Height), null, out var own).ShouldBeTrue();
+        provider.TryGetResource(ControlTokenResourceKey.Own(correct, CompilerButtonTokenKey.Height), null, out var own).ShouldBeTrue();
         own.ShouldBe(32d);
-        provider.TryGetResource(CompilerButtonTokenKind.Height, null, out var boxed).ShouldBeTrue();
+        provider.TryGetResource(CompilerButtonTokenKey.Height, null, out var boxed).ShouldBeTrue();
         boxed.ShouldBe(32d);
-        Should.Throw<InvalidOperationException>(() => provider.TryGetResource(ControlTokenResourceKey.Own(wrong, CompilerButtonTokenKind.Height), null, out _));
-        Should.Throw<InvalidOperationException>(() => provider.TryGetResource(ControlTokenResourceKey.Global(wrong, SharedTokenKind.ColorPrimary), null, out _));
-        Should.Throw<InvalidOperationException>(() => provider.TryGetResource(ControlTokenResourceKey.Own(correct, BrushTokenKind.Brush), null, out _));
+        Should.Throw<InvalidOperationException>(() => provider.TryGetResource(ControlTokenResourceKey.Own(wrong, CompilerButtonTokenKey.Height), null, out _));
+        Should.Throw<InvalidOperationException>(() => provider.TryGetResource(ControlTokenResourceKey.Global(wrong, SharedTokenKey.ColorPrimary), null, out _));
+        Should.Throw<InvalidOperationException>(() => provider.TryGetResource(ControlTokenResourceKey.Own(correct, BrushTokenKey.Brush), null, out _));
     }
 
     [Fact]
@@ -67,9 +67,9 @@ public class ThemeTokenResourceProviderTests
         var snapshot = CompileButtonPrimary("#00b96b");
         var provider = new ThemeTokenResourceProvider(snapshot);
 
-        provider.TryGetResource(SharedTokenKind.ColorPrimary, null, out var global).ShouldBeTrue();
+        provider.TryGetResource(SharedTokenKey.ColorPrimary, null, out var global).ShouldBeTrue();
         provider.TryGetResource(
-            SharedKey("AtomUI", CompilerButtonToken.ID, SharedTokenKind.ColorPrimary),
+            SharedKey("AtomUI", CompilerButtonToken.ID, SharedTokenKey.ColorPrimary),
             null,
             out var control).ShouldBeTrue();
 
@@ -82,9 +82,9 @@ public class ThemeTokenResourceProviderTests
         var snapshot = Compile();
         var provider = new ThemeTokenResourceProvider(snapshot);
 
-        provider.TryGetResource(SharedTokenKind.ColorPrimary, null, out var global).ShouldBeTrue();
+        provider.TryGetResource(SharedTokenKey.ColorPrimary, null, out var global).ShouldBeTrue();
         provider.TryGetResource(
-            SharedKey("AtomUI", CompilerButtonToken.ID, SharedTokenKind.ColorPrimary),
+            SharedKey("AtomUI", CompilerButtonToken.ID, SharedTokenKey.ColorPrimary),
             null,
             out var control).ShouldBeTrue();
 
@@ -98,11 +98,11 @@ public class ThemeTokenResourceProviderTests
         var provider = new ThemeTokenResourceProvider(snapshot);
 
         provider.TryGetResource(
-            SharedKey("First", CompilerButtonToken.ID, SharedTokenKind.ColorPrimary),
+            SharedKey("First", CompilerButtonToken.ID, SharedTokenKey.ColorPrimary),
             null,
             out var firstValue).ShouldBeTrue();
         provider.TryGetResource(
-            SharedKey("Second", CompilerButtonToken.ID, SharedTokenKind.ColorPrimary),
+            SharedKey("Second", CompilerButtonToken.ID, SharedTokenKey.ColorPrimary),
             null,
             out var secondValue).ShouldBeTrue();
 
@@ -114,27 +114,27 @@ public class ThemeTokenResourceProviderTests
     {
         var snapshot = CompileCrossControlSnapshot();
         var provider = new ThemeTokenResourceProvider(snapshot);
-        provider.TryGetResource(SharedTokenKind.ColorInfo, null, out var globalInfo).ShouldBeTrue();
+        provider.TryGetResource(SharedTokenKey.ColorInfo, null, out var globalInfo).ShouldBeTrue();
 
         foreach (var (parentControl, childControl) in CrossControlPairs)
         {
             provider.TryGetResource(
-                SharedKey("AtomUI", parentControl, SharedTokenKind.ColorPrimary),
+                SharedKey("AtomUI", parentControl, SharedTokenKey.ColorPrimary),
                 null,
                 out var parentPrimary).ShouldBeTrue();
             provider.TryGetResource(
-                SharedKey("AtomUI", childControl, SharedTokenKind.ColorPrimary),
+                SharedKey("AtomUI", childControl, SharedTokenKey.ColorPrimary),
                 null,
                 out var childPrimary).ShouldBeTrue();
 
             parentPrimary.ShouldNotBe(childPrimary);
 
             provider.TryGetResource(
-                SharedKey("AtomUI", parentControl, SharedTokenKind.ColorInfo),
+                SharedKey("AtomUI", parentControl, SharedTokenKey.ColorInfo),
                 null,
                 out var parentInfo).ShouldBeTrue();
             provider.TryGetResource(
-                SharedKey("AtomUI", childControl, SharedTokenKind.ColorInfo),
+                SharedKey("AtomUI", childControl, SharedTokenKey.ColorInfo),
                 null,
                 out var childInfo).ShouldBeTrue();
 
@@ -153,7 +153,7 @@ public class ThemeTokenResourceProviderTests
         Should.Throw<InvalidOperationException>(() => provider.TryGetResource(
             ControlTokenResourceKey.Global(
                 new AtomUI.Theme.Schema.ControlTokenIdentity("AtomUI", "Missing"),
-                SharedTokenKind.ColorPrimary),
+                SharedTokenKey.ColorPrimary),
             null,
             out _));
     }
@@ -163,7 +163,7 @@ public class ThemeTokenResourceProviderTests
     {
         var provider = new ThemeTokenResourceProvider(Compile());
 
-        provider.TryGetResource(CompilerButtonTokenKind.Height, null, out var value).ShouldBeTrue();
+        provider.TryGetResource(CompilerButtonTokenKey.Height, null, out var value).ShouldBeTrue();
 
         value.ShouldBe(32d);
     }
@@ -175,8 +175,8 @@ public class ThemeTokenResourceProviderTests
         var provider = new ThemeTokenResourceProvider(
             ThemeTestSnapshotFactory.Compile(new ThemeConfigBuilder().Build(), descriptor));
 
-        provider.TryGetResource(BrushTokenKind.Brush, null, out var firstValue).ShouldBeTrue();
-        provider.TryGetResource(BrushTokenKind.Brush, null, out var secondValue).ShouldBeTrue();
+        provider.TryGetResource(BrushTokenKey.Brush, null, out var firstValue).ShouldBeTrue();
+        provider.TryGetResource(BrushTokenKey.Brush, null, out var secondValue).ShouldBeTrue();
 
         var first = firstValue.ShouldBeOfType<SolidColorBrush>();
         var second = secondValue.ShouldBeOfType<SolidColorBrush>();
@@ -193,13 +193,13 @@ public class ThemeTokenResourceProviderTests
         provider.TryGetResource(
             ControlTokenResourceKey.Global(
                 typeof(ButtonThemeTestControl),
-                SharedTokenKind.ColorPrimary),
+                SharedTokenKey.ColorPrimary),
             null,
             out var effectiveGlobal).ShouldBeTrue();
         provider.TryGetResource(
             ControlTokenResourceKey.Own(
                 typeof(ButtonThemeTestControl),
-                CompilerButtonTokenKind.Height),
+                CompilerButtonTokenKey.Height),
             null,
             out var own).ShouldBeTrue();
 
@@ -208,7 +208,7 @@ public class ThemeTokenResourceProviderTests
         Should.Throw<InvalidOperationException>(() => provider.TryGetResource(
             ControlTokenResourceKey.Global(
                 typeof(DerivedButtonThemeTestControl),
-                SharedTokenKind.ColorPrimary),
+                SharedTokenKey.ColorPrimary),
             null,
             out _));
     }
@@ -361,7 +361,7 @@ public class ThemeTokenResourceProviderTests
             0,
             AtomUI.Theme.Schema.TokenStage.Control,
             typeof(SolidColorBrush),
-            BrushTokenKind.Brush,
+            BrushTokenKey.Brush,
             static value => ThemeTokenValueParser.Parse<SolidColorBrush>(value),
             static value => ((SolidColorBrush)value!).ToString() ?? string.Empty,
             static token => ((BrushControlToken)token).Brush,
@@ -387,7 +387,7 @@ public class ThemeTokenResourceProviderTests
     private static object SharedKey(
         string catalog,
         string id,
-        SharedTokenKind kind)
+        SharedTokenKey kind)
     {
         return ControlTokenResourceKey.Global(
             new AtomUI.Theme.Schema.ControlTokenIdentity(catalog, id),
@@ -436,7 +436,7 @@ internal sealed class CompilerDataGridToken : CrossControlCompilerToken
     internal const string ID = "DataGrid";
 }
 
-internal enum BrushTokenKind
+internal enum BrushTokenKey
 {
     Brush
 }

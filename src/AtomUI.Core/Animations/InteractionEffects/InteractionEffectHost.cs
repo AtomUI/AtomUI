@@ -294,7 +294,7 @@ internal sealed class InteractionEffectHost : IInteractionEffectPlayback
         (surface is not IMotionAwareControl control || !surface.IsSet(MotionAwareControlProperty.IsMotionEnabledProperty) ||
          control.IsMotionEnabled) && Motion.IsAnimationEnabled(surface);
 
-    internal T GetMetric<T>(SharedTokenKind key, T fallback) =>
+    internal T GetMetric<T>(SharedTokenKey key, T fallback) =>
         MotionPreparation.ReadToken(_surface, key) is T value ? value : fallback;
 
     private void Invoke(Action callback)

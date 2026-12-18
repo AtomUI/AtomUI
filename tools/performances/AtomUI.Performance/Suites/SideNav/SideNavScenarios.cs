@@ -170,7 +170,7 @@ internal static partial class Program
         if (nav.IsCollapsed)
         {
             TokenResourceBinder.CreateControlTokenBinding(nav, host, Layoutable.WidthProperty,
-                SideNavTokenKind.InlineCollapsedWidth);
+                SideNavTokenKey.InlineCollapsedWidth);
         }
         else
         {

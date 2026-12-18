@@ -194,13 +194,13 @@ internal readonly record struct SurfaceScale(Color Base, Color NextShade, Color 
     /// </summary>
     public Color[] Shades => HasShades ? [NextShade, FarShade] : [];
 
-    internal static SharedTokenKind StatusToken(InstanceStatusColor status) => status switch
+    internal static SharedTokenKey StatusToken(InstanceStatusColor status) => status switch
     {
-        InstanceStatusColor.Primary => SharedTokenKind.ColorPrimary,
-        InstanceStatusColor.Success => SharedTokenKind.ColorSuccess,
-        InstanceStatusColor.Info => SharedTokenKind.ColorInfo,
-        InstanceStatusColor.Warning => SharedTokenKind.ColorWarning,
-        _ => SharedTokenKind.ColorError
+        InstanceStatusColor.Primary => SharedTokenKey.ColorPrimary,
+        InstanceStatusColor.Success => SharedTokenKey.ColorSuccess,
+        InstanceStatusColor.Info => SharedTokenKey.ColorInfo,
+        InstanceStatusColor.Warning => SharedTokenKey.ColorWarning,
+        _ => SharedTokenKey.ColorError
     };
 }
 
@@ -242,13 +242,13 @@ internal readonly record struct SurfaceInks(SurfaceColor Preferred, Color Light,
     public static SurfaceInks Read(ThemeTokenResolver resolver, ThemeSnapshot snapshot, int? slot,
         SurfaceColor? preferred = null)
     {
-        Color Global(SharedTokenKind kind) => slot is { } own
+        Color Global(SharedTokenKey kind) => slot is { } own
             ? resolver.GetEffectiveGlobal<Color>(snapshot, own, (int)kind)
             : resolver.GetGlobal<Color>(snapshot, (int)kind);
 
-        return new SurfaceInks(preferred ?? Global(SharedTokenKind.ColorTextLightSolid),
-            Global(SharedTokenKind.ColorWhite), Global(SharedTokenKind.ColorBlack),
-            Global(SharedTokenKind.ColorBgContainer), slot);
+        return new SurfaceInks(preferred ?? Global(SharedTokenKey.ColorTextLightSolid),
+            Global(SharedTokenKey.ColorWhite), Global(SharedTokenKey.ColorBlack),
+            Global(SharedTokenKey.ColorBgContainer), slot);
     }
 
     /// <summary>

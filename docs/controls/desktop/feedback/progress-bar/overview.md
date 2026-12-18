@@ -308,6 +308,6 @@ ProgressBar 不参与 Form 值提交，不实现选择、输入、弹出层或�
 | Public API | 检查四个具体控件、控件文档 API 摘要和源码属性保持一致。 |
 | 行为状态 | 验证 RangeBase 值、`Percentage`、`IsIndeterminate`、completed、status、success threshold 和 disabled。 |
 | AXAML | 验证四类主题入口、template part、Semantic marker、伪类 selector、状态图标和内嵌百分比布局。 |
-| Token | 验证 `ProgressBarTokenKind`、主题引用和 Token 类型、生成数据和 token.md 语义说明一致。 |
+| Token | 验证 `ProgressBarTokenKey`、主题引用和 Token 类型、生成数据和 token.md 语义说明一致。 |
 | 渲染 | 验证水平、垂直、步骤、圆形、仪表盘、分段、线帽、渐变画刷，以及线形 `Border`、步骤 `Rectangle`、圆形/仪表盘 `Shape` target。 |
 | 文档 | 运行 `git diff --check`，并检查控件文档相对链接存在。 |

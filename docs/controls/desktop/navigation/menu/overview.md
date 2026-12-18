@@ -276,6 +276,6 @@ Menu 家族弹层滚动模式由 `IsScrollEnabled` 和 `DisplayPageSize` 共同�
 | Public API | 覆盖属性默认值、事件触发、命令和继承语义。 |
 | 状态模型 | 覆盖 open/close、collection/filter、motion、visual option、disabled、hover、pressed、focus 以及控件特有状态。 |
 | AXAML/Theme | 检查 template part、伪类、资源 key、Light/Dark 主题和 Browser 主题。 |
-| Token | 检查 TokenKind、AXAML token resource、Token 类型、生成数据和 token.md和文档同步。 |
+| Token | 检查 TokenKey、AXAML token resource、Token 类型、生成数据和 token.md和文档同步。 |
 | Gallery | 走查对应 ShowCase 示例和源码片段入口。 |
 | Semantic Part | `Menu` descriptor 的 Part 名称、Selector、route、ContractType、cardinality 与契约一致；一级 / 子菜单层级 marker 互斥且数量正确；容器 prepare / recycle 与 re-template 不重复添加或丢失 marker；复用方 marker 行为不变；用户 Semantic Style 通过专用生成 Style 命中，默认主题不消费 `.semantic-*`。 |

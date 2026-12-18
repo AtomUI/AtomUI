@@ -23,7 +23,7 @@ namespace AtomUI.Theme.Resources;
 /// <see cref="StyledElement.ActualThemeVariantChanged" />, and additionally switches the resource key when
 /// the inherited <see cref="ThemeScope.TokenOwnerProperty" /> changes (observed through
 /// <see cref="TokenOwnerListeners" />, not through the target's <c>PropertyChanged</c>). The key is the owner's
-/// unbound Effective Global key, or the plain <see cref="SharedTokenKind" /> without an owner.
+/// unbound Effective Global key, or the plain <see cref="SharedTokenKey" /> without an owner.
 /// </para>
 /// <para>
 /// A <c>ResourcesChanged</c> raised by a theme publish is checked against the publish's
@@ -49,7 +49,7 @@ internal sealed class OwnerTokenBinding : IPropertyAccessor, ITokenOwnerListener
 
     private readonly WeakReference<object?> _reference;
     private readonly object _globalKey;
-    private readonly SharedTokenKind _kind;
+    private readonly SharedTokenKey _kind;
     private Action<object?>? _listener;
     private StyledElement? _target;
     private ControlTokenIdentity? _owner;
@@ -58,7 +58,7 @@ internal sealed class OwnerTokenBinding : IPropertyAccessor, ITokenOwnerListener
     private bool _published;
     private ThemePublishTracker _publishes;
 
-    private OwnerTokenBinding(WeakReference<object?> reference, SharedTokenKind kind)
+    private OwnerTokenBinding(WeakReference<object?> reference, SharedTokenKey kind)
     {
         _reference = reference;
         _kind      = kind;
@@ -74,7 +74,7 @@ internal sealed class OwnerTokenBinding : IPropertyAccessor, ITokenOwnerListener
     /// </summary>
     internal int ResolveCount { get; private set; }
 
-    internal static BindingBase Create(SharedTokenKind kind, BindingPriority priority)
+    internal static BindingBase Create(SharedTokenKey kind, BindingPriority priority)
     {
         var path = new CompiledBindingPathBuilder()
                    .Self()
@@ -87,7 +87,7 @@ internal sealed class OwnerTokenBinding : IPropertyAccessor, ITokenOwnerListener
         };
     }
 
-    internal static object GetResourceKey(ControlTokenIdentity? owner, SharedTokenKind kind) =>
+    internal static object GetResourceKey(ControlTokenIdentity? owner, SharedTokenKey kind) =>
         owner is { } identity ? ControlTokenResourceKey.Global(identity, kind) : kind;
 
     public bool SetValue(object? value, BindingPriority priority) => false;
@@ -199,7 +199,7 @@ internal sealed class OwnerTokenBinding : IPropertyAccessor, ITokenOwnerListener
     /// <summary>
     /// Creates a standalone accessor for <paramref name="target" />; contract tests drive it directly.
     /// </summary>
-    internal static OwnerTokenBinding CreateAccessor(object target, SharedTokenKind kind) =>
+    internal static OwnerTokenBinding CreateAccessor(object target, SharedTokenKey kind) =>
         new(new WeakReference<object?>(target), kind);
 
     private bool IsKeyChanged(ThemePublishDelta delta, ThemeContext context)
@@ -215,7 +215,7 @@ internal sealed class OwnerTokenBinding : IPropertyAccessor, ITokenOwnerListener
     {
         ResolveCount++;
         var key = _ownerKey is { } ownerKey && !IsKnownUnregistered(context, _owner!.Value)
-            ? ownerKey
+            ? ControlTokenResourceKey.Resolve(ownerKey, context)
             : _globalKey;
         return target.TryFindResource(key, target.ActualThemeVariant, out var value)
             ? value

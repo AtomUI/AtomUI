@@ -330,38 +330,38 @@ internal class TimeView : TemplatedControl
         s_ownerInputs =
         [
             (typeof(RangeTimePicker), [
-                (ItemHeightProperty, RangeTimePickerTokenKind.ItemHeight),
-                (ItemWidthProperty, RangeTimePickerTokenKind.ItemWidth),
-                (PeriodHostWidthProperty, RangeTimePickerTokenKind.PeriodHostWidth),
-                (ItemPaddingProperty, RangeTimePickerTokenKind.ItemPadding),
-                (ItemMarginProperty, RangeTimePickerTokenKind.ItemMargin),
-                (ItemBackgroundInsetProperty, RangeTimePickerTokenKind.ItemBackgroundInset),
-                (CenterItemContentProperty, RangeTimePickerTokenKind.CenterItemContent)
+                (ItemHeightProperty, RangeTimePickerTokenKey.ItemHeight),
+                (ItemWidthProperty, RangeTimePickerTokenKey.ItemWidth),
+                (PeriodHostWidthProperty, RangeTimePickerTokenKey.PeriodHostWidth),
+                (ItemPaddingProperty, RangeTimePickerTokenKey.ItemPadding),
+                (ItemMarginProperty, RangeTimePickerTokenKey.ItemMargin),
+                (ItemBackgroundInsetProperty, RangeTimePickerTokenKey.ItemBackgroundInset),
+                (CenterItemContentProperty, RangeTimePickerTokenKey.CenterItemContent)
             ]),
             (typeof(TimePicker), [
-                (ItemHeightProperty, TimePickerTokenKind.ItemHeight),
-                (ItemWidthProperty, TimePickerTokenKind.ItemWidth),
-                (PeriodHostWidthProperty, TimePickerTokenKind.PeriodHostWidth),
-                (ItemPaddingProperty, TimePickerTokenKind.ItemPadding),
-                (ItemMarginProperty, TimePickerTokenKind.ItemMargin),
-                (ItemBackgroundInsetProperty, TimePickerTokenKind.ItemBackgroundInset),
-                (CenterItemContentProperty, TimePickerTokenKind.CenterItemContent)
+                (ItemHeightProperty, TimePickerTokenKey.ItemHeight),
+                (ItemWidthProperty, TimePickerTokenKey.ItemWidth),
+                (PeriodHostWidthProperty, TimePickerTokenKey.PeriodHostWidth),
+                (ItemPaddingProperty, TimePickerTokenKey.ItemPadding),
+                (ItemMarginProperty, TimePickerTokenKey.ItemMargin),
+                (ItemBackgroundInsetProperty, TimePickerTokenKey.ItemBackgroundInset),
+                (CenterItemContentProperty, TimePickerTokenKey.CenterItemContent)
             ]),
             (typeof(RangeDatePicker), [
-                (ItemHeightProperty, RangeDatePickerTokenKind.ItemHeight),
-                (ItemWidthProperty, RangeDatePickerTokenKind.ItemWidth),
-                (PeriodHostWidthProperty, RangeDatePickerTokenKind.PeriodHostWidth),
-                (ItemPaddingProperty, RangeDatePickerTokenKind.ItemPadding),
-                (ItemMarginProperty, RangeDatePickerTokenKind.ItemMargin),
-                (HeaderMarginProperty, RangeDatePickerTokenKind.HeaderMargin)
+                (ItemHeightProperty, RangeDatePickerTokenKey.ItemHeight),
+                (ItemWidthProperty, RangeDatePickerTokenKey.ItemWidth),
+                (PeriodHostWidthProperty, RangeDatePickerTokenKey.PeriodHostWidth),
+                (ItemPaddingProperty, RangeDatePickerTokenKey.ItemPadding),
+                (ItemMarginProperty, RangeDatePickerTokenKey.ItemMargin),
+                (HeaderMarginProperty, RangeDatePickerTokenKey.HeaderMargin)
             ]),
             (typeof(DatePicker), [
-                (ItemHeightProperty, DatePickerTokenKind.ItemHeight),
-                (ItemWidthProperty, DatePickerTokenKind.ItemWidth),
-                (PeriodHostWidthProperty, DatePickerTokenKind.PeriodHostWidth),
-                (ItemPaddingProperty, DatePickerTokenKind.ItemPadding),
-                (ItemMarginProperty, DatePickerTokenKind.ItemMargin),
-                (HeaderMarginProperty, DatePickerTokenKind.HeaderMargin)
+                (ItemHeightProperty, DatePickerTokenKey.ItemHeight),
+                (ItemWidthProperty, DatePickerTokenKey.ItemWidth),
+                (PeriodHostWidthProperty, DatePickerTokenKey.PeriodHostWidth),
+                (ItemPaddingProperty, DatePickerTokenKey.ItemPadding),
+                (ItemMarginProperty, DatePickerTokenKey.ItemMargin),
+                (HeaderMarginProperty, DatePickerTokenKey.HeaderMargin)
             ])
         ];
 

@@ -64,7 +64,7 @@ Ant Design 和 Shadcn 使用各自全局色和尺寸。PrimeNG 的 Aura、Lara �
 ## 5. 兼容性要求
 
 - 稳定逻辑位置 Token 名称为 `IndicatorStartModeMargin`、`IndicatorEndModeMargin` 和 `IndicatorMiddleModeMargin`；不得重新引入 Left/Right 物理命名或旧资源别名。
-- 不删除或重命名其他已生成的 TokenKind、TokenResource key 和 AXAML 引用。
+- 不删除或重命名其他已生成的 TokenKey、TokenResource key 和 AXAML 引用。
 - 不把实例状态、交互状态或 `EffectiveXxx` 状态写成 Token。
 - 不为 Orientation x Mode x 奇偶组合展开 Token 矩阵；组合关系由 Panel 和 Theme selector 表达。
 - Token 默认值变更必须同步评估 Gallery 示例和截图可观察外观。

@@ -17,40 +17,40 @@ public class TokenResourceExtensionTests
     public void Shared_Extension_Returns_A_Global_Key_Asking_Only_For_The_Template_Context()
     {
         var serviceProvider = new ThrowingServiceProvider();
-        var key = new SharedTokenResourceExtension(SharedTokenKind.ColorPrimary)
+        var key = new SharedTokenResourceExtension(SharedTokenKey.ColorPrimary)
                   .ProvideValue(serviceProvider)
                   .ShouldBeOfType<DynamicResourceExtension>()
                   .ResourceKey;
 
-        key.ShouldBe(SharedTokenKind.ColorPrimary);
+        key.ShouldBe(SharedTokenKey.ColorPrimary);
         serviceProvider.Requested.ShouldBe([typeof(IAvaloniaXamlIlControlTemplateProvider)]);
     }
 
     [Fact]
     public void Shared_Extension_Outside_A_Control_Template_Binds_With_Local_Value_Priority()
     {
-        var value = new SharedTokenResourceExtension(SharedTokenKind.ColorPrimary)
+        var value = new SharedTokenResourceExtension(SharedTokenKey.ColorPrimary)
             .ProvideValue(new ThrowingServiceProvider());
 
-        BoundPriority(value, SharedTokenKind.ColorPrimary).ShouldBe(BindingPriority.LocalValue);
+        BoundPriority(value, SharedTokenKey.ColorPrimary).ShouldBe(BindingPriority.LocalValue);
     }
 
     [Fact]
     public void Shared_Extension_In_A_Control_Template_Binds_With_Template_Priority()
     {
         var serviceProvider = new ThrowingServiceProvider(new ControlTemplateMarker());
-        var value = new SharedTokenResourceExtension(SharedTokenKind.ColorPrimary)
+        var value = new SharedTokenResourceExtension(SharedTokenKey.ColorPrimary)
             .ProvideValue(serviceProvider);
 
-        value.ShouldBeOfType<DynamicResourceExtension>().ResourceKey.ShouldBe(SharedTokenKind.ColorPrimary);
+        value.ShouldBeOfType<DynamicResourceExtension>().ResourceKey.ShouldBe(SharedTokenKey.ColorPrimary);
         serviceProvider.Requested.ShouldBe([typeof(IAvaloniaXamlIlControlTemplateProvider)]);
-        BoundPriority(value, SharedTokenKind.ColorPrimary).ShouldBe(BindingPriority.Template);
+        BoundPriority(value, SharedTokenKey.ColorPrimary).ShouldBe(BindingPriority.Template);
     }
 
     [Fact]
     public void Derived_Extension_In_A_Control_Template_Uses_Its_Own_Resource_Key_With_Template_Priority()
     {
-        var value = new ProbeTokenResourceExtension(ProbeTokenKind.Fill)
+        var value = new ProbeTokenResourceExtension(ProbeTokenKey.Fill)
             .ProvideValue(new ThrowingServiceProvider(new ControlTemplateMarker()));
 
         value.ShouldBeOfType<DynamicResourceExtension>().ResourceKey.ShouldBe(ProbeTokenResourceExtension.FillKey);
@@ -80,16 +80,16 @@ public class TokenResourceExtensionTests
         return priority;
     }
 
-    private enum ProbeTokenKind
+    private enum ProbeTokenKey
     {
         Fill
     }
 
-    private sealed class ProbeTokenResourceExtension(ProbeTokenKind kind) : TokenResourceExtension<ProbeTokenKind>(kind)
+    private sealed class ProbeTokenResourceExtension(ProbeTokenKey kind) : TokenResourceExtension<ProbeTokenKey>(kind)
     {
         internal const string FillKey = "Probe.Fill";
 
-        protected override object GetResourceKey(ProbeTokenKind kind) => FillKey;
+        protected override object GetResourceKey(ProbeTokenKey kind) => FillKey;
     }
 
     /// <summary>

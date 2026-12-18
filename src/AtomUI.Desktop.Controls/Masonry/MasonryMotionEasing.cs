@@ -14,5 +14,5 @@ internal static class MasonryMotionEasing
     private static readonly CubicEaseOut Fallback = new();
 
     public static Easing Resolve(Control scope) =>
-        TokenResourceUtils.FindTokenResource(scope, SharedTokenKind.MotionEaseOut) as Easing ?? Fallback;
+        TokenResourceUtils.FindTokenResource(scope, SharedTokenKey.MotionEaseOut) as Easing ?? Fallback;
 }

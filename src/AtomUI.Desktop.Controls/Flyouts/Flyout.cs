@@ -649,8 +649,8 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
     #region 内部协作 API
 
     internal virtual (object PopupRoot, object OverlayHost) GetPopupShadowTokenResourceKeys() =>
-        (ControlTokenResourceKey.Own(typeof(FlyoutHost), FlyoutHostTokenKind.PopupRootShadow),
-         ControlTokenResourceKey.Own(typeof(FlyoutHost), FlyoutHostTokenKind.OverlayHostShadow));
+        (ControlTokenResourceKey.Own(typeof(FlyoutHost), FlyoutHostTokenKey.PopupRootShadow),
+         ControlTokenResourceKey.Own(typeof(FlyoutHost), FlyoutHostTokenKey.OverlayHostShadow));
 
     /// <summary>
     /// Returns the popover open motion. The flyout installs it as the default <see cref="OpenMotion" />, below a
@@ -793,7 +793,7 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
             bindings.Add(Bind(PopupRootShadowProperty, popupRoot, BindingPriority.Template));
             bindings.Add(Bind(OverlayHostShadowProperty, overlayHost, BindingPriority.Template));
             bindings.Add(Bind(MotionDurationProperty,
-                tokens.Observe(2, ControlTokenResourceKey.Global(typeof(FlyoutHost), SharedTokenKind.MotionDurationMid)),
+                tokens.Observe(2, ControlTokenResourceKey.Global(typeof(FlyoutHost), SharedTokenKey.MotionDurationMid)),
                 BindingPriority.Template));
             context.ResourcesChanged += HandlePlacementTargetResourcesChanged;
             UpdatePointerOffsetTokenBindings();
@@ -989,9 +989,9 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
         {
             // Pointer offsets are configured on this non-visual Flyout, so AXAML cannot bind them to
             // the runtime placement target. The open-session bindings are released on close / detach.
-            var horizontalKey = _pointerHorizontalOffsetTokenKey is FlyoutHostTokenKind horizontalToken
+            var horizontalKey = _pointerHorizontalOffsetTokenKey is FlyoutHostTokenKey horizontalToken
                 ? ControlTokenResourceKey.Own(typeof(FlyoutHost), horizontalToken) : _pointerHorizontalOffsetTokenKey;
-            var verticalKey = _pointerVerticalOffsetTokenKey is FlyoutHostTokenKind verticalToken
+            var verticalKey = _pointerVerticalOffsetTokenKey is FlyoutHostTokenKey verticalToken
                 ? ControlTokenResourceKey.Own(typeof(FlyoutHost), verticalToken) : _pointerVerticalOffsetTokenKey;
             _pointerHorizontalOffsetBinding = this.Bind(HorizontalOffsetProperty,
                 tokens.Observe(3, horizontalKey), BindingPriority.Style);

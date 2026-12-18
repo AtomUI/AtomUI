@@ -20,8 +20,8 @@ internal static class CheckableTagThemeBindings
     // The text token CheckableTagTheme gives each state.
     private static object LabelToken(CheckableTag tag) =>
         tag.IsChecked == true || tag.IsPressed
-            ? SharedTokenKind.ColorTextLightSolid
+            ? SharedTokenKey.ColorTextLightSolid
             : tag.IsPointerOver
-                ? SharedTokenKind.ColorPrimaryText
-                : SharedTokenKind.ColorText;
+                ? SharedTokenKey.ColorPrimaryText
+                : SharedTokenKey.ColorText;
 }

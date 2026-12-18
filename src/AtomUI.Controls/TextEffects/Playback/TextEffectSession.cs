@@ -151,7 +151,7 @@ internal sealed class TextEffectSession(TextBlock owner, Action visibilityChange
     {
         // The runtime permission follows a replaced ControlTheme too, so it cannot live in a default Setter.
         var snapshot = ThemeScope.ResolveContext(owner)?.Snapshot;
-        var token = (int)SharedTokenKind.EnableMotion;
+        var token = (int)SharedTokenKey.EnableMotion;
         _themeEnabled = snapshot is null ||
                         (s_tokens.GetGlobal<bool>(snapshot, token) &&
                          (!snapshot.Registry.TryGetControl(owner.GetType(), out var control) ||

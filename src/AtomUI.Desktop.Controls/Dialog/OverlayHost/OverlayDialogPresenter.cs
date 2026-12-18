@@ -496,8 +496,8 @@ internal sealed class OverlayDialogPresenter : ContentControl,
         if (UseOwnerMotionDurationTokenResources && this.IsAttachedToVisualTree())
         {
             _motionTimingTokens = new OwnerTokenSet(this, 2, RefreshMotionDurations);
-            _motionTimingTokens.SetKind(0, SharedTokenKind.MotionDurationMid);
-            _motionTimingTokens.SetKind(1, SharedTokenKind.MotionDurationSlow);
+            _motionTimingTokens.SetKind(0, SharedTokenKey.MotionDurationMid);
+            _motionTimingTokens.SetKind(1, SharedTokenKey.MotionDurationSlow);
             RefreshMotionDurations();
         }
     }

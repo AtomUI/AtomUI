@@ -10,21 +10,18 @@ internal sealed class GeneratedThemeSchemaWriter
     private readonly GenerationOutput _context;
     private readonly bool _compiledAbi;
     private readonly string _generatedNamespace;
-    private readonly string _controlCatalog;
     private readonly IReadOnlyList<SchemaTokenInfo> _globalTokens;
     private readonly IReadOnlyList<ControlThemeInfo> _controls;
 
     internal GeneratedThemeSchemaWriter(
         GenerationOutput context,
         string? assemblyName,
-        string controlCatalog,
         IEnumerable<SchemaTokenInfo> globalTokens,
         IEnumerable<ControlThemeInfo> controls, bool compiledAbi = false)
     {
         _context = context;
         _compiledAbi = compiledAbi;
         _generatedNamespace = GeneratedCodeNamespace.ForAssembly(assemblyName);
-        _controlCatalog = controlCatalog;
         _globalTokens = globalTokens.OrderBy(static token => token.Name, StringComparer.Ordinal).ToArray();
         _controls = controls.OrderBy(static control => control.ControlName, StringComparer.Ordinal)
                             .ToArray();
@@ -114,7 +111,7 @@ internal sealed class GeneratedThemeSchemaWriter
                 source,
                 token,
                 slot,
-                $"global::AtomUI.Theme.Resources.SharedTokenKind.{token.Name}",
+                $"global::AtomUI.Theme.Resources.SharedTokenKey.{token.Name}",
                 GlobalTokenAccessorName,
                 "            ",
                 ";");
@@ -203,21 +200,17 @@ internal sealed class GeneratedThemeSchemaWriter
         string indentation,
         string suffix)
     {
-        var catalog = SymbolDisplay.FormatLiteral(_controlCatalog, quote: true);
-        var id = SymbolDisplay.FormatLiteral(control.ControlName, quote: true);
         var controlType = FullyQualify(control.ControlTypeName);
         source.Append(indentation).AppendLine("new ControlTokenDescriptor(");
         source.Append(indentation).Append("    typeof(").Append(controlType).AppendLine("),");
+        source.Append(indentation).Append("    global::").Append(control.ControlNamespace).Append(".DesignTokens.")
+              .Append(control.TokensType).Append(".Identity");
         if (!control.HasOwnToken)
         {
-            source.Append(indentation).Append("    ControlTokenIdentity.ForControl(typeof(").Append(controlType).Append("), ")
-                  .Append(catalog).Append(", ").Append(id).AppendLine(")");
-            source.Append(indentation).Append(')').AppendLine(suffix);
+            source.Append(')').AppendLine(suffix);
             return;
         }
-
-        source.Append(indentation).Append("    ControlTokenIdentity.ForControl(typeof(").Append(controlType).Append("), ")
-              .Append(catalog).Append(", ").Append(id).AppendLine("),");
+        source.AppendLine(",");
         var typeName = FullyQualify(control.OwnToken!.GetFullyQualifiedTokenTypeName());
         source.Append(indentation).AppendLine("    new TokenDescriptor[]");
         source.Append(indentation).AppendLine("    {");
@@ -225,7 +218,7 @@ internal sealed class GeneratedThemeSchemaWriter
         var accessor = GetControlTokenAccessorName(control);
         for (var slot = 0; slot < tokens.Count; slot++)
         {
-            var resourceKey = $"global::{control.ControlNamespace}.DesignTokens.{control.TokenKindType}.{tokens[slot].Name}";
+            var resourceKey = $"global::{control.ControlNamespace}.DesignTokens.{control.TokenKeyType}.{tokens[slot].Name}";
             WriteToken(source, tokens[slot], slot, resourceKey, accessor, indentation + "        ");
         }
         source.Append(indentation).AppendLine("    },");

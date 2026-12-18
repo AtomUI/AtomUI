@@ -10,7 +10,7 @@ namespace AtomUI.Theme.Resources;
 /// <remarks>
 /// <para>
 /// An inherited entry resolves like an <see cref="OwnerTokenBinding" /> on the same target: the owner's unbound
-/// Effective Global key, or the plain <see cref="SharedTokenKind" /> without an owner or with an owner the target's
+/// Effective Global key, or the plain <see cref="SharedTokenKey" /> without an owner or with an owner the target's
 /// registry does not register. The set re-resolves on <see cref="StyledElement.ResourcesChanged" /> (checking a theme
 /// publish's <see cref="ThemePublishDelta" /> per entry first), on <see cref="StyledElement.ActualThemeVariantChanged"
 /// /> and when the inherited <see cref="ThemeScope.TokenOwnerProperty" /> changes. Fixed entries use the original
@@ -33,7 +33,7 @@ internal sealed class OwnerTokenSet : ITokenOwnerListener, IDisposable
     private readonly Action<int, object?, object?>? _changed;
     private readonly Action? _groupChanged;
     private readonly Func<int, object, object?>? _readSource;
-    private readonly SharedTokenKind?[] _kinds;
+    private readonly SharedTokenKey?[] _kinds;
     private readonly object?[] _keys;
     private readonly object?[] _values;
     private readonly object?[]? _pendingValues;
@@ -78,7 +78,7 @@ internal sealed class OwnerTokenSet : ITokenOwnerListener, IDisposable
         _target        = target;
         _changed       = changed;
         _groupChanged  = groupChanged;
-        _kinds         = new SharedTokenKind?[count];
+        _kinds         = new SharedTokenKey?[count];
         _keys          = new object?[count];
         _values        = new object?[count];
         _pendingValues = groupChanged is null ? null : new object?[count];
@@ -123,7 +123,7 @@ internal sealed class OwnerTokenSet : ITokenOwnerListener, IDisposable
     /// Points an entry at <paramref name="kind" /> (null clears it). An entry that has been read resolves again now and
     /// reports a change; an unread one resolves on its first read.
     /// </summary>
-    internal void SetKind(int index, SharedTokenKind? kind)
+    internal void SetKind(int index, SharedTokenKey? kind)
     {
         if (_kinds[index] == kind && (kind.HasValue || _keys[index] is null))
         {
@@ -171,7 +171,7 @@ internal sealed class OwnerTokenSet : ITokenOwnerListener, IDisposable
         }
     }
 
-    private void SetEntry(int index, SharedTokenKind? kind, object? key)
+    private void SetEntry(int index, SharedTokenKey? kind, object? key)
     {
         var previousKind = _kinds[index];
         var previousKey  = _keys[index];
@@ -322,6 +322,7 @@ internal sealed class OwnerTokenSet : ITokenOwnerListener, IDisposable
             return null;
         }
 
+        key = ControlTokenResourceKey.Resolve(key, context);
         ResolveCount++;
         if (_readSource is not null)
         {

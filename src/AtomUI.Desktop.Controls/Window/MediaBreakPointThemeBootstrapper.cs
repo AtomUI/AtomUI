@@ -33,13 +33,13 @@ internal sealed class MediaBreakPointThemeBootstrapper : IDisposable
 
     private static readonly (Func<ThemeSnapshot, double?> Min, Func<ThemeSnapshot, double?> Max, MediaBreakPoint Bp)[] Rows =
     {
-        (t => Global(t, SharedTokenKind.ScreenXXXLMin), _ => null, MediaBreakPoint.ExtraExtraExtraLarge),
-        (t => Global(t, SharedTokenKind.ScreenXXLMin), t => Global(t, SharedTokenKind.ScreenXXLMax), MediaBreakPoint.ExtraExtraLarge),
-        (t => Global(t, SharedTokenKind.ScreenXLMin), t => Global(t, SharedTokenKind.ScreenXLMax), MediaBreakPoint.ExtraLarge),
-        (t => Global(t, SharedTokenKind.ScreenLGMin), t => Global(t, SharedTokenKind.ScreenLGMax), MediaBreakPoint.Large),
-        (t => Global(t, SharedTokenKind.ScreenMDMin), t => Global(t, SharedTokenKind.ScreenMDMax), MediaBreakPoint.Medium),
-        (t => Global(t, SharedTokenKind.ScreenSMMin), t => Global(t, SharedTokenKind.ScreenSMMax), MediaBreakPoint.Small),
-        (_ => null, t => Global(t, SharedTokenKind.ScreenSMMin) - 1, MediaBreakPoint.ExtraSmall),
+        (t => Global(t, SharedTokenKey.ScreenXXXLMin), _ => null, MediaBreakPoint.ExtraExtraExtraLarge),
+        (t => Global(t, SharedTokenKey.ScreenXXLMin), t => Global(t, SharedTokenKey.ScreenXXLMax), MediaBreakPoint.ExtraExtraLarge),
+        (t => Global(t, SharedTokenKey.ScreenXLMin), t => Global(t, SharedTokenKey.ScreenXLMax), MediaBreakPoint.ExtraLarge),
+        (t => Global(t, SharedTokenKey.ScreenLGMin), t => Global(t, SharedTokenKey.ScreenLGMax), MediaBreakPoint.Large),
+        (t => Global(t, SharedTokenKey.ScreenMDMin), t => Global(t, SharedTokenKey.ScreenMDMax), MediaBreakPoint.Medium),
+        (t => Global(t, SharedTokenKey.ScreenSMMin), t => Global(t, SharedTokenKey.ScreenSMMax), MediaBreakPoint.Small),
+        (_ => null, t => Global(t, SharedTokenKey.ScreenSMMin) - 1, MediaBreakPoint.ExtraSmall),
     };
 
     private MediaBreakPointThemeBootstrapper(ThemeManager themeManager)
@@ -137,7 +137,7 @@ internal sealed class MediaBreakPointThemeBootstrapper : IDisposable
         internal TokenValueTable Values { get; set; } = values;
     }
 
-    private static int Global(ThemeSnapshot snapshot, SharedTokenKind token)
+    private static int Global(ThemeSnapshot snapshot, SharedTokenKey token)
     {
         return snapshot.GlobalTokenValues.Get<int>((int)token);
     }

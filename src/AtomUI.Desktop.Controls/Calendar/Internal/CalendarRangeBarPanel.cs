@@ -636,7 +636,7 @@ internal sealed class CalendarRangeBarPanel : Panel
         var tokenOwner = ThemeScope.GetTokenOwner(this);
         var inkColor = ink.Color.SetAlphaF(ink.Color.GetAlphaF() * ink.Opacity);
         var fixedInk = SurfaceInks.ReadPreferred(
-            OwnerTokenBinding.GetResourceKey(tokenOwner, SharedTokenKind.ColorTextLightSolid), null, this) is { IsFixed: true };
+            OwnerTokenBinding.GetResourceKey(tokenOwner, SharedTokenKey.ColorTextLightSolid), null, this) is { IsFixed: true };
         var preferred = new SurfaceColor(inkColor, fixedInk);
         var inks = SurfaceInks.Read(LabelResolver, snapshot, this, preferred);
         var result = InstanceSurface.Resolve(snapshot, SurfaceUsage.SolidLabel, inks, new SurfaceColor(fillColor, true),

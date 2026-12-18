@@ -242,7 +242,7 @@ Global Token snapshot 不受影响。名称未出现在完整 Global Token schem
 全部候选；错误名称在 AXAML 编译期失败，运行时不解析字符串。
 
 生成扩展的 Global 与 Own 分支都携带实际 owner 的资源键。直接 boxed Token enum 仍属于支持的资源键形式；Control、
-TokenResourceExtension、TokenKey 和 OwnTokenKind 的使用都应保留对应注册片段。把 enum 转为裸整数或仅做常量计算
+TokenResourceExtension、TokenKey 的使用都应保留对应注册片段。把 enum 转为裸整数或仅做常量计算
 不代表使用控件资源。Token-only、生成 identity-only 的代码不能依赖 owner 控件稍后才被构造来补注册。
 
 选择规则由 ControlTheme 的 `TargetType` 是否拥有 Token 身份决定：
@@ -288,7 +288,7 @@ TokenResourceExtension、TokenKey 和 OwnTokenKind 的使用都应保留对应�
 - `OwnerTokenResource` 只接受全局 Token；基元没有 Own Token。
 - ControlTheme 不声明 `ControlTokenScope.Identity`，也不存在 ambient snapshot fallback。
 - 过渡时长不分 TargetType，一律把 `<Transitions>` 包在 `<atom:TokenTransitions>` 中，并在过渡上用附加属性
-  `atom:TokenTransitions.Duration="MotionDurationMid"`（`SharedTokenKind` 枚举键）声明时长 Token：
+  `atom:TokenTransitions.Duration="MotionDurationMid"`（`SharedTokenKey` 枚举键）声明时长 Token：
   `<Setter Property="Transitions"><atom:TokenTransitions><Transitions><atom:SolidColorBrushTransition Property="Background" atom:TokenTransitions.Duration="MotionDurationMid" /></Transitions></atom:TokenTransitions></Setter>`。
   它按接收 `Transitions` 的 Control 解析（有身份的 Control 读自己的 Effective Global 值，基元读继承 owner 的值，与
   `OwnerTokenResource` 相同），随主题发布、`EnableMotion=false`（时长归零）、`Controls[Xxx]` 覆盖和局部
@@ -302,10 +302,10 @@ TokenResourceExtension、TokenKey 和 OwnTokenKind 的使用都应保留对应�
 
 ```csharp
 TokenResourceBinder.CreateGlobalTokenBinding(
-    this, ForegroundProperty, SharedTokenKind.ColorPrimary);
+    this, ForegroundProperty, SharedTokenKey.ColorPrimary);
 
 TokenResourceBinder.CreateControlTokenBinding(
-    this, ForegroundProperty, SharedTokenKind.ColorPrimary);
+    this, ForegroundProperty, SharedTokenKey.ColorPrimary);
 ```
 
 内部对象由公开 owner 使用 `owner/target/targetProperty/token` 重载绑定。命令式读取使用

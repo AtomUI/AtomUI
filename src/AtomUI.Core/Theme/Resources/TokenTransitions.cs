@@ -42,21 +42,21 @@ public sealed class TokenTransitions : MarkupExtension
     /// <summary>
     /// The global Design Token (one of the <c>MotionDuration*</c> Tokens) that supplies a transition's duration.
     /// </summary>
-    public static readonly AttachedProperty<SharedTokenKind?> DurationProperty =
-        AvaloniaProperty.RegisterAttached<TokenTransitions, TransitionBase, SharedTokenKind?>("Duration");
+    public static readonly AttachedProperty<SharedTokenKey?> DurationProperty =
+        AvaloniaProperty.RegisterAttached<TokenTransitions, TransitionBase, SharedTokenKey?>("Duration");
 
     /// <summary>
     /// The effective global Token that supplies a transition's easing. A null token value keeps the declared easing.
     /// </summary>
-    public static readonly AttachedProperty<SharedTokenKind?> EasingProperty =
-        AvaloniaProperty.RegisterAttached<TokenTransitions, TransitionBase, SharedTokenKind?>("Easing");
+    public static readonly AttachedProperty<SharedTokenKey?> EasingProperty =
+        AvaloniaProperty.RegisterAttached<TokenTransitions, TransitionBase, SharedTokenKey?>("Easing");
 
     private TokenTransitionsFactory? _factory;
 
     /// <summary>
     /// Gets the global Design Token that supplies the duration of <paramref name="transition" />.
     /// </summary>
-    public static SharedTokenKind? GetDuration(TransitionBase transition)
+    public static SharedTokenKey? GetDuration(TransitionBase transition)
     {
         ArgumentNullException.ThrowIfNull(transition);
         return transition.GetValue(DurationProperty);
@@ -65,7 +65,7 @@ public sealed class TokenTransitions : MarkupExtension
     /// <summary>
     /// Sets the global Design Token that supplies the duration of <paramref name="transition" />.
     /// </summary>
-    public static void SetDuration(TransitionBase transition, SharedTokenKind? kind)
+    public static void SetDuration(TransitionBase transition, SharedTokenKey? kind)
     {
         ArgumentNullException.ThrowIfNull(transition);
         transition.SetValue(DurationProperty, kind);
@@ -74,7 +74,7 @@ public sealed class TokenTransitions : MarkupExtension
     /// <summary>
     /// Gets the global Design Token that supplies the easing of <paramref name="transition" />.
     /// </summary>
-    public static SharedTokenKind? GetEasing(TransitionBase transition)
+    public static SharedTokenKey? GetEasing(TransitionBase transition)
     {
         ArgumentNullException.ThrowIfNull(transition);
         return transition.GetValue(EasingProperty);
@@ -83,7 +83,7 @@ public sealed class TokenTransitions : MarkupExtension
     /// <summary>
     /// Sets the global Design Token that supplies the easing of <paramref name="transition" />.
     /// </summary>
-    public static void SetEasing(TransitionBase transition, SharedTokenKind? kind)
+    public static void SetEasing(TransitionBase transition, SharedTokenKey? kind)
     {
         ArgumentNullException.ThrowIfNull(transition);
         transition.SetValue(EasingProperty, kind);

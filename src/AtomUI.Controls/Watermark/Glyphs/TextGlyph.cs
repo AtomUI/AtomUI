@@ -212,9 +212,9 @@ public class TextGlyph : WatermarkGlyph
         // A glyph is a non-Visual resource-hosted drawing object, not a ControlTheme target. The owning
         // WatermarkGlyph attachment disposes these bindings before its scoped host is released.
         return new CompositeDisposable(
-            TokenResourceBinder.CreateGlobalTokenBinding(this, FontSizeProperty, SharedTokenKind.FontSizeLG,
+            TokenResourceBinder.CreateGlobalTokenBinding(this, FontSizeProperty, SharedTokenKey.FontSizeLG,
                 BindingPriority.Style),
-            TokenResourceBinder.CreateGlobalTokenBinding(this, ForegroundProperty, SharedTokenKind.ColorTextBase,
+            TokenResourceBinder.CreateGlobalTokenBinding(this, ForegroundProperty, SharedTokenKey.ColorTextBase,
                 BindingPriority.Style));
     }
 

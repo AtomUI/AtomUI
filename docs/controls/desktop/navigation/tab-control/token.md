@@ -40,7 +40,7 @@ TabControl 的控件专项模型通过 Theme 消费 Token：
   shadow 载体位于 viewport 外侧，只有其外阴影进入页签区，载体厚度没有可见语义；主题以布局常量（32，需大于阴影负扩展）给出载体厚度。
 - 四个 `BoxShadowTabsOverflow*` Token 使用普通外阴影并对齐 Ant Design Tabs 的方向参数：left 为 `(offsetX: 10, blur: 8, spread: -8)`，right 为 `(-10, 0, 8, -8)`，top 为 `(0, 10, 8, -8)`，bottom 为 `(0, -10, 8, -8)`，颜色统一为 8% 黑色。`Top` / `Bottom` placement 消费 left/right，`Left` / `Right` placement 消费 top/bottom；Theme 将透明载体放在 viewport 外侧，内侧面贴合溢出边界，并裁剪交叉轴及更多按钮方向的输出；这些参数保持逻辑 DIP；专用 edge renderer 仅在 Skia 绘制时补偿 offset 的变换顺序。必须连同载体几何、1×/2× 实际暗化强度验证，不能只断言属性值。
 - edge indicator 的当前可见性、滚动 offset 和 placement 是控件实例状态，不得写入 Token；Token 只保存方向性装饰值。
-- `InkBarThickness` 表达选中指示墨条的厚度，默认从 SharedToken 的 `LineWidthBold` 派生；按实例定制时通过控件 `Resources` 覆盖 `TabControlTokenKind.InkBarThickness`，与 `InkBarColor` 的定制方式一致。
+- `InkBarThickness` 表达选中指示墨条的厚度，默认从 SharedToken 的 `LineWidthBold` 派生；按实例定制时通过控件 `Resources` 覆盖 `TabControlTokenKey.InkBarThickness`，与 `InkBarColor` 的定制方式一致。
   主题或 `Controls[TabControl]` 改变厚度时墨条立即重新布局（此前要等下一次选择或尺寸变化）；卡片圆角（按尺寸取 `BorderRadius*`）变化时卡片页签同样立即重算。
 
 ## 3.1 Token 读取与作用域
@@ -77,7 +77,7 @@ TabControl 的控件专项模型通过 Theme 消费 Token：
 
 ## 5. 兼容性要求
 
-- 不删除或重命名已生成的 TokenKind、TokenResource key 和 AXAML 引用。
+- 不删除或重命名已生成的 TokenKey、TokenResource key 和 AXAML 引用。
 - 不把实例状态、交互状态或 `EffectiveXxx` 状态写成 Token。
 - 不在 Token 中展开颜色、variant 和状态的组合矩阵；组合关系应由 Theme selector 表达。
 - Token 默认值变更必须同步评估 Gallery 示例和截图可观察外观。

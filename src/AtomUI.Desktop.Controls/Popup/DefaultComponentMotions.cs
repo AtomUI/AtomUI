@@ -28,46 +28,46 @@ internal static class DefaultComponentMotions
         MotionSlot.SideNavCollapse => new NavigationRailMotion
         {
             IsCollapsing = true,
-            DurationToken = SharedTokenKind.MotionDurationSlow
+            DurationToken = SharedTokenKey.MotionDurationSlow
         },
         MotionSlot.SideNavExpand => new NavigationRailMotion
         {
-            DurationToken = SharedTokenKind.MotionDurationSlow,
+            DurationToken = SharedTokenKey.MotionDurationSlow,
             TitleMotion = new FadeInMotion
             {
-                DurationToken = SharedTokenKind.MotionDurationSlow,
-                EasingToken   = SharedTokenKind.MotionEaseInOut
+                DurationToken = SharedTokenKey.MotionDurationSlow,
+                EasingToken   = SharedTokenKey.MotionEaseInOut
             }
         },
         // antd float button group list: transition all motionDurationSlow (CSS ease), translated by the button size.
         MotionSlot.FloatButtonMenuOpen => new FloatButtonMenuMotion
         {
             IsEntering = true,
-            DurationToken = SharedTokenKind.MotionDurationSlow
+            DurationToken = SharedTokenKey.MotionDurationSlow
         },
-        MotionSlot.FloatButtonMenuClose => new FloatButtonMenuMotion { DurationToken = SharedTokenKind.MotionDurationSlow },
+        MotionSlot.FloatButtonMenuClose => new FloatButtonMenuMotion { DurationToken = SharedTokenKey.MotionDurationSlow },
         // antd back top: the fade motion, motionDurationMid, linear.
         MotionSlot.BackTopShow => new FadeInMotion
         {
-            DurationToken = SharedTokenKind.MotionDurationMid,
+            DurationToken = SharedTokenKey.MotionDurationMid,
             Easing = new LinearEasing()
         },
         MotionSlot.BackTopHide => new FadeOutMotion
         {
-            DurationToken = SharedTokenKind.MotionDurationMid,
+            DurationToken = SharedTokenKey.MotionDurationMid,
             Easing = new LinearEasing()
         },
         // antd badge: antZoomBadgeIn / antZoomBadgeOut, motionDurationSlow, motionEaseOutBack in both directions.
         MotionSlot.BadgeShow => new ZoomInMotion
         {
             FromScale = 0.01,
-            DurationToken = SharedTokenKind.MotionDurationSlow,
+            DurationToken = SharedTokenKey.MotionDurationSlow,
             Easing = new SplineEasing(0.12, 0.4, 0.29, 1.46)
         },
         MotionSlot.BadgeHide => new ZoomOutMotion
         {
             ToScale = 0.01,
-            DurationToken = SharedTokenKind.MotionDurationSlow,
+            DurationToken = SharedTokenKey.MotionDurationSlow,
             Easing = new SplineEasing(0.12, 0.4, 0.29, 1.46)
         },
         _ => null

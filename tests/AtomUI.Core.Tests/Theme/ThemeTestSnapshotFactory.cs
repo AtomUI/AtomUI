@@ -6,6 +6,7 @@ using AtomUI.Theme.Definitions;
 using AtomUI.Theme.DesignTokens;
 using AtomUI.Theme.Languages;
 using AtomUI.Theme.Schema;
+using AtomUI.Theme.Resources;
 using Shouldly;
 
 namespace AtomUI.Core.Tests.Theme;
@@ -110,7 +111,7 @@ internal static class ThemeCompilerTests
             0,
             TokenStage.Control,
             typeof(double),
-            CompilerButtonTokenKind.Height,
+            CompilerButtonTokenKey.Height,
             static value => ThemeTokenValueParser.Parse<double>(value),
             static value => ThemeTokenValueFormatter.Format((double)value!),
             static token => ((CompilerButtonToken)token).Height,
@@ -124,9 +125,10 @@ internal static class ThemeCompilerTests
     }
 }
 
-internal enum CompilerButtonTokenKind
+internal enum CompilerButtonTokenKey
 {
-    Height
+    ControlHeight = (int)SharedTokenKey.ControlHeight,
+    Height = -1
 }
 
 /// <summary>

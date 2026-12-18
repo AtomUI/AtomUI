@@ -696,9 +696,9 @@ internal static class TabReorderHelper
     // being moved; outside a theme they fall back to the antd values.
     private static Transitions CreatePreviewTransformTransitions(Control scope)
     {
-        var duration = TokenResourceUtils.FindTokenResource(scope, SharedTokenKind.MotionDurationMid) as TimeSpan? ??
+        var duration = TokenResourceUtils.FindTokenResource(scope, SharedTokenKey.MotionDurationMid) as TimeSpan? ??
                        TimeSpan.FromMilliseconds(200);
-        var easing = TokenResourceUtils.FindTokenResource(scope, SharedTokenKind.MotionEaseOut) as Easing ??
+        var easing = TokenResourceUtils.FindTokenResource(scope, SharedTokenKey.MotionEaseOut) as Easing ??
                      new CubicEaseOut();
         return
         [

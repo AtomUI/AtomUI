@@ -17,13 +17,13 @@ public partial class ProgressBar : AbstractGeneralProgressBar
 {
     private static readonly object[] s_progressKeys =
     [
-        ProgressBarTokenKind.LineStrokeThicknessLG,
-        ProgressBarTokenKind.LineStrokeThickness,
-        ProgressBarTokenKind.LineStrokeThicknessSM,
-        ProgressBarTokenKind.LineProgressPadding,
-        ProgressBarTokenKind.LineExtraInfoMargin,
-        ProgressBarTokenKind.InnerLabelColor,
-        ControlTokenResourceKey.Global(ProgressBarTokens.Identity, SharedTokenKind.ColorTextLightSolid)
+        ProgressBarTokenKey.LineStrokeThicknessLG,
+        ProgressBarTokenKey.LineStrokeThickness,
+        ProgressBarTokenKey.LineStrokeThicknessSM,
+        ProgressBarTokenKey.LineProgressPadding,
+        ProgressBarTokenKey.LineExtraInfoMargin,
+        ProgressBarTokenKey.InnerLabelColor,
+        ControlTokenResourceKey.Global(ProgressBarTokens.Identity, SharedTokenKey.ColorTextLightSolid)
     ];
 
     private static readonly (double Large, double Middle, double Small) s_defaultStrokes =

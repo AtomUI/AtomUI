@@ -11,7 +11,7 @@ namespace AtomUI.Desktop.Controls;
 public partial class CircleProgress : AbstractGeneralCircleProgress
 {
     private static readonly (object Text, object Icon) s_extraInfoSizeTokenResourceKeys =
-        (CircleProgressTokenKind.CircleMinimumTextFontSize, CircleProgressTokenKind.CircleMinimumIconSize);
+        (CircleProgressTokenKey.CircleMinimumTextFontSize, CircleProgressTokenKey.CircleMinimumIconSize);
 
     /// <summary>
     /// Returns the keys of the <c>CircleMinimumTextFontSize</c> and <c>CircleMinimumIconSize</c> Tokens, which give

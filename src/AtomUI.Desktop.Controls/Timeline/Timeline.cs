@@ -10,8 +10,8 @@ namespace AtomUI.Desktop.Controls;
 internal static class TimelineIndicatorResources
 {
     public static TimelineIndicatorTokenResourceKeys IndicatorTokenResourceKeys { get; } = new(
-        ControlTokenResourceKey.Global(TimelineTokens.Identity, SharedTokenKind.RelativeLineHeight),
-        ControlTokenResourceKey.Global(TimelineTokens.Identity, SharedTokenKind.ColorPrimary));
+        ControlTokenResourceKey.Global(TimelineTokens.Identity, SharedTokenKey.RelativeLineHeight),
+        ControlTokenResourceKey.Global(TimelineTokens.Identity, SharedTokenKey.ColorPrimary));
 }
 
 /// <summary>

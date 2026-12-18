@@ -169,7 +169,7 @@ Error，正常情况下应修正代码而不是抑制。`[DesignLanguage]`、`[L
 [编写设计语言](../../guides/theming/writing-design-languages.md#5-覆盖规则与启动校验)。
 `042` 的引用分析只统计所属包内的主题 AXAML 与 C# 引用，不分析应用代码。`044`、`047` 只报告可静态证明的
 写法：经变量间接传入的字面量、运行时才能确定的 Setter 目标不报告，由评审补充。
-`043`、`044`、`047` 检查控件代码，只在控件包内运行：编译单元引用 `SharedTokenKind` 且不是其定义程序集，并且声明了
+`043`、`044`、`047` 检查控件代码，只在控件包内运行：编译单元引用 `SharedTokenKey` 且不是其定义程序集，并且声明了
 `[ControlDesignToken]` 类型，或项目设置了编译器可见属性 `AtomUIThemeConsumptionAnalysis=true`（仓库内五个第一方控件包已设置，
 未设置视为关闭）；`[ControlDesignToken]` 类型内部不报告。背景与修复规则见
 [Control Token 规范](control-token-guidelines.md)。

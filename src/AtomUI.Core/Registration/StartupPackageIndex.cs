@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using System.Runtime.CompilerServices;
 using AtomUI.Startup.Data;
 using AtomUI.Theme.Schema;
@@ -19,7 +18,7 @@ internal sealed class StartupPackageIndex
     // on every query and must not format "Catalog:Id" to do so.
     private readonly Dictionary<(string Catalog, string Id), StartupControlEntry> _byIdentityParts = new();
     private readonly Dictionary<string, StartupControlEntry> _byType = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, StartupControlEntry> _ownKeyTypes = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, StartupControlEntry> _tokenKeyTypes = new(StringComparer.Ordinal);
     private readonly StartupControlEntry[] _controls;
     private readonly StartupControlEntry[] _all;
     private readonly Dictionary<object, int> _manualOwnKeys = new();
@@ -113,13 +112,19 @@ internal sealed class StartupPackageIndex
                 {
                     _manualOwnKeys.Add(token.ResourceKey, slot);
                 }
+                if (descriptor.Identity.Keys is { } keys)
+                {
+                    _tokenKeyTypes.Add(TypeKey(keys.Type), entry);
+                }
                 continue;
             }
-            foreach (var keyType in entry.Data.OwnTokens.Select(token => (token.KeyAssembly ?? entry.Package!.Definition.Data.AssemblyName) + "|" + token.KeyType)
-                .Distinct(StringComparer.Ordinal))
-            {
-                _ownKeyTypes.Add(keyType, entry);
-            }
+            // Own descriptors name the generated key type explicitly, including external token namespaces.
+            // A theme-only owner is local to the package and uses its control's namespace.
+            var first = entry.Data.OwnTokens.FirstOrDefault();
+            var assembly = first?.KeyAssembly ?? entry.Package!.Definition.Data.AssemblyName;
+            var keyType = first?.KeyType ?? entry.Data.TypeName[..(entry.Data.TypeName.LastIndexOf('.') + 1)]
+                + "DesignTokens." + entry.Data.Id + "TokenKey";
+            _tokenKeyTypes.Add(assembly + "|" + keyType, entry);
         }
         SemanticEntries = all.Where(entry => entry.Data.HasSemantic).ToArray();
         var candidatesByAsset = IndexAssetCandidates(all);
@@ -361,14 +366,25 @@ internal sealed class StartupPackageIndex
         {
             return true;
         }
-        if (key is Enum value && _ownKeyTypes.TryGetValue(TypeKey(value.GetType()), out var entry))
+        if (key is Enum value && TryGetKeyOwner(value.GetType(), out slot))
         {
-            var ordinal = Convert.ToInt64(value, CultureInfo.InvariantCulture);
-            if (ordinal >= 0 && ordinal < entry.Data.OwnTokens.Count)
+            var ownSlot = ~(int)key;
+            if ((uint)ownSlot < (uint)_controls[slot].Data.OwnTokens.Count)
             {
-                slot = entry.Slot;
                 return true;
             }
+        }
+        slot = -1;
+        return false;
+    }
+
+    internal bool TryGetKeyOwner(Type keyType, out int slot)
+    {
+        if (_tokenKeyTypes.TryGetValue(TypeKey(keyType), out var entry) &&
+            entry.GetDescriptor().Identity.Keys?.Type == keyType)
+        {
+            slot = entry.Slot;
+            return true;
         }
         slot = -1;
         return false;

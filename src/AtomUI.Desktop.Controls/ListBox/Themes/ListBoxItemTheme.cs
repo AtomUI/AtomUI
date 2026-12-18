@@ -10,10 +10,10 @@ namespace AtomUI.Desktop.Controls.Themes;
 internal class ListBoxItemTheme : ControlTheme
 {
     public static BindingBase SelectedForeground { get; } =
-        ContrastAwareForegroundBinding.OnInstanceFill(ListBoxTokenKind.ItemSelectedColor, ListBoxItem.ItemSelectedBgProperty,
+        ContrastAwareForegroundBinding.OnInstanceFill(ListBoxTokenKey.ItemSelectedColor, ListBoxItem.ItemSelectedBgProperty,
             ListBoxItem.ThemeItemSelectedBgProperty, SurfaceUsage.LabelOnFill);
 
     public static BindingBase HoverForeground { get; } =
-        ContrastAwareForegroundBinding.OnInstanceFill(ListBoxTokenKind.ItemHoverColor, ListBoxItem.ItemHoverBgProperty,
+        ContrastAwareForegroundBinding.OnInstanceFill(ListBoxTokenKey.ItemHoverColor, ListBoxItem.ItemHoverBgProperty,
             ListBoxItem.ThemeItemHoverBgProperty, SurfaceUsage.LabelOnFill);
 }

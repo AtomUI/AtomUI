@@ -136,7 +136,7 @@ internal static partial class Program
         Expect(dots.Length == 4 && dots.All(dot => Math.Abs(dot.Opacity - 0.3) < 0.001),
             "The four dots should start at the template opacity.", failures);
 
-        var primary = ControlTokenResourceKey.Global(SpinTokens.Identity, SharedTokenKind.ColorPrimary);
+        var primary = ControlTokenResourceKey.Global(SpinTokens.Identity, SharedTokenKey.ColorPrimary);
         if (indicator.FindResource(primary) is not IBrush themeBrush)
         {
             failures.Add("Spin ColorPrimary should resolve in the active theme.");

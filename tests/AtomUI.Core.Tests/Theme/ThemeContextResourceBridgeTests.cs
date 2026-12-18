@@ -16,9 +16,9 @@ public class ThemeContextResourceBridgeTests
         var context = new ThemeContext(new ThemeManager(static () => true), snapshot, 0);
         using var bridge = new ThemeContextResourceBridge(context);
 
-        bridge.TryGetResource(SharedTokenKind.ColorPrimary, null, out var actual).ShouldBeTrue();
+        bridge.TryGetResource(SharedTokenKey.ColorPrimary, null, out var actual).ShouldBeTrue();
         context.ResourceProvider.TryGetResource(
-            SharedTokenKind.ColorPrimary,
+            SharedTokenKey.ColorPrimary,
             null,
             out var expected).ShouldBeTrue();
 

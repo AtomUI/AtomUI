@@ -101,9 +101,9 @@ internal static class DesignLanguageVariants
         {
             selection = selection.WithTheme(themeId);
         }
-        if (brand is { } brandSeed && language?.AdjustableSeeds.Contains(nameof(SharedTokenKind.ColorPrimary)) == true)
+        if (brand is { } brandSeed && language?.AdjustableSeeds.Contains(nameof(SharedTokenKey.ColorPrimary)) == true)
         {
-            selection = selection.WithSeed(nameof(SharedTokenKind.ColorPrimary), FormatColor(brandSeed));
+            selection = selection.WithSeed(nameof(SharedTokenKey.ColorPrimary), FormatColor(brandSeed));
         }
         if (neutral is { } neutralSeed && language?.AdjustableSeeds.Contains(nameof(AtomUI.DesignLanguages.Shadcn.ShadcnToken.BaseColor)) == true)
         {

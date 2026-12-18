@@ -128,7 +128,7 @@ internal class SplitterPanel : Panel
         base.OnAttachedToVisualTree(e);
         _splitBarSizeBinding?.Dispose();
         _splitBarSizeBinding = TokenResourceBinder.CreateControlTokenBinding(
-            typeof(Splitter), this, this, SplitBarSizeProperty, SplitterTokenKind.SplitBarSize);
+            typeof(Splitter), this, this, SplitBarSizeProperty, SplitterTokenKey.SplitBarSize);
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)

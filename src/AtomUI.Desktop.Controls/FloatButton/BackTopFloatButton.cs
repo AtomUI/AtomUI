@@ -11,9 +11,9 @@ namespace AtomUI.Desktop.Controls;
 internal static class BackTopRingResources
 {
     public static BackTopProgressRingTokenResourceKeys ProgressRingTokenResourceKeys { get; } = new(
-        ControlTokenResourceKey.Global(BackTopFloatButtonTokens.Identity, SharedTokenKind.LineWidthBold),
-        ControlTokenResourceKey.Global(BackTopFloatButtonTokens.Identity, SharedTokenKind.ColorBorderSecondary),
-        ControlTokenResourceKey.Global(BackTopFloatButtonTokens.Identity, SharedTokenKind.ColorPrimary));
+        ControlTokenResourceKey.Global(BackTopFloatButtonTokens.Identity, SharedTokenKey.LineWidthBold),
+        ControlTokenResourceKey.Global(BackTopFloatButtonTokens.Identity, SharedTokenKey.ColorBorderSecondary),
+        ControlTokenResourceKey.Global(BackTopFloatButtonTokens.Identity, SharedTokenKey.ColorPrimary));
 }
 
 /// <summary>
@@ -65,7 +65,7 @@ public partial class BackTopFloatButton : AbstractBackTopFloatButton
     /// The label token of the count badge part, <c>TextColor</c> of the count badge, which the fill of an instance
     /// badge color is fitted for.
     /// </summary>
-    private protected override object? BadgeLabelTokenKey => CountBadgeTokenKind.TextColor;
+    private protected override object? BadgeLabelTokenKey => CountBadgeTokenKey.TextColor;
 
     private FloatButtonAppearanceBinding? _themeInputs;
 

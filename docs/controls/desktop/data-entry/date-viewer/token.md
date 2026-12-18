@@ -7,7 +7,7 @@ DateViewerToken 和 RangeDateViewerToken 分别为单值与范围面板提供默
 ## 1. 定位
 
 [DateViewerToken.cs](../../../../../src/AtomUI.Desktop.Controls/DateViewer/DateViewerToken.cs)通过 ControlDesignToken
-注册并生成 DateViewerTokenResource/TokenKind。Token 类是公开类（供主题算法的控件阶段写入），应用仍使用生成资源入口；
+注册并生成 DateViewerTokenResource/TokenKey。Token 类是公开类（供主题算法的控件阶段写入），应用仍使用生成资源入口；
 公共面板不依赖 DatePicker Token。两个控件共享属性定义，各自拥有独立的资源键。
 
 ## 2. Token 分类

@@ -6,7 +6,7 @@ namespace AtomUI.Desktop.Controls;
 internal static class RadioIndicatorResources
 {
     public static RadioDotGeometryTokenResourceKeys DotGeometryTokenResourceKeys { get; } =
-        new(RadioButtonTokenKind.RadioSize, RadioButtonTokenKind.DotSize, RadioButtonTokenKind.DotPadding);
+        new(RadioButtonTokenKey.RadioSize, RadioButtonTokenKey.DotSize, RadioButtonTokenKey.DotPadding);
 }
 
 /// <summary>

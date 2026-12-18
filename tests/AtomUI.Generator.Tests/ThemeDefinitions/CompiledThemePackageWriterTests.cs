@@ -84,19 +84,19 @@ public class CompiledThemePackageWriterTests
         var describe = Lines(source, "protected override void Describe(", "protected override void WriteStaticDefaults(");
         describe.ShouldBe([
             "builder.BeginSection(0, null, -1, null, null);",
-            "builder.RequireGlobal<global::Avalonia.Media.Color>(0, global::AtomUI.Theme.Resources.SharedTokenKind.ColorPrimary, \"ColorPrimary\", (global::AtomUI.Theme.Schema.TokenStage)0, 1);",
-            "builder.RequireGlobal<global::System.Double>(1, global::AtomUI.Theme.Resources.SharedTokenKind.BorderRadius, \"BorderRadius\", (global::AtomUI.Theme.Schema.TokenStage)1, 1);",
+            "builder.RequireGlobal<global::Avalonia.Media.Color>(0, global::AtomUI.Theme.Resources.SharedTokenKey.ColorPrimary, \"ColorPrimary\", (global::AtomUI.Theme.Schema.TokenStage)0, 1);",
+            "builder.RequireGlobal<global::System.Double>(1, global::AtomUI.Theme.Resources.SharedTokenKey.BorderRadius, \"BorderRadius\", (global::AtomUI.Theme.Schema.TokenStage)1, 1);",
             "builder.RequireLanguage<global::System.String>(2, \"Ring\", (global::AtomUI.Theme.Schema.TokenStage)4, 1);",
             "builder.RequireLanguage<global::System.Double>(3, \"BaseScale\", (global::AtomUI.Theme.Schema.TokenStage)0, 1);",
             "builder.RequireControl(0, global::Acme.Controls.DesignTokens.ToolTipTokens.Identity, \"AtomUI\", \"ToolTip\", \"Acme.Controls, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\", \"Acme.Controls.ToolTip\", 1, null);",
-            "builder.RequireOwn<global::System.Double>(0, 4, global::Acme.Controls.DesignTokens.ToolTipTokenKind.Padding, \"Padding\", 1);",
-            "builder.RequireControlGlobal<global::System.Double>(0, 5, global::AtomUI.Theme.Resources.SharedTokenKind.BorderRadius, \"BorderRadius\", (global::AtomUI.Theme.Schema.TokenStage)1, 1);",
+            "builder.RequireOwn<global::System.Double>(0, 4, global::Acme.Controls.DesignTokens.ToolTipTokenKey.Padding, \"Padding\", 1);",
+            "builder.RequireControlGlobal<global::System.Double>(0, 5, global::AtomUI.Theme.Resources.SharedTokenKey.BorderRadius, \"BorderRadius\", (global::AtomUI.Theme.Schema.TokenStage)1, 1);",
             "builder.BeginSection(1, null, 1, null, null);",
-            "builder.RequireGlobal<global::System.String>(6, global::AtomUI.Theme.Resources.SharedTokenKind.ColorLink, \"ColorLink\", (global::AtomUI.Theme.Schema.TokenStage)2, 1);",
+            "builder.RequireGlobal<global::System.String>(6, global::AtomUI.Theme.Resources.SharedTokenKey.ColorLink, \"ColorLink\", (global::AtomUI.Theme.Schema.TokenStage)2, 1);",
             "builder.RequireControl(1, global::Acme.Controls.DesignTokens.ToolTipTokens.Identity, \"AtomUI\", \"ToolTip\", \"Acme.Controls, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\", \"Acme.Controls.ToolTip\", -1, null);",
-            "builder.RequireOwn<global::System.Double>(1, 7, global::Acme.Controls.DesignTokens.ToolTipTokenKind.Padding, \"Padding\", 1);",
+            "builder.RequireOwn<global::System.Double>(1, 7, global::Acme.Controls.DesignTokens.ToolTipTokenKey.Padding, \"Padding\", 1);",
             "builder.BeginSection(2, null, -1, null, \"Mobile\");",
-            "builder.RequireGlobal<global::System.Double>(8, global::AtomUI.Theme.Resources.SharedTokenKind.FontSize, \"FontSize\", (global::AtomUI.Theme.Schema.TokenStage)0, 1);",
+            "builder.RequireGlobal<global::System.Double>(8, global::AtomUI.Theme.Resources.SharedTokenKey.FontSize, \"FontSize\", (global::AtomUI.Theme.Schema.TokenStage)0, 1);",
             "builder.RequireLanguage<global::System.Double>(9, \"InputRadius\", (global::AtomUI.Theme.Schema.TokenStage)4, 1);"
         ]);
         var write = Lines(source, "protected override void WriteStaticDefaults(", "\n}");
@@ -205,9 +205,9 @@ public class CompiledThemePackageWriterTests
         var source = GetGeneratedSource(package, PackageFile);
         source.ShouldContain("new string[] {  }, null) { }");
         source.ShouldContain(
-            "builder.RequireControlGlobal<global::Avalonia.Media.Color>(0, 0, global::AtomUI.Theme.Resources.SharedTokenKind.ColorPrimary, \"ColorPrimary\", (global::AtomUI.Theme.Schema.TokenStage)0, 1);");
+            "builder.RequireControlGlobal<global::Avalonia.Media.Color>(0, 0, global::AtomUI.Theme.Resources.SharedTokenKey.ColorPrimary, \"ColorPrimary\", (global::AtomUI.Theme.Schema.TokenStage)0, 1);");
         source.ShouldContain(
-            "builder.RequireGlobal<global::Avalonia.Media.Color>(1, global::AtomUI.Theme.Resources.SharedTokenKind.ColorPrimary, \"ColorPrimary\", (global::AtomUI.Theme.Schema.TokenStage)0, 1);");
+            "builder.RequireGlobal<global::Avalonia.Media.Color>(1, global::AtomUI.Theme.Resources.SharedTokenKey.ColorPrimary, \"ColorPrimary\", (global::AtomUI.Theme.Schema.TokenStage)0, 1);");
     }
 
     [Theory]

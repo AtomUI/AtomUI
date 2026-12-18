@@ -40,7 +40,7 @@ public class OwnerTokenResourceTests
     public void ProvideValue_Returns_Binding_Without_Resolving_Owner()
     {
         var serviceProvider = new ThrowingServiceProvider();
-        var value = new OwnerTokenResourceExtension(SharedTokenKind.ColorBorder)
+        var value = new OwnerTokenResourceExtension(SharedTokenKey.ColorBorder)
             .ProvideValue(serviceProvider);
 
         value.ShouldNotBeOfType<DynamicResourceExtension>();
@@ -51,7 +51,7 @@ public class OwnerTokenResourceTests
     [Fact]
     public void ProvideValue_In_Control_Template_Uses_Template_Priority()
     {
-        var value = new OwnerTokenResourceExtension(SharedTokenKind.ColorBorder)
+        var value = new OwnerTokenResourceExtension(SharedTokenKey.ColorBorder)
             .ProvideValue(new ThrowingServiceProvider(new ControlTemplateMarker()));
 
         value.ShouldBeAssignableTo<CompiledBinding>()!.Priority.ShouldBe(BindingPriority.Template);
@@ -262,7 +262,7 @@ public class OwnerTokenResourceTests
         {
             using var fixture = new Fixture(LineEditBorderConfig("#FF0000"), ThrowingLineEditDescriptor());
             var primitive = fixture.CreatePrimitive();
-            var ownerKey = OwnerTokenBinding.GetResourceKey(s_lineEditIdentity, SharedTokenKind.ColorBorder);
+            var ownerKey = OwnerTokenBinding.GetResourceKey(s_lineEditIdentity, SharedTokenKey.ColorBorder);
 
             // The failure surfaces from the refresh on attach, exactly where a DynamicResource refresh of the
             // same key would surface it.
@@ -289,8 +289,8 @@ public class OwnerTokenResourceTests
             fixture.Apply(LineEditBorderConfig("#0000FF"), ThemeTransitionReason.UserRequest);
             BorderColor(primitive).ShouldBe(Color.Parse("#0000FF"));
 
-            var ownerKey = OwnerTokenBinding.GetResourceKey(s_lineEditIdentity, SharedTokenKind.ColorBorder);
-            var globalKey = OwnerTokenBinding.GetResourceKey(null, SharedTokenKind.ColorBorder);
+            var ownerKey = OwnerTokenBinding.GetResourceKey(s_lineEditIdentity, SharedTokenKey.ColorBorder);
+            var globalKey = OwnerTokenBinding.GetResourceKey(null, SharedTokenKey.ColorBorder);
             var provider = fixture.Manager.RootContext.ResourceProvider;
 
             MeasureAllocations(() => provider.TryGetResource(ownerKey, null, out _))
@@ -314,7 +314,7 @@ public class OwnerTokenResourceTests
             var primitive = fixture.CreatePrimitive();
             fixture.Show(fixture.CreateOwner(typeof(LineEditThemeTestControl), primitive));
 
-            var accessor = OwnerTokenBinding.CreateAccessor(primitive, SharedTokenKind.ColorBorder);
+            var accessor = OwnerTokenBinding.CreateAccessor(primitive, SharedTokenKey.ColorBorder);
             var published = new List<object?>();
             accessor.Subscribe(published.Add);
             published.Count.ShouldBe(1, "the accessor publishes its initial value once");
@@ -351,7 +351,7 @@ public class OwnerTokenResourceTests
             using var fixture = new Fixture(new ThemeConfigBuilder().Build());
             var primitive = fixture.CreatePrimitive();
             fixture.Show(fixture.CreateOwner(typeof(ButtonThemeTestControl), primitive));
-            var accessor = OwnerTokenBinding.CreateAccessor(primitive, SharedTokenKind.ColorBorder);
+            var accessor = OwnerTokenBinding.CreateAccessor(primitive, SharedTokenKey.ColorBorder);
             var published = new List<object?>();
             accessor.Subscribe(published.Add);
             var resolved = accessor.ResolveCount;
@@ -371,7 +371,7 @@ public class OwnerTokenResourceTests
 
             // A non-publish ResourcesChanged (a local resource dictionary change) still resolves fully; the binding
             // reads the owner key, so that is the key a local override must carry.
-            primitive.Resources[OwnerTokenBinding.GetResourceKey(s_buttonIdentity, SharedTokenKind.ColorBorder)] =
+            primitive.Resources[OwnerTokenBinding.GetResourceKey(s_buttonIdentity, SharedTokenKey.ColorBorder)] =
                 new ImmutableSolidColorBrush(Colors.Red);
             accessor.ResolveCount.ShouldBe(resolved + 2);
             published[^1].ShouldBeAssignableTo<ISolidColorBrush>()!.Color.ShouldBe(Colors.Red);
@@ -460,7 +460,7 @@ public class OwnerTokenResourceTests
             ((TemplatedControl)provider.Child!).ApplyTemplate();
             Dispatcher.UIThread.RunJobs();
             BorderColor(primitive).ShouldBe(fixture.GlobalBorderColor());
-            var accessor = OwnerTokenBinding.CreateAccessor(primitive, SharedTokenKind.ColorBorder);
+            var accessor = OwnerTokenBinding.CreateAccessor(primitive, SharedTokenKey.ColorBorder);
             var published = new List<object?>();
             accessor.Subscribe(published.Add);
             var resolved = accessor.ResolveCount;
@@ -496,7 +496,7 @@ public class OwnerTokenResourceTests
             0,
             TokenStage.Control,
             typeof(double),
-            CompilerButtonTokenKind.Height,
+            CompilerButtonTokenKey.Height,
             static value => ThemeTokenValueParser.Parse<double>(value),
             static value => ThemeTokenValueFormatter.Format((double)value!),
             static token => ((ThrowingLineEditToken)token).Height,
@@ -642,7 +642,7 @@ public class OwnerTokenResourceTests
                 {
                     new Setter(
                         TemplatedControl.BorderBrushProperty,
-                        resource ?? new OwnerTokenResourceExtension(SharedTokenKind.ColorBorder)
+                        resource ?? new OwnerTokenResourceExtension(SharedTokenKey.ColorBorder)
                             .ProvideValue(new ThrowingServiceProvider()))
                 }
             }
@@ -694,7 +694,7 @@ public class OwnerTokenResourceTests
 
         internal Color GlobalBorderColor()
         {
-            _window.TryFindResource(SharedTokenKind.ColorBorder, _window.ActualThemeVariant, out var value)
+            _window.TryFindResource(SharedTokenKey.ColorBorder, _window.ActualThemeVariant, out var value)
                    .ShouldBeTrue();
             return value.ShouldBeAssignableTo<ISolidColorBrush>()!.Color;
         }

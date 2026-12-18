@@ -121,7 +121,7 @@ public class TokenResourceKeyGenerator : IIncrementalGenerator
                 languageDeclarations, context.ReportDiagnostic, cancellationToken);
             var semanticDeclarations = declarations.Right.Distinct(StringComparer.Ordinal).Select(compilation.GetTypeByMetadataName)
                 .Where(static symbol => symbol is not null).Select(symbol => SemanticControlDeclaration.Create(symbol!, cancellationToken)).ToArray();
-            var globalNames = compilation.GetTypeByMetadataName("AtomUI.Theme.Resources.SharedTokenKind")?.GetMembers().OfType<IFieldSymbol>()
+            var globalNames = compilation.GetTypeByMetadataName("AtomUI.Theme.Resources.SharedTokenKey")?.GetMembers().OfType<IFieldSymbol>()
                 .Where(static field => field.HasConstantValue && field.Name != "value__")
                 .OrderBy(static field => Convert.ToInt64(field.ConstantValue, System.Globalization.CultureInfo.InvariantCulture))
                 .Select(static field => field.Name).ToArray() ?? Array.Empty<string>();
@@ -205,7 +205,7 @@ public class TokenResourceKeyGenerator : IIncrementalGenerator
             ThemeControlCatalogMetadataWriter.Write(context, catalog);
             if (info.SchemaTokens.Count > 0 || controlInfos.Count > 0)
             {
-                new GeneratedThemeSchemaWriter(context, assemblyName, catalog, info.SchemaTokens, controlInfos, ThemeBuildContracts.HasAbi(compilation)).Write();
+                new GeneratedThemeSchemaWriter(context, assemblyName, info.SchemaTokens, controlInfos, ThemeBuildContracts.HasAbi(compilation)).Write();
             }
             // The token schema digest that a value package records and the runtime compares.
             var tokenSchemaDigest = TokenSchemaDigestWriter.Write(context, compilation, controlInfos);

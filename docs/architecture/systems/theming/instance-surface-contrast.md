@@ -131,7 +131,7 @@ Token 资源与背板也按它解析（注册控件是自己的 owner；宿主�
   Token：Tag 随颜色类别与变体而变（有色实底为 `ColorTextLightSolid`，浅染与描边状态为自身状态色 Token，无色时为主题
   的文字 Token），CandidateList 由宿主主题发布（`ItemSelectedColorTokenKey`）。该 Token 的显式身份来自资源来源；计算
   前景正是它的值时保留，不再求值——相等只用于确认控件当前仍在使用该 Token。资源作用域变化时（包括新增或撤销一个与
-  当前值相同的显式值）重新读取显式身份。`SharedTokenKind` 在控件 Token owner 的作用域中查找。
+  当前值相同的显式值）重新读取显式身份。`SharedTokenKey` 在控件 Token owner 的作用域中查找。
 - 控件自身的状态色 Token 被显式设置且用作浅染、描边状态的文字时，该文字固定。
 - 控件自身的状态色 Token 被显式设置时（如 `Controls[Tag].SuccessColor`），该底色固定。全局状态色是种子，仍可调整。
 - 显式前景与显式底色冲突时两者都保留，由配置方负责。

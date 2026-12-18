@@ -31,7 +31,7 @@ public sealed class OwnerTokenResourceExtension : MarkupExtension
     /// <summary>
     /// The global Design Token to resolve.
     /// </summary>
-    public SharedTokenKind? Kind { get; set; }
+    public SharedTokenKey? Kind { get; set; }
 
     /// <summary>
     /// Creates an extension whose <see cref="Kind" /> is assigned later.
@@ -43,7 +43,7 @@ public sealed class OwnerTokenResourceExtension : MarkupExtension
     /// <summary>
     /// Creates an extension for the given global Design Token.
     /// </summary>
-    public OwnerTokenResourceExtension(SharedTokenKind kind)
+    public OwnerTokenResourceExtension(SharedTokenKey kind)
     {
         Kind = kind;
     }

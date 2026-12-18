@@ -281,7 +281,7 @@ Select 不依赖运行时反射发现模板结构。模板协作通过固定 tem
 
 AOT 边界：
 
-- `SelectToken` 通过 token generator 显式注册，生成 `SelectTokenKind` 和 `SelectTokenResourceExtension`。
+- `SelectToken` 通过 token generator 显式注册，生成 `SelectTokenKey` 和 `SelectTokenResourceExtension`。
 - API 与 Token 契约由控件文档、源码 public surface、Token 类型或生成数据维护。
 - `OptionTemplate`、AddOn 模板和 EmptyIndicator 模板是 XAML 模板入口，不依赖运行时成员扫描。
 

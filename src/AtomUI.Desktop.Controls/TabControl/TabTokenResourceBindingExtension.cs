@@ -48,96 +48,96 @@ internal sealed class TabTokenResourceBindingExtension(string name) : MarkupExte
     private static Resource GetResource(string name) => name switch
     {
         "InkBarColor" => new(
-            TabControlTokenKind.InkBarColor, TabStripTokenKind.InkBarColor,
+            TabControlTokenKey.InkBarColor, TabStripTokenKey.InkBarColor,
             null, null, null),
         "HorizontalItemGutter" => new(
-            TabControlTokenKind.HorizontalItemGutter, TabStripTokenKind.HorizontalItemGutter,
+            TabControlTokenKey.HorizontalItemGutter, TabStripTokenKey.HorizontalItemGutter,
             null, null, 0d),
         "VerticalItemGutter" => new(
-            TabControlTokenKind.VerticalItemGutter, TabStripTokenKind.VerticalItemGutter,
+            TabControlTokenKey.VerticalItemGutter, TabStripTokenKey.VerticalItemGutter,
             null, null, 0d),
         "CardGutter" => new(
             null, null,
-            CardTabControlTokenKind.CardGutter, CardTabStripTokenKind.CardGutter, 0d),
+            CardTabControlTokenKey.CardGutter, CardTabStripTokenKey.CardGutter, 0d),
         "AddTabButtonMarginHorizontal" => new(
             null, null,
-            CardTabControlTokenKind.AddTabButtonMarginHorizontal, CardTabStripTokenKind.AddTabButtonMarginHorizontal, default(Thickness)),
+            CardTabControlTokenKey.AddTabButtonMarginHorizontal, CardTabStripTokenKey.AddTabButtonMarginHorizontal, default(Thickness)),
         "AddTabButtonMarginVertical" => new(
             null, null,
-            CardTabControlTokenKind.AddTabButtonMarginVertical, CardTabStripTokenKind.AddTabButtonMarginVertical, default(Thickness)),
+            CardTabControlTokenKey.AddTabButtonMarginVertical, CardTabStripTokenKey.AddTabButtonMarginVertical, default(Thickness)),
         // A missing title resource must leave Avalonia's font default intact. Text layout rejects zero.
         "TitleFontSize" => new(
-            TabControlTokenKind.TitleFontSize, TabStripTokenKind.TitleFontSize,
-            CardTabControlTokenKind.TitleFontSize, CardTabStripTokenKind.TitleFontSize, AvaloniaProperty.UnsetValue,
+            TabControlTokenKey.TitleFontSize, TabStripTokenKey.TitleFontSize,
+            CardTabControlTokenKey.TitleFontSize, CardTabStripTokenKey.TitleFontSize, AvaloniaProperty.UnsetValue,
             Small: new(
-                TabControlTokenKind.TitleFontSizeSM, TabStripTokenKind.TitleFontSizeSM,
-                CardTabControlTokenKind.TitleFontSizeSM, CardTabStripTokenKind.TitleFontSizeSM, AvaloniaProperty.UnsetValue),
+                TabControlTokenKey.TitleFontSizeSM, TabStripTokenKey.TitleFontSizeSM,
+                CardTabControlTokenKey.TitleFontSizeSM, CardTabStripTokenKey.TitleFontSizeSM, AvaloniaProperty.UnsetValue),
             Large: new(
-                TabControlTokenKind.TitleFontSizeLG, TabStripTokenKind.TitleFontSizeLG,
-                CardTabControlTokenKind.TitleFontSizeLG, CardTabStripTokenKind.TitleFontSizeLG, AvaloniaProperty.UnsetValue)),
+                TabControlTokenKey.TitleFontSizeLG, TabStripTokenKey.TitleFontSizeLG,
+                CardTabControlTokenKey.TitleFontSizeLG, CardTabStripTokenKey.TitleFontSizeLG, AvaloniaProperty.UnsetValue)),
         "TitleFontWeight" => new(
-            TabControlTokenKind.TitleFontWeight, TabStripTokenKind.TitleFontWeight,
-            CardTabControlTokenKind.TitleFontWeight, CardTabStripTokenKind.TitleFontWeight, FontWeight.Normal),
+            TabControlTokenKey.TitleFontWeight, TabStripTokenKey.TitleFontWeight,
+            CardTabControlTokenKey.TitleFontWeight, CardTabStripTokenKey.TitleFontWeight, FontWeight.Normal),
         "HorizontalItemMargin" => new(
-            TabControlTokenKind.HorizontalItemMargin, TabStripTokenKind.HorizontalItemMargin,
-            CardTabControlTokenKind.HorizontalItemMargin, CardTabStripTokenKind.HorizontalItemMargin, default(Thickness)),
+            TabControlTokenKey.HorizontalItemMargin, TabStripTokenKey.HorizontalItemMargin,
+            CardTabControlTokenKey.HorizontalItemMargin, CardTabStripTokenKey.HorizontalItemMargin, default(Thickness)),
         "ItemColor" => new(
-            TabControlTokenKind.ItemColor, TabStripTokenKind.ItemColor,
-            CardTabControlTokenKind.ItemColor, CardTabStripTokenKind.ItemColor, null),
+            TabControlTokenKey.ItemColor, TabStripTokenKey.ItemColor,
+            CardTabControlTokenKey.ItemColor, CardTabStripTokenKey.ItemColor, null),
         "ItemHoverColor" => new(
-            TabControlTokenKind.ItemHoverColor, TabStripTokenKind.ItemHoverColor,
-            CardTabControlTokenKind.ItemHoverColor, CardTabStripTokenKind.ItemHoverColor, null),
+            TabControlTokenKey.ItemHoverColor, TabStripTokenKey.ItemHoverColor,
+            CardTabControlTokenKey.ItemHoverColor, CardTabStripTokenKey.ItemHoverColor, null),
         "ItemSelectedColor" => new(
-            TabControlTokenKind.ItemSelectedColor, TabStripTokenKind.ItemSelectedColor,
-            CardTabControlTokenKind.ItemSelectedColor, CardTabStripTokenKind.ItemSelectedColor, null),
+            TabControlTokenKey.ItemSelectedColor, TabStripTokenKey.ItemSelectedColor,
+            CardTabControlTokenKey.ItemSelectedColor, CardTabStripTokenKey.ItemSelectedColor, null),
         "ItemIconMargin" => new(
-            TabControlTokenKind.ItemIconMargin, TabStripTokenKind.ItemIconMargin,
-            CardTabControlTokenKind.ItemIconMargin, CardTabStripTokenKind.ItemIconMargin, default(Thickness)),
+            TabControlTokenKey.ItemIconMargin, TabStripTokenKey.ItemIconMargin,
+            CardTabControlTokenKey.ItemIconMargin, CardTabStripTokenKey.ItemIconMargin, default(Thickness)),
         "CloseIconMargin" => new(
-            TabControlTokenKind.CloseIconMargin, TabStripTokenKind.CloseIconMargin,
-            CardTabControlTokenKind.CloseIconMargin, CardTabStripTokenKind.CloseIconMargin, default(Thickness)),
+            TabControlTokenKey.CloseIconMargin, TabStripTokenKey.CloseIconMargin,
+            CardTabControlTokenKey.CloseIconMargin, CardTabStripTokenKey.CloseIconMargin, default(Thickness)),
         "MenuIndicatorPaddingHorizontal" => new(
-            TabControlTokenKind.MenuIndicatorPaddingHorizontal, TabStripTokenKind.MenuIndicatorPaddingHorizontal,
-            CardTabControlTokenKind.MenuIndicatorPaddingHorizontal, CardTabStripTokenKind.MenuIndicatorPaddingHorizontal, default(Thickness)),
+            TabControlTokenKey.MenuIndicatorPaddingHorizontal, TabStripTokenKey.MenuIndicatorPaddingHorizontal,
+            CardTabControlTokenKey.MenuIndicatorPaddingHorizontal, CardTabStripTokenKey.MenuIndicatorPaddingHorizontal, default(Thickness)),
         "MenuIndicatorPaddingVertical" => new(
-            TabControlTokenKind.MenuIndicatorPaddingVertical, TabStripTokenKind.MenuIndicatorPaddingVertical,
-            CardTabControlTokenKind.MenuIndicatorPaddingVertical, CardTabStripTokenKind.MenuIndicatorPaddingVertical, default(Thickness)),
+            TabControlTokenKey.MenuIndicatorPaddingVertical, TabStripTokenKey.MenuIndicatorPaddingVertical,
+            CardTabControlTokenKey.MenuIndicatorPaddingVertical, CardTabStripTokenKey.MenuIndicatorPaddingVertical, default(Thickness)),
         "BoxShadowTabsOverflowLeft" => new(
-            TabControlTokenKind.BoxShadowTabsOverflowLeft, TabStripTokenKind.BoxShadowTabsOverflowLeft,
-            CardTabControlTokenKind.BoxShadowTabsOverflowLeft, CardTabStripTokenKind.BoxShadowTabsOverflowLeft, default(BoxShadows)),
+            TabControlTokenKey.BoxShadowTabsOverflowLeft, TabStripTokenKey.BoxShadowTabsOverflowLeft,
+            CardTabControlTokenKey.BoxShadowTabsOverflowLeft, CardTabStripTokenKey.BoxShadowTabsOverflowLeft, default(BoxShadows)),
         "BoxShadowTabsOverflowRight" => new(
-            TabControlTokenKind.BoxShadowTabsOverflowRight, TabStripTokenKind.BoxShadowTabsOverflowRight,
-            CardTabControlTokenKind.BoxShadowTabsOverflowRight, CardTabStripTokenKind.BoxShadowTabsOverflowRight, default(BoxShadows)),
+            TabControlTokenKey.BoxShadowTabsOverflowRight, TabStripTokenKey.BoxShadowTabsOverflowRight,
+            CardTabControlTokenKey.BoxShadowTabsOverflowRight, CardTabStripTokenKey.BoxShadowTabsOverflowRight, default(BoxShadows)),
         "BoxShadowTabsOverflowTop" => new(
-            TabControlTokenKind.BoxShadowTabsOverflowTop, TabStripTokenKind.BoxShadowTabsOverflowTop,
-            CardTabControlTokenKind.BoxShadowTabsOverflowTop, CardTabStripTokenKind.BoxShadowTabsOverflowTop, default(BoxShadows)),
+            TabControlTokenKey.BoxShadowTabsOverflowTop, TabStripTokenKey.BoxShadowTabsOverflowTop,
+            CardTabControlTokenKey.BoxShadowTabsOverflowTop, CardTabStripTokenKey.BoxShadowTabsOverflowTop, default(BoxShadows)),
         "BoxShadowTabsOverflowBottom" => new(
-            TabControlTokenKind.BoxShadowTabsOverflowBottom, TabStripTokenKind.BoxShadowTabsOverflowBottom,
-            CardTabControlTokenKind.BoxShadowTabsOverflowBottom, CardTabStripTokenKind.BoxShadowTabsOverflowBottom, default(BoxShadows)),
+            TabControlTokenKey.BoxShadowTabsOverflowBottom, TabStripTokenKey.BoxShadowTabsOverflowBottom,
+            CardTabControlTokenKey.BoxShadowTabsOverflowBottom, CardTabStripTokenKey.BoxShadowTabsOverflowBottom, default(BoxShadows)),
         "HorizontalItemPadding" => new(
-            TabControlTokenKind.HorizontalItemPadding, TabStripTokenKind.HorizontalItemPadding,
+            TabControlTokenKey.HorizontalItemPadding, TabStripTokenKey.HorizontalItemPadding,
             null, null, default(Thickness),
             Small: new(
-                TabControlTokenKind.HorizontalItemPaddingSM, TabStripTokenKind.HorizontalItemPaddingSM,
+                TabControlTokenKey.HorizontalItemPaddingSM, TabStripTokenKey.HorizontalItemPaddingSM,
                 null, null, default(Thickness)),
             Large: new(
-                TabControlTokenKind.HorizontalItemPaddingLG, TabStripTokenKind.HorizontalItemPaddingLG,
+                TabControlTokenKey.HorizontalItemPaddingLG, TabStripTokenKey.HorizontalItemPaddingLG,
                 null, null, default(Thickness))),
         "CardPadding" => new(
             null, null,
-            CardTabControlTokenKind.CardPadding, CardTabStripTokenKind.CardPadding, default(Thickness),
+            CardTabControlTokenKey.CardPadding, CardTabStripTokenKey.CardPadding, default(Thickness),
             Small: new(
                 null, null,
-                CardTabControlTokenKind.CardPaddingSM, CardTabStripTokenKind.CardPaddingSM, default(Thickness)),
+                CardTabControlTokenKey.CardPaddingSM, CardTabStripTokenKey.CardPaddingSM, default(Thickness)),
             Large: new(
                 null, null,
-                CardTabControlTokenKind.CardPaddingLG, CardTabStripTokenKind.CardPaddingLG, default(Thickness))),
+                CardTabControlTokenKey.CardPaddingLG, CardTabStripTokenKey.CardPaddingLG, default(Thickness))),
         "CardBg" => new(
             null, null,
-            CardTabControlTokenKind.CardBg, CardTabStripTokenKind.CardBg, null),
+            CardTabControlTokenKey.CardBg, CardTabStripTokenKey.CardBg, null),
         "VerticalItemPadding" => new(
             null, null,
-            CardTabControlTokenKind.VerticalItemPadding, CardTabStripTokenKind.VerticalItemPadding, default(Thickness)),
+            CardTabControlTokenKey.VerticalItemPadding, CardTabStripTokenKey.VerticalItemPadding, default(Thickness)),
         _ => throw new ArgumentException($"Unknown Tab Token: {name}", nameof(name))
     };
 

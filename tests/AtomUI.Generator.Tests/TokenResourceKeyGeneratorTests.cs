@@ -77,14 +77,14 @@ public class TokenResourceKeyGeneratorTests
         var tokenResources = GetGeneratedSource(outputCompilation, "TokenResourceConst.g.cs");
         tokenResources.ShouldContain("using AtomUI.Theme.Resources;");
         tokenResources.ShouldContain("public enum ButtonTokenKey");
-        tokenResources.ShouldContain("ColorPrimary = (int)SharedTokenKind.ColorPrimary");
+        tokenResources.ShouldContain("ColorPrimary = (int)SharedTokenKey.ColorPrimary");
         tokenResources.ShouldContain("Height = -1");
         tokenResources.ShouldContain("public static class ButtonTokens");
-        tokenResources.ShouldContain("ControlTokenIdentity.ForControl(typeof(global::Demo.Button), \"AtomUI\", \"Button\")");
+        tokenResources.ShouldContain("ControlTokenIdentity.ForControl<ButtonTokenKey>(typeof(global::Demo.Button), \"AtomUI\", \"Button\",");
         tokenResources.ShouldContain("public class ButtonTokenResourceExtension : TokenResourceExtension<ButtonTokenKey>");
-        tokenResources.ShouldContain("ControlTokenResourceKey.Global(ButtonTokens.Identity, (SharedTokenKind)slot)");
-        tokenResources.ShouldContain("if ((uint)slot >= 2u)");
-        tokenResources.ShouldContain("if ((uint)ownSlot < 1u)");
+        tokenResources.ShouldContain("return kind;");
+        tokenResources.ShouldContain("if (slot < -1 || slot >= 2)");
+        tokenResources.ShouldNotContain("public enum ButtonTokenKind");
         tokenResources.ShouldNotContain("Enum.GetValues");
         tokenResources.ShouldNotContain("kind switch");
         tokenResources.ShouldNotContain("ButtonTokenKey.ColorPrimary =>");
@@ -93,7 +93,7 @@ public class TokenResourceKeyGeneratorTests
 
         var descriptorPool = GetGeneratedSource(outputCompilation, "GeneratedThemeSchema.g.cs");
         descriptorPool.ShouldContain("typeof(global::Demo.Button)");
-        descriptorPool.ShouldContain("ControlTokenIdentity.ForControl(typeof(global::Demo.Button), \"AtomUI\", \"Button\")");
+        descriptorPool.ShouldContain("global::Demo.DesignTokens.ButtonTokens.Identity");
         descriptorPool.ShouldContain("static () => new global::Demo.ButtonToken()");
         descriptorPool.ShouldNotContain("DynamicDependency");
         descriptorPool.ShouldNotContain("typeof(global::Demo.ButtonToken)");
@@ -122,7 +122,7 @@ public class TokenResourceKeyGeneratorTests
 
         diagnostics.ShouldBeEmpty();
         var descriptorPool = GetGeneratedSource(outputCompilation, "GeneratedThemeSchema.g.cs");
-        descriptorPool.ShouldContain("ControlTokenIdentity.ForControl(typeof(global::Demo.Rating), \"AtomUI\", \"Rating\")");
+        descriptorPool.ShouldContain("global::Demo.DesignTokens.RatingTokens.Identity");
         descriptorPool.ShouldContain("static () => new global::Demo.RatingToken()");
     }
 
@@ -185,7 +185,7 @@ public class TokenResourceKeyGeneratorTests
 
         diagnostics.ShouldBeEmpty();
         var tokenResources = GetGeneratedSource(outputCompilation, "TokenResourceConst.g.cs");
-        tokenResources.ShouldNotContain("CommonButtonTokenKind");
+        tokenResources.ShouldNotContain("CommonButtonTokenKey");
         tokenResources.ShouldNotContain("CommonButtonTokens");
         outputCompilation.SyntaxTrees.ShouldNotContain(tree =>
             tree.FilePath.EndsWith("GeneratedThemeSchema.g.cs", StringComparison.Ordinal));
@@ -446,8 +446,8 @@ public class TokenResourceKeyGeneratorTests
         tokenResources.ShouldContain("ContentHeight = -1");
         tokenResources.ShouldContain("CornerRadius = -2");
         tokenResources.ShouldContain("Label = -3");
-        tokenResources.ShouldNotContain("CommonInteractiveTokenKind");
-        tokenResources.ShouldNotContain("CommonButtonTokenKind");
+        tokenResources.ShouldNotContain("CommonInteractiveTokenKey");
+        tokenResources.ShouldNotContain("CommonButtonTokenKey");
 
         var schema = GetGeneratedSource(outputCompilation, "GeneratedThemeSchema.g.cs");
         schema.ShouldContain("return ((global::Demo.ButtonToken)token).ContentHeight;");
@@ -495,10 +495,10 @@ public class TokenResourceKeyGeneratorTests
 
         diagnostics.ShouldBeEmpty();
         var resources = GetGeneratedSource(outputCompilation, "TokenResourceConst.g.cs");
-        resources.ShouldContain("public enum ButtonTokenKind");
-        resources.ShouldContain("public enum LinkTokenKind");
-        resources.ShouldContain("ControlTokenIdentity.ForControl(typeof(global::Demo.Button), \"AtomUI\", \"Button\")");
-        resources.ShouldContain("ControlTokenIdentity.ForControl(typeof(global::Demo.Link), \"AtomUI\", \"Link\")");
+        resources.ShouldContain("public enum ButtonTokenKey");
+        resources.ShouldContain("public enum LinkTokenKey");
+        resources.ShouldContain("ControlTokenIdentity.ForControl<ButtonTokenKey>(typeof(global::Demo.Button), \"AtomUI\", \"Button\",");
+        resources.ShouldContain("ControlTokenIdentity.ForControl<LinkTokenKey>(typeof(global::Demo.Link), \"AtomUI\", \"Link\",");
         var schema = GetGeneratedSource(outputCompilation, "GeneratedThemeSchema.g.cs");
         schema.ShouldContain("((global::Demo.ButtonToken)token).FocusWidth");
         schema.ShouldContain("((global::Demo.LinkToken)token).FocusWidth");
@@ -1524,7 +1524,7 @@ public class TokenResourceKeyGeneratorTests
                 public static object Own(AtomUI.Theme.Schema.ControlTokenIdentity identity, object key) => key;
                 public static object Global(
                     AtomUI.Theme.Schema.ControlTokenIdentity identity,
-                    SharedTokenKind kind) => kind;
+                    SharedTokenKey kind) => kind;
             }
         }
 
@@ -1539,7 +1539,7 @@ public class TokenResourceKeyGeneratorTests
 
         namespace AtomUI.Theme.Resources
         {
-            public enum SharedTokenKind
+            public enum SharedTokenKey
             {
                 ColorPrimary,
                 ControlHeight
@@ -1559,6 +1559,7 @@ public class TokenResourceKeyGeneratorTests
             public readonly record struct ControlTokenIdentity(string Catalog, string Id)
             {
                 public static ControlTokenIdentity ForControl(System.Type controlType, string catalog, string id) => new(catalog, id);
+                public static ControlTokenIdentity ForControl<TKey>(System.Type controlType, string catalog, string id, int ownTokenCount) where TKey : struct, System.Enum => new(catalog, id);
             }
 
             public abstract class TokenValueCodec

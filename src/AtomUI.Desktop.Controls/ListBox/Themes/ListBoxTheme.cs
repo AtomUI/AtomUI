@@ -10,6 +10,6 @@ namespace AtomUI.Desktop.Controls.Themes;
 internal class ListBoxTheme : ControlTheme
 {
     public static BindingBase SelectedIndicatorBrush { get; } =
-        ContrastAwareForegroundBinding.OnInstanceFill(ListBoxTokenKind.ItemSelectedIndicatorColor, ListBox.ItemSelectedBgProperty,
+        ContrastAwareForegroundBinding.OnInstanceFill(ListBoxTokenKey.ItemSelectedIndicatorColor, ListBox.ItemSelectedBgProperty,
             ListBox.ThemeItemSelectedBgProperty, SurfaceUsage.IndicatorOnFill);
 }

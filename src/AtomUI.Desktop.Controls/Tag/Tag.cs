@@ -19,29 +19,29 @@ public partial class Tag : AbstractTag
 
     /// <summary>
     /// Returns the key of the token of <see cref="TagToken" /> that holds the main color of a status tag, which
-    /// lets a design language give the tag its own status colors: <c>TagTokenKind.SuccessColor</c> for
-    /// <c>TagStatus.Success</c>, <c>TagTokenKind.InfoColor</c> for <c>TagStatus.Info</c>,
-    /// <c>TagTokenKind.WarningColor</c> for <c>TagStatus.Warning</c> and <c>TagTokenKind.ErrorColor</c> for
+    /// lets a design language give the tag its own status colors: <c>TagTokenKey.SuccessColor</c> for
+    /// <c>TagStatus.Success</c>, <c>TagTokenKey.InfoColor</c> for <c>TagStatus.Info</c>,
+    /// <c>TagTokenKey.WarningColor</c> for <c>TagStatus.Warning</c> and <c>TagTokenKey.ErrorColor</c> for
     /// <c>TagStatus.Error</c>. The result is never <see langword="null" />, so a status tag takes its main color
     /// from these tokens and never from the global status color.
     /// </summary>
     private protected override object StatusColorTokenKey(TagStatus status) => status switch
     {
-        TagStatus.Success => TagTokenKind.SuccessColor,
-        TagStatus.Info    => TagTokenKind.InfoColor,
-        TagStatus.Warning => TagTokenKind.WarningColor,
-        _                 => TagTokenKind.ErrorColor
+        TagStatus.Success => TagTokenKey.SuccessColor,
+        TagStatus.Info    => TagTokenKey.InfoColor,
+        TagStatus.Warning => TagTokenKey.WarningColor,
+        _                 => TagTokenKey.ErrorColor
     };
 
     /// <summary>
-    /// Returns the token a tag without a color draws its text with: <c>TagTokenKind.SolidTextColor</c> for
-    /// <c>Solid</c>, the tag's <c>ColorPrimaryText</c> for <c>Outline</c>, and <c>TagTokenKind.DefaultColor</c>
+    /// Returns the token a tag without a color draws its text with: <c>TagTokenKey.SolidTextColor</c> for
+    /// <c>Solid</c>, the tag's <c>ColorPrimaryText</c> for <c>Outline</c>, and <c>TagTokenKey.DefaultColor</c>
     /// otherwise, as <c>TagTheme</c> sets them.
     /// </summary>
     private protected override object DefaultLabelTokenKey(TagVariant variant) => variant switch
     {
-        TagVariant.Solid   => TagTokenKind.SolidTextColor,
-        TagVariant.Outline => OwnerTokenBinding.GetResourceKey(ThemeScope.GetTokenOwner(this), SharedTokenKind.ColorPrimaryText),
-        _                  => TagTokenKind.DefaultColor
+        TagVariant.Solid   => TagTokenKey.SolidTextColor,
+        TagVariant.Outline => OwnerTokenBinding.GetResourceKey(ThemeScope.GetTokenOwner(this), SharedTokenKey.ColorPrimaryText),
+        _                  => TagTokenKey.DefaultColor
     };
 }

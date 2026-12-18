@@ -190,8 +190,11 @@ public class VisualLiteralAnalyzerTests
         diagnostics.ShouldBeEmpty();
     }
 
+    /// <summary>
+    /// Checks that the analyzer ignores visual literals in assemblies that do not reference AtomUI keys.
+    /// </summary>
     [Fact]
-    public async Task Does_Not_Report_Assembly_Without_SharedTokenKind_Reference()
+    public async Task Does_Not_Report_Assembly_Without_SharedTokenKey_Reference()
     {
         var diagnostics = await AnalyzeAsync<VisualLiteralAnalyzer>("""
             using Avalonia.Controls;
@@ -210,8 +213,11 @@ public class VisualLiteralAnalyzerTests
         diagnostics.ShouldBeEmpty();
     }
 
+    /// <summary>
+    /// Checks that the analyzer exempts visual literals in the assembly that defines the shared keys.
+    /// </summary>
     [Fact]
-    public async Task Does_Not_Report_Assembly_That_Defines_SharedTokenKind()
+    public async Task Does_Not_Report_Assembly_That_Defines_SharedTokenKey()
     {
         var diagnostics = await AnalyzeAsync<VisualLiteralAnalyzer>(
             ControlWith("""

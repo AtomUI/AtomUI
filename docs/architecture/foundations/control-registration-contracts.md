@@ -55,7 +55,7 @@ internal presenter 可以只拥有主题资源，不要求 ControlTokenDescripto
 片段的条件类型包括：
 
 - Control 本身。
-- 生成的 TokenResourceExtension、TokenKey，以及存在 Own Token 时的 OwnTokenKind。
+- 生成的 TokenResourceExtension、TokenKey。
 - 每个生成的专用 Semantic Style。
 
 不同条件使用独立 TypeMap key，运行时按代理类型去重。生成 Identity 通过第 4 节的真实 owner 数据产生保留证据，不能把
@@ -209,7 +209,7 @@ key 的容器；不能先丢弃 owner，再期待最终 registry 检查发现冲
 
 ### 4.3 Token 资源键
 
-生成的 TokenResourceExtension 的 global 分支使用携带控件 Identity 的资源键；own 分支返回原有 OwnTokenKind 装箱键。
+控件扩展在校验成员范围后直接返回装箱的 XxxTokenKey。控件有效全局值与自有值共用这一枚举类型，各控件的键相互独立。
 Own 分支必须保持与直接 boxed enum 资源键相同的查找身份，使 Control/Window 的局部 Resources 覆盖、动态更新和
 移除后的作用域回退保持一致；不能用 owner 包装键替换这一公共查找身份。枚举类型的条件 TypeMap 映射必须保留。
 

@@ -145,7 +145,7 @@ public class MenuFlyout : Flyout, IScrollAwareControl
     public MenuFlyout()
     {
         Items = ItemCollectionReflectionExtensions.Create();
-        BindPointerPlacementOffsets(FlyoutHostTokenKind.HorizontalOffset, FlyoutHostTokenKind.VerticalOffset);
+        BindPointerPlacementOffsets(FlyoutHostTokenKey.HorizontalOffset, FlyoutHostTokenKey.VerticalOffset);
     }
 
     #endregion
@@ -153,7 +153,7 @@ public class MenuFlyout : Flyout, IScrollAwareControl
     #region 内部协作 API
 
     internal override (object PopupRoot, object OverlayHost) GetPopupShadowTokenResourceKeys() =>
-        (MenuFlyoutPresenterTokenKind.MenuPopupShadows, MenuFlyoutPresenterTokenKind.MenuPopupShadows);
+        (MenuFlyoutPresenterTokenKey.MenuPopupShadows, MenuFlyoutPresenterTokenKey.MenuPopupShadows);
 
     /// <summary>
     /// Returns the drop-down open motion as the default <see cref="Flyout.OpenMotion" /> of the menu, where other

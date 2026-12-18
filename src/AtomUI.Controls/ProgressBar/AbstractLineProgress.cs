@@ -188,8 +188,8 @@ public abstract class AbstractLineProgress : AbstractProgressBar
     {
         // Layout compares both font presets. The theme continues to set FontSize for the active visual state.
         var tokens = new OwnerTokenSet(this, LineFontPresetCount + ownKeys.Length, RefreshLineSizePresets);
-        tokens.SetKind(0, SharedTokenKind.FontSize);
-        tokens.SetKind(1, SharedTokenKind.FontSizeSM);
+        tokens.SetKind(0, SharedTokenKey.FontSize);
+        tokens.SetKind(1, SharedTokenKey.FontSizeSM);
         for (var i = 0; i < ownKeys.Length; i++)
         {
             tokens.SetResourceKey(LineFontPresetCount + i, ownKeys[i]);

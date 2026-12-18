@@ -13,7 +13,7 @@ public static class MotionAwareControlExtensions
 {
     /// <summary>
     /// Binds the <see cref="MotionAwareControlProperty.IsMotionEnabledProperty" /> property of the control to the
-    /// shared <see cref="SharedTokenKind.EnableMotion" /> Token, so that the property follows the Token value.
+    /// shared <see cref="SharedTokenKey.EnableMotion" /> Token, so that the property follows the Token value.
     /// </summary>
     /// <param name="motionAwareControl">
     /// The control to bind. A <see cref="Control" /> is bound through the Token resource key of its own type; any
@@ -34,14 +34,14 @@ public static class MotionAwareControlExtensions
             return TokenResourceBinder.CreateControlTokenBinding(
                 control,
                 MotionAwareControlProperty.IsMotionEnabledProperty,
-                SharedTokenKind.EnableMotion);
+                SharedTokenKey.EnableMotion);
         }
 
         return motionAwareControl is StyledElement styledElement
             ? TokenResourceBinder.CreateGlobalTokenBinding(
                 styledElement,
                 MotionAwareControlProperty.IsMotionEnabledProperty,
-                SharedTokenKind.EnableMotion)
+                SharedTokenKey.EnableMotion)
             : null;
     }
 }

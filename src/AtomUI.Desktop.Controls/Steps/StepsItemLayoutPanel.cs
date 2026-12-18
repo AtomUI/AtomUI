@@ -163,12 +163,12 @@ internal class StepsItemLayoutPanel : Panel
 
     private static readonly object[] s_layoutKeys =
     [
-        ControlTokenResourceKey.Global(StepsTokens.Identity, SharedTokenKind.UniformlyMargin),
-        ControlTokenResourceKey.Global(StepsTokens.Identity, SharedTokenKind.LineWidth),
-        ControlTokenResourceKey.Global(StepsTokens.Identity, SharedTokenKind.UniformlyMarginXXS),
-        ControlTokenResourceKey.Global(StepsTokens.Identity, SharedTokenKind.SpacingXS),
-        StepsTokenKind.VerticalItemSpacing,
-        ControlTokenResourceKey.Global(StepsTokens.Identity, SharedTokenKind.UniformlyPaddingSM)
+        ControlTokenResourceKey.Global(StepsTokens.Identity, SharedTokenKey.UniformlyMargin),
+        ControlTokenResourceKey.Global(StepsTokens.Identity, SharedTokenKey.LineWidth),
+        ControlTokenResourceKey.Global(StepsTokens.Identity, SharedTokenKey.UniformlyMarginXXS),
+        ControlTokenResourceKey.Global(StepsTokens.Identity, SharedTokenKey.SpacingXS),
+        StepsTokenKey.VerticalItemSpacing,
+        ControlTokenResourceKey.Global(StepsTokens.Identity, SharedTokenKey.UniformlyPaddingSM)
     ];
 
     private OwnerTokenSet? _layoutTokens;

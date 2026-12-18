@@ -220,6 +220,6 @@ Mentions 属于 Data Entry 文本输入控件家族，与 LineEdit/TextArea 共�
 | Public API | `Value`、`TriggerPrefix`、候选数据、异步 loader、弹层、输入表面、Form 和事件契约。 |
 | 状态 | 触发符识别、过滤值、弹层打开/关闭、loading、disabled、readonly、error、warning、auto-size。 |
 | AXAML/Theme | `PART_TextArea`、`PART_Popup`、`PART_CandidateList`、loading、popup shadow、SizeType、StyleVariant。 |
-| Token | `PopupContentPadding`、`OptionHeight`、`MinPopupWidth` 的默认值、生成 TokenKind、Token 类型、生成数据和主题引用。 |
+| Token | `PopupContentPadding`、`OptionHeight`、`MinPopupWidth` 的默认值、生成 TokenKey、Token 类型、生成数据和主题引用。 |
 | Gallery | 走查基础、variant、异步加载、自定义触发符、disabled/read-only、placement、status、auto-size 和 clear 示例。 |
 | 回归测试 | 以临时驱动验证真实输入、异步竞态和卸载，再执行控件专项、模块验证和 `git diff --check`。 |

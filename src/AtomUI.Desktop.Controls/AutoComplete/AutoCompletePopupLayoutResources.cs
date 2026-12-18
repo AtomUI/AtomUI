@@ -5,11 +5,11 @@ namespace AtomUI.Desktop.Controls;
 internal static class AutoCompletePopupLayoutResources
 {
     public static CandidatePopupLayoutTokenResourceKeys AutoComplete { get; } =
-        new(AutoCompleteTokenKind.OptionHeight, AutoCompleteTokenKind.PopupContentPadding);
+        new(AutoCompleteTokenKey.OptionHeight, AutoCompleteTokenKey.PopupContentPadding);
 
     public static CandidatePopupLayoutTokenResourceKeys SearchEdit { get; } =
-        new(AutoCompleteSearchEditTokenKind.OptionHeight, AutoCompleteSearchEditTokenKind.PopupContentPadding);
+        new(AutoCompleteSearchEditTokenKey.OptionHeight, AutoCompleteSearchEditTokenKey.PopupContentPadding);
 
     public static CandidatePopupLayoutTokenResourceKeys TextArea { get; } =
-        new(AutoCompleteTextAreaTokenKind.OptionHeight, AutoCompleteTextAreaTokenKind.PopupContentPadding);
+        new(AutoCompleteTextAreaTokenKey.OptionHeight, AutoCompleteTextAreaTokenKey.PopupContentPadding);
 }

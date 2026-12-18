@@ -14,13 +14,13 @@ internal class RibbonBadgeAdorner : AbstractRibbonBadgeAdorner
     /// The label's effective foreground when this adorner draws its instance fill.
     /// </summary>
     public static BindingBase LabelForeground { get; } =
-        ContrastAwareForegroundBinding.OnSolidFill(ControlTokenResourceKey.Global(RibbonBadgeTokens.Identity, SharedTokenKind.ColorTextLightSolid), InstanceLabelColorProperty);
+        ContrastAwareForegroundBinding.OnSolidFill(ControlTokenResourceKey.Global(RibbonBadgeTokens.Identity, SharedTokenKey.ColorTextLightSolid), InstanceLabelColorProperty);
 
     private static readonly object[] s_geometryKeys =
     [
-        RibbonBadgeTokenKind.Offset,
-        RibbonBadgeTokenKind.CornerTransform,
-        RibbonBadgeTokenKind.CornerDarkenAmount
+        RibbonBadgeTokenKey.Offset,
+        RibbonBadgeTokenKey.CornerTransform,
+        RibbonBadgeTokenKey.CornerDarkenAmount
     ];
 
     private protected override OwnerTokenSet CreateRibbonGeometryTokenSet(Action changed)

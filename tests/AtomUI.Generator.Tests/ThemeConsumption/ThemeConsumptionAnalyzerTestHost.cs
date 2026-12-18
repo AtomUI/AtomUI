@@ -23,7 +23,7 @@ internal static class ThemeConsumptionAnalyzerTestHost
 
         namespace AtomUI.Theme.Resources
         {
-            public enum SharedTokenKind
+            public enum SharedTokenKey
             {
                 ColorPrimary,
                 MotionDurationMid,
@@ -31,7 +31,7 @@ internal static class ThemeConsumptionAnalyzerTestHost
 
             public static class ControlTokenResourceKey
             {
-                public static object Global(object identity, SharedTokenKind kind) => kind;
+                public static object Global(object identity, SharedTokenKey kind) => kind;
                 public static object Own(object identity, object resourceKey) => resourceKey;
             }
         }

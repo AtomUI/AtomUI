@@ -1,6 +1,6 @@
 # TypeMap product acceptance fixtures
 
-`Minimal` runs the real AtomUI Button startup. `Complex` adds Expander string/non-string templates, an ordinary third-party package, constant external ResourceInclude, and independent typed registration triggers, boxed-enum local override/update/removal, and isolated OwnTokenKind/TokenKey/extension triggers. Source packages compile normally and contain no authored TypeMap attributes or control-selection data.
+`Minimal` runs the real AtomUI Button startup. `Complex` adds Expander string/non-string templates, an ordinary third-party package, constant external ResourceInclude, and independent typed registration triggers, boxed-enum local override/update/removal, and isolated triggers for control-specific and shared TokenKey members and markup extensions. Source packages compile normally and contain no authored TypeMap attributes or control-selection data.
 
 Default desktop runs use Avalonia.Headless for fast template assertions. Add `-p:FixtureRealDesktop=true` for the actual native OS backend and `Window.Show`/`Window.Close`. NativeAOT and size evidence must use that option. Both modes use the same ProductApp source, default AtomUI fonts and 600×500 window. `Browser` runs the complex contract through Avalonia.Browser and the automatic product targets.
 

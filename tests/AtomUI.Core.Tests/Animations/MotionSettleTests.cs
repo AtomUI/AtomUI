@@ -225,7 +225,7 @@ public class MotionSettleTests
                 new DoubleTransition { Property = OpacityProperty, Duration = LongMotion }
             ];
             // Mirrors a theme style setter bound to a token.
-            TokenResourceBinder.CreateGlobalTokenBinding(this, TintProperty, SharedTokenKind.ColorPrimary, BindingPriority.Style);
+            TokenResourceBinder.CreateGlobalTokenBinding(this, TintProperty, SharedTokenKey.ColorPrimary, BindingPriority.Style);
         }
     }
 

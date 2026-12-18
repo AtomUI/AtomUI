@@ -186,7 +186,9 @@ internal static class ThemeConfigNormalizer
                 out var globalTokens,
                 out var ownTokens);
             result.Add(new NormalizedControlThemeConfig(
-                ControlTokenIdentity.ForControl(descriptor.ControlType, identity.Catalog, identity.Id),
+                descriptor.Identity.OwnerType is not null
+                    ? descriptor.Identity
+                    : ControlTokenIdentity.ForControl(descriptor.ControlType, identity.Catalog, identity.Id),
                 config.Appearance,
                 config.Density,
                 globalTokens,

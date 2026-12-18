@@ -14,9 +14,9 @@ public partial class StepsProgressBar : AbstractGeneralStepsProgressBar
 {
     private static readonly object[] s_stepKeys =
     [
-        StepsProgressBarTokenKind.LineExtraInfoMargin,
-        StepsProgressBarTokenKind.ProgressStepMarginInlineEnd,
-        StepsProgressBarTokenKind.ProgressStepMinWidth
+        StepsProgressBarTokenKey.LineExtraInfoMargin,
+        StepsProgressBarTokenKey.ProgressStepMarginInlineEnd,
+        StepsProgressBarTokenKey.ProgressStepMinWidth
     ];
 
     public StepsProgressBar()

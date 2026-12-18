@@ -23,18 +23,18 @@ internal sealed record FloatButtonOutlineAppearance(
     {
         if (snapshot is null ||
             !snapshot.Registry.TryGetControl(FloatButtonTokens.Identity, out var descriptor) ||
-            !s_resolver.GetOwn<bool>(snapshot, descriptor.Slot, FloatButtonTokenKind.HasOutline))
+            !s_resolver.GetOwn<bool>(snapshot, descriptor.Slot, FloatButtonTokenKey.HasOutline))
         {
             return null;
         }
 
         var slot = descriptor.Slot;
         return new FloatButtonOutlineAppearance(
-            s_resolver.GetOwn<bool>(snapshot, slot, FloatButtonTokenKind.OutlineOnlyShadow),
-            s_resolver.GetOwn<bool>(snapshot, slot, FloatButtonTokenKind.CapsuleDescription),
-            s_resolver.GetOwn<bool>(snapshot, slot, FloatButtonTokenKind.UppercaseDescription),
-            s_resolver.GetOwn<FontWeight>(snapshot, slot, FloatButtonTokenKind.DescriptionWeight),
-            s_resolver.GetOwn<double>(snapshot, slot, FloatButtonTokenKind.OutlineDescriptionLineHeight));
+            s_resolver.GetOwn<bool>(snapshot, slot, FloatButtonTokenKey.OutlineOnlyShadow),
+            s_resolver.GetOwn<bool>(snapshot, slot, FloatButtonTokenKey.CapsuleDescription),
+            s_resolver.GetOwn<bool>(snapshot, slot, FloatButtonTokenKey.UppercaseDescription),
+            s_resolver.GetOwn<FontWeight>(snapshot, slot, FloatButtonTokenKey.DescriptionWeight),
+            s_resolver.GetOwn<double>(snapshot, slot, FloatButtonTokenKey.OutlineDescriptionLineHeight));
     }
 }
 
@@ -83,9 +83,9 @@ internal sealed class FloatButtonAppearanceBinding : IDisposable
 
     private static readonly ThemeTokenResolver s_resolver = new();
     private static readonly object s_explicitShadowKey =
-        new ThemeTokenResourceProvider.ExplicitTokenLookup(FloatButtonTokenKind.FloatButtonShadows);
+        new ThemeTokenResourceProvider.ExplicitTokenLookup(FloatButtonTokenKey.FloatButtonShadows);
     private static readonly object s_explicitLineHeightKey =
-        new ThemeTokenResourceProvider.ExplicitTokenLookup(FloatButtonTokenKind.DescriptionLineHeight);
+        new ThemeTokenResourceProvider.ExplicitTokenLookup(FloatButtonTokenKey.DescriptionLineHeight);
     private readonly StyledElement _control;
     private readonly IDisposable _subscription;
     private FloatButtonOutlineAppearance? _appearance;

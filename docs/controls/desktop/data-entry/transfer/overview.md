@@ -216,5 +216,5 @@ Transfer 的视觉选项通过 public API 归一为 theme variables、伪类或�
 | Public API | 覆盖属性默认值、默认绑定模式、事件触发、命令和继承语义。 |
 | 状态模型 | 覆盖 `TargetKeys` / `SelectedKeys` 替换和集合原地变更、selection/checked/active、collection/filter、input/value、motion、visual option、disabled、hover、pressed、focus 以及控件特有状态。 |
 | AXAML/Theme | 检查 template part、伪类、资源 key、Light/Dark 主题和 Browser 主题。 |
-| Token | 检查 TokenKind、AXAML token resource、Token 类型、生成数据和 token.md和文档同步。 |
+| Token | 检查 TokenKey、AXAML token resource、Token 类型、生成数据和 token.md和文档同步。 |
 | Gallery | 走查对应 ShowCase 示例和源码片段入口。 |

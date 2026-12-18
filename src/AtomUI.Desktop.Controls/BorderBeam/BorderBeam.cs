@@ -185,10 +185,10 @@ public class BorderBeam : ContentControl,
 
     private static readonly object[] PaintKeys =
     [
-        ControlTokenResourceKey.Global(BorderBeamTokens.Identity, SharedTokenKind.ColorPrimary),
-        ControlTokenResourceKey.Global(BorderBeamTokens.Identity, SharedTokenKind.ColorPrimaryHover),
-        BorderBeamTokenKind.BeamOpacity,
-        BorderBeamTokenKind.MaxVisibleStopPercent
+        ControlTokenResourceKey.Global(BorderBeamTokens.Identity, SharedTokenKey.ColorPrimary),
+        ControlTokenResourceKey.Global(BorderBeamTokens.Identity, SharedTokenKey.ColorPrimaryHover),
+        BorderBeamTokenKey.BeamOpacity,
+        BorderBeamTokenKey.MaxVisibleStopPercent
     ];
 
     /// <summary>

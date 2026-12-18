@@ -22,7 +22,7 @@ namespace AtomUI.Theme.Resources;
 /// <para>
 /// The accessor resolves every declared duration Token on the target: the owner's unbound Effective Global key when the
 /// inherited <see cref="ThemeScope.TokenOwnerProperty" /> names a registered control, the plain <see
-/// cref="SharedTokenKind" /> otherwise. It refreshes on <see cref="StyledElement.ResourcesChanged" /> (theme publish,
+/// cref="SharedTokenKey" /> otherwise. It refreshes on <see cref="StyledElement.ResourcesChanged" /> (theme publish,
 /// local scope changes, attach), <see cref="StyledElement.ActualThemeVariantChanged" /> and owner changes (observed
 /// through <see cref="TokenOwnerListeners" />), and publishes the factory's <see cref="Avalonia.Animation.Transitions"
 /// /> for the resolved durations. A <c>ResourcesChanged</c> raised by a theme publish whose <see

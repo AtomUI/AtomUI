@@ -222,8 +222,8 @@ internal class StepsItemIndicator : TemplatedControl
 
     private IPen? _progressGroovePen;
     private IPen? _progressPen;
-    private static readonly object s_progressGrooveKey = StepsTokenKind.ProgressGrooveColor;
-    private static readonly object s_progressColorKey = StepsTokenKind.ProgressColor;
+    private static readonly object s_progressGrooveKey = StepsTokenKey.ProgressGrooveColor;
+    private static readonly object s_progressColorKey = StepsTokenKey.ProgressColor;
     private OwnerTokenSet? _progressPaintTokens;
     private (IBrush? Groove, IBrush? Track) _progressPaint;
 

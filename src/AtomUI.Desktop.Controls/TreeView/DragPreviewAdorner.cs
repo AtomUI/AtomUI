@@ -85,8 +85,8 @@ internal class DragPreview : Decorator
                 "A TreeView drag preview must remain attached to a registered TreeView.");
         }
         Enum backgroundKey = owner is TransferTreeView
-            ? TransferTreeViewTokenKind.NodeHoverBg
-            : TreeViewTokenKind.NodeHoverBg;
+            ? TransferTreeViewTokenKey.NodeHoverBg
+            : TreeViewTokenKey.NodeHoverBg;
         _backgroundBindingDisposable =
             TokenResourceBinder.CreateControlTokenBinding(
                 owner,

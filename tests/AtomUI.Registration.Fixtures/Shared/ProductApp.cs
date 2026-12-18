@@ -61,11 +61,11 @@ public partial class ProductApp : Application
 #if COMPLEX
         GC.KeepAlive(new TokenOnlyToken());
         GC.KeepAlive(IdentityOnlyTokens.Identity);
-        GC.KeepAlive(EnumOnlyTokenKind.FixtureValue);
-        GC.KeepAlive(TokenKeyOnlyTokenKey.FixtureValue);
+        GC.KeepAlive(EnumOnlyTokenKey.FixtureValue);
+        GC.KeepAlive(TokenKeyOnlyTokenKey.ControlHeight);
         // Both stock ILC10 and ILC8 may remove KeepAlive of a boxed enum constant in no-scanner
         // builds. Exercise the enum observably so this scenario actually requires its CLR type.
-        Console.WriteLine(TokenKeyOnlyTokenKey.FixtureValue);
+        Console.WriteLine(TokenKeyOnlyTokenKey.ControlHeight);
         GC.KeepAlive(new ExtensionOnlyTokenResourceExtension());
         builder.UseFixtureControls();
 #endif
@@ -102,7 +102,7 @@ public partial class ProductApp : Application
         stack.Children.Add(_include);
         _numeric = new NumericUpDown { Value = 42, Width = 220, Mode = NumericUpDownMode.Spinner, IsMotionEnabled = false, CornerRadius = new CornerRadius(11) };
         stack.Children.Add(_numeric);
-        _textArea = new TextArea { Text = "AOT reflection probe", Lines = 2, Width = 220 };
+        _textArea = new TextArea { Text = "AOT reflection probe", PreferredLines = 2, Width = 220 };
         stack.Children.Add(_textArea);
         _otp = new OtpLineEdit { Width = 260, Text = "123456" };
         stack.Children.Add(_otp);
@@ -124,15 +124,25 @@ public partial class ProductApp : Application
         Require(packages[0].Definition.Id == "AtomUI.Controls.Common" &&
                 packages[1].Definition.Id == "AtomUI.Desktop.Controls", "Common commits before Desktop");
 #if COMPLEX
-        _button.Resources[ButtonTokenKind.ContentFontSize] = 23d;
+        _button.Resources[ButtonTokenKey.ContentFontSize] = 23d;
         _button.UpdateLayout();
         Require(_button.FontSize == 23d, "local boxed-enum own Token override wins");
-        _button.Resources[ButtonTokenKind.ContentFontSize] = 25d;
+        _button.Resources[ButtonTokenKey.ContentFontSize] = 25d;
         _button.UpdateLayout();
         Require(_button.FontSize == 25d, "local boxed-enum own Token update republishes");
-        _button.Resources.Remove(ButtonTokenKind.ContentFontSize);
+        _button.Resources.Remove(ButtonTokenKey.ContentFontSize);
         _button.UpdateLayout();
         Require(_button.FontSize == 19d, "removing local own Token restores scoped value");
+        var height = _button.MinHeight;
+        _button.Resources[ButtonTokenKey.ControlHeight] = 57d;
+        _button.UpdateLayout();
+        Require(_button.MinHeight == 57d, "the owner binding reads the same control key as the dictionary");
+        _button.Resources[ButtonTokenKey.ControlHeight] = 63d;
+        _button.UpdateLayout();
+        Require(_button.MinHeight == 63d, "the owner binding observes replacement of the control key");
+        _button.Resources.Remove(ButtonTokenKey.ControlHeight);
+        _button.UpdateLayout();
+        Require(_button.MinHeight == height, "the owner binding returns to its current scoped value");
         Require(_expander.Template is not null && _expander.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "string content"), "Expander string template executes");
         _expander.Content = new TextBlock { Text = "nonstring content" };
         _expander.UpdateLayout();
@@ -183,9 +193,12 @@ public partial class ProductApp : Application
         bool HasControl(string id) => registry.TryGetControl(new ControlTokenIdentity("Fixture.ThirdParty", id), out _);
         Require(HasControl("TokenOnly") && HasControl("IdentityOnly"), "token-only and typed-identity-only registration");
         Require(HasControl("EnumOnly") && HasControl("TokenKeyOnly") && HasControl("ExtensionOnly"),
-            "own-enum-only, TokenKey-only and extension-only registration");
-        Require(_button.TryFindResource(EnumOnlyTokenKind.FixtureValue, out var enumValue) && Equals(enumValue, 31d), "boxed-enum-only own resource materializes");
-        Require(_button.TryFindResource(ControlTokenResourceKey.Own(new ControlTokenIdentity("Fixture.ThirdParty", "TokenOnly"), TokenOnlyTokenKind.FixtureValue), out var tokenValue) && Equals(tokenValue, 17d), "token-only own resource materializes");
+            "own key, effective global key and extension-only registration");
+        Require(_button.TryFindResource(TokenKeyOnlyTokenKey.ControlHeight, out var controlHeight) &&
+                _button.TryFindResource(SharedTokenKey.ControlHeight, out var globalHeight) &&
+                Equals(controlHeight, globalHeight), "effective global key alone retains the control descriptor");
+        Require(_button.TryFindResource(EnumOnlyTokenKey.FixtureValue, out var enumValue) && Equals(enumValue, 31d), "boxed-enum-only own resource materializes");
+        Require(_button.TryFindResource(ControlTokenResourceKey.Own(new ControlTokenIdentity("Fixture.ThirdParty", "TokenOnly"), TokenOnlyTokenKey.FixtureValue), out var tokenValue) && Equals(tokenValue, 17d), "token-only own resource materializes");
         var semantic = manager.SemanticParts.Controls.Single(c => c.Identity.Id == "SemanticOnly").Parts.Single(p => p.Name == "leaf");
         Require(semantic.Path == "leaf" && semantic.SelectorClass == "semantic-fixture-leaf" && semantic.SelectorRoute == ">> .semantic-fixture-leaf" && semantic.ContractType == typeof(Border) &&
                 semantic.Cardinality == SemanticPartCardinality.Optional && semantic.Customization == SemanticPartCustomization.Selector && semantic.Theme is null && !semantic.CrossVisualRoot &&
@@ -202,7 +215,10 @@ public partial class ProductApp : Application
     }
     private static void Require(bool value, string message)
     {
-        if (!value) throw new InvalidOperationException("PRODUCT_FAIL " + message);
+        if (!value)
+        {
+            throw new InvalidOperationException("PRODUCT_FAIL " + message);
+        }
         Console.WriteLine("PRODUCT_CHECK " + message);
     }
 }

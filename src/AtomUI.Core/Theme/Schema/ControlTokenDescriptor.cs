@@ -84,6 +84,20 @@ public sealed class ControlTokenDescriptor
         }
 
         var ownTokenArray = OrderOwnTokens(ownTokens);
+        if (identity.Keys is { } keys)
+        {
+            if (identity.OwnerType != controlType || ownTokenArray.Length != keys.OwnCount)
+            {
+                throw new ArgumentException("The generated Token keys do not match the control descriptor.", nameof(identity));
+            }
+            foreach (var token in ownTokenArray)
+            {
+                if (token.ResourceKey.GetType() != keys.Type || (int)token.ResourceKey != ~token.Slot)
+                {
+                    throw new ArgumentException($"The generated Token key for '{token.Name}' does not match its slot.", nameof(ownTokens));
+                }
+            }
+        }
         if (ownTokenArray.Length == 0)
         {
             if (factory is not null)

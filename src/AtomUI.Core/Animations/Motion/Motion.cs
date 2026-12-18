@@ -211,7 +211,7 @@ public sealed class Motion
 
     // Resource dictionaries use object keys. Reuse the boxed enum for repeated
     // preparation/policy reads instead of boxing once per guard.
-    private static readonly object EnableMotionResourceKey = SharedTokenKind.EnableMotion;
+    private static readonly object EnableMotionResourceKey = SharedTokenKey.EnableMotion;
     private static readonly ConditionalWeakTable<Control, MotionVisibility> VisibilityOwners = new();
     private static readonly Task<MotionResult> StableVisibility = Task.FromResult(new MotionResult(MotionOutcome.Completed, 0, false));
 

@@ -273,7 +273,7 @@ macOS 全屏下系统会在 pointer 到达屏幕顶边时滑入菜单栏与原�
 | 首次显示主题表面 | 覆盖根窗口和 owner 局部主题、Light/Dark、用户显式背景优先级、显示失败回滚，并在 Windows、macOS 和 Linux 实机检查首帧。 |
 | 全屏标题栏 | 按 [Window 全屏标题栏设计](full-screen-title-bar-design.md) 第 10 节分层验证模式解析、slot 迁移、显隐状态机、弹层 hold、主题契约和各平台实机行为。 |
 | Dialog/Drawer 与 Popup 分层 | 运行 Desktop Controls Dialog/Drawer/Window 回归、Popup 原语与控件家族矩阵、DataGrid Popup 专项测试，并按平台独立记录真实桌面交互证据。 |
-| Token | 检查 TokenKind、AXAML token resource、Token 类型、生成数据和 token.md和文档同步。 |
+| Token | 检查 TokenKey、AXAML token resource、Token 类型、生成数据和 token.md和文档同步。 |
 | Gallery | 走查对应 ShowCase 示例和源码片段入口。 |
 
 当前 Dialog/Drawer 与 Popup 分层实机证据：

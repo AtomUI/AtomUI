@@ -10,7 +10,7 @@ namespace AtomUI.Desktop.Controls;
 internal static class SkeletonShimmerResources
 {
     public static SkeletonShimmerColorTokenResourceKeys ShimmerColorTokenResourceKeys { get; } =
-        new(SkeletonTokenKind.GradientFromColor, SkeletonTokenKind.GradientToColor);
+        new(SkeletonTokenKey.GradientFromColor, SkeletonTokenKey.GradientToColor);
 }
 
 /// <summary>

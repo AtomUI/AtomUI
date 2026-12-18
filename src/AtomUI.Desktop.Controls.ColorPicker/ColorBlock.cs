@@ -147,9 +147,9 @@ internal class ColorBlock : TemplatedControl, ICustomizableSizeTypeAware
         if (UsePreviewPaintTokenResources)
         {
             _paintTokens = new OwnerTokenSet(this, 3, UpdatePaint);
-            _paintTokens.SetKind(0, SharedTokenKind.ColorError);
-            _paintTokens.SetKind(1, SharedTokenKind.LineWidthBold);
-            _paintTokens.SetKind(2, SharedTokenKind.ColorFillSecondary);
+            _paintTokens.SetKind(0, SharedTokenKey.ColorError);
+            _paintTokens.SetKind(1, SharedTokenKey.LineWidthBold);
+            _paintTokens.SetKind(2, SharedTokenKey.ColorFillSecondary);
         }
         UpdatePaint();
     }

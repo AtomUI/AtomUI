@@ -158,9 +158,9 @@ public class ThemeTokenResolverTests
 
         var accessor = ControlTokenAccessor.Capture(owner);
 
-        accessor.GetEffectiveGlobal<Color>(SharedTokenKind.ColorPrimary)
+        accessor.GetEffectiveGlobal<Color>(SharedTokenKey.ColorPrimary)
                 .ShouldBe(Color.Parse("#00b96b"));
-        accessor.GetOwn<double>(CompilerButtonTokenKind.Height).ShouldBe(32d);
+        accessor.GetOwn<double>(CompilerButtonTokenKey.Height).ShouldBe(32d);
 
         var derived = new DerivedButtonThemeTestControl();
         derived.SetValue(ThemeScope.ContextProperty, context);
@@ -178,8 +178,8 @@ public class ThemeTokenResolverTests
 
         var accessor = ControlTokenAccessor.Capture<ButtonThemeTestControl>(owner);
 
-        accessor.GetEffectiveGlobal<Color>(SharedTokenKind.ColorPrimary)
+        accessor.GetEffectiveGlobal<Color>(SharedTokenKey.ColorPrimary)
                 .ShouldBe(Color.Parse("#00b96b"));
-        accessor.GetOwn<double>(CompilerButtonTokenKind.Height).ShouldBe(32d);
+        accessor.GetOwn<double>(CompilerButtonTokenKey.Height).ShouldBe(32d);
     }
 }

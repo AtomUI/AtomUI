@@ -32,7 +32,7 @@ public class OwnerTokenSetTests
             var changes = new List<(int, object?, object?)>();
             using var set = new OwnerTokenSet(primitive, 2, (index, old, value) => changes.Add((index, old, value)));
 
-            set.SetKind(0, SharedTokenKind.ColorBorder);
+            set.SetKind(0, SharedTokenKey.ColorBorder);
             set.ResolveCount.ShouldBe(0, "an unread entry is not resolved");
 
             ColorOf(set.GetValue(0)).ShouldBe(Color.Parse("#FF0000"));
@@ -56,9 +56,9 @@ public class OwnerTokenSetTests
             fixture.Show(fixture.CreateOwner(typeof(ButtonThemeTestControl), primitive));
             var changes = new List<(int Index, object? Value)>();
             using var set = new OwnerTokenSet(primitive, 3, (index, _, value) => changes.Add((index, value)));
-            set.SetKind(0, SharedTokenKind.ColorBorder);
-            set.SetKind(1, SharedTokenKind.ColorPrimary);
-            set.SetKind(2, SharedTokenKind.ColorText);
+            set.SetKind(0, SharedTokenKey.ColorBorder);
+            set.SetKind(1, SharedTokenKey.ColorPrimary);
+            set.SetKind(2, SharedTokenKey.ColorText);
             set.GetValue(0);
             set.GetValue(1);
             var resolved = set.ResolveCount;
@@ -75,7 +75,7 @@ public class OwnerTokenSetTests
             ColorOf(changes[0].Value).ShouldBe(Color.Parse("#0000FF"));
 
             // A local resource change is not a publish: every read entry resolves again.
-            primitive.Resources[OwnerTokenBinding.GetResourceKey(s_buttonIdentity, SharedTokenKind.ColorBorder)] =
+            primitive.Resources[OwnerTokenBinding.GetResourceKey(s_buttonIdentity, SharedTokenKey.ColorBorder)] =
                 new ImmutableSolidColorBrush(Colors.Red);
             set.ResolveCount.ShouldBe(resolved + 3);
             ColorOf(set.GetValue(0)).ShouldBe(Colors.Red);
@@ -106,7 +106,7 @@ public class OwnerTokenSetTests
             var listeners = TokenOwnerListeners.Count(primitive);
             var changes = new List<object?>();
             using var set = new OwnerTokenSet(primitive, 1, (_, _, value) => changes.Add(value));
-            set.SetKind(0, SharedTokenKind.ColorBorder);
+            set.SetKind(0, SharedTokenKey.ColorBorder);
             ColorOf(set.GetValue(0)).ShouldBe(Color.Parse("#FF0000"));
 
             lineEditHost.Child = null;
@@ -136,13 +136,13 @@ public class OwnerTokenSetTests
             fixture.Show(fixture.CreateOwner(typeof(LineEditThemeTestControl), primitive));
             var changes = new List<(object? Old, object? Value)>();
             using var set = new OwnerTokenSet(primitive, 1, (_, old, value) => changes.Add((old, value)));
-            set.SetKind(0, SharedTokenKind.ColorBorder);
+            set.SetKind(0, SharedTokenKey.ColorBorder);
             set.GetValue(0);
 
-            set.SetKind(0, SharedTokenKind.ColorPrimary);
+            set.SetKind(0, SharedTokenKey.ColorPrimary);
             changes.Count.ShouldBe(1);
             ColorOf(changes[0].Old).ShouldBe(Color.Parse("#FF0000"));
-            primitive.TryFindResource(OwnerTokenBinding.GetResourceKey(s_lineEditIdentity, SharedTokenKind.ColorPrimary),
+            primitive.TryFindResource(OwnerTokenBinding.GetResourceKey(s_lineEditIdentity, SharedTokenKey.ColorPrimary),
                 out var primary).ShouldBeTrue();
             ColorOf(changes[0].Value).ShouldBe(ColorOf(primary));
 

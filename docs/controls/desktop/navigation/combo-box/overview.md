@@ -287,5 +287,5 @@ ComboBox 的视觉选项通过 public API 归一为 theme variables、伪类或�
 | 空态 | 覆盖 §4.1 状态矩阵、集合增删与替换、过滤清空、空态 API 运行时变更，以及模板重应用与弹层重开。 |
 | AXAML/Theme | 检查 template part、伪类、资源 key、Light/Dark 主题和 Browser 主题。 |
 | Semantic Part | 检查 descriptor 声明与 `semantic-part.md` 一致、静态 marker 与运行时 marker 就位、生成专用 Style 恰好命中目标节点，并确认不存在 code-behind 属性回退。 |
-| Token | 检查 TokenKind、AXAML token resource、Token 类型、生成数据和 token.md和文档同步。 |
+| Token | 检查 TokenKey、AXAML token resource、Token 类型、生成数据和 token.md和文档同步。 |
 | Gallery | 走查对应 ShowCase 示例和源码片段入口。 |

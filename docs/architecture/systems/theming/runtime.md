@@ -1149,7 +1149,7 @@ TokenTransitions.Duration(X), X is a MotionDuration* Global Token
     Picker）时没有注入值，转发改用宿主类型（沿基类向上）在 registry 中的注册标识，即默认 ControlTheme 本会注入的同一身份；
     部件挂接到逻辑树后重新求值。转发仍是 LocalValue 写入，释放时清除。
 - 部件自行解析 owner 输入（`Primitives/PartTokenBinder.BindFromOwner(part, inputsByOwner)`）：部件把 owner 的 Own Token 绑定
-  到自身的普通（非继承）属性，按 owner 控件类型给出属性与生成的 `TokenKind` 键对照表（保持 Token 消费分析可见），只在部件已挂接
+  到自身的普通（非继承）属性，按 owner 控件类型给出属性与生成的 `TokenKey` 键对照表（保持 Token 消费分析可见），只在部件已挂接
   且 `TokenOwner` 属于这些类型时绑定，挂接解除即释放。`TimeView` 用它读取四个时间/日期 picker 终端的度量，再经 `TemplateBinding`
   与 `DateTimePickerPanel` 的直接绑定传给模板部件和各行；这些值不再沿 picker 与弹层的整棵树继承。
 - 可继承主题输入的成本：`inherits: true` 的值变化时会向每个没有本地值的后代逐个引发 PropertyChanged，元素挂接时也会比较整条
@@ -1204,7 +1204,7 @@ Transition 时长使用 `atom:TokenTransitions`。Avalonia 的 `<Setter Property
 `Transitions` 实例并交给该样式的全部目标，`TransitionBase.Duration` 在过渡开始时从这个共享对象读取；Transition 不在
 可视树中、没有资源宿主，因此无论在 `Duration` 上写静态值还是绑定，都不可能按 Control 取不同时长。`TokenTransitions`
 把 `<Transitions>` 内容作为延迟模板保存，过渡用附加属性 `atom:TokenTransitions.Duration="MotionDurationMid"`（枚举
-键 `SharedTokenKind`）声明时长 Token，标记本身返回按目标实例化的绑定（与 `OwnerTokenResource` 同一机制）：在接收
+键 `SharedTokenKey`）声明时长 Token，标记本身返回按目标实例化的绑定（与 `OwnerTokenResource` 同一机制）：在接收
 `Transitions` 的 Control 上按继承到的 owner 解析各声明 Token 的 Effective Global 值，订阅 `ResourcesChanged`、
 `ActualThemeVariantChanged` 与 owner 变化，并发布按该时长向量构建的 `Transitions`。时长相同的目标共享同一个构建实例
 （每个标记最多缓存 8 个时长向量，默认主题通常只需 1 个）。命中缓存且与已发布实例相同时不重新发布；声明数不超过 8 时
@@ -1261,7 +1261,7 @@ Global Token schema 中的全部候选。Global Token 与 Own Token 禁止同名
 
 `SharedTokenResource` 永远映射全局 key，不读取 ambient identity。`XxxTokenResource` 在构造时已经绑定生成的
 `XxxTokens.Identity`，并按 Token key 的 schema 分类为 Effective Global Token 或 Own Token。`OwnerTokenResource`
-的位置参数是 `SharedTokenKind`，只接受全局 Token，identity 来自继承的 `ThemeScope.TokenOwner`。ProvideValue 和
+的位置参数是 `SharedTokenKey`，只接受全局 Token，identity 来自继承的 `ThemeScope.TokenOwner`。ProvideValue 和
 资源查询热路径都不解析字符串、不遍历 Visual、不查找 templated parent，也不推断 TargetType。
 
 ControlTheme 不声明 `ControlTokenScope.Identity`。强类型 Token key 在 AXAML 编译期验证 Global/Own Token 名称；
@@ -1285,10 +1285,10 @@ C# 必须显式区分普通 Global Token 与当前 Control 的 Effective Global 
 
 ```csharp
 TokenResourceBinder.CreateGlobalTokenBinding(
-    this, ForegroundProperty, SharedTokenKind.ColorPrimary);
+    this, ForegroundProperty, SharedTokenKey.ColorPrimary);
 
 TokenResourceBinder.CreateControlTokenBinding(
-    this, ForegroundProperty, SharedTokenKind.ColorPrimary);
+    this, ForegroundProperty, SharedTokenKey.ColorPrimary);
 ```
 
 内部对象使用 `owner` 重载，由公开、已注册的 Control 提供 identity 和 ThemeContext。命令式读取通过
@@ -1308,9 +1308,8 @@ Own Token 始终显式属于某一终端 Control，不随 Control CLR 继承或 
 ### 13.3 强类型 Token key 编码
 
 `XxxTokenKey` 继续同时提供全部 Global Token 和 Xxx Own Token 的 AXAML 提示，但生成代码不得为每个 Control
-重复一套完整 Global Token switch。Global key 使用与 `SharedTokenKind` 对应的非负 slot，Own key 使用
-`-1 - OwnTokenSlot`；`XxxTokenResourceExtension` 通过一次整数分支映射到 Effective Global resource key 或 Own
-resource key。数值 slot 只在当前生成 schema 内有效，不能持久化或作为跨版本协议。
+重复一套完整 Global Token switch。Global key 使用与 `SharedTokenKey` 对应的非负 slot，Own key 使用
+`-1 - OwnTokenSlot`；`XxxTokenResourceExtension` 在验证范围后直接返回该枚举键，资源提供器按所属控件与槽位读取有效全局值或自有值。数值 slot 只在当前生成 schema 内有效，不能持久化或作为跨版本协议。
 
 ### 13.4 ControlTheme Asset、Semantic Part 与 Part Theme
 
@@ -1371,9 +1370,9 @@ Token，也不由某个控件实例创建私有子作用域。当前 `ThemeConte
   `ThemeManager.Current`、当前焦点、调用栈或 Visual 全局扫描猜测作用域。
 - Accessor 从 owner 继承的稳定 `ThemeContext` 原子读取一次 snapshot；同一次布局、绘制或计算必须只使用该
   snapshot，不能在多个 Token 查询之间重新读取 context 而混合两个事务的值。
-- 普通 Global Token 走明确的 global API；Control Effective Global Token 使用 `SharedTokenKind` 调用
+- 普通 Global Token 走明确的 global API；Control Effective Global Token 使用 `SharedTokenKey` 调用
   `GetEffectiveGlobal<T>()`。
-- Own Token 使用生成的 `XxxTokenKind` 调用 `GetOwn<T>()`；Registry 必须验证资源 key 属于 accessor 的 exact
+- Own Token 使用生成的 `XxxTokenKey` 调用 `GetOwn<T>()`；Registry 必须验证资源 key 属于 accessor 的 exact
   Control slot，不能读取其他 Control 的 Own Token。
 - palette 读取 snapshot 中不可变的 `PresetColorPalettes`。
 - Accessor/Resolver 不缓存第二份 Token 对象图，也不把 snapshot、Provider 或 owner 放入静态缓存。
@@ -1568,9 +1567,9 @@ Child snapshot C (Button override only)
 - global、Control Effective Global 和 Control Own 命中查询均为零托管分配。
 - `SharedTokenResourceExtension` 只使用预生成的全局 key；`XxxTokenResourceExtension` 使用预生成 identity 和
   强类型 Token key。资源查询时不创建 key、不拼接字符串，也不解析 Control identity。
-- AXAML Control Effective Token key 包含稳定 identity 和 `SharedTokenKind`；C# owner Binding key 包含 exact CLR
-  type 和 `SharedTokenKind`。Provider 通过冻结的 identity/type map 解析当前 registry slot，不使用继承回退。
-- `SharedTokenKind` 对应的全局资源 key 在 `ThemeSchemaRegistry` 冻结时预装箱并按 slot 保存；Control global 查询
+- 控件扩展、局部资源和 C# 都使用同一个 `XxxTokenKey`。按 CLR 类型建立的绑定在查询局部资源前按当前 Schema 解析出该键。
+  Provider 按枚举类型精确查找控件，再按成员查询有效全局值或自有值。不同控件的同名成员互不影响。
+- `SharedTokenKey` 对应的全局资源 key 在 `ThemeSchemaRegistry` 冻结时预装箱并按 slot 保存；Control global 查询
   和 C# Binding key 在扩展或 Binding 建立时只创建一次，禁止在每次查询时重新装箱枚举。
 - 查询只执行类型分支、冻结 map 查询、slot 索引和最多一次稀疏差量 fallback。
 - 已注册合法 key 的资源 miss 不创建 diagnostics、异常或临时集合；未注册 exact Control type 属于契约错误并在
@@ -1779,7 +1778,7 @@ ControlTheme、Semantic Part marker 和可选 Part Theme。运行时 `Theme/Sche
 因此不保留 `AtomUI.Theme.Palette`；推导工具也不属于资源样式层，因此不保留 `AtomUI.Theme.Styling` 兼容命名空间。
 `AtomUI.Theme.Algorithms` 随主题算法一起删除。
 AXAML Control theme 的发现、聚合和加载属于主题资源所有权，统一位于 `AtomUI.Theme.Resources`，不参与 Token
-编译。`SharedTokenKind`、Token Resource markup extension 和相关生成代码同样输出到该 namespace；不保留
+编译。`SharedTokenKey`、Token Resource markup extension 和相关生成代码同样输出到该 namespace；不保留
 `AtomUI.Theme.Styling`。Token builder、Token kind、Token attribute 和 value converter 统一位于
 `AtomUI.Theme.DesignTokens`，不保留 `AtomUI.Theme.Tokens` 或 `AtomUI.Theme.TokenSystem`。源生成器必须使用
 相同映射，禁止构建后重新生成旧 namespace。

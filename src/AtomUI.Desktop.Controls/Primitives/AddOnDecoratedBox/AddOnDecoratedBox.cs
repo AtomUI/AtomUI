@@ -349,11 +349,11 @@ internal class AddOnDecoratedBox : InputControlFrame
     private void UpdateStatusPaletteTokenSubscription()
     {
         ReleaseStatusTokens();
-        (SharedTokenKind? Foreground, SharedTokenKind? Icon) keys = StatusPalette switch
+        (SharedTokenKey? Foreground, SharedTokenKey? Icon) keys = StatusPalette switch
         {
-            AddOnStatusPalette.Error => (SharedTokenKind.ColorErrorText, SharedTokenKind.ColorError),
-            AddOnStatusPalette.Warning => (SharedTokenKind.ColorWarningText, SharedTokenKind.ColorWarning),
-            AddOnStatusPalette.Disabled => (SharedTokenKind.ColorTextDisabled, null),
+            AddOnStatusPalette.Error => (SharedTokenKey.ColorErrorText, SharedTokenKey.ColorError),
+            AddOnStatusPalette.Warning => (SharedTokenKey.ColorWarningText, SharedTokenKey.ColorWarning),
+            AddOnStatusPalette.Disabled => (SharedTokenKey.ColorTextDisabled, null),
             _ => default
         };
         if (keys.Foreground is { } foreground)

@@ -394,13 +394,13 @@ internal class InputControlFrame : ContentControl,
         }
 
         var transparentBorder = (appearance & InputFrameAppearance.TransparentOutlineBorder) != 0;
-        UsesTransparentBorder = transparentBorder && !HasExplicitThemeResource(identity, SharedTokenKind.ColorBorder);
+        UsesTransparentBorder = transparentBorder && !HasExplicitThemeResource(identity, SharedTokenKey.ColorBorder);
         UsesTransparentHoverBorder = transparentBorder &&
-                                      !HasExplicitThemeResource(identity, SharedTokenKind.ColorPrimaryHover);
+                                      !HasExplicitThemeResource(identity, SharedTokenKey.ColorPrimaryHover);
         var usesMutedIndicator = (appearance & InputFrameAppearance.MutedSelectIndicator) != 0 &&
-                                 !HasExplicitThemeResource(identity, SharedTokenKind.ColorTextQuaternary);
+                                 !HasExplicitThemeResource(identity, SharedTokenKey.ColorTextQuaternary);
         UsesBottomOnlyBorder = (appearance & InputFrameAppearance.BottomOutlineBorder) != 0 &&
-                               !HasExplicitThemeResource(identity, SharedTokenKind.BorderThickness);
+                               !HasExplicitThemeResource(identity, SharedTokenKey.BorderThickness);
         // The suffix presenter inherits its foreground. Resolve the new value during an appearance publish even
         // when the same selector remains active across a light/dark switch.
         if (!usesMutedIndicator)
@@ -408,13 +408,13 @@ internal class InputControlFrame : ContentControl,
             MutedIndicatorForeground = null;
         }
         else if (ThemeTokenResourceProvider.TryFindExplicitTokenResource(this,
-                     ControlTokenResourceKey.Global(identity, SharedTokenKind.ColorTextDescription), out var value))
+                     ControlTokenResourceKey.Global(identity, SharedTokenKey.ColorTextDescription), out var value))
         {
             MutedIndicatorForeground = value as IBrush;
         }
         else
         {
-            var color = s_themeTokenResolver.GetEffectiveGlobal<Color>(snapshot, owner.Slot, (int)SharedTokenKind.ColorTextDescription);
+            var color = s_themeTokenResolver.GetEffectiveGlobal<Color>(snapshot, owner.Slot, (int)SharedTokenKey.ColorTextDescription);
             if (MutedIndicatorForeground is not ImmutableSolidColorBrush current || current.Color != color)
             {
                 MutedIndicatorForeground = new ImmutableSolidColorBrush(color);
@@ -428,24 +428,24 @@ internal class InputControlFrame : ContentControl,
         bool transparent, bottom, muted = false;
         if (identity == LineEditTokens.Identity)
         {
-            transparent = s_themeTokenResolver.GetOwn<bool>(snapshot, slot, LineEditTokenKind.TransparentOutlineBorder);
-            bottom      = s_themeTokenResolver.GetOwn<bool>(snapshot, slot, LineEditTokenKind.BottomOutlineBorder);
+            transparent = s_themeTokenResolver.GetOwn<bool>(snapshot, slot, LineEditTokenKey.TransparentOutlineBorder);
+            bottom      = s_themeTokenResolver.GetOwn<bool>(snapshot, slot, LineEditTokenKey.BottomOutlineBorder);
         }
         else if (identity == NumericUpDownTokens.Identity)
         {
-            transparent = s_themeTokenResolver.GetOwn<bool>(snapshot, slot, NumericUpDownTokenKind.IsOutlineBorderTransparent);
-            bottom      = s_themeTokenResolver.GetOwn<bool>(snapshot, slot, NumericUpDownTokenKind.IsOutlineBottomOnly);
+            transparent = s_themeTokenResolver.GetOwn<bool>(snapshot, slot, NumericUpDownTokenKey.IsOutlineBorderTransparent);
+            bottom      = s_themeTokenResolver.GetOwn<bool>(snapshot, slot, NumericUpDownTokenKey.IsOutlineBottomOnly);
         }
         else if (identity == TextAreaTokens.Identity)
         {
-            transparent = s_themeTokenResolver.GetOwn<bool>(snapshot, slot, TextAreaTokenKind.TransparentOutlineBorder);
-            bottom      = s_themeTokenResolver.GetOwn<bool>(snapshot, slot, TextAreaTokenKind.BottomOutlineBorder);
+            transparent = s_themeTokenResolver.GetOwn<bool>(snapshot, slot, TextAreaTokenKey.TransparentOutlineBorder);
+            bottom      = s_themeTokenResolver.GetOwn<bool>(snapshot, slot, TextAreaTokenKey.BottomOutlineBorder);
         }
         else if (identity == SelectTokens.Identity)
         {
-            transparent = s_themeTokenResolver.GetOwn<bool>(snapshot, slot, SelectTokenKind.TransparentOutlineBorder);
-            bottom      = s_themeTokenResolver.GetOwn<bool>(snapshot, slot, SelectTokenKind.BottomOutlineBorder);
-            muted       = s_themeTokenResolver.GetOwn<bool>(snapshot, slot, SelectTokenKind.MutedSelectIndicator);
+            transparent = s_themeTokenResolver.GetOwn<bool>(snapshot, slot, SelectTokenKey.TransparentOutlineBorder);
+            bottom      = s_themeTokenResolver.GetOwn<bool>(snapshot, slot, SelectTokenKey.BottomOutlineBorder);
+            muted       = s_themeTokenResolver.GetOwn<bool>(snapshot, slot, SelectTokenKey.MutedSelectIndicator);
         }
         else
         {
@@ -457,7 +457,7 @@ internal class InputControlFrame : ContentControl,
                (bottom ? InputFrameAppearance.BottomOutlineBorder : 0);
     }
 
-    private bool HasExplicitThemeResource(ControlTokenIdentity identity, SharedTokenKind kind) =>
+    private bool HasExplicitThemeResource(ControlTokenIdentity identity, SharedTokenKey kind) =>
         ThemeTokenResourceProvider.TryFindExplicitTokenResource(this, ControlTokenResourceKey.Global(identity, kind), out _);
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -622,41 +622,41 @@ internal class InputControlFrame : ContentControl,
     private void UpdateFrameTokenKeys(OwnerTokenSet tokens)
     {
         var status = EffectiveStatus;
-        SharedTokenKind? border          = null;
-        SharedTokenKind? background      = null;
-        SharedTokenKind? hoverBorder     = null;
-        SharedTokenKind? hoverBackground = null;
-        SharedTokenKind? activeBorder    = null;
-        SharedTokenKind? activeShadow    = null;
+        SharedTokenKey? border          = null;
+        SharedTokenKey? background      = null;
+        SharedTokenKey? hoverBorder     = null;
+        SharedTokenKey? hoverBackground = null;
+        SharedTokenKey? activeBorder    = null;
+        SharedTokenKey? activeShadow    = null;
         switch (StyleVariant)
         {
             case InputControlStyleVariant.Outlined:
-                border = ByStatus(status, SharedTokenKind.ColorBorder, SharedTokenKind.ColorError,
-                    SharedTokenKind.ColorWarning);
-                background = SharedTokenKind.ColorBgContainer;
-                hoverBorder = ByStatus(status, SharedTokenKind.ColorPrimaryHover, SharedTokenKind.ColorErrorBorderHover,
-                    SharedTokenKind.ColorWarningBorderHover);
-                activeBorder = ByStatus(status, SharedTokenKind.InputActiveBorderColor, SharedTokenKind.ColorError,
-                    SharedTokenKind.ColorWarning);
-                activeShadow = ByStatus(status, SharedTokenKind.InputActiveShadow,
-                    SharedTokenKind.InputErrorActiveShadow, SharedTokenKind.InputWarningActiveShadow);
+                border = ByStatus(status, SharedTokenKey.ColorBorder, SharedTokenKey.ColorError,
+                    SharedTokenKey.ColorWarning);
+                background = SharedTokenKey.ColorBgContainer;
+                hoverBorder = ByStatus(status, SharedTokenKey.ColorPrimaryHover, SharedTokenKey.ColorErrorBorderHover,
+                    SharedTokenKey.ColorWarningBorderHover);
+                activeBorder = ByStatus(status, SharedTokenKey.InputActiveBorderColor, SharedTokenKey.ColorError,
+                    SharedTokenKey.ColorWarning);
+                activeShadow = ByStatus(status, SharedTokenKey.InputActiveShadow,
+                    SharedTokenKey.InputErrorActiveShadow, SharedTokenKey.InputWarningActiveShadow);
                 break;
             case InputControlStyleVariant.Filled:
-                border = ByStatus(status, SharedTokenKind.ColorFillTertiary, SharedTokenKind.ColorErrorBg,
-                    SharedTokenKind.ColorWarningBg);
+                border = ByStatus(status, SharedTokenKey.ColorFillTertiary, SharedTokenKey.ColorErrorBg,
+                    SharedTokenKey.ColorWarningBg);
                 background = border;
-                hoverBackground = ByStatus(status, SharedTokenKind.ColorFillSecondary, SharedTokenKind.ColorErrorBgHover,
-                    SharedTokenKind.ColorWarningBgHover);
-                activeBorder = ByStatus(status, SharedTokenKind.InputActiveBorderColor, SharedTokenKind.ColorError,
-                    SharedTokenKind.ColorWarning);
+                hoverBackground = ByStatus(status, SharedTokenKey.ColorFillSecondary, SharedTokenKey.ColorErrorBgHover,
+                    SharedTokenKey.ColorWarningBgHover);
+                activeBorder = ByStatus(status, SharedTokenKey.InputActiveBorderColor, SharedTokenKey.ColorError,
+                    SharedTokenKey.ColorWarning);
                 break;
             case InputControlStyleVariant.Underlined:
-                border = ByStatus(status, SharedTokenKind.ColorBorder, SharedTokenKind.ColorError,
-                    SharedTokenKind.ColorWarning);
-                hoverBorder = ByStatus(status, SharedTokenKind.ColorPrimaryHover, SharedTokenKind.ColorErrorBorderHover,
-                    SharedTokenKind.ColorWarningBorderHover);
-                activeBorder = ByStatus(status, SharedTokenKind.InputActiveBorderColor, SharedTokenKind.ColorError,
-                    SharedTokenKind.ColorWarning);
+                border = ByStatus(status, SharedTokenKey.ColorBorder, SharedTokenKey.ColorError,
+                    SharedTokenKey.ColorWarning);
+                hoverBorder = ByStatus(status, SharedTokenKey.ColorPrimaryHover, SharedTokenKey.ColorErrorBorderHover,
+                    SharedTokenKey.ColorWarningBorderHover);
+                activeBorder = ByStatus(status, SharedTokenKey.InputActiveBorderColor, SharedTokenKey.ColorError,
+                    SharedTokenKey.ColorWarning);
                 break;
         }
 
@@ -668,10 +668,10 @@ internal class InputControlFrame : ContentControl,
         tokens.SetKind(5, activeShadow);
     }
 
-    private static SharedTokenKind ByStatus(InputControlStatus status,
-                                            SharedTokenKind normal,
-                                            SharedTokenKind error,
-                                            SharedTokenKind warning)
+    private static SharedTokenKey ByStatus(InputControlStatus status,
+                                            SharedTokenKey normal,
+                                            SharedTokenKey error,
+                                            SharedTokenKey warning)
     {
         return status switch
         {

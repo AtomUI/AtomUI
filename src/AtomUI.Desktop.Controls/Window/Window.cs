@@ -1267,7 +1267,7 @@ public partial class Window : AvaloniaWindow,
     {
         var values = new CompositeDisposable();
         var background = new SolidColorBrush(ControlTokenAccessor.Capture<Window>(this)
-            .GetOwn<Color, WindowTokenKind>(WindowTokenKind.DefaultBackground));
+            .GetOwn<Color, WindowTokenKey>(WindowTokenKey.DefaultBackground));
 
         // WindowOpenedEvent precedes ApplyStyling. Prime only the synchronous show interval;
         // local values still win, and WindowTheme owns the surface after these frames are removed.

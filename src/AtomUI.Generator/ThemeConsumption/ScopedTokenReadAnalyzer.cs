@@ -13,7 +13,7 @@ namespace AtomUI.Generator.ThemeConsumption;
 /// <para>
 /// Reported: a call to the Avalonia <c>TryGetResource</c>/<c>TryFindResource</c>/<c>FindResource</c> family
 /// (<c>Application.Current</c>, any <c>IResourceHost</c>, the <c>ResourceNodeExtensions</c> extensions) whose key
-/// argument is a <c>SharedTokenKind</c>, an enum named <c>*TokenKey</c>/<c>*TokenKind</c> (generated global and own
+/// argument is a <c>SharedTokenKey</c>, an enum named <c>*TokenKey</c> (generated global and own
 /// Token keys), or a <c>ControlTokenResourceKey.Global/Own(...)</c> call; such reads bypass local
 /// <c>ThemeConfigProvider</c> scopes. Also reported, as a second diagnostic on the fallback expression: a hard-coded
 /// visual value used when that read fails, in the forms <c>if (!read) { x = 12; }</c>,
@@ -25,7 +25,7 @@ namespace AtomUI.Generator.ThemeConsumption;
 /// Not detected: reads whose key is a string, a <c>Type</c> (ControlTheme lookups) or a forwarded <c>object</c>
 /// variable; a Token key stored in an <c>object</c> local before the call; custom resource hosts declared in the same
 /// compilation; fallbacks that are not literals (named constants, computed values) or that sit outside the shapes
-/// above. Applications and libraries that are not control packages (no <c>SharedTokenKind</c>, no <c>[ControlDesignToken]</c> type and no <c>AtomUIThemeConsumptionAnalysis=true</c> opt-in), the assembly defining <c>SharedTokenKind</c> and
+/// above. Applications and libraries that are not control packages (no <c>SharedTokenKey</c>, no <c>[ControlDesignToken]</c> type and no <c>AtomUIThemeConsumptionAnalysis=true</c> opt-in), the assembly defining <c>SharedTokenKey</c> and
 /// <c>[ControlDesignToken]</c> types are exempt.
 /// </para>
 /// </summary>
@@ -145,9 +145,8 @@ public sealed class ScopedTokenReadAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        return SymbolEqualityComparer.Default.Equals(enumType, scope.SharedTokenKind) ||
-               enumType.Name.EndsWith("TokenKey", StringComparison.Ordinal) ||
-               enumType.Name.EndsWith("TokenKind", StringComparison.Ordinal);
+        return SymbolEqualityComparer.Default.Equals(enumType, scope.SharedTokenKey) ||
+               enumType.Name.EndsWith("TokenKey", StringComparison.Ordinal);
     }
 
     private static ExpressionSyntax Unwrap(ExpressionSyntax expression)

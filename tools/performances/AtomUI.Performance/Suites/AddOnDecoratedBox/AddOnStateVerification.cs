@@ -82,12 +82,12 @@ internal static partial class Program
         const string iconColor = "#DE5022";
         var sourceForeground = Brush(Color.Parse(foregroundColor));
         provider.Config = new ThemeConfigBuilder()
-                          .WithToken(nameof(SharedTokenKind.ColorWarningText), foregroundColor)
-                          .WithToken(nameof(SharedTokenKind.ColorWarning), iconColor)
+                          .WithToken(nameof(SharedTokenKey.ColorWarningText), foregroundColor)
+                          .WithToken(nameof(SharedTokenKey.ColorWarning), iconColor)
                           .Build();
         RefreshLayout(realized.Window);
         // ColorWarning is a seed. The active language can adjust its contrast before publishing the brush.
-        var resolved = provider.TryFindResource(SharedTokenKind.ColorWarning, provider.ActualThemeVariant, out var resource);
+        var resolved = provider.TryFindResource(SharedTokenKey.ColorWarning, provider.ActualThemeVariant, out var resource);
         var sourceIconBrush = resource as ISolidColorBrush;
         Expect(resolved && sourceIconBrush is not null && !Equals(sourceIconBrush.Color, (warningIconBrush as ISolidColorBrush)?.Color),
             "The scoped warning seed should change the effective icon color.", failures);

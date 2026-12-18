@@ -19,7 +19,7 @@ internal sealed class AntDesignWaveEffect(bool quick) : InteractionEffect
     public override void OnActivated(in InteractionEffectActivateContext context)
     {
         var host = (InteractionEffectHost)context.Playback;
-        var brush = context.Brush ?? host.GetMetric<IBrush?>(SharedTokenKind.ColorPrimary, null);
+        var brush = context.Brush ?? host.GetMetric<IBrush?>(SharedTokenKey.ColorPrimary, null);
         if (brush is null || CreateMotion(host) is not { } motion)
         {
             return;
@@ -31,20 +31,20 @@ internal sealed class AntDesignWaveEffect(bool quick) : InteractionEffect
 
     internal AbstractMotion? CreateMotion(InteractionEffectHost host)
     {
-        var range = Math.Clamp(host.GetMetric(SharedTokenKind.WaveAnimationRange, 0d), 0, 8);
-        var opacity = Math.Clamp(host.GetMetric(SharedTokenKind.WaveStartOpacity, 0d), 0, 1);
+        var range = Math.Clamp(host.GetMetric(SharedTokenKey.WaveAnimationRange, 0d), 0, 8);
+        var opacity = Math.Clamp(host.GetMetric(SharedTokenKey.WaveStartOpacity, 0d), 0, 1);
         var duration = quick
-            ? host.GetMetric(SharedTokenKind.MotionDurationSlow, TimeSpan.Zero)
-            : host.GetMetric(SharedTokenKind.MotionDurationVerySlow, TimeSpan.Zero);
+            ? host.GetMetric(SharedTokenKey.MotionDurationSlow, TimeSpan.Zero)
+            : host.GetMetric(SharedTokenKey.MotionDurationVerySlow, TimeSpan.Zero);
         if (range <= 0 || opacity <= 0 || duration <= TimeSpan.Zero)
         {
             return null;
         }
 
-        var fade = quick ? duration : host.GetMetric(SharedTokenKind.WaveFadeDuration, TimeSpan.FromSeconds(2));
+        var fade = quick ? duration : host.GetMetric(SharedTokenKey.WaveFadeDuration, TimeSpan.FromSeconds(2));
         var easing = quick
-            ? host.GetMetric<Easing>(SharedTokenKind.MotionEaseInOut, MotionCurves.InOut)
-            : host.GetMetric<Easing>(SharedTokenKind.WaveEasing, MotionCurves.OutCirc);
+            ? host.GetMetric<Easing>(SharedTokenKey.MotionEaseInOut, MotionCurves.InOut)
+            : host.GetMetric<Easing>(SharedTokenKey.WaveEasing, MotionCurves.OutCirc);
         return new WaveMotion(duration, fade, range, opacity, easing);
     }
 

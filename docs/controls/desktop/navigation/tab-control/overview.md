@@ -268,5 +268,5 @@ Part 的 Selector、ContractType、数量语义与定制边界以 [TabControl Se
 | 溢出与关闭 | 覆盖四控件共享 context、默认/自定义模板、四向 placement、partial overflow、disabled/selected/closable/header template、统一 owner action、外部集合失效和 stale item 拒绝；同时验证四向 directional outer shadow、透明绘制载体、viewport 阴影层裁剪边界与真实合成像素、真实 viewport 对齐、edge 可见性，以及隐藏 scrollbar 后的可滚动性和左右等距。 |
 | 生命周期与性能 | 覆盖惰性首次创建、重复内容复用、100 次 open/close、旧 context、re-template、detach、DynamicResource anchor、Gallery 导航对象计数，以及分配/耗时回归门禁。 |
 | AXAML/Theme | 检查 template part、伪类、资源 key、Light/Dark 主题和 Browser 主题。 |
-| Token | 检查 TokenKind、AXAML token resource、Token 类型、生成数据和 token.md和文档同步。 |
+| Token | 检查 TokenKey、AXAML token resource、Token 类型、生成数据和 token.md和文档同步。 |
 | Gallery | 走查对应 ShowCase 示例和源码片段入口。 |

@@ -78,14 +78,14 @@ public readonly struct ControlTokenAccessor
     /// <returns>
     /// The value of the Token in the captured snapshot.
     /// </returns>
-    public T GetGlobal<T>(SharedTokenKind token)
+    public T GetGlobal<T>(SharedTokenKey token)
     {
         return s_resolver.GetGlobal<T>(GetSnapshot(), (int)token);
     }
 
     /// <summary>
     /// Reads the value a global Token has for the captured control: the value the control provides for that
-    /// Token when it has one, otherwise the language-wide value of <see cref="GetGlobal{T}(SharedTokenKind)" />.
+    /// Token when it has one, otherwise the language-wide value of <see cref="GetGlobal{T}(SharedTokenKey)" />.
     /// </summary>
     /// <typeparam name="T">
     /// The type the Token value is returned as.
@@ -96,7 +96,7 @@ public readonly struct ControlTokenAccessor
     /// <returns>
     /// The value of the Token in the captured snapshot.
     /// </returns>
-    public T GetEffectiveGlobal<T>(SharedTokenKind token)
+    public T GetEffectiveGlobal<T>(SharedTokenKey token)
     {
         return s_resolver.GetEffectiveGlobal<T>(GetSnapshot(), _controlSlot, (int)token);
     }

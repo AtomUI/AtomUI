@@ -100,9 +100,9 @@
         </Style>
         <Style Selector="^ /template/ atom|CandidateList">
             <Setter Property="ItemColor" Value="{atom:MentionsTokenResource OptionColor}" />
-            <Setter Property="ItemColorTokenKey" Value="{x:Static atom:MentionsTokenKind.OptionColor}" />
+            <Setter Property="ItemColorTokenKey" Value="{x:Static atom:MentionsTokenKey.OptionColor}" />
             <Setter Property="ItemSelectedColor" Value="{atom:MentionsTokenResource OptionSelectedColor}" />
-            <Setter Property="ItemSelectedColorTokenKey" Value="{x:Static atom:MentionsTokenKind.OptionSelectedColor}" />
+            <Setter Property="ItemSelectedColorTokenKey" Value="{x:Static atom:MentionsTokenKey.OptionSelectedColor}" />
             <Setter Property="ItemMinHeight" Value="{atom:MentionsTokenResource OptionHeight}" />
         </Style>
     </ControlTheme>

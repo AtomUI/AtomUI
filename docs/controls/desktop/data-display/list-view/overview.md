@@ -353,7 +353,7 @@ ListView 的差异：
 | 分组状态 | 覆盖默认 group selector、自定义 group selector、空 group key、组标题模板、组标题 pointer 不可选、排序 / 过滤 / 分页组合和虚拟化回收。 |
 | 选择状态 | 覆盖重复 item、source-index 投影、selectable、AlwaysSelected、多选、Reset key 恢复、视图组合、SelectedValue 和 text search。 |
 | AXAML | 检查 root、pagination、Spin、ScrollViewer、EmptyIndicator、item 和 group item 在 light / dark 和三种 SizeType 下显示稳定，外框 / 分割线 / 圆角内容裁剪规则一致。 |
-| Token | 检查 `ListViewTokenKind`、AXAML token resource 和 token.md 语义说明保持一致。 |
+| Token | 检查 `ListViewTokenKey`、AXAML token resource 和 token.md 语义说明保持一致。 |
 | 虚拟化 | 覆盖 container prepare / clear、上下滚动后 disabled、group item 和 selected 状态不串扰。 |
 | 键盘 | 默认主题与默认虚拟化面板下覆盖 Tab 停靠、越过视口、Home / End、禁用项与组标题跳过、回收后焦点保留、多选提交策略和焦点描边。 |
 | 文档 | 运行 `git diff --check`，确认链接存在且只记录最新设计状态。 |

@@ -426,7 +426,7 @@ ListView 不通过反射访问模板内部结构。模板接入依赖稳定 part
 - Add、Remove、Move 和 Replace 必须按 collection change index 更新 entries，不按 item equality 定位变化目标。
 - Reset 和 ItemsSource 替换只通过唯一非空 item key 恢复选择，不按 item equality 或旧索引回退。
 - 分页器替换时必须解除旧 `CurrentPageChanged` 和 relay binding。
-- Token 变更必须同步 `ListViewTokenKind`、AXAML 引用和 token.md 语义说明。
+- Token 变更必须同步 `ListViewTokenKey`、AXAML 引用和 token.md 语义说明。
 - Semantic Part 边界：`ListView` 只发布 `root` / `item` / `groupHeader` 三个 Part；`item` 与 `groupHeader` 的 marker
   分别在 `ListViewItem` 与专用 `GroupHeaderItem` 容器构造时一次性建立，不随 `IsGroupItem` 状态切换，静态模板不增删
   marker，默认主题不消费 `.semantic-*` selector；selection、pagination、empty/loading 与条目 content 不属于 Part。

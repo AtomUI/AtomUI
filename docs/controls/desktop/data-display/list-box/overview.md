@@ -294,6 +294,6 @@ CandidateList 不使用 §8.4 的焦点模型：键盘焦点留在宿主输入�
 | 状态 | 覆盖 selectable、selected indicator、filter、empty、disabled、keyboard navigation 和 CandidateList commit。 |
 | 键盘 | 默认主题与默认虚拟化面板下覆盖 Tab 停靠、每次按键只移动一项、越过视口、Home / End、禁用项跳过、回收后焦点保留、多选提交策略和焦点描边；CandidateList 点击不夺取宿主焦点。 |
 | AXAML | 检查 root、item、empty、indicator、filter highlighter 在 light / dark 和三种 SizeType 下显示稳定，外框 / 分割线 / 圆角内容裁剪规则一致。 |
-| Token | 检查 ListBoxTokenKind、AXAML token resource 和 token.md 语义说明保持一致。 |
+| Token | 检查 ListBoxTokenKey、AXAML token resource 和 token.md 语义说明保持一致。 |
 | 虚拟化 | 覆盖 container prepare / clear、上下滚动后状态不串扰。 |
 | 文档 | 运行 `git diff --check`，确认链接存在且只记录最新设计状态。 |

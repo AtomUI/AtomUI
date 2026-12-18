@@ -28,14 +28,14 @@ internal sealed class ShadcnMotionScheme : MotionScheme
             MotionSlot.DialogOpen => new ZoomInMotion
             {
                 FromScale = 0.95,
-                DurationToken = SharedTokenKind.MotionDurationEnter,
-                EasingToken = SharedTokenKind.MotionEasingEnter
+                DurationToken = SharedTokenKey.MotionDurationEnter,
+                EasingToken = SharedTokenKey.MotionEasingEnter
             },
             MotionSlot.DialogClose => new ZoomOutMotion
             {
                 ToScale = 0.95,
-                DurationToken = SharedTokenKind.MotionDurationLeave,
-                EasingToken = SharedTokenKind.MotionEasingLeave
+                DurationToken = SharedTokenKey.MotionDurationLeave,
+                EasingToken = SharedTokenKey.MotionEasingLeave
             },
             // Menubar and NavigationMenu content enter like the other anchored surfaces: fade, zoom and a short travel
             // from the trigger side.
@@ -44,16 +44,16 @@ internal sealed class ShadcnMotionScheme : MotionScheme
             MotionSlot.HorizontalMenuOpen or MotionSlot.NavigationMenuOpen =>
                 new AnchoredMotion(true)
                 {
-                    DurationToken = SharedTokenKind.MotionDurationEnter,
-                    EasingToken = SharedTokenKind.MotionEasingEnter
+                    DurationToken = SharedTokenKey.MotionDurationEnter,
+                    EasingToken = SharedTokenKey.MotionEasingEnter
                 },
             MotionSlot.SelectClose or MotionSlot.DropdownClose or MotionSlot.SubMenuClose or
             MotionSlot.PopoverClose or MotionSlot.TooltipClose or
             MotionSlot.HorizontalMenuClose or MotionSlot.NavigationMenuClose =>
                 new AnchoredMotion(false)
                 {
-                    DurationToken = SharedTokenKind.MotionDurationLeave,
-                    EasingToken = SharedTokenKind.MotionEasingLeave
+                    DurationToken = SharedTokenKey.MotionDurationLeave,
+                    EasingToken = SharedTokenKey.MotionEasingLeave
                 },
             // Sidebar collapsible="icon" (registry new-york-v4 sidebar.tsx): transition-[width] duration-200
             // ease-linear; the sub menus are hidden at once in icon mode and the titles are clipped, not faded.
@@ -74,24 +74,24 @@ internal sealed class ShadcnMotionScheme : MotionScheme
             // language, faded with a 4 px travel from the trigger side.
             MotionSlot.FloatButtonMenuOpen => new AnchoredMotion(true)
             {
-                DurationToken = SharedTokenKind.MotionDurationEnter,
-                EasingToken = SharedTokenKind.MotionEasingEnter
+                DurationToken = SharedTokenKey.MotionDurationEnter,
+                EasingToken = SharedTokenKey.MotionEasingEnter
             },
             MotionSlot.FloatButtonMenuClose => new AnchoredMotion(false)
             {
-                DurationToken = SharedTokenKind.MotionDurationLeave,
-                EasingToken = SharedTokenKind.MotionEasingLeave
+                DurationToken = SharedTokenKey.MotionDurationLeave,
+                EasingToken = SharedTokenKey.MotionEasingLeave
             },
             // No back-to-top either: the button fades with the enter and leave timing of the language.
             MotionSlot.BackTopShow => new FadeInMotion
             {
-                DurationToken = SharedTokenKind.MotionDurationEnter,
-                EasingToken = SharedTokenKind.MotionEasingEnter
+                DurationToken = SharedTokenKey.MotionDurationEnter,
+                EasingToken = SharedTokenKey.MotionEasingEnter
             },
             MotionSlot.BackTopHide => new FadeOutMotion
             {
-                DurationToken = SharedTokenKind.MotionDurationLeave,
-                EasingToken = SharedTokenKind.MotionEasingLeave
+                DurationToken = SharedTokenKey.MotionDurationLeave,
+                EasingToken = SharedTokenKey.MotionEasingLeave
             },
             // Sheet (sheet.tsx): the panel slides fully in over 500 ms and out over 300 ms with ease-in-out; only the
             // overlay fades.

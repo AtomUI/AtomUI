@@ -52,7 +52,7 @@ key 内容对 Core、官方 TypeMap 和 Browser 后端都是不透明字符串�
 先按代理 Type 去重，再激活片段，避免多个条件命中时重复创建 Attribute。
 候选表不得包含 Control Type、代理实例或 factory delegate，以免全量保留。
 
-条件来自实际契约，包括 Control、TokenResourceExtension、TokenKey、OwnTokenKind 和生成的专用 Semantic Style。
+条件来自实际契约，包括 Control、TokenResourceExtension、TokenKey 和生成的专用 Semantic Style。
 包身份/marker/候选字符串本身不能代替这些保留条件。
 
 ## 3. 片段代理

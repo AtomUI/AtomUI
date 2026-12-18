@@ -37,11 +37,11 @@ internal static class OptionButtonThemeBindings
     // The text token OptionButtonTheme gives each state of each style.
     private static object LabelToken(OptionButton button) => button switch
     {
-        { ButtonStyle: AtomUI.Controls.OptionButtonStyle.Solid, IsChecked: true } => OptionButtonTokenKind.ButtonSolidCheckedColor,
-        { IsPressed: true } => AtomUI.Theme.Resources.SharedTokenKind.ColorPrimaryActive,
-        { IsPointerOver: true } => AtomUI.Theme.Resources.SharedTokenKind.ColorPrimaryHover,
-        { ButtonStyle: AtomUI.Controls.OptionButtonStyle.Solid } => AtomUI.Theme.Resources.SharedTokenKind.ColorText,
-        _ => OptionButtonTokenKind.ButtonColor
+        { ButtonStyle: AtomUI.Controls.OptionButtonStyle.Solid, IsChecked: true } => OptionButtonTokenKey.ButtonSolidCheckedColor,
+        { IsPressed: true } => AtomUI.Theme.Resources.SharedTokenKey.ColorPrimaryActive,
+        { IsPointerOver: true } => AtomUI.Theme.Resources.SharedTokenKey.ColorPrimaryHover,
+        { ButtonStyle: AtomUI.Controls.OptionButtonStyle.Solid } => AtomUI.Theme.Resources.SharedTokenKey.ColorText,
+        _ => OptionButtonTokenKey.ButtonColor
     };
 
     /// <summary>
@@ -54,8 +54,8 @@ internal static class OptionButtonThemeBindings
             AtomUI.Controls.Commons.AbstractOptionButton.OutlineCheckedFillProperty, OptionButton.ThemeOutlineCheckedFillProperty,
             SurfaceUsage.LabelOnFill, static owner => ((OptionButton)owner) switch
             {
-                { IsPressed: true } => OptionButtonTokenKind.ButtonOutlineCheckedActiveColor,
-                { IsPointerOver: true } => OptionButtonTokenKind.ButtonOutlineCheckedHoverColor,
-                _ => OptionButtonTokenKind.ButtonOutlineCheckedColor
+                { IsPressed: true } => OptionButtonTokenKey.ButtonOutlineCheckedActiveColor,
+                { IsPointerOver: true } => OptionButtonTokenKey.ButtonOutlineCheckedHoverColor,
+                _ => OptionButtonTokenKey.ButtonOutlineCheckedColor
             });
 }

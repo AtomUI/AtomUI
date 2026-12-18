@@ -25,7 +25,7 @@
 应用可以通过公开的控件标识覆盖局部间距。下面的键同时影响 `Small` 和 `Custom` 未指定的轴。
 
 ```csharp
-var key = ControlTokenResourceKey.Own(SpaceTokens.Identity, SpaceTokenKind.GapSmallSize);
+var key = ControlTokenResourceKey.Own(SpaceTokens.Identity, SpaceTokenKey.GapSmallSize);
 space.Resources[key] = 12d;
 ```
 

@@ -412,9 +412,9 @@ public class TransitionDurationTests
     {
         onBuild?.Invoke();
         var opacity = new DoubleTransition { Property = Visual.OpacityProperty };
-        TokenTransitions.SetDuration(opacity, SharedTokenKind.MotionDurationMid);
+        TokenTransitions.SetDuration(opacity, SharedTokenKey.MotionDurationMid);
         var width = new DoubleTransition { Property = Layoutable.WidthProperty };
-        TokenTransitions.SetDuration(width, SharedTokenKind.MotionDurationSlow);
+        TokenTransitions.SetDuration(width, SharedTokenKey.MotionDurationSlow);
         var height = new DoubleTransition { Property = Layoutable.HeightProperty, Duration = s_literal };
         return new TemplateResult<Transitions>(new Transitions { opacity, width, height }, new NameScope());
     };

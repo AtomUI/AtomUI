@@ -12,7 +12,9 @@ namespace AtomUI.Theme.Resources;
 /// </remarks>
 public readonly record struct ControlTokenResourceKey
 {
-    internal ControlTokenResourceKey(int controlSlot, SharedTokenKind kind)
+    private static readonly int SharedKeyCount = Enum.GetValues<SharedTokenKey>().Length;
+
+    internal ControlTokenResourceKey(int controlSlot, SharedTokenKey kind)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(controlSlot);
         ControlSlot = controlSlot;
@@ -22,7 +24,7 @@ public readonly record struct ControlTokenResourceKey
         IsBound     = true;
     }
 
-    private ControlTokenResourceKey(SchemaControlTokenIdentity identity, SharedTokenKind kind)
+    private ControlTokenResourceKey(SchemaControlTokenIdentity identity, SharedTokenKey kind)
     {
         ControlSlot = -1;
         Kind        = kind;
@@ -32,7 +34,7 @@ public readonly record struct ControlTokenResourceKey
         IsBound     = false;
     }
 
-    private ControlTokenResourceKey(Type controlType, SharedTokenKind kind)
+    private ControlTokenResourceKey(Type controlType, SharedTokenKey kind)
     {
         ArgumentNullException.ThrowIfNull(controlType);
         ControlSlot = -1;
@@ -43,7 +45,7 @@ public readonly record struct ControlTokenResourceKey
     }
 
     internal int ControlSlot { get; }
-    internal SharedTokenKind Kind { get; }
+    internal SharedTokenKey Kind { get; }
     internal SchemaControlTokenIdentity Identity { get; }
     internal Type? IdentityOwnerType { get; }
     internal Type? ControlType { get; }
@@ -65,12 +67,53 @@ public readonly record struct ControlTokenResourceKey
     /// </returns>
     public static object Global(
         SchemaControlTokenIdentity identity,
-        SharedTokenKind kind)
+        SharedTokenKey kind)
     {
-        return new ControlTokenResourceKey(identity, kind);
+        if (identity.Keys is not { } keys)
+        {
+            return new ControlTokenResourceKey(identity, kind);
+        }
+        if ((uint)kind >= (uint)SharedKeyCount)
+        {
+            throw new ArgumentOutOfRangeException(nameof(kind));
+        }
+        return keys.Box((int)kind);
     }
 
-    internal static object Global(Type controlType, SharedTokenKind kind)
+    // Binders can be created before the host joins a theme. Resolve their type or untyped identity
+    // against the active schema before walking local dictionaries, which only see the boxed enum.
+    internal static object Resolve(object key, ThemeContext? context)
+    {
+        if (context is null || key is not (ControlTokenResourceKey or ControlOwnTokenResourceKey))
+        {
+            return key;
+        }
+
+        var registry = context.Snapshot.Registry;
+        if (key is ControlTokenResourceKey { IsBound: false } global)
+        {
+            var registered = global.ControlType is { } type
+                ? registry.TryGetControl(type, out var descriptor)
+                : registry.TryGetControl(global.Identity, out descriptor);
+            if (registered && descriptor?.Identity.Keys is not null)
+            {
+                return Global(descriptor.Identity, global.Kind);
+            }
+        }
+        else if (key is ControlOwnTokenResourceKey own)
+        {
+            var registered = own.ControlType is { } type
+                ? registry.TryGetControl(type, out var descriptor)
+                : registry.TryGetControl(own.Identity, out descriptor);
+            if (registered && descriptor?.Identity.Keys is not null)
+            {
+                return Own(descriptor.Identity, own.ResourceKey);
+            }
+        }
+        return key;
+    }
+
+    internal static object Global(Type controlType, SharedTokenKey kind)
     {
         return new ControlTokenResourceKey(controlType, kind);
     }
@@ -93,8 +136,20 @@ public readonly record struct ControlTokenResourceKey
     /// <exception cref="ArgumentNullException">
     /// <paramref name="resourceKey" /> is <see langword="null" />.
     /// </exception>
-    public static object Own(SchemaControlTokenIdentity identity, object resourceKey) =>
-        new ControlOwnTokenResourceKey(identity, resourceKey);
+    public static object Own(SchemaControlTokenIdentity identity, object resourceKey)
+    {
+        ArgumentNullException.ThrowIfNull(resourceKey);
+        if (identity.Keys is not { } keys)
+        {
+            return new ControlOwnTokenResourceKey(identity, resourceKey);
+        }
+        if (resourceKey.GetType() != keys.Type ||
+            (uint)~(int)resourceKey >= (uint)keys.OwnCount)
+        {
+            throw new InvalidOperationException($"Resource key '{resourceKey}' is not an Own Token of '{identity}'.");
+        }
+        return resourceKey;
+    }
 
     internal static object Own(Type controlType, object resourceKey)
     {

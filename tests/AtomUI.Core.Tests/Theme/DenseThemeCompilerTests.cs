@@ -468,8 +468,8 @@ public class DenseThemeCompilerTests
         var compiler = new ThemeCompiler();
         var parent = compiler.Compile(CreateInput(registry)).Snapshot!;
         var parentButton = parent.Controls[control.Slot];
-        var textKey = registry.GetSharedResourceKey(SharedTokenKind.ColorText);
-        var primaryKey = registry.GetSharedResourceKey(SharedTokenKind.ColorPrimary);
+        var textKey = registry.GetSharedResourceKey(SharedTokenKey.ColorText);
+        var primaryKey = registry.GetSharedResourceKey(SharedTokenKey.ColorPrimary);
         var heightKey = control.OwnTokens[0].ResourceKey;
 
         var changedPrimary = compiler.Compile(CreateInput(
@@ -504,12 +504,12 @@ public class DenseThemeCompilerTests
         var registry = CreateRegistry([control]);
         registry.TryGetControl(control.Identity, out control).ShouldBeTrue();
         var compiler = new ThemeCompiler();
-        var borderKey = registry.GetSharedResourceKey(SharedTokenKind.ColorBorder);
+        var borderKey = registry.GetSharedResourceKey(SharedTokenKey.ColorBorder);
         var buttonConfig = ControlConfig(control.Identity, [Token(registry, nameof(DesignToken.ColorBorder), "#ff0000")]);
         var parent = compiler.Compile(CreateInput(registry, controls: [buttonConfig])).Snapshot!;
         var parentDelta = parent.Controls[control.Slot].EffectiveGlobalResourceDelta;
         parentDelta.ShouldContainKey(borderKey);
-        parentDelta.ContainsKey(registry.GetSharedResourceKey(SharedTokenKind.MotionEaseOut)).ShouldBeFalse();
+        parentDelta.ContainsKey(registry.GetSharedResourceKey(SharedTokenKey.MotionEaseOut)).ShouldBeFalse();
 
         var changed = compiler.Compile(CreateInput(
             registry,

@@ -517,7 +517,7 @@ public abstract class AbstractTag : TemplatedControl
         var slot = SurfaceInks.ControlSlot(snapshot, this);
         var appearance = slot is { } index ? snapshot.Controls[index].Appearance : snapshot.Appearance;
         var preferred = SurfaceInks.ReadPreferred(
-            OwnerTokenBinding.GetResourceKey(ThemeScope.GetTokenOwner(this), SharedTokenKind.ColorTextLightSolid), null, this);
+            OwnerTokenBinding.GetResourceKey(ThemeScope.GetTokenOwner(this), SharedTokenKey.ColorTextLightSolid), null, this);
         var inks = SurfaceInks.Read(s_themeTokenResolver, snapshot, this, preferred);
 
         if (color.Preset is { } preset)
@@ -561,17 +561,17 @@ public abstract class AbstractTag : TemplatedControl
 
     private void ApplyStatusColor(InstanceStatusColor status, ThemeSnapshot snapshot, int? slot, SurfaceInks inks)
     {
-        Color Global(SharedTokenKind kind) => slot is { } index
+        Color Global(SharedTokenKey kind) => slot is { } index
             ? s_themeTokenResolver.GetEffectiveGlobal<Color>(snapshot, index, (int)kind)
             : s_themeTokenResolver.GetGlobal<Color>(snapshot, (int)kind);
 
         var (tokenKey, tint, outline) = status switch
         {
-            InstanceStatusColor.Success => (StatusColorTokenKey(TagStatus.Success), SharedTokenKind.ColorSuccessBg, SharedTokenKind.ColorSuccessBorder),
-            InstanceStatusColor.Info => (StatusColorTokenKey(TagStatus.Info), SharedTokenKind.ColorInfoBg, SharedTokenKind.ColorInfoBorder),
-            InstanceStatusColor.Warning => (StatusColorTokenKey(TagStatus.Warning), SharedTokenKind.ColorWarningBg, SharedTokenKind.ColorWarningBorder),
-            InstanceStatusColor.Error => (StatusColorTokenKey(TagStatus.Error), SharedTokenKind.ColorErrorBg, SharedTokenKind.ColorErrorBorder),
-            _ => (null, SharedTokenKind.ColorPrimaryBg, SharedTokenKind.ColorPrimaryBorder)
+            InstanceStatusColor.Success => (StatusColorTokenKey(TagStatus.Success), SharedTokenKey.ColorSuccessBg, SharedTokenKey.ColorSuccessBorder),
+            InstanceStatusColor.Info => (StatusColorTokenKey(TagStatus.Info), SharedTokenKey.ColorInfoBg, SharedTokenKey.ColorInfoBorder),
+            InstanceStatusColor.Warning => (StatusColorTokenKey(TagStatus.Warning), SharedTokenKey.ColorWarningBg, SharedTokenKey.ColorWarningBorder),
+            InstanceStatusColor.Error => (StatusColorTokenKey(TagStatus.Error), SharedTokenKey.ColorErrorBg, SharedTokenKey.ColorErrorBorder),
+            _ => (null, SharedTokenKey.ColorPrimaryBg, SharedTokenKey.ColorPrimaryBorder)
         };
         var main = tokenKey is not null && slot is { } own
             ? s_themeTokenResolver.GetOwn<Color>(snapshot, own, tokenKey)
@@ -599,7 +599,7 @@ public abstract class AbstractTag : TemplatedControl
         SurfaceInks inks, SurfaceScale? solidScale, bool fixedStatus = false, object? textTokenKey = null)
     {
         _instanceLabelTokenKey = solidScale.HasValue
-            ? OwnerTokenBinding.GetResourceKey(ThemeScope.GetTokenOwner(this), SharedTokenKind.ColorTextLightSolid)
+            ? OwnerTokenBinding.GetResourceKey(ThemeScope.GetTokenOwner(this), SharedTokenKey.ColorTextLightSolid)
             : textTokenKey;
         var fill = background.A == byte.MaxValue || inks.Backdrop.A != byte.MaxValue
             ? background

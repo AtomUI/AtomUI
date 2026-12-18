@@ -121,7 +121,7 @@ ListBoxToken 不影响 ListViewToken。ListView 和 ListBox 有相似的列表�
 
 维护 ListBoxToken 时必须保持以下要求：
 
-- 不擅自重命名、删除或改变 `ListBoxTokenKind` 对应 Token 语义。
+- 不擅自重命名、删除或改变 `ListBoxTokenKey` 对应 Token 语义。
 - 不把 selection、filter、empty、candidate selected 或 virtualizing context 状态写入 Token。
 - 不把 `SizeType` 拆成实例状态 Token；SizeType 由 theme selector 选择已有尺寸 Token 和 SharedToken。
 - 不把 `FilterHighlightMode` 的策略结果写入 Token。
@@ -132,7 +132,7 @@ ListBoxToken 不影响 ListViewToken。ListView 和 ListBox 有相似的列表�
 
 ListBoxToken 变更验证：
 
-- `ListBoxTokenKind` 与 token.md 语义说明保持一致。
+- `ListBoxTokenKey` 与 token.md 语义说明保持一致。
 - `ContentPadding` 保持 `Thickness(0)`，条目与外框内边缘贴合，不造成 ScrollViewer 与 EmptyIndicator 重叠。
 - `ItemColor`、`ItemHoverColor`、`ItemSelectedColor` 和 `ItemDisabledColor` 在 light / dark 主题下可读。
 - `ItemBgColor`、`ItemHoverBgColor` 和 `ItemSelectedBgColor` 能正确传递到 ListBoxItem hover / selected 状态。

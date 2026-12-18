@@ -18,7 +18,7 @@ namespace AtomUI.Desktop.Controls;
 // effective color and variant of the button.
 //
 // Token-backed variables are read from the same resource keys the ControlTheme's ButtonTokenResource setters use (boxed
-// ButtonTokenKind for Own Tokens, the owner's Effective Global key for global Tokens). Application, scoped and
+// ButtonTokenKey for Own Tokens, the owner's Effective Global key for global Tokens). Application, scoped and
 // ThemeConfigProvider resources therefore reach the variant colors exactly as they reach every other Button Token. One
 // set observes the active resource slots and refreshes only the values that change. Global keys use the registered
 // identity of the instance (DropdownButton has its own), Own Tokens use that same terminal identity. Preset colors are
@@ -37,9 +37,9 @@ public partial class Button
     private static readonly VariantValue NoPressedPaint = new(AvaloniaProperty.UnsetValue, false);
 
     // Theme reads happen on the UI thread only.
-    private static readonly Dictionary<(ControlTokenIdentity Identity, ButtonTokenKind Kind), object> s_ownVariantKeys = new();
-    private static readonly Dictionary<(ControlTokenIdentity Identity, ButtonTokenKind Kind, SharedTokenKind? Fallback), object> s_variantOverrideKeys = new();
-    private static readonly Dictionary<(ControlTokenIdentity Identity, SharedTokenKind Kind), object> s_globalVariantKeys = new();
+    private static readonly Dictionary<(ControlTokenIdentity Identity, ButtonTokenKey Kind), object> s_ownVariantKeys = new();
+    private static readonly Dictionary<(ControlTokenIdentity Identity, ButtonTokenKey Kind, SharedTokenKey? Fallback), object> s_variantOverrideKeys = new();
+    private static readonly Dictionary<(ControlTokenIdentity Identity, SharedTokenKey Kind), object> s_globalVariantKeys = new();
     private static readonly Dictionary<object, object> s_explicitPressedKeys = new();
 
     private readonly VariantValue?[] _variantSlots = new VariantValue?[(int)VariantSlot.Count];
@@ -66,27 +66,27 @@ public partial class Button
         }
         else if (EffectiveColor == ButtonColor.Primary && EffectiveVariant == ButtonVariant.Solid)
         {
-            var ink = tokens.Own(ButtonTokenKind.PrimaryColor);
-            var hoverInk = tokens.StateForeground(ButtonTokenKind.PrimaryHoverColor);
-            var activeInk = tokens.StateForeground(ButtonTokenKind.PrimaryActiveColor);
-            var rest = tokens.Global(SharedTokenKind.ColorPrimary);
-            var hover = tokens.Global(SharedTokenKind.ColorPrimaryHover);
-            var pressed = tokens.Global(SharedTokenKind.ColorPrimaryActive);
+            var ink = tokens.Own(ButtonTokenKey.PrimaryColor);
+            var hoverInk = tokens.StateForeground(ButtonTokenKey.PrimaryHoverColor);
+            var activeInk = tokens.StateForeground(ButtonTokenKey.PrimaryActiveColor);
+            var rest = tokens.Global(SharedTokenKey.ColorPrimary);
+            var hover = tokens.Global(SharedTokenKey.ColorPrimaryHover);
+            var pressed = tokens.Global(SharedTokenKey.ColorPrimaryActive);
             SetVariantThemeVariables(ink, hoverInk, activeInk, rest, hover, pressed, rest, hover, pressed,
-                IsGhost ? NoShadowVariant : tokens.Own(ButtonTokenKind.PrimaryShadow));
+                IsGhost ? NoShadowVariant : tokens.Own(ButtonTokenKey.PrimaryShadow));
         }
         else if (EffectiveColor == ButtonColor.Primary)
         {
             ConfigureSemanticVariantThemeVariables(
                 tokens,
-                tokens.Global(SharedTokenKind.ColorPrimary),
-                tokens.Global(SharedTokenKind.ColorPrimaryHover),
-                tokens.Global(SharedTokenKind.ColorPrimaryActive),
-                tokens.Global(SharedTokenKind.ColorPrimaryBg),
-                tokens.Global(SharedTokenKind.ColorPrimaryBgHover),
-                tokens.Global(SharedTokenKind.ColorPrimaryBorder),
-                tokens.Own(ButtonTokenKind.PrimaryColor),
-                tokens.Own(ButtonTokenKind.PrimaryShadow));
+                tokens.Global(SharedTokenKey.ColorPrimary),
+                tokens.Global(SharedTokenKey.ColorPrimaryHover),
+                tokens.Global(SharedTokenKey.ColorPrimaryActive),
+                tokens.Global(SharedTokenKey.ColorPrimaryBg),
+                tokens.Global(SharedTokenKey.ColorPrimaryBgHover),
+                tokens.Global(SharedTokenKey.ColorPrimaryBorder),
+                tokens.Own(ButtonTokenKey.PrimaryColor),
+                tokens.Own(ButtonTokenKey.PrimaryShadow));
         }
         else if (EffectiveColor == ButtonColor.Danger)
         {
@@ -96,25 +96,25 @@ public partial class Button
         {
             ConfigureStatusVariantThemeVariables(
                 tokens,
-                SharedTokenKind.ColorSuccess,
-                SharedTokenKind.ColorSuccessHover,
-                SharedTokenKind.ColorSuccessActive,
-                SharedTokenKind.ColorSuccessBg,
-                SharedTokenKind.ColorSuccessBgHover,
-                SharedTokenKind.ColorSuccessBorder,
-                ButtonTokenKind.SuccessColor);
+                SharedTokenKey.ColorSuccess,
+                SharedTokenKey.ColorSuccessHover,
+                SharedTokenKey.ColorSuccessActive,
+                SharedTokenKey.ColorSuccessBg,
+                SharedTokenKey.ColorSuccessBgHover,
+                SharedTokenKey.ColorSuccessBorder,
+                ButtonTokenKey.SuccessColor);
         }
         else if (EffectiveColor == ButtonColor.Warning)
         {
             ConfigureStatusVariantThemeVariables(
                 tokens,
-                SharedTokenKind.ColorWarning,
-                SharedTokenKind.ColorWarningHover,
-                SharedTokenKind.ColorWarningActive,
-                SharedTokenKind.ColorWarningBg,
-                SharedTokenKind.ColorWarningBgHover,
-                SharedTokenKind.ColorWarningBorder,
-                ButtonTokenKind.WarningColor);
+                SharedTokenKey.ColorWarning,
+                SharedTokenKey.ColorWarningHover,
+                SharedTokenKey.ColorWarningActive,
+                SharedTokenKey.ColorWarningBg,
+                SharedTokenKey.ColorWarningBgHover,
+                SharedTokenKey.ColorWarningBorder,
+                ButtonTokenKey.WarningColor);
         }
         else if (TryGetPresetPrimaryColor(EffectiveColor, out var presetColor) &&
                  TryCaptureSnapshotTokens(out var snapshotTokens) &&
@@ -134,7 +134,7 @@ public partial class Button
                 VariantValue.Of(colors[PresetBackgroundIndex]),
                 VariantValue.Of(colors[PresetBackgroundHoverIndex]),
                 VariantValue.Of(colors[PresetBorderIndex]),
-                tokens.Own(ButtonTokenKind.SolidTextColor),
+                tokens.Own(ButtonTokenKey.SolidTextColor),
                 !tokens.Behavior.RecipeVariants
                     ? VariantValue.Of(CreatePresetShadow(snapshotTokens, colors[PresetBackgroundIndex]))
                     : NoShadowVariant);
@@ -147,13 +147,13 @@ public partial class Button
     /// </summary>
     private void ConfigureStatusVariantThemeVariables(
         VariantTokens tokens,
-        SharedTokenKind color,
-        SharedTokenKind hoverColor,
-        SharedTokenKind activeColor,
-        SharedTokenKind bgColor,
-        SharedTokenKind bgHoverColor,
-        SharedTokenKind borderColor,
-        ButtonTokenKind solidLabel)
+        SharedTokenKey color,
+        SharedTokenKey hoverColor,
+        SharedTokenKey activeColor,
+        SharedTokenKey bgColor,
+        SharedTokenKey bgHoverColor,
+        SharedTokenKey borderColor,
+        ButtonTokenKey solidLabel)
     {
         var shadow = !tokens.Behavior.RecipeVariants && TryCaptureSnapshotTokens(out var snapshotTokens)
             ? VariantValue.Of(CreatePresetShadow(snapshotTokens, snapshotTokens.GetEffectiveGlobal<Color>(bgColor)))
@@ -172,11 +172,11 @@ public partial class Button
 
     private void ConfigureDangerVariantThemeVariables(VariantTokens tokens)
     {
-        var dangerColor      = tokens.Own(ButtonTokenKind.DangerColor);
-        var dangerShadow     = IsGhost ? NoShadowVariant : tokens.Own(ButtonTokenKind.DangerShadow);
-        var colorError       = tokens.Own(ButtonTokenKind.DangerAccentColor);
-        var colorErrorHover  = tokens.Global(SharedTokenKind.ColorErrorHover);
-        var colorErrorActive = tokens.Global(SharedTokenKind.ColorErrorActive);
+        var dangerColor      = tokens.Own(ButtonTokenKey.DangerColor);
+        var dangerShadow     = IsGhost ? NoShadowVariant : tokens.Own(ButtonTokenKey.DangerShadow);
+        var colorError       = tokens.Own(ButtonTokenKey.DangerAccentColor);
+        var colorErrorHover  = tokens.Global(SharedTokenKey.ColorErrorHover);
+        var colorErrorActive = tokens.Global(SharedTokenKey.ColorErrorActive);
         switch (EffectiveVariant)
         {
             case ButtonVariant.Solid when tokens.Behavior.RecipeVariants:
@@ -185,9 +185,9 @@ public partial class Button
                     dangerColor,
                     dangerColor,
                     dangerColor,
-                    tokens.Global(SharedTokenKind.ColorErrorBg),
-                    tokens.Global(SharedTokenKind.ColorErrorBgHover),
-                    tokens.Global(SharedTokenKind.ColorErrorBgHover),
+                    tokens.Global(SharedTokenKey.ColorErrorBg),
+                    tokens.Global(SharedTokenKey.ColorErrorBgHover),
+                    tokens.Global(SharedTokenKey.ColorErrorBgHover),
                     TransparentVariant,
                     TransparentVariant,
                     colorErrorActive,
@@ -210,13 +210,13 @@ public partial class Button
             case ButtonVariant.Dashed:
                 SetVariantThemeVariables(
                     colorError,
-                    tokens.Global(SharedTokenKind.ColorErrorBorderHover),
+                    tokens.Global(SharedTokenKey.ColorErrorBorderHover),
                     colorErrorActive,
-                    IsGhost ? TransparentVariant : tokens.Own(ButtonTokenKind.DefaultBg),
-                    IsGhost ? TransparentVariant : tokens.Own(ButtonTokenKind.DefaultHoverBg),
-                    IsGhost ? TransparentVariant : tokens.Own(ButtonTokenKind.DefaultActiveBg),
+                    IsGhost ? TransparentVariant : tokens.Own(ButtonTokenKey.DefaultBg),
+                    IsGhost ? TransparentVariant : tokens.Own(ButtonTokenKey.DefaultHoverBg),
+                    IsGhost ? TransparentVariant : tokens.Own(ButtonTokenKey.DefaultActiveBg),
                     colorError,
-                    tokens.Global(SharedTokenKind.ColorErrorBorderHover),
+                    tokens.Global(SharedTokenKey.ColorErrorBorderHover),
                     colorErrorActive,
                     dangerShadow);
                 break;
@@ -225,9 +225,9 @@ public partial class Button
                     colorError,
                     colorError,
                     colorError,
-                    tokens.Global(SharedTokenKind.ColorErrorBg),
-                    tokens.Global(SharedTokenKind.ColorErrorBgHover),
-                    tokens.Global(SharedTokenKind.ColorErrorBgActive),
+                    tokens.Global(SharedTokenKey.ColorErrorBg),
+                    tokens.Global(SharedTokenKey.ColorErrorBgHover),
+                    tokens.Global(SharedTokenKey.ColorErrorBgActive),
                     TransparentVariant,
                     TransparentVariant,
                     TransparentVariant,
@@ -239,8 +239,8 @@ public partial class Button
                     colorErrorHover,
                     colorErrorActive,
                     TransparentVariant,
-                    tokens.Global(SharedTokenKind.ColorErrorBg),
-                    tokens.Global(SharedTokenKind.ColorErrorBgActive),
+                    tokens.Global(SharedTokenKey.ColorErrorBg),
+                    tokens.Global(SharedTokenKey.ColorErrorBgActive),
                     TransparentVariant,
                     TransparentVariant,
                     TransparentVariant,
@@ -268,17 +268,17 @@ public partial class Button
         {
             case ButtonVariant.Solid:
             {
-                var solidText = tokens.Own(ButtonTokenKind.SolidTextColor);
+                var solidText = tokens.Own(ButtonTokenKey.SolidTextColor);
                 SetVariantThemeVariables(
                     solidText,
                     solidText,
                     solidText,
-                    tokens.Global(SharedTokenKind.ColorBgSolid),
-                    tokens.Global(SharedTokenKind.ColorBgSolidHover),
-                    tokens.Global(SharedTokenKind.ColorBgSolidActive),
-                    tokens.Global(SharedTokenKind.ColorBgSolid),
-                    tokens.Global(SharedTokenKind.ColorBgSolidHover),
-                    tokens.Global(SharedTokenKind.ColorBgSolidActive),
+                    tokens.Global(SharedTokenKey.ColorBgSolid),
+                    tokens.Global(SharedTokenKey.ColorBgSolidHover),
+                    tokens.Global(SharedTokenKey.ColorBgSolidActive),
+                    tokens.Global(SharedTokenKey.ColorBgSolid),
+                    tokens.Global(SharedTokenKey.ColorBgSolidHover),
+                    tokens.Global(SharedTokenKey.ColorBgSolidActive),
                     IsGhost ? NoShadowVariant : GetDefaultShadow(tokens));
                 break;
             }
@@ -287,44 +287,44 @@ public partial class Button
                 if (IsGhost)
                 {
                     SetVariantThemeVariables(
-                        tokens.Own(ButtonTokenKind.DefaultGhostColor),
-                        tokens.Own(ButtonTokenKind.DefaultHoverColor),
-                        tokens.Own(ButtonTokenKind.DefaultActiveColor),
-                        tokens.Own(ButtonTokenKind.GhostBg),
-                        tokens.Own(ButtonTokenKind.GhostBg),
-                        tokens.Own(ButtonTokenKind.GhostBg),
-                        tokens.Own(ButtonTokenKind.DefaultGhostBorderColor),
-                        tokens.Own(ButtonTokenKind.DefaultHoverBorderColor),
-                        tokens.Own(ButtonTokenKind.DefaultActiveBorderColor),
+                        tokens.Own(ButtonTokenKey.DefaultGhostColor),
+                        tokens.Own(ButtonTokenKey.DefaultHoverColor),
+                        tokens.Own(ButtonTokenKey.DefaultActiveColor),
+                        tokens.Own(ButtonTokenKey.GhostBg),
+                        tokens.Own(ButtonTokenKey.GhostBg),
+                        tokens.Own(ButtonTokenKey.GhostBg),
+                        tokens.Own(ButtonTokenKey.DefaultGhostBorderColor),
+                        tokens.Own(ButtonTokenKey.DefaultHoverBorderColor),
+                        tokens.Own(ButtonTokenKey.DefaultActiveBorderColor),
                         NoShadowVariant);
                 }
                 else
                 {
                     SetVariantThemeVariables(
-                        tokens.Own(ButtonTokenKind.DefaultColor),
-                        tokens.Own(ButtonTokenKind.DefaultHoverColor),
-                        tokens.Own(ButtonTokenKind.DefaultActiveColor),
-                        tokens.Own(ButtonTokenKind.DefaultBg),
-                        tokens.Own(ButtonTokenKind.DefaultHoverBg),
-                        tokens.Own(ButtonTokenKind.DefaultActiveBg),
-                        tokens.Own(ButtonTokenKind.DefaultBorderColor),
-                        tokens.Own(ButtonTokenKind.DefaultHoverBorderColor),
-                        tokens.Own(ButtonTokenKind.DefaultActiveBorderColor),
+                        tokens.Own(ButtonTokenKey.DefaultColor),
+                        tokens.Own(ButtonTokenKey.DefaultHoverColor),
+                        tokens.Own(ButtonTokenKey.DefaultActiveColor),
+                        tokens.Own(ButtonTokenKey.DefaultBg),
+                        tokens.Own(ButtonTokenKey.DefaultHoverBg),
+                        tokens.Own(ButtonTokenKey.DefaultActiveBg),
+                        tokens.Own(ButtonTokenKey.DefaultBorderColor),
+                        tokens.Own(ButtonTokenKey.DefaultHoverBorderColor),
+                        tokens.Own(ButtonTokenKey.DefaultActiveBorderColor),
                         GetDefaultShadow(tokens));
                 }
                 break;
             case ButtonVariant.Filled:
             {
                 var text = !tokens.Behavior.RecipeVariants
-                    ? tokens.Own(ButtonTokenKind.DefaultColor)
-                    : tokens.OwnOverride(ButtonTokenKind.DefaultColor, SharedTokenKind.ControlItemColorActive);
+                    ? tokens.Own(ButtonTokenKey.DefaultColor)
+                    : tokens.OwnOverride(ButtonTokenKey.DefaultColor, SharedTokenKey.ControlItemColorActive);
                 SetVariantThemeVariables(
                     text,
                     text,
                     text,
-                    tokens.Global(SharedTokenKind.ColorFillTertiary),
-                    tokens.Global(SharedTokenKind.ColorFillSecondary),
-                    tokens.Global(SharedTokenKind.ColorFill),
+                    tokens.Global(SharedTokenKey.ColorFillTertiary),
+                    tokens.Global(SharedTokenKey.ColorFillSecondary),
+                    tokens.Global(SharedTokenKey.ColorFill),
                     TransparentVariant,
                     TransparentVariant,
                     TransparentVariant,
@@ -333,12 +333,12 @@ public partial class Button
             }
             case ButtonVariant.Text:
                 SetVariantThemeVariables(
-                    tokens.Own(ButtonTokenKind.TextTextColor),
-                    tokens.Own(ButtonTokenKind.TextTextHoverColor),
-                    tokens.Own(ButtonTokenKind.TextTextActiveColor),
+                    tokens.Own(ButtonTokenKey.TextTextColor),
+                    tokens.Own(ButtonTokenKey.TextTextHoverColor),
+                    tokens.Own(ButtonTokenKey.TextTextActiveColor),
                     TransparentVariant,
-                    tokens.Own(ButtonTokenKind.TextHoverBg),
-                    tokens.Global(SharedTokenKind.ColorFill),
+                    tokens.Own(ButtonTokenKey.TextHoverBg),
+                    tokens.Global(SharedTokenKey.ColorFill),
                     TransparentVariant,
                     TransparentVariant,
                     TransparentVariant,
@@ -346,13 +346,13 @@ public partial class Button
                 break;
             case ButtonVariant.Link:
                 SetVariantThemeVariables(
-                    tokens.Own(ButtonTokenKind.LinkColor),
-                    tokens.Global(SharedTokenKind.ColorLinkHover),
+                    tokens.Own(ButtonTokenKey.LinkColor),
+                    tokens.Global(SharedTokenKey.ColorLinkHover),
                     tokens.Global(EffectiveColor == ButtonColor.Primary
-                        ? SharedTokenKind.ColorPrimaryActive
-                        : SharedTokenKind.ColorLinkActive),
+                        ? SharedTokenKey.ColorPrimaryActive
+                        : SharedTokenKey.ColorLinkActive),
                     TransparentVariant,
-                    tokens.Own(ButtonTokenKind.LinkHoverBg),
+                    tokens.Own(ButtonTokenKey.LinkHoverBg),
                     TransparentVariant,
                     TransparentVariant,
                     TransparentVariant,
@@ -391,7 +391,7 @@ public partial class Button
             case ButtonVariant.Outlined:
             case ButtonVariant.Dashed:
             {
-                var background = IsGhost ? TransparentVariant : tokens.Own(ButtonTokenKind.DefaultBg);
+                var background = IsGhost ? TransparentVariant : tokens.Own(ButtonTokenKey.DefaultBg);
                 SetVariantThemeVariables(
                     baseColor,
                     hoverColor,
@@ -451,9 +451,9 @@ public partial class Button
     {
         if (EffectiveVariant != ButtonVariant.Outlined && tokens.Behavior.OutlineOnlyDefaultShadow)
         {
-            return tokens.OwnOverride(ButtonTokenKind.DefaultShadow);
+            return tokens.OwnOverride(ButtonTokenKey.DefaultShadow);
         }
-        return tokens.Own(ButtonTokenKind.DefaultShadow);
+        return tokens.Own(ButtonTokenKey.DefaultShadow);
     }
 
     private void SetVariantThemeVariables(
@@ -488,9 +488,9 @@ public partial class Button
         _variantSlots[(int)VariantSlot.BorderHover] = borderHover;
         _variantSlots[(int)VariantSlot.BorderPressed] = borderPressed;
         _variantSlots[(int)VariantSlot.Shadow] = shadow;
-        _variantSlots[(int)VariantSlot.Surface] = tokens.Global(SharedTokenKind.ColorBgContainer);
-        _variantSlots[(int)VariantSlot.LightInk] = tokens.Global(SharedTokenKind.ColorWhite);
-        _variantSlots[(int)VariantSlot.DarkInk] = tokens.Global(SharedTokenKind.ColorBlack);
+        _variantSlots[(int)VariantSlot.Surface] = tokens.Global(SharedTokenKey.ColorBgContainer);
+        _variantSlots[(int)VariantSlot.LightInk] = tokens.Global(SharedTokenKey.ColorWhite);
+        _variantSlots[(int)VariantSlot.DarkInk] = tokens.Global(SharedTokenKey.ColorBlack);
         _variantTokens ??= new OwnerTokenSet(this, _variantSlots.Length, ReadVariantResource, PublishVariantAppearance);
         _variantTokens.SelectResourceKeys(_variantSlots, static value => value is { IsResource: true } resource ? resource.Source : null);
         PublishVariantAppearance();
@@ -894,12 +894,12 @@ public partial class Button
         return new BoxShadows(new BoxShadow
         {
             OffsetX = 0,
-            OffsetY = tokens.GetEffectiveGlobal<double>(SharedTokenKind.ControlOutlineWidth),
+            OffsetY = tokens.GetEffectiveGlobal<double>(SharedTokenKey.ControlOutlineWidth),
             Blur    = PresetShadowBlurRadius,
             Spread  = 0,
             Color = ColorUtils.CalculateAlphaColor(
                 lightColor,
-                tokens.GetEffectiveGlobal<Color>(SharedTokenKind.ColorBgContainer))
+                tokens.GetEffectiveGlobal<Color>(SharedTokenKey.ColorBgContainer))
         });
     }
 
@@ -948,7 +948,7 @@ public partial class Button
 
         internal ButtonBehavior Behavior { get; }
 
-        internal VariantValue Global(SharedTokenKind kind)
+        internal VariantValue Global(SharedTokenKey kind)
         {
             if (!s_globalVariantKeys.TryGetValue((_identity, kind), out var key))
             {
@@ -960,10 +960,10 @@ public partial class Button
         }
 
         // Existing applications may supply the shared label through Resources after language compilation.
-        internal VariantValue StateForeground(ButtonTokenKind state) =>
-            Own(state) with { UpstreamKey = Own(ButtonTokenKind.PrimaryColor).Source };
+        internal VariantValue StateForeground(ButtonTokenKey state) =>
+            Own(state) with { UpstreamKey = Own(ButtonTokenKey.PrimaryColor).Source };
 
-        internal VariantValue OwnOverride(ButtonTokenKind kind, SharedTokenKind? fallback = null)
+        internal VariantValue OwnOverride(ButtonTokenKey kind, SharedTokenKey? fallback = null)
         {
             var identity = (_identity, kind, fallback);
             if (!s_variantOverrideKeys.TryGetValue(identity, out var key))
@@ -977,105 +977,105 @@ public partial class Button
             return new VariantValue(key, true);
         }
 
-        internal VariantValue Own(ButtonTokenKind kind)
+        internal VariantValue Own(ButtonTokenKey kind)
         {
             if (!s_ownVariantKeys.TryGetValue((_identity, kind), out var key))
             {
                 key = _identity == DropdownButtonTokens.Identity ? kind switch
                 {
-                    ButtonTokenKind.DangerColor => DropdownButtonTokenKind.DangerColor,
-                    ButtonTokenKind.SuccessColor => DropdownButtonTokenKind.SuccessColor,
-                    ButtonTokenKind.WarningColor => DropdownButtonTokenKind.WarningColor,
-                    ButtonTokenKind.DangerShadow => DropdownButtonTokenKind.DangerShadow,
-                    ButtonTokenKind.DefaultActiveBg => DropdownButtonTokenKind.DefaultActiveBg,
-                    ButtonTokenKind.DefaultActiveBorderColor => DropdownButtonTokenKind.DefaultActiveBorderColor,
-                    ButtonTokenKind.DefaultActiveColor => DropdownButtonTokenKind.DefaultActiveColor,
-                    ButtonTokenKind.DefaultBg => DropdownButtonTokenKind.DefaultBg,
-                    ButtonTokenKind.DefaultBorderColor => DropdownButtonTokenKind.DefaultBorderColor,
-                    ButtonTokenKind.DefaultColor => DropdownButtonTokenKind.DefaultColor,
-                    ButtonTokenKind.DefaultGhostBorderColor => DropdownButtonTokenKind.DefaultGhostBorderColor,
-                    ButtonTokenKind.DefaultGhostColor => DropdownButtonTokenKind.DefaultGhostColor,
-                    ButtonTokenKind.DefaultHoverBg => DropdownButtonTokenKind.DefaultHoverBg,
-                    ButtonTokenKind.DefaultHoverBorderColor => DropdownButtonTokenKind.DefaultHoverBorderColor,
-                    ButtonTokenKind.DefaultHoverColor => DropdownButtonTokenKind.DefaultHoverColor,
-                    ButtonTokenKind.DefaultShadow => DropdownButtonTokenKind.DefaultShadow,
-                    ButtonTokenKind.GhostBg => DropdownButtonTokenKind.GhostBg,
-                    ButtonTokenKind.LinkHoverBg => DropdownButtonTokenKind.LinkHoverBg,
-                    ButtonTokenKind.LinkColor => DropdownButtonTokenKind.LinkColor,
-                    ButtonTokenKind.DangerAccentColor => DropdownButtonTokenKind.DangerAccentColor,
-                    ButtonTokenKind.PrimaryColor => DropdownButtonTokenKind.PrimaryColor,
-                    ButtonTokenKind.PrimaryHoverColor => DropdownButtonTokenKind.PrimaryHoverColor,
-                    ButtonTokenKind.PrimaryActiveColor => DropdownButtonTokenKind.PrimaryActiveColor,
-                    ButtonTokenKind.PrimaryShadow => DropdownButtonTokenKind.PrimaryShadow,
-                    ButtonTokenKind.SolidTextColor => DropdownButtonTokenKind.SolidTextColor,
-                    ButtonTokenKind.TextHoverBg => DropdownButtonTokenKind.TextHoverBg,
-                    ButtonTokenKind.TextTextActiveColor => DropdownButtonTokenKind.TextTextActiveColor,
-                    ButtonTokenKind.TextTextColor => DropdownButtonTokenKind.TextTextColor,
-                    ButtonTokenKind.TextTextHoverColor => DropdownButtonTokenKind.TextTextHoverColor,
+                    ButtonTokenKey.DangerColor => DropdownButtonTokenKey.DangerColor,
+                    ButtonTokenKey.SuccessColor => DropdownButtonTokenKey.SuccessColor,
+                    ButtonTokenKey.WarningColor => DropdownButtonTokenKey.WarningColor,
+                    ButtonTokenKey.DangerShadow => DropdownButtonTokenKey.DangerShadow,
+                    ButtonTokenKey.DefaultActiveBg => DropdownButtonTokenKey.DefaultActiveBg,
+                    ButtonTokenKey.DefaultActiveBorderColor => DropdownButtonTokenKey.DefaultActiveBorderColor,
+                    ButtonTokenKey.DefaultActiveColor => DropdownButtonTokenKey.DefaultActiveColor,
+                    ButtonTokenKey.DefaultBg => DropdownButtonTokenKey.DefaultBg,
+                    ButtonTokenKey.DefaultBorderColor => DropdownButtonTokenKey.DefaultBorderColor,
+                    ButtonTokenKey.DefaultColor => DropdownButtonTokenKey.DefaultColor,
+                    ButtonTokenKey.DefaultGhostBorderColor => DropdownButtonTokenKey.DefaultGhostBorderColor,
+                    ButtonTokenKey.DefaultGhostColor => DropdownButtonTokenKey.DefaultGhostColor,
+                    ButtonTokenKey.DefaultHoverBg => DropdownButtonTokenKey.DefaultHoverBg,
+                    ButtonTokenKey.DefaultHoverBorderColor => DropdownButtonTokenKey.DefaultHoverBorderColor,
+                    ButtonTokenKey.DefaultHoverColor => DropdownButtonTokenKey.DefaultHoverColor,
+                    ButtonTokenKey.DefaultShadow => DropdownButtonTokenKey.DefaultShadow,
+                    ButtonTokenKey.GhostBg => DropdownButtonTokenKey.GhostBg,
+                    ButtonTokenKey.LinkHoverBg => DropdownButtonTokenKey.LinkHoverBg,
+                    ButtonTokenKey.LinkColor => DropdownButtonTokenKey.LinkColor,
+                    ButtonTokenKey.DangerAccentColor => DropdownButtonTokenKey.DangerAccentColor,
+                    ButtonTokenKey.PrimaryColor => DropdownButtonTokenKey.PrimaryColor,
+                    ButtonTokenKey.PrimaryHoverColor => DropdownButtonTokenKey.PrimaryHoverColor,
+                    ButtonTokenKey.PrimaryActiveColor => DropdownButtonTokenKey.PrimaryActiveColor,
+                    ButtonTokenKey.PrimaryShadow => DropdownButtonTokenKey.PrimaryShadow,
+                    ButtonTokenKey.SolidTextColor => DropdownButtonTokenKey.SolidTextColor,
+                    ButtonTokenKey.TextHoverBg => DropdownButtonTokenKey.TextHoverBg,
+                    ButtonTokenKey.TextTextActiveColor => DropdownButtonTokenKey.TextTextActiveColor,
+                    ButtonTokenKey.TextTextColor => DropdownButtonTokenKey.TextTextColor,
+                    ButtonTokenKey.TextTextHoverColor => DropdownButtonTokenKey.TextTextHoverColor,
                     _ => throw new ArgumentOutOfRangeException(nameof(kind))
                 } : _identity == SubmitButtonTokens.Identity ? kind switch
                 {
-                    ButtonTokenKind.DangerColor => SubmitButtonTokenKind.DangerColor,
-                    ButtonTokenKind.SuccessColor => SubmitButtonTokenKind.SuccessColor,
-                    ButtonTokenKind.WarningColor => SubmitButtonTokenKind.WarningColor,
-                    ButtonTokenKind.DangerShadow => SubmitButtonTokenKind.DangerShadow,
-                    ButtonTokenKind.DefaultActiveBg => SubmitButtonTokenKind.DefaultActiveBg,
-                    ButtonTokenKind.DefaultActiveBorderColor => SubmitButtonTokenKind.DefaultActiveBorderColor,
-                    ButtonTokenKind.DefaultActiveColor => SubmitButtonTokenKind.DefaultActiveColor,
-                    ButtonTokenKind.DefaultBg => SubmitButtonTokenKind.DefaultBg,
-                    ButtonTokenKind.DefaultBorderColor => SubmitButtonTokenKind.DefaultBorderColor,
-                    ButtonTokenKind.DefaultColor => SubmitButtonTokenKind.DefaultColor,
-                    ButtonTokenKind.DefaultGhostBorderColor => SubmitButtonTokenKind.DefaultGhostBorderColor,
-                    ButtonTokenKind.DefaultGhostColor => SubmitButtonTokenKind.DefaultGhostColor,
-                    ButtonTokenKind.DefaultHoverBg => SubmitButtonTokenKind.DefaultHoverBg,
-                    ButtonTokenKind.DefaultHoverBorderColor => SubmitButtonTokenKind.DefaultHoverBorderColor,
-                    ButtonTokenKind.DefaultHoverColor => SubmitButtonTokenKind.DefaultHoverColor,
-                    ButtonTokenKind.DefaultShadow => SubmitButtonTokenKind.DefaultShadow,
-                    ButtonTokenKind.GhostBg => SubmitButtonTokenKind.GhostBg,
-                    ButtonTokenKind.LinkHoverBg => SubmitButtonTokenKind.LinkHoverBg,
-                    ButtonTokenKind.LinkColor => SubmitButtonTokenKind.LinkColor,
-                    ButtonTokenKind.DangerAccentColor => SubmitButtonTokenKind.DangerAccentColor,
-                    ButtonTokenKind.PrimaryColor => SubmitButtonTokenKind.PrimaryColor,
-                    ButtonTokenKind.PrimaryHoverColor => SubmitButtonTokenKind.PrimaryHoverColor,
-                    ButtonTokenKind.PrimaryActiveColor => SubmitButtonTokenKind.PrimaryActiveColor,
-                    ButtonTokenKind.PrimaryShadow => SubmitButtonTokenKind.PrimaryShadow,
-                    ButtonTokenKind.SolidTextColor => SubmitButtonTokenKind.SolidTextColor,
-                    ButtonTokenKind.TextHoverBg => SubmitButtonTokenKind.TextHoverBg,
-                    ButtonTokenKind.TextTextActiveColor => SubmitButtonTokenKind.TextTextActiveColor,
-                    ButtonTokenKind.TextTextColor => SubmitButtonTokenKind.TextTextColor,
-                    ButtonTokenKind.TextTextHoverColor => SubmitButtonTokenKind.TextTextHoverColor,
+                    ButtonTokenKey.DangerColor => SubmitButtonTokenKey.DangerColor,
+                    ButtonTokenKey.SuccessColor => SubmitButtonTokenKey.SuccessColor,
+                    ButtonTokenKey.WarningColor => SubmitButtonTokenKey.WarningColor,
+                    ButtonTokenKey.DangerShadow => SubmitButtonTokenKey.DangerShadow,
+                    ButtonTokenKey.DefaultActiveBg => SubmitButtonTokenKey.DefaultActiveBg,
+                    ButtonTokenKey.DefaultActiveBorderColor => SubmitButtonTokenKey.DefaultActiveBorderColor,
+                    ButtonTokenKey.DefaultActiveColor => SubmitButtonTokenKey.DefaultActiveColor,
+                    ButtonTokenKey.DefaultBg => SubmitButtonTokenKey.DefaultBg,
+                    ButtonTokenKey.DefaultBorderColor => SubmitButtonTokenKey.DefaultBorderColor,
+                    ButtonTokenKey.DefaultColor => SubmitButtonTokenKey.DefaultColor,
+                    ButtonTokenKey.DefaultGhostBorderColor => SubmitButtonTokenKey.DefaultGhostBorderColor,
+                    ButtonTokenKey.DefaultGhostColor => SubmitButtonTokenKey.DefaultGhostColor,
+                    ButtonTokenKey.DefaultHoverBg => SubmitButtonTokenKey.DefaultHoverBg,
+                    ButtonTokenKey.DefaultHoverBorderColor => SubmitButtonTokenKey.DefaultHoverBorderColor,
+                    ButtonTokenKey.DefaultHoverColor => SubmitButtonTokenKey.DefaultHoverColor,
+                    ButtonTokenKey.DefaultShadow => SubmitButtonTokenKey.DefaultShadow,
+                    ButtonTokenKey.GhostBg => SubmitButtonTokenKey.GhostBg,
+                    ButtonTokenKey.LinkHoverBg => SubmitButtonTokenKey.LinkHoverBg,
+                    ButtonTokenKey.LinkColor => SubmitButtonTokenKey.LinkColor,
+                    ButtonTokenKey.DangerAccentColor => SubmitButtonTokenKey.DangerAccentColor,
+                    ButtonTokenKey.PrimaryColor => SubmitButtonTokenKey.PrimaryColor,
+                    ButtonTokenKey.PrimaryHoverColor => SubmitButtonTokenKey.PrimaryHoverColor,
+                    ButtonTokenKey.PrimaryActiveColor => SubmitButtonTokenKey.PrimaryActiveColor,
+                    ButtonTokenKey.PrimaryShadow => SubmitButtonTokenKey.PrimaryShadow,
+                    ButtonTokenKey.SolidTextColor => SubmitButtonTokenKey.SolidTextColor,
+                    ButtonTokenKey.TextHoverBg => SubmitButtonTokenKey.TextHoverBg,
+                    ButtonTokenKey.TextTextActiveColor => SubmitButtonTokenKey.TextTextActiveColor,
+                    ButtonTokenKey.TextTextColor => SubmitButtonTokenKey.TextTextColor,
+                    ButtonTokenKey.TextTextHoverColor => SubmitButtonTokenKey.TextTextHoverColor,
                     _ => throw new ArgumentOutOfRangeException(nameof(kind))
                 } : _identity == ResetButtonTokens.Identity ? kind switch
                 {
-                    ButtonTokenKind.DangerColor => ResetButtonTokenKind.DangerColor,
-                    ButtonTokenKind.SuccessColor => ResetButtonTokenKind.SuccessColor,
-                    ButtonTokenKind.WarningColor => ResetButtonTokenKind.WarningColor,
-                    ButtonTokenKind.DangerShadow => ResetButtonTokenKind.DangerShadow,
-                    ButtonTokenKind.DefaultActiveBg => ResetButtonTokenKind.DefaultActiveBg,
-                    ButtonTokenKind.DefaultActiveBorderColor => ResetButtonTokenKind.DefaultActiveBorderColor,
-                    ButtonTokenKind.DefaultActiveColor => ResetButtonTokenKind.DefaultActiveColor,
-                    ButtonTokenKind.DefaultBg => ResetButtonTokenKind.DefaultBg,
-                    ButtonTokenKind.DefaultBorderColor => ResetButtonTokenKind.DefaultBorderColor,
-                    ButtonTokenKind.DefaultColor => ResetButtonTokenKind.DefaultColor,
-                    ButtonTokenKind.DefaultGhostBorderColor => ResetButtonTokenKind.DefaultGhostBorderColor,
-                    ButtonTokenKind.DefaultGhostColor => ResetButtonTokenKind.DefaultGhostColor,
-                    ButtonTokenKind.DefaultHoverBg => ResetButtonTokenKind.DefaultHoverBg,
-                    ButtonTokenKind.DefaultHoverBorderColor => ResetButtonTokenKind.DefaultHoverBorderColor,
-                    ButtonTokenKind.DefaultHoverColor => ResetButtonTokenKind.DefaultHoverColor,
-                    ButtonTokenKind.DefaultShadow => ResetButtonTokenKind.DefaultShadow,
-                    ButtonTokenKind.GhostBg => ResetButtonTokenKind.GhostBg,
-                    ButtonTokenKind.LinkHoverBg => ResetButtonTokenKind.LinkHoverBg,
-                    ButtonTokenKind.LinkColor => ResetButtonTokenKind.LinkColor,
-                    ButtonTokenKind.DangerAccentColor => ResetButtonTokenKind.DangerAccentColor,
-                    ButtonTokenKind.PrimaryColor => ResetButtonTokenKind.PrimaryColor,
-                    ButtonTokenKind.PrimaryHoverColor => ResetButtonTokenKind.PrimaryHoverColor,
-                    ButtonTokenKind.PrimaryActiveColor => ResetButtonTokenKind.PrimaryActiveColor,
-                    ButtonTokenKind.PrimaryShadow => ResetButtonTokenKind.PrimaryShadow,
-                    ButtonTokenKind.SolidTextColor => ResetButtonTokenKind.SolidTextColor,
-                    ButtonTokenKind.TextHoverBg => ResetButtonTokenKind.TextHoverBg,
-                    ButtonTokenKind.TextTextActiveColor => ResetButtonTokenKind.TextTextActiveColor,
-                    ButtonTokenKind.TextTextColor => ResetButtonTokenKind.TextTextColor,
-                    ButtonTokenKind.TextTextHoverColor => ResetButtonTokenKind.TextTextHoverColor,
+                    ButtonTokenKey.DangerColor => ResetButtonTokenKey.DangerColor,
+                    ButtonTokenKey.SuccessColor => ResetButtonTokenKey.SuccessColor,
+                    ButtonTokenKey.WarningColor => ResetButtonTokenKey.WarningColor,
+                    ButtonTokenKey.DangerShadow => ResetButtonTokenKey.DangerShadow,
+                    ButtonTokenKey.DefaultActiveBg => ResetButtonTokenKey.DefaultActiveBg,
+                    ButtonTokenKey.DefaultActiveBorderColor => ResetButtonTokenKey.DefaultActiveBorderColor,
+                    ButtonTokenKey.DefaultActiveColor => ResetButtonTokenKey.DefaultActiveColor,
+                    ButtonTokenKey.DefaultBg => ResetButtonTokenKey.DefaultBg,
+                    ButtonTokenKey.DefaultBorderColor => ResetButtonTokenKey.DefaultBorderColor,
+                    ButtonTokenKey.DefaultColor => ResetButtonTokenKey.DefaultColor,
+                    ButtonTokenKey.DefaultGhostBorderColor => ResetButtonTokenKey.DefaultGhostBorderColor,
+                    ButtonTokenKey.DefaultGhostColor => ResetButtonTokenKey.DefaultGhostColor,
+                    ButtonTokenKey.DefaultHoverBg => ResetButtonTokenKey.DefaultHoverBg,
+                    ButtonTokenKey.DefaultHoverBorderColor => ResetButtonTokenKey.DefaultHoverBorderColor,
+                    ButtonTokenKey.DefaultHoverColor => ResetButtonTokenKey.DefaultHoverColor,
+                    ButtonTokenKey.DefaultShadow => ResetButtonTokenKey.DefaultShadow,
+                    ButtonTokenKey.GhostBg => ResetButtonTokenKey.GhostBg,
+                    ButtonTokenKey.LinkHoverBg => ResetButtonTokenKey.LinkHoverBg,
+                    ButtonTokenKey.LinkColor => ResetButtonTokenKey.LinkColor,
+                    ButtonTokenKey.DangerAccentColor => ResetButtonTokenKey.DangerAccentColor,
+                    ButtonTokenKey.PrimaryColor => ResetButtonTokenKey.PrimaryColor,
+                    ButtonTokenKey.PrimaryHoverColor => ResetButtonTokenKey.PrimaryHoverColor,
+                    ButtonTokenKey.PrimaryActiveColor => ResetButtonTokenKey.PrimaryActiveColor,
+                    ButtonTokenKey.PrimaryShadow => ResetButtonTokenKey.PrimaryShadow,
+                    ButtonTokenKey.SolidTextColor => ResetButtonTokenKey.SolidTextColor,
+                    ButtonTokenKey.TextHoverBg => ResetButtonTokenKey.TextHoverBg,
+                    ButtonTokenKey.TextTextActiveColor => ResetButtonTokenKey.TextTextActiveColor,
+                    ButtonTokenKey.TextTextColor => ResetButtonTokenKey.TextTextColor,
+                    ButtonTokenKey.TextTextHoverColor => ResetButtonTokenKey.TextTextHoverColor,
                     _ => throw new ArgumentOutOfRangeException(nameof(kind))
                 } : kind;
                 s_ownVariantKeys.Add((_identity, kind), key);

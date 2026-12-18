@@ -62,7 +62,7 @@ RadioButton 的控件专项模型通过 Theme 消费 Token：
 
 ## 5. 兼容性要求
 
-- 不删除或重命名已生成的 TokenKind、TokenResource key 和 AXAML 引用。
+- 不删除或重命名已生成的 TokenKey、TokenResource key 和 AXAML 引用。
 - 不把实例状态、交互状态或 `EffectiveXxx` 状态写成 Token。
 - 不在 Token 中展开颜色、variant 和状态的组合矩阵；组合关系应由 Theme selector 表达。
 - 不增加 Horizontal/Vertical、First/Middle/Last/OnlyOne 或选中索引专属 Token。

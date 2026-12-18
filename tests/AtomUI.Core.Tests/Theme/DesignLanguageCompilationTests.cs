@@ -227,10 +227,24 @@ internal static class ViewProbeSnapshotExtensions
     }
 }
 
-public enum ViewProbeTokenKind
+/// <summary>
+/// Identifies the probe values used to check theme compilation and local overrides.
+/// </summary>
+public enum ViewProbeTokenKey
 {
+    /// <summary>
+    /// The probe's accent color.
+    /// </summary>
     Accent,
+
+    /// <summary>
+    /// The size that the language rule uses to compute the height.
+    /// </summary>
     BaseSize,
+
+    /// <summary>
+    /// The height computed after applying a local size override.
+    /// </summary>
     DerivedHeight
 }
 
@@ -281,16 +295,16 @@ public sealed class ViewProbeToken : AbstractControlDesignToken, IControlToken
         typeof(ViewProbeControl),
         ControlIdentity,
         [
-            Descriptor<Color>(nameof(Accent), 0, ViewProbeTokenKind.Accent, static token => token.Accent,
+            Descriptor<Color>(nameof(Accent), 0, ViewProbeTokenKey.Accent, static token => token.Accent,
                 static (token, value) => token.Accent = value),
-            Descriptor<double>(nameof(BaseSize), 1, ViewProbeTokenKind.BaseSize, static token => token.BaseSize,
+            Descriptor<double>(nameof(BaseSize), 1, ViewProbeTokenKey.BaseSize, static token => token.BaseSize,
                 static (token, value) => token.BaseSize = value),
-            Descriptor<double>(nameof(DerivedHeight), 2, ViewProbeTokenKind.DerivedHeight,
+            Descriptor<double>(nameof(DerivedHeight), 2, ViewProbeTokenKey.DerivedHeight,
                 static token => token.DerivedHeight, static (token, value) => token.DerivedHeight = value)
         ],
         static () => new ViewProbeToken());
 
-    private static TokenDescriptor Descriptor<T>(string name, int slot, ViewProbeTokenKind kind,
+    private static TokenDescriptor Descriptor<T>(string name, int slot, ViewProbeTokenKey kind,
         Func<ViewProbeToken, T> get, Action<ViewProbeToken, T> set) where T : notnull =>
         new(name, slot, TokenStage.Control, typeof(T), kind,
             value => ThemeTokenValueParser.Parse<T>(value),

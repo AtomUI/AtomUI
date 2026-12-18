@@ -2584,7 +2584,7 @@ public class SemanticPartGeneratorTests
                 protected virtual object GetResourceKey(TTokenKind kind) => kind;
             }
 
-            public enum SharedTokenKind
+            public enum SharedTokenKey
             {
                 ControlHeight
             }
@@ -2594,7 +2594,7 @@ public class SemanticPartGeneratorTests
                 public static object Own(AtomUI.Theme.Schema.ControlTokenIdentity identity, object key) => key;
                 public static object Global(
                     AtomUI.Theme.Schema.ControlTokenIdentity identity,
-                    SharedTokenKind kind) => kind;
+                    SharedTokenKey kind) => kind;
             }
         }
 

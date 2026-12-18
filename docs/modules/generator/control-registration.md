@@ -52,8 +52,8 @@
 - 包 marker、可跨程序集引用的隐藏公共 Group、具体闭合 Group 的 accessor。
 - `PackageMetadata.Definition` 包定义与普通非裁剪的完整片段入口。
 
-Control、TokenResourceExtension、TokenKey、OwnTokenKind 和生成的专用 Semantic Style 均按真实契约成为条件。
-生成的 Own TokenResourceExtension 保持 boxed OwnTokenKind 查找键，与现有局部 Resources 字典相等；typed Identity
+Control、TokenResourceExtension、TokenKey 和生成的专用 Semantic Style 均按真实契约成为条件。
+控件扩展直接返回装箱的 XxxTokenKey，与局部 Resources 字典键相等；typed Identity
 独立保存 owner，不改变正常资源覆盖优先级。编译后的资源扩展必须能读取既有枚举键，而不只通过生成文本快照。
 同一片段的不同条件必须使用不同 key；不能用相同 key 的多条声明模拟 OR。
 生成的 typed identity 实际保存并验证 owner 类型，使仅使用生成 identity 的代码也具有真实类型依赖。

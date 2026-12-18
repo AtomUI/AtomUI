@@ -10,10 +10,10 @@ namespace AtomUI.Desktop.Controls.Themes;
 internal class TransferListViewTheme : ResourceDictionary
 {
     public static BindingBase SelectedForeground { get; } =
-        ContrastAwareForegroundBinding.OnInstanceFill(TransferListViewTokenKind.ItemSelectedColor, ListView.ItemSelectedBgProperty,
+        ContrastAwareForegroundBinding.OnInstanceFill(TransferListViewTokenKey.ItemSelectedColor, ListView.ItemSelectedBgProperty,
             ListView.ItemSelectedBgColorProperty, SurfaceUsage.LabelOnFill);
 
     public static BindingBase HoverForeground { get; } =
-        ContrastAwareForegroundBinding.OnInstanceFill(TransferListViewTokenKind.ItemHoverColor, ListView.ItemHoverBgProperty,
+        ContrastAwareForegroundBinding.OnInstanceFill(TransferListViewTokenKey.ItemHoverColor, ListView.ItemHoverBgProperty,
             ListView.ItemHoverBgColorProperty, SurfaceUsage.LabelOnFill);
 }

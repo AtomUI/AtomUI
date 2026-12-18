@@ -34,5 +34,5 @@ public abstract class InteractionEffectAwareControlProperty : MotionAwareControl
 
     internal static bool IsEnabled(Control target) => target.IsSet(IsInteractionEffectEnabledProperty)
         ? target.GetValue(IsInteractionEffectEnabledProperty)
-        : MotionPreparation.ReadToken(target, SharedTokenKind.EnableInteractionEffect) is true;
+        : MotionPreparation.ReadToken(target, SharedTokenKey.EnableInteractionEffect) is true;
 }

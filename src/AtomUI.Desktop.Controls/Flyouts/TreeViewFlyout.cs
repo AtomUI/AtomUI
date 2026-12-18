@@ -108,7 +108,7 @@ public class TreeViewFlyout : Flyout
     public TreeViewFlyout()
     {
         Items = ItemCollectionReflectionExtensions.Create();
-        BindPointerPlacementOffsets(FlyoutHostTokenKind.HorizontalOffset, FlyoutHostTokenKind.VerticalOffset);
+        BindPointerPlacementOffsets(FlyoutHostTokenKey.HorizontalOffset, FlyoutHostTokenKey.VerticalOffset);
     }
 
     /// <summary>

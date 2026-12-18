@@ -44,9 +44,10 @@ public class ThemeAssetRegistrationTests
             new Options(globalOptions: new() { ["build_property.AtomUIThemeControlCatalog"] = "Acme.Controls" }),
             Asset("Rating", "<ControlTheme x:Key=\"{x:Type local:Rating}\" TargetType=\"local:Rating\" />"));
         result.Diagnostics.ShouldBeEmpty();
-        foreach (var name in new[] { "TokenResourceConst.g.cs", "GeneratedThemeSchema.g.cs" })
-            result.GeneratedTrees.Single(tree => tree.FilePath.EndsWith(name)).ToString()
-                .ShouldContain("ControlTokenIdentity.ForControl(typeof(global::Demo.Rating), \"Acme.Controls\", \"Rating\")");
+        result.GeneratedTrees.Single(tree => tree.FilePath.EndsWith("TokenResourceConst.g.cs")).ToString()
+              .ShouldContain("ControlTokenIdentity.ForControl<RatingTokenKey>(typeof(global::Demo.Rating), \"Acme.Controls\", \"Rating\", 0)");
+        result.GeneratedTrees.Single(tree => tree.FilePath.EndsWith("GeneratedThemeSchema.g.cs")).ToString()
+              .ShouldContain("global::Demo.DesignTokens.RatingTokens.Identity");
     }
 
     [Fact]

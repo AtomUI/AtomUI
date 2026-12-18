@@ -66,7 +66,7 @@ internal static class PartTokenBinder
     /// Binds a part's own (non-inherited) properties to the Own Tokens of the owner it sits under. Unlike
     /// <see cref="Bind" />, the owner's ControlTheme provides nothing: the part resolves the values itself, so they
     /// reach only the part instead of inheriting through the owner's whole tree. <paramref name="inputsByOwner" /> lists,
-    /// per owner control type, the properties and the owner's Token keys (its generated <c>TokenKind</c> values, which
+    /// per owner control type, the properties and the owner's Token keys (its generated <c>TokenKey</c> values, which
     /// keeps the reads visible to the Token consumption analysis). Values are bound only while the part is attached and
     /// its <c>ThemeScope.TokenOwner</c> is a registered control assignable to one of those types; otherwise the
     /// properties keep their defaults, as they did when no such owner supplied the inputs.
@@ -320,7 +320,7 @@ internal static class PartTokenBinder
                     return ControlTokenResourceKey.Own(owner, own.ResourceKey);
                 }
             }
-            return Enum.TryParse<SharedTokenKind>(token, out var kind)
+            return Enum.TryParse<SharedTokenKey>(token, out var kind)
                 ? ControlTokenResourceKey.Global(owner, kind)
                 : null;
         }

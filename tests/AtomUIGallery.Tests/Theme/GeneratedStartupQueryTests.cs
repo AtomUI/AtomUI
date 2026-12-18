@@ -27,8 +27,8 @@ public class GeneratedStartupQueryTests
         registry.UsesStartupIndex.ShouldBeTrue("this contract must exercise generated startup, not a manual registry fixture");
         var provider = manager.RootContext.ResourceProvider;
         var identity = ButtonTokens.Identity;
-        var identityKey = ControlTokenResourceKey.Global(identity, SharedTokenKind.ColorPrimary);
-        var typeKey = ControlTokenResourceKey.Global(typeof(Button), SharedTokenKind.ColorPrimary);
+        var identityKey = ControlTokenResourceKey.Global(identity, SharedTokenKey.ColorPrimary);
+        var typeKey = ControlTokenResourceKey.Global(typeof(Button), SharedTokenKey.ColorPrimary);
         Func<bool> query = route switch
         {
             "identity-resource" => () => provider.TryGetResource(identityKey, null, out _),

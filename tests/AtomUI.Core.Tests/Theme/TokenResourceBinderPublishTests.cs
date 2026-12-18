@@ -33,7 +33,7 @@ public class TokenResourceBinderPublishTests
             var control = new FrameTestPrimitive();
             fixture.Show(control);
             using var binding = TokenResourceBinder.CreateGlobalTokenBinding(
-                control, TemplatedControl.BorderBrushProperty, SharedTokenKind.ColorBorder);
+                control, TemplatedControl.BorderBrushProperty, SharedTokenKey.ColorBorder);
             var observable = Observable(control);
             OwnerTokenResourceTests.BorderColor(control).ShouldBe(fixture.GlobalBorderColor());
             var resolved = observable.ResolveCount;
@@ -48,7 +48,7 @@ public class TokenResourceBinderPublishTests
             OwnerTokenResourceTests.BorderColor(control).ShouldBe(Color.Parse("#0000FF"));
 
             // A non-publish ResourcesChanged (a local resource dictionary change) resolves fully.
-            control.Resources[SharedTokenKind.ColorBorder] = new ImmutableSolidColorBrush(Colors.Red);
+            control.Resources[SharedTokenKey.ColorBorder] = new ImmutableSolidColorBrush(Colors.Red);
             observable.ResolveCount.ShouldBe(resolved + 2);
             OwnerTokenResourceTests.BorderColor(control).ShouldBe(Colors.Red);
         });
@@ -64,7 +64,7 @@ public class TokenResourceBinderPublishTests
             var owner = new ButtonThemeTestControl();
             fixture.Show(new StackPanel { Children = { owner, control } });
             using var binding = TokenResourceBinder.CreateControlTokenBinding(
-                owner, control, TemplatedControl.BorderBrushProperty, SharedTokenKind.ColorBorder);
+                owner, control, TemplatedControl.BorderBrushProperty, SharedTokenKey.ColorBorder);
             var observable = Observable(owner);
             var resolved = observable.ResolveCount;
 
@@ -92,7 +92,7 @@ public class TokenResourceBinderPublishTests
             var provider = new ThemeConfigProvider { Child = control };
             fixture.Show(provider);
             using var binding = TokenResourceBinder.CreateGlobalTokenBinding(
-                control, TemplatedControl.BorderBrushProperty, SharedTokenKind.ColorBorder);
+                control, TemplatedControl.BorderBrushProperty, SharedTokenKey.ColorBorder);
             var light = OwnerTokenResourceTests.BorderColor(control);
 
             provider.Config = new ThemeConfigBuilder().WithToken("ColorBorder", "#00FF00").Build();
@@ -124,7 +124,7 @@ public class TokenResourceBinderPublishTests
             };
             fixture.Show(provider);
             using var binding = TokenResourceBinder.CreateGlobalTokenBinding(
-                control, TemplatedControl.BorderBrushProperty, SharedTokenKind.ColorBorder);
+                control, TemplatedControl.BorderBrushProperty, SharedTokenKey.ColorBorder);
             var observable = Observable(control);
             var resolved = observable.ResolveCount;
 
@@ -150,21 +150,21 @@ public class TokenResourceBinderPublishTests
             // FontFamily.Default; writing null instead would leave the property null.
             using var fixture = new OwnerTokenResourceTests.Fixture(new ThemeConfigBuilder().Build());
             var control = new FrameTestPrimitive();
-            control.Resources[SharedTokenKind.FontFamily] = null;
+            control.Resources[SharedTokenKey.FontFamily] = null;
             fixture.Show(control);
             control.FontFamily.ShouldBe(FontFamily.Default);
 
             using var binding = TokenResourceBinder.CreateGlobalTokenBinding(
-                control, TemplatedControl.FontFamilyProperty, SharedTokenKind.FontFamily, BindingPriority.Style);
+                control, TemplatedControl.FontFamilyProperty, SharedTokenKey.FontFamily, BindingPriority.Style);
 
             control.FontFamily.ShouldNotBeNull("a null resource must unset the binding, not write null");
             control.FontFamily.ShouldBe(FontFamily.Default);
 
             // Once the key resolves to a value the binding carries it, and a null again returns the default.
             var monospace = new FontFamily("monospace");
-            control.Resources[SharedTokenKind.FontFamily] = monospace;
+            control.Resources[SharedTokenKey.FontFamily] = monospace;
             control.FontFamily.ShouldBe(monospace);
-            control.Resources[SharedTokenKind.FontFamily] = null;
+            control.Resources[SharedTokenKey.FontFamily] = null;
             control.FontFamily.ShouldBe(FontFamily.Default);
         });
     }

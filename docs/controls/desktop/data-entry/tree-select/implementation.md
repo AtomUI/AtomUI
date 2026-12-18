@@ -180,7 +180,7 @@ TreeSelect 不依赖运行时反射发现模板结构。模板协作通过固定
 
 AOT 边界：
 
-- `TreeSelectToken` 通过 token generator 显式注册，生成 `TreeSelectTokenKind` 和 `TreeSelectTokenResourceExtension`。
+- `TreeSelectToken` 通过 token generator 显式注册，生成 `TreeSelectTokenKey` 和 `TreeSelectTokenResourceExtension`。
 - `ItemTemplate` 是 XAML 模板入口，不依赖运行时成员扫描。
 - API 与 Token 契约由控件文档、源码 public surface、Token 类型或生成数据维护。
 

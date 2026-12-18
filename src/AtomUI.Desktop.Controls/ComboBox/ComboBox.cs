@@ -712,8 +712,8 @@ public partial class ComboBox : AvaloniaComboBox,
     private const string ContentRightAddOnPresenterPart = "PART_ContentRightAddOnPresenter";
 
     private static readonly CandidatePopupLayoutTokenResourceKeys s_popupLayoutTokenResourceKeys =
-        new(ComboBoxTokenKind.ItemHeight,
-            ComboBoxTokenKind.PopupContentPadding);
+        new(ComboBoxTokenKey.ItemHeight,
+            ComboBoxTokenKey.PopupContentPadding);
     private OwnerTokenSet? _popupLayoutTokens;
     private IDisposable? _rowHeightStyleValue;
     private IDisposable? _popupPaddingStyleValue;

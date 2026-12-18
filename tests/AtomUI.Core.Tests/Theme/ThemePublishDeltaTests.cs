@@ -28,16 +28,16 @@ public class ThemePublishDeltaTests
         var delta = ThemePublishDelta.Between(previous, current);
 
         delta.IsEverything.ShouldBeFalse();
-        delta.IsGlobalChanged(registry.GetSharedResourceKey(SharedTokenKind.ColorPrimary)).ShouldBeTrue();
-        delta.IsGlobalChanged(registry.GetSharedResourceKey(SharedTokenKind.ColorText)).ShouldBeFalse();
-        delta.IsGlobalChanged(SharedTokenKind.ColorText).ShouldBeFalse("a freshly boxed kind is the same key");
-        delta.IsGlobalChanged(SharedTokenKind.MotionEaseOut).ShouldBeFalse();
-        delta.IsGlobalChanged(SharedTokenKind.MotionEasingEnter).ShouldBeFalse();
-        delta.IsChanged(SharedTokenKind.ColorPrimary).ShouldBeTrue();
+        delta.IsGlobalChanged(registry.GetSharedResourceKey(SharedTokenKey.ColorPrimary)).ShouldBeTrue();
+        delta.IsGlobalChanged(registry.GetSharedResourceKey(SharedTokenKey.ColorText)).ShouldBeFalse();
+        delta.IsGlobalChanged(SharedTokenKey.ColorText).ShouldBeFalse("a freshly boxed kind is the same key");
+        delta.IsGlobalChanged(SharedTokenKey.MotionEaseOut).ShouldBeFalse();
+        delta.IsGlobalChanged(SharedTokenKey.MotionEasingEnter).ShouldBeFalse();
+        delta.IsChanged(SharedTokenKey.ColorPrimary).ShouldBeTrue();
         delta.IsChanged(new object()).ShouldBeTrue("a key the theme does not own is never skipped");
         ThemePublishDelta.Between(null, current).IsEverything.ShouldBeTrue();
-        ThemePublishDelta.Nothing.IsChanged(SharedTokenKind.ColorPrimary).ShouldBeFalse();
-        ThemePublishDelta.Everything.IsChanged(SharedTokenKind.ColorText).ShouldBeTrue();
+        ThemePublishDelta.Nothing.IsChanged(SharedTokenKey.ColorPrimary).ShouldBeFalse();
+        ThemePublishDelta.Everything.IsChanged(SharedTokenKey.ColorText).ShouldBeTrue();
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public class ThemePublishDeltaTests
         var registry = TypedThemeSnapshotCacheTests.CreateRegistry([button]);
         registry.TryGetControl(s_button, out button).ShouldBeTrue();
         var compiler = new ThemeCompiler();
-        var borderKey = registry.GetSharedResourceKey(SharedTokenKind.ColorBorder);
+        var borderKey = registry.GetSharedResourceKey(SharedTokenKey.ColorBorder);
         var heightKey = button!.OwnTokens[0].ResourceKey;
         var previous = compiler.Compile(TypedThemeSnapshotCacheTests.CreateInput(registry)).Snapshot!;
         var current = compiler.Compile(TypedThemeSnapshotCacheTests.CreateInput(
@@ -59,14 +59,14 @@ public class ThemePublishDeltaTests
         delta.IsOwnChanged(button.Slot, heightKey).ShouldBeTrue();
         // Cold owner: its derivation may write its global view, so until it is materialized it counts as changed.
         delta.IsOwnerGlobalChanged(button.Slot, borderKey).ShouldBeTrue();
-        delta.IsChanged(ControlTokenResourceKey.Global(s_button, SharedTokenKind.ColorPrimary)).ShouldBeTrue();
+        delta.IsChanged(ControlTokenResourceKey.Global(s_button, SharedTokenKey.ColorPrimary)).ShouldBeTrue();
 
         // Both cells materialized: the owner's effective ColorBorder is the root value, which did not change, and Own
         // values compare by value.
         _ = previous.Controls[button.Slot];
         _ = current.Controls[button.Slot];
         delta.IsOwnerGlobalChanged(button.Slot, borderKey).ShouldBeFalse();
-        delta.IsChanged(ControlTokenResourceKey.Global(s_button, SharedTokenKind.ColorBorder)).ShouldBeFalse();
+        delta.IsChanged(ControlTokenResourceKey.Global(s_button, SharedTokenKey.ColorBorder)).ShouldBeFalse();
         delta.IsOwnChanged(button.Slot, heightKey).ShouldBeFalse("Height follows ControlHeight, which did not change");
         delta.IsChanged(ControlTokenResourceKey.Own(s_button, heightKey)).ShouldBeFalse();
         delta.IsChanged(heightKey).ShouldBeFalse("the plain Own resource key resolves to the same slot");

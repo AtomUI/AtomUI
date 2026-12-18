@@ -17,7 +17,7 @@ public partial class FloatButton : AbstractFloatButton
     /// The label token of the count badge part, <c>TextColor</c> of the count badge, which the fill of an instance
     /// badge color is fitted for.
     /// </summary>
-    private protected override object? BadgeLabelTokenKey => CountBadgeTokenKind.TextColor;
+    private protected override object? BadgeLabelTokenKey => CountBadgeTokenKey.TextColor;
 
     private FloatButtonAppearanceBinding? _themeInputs;
 

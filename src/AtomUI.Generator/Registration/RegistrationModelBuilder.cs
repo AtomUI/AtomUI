@@ -396,10 +396,6 @@ internal sealed class RegistrationModelBuilder
                 var ns = "global::" + token.ControlNamespace + ".DesignTokens.";
                 triggers.Add(GeneratedTrigger(ns + token.ResourceExtensionType, "token"));
                 triggers.Add(GeneratedTrigger(ns + token.TokenKeyType, "token"));
-                if (token.HasOwnToken)
-                {
-                    triggers.Add(GeneratedTrigger(ns + token.TokenKindType, "token"));
-                }
             }
             if (semantic is not null)
             {
@@ -415,7 +411,7 @@ internal sealed class RegistrationModelBuilder
                 OwnTokens = new(token is null ? Array.Empty<RegistrationOwnToken>() :
                     token.OwnSchemaTokens.OrderBy(own => own.Name, StringComparer.Ordinal).Select(own =>
                         new RegistrationOwnToken(own.Name, own.ValueType,
-                            token.ControlNamespace + ".DesignTokens." + token.TokenKindType, own.Name))),
+                            token.ControlNamespace + ".DesignTokens." + token.TokenKeyType, own.Name))),
                 SemanticThemes = new(semantic is null ? Array.Empty<RegistrationSemanticTheme>() :
                     semantic.Parts.Where(part => part.ThemePropertyName is not null && part.Customization == 2)
                         .Select(part => new RegistrationSemanticTheme(part.ThemePropertyName!,

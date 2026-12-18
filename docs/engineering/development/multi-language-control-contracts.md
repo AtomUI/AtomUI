@@ -138,7 +138,7 @@ flowchart LR
    - 物理参数须全有限，Mass 和 Stiffness 均大于零、Damping 大于等于零。有限动效要求平滑收口时，按受影响通道的实际位移/缩放/透明度检查终点残差，超过预定容差的配方须调整后才能发布。保留中途超调。复用 Avalonia 12.2 的 `Avalonia.Animation.Easings.SpringEasing`。动效快照按类型与质量、刚度、阻尼、初速度四个参数保存，并隔离可变实例。规范化字面量 `Spring(1,120,12,0.5)` 必须能在动态与编译主题两条路径读回同一曲线。先修通当前解析与编译链，再讨论是否有引入第二种公共类型的需求。无量纲曲线采样不承诺反向播放时保留物理速度。
 3. **升级 `TokenTransitions` 与 `AbstractMotion` 的 Token 感知**：
    - 扩展 [TokenTransitions](../../../src/AtomUI.Core/Theme/Resources/TokenTransitions.cs) 的 Easing 投射。缓存使用通道有序时长及冻结后的曲线值身份（类型与参数），保留工厂有界缓存；不同参数不可误共享，相同参数不得因换了对象引用而持续开辟缓存。
-   - 在 [AbstractMotion.cs](../../../src/AtomUI.Core/Animations/Motion/AbstractMotion.cs) 上提供可选的 `DurationToken` 与 `EasingToken`（`SharedTokenKind?`），未显式赋值时自动从目标元素主题作用域读取对应档位 Token。
+   - 在 [AbstractMotion.cs](../../../src/AtomUI.Core/Animations/Motion/AbstractMotion.cs) 上提供可选的 `DurationToken` 与 `EasingToken`（`SharedTokenKey?`），未显式赋值时自动从目标元素主题作用域读取对应档位 Token。
 
 ### 3.3 第二层：两阶段瞬态交互反馈系统（`InteractionEffect`）
 

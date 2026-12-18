@@ -1478,7 +1478,7 @@ public partial class ToolTip : ContentControl,
         }
 
         // The design language fits the label to the fill, preserving an explicit ToolTipColor.
-        var preferred = SurfaceInks.ReadPreferred(ToolTipTokenKind.ToolTipColor, null, this);
+        var preferred = SurfaceInks.ReadPreferred(ToolTipTokenKey.ToolTipColor, null, this);
         // ColorFit.Mode is read from the host the tooltip belongs to, whose tree the popup is not part of.
         if (InstanceSurface.TryResolveSolidLabel(this, instanceColor, preferred, out var paint, host))
         {

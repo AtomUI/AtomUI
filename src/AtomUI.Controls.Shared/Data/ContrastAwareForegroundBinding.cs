@@ -53,7 +53,7 @@ internal static class ContrastAwareForegroundBinding
     /// a background the application supplies instead gets a foreground fitted to it. <paramref name="labelToken" />
     /// names, for the control in its current state, the foreground token the computed foreground comes from; when that
     /// token is set explicitly in the current resource scope and the computed foreground is its value, it is kept. A
-    /// <see cref="SharedTokenKind" /> is looked up in the scope of the control's token owner.
+    /// <see cref="SharedTokenKey" /> is looked up in the scope of the control's token owner.
     /// </summary>
     internal static BindingBase OnInstanceFill(StyledProperty<IBrush?> preferred, StyledProperty<IBrush?> background,
         StyledProperty<IBrush?> themeFill, SurfaceUsage usage, Func<Control, object?>? labelToken = null) =>
@@ -184,7 +184,7 @@ internal static class ContrastAwareForegroundBinding
         {
             return false;
         }
-        var key = token is SharedTokenKind kind ? OwnerTokenBinding.GetResourceKey(tokenOwner, kind) : token;
+        var key = token is SharedTokenKey kind ? OwnerTokenBinding.GetResourceKey(tokenOwner, kind) : token;
         return ThemeTokenResourceProvider.TryFindExplicitTokenResource(owner, key, out var value) &&
                value is ISolidColorBrush brush && brush.Color == ink.Color;
     }
@@ -203,7 +203,7 @@ internal static class ContrastAwareForegroundBinding
         {
             return preferred;
         }
-        var backdropKey = OwnerTokenBinding.GetResourceKey(tokenOwner, SharedTokenKind.ColorBgContainer);
+        var backdropKey = OwnerTokenBinding.GetResourceKey(tokenOwner, SharedTokenKey.ColorBgContainer);
         var backdrop = owner.TryFindResource(backdropKey, owner.ActualThemeVariant, out var value) &&
                        value is ISolidColorBrush { Color.A: byte.MaxValue, Opacity: 1 } surface
             ? surface.Color

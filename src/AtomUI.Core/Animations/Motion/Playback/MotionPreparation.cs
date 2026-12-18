@@ -17,12 +17,12 @@ internal sealed class MotionPreparation
         _target = target;
     }
 
-    internal object? ReadToken(SharedTokenKind? kind)
+    internal object? ReadToken(SharedTokenKey? kind)
     {
         return _target is { } target && kind is { } declared ? ReadToken(target, declared) : null;
     }
 
-    internal static object? ReadToken(Control target, SharedTokenKind declared)
+    internal static object? ReadToken(Control target, SharedTokenKey declared)
     {
         var owner = target.GetValue(ThemeScope.TokenOwnerProperty);
         var variant = target.ActualThemeVariant;

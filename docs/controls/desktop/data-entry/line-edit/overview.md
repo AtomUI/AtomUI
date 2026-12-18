@@ -311,5 +311,5 @@ Semantic Part；完整 selector route、`ContractType` 与定制边界见
 | 文档 | `overview.md`、`implementation.md`、`semantic-part.md`、`token.md`、`changelog.md` 链接有效，Data Entry 分类入口包含 LineEdit。 |
 | C# 状态 | 清除按钮、字数统计、Form value、Form feedback、CompactSpace、SearchEdit loading 和 TextArea resize。 |
 | AXAML/Theme | template part、Semantic marker / route、variant、status、focus、disabled、SizeType、Custom size、AddOn、TextArea resize handle。 |
-| Token | `LineEditToken`、`TextAreaToken`、生成的 TokenKind、Token 类型、生成数据和主题引用一致。 |
+| Token | `LineEditToken`、`TextAreaToken`、生成的 TokenKey、Token 类型、生成数据和主题引用一致。 |
 | Gallery | 走查 Semantic Preview / Style、基础用法、尺寸、variant、AddOn、清除、密码、前后缀、状态、SearchEdit、TextArea、自动高度、字数统计和 resize 示例。 |

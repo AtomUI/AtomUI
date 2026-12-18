@@ -14,7 +14,7 @@ public static class TokenResourceBinder
 {
     /// <summary>
     /// Binds <paramref name="targetProperty" /> on <paramref name="target" /> to the shared Token
-    /// <paramref name="resourceKey" />, for example <see cref="SharedTokenKind.FontSizeLG" />, and keeps the
+    /// <paramref name="resourceKey" />, for example <see cref="SharedTokenKey.FontSizeLG" />, and keeps the
     /// value current when the resource changes. The Token is looked up from the target: a control, resource
     /// host or resource provider sees the resources in its own scope, and any other object reads the
     /// Application resources.
@@ -22,7 +22,7 @@ public static class TokenResourceBinder
     public static IDisposable CreateGlobalTokenBinding(
         AvaloniaObject target,
         AvaloniaProperty targetProperty,
-        SharedTokenKind resourceKey,
+        SharedTokenKey resourceKey,
         BindingPriority priority = BindingPriority.Template,
         Func<object?, object?>? converter = null)
     {
@@ -33,7 +33,7 @@ public static class TokenResourceBinder
         Control context,
         AvaloniaObject target,
         AvaloniaProperty targetProperty,
-        SharedTokenKind resourceKey,
+        SharedTokenKey resourceKey,
         BindingPriority priority = BindingPriority.Template,
         Func<object?, object?>? converter = null)
     {
@@ -45,7 +45,7 @@ public static class TokenResourceBinder
         Control context,
         AvaloniaObject target,
         AvaloniaProperty targetProperty,
-        SharedTokenKind resourceKey,
+        SharedTokenKey resourceKey,
         BindingPriority priority = BindingPriority.Template,
         Func<object?, object?>? converter = null)
     {
@@ -64,7 +64,7 @@ public static class TokenResourceBinder
     public static IDisposable CreateControlTokenBinding(
         Control target,
         AvaloniaProperty targetProperty,
-        SharedTokenKind resourceKey,
+        SharedTokenKey resourceKey,
         BindingPriority priority = BindingPriority.Template,
         Func<object?, object?>? converter = null)
     {
@@ -81,7 +81,7 @@ public static class TokenResourceBinder
         Control owner,
         AvaloniaObject target,
         AvaloniaProperty targetProperty,
-        SharedTokenKind resourceKey,
+        SharedTokenKey resourceKey,
         BindingPriority priority = BindingPriority.Template,
         Func<object?, object?>? converter = null)
     {

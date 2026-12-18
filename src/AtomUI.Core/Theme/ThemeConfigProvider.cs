@@ -120,7 +120,7 @@ public class ThemeConfigProvider : ThemeVariantScope
             () => _foregroundBinding = TokenResourceBinder.CreateGlobalTokenBinding(
                 this,
                 TextElement.ForegroundProperty,
-                SharedTokenKind.ColorText,
+                SharedTokenKey.ColorText,
                 BindingPriority.Style),
             this,
             publishDiagnostics,
@@ -129,7 +129,7 @@ public class ThemeConfigProvider : ThemeVariantScope
             () => _fontSizeBinding = TokenResourceBinder.CreateGlobalTokenBinding(
                 this,
                 TextElement.FontSizeProperty,
-                SharedTokenKind.FontSize,
+                SharedTokenKey.FontSize,
                 BindingPriority.Style),
             this,
             publishDiagnostics,
@@ -138,7 +138,7 @@ public class ThemeConfigProvider : ThemeVariantScope
             () => _fontFamilyBinding = TokenResourceBinder.CreateGlobalTokenBinding(
                 this,
                 TextElement.FontFamilyProperty,
-                SharedTokenKind.FontFamily,
+                SharedTokenKey.FontFamily,
                 BindingPriority.Style),
             this,
             publishDiagnostics,

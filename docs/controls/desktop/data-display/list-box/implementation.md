@@ -299,7 +299,7 @@ context request：
   口袋区；外框环由 `Frame` 自身一次绘制（`ColorSplit`，与分割线同色），不得再叠加任何覆盖节点。裁剪应用前必须通过
   `SupportsGeometryClipHitTesting` 探测平台几何命中能力，无法正确判定圆角几何包含的平台降级为不应用裁剪。
 - 条目表面保持直角与贴边：不恢复条目圆角，`ContentPadding` / `ItemMargin` 保持 `Thickness(0)`。
-- Token 变更必须同步 `ListBoxTokenKind`、AXAML 引用和 token.md 语义说明。
+- Token 变更必须同步 `ListBoxTokenKey`、AXAML 引用和 token.md 语义说明。
 
 ## 10. 测试与验证
 

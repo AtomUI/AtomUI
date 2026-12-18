@@ -48,7 +48,7 @@ public class SampleParityTests
             var (badge, tag) = Realize();
 
             // The sample rule follows the published primary surface, after Ant Design fits its seed for light ink.
-            badge.TryFindResource(SharedTokenKind.ColorPrimary, badge.ActualThemeVariant, out var primary).ShouldBeTrue();
+            badge.TryFindResource(SharedTokenKey.ColorPrimary, badge.ActualThemeVariant, out var primary).ShouldBeTrue();
             var fill = primary.ShouldBeAssignableTo<ISolidColorBrush>()!.Color;
             Surface(badge).ShouldBe(fill);
             ColorUtils.Readability(Colors.White, fill).ShouldBeGreaterThanOrEqualTo(ColorContrast.Text);

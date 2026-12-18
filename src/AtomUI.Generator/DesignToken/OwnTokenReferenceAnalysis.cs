@@ -75,7 +75,6 @@ internal static class OwnTokenReferenceAnalysis
     internal const string AxamlSource = "axaml";
     internal const string CodeSource = "code";
 
-    private const string TokenKindSuffix = "TokenKind";
     private const string TokenKeySuffix = "TokenKey";
     private const string TokenSuffix = "Token";
     private const string OwnerKind = "Owner";
@@ -470,7 +469,7 @@ internal static class OwnTokenReferenceAnalysis
             }
 
             var name = access.Name.Identifier.ValueText;
-            if (string.Equals(expressionName, "SharedTokenKind", StringComparison.Ordinal))
+            if (string.Equals(expressionName, "SharedTokenKey", StringComparison.Ordinal))
             {
                 if (_globals.Contains(name))
                 {
@@ -500,12 +499,9 @@ internal static class OwnTokenReferenceAnalysis
                     }
                 }
             }
-            else if (expressionName.EndsWith(TokenKindSuffix, StringComparison.Ordinal) ||
-                     expressionName.EndsWith(TokenKeySuffix, StringComparison.Ordinal))
+            else if (expressionName.EndsWith(TokenKeySuffix, StringComparison.Ordinal))
             {
-                var isKind = expressionName.EndsWith(TokenKindSuffix, StringComparison.Ordinal);
-                var control = expressionName.Substring(
-                    0, expressionName.Length - (isKind ? TokenKindSuffix.Length : TokenKeySuffix.Length));
+                var control = expressionName.Substring(0, expressionName.Length - TokenKeySuffix.Length);
                 if (_ownByControl.TryGetValue(control, out var own) && (own.Contains(name) || !_globals.Contains(name)))
                 {
                     // A field read by its own evaluator is not a reference; derivations are handled separately.
@@ -514,7 +510,7 @@ internal static class OwnTokenReferenceAnalysis
                         _referenced.Add((control, name));
                     }
                 }
-                else if (!isKind && _globals.Contains(name) && _identities.Contains(control))
+                else if (_globals.Contains(name) && _identities.Contains(control))
                 {
                     _consumers.Add(new GlobalConsumerAnalysisEntry(_catalog, control, name, CodeSource));
                 }

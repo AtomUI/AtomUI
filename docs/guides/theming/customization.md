@@ -172,8 +172,21 @@ Global Token，`StarGap` 来自 Own Token，但语法完全一致。
 - Token 写错时在 AXAML 编译期失败。
 - 运行时不解析字符串、不反射属性、不推断 TargetType。
 
-这里故意没有 `Global=`、`Own=` 或 ControlTheme scope 配置。定义层负责分类，消费层只表达“读取 Rating 的这个
-Token”。
+同一枚举成员也可以用于 C# 和资源字典。下例分别设置当前作用域的全局高度、仅 Avatar 使用的有效高度和头像自身的尺寸。
+
+```csharp
+scope.Resources[SharedTokenKey.ControlHeight] = 40d;
+scope.Resources[AvatarTokenKey.ControlHeight] = 36d;
+scope.Resources[AvatarTokenKey.ContainerSize] = 48d;
+```
+
+```xml
+<Border Width="{atom:AvatarTokenResource ContainerSize}"
+        Height="{atom:AvatarTokenResource ControlHeight}" />
+```
+
+`{DynamicResource {x:Static keys:AvatarTokenKey.ContainerSize}}` 与上例的宽度使用同一个键。
+移除局部覆盖后，读取当前主题生效的值。枚举编号仅在当前 Schema 内有效，需要持久化时保存控件身份和 Token 名称。
 
 ### 4.3 OwnerTokenResource
 
@@ -235,10 +248,10 @@ C# Binding 显式区分普通 Global 与当前 Control Effective Global：
 
 ```csharp
 TokenResourceBinder.CreateGlobalTokenBinding(
-    this, MotionDurationProperty, SharedTokenKind.MotionDurationSlow);
+    this, MotionDurationProperty, SharedTokenKey.MotionDurationSlow);
 
 TokenResourceBinder.CreateControlTokenBinding(
-    this, MotionDurationProperty, SharedTokenKind.MotionDurationSlow);
+    this, MotionDurationProperty, SharedTokenKey.MotionDurationSlow);
 ```
 
 第二种 API 使用实例 exact CLR type 对应的生成式 identity；基类代码在注册的派生 Control 实例上读取派生

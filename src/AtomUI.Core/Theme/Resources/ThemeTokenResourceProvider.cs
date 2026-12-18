@@ -96,7 +96,8 @@ internal sealed class ThemeTokenResourceProvider : ResourceProvider
     }
 
     internal bool ContainsToken(object key) => key is ControlTokenResourceKey or ControlOwnTokenResourceKey ||
-        Snapshot.GlobalResources.ContainsKey(key) || Snapshot.Registry.TryGetControlResourceSlot(key, out _);
+        Snapshot.GlobalResources.ContainsKey(key) || Snapshot.Registry.TryGetControlResourceSlot(key, out _) ||
+        Snapshot.Registry.TryGetEffectiveGlobalKey(key, out _, out _);
 
 
     public override bool TryGetResource(object key, ThemeVariant? theme, out object? value)
@@ -139,20 +140,7 @@ internal sealed class ThemeTokenResourceProvider : ResourceProvider
             }
 
             var resourceKey = snapshot.Registry.GetSharedResourceKey(controlKey.Kind);
-            snapshot.Registry.NotifyControlFirstUse(controlSlot);
-            var cell = snapshot.Controls.GetCell(controlSlot);
-            var found = cell.UsesRootSharedResources
-                ? snapshot.GlobalResources.TryGetValue(resourceKey, out value)
-                : cell.GetValue().TryGetSharedResource(resourceKey, snapshot.GlobalResources, out value);
-            if (found && isExplicitProbe &&
-                ProbeImplicit(IsExplicitControlGlobalToken(snapshot, controlSlot, resourceKey)))
-            {
-                // Stop at the winning resource provider even when its value is implicit.
-                value = s_implicitToken;
-                return true;
-            }
-            value = ThemeResourceValue.CloneForConsumer(value);
-            return found;
+            return TryGetEffectiveGlobal(snapshot, controlSlot, resourceKey, isExplicitProbe, out value);
         }
 
         if (key is ControlOwnTokenResourceKey ownKey)
@@ -190,8 +178,32 @@ internal sealed class ThemeTokenResourceProvider : ResourceProvider
             return TryGetOwnResource(snapshot, resourceControlSlot, key, isExplicitProbe, out value);
         }
 
+        if (snapshot.Registry.TryGetEffectiveGlobalKey(key, out var slot, out var globalKey))
+        {
+            return TryGetEffectiveGlobal(snapshot, slot, globalKey, isExplicitProbe, out value);
+        }
+
         value = null;
         return false;
+    }
+
+    private static bool TryGetEffectiveGlobal(ThemeSnapshot snapshot, int controlSlot, object resourceKey,
+        bool isExplicitProbe, out object? value)
+    {
+        snapshot.Registry.NotifyControlFirstUse(controlSlot);
+        var cell = snapshot.Controls.GetCell(controlSlot);
+        var found = cell.UsesRootSharedResources
+            ? snapshot.GlobalResources.TryGetValue(resourceKey, out value)
+            : cell.GetValue().TryGetSharedResource(resourceKey, snapshot.GlobalResources, out value);
+        if (found && isExplicitProbe &&
+            ProbeImplicit(IsExplicitControlGlobalToken(snapshot, controlSlot, resourceKey)))
+        {
+            // Stop at the winning resource provider even when its value is implicit.
+            value = s_implicitToken;
+            return true;
+        }
+        value = ThemeResourceValue.CloneForConsumer(value);
+        return found;
     }
 
     private static bool TryGetOwnResource(ThemeSnapshot snapshot, int slot, object key, bool explicitProbe, out object? value)

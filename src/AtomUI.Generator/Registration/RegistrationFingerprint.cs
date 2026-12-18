@@ -98,7 +98,7 @@ internal static class RegistrationFingerprint
                 hash.Number((ulong)(int)ownToken.Stage);
                 hash.Text(ownToken.ValueType);
                 hash.Text(ownToken.DeclaringType);
-                hash.Text(token.ControlNamespace + ".DesignTokens." + token.TokenKindType + "." + ownToken.Name);
+                hash.Text(token.ControlNamespace + ".DesignTokens." + token.TokenKeyType + "." + ownToken.Name);
             }
         }
         hash.Number((ulong)assets.Count);
@@ -128,7 +128,7 @@ internal static class RegistrationFingerprint
             hash.Number((ulong)(int)token.Stage);
             hash.Text(token.ValueType);
             hash.Text(token.DeclaringType);
-            hash.Text("AtomUI.Theme.Resources.SharedTokenKind." + token.Name);
+            hash.Text("AtomUI.Theme.Resources.SharedTokenKey." + token.Name);
         }
         return hash.Value;
     }

@@ -132,7 +132,7 @@ internal sealed class NavFlyout : MenuFlyout
     }
 
     internal override (object PopupRoot, object OverlayHost) GetPopupShadowTokenResourceKeys() =>
-        (NavFlyoutPresenterTokenKind.MenuPopupShadows, NavFlyoutPresenterTokenKind.MenuPopupShadows);
+        (NavFlyoutPresenterTokenKey.MenuPopupShadows, NavFlyoutPresenterTokenKey.MenuPopupShadows);
 
     #endregion
 

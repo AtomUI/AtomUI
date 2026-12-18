@@ -80,7 +80,7 @@ active/inactive 是控件实例状态。Token 只提供对应颜色，实际选�
 ```text
 SharedToken
   -> WindowTitleBarToken 的控件取值规则（Ant Design：WindowTitleBarTokenRule）
-  -> generated WindowTitleBarTokenKind / WindowTitleBarTokenResource
+  -> generated WindowTitleBarTokenKey / WindowTitleBarTokenResource
   -> WindowTitleBar, CaptionButton, Window and ImagePreviewer Themes
 ```
 
@@ -124,7 +124,7 @@ SharedToken
 - `LogoAndLeftAddOnSpacing` 变化验证 Windows/Linux 中两个 presenter 同时可见、任一 presenter 缺失或隐藏、动态替换以及 Leading 安全宽度更新。
 - caption 尺寸或间距变化验证 Window、ImagePreviewer 和全屏标题宿主；Windows AddOn 额外验证交互面跟随标题栏高度且业务图标仍消费 `CaptionButtonIconSize`。
 - 颜色变化验证 Light/Dark、active/inactive、hover、pressed 和 Windows close danger state。
-- Token 名称或默认值变化核对 generated `WindowTitleBarTokenKind`、`WindowTitleBarTokenResource` 和全部 AXAML 引用。
+- Token 名称或默认值变化核对 generated `WindowTitleBarTokenKey`、`WindowTitleBarTokenResource` 和全部 AXAML 引用。
 
 文档改动执行 `git diff --check`。Token 默认值或 Theme 映射变化临时验收 WindowTitleBar、ImagePreviewer 派生标题栏和受影响 Window 状态。
 

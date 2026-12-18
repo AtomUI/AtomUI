@@ -10,7 +10,7 @@ namespace AtomUI.Desktop.Controls;
 public partial class CountBadge : AbstractCountBadge
 {
     /// <inheritdoc />
-    private protected override object? LabelTokenKey => CountBadgeTokenKind.TextColor;
+    private protected override object? LabelTokenKey => CountBadgeTokenKey.TextColor;
 
     /// <inheritdoc />
     private protected override BadgeAdorner CreateAdorner() =>

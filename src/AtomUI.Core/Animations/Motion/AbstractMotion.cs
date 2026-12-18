@@ -28,7 +28,7 @@ public abstract class AbstractMotion
     /// <summary>
     /// The scoped duration to use when <see cref="Duration" /> is unset.
     /// </summary>
-    public SharedTokenKind? DurationToken { get; set; }
+    public SharedTokenKey? DurationToken { get; set; }
     /// <summary>
     /// How long the motion waits before it starts. During the wait the target shows the start value when
     /// <see cref="AbstractMotion.FillMode" /> holds the start, and is left untouched otherwise.
@@ -51,7 +51,7 @@ public abstract class AbstractMotion
     /// <summary>
     /// The scoped easing to use when <see cref="Easing" /> is unset.
     /// </summary>
-    public SharedTokenKind? EasingToken { get; set; }
+    public SharedTokenKey? EasingToken { get; set; }
     /// <summary>
     /// The pivot of scale and rotation, as a point in the bounds of the target. <see langword="null" /> keeps the
     /// origin that the motion assigns to <see cref="MotionBuilder.Origin" />, which is the center of the target unless
@@ -171,7 +171,7 @@ public abstract class AbstractMotion
     internal MotionPlan Prepare(Control target, MotionValues initialValues, TimeSpan? durationOverride,
         TimeSpan? durationFallback = null)
     {
-        var defaultDuration = TokenResourceUtils.FindTokenResource(target, SharedTokenKind.MotionDurationMid) is TimeSpan tokenDuration
+        var defaultDuration = TokenResourceUtils.FindTokenResource(target, SharedTokenKey.MotionDurationMid) is TimeSpan tokenDuration
             ? tokenDuration : TimeSpan.FromMilliseconds(200);
         var preparation = new MotionPreparation(target);
         var requestedDuration = durationOverride ?? Motion.GetDurationOverride(target) ?? Duration ??

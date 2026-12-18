@@ -28,7 +28,6 @@ internal sealed class ControlThemeInfo
     internal bool HasDescriptor { get; }
     internal ControlTokenInfo? OwnToken { get; }
     internal bool HasOwnToken => OwnToken is not null;
-    internal string TokenKindType => $"{ControlName}TokenKind";
     internal string TokenKeyType => $"{ControlName}TokenKey";
     internal string TokensType => $"{ControlName}Tokens";
     internal string ResourceExtensionType => $"{ControlName}TokenResourceExtension";

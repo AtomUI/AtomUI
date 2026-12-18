@@ -7,7 +7,7 @@ namespace AtomUI.Generator.ThemeConsumption;
 
 /// <summary>
 /// Decides where the control-code analyzers (ATOMUIGEN043/044/047) apply. They only run in control packages
-/// (assemblies that consume <c>AtomUI.Theme.Resources.SharedTokenKind</c> and either declare a Token type or build
+/// (assemblies that consume <c>AtomUI.Theme.Resources.SharedTokenKey</c> and either declare a Token type or build
 /// explicitly opt in with AtomUIThemeConsumptionAnalysis); the assembly that defines
 /// the Token infrastructure (AtomUI.Core) and any code inside a <c>[ControlDesignToken]</c> type are exempt, because
 /// Token definitions legitimately contain concrete values.
@@ -15,20 +15,20 @@ namespace AtomUI.Generator.ThemeConsumption;
 internal sealed class ControlCodeScope
 {
     public const string ThemeConsumptionAnalysisOption = "build_property.AtomUIThemeConsumptionAnalysis";
-    public const string SharedTokenKindMetadataName = "AtomUI.Theme.Resources.SharedTokenKind";
+    public const string SharedTokenKeyMetadataName = "AtomUI.Theme.Resources.SharedTokenKey";
 
-    private ControlCodeScope(INamedTypeSymbol sharedTokenKind, INamedTypeSymbol? controlDesignTokenAttribute)
+    private ControlCodeScope(INamedTypeSymbol sharedTokenKey, INamedTypeSymbol? controlDesignTokenAttribute)
     {
-        SharedTokenKind = sharedTokenKind;
+        SharedTokenKey = sharedTokenKey;
         ControlDesignTokenAttribute = controlDesignTokenAttribute;
     }
 
-    public INamedTypeSymbol SharedTokenKind { get; }
+    public INamedTypeSymbol SharedTokenKey { get; }
 
     public INamedTypeSymbol? ControlDesignTokenAttribute { get; }
 
     /// <summary>
-    /// Returns <see langword="null" /> when the compilation is not a control package: <c>SharedTokenKind</c> must be
+    /// Returns <see langword="null" /> when the compilation is not a control package: <c>SharedTokenKey</c> must be
     /// resolvable and not defined by the compilation itself, and the compilation must either declare a
     /// <c>[ControlDesignToken]</c> type or opt in with the compiler-visible MSBuild property
     /// <c>AtomUIThemeConsumptionAnalysis=true</c>. Plain applications referencing AtomUI.Core match neither.
@@ -38,9 +38,9 @@ internal sealed class ControlCodeScope
         AnalyzerConfigOptionsProvider optionsProvider,
         CancellationToken cancellationToken)
     {
-        var sharedTokenKind = compilation.GetTypeByMetadataName(SharedTokenKindMetadataName);
-        if (sharedTokenKind is null ||
-            SymbolEqualityComparer.Default.Equals(sharedTokenKind.ContainingAssembly, compilation.Assembly))
+        var sharedTokenKey = compilation.GetTypeByMetadataName(SharedTokenKeyMetadataName);
+        if (sharedTokenKey is null ||
+            SymbolEqualityComparer.Default.Equals(sharedTokenKey.ContainingAssembly, compilation.Assembly))
         {
             return null;
         }
@@ -51,7 +51,7 @@ internal sealed class ControlCodeScope
                  ThemeConsumptionAnalysisOption, out var enabled) &&
              string.Equals(enabled?.Trim(), "true", StringComparison.OrdinalIgnoreCase)) ||
             (attribute is not null && DeclaresAttributedType(compilation.Assembly.GlobalNamespace, attribute, cancellationToken));
-        return isControlPackage ? new ControlCodeScope(sharedTokenKind, attribute) : null;
+        return isControlPackage ? new ControlCodeScope(sharedTokenKey, attribute) : null;
     }
 
     private static bool DeclaresAttributedType(INamespaceOrTypeSymbol container, INamedTypeSymbol attribute, CancellationToken cancellationToken)

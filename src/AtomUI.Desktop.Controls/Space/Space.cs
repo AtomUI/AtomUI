@@ -323,9 +323,9 @@ public partial class Space : AbstractSpace,
         }
         var kind = SizeType switch
         {
-            CustomizableSizeType.Middle => SpaceTokenKind.GapMiddleSize,
-            CustomizableSizeType.Large => SpaceTokenKind.GapLargeSize,
-            _ => SpaceTokenKind.GapSmallSize
+            CustomizableSizeType.Middle => SpaceTokenKey.GapMiddleSize,
+            CustomizableSizeType.Large => SpaceTokenKey.GapLargeSize,
+            _ => SpaceTokenKey.GapSmallSize
         };
         // Both axes share one lookup. Use the public owner key so local resource dictionaries can
         // override the preset. A derived owner can register its own control token identity.

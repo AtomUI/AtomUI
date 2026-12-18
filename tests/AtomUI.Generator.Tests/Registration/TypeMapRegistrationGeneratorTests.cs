@@ -61,13 +61,14 @@ public class TypeMapRegistrationGeneratorTests
         source.ShouldContain("typeof(global::Demo.Button)");
         source.ShouldContain("typeof(global::Demo.DesignTokens.ButtonTokenResourceExtension)");
         source.ShouldContain("typeof(global::Demo.DesignTokens.ButtonTokenKey)");
-        source.ShouldContain("typeof(global::Demo.DesignTokens.ButtonTokenKind)");
+        source.ShouldNotContain("typeof(global::Demo.DesignTokens.ButtonTokenKind)");
         var mapLines = source.Split('\n').Where(line => line.StartsWith("[assembly: global::System.Runtime.InteropServices.TypeMap<", StringComparison.Ordinal)).ToArray();
-        mapLines.Length.ShouldBe(4);
-        mapLines.Select(line => line.Substring(line.IndexOf("(\"", StringComparison.Ordinal), line.IndexOf(", typeof(", StringComparison.Ordinal) - line.IndexOf("(\"", StringComparison.Ordinal))).Distinct().Count().ShouldBe(4);
+        // The control, its markup extension and the unified key each retain the descriptor independently.
+        mapLines.Length.ShouldBe(3);
+        mapLines.Select(line => line.Substring(line.IndexOf("(\"", StringComparison.Ordinal), line.IndexOf(", typeof(", StringComparison.Ordinal) - line.IndexOf("(\"", StringComparison.Ordinal))).Distinct().Count().ShouldBe(3);
         Source(result, "GeneratedThemeSchema.g.cs").ShouldNotContain("static readonly ControlTokenDescriptor[]");
         source.ShouldNotContain("static readonly global::System.Type[]");
-        Source(result, "TokenResourceConst.g.cs").ShouldContain("ControlTokenIdentity.ForControl(typeof(global::Demo.Button)");
+        Source(result, "TokenResourceConst.g.cs").ShouldContain("ControlTokenIdentity.ForControl<ButtonTokenKey>(typeof(global::Demo.Button)");
         AssertCompiles(result);
     }
 

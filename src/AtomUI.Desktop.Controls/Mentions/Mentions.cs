@@ -908,7 +908,7 @@ public partial class Mentions : TemplatedControl,
 
     private static readonly IValueFilter DefaultFilter = ValueFilterFactory.BuildFilter(ValueFilterMode.Contains)!;
     private static readonly CandidatePopupLayoutTokenResourceKeys PopupLayoutTokenResourceKeys =
-        new(MentionsTokenKind.OptionHeight, MentionsTokenKind.PopupContentPadding);
+        new(MentionsTokenKey.OptionHeight, MentionsTokenKey.PopupContentPadding);
     private OwnerTokenSet? _popupLayoutTokens;
     private double _itemHeight;
 

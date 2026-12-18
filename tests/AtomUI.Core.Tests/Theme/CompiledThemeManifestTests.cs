@@ -24,7 +24,7 @@ public class CompiledThemeManifestTests
                 new CompiledThemeRequirement
                 {
                     ThemeId = "Nova", Scope = "global", TokenName = "ColorPrimary", ValueType = "Avalonia.Media.Color",
-                    ValueContractVersion = 1, Stage = 0, ResourceKeyType = "AtomUI.Theme.Resources.SharedTokenKind",
+                    ValueContractVersion = 1, Stage = 0, ResourceKeyType = "AtomUI.Theme.Resources.SharedTokenKey",
                     ResourceKeyMember = "ColorPrimary"
                 }
             ]

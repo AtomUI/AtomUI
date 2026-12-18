@@ -150,12 +150,12 @@ internal sealed class ThemeBuildContracts
         }
         foreach (var token in globalTokens.OrderBy(t => t.Name, StringComparer.Ordinal))
         {
-            result.AddLocal(CreateToken(compilation, token, "", "", "global::AtomUI.Theme.Resources.SharedTokenKind"));
+            result.AddLocal(CreateToken(compilation, token, "", "", "global::AtomUI.Theme.Resources.SharedTokenKey"));
         }
         foreach (var control in controls.Where(c => c.HasDescriptor).OrderBy(c => c.ControlMetadataName, StringComparer.Ordinal))
         {
             var own = control.OwnSchemaTokens.OrderBy(t => t.Name, StringComparer.Ordinal).Select(t => CreateToken(compilation, t, catalog, control.ControlName,
-                "global::" + control.ControlNamespace + ".DesignTokens." + control.TokenKindType)).ToArray();
+                "global::" + control.ControlNamespace + ".DesignTokens." + control.TokenKeyType)).ToArray();
             foreach (var token in own) { result.AddLocal(token); }
             var ownerType = compilation.GetTypeByMetadataName(control.ControlMetadataName)!;
             var owner = new ThemeBuildOwner { Catalog = catalog, Id = control.ControlName,

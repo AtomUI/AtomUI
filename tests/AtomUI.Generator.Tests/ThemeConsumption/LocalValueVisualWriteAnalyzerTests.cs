@@ -181,8 +181,11 @@ public class LocalValueVisualWriteAnalyzerTests
         diagnostics.ShouldBeEmpty();
     }
 
+    /// <summary>
+    /// Checks that the analyzer ignores local visual writes in assemblies that do not reference AtomUI keys.
+    /// </summary>
     [Fact]
-    public async Task Does_Not_Report_Assembly_Without_SharedTokenKind_Reference()
+    public async Task Does_Not_Report_Assembly_Without_SharedTokenKey_Reference()
     {
         var diagnostics = await AnalyzeAsync<LocalValueVisualWriteAnalyzer>("""
             using Avalonia.Controls;
@@ -205,8 +208,11 @@ public class LocalValueVisualWriteAnalyzerTests
         diagnostics.ShouldBeEmpty();
     }
 
+    /// <summary>
+    /// Checks that the analyzer exempts local visual writes in the assembly that defines the shared keys.
+    /// </summary>
     [Fact]
-    public async Task Does_Not_Report_Assembly_That_Defines_SharedTokenKind()
+    public async Task Does_Not_Report_Assembly_That_Defines_SharedTokenKey()
     {
         var diagnostics = await AnalyzeAsync<LocalValueVisualWriteAnalyzer>(
             ControlWith("""

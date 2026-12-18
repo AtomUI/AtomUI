@@ -41,7 +41,7 @@ internal sealed class TabSelectionIndicator(SelectingItemsControl owner)
     private const string ScaleChannel = "Scale";
     private const string TranslationChannel = "Translation";
     // The MotionEaseOut token of the design language (antd motionEaseOut); read per motion, like the duration.
-    private Easing EaseOut => ControlTokenAccessor.Capture(owner).GetEffectiveGlobal<Easing>(SharedTokenKind.MotionEaseOut);
+    private Easing EaseOut => ControlTokenAccessor.Capture(owner).GetEffectiveGlobal<Easing>(SharedTokenKey.MotionEaseOut);
 
     private Border? _indicator;
     private ScrollViewer? _scroll;
@@ -367,7 +367,7 @@ internal sealed class TabSelectionIndicator(SelectingItemsControl owner)
 
     // Indicator motion runs only while the owner is attached, so its theme context exists.
     private TimeSpan GetDuration() =>
-        ControlTokenAccessor.Capture(owner).GetEffectiveGlobal<TimeSpan>(SharedTokenKind.MotionDurationMid);
+        ControlTokenAccessor.Capture(owner).GetEffectiveGlobal<TimeSpan>(SharedTokenKey.MotionDurationMid);
 
     internal readonly record struct IndicatorBounds(double Start, double Length);
 }

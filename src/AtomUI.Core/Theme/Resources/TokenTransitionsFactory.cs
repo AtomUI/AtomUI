@@ -180,7 +180,7 @@ internal sealed class TokenTransitionsFactory
         TemplateContent.Load<Transitions>(_content)?.Result ??
         throw new InvalidOperationException("TokenTransitions content did not build a Transitions instance.");
 
-    internal readonly record struct TokenInput(SharedTokenKind Kind, bool IsEasing);
+    internal readonly record struct TokenInput(SharedTokenKey Kind, bool IsEasing);
     internal readonly record struct TokenValue(TimeSpan Duration, Easing? Easing);
     private readonly record struct TokenKey(TimeSpan Duration, TokenValueOperations.EasingKey Easing);
     private sealed record Variant(TokenKey[] Values, Transitions Transitions);

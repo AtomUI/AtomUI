@@ -47,9 +47,9 @@ internal sealed class FocusOutlineAdorner : Control
 
     private static readonly object[] OutlineKeys =
     [
-        ControlTokenResourceKey.Global(AdornerLayerTokens.Identity, SharedTokenKind.ColorFocusBorder),
-        ControlTokenResourceKey.Global(AdornerLayerTokens.Identity, SharedTokenKind.LineWidthFocus),
-        AdornerLayerTokenKind.FocusOutlineOffset
+        ControlTokenResourceKey.Global(AdornerLayerTokens.Identity, SharedTokenKey.ColorFocusBorder),
+        ControlTokenResourceKey.Global(AdornerLayerTokens.Identity, SharedTokenKey.LineWidthFocus),
+        AdornerLayerTokenKey.FocusOutlineOffset
     ];
 
     private static readonly object[] ExplicitOutlineKeys = OutlineKeys.Select(ExplicitToken).ToArray();
@@ -244,13 +244,13 @@ internal sealed class FocusOutlineAdorner : Control
     {
         var owner = ButtonBehavior.OwnerOf(button);
         var tokens = new OwnerTokenSet(button, ScopedWidthSlot + 1, RefreshOutline);
-        tokens.SetKind(ColorSlot, SharedTokenKind.ColorFocusBorder);
-        tokens.SetKind(WidthSlot, SharedTokenKind.LineWidthFocus);
+        tokens.SetKind(ColorSlot, SharedTokenKey.ColorFocusBorder);
+        tokens.SetKind(WidthSlot, SharedTokenKey.LineWidthFocus);
         tokens.SetResourceKey(OffsetSlot, ExplicitOutlineKeys[OffsetSlot]);
-        tokens.SetKind(ErrorSlot, SharedTokenKind.ColorError);
-        tokens.SetKind(BorderWidthSlot, SharedTokenKind.LineWidth);
-        tokens.SetResourceKey(ButtonColorSlot, ExplicitToken(ControlTokenResourceKey.Global(owner, SharedTokenKind.ColorFocusBorder)));
-        tokens.SetResourceKey(ButtonWidthSlot, ExplicitToken(ControlTokenResourceKey.Global(owner, SharedTokenKind.LineWidthFocus)));
+        tokens.SetKind(ErrorSlot, SharedTokenKey.ColorError);
+        tokens.SetKind(BorderWidthSlot, SharedTokenKey.LineWidth);
+        tokens.SetResourceKey(ButtonColorSlot, ExplicitToken(ControlTokenResourceKey.Global(owner, SharedTokenKey.ColorFocusBorder)));
+        tokens.SetResourceKey(ButtonWidthSlot, ExplicitToken(ControlTokenResourceKey.Global(owner, SharedTokenKey.LineWidthFocus)));
         tokens.SetResourceKey(ScopedColorSlot, ExplicitOutlineKeys[ColorSlot]);
         tokens.SetResourceKey(ScopedWidthSlot, ExplicitOutlineKeys[WidthSlot]);
         return tokens;

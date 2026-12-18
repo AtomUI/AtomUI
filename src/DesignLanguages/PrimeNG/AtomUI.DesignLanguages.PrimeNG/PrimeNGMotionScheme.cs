@@ -26,41 +26,41 @@ internal sealed class PrimeNGMotionScheme : MotionScheme
 
         motion = slot switch
         {
-            MotionSlot.DialogOpen => new ZoomInMotion { FromScale = 0.7, EasingToken = SharedTokenKind.MotionEasingEnter },
-            MotionSlot.DialogClose => new ZoomOutMotion { ToScale = 0.7, EasingToken = SharedTokenKind.MotionEasingLeave },
+            MotionSlot.DialogOpen => new ZoomInMotion { FromScale = 0.7, EasingToken = SharedTokenKey.MotionEasingEnter },
+            MotionSlot.DialogClose => new ZoomOutMotion { ToScale = 0.7, EasingToken = SharedTokenKey.MotionEasingLeave },
             // Every anchored overlay of PrimeUIX, menubar and navigation submenus included, scales and fades in.
             MotionSlot.SelectOpen or MotionSlot.DropdownOpen or MotionSlot.SubMenuOpen or MotionSlot.PopoverOpen or
                 MotionSlot.HorizontalMenuOpen or MotionSlot.NavigationMenuOpen =>
                 new ZoomBigInMotion
                 {
-                    DurationToken = SharedTokenKind.MotionDurationEnter,
-                    EasingToken = SharedTokenKind.MotionEasingEnter
+                    DurationToken = SharedTokenKey.MotionDurationEnter,
+                    EasingToken = SharedTokenKey.MotionEasingEnter
                 },
             MotionSlot.SelectClose or MotionSlot.DropdownClose or MotionSlot.SubMenuClose or MotionSlot.PopoverClose or
                 MotionSlot.HorizontalMenuClose or MotionSlot.NavigationMenuClose =>
                 new ZoomBigOutMotion
                 {
-                    DurationToken = SharedTokenKind.MotionDurationLeave,
-                    EasingToken = SharedTokenKind.MotionEasingLeave
+                    DurationToken = SharedTokenKey.MotionDurationLeave,
+                    EasingToken = SharedTokenKey.MotionEasingLeave
                 },
-            MotionSlot.TooltipOpen => new FadeInMotion { EasingToken = SharedTokenKind.MotionEasingEnter },
-            MotionSlot.TooltipClose => new FadeOutMotion { EasingToken = SharedTokenKind.MotionEasingLeave },
+            MotionSlot.TooltipOpen => new FadeInMotion { EasingToken = SharedTokenKey.MotionEasingEnter },
+            MotionSlot.TooltipClose => new FadeOutMotion { EasingToken = SharedTokenKey.MotionEasingLeave },
             // PrimeNG has no navigation that collapses to an icon rail. The width follows the PrimeUIX
             // transition.duration of the preset (StateTransitionDuration: 0.2s in Aura and Lara, 0s in Nora) with the
             // CSS ease curve; the open lists fold and the titles fade in as in the built-in definition.
             MotionSlot.SideNavCollapse => new NavigationRailMotion
             {
                 IsCollapsing = true,
-                DurationToken = SharedTokenKind.StateTransitionDuration,
+                DurationToken = SharedTokenKey.StateTransitionDuration,
                 Easing = CssEase
             },
             MotionSlot.SideNavExpand => new NavigationRailMotion
             {
-                DurationToken = SharedTokenKind.StateTransitionDuration,
+                DurationToken = SharedTokenKey.StateTransitionDuration,
                 Easing = CssEase,
                 TitleMotion = new FadeInMotion
                 {
-                    DurationToken = SharedTokenKind.StateTransitionDuration,
+                    DurationToken = SharedTokenKey.StateTransitionDuration,
                     Easing = CssEase
                 }
             },

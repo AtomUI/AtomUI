@@ -25,8 +25,8 @@ public class ThemeSchemaGeneratorTests
         source.ShouldNotContain("namespace AtomUI.Theme.Schema;");
         source.ShouldNotContain("class ThemeSchemaDescriptorPool");
         source.ShouldContain("typeof(global::Demo.Button)");
-        source.ShouldContain("ControlTokenIdentity.ForControl(typeof(global::Demo.Button), \"AtomUI\", \"Button\")");
-        source.ShouldContain("global::AtomUI.Theme.Resources.SharedTokenKind");
+        source.ShouldContain("global::Demo.DesignTokens.ButtonTokens.Identity");
+        source.ShouldContain("global::AtomUI.Theme.Resources.SharedTokenKey");
         source.ShouldContain("TokenDescriptor.CreateGenerated(\"Alpha\", 0, TokenStage.Seed, TokenValueCodec<global::System.Double>.Instance");
         source.ShouldContain("TokenDescriptor.CreateGenerated(\"Zeta\", 1, TokenStage.Alias");
         source.ShouldContain("TokenDescriptor.CreateGenerated(\"Height\", 0, TokenStage.Control");
@@ -234,7 +234,7 @@ public class ThemeSchemaGeneratorTests
                 public static object Own(AtomUI.Theme.Schema.ControlTokenIdentity identity, object key) => key;
                 public static object Global(
                     AtomUI.Theme.Schema.ControlTokenIdentity identity,
-                    SharedTokenKind kind) => kind;
+                    SharedTokenKey kind) => kind;
             }
         }
 
@@ -261,6 +261,7 @@ public class ThemeSchemaGeneratorTests
             public readonly record struct ControlTokenIdentity(string Catalog, string Id)
             {
                 public static ControlTokenIdentity ForControl(System.Type controlType, string catalog, string id) => new(catalog, id);
+                public static ControlTokenIdentity ForControl<TKey>(System.Type controlType, string catalog, string id, int ownTokenCount) where TKey : struct, System.Enum => new(catalog, id);
             }
 
             public abstract class TokenValueCodec

@@ -24,7 +24,7 @@ namespace AtomUI.Generator.ThemeConsumption;
 /// StyledProperty on a <c>Control</c>-derived receiver, except inside constructors and inside object initialisers of
 /// newly created objects. Not detected: compound assignments, <c>SetValue</c> with a priority held in a variable,
 /// writes through <c>AvaloniaProperty</c> (non-generic) arguments or reflection, <c>Bind</c> calls. Assemblies that do
-/// not consume <c>SharedTokenKind</c>, the assembly defining it and <c>[ControlDesignToken]</c> types are exempt.
+/// not consume <c>SharedTokenKey</c>, the assembly defining it and <c>[ControlDesignToken]</c> types are exempt.
 /// </para>
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]

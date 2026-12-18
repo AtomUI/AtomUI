@@ -2,6 +2,7 @@ using AtomUI.Registration;
 using AtomUI.Theme.Compilation;
 using AtomUI.Theme.Configuration;
 using AtomUI.Theme.Resources;
+using AtomUI.Theme.Schema;
 using AtomUI.Theme.DesignTokens;
 using Shouldly;
 using Xunit;
@@ -11,6 +12,44 @@ namespace AtomUI.Core.Tests.Theme.Performance;
 public class ThemeResourceLookupPerformanceTests
 {
     private static int s_lookupHits;
+
+    /// <summary>
+    /// Checks that warmed lookups distinguish control, effective global and shared values without allocating.
+    /// </summary>
+    [Fact]
+    public void Unified_Keys_Distinguish_Own_Effective_And_Global_Values_Without_Allocating_On_Lookup()
+    {
+        var original = ThemeCompilerTests.CreateCompilerButtonDescriptor();
+        var identity = ControlTokenIdentity.ForControl<CompilerButtonTokenKey>(
+            original.ControlType, original.Identity.Catalog, original.Identity.Id, 1);
+        var button = new ControlTokenDescriptor(original.ControlType, identity, original.OwnTokens,
+            static () => new CompilerButtonToken());
+        var config = new ThemeConfigBuilder()
+            .WithToken(nameof(DesignToken.ControlHeight), "39")
+            .WithControl(identity, new ControlThemeConfigBuilder()
+                .WithToken(nameof(DesignToken.ControlHeight), "54")
+                .WithToken(nameof(CompilerButtonToken.Height), "73").Build())
+            .Build();
+        var snapshot = ThemeTestSnapshotFactory.Compile(config, button);
+        var provider = new ThemeTokenResourceProvider(snapshot);
+        object own = CompilerButtonTokenKey.Height;
+        object effective = CompilerButtonTokenKey.ControlHeight;
+        object shared = SharedTokenKey.ControlHeight;
+        ControlTokenResourceKey.Global(identity, SharedTokenKey.ControlHeight).ShouldBe(effective);
+        ControlTokenResourceKey.Own(identity, own).ShouldBe(own);
+        Should.Throw<InvalidOperationException>(() => ControlTokenResourceKey.Own(identity, effective));
+        Should.Throw<InvalidOperationException>(() => ControlTokenResourceKey.Own(identity, shared));
+        Should.Throw<ArgumentOutOfRangeException>(() =>
+            provider.TryGetResource((CompilerButtonTokenKey)int.MinValue, null, out _));
+        Should.Throw<ArgumentOutOfRangeException>(() =>
+            provider.TryGetResource((CompilerButtonTokenKey)int.MaxValue, null, out _));
+        foreach (var (key, expected) in new[] { (own, 73d), (effective, 54d), (shared, 39d) })
+        {
+            provider.TryGetResource(key, null, out var value).ShouldBeTrue();
+            value.ShouldBe(expected);
+            MeasureAllocations(() => provider.TryGetResource(key, null, out _)).ShouldBe(0);
+        }
+    }
 
     [Fact]
     public void Global_Control_Type_Identity_And_Miss_Lookups_Allocate_Zero_Bytes_After_Warmup()
@@ -26,10 +65,10 @@ public class ThemeResourceLookupPerformanceTests
                      .Build();
         var snapshot = ThemeTestSnapshotFactory.Compile(config, button);
         var provider = new ThemeTokenResourceProvider(snapshot);
-        object globalKey = SharedTokenKind.ColorPrimary;
+        object globalKey = SharedTokenKey.ColorPrimary;
         var controlSharedKey = ControlTokenResourceKey.Global(
             button.Identity,
-            SharedTokenKind.ColorPrimary);
+            SharedTokenKey.ColorPrimary);
         var controlOwnKey = button.OwnTokens.ShouldHaveSingleItem().ResourceKey;
         var missingKey = new object();
 

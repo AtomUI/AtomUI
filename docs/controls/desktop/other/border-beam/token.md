@@ -75,7 +75,7 @@ BorderBeamToken 只影响 BorderBeam 自身，不应被 Card、Button、GroupBox
 
 ## 5. 兼容性要求
 
-BorderBeamToken 属于 BorderBeam 主题契约。`BorderBeamToken` 是公开类，主题算法的控件阶段会直接写它的属性，因此类型本身、生成的 `BorderBeamTokenKind` 和 AXAML resource 使用点也形成稳定依赖。
+BorderBeamToken 属于 BorderBeam 主题契约。`BorderBeamToken` 是公开类，主题算法的控件阶段会直接写它的属性，因此类型本身、生成的 `BorderBeamTokenKey` 和 AXAML resource 使用点也形成稳定依赖。
 
 BorderBeamToken 变更要求：
 
@@ -91,7 +91,7 @@ BorderBeamToken 变更要求：
 
 | 改动类型 | 验证要求 |
 | --- | --- |
-| 新增 BorderBeamToken | 检查生成的 `BorderBeamTokenKind`、AXAML 引用和默认值计算。 |
+| 新增 BorderBeamToken | 检查生成的 `BorderBeamTokenKey`、AXAML 引用和默认值计算。 |
 | 修改 `BeamSize` / `BeamOpacity` | 验证默认高光段可见度、内容遮挡和 light / dark 主题效果。 |
 | 修改 `MotionDuration` | 验证动画周期、CPU 占用和 motion disabled 行为。 |
 | 修改 `MaxVisibleStopPercent` | 验证单色、多 stop 渐变和透明尾迹连续性。 |

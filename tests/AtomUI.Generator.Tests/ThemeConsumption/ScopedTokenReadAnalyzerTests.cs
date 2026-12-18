@@ -10,20 +10,23 @@ public class ScopedTokenReadAnalyzerTests
 {
     private const string Id = "ATOMUIGEN043";
 
+    /// <summary>
+    /// Checks that the analyzer flags shared key lookups that bypass the control's theme scope.
+    /// </summary>
     [Fact]
-    public async Task Reports_Application_Current_TryGetResource_With_SharedTokenKind()
+    public async Task Reports_Application_Current_TryGetResource_With_SharedTokenKey()
     {
         var diagnostics = await AnalyzeAsync<ScopedTokenReadAnalyzer>(ControlWith("""
             private object? Read()
             {
-                return Application.Current!.TryGetResource(SharedTokenKind.ColorPrimary, null, out var value) ? value : null;
+                return Application.Current!.TryGetResource(SharedTokenKey.ColorPrimary, null, out var value) ? value : null;
             }
             """));
 
         var diagnostic = diagnostics.ShouldHaveSingleItem();
         diagnostic.Id.ShouldBe(Id);
         diagnostic.Severity.ShouldBe(DiagnosticSeverity.Warning);
-        Flagged(diagnostic).ShouldBe("Application.Current!.TryGetResource(SharedTokenKind.ColorPrimary, null, out var value)");
+        Flagged(diagnostic).ShouldBe("Application.Current!.TryGetResource(SharedTokenKey.ColorPrimary, null, out var value)");
         diagnostic.GetMessage().ShouldContain("TryGetResource");
         diagnostic.GetMessage().ShouldContain("ControlTokenAccessor");
     }
@@ -50,13 +53,13 @@ public class ScopedTokenReadAnalyzerTests
         var diagnostics = await AnalyzeAsync<ScopedTokenReadAnalyzer>(ControlWith("""
             private object? Read()
             {
-                return this.FindResource(ControlTokenResourceKey.Global(null!, SharedTokenKind.ColorPrimary));
+                return this.FindResource(ControlTokenResourceKey.Global(null!, SharedTokenKey.ColorPrimary));
             }
             """));
 
         var diagnostic = diagnostics.ShouldHaveSingleItem();
         diagnostic.Id.ShouldBe(Id);
-        Flagged(diagnostic).ShouldBe("this.FindResource(ControlTokenResourceKey.Global(null!, SharedTokenKind.ColorPrimary))");
+        Flagged(diagnostic).ShouldBe("this.FindResource(ControlTokenResourceKey.Global(null!, SharedTokenKey.ColorPrimary))");
     }
 
     [Fact]
@@ -65,14 +68,14 @@ public class ScopedTokenReadAnalyzerTests
         var diagnostics = await AnalyzeAsync<ScopedTokenReadAnalyzer>(ControlWith("""
             private object? Read()
             {
-                return this.TryFindResource(SampleTokenKind.Gap, out var resource) ? resource : null;
+                return this.TryFindResource(SampleTokenKey.Gap, out var resource) ? resource : null;
             }
             """,
-            "public enum SampleTokenKind { Gap }"));
+            "public enum SampleTokenKey { Gap }"));
 
         var diagnostic = diagnostics.ShouldHaveSingleItem();
         diagnostic.Id.ShouldBe(Id);
-        Flagged(diagnostic).ShouldBe("this.TryFindResource(SampleTokenKind.Gap, out var resource)");
+        Flagged(diagnostic).ShouldBe("this.TryFindResource(SampleTokenKey.Gap, out var resource)");
     }
 
     [Fact]
@@ -82,13 +85,13 @@ public class ScopedTokenReadAnalyzerTests
             private bool Read()
             {
                 var application = Application.Current;
-                return application?.TryGetResource(SharedTokenKind.ColorPrimary, null, out _) == true;
+                return application?.TryGetResource(SharedTokenKey.ColorPrimary, null, out _) == true;
             }
             """));
 
         var diagnostic = diagnostics.ShouldHaveSingleItem();
         diagnostic.Id.ShouldBe(Id);
-        Flagged(diagnostic).ShouldBe(".TryGetResource(SharedTokenKind.ColorPrimary, null, out _)");
+        Flagged(diagnostic).ShouldBe(".TryGetResource(SharedTokenKey.ColorPrimary, null, out _)");
     }
 
     [Fact]
@@ -143,7 +146,7 @@ public class ScopedTokenReadAnalyzerTests
         var diagnostics = await AnalyzeAsync<ScopedTokenReadAnalyzer>(ControlWith("""
             private object? Read(Helper helper)
             {
-                return helper.TryGetResource(SharedTokenKind.ColorPrimary, null, out var value) ? value : null;
+                return helper.TryGetResource(SharedTokenKey.ColorPrimary, null, out var value) ? value : null;
             }
             """,
             """
@@ -167,7 +170,7 @@ public class ScopedTokenReadAnalyzerTests
         var diagnostics = await AnalyzeAsync<ScopedTokenReadAnalyzer>(ControlWith("""
             private object? Read()
             {
-                object key = SharedTokenKind.ColorPrimary;
+                object key = SharedTokenKey.ColorPrimary;
                 return this.TryFindResource(key, out var resource) ? resource : null;
             }
             """));
@@ -187,7 +190,7 @@ public class ScopedTokenReadAnalyzerTests
                 public sealed class SampleToken
                 {
                     public object? Read() =>
-                        Application.Current!.TryGetResource(SharedTokenKind.ColorPrimary, null, out var value) ? value : null;
+                        Application.Current!.TryGetResource(SharedTokenKey.ColorPrimary, null, out var value) ? value : null;
                 }
             }
             """);
@@ -195,22 +198,28 @@ public class ScopedTokenReadAnalyzerTests
         diagnostics.ShouldBeEmpty();
     }
 
+    /// <summary>
+    /// Checks that the analyzer exempts resource reads in the assembly that defines the shared keys.
+    /// </summary>
     [Fact]
-    public async Task Does_Not_Report_In_Assembly_That_Defines_SharedTokenKind()
+    public async Task Does_Not_Report_In_Assembly_That_Defines_SharedTokenKey()
     {
-        // The assembly itself defines SharedTokenKind (AtomUI.Core): token infrastructure, not control code.
+        // The assembly itself defines SharedTokenKey (AtomUI.Core): token infrastructure, not control code.
         var diagnostics = await AnalyzeAsync<ScopedTokenReadAnalyzer>(
             ControlWith("""
                 private object? Read() =>
-                    Application.Current!.TryGetResource(SharedTokenKind.ColorPrimary, null, out var value) ? value : null;
+                    Application.Current!.TryGetResource(SharedTokenKey.ColorPrimary, null, out var value) ? value : null;
                 """) + Stubs.Replace("using System;", string.Empty, StringComparison.Ordinal),
             withStubs: false);
 
         diagnostics.ShouldBeEmpty();
     }
 
+    /// <summary>
+    /// Checks that the analyzer ignores resource reads in assemblies that do not reference AtomUI keys.
+    /// </summary>
     [Fact]
-    public async Task Does_Not_Report_Assembly_Without_SharedTokenKind()
+    public async Task Does_Not_Report_Assembly_Without_SharedTokenKey()
     {
         var diagnostics = await AnalyzeAsync<ScopedTokenReadAnalyzer>("""
             using Avalonia;
@@ -239,7 +248,7 @@ public class ScopedTokenReadAnalyzerTests
             private TimeSpan Resolve()
             {
                 var application = Application.Current;
-                if (application?.TryGetResource(SharedTokenKind.MotionDurationMid, null, out var value) == true &&
+                if (application?.TryGetResource(SharedTokenKey.MotionDurationMid, null, out var value) == true &&
                     value is TimeSpan duration)
                 {
                     return duration;
@@ -251,7 +260,7 @@ public class ScopedTokenReadAnalyzerTests
 
         diagnostics.Length.ShouldBe(2);
         diagnostics.ShouldAllBe(static d => d.Id == Id);
-        Flagged(diagnostics[0]).ShouldStartWith(".TryGetResource(SharedTokenKind.MotionDurationMid");
+        Flagged(diagnostics[0]).ShouldStartWith(".TryGetResource(SharedTokenKey.MotionDurationMid");
         Flagged(diagnostics[1]).ShouldBe("TimeSpan.FromMilliseconds(200)");
         diagnostics[1].GetMessage().ShouldContain("fallback");
     }
@@ -263,7 +272,7 @@ public class ScopedTokenReadAnalyzerTests
             private double Resolve()
             {
                 double size;
-                if (!this.TryFindResource(SharedTokenKind.ColorPrimary, out var resource) || resource is not double d)
+                if (!this.TryFindResource(SharedTokenKey.ColorPrimary, out var resource) || resource is not double d)
                 {
                     size = 12;
                 }
@@ -277,7 +286,7 @@ public class ScopedTokenReadAnalyzerTests
             """));
 
         diagnostics.Length.ShouldBe(2);
-        Flagged(diagnostics[0]).ShouldStartWith("this.TryFindResource(SharedTokenKind.ColorPrimary");
+        Flagged(diagnostics[0]).ShouldStartWith("this.TryFindResource(SharedTokenKey.ColorPrimary");
         Flagged(diagnostics[1]).ShouldBe("12");
         diagnostics[1].GetMessage().ShouldContain("fallback");
     }
@@ -288,7 +297,7 @@ public class ScopedTokenReadAnalyzerTests
         var diagnostics = await AnalyzeAsync<ScopedTokenReadAnalyzer>(ControlWith("""
             private IBrush Resolve()
             {
-                return this.FindResource(SharedTokenKind.ColorPrimary) as IBrush ?? Brushes.Red;
+                return this.FindResource(SharedTokenKey.ColorPrimary) as IBrush ?? Brushes.Red;
             }
             """));
 
@@ -302,7 +311,7 @@ public class ScopedTokenReadAnalyzerTests
         var diagnostics = await AnalyzeAsync<ScopedTokenReadAnalyzer>(ControlWith("""
             private double Resolve()
             {
-                return this.TryFindResource(SharedTokenKind.ColorPrimary, out var resource) && resource is double d ? d : 14d;
+                return this.TryFindResource(SharedTokenKey.ColorPrimary, out var resource) && resource is double d ? d : 14d;
             }
             """));
 
@@ -316,7 +325,7 @@ public class ScopedTokenReadAnalyzerTests
         var diagnostics = await AnalyzeAsync<ScopedTokenReadAnalyzer>(ControlWith("""
             private object? Resolve()
             {
-                if (!this.TryFindResource(SharedTokenKind.ColorPrimary, out var resource))
+                if (!this.TryFindResource(SharedTokenKey.ColorPrimary, out var resource))
                 {
                     return null;
                 }
@@ -326,7 +335,7 @@ public class ScopedTokenReadAnalyzerTests
 
             private double ResolveZero()
             {
-                if (!this.TryFindResource(SharedTokenKind.ColorPrimary, out var resource) || resource is not double d)
+                if (!this.TryFindResource(SharedTokenKey.ColorPrimary, out var resource) || resource is not double d)
                 {
                     return 0;
                 }
@@ -336,7 +345,7 @@ public class ScopedTokenReadAnalyzerTests
             """));
 
         diagnostics.Length.ShouldBe(2);
-        diagnostics.ShouldAllBe(static d => Flagged(d).StartsWith("this.TryFindResource(SharedTokenKind"));
+        diagnostics.ShouldAllBe(static d => Flagged(d).StartsWith("this.TryFindResource(SharedTokenKey"));
     }
 
     [Fact]
@@ -346,7 +355,7 @@ public class ScopedTokenReadAnalyzerTests
             private double Resolve()
             {
                 var size = 0d;
-                if (this.TryFindResource(SharedTokenKind.ColorPrimary, out var resource) && resource is double d)
+                if (this.TryFindResource(SharedTokenKey.ColorPrimary, out var resource) && resource is double d)
                 {
                     size = d;
                 }
@@ -388,7 +397,7 @@ public class ScopedTokenReadAnalyzerTests
     {
         var diagnostics = await AnalyzeAsync<ScopedTokenReadAnalyzer>(ControlWith("""
             private object? Read() =>
-                Application.Current!.TryFindResource(SharedTokenKind.ColorPrimary, out var value) ? value : null;
+                Application.Current!.TryFindResource(SharedTokenKey.ColorPrimary, out var value) ? value : null;
             """),
             consumptionAnalysis: null);
 
@@ -400,7 +409,7 @@ public class ScopedTokenReadAnalyzerTests
     {
         var diagnostics = await AnalyzeAsync<ScopedTokenReadAnalyzer>(ControlWith("""
             private object? Read() =>
-                Application.Current!.TryFindResource(SharedTokenKind.ColorPrimary, out var value) ? value : null;
+                Application.Current!.TryFindResource(SharedTokenKey.ColorPrimary, out var value) ? value : null;
             """,
             "[ControlDesignToken] public sealed class OtherToken { }"),
             consumptionAnalysis: null);
@@ -416,7 +425,7 @@ public class ScopedTokenReadAnalyzerTests
     {
         var diagnostics = await AnalyzeAsync<ScopedTokenReadAnalyzer>(ControlWith("""
             private object? Read() =>
-                Application.Current!.TryFindResource(SharedTokenKind.ColorPrimary, out var value) ? value : null;
+                Application.Current!.TryFindResource(SharedTokenKey.ColorPrimary, out var value) ? value : null;
             """),
             consumptionAnalysis: value);
 

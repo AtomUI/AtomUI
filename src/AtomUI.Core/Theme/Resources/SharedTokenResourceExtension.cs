@@ -2,9 +2,9 @@ namespace AtomUI.Theme.Resources;
 
 /// <summary>
 /// Markup extension that reads a shared Token as a dynamic resource. The resource key is the
-/// <see cref="SharedTokenKind" /> value itself.
+/// <see cref="SharedTokenKey" /> value itself.
 /// </summary>
-public class SharedTokenResourceExtension : TokenResourceExtension<SharedTokenKind>
+public class SharedTokenResourceExtension : TokenResourceExtension<SharedTokenKey>
 {
     public SharedTokenResourceExtension()
     {
@@ -16,7 +16,7 @@ public class SharedTokenResourceExtension : TokenResourceExtension<SharedTokenKi
     /// <param name="kind">
     /// The shared Token to read.
     /// </param>
-    public SharedTokenResourceExtension(SharedTokenKind kind)
+    public SharedTokenResourceExtension(SharedTokenKey kind)
         : base(kind)
     {}
 

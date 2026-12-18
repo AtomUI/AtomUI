@@ -90,7 +90,7 @@ public partial class TreeView
         });
     }
 
-    internal virtual object DragIndicatorLineWidthKey => TreeViewTokenKind.DragIndicatorLineWidth;
+    internal virtual object DragIndicatorLineWidthKey => TreeViewTokenKey.DragIndicatorLineWidth;
 
     private void UpdateDragIndicatorTokenSubscription()
     {
@@ -100,7 +100,7 @@ public partial class TreeView
             {
                 _dragIndicatorTokens = new OwnerTokenSet(this, 2, RefreshDragIndicatorPaint);
                 _dragIndicatorTokens.SetResourceKey(0, DragIndicatorLineWidthKey);
-                _dragIndicatorTokens.SetKind(1, SharedTokenKind.ColorPrimary);
+                _dragIndicatorTokens.SetKind(1, SharedTokenKey.ColorPrimary);
                 RefreshDragIndicatorPaint();
             }
         }

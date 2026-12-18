@@ -137,8 +137,8 @@ internal sealed class BreadcrumbItemsPanel : Panel
         _separatorTokens ??= new OwnerTokenPropertyBindings(_owner, 2, BindingPriority.Template);
         var ownerType = _owner.GetType();
         var separator = new BreadcrumbSeparator(item,
-            _separatorTokens.Observe(0, ControlTokenResourceKey.Own(ownerType, BreadcrumbTokenKind.SeparatorColor)),
-            _separatorTokens.Observe(1, ControlTokenResourceKey.Own(ownerType, BreadcrumbTokenKind.SeparatorMargin)));
+            _separatorTokens.Observe(0, ControlTokenResourceKey.Own(ownerType, BreadcrumbTokenKey.SeparatorColor)),
+            _separatorTokens.Observe(1, ControlTokenResourceKey.Own(ownerType, BreadcrumbTokenKey.SeparatorMargin)));
         item.TrailingSeparator = separator;
         _owner.AttachSeparatorLogicalChild(separator.Presenter);
         VisualChildren.Add(separator.Presenter);

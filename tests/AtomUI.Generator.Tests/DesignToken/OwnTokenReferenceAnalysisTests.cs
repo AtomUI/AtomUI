@@ -95,11 +95,10 @@ public class OwnTokenReferenceAnalysisTests
     }
 
     [Theory]
-    [InlineData("var key = global::Demo.ButtonTokenKind.Height;")]
-    [InlineData("var key = ButtonTokenKind.Height;")]
+    [InlineData("var key = global::Demo.ButtonTokenKey.Height;")]
     [InlineData("var key = ButtonTokenKey.Height;")]
-    [InlineData("var key = Demo.ButtonTokenKind.Height;")]
-    [InlineData("var key = nameof(ButtonTokenKind.Height);")]
+    [InlineData("var key = Demo.ButtonTokenKey.Height;")]
+    [InlineData("var key = nameof(ButtonTokenKey.Height);")]
     public void Code_Member_Access_Makes_The_Own_Token_Active(string statement)
     {
         var run = Run(DemoTokens + ConsumerClass(statement));
@@ -110,7 +109,7 @@ public class OwnTokenReferenceAnalysisTests
     [Fact]
     public void Code_Reference_Of_Another_Controls_Kind_Does_Not_Activate()
     {
-        var run = Run(DemoTokens + ConsumerClass("var key = LabelTokenKind.Caption;"));
+        var run = Run(DemoTokens + ConsumerClass("var key = LabelTokenKey.Caption;"));
 
         run.Entry("Button", "Height").State.ShouldBe("Unreferenced");
         run.Entry("Label", "Caption").State.ShouldBe("Active");
@@ -119,7 +118,7 @@ public class OwnTokenReferenceAnalysisTests
     [Fact]
     public void Reads_Inside_The_Tokens_Own_Evaluator_Do_Not_Count()
     {
-        // ButtonToken.CalculateTokenValues reads ButtonTokenKind.Height through IsExplicit only.
+        // ButtonToken.CalculateTokenValues reads ButtonTokenKey.Height through IsExplicit only.
         var run = Run(DemoTokens);
 
         run.Entry("Button", "Height").State.ShouldBe("Unreferenced");
@@ -128,7 +127,7 @@ public class OwnTokenReferenceAnalysisTests
     [Fact]
     public void Plain_Identifiers_Strings_And_Comments_Do_Not_Count()
     {
-        var run = Run(DemoTokens + ConsumerClass("""var text = "ButtonTokenKind.Height"; var height = Height;"""),
+        var run = Run(DemoTokens + ConsumerClass("""var text = "ButtonTokenKey.Height"; var height = Height;"""),
             ButtonTheme("""<!-- ButtonTokenResource Height --><Setter Property="Height" Value="Height" />"""));
 
         run.Entry("Button", "Height").State.ShouldBe("Unreferenced");
@@ -254,20 +253,20 @@ public class OwnTokenReferenceAnalysisTests
                 {
                     private void Apply(TokenResourceBinder binder, Accessor accessor)
                     {
-                        var color = accessor.GetEffectiveGlobal<double>(SharedTokenKind.ColorPrimary);
-                        binder.CreateControlTokenBinding(this, null, SharedTokenKind.ControlHeight);
+                        var color = accessor.GetEffectiveGlobal<double>(SharedTokenKey.ColorPrimary);
+                        binder.CreateControlTokenBinding(this, null, SharedTokenKey.ControlHeight);
                     }
 
                     private sealed class Tokens
                     {
-                        internal T Global<T>(SharedTokenKind token) => default!;
-                        private double Read() => Global<double>(SharedTokenKind.ColorText);
+                        internal T Global<T>(SharedTokenKey token) => default!;
+                        private double Read() => Global<double>(SharedTokenKey.ColorText);
                     }
                 }
 
                 public static class Orphan
                 {
-                    public static object Read() => SharedTokenKind.ColorText;
+                    public static object Read() => SharedTokenKey.ColorText;
                 }
             }
             """);
@@ -519,7 +518,7 @@ public class OwnTokenReferenceAnalysisTests
 
                 public override void CalculateTokenValues(bool isDark)
                 {
-                    if (!IsExplicit(ButtonTokenKind.Base))
+                    if (!IsExplicit(ButtonTokenKey.Base))
                     {
                         Base = EffectiveGlobalToken.ControlHeight;
                     }
@@ -566,7 +565,7 @@ public class OwnTokenReferenceAnalysisTests
 
                 public override void CalculateTokenValues(bool isDark)
                 {
-                    if (!IsExplicit(ButtonTokenKind.Height))
+                    if (!IsExplicit(ButtonTokenKey.Height))
                     {
                         Height = EffectiveGlobalToken.ControlHeight;
                     }

@@ -124,7 +124,7 @@ ListViewToken 不影响 ListBoxToken。ListView 和 ListBox 有相似的列表�
 
 维护 ListViewToken 时必须保持以下要求：
 
-- 不擅自重命名、删除或改变 `ListViewTokenKind` 对应 Token 语义。
+- 不擅自重命名、删除或改变 `ListViewTokenKey` 对应 Token 语义。
 - 不把 selection、filter、sort、group、pagination、empty、operating 或 virtualizing context 状态写入 Token。
 - 不把 `SizeType` 拆成实例状态 Token；SizeType 由 theme selector 选择已有尺寸 Token 和 SharedToken。
 - `PaginationMargin` 只控制分页器外边距，不表达分页器 visibility、align 或 page state。
@@ -136,7 +136,7 @@ ListViewToken 不影响 ListBoxToken。ListView 和 ListBox 有相似的列表�
 
 ListViewToken 变更验证：
 
-- `ListViewTokenKind` 与 token.md 语义说明保持一致。
+- `ListViewTokenKey` 与 token.md 语义说明保持一致。
 - `ContentPadding` 保持 `Thickness(0)`，条目与外框内边缘贴合，不造成 ScrollViewer、EmptyIndicator、Spin 和分页器重叠。
 - `ItemColor`、`ItemHoverColor`、`ItemSelectedColor` 和 `ItemDisabledColor` 在 light / dark 主题下可读。
 - `ItemBgColor`、`ItemHoverBgColor` 和 `ItemSelectedBgColor` 能正确传递到普通 ListViewItem hover / selected 状态。

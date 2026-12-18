@@ -101,10 +101,10 @@ public sealed class CompiledThemeBindingBuilder
 
 | 方法 | 对应 XML | 目标 |
 | --- | --- | --- |
-| `RequireGlobal<T>` | 段内 `<Tokens>/<Token>` | 全局 Token；`resourceKey` 为 `SharedTokenKind` 成员 |
+| `RequireGlobal<T>` | 段内 `<Tokens>/<Token>` | 全局 Token；`resourceKey` 为 `SharedTokenKey` 成员 |
 | `RequireLanguage<T>` | 段内 `<LanguageTokens>/<Token>` | 所属语言的语言 Token，按名称匹配 |
 | `RequireControlGlobal<T>` | Control 的 `<Tokens>` 中的全局 Token | 该控件视图里的全局 Token |
-| `RequireOwn<T>` | Control 的 `<Tokens>` 中的控件 Token | 该控件的控件 Token；`resourceKey` 为对应 `XxxTokenKind` 成员 |
+| `RequireOwn<T>` | Control 的 `<Tokens>` 中的控件 Token | 该控件的控件 Token；`resourceKey` 为对应 `XxxTokenKey` 成员 |
 
 每条声明核对精确的 Token 名、`typeof(T)`、阶段（`TokenStage`：Seed / Map / Alias / Control）、资源键与值契约版本（当前为 `1`），
 不能凭结构摘要自认证。枚举常量内联后若库版本改变了成员排序，名称不匹配即拒绝，不把旧数值重解释成另一个 Token；包需重新构建。

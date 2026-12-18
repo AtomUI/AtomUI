@@ -31,7 +31,7 @@
 ## 4. 控件家族影响
 
 嵌入时 `Spin` 把尺寸档、周期和缓动传给 `SpinIndicator`。控件局部主色使用
-`ControlTokenResourceKey.Global(SpinTokens.Identity, SharedTokenKind.ColorPrimary)`。
+`ControlTokenResourceKey.Global(SpinTokens.Identity, SharedTokenKey.ColorPrimary)`。
 图标可自行选色。Gallery 中的 `LoadingOutlined` 显式使用 Spin 主色。
 
 ## 5. 兼容性要求

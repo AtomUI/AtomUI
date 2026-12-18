@@ -213,7 +213,7 @@ Button 家族控件支持 Custom 尺寸时，应复用 Middle 档中适用于该
 
 ## 5. 兼容性要求
 
-ButtonToken 属于 Button 主题契约。`ButtonToken` 是公开类，主题算法的控件阶段会直接写它的属性，因此类型本身、生成的 `ButtonTokenKind` 和 AXAML resource 使用点已经形成稳定依赖。
+ButtonToken 属于 Button 主题契约。`ButtonToken` 是公开类，主题算法的控件阶段会直接写它的属性，因此类型本身、生成的 `ButtonTokenKey` 和 AXAML resource 使用点已经形成稳定依赖。
 
 ButtonToken 变更要求：
 
@@ -245,7 +245,7 @@ ButtonToken 变更要求：
 
 | 改动类型 | 验证要求 |
 | --- | --- |
-| 新增 ButtonToken | 检查生成的 `ButtonTokenKind`、AXAML 引用和默认值计算。 |
+| 新增 ButtonToken | 检查生成的 `ButtonTokenKey`、AXAML 引用和默认值计算。 |
 | 修改 ButtonToken 计算 | 覆盖 light / dark 主题，检查 Button 与 Button 家族视觉。 |
 | 删除或重命名 ButtonToken | 默认不允许；如获授权，需同步所有 AXAML 引用和生成文件。 |
 | 多彩按钮 Token 调整 | 验证 default、primary、danger、preset color 与各 variant 的状态映射。 |

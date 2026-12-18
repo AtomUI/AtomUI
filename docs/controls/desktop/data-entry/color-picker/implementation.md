@@ -13,7 +13,7 @@ Popup 接入边界：`AbstractColorPicker` 负责业务状态和内容准备，c
 ## 2. 源码文件结构
 
 Token 声明由 `AbstractColorPickerToken`（trigger 公共字段）、`AbstractColorPickerViewToken`（面板字段）和四个终端 Token 组成。
-终端只拥有真实可渲染字段，显式基值的默认守卫使用终端自己的 TokenKind。`ColorPickerAttachedProperties` 注册可继承的内部附加属性，
+终端只拥有真实可渲染字段，显式基值的默认守卫使用终端自己的 TokenKey。`ColorPickerAttachedProperties` 注册可继承的内部附加属性，
 供共享模板取值。属性形态和命名见 [控件研发标准](../../../../engineering/development/control-development-guidelines.md#控件属性形态与命名)。
 
 | 源码区域 | 维护入口 |

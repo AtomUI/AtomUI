@@ -13,8 +13,8 @@ internal class CountBadgeAdorner : AbstractCountBadgeAdorner
     /// The label's effective foreground when this adorner draws its instance fill.
     /// </summary>
     public static BindingBase LabelForeground { get; } =
-        ContrastAwareForegroundBinding.OnSolidFill(CountBadgeTokenKind.TextColor, InstanceLabelColorProperty);
+        ContrastAwareForegroundBinding.OnSolidFill(CountBadgeTokenKey.TextColor, InstanceLabelColorProperty);
 
     public static BadgeShadowTokenResourceKeys IndicatorShadowTokenResourceKeys { get; } =
-        new(CountBadgeTokenKind.ShadowColor, CountBadgeTokenKind.ShadowSize);
+        new(CountBadgeTokenKey.ShadowColor, CountBadgeTokenKey.ShadowSize);
 }

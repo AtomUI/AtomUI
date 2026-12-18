@@ -236,7 +236,7 @@ internal partial class DrawerContainer
         {
             var motion = new DragReturnMotion(offset)
             {
-                DurationToken = SharedTokenKind.MotionDurationFast,
+                DurationToken = SharedTokenKey.MotionDurationFast,
                 FillMode = FillMode.None
             };
             await motion.PlayWithFallbackAsync(this, MotionDuration, default);

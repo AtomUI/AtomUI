@@ -15,5 +15,5 @@ internal static class ToolTipThemeBindings
     public static BindingBase LabelForeground { get; } =
         ContrastAwareForegroundBinding.OnInstanceFill(ToolTip.ColorForegroundProperty,
             TemplatedControl.BackgroundProperty, ToolTip.ColorBackgroundProperty, SurfaceUsage.SolidLabel,
-            static _ => ToolTipTokenKind.ToolTipColor);
+            static _ => ToolTipTokenKey.ToolTipColor);
 }

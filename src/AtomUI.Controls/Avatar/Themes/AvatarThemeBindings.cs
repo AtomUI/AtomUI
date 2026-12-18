@@ -22,6 +22,6 @@ internal static class AvatarThemeBindings
     /// SolidLabel rule the avatar token rules pair <c>AvatarColor</c> with.
     /// </summary>
     public static BindingBase LabelForeground { get; } =
-        ContrastAwareForegroundBinding.OnInstanceFill(AvatarTokenKind.AvatarColor, TemplatedControl.BackgroundProperty,
+        ContrastAwareForegroundBinding.OnInstanceFill(AvatarTokenKey.AvatarColor, TemplatedControl.BackgroundProperty,
             AbstractAvatar.ThemeBackgroundProperty, SurfaceUsage.SolidLabel);
 }

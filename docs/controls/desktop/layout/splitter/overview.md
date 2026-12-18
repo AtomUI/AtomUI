@@ -230,5 +230,5 @@ Splitter 通过 owner-scoped Semantic Selector 公开三个稳定语义区域：
 | Public API | 覆盖属性默认值、resize 与双击事件触发、handle index、附加属性和继承语义。 |
 | 状态模型 | 覆盖 drag、lazy、collapsed、disabled、hover、dragging 和折叠按钮显示。 |
 | AXAML/Theme | 检查 `PART_SplitterPanel`、internal handle part、伪类、资源 key 和 Light/Dark 主题。 |
-| Token | 检查 TokenKind、AXAML token resource、Token 类型、生成数据和 token.md和文档同步。 |
+| Token | 检查 TokenKey、AXAML token resource、Token 类型、生成数据和 token.md和文档同步。 |
 | Gallery | 走查对应 ShowCase 示例和源码片段入口，包括 `splitter-double-click-reset`。 |

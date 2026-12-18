@@ -203,6 +203,10 @@ internal sealed class ThemePublishDelta
                 {
                     return IsOwnChanged(ownSlot, key);
                 }
+                if (registry.TryGetEffectiveGlobalKey(key, out var ownerSlot, out var sharedKey))
+                {
+                    return IsOwnerGlobalChanged(ownerSlot, sharedKey);
+                }
                 return true;
         }
     }

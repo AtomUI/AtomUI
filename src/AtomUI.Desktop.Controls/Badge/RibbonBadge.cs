@@ -12,7 +12,7 @@ public partial class RibbonBadge : AbstractRibbonBadge
 {
     /// <inheritdoc />
     private protected override object? LabelTokenKey =>
-        ControlTokenResourceKey.Global(RibbonBadgeTokens.Identity, SharedTokenKind.ColorTextLightSolid);
+        ControlTokenResourceKey.Global(RibbonBadgeTokens.Identity, SharedTokenKey.ColorTextLightSolid);
 
     /// <inheritdoc />
     private protected override AbstractRibbonBadgeAdorner CreateBadgeAdorner() =>

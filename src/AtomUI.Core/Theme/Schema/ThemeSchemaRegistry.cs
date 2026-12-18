@@ -25,6 +25,7 @@ internal sealed class ThemeSchemaRegistry
     // Constructor-only: written by the constructors.
     private ThemeSchemaRevision _revision;
     private readonly FrozenDictionary<object, int> _controlResourceSlotsByKey;
+    private readonly FrozenDictionary<Type, int> _controlSlotsByKeyType;
     private readonly object?[] _sharedResourceKeys;
     private readonly SchemaPrefixState _resourceKeySchemaPrefix;
 
@@ -256,6 +257,8 @@ internal sealed class ThemeSchemaRegistry
         _languagesById        = languageMap.ToFrozenDictionary(StringComparer.Ordinal);
         _tokenRulesByKey     = BuildTokenRuleMap(ruleArray);
         _controlResourceSlotsByKey = CreateControlResourceSlotMap(controlArray);
+        _controlSlotsByKeyType = controlArray.Where(static control => control.Identity.Keys is not null)
+            .ToFrozenDictionary(static control => control.Identity.Keys!.Type, static control => control.Slot);
         _sharedResourceKeys = CreateSharedResourceKeys(globalArray);
     }
 
@@ -680,7 +683,37 @@ internal sealed class ThemeSchemaRegistry
         return _controlResourceSlotsByKey.TryGetValue(resourceKey, out controlSlot);
     }
 
-    internal object GetSharedResourceKey(SharedTokenKind kind)
+    internal bool TryGetEffectiveGlobalKey(object key, out int controlSlot, out object sharedKey)
+    {
+        controlSlot = -1;
+        sharedKey = null!;
+        if (key is not Enum value || value is SharedTokenKey)
+        {
+            return false;
+        }
+
+        var type = value.GetType();
+        if (!(_startupIndex is { } startup ? startup.TryGetKeyOwner(type, out controlSlot)
+                : _controlSlotsByKeyType.TryGetValue(type, out controlSlot)))
+        {
+            return false;
+        }
+
+        // Only generated Int32 enums reach this point. IConvertible would box their underlying value on every lookup.
+        var slot = (int)key;
+        if (slot < 0)
+        {
+            if ((uint)~slot >= (uint)Controls[controlSlot].OwnTokens.Count)
+            {
+                throw new ArgumentOutOfRangeException(nameof(key));
+            }
+            return false;
+        }
+        sharedKey = GetSharedResourceKey((SharedTokenKey)slot);
+        return true;
+    }
+
+    internal object GetSharedResourceKey(SharedTokenKey kind)
     {
         var kindSlot = (int)kind;
         if ((uint)kindSlot >= (uint)_sharedResourceKeys.Length ||
@@ -694,12 +727,12 @@ internal sealed class ThemeSchemaRegistry
     private static object?[] CreateSharedResourceKeys(
         IReadOnlyList<TokenDescriptor> globalTokens)
     {
-        var kinds = Enum.GetValues<SharedTokenKind>();
+        var kinds = Enum.GetValues<SharedTokenKey>();
         var length = kinds.Length == 0 ? 0 : kinds.Max(static kind => (int)kind) + 1;
         var result = new object?[length];
         foreach (var descriptor in globalTokens)
         {
-            if (descriptor.ResourceKey is SharedTokenKind kind)
+            if (descriptor.ResourceKey is SharedTokenKey kind)
             {
                 result[(int)kind] = descriptor.ResourceKey;
             }

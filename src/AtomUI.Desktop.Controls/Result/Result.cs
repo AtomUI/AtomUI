@@ -114,12 +114,12 @@ public partial class Result : AbstractResult
         }
     }
 
-    private ResultTokenKind GetIconColorKey() => Status switch
+    private ResultTokenKey GetIconColorKey() => Status switch
     {
-        ResultStatus.Success or ResultStatus.Waiting => ResultTokenKind.ResultSuccessIconColor,
-        ResultStatus.Warning => ResultTokenKind.ResultWarningIconColor,
-        ResultStatus.Error => ResultTokenKind.ResultErrorIconColor,
-        _ => ResultTokenKind.ResultInfoIconColor
+        ResultStatus.Success or ResultStatus.Waiting => ResultTokenKey.ResultSuccessIconColor,
+        ResultStatus.Warning => ResultTokenKey.ResultWarningIconColor,
+        ResultStatus.Error => ResultTokenKey.ResultErrorIconColor,
+        _ => ResultTokenKey.ResultInfoIconColor
     };
 
     private void UpdateStatusIcon()
@@ -133,8 +133,8 @@ public partial class Result : AbstractResult
         // Only the active child needs these resources. Select both keys before applying either value so that
         // a replacement icon never receives the previous status color while the theme selectors are changing.
         _iconTokens ??= new OwnerTokenSet(this, 2, HandleIconTokenChanged);
-        _iconTokens.SelectResourceKeys<ResultTokenKind>(
-            [ResultTokenKind.StatusIconSize, GetIconColorKey()], static key => key);
+        _iconTokens.SelectResourceKeys<ResultTokenKey>(
+            [ResultTokenKey.StatusIconSize, GetIconColorKey()], static key => key);
         ApplyIconSize(child);
         ApplyIconBrush(child);
     }

@@ -15,5 +15,5 @@ internal static class WindowTitleBarThemeBindings
     public static BindingBase TitleForeground { get; } =
         ContrastAwareForegroundBinding.OnInstanceFill(WindowTitleBar.ThemeLabelProperty,
             WindowTitleBar.PaintedBackgroundProperty, WindowTitleBar.ThemeBackgroundProperty, SurfaceUsage.SolidLabel,
-            static _ => WindowTitleBarTokenKind.ActiveColor);
+            static _ => WindowTitleBarTokenKey.ActiveColor);
 }

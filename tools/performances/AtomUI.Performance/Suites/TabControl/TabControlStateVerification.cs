@@ -63,7 +63,7 @@ internal static partial class Program
         };
 
         using var realized = RealizeControl(tabItem);
-        VerifyStandaloneTabTitle(tabItem, TabControlTokenKind.TitleFontSize, failures);
+        VerifyStandaloneTabTitle(tabItem, TabControlTokenKey.TitleFontSize, failures);
         var iconPresenter = FindVisualByName<IconPresenter>(tabItem, "ItemIconPresenter");
         Expect(iconPresenter is { IsVisible: false, Icon: null } && iconPresenter.DesiredSize == default,
             "An empty TabItem icon slot should be hidden and occupy no space.",
@@ -150,7 +150,7 @@ internal static partial class Program
         };
 
         using var realized = RealizeControl(tabStripItem);
-        VerifyStandaloneTabTitle(tabStripItem, TabStripTokenKind.TitleFontSize, failures);
+        VerifyStandaloneTabTitle(tabStripItem, TabStripTokenKey.TitleFontSize, failures);
         var iconPresenter = FindVisualByName<ContentPresenter>(tabStripItem, "ItemIconPresenter");
         Expect(iconPresenter is { IsVisible: false, Content: null } && iconPresenter.DesiredSize == default,
             "An empty TabStripItem icon slot should be hidden and occupy no space.",

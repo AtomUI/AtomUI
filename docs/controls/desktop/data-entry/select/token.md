@@ -144,7 +144,7 @@ Cascader 与 TreeSelect 目前仍复用部分 SelectToken：多选内容 padding
 
 ## 5. 兼容性要求
 
-SelectToken 属于 Select 主题契约。`SelectToken` 是公开类，主题算法的控件阶段会直接写它的属性，因此类型本身、生成的 `SelectTokenKind`、AXAML resource 使用点和 token.md 语义说明已经形成稳定依赖。
+SelectToken 属于 Select 主题契约。`SelectToken` 是公开类，主题算法的控件阶段会直接写它的属性，因此类型本身、生成的 `SelectTokenKey`、AXAML resource 使用点和 token.md 语义说明已经形成稳定依赖。
 
 Token 变更要求：
 

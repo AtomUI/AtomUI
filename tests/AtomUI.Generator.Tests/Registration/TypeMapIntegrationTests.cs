@@ -161,8 +161,11 @@ public partial class TypeMapIntegrationTests
         diagnostic.Location.GetLineSpan().Path.ShouldEndWith("MixedTheme.axaml");
     }
 
+    /// <summary>
+    /// Checks that generated extensions resolve both local and global keys through the same override dictionary.
+    /// </summary>
     [Fact]
-    public void Generated_Own_Token_Extension_Resolves_Existing_Boxed_Enum_Overrides()
+    public void Generated_Token_Extension_Uses_The_Same_Keys_As_Local_Overrides()
     {
         var (_, assembly) = Emit("""
             namespace Demo;
@@ -175,18 +178,22 @@ public partial class TypeMapIntegrationTests
             """);
         var extensionType = assembly.GetType("Demo.DesignTokens.ButtonTokenResourceExtension")!;
         var tokenKeyType = assembly.GetType("Demo.DesignTokens.ButtonTokenKey")!;
-        var ownKindType = assembly.GetType("Demo.DesignTokens.ButtonTokenKind")!;
         var extension = Activator.CreateInstance(extensionType)!;
-        var key = extensionType.GetMethod("GetResourceKey", BindingFlags.Instance | BindingFlags.NonPublic)!
-                               .Invoke(extension, [Enum.Parse(tokenKeyType, "LocalHeight")])!;
-        var overrides = new Dictionary<object, object>
+        var translate = extensionType.GetMethod("GetResourceKey", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        foreach (var name in new[] { "LocalHeight", "ColorPrimary" })
         {
-            [Enum.Parse(ownKindType, "LocalHeight")] = 37d
-        };
-
-        overrides.TryGetValue(key, out var value).ShouldBeTrue();
-        value.ShouldBe(37d);
-        key.GetType().ShouldBe(ownKindType);
+            var key = Enum.Parse(tokenKeyType, name);
+            var overrides = new Dictionary<object, object> { [key] = 37d };
+            var markupKey = translate.Invoke(extension, [key])!;
+            overrides.TryGetValue(markupKey, out var value).ShouldBeTrue();
+            value.ShouldBe(37d);
+        }
+        foreach (var invalid in new[] { int.MinValue, int.MaxValue })
+        {
+            var error = Should.Throw<TargetInvocationException>(() =>
+                translate.Invoke(extension, [Enum.ToObject(tokenKeyType, invalid)]));
+            error.InnerException.ShouldBeOfType<ArgumentOutOfRangeException>();
+        }
     }
 
     [Theory]

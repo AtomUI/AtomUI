@@ -1152,8 +1152,8 @@ public class BaseTabControl : AbstractTabControl, IMotionAwareControl, ITabOverf
             _chromeTokens = new OwnerTokenSet(this, SeparatorResourceCount + (radiusKeys?.Length ?? 0), RefreshChromeStyle);
             if (UseSeparatorTokenResources)
             {
-                _chromeTokens.SetKind(0, SharedTokenKind.ColorBorderSecondary);
-                _chromeTokens.SetKind(1, SharedTokenKind.BorderThickness);
+                _chromeTokens.SetKind(0, SharedTokenKey.ColorBorderSecondary);
+                _chromeTokens.SetKind(1, SharedTokenKey.BorderThickness);
             }
             if (radiusKeys is not null)
             {

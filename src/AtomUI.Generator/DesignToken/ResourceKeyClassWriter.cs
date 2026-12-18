@@ -54,7 +54,7 @@ internal sealed class ResourceKeyClassWriter
     {
         source.AppendLine("namespace AtomUI.Theme.Resources");
         source.AppendLine("{");
-        source.AppendLine("    public enum SharedTokenKind");
+        source.AppendLine("    public enum SharedTokenKey");
         source.AppendLine("    {");
         foreach (var token in _tokenInfo.Tokens.OrderBy(static token => token.Name, StringComparer.Ordinal))
         {
@@ -73,28 +73,15 @@ internal sealed class ResourceKeyClassWriter
         var globalNames = _tokenInfo.AvailableGlobalTokenNames
                                     .OrderBy(static name => name, StringComparer.Ordinal)
                                     .ToArray();
-        var tokenKindType = control.TokenKindType;
         var tokenKeyType = control.TokenKeyType;
         var tokensType = control.TokensType;
         var extensionType = control.ResourceExtensionType;
-
-        if (control.HasOwnToken)
-        {
-            source.Append("    public enum ").Append(tokenKindType).AppendLine();
-            source.AppendLine("    {");
-            foreach (var name in ownNames)
-            {
-                source.Append("        ").Append(name).AppendLine(",");
-            }
-            source.AppendLine("    }");
-            source.AppendLine();
-        }
 
         source.Append("    public enum ").Append(tokenKeyType).AppendLine();
         source.AppendLine("    {");
         foreach (var name in globalNames)
         {
-            source.Append("        ").Append(name).Append(" = (int)SharedTokenKind.").Append(name).AppendLine(",");
+            source.Append("        ").Append(name).Append(" = (int)SharedTokenKey.").Append(name).AppendLine(",");
         }
         for (var ownSlot = 0; ownSlot < ownNames.Length; ownSlot++)
         {
@@ -105,9 +92,9 @@ internal sealed class ResourceKeyClassWriter
 
         source.Append("    public static class ").Append(tokensType).AppendLine();
         source.AppendLine("    {");
-        source.Append("        public static readonly ControlTokenIdentity Identity = ControlTokenIdentity.ForControl(typeof(").Append(control.ControlTypeName).Append("), ")
+        source.Append("        public static readonly ControlTokenIdentity Identity = ControlTokenIdentity.ForControl<").Append(tokenKeyType).Append(">(typeof(").Append(control.ControlTypeName).Append("), ")
               .Append(SymbolDisplay.FormatLiteral(_controlCatalog, quote: true)).Append(", ")
-              .Append(SymbolDisplay.FormatLiteral(control.ControlName, quote: true)).AppendLine(");");
+              .Append(SymbolDisplay.FormatLiteral(control.ControlName, quote: true)).Append(", ").Append(ownNames.Length).AppendLine(");");
         if (control.OwnToken is { } own)
         {
             foreach (var surface in own.Surfaces)
@@ -133,25 +120,11 @@ internal sealed class ResourceKeyClassWriter
         source.Append("        protected override object GetResourceKey(").Append(tokenKeyType).AppendLine(" kind)");
         source.AppendLine("        {");
         source.AppendLine("            var slot = (int)kind;");
-        source.AppendLine("            if (slot >= 0)");
+        source.Append("            if (slot < -").Append(ownNames.Length).Append(" || slot >= ").Append(globalNames.Length).AppendLine(")");
         source.AppendLine("            {");
-        source.Append("                if ((uint)slot >= ").Append(globalNames.Length).AppendLine("u)");
-        source.AppendLine("                {");
-        source.AppendLine("                    throw new global::System.ArgumentOutOfRangeException(nameof(kind));");
-        source.AppendLine("                }");
-        source.Append("                return ControlTokenResourceKey.Global(").Append(tokensType).Append(".Identity, (SharedTokenKind)slot);").AppendLine();
+        source.AppendLine("                throw new global::System.ArgumentOutOfRangeException(nameof(kind));");
         source.AppendLine("            }");
-        source.AppendLine("            var ownSlot = -1 - slot;");
-        if (control.HasOwnToken)
-        {
-            source.Append("            if ((uint)ownSlot < ").Append(ownNames.Length).AppendLine("u)");
-            source.AppendLine("            {");
-            // Own enums are public resource keys: wrapping them would bypass existing scoped overrides.
-            // Their enum types remain independent TypeMap triggers; typed Identity is retained separately.
-            source.Append("                return (").Append(tokenKindType).Append(")ownSlot;").AppendLine();
-            source.AppendLine("            }");
-        }
-        source.AppendLine("            throw new global::System.ArgumentOutOfRangeException(nameof(kind));");
+        source.AppendLine("            return kind;");
         source.AppendLine("        }");
         source.AppendLine("    }");
         source.AppendLine();

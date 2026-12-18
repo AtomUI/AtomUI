@@ -33,6 +33,6 @@ internal static class ToggleSwitchThemeBindings
         ContrastAwareForegroundBinding.OnInstanceFill(ToggleSwitch.ThemeContentColorProperty,
             AbstractToggleSwitch.GrooveBackgroundProperty, ToggleSwitch.ThemeGrooveBackgroundProperty, SurfaceUsage.SolidLabel,
             static owner => ((ToggleSwitch)owner).IsChecked != true
-                ? ToggleSwitchTokenKind.UncheckedContentColor
-                : SharedTokenKind.ColorTextLightSolid);
+                ? ToggleSwitchTokenKey.UncheckedContentColor
+                : SharedTokenKey.ColorTextLightSolid);
 }

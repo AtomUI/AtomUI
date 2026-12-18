@@ -13,6 +13,15 @@ internal static class ControlTokenIdentityCanonicalizer
             throw new ThemeSchemaException(
                 $"Control Token identity '{left}' has conflicting owners '{owner}' and '{other}'.");
         }
+        if (left.Keys is { } leftKeys && right.Keys is { } rightKeys &&
+            (leftKeys.Type != rightKeys.Type || leftKeys.OwnCount != rightKeys.OwnCount))
+        {
+            throw new ThemeSchemaException($"Control Token identity '{left}' has conflicting resource keys.");
+        }
+        if (left.Keys is null && right.Keys is not null)
+        {
+            return right;
+        }
         return left.OwnerType is not null ? left : right;
     }
 

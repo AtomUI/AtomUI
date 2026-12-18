@@ -47,11 +47,11 @@ public partial class Empty : AbstractEmpty
 
     private static readonly object[] PresetPaletteKeys =
     [
-        ControlTokenResourceKey.Global(EmptyTokens.Identity, SharedTokenKind.ColorFill),
-        ControlTokenResourceKey.Global(EmptyTokens.Identity, SharedTokenKind.ColorBorderSecondary),
-        ControlTokenResourceKey.Global(EmptyTokens.Identity, SharedTokenKind.ColorFillTertiary),
-        ControlTokenResourceKey.Global(EmptyTokens.Identity, SharedTokenKind.ColorFillQuaternary),
-        ControlTokenResourceKey.Global(EmptyTokens.Identity, SharedTokenKind.ColorBgElevated)
+        ControlTokenResourceKey.Global(EmptyTokens.Identity, SharedTokenKey.ColorFill),
+        ControlTokenResourceKey.Global(EmptyTokens.Identity, SharedTokenKey.ColorBorderSecondary),
+        ControlTokenResourceKey.Global(EmptyTokens.Identity, SharedTokenKey.ColorFillTertiary),
+        ControlTokenResourceKey.Global(EmptyTokens.Identity, SharedTokenKey.ColorFillQuaternary),
+        ControlTokenResourceKey.Global(EmptyTokens.Identity, SharedTokenKey.ColorBgElevated)
     ];
 
     private OwnerTokenSet? _presetPalette;

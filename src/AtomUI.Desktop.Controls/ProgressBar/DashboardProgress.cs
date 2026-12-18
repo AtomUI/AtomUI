@@ -12,7 +12,7 @@ namespace AtomUI.Desktop.Controls;
 public partial class DashboardProgress : AbstractGeneralDashboardProgress
 {
     private static readonly (object Text, object Icon) s_extraInfoSizeTokenResourceKeys =
-        (DashboardProgressTokenKind.CircleMinimumTextFontSize, DashboardProgressTokenKind.CircleMinimumIconSize);
+        (DashboardProgressTokenKey.CircleMinimumTextFontSize, DashboardProgressTokenKey.CircleMinimumIconSize);
 
     /// <summary>
     /// Returns the keys of the <c>CircleMinimumTextFontSize</c> and <c>CircleMinimumIconSize</c> Tokens, which give

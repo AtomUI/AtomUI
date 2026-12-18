@@ -914,9 +914,9 @@ public partial class Drawer : Control,
         var ownerType = GetType();
         try
         {
-            tokens.Bind(0, PushOffsetPercentProperty, ControlTokenResourceKey.Own(ownerType, DrawerTokenKind.PushOffsetPercent));
-            tokens.Bind(1, EdgeBorderColorProperty, ControlTokenResourceKey.Own(ownerType, DrawerTokenKind.EdgeBorderColor));
-            tokens.Bind(2, EdgeBorderThicknessProperty, ControlTokenResourceKey.Own(ownerType, DrawerTokenKind.EdgeBorderThickness));
+            tokens.Bind(0, PushOffsetPercentProperty, ControlTokenResourceKey.Own(ownerType, DrawerTokenKey.PushOffsetPercent));
+            tokens.Bind(1, EdgeBorderColorProperty, ControlTokenResourceKey.Own(ownerType, DrawerTokenKey.EdgeBorderColor));
+            tokens.Bind(2, EdgeBorderThicknessProperty, ControlTokenResourceKey.Own(ownerType, DrawerTokenKey.EdgeBorderThickness));
             UpdateDialogSizeTokenBinding();
         }
         catch
@@ -931,10 +931,10 @@ public partial class Drawer : Control,
     {
         var tokenKind = SizeType switch
         {
-            CustomizableSizeType.Small  => DrawerTokenKind.SmallSize,
-            CustomizableSizeType.Middle => DrawerTokenKind.MiddleSize,
-            CustomizableSizeType.Large  => DrawerTokenKind.LargeSize,
-            _                           => DrawerTokenKind.SmallSize
+            CustomizableSizeType.Small  => DrawerTokenKey.SmallSize,
+            CustomizableSizeType.Middle => DrawerTokenKey.MiddleSize,
+            CustomizableSizeType.Large  => DrawerTokenKey.LargeSize,
+            _                           => DrawerTokenKey.SmallSize
         };
         _drawerTokens?.Bind(3, DialogSizeProperty, ControlTokenResourceKey.Own(GetType(), tokenKind));
     }

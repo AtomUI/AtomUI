@@ -1,3 +1,6 @@
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+
 namespace AtomUI.Theme.Schema;
 
 /// <summary>
@@ -8,7 +11,7 @@ namespace AtomUI.Theme.Schema;
 public readonly struct ControlTokenIdentity : IEquatable<ControlTokenIdentity>
 {
     /// <summary>
-    /// Creates an identity without an owner type; <see cref="ForControl" /> creates one that also carries the
+    /// Creates an identity without an owner type; <see cref="ForControl(Type, string, string)" /> creates one that also carries the
     /// owning control type.
     /// </summary>
     /// <param name="catalog">
@@ -28,7 +31,7 @@ public readonly struct ControlTokenIdentity : IEquatable<ControlTokenIdentity>
         Id      = id;
     }
 
-    private ControlTokenIdentity(Type ownerType, string catalog, string id) : this(catalog, id)
+    private ControlTokenIdentity(Type ownerType, string catalog, string id, ResourceKeys? keys = null) : this(catalog, id)
     {
         ArgumentNullException.ThrowIfNull(ownerType);
         if (!typeof(Avalonia.Controls.Control).IsAssignableFrom(ownerType))
@@ -36,6 +39,7 @@ public readonly struct ControlTokenIdentity : IEquatable<ControlTokenIdentity>
             throw new ArgumentException("Token owner must derive from Avalonia.Controls.Control.", nameof(ownerType));
         }
         OwnerType = ownerType;
+        Keys = keys;
     }
 
     /// <summary>
@@ -57,6 +61,27 @@ public readonly struct ControlTokenIdentity : IEquatable<ControlTokenIdentity>
     /// </exception>
     public static ControlTokenIdentity ForControl(Type controlType, string catalog, string id) =>
         new(controlType, catalog, id);
+
+    /// <summary>
+    /// Used by generated control packages to associate a control with its strongly typed resource keys.
+    /// Application code should use the generated control's <c>Tokens.Identity</c> field.
+    /// </summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static ControlTokenIdentity ForControl<TKey>(Type controlType, string catalog, string id, int ownTokenCount)
+        where TKey : struct, Enum
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(ownTokenCount);
+        if (Enum.GetUnderlyingType(typeof(TKey)) != typeof(int))
+        {
+            throw new ArgumentException("Generated resource keys must use Int32.", nameof(TKey));
+        }
+        return new(controlType, catalog, id, new ResourceKeys(typeof(TKey), ownTokenCount,
+            static slot => Unsafe.BitCast<int, TKey>(slot)));
+    }
+
+    // A single typed boxing function avoids a control-by-global table and reflective enum construction.
+    internal sealed record ResourceKeys(Type Type, int OwnCount, Func<int, object> Box);
+    internal ResourceKeys? Keys { get; }
 
     /// <summary>
     /// The control type that owns the Token class, or <see langword="null" /> for an identity made with the

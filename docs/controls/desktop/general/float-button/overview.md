@@ -42,11 +42,17 @@ FloatButton 的公共契约由 public/protected 类型成员、Avalonia 属性�
 | 命令 | `Command`、`CommandParameter` | 由实际按钮检查可执行状态并执行。 |
 | 悬浮定位 | `Placement`、`FloatOffsetX`、`FloatOffsetY` | 支持九个锚点。右侧和下侧的正偏移朝向内部。按钮可用 `DragTranslation` 暂移，通过 `CommitDragTranslation()` 提交。 |
 | 分组 | `Children`、`Shape`、`Trigger`、`IsOpen`、`MenuPlacement`、`CloseIcon` | 默认直接排列子项，也可点击或悬停展开四向菜单。 |
-| 回顶 | `Target`、`VisibilityHeight`、`IsShowProgress`、`ToTopDuration` | 默认阈值为 400 DIP，滚动用时 450 毫秒，进度环默认关闭。 |
+| 默认导航 | `NavigateUri` | 普通 FloatButton、FloatButtonHost 和分组中的普通按钮可设置地址。命令非空时交给命令处理，即使不可执行或失败也不回退。 |
+| 回顶 | `Target`、`EffectiveTarget`、`VisibilityHeight`、`IsShowProgress`、`ToTopDuration` | 默认阈值为 400 DIP，滚动用时 450 毫秒，进度环默认关闭。 |
 
 稳定事件包括 `Clicked`、`Closed`、`Opened`。事件触发顺序属于兼容契约，不能因内部状态重排而改变。`FloatButtonGroup.Opened`/`Closed` 在 `IsOpen` 实际变化后触发；`Clicked` 在点击 trigger 按钮时触发（`Click` 与 `Hover` 模式均触发），对应 Ant Design 的 `onClick`。
 
 `FloatButton` 本体继承 Avalonia `Button` 命令契约，`Command`、`CommandParameter`、`CanExecute` 和禁用状态必须遵循 Avalonia 原生按钮语义。`FloatButtonHost` 与 `BackTopFloatButtonHost` 是 overlay host/adaptor，公开的 `Command` 和 `CommandParameter` 必须投影到运行时创建的真实按钮；host 不直接调用 `ICommand.Execute`，也不复制一套命令状态机。
+
+普通按钮的 `NavigateUri` 默认为空。未配置命令且 Click 未被处理时才调用当前窗口的启动器。地址不会写入命令参数。清空命令即可恢复默认导航。
+例如 `<atom:FloatButtonHost NavigateUri="{Binding HelpUri}" />`。
+
+`BackTopFloatButtonHost.Target` 只保存显式配置。只读的 `EffectiveTarget` 返回实际使用的滚动容器，优先取显式值，否则取最近的视觉祖先。离树或没有目标时返回 `null`，自动选择不会写回绑定源。
 
 `FloatButtonGroupHost` 的 `Trigger` 是展开/收起语义，不默认承载业务 `Command`。业务动作应绑定在 group 内部的 `FloatButton` 子项上；这些子项必须能继承 host 的 `DataContext`，同时不得覆盖子项显式设置的本地 `DataContext`。
 

@@ -429,8 +429,8 @@ public abstract class AbstractFloatButtonHost : TemplatedControl, IMotionAwareCo
     /// Forwards the properties declared on this class, and the data context, from the host to the given button:
     /// icon, tooltip and its color, type, shape, command and its parameter, description and its template,
     /// motion switch, placement, float offsets and the badge settings. Call it from <see cref="CreateFloatButton" />
-    /// with the disposables received there; the bindings are disposed together with them. Properties declared by a
-    /// derived host are not included.
+    /// with the disposables received there. If both types own <see cref="AbstractHyperLinkButton.NavigateUriProperty" />,
+    /// the address is also forwarded for the lifetime of the attachment.
     /// </summary>
     /// <param name="floatButton">
     /// The button created by <see cref="CreateFloatButton" /> that receives the values.
@@ -444,5 +444,11 @@ public abstract class AbstractFloatButtonHost : TemplatedControl, IMotionAwareCo
         // The button lives on a different surface outside the host template. Its relays end with this attachment.
         disposables.Add(BindUtils.RelayBind(this, DescriptionProperty, floatButton, ContentControl.ContentProperty));
         disposables.Add(BindUtils.RelayBind(this, DescriptionTemplateProperty, floatButton, ContentControl.ContentTemplateProperty));
+        var address = AbstractHyperLinkButton.NavigateUriProperty;
+        var registry = AvaloniaPropertyRegistry.Instance;
+        if (registry.IsRegistered(GetType(), address) && registry.IsRegistered(floatButton.GetType(), address))
+        {
+            disposables.Add(BindUtils.RelayBind(this, address, floatButton, address));
+        }
     }
 }

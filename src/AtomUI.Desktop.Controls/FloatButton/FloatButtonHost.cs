@@ -1,5 +1,6 @@
 using System.Reactive.Disposables;
 using AtomUI.Controls.Commons;
+using Avalonia;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -9,6 +10,22 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 public class FloatButtonHost : AbstractFloatButtonHost
 {
+    /// <summary>
+    /// Identifies the <see cref="NavigateUri" /> property.
+    /// </summary>
+    public static readonly StyledProperty<Uri?> NavigateUriProperty =
+        AbstractHyperLinkButton.NavigateUriProperty.AddOwner<FloatButtonHost>();
+
+    /// <summary>
+    /// The address to open after an unhandled click. A non-null command takes precedence,
+    /// even when it cannot execute. The default is <see langword="null" />.
+    /// </summary>
+    public Uri? NavigateUri
+    {
+        get => GetValue(NavigateUriProperty);
+        set => SetValue(NavigateUriProperty, value);
+    }
+
     /// <summary>
     /// Creates the <see cref="FloatButton" /> that the host shows in the scoped overlay layer and binds the properties
     /// of the host to it. It is called when the host is attached to a visual tree and has no button yet.

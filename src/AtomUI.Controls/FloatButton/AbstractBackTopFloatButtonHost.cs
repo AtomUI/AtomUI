@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Controls.Commons;
 
@@ -23,6 +24,13 @@ public abstract class AbstractBackTopFloatButtonHost : AbstractFloatButtonHost
     public static readonly StyledProperty<AvaScrollViewer?> TargetProperty =
         AbstractBackTopFloatButton.TargetProperty.AddOwner<AbstractBackTopFloatButtonHost>();
     
+    /// <summary>
+    /// Identifies the read-only <see cref="EffectiveTarget" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractBackTopFloatButtonHost, AvaScrollViewer?> EffectiveTargetProperty =
+        AvaloniaProperty.RegisterDirect<AbstractBackTopFloatButtonHost, AvaScrollViewer?>(
+            nameof(EffectiveTarget), host => host.EffectiveTarget);
+
     /// <summary>
     /// Identifies the <see cref="VisibilityHeight" /> property.
     /// </summary>
@@ -64,7 +72,13 @@ public abstract class AbstractBackTopFloatButtonHost : AbstractFloatButtonHost
     }
     
     /// <summary>
-    /// Gets or sets the vertical scroll offset of <see cref="Target" />, in device-independent pixels, at which the
+    /// The explicit <see cref="Target" /> or the nearest ancestor scroll viewer while attached.
+    /// The value is <see langword="null" /> outside the visual tree or when neither is available.
+    /// </summary>
+    public AvaScrollViewer? EffectiveTarget => _effectiveTarget;
+
+    /// <summary>
+    /// Gets or sets the vertical scroll offset of <see cref="EffectiveTarget" />, in device-independent pixels, at which the
     /// button becomes visible. The value is forwarded to the button. Unset means 400.
     /// </summary>
     public double VisibilityHeight
@@ -95,4 +109,36 @@ public abstract class AbstractBackTopFloatButtonHost : AbstractFloatButtonHost
     }
 
     #endregion
+
+    private AvaScrollViewer? _effectiveTarget;
+
+    /// <inheritdoc />
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        UpdateEffectiveTarget();
+        base.OnAttachedToVisualTree(e);
+    }
+
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        SetAndRaise(EffectiveTargetProperty, ref _effectiveTarget, null);
+    }
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == TargetProperty && this.IsAttachedToVisualTree())
+        {
+            UpdateEffectiveTarget();
+        }
+    }
+
+    private void UpdateEffectiveTarget()
+    {
+        var target = Target ?? this.FindAncestorOfType<AvaScrollViewer>();
+        SetAndRaise(EffectiveTargetProperty, ref _effectiveTarget, target);
+    }
 }

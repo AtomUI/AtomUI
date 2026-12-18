@@ -89,6 +89,9 @@
 - 触发按钮的原生 `Click` 统一处理鼠标、Enter 和空格。仅在点击菜单已展开并且组已挂载时订阅外部释放事件，在按钮更换图标前判定命中。禁用状态下忽略交互请求。
 - `Hover` 模式下点击 trigger 不切换打开状态，只经 hover 进出开合，与 Ant Design `trigger="hover"` 一致。
 - `Command`、`CommandParameter` 和 `CanExecute` 不建立 host 私有状态机；`FloatButtonHost`、`BackTopFloatButtonHost` 创建的真实按钮通过属性投影接收命令契约。
+- 宿主与按钮都通过 `AddOwner` 注册 `AbstractHyperLinkButton.NavigateUriProperty` 时，`BindFloatButtonProperties` 将地址转发到实际按钮。继承抽象宿主的类型可按此方式接入。回顶控件不注册此属性。
+- 实际按钮在 Click 路由结束后检查是否已处理。排队期间更改地址或命令、禁用或离树都会使此前的导航失效。
+- 回顶宿主在挂载或 `Target` 改变时解析一次 `EffectiveTarget`，投影到真实按钮的 `Target`。卸载时释放该引用。
 - `IsShowProgress` 只控制进度环显隐；`ScrollProgress` 是从 `Target` 派生的 internal 状态，`BackTopFloatButtonHost` 通过 `AddOwner` 把开关投影给 overlay 中的真实按钮，不建立第二份滚动状态。
 - `BackTopFloatButton` 点击时先检查有效可用状态；当命令不可执行导致按钮不可用时，不应触发滚动动作。
 - `FloatButtonGroupHost` 创建 overlay group 后必须把 host `DataContext` 传递给 group，使未设置本地 `DataContext` 的子 `FloatButton` 可继续解析 `Command="{Binding ...}"`。

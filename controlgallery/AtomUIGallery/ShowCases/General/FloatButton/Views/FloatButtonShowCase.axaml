@@ -133,6 +133,8 @@
                                 <Border Background="{atom:SharedTokenResource ColorBgContainer}">
                                     <Panel Height="500">
                                         <atom:FloatButtonHost ButtonType="Default"
+                                                              NavigateUri="https://www.atomui.net/manual/AtomUIProgrammingBible/6.0"
+                                                              Tooltip="AtomUI"
                                                               Icon="{antdicons:AntDesignIconProvider QuestionCircleOutlined}"
                                                               FloatOffsetX="80" />
                                         <atom:FloatButtonHost ButtonType="Primary"

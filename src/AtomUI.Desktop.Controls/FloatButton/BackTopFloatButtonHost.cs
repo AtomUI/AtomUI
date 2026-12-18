@@ -3,7 +3,6 @@ using AtomUI.Animations;
 using AtomUI.Controls.Commons;
 using AtomUI.Data;
 using Avalonia;
-using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -59,7 +58,7 @@ public class BackTopFloatButtonHost : AbstractBackTopFloatButtonHost
     /// <summary>
     /// Creates a <see cref="BackTopFloatButton" /> and binds the properties of the host to it: those that
     /// <c>BindFloatButtonProperties</c> forwards, plus <c>ToTopDuration</c>,
-    /// <c>Target</c>, <c>VisibilityHeight</c>, <c>MotionDuration</c>, <see cref="ShowMotion" />,
+    /// <c>EffectiveTarget</c>, <c>VisibilityHeight</c>, <c>MotionDuration</c>, <see cref="ShowMotion" />,
     /// <see cref="HideMotion" /> and <c>IsShowProgress</c>. The bindings are added to <paramref name="disposables" />.
     /// </summary>
     protected override AbstractFloatButton CreateFloatButton(CompositeDisposable disposables)
@@ -68,11 +67,9 @@ public class BackTopFloatButtonHost : AbstractBackTopFloatButtonHost
 
         BindFloatButtonProperties(floatButton, disposables);
         disposables.Add(FloatingSurfaceHost.ForwardProperties(this, floatButton, ForwardedProperties));
-        // The button is created outside this template. Resolve the fallback in the host tree for this
-        // attachment only, so a null binding can later acquire an explicit target or follow a new ancestor.
-        disposables.Add(BindUtils.RelayBind(this, TargetProperty, floatButton, BackTopFloatButton.TargetProperty,
-            target => target ?? this.FindAncestorOfType<Avalonia.Controls.ScrollViewer>()));
-        
+        // The button lives in the overlay, outside the host template and the target's visual subtree.
+        disposables.Add(BindUtils.RelayBind(this, EffectiveTargetProperty, floatButton, BackTopFloatButton.TargetProperty));
+
         return floatButton;
     }
 }

@@ -2,6 +2,11 @@
 
 本文档记录 FloatButton 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- 普通悬浮按钮和宿主可用 `NavigateUri` 指定默认导航。命令及参数保持独立。
+- `BackTopFloatButtonHost` 增加只读 `EffectiveTarget`，用于观察显式目标或实际选中的滚动祖先。
+
 ## 2026-12-15
 
 - API

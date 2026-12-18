@@ -63,7 +63,7 @@
                             <StackPanel Orientation="Vertical" Name="ColorPickerContainer" ClipToBounds="False">
                                 <atom:ColorSpectrum
                                     Name="ColorSpectrum"
-                                    Components="{TemplateBinding ColorSpectrumComponents}"
+                                    Components="{TemplateBinding SpectrumAxes}"
                                     HsvColor="{TemplateBinding HsvValue, Mode=TwoWay}"
                                     MaxHue="{TemplateBinding MaxHue}"
                                     MaxSaturation="{TemplateBinding MaxSaturation}"

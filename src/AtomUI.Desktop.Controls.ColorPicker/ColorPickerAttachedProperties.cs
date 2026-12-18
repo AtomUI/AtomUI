@@ -44,8 +44,8 @@ internal sealed class ColorPickerAttachedProperties
     public static readonly AttachedProperty<double> AlphaInputWidthProperty =
         AvaloniaProperty.RegisterAttached<ColorPickerAttachedProperties, StyledElement, double>("AlphaInputWidth", inherits: true);
 
-    public static readonly AttachedProperty<double> NumberInputSpinnerHandleWidthProperty =
-        AvaloniaProperty.RegisterAttached<ColorPickerAttachedProperties, StyledElement, double>("NumberInputSpinnerHandleWidth", inherits: true);
+    public static readonly AttachedProperty<double?> NumberInputSpinnerHandleWidthProperty =
+        AvaloniaProperty.RegisterAttached<ColorPickerAttachedProperties, StyledElement, double?>("NumberInputSpinnerHandleWidth", inherits: true);
 
     public static readonly AttachedProperty<double> PresetColorSizeProperty =
         AvaloniaProperty.RegisterAttached<ColorPickerAttachedProperties, StyledElement, double>("PresetColorSize", inherits: true);
@@ -110,8 +110,8 @@ internal sealed class ColorPickerAttachedProperties
     public static void SetPreviewSize(StyledElement element, double value) => element.SetValue(PreviewSizeProperty, value);
     public static double GetAlphaInputWidth(StyledElement element) => element.GetValue(AlphaInputWidthProperty);
     public static void SetAlphaInputWidth(StyledElement element, double value) => element.SetValue(AlphaInputWidthProperty, value);
-    public static double GetNumberInputSpinnerHandleWidth(StyledElement element) => element.GetValue(NumberInputSpinnerHandleWidthProperty);
-    public static void SetNumberInputSpinnerHandleWidth(StyledElement element, double value) => element.SetValue(NumberInputSpinnerHandleWidthProperty, value);
+    public static double? GetNumberInputSpinnerHandleWidth(StyledElement element) => element.GetValue(NumberInputSpinnerHandleWidthProperty);
+    public static void SetNumberInputSpinnerHandleWidth(StyledElement element, double? value) => element.SetValue(NumberInputSpinnerHandleWidthProperty, value);
     public static double GetPresetColorSize(StyledElement element) => element.GetValue(PresetColorSizeProperty);
     public static void SetPresetColorSize(StyledElement element, double value) => element.SetValue(PresetColorSizeProperty, value);
     public static double GetPresetPanelWidth(StyledElement element) => element.GetValue(PresetPanelWidthProperty);

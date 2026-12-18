@@ -232,7 +232,11 @@
             <atom:ColorPicker Name="CustomRenderText"
                               DefaultValue="#1677ff"
                               IsTextVisible="True"
-                              ColorTextFormatter="{x:Static vm:ColorPickerViewModel.CustomColorText}" />
+                              TextFormatter="{x:Static vm:ColorPickerViewModel.CustomColorText}" />
+            <atom:GradientColorPicker IsTextVisible="True"
+                                      SpectrumAxes="HueSaturation"
+                                      DefaultValue="{Binding BoundGradientValue}"
+                                      TextFormatter="{x:Static vm:ColorPickerViewModel.CustomGradientText}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>

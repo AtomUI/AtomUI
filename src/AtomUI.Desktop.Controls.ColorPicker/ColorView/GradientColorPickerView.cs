@@ -24,7 +24,7 @@ public class GradientColorPickerView : AbstractColorPickerView
         AvaloniaProperty.Register<GradientColorPickerView, LinearGradientBrush?>(nameof(Value), defaultBindingMode: BindingMode.TwoWay);
 
     /// <summary>
-    /// Initial brush used when the view initializes without a selection.
+    /// Initial brush used only if <see cref="Value" /> is unset. An explicit or bound null stays empty.
     /// </summary>
     public LinearGradientBrush? DefaultValue
     {
@@ -156,13 +156,12 @@ public class GradientColorPickerView : AbstractColorPickerView
     #endregion
 
     /// <summary>
-    /// Calls the base member and then, when <see cref="Value" /> is <see langword="null" />, sets <see cref="Value" />
-    /// to <see cref="DefaultValue" />.
+    /// Applies <see cref="DefaultValue" /> once if no value was supplied.
     /// </summary>
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        if (Value == null)
+        if (!IsSet(ValueProperty) && DefaultValue != null)
         {
             SetCurrentValue(ValueProperty, DefaultValue);
         }

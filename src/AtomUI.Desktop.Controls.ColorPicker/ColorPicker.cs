@@ -32,10 +32,10 @@ public partial class ColorPicker : AbstractColorPicker
             enableDataValidation: true);
 
     /// <summary>
-    /// Identifies the <see cref="ColorTextFormatter" /> property.
+    /// Identifies the <see cref="TextFormatter" /> property.
     /// </summary>
-    public static readonly StyledProperty<Func<Color, ColorFormat, string>?> ColorTextFormatterProperty =
-        AvaloniaProperty.Register<ColorPicker, Func<Color, ColorFormat, string>?>(nameof(ColorTextFormatter));
+    public static readonly StyledProperty<Func<Color, ColorFormat, string>?> TextFormatterProperty =
+        AvaloniaProperty.Register<ColorPicker, Func<Color, ColorFormat, string>?>(nameof(TextFormatter));
 
     /// <summary>
     /// Identifies the <see cref="ValueSyncStrategy" /> property.
@@ -44,8 +44,8 @@ public partial class ColorPicker : AbstractColorPicker
         AvaloniaProperty.Register<ColorPicker, ColorPickerValueSyncMode>(nameof(ValueSyncStrategy), ColorPickerValueSyncMode.Immediate);
 
     /// <summary>
-    /// Initial selection when <see cref="Value" /> is empty at initialization. Clearing the picker or
-    /// applying a new template does not restore this value.
+    /// Initial selection only when <see cref="Value" /> is unset. An explicit or bound null, clearing the picker or
+    /// applying a new template never restores this value.
     /// </summary>
     public Color? DefaultValue
     {
@@ -69,10 +69,10 @@ public partial class ColorPicker : AbstractColorPicker
     /// Formats each selected color using the current format. The default is <see langword="null" />,
     /// which uses the built-in text. The picker owns the text elements and updates their layout.
     /// </summary>
-    public Func<Color, ColorFormat, string>? ColorTextFormatter
+    public Func<Color, ColorFormat, string>? TextFormatter
     {
-        get => GetValue(ColorTextFormatterProperty);
-        set => SetValue(ColorTextFormatterProperty, value);
+        get => GetValue(TextFormatterProperty);
+        set => SetValue(TextFormatterProperty, value);
     }
 
     /// <summary>
@@ -140,14 +140,14 @@ public partial class ColorPicker : AbstractColorPicker
 
     static ColorPicker()
     {
-        AffectsMeasure<ColorPicker>(ColorTextFormatterProperty);
+        AffectsMeasure<ColorPicker>(TextFormatterProperty);
     }
 
     /// <inheritdoc />
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        if (Value == null && DefaultValue != null)
+        if (!IsSet(ValueProperty) && DefaultValue != null)
         {
             SetCurrentValue(ValueProperty, DefaultValue);
         }
@@ -168,7 +168,7 @@ public partial class ColorPicker : AbstractColorPicker
             ValueChanged?.Invoke(this, new ColorChangedEventArgs(change.GetOldValue<Color?>(), change.GetNewValue<Color?>()));
             NotifyFormValueChanged();
         }
-        else if (change.Property == ColorTextFormatterProperty)
+        else if (change.Property == TextFormatterProperty)
         {
             GenerateValueText();
         }
@@ -184,7 +184,7 @@ public partial class ColorPicker : AbstractColorPicker
         if (IsTextVisible)
         {
             ColorText = Value is { } color
-                ? ColorTextFormatter?.Invoke(color, Format) ?? FormatColor(color, Format)
+                ? TextFormatter?.Invoke(color, Format) ?? FormatColor(color, Format)
                 : EmptyColorText;
         }
     }

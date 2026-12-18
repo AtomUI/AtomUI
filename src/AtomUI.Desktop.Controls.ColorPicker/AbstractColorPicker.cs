@@ -73,6 +73,12 @@ public abstract class AbstractColorPicker : AvaloniaButton,
         AvaloniaProperty.Register<AbstractColorPicker, bool>(nameof(IsNeedConfirm));
 
     /// <summary>
+    /// Identifies the <see cref="SpectrumAxes" /> property.
+    /// </summary>
+    public static readonly StyledProperty<ColorSpectrumComponents> SpectrumAxesProperty =
+        AbstractColorPickerView.SpectrumAxesProperty.AddOwner<AbstractColorPicker>();
+
+    /// <summary>
     /// Identifies the <see cref="Format" /> property.
     /// </summary>
     public static readonly StyledProperty<ColorFormat> FormatProperty =
@@ -241,6 +247,16 @@ public abstract class AbstractColorPicker : AvaloniaButton,
     {
         get => GetValue(IsNeedConfirmProperty);
         set => SetValue(IsNeedConfirmProperty, value);
+    }
+
+    /// <summary>
+    /// The horizontal and vertical spectrum axes, by default saturation and value. The slider
+    /// edits the remaining component. Changing the axes keeps the current color and draft.
+    /// </summary>
+    public ColorSpectrumComponents SpectrumAxes
+    {
+        get => GetValue(SpectrumAxesProperty);
+        set => SetValue(SpectrumAxesProperty, value);
     }
 
     /// <summary>
@@ -972,6 +988,7 @@ public abstract class AbstractColorPicker : AvaloniaButton,
                 // The lazily created content has its own template root. These bindings live with the cached view.
                 view[!AbstractColorPickerView.HostIsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
                 view[!AbstractColorPickerView.IsClearEnabledProperty] = this[!IsClearEnabledProperty];
+                view[!AbstractColorPickerView.SpectrumAxesProperty] = this[!SpectrumAxesProperty];
                 view[!AbstractColorPickerView.FormatProperty] = this[!FormatProperty];
                 view[!AbstractColorPickerView.IsAlphaEnabledProperty] = this[!IsAlphaEnabledProperty];
                 view[!AbstractColorPickerView.IsFormatEnabledProperty] = this[!IsFormatEnabledProperty];

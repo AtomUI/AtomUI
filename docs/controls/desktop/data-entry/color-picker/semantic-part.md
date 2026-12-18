@@ -92,7 +92,7 @@ marker 位于共享的 `Themes/ColorBlockTheme.axaml`（ColorBlock 自身模板�
 | RuntimeCreated | `false` |
 | AtomUI 节点 | `ColorPickerTheme.axaml` 中 `PART_ColorText`；`GradientColorPickerTheme.axaml` 中 `PART_ColorTextPanel`（WrapPanel，逐渐变 stop 的文本格） |
 | 职责 | 触发器文本区：单色模式显示格式化颜色文本；渐变模式显示逐 stop 文本格。 |
-| 相关 API | `IsTextVisible`、`ColorTextFormatter`（attached）、`Format` |
+| 相关 API | `IsTextVisible`、`TextFormatter`、`Format` |
 | 相关 Token | TriggerTextMargin、SharedToken（FontSize*、ColorText） |
 | 稳定性 | stable since 6.2.0 |
 
@@ -132,7 +132,7 @@ marker 位于共享的 `Themes/ColorBlockTheme.axaml`（ColorBlock 自身模板�
   颜色预览）不带 `semantic-body`，selector 链不会误命中。
 - `popup.root` 采用静态包裹层而非弹层 View 内节点的原因：弹层 View 由 `CreatePresenter()` 在打开时
   动态创建，其模板节点的 `TemplatedParent` 链断在 View 上，`/template/` route 与 `>>` 视觉步进均无法
-  从 owner 可达；owner 模板内的静态 `Border` 在 overlay 弹层（`IsOverlayPopupEnabled=true`）下经
+  从 owner 可达；owner 模板内的静态 `Border` 在 overlay 弹层（`PopupHostMode=Overlay`）下经
   `TemplatedParent` 传播保持可达。`PART_Popup` 直接子节点是 `ColorPickerPopupRootFrame`（`Border`
   子类，向内容层 `ArrowDecoratedBox` 转发 `IArrowAwareShadowMaskInfoProvider`，共享 Popup 的箭头
   布局与阴影遮罩机制只识别直接 Child，见 §5），语义边框贴合弹层外沿（对齐上游 popup root）；

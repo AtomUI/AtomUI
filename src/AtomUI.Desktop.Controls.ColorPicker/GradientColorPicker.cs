@@ -33,14 +33,14 @@ public partial class GradientColorPicker : AbstractColorPicker
             new(defaultBindingMode: BindingMode.TwoWay, enableDataValidation: true));
 
     /// <summary>
-    /// Identifies the <see cref="ColorTextFormatter" /> property.
+    /// Identifies the <see cref="TextFormatter" /> property.
     /// </summary>
-    public static readonly StyledProperty<Func<GradientStop, ColorFormat, string>?> ColorTextFormatterProperty =
-        AvaloniaProperty.Register<GradientColorPicker, Func<GradientStop, ColorFormat, string>?>(nameof(ColorTextFormatter));
+    public static readonly StyledProperty<Func<LinearGradientBrush, ColorFormat, string>?> TextFormatterProperty =
+        AvaloniaProperty.Register<GradientColorPicker, Func<LinearGradientBrush, ColorFormat, string>?>(nameof(TextFormatter));
 
     /// <summary>
-    /// Initial selection when <see cref="Value" /> is empty at initialization. Clearing the picker or
-    /// applying a new template does not restore this value.
+    /// Initial selection only when <see cref="Value" /> is unset. An explicit or bound null, clearing the picker or
+    /// applying a new template never restores this value.
     /// </summary>
     public LinearGradientBrush? DefaultValue
     {
@@ -60,13 +60,13 @@ public partial class GradientColorPicker : AbstractColorPicker
     }
 
     /// <summary>
-    /// Formats each gradient stop using the current format. The default is <see langword="null" />,
-    /// which uses the built-in text. The picker owns the text elements and updates their layout.
+    /// Formats the entire selected gradient as one label. The default, <see langword="null" />,
+    /// shows each stop separately and highlights the active stop while editing.
     /// </summary>
-    public Func<GradientStop, ColorFormat, string>? ColorTextFormatter
+    public Func<LinearGradientBrush, ColorFormat, string>? TextFormatter
     {
-        get => GetValue(ColorTextFormatterProperty);
-        set => SetValue(ColorTextFormatterProperty, value);
+        get => GetValue(TextFormatterProperty);
+        set => SetValue(TextFormatterProperty, value);
     }
 
     #endregion
@@ -139,14 +139,14 @@ public partial class GradientColorPicker : AbstractColorPicker
 
     static GradientColorPicker()
     {
-        AffectsMeasure<GradientColorPicker>(ColorTextFormatterProperty);
+        AffectsMeasure<GradientColorPicker>(TextFormatterProperty);
     }
 
     /// <inheritdoc />
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        if (Value == null && DefaultValue != null)
+        if (!IsSet(ValueProperty) && DefaultValue != null)
         {
             SetCurrentValue(ValueProperty, DefaultValue);
         }
@@ -168,7 +168,7 @@ public partial class GradientColorPicker : AbstractColorPicker
                 change.GetOldValue<LinearGradientBrush?>(), change.GetNewValue<LinearGradientBrush?>()));
             NotifyFormValueChanged();
         }
-        else if (change.Property == ColorTextFormatterProperty)
+        else if (change.Property == TextFormatterProperty)
         {
             GenerateValueText();
         }
@@ -186,8 +186,10 @@ public partial class GradientColorPicker : AbstractColorPicker
             return;
         }
 
-        var stops = Value?.GradientStops;
-        var count = Math.Max(1, stops?.Count ?? 0);
+        var value = Value;
+        var stops = value?.GradientStops;
+        var formatter = TextFormatter;
+        var count = formatter != null ? 1 : Math.Max(1, stops?.Count ?? 0);
         var children = _textPanel.Children;
         while (children.Count > count)
         {
@@ -200,13 +202,19 @@ public partial class GradientColorPicker : AbstractColorPicker
                 children.Add(new AvaloniaTextBlock());
             }
             var text = (AvaloniaTextBlock)children[i];
-            if (stops is not { Count: > 0 })
+            if (value == null || stops is not { Count: > 0 })
             {
                 text.Text = EmptyColorText;
                 continue;
             }
+            if (formatter != null)
+            {
+                text.Text = formatter(value, Format);
+                continue;
+            }
+
             var stop = stops[i];
-            var label = ColorTextFormatter?.Invoke(stop, Format) ?? $"{FormatColor(stop.Color, Format)} {stop.Offset * 100:0}%";
+            var label = $"{FormatColor(stop.Color, Format)} {stop.Offset * 100:0}%";
             text.Text = i == count - 1 ? label : label + ", ";
         }
         HandleGradientActiveStopChanged(ActivatedStopIndex);
@@ -352,7 +360,7 @@ public partial class GradientColorPicker : AbstractColorPicker
         }
         for (var i = 0; i < _textPanel.Children.Count; i++)
         {
-            _textPanel.Children[i].Classes.Set("active-stop", i == index && Value != null);
+            _textPanel.Children[i].Classes.Set("active-stop", i == index && TextFormatter == null && Value?.GradientStops.Count > 0);
         }
     }
 }

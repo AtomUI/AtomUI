@@ -34,7 +34,7 @@ Ant Design、PrimeNG 的 Aura、Lara、Nora 和 Shadcn 的 Vega、Nova、Maia、
 
 ## 3. API 与契约模型
 
-`IsOverlayPopupEnabled` 默认为真，纯色和渐变选择器均可设置。关闭时优先使用平台弹窗，平台不支持时仍可使用覆盖层。
+纯色和渐变选择器的 `PopupHostMode` 均默认使用 `Overlay`。设置 `Native` 请求平台弹窗，平台不支持时回退至覆盖层。
 
 | 入口 | 值和职责 |
 | --- | --- |
@@ -43,15 +43,16 @@ Ant Design、PrimeNG 的 Aura、Lara、Nora 和 Shadcn 的 Vega、Nova、Maia、
 | `ColorPickerView` | 独立编辑 `Color`，默认白色。指针、键盘、输入框和色板均更新双向绑定的 `Value`。 |
 | `GradientColorPickerView` | 独立编辑线性渐变，`Value` 默认双向绑定。选中色标后可拖动或按 Delete 删除，至少保留一个色标。 |
 
-`DefaultValue` 只在初始化时为未选择的宿主提供初始值。清空之后重新挂载或重新应用模板会保留空值。`ColorSpectrumComponents` 默认采用 `SaturationValue`，横轴为饱和度，纵轴为明度。两种面板均支持六种轴排列，第三通道滑杆跟随轴选择。隐藏格式选择器时仍使用指定的 `Format`。
+选择器和独立面板的 `Value` 默认双向绑定。提供 `DefaultValue` 的控件只在初始化且未设置 `Value` 时采用默认值。显式或绑定提供的 null 表示空选择。清空之后重新挂载或重新应用模板会保留空值。两类选择器和独立面板的 `SpectrumAxes` 使用 `ColorSpectrumComponents`，默认采用 `SaturationValue`，横轴为饱和度，纵轴为明度。两种面板均支持六种轴排列，第三通道滑杆跟随轴选择。隐藏格式选择器时仍使用指定的 `Format`。
 
-`ColorTextFormatter` 是可绑定的实例属性。纯色回调接收 `Color`，渐变回调逐项接收 `GradientStop`，第二个参数都是当前 `ColorFormat`。返回值仅包含该项文字，渐变各项间的分隔符由选择器添加。设为 `null` 恢复内置格式。
+`TextFormatter` 是可绑定的实例属性。纯色回调接收 `Color`，渐变回调接收整支 `LinearGradientBrush`，第二个参数都是当前 `ColorFormat`。渐变回调返回完整文字，选择器不再添加分隔符或高亮单个色标。设为 `null` 恢复内置格式和色标高亮。
 
 ```csharp
 picker.IsTextVisible = true;
-picker.ColorTextFormatter = static (color, _) => color.ToString();
+picker.TextFormatter = static (color, _) => color.ToString();
 gradientPicker.IsTextVisible = true;
-gradientPicker.ColorTextFormatter = static (stop, _) => $"{stop.Color} at {stop.Offset:P0}";
+gradientPicker.TextFormatter = static (brush, _) => string.Join(" → ", brush.GradientStops.Select(stop => stop.Color));
+gradientPicker.SpectrumAxes = ColorSpectrumComponents.HueSaturation;
 ```
 
 `ColorPicker.Value` 和 `GradientColorPicker.Value` 是用户拥有的提交值：纯色选择器使用 `Color?`，渐变选择器使用 `LinearGradientBrush?`。两个 `Value` CLR wrapper 均可公开设置，默认 `TwoWay` 绑定，并接入 Avalonia `DataValidationErrors`。Form clear 和外部绑定写入 `null` 直接清空提交值；面板清除在确认模式下先将候选值置为 `null`，确认后才清空提交值。清空提交值必须由 `Value=null` 驱动文字、色块和 Form 状态，不能只清空视觉。

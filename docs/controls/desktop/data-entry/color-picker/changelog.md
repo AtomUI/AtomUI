@@ -2,6 +2,12 @@
 
 本文档记录 ColorPicker 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- `ColorTextFormatter` 改为 `TextFormatter`。渐变回调接收整个渐变，负责完整文案。清除回调恢复内置逐色标格式。
+- `Value` 默认双向绑定，显式或绑定的空选择不再被 `DefaultValue` 回填。
+- 选择器与独立面板通过 `SpectrumAxes` 配置横轴、纵轴，滑杆编辑剩余通道。
+
 ## 2026-12-16
 
 - **破坏性变更**。两个选择器改用实例属性 `ColorTextFormatter`。将 `ColorPicker.SetColorTextFormatter(picker, callback)` 改为 `picker.ColorTextFormatter = callback`。渐变移除 `SetPresetColor` 和操作子控件集合的委托，改用 `Func<GradientStop, ColorFormat, string>`。

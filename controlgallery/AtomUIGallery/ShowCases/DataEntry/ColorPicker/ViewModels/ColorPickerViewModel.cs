@@ -26,6 +26,12 @@ public class ColorPickerViewModel : ReactiveObject, IRoutableViewModel
         return $"Custom Text ({hex})";
     };
 
+    /// <summary>
+    /// Combines all stops into one label without changing the gradient.
+    /// </summary>
+    public static Func<LinearGradientBrush, ColorFormat, string> CustomGradientText { get; } =
+        static (brush, _) => FormatGradientValue(brush);
+
     private Color? _boundColorValue = Color.Parse("#1677ff");
     private LinearGradientBrush? _boundGradientValue = CreateGradient("#108ee9", "#87d068");
 

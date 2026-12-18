@@ -24,11 +24,11 @@ public abstract class AbstractColorPickerView : TemplatedControl, IMotionAwareCo
     #region 公共属性定义
 
     /// <summary>
-    /// Identifies the <see cref="ColorSpectrumComponents" /> property.
+    /// Identifies the <see cref="SpectrumAxes" /> property.
     /// </summary>
-    public static readonly StyledProperty<ColorSpectrumComponents> ColorSpectrumComponentsProperty =
+    public static readonly StyledProperty<ColorSpectrumComponents> SpectrumAxesProperty =
         AvaloniaProperty.Register<AbstractColorPickerView, ColorSpectrumComponents>(
-            nameof(ColorSpectrumComponents),
+            nameof(SpectrumAxes),
             ColorSpectrumComponents.SaturationValue);
 
     /// <summary>
@@ -151,10 +151,10 @@ public abstract class AbstractColorPickerView : TemplatedControl, IMotionAwareCo
     /// The horizontal and vertical components of the spectrum. The default is saturation and value.
     /// The adjacent slider edits the remaining component.
     /// </summary>
-    public ColorSpectrumComponents ColorSpectrumComponents
+    public ColorSpectrumComponents SpectrumAxes
     {
-        get => GetValue(ColorSpectrumComponentsProperty);
-        set => SetValue(ColorSpectrumComponentsProperty, value);
+        get => GetValue(SpectrumAxesProperty);
+        set => SetValue(SpectrumAxesProperty, value);
     }
 
     /// <summary>

@@ -13,7 +13,7 @@ internal sealed class MarqueeLabelTokenRule : IControlTokenRule<AntDesignToken, 
     {
         var token  = target.Own;
         var global = target.Global;
-        token.CycleSpace   = 200;
-        token.DefaultSpeed = 150;
+        token.MaxAutoRepeatSpacing = 32;
+        token.ScrollSpeed          = 37.5;
     }
 }

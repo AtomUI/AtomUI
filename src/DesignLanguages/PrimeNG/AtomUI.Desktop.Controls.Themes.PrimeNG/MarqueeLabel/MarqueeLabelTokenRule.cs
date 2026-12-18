@@ -15,7 +15,7 @@ internal sealed class MarqueeLabelTokenRule : IControlTokenRule<PrimeNGToken, Ma
         var global = target.Global;
         // Ant Design formula kept as is: PrimeUIX defines no values for this control, so the rule takes the Ant
         // Design formula over the PrimeNG global tokens.
-        token.CycleSpace   = 200;
-        token.DefaultSpeed = 150;
+        token.MaxAutoRepeatSpacing = 32;
+        token.ScrollSpeed          = 37.5;
     }
 }

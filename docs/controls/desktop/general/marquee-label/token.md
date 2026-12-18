@@ -8,8 +8,8 @@
 
 | 控件 Token | 三种内置语言的值 | 对应属性 | 单位 |
 | --- | ---: | --- | --- |
-| `CycleSpace` | 200 | `CycleSpace` | DIP |
-| `DefaultSpeed` | 150 | `MoveSpeed` | 每 4 秒移动的 DIP 数 |
+| `MaxAutoRepeatSpacing` | 32 | 自动间距上限 | DIP |
+| `ScrollSpeed` | 37.5 | `ScrollSpeed` | DIP/s |
 
 ## 滚动模型
 
@@ -21,7 +21,7 @@
 
 ## 兼容性要求
 
-保留 Token 与属性的单位对应关系。替换整个 ControlTheme 时，如需沿用这些默认值，应继承默认主题或显式提供两个 Setter。没有主题赋值时，共享属性的注册默认值为间距 0、速度 150。
+保留 Token 与属性的单位对应关系。替换整个 ControlTheme 时，如需沿用这些默认值，应继承默认主题或显式提供两个 Setter。没有主题赋值时，共享属性的注册默认值为间距 NaN、上限 32、速度 37.5。
 
 ## 验证策略
 

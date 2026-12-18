@@ -32,13 +32,10 @@ internal static partial class Program
     {
         var alert = CreateAlert(message: "Initial message");
         using var realized = RealizeControl(alert);
-
-        // Both title targets belong to the same template and share the message while hidden.
-        var label = FindVisualByName<Label>(alert, "MessageLabel");
-        var marquee = FindVisualByName<MarqueeLabel>(alert, "MarqueeLabel");
-        Expect(label is { IsVisible: true } && marquee is { IsVisible: false, Text: "Initial message" },
-            "Alert should initially show the ordinary title and keep a bound marquee.", failures);
-        if (label is null || marquee is null)
+        var title = FindVisualByName<MarqueeLabel>(alert, "MessageLabel");
+        Expect(title is { IsVisible: true, Text: "Initial message", TextWrapping: Avalonia.Media.TextWrapping.Wrap },
+            "Alert should wrap its single title by default.", failures);
+        if (title is null)
         {
             return;
         }
@@ -46,29 +43,23 @@ internal static partial class Program
         alert.SetCurrentValue(Alert.IsMessageMarqueeEnabledProperty, true);
         alert.SetCurrentValue(Alert.MessageProperty, LongMarqueeText);
         RefreshLayout(realized.Window);
-        Expect(marquee.IsVisible && !label.IsVisible && marquee.Text == LongMarqueeText,
-            "The visible marquee should receive the updated message.", failures);
+        Expect(title.Text == LongMarqueeText && title.TextWrapping == Avalonia.Media.TextWrapping.NoWrap &&
+               alert.GetVisualDescendants().OfType<MarqueeLabel>().SingleOrDefault() == title,
+            "Marquee mode should reuse the same title with wrapping disabled.", failures);
 
         alert.SetCurrentValue(Alert.IsMessageMarqueeEnabledProperty, false);
-        alert.SetCurrentValue(Alert.MessageProperty, "Updated while hidden");
+        alert.SetCurrentValue(Alert.MessageProperty, "Updated message");
         RefreshLayout(realized.Window);
-        Expect(label.IsVisible && !marquee.IsVisible && marquee.Text == "Updated while hidden" &&
-               Equals(label.Content, marquee.Text),
-            "Switching back should keep both title bindings current.", failures);
-
-        alert.SetCurrentValue(Alert.IsMessageMarqueeEnabledProperty, true);
-        RefreshLayout(realized.Window);
-        Expect(marquee.IsVisible && !label.IsVisible &&
-               ReferenceEquals(marquee, FindVisualByName<MarqueeLabel>(alert, "MarqueeLabel")) &&
-               ReferenceEquals(label, FindVisualByName<Label>(alert, "MessageLabel")),
-            "Switching the title should preserve both semantic targets.", failures);
+        Expect(title.IsVisible && title.Text == "Updated message" && title.TextWrapping == Avalonia.Media.TextWrapping.Wrap &&
+               ReferenceEquals(title, FindVisualByName<MarqueeLabel>(alert, "MessageLabel")),
+            "Turning off scrolling should restore wrapping without replacing the bound title.", failures);
     }
 
     private static void VerifyAlertMarqueeDetachCleanup(ICollection<string> failures)
     {
         var alert = CreateAlert(message: LongMarqueeText, isMessageMarqueeEnabled: true);
         using var realized = RealizeControl(alert);
-        var marquee = FindVisualByName<MarqueeLabel>(alert, "MarqueeLabel");
+        var marquee = FindVisualByName<MarqueeLabel>(alert, "MessageLabel");
         Expect(marquee?.IsAttachedToVisualTree() == true, "The marquee should be attached with its alert.", failures);
 
         realized.Window.Content = null;
@@ -78,36 +69,30 @@ internal static partial class Program
 
     private static void VerifyAlertMarqueeDescriptionStyle(ICollection<string> failures)
     {
-        var alert = CreateAlert(
-            message: "Styled message",
-            description: "Description",
-            isMessageMarqueeEnabled: true);
+        var alert = CreateAlert(message: "Styled message", description: "Description", isMessageMarqueeEnabled: true);
         using var realized = RealizeControl(alert);
-
-        var messageLabel = FindVisualByName<Label>(alert, "MessageLabel");
-        var marqueeLabel = FindVisualByName<MarqueeLabel>(alert, "MarqueeLabel");
-
-        Expect(messageLabel != null, "Alert should materialize MessageLabel.", failures);
-        Expect(marqueeLabel != null, "Alert with marquee enabled should materialize MarqueeLabel.", failures);
-        if (messageLabel is null || marqueeLabel is null)
+        var title = FindVisualByName<MarqueeLabel>(alert, "MessageLabel");
+        var description = FindVisualByName<Avalonia.Controls.Presenters.ContentPresenter>(alert, "DescriptionLabel");
+        Expect(title is not null && description is { IsVisible: true, Content: "Description", ContentTemplate: not null },
+            "The description should have its own text template.", failures);
+        if (title is null || description is null)
         {
             return;
         }
 
-        Expect(Math.Abs(messageLabel.FontSize - marqueeLabel.FontSize) < 0.001,
-            $"MarqueeLabel should receive the same description font size as MessageLabel, message={messageLabel.FontSize}, marquee={marqueeLabel.FontSize}.",
-            failures);
-        Expect(messageLabel.VerticalAlignment == marqueeLabel.VerticalAlignment,
-            $"MarqueeLabel should receive the same description vertical alignment as MessageLabel, message={messageLabel.VerticalAlignment}, marquee={marqueeLabel.VerticalAlignment}.",
-            failures);
+        var fontSize = title.FontSize;
+        alert.SetCurrentValue(Alert.IsMessageMarqueeEnabledProperty, false);
+        RefreshLayout(realized.Window);
+        Expect(Math.Abs(title.FontSize - fontSize) < 0.001 && description.Margin.Top > 0,
+            "Switching modes should preserve title styling and spacing above the description.", failures);
+
+        alert.SetCurrentValue(Alert.MessageProperty, "  ");
+        RefreshLayout(realized.Window);
+        Expect(!title.IsVisible && description.IsVisible && description.Margin.Top == 0,
+            "A blank title must not reserve a line or a gap.", failures);
 
         alert.SetCurrentValue(Alert.DescriptionProperty, null);
         RefreshLayout(realized.Window);
-        Expect(Math.Abs(messageLabel.FontSize - marqueeLabel.FontSize) < 0.001,
-            $"MarqueeLabel should keep style parity after Description is cleared, message={messageLabel.FontSize}, marquee={marqueeLabel.FontSize}.",
-            failures);
-        Expect(messageLabel.VerticalAlignment == marqueeLabel.VerticalAlignment,
-            $"MarqueeLabel should keep vertical alignment parity after Description is cleared, message={messageLabel.VerticalAlignment}, marquee={marqueeLabel.VerticalAlignment}.",
-            failures);
+        Expect(!description.IsVisible, "The blank description must not reserve a line.", failures);
     }
 }

@@ -4,7 +4,7 @@
     xmlns:atom="https://atomui.net"
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atom:MarqueeLabel}" TargetType="atom:MarqueeLabel">
-        <Setter Property="CycleSpace" Value="{atom:MarqueeLabelTokenResource CycleSpace}" />
-        <Setter Property="MoveSpeed" Value="{atom:MarqueeLabelTokenResource DefaultSpeed}" />
+        <Setter Property="MaxAutoRepeatSpacing" Value="{atom:MarqueeLabelTokenResource MaxAutoRepeatSpacing}" />
+        <Setter Property="ScrollSpeed" Value="{atom:MarqueeLabelTokenResource ScrollSpeed}" />
     </ControlTheme>
 </ResourceDictionary>

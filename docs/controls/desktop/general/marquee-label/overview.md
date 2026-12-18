@@ -14,15 +14,15 @@ Ant Design、PrimeNG 和 Shadcn 共用同一套排版、悬停和播放规则。
 
 | 属性 | 桌面默认值 | 行为 |
 | --- | --- | --- |
-| `MoveSpeed` | 150 | 每秒移动该值的四分之一，默认 37.5 DIP。非正、非有限或周期无法表示时停播 |
-| `CycleSpace` | 200 | 相邻副本之间的间距，单位 DIP。负值和非有限值按零处理 |
+| `ScrollSpeed` | 37.5 | 每秒移动的 DIP 数。非正、非有限或周期无法表示时停播 |
+| `RepeatSpacing` | NaN | 自动间距取排列后扣除 Padding 的宽度的四分之一，受主题上限约束。有限非负值按指定 DIP 距离使用，负值和无穷按零处理 |
 | `StartDelay` | 零 | 每次开始或恢复前等待的时长。非正值立即开始。等待时改值会按新时长重新计时 |
 | `IsPausedOnPointerOver` | true | 指针留在标签内时暂停，副本间的空白区域也可命中 |
 | `IsMotionEnabled` | true | 控制本实例是否允许滚动，内置主题不把它绑定到全局过渡开关 |
 
 ```xml
 <atom:MarqueeLabel Width="240" Text="{Binding Announcement}"
-                   MoveSpeed="160" CycleSpace="32" StartDelay="0:0:1" />
+                   ScrollSpeed="40" RepeatSpacing="32" StartDelay="0:0:1" />
 ```
 
 ## 行为与状态模型

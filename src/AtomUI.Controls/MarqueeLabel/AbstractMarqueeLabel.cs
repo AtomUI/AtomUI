@@ -20,16 +20,16 @@ public abstract class AbstractMarqueeLabel : TextBlock
     #region 公共属性定义
 
     /// <summary>
-    /// Identifies the <see cref="CycleSpace" /> property.
+    /// Identifies the <see cref="RepeatSpacing" /> property.
     /// </summary>
-    public static readonly StyledProperty<double> CycleSpaceProperty =
-        AvaloniaProperty.Register<AbstractMarqueeLabel, double>(nameof(CycleSpace));
+    public static readonly StyledProperty<double> RepeatSpacingProperty =
+        AvaloniaProperty.Register<AbstractMarqueeLabel, double>(nameof(RepeatSpacing), double.NaN);
 
     /// <summary>
-    /// Identifies the <see cref="MoveSpeed" /> property.
+    /// Identifies the <see cref="ScrollSpeed" /> property.
     /// </summary>
-    public static readonly StyledProperty<double> MoveSpeedProperty =
-        AvaloniaProperty.Register<AbstractMarqueeLabel, double>(nameof(MoveSpeed), 150);
+    public static readonly StyledProperty<double> ScrollSpeedProperty =
+        AvaloniaProperty.Register<AbstractMarqueeLabel, double>(nameof(ScrollSpeed), 37.5);
 
     /// <summary>
     /// Identifies the <see cref="StartDelay" /> property.
@@ -50,23 +50,23 @@ public abstract class AbstractMarqueeLabel : TextBlock
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractMarqueeLabel>();
 
     /// <summary>
-    /// Gap in DIPs between consecutive copies of the text. Defaults to zero. Negative and non-finite
-    /// values leave no gap.
+    /// Gap in DIPs between consecutive copies of the text. The default NaN uses a quarter of the available
+    /// width up to the theme limit. Negative values and infinities leave no gap.
     /// </summary>
-    public double CycleSpace
+    public double RepeatSpacing
     {
-        get => GetValue(CycleSpaceProperty);
-        set => SetValue(CycleSpaceProperty, value);
+        get => GetValue(RepeatSpacingProperty);
+        set => SetValue(RepeatSpacingProperty, value);
     }
 
     /// <summary>
-    /// The text travels <c>MoveSpeed / 4</c> DIPs per second. The default of 150 gives 37.5 DIPs per second.
+    /// Scroll speed in DIPs per second. The default is 37.5.
     /// A non-positive or non-finite speed pauses the text. Changing speed preserves the desktop scroll position.
     /// </summary>
-    public double MoveSpeed
+    public double ScrollSpeed
     {
-        get => GetValue(MoveSpeedProperty);
-        set => SetValue(MoveSpeedProperty, value);
+        get => GetValue(ScrollSpeedProperty);
+        set => SetValue(ScrollSpeedProperty, value);
     }
 
     /// <summary>
@@ -100,6 +100,15 @@ public abstract class AbstractMarqueeLabel : TextBlock
     #endregion
 
     #region 内部协作 API
+
+    internal static readonly StyledProperty<double> MaxAutoRepeatSpacingProperty =
+        AvaloniaProperty.Register<AbstractMarqueeLabel, double>(nameof(MaxAutoRepeatSpacing), 32);
+
+    internal double MaxAutoRepeatSpacing
+    {
+        get => GetValue(MaxAutoRepeatSpacingProperty);
+        set => SetValue(MaxAutoRepeatSpacingProperty, value);
+    }
 
     /// <summary>
     /// Opts into compositor playback for hosts that restart from the beginning after a pause.
@@ -222,7 +231,8 @@ public abstract class AbstractMarqueeLabel : TextBlock
         {
             ResetMarquee();
         }
-        else if (change.Property == MoveSpeedProperty || change.Property == CycleSpaceProperty)
+        else if (change.Property == ScrollSpeedProperty || change.Property == RepeatSpacingProperty ||
+                 change.Property == MaxAutoRepeatSpacingProperty)
         {
             UpdateCycle();
         }
@@ -283,10 +293,12 @@ public abstract class AbstractMarqueeLabel : TextBlock
 
     private void UpdateCycle()
     {
-        var gap = CycleSpace;
+        var gap = double.IsNaN(RepeatSpacing)
+            ? Math.Min(MaxAutoRepeatSpacing, _content.Width * 0.25)
+            : RepeatSpacing;
         var width = _textWidth + (double.IsFinite(gap) && gap > 0 ? gap : 0);
-        var speed = MoveSpeed;
-        var seconds = width / speed * 4;
+        var speed = ScrollSpeed;
+        var seconds = width / speed;
         var duration = speed > 0 && double.IsFinite(speed) && seconds < TimeSpan.MaxValue.TotalSeconds
             ? TimeSpan.FromSeconds(Math.Max(0.004, seconds))
             : TimeSpan.Zero;

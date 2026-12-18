@@ -14,7 +14,7 @@ internal sealed class MarqueeLabelTokenRule : IControlTokenRule<ShadcnToken, Mar
         var token  = target.Own;
         var global = target.Global;
         // Ant Design formula kept as is: shadcn has no marquee label, so the language has no values of its own.
-        token.CycleSpace   = 200;
-        token.DefaultSpeed = 150;
+        token.MaxAutoRepeatSpacing = 32;
+        token.ScrollSpeed          = 37.5;
     }
 }

@@ -11,14 +11,13 @@ public sealed partial class MarqueeLabelToken : AbstractControlDesignToken
 {
     
     /// <summary>
-    /// Gap between successive copies of the scrolling text, in DIPs.
+    /// Upper bound on the automatic gap between successive copies of the scrolling text, in DIPs.
     /// </summary>
-    public partial double CycleSpace { get; set; }
+    public partial double MaxAutoRepeatSpacing { get; set; }
 
     /// <summary>
-    /// Default value of the <c>MoveSpeed</c> property of a <see cref="MarqueeLabel" />. The text travels a quarter
-    /// of it in DIPs per second.
+    /// Default speed in DIPs per second.
     /// </summary>
-    public partial double DefaultSpeed { get; set; }
+    public partial double ScrollSpeed { get; set; }
     
 }

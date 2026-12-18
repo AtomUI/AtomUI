@@ -15,8 +15,8 @@
     </unit>
     <unit id="CheckedItemBindingDescription">
       <segment>
-        <source>CheckedItem uses TwoWay binding by default and can be updated by either user selection or ViewModel state.</source>
-        <target state="translated">CheckedItem usa TwoWay vinculação por padrão e pode ser updated por either usuário seleção ou ViewModel estado.</target>
+        <source>CheckedItem syncs with the view model in both directions. The Clear button is enabled when EffectiveCheckedItem matches an available city.</source>
+        <target state="translated">CheckedItem sincroniza a seleção com o modelo de exibição nos dois sentidos. O botão Limpar fica ativo quando EffectiveCheckedItem corresponde a uma cidade disponível.</target>
       </segment>
     </unit>
     <unit id="CheckedItemBindingTitle">

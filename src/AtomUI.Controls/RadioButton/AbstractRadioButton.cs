@@ -49,6 +49,7 @@ public abstract class AbstractRadioButton : AvaloniaRadioButton,
     /// <remarks>
     /// Feedback plays only while <see cref="IsMotionEnabled" /> is also <see langword="true" /> and the radio button
     /// is enabled.
+    /// Only extra visual effects are affected. Hover and focus cues remain available.
     /// </remarks>
     public bool IsVisualFeedbackEnabled
     {

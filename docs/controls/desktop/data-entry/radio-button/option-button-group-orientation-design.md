@@ -83,7 +83,7 @@ public Orientation Orientation { get; set; }
 | 类型或文件 | 职责 | 主要输入 | 输出或可观察结果 |
 | --- | --- | --- | --- |
 | `AbstractOptionButtonGroup` | 方向和选择 owner；投影容器位置；绘制外边框、分隔线和选中边框 | Orientation、Items、SelectedIndex、ButtonStyle、Bounds、Border | 组合状态和组级几何 |
-| `AbstractOptionButton` | 呈现单项状态；根据方向和位置计算有效圆角 | CornerRadius、GroupOrientation、GroupPositionTrait | Item 背景、边框、Wave 有效圆角 |
+| `AbstractOptionButton` | 呈现单项状态；根据方向和位置计算有效圆角 | CornerRadius、GroupOrientation、GroupPosition | Item 背景、边框、Wave 有效圆角 |
 | `OptionButtonGroupTheme.axaml` | 组合 ItemsPresenter，绑定默认 ItemsPanel，映射 Group 尺寸和资源 | Orientation、SizeType、ItemsPanel | 标准布局和主题基线 |
 | `OptionButtonTheme.axaml` | 映射 Item 尺寸、内容对齐、状态颜色和 Wave | GroupOrientation、SizeType、ButtonStyle、checked 状态 | 单项布局和状态视觉 |
 | 标准 `StackPanel` | 测量和排列容器 | Orientation、available/final size | 横向自然宽度或纵向等宽布局 |
@@ -123,10 +123,10 @@ OptionButton
 
 ### 7.1 容器位置
 
-Group 根据集合索引和总数为每个已实现容器计算 `GroupPositionTrait`：
+Group 根据集合索引和总数为每个已实现容器计算 `GroupPosition`：
 
 ```text
-count <= 1             -> OnlyOne
+count <= 1             -> Single
 index == 0             -> First
 index == count - 1     -> Last
 otherwise              -> Middle
@@ -143,7 +143,7 @@ otherwise              -> Middle
 | `First` | 保留 TopLeft、BottomLeft | 保留 TopLeft、TopRight |
 | `Middle` | 四角为 0 | 四角为 0 |
 | `Last` | 保留 TopRight、BottomRight | 保留 BottomLeft、BottomRight |
-| `OnlyOne` | 保留全部四角 | 保留全部四角 |
+| `Single` | 保留全部四角 | 保留全部四角 |
 
 不得通过修改 public `CornerRadius` 保存派生值。`CornerRadius`、方向或位置变化时重新计算内部有效值，使运行时主题和尺寸切换不会读取陈旧圆角。
 
@@ -210,7 +210,7 @@ OptionButtonGroup.Orientation
 | 布局 | Horizontal/Vertical、Stretch/自然/显式宽度、空组、单项、长文本 |
 | 尺寸 | Orientation x Large/Middle/Small/Custom，Custom 实例和 ItemContainerTheme 覆盖 |
 | 集合 | 直接 Items、ItemsSource、Add/Remove/Move/Reset、容器回收和重新 attach |
-| 几何 | 方向 x First/Middle/Last/OnlyOne x 非对称 CornerRadius |
+| 几何 | 方向 x First/Middle/Last/Single x 非对称 CornerRadius |
 | 渲染 | Outline/Solid、首中尾选中、相邻分隔线、非均匀 BorderThickness、1x/1.5x/2x scaling |
 | 交互 | Horizontal Left/Right、Vertical Up/Down、disabled 和运行时切换后选择保持 |
 | Theme | ItemsPanel 方向绑定、内容对齐、三档 SizeType、Custom 无专属 selector、Light/Dark |

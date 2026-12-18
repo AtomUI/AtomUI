@@ -162,7 +162,8 @@
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:RadioButtonViewModel">
                 <StackPanel HorizontalAlignment="Left" Spacing="10" Orientation="Vertical">
-                    <atom:RadioButtonGroup ItemsSource="{Binding TwoWayRadioOptions}"
+                    <atom:RadioButtonGroup x:Name="Cities"
+                                           ItemsSource="{Binding TwoWayRadioOptions}"
                                            CheckedItem="{Binding TwoWayCheckedItem}" />
                     <atom:TextBlock Text="{Binding TwoWayCheckedSummary}" />
                     <StackPanel Orientation="Horizontal" Spacing="10">
@@ -170,6 +171,7 @@
                                      Command="{Binding SelectChengduCommand}"
                                      Content="{product:RadioButtonShowCaseLangResource P2ContentSelectChengdu}" />
                         <atom:Button SizeType="Small"
+                                     IsEnabled="{Binding #Cities.EffectiveCheckedItem, Converter={x:Static ObjectConverters.IsNotNull}}"
                                      Command="{Binding ClearTwoWayCheckedItemCommand}"
                                      Content="{product:RadioButtonShowCaseLangResource P2ContentClear}" />
                     </StackPanel>

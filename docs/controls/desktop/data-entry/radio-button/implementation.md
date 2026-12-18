@@ -51,7 +51,7 @@
 - 同目录的 `RadioButtonGroupManager` 负责树节点的互斥，普通单选组直接管理自己的容器。
 - `AbstractOptionButtonGroup`：持有按钮组选择、Orientation 和容器组合位置，绘制外边框、共享分隔线和选中边框。
 - `OptionButtonGroup`：创建桌面 `OptionButton` 容器并接入桌面 ControlTheme。
-- `AbstractOptionButton`：持有单项内容、图标、checked 状态、GroupOrientation、GroupPositionTrait 和 EffectiveCornerRadius。
+- `AbstractOptionButton`：持有单项内容、图标、checked 状态、GroupOrientation、GroupPosition 和 EffectiveCornerRadius。
 - `OptionButton`：桌面 public 按钮式选项容器。
 - `OptionButtonToken`：为按钮式选项提供字体、Padding、前景、背景和 checked/disabled 状态颜色。
 
@@ -65,12 +65,14 @@
 
 ## 4. 状态与数据流
 
-`CheckedItem` 是组的双向绑定值和表单值。组只缓存选中位置，不持有容器或旧数据源。
+`CheckedItem` 是组的双向绑定值和表单值。组跟踪当前选中位置及实际对象，按位置解析只读的 `EffectiveCheckedItem`，无需等待容器生成。
 位置为 `-1` 时可能没有选择，也可能是绑定值已提供而数据尚未到达。
 
 - 用户操作只接受逻辑父级为本组、且能在当前面板定位的按钮。通过容器索引读取 `ItemsView`，允许项模板和应用独立设置 `DataContext`。
 - 外部赋值先检查当前位置，再通过集合查找匹配项。组只更新旧、新两个位置的已生成容器，未生成的容器在准备完成时读取当前索引。
-- 切换时先记录新位置，再取消旧按钮，避免把旧按钮的取消通知当成清空请求。回调内产生的新选择优先，外层操作不能再写回过期值。
+- `IsCheckedChanged` 在 Avalonia 完成互斥之前冒泡。组先记录位置并同步现有按钮，等触发按钮的属性变更通知再提交组值。组值通过 `INotifyPropertyChanged` 在默认双向回写后发布选择变化。延迟和显式绑定保留各自策略。
+- 实际选择按引用变化通知，值类型按值比较。重入时实时属性立即更新，通知按提交顺序排队。每次实际选择通知后，仅当组值变化时才触发 Form 通知。
+- 首次准备容器时尊重显式空值、绑定及样式优先级，记录初始化已经完成。清空、换模板和重挂不会重新采用选项预选标记。
 - 组监听自身 `ItemsView` 的集合变化。面板更新前，按增删或移动区间换算位置。移除当前项时，即使还有相等值也应清空。换源和重置按值重新匹配。
 - 默认主题允许 `ItemsControl` 管理内容模板。没有 `ItemTemplate` 和 `DisplayMemberBinding` 时，选项使用 `Content`。自定义模板接收完整数据项。
 

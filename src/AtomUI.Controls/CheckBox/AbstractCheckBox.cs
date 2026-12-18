@@ -47,6 +47,9 @@ public abstract class AbstractCheckBox : AvaloniaCheckBox,
     /// <see cref="IsMotionEnabled" /> is <see langword="true" /> and the check box is enabled. When the value is not
     /// set, the theme supplies it from the <c>EnableInteractionEffect</c> token.
     /// </summary>
+    /// <remarks>
+    /// Only extra visual effects are affected. Hover and focus cues remain available.
+    /// </remarks>
     public bool IsVisualFeedbackEnabled
     {
         get => GetValue(IsVisualFeedbackEnabledProperty);

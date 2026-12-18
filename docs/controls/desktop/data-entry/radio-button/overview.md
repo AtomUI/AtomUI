@@ -99,7 +99,7 @@ RadioButton 的视觉模型由控件模板、ControlTheme、SharedToken 和必�
 | `OptionButtonGroupTheme.axaml` | 定义按钮组 ItemsPresenter、方向布局入口、尺寸和组级边框资源。 |
 | `OptionButtonTheme.axaml` | 定义按钮内容、Outline/Solid、checked/disabled、方向对齐和 Wave 视觉。 |
 
-普通单选控件使用 `RadioButtonToken`，按钮式选项使用 `OptionButtonToken`。Token 只表达组件视觉语义，不承载 checked/selected、Orientation、GroupPositionTrait 或 EffectiveCornerRadius 运行时状态。
+普通单选控件使用 `RadioButtonToken`，按钮式选项使用 `OptionButtonToken`。Token 只表达组件视觉语义，不承载 checked/selected、Orientation、GroupPosition 或 EffectiveCornerRadius 运行时状态。
 
 主题维护规则：
 
@@ -133,8 +133,17 @@ RadioButton 的视觉模型由控件模板、ControlTheme、SharedToken 和必�
 
 ### 8.1 选择与当前项模型
 
-`CheckedItem` 默认双向绑定。通过 `Items` 或 `ItemsSource` 提供数据时，它返回数据项。直接声明
-`RadioButton` 时，它返回该按钮。使用 `null` 清空选择，空数据项不能被选中。
+`CheckedItem` 默认双向绑定，也是 Form 读写的值。使用 `null` 清空选择，空数据项不能被选中。
+只读属性 `EffectiveCheckedItem` 返回当前集合中实际选中的对象，直接声明按钮时返回按钮本身。
+请求的城市尚未加载时，`CheckedItem` 保留请求，`EffectiveCheckedItem` 为空。数据到达后，按钮即可启用。
+
+```xml
+<StackPanel>
+    <atom:RadioButtonGroup x:Name="Cities" ItemsSource="{Binding Cities}" CheckedItem="{Binding RequestedCity}" />
+    <Button Content="确认"
+            IsEnabled="{Binding #Cities.EffectiveCheckedItem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+</StackPanel>
+```
 
 | 操作 | 结果 |
 | --- | --- |
@@ -146,7 +155,10 @@ RadioButton 的视觉模型由控件模板、ControlTheme、SharedToken 和必�
 | 替换数据源或重置集合 | 按集合的相等规则重新查找原值。原项已存在但新集合中没有匹配项时清空选择。 |
 | 重套模板或重新生成容器 | 按当前组值恢复状态。已清空的选择不会被预选标记重新选中。 |
 
-`CheckedChanged` 在已生成的容器同步后触发。回调可同时读取 `OldCheckedItem`、`NewCheckedItem` 和当前按钮状态。
+`CheckedChanged` 跟踪 `EffectiveCheckedItem`。从杭州请求尚未加载的成都时，先收到杭州到空的通知。
+成都到达后，再收到空到成都的通知。等待时只更换请求不会额外通知。等值的新对象替换旧对象时，事件提供二者的实际引用。
+容器勾选、单选互斥和默认双向源先完成同步。若第一个处理器立即改选，其他处理器仍先收到原事件，再收到新的事件。
+读取某次事件的前后值请用 `OldCheckedItem`、`NewCheckedItem`，实时属性可能已更新。
 需要从外部改变当前选择时，请更新 `CheckedItem`。`RadioButtonOption.IsChecked` 仅用于初始化。
 
 ### 8.2 动效模型
@@ -166,7 +178,7 @@ RadioButton 的视觉选项通过 public API 归一为 theme variables、伪类�
 | 操作 | 结果 |
 | --- | --- |
 | 首次显示或空组收到首批选项 | 组的选择值或绑定优先，显式 `-1` 和 `null` 表示空选。没有输入时，采用首个声明 `IsChecked="True"` 的按钮，再回退到首个可见且启用的选项。 |
-| 切换选项 | 选中容器就绪后触发 `OptionChecked`，从 `CheckedOption` 和 `Index` 读取按钮及位置。再次点击同一项或重套模板不重复触发。 |
+| 切换选项 | 选中容器就绪后触发 `OptionChecked`，从 `Option` 和 `Index` 读取按钮及位置。再次点击同一项或重套模板不重复触发。 |
 | 清空 | 将 `SelectedIndex` 设为 `-1` 或将 `SelectedItem` 设为 `null`。表单无初始值时重置也会清空。需要观察清空时使用 `SelectionChanged`。 |
 | 移动、删除或替换 | 选择跟随移动的项。移除或替换当前项后清空。 |
 | 键盘 | 横排按左右键、竖排按上下键，跳过不可选项并在端点循环。横排方向遵循实际显示顺序。空格和回车激活焦点项。 |
@@ -177,7 +189,16 @@ RadioButton 的视觉选项通过 public API 归一为 theme variables、伪类�
 
 ### 8.5 OptionButtonGroup 方向模型
 
-`OptionButtonGroup` 使用同一个选择和容器模型支持 Horizontal 与 Vertical。Group 将 Orientation 和 First/Middle/Last/OnlyOne 位置投影给 Item，标准 StackPanel 负责测量排列，Group renderer 负责外边框、共享分隔线和选中边框，Item 根据方向和位置计算 `EffectiveCornerRadius`。
+只读的 `OptionButton.GroupPosition` 按集合顺序返回 `OptionButtonPosition.Single`、`First`、`Middle` 或 `Last`。按钮离组后恢复为 `Single`。
+位置和 `GroupOrientation` 共同决定 `EffectiveCornerRadius`，原始的 `CornerRadius` 保持不变。
+
+```xml
+<Style Selector="atom|OptionButton[GroupPosition=First]">
+    <Setter Property="FontWeight" Value="Bold" />
+</Style>
+```
+
+`OptionButtonGroup` 使用同一个选择和容器模型支持 Horizontal 与 Vertical。Group 将 Orientation 和 First/Middle/Last/Single 位置投影给 Item，标准 StackPanel 负责测量排列，Group renderer 负责外边框、共享分隔线和选中边框，Item 根据方向和位置计算 `EffectiveCornerRadius`。
 
 纵向模式默认铺满可用宽度；非 Stretch Alignment 使用最宽 Item 的自然宽度；显式 Width 由调用方接管。完整尺寸矩阵、圆角映射、Custom 边界和验证要求见 [OptionButtonGroup 方向布局设计](option-button-group-orientation-design.md)。
 

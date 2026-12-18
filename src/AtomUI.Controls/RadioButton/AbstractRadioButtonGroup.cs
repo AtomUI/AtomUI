@@ -1,4 +1,5 @@
 using System.Collections.Specialized;
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
@@ -30,6 +31,13 @@ public abstract class AbstractRadioButtonGroup : ItemsControl,
             defaultBindingMode: BindingMode.TwoWay,
             enableDataValidation: true);
     
+    /// <summary>
+    /// Identifies the read-only <see cref="EffectiveCheckedItem" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractRadioButtonGroup, object?> EffectiveCheckedItemProperty =
+        AvaloniaProperty.RegisterDirect<AbstractRadioButtonGroup, object?>(
+            nameof(EffectiveCheckedItem), group => group.EffectiveCheckedItem);
+
     /// <summary>
     /// Identifies the <see cref="ItemSpacing" /> property.
     /// </summary>
@@ -70,6 +78,13 @@ public abstract class AbstractRadioButtonGroup : ItemsControl,
         set => SetValue(CheckedItemProperty, value);
     }
     
+    /// <summary>
+    /// The actual item at the checked position, or <see langword="null" /> while no item matches.
+    /// A radio button supplied as an item is returned as is. Equal items at distinct positions can
+    /// have different identities, even when the value of <see cref="CheckedItem" /> stays the same.
+    /// </summary>
+    public object? EffectiveCheckedItem => _effectiveCheckedItem;
+
     /// <summary>
     /// Gets or sets the gap between radio buttons on the same line, in device-independent pixels.
     /// </summary>
@@ -124,7 +139,9 @@ public abstract class AbstractRadioButtonGroup : ItemsControl,
     #region 公共事件定义
 
     /// <summary>
-    /// Raised after the realized radio buttons reflect the new <see cref="CheckedItem" />.
+    /// Raised when <see cref="EffectiveCheckedItem" /> changes, after synchronizing realized buttons
+    /// and synchronous two-way bindings. A handler can select another item. Its notification follows
+    /// the current notification for every subscriber.
     /// </summary>
     public event EventHandler<RadioButtonGroupCheckedChangedEventArgs>? CheckedChanged;
 
@@ -133,6 +150,15 @@ public abstract class AbstractRadioButtonGroup : ItemsControl,
     // Track the realized position separately so a removal can still uncheck the old container after
     // the item has left ItemsView. A value supplied before its item arrives has no position yet.
     private int _checkedIndex = -1;
+    private object? _effectiveCheckedItem;
+    private bool _choiceInitialized;
+    private bool _replacingSource;
+    private bool _clearingContainer;
+    private bool _publishing;
+    private Queue<SelectionChange>? _pendingChanges;
+
+    private readonly record struct SelectionChange(object? Previous, object? Current, bool FormValueChanged);
+
     private EventHandler? _formValueChanged;
 
     static AbstractRadioButtonGroup()
@@ -148,19 +174,37 @@ public abstract class AbstractRadioButtonGroup : ItemsControl,
     protected AbstractRadioButtonGroup()
     {
         ItemsView.CollectionChanged += HandleItemsChanged;
+        // This notification follows the target's synchronous binding write. Explicit and delayed
+        // bindings keep their own update policy.
+        ((INotifyPropertyChanged)this).PropertyChanged += HandleSelectionPropertyChanged;
     }
 
     /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        if (change.Property == ItemsSourceProperty && _checkedIndex >= 0)
+        if (change.Property == ItemsSourceProperty)
         {
-            // A new source has its own positions. Match the current value again as the new items arrive.
-            SetCheckedIndex(-1);
-            base.OnPropertyChanged(change);
-            if (_checkedIndex < 0)
+            var hadSelection = _checkedIndex >= 0;
+            _replacingSource = true;
+            try
+            {
+                // The old containers still belong to the previous source. Match from the beginning
+                // of the new view without publishing the intermediate empty state.
+                SetCheckedIndex(-1);
+                base.OnPropertyChanged(change);
+            }
+            finally
+            {
+                _replacingSource = false;
+            }
+
+            if (hadSelection && _checkedIndex < 0)
             {
                 SetCurrentValue(CheckedItemProperty, null);
+            }
+            else
+            {
+                CommitSelection(false);
             }
             return;
         }
@@ -168,14 +212,8 @@ public abstract class AbstractRadioButtonGroup : ItemsControl,
         base.OnPropertyChanged(change);
         if (change.Property == CheckedItemProperty)
         {
+            _choiceInitialized = true;
             SetCheckedIndex(FindCheckedIndex(change.NewValue));
-            if (!Equals(CheckedItem, change.NewValue))
-            {
-                // A container callback has already committed a newer choice.
-                return;
-            }
-            CheckedChanged?.Invoke(this, new RadioButtonGroupCheckedChangedEventArgs(change.OldValue, change.NewValue));
-            _formValueChanged?.Invoke(this, EventArgs.Empty);
         }
     }
 
@@ -203,7 +241,12 @@ public abstract class AbstractRadioButtonGroup : ItemsControl,
         }
 
         base.PrepareContainerForItemOverride(container, item, index);
-        if (item is IRadioButtonOption option && !ReferenceEquals(item, container))
+        if (item is null)
+        {
+            // An empty slot must not activate Avalonia's radio group and uncheck the current item.
+            radioButton.SetCurrentValue(IsEnabledProperty, false);
+        }
+        else if (item is IRadioButtonOption option && !ReferenceEquals(item, container))
         {
             if (ItemTemplate is null && DisplayMemberBinding is null)
             {
@@ -219,10 +262,14 @@ public abstract class AbstractRadioButtonGroup : ItemsControl,
     {
         base.ContainerForItemPreparedOverride(container, item, index);
         var radioButton = (AbstractRadioButton)container;
-        if (item is not null && !IsSet(CheckedItemProperty) &&
+        _choiceInitialized = _choiceInitialized || IsSet(CheckedItemProperty);
+        if (!_choiceInitialized && item is not null &&
             (radioButton.IsChecked == true || item is IRadioButtonOption { IsChecked: true }))
         {
+            // Preserve the exact position when several options compare equal.
+            _checkedIndex = index;
             SetCurrentValue(CheckedItemProperty, item);
+            SetChecked(radioButton, index == _checkedIndex);
         }
         else
         {
@@ -233,10 +280,19 @@ public abstract class AbstractRadioButtonGroup : ItemsControl,
     /// <inheritdoc />
     protected override void ClearContainerForItemOverride(Control container)
     {
-        base.ClearContainerForItemOverride(container);
-        container.ClearValue(AbstractRadioButton.IsCheckedProperty);
-        container.ClearValue(IsEnabledProperty);
-        container.ClearValue(DataContextProperty);
+        _clearingContainer = true;
+        try
+        {
+            container.PropertyChanged -= HandleButtonStateApplied;
+            base.ClearContainerForItemOverride(container);
+            container.ClearValue(AbstractRadioButton.IsCheckedProperty);
+            container.ClearValue(IsEnabledProperty);
+            container.ClearValue(DataContextProperty);
+        }
+        finally
+        {
+            _clearingContainer = false;
+        }
     }
 
     /// <summary>
@@ -279,6 +335,7 @@ public abstract class AbstractRadioButtonGroup : ItemsControl,
     /// </param>
     protected virtual void NotifySetFormValue(object? value)
     {
+        _choiceInitialized = true;
         SetCurrentValue(CheckedItemProperty, value);
     }
 
@@ -300,6 +357,7 @@ public abstract class AbstractRadioButtonGroup : ItemsControl,
     /// </summary>
     protected virtual void NotifyClearFormValue()
     {
+        _choiceInitialized = true;
         SetCurrentValue(CheckedItemProperty, null);
     }
     
@@ -337,25 +395,28 @@ public abstract class AbstractRadioButtonGroup : ItemsControl,
             return;
         }
 
-        if (_checkedIndex < 0)
+        // The presenter still has its old containers. Shift only the position, and let each new
+        // container read the resulting state when it is prepared.
+        // Replacing ItemsSource reports a remove and an add against the same new view. Neither
+        // delta can be applied to an index already resolved in that view.
+        if (_replacingSource || _checkedIndex < 0)
         {
-            if (args.Action != NotifyCollectionChangedAction.Remove)
-            {
-                _checkedIndex = ItemsView.IndexOf(item);
-            }
-            return;
-        }
-
-        // The presenter still has the old containers. Shift their positions without selecting
-        // another equal item, and let newly realized containers read the resulting index.
-        var index = GetNewIndex(args);
-        if (index < 0 || index >= ItemsView.Count || !Equals(ItemsView[index], item))
-        {
-            SetCurrentValue(CheckedItemProperty, null);
+            _checkedIndex = ItemsView.IndexOf(item);
         }
         else
         {
+            var index = GetNewIndex(args);
+            if (index < 0 || index >= ItemsView.Count || !Equals(ItemsView[index], item))
+            {
+                SetCurrentValue(CheckedItemProperty, null);
+                return;
+            }
             _checkedIndex = index;
+        }
+
+        if (!_replacingSource)
+        {
+            CommitSelection(false);
         }
     }
 
@@ -387,7 +448,7 @@ public abstract class AbstractRadioButtonGroup : ItemsControl,
 
     private void HandleRadioButtonCheckedChanged(RoutedEventArgs args)
     {
-        if (args.Source is not AbstractRadioButton radioButton || radioButton.Parent != this)
+        if (_clearingContainer || args.Source is not AbstractRadioButton radioButton || radioButton.Parent != this)
         {
             return;
         }
@@ -409,19 +470,105 @@ public abstract class AbstractRadioButtonGroup : ItemsControl,
             {
                 return;
             }
-            if (ItemsView[index] is not { } item)
+            if (ItemsView[index] is null)
             {
                 SetChecked(radioButton, false);
                 return;
             }
 
+            // IsCheckedChanged bubbles before Avalonia has finished unchecking the other buttons.
+            // Track this position first, then commit at the end of the same property change.
             SetCheckedIndex(index);
-            if (_checkedIndex == index && !Equals(CheckedItem, item))
-            {
-                SetCurrentValue(CheckedItemProperty, item);
-            }
+            radioButton.PropertyChanged += HandleButtonStateApplied;
         }
         args.Handled = true;
+    }
+
+    private void HandleButtonStateApplied(object? sender, AvaloniaPropertyChangedEventArgs change)
+    {
+        if (change.Property != AbstractRadioButton.IsCheckedProperty || sender is not AbstractRadioButton button)
+        {
+            return;
+        }
+
+        button.PropertyChanged -= HandleButtonStateApplied;
+        if (button.IsChecked != true || _checkedIndex < 0 || _checkedIndex >= ItemsView.Count ||
+            ContainerFromIndex(_checkedIndex) != button)
+        {
+            return;
+        }
+
+        var item = ItemsView[_checkedIndex];
+        if (Equals(CheckedItem, item))
+        {
+            CommitSelection(false);
+        }
+        else
+        {
+            SetCurrentValue(CheckedItemProperty, item);
+        }
+    }
+
+    private void HandleSelectionPropertyChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(CheckedItem))
+        {
+            CommitSelection(true);
+        }
+    }
+
+    private void CommitSelection(bool formValueChanged)
+    {
+        var current = _checkedIndex >= 0 && _checkedIndex < ItemsView.Count ? ItemsView[_checkedIndex] : null;
+        var previous = _effectiveCheckedItem;
+        // Reading a value-type list may box the same value afresh each time.
+        if (previous is ValueType && Equals(previous, current))
+        {
+            current = previous;
+        }
+        if (ReferenceEquals(previous, current) && !formValueChanged)
+        {
+            return;
+        }
+
+        var change = new SelectionChange(previous, current, formValueChanged);
+        var nested = _publishing;
+        if (nested)
+        {
+            (_pendingChanges ??= new()).Enqueue(change);
+        }
+        _publishing = true;
+        try
+        {
+            if (!ReferenceEquals(previous, current))
+            {
+                _effectiveCheckedItem = current;
+                RaisePropertyChanged(EffectiveCheckedItemProperty, previous, current);
+            }
+            if (!nested)
+            {
+                do
+                {
+                    if (!ReferenceEquals(change.Previous, change.Current))
+                    {
+                        CheckedChanged?.Invoke(this,
+                            new RadioButtonGroupCheckedChangedEventArgs(change.Previous, change.Current));
+                    }
+                    if (change.FormValueChanged)
+                    {
+                        _formValueChanged?.Invoke(this, EventArgs.Empty);
+                    }
+                } while (_pendingChanges?.TryDequeue(out change) == true);
+            }
+        }
+        finally
+        {
+            if (!nested)
+            {
+                _publishing = false;
+                _pendingChanges?.Clear();
+            }
+        }
     }
 
     private void SetCheckedIndex(int index)

@@ -2,6 +2,13 @@
 
 本文档记录 RadioButton 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- 选项进入选中状态时，`OptionButtonGroup` 冒泡事件改名为 `OptionChecked`。处理器使用 `OptionCheckedEventArgs.Option` 和 `Index`，清空仍观察 `SelectionChanged`。
+- `OptionButton.GroupPosition` 按集合位置提供只读枚举值。独立选项和组中唯一选项均为 `Single`。
+- `RadioButtonGroup.EffectiveCheckedItem` 只读，返回选中位置的实际对象。`CheckedItem` 继续用于双向绑定和 Form，可保留待匹配请求。
+- `CheckedChanged` 跟随实际对象，提供有序的前后引用。只修改待匹配请求时，请观察 `CheckedItem`。重入改选会在本轮所有处理器完成后通知。
+
 ## 2026-12-14
 
 - `OptionButtonGroup` 初始选择按组值、预选按钮、首个可用项的顺序确定。显式空选和表单清空不再自动选回首项。监听清空请用 `SelectionChanged`。

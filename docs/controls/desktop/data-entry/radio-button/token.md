@@ -4,7 +4,7 @@
 
 ## 1. 定位
 
-RadioButton 和 OptionButton Token 只表达组件级视觉变量，例如指示器尺寸、内容 Padding、字体和交互状态颜色。Token 不承载 checked/selected、Orientation、GroupPositionTrait、EffectiveCornerRadius 或容器 Bounds 等运行时状态。
+RadioButton 和 OptionButton Token 只表达组件级视觉变量，例如指示器尺寸、内容 Padding、字体和交互状态颜色。Token 不承载 checked/selected、Orientation、GroupPosition、EffectiveCornerRadius 或容器 Bounds 等运行时状态。
 
 当前 Token scope：
 
@@ -65,7 +65,7 @@ RadioButton 的控件专项模型通过 Theme 消费 Token：
 - 不删除或重命名已生成的 TokenKey、TokenResource key 和 AXAML 引用。
 - 不把实例状态、交互状态或 `EffectiveXxx` 状态写成 Token。
 - 不在 Token 中展开颜色、variant 和状态的组合矩阵；组合关系应由 Theme selector 表达。
-- 不增加 Horizontal/Vertical、First/Middle/Last/OnlyOne 或选中索引专属 Token。
+- 不增加 Horizontal/Vertical、First/Middle/Last/Single 或选中索引专属 Token。
 - `SizeType=Custom` 通过主题基础值和实例定制实现，不能新增 Custom 专属固定 Token。
 - Token 默认值变更必须同步评估 Gallery 示例和截图可观察外观。
 - 如需引入新 Token，必须同步 Token 类型、生成资源、主题引用和本文档。

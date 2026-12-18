@@ -2,6 +2,11 @@
 
 本文档记录 ToggleSwitch 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- `ToggleSwitch.StartLoading()` 和 `StopLoading()` 保留绑定。`SwitchKnob.IsLoading` 可在独立实例和外部模板使用。
+- 宿主的 `OnContentOffset`、`OffContentOffset` 只读并跟随动画。默认主题自动连接 `ToggleSwitchContentPanel` 和它的派生面板。
+
 ## 2026-12-13
 
 - API

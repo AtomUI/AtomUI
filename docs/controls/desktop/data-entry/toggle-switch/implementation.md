@@ -73,6 +73,11 @@ ToggleSwitch
 
 `SwitchTrack` 以轨道实际边界绘制内描边和圆角。`SwitchKnob` 绘制把手和居中的四分之一圆弧。`SwitchKnobTheme` 将当前 `KnobBoxShadow` 转为默认 `Effect`，用户的 `ToggleSwitchIndicatorStyle` 可以覆盖它。切换阴影时只保留当前值。
 
+位移过渡在宿主内部的 `AnimatedOnContentOffset` 和 `AnimatedOffContentOffset` 上运行。
+每次有效值变化都同步到只读的 `OnContentOffset` 和 `OffContentOffset`。
+主题通过匹配 `PART_MainContainer` 和派生面板的 Setter 将位移传给两个独立注册的面板输入。
+`SwitchKnobTheme` 为独立把手提供尺寸、画刷、弧线宽度和旋转周期。
+
 根主题在样式 Setter 中声明位置、宽度、颜色和透明度过渡。加载时主题提供弧线宽度和转动周期。`MotionGate` 跟随视觉祖先的有效可见性与应用活动状态。停止加载或脱离视觉树时释放动画、画笔引用及可见性订阅。
 
 ## 9. 资源、性能与 AOT 边界

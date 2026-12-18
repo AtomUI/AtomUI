@@ -22,13 +22,25 @@
 | --- | --- |
 | `IsChecked` | 继承 `ToggleButton` 的 `bool?` 值，默认 `false`，支持双向绑定。`true` 显示开，`false` 和 `null` 显示关。 |
 | `OnContent`、`OffContent` | 分别接收两个状态的文字、图标或数据对象。对应的 `OnContentTemplate`、`OffContentTemplate` 决定呈现方式。 |
-| `IsLoading` | 默认为 `false`。设为 `true` 时显示加载指示并阻止用户激活。 |
+| `IsLoading` | 默认为 `false`。设为 `true` 时显示加载指示并阻止用户激活。`StartLoading()`、`StopLoading()` 使用相同状态，保留绑定和调用方设置的启用条件。 |
 | `SizeType` | 默认 `Middle`。`Small` 使用小号值，`Large` 使用普通值，`Custom` 接受实例或样式指定的尺寸。 |
 | `TrackHeight`、`TrackMinWidth`、`TrackPadding`、`KnobSize` | 控制轨道自然高度、自然最小宽度、把手水平端距及静止尺寸，单位为 DIP。 |
 | `GrooveBackground`、`GrooveBorderBrush`、`GrooveBorderThickness` | 设置轨道填充和内描边。`TrackCornerRadius` 和 `HandleCornerRadius` 分别控制轨道和把手圆角。 |
 | `IsMotionEnabled`、`IsVisualFeedbackEnabled` | 分别控制状态过渡和用户激活反馈，默认值来自当前主题。 |
 
-`KnobRenderTransform`、`KnobWidthExtension`、`OnContentOffset`、`OffContentOffset` 是供模板读取的动画目标。应用通过尺寸和内容属性改变布局。
+`KnobRenderTransform` 和 `KnobWidthExtension` 决定把手位置与按压宽度。
+`OnContentOffset` 和 `OffContentOffset` 是只读的实时位移，包括动画中间帧。
+可继承 `ToggleSwitchContentPanel` 定制内容区，保留 `PART_MainContainer` 和两个内容呈现器的名称，
+默认主题会自动传入位移。完整替换主题时，需继承默认主题或显式将面板的同名可写属性绑定到宿主。
+
+独立的 `SwitchKnob` 可直接设置 `IsLoading`。作为模板部件时单向绑定宿主，
+选中、未选中和不确定状态都由 `ToggleSwitch.IsChecked` 决定。
+
+```xml
+<atom:SwitchKnob Name="PART_SwitchKnob"
+                 Classes.semantic-indicator="True"
+                 IsLoading="{TemplateBinding IsLoading}" />
+```
 
 ## 4. 行为与状态模型
 

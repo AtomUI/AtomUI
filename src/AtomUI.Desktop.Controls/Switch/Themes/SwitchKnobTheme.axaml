@@ -4,6 +4,11 @@
     xmlns:atom="https://atomui.net"
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atom:SwitchKnob}" TargetType="atom:SwitchKnob">
+        <Setter Property="KnobSize" Value="{atom:ToggleSwitchTokenResource HandleSize}" />
+        <Setter Property="Background" Value="{atom:ToggleSwitchTokenResource HandleBg}" />
+        <Setter Property="LoadIndicatorBrush" Value="{atom:ToggleSwitchTokenResource OffStateLoadIndicatorColor}" />
+        <Setter Property="LoadIndicatorThickness" Value="{atom:ToggleSwitchTokenResource LineWidth}" />
+        <Setter Property="LoadingAnimationDuration" Value="{atom:ToggleSwitchTokenResource LoadingAnimationDuration}" />
         <Setter Property="Effect"
                 Value="{CompiledBinding $self.KnobBoxShadow, Converter={x:Static atom:ToggleSwitchThemeBindings.KnobShadow}}" />
         <Setter Property="ClipToBounds" Value="False" />

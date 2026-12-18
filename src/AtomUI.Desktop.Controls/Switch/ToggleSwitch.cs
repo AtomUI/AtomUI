@@ -33,4 +33,14 @@ public partial class ToggleSwitch : AbstractToggleSwitch
     }
 
     #endregion
+
+    /// <summary>
+    /// Shows the loading indicator and suspends interaction without replacing the current bindings.
+    /// </summary>
+    public void StartLoading() => SetCurrentValue(IsLoadingProperty, true);
+
+    /// <summary>
+    /// Stops loading. The existing enabled state and its binding still determine whether input is available.
+    /// </summary>
+    public void StopLoading() => SetCurrentValue(IsLoadingProperty, false);
 }

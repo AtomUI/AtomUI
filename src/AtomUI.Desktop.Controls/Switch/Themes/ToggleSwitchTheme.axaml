@@ -12,10 +12,7 @@
                                       BorderBrush="{TemplateBinding GrooveBorderBrush}"
                                       BorderThickness="{TemplateBinding GrooveBorderThickness}"
                                       CornerRadius="{TemplateBinding TrackCornerRadius}" />
-                    <atom:ToggleSwitchContentPanel Name="PART_MainContainer"
-                                                   ClipToBounds="True"
-                                                   OnContentOffset="{TemplateBinding OnContentOffset}"
-                                                   OffContentOffset="{TemplateBinding OffContentOffset}">
+                    <atom:ToggleSwitchContentPanel Name="PART_MainContainer" ClipToBounds="True">
                         <ContentPresenter Name="PART_OnContentPresenter"
                                           Classes.semantic-content="True"
                                           Content="{TemplateBinding OnContent}"
@@ -62,8 +59,8 @@
                     <Transitions>
                         <TransformOperationsTransition Property="KnobRenderTransform" atom:TokenTransitions.Duration="MotionDurationMid"/>
                         <DoubleTransition Property="KnobWidthExtension" atom:TokenTransitions.Duration="MotionDurationMid"/>
-                        <PointTransition Property="OnContentOffset" atom:TokenTransitions.Duration="MotionDurationMid"/>
-                        <PointTransition Property="OffContentOffset" atom:TokenTransitions.Duration="MotionDurationMid"/>
+                        <PointTransition Property="AnimatedOnContentOffset" atom:TokenTransitions.Duration="MotionDurationMid"/>
+                        <PointTransition Property="AnimatedOffContentOffset" atom:TokenTransitions.Duration="MotionDurationMid"/>
                         <atom:SolidColorBrushTransition Property="GrooveBackground" atom:TokenTransitions.Duration="StateTransitionDuration"/>
                         <DoubleTransition Property="Opacity" atom:TokenTransitions.Duration="StateTransitionDuration"/>
                     </Transitions>
@@ -99,6 +96,10 @@
             <Setter Property="InnerMaxMargin" Value="{atom:ToggleSwitchTokenResource InnerMaxMarginSM}" />
         </Style>
 
+        <Style Selector="^ /template/ :is(atom|ToggleSwitchContentPanel)#PART_MainContainer">
+            <Setter Property="OnContentOffset" Value="{TemplateBinding OnContentOffset}" />
+            <Setter Property="OffContentOffset" Value="{TemplateBinding OffContentOffset}" />
+        </Style>
         <Style Selector="^ /template/ atom|SwitchKnob#PART_SwitchKnob">
             <Setter Property="Background" Value="{atom:ToggleSwitchTokenResource HandleBg}" />
             <Setter Property="KnobBoxShadow" Value="{atom:ToggleSwitchTokenResource HandleShadow}" />

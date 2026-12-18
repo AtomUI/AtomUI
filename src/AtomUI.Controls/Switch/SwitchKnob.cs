@@ -43,6 +43,12 @@ public class SwitchKnob : TemplatedControl
         AvaloniaProperty.Register<SwitchKnob, double>(nameof(KnobWidthExtension));
 
     /// <summary>
+    /// Identifies the <see cref="IsLoading" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsLoadingProperty =
+        AvaloniaProperty.Register<SwitchKnob, bool>(nameof(IsLoading));
+
+    /// <summary>
     /// Shadow rendered beneath the knob surface, or <see langword="null" /> for no shadow.
     /// </summary>
     public BoxShadow? KnobBoxShadow
@@ -63,7 +69,7 @@ public class SwitchKnob : TemplatedControl
     /// <summary>
     /// Brush of the loading arc that the knob draws while it is loading. The switch theme sets it on the knob part
     /// from the <c>OffStateLoadIndicatorColor</c> Token and, while the switch is checked, from the
-    /// <c>SwitchColor</c> Token. The default is <see langword="null" />.
+    /// <c>SwitchColor</c> Token. The default theme supplies the standalone brush.
     /// </summary>
     public IBrush? LoadIndicatorBrush
     {
@@ -79,6 +85,15 @@ public class SwitchKnob : TemplatedControl
     {
         get => GetValue(KnobWidthExtensionProperty);
         set => SetValue(KnobWidthExtensionProperty, value);
+    }
+
+    /// <summary>
+    /// Shows the loading arc. The default is false. A switch template binds this to the host in one direction.
+    /// </summary>
+    public bool IsLoading
+    {
+        get => GetValue(IsLoadingProperty);
+        set => SetValue(IsLoadingProperty, value);
     }
 
     #endregion
@@ -99,9 +114,6 @@ public class SwitchKnob : TemplatedControl
 
     internal static readonly StyledProperty<TimeSpan> LoadingAnimationDurationProperty =
         AvaloniaProperty.Register<SwitchKnob, TimeSpan>(nameof(LoadingAnimationDuration));
-
-    internal static readonly StyledProperty<bool> IsLoadingProperty =
-        AvaloniaProperty.Register<SwitchKnob, bool>(nameof(IsLoading));
 
     internal int Rotation
     {
@@ -126,22 +138,13 @@ public class SwitchKnob : TemplatedControl
 
     /// <summary>
     /// Duration of one turn of the loading arc. A change restarts a running rotation with the new duration.
-    /// <see cref="TimeSpan.Zero" />, the default, keeps the arc from rotating. The switch theme sets it from the
+    /// <see cref="TimeSpan.Zero" /> keeps the arc from rotating. The switch theme sets it from the
     /// <c>LoadingAnimationDuration</c> Token.
     /// </summary>
     internal TimeSpan LoadingAnimationDuration
     {
         get => GetValue(LoadingAnimationDurationProperty);
         set => SetValue(LoadingAnimationDurationProperty, value);
-    }
-
-    /// <summary>
-    /// Follows the switch through the template. The knob owns only the loading animation and its paint resources.
-    /// </summary>
-    internal bool IsLoading
-    {
-        get => GetValue(IsLoadingProperty);
-        set => SetValue(IsLoadingProperty, value);
     }
 
     #endregion

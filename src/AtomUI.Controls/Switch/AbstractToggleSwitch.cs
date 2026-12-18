@@ -158,14 +158,14 @@ public abstract class AbstractToggleSwitch : ToggleButton,
     /// <summary>
     /// Identifies the <see cref="OnContentOffset" /> property.
     /// </summary>
-    public static readonly StyledProperty<Point> OnContentOffsetProperty =
-        AvaloniaProperty.Register<AbstractToggleSwitch, Point>(nameof(OnContentOffset));
+    public static readonly DirectProperty<AbstractToggleSwitch, Point> OnContentOffsetProperty =
+        AvaloniaProperty.RegisterDirect<AbstractToggleSwitch, Point>(nameof(OnContentOffset), control => control.OnContentOffset);
 
     /// <summary>
     /// Identifies the <see cref="OffContentOffset" /> property.
     /// </summary>
-    public static readonly StyledProperty<Point> OffContentOffsetProperty =
-        AvaloniaProperty.Register<AbstractToggleSwitch, Point>(nameof(OffContentOffset));
+    public static readonly DirectProperty<AbstractToggleSwitch, Point> OffContentOffsetProperty =
+        AvaloniaProperty.RegisterDirect<AbstractToggleSwitch, Point>(nameof(OffContentOffset), control => control.OffContentOffset);
 
     /// <summary>
     /// Gets or sets the brush that fills the groove of the switch.
@@ -316,6 +316,7 @@ public abstract class AbstractToggleSwitch : ToggleButton,
     /// <remarks>
     /// Feedback plays only while <see cref="IsMotionEnabled" /> is also <see langword="true" />.
     /// The theme sets the value from the <c>EnableInteractionEffect</c> token.
+    /// Only extra visual effects are affected. Hover and focus cues remain available.
     /// </remarks>
     public bool IsVisualFeedbackEnabled
     {
@@ -414,26 +415,24 @@ public abstract class AbstractToggleSwitch : ToggleButton,
     }
 
     /// <summary>
-    /// Translation of the on label inside the clipped content panel, in DIPs. The template consumes this value.
+    /// Translation of the on label inside the clipped content panel, in DIPs, including intermediate animation frames.
     /// </summary>
-    public Point OnContentOffset
-    {
-        get => GetValue(OnContentOffsetProperty);
-        private set => SetValue(OnContentOffsetProperty, value);
-    }
+    public Point OnContentOffset => _onContentOffset;
 
     /// <summary>
-    /// Translation of the off label inside the clipped content panel, in DIPs. The template consumes this value.
+    /// Translation of the off label inside the clipped content panel, in DIPs, including intermediate animation frames.
     /// </summary>
-    public Point OffContentOffset
-    {
-        get => GetValue(OffContentOffsetProperty);
-        private set => SetValue(OffContentOffsetProperty, value);
-    }
+    public Point OffContentOffset => _offContentOffset;
 
     #endregion
 
     #region 内部属性定义
+
+    internal static readonly StyledProperty<Point> AnimatedOnContentOffsetProperty =
+        AvaloniaProperty.Register<AbstractToggleSwitch, Point>(nameof(AnimatedOnContentOffset));
+
+    internal static readonly StyledProperty<Point> AnimatedOffContentOffsetProperty =
+        AvaloniaProperty.Register<AbstractToggleSwitch, Point>(nameof(AnimatedOffContentOffset));
 
     internal static readonly StyledProperty<double> InnerMinMarginProperty =
         AvaloniaProperty.Register<AbstractToggleSwitch, double>(nameof(InnerMinMargin));
@@ -446,6 +445,18 @@ public abstract class AbstractToggleSwitch : ToggleButton,
 
     internal static readonly StyledProperty<double> IconSizeProperty =
         AvaloniaProperty.Register<AbstractToggleSwitch, double>(nameof(IconSize));
+
+    internal Point AnimatedOnContentOffset
+    {
+        get => GetValue(AnimatedOnContentOffsetProperty);
+        set => SetValue(AnimatedOnContentOffsetProperty, value);
+    }
+
+    internal Point AnimatedOffContentOffset
+    {
+        get => GetValue(AnimatedOffContentOffsetProperty);
+        set => SetValue(AnimatedOffContentOffsetProperty, value);
+    }
 
     internal double InnerMinMargin
     {
@@ -476,6 +487,8 @@ public abstract class AbstractToggleSwitch : ToggleButton,
     private const double PressExtensionRatio = 0.3;
     private readonly TransitionInitializationSession _transitionInitialization;
     private ToggleSwitchContentPanel? _contentPanel;
+    private Point _onContentOffset;
+    private Point _offContentOffset;
     private SwitchKnob? _switchKnob;
     private Point _knobPosition;
     private CompositeDisposable? _onIconBindings;
@@ -560,7 +573,15 @@ public abstract class AbstractToggleSwitch : ToggleButton,
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == IsLoadingProperty)
+        if (change.Property == AnimatedOnContentOffsetProperty)
+        {
+            SetAndRaise(OnContentOffsetProperty, ref _onContentOffset, AnimatedOnContentOffset);
+        }
+        else if (change.Property == AnimatedOffContentOffsetProperty)
+        {
+            SetAndRaise(OffContentOffsetProperty, ref _offContentOffset, AnimatedOffContentOffset);
+        }
+        else if (change.Property == IsLoadingProperty)
         {
             UpdateIsEffectivelyEnabled();
         }
@@ -768,9 +789,9 @@ public abstract class AbstractToggleSwitch : ToggleButton,
         var center = size.Height / 2;
         // Pressing moves the visible label by the same fraction of the stretched width.
         var offset = extension * (1 + PressExtensionRatio);
-        OnContentOffset = new Point(on ? InnerMinMargin - offset : -panel.DesiredSize.Width,
+        AnimatedOnContentOffset = new Point(on ? InnerMinMargin - offset : -panel.DesiredSize.Width,
             center + panel.OnLabelOffsetY);
-        OffContentOffset = new Point(on ? size.Width + 1 : InnerMaxMargin + offset,
+        AnimatedOffContentOffset = new Point(on ? size.Width + 1 : InnerMaxMargin + offset,
             center + panel.OffLabelOffsetY);
     }
 }

@@ -12,7 +12,7 @@ namespace AtomUI.Controls;
 /// Content panel used inside a toggle switch template to measure on/off content presenters and position them via
 /// render transforms driven by <see cref="OnContentOffset" /> and <see cref="OffContentOffset" />.
 /// </summary>
-public sealed class ToggleSwitchContentPanel : Panel
+public class ToggleSwitchContentPanel : Panel
 {
     #region 公共属性定义
 
@@ -20,13 +20,13 @@ public sealed class ToggleSwitchContentPanel : Panel
     /// Identifies the <see cref="OnContentOffset" /> property.
     /// </summary>
     public static readonly StyledProperty<Point> OnContentOffsetProperty =
-        AbstractToggleSwitch.OnContentOffsetProperty.AddOwner<ToggleSwitchContentPanel>();
+        AvaloniaProperty.Register<ToggleSwitchContentPanel, Point>(nameof(OnContentOffset));
 
     /// <summary>
     /// Identifies the <see cref="OffContentOffset" /> property.
     /// </summary>
     public static readonly StyledProperty<Point> OffContentOffsetProperty =
-        AbstractToggleSwitch.OffContentOffsetProperty.AddOwner<ToggleSwitchContentPanel>();
+        AvaloniaProperty.Register<ToggleSwitchContentPanel, Point>(nameof(OffContentOffset));
 
     /// <summary>
     /// Offset applied to <c>PART_OnContentPresenter</c> inside the switch groove.

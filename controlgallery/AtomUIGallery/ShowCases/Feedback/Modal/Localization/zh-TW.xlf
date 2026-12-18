@@ -93,8 +93,8 @@
     </unit>
     <unit id="MessageBoxKindDescription">
       <segment>
-        <source>Choose a normal, confirmation, information, success, error or warning message.</source>
-        <target state="translated">可選擇一般、確認、資訊、成功、錯誤或警告訊息。</target>
+        <source>Choose the message type and buttons separately. The warning example includes OK and Cancel.</source>
+        <target state="translated">訊息類型與按鈕可分別選擇。警告範例同時顯示確定和取消按鈕。</target>
       </segment>
     </unit>
     <unit id="MessageBoxKindTitle">

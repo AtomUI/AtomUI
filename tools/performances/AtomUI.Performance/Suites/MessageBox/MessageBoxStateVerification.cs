@@ -122,8 +122,7 @@ internal static partial class Program
             var buttons = surface.GetVisualDescendants().OfType<DialogButton>().Count(button => button.IsEffectivelyVisible);
             var expectedButtons = box.IsLoading
                 ? 0
-                : Enum.GetValues<DialogStandardButton>().Count(flag =>
-                    flag != DialogStandardButton.NoButton && box.StandardButtons.HasFlag(flag));
+                : System.Numerics.BitOperations.PopCount((uint)box.StandardButtons);
             Expect(box.IsOpen && skeleton?.IsLoading == box.IsLoading &&
                    footer?.IsVisible == !box.IsLoading && buttons == expectedButtons,
                 $"{scenario.Name}: open={box.IsOpen}, loading={skeleton?.IsLoading}, " +

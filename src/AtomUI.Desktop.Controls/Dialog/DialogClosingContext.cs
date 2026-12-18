@@ -17,7 +17,7 @@ public sealed class DialogClosingContext
     {
         Dialog            = dialog;
         Result            = result;
-        DialogCode        = result is DialogCode code ? code : null;
+        DialogCode        = DialogResult.GetCode(reason);
         Reason            = reason;
         SourceButton      = sourceButton;
         CancellationToken = cancellationToken;
@@ -28,14 +28,13 @@ public sealed class DialogClosingContext
     /// </summary>
     public Dialog Dialog { get; }
     /// <summary>
-    /// Gets the result that the dialog will report when the close proceeds: the
-    /// <see cref="AtomUI.Desktop.Controls.DialogCode" /> when the dialog was accepted or rejected, and otherwise
-    /// the value that application code supplied, or <see langword="null" /> when there is none.
+    /// Gets the submitted value, or the acceptance or rejection code if no value was supplied.
+    /// Other closes without a value return <see langword="null" />.
     /// </summary>
     public object? Result { get; }
     /// <summary>
-    /// Gets the <see cref="AtomUI.Desktop.Controls.DialogCode" /> when <see cref="Result" /> is one, otherwise
-    /// <see langword="null" />.
+    /// Gets the acceptance or rejection code for the requested close, even when a value was supplied.
+    /// Other close reasons have no code.
     /// </summary>
     public DialogCode? DialogCode { get; }
     /// <summary>

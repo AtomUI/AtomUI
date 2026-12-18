@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Data;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -22,17 +21,21 @@ public record MessageBoxOptions
     /// </summary>
     public string? Title { get; init; }
     /// <summary>
-    /// Initial value of <see cref="MessageBox.Icon" />: the status icon shown beside the message.
-    /// Omit this option to use the preset. An explicit <see langword="null" /> hides the icon.
+    /// Custom status icon. A null value selects the preset for <see cref="Type" />.
     /// </summary>
-    public Optional<PathIcon?> Icon { get; init; }
+    public PathIcon? Icon { get; init; }
     /// <summary>
-    /// Initial value of <see cref="MessageBox.Kind" />: the preset that selects the status icon and the standard
-    /// buttons. <see cref="MessageBoxKind.Confirm" /> shows an exclamation icon with OK and Cancel buttons, and
-    /// the Escape key triggers Cancel. Every other value shows an OK button only, with the icon of the preset, or
-    /// none for <see cref="MessageBoxKind.Normal" />.
+    /// Whether the message box shows the status icon. Defaults to true.
     /// </summary>
-    public MessageBoxKind Kind { get; init; } = MessageBoxKind.Information;
+    public bool IsIconVisible { get; init; } = true;
+    /// <summary>
+    /// Selects the preset icon and its color independently of <see cref="StandardButtons" />.
+    /// </summary>
+    public MessageBoxKind Type { get; init; } = MessageBoxKind.Information;
+    /// <summary>
+    /// Buttons to display. The default is a single OK button.
+    /// </summary>
+    public DialogStandardButton StandardButtons { get; init; } = DialogStandardButton.Ok;
     /// <summary>
     /// Initial value of <see cref="Dialog.IsDragMovable" />: whether the user can move the message box by dragging
     /// its header.
@@ -86,18 +89,19 @@ public record MessageBoxOptions
     /// </summary>
     public bool? IsMotionEnabled { get; init; }
     /// <summary>
-    /// Standard button activated by Enter. Use <see cref="DialogStandardButton.NoButton" /> to disable it.
+    /// The standard button for Enter. The default, <see langword="null" />, infers the action from
+    /// <see cref="StandardButtons" />. Set <see cref="DialogStandardButton.None" /> to disable the shortcut.
     /// </summary>
-    public DialogStandardButton DefaultStandardButton { get; init; } = DialogStandardButton.Ok;
+    public DialogStandardButton? DefaultStandardButton { get; init; }
     /// <summary>
-    /// Standard button activated by Escape. Omit to follow the preset or use
-    /// <see cref="DialogStandardButton.NoButton" /> to disable it.
+    /// The standard button for Escape. The default, <see langword="null" />, infers the action from
+    /// <see cref="StandardButtons" />. Set <see cref="DialogStandardButton.None" /> to disable the shortcut.
     /// </summary>
     public DialogStandardButton? EscapeStandardButton { get; init; }
     /// <summary>
-    /// Appearance of the standard OK button, independent of <see cref="DefaultStandardButton" />.
+    /// Overrides the OK button appearance. A null value follows the standard button rules.
     /// </summary>
-    public ButtonType OkButtonType { get; init; } = ButtonType.Primary;
+    public ButtonType? OkButtonType { get; init; }
     /// <summary>
     /// Initial value of <see cref="MessageBox.OkButtonText" />: the text of the OK button.
     /// <see langword="null" /> leaves the text to the theme of the button.

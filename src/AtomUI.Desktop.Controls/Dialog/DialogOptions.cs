@@ -117,16 +117,17 @@ public record DialogOptions
     public DialogHostType DialogHostType { get; init; } = DialogHostType.Overlay;
     /// <summary>
     /// Initial value of <see cref="Dialog.StandardButtons" />: the standard buttons shown in the footer of the dialog,
-    /// as a flag combination. <see cref="DialogStandardButton.NoButton" /> shows none of them.
+    /// as a flag combination. <see cref="DialogStandardButton.None" /> shows none of them.
     /// </summary>
-    public DialogStandardButton StandardButtons { get; init; } = DialogStandardButton.NoButton;
+    public DialogStandardButton StandardButtons { get; init; } = DialogStandardButton.None;
     /// <summary>
-    /// Button for Enter. The default <see cref="DialogStandardButton.NoButton" /> disables the shortcut.
+    /// The standard button for Enter. The default, <see langword="null" />, infers the action from
+    /// <see cref="StandardButtons" />. Set <see cref="DialogStandardButton.None" /> to disable the shortcut.
     /// </summary>
-    public DialogStandardButton DefaultStandardButton { get; init; }
+    public DialogStandardButton? DefaultStandardButton { get; init; }
     /// <summary>
-    /// Button for Escape. The default uses Cancel when present. Set <see cref="DialogStandardButton.NoButton" />
-    /// to disable the shortcut.
+    /// The standard button for Escape. The default, <see langword="null" />, infers the action from
+    /// <see cref="StandardButtons" />. Set <see cref="DialogStandardButton.None" /> to disable the shortcut.
     /// </summary>
     public DialogStandardButton? EscapeStandardButton { get; init; }
     /// <summary>

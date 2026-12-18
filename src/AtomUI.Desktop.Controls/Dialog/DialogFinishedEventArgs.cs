@@ -6,9 +6,8 @@ namespace AtomUI.Desktop.Controls;
 public class DialogFinishedEventArgs : EventArgs
 {
     /// <summary>
-    /// Gets the result of the close request: the <see cref="DialogCode" /> when the dialog was accepted or
-    /// rejected, and otherwise the value that application code supplied, or <see langword="null" /> when there
-    /// is none.
+    /// Gets the submitted value, or the acceptance or rejection code if no value was supplied.
+    /// Other closes without a value return <see langword="null" />.
     /// </summary>
     public object? Result { get; }
     /// <summary>

@@ -6,12 +6,12 @@ namespace AtomUI.Desktop.Controls;
 public enum DialogCode
 {
     /// <summary>
-    /// The dialog was accepted: <see cref="Dialog.Accept" /> was called, or a button whose
+    /// The dialog was accepted: <see cref="Dialog.Accept()" /> was called, or a button whose
     /// <see cref="DialogButton.Role" /> is AcceptRole, YesRole, ApplyRole or ResetRole was clicked.
     /// </summary>
     Accepted,
     /// <summary>
-    /// The dialog was rejected: <see cref="Dialog.Reject" /> was called, or a button whose
+    /// The dialog was rejected: <see cref="Dialog.Reject()" /> was called, or a button whose
     /// <see cref="DialogButton.Role" /> is RejectRole or NoRole was clicked.
     /// </summary>
     Rejected

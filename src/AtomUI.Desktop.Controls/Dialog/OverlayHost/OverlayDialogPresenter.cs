@@ -117,9 +117,9 @@ internal sealed class OverlayDialogPresenter : ContentControl,
         UpdateSurfacePlacement(ownerBounds);
     }
 
-    internal bool TryInvokeStandardButton(Key key)
+    internal bool TryHandleShortcut(Key key)
     {
-        return _surface.TryInvokeStandardButton(key);
+        return _surface.TryHandleShortcut(key);
     }
 
     #endregion

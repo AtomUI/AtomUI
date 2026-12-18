@@ -8,8 +8,8 @@ using Avalonia.Threading;
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// A dialog with a status icon, an OK button and, for <see cref="MessageBoxKind.Confirm" />, a Cancel button.
-/// Enter activates OK by default. Dragging is disabled by default.
+/// A dialog that displays a status icon and a configurable set of standard buttons.
+/// The default button is OK and dragging is disabled by default.
 /// </summary>
 public partial class MessageBox : Dialog
 {
@@ -19,24 +19,30 @@ public partial class MessageBox : Dialog
     /// Identifies the <see cref="Icon" /> property.
     /// </summary>
     public static readonly StyledProperty<PathIcon?> IconProperty =
-        AvaloniaProperty.Register<MessageBox, PathIcon?>(nameof(Icon));
+        AvaloniaProperty.Register<MessageBox, PathIcon?>(
+            nameof(Icon),
+            coerce: static (owner, icon) => icon ?? ((MessageBox)owner).GetPresetIcon());
 
     /// <summary>
-    /// Identifies the <see cref="Kind" /> property.
+    /// Identifies the <see cref="IsIconVisible" /> property.
     /// </summary>
-    public static readonly StyledProperty<MessageBoxKind> KindProperty =
+    public static readonly StyledProperty<bool> IsIconVisibleProperty =
+        AvaloniaProperty.Register<MessageBox, bool>(nameof(IsIconVisible), true);
+
+    /// <summary>
+    /// Identifies the <see cref="Type" /> property.
+    /// </summary>
+    public static readonly StyledProperty<MessageBoxKind> TypeProperty =
         AvaloniaProperty.Register<MessageBox, MessageBoxKind>(
-            nameof(Kind),
+            nameof(Type),
             MessageBoxKind.Information,
             validate: static kind => Enum.IsDefined(kind));
 
     /// <summary>
     /// Identifies the <see cref="OkButtonType" /> property.
     /// </summary>
-    public static readonly StyledProperty<ButtonType> OkButtonTypeProperty =
-        AvaloniaProperty.Register<MessageBox, ButtonType>(
-            nameof(OkButtonType),
-            ButtonType.Primary);
+    public static readonly StyledProperty<ButtonType?> OkButtonTypeProperty =
+        AvaloniaProperty.Register<MessageBox, ButtonType?>(nameof(OkButtonType));
 
     /// <summary>
     /// Identifies the <see cref="OkButtonText" /> property.
@@ -57,9 +63,17 @@ public partial class MessageBox : Dialog
         AvaloniaProperty.Register<MessageBox, bool>(nameof(IsCenterOnStartup), true);
 
     /// <summary>
-    /// Overrides the status icon beside the message. An explicit <see langword="null" /> hides it.
-    /// The preset icon is created on first presentation. Clearing the override restores the icon
-    /// for the current <see cref="Kind" />, which also determines the icon color.
+    /// Gets or sets whether to display the icon. Hiding the icon preserves its value and binding.
+    /// </summary>
+    public bool IsIconVisible
+    {
+        get => GetValue(IsIconVisibleProperty);
+        set => SetValue(IsIconVisibleProperty, value);
+    }
+
+    /// <summary>
+    /// Overrides the status icon beside the message. A null value uses the preset for the current
+    /// <see cref="Type" />. The preset is created on first presentation.
     /// </summary>
     public PathIcon? Icon
     {
@@ -68,20 +82,20 @@ public partial class MessageBox : Dialog
     }
 
     /// <summary>
-    /// Selects the preset icon, color, standard buttons and Escape action. Defaults to
-    /// <see cref="MessageBoxKind.Information" />. Local values take precedence over preset defaults.
+    /// Selects the preset icon and its color, independently of <see cref="Dialog.StandardButtons" />.
+    /// Defaults to <see cref="MessageBoxKind.Information" />.
     /// </summary>
-    public MessageBoxKind Kind
+    public MessageBoxKind Type
     {
-        get => GetValue(KindProperty);
-        set => SetValue(KindProperty, value);
+        get => GetValue(TypeProperty);
+        set => SetValue(TypeProperty, value);
     }
 
     /// <summary>
-    /// Appearance of the OK button. Defaults to <see cref="ButtonType.Primary" />.
+    /// Overrides the OK button appearance. A null value follows the standard button rules.
     /// <see cref="Dialog.DefaultStandardButton" /> independently selects the button that Enter activates.
     /// </summary>
-    public ButtonType OkButtonType
+    public ButtonType? OkButtonType
     {
         get => GetValue(OkButtonTypeProperty);
         set => SetValue(OkButtonTypeProperty, value);
@@ -129,17 +143,14 @@ public partial class MessageBox : Dialog
     {
         if (_messageContent is null)
         {
-            // A placement target can host a box that never enters the styled tree. The preset must
-            // therefore work without an owner ControlTheme. This single self-binding belongs to the
-            // box for its lifetime and replaces the previous icon each time the kind changes.
-            Bind(IconProperty, this.GetObservable(KindProperty, CreateIcon), BindingPriority.Template);
             _messageContent = new MessageBoxContent
             {
-                Kind            = Kind,
-                StyleIcon       = Icon,
+                Type            = Type,
                 Content         = Content,
                 ContentTemplate = ContentTemplate
             };
+            CoerceValue(IconProperty);
+            _messageContent.StyleIcon = IsIconVisible ? Icon : null;
         }
 
         return _messageContent;
@@ -157,7 +168,9 @@ public partial class MessageBox : Dialog
             switch (button.StandardButtonType)
             {
                 case DialogStandardButton.Ok:
-                    button.ButtonType = OkButtonType;
+                    var primary = DefaultStandardButton ?? DialogButtonBox.ResolveDefaultButton(StandardButtons);
+                    button.ButtonType = OkButtonType ?? (primary == DialogStandardButton.Ok
+                        ? ButtonType.Primary : ButtonType.Default);
                     ApplyButtonText(button, OkButtonText);
                     break;
                 case DialogStandardButton.Cancel:
@@ -174,13 +187,14 @@ public partial class MessageBox : Dialog
     #region 运行时字段
 
     private MessageBoxContent? _messageContent;
+    private PathIcon? _presetIcon;
 
     #endregion
 
     static MessageBox()
     {
         IsDragMovableProperty.OverrideDefaultValue<MessageBox>(false);
-        DefaultStandardButtonProperty.OverrideDefaultValue<MessageBox>(DialogStandardButton.Ok);
+        StandardButtonsProperty.OverrideDefaultValue<MessageBox>(DialogStandardButton.Ok);
     }
 
     /// <summary>
@@ -189,16 +203,7 @@ public partial class MessageBox : Dialog
     public MessageBox()
     {
         // A placement target can host a box that never enters the styled tree. The presenter
-        // needs button and anchor defaults even when no owner ControlTheme is applied.
-        // Each self-binding has the lifetime of the box and keeps only the current preset.
-        Bind(StandardButtonsProperty, this.GetObservable(KindProperty,
-            static kind => kind == MessageBoxKind.Confirm
-                ? DialogStandardButton.Ok | DialogStandardButton.Cancel
-                : DialogStandardButton.Ok), BindingPriority.Template);
-        Bind(EscapeStandardButtonProperty, this.GetObservable(KindProperty,
-            static kind => kind == MessageBoxKind.Confirm
-                ? DialogStandardButton.Cancel
-                : DialogStandardButton.NoButton), BindingPriority.Template);
+        // needs anchor defaults even when no owner ControlTheme is applied.
         Bind(HorizontalStartupLocationProperty, this.GetObservable(IsCenterOnStartupProperty,
             static center => center ? DialogHorizontalAnchor.Center : DialogHorizontalAnchor.Custom),
             BindingPriority.Template);
@@ -228,13 +233,15 @@ public partial class MessageBox : Dialog
         }
         else if (_messageContent is { } message)
         {
-            if (change.Property == KindProperty)
+            if (change.Property == TypeProperty)
             {
-                message.Kind = Kind;
+                message.Type = Type;
+                _presetIcon = null;
+                CoerceValue(IconProperty);
             }
-            else if (change.Property == IconProperty)
+            else if (change.Property == IconProperty || change.Property == IsIconVisibleProperty)
             {
-                message.StyleIcon = Icon;
+                message.StyleIcon = IsIconVisible ? Icon : null;
             }
             else if (change.Property == ContentProperty)
             {
@@ -258,6 +265,8 @@ public partial class MessageBox : Dialog
             button.Content = text;
         }
     }
+
+    private PathIcon? GetPresetIcon() => _messageContent is null ? null : _presetIcon ??= CreateIcon(Type);
 
     private static PathIcon? CreateIcon(MessageBoxKind kind) => kind switch
     {
@@ -503,7 +512,10 @@ public partial class MessageBox : Dialog
         messageBox.Title                 = options.Title;
         messageBox.IsDragMovable         = options.IsDragMovable;
         messageBox.IsMaskClosable        = options.IsMaskClosable;
-        messageBox.Kind                  = options.Kind;
+        messageBox.Type                  = options.Type;
+        messageBox.StandardButtons       = options.StandardButtons;
+        messageBox.Icon                  = options.Icon;
+        messageBox.IsIconVisible         = options.IsIconVisible;
         messageBox.HorizontalOffset      = options.HorizontalOffset;
         messageBox.VerticalOffset        = options.VerticalOffset;
         messageBox.DialogHostType        = options.HostType;
@@ -521,14 +533,8 @@ public partial class MessageBox : Dialog
         messageBox.BeforeCloseAsync      = options.BeforeCloseAsync;
         messageBox.DefaultStandardButton = options.DefaultStandardButton;
 
-        if (options.EscapeStandardButton is { } escape)
-        {
-            messageBox.EscapeStandardButton = escape;
-        }
-        if (options.Icon.HasValue)
-        {
-            messageBox.Icon = options.Icon.Value;
-        }
+        messageBox.EscapeStandardButton  = options.EscapeStandardButton;
+
         if (options.IsMotionEnabled is { } motion)
         {
             messageBox.IsMotionEnabled = motion;

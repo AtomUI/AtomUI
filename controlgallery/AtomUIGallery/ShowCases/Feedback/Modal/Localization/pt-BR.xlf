@@ -93,8 +93,8 @@
     </unit>
     <unit id="MessageBoxKindDescription">
       <segment>
-        <source>Choose a normal, confirmation, information, success, error or warning message.</source>
-        <target state="translated">Escolha uma mensagem normal, de confirmação, de informação, de sucesso, de erro ou de aviso.</target>
+        <source>Choose the message type and buttons separately. The warning example includes OK and Cancel.</source>
+        <target state="translated">Escolha o tipo de mensagem e os botões separadamente. O exemplo de aviso inclui OK e Cancelar.</target>
       </segment>
     </unit>
     <unit id="MessageBoxKindTitle">

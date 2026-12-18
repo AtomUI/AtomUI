@@ -31,8 +31,8 @@ public partial class Dialog
     /// called. The task then ends as canceled.
     /// </param>
     /// <returns>
-    /// The result that the dialog was closed with: a <see cref="DialogCode" /> when it was accepted or rejected,
-    /// the value that application code supplied otherwise, or <see langword="null" /> for a forced close.
+    /// The submitted value, or the acceptance or rejection code if no value was supplied.
+    /// Other closes without a value return <see langword="null" />.
     /// </returns>
     public static Task<object?> ShowDialogAsync<TView, TViewModel>(
         TViewModel? dataContext,
@@ -71,8 +71,8 @@ public partial class Dialog
     /// called. The task then ends as canceled.
     /// </param>
     /// <returns>
-    /// The result that the dialog was closed with: a <see cref="DialogCode" /> when it was accepted or rejected,
-    /// the value that application code supplied otherwise, or <see langword="null" /> for a forced close.
+    /// The submitted value, or the acceptance or rejection code if no value was supplied.
+    /// Other closes without a value return <see langword="null" />.
     /// </returns>
     public static Task<object?> ShowDialogModalAsync<TView, TViewModel>(
         TViewModel? dataContext,
@@ -108,8 +108,8 @@ public partial class Dialog
     /// called. The task then ends as canceled.
     /// </param>
     /// <returns>
-    /// The result that the dialog was closed with: a <see cref="DialogCode" /> when it was accepted or rejected,
-    /// the value that application code supplied otherwise, or <see langword="null" /> for a forced close.
+    /// The submitted value, or the acceptance or rejection code if no value was supplied.
+    /// Other closes without a value return <see langword="null" />.
     /// </returns>
     public static Task<object?> ShowDialogAsync(
         Control content,
@@ -150,8 +150,8 @@ public partial class Dialog
     /// called. The task then ends as canceled.
     /// </param>
     /// <returns>
-    /// The result that the dialog was closed with: a <see cref="DialogCode" /> when it was accepted or rejected,
-    /// the value that application code supplied otherwise, or <see langword="null" /> for a forced close.
+    /// The submitted value, or the acceptance or rejection code if no value was supplied.
+    /// Other closes without a value return <see langword="null" />.
     /// </returns>
     public static Task<object?> ShowDialogModalAsync(
         Control content,
@@ -167,6 +167,72 @@ public partial class Dialog
             topLevel,
             isModal: true,
             cancellationToken);
+    }
+
+    /// <summary>
+    /// Shows a modeless dialog using content created on the UI thread.
+    /// </summary>
+    /// <param name="createContent">
+    /// Creates the view once. A pre-canceled call skips this factory.
+    /// </param>
+    /// <param name="dataContext">
+    /// The view model supplied to the dialog.
+    /// </param>
+    /// <param name="options">
+    /// Optional dialog configuration.
+    /// </param>
+    /// <param name="topLevel">
+    /// The host to use when no placement target is specified.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// Cancels the session and the returned task.
+    /// </param>
+    /// <returns>
+    /// The submitted value, or the dialog code for acceptance or rejection without a value.
+    /// </returns>
+    public static Task<object?> ShowDialogAsync(
+        Func<Control> createContent,
+        object? dataContext = null,
+        DialogOptions? options = null,
+        TopLevel? topLevel = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(createContent);
+        return ShowDialogCoreAsync(createContent, dataContext, options, topLevel,
+            isModal: false, cancellationToken);
+    }
+
+    /// <summary>
+    /// Shows a modal dialog using content created on the UI thread.
+    /// </summary>
+    /// <param name="createContent">
+    /// Creates the view once. A pre-canceled call skips this factory.
+    /// </param>
+    /// <param name="dataContext">
+    /// The view model supplied to the dialog.
+    /// </param>
+    /// <param name="options">
+    /// Optional dialog configuration.
+    /// </param>
+    /// <param name="topLevel">
+    /// The host to use when no placement target is specified.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// Cancels the session and the returned task.
+    /// </param>
+    /// <returns>
+    /// The submitted value, or the dialog code for acceptance or rejection without a value.
+    /// </returns>
+    public static Task<object?> ShowDialogModalAsync(
+        Func<Control> createContent,
+        object? dataContext = null,
+        DialogOptions? options = null,
+        TopLevel? topLevel = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(createContent);
+        return ShowDialogCoreAsync(createContent, dataContext, options, topLevel,
+            isModal: true, cancellationToken);
     }
 
     private static async Task<object?> ShowDialogCoreAsync(
@@ -190,7 +256,8 @@ public partial class Dialog
         }
 
         var layer = OverlayLayerResolver.ResolveOverlayLayer(options?.PlacementTarget, topLevel, nameof(Dialog));
-        var dialog = CreateDialog(createContent(), options, layer);
+        var content = createContent() ?? throw new InvalidOperationException("The dialog content factory returned null.");
+        var dialog = CreateDialog(content, options, layer);
         dialog.IsModal = isModal;
         return await dialog.ShowOnceAsync(layer, dataContext, cancellationToken);
     }
@@ -203,7 +270,8 @@ public partial class Dialog
         {
             DataContext = dataContext;
             layer.Children.Add(this);
-            return await OpenAsync(cancellationToken);
+            var outcome = await OpenAsync(cancellationToken);
+            return outcome.Value ?? DialogResult.GetCode(outcome.Reason);
         }
         finally
         {

@@ -111,7 +111,7 @@ internal sealed class DialogOverlayLayer : Canvas
     {
         if (!e.Handled &&
             Children.LastOrDefault() is OverlayDialogPresenter presenter &&
-            presenter.TryInvokeStandardButton(e.Key))
+            presenter.TryHandleShortcut(e.Key))
         {
             e.Handled = true;
             return;

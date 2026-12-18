@@ -26,19 +26,19 @@ public class DialogButtonBox : TemplatedControl, IMotionAwareControl
     /// Identifies the <see cref="StandardButtons" /> property.
     /// </summary>
     public static readonly StyledProperty<DialogStandardButton> StandardButtonsProperty =
-        AvaloniaProperty.Register<DialogButtonBox, DialogStandardButton>(nameof(StandardButtons), DialogStandardButton.NoButton);
+        AvaloniaProperty.Register<DialogButtonBox, DialogStandardButton>(nameof(StandardButtons), DialogStandardButton.None);
 
     /// <summary>
     /// Identifies the <see cref="DefaultStandardButton" /> property.
     /// </summary>
-    public static readonly StyledProperty<DialogStandardButton> DefaultStandardButtonProperty =
-        AvaloniaProperty.Register<DialogButtonBox, DialogStandardButton>(nameof(DefaultStandardButton));
+    public static readonly StyledProperty<DialogStandardButton?> DefaultStandardButtonProperty =
+        AvaloniaProperty.Register<DialogButtonBox, DialogStandardButton?>(nameof(DefaultStandardButton));
 
     /// <summary>
     /// Identifies the <see cref="EscapeStandardButton" /> property.
     /// </summary>
-    public static readonly StyledProperty<DialogStandardButton> EscapeStandardButtonProperty =
-        AvaloniaProperty.Register<DialogButtonBox, DialogStandardButton>(nameof(EscapeStandardButton));
+    public static readonly StyledProperty<DialogStandardButton?> EscapeStandardButtonProperty =
+        AvaloniaProperty.Register<DialogButtonBox, DialogStandardButton?>(nameof(EscapeStandardButton));
 
     /// <summary>
     /// Identifies the <see cref="IsMotionEnabled" /> property.
@@ -175,22 +175,20 @@ public class DialogButtonBox : TemplatedControl, IMotionAwareControl
     }
 
     /// <summary>
-    /// Names the standard button that is shown as the primary button and that the Enter key triggers in a dialog.
-    /// The default is <see cref="DialogStandardButton.NoButton" />, which selects none. A button is shown as
-    /// primary only while <see cref="StandardButtons" /> contains it.
+    /// The standard button for Enter. The default, <see langword="null" />, infers the action from
+    /// <see cref="StandardButtons" />. Set <see cref="DialogStandardButton.None" /> to disable the shortcut.
     /// </summary>
-    public DialogStandardButton DefaultStandardButton
+    public DialogStandardButton? DefaultStandardButton
     {
         get => GetValue(DefaultStandardButtonProperty);
         set => SetValue(DefaultStandardButtonProperty, value);
     }
 
     /// <summary>
-    /// Names the standard button that the Escape key triggers in a dialog. The default is
-    /// <see cref="DialogStandardButton.NoButton" />: while the property is not set, no button is the escape
-    /// button and a dialog falls back to its Cancel button when <see cref="StandardButtons" /> contains it.
+    /// The standard button for Escape. The default, <see langword="null" />, infers the action from
+    /// <see cref="StandardButtons" />. Set <see cref="DialogStandardButton.None" /> to disable the shortcut.
     /// </summary>
-    public DialogStandardButton EscapeStandardButton
+    public DialogStandardButton? EscapeStandardButton
     {
         get => GetValue(EscapeStandardButtonProperty);
         set => SetValue(EscapeStandardButtonProperty, value);
@@ -441,6 +439,22 @@ public class DialogButtonBox : TemplatedControl, IMotionAwareControl
 
     internal IReadOnlyList<DialogButton> EffectiveButtons => _effectiveButtons;
 
+    internal static DialogStandardButton ResolveDefaultButton(DialogStandardButton buttons) => buttons switch
+    {
+        DialogStandardButton.Ok or DialogStandardButton.OkCancel => DialogStandardButton.Ok,
+        DialogStandardButton.YesNo or DialogStandardButton.YesNoCancel => DialogStandardButton.Yes,
+        DialogStandardButton.SaveCancel => DialogStandardButton.Save,
+        DialogStandardButton.RetryCancel => DialogStandardButton.Retry,
+        _ => DialogStandardButton.None
+    };
+
+    internal DialogStandardButton EffectiveDefaultButton => DefaultStandardButton ?? ResolveDefaultButton(StandardButtons);
+
+    internal DialogStandardButton EffectiveEscapeButton => EscapeStandardButton ??
+        (StandardButtons == DialogStandardButton.YesNo
+            ? DialogStandardButton.No
+            : StandardButtons & DialogStandardButton.Cancel);
+
     internal void UseCustomButtons(AvaloniaList<DialogButton> buttons)
     {
         if (ReferenceEquals(_customButtons, buttons))
@@ -514,7 +528,7 @@ public class DialogButtonBox : TemplatedControl, IMotionAwareControl
         {
             foreach (var entry in _standardButtons)
             {
-                entry.Button.ButtonType = entry.Type == DefaultStandardButton ? ButtonType.Primary : ButtonType.Default;
+                entry.Button.ButtonType = entry.Type == EffectiveDefaultButton ? ButtonType.Primary : ButtonType.Default;
             }
             if (_standardButtons.Count != 0)
             {
@@ -581,7 +595,7 @@ public class DialogButtonBox : TemplatedControl, IMotionAwareControl
                 {
                     Role = definition.Role,
                     StandardButtonType = definition.Type,
-                    ButtonType = definition.Type == DefaultStandardButton ? ButtonType.Primary : ButtonType.Default
+                    ButtonType = definition.Type == EffectiveDefaultButton ? ButtonType.Primary : ButtonType.Default
                 };
                 // Each flag selects a different localized property at runtime. These generated
                 // children have no template binding source and live until their flag or template goes away.
@@ -589,6 +603,11 @@ public class DialogButtonBox : TemplatedControl, IMotionAwareControl
                     BindingPriority.Template);
                 var motion = button.Bind(Button.IsMotionEnabledProperty, this.GetObservable(IsMotionEnabledProperty));
                 _standardButtons.Insert(index, (definition.Type, button, text, motion));
+            }
+            else
+            {
+                _standardButtons[index].Button.ButtonType = definition.Type == EffectiveDefaultButton
+                    ? ButtonType.Primary : ButtonType.Default;
             }
             index++;
         }

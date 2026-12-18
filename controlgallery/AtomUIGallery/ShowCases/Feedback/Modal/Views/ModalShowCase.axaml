@@ -81,7 +81,7 @@
                                                          DialogHostType="Overlay"
                                                          OverlayScope="{Binding #ModalSemanticStageLayer}"
                                                          PlacementTarget="{Binding #ModalSemanticStageLayer}"
-                                                         StandardButtons="Cancel,Ok"
+                                                         StandardButtons="OkCancel"
                                                          DefaultStandardButton="Ok"
                                                          HostMinWidth="260"
                                                          HostMaxWidth="360">
@@ -147,7 +147,7 @@
                                                              Width="420"
                                                              Height="320"
                                                              Title="{product:ModalShowCaseLangResource P2TitleNormal}"
-                                                             Kind="Confirm"
+                                                             Type="Confirm"
                                                              IsOpen="True"
                                                              IsPinnedOpen="True"
                                                              IsMotionEnabled="False"
@@ -155,7 +155,7 @@
                                                              DialogHostType="Overlay"
                                                              OverlayScope="{Binding #MessageBoxSemanticStageLayer}"
                                                              PlacementTarget="{Binding #MessageBoxSemanticStageLayer}"
-                                                             StandardButtons="Cancel,Ok"
+                                                             StandardButtons="OkCancel"
                                                              DefaultStandardButton="Ok"
                                                              HostMinWidth="260"
                                                              HostMaxWidth="360">
@@ -240,7 +240,7 @@
                                                      IsMotionEnabled="False"
                                                      IsModal="False"
                                                      DialogHostType="Window"
-                                                     StandardButtons="Cancel,Ok"
+                                                     StandardButtons="OkCancel"
                                                      DefaultStandardButton="Ok"
                                                      HostWidth="360"
                                                      HostHeight="220">
@@ -302,7 +302,7 @@
                                                  IsModal="False"
                                                  IsResizable="True"
                                                  IsDragMovable="True"
-                                                 StandardButtons="Cancel,Ok"
+                                                 StandardButtons="OkCancel"
                                                  DefaultStandardButton="Ok"
                                                  HorizontalStartupLocation="Center"
                                                  VerticalOffset="30%"
@@ -364,7 +364,7 @@
                                                  IsDragMovable="True"
                                                  IsResizable="False"
                                                  IsMaximizable="False"
-                                                 StandardButtons="Ok, Cancel"
+                                                 StandardButtons="OkCancel"
                                                  HorizontalStartupLocation="Center"
                                                  VerticalStartupLocation="Center"
                                                  DefaultStandardButton="Ok"
@@ -402,7 +402,8 @@
                                         <atom:MessageBox Name="ConfirmMsgBox"
                                                          Title="{product:ModalShowCaseLangResource P2TitleDoYouWantToDeleteTheseItems}"
                                                          IsOpen="{Binding IsConfirmMsgBoxOpened, Mode=TwoWay}"
-                                                         Kind="Confirm"
+                                                         Type="Confirm"
+                                                         StandardButtons="OkCancel"
                                                          DialogHostType="{Binding MessageBoxHostType}">
                                             <StackPanel Orientation="Vertical" Spacing="5">
                                                 <TextBlock
@@ -416,7 +417,7 @@
                                         <atom:MessageBox Name="InformationMsgBox"
                                                          Title="{product:ModalShowCaseLangResource P2TitleThisIsANotificationMessage}"
                                                          IsOpen="{Binding IsInformationMsgBoxOpened, Mode=TwoWay}"
-                                                         Kind="Information"
+                                                         Type="Information"
                                                          DialogHostType="{Binding MessageBoxHostType}">
                                             <StackPanel Orientation="Vertical" Spacing="5">
                                                 <TextBlock
@@ -431,7 +432,7 @@
                                     <Panel>
                                         <atom:MessageBox Name="SuccessMsgBox"
                                                          Title="{product:ModalShowCaseLangResource P2TitleOperationSuccessful}"
-                                                         Kind="Success"
+                                                         Type="Success"
                                                          DialogHostType="{Binding MessageBoxHostType}"
                                                          IsOpen="{Binding IsSuccessMsgBoxOpened, Mode=TwoWay}">
                                             <StackPanel Orientation="Vertical" Spacing="5">
@@ -447,7 +448,7 @@
                                     <Panel>
                                         <atom:MessageBox Name="ErrorMsgBox"
                                                          Title="{product:ModalShowCaseLangResource P2TitleThisIsAnErrorMessage}"
-                                                         Kind="Error"
+                                                         Type="Error"
                                                          DialogHostType="{Binding MessageBoxHostType}"
                                                          IsOpen="{Binding IsErrorMsgBoxOpened, Mode=TwoWay}">
                                             <StackPanel Orientation="Vertical" Spacing="5">
@@ -463,7 +464,8 @@
                                     <Panel>
                                         <atom:MessageBox Name="WarningMsgBox"
                                                          Title="{product:ModalShowCaseLangResource P2TitleThisIsAWarningMessage}"
-                                                         Kind="Warning"
+                                                         Type="Warning"
+                                                         StandardButtons="OkCancel"
                                                          DialogHostType="{Binding MessageBoxHostType}"
                                                          IsOpen="{Binding IsWarningMsgBoxOpened, Mode=TwoWay}">
                                             <StackPanel Orientation="Vertical" Spacing="5">
@@ -562,7 +564,7 @@
                                                  Title="{product:ModalShowCaseLangResource P2TitleTitle}"
                                                  IsModal="True"
                                                  DialogHostType="Window"
-                                                 StandardButtons="Ok, Cancel"
+                                                 StandardButtons="OkCancel"
                                                  HorizontalStartupLocation="Center"
                                                  VerticalStartupLocation="Center"
                                                  DefaultStandardButton="Ok"
@@ -588,7 +590,8 @@
                                                      IsOpen="{Binding IsCustomFooterMsgBoxOpened, Mode=TwoWay}"
                                                      Title="{product:ModalShowCaseLangResource P2TitleConfirm}"
                                                      IsModal="True"
-                                                     Kind="Confirm"
+                                                     Type="Confirm"
+                                                     StandardButtons="OkCancel"
                                                      HostMinWidth="400">
                                         <atom:MessageBox.CustomButtons>
                                             <atom:DialogButton Role="ActionRole"
@@ -619,7 +622,7 @@
                                                  Title="{product:ModalShowCaseLangResource P2TitleDraggableModal}"
                                                  IsModal="True"
                                                  IsDragMovable="True"
-                                                 StandardButtons="Ok, Cancel"
+                                                 StandardButtons="OkCancel"
                                                  HorizontalStartupLocation="Center"
                                                  VerticalStartupLocation="Center"
                                                  DefaultStandardButton="Ok"
@@ -653,7 +656,7 @@
                                                      IsModal="True"
                                                      IsDragMovable="False"
                                                      IsCenterOnStartup="True"
-                                                     Kind="Success"
+                                                     Type="Success"
                                                      Opened="HandleDelayedCloseMsgBoxOpened"
                                                      Closed="HandleDelayedCloseMsgBoxClosed"
                                                      HostWidth="400">
@@ -687,7 +690,7 @@
                                                  Title="{product:ModalShowCaseLangResource P2TitleBasicModal}"
                                                  IsModal="True"
                                                  IsDragMovable="True"
-                                                 StandardButtons="Ok, Cancel"
+                                                 StandardButtons="OkCancel"
                                                  HorizontalStartupLocation="Center"
                                                  VerticalStartupLocation="Center"
                                                  DefaultStandardButton="Ok"
@@ -798,8 +801,8 @@
                                 <atom:MessageBox Classes="messagebox-semantic-styles-demo"
                                                  IsOpen="{Binding IsMessageBoxSemanticStyleOpen}"
                                                  Title="{product:ModalShowCaseLangResource P2TitleNormal}"
-                                                 Kind="Information"
-                                                 StandardButtons="Cancel,Ok"
+                                                 Type="Information"
+                                                 StandardButtons="OkCancel"
                                                  DefaultStandardButton="Ok"
                                                  DialogHostType="Overlay"
                                                  IsMotionEnabled="False">
@@ -844,7 +847,7 @@
                                              IsModal="False"
                                              DialogHostType="Window"
                                              Title="{product:ModalShowCaseLangResource P2TitleBasicModal}"
-                                             StandardButtons="Cancel,Ok"
+                                             StandardButtons="OkCancel"
                                              HostWidth="360"
                                              HostHeight="220">
                                     <atom:Dialog.Styles>

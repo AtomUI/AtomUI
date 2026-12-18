@@ -10,8 +10,8 @@ internal sealed class MessageBoxContent : ContentControl
     public static readonly StyledProperty<PathIcon?> StyleIconProperty =
         AvaloniaProperty.Register<MessageBoxContent, PathIcon?>(nameof(StyleIcon));
 
-    public static readonly StyledProperty<MessageBoxKind> KindProperty =
-        MessageBox.KindProperty.AddOwner<MessageBoxContent>();
+    public static readonly StyledProperty<MessageBoxKind> TypeProperty =
+        MessageBox.TypeProperty.AddOwner<MessageBoxContent>();
 
     public PathIcon? StyleIcon
     {
@@ -19,10 +19,10 @@ internal sealed class MessageBoxContent : ContentControl
         set => SetValue(StyleIconProperty, value);
     }
 
-    public MessageBoxKind Kind
+    public MessageBoxKind Type
     {
-        get => GetValue(KindProperty);
-        set => SetValue(KindProperty, value);
+        get => GetValue(TypeProperty);
+        set => SetValue(TypeProperty, value);
     }
 
     #endregion

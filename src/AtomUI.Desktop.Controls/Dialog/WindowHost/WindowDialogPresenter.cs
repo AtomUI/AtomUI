@@ -731,7 +731,7 @@ internal sealed class WindowDialogPresenter : IDialogPresenter
 
     private void HandleWindowKeyDown(object? sender, KeyEventArgs e)
     {
-        if (!e.Handled && _surface.TryInvokeStandardButton(e.Key))
+        if (!e.Handled && _surface.TryHandleShortcut(e.Key))
         {
             e.Handled = true;
         }

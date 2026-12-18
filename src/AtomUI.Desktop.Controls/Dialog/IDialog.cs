@@ -34,15 +34,13 @@ public interface IDialog
     /// </summary>
     public event EventHandler<CancelEventArgs>? Closing;
     /// <summary>
-    /// Raised when the dialog closes with the result <see cref="DialogCode.Accepted" />, after <see cref="Accept" />
-    /// or after the click of a button whose role requests this result. The close is already committed and cannot
-    /// be vetoed at this point; <see cref="Finished" /> is raised next.
+    /// Raised when a close with reason <see cref="DialogCloseReason.Accepted" /> is committed,
+    /// with or without a business value. <see cref="Finished" /> is raised next.
     /// </summary>
     public event EventHandler? Accepted;
     /// <summary>
-    /// Raised when the dialog closes with the result <see cref="DialogCode.Rejected" />, after <see cref="Reject" />
-    /// or after the click of a button whose role requests this result. The close is already committed and cannot
-    /// be vetoed at this point; <see cref="Finished" /> is raised next.
+    /// Raised when a close with reason <see cref="DialogCloseReason.Rejected" /> is committed,
+    /// with or without a business value. <see cref="Finished" /> is raised next.
     /// </summary>
     public event EventHandler? Rejected;
     /// <summary>
@@ -63,10 +61,36 @@ public interface IDialog
     /// </summary>
     void Accept();
     /// <summary>
+    /// Requests acceptance with a typed business value. The close can be vetoed.
+    /// </summary>
+    /// <typeparam name="T">
+    /// The submitted value type.
+    /// </typeparam>
+    /// <param name="value">
+    /// The value to return with the close reason.
+    /// </param>
+    /// <exception cref="ArgumentException">
+    /// The value is incompatible with the active typed session.
+    /// </exception>
+    void AcceptWithResult<T>(T value);
+    /// <summary>
     /// Requests the dialog to close with the result <see cref="DialogCode.Rejected" />. The request raises
     /// <see cref="Closing" /> and can be vetoed there; it has no effect unless the dialog is open.
     /// </summary>
     void Reject();
+    /// <summary>
+    /// Requests rejection with a typed business value. The close can be vetoed.
+    /// </summary>
+    /// <typeparam name="T">
+    /// The submitted value type.
+    /// </typeparam>
+    /// <param name="value">
+    /// The value to return with the close reason.
+    /// </param>
+    /// <exception cref="ArgumentException">
+    /// The value is incompatible with the active typed session.
+    /// </exception>
+    void RejectWithResult<T>(T value);
     /// <summary>
     /// Requests the dialog to close with <paramref name="result" /> as the result. The request raises
     /// <see cref="Closing" /> and can be vetoed there; it has no effect unless the dialog is open.

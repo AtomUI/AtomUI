@@ -430,7 +430,7 @@ public partial class ModalShowCase : GalleryReactiveUserControl<ModalViewModel>
                 IsResizable               = false,
                 IsDragMovable             = true,
                 IsMaximizable             = false,
-                StandardButtons           = DialogStandardButton.Cancel | DialogStandardButton.Ok,
+                StandardButtons           = DialogStandardButton.OkCancel,
                 DefaultStandardButton     = DialogStandardButton.Ok,
                 HorizontalStartupLocation = DialogHorizontalAnchor.Center,
                 VerticalOffset            = new Dimension(30, DimensionUnitType.Percentage),
@@ -454,7 +454,7 @@ public partial class ModalShowCase : GalleryReactiveUserControl<ModalViewModel>
                 IsDragMovable             = true,
                 IsMaximizable             = false,
                 DialogHostType            = DialogHostType.Window,
-                StandardButtons           = DialogStandardButton.Cancel | DialogStandardButton.Ok,
+                StandardButtons           = DialogStandardButton.OkCancel,
                 DefaultStandardButton     = DialogStandardButton.Ok,
                 HorizontalStartupLocation = DialogHorizontalAnchor.Center,
                 VerticalOffset            = new Dimension(30, DimensionUnitType.Percentage),
@@ -476,7 +476,7 @@ public partial class ModalShowCase : GalleryReactiveUserControl<ModalViewModel>
                 IsDragMovable             = true,
                 IsMaximizable             = false,
                 DialogHostType            = DialogHostType.Window,
-                StandardButtons           = DialogStandardButton.Cancel | DialogStandardButton.Ok,
+                StandardButtons           = DialogStandardButton.OkCancel,
                 DefaultStandardButton     = DialogStandardButton.Ok,
                 HorizontalStartupLocation = DialogHorizontalAnchor.Center,
                 VerticalOffset            = new Dimension(30, DimensionUnitType.Percentage),
@@ -487,7 +487,7 @@ public partial class ModalShowCase : GalleryReactiveUserControl<ModalViewModel>
                 Name = "AtomUI",
                 Age  = 2
             };
-            await Dialog.ShowDialogModalAsync<ModalUserControlView, ModalUserControlViewModel>(viewModel, options);
+            await Dialog.ShowDialogModalAsync(() => new ModalUserControlView(), viewModel, options);
         }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Modal demo failed: {ex}"); }
     }
@@ -517,7 +517,7 @@ public partial class ModalShowCase : GalleryReactiveUserControl<ModalViewModel>
                 IsResizable               = false,
                 IsDragMovable             = true,
                 IsMaximizable             = false,
-                StandardButtons           = DialogStandardButton.Cancel | DialogStandardButton.Ok,
+                StandardButtons           = DialogStandardButton.OkCancel,
                 DefaultStandardButton     = DialogStandardButton.Ok,
                 HorizontalStartupLocation = DialogHorizontalAnchor.Center,
                 VerticalStartupLocation   = DialogVerticalAnchor.Center,
@@ -565,7 +565,10 @@ public partial class ModalShowCase : GalleryReactiveUserControl<ModalViewModel>
         var options = new MessageBoxOptions
         {
             Title           = title,
-            Kind            = kind,
+            Type            = kind,
+            StandardButtons = kind is MessageBoxKind.Confirm or MessageBoxKind.Warning
+                ? DialogStandardButton.OkCancel
+                : DialogStandardButton.Ok,
             HostType        = viewModel.MessageBoxHostType,
             PlacementTarget = button,
             IsDragMovable   = true

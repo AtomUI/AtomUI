@@ -9,7 +9,7 @@ namespace AtomUI.Desktop.Controls;
 
 public partial class Dialog
 {
-    private DialogSession? _session;
+    private volatile DialogSession? _session;
     private long _intentGeneration;
 
     static Dialog()
@@ -73,11 +73,16 @@ public partial class Dialog
     /// The dialog has an active session or the placement target cannot be resolved to a top level.
     /// In the latter case <see cref="IsOpen" /> is reset to <see langword="false" />.
     /// </exception>
-    public async Task<object?> OpenAsync(CancellationToken cancellationToken = default)
+    public Task<DialogResult> OpenAsync(CancellationToken cancellationToken = default)
+    {
+        return OpenCoreAsync(cancellationToken, null);
+    }
+
+    private async Task<DialogResult> OpenCoreAsync(CancellationToken cancellationToken, Predicate<object>? acceptsResult)
     {
         if (!Dispatcher.CheckAccess())
         {
-            return await Dispatcher.InvokeAsync(() => OpenAsync(cancellationToken));
+            return await Dispatcher.InvokeAsync(() => OpenCoreAsync(cancellationToken, acceptsResult));
         }
 
         cancellationToken.ThrowIfCancellationRequested();
@@ -91,7 +96,7 @@ public partial class Dialog
             SetCurrentValue(IsOpenProperty, true);
         }
 
-        if (!IsOpen || CreateSession(cancellationToken) is not { } session)
+        if (!IsOpen || CreateSession(cancellationToken, acceptsResult) is not { } session)
         {
             SetCurrentValue(IsOpenProperty, false);
             throw new InvalidOperationException(
@@ -108,7 +113,7 @@ public partial class Dialog
     /// </summary>
     public void Accept()
     {
-        RequestClose(new DialogCloseRequest(DialogCode.Accepted, DialogCloseReason.Accepted, null));
+        RequestClose(new DialogCloseRequest(null, DialogCloseReason.Accepted, null));
     }
 
     /// <summary>
@@ -118,7 +123,7 @@ public partial class Dialog
     /// </summary>
     public void Reject()
     {
-        RequestClose(new DialogCloseRequest(DialogCode.Rejected, DialogCloseReason.Rejected, null));
+        RequestClose(new DialogCloseRequest(null, DialogCloseReason.Rejected, null));
     }
 
     /// <summary>
@@ -129,6 +134,9 @@ public partial class Dialog
     /// <param name="dialogResult">
     /// The value the dialog closes with.
     /// </param>
+    /// <exception cref="ArgumentException">
+    /// The value is incompatible with the active typed session.
+    /// </exception>
     public void Done(object? dialogResult)
     {
         RequestClose(new DialogCloseRequest(dialogResult, DialogCloseReason.Programmatic, null));
@@ -148,6 +156,36 @@ public partial class Dialog
         }
 
         Done(Result);
+    }
+
+    /// <summary>
+    /// Opens a session and returns its committed close reason and typed value after the host has closed.
+    /// </summary>
+    /// <typeparam name="T">
+    /// The expected type of a submitted value.
+    /// </typeparam>
+    /// <param name="cancellationToken">
+    /// Cancels the session and the returned task.
+    /// </param>
+    /// <returns>
+    /// The session outcome, with the default of <typeparamref name="T" /> for an absent value.
+    /// </returns>
+    public async Task<DialogResult<T>> OpenAsync<T>(CancellationToken cancellationToken = default)
+    {
+        var result = await OpenCoreAsync(cancellationToken, static value => value is T);
+        return new DialogResult<T>(result.Reason, result.Value is null ? default : (T)result.Value);
+    }
+
+    /// <inheritdoc />
+    public void AcceptWithResult<T>(T value)
+    {
+        RequestClose(new DialogCloseRequest(value, DialogCloseReason.Accepted, null));
+    }
+
+    /// <inheritdoc />
+    public void RejectWithResult<T>(T value)
+    {
+        RequestClose(new DialogCloseRequest(value, DialogCloseReason.Rejected, null));
     }
 
     private void ScheduleOpenChange()
@@ -194,7 +232,9 @@ public partial class Dialog
         }
     }
 
-    private DialogSession? CreateSession(CancellationToken cancellationToken)
+    private DialogSession? CreateSession(
+        CancellationToken cancellationToken,
+        Predicate<object>? acceptsResult = null)
     {
         var placementTarget = OverlayLayerResolver.TryResolvePlacementTarget(this, PlacementTarget);
         if (placementTarget is null || TopLevel.GetTopLevel(placementTarget) is not { } topLevel)
@@ -211,10 +251,11 @@ public partial class Dialog
             presenter,
             cancellationToken,
             placementTarget,
-            topLevel as Avalonia.Controls.Window);
+            topLevel as Avalonia.Controls.Window,
+            acceptsResult);
     }
 
-    private async Task<object?> RunSessionAsync(DialogSession session)
+    private async Task<DialogResult> RunSessionAsync(DialogSession session)
     {
         _session = session;
         var generation = ++_intentGeneration;
@@ -253,18 +294,25 @@ public partial class Dialog
 
     private void RequestClose(DialogCloseRequest request)
     {
+        var session = _session;
+        if (session is null)
+        {
+            return;
+        }
+
+        if (!session.AcceptsResult(request.Value))
+        {
+            throw new ArgumentException("The submitted value does not match the active dialog result type.");
+        }
+
         if (!Dispatcher.CheckAccess())
         {
-            Dispatcher.Post(() => RequestClose(request), DispatcherPriority.Normal);
+            // A later session must not receive a submission posted for this one.
+            Dispatcher.Post(() => _ = ObserveCloseRequestAsync(session, request), DispatcherPriority.Normal);
             return;
         }
 
-        if (_session is null)
-        {
-            return;
-        }
-
-        _ = ObserveCloseRequestAsync(_session, request);
+        _ = ObserveCloseRequestAsync(session, request);
     }
 
     private static async Task ObserveCloseRequestAsync(DialogSession session, DialogCloseRequest request)
@@ -317,11 +365,11 @@ public partial class Dialog
 
         try
         {
-            if (request.Result is DialogCode.Accepted)
+            if (request.Reason == DialogCloseReason.Accepted)
             {
                 Accepted?.Invoke(this, EventArgs.Empty);
             }
-            else if (request.Result is DialogCode.Rejected)
+            else if (request.Reason == DialogCloseReason.Rejected)
             {
                 Rejected?.Invoke(this, EventArgs.Empty);
             }

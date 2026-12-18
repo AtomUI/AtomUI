@@ -117,10 +117,10 @@ internal static partial class Program
             "DialogButtonBox should create exactly the requested standard buttons.",
             failures);
 
-        buttonBox.StandardButtons = DialogStandardButton.NoButton;
+        buttonBox.StandardButtons = default;
         RefreshLayout(realized.Window);
         Expect(CountVisualsByTypeName(buttonBox, "DialogButton") == 0,
-            "DialogButtonBox should remove standard buttons when StandardButtons becomes NoButton.",
+            "DialogButtonBox should remove standard buttons when StandardButtons is empty.",
             failures);
 
         buttonBox.StandardButtons = DialogStandardButton.Ok | DialogStandardButton.Cancel;

@@ -10,7 +10,7 @@ public enum DialogStandardButton
     /// <summary>
     /// An empty set of standard buttons.
     /// </summary>
-    NoButton = 0x00000000,
+    None = 0x00000000,
     /// <summary>
     /// An "OK" button defined with the AcceptRole.
     /// </summary>
@@ -87,4 +87,29 @@ public enum DialogStandardButton
     /// An "Ignore" button defined with the AcceptRole.
     /// </summary>
     Ignore = 0x00040000,
+
+    /// <summary>
+    /// Shows OK and Cancel.
+    /// </summary>
+    OkCancel = Ok | Cancel,
+
+    /// <summary>
+    /// Shows Yes and No.
+    /// </summary>
+    YesNo = Yes | No,
+
+    /// <summary>
+    /// Shows Yes, No and Cancel.
+    /// </summary>
+    YesNoCancel = Yes | No | Cancel,
+
+    /// <summary>
+    /// Shows Retry and Cancel.
+    /// </summary>
+    RetryCancel = Retry | Cancel,
+
+    /// <summary>
+    /// Shows Save and Cancel.
+    /// </summary>
+    SaveCancel = Save | Cancel
 }

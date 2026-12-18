@@ -7,13 +7,11 @@ namespace AtomUI.Desktop.Controls;
 public enum DialogCloseReason
 {
     /// <summary>
-    /// The dialog was closed through <see cref="Dialog.Accept" />, with <see cref="DialogCode.Accepted" /> as
-    /// the result.
+    /// The dialog was accepted, with or without a business value.
     /// </summary>
     Accepted,
     /// <summary>
-    /// The dialog was closed through <see cref="Dialog.Reject" />, with <see cref="DialogCode.Rejected" /> as
-    /// the result.
+    /// The dialog was rejected, with or without a business value.
     /// </summary>
     Rejected,
     /// <summary>

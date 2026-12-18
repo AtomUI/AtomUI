@@ -321,7 +321,7 @@ Dialog body 内嵌 `Skeleton`（加载态常驻），用户内容还常包含 `C
   1. `DialogButton` 的 `StyleKeyOverride` 是 AtomUI `Button`，Avalonia 类型选择器按 StyleKey 精确匹配——
      必须写 `atom|Button`，写 `atom|DialogButton` 永远不命中；标题栏 caption 按钮的 StyleKey 不同，不会被误伤。
   2. 嵌套样式必须直接挂外层 owner Style；挂在生成 Part Style（如 `DialogFooterStyle`）内部的二级嵌套不激活。
-  3. 要演示 footer 按钮样式，Dialog 必须显式声明 `StandardButtons`（默认 `NoButton`，footer 无按钮，
+  3. 要演示 footer 按钮样式，Dialog 必须显式声明 `StandardButtons`（默认 `None`，footer 无按钮，
      按钮级样式无目标可命中）。
 
 Gallery 语义预览：对齐上游 `getContainer={false}` 的内联模态——舞台内嵌一个 `ScopeAwareOverlayLayerPanel`，Dialog 同时设置

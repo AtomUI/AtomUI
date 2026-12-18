@@ -2,6 +2,13 @@
 
 本文档记录 Modal 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- 实例的 `OpenAsync()` 和 `OpenAsync<T>()` 返回当前会话的关闭原因与业务值。`AcceptWithResult<T>` 和 `RejectWithResult<T>` 可随确认和拒绝提交业务值。静态 Dialog 方法支持传入 `Func<Control>`。
+- `DialogStandardButton.NoButton` 改名为 `None`，新增 `OkCancel`、`YesNo`、`YesNoCancel`、`SaveCancel`、`RetryCancel`。快捷键默认按组合推导，自定义按钮可用 `IsDefault` 和 `IsCancel`。
+- MessageBox 的 `Kind` 改名为 `Type`，按钮组合由 `StandardButtons` 独立指定。原确认样例显式设置 `OkCancel`。`OkButtonType` 默认为 `null`，遵循标准按钮外观。
+- `Icon = null` 使用当前类型的预设图标。隐藏图标改用 `IsIconVisible = false`。控件与静态选项统一。
+
 ## 2026-12-15
 
 ### Dialog 迁移

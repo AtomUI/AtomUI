@@ -163,13 +163,13 @@ public partial class Dialog : TemplatedControl,
     /// <summary>
     /// Identifies the <see cref="DefaultStandardButton" /> property.
     /// </summary>
-    public static readonly StyledProperty<DialogStandardButton> DefaultStandardButtonProperty =
+    public static readonly StyledProperty<DialogStandardButton?> DefaultStandardButtonProperty =
         DialogButtonBox.DefaultStandardButtonProperty.AddOwner<Dialog>();
 
     /// <summary>
     /// Identifies the <see cref="EscapeStandardButton" /> property.
     /// </summary>
-    public static readonly StyledProperty<DialogStandardButton> EscapeStandardButtonProperty =
+    public static readonly StyledProperty<DialogStandardButton?> EscapeStandardButtonProperty =
         DialogButtonBox.EscapeStandardButtonProperty.AddOwner<Dialog>();
 
     /// <summary>
@@ -480,7 +480,7 @@ public partial class Dialog : TemplatedControl,
 
     /// <summary>
     /// Gets or sets the standard buttons that the footer creates, as a flag combination. The default,
-    /// <see cref="DialogStandardButton.NoButton" />, shows none of them.
+    /// <see cref="DialogStandardButton.None" />, shows none of them.
     /// </summary>
     public DialogStandardButton StandardButtons
     {
@@ -489,23 +489,20 @@ public partial class Dialog : TemplatedControl,
     }
 
     /// <summary>
-    /// Gets or sets the standard button that the Enter key triggers and that is shown as the primary button. It
-    /// takes effect only while <see cref="StandardButtons" /> contains it. The default,
-    /// <see cref="DialogStandardButton.NoButton" />, selects none.
+    /// The standard button for Enter. The default, <see langword="null" />, infers the action from
+    /// <see cref="StandardButtons" />. Set <see cref="DialogStandardButton.None" /> to disable the shortcut.
     /// </summary>
-    public DialogStandardButton DefaultStandardButton
+    public DialogStandardButton? DefaultStandardButton
     {
         get => GetValue(DefaultStandardButtonProperty);
         set => SetValue(DefaultStandardButtonProperty, value);
     }
 
     /// <summary>
-    /// Gets or sets the standard button that the Escape key triggers. It takes effect only while
-    /// <see cref="StandardButtons" /> contains it. The default, <see cref="DialogStandardButton.NoButton" />, is
-    /// not set: while it stays so, the Cancel button takes the role when <see cref="StandardButtons" /> contains
-    /// it, and no button does once <see cref="DialogStandardButton.NoButton" /> is set.
+    /// The standard button for Escape. The default, <see langword="null" />, infers the action from
+    /// <see cref="StandardButtons" />. Set <see cref="DialogStandardButton.None" /> to disable the shortcut.
     /// </summary>
-    public DialogStandardButton EscapeStandardButton
+    public DialogStandardButton? EscapeStandardButton
     {
         get => GetValue(EscapeStandardButtonProperty);
         set => SetValue(EscapeStandardButtonProperty, value);
@@ -696,15 +693,13 @@ public partial class Dialog : TemplatedControl,
     /// </summary>
     public event EventHandler<CancelEventArgs>? Closing;
     /// <summary>
-    /// Raised when the dialog closes with the result <see cref="DialogCode.Accepted" />, after
-    /// <see cref="IDialog.Accept" /> or the click of a button whose role requests this result. The close is already
-    /// committed; <see cref="Finished" /> is raised next.
+    /// Raised when a close with reason <see cref="DialogCloseReason.Accepted" /> is committed,
+    /// with or without a business value. <see cref="Finished" /> is raised next.
     /// </summary>
     public event EventHandler? Accepted;
     /// <summary>
-    /// Raised when the dialog closes with the result <see cref="DialogCode.Rejected" />, after
-    /// <see cref="IDialog.Reject" /> or the click of a button whose role requests this result. The close is already
-    /// committed; <see cref="Finished" /> is raised next.
+    /// Raised when a close with reason <see cref="DialogCloseReason.Rejected" /> is committed,
+    /// with or without a business value. <see cref="Finished" /> is raised next.
     /// </summary>
     public event EventHandler? Rejected;
     /// <summary>

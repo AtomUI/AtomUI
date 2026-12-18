@@ -41,7 +41,8 @@ internal static partial class Program
 #if ATOMUI_MESSAGEBOX_STYLE_BASELINE
         box.Style = kind;
 #else
-        box.Kind = kind;
+        box.Type = kind;
+        box.StandardButtons = kind == MessageBoxKind.Confirm ? DialogStandardButton.OkCancel : DialogStandardButton.Ok;
 #endif
     }
 

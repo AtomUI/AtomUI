@@ -74,6 +74,9 @@ Session 状态为 `Created -> Opening -> Open -> ClosePending -> Closing -> Clos
 `Dialog` 对排队的 `IsOpen` 变更编号。开始会话会使早于该会话的排队请求失效，从而保护 `Opened` 回调中发起的异步关闭。
 `OpenAsync` 在活跃会话期间拒绝并发调用。退出动效期间收到的声明式重开请求在旧会话结束后生效。
 `Closed` 回调可以立即启动下一轮，旧会话只清除自身的引用。每次调用直接等待自己的会话结果。
+`DialogSession` 用提交的关闭原因和业务值构造 `DialogResult`，不从事件后的控件状态读取结果。
+泛型会话在主动提交时先检查类型，宿主关闭和声明式关闭会过滤与当前会话类型不符的旧值。
+`Result`、`Finished` 和静态调用在未提供业务值的确认或拒绝路径上继续报告 `DialogCode`。
 
 强制关闭、打开失败和令牌取消共用关闭流程。进入 `Closing` 后只等待已有的完成任务，避免回调或退出动效期间再次提交。
 普通校验被否决时保留当前会话，已失效的校验不能再改变结果。
@@ -173,6 +176,8 @@ Overlay presenter 在外层 Surface 与内容层的关闭任务全部完成后�
   门控只存在于 presenter 的用户输入路径，不进入 `DialogSession` veto 层：外部 `IsOpen=false` 仍走正常关闭管道。
   Window 宿主不使用该开关（由原生窗口关闭流程负责）。
 - 栈顶 Overlay 或当前 Window 将 Enter 和 Escape 转交 Surface。Surface 检查页脚、确认等待和当前模板中的有效按钮，调用按钮的 `OnClick`。
+  显式标准按钮配置优先，再按有效顺序检查自定义按钮，最后推导默认动作。一次按键至多触发一个按钮。
+  Avalonia 在输入根注册 `IsDefault` 和 `IsCancel`。焦点移出非模态对话框后，Surface 临时禁用对应快捷键，焦点返回时按原设置恢复。
 - modal mask 只在左键、真实 mask visual subtree、且 presenter 为栈顶时请求关闭；`IsMaskClosable=false` 时该输入被吞掉且不发起任何关闭请求。该门控只存在于 Overlay presenter 的 mask 输入路径，不复制到 mask 控件或 Session veto 层。
 - modeless presenter 在 Surface 外不阻断 pointer hit-test；点击 Surface 或其逻辑关联内容弹层会把整个 presenter 激活到栈顶。激活只移动现有集合位置，不 detach/re-attach 内容。隧道阶段不强制聚焦 Surface，焦点由框架按真实输入目标分配，避免内容弹层在选择前经历额外失焦。
 - Overlay 标题栏拖动通过复用的 render-only translation 更新 Surface，并同步 Dialog offset 作为持久化状态；resize 修改 offset 或 Surface 正文尺寸。resize handle 按下后捕获 pointer，即使指针离开细小 handle，release/capture lost 仍会清理 origin 与 dragging state。Surface 正文受 Window visible frame 与有效 drawn frame thickness 共同约束，BoxShadow 不参与定位。
@@ -195,8 +200,9 @@ Surface 在有效序列变化时更新绑定和配置回调的快照。按钮的
 默认确认按钮、有效序列或消息框按钮外观变化时，先应用消息框配置，再执行调用方的 `ButtonsConfigure`。
 
 MessageBox 本身不占用展示空间。首次请求表面内容时才创建 `MessageBoxContent` 并接入预设图标，
-重开复用同一正文控件。模板通过 `Kind` 选择状态色，通过 `StyleIcon` 控制图标呈现和占位。
-更换正文、模板、消息类型或图标时，只转发对应属性。
+重开复用同一正文控件。模板通过 `Type` 选择状态色，通过 `StyleIcon` 控制图标呈现和占位。
+`Icon` 的属性强制转换在输入为空时取当前类型的预设，切换类型会丢弃旧预设并重新求值。
+`IsIconVisible` 只影响传给 `StyleIcon` 的值，保留自定义图标和绑定。
 
 仅通过 `PlacementTarget` 打开的实例可以留在样式树外。标准按钮组合、Escape 操作、启动锚点和预设图标
 因此使用实例自身的属性作为绑定源。每个目标在模板优先级只持有一条绑定，重入时读取当前有效值。

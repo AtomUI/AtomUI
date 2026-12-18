@@ -18,28 +18,33 @@ internal enum DialogSessionState
 }
 
 internal readonly record struct DialogCloseRequest(
-    object? Result,
+    object? Value,
     DialogCloseReason Reason,
     DialogButton? SourceButton,
     bool IsForced = false,
-    bool IsUserInitiated = false);
+    bool IsUserInitiated = false)
+{
+    // Result and static show methods retain the status code when the caller supplied no business value.
+    internal object? Result => Value ?? DialogResult.GetCode(Reason);
+}
 
 internal sealed class DialogSession : IAsyncDisposable
 {
     private readonly Dialog _dialog;
+    private readonly Predicate<object>? _acceptsResult;
     private readonly IDialogPresenter _presenter;
     private readonly CancellationToken _cancellationToken;
     private readonly CancellationTokenSource _lifetimeCancellationSource;
     private readonly Control? _placementTarget;
     private readonly AvaloniaWindow? _ownerWindow;
-    private readonly TaskCompletionSource<object?> _completionSource =
+    private readonly TaskCompletionSource<DialogResult> _completionSource =
         new(TaskCreationOptions.RunContinuationsAsynchronously);
     private CancellationTokenSource? _pendingCloseCancellationSource;
     private IInputElement? _previousFocus;
 
     internal DialogSessionState State { get; private set; } = DialogSessionState.Created;
 
-    internal Task<object?> Completion => _completionSource.Task;
+    internal Task<DialogResult> Completion => _completionSource.Task;
 
     internal IDialogPresenter Presenter => _presenter;
 
@@ -48,8 +53,10 @@ internal sealed class DialogSession : IAsyncDisposable
         IDialogPresenter presenter,
         CancellationToken cancellationToken,
         Control? placementTarget = null,
-        AvaloniaWindow? ownerWindow = null)
+        AvaloniaWindow? ownerWindow = null,
+        Predicate<object>? acceptsResult = null)
     {
+        _acceptsResult     = acceptsResult;
         _dialog            = dialog;
         _presenter         = presenter;
         _cancellationToken = cancellationToken;
@@ -70,7 +77,7 @@ internal sealed class DialogSession : IAsyncDisposable
         }
     }
 
-    internal async Task<object?> RunAsync()
+    internal async Task<DialogResult> RunAsync()
     {
         if (State != DialogSessionState.Created)
         {
@@ -133,6 +140,8 @@ internal sealed class DialogSession : IAsyncDisposable
         return await Completion;
     }
 
+    internal bool AcceptsResult(object? value) => value is null || _acceptsResult is null || _acceptsResult(value);
+
     internal async ValueTask RequestCloseAsync(DialogCloseRequest request)
     {
         if (request.IsForced)
@@ -149,6 +158,13 @@ internal sealed class DialogSession : IAsyncDisposable
         if (State != DialogSessionState.Open)
         {
             return;
+        }
+
+        // Host close and IsOpen changes reuse Result, which can still contain a previous
+        // session's value. Only carry it forward when it is valid for the current session.
+        if (!AcceptsResult(request.Value))
+        {
+            request = request with { Value = null };
         }
 
         using var closeCancellationSource =
@@ -310,7 +326,7 @@ internal sealed class DialogSession : IAsyncDisposable
         }
         else
         {
-            _completionSource.TrySetResult(request.Result);
+            _completionSource.TrySetResult(new DialogResult(request.Reason, request.Value));
         }
     }
 

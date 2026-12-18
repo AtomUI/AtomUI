@@ -78,7 +78,7 @@
     </unit>
     <unit id="MessageBoxKindDescription">
       <segment>
-        <source>Choose a normal, confirmation, information, success, error or warning message.</source>
+        <source>Choose the message type and buttons separately. The warning example includes OK and Cancel.</source>
       </segment>
     </unit>
     <unit id="MessageBoxKindTitle">

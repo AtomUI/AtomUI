@@ -25,7 +25,7 @@ Modal 不承担通知队列、轻量 Tooltip、Popup 菜单或业务级导航服
 - Presenter 的真实展示边界属于 Session 生命周期的一部分。Overlay 在入场 motion 完成后触发 `Opened`，Window 在原生 `DialogWindow.Opened` 后触发；关闭任务分别等待 Overlay 退出 motion 或原生 `DialogWindow.Closed`，并在宿主移除和资源释放完成后结束。
 - 启用动效时，Overlay 模态遮罩分别读取当前作用域的 `OverlayMaskOpen` 和 `OverlayMaskClose`。
 - Overlay 关闭时，完整表面与遮罩并行退出；内容和按钮保持附着，直到播放完成后才 teardown。Window 继续使用原生 Window 生命周期。
-- `MessageBoxKind` 只表达消息语义和默认图标/按钮策略，不改变 Dialog 生命周期。
+- `MessageBoxKind` 只表达消息语义、默认图标和颜色，不改变 Dialog 生命周期。
 
 ## 3. API 与契约模型
 
@@ -39,28 +39,58 @@ Modal 不承担通知队列、轻量 Tooltip、Popup 菜单或业务级导航服
 | 尺寸与窗口能力 | `HostWidth/Height/Min/Max`, `IsResizable`, `IsClosable`, `IsMaskClosable`, `IsDragMovable`, `IsMaximizable`, `IsMinimizable`, `IsTopmost` | 同一组 Surface 正文尺寸请求映射到 Overlay 或原生 Window。初次 `NaN` 选择自然尺寸；Overlay 未被显式请求或 resize 接管的自然轴持续参与布局。有效最小尺寸还必须满足 Dialog 的结构性下限。`IsClosable` 控制标题栏关闭入口，`IsMaskClosable` 控制 Overlay modal mask 外点关闭入口，两者正交且默认都为 `true`。 |
 | 操作 | `StandardButtons`, `CustomButtons`, `DefaultStandardButton`, `EscapeStandardButton`, `ButtonsConfigure` | 生成标准按钮、加入自定义按钮并配置当前有效按钮序列。 |
 | 状态与策略 | `IsLoading`, `IsConfirmLoading`, `IsFooterVisible`, `IsMotionEnabled`, `IsPinnedOpen`, `BeforeCloseAsync` | 控制加载、确认按钮 loading、Footer、motion、预览钉住和关闭前校验。 |
-| 结果 | `Result`, `Accept()`, `Reject()`, `Done(...)` | 所有关闭来源归一为结果与 `DialogCloseReason`。 |
+| 结果 | `Result`, `Accept()`, `Reject()`, `AcceptWithResult<T>(...)`, `RejectWithResult<T>(...)`, `Done(...)` | 所有关闭来源归一为结果与 `DialogCloseReason`。 |
 
-实例和静态入口均返回 `Task<object?>`。等待任务可取得本次关闭提交的结果，即使 `Closed` 回调已修改
-`Result` 或重新打开同一实例，也不会影响上一轮的返回值。调用方可以直接等待 `dialog.OpenAsync()`。
+`OpenAsync()` 返回 `Task<DialogResult>`，`OpenAsync<T>()` 返回 `Task<DialogResult<T>>`。
+两种结果都包含 `Reason`、`Value`、`IsAccepted` 和 `IsRejected`。等待完成后可直接读取本次会话的结果。
+即使 `Closed` 回调改写了 `Result` 或重新打开同一实例，也不会影响这次返回值。
+
+- `Accept()` 和 `Reject()` 只提交关闭原因。提交业务值时使用 `AcceptWithResult(value)` 或 `RejectWithResult(value)`。
+- `Done(value)` 以 `Programmatic` 结束会话。`Done(null)` 和标题栏关闭的值都可能为空，可按 `Reason` 区分。
+- 泛型结果未提供值时返回 `default(T)`。若需区分零和空值，可使用 `OpenAsync<int?>()`。主动提交不匹配的值会在关闭前抛出 `ArgumentException`，对话框仍可继续操作。
+- 在提交结果前取消令牌会关闭对话框并使任务进入取消状态。
+
+```csharp
+var session = dialog.OpenAsync<int>();
+// 在保存回调中提交业务值。
+dialog.AcceptWithResult(42);
+var result = await session;
+if (result.IsAccepted)
+{
+    Console.WriteLine(result.Value);
+}
+```
+
+静态方法仍返回 `Task<object?>`。调用方可取得提交的业务值，确认和拒绝时未提供业务值则返回对应的 `DialogCode`。
 
 - `ShowDialogAsync(...)` 创建 modeless Dialog。
 - `ShowDialogModalAsync(...)` 创建 modal Dialog。
-- 静态调用结束后释放本次创建的 Dialog 与正文、图标和数据上下文之间的关联。传入已取消的令牌时跳过泛型视图构造。
+- 静态调用结束后释放本次创建的 Dialog 与正文、图标和数据上下文之间的关联。可传入 `Func<Control>` 在 UI 线程创建带构造依赖的视图。传入已取消的令牌时跳过工厂或泛型视图构造。
 - 省略 `DialogOptions.IsMotionEnabled` 时跟随当前主题。显式传入 `true` 或 `false` 可覆盖主题。
 
 同一个实例存在任何尚未进入 `Closed` 的 Session 时，再次调用 `OpenAsync` 会抛出 `InvalidOperationException`。声明式 `IsOpen=true` 可以在旧 Session 完整关闭后创建新 Session。
 
-`StandardButtons` 接受 `DialogStandardButton` 标志组合。AXAML 可写 `StandardButtons="Ok, Cancel"`。
-普通 Dialog 默认不指定 Enter 操作。Escape 未设置时使用已有的 Cancel 按钮，显式设为 `NoButton` 禁用。
+`StandardButtons` 接受 `DialogStandardButton` 标志组合。AXAML 的 `StandardButtons="OkCancel"` 与
+`StandardButtons="Ok, Cancel"` 等价。`None` 表示不显示标准按钮。以下是两种宿主下 Dialog 与 MessageBox 共同的快捷键规则。
+
+| 标准按钮 | Enter | Escape |
+| --- | --- | --- |
+| `Ok` | Ok | 无 |
+| `OkCancel` | Ok | Cancel |
+| `YesNo` | Yes | No |
+| `YesNoCancel` | Yes | Cancel |
+| `SaveCancel` | Save | Cancel |
+| `RetryCancel` | Retry | Cancel |
+
+用 `DefaultStandardButton` 或 `EscapeStandardButton` 显式指定目标，设为 `None` 禁用对应快捷键。
+省略或设为 `null` 时，先检查自定义 `DialogButton` 的 `IsDefault` 或 `IsCancel`，再按上表推导。
+其他组合有 Cancel 时，Escape 使用 Cancel。焦点控件已处理的按键不会再次触发操作。
+
 `DialogButton.Role` 变化会更新按钮分组与点击行为。配置回调可能再次收到同一按钮，设置属性时应避免重复订阅事件。
 
 ```csharp
-var result = await Dialog.ShowDialogModalAsync(content, options: new DialogOptions
-{
-    StandardButtons = DialogStandardButton.Ok | DialogStandardButton.Cancel,
-    DefaultStandardButton = DialogStandardButton.Ok
-});
+var value = await Dialog.ShowDialogModalAsync(() => new EditorView(repository), viewModel,
+    new DialogOptions { StandardButtons = DialogStandardButton.SaveCancel }, topLevel);
 ```
 
 ### 3.2 关闭事件
@@ -83,31 +113,32 @@ Dialog 公开 `Opened`、`Closing`、`Accepted`、`Rejected`、`Finished`、`Clo
 
 `ButtonClicked.Handled=true`、`Closing.Cancel=true` 或 `BeforeCloseAsync` 返回 `false` 会取消本次普通关闭。owner close、placement target detach、外部取消和 presenter 打开失败属于强制 teardown：Session 仍触发一次 `Closing`，但忽略 `Cancel`、跳过 `BeforeCloseAsync`，也不受 confirm loading 阻止，随后执行完整释放。
 
-标题栏关闭与遮罩关闭使用当前 `Result`。强制关闭使用空结果。结果提交后到达的取消请求不会再次触发关闭事件，
+标题栏关闭与遮罩关闭使用当前 `Result`。若该值与当前泛型会话不匹配，按未提供值处理。强制关闭使用空结果。结果提交后到达的取消请求不会再次触发关闭事件，
 也不会将任务改为取消状态。事件处理器或宿主在结果提交后抛出的首个异常在资源释放后传播。
 
 ### 3.3 MessageBox 契约
 
-用 `Kind` 选择消息类型。默认值为 `MessageBoxKind.Information`。六种类型复用同一套关闭流程和焦点管理。
+`Type` 选择消息类型，默认值为 `MessageBoxKind.Information`。它只决定预设图标和颜色。
+`StandardButtons` 独立指定按钮，默认值为 `DialogStandardButton.Ok`。例如警告消息也可同时显示确定和取消按钮。
 
-| Kind | 预设图标 | 标准按钮 | 默认 Esc 操作 |
-| --- | --- | --- | --- |
-| Normal | 无 | 确定 | 无 |
-| Confirm | 感叹号 | 确定、取消 | 取消 |
-| Information | 信息 | 确定 | 无 |
-| Success | 对勾 | 确定 | 无 |
-| Warning | 感叹号 | 确定 | 无 |
-| Error | 叉号 | 确定 | 无 |
+| Type | 预设图标 |
+| --- | --- |
+| Normal | 无 |
+| Confirm、Warning | 感叹号 |
+| Information | 信息 |
+| Success | 对勾 |
+| Error | 叉号 |
 
-`OkButtonType` 只控制确定按钮的外观，默认值为 `ButtonType.Primary`。Enter 默认触发确定。
-通过 `DefaultStandardButton` 和 `EscapeStandardButton` 分别指定两种快捷键的目标，设为
-`DialogStandardButton.NoButton` 可禁用对应操作。`OkButtonText` 和 `CancelButtonText`
-为空值时使用当前语言的标准文案。清除图标覆盖会恢复当前类型的预设图标，显式设置 `Icon = null` 会隐藏图标。
+`OkButtonType` 默认为 `null`，按标准按钮规则选择外观。指定其他按钮为默认操作后，确定按钮使用普通外观。
+显式设置 `OkButtonType` 只改变确定按钮的外观。`OkButtonText` 和 `CancelButtonText` 为空值时使用当前语言的标准文案。
+
+`Icon` 使用 `PathIcon?`。未设置或传入 `null` 时使用当前类型的预设图标。`IsIconVisible` 默认为 `true`。
+隐藏图标会保留图标与绑定，再次显示时使用最新值。实例与静态选项遵循相同规则。
 
 ```xml
-<atom:MessageBox Kind="Confirm" Title="删除选中的条目？"
-                 Content="删除后无法恢复。" OkButtonType="Default"
-                 DefaultStandardButton="NoButton" IsOpen="{Binding ShowConfirmation}" />
+<atom:MessageBox Type="Warning" StandardButtons="OkCancel" Title="删除选中的条目？"
+                 Content="删除后无法恢复。" DefaultStandardButton="Cancel"
+                 IsOpen="{Binding ShowConfirmation}" />
 ```
 
 实例通过 `Accept()`、`Reject()` 或 `Done(result)` 请求关闭。关闭被否决时消息框保持打开。

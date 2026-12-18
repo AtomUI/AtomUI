@@ -65,10 +65,10 @@ internal sealed partial class DialogSurface : ContentControl, IDisposable
     internal static readonly StyledProperty<DialogStandardButton> StandardButtonsProperty =
         Dialog.StandardButtonsProperty.AddOwner<DialogSurface>();
 
-    internal static readonly StyledProperty<DialogStandardButton> DefaultStandardButtonProperty =
+    internal static readonly StyledProperty<DialogStandardButton?> DefaultStandardButtonProperty =
         Dialog.DefaultStandardButtonProperty.AddOwner<DialogSurface>();
 
-    internal static readonly StyledProperty<DialogStandardButton> EscapeStandardButtonProperty =
+    internal static readonly StyledProperty<DialogStandardButton?> EscapeStandardButtonProperty =
         Dialog.EscapeStandardButtonProperty.AddOwner<DialogSurface>();
 
     internal static readonly DirectProperty<DialogSurface, bool> IsEffectiveFooterVisibleProperty =
@@ -153,13 +153,13 @@ internal sealed partial class DialogSurface : ContentControl, IDisposable
         set => SetValue(StandardButtonsProperty, value);
     }
 
-    internal DialogStandardButton DefaultStandardButton
+    internal DialogStandardButton? DefaultStandardButton
     {
         get => GetValue(DefaultStandardButtonProperty);
         set => SetValue(DefaultStandardButtonProperty, value);
     }
 
-    internal DialogStandardButton EscapeStandardButton
+    internal DialogStandardButton? EscapeStandardButton
     {
         get => GetValue(EscapeStandardButtonProperty);
         set => SetValue(EscapeStandardButtonProperty, value);
@@ -254,35 +254,54 @@ internal sealed partial class DialogSurface : ContentControl, IDisposable
             contentHeight + headerSize.Height + footerSize.Height);
     }
 
-    internal bool TryInvokeStandardButton(Key key)
+    internal bool TryHandleShortcut(Key key)
     {
+        if (key is not (Key.Enter or Key.Escape))
+        {
+            return false;
+        }
+
+        // Avalonia registers IsDefault and IsCancel handlers on the input root. Consume even an unassigned
+        // shortcut here so it cannot reach a button in a lower dialog or the owner window.
         if (ButtonBox is null || !IsEffectiveFooterVisible || _dialog.IsConfirmLoading)
         {
-            return false;
+            return true;
         }
 
-        var standardButton = key switch
+        var enter = key == Key.Enter;
+        var configured = enter ? ButtonBox.DefaultStandardButton : ButtonBox.EscapeStandardButton;
+        if (configured is null)
         {
-            Key.Enter => ButtonBox.DefaultStandardButton,
-            Key.Escape => ResolveEscapeStandardButton(ButtonBox),
-            _ => DialogStandardButton.NoButton
-        };
-        if (standardButton == DialogStandardButton.NoButton)
-        {
-            return false;
-        }
-
-        foreach (var button in ButtonBox.EffectiveButtons)
-        {
-            if (button.StandardButtonType == standardButton && button.IsEffectivelyVisible &&
-                button.IsEffectivelyEnabled && !button.IsLoading)
+            foreach (var button in ButtonBox.EffectiveButtons)
             {
-                button.InvokeShortcut();
-                return true;
+                if (ButtonBox.CustomButtons.Contains(button) && (enter ? button.IsDefault : button.IsCancel) &&
+                    CanInvokeShortcut(button))
+                {
+                    button.InvokeShortcut();
+                    return true;
+                }
             }
         }
-        return false;
+
+        var standard = enter ? ButtonBox.EffectiveDefaultButton : ButtonBox.EffectiveEscapeButton;
+        if (standard != DialogStandardButton.None)
+        {
+            foreach (var button in ButtonBox.EffectiveButtons)
+            {
+                if (button.StandardButtonType == standard && !ButtonBox.CustomButtons.Contains(button) &&
+                    CanInvokeShortcut(button))
+                {
+                    button.InvokeShortcut();
+                    break;
+                }
+            }
+        }
+
+        return true;
     }
+
+    private static bool CanInvokeShortcut(DialogButton button) =>
+        button.IsEffectivelyVisible && button.IsEffectivelyEnabled && !button.IsLoading;
 
     #endregion
 
@@ -386,6 +405,13 @@ internal sealed partial class DialogSurface : ContentControl, IDisposable
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == IsKeyboardFocusWithinProperty)
+        {
+            foreach (var button in _synchronizedButtons)
+            {
+                button.SetShortcutScopeActive(IsKeyboardFocusWithin);
+            }
+        }
         if (change.Property == IsLoadingProperty || change.Property == IsFooterVisibleProperty ||
             change.Property == StandardButtonsProperty)
         {
@@ -482,7 +508,7 @@ internal sealed partial class DialogSurface : ContentControl, IDisposable
         {
             CloseRequested?.Invoke(this,
                 new DialogSurfaceCloseRequestedEventArgs(
-                    DialogCode.Accepted,
+                    null,
                     DialogCloseReason.Accepted,
                     e.SourceButton));
         }
@@ -490,7 +516,7 @@ internal sealed partial class DialogSurface : ContentControl, IDisposable
         {
             CloseRequested?.Invoke(this,
                 new DialogSurfaceCloseRequestedEventArgs(
-                    DialogCode.Rejected,
+                    null,
                     DialogCloseReason.Rejected,
                     e.SourceButton));
         }
@@ -560,6 +586,7 @@ internal sealed partial class DialogSurface : ContentControl, IDisposable
         {
             if (!_synchronizedButtons.Contains(button))
             {
+                button.SetShortcutScopeActive(IsKeyboardFocusWithin);
                 button.PropertyChanged += HandleButtonLayoutChanged;
             }
 
@@ -602,6 +629,7 @@ internal sealed partial class DialogSurface : ContentControl, IDisposable
     private void ReleaseButton(DialogButton button)
     {
         button.PropertyChanged -= HandleButtonLayoutChanged;
+        button.SetShortcutScopeActive(true);
         if (_confirmLoadingBindings.Remove(button, out var binding))
         {
             binding.Dispose();
@@ -619,23 +647,11 @@ internal sealed partial class DialogSurface : ContentControl, IDisposable
         InvalidateMeasure();
     }
 
-    private DialogStandardButton ResolveEscapeStandardButton(DialogButtonBox buttonBox)
-    {
-        if (_dialog.IsSet(Dialog.EscapeStandardButtonProperty))
-        {
-            return buttonBox.EscapeStandardButton;
-        }
-
-        return StandardButtons.HasFlag(DialogStandardButton.Cancel)
-            ? DialogStandardButton.Cancel
-            : DialogStandardButton.NoButton;
-    }
-
     private void UpdateEffectiveFooterVisibility()
     {
         IsEffectiveFooterVisible = IsFooterVisible &&
                                    !IsLoading &&
-                                   (StandardButtons != DialogStandardButton.NoButton || _dialog.CustomButtons.Count > 0);
+                                   (StandardButtons != DialogStandardButton.None || _dialog.CustomButtons.Count > 0);
     }
 
     private void ReleaseButtonBox()

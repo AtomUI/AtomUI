@@ -155,7 +155,8 @@
         <atom:Form LabelColInfo="8*"
                    WrapperColInfo="16*"
                    MinWidth="600"
-                   HorizontalAlignment="Left">
+                   HorizontalAlignment="Left"
+                   ValidateScope="All">
             <product:NoteFormItem LabelText="{product:FormShowCaseLangResource P2LabelTextNote}"
                                   FieldName="note"
                                   IsRequired="True">
@@ -181,6 +182,7 @@
             </atom:FormItem>
             <product:CustomizeGenderFormItem LabelText="{product:FormShowCaseLangResource P2LabelTextCustomizeGender}"
                                              FieldName="customizeGender"
+                                             IsValidatedWhenHidden="False"
                                              IsRequired="True"
                                              IsVisible="False">
                 <atom:FormItem.Validators>
@@ -353,7 +355,7 @@
                    MinWidth="600"
                    HorizontalAlignment="Left"
                    LabelAlign="Left"
-                   IsShowColon="False"
+                   IsColonVisible="False"
                    LabelWrapping="Wrap">
             <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextNormalLabel}"
                            FieldName="username"
@@ -444,7 +446,7 @@
                 </atom:FormItem>
 
                 <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextTextArea}" FieldName="textArea">
-                    <atom:TextArea Lines="4"/>
+                    <atom:TextArea PreferredLines="4"/>
                 </atom:FormItem>
 
                 <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextSwitch}" FieldName="switch">
@@ -563,7 +565,7 @@
                             <atom:FormStringNotEmptyValidator Message="{product:FormShowCaseLangResource P2MessagePleaseInput}" />
                         </atom:FormValidatorProvider>
                     </atom:FormItem.Validators>
-                    <atom:TextArea Lines="4" />
+                    <atom:TextArea PreferredLines="4" />
                 </atom:FormItem>
 
                 <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextMentions}"
@@ -1006,7 +1008,7 @@
                            Help="{product:FormShowCaseLangResource P2HelpShouldBeCombinationOfNumbersAndAlphabets}">
                 <atom:FormItem.Validators>
                     <atom:FormValidatorProvider>
-                        <atom:FormAssertValidator IsAssertResult="False" />
+                        <atom:FormAssertValidator Result="Error" />
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
                 <atom:LineEdit PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextUnavailableChoice}"/>
@@ -1016,7 +1018,7 @@
                            FieldName="warning">
                 <atom:FormItem.Validators>
                     <atom:FormValidatorProvider>
-                        <atom:FormAssertValidator IsAssertResult="False" IsWarningOnly="True"/>
+                        <atom:FormAssertValidator Result="Warning"/>
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
                 <atom:LineEdit PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextWarning}" InnerLeftContent="{antdicons:AntDesignIconProvider SmileOutlined}"/>
@@ -1028,7 +1030,7 @@
                            IsValidateFeedbackEnabled="True">
                 <atom:FormItem.Validators>
                     <atom:FormValidatorProvider>
-                        <atom:FormAssertValidator IsAssertResult="True" Delay="00:01:00"/>
+                        <atom:FormAssertValidator Result="Success" Delay="00:01:00"/>
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
                 <atom:LineEdit PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextIMTheContentIsBeingValidated}"/>
@@ -1039,7 +1041,7 @@
                            IsValidateFeedbackEnabled="True">
                 <atom:FormItem.Validators>
                     <atom:FormValidatorProvider>
-                        <atom:FormAssertValidator IsAssertResult="True"/>
+                        <atom:FormAssertValidator Result="Success"/>
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
                 <atom:LineEdit PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextIMTheContent}"/>
@@ -1050,7 +1052,7 @@
                            IsValidateFeedbackEnabled="True">
                 <atom:FormItem.Validators>
                     <atom:FormValidatorProvider>
-                        <atom:FormAssertValidator IsAssertResult="False" IsWarningOnly="True"/>
+                        <atom:FormAssertValidator Result="Warning"/>
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
                 <atom:LineEdit PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextIMTheContent}"/>
@@ -1062,7 +1064,7 @@
                            Help="{product:FormShowCaseLangResource P2HelpShouldBeCombinationOfNumbersAndAlphabets}">
                 <atom:FormItem.Validators>
                     <atom:FormValidatorProvider>
-                        <atom:FormAssertValidator IsAssertResult="False"/>
+                        <atom:FormAssertValidator Result="Error"/>
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
                 <atom:LineEdit PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextUnavailableChoice}"/>
@@ -1073,7 +1075,7 @@
                            IsValidateFeedbackEnabled="True">
                 <atom:FormItem.Validators>
                     <atom:FormValidatorProvider>
-                        <atom:FormAssertValidator IsAssertResult="False"/>
+                        <atom:FormAssertValidator Result="Error"/>
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
                 <atom:DatePicker PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextSelectDate}" HorizontalAlignment="Stretch"/>
@@ -1084,7 +1086,7 @@
                            IsValidateFeedbackEnabled="True">
                 <atom:FormItem.Validators>
                     <atom:FormValidatorProvider>
-                        <atom:FormAssertValidator IsAssertResult="False" IsWarningOnly="True"/>
+                        <atom:FormAssertValidator Result="Warning"/>
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
                 <atom:TimePicker PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextSelectTime}" HorizontalAlignment="Stretch"/>
@@ -1096,7 +1098,7 @@
                            Help="{product:FormShowCaseLangResource P2HelpShouldBeCombinationOfNumbersAndAlphabets}">
                 <atom:FormItem.Validators>
                     <atom:FormValidatorProvider>
-                        <atom:FormAssertValidator IsAssertResult="False"/>
+                        <atom:FormAssertValidator Result="Error"/>
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
                 <atom:LineEdit PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextUnavailableChoice}"/>
@@ -1107,7 +1109,7 @@
                            IsValidateFeedbackEnabled="True">
                 <atom:FormItem.Validators>
                     <atom:FormValidatorProvider>
-                        <atom:FormAssertValidator IsAssertResult="True"/>
+                        <atom:FormAssertValidator Result="Success"/>
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
                 <atom:DatePicker PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextSelectDate}" HorizontalAlignment="Stretch"/>
@@ -1118,7 +1120,7 @@
                            IsValidateFeedbackEnabled="True">
                 <atom:FormItem.Validators>
                     <atom:FormValidatorProvider>
-                        <atom:FormAssertValidator IsAssertResult="False" IsWarningOnly="True"/>
+                        <atom:FormAssertValidator Result="Warning"/>
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
                 <atom:TimePicker PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextSelectTime}" HorizontalAlignment="Stretch"/>
@@ -1129,7 +1131,7 @@
                            IsValidateFeedbackEnabled="True">
                 <atom:FormItem.Validators>
                     <atom:FormValidatorProvider>
-                        <atom:FormAssertValidator IsAssertResult="False"/>
+                        <atom:FormAssertValidator Result="Error"/>
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
                 <atom:RangeDatePicker PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextStartDate}"
@@ -1142,7 +1144,7 @@
                            IsValidateFeedbackEnabled="True">
                 <atom:FormItem.Validators>
                     <atom:FormValidatorProvider>
-                        <atom:FormAssertValidator IsAssertResult="False"/>
+                        <atom:FormAssertValidator Result="Error"/>
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
                 <atom:Select IsAllowClear="True"
@@ -1158,7 +1160,7 @@
                            Help="{product:FormShowCaseLangResource P2HelpSomethingBreaksTheRule}">
                 <atom:FormItem.Validators>
                     <atom:FormValidatorProvider>
-                        <atom:FormAssertValidator IsAssertResult="False" IsWarningOnly="True"/>
+                        <atom:FormAssertValidator Result="Warning"/>
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
                 <atom:Cascader IsAllowClear="True"
@@ -1174,7 +1176,7 @@
                            Help="{product:FormShowCaseLangResource P2HelpNeedToBeChecked}">
                 <atom:FormItem.Validators>
                     <atom:FormValidatorProvider>
-                        <atom:FormAssertValidator IsAssertResult="False" IsWarningOnly="True"/>
+                        <atom:FormAssertValidator Result="Warning"/>
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
                 <atom:TreeSelect IsAllowClear="True"
@@ -1189,7 +1191,7 @@
                            IsValidateFeedbackEnabled="True">
                 <atom:FormItem.Validators>
                     <atom:FormValidatorProvider>
-                        <atom:FormAssertValidator IsAssertResult="True"/>
+                        <atom:FormAssertValidator Result="Success"/>
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
                 <atom:NumericUpDown IsAllowClear="True" HorizontalAlignment="Stretch"/>
@@ -1200,7 +1202,7 @@
                            IsValidateFeedbackEnabled="True">
                 <atom:FormItem.Validators>
                     <atom:FormValidatorProvider>
-                        <atom:FormAssertValidator IsAssertResult="True"/>
+                        <atom:FormAssertValidator Result="Success"/>
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
                 <atom:LineEdit IsAllowClear="True" PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextWithAllowclear}"/>
@@ -1211,7 +1213,7 @@
                            IsValidateFeedbackEnabled="True">
                 <atom:FormItem.Validators>
                     <atom:FormValidatorProvider>
-                        <atom:FormAssertValidator IsAssertResult="False" IsWarningOnly="True"/>
+                        <atom:FormAssertValidator Result="Warning"/>
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
                 <atom:LineEdit RevealPassword="False"
@@ -1225,7 +1227,7 @@
                            IsValidateFeedbackEnabled="True">
                 <atom:FormItem.Validators>
                     <atom:FormValidatorProvider>
-                        <atom:FormAssertValidator IsAssertResult="False"/>
+                        <atom:FormAssertValidator Result="Error"/>
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
                 <atom:LineEdit RevealPassword="False"
@@ -1240,7 +1242,7 @@
                            IsValidateFeedbackEnabled="True">
                 <atom:FormItem.Validators>
                     <atom:FormValidatorProvider>
-                        <atom:FormAssertValidator IsAssertResult="False"/>
+                        <atom:FormAssertValidator Result="Error"/>
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
                 <atom:Mentions/>
@@ -1252,7 +1254,7 @@
                            IsValidateFeedbackEnabled="True">
                 <atom:FormItem.Validators>
                     <atom:FormValidatorProvider>
-                        <atom:FormAssertValidator IsAssertResult="False"/>
+                        <atom:FormAssertValidator Result="Error"/>
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
                 <atom:TextArea IsShowCount="True"
@@ -1328,7 +1330,8 @@
                    WrapperColInfo="16*"
                    MinWidth="600"
                    HorizontalAlignment="Left"
-                   FormLayout="Inline">
+                   FormLayout="Inline"
+                   ItemSpacing="12">
             <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextUsername}"
                            FieldName="username">
                 <atom:FormItem.Validators>
@@ -1371,7 +1374,7 @@
                    WrapperColInfo="16*"
                    MinWidth="400"
                    HorizontalAlignment="Left"
-                   IsHideItemLabel="True">
+                   IsLabelVisible="False">
             <atom:FormItem FieldName="username">
                 <atom:FormItem.Validators>
                     <atom:FormValidatorProvider>
@@ -1398,7 +1401,7 @@
                     <atom:FormItemDecorator.Extra>
                         <atom:HyperLinkTextBlock HorizontalAlignment="Right"
                                                  Focusable="True"
-                                                 Text="{product:FormShowCaseLangResource P2ContentForgotPassword}" />
+                                                 Content="{product:FormShowCaseLangResource P2ContentForgotPassword}" />
                     </atom:FormItemDecorator.Extra>
                 </atom:FormItemDecorator>
             </atom:FormItem>
@@ -1407,7 +1410,7 @@
                     <atom:SubmitButton Content="{product:FormShowCaseLangResource P2ContentLogIn}" HorizontalAlignment="Stretch"/>
                     <StackPanel Orientation="Horizontal" Spacing="5">
                         <TextBlock Text="{product:FormShowCaseLangResource P2TextOr}" />
-                        <atom:HyperLinkTextBlock Text="{product:FormShowCaseLangResource P2ContentRegisterNow}" />
+                        <atom:HyperLinkTextBlock Content="{product:FormShowCaseLangResource P2ContentRegisterNow}" />
                     </StackPanel>
                 </StackPanel>
             </atom:FormActionsItem>
@@ -1562,7 +1565,7 @@
                 <atom:CheckBox IsChecked="True">
                    <StackPanel Orientation="Horizontal" Spacing="5">
                        <TextBlock Text="{product:FormShowCaseLangResource P2TextIHaveReadThe}" />
-                       <atom:HyperLinkTextBlock Text="{product:FormShowCaseLangResource P2ContentAgreement}" />
+                       <atom:HyperLinkTextBlock Content="{product:FormShowCaseLangResource P2ContentAgreement}" />
                    </StackPanel>
                 </atom:CheckBox>
             </atom:FormItem>
@@ -1621,7 +1624,7 @@
                            FieldName="plainText">
                 <atom:FormItem.Validators>
                     <atom:FormValidatorProvider>
-                        <atom:FormAssertValidator IsAssertResult="False" />
+                        <atom:FormAssertValidator Result="Error" />
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
                 <atom:TextBlock Text="{product:FormShowCaseLangResource P2TextChina}"/>

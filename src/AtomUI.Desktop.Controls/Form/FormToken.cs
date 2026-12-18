@@ -36,9 +36,8 @@ public sealed partial class FormToken : AbstractControlDesignToken
     public partial Thickness LabelColonMargin { get; set; }
     
     /// <summary>
-    /// Height reserved under the input of an item for its help text and validation messages. While the item has
-    /// none of them, it is the gap between the input and the collapsed message row. Otherwise it is the minimum
-    /// height of that row.
+    /// Default height reserved under the input for help and validation messages.
+    /// In stacked layouts <see cref="Form.ItemSpacing" /> can override this minimum height.
     /// </summary>
     public partial double FormItemSpacing { get; set; }
     

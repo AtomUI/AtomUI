@@ -23,7 +23,7 @@ Form 的设计语言来自表单布局、标签语义、输入控件状态和验
 | 维度 | 含义 | 典型表达 |
 | --- | --- | --- |
 | 布局 | 表单项在水平、垂直或行内布局中排列。 | `FormLayout`、`LabelColInfo`、`WrapperColInfo`。 |
-| 标签 | 标签文本、冒号、必填标记、可选标记和 tooltip 表达字段语义。 | `LabelText`、`IsShowColon`、`RequiredMark`、`Tooltip`。 |
+| 标签 | 标签文本、冒号、必填标记、可选标记和 tooltip 表达字段语义。 | `LabelText`、`IsColonVisible`、`RequiredMark`、`Tooltip`。 |
 | 输入表面 | 表单统一向子控件传播尺寸和输入外观。 | `SizeType`、`StyleVariant`、`IsMotionEnabled`。 |
 | 验证 | 表单项按触发时机和策略执行验证器。 | `ValidateTrigger`、`ValidateStrategy`、`ValidateDebounce`。 |
 | 反馈 | 错误、警告、成功和验证中状态投射到输入控件及反馈图标。 | `ValidateStatus`、`ValidateResult`、`IsValidateFeedbackEnabled`。 |
@@ -42,7 +42,7 @@ Form 的公共契约由 Form、FormItem、FormItemDecorator、FormValidateFeedba
 | `FormLayout` | 控制表单项整体排列。`Horizontal` / `Vertical` 使用纵向表单项列表，`Inline` 使用横向表单项列表。 |
 | `LabelColInfo` / `WrapperColInfo` | 水平布局下标签列和内容列的响应式 GridLength 信息。 |
 | `LabelAlign` / `LabelWrapping` | 标签对齐和换行策略。 |
-| `IsShowColon` | 水平布局下是否显示标签冒号。 |
+| `IsColonVisible` | 水平布局下是否显示标签冒号。 |
 | `RequiredMark`、`CustomRequireMark`、`CustomOptionalMark` | 必填或可选标记策略。 |
 | `SizeType` | 表单统一尺寸密度，支持 `Large/Middle/Small/Custom`。 |
 | `StyleVariant` | 传递给支持输入外观变体的子控件。 |
@@ -51,8 +51,10 @@ Form 的公共契约由 Form、FormItem、FormItemDecorator、FormValidateFeedba
 | `IsValidateFeedbackEnabled` | 是否创建并传递验证反馈控件。 |
 | `InitialValues` | 字段登记后按名称写入初始值，重置时重新读取。 |
 | `IsFormValid` | 汇总参与校验的值项，含无名项。仅有警告时仍可提交。 |
-| `IsHideItemLabel` | 隐藏标签及其标记，内容使用整行。单项设置优先。 |
-| `IsShowItemDeleteButton` / `MinItemCount` | 开启时预留操作列。值项数超过下限才显示删除按钮。 |
+| `IsLabelVisible` | 默认显示标签。关闭后隐藏标签和标记，内容占满整行。单项设置优先。 |
+| `ItemSpacing` | 默认 `null`，跟随当前布局的主题间距。设为零取消额外间距，正数指定间距。 |
+| `ValidateScope` | 默认 `VisibleOnly`，仅校验可见值项。设为 `All` 纳入隐藏值项。 |
+| `IsDeleteButtonVisible` / `MinItemCount` | 开启时预留操作列。值项数超过下限才显示删除按钮。 |
 | `Validate()` / `ValidateAsync()` | 手动验证当前可验证表单项。 |
 | `Submit()` | 先捕获字段值，验证成功后提交该快照。 |
 | `Reset()` | 取消未完成校验、恢复初始值并发布最终快照。 |
@@ -84,8 +86,9 @@ Form 的公共契约由 Form、FormItem、FormItemDecorator、FormValidateFeedba
 
 - `IsValueItem` 控制表单读写、重置、校验和删除按钮的显示。普通项默认开启，`FormActionsItem` 默认关闭。设置名称或替换内容会保留显式配置。
 - `FieldName` 是表单值读写和外部错误的键。无名值项可参与校验，值快照只收录名称非空且非纯空白的值项。
-- 规则返回警告时，`ValidateStatus` 为 `Warning`。内置验证器可设 `IsWarningOnly=True` 将失败转为警告。
-- `Content` 必须实现 `IFormItemAware`，除非该表单项显式关闭内容类型验证。
+- 规则返回警告时，`ValidateStatus` 为 `Warning`。继承 `AbstractFormValidator` 的规则可设 `IsWarningOnly=True` 将失败转为警告。`FormAssertValidator` 通过 `Result` 直接指定 `Success`、`Warning` 或 `Error`，默认 `Error`，支持 `Message`、`Delay` 和取消。
+- 值项的 `Content` 默认必须实现 `IFormItemAware`。展示行只需设置 `IsValueItem="False"`，可直接放入 `TextBlock`，即使指定 `FieldName` 也不参与表单读写、重置或校验。
+- `IsValidatedWhenHidden` 默认 `null`，跟随表单的 `ValidateScope`。隐藏时显式 `True` 纳入校验，`False` 排除校验。无论该设置如何，具名值项仍进入 `Values` 和提交值。
 - `Validators` 按 `ValidateStrategy` 执行；error 结果写入内容控件的 `DataValidationErrors`，并同步投射到 `ValidateStatus`、`ValidateResult`、错误消息和 feedback。
 - `Warning`、`Validating` 和 `Success` 是 Form 扩展状态，写入内容控件的 `FormStatus`；它们不写成 `DataValidationErrors` error。
 - `ValidateTrigger` 可以继承 Form 默认值，也可以在 FormItem 上覆盖。
@@ -198,7 +201,8 @@ Form 视觉由 Form 根模板、FormItem 模板、FormValidateFeedback 模板和
 视觉兼容边界：
 
 - `FormItem` 标签列和内容列必须继续由 `PART_BodyLayout`、`PART_LabelLayout`、`PART_ContentLayout` 协作。
-- `FormLayout=Inline` 必须保持横向表单项排列和 `InlineItemSpacing`。
+- 行内布局横向排列，默认间距取 `InlineItemSpacing`。其他布局在输入框下为消息预留 `FormItemSpacing`。设置 `Form.ItemSpacing` 后覆盖对应布局的间距。帮助和校验消息可撑高预留行，实际高度取消息总高与预留高度的较大值。
+- `FormItemDecorator.ItemSpacing` 单独控制输入框与附加内容的距离。
 - `FormLayout=Horizontal/Vertical` 必须保持纵向表单项排列。
 - `SizeType=Custom` 的 FormItem 标签最小高度默认走 `Middle` 分支，子输入控件的自定义尺寸由子控件自身属性决定。
 
@@ -221,7 +225,7 @@ Form 属于 Data Entry 容器控件，和 LineEdit、SearchEdit、Select、TreeS
 维护 Form 时必须保持以下不变量：
 
 - 默认 `ValidateTrigger` 必须为 `OnChanged`，保持字段值变化时触发验证的默认语义。
-- `FormItem.Content` 默认必须实现 `IFormItemAware`，否则应保持当前异常语义。
+- 值项的 `FormItem.Content` 默认必须实现 `IFormItemAware`。展示行不执行此检查。
 - `FormItem` 重新设置 Content 时必须释放旧内容的值变化订阅和 feedback 引用。
 - 新验证运行必须取消旧验证和 debounce，旧异步结果不能覆盖新结果或 reset 后状态。
 - `Reset()` 必须取消未完成验证，并避免 reset 引起的值变化触发新验证。

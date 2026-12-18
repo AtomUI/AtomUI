@@ -65,6 +65,21 @@ public enum FormRequiredMark
 }
 
 /// <summary>
+/// Selects which value items a form validates. Hidden items still contribute their named values.
+/// </summary>
+public enum FormValidateScope
+{
+    /// <summary>
+    /// Validates visible items and hidden items that explicitly opt in. This is the default.
+    /// </summary>
+    VisibleOnly,
+    /// <summary>
+    /// Validates visible items and hidden items unless a hidden item explicitly opts out.
+    /// </summary>
+    All
+}
+
+/// <summary>
 /// Sets when a form item validates its value on its own, without being asked to.
 /// </summary>
 public enum FormValidateTrigger

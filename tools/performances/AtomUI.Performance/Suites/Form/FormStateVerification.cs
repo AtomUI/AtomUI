@@ -342,8 +342,6 @@ internal static partial class Program
 
         public string? Message { get; set; }
 
-        public bool IsWarningOnly { get; set; }
-
         public Task<FormValidateResult> ValidateAsync(string fieldName, object? value, CancellationToken cancellationToken)
         {
             CallCount++;

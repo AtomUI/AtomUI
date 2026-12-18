@@ -32,12 +32,6 @@ public interface IFormValidator
     /// </summary>
     string? Message { get; }
     /// <summary>
-    /// Gets whether a failed check is reported as <see cref="FormValidateResult.Warning" /> instead of
-    /// <see cref="FormValidateResult.Error" />. A warning does not make the item invalid for the form.
-    /// The form item takes the outcome from <see cref="ValidateAsync" /> and does not read this property itself.
-    /// </summary>
-    bool IsWarningOnly { get; }
-    /// <summary>
     /// Checks a value and reports the outcome. A form item calls it each time the item is validated.
     /// </summary>
     /// <param name="fieldName">

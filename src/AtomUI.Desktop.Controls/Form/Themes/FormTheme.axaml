@@ -28,8 +28,10 @@
         
         <Setter Property="IsMotionEnabled" Value="{atom:FormTokenResource EnableMotion}"/>
         <Setter Property="ClipToBounds" Value="False"/>
+        <Setter Property="DefaultItemSpacing" Value="{atom:FormTokenResource FormItemSpacing}" />
         <Style Selector="^[FormLayout=Inline]">
-            <Setter Property="FormLayoutSpacing" Value="{atom:FormTokenResource InlineItemSpacing}" />
+            <Setter Property="DefaultItemSpacing" Value="{atom:FormTokenResource InlineItemSpacing}" />
+            <Setter Property="FormLayoutSpacing" Value="{CompiledBinding $self.EffectiveItemSpacing}" />
         </Style>
         <Setter Property="ErrorMessageForeground" Value="{atom:FormTokenResource ColorErrorText}" />
         <Setter Property="WarningMessageForeground" Value="{atom:FormTokenResource ColorWarningText}" />

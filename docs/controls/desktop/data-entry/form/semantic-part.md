@@ -9,7 +9,7 @@
 
 Form 家族的 Semantic Part 契约由 `FormItem` 声明：`root`、`label`、`content`、`extra`、`help`、`helpItem` 六个职责区域
 （§1.1–1.6）。除 `helpItem` 外均为 `Single`，且来自 `FormItemTheme.axaml` 的唯一内置模板——
-`Layout`、`FormLayout`、`RequiredMark`、验证状态和 `IsHideItemLabel` 只改变布局排列、可见性或有效视觉值，
+`Layout`、`FormLayout`、`RequiredMark`、验证状态和 `IsLabelVisible` 只改变布局排列、可见性或有效视觉值，
 不增删模板节点。`helpItem` 是运行时逐条创建的消息节点，数量随验证状态和 `Help` 变化（§1.6）。
 
 `Form` 容器自身不注册 descriptor。上游稳定发布基线（6.6.0）的 Form semantic API（`root`、`label`、`content`、`help`、
@@ -57,7 +57,7 @@ descriptor。
 | RuntimeCreated | `false` |
 | AtomUI 节点 | `TextBlock#PART_Label`（`PART_LabelContentLayout` 内的标签文本） |
 | 职责 | 承载 `LabelText` 的文本呈现，包含颜色、字号、对齐和换行。 |
-| 相关 API | `LabelText`、`LabelAlign`、`LabelWrapping`、`IsHideItemLabel` |
+| 相关 API | `LabelText`、`LabelAlign`、`LabelWrapping`、`IsLabelVisible` |
 | 相关 Token | `LabelColor`、`LabelFontSize` |
 | 稳定性 | stable since 6.2.0 |
 
@@ -67,7 +67,7 @@ mark）拥有各自的 token 驱动样式，不属于 `label` Part。它适合�
 Semantic Style 覆盖。
 
 水平布局下，标签在 `LabelColInfo` 分配的列宽内测量，换行由 `LabelWrapping` 决定。
-开启 `IsHideItemLabel` 后，标签、冒号、必填标记和提示图标一起隐藏。
+关闭 `IsLabelVisible` 后，标签、冒号、必填标记和提示图标一起隐藏。
 
 ### 1.3 `content`
 
@@ -143,9 +143,7 @@ owner 契约拥有。
 | 稳定性 | stable since 6.2.0 |
 
 `help` 对齐上游 `classNames.help`（ErrorList 根节点）语义，覆盖同一段视觉职责：验证错误消息、警告
-消息和 `Help` 帮助文案共同居住在该区域，逐条内容以 `helpItem` 节点呈现（§1.6）。`IsHelpVisible=False`
-时默认主题把该区域折叠为 `MaxHeight=0` 并由 `PART_ContentLayout` 的 `FormItemSpacing` 收紧间距；容器节点与
-marker 始终存在，数量语义为 `Single`。
+消息和 `Help` 帮助文案共同居住在该区域，逐条内容以 `helpItem` 节点呈现（§1.6）。普通布局用 `Form.ItemSpacing` 或主题的 `FormItemSpacing` 设置区域的最小高度。消息较多时区域自然增高。容器节点与 marker 始终存在，数量语义为 `Single`。
 
 消息文本颜色由 `ValidateStatus` selector（`ColorErrorText` / `ColorWarningText` / `ColorTextDescription`）和
 `ErrorMessageForeground` / `WarningMessageForeground` API 拥有，`help` 容器 Setter 不改变消息着色。适合定制
@@ -236,14 +234,14 @@ selector 拥有；Semantic Style 服从 Avalonia 原生优先级，可以按需�
 ## 4. 状态与数量语义
 
 五个静态 Part 均为 `Single`；`helpItem` 为 `Multiple`，数量随验证消息与 `Help` 变化。`Layout`、`FormLayout`、
-`RequiredMark`、验证状态、`IsHideItemLabel` 和删除按钮只改变布局排列、可见性或折叠，不增删静态 marker，也不
+`RequiredMark`、验证状态、`IsLabelVisible` 和删除按钮只改变布局排列、可见性或折叠，不增删静态 marker，也不
 改变对象身份：
 
 | 场景 | root | label | content | extra | help | helpItem | 说明 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 默认水平 / 垂直布局 | 1 | 1 | 1 | 1 | 1（折叠） | 0 | 静态节点均已实例化。 |
 | `FormLayout=Inline` | 1 | 1 | 1 | 1 | 1 | 0 | 只改变 Form 根排列方向。 |
-| `IsHideItemLabel=true` | 1 | 1（标签隐藏） | 1 | 1 | 1 | 0 | 保留标签节点，隐藏标签区域。 |
+| `IsLabelVisible=false` | 1 | 1（标签隐藏） | 1 | 1 | 1 | 0 | 保留标签节点，隐藏标签区域。 |
 | `LabelText=null` | 1 | 1（隐藏） | 1 | 1 | 1 | 0 | 可见性由 `IsNotNull` converter 切换。 |
 | `Extra=null` | 1 | 1 | 1 | 1（空） | 1 | 0 | presenter 保持存在。 |
 | 验证 Error / Warning（N 条消息） | 1 | 1 | 1 | 1 | 1（展开、着色） | N | 消息节点随结果重建。 |
@@ -253,7 +251,7 @@ selector 拥有；Semantic Style 服从 Avalonia 原生优先级，可以按需�
 | `FormActionsItem` | 1 | 1 | 1 | 1 | 1 | 0 | 复用同一模板，类型 selector 命中子类。 |
 | 动态增删 FormItem | 1/实例 | 1/实例 | 1/实例 | 1/实例 | 1/实例 | 0..N/实例 | Part 契约随 FormItem 实例生命周期。 |
 
-动态表单项（`IsShowItemDeleteButton` / `DeleteFormItem`）由 `Form` 的 ItemsControl 容器生命周期管理；
+动态表单项（`IsDeleteButtonVisible` / `DeleteFormItem`）由 `Form` 的 ItemsControl 容器生命周期管理；
 每个 FormItem 实例化或删除时 marker 随模板一起创建和释放，不涉及容器回收复用中的 marker 漂移（FormItem
 容器不复用为其他 owner 类型）。运行时消息节点只经历创建、重建与清空，不经历跨 owner 复用。
 
@@ -290,7 +288,7 @@ marker，均属于公共主题契约变更。
   `HelpText` 携带 `semantic-help-item`；root 不声明 `.semantic-root`。
 - 生成的 `FormItem*Style` 可以编译并命中最低 public `ContractType`，在 Application、局部 StyleHost 和 owner
   实例 Styles 三个作用域生效。
-- `Layout`、`FormLayout`、`RequiredMark`、验证状态、`IsHideItemLabel`、`Extra` 置空和 `FormActionsItem`
+- `Layout`、`FormLayout`、`RequiredMark`、验证状态、`IsLabelVisible`、`Extra` 置空和 `FormActionsItem`
   场景下静态 Part 保持对象身份与 `Single` 数量。
 - 运行时消息节点在验证状态切换、reset、detach 和重复验证下正确创建、重建与清空：数量与消息一致、顺序保持
   消息在前 `Help` 在后、无旧节点或 marker 泄漏。

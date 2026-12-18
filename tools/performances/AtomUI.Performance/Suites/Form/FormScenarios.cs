@@ -40,7 +40,7 @@ internal static partial class Program
     private static Form CreateNoLabelForm(int itemCount)
     {
         var form = CreateDefaultForm();
-        form.IsHideItemLabel = true;
+        form.IsLabelVisible = false;
         for (var i = 0; i < itemCount; i++)
         {
             form.Items.Add(CreateLineEditFormItem(null, $"field{i + 1}", required: false));
@@ -87,7 +87,7 @@ internal static partial class Program
     private static Form CreateDeleteButtonForm()
     {
         var form = CreateDefaultForm();
-        form.IsShowItemDeleteButton = true;
+        form.IsDeleteButtonVisible = true;
         form.MinItemCount           = 1;
         for (var i = 0; i < 4; i++)
         {

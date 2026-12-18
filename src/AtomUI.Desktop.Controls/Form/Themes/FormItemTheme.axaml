@@ -8,15 +8,15 @@
         <Setter Property="IsMotionEnabled" Value="{CompiledBinding $self.OwnerForm.IsMotionEnabled}" />
         <Setter Property="ErrorMessageForeground" Value="{CompiledBinding $self.OwnerForm.ErrorMessageForeground}" />
         <Setter Property="WarningMessageForeground" Value="{CompiledBinding $self.OwnerForm.WarningMessageForeground}" />
-        <Setter Property="IsShowColon" Value="{CompiledBinding $self.OwnerForm.IsShowColon}" />
+        <Setter Property="IsColonVisible" Value="{CompiledBinding $self.OwnerForm.IsColonVisible}" />
         <Setter Property="LabelWrapping" Value="{CompiledBinding $self.OwnerForm.LabelWrapping}" />
         <Setter Property="StyleVariant" Value="{CompiledBinding $self.OwnerForm.StyleVariant}" />
         <Setter Property="LabelColInfo" Value="{CompiledBinding $self.OwnerForm.LabelColInfo}" />
         <Setter Property="WrapperColInfo" Value="{CompiledBinding $self.OwnerForm.WrapperColInfo}" />
         <Setter Property="FeedbackTemplate" Value="{CompiledBinding $self.OwnerForm.FeedbackTemplate}" />
-        <Setter Property="IsShowItemDeleteButton" Value="{CompiledBinding $self.OwnerForm.IsShowItemDeleteButton}" />
-        <Setter Property="IsEffectiveShowItemDeleteButton" Value="{CompiledBinding $self.OwnerForm.IsEffectiveShowItemDeleteButton}" />
-        <Setter Property="IsHideItemLabel" Value="{CompiledBinding $self.OwnerForm.IsHideItemLabel}" />
+        <Setter Property="IsDeleteButtonVisible" Value="{CompiledBinding $self.OwnerForm.IsDeleteButtonVisible}" />
+        <Setter Property="IsEffectiveDeleteButtonVisible" Value="{CompiledBinding $self.OwnerForm.IsEffectiveDeleteButtonVisible}" />
+        <Setter Property="IsLabelVisible" Value="{CompiledBinding $self.OwnerForm.IsLabelVisible}" />
         <Setter Property="LabelAlign" Value="{CompiledBinding $self.OwnerForm.LabelAlign}" />
         <Setter Property="Template">
             <ControlTemplate>
@@ -34,7 +34,7 @@
                                        HorizontalAlignment="Right">
                                 <TextBlock Text=":" Name="PART_Colon"
                                            DockPanel.Dock="Right"
-                                           IsVisible="{TemplateBinding IsColonVisible}"
+                                           IsVisible="{TemplateBinding IsEffectiveColonVisible}"
                                            VerticalAlignment="Center" />
                                 <TextBlock Name="OptionalMark"
                                            DockPanel.Dock="Right"
@@ -83,6 +83,7 @@
                                                   VerticalAlignment="Center" />
                             </Border>
                             <StackPanel Name="ExtraInfoLayout"
+                                        MinHeight="{atom:FormTokenResource FormItemSpacing}"
                                         Classes.semantic-help="True"
                                         Orientation="Vertical">
                                 <TextBlock Name="HelpText"
@@ -166,7 +167,7 @@
                     Value="{atom:FormTokenResource IconSize}" />
         </Style>
         <!-- Keep the column aligned at the minimum count. Only deletable rows need a button and icon. -->
-        <Style Selector="^[IsValueItem=True][IsEffectiveShowItemDeleteButton=True] /template/ Decorator#ItemDeleteButtonLayout">
+        <Style Selector="^[IsValueItem=True][IsEffectiveDeleteButtonVisible=True] /template/ Decorator#ItemDeleteButtonLayout">
             <Setter Property="Child">
                 <Template>
                     <atom:ItemDeleteButton Name="ItemDeleteButton"
@@ -178,11 +179,11 @@
             </Setter>
         </Style>
 
-        <Style Selector="^[IsHideItemLabel=True] /template/ Panel#PART_LabelLayout">
+        <Style Selector="^[IsLabelVisible=False] /template/ Panel#PART_LabelLayout">
             <Setter Property="IsVisible" Value="False" />
         </Style>
 
-        <Style Selector="^[IsShowItemDeleteButton=True]">
+        <Style Selector="^[IsDeleteButtonVisible=True]">
             <Style Selector="^ /template/ Decorator#ItemDeleteButtonLayout">
                 <Setter Property="IsVisible"
                         Value="True" />
@@ -274,21 +275,11 @@
             </Style>
         </Style>
 
-        <Style Selector="^[IsHelpVisible=False]">
-            <Style Selector="^ /template/ StackPanel#PART_ContentLayout">
-                <Setter Property="Spacing"
-                        Value="{atom:FormTokenResource FormItemSpacing}" />
-            </Style>
+        <!-- Help and validation messages use the row gap and expand it only when necessary. -->
+        <Style Selector="^[FormLayout=Horizontal],^[FormLayout=Vertical]">
             <Style Selector="^ /template/ StackPanel#ExtraInfoLayout">
-                <Setter Property="MaxHeight" Value="0" />
+                <Setter Property="MinHeight" Value="{CompiledBinding $parent[atom:FormItem].OwnerForm.EffectiveItemSpacing}" />
             </Style>
-        </Style>
-
-        <Style Selector="^[IsHelpVisible=True]">
-            <Style Selector="^ /template/ StackPanel#ExtraInfoLayout">
-                <Setter Property="MinHeight" Value="{atom:FormTokenResource FormItemSpacing}" />
-            </Style>
-
         </Style>
 
         <Style Selector="^[ValidateStatus=Default],^[ValidateStatus=Success],^[ValidateStatus=Validating]">

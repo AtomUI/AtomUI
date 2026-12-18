@@ -52,7 +52,7 @@ Form 的实现以 `ItemsControl` 为容器基础，`FormItem` 作为字段级容
 字段只在 `RequiredMark=Customize` 且为取值项时订阅表单的自定义标记及模板。
 可选、必填文案和自定义内容只在各自的显示条件成立时绑定，切换模式时按当前语言和字段状态重新取值。
 
-直接声明项按当前集合成员登记，数据项由已生成的容器参加。字段移出时释放宿主引用和配置订阅，即使字段从未显示或没有内容也走同一条解除路径。桌面 Form 依据值项数和 `MinItemCount` 决定删除按钮是否显示。
+直接声明项按当前集合成员登记，数据项由已生成的容器参加。字段移出时释放宿主引用和配置订阅，即使字段从未显示或没有内容也走同一条解除路径。展示行保留布局绑定，不订阅内容值，也不向内容写入状态。值项切为展示行时取消在途请求，解除内容订阅并清除该项写入的校验错误。
 启用删除时，模板用 `Decorator` 保留列宽。满足删除条件的行才通过 AXAML 的 `Template` 创建按钮。
 图标按对应表单的 `ItemDeleteButtonIcon` 创建，切换模板或主题时重新求值。
 
@@ -146,6 +146,10 @@ Single star column
 Content occupies row 0 / column 0
 ```
 
+`IsLabelVisible` 控制标签列，`IsEffectiveColonVisible` 结合 `IsColonVisible`、标签文本和布局判断冒号的实际可见性。启用删除功能时保留操作列，只有值项数量超过 `MinItemCount` 才为值项生成按钮。
+
+`EffectiveItemSpacing` 在 `ItemSpacing` 未设置时使用当前布局的主题值。普通布局把间距作为 `ExtraInfoLayout` 的最小高度，行内布局把间距交给根面板。帮助和校验消息自然撑高消息行。
+
 ### 7.2 验证运行与取消
 
 普通和静默校验各自持有一份请求，新请求取代同通道的旧请求。`Submit` 和 `Validate` 在让出 UI 线程前登记请求，调度器恢复执行时先检查取消令牌。
@@ -171,7 +175,6 @@ Content occupies row 0 / column 0
 - `ValidateResult`
 - 内容控件 `DataValidationErrors` 中由 Form 拥有的 error
 - 内容控件 `NotifyValidateStatus(status)` 扩展状态
-- `IsHelpVisible`
 - 逐条消息 items（`helpItem` 运行时节点）
 - `ValidateChangedEvent`
 
@@ -185,7 +188,7 @@ Form validator 产生的 error 必须写入内容控件的 `DataValidationErrors
 ### 7.5 Form 有效性聚合
 
 `IsValidationParticipant` 统一决定校验和有效性汇总的范围。值项需要具备表单感知内容或至少一条规则。
-无名值项也参与汇总。`ValueKey` 只为具名值项保存登记键，换宿主、改名、替换内容或切换 `IsValueItem` 时更新。隐藏字段遵循表单的隐藏项校验策略。`Success` 和 `Warning` 满足有效性条件，`Default`、`Validating`、`Error` 会使表单无效。字段开始或结束校验以及字段移出时重新汇总。提交按钮开启监听后，把有效性叠加到实际启用状态，业务设置的 `IsEnabled` 仍然有效。
+无名值项也参与汇总。`ValueKey` 只为具名值项保存登记键，换宿主、改名、替换内容或切换 `IsValueItem` 时更新。隐藏字段先读取自身的 `IsValidatedWhenHidden`，未指定时跟随 `ValidateScope`。参与范围改变会取消受影响的普通、静默及自动校验。值快照仍读取所有具名值项。`Success` 和 `Warning` 满足有效性条件，`Default`、`Validating`、`Error` 会使表单无效。字段开始或结束校验以及字段移出时重新汇总。提交按钮开启监听后，把有效性叠加到实际启用状态，业务设置的 `IsEnabled` 仍然有效。
 
 ### 7.6 尺寸转发
 

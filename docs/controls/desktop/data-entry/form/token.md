@@ -32,14 +32,14 @@ FormToken 不承载以下状态：
 
 - `LabelColonMargin`
 
-该 Token 控制标签冒号的 margin。它只描述冒号与标签内容之间的视觉间距，不决定冒号是否显示。冒号可见性由 `IsShowColon`、`LabelText` 和 `FormItem.Layout` 决定。
+该 Token 控制标签冒号的 margin。它只描述冒号与标签内容之间的视觉间距，不决定冒号是否显示。只有显示标签、启用 `IsColonVisible`、`LabelText` 非空白且 `FormItem.Layout` 为水平布局时，才显示冒号。
 
 ### 2.4 表单项间距 Token
 
 - `FormItemSpacing`
 - `InlineItemSpacing`
 
-`FormItemSpacing` 控制表单项辅助信息区域和内容之间的垂直间距。`InlineItemSpacing` 控制 `FormLayout=Inline` 时 Form 根 StackPanel 的 item spacing。
+`Form.ItemSpacing` 默认为 `null`。普通布局取 `FormItemSpacing` 作为辅助信息区域的最小高度，行内布局取 `InlineItemSpacing` 作为根面板的水平间距。显式设置间距后覆盖对应布局的默认值，清除后恢复当前主题值。
 
 ### 2.5 垂直标签 Token
 
@@ -69,7 +69,7 @@ SharedToken
 | `LabelColor` | `TextBlock#PART_Label.Foreground`。 |
 | `LabelFontSize` | `TextBlock#PART_Label.FontSize`。 |
 | `LabelColonMargin` | `TextBlock#PART_Colon.Margin`。 |
-| `FormItemSpacing` | `PART_ContentLayout.Spacing` 和辅助信息区域最小高度。 |
+| `FormItemSpacing` | `ExtraInfoLayout.MinHeight` 的默认值。 |
 | `InlineItemSpacing` | `FormLayout=Inline` 时 Form 根 items panel spacing。 |
 | `VerticalLabelPadding` | `Layout=Vertical` 时标签内容布局间距。 |
 | `VerticalLabelMargin` | `Layout=Vertical` 时标签区域 margin。 |
@@ -112,7 +112,7 @@ Token 变更要求：
 | 改动类型 | 验证要求 |
 | --- | --- |
 | 修改标签 Token | 验证水平、垂直、inline 布局下标签颜色、字号、tooltip 和 required mark 对齐。 |
-| 修改冒号 Token | 验证 `IsShowColon=true/false`、长标签、右对齐和垂直布局下冒号可见性。 |
+| 修改冒号 Token | 验证 `IsColonVisible=true/false`、长标签、右对齐和垂直布局下冒号可见性。 |
 | 修改 spacing Token | 验证 Help、error、warning、无消息、inline 布局和动态表单项间距。 |
 | 修改垂直标签 Token | 验证 `FormLayout=Vertical` 下标签与输入控件的垂直节奏。 |
 | 删除或重命名 Token | 默认不允许；如获授权，需同步 AXAML 引用、生成文件、Token 类型、生成数据和 token.md和控件文档。 |

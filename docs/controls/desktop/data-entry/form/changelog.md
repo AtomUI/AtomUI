@@ -3,6 +3,14 @@
 本文档记录 Form 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- `FormAssertValidator.Result` 直接指定 `Error`、`Warning` 或 `Success`，默认值为 `Error`。原先的 `IsAssertResult="True"` 改为 `Result="Success"`，失败警告改为 `Result="Warning"`。`IsWarningOnly` 由 `AbstractFormValidator` 提供，已移出 `IFormValidator`。
+- 使用 `Form.ValidateScope` 和 `FormItem.IsValidatedWhenHidden` 代替重写 `IsHiddenItemValidationEnabled`。切换校验范围不会改变具名值项的提交值。
+- `IsValueItem="False"` 可直接声明展示行，支持普通控件，跳过回填、重置、校验和标记。
+- `Form.ItemSpacing` 统一指定当前布局的项间距。默认跟随主题，消息可以撑高预留行。
+- `Form` 和 `FormItem` 改用 `IsLabelVisible`，迁移 `IsHideItemLabel` 时需反转布尔值。`Form.IsShowColon` 和 `Form.IsShowItemDeleteButton` 分别改为 `IsColonVisible` 和 `IsDeleteButtonVisible`。
+
 ## 2026-12-15
 
 - `IsValueItem` 决定字段是否参与表单操作。无名值项的错误也会阻止提交。仅供展示的行使用 `FormActionsItem` 或显式设置 `IsValueItem="False"`。

@@ -51,6 +51,12 @@ public abstract class AbstractForm : ItemsControl, IForm
         AvaloniaProperty.Register<AbstractForm, FormValidateTrigger>(nameof(ValidateTrigger), FormValidateTrigger.OnChanged);
 
     /// <summary>
+    /// Identifies the <see cref="ValidateScope" /> property.
+    /// </summary>
+    public static readonly StyledProperty<FormValidateScope> ValidateScopeProperty =
+        AvaloniaProperty.Register<AbstractForm, FormValidateScope>(nameof(ValidateScope), FormValidateScope.VisibleOnly);
+
+    /// <summary>
     /// Identifies the <see cref="Values" /> property.
     /// </summary>
     public static readonly DirectProperty<AbstractForm, IFormValues?> ValuesProperty =
@@ -130,6 +136,18 @@ public abstract class AbstractForm : ItemsControl, IForm
     {
         get => GetValue(ValidateTriggerProperty);
         set => SetValue(ValidateTriggerProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets which value items participate in validation and submission checks.
+    /// The default is <see cref="FormValidateScope.VisibleOnly" />. A hidden item can override the
+    /// setting through <see cref="AbstractFormItem.IsValidatedWhenHidden" />. Named values are collected
+    /// regardless of visibility.
+    /// </summary>
+    public FormValidateScope ValidateScope
+    {
+        get => GetValue(ValidateScopeProperty);
+        set => SetValue(ValidateScopeProperty, value);
     }
 
     private IFormValues? _values = new FormValues();
@@ -240,13 +258,23 @@ public abstract class AbstractForm : ItemsControl, IForm
         ItemsView.CollectionChanged += HandleItemsChanged;
     }
 
-    /// <summary>
-    /// When overridden to return <see langword="true" />, a validation also covers the items that skip validation,
-    /// which are the invisible items by default. The base class returns <see langword="false" />, so those items are
-    /// left out of <see cref="ValidateAsync(FormValidateOptions, CancellationToken)" /> and their errors do not
-    /// block <see cref="Submit" />.
-    /// </summary>
-    protected virtual bool IsHiddenItemValidationEnabled => false;
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ValidateScopeProperty)
+        {
+            foreach (var item in GetFormItems())
+            {
+                if (item.IsValueItem && !item.IsVisible && item.IsValidatedWhenHidden is null)
+                {
+                    InvalidateFieldValidation(item);
+                    item.CancelValidation();
+                }
+            }
+            OnFieldsChanged();
+        }
+    }
 
     /// <summary>
     /// Creates the form item that wraps an item which is not itself an <see cref="AbstractFormItem" />. It is called
@@ -395,7 +423,7 @@ public abstract class AbstractForm : ItemsControl, IForm
     /// </exception>
     /// <remarks>
     /// A value item takes part when its content implements <see cref="IFormItemAware" /> or it has validators, when it is
-    /// not skipped as a hidden item (see <see cref="IsHiddenItemValidationEnabled" />), and when
+    /// included by <see cref="ValidateScope" /> or the item override, and when
     /// <see cref="FormValidateOptions.FieldNames" /> is <see langword="null" /> or contains its field name; an empty
     /// list selects no item.
     /// </remarks>
@@ -647,7 +675,7 @@ public abstract class AbstractForm : ItemsControl, IForm
         foreach (var item in GetFormItems())
         {
             if (item.ValidateStatus is not (FormValidateStatus.Success or FormValidateStatus.Warning) &&
-                item.IsValidationParticipant(IsHiddenItemValidationEnabled))
+                item.IsValidationParticipant)
             {
                 IsFormValid = false;
                 return;
@@ -702,7 +730,7 @@ public abstract class AbstractForm : ItemsControl, IForm
     private async Task<FormValidateReport> RunValidationAsync(FormValidateOptions options, CancellationToken cancellationToken,
                                                              ValidationRequest request)
     {
-        using var run = new ValidationRun(options.FieldNames, IsHiddenItemValidationEnabled, cancellationToken);
+        using var run = new ValidationRun(options.FieldNames, cancellationToken);
         var previous = options.IsSilent ? _silentValidation : _validation;
         if (options.IsSilent)
         {
@@ -909,7 +937,7 @@ public abstract class AbstractForm : ItemsControl, IForm
         Submit
     }
 
-    private sealed class ValidationRun(IReadOnlyList<string>? names, bool includeHidden, CancellationToken token) : IDisposable
+    private sealed class ValidationRun(IReadOnlyList<string>? names, CancellationToken token) : IDisposable
     {
         private readonly HashSet<string>? _names = names?.ToHashSet(StringComparer.Ordinal);
         private HashSet<AbstractFormItem>? _participants;
@@ -931,7 +959,7 @@ public abstract class AbstractForm : ItemsControl, IForm
             }
         }
 
-        private bool Includes(AbstractFormItem item) => item.IsValidationParticipant(includeHidden) &&
+        private bool Includes(AbstractFormItem item) => item.IsValidationParticipant &&
             (_names is null || _names.Contains(item.FieldName ?? string.Empty));
 
         public void Dispose() => Cancellation.Dispose();

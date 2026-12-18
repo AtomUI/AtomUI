@@ -26,11 +26,18 @@ public class Form : AbstractForm,
     #region 公共属性定义
 
     /// <summary>
-    /// Identifies the <see cref="IsShowColon" /> property.
+    /// Identifies the <see cref="ItemSpacing" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsShowColonProperty =
+    public static readonly StyledProperty<double?> ItemSpacingProperty =
+        AvaloniaProperty.Register<Form, double?>(nameof(ItemSpacing),
+            validate: value => value is null || value >= 0 && double.IsFinite(value.Value));
+
+    /// <summary>
+    /// Identifies the <see cref="IsColonVisible" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsColonVisibleProperty =
         AvaloniaProperty.Register<Form, bool>(
-            nameof(IsShowColon), true);
+            nameof(IsColonVisible), true);
 
     /// <summary>
     /// Identifies the <see cref="BoxShadow" /> property.
@@ -183,26 +190,37 @@ public class Form : AbstractForm,
         AvaloniaProperty.Register<Form, IIconTemplate?>(nameof(ItemDeleteButtonIcon));
 
     /// <summary>
-    /// Identifies the <see cref="IsShowItemDeleteButton" /> property.
+    /// Identifies the <see cref="IsDeleteButtonVisible" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsShowItemDeleteButtonProperty =
-        AvaloniaProperty.Register<Form, bool>(nameof(IsShowItemDeleteButton));
+    public static readonly StyledProperty<bool> IsDeleteButtonVisibleProperty =
+        AvaloniaProperty.Register<Form, bool>(nameof(IsDeleteButtonVisible));
 
     /// <summary>
-    /// Identifies the <see cref="IsHideItemLabel" /> property.
+    /// Identifies the <see cref="IsLabelVisible" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsHideItemLabelProperty =
-        AvaloniaProperty.Register<Form, bool>(nameof(IsHideItemLabel));
+    public static readonly StyledProperty<bool> IsLabelVisibleProperty =
+        AvaloniaProperty.Register<Form, bool>(nameof(IsLabelVisible), true);
+
+    /// <summary>
+    /// Gets or sets the space between items. The default, <see langword="null" />, uses the theme spacing
+    /// for the current layout. In stacked layouts help and validation messages occupy this space and can
+    /// grow beyond it. Inline items use the spacing horizontally.
+    /// </summary>
+    public double? ItemSpacing
+    {
+        get => GetValue(ItemSpacingProperty);
+        set => SetValue(ItemSpacingProperty, value);
+    }
 
     /// <summary>
     /// Gets or sets whether a colon is shown after the label text of an item, which applies only in the horizontal
     /// item layout. The default is <see langword="true" />.
     /// The value is set on the form and bound to every item.
     /// </summary>
-    public bool IsShowColon
+    public bool IsColonVisible
     {
-        get => GetValue(IsShowColonProperty);
-        set => SetValue(IsShowColonProperty, value);
+        get => GetValue(IsColonVisibleProperty);
+        set => SetValue(IsColonVisibleProperty, value);
     }
 
     /// <summary>
@@ -464,7 +482,7 @@ public class Form : AbstractForm,
 
     /// <summary>
     /// Gets or sets the number of value items the form must exceed for the delete button to be shown on an item
-    /// while <see cref="IsShowItemDeleteButton" /> is set. The default is <c>1</c>.
+    /// while <see cref="IsDeleteButtonVisible" /> is set. The default is <c>1</c>.
     /// Changes take effect immediately. The action column remains reserved while deletion is enabled.
     /// </summary>
     public int MinItemCount
@@ -489,22 +507,20 @@ public class Form : AbstractForm,
     /// The button itself is shown only on items that are value items, and only while the form holds more than
     /// <see cref="MinItemCount" /> of them.
     /// </summary>
-    public bool IsShowItemDeleteButton
+    public bool IsDeleteButtonVisible
     {
-        get => GetValue(IsShowItemDeleteButtonProperty);
-        set => SetValue(IsShowItemDeleteButtonProperty, value);
+        get => GetValue(IsDeleteButtonVisibleProperty);
+        set => SetValue(IsDeleteButtonVisibleProperty, value);
     }
 
     /// <summary>
-    /// Gets or sets whether items hide their label and use the full width for their content.
-    /// While enabled, <see cref="FormLayout" />, <see cref="LabelColInfo" /> and <see cref="WrapperColInfo" />
-    /// have no effect on the grid of the item. The default is <see langword="false" />.
-    /// A value set on an individual item takes precedence.
+    /// Gets or sets whether items show their labels. The default is <see langword="true" />.
+    /// When the label is hidden, the content spans the available width. An item can override the form setting.
     /// </summary>
-    public bool IsHideItemLabel
+    public bool IsLabelVisible
     {
-        get => GetValue(IsHideItemLabelProperty);
-        set => SetValue(IsHideItemLabelProperty, value);
+        get => GetValue(IsLabelVisibleProperty);
+        set => SetValue(IsLabelVisibleProperty, value);
     }
 
     #endregion
@@ -516,11 +532,17 @@ public class Form : AbstractForm,
             nameof(FormLayoutOrientation),
             o => o.FormLayoutOrientation);
 
-    internal static readonly DirectProperty<Form, bool> IsEffectiveShowItemDeleteButtonProperty =
+    internal static readonly DirectProperty<Form, bool> IsEffectiveDeleteButtonVisibleProperty =
         AvaloniaProperty.RegisterDirect<Form, bool>(
-            nameof(IsEffectiveShowItemDeleteButton),
-            o => o.IsEffectiveShowItemDeleteButton,
-            (o, v) => o.IsEffectiveShowItemDeleteButton = v);
+            nameof(IsEffectiveDeleteButtonVisible),
+            o => o.IsEffectiveDeleteButtonVisible,
+            (o, v) => o.IsEffectiveDeleteButtonVisible = v);
+
+    internal static readonly StyledProperty<double> DefaultItemSpacingProperty =
+        AvaloniaProperty.Register<Form, double>(nameof(DefaultItemSpacing));
+
+    internal static readonly DirectProperty<Form, double> EffectiveItemSpacingProperty =
+        AvaloniaProperty.RegisterDirect<Form, double>(nameof(EffectiveItemSpacing), form => form.EffectiveItemSpacing);
 
     internal static readonly StyledProperty<double> FormLayoutSpacingProperty =
         AvaloniaProperty.Register<Form, double>(nameof(FormLayoutSpacing));
@@ -533,12 +555,26 @@ public class Form : AbstractForm,
         set => SetAndRaise(FormLayoutOrientationProperty, ref _formLayoutOrientation, value);
     }
 
-    private bool _isEffectiveShowItemDeleteButton;
+    private bool _isEffectiveDeleteButtonVisible;
 
-    internal bool IsEffectiveShowItemDeleteButton
+    internal bool IsEffectiveDeleteButtonVisible
     {
-        get => _isEffectiveShowItemDeleteButton;
-        set => SetAndRaise(IsEffectiveShowItemDeleteButtonProperty, ref _isEffectiveShowItemDeleteButton, value);
+        get => _isEffectiveDeleteButtonVisible;
+        set => SetAndRaise(IsEffectiveDeleteButtonVisibleProperty, ref _isEffectiveDeleteButtonVisible, value);
+    }
+
+    internal double DefaultItemSpacing
+    {
+        get => GetValue(DefaultItemSpacingProperty);
+        set => SetValue(DefaultItemSpacingProperty, value);
+    }
+
+    private double _effectiveItemSpacing;
+
+    internal double EffectiveItemSpacing
+    {
+        get => _effectiveItemSpacing;
+        private set => SetAndRaise(EffectiveItemSpacingProperty, ref _effectiveItemSpacing, value);
     }
 
     internal double FormLayoutSpacing
@@ -629,9 +665,13 @@ public class Form : AbstractForm,
         {
             ConfigureFormLayoutOrientation();
         }
-        else if (change.Property == IsShowItemDeleteButtonProperty || change.Property == MinItemCountProperty)
+        else if (change.Property == ItemSpacingProperty || change.Property == DefaultItemSpacingProperty)
         {
-            ConfigureShowItemDeleteButton();
+            EffectiveItemSpacing = ItemSpacing ?? DefaultItemSpacing;
+        }
+        else if (change.Property == IsDeleteButtonVisibleProperty || change.Property == MinItemCountProperty)
+        {
+            UpdateDeleteButtonVisibility();
         }
     }
 
@@ -640,7 +680,7 @@ public class Form : AbstractForm,
     internal override void OnFieldsChanged()
     {
         base.OnFieldsChanged();
-        ConfigureShowItemDeleteButton();
+        UpdateDeleteButtonVisibility();
     }
 
     #endregion
@@ -662,20 +702,20 @@ public class Form : AbstractForm,
         args.Handled = true;
     }
 
-    private void ConfigureShowItemDeleteButton()
+    private void UpdateDeleteButtonVisibility()
     {
-        if (IsShowItemDeleteButton)
+        if (IsDeleteButtonVisible)
         {
             var count = 0;
             foreach (var item in GetFormItems())
             {
                 if (item.IsValueItem && ++count > MinItemCount)
                 {
-                    IsEffectiveShowItemDeleteButton = true;
+                    IsEffectiveDeleteButtonVisible = true;
                     return;
                 }
             }
         }
-        IsEffectiveShowItemDeleteButton = false;
+        IsEffectiveDeleteButtonVisible = false;
     }
 }

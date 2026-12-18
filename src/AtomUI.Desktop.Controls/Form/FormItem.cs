@@ -65,10 +65,10 @@ public partial class FormItem : AbstractFormItem
         AvaloniaProperty.Register<FormItem, PathIcon?>(nameof(TooltipIcon));
 
     /// <summary>
-    /// Identifies the <see cref="IsHideItemLabel" /> property.
+    /// Identifies the <see cref="IsLabelVisible" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsHideItemLabelProperty =
-        Form.IsHideItemLabelProperty.AddOwner<FormItem>();
+    public static readonly StyledProperty<bool> IsLabelVisibleProperty =
+        Form.IsLabelVisibleProperty.AddOwner<FormItem>();
 
     /// <summary>
     /// Alignment of the label in the horizontal layout; a vertical layout is styled like
@@ -136,15 +136,13 @@ public partial class FormItem : AbstractFormItem
     }
 
     /// <summary>
-    /// Hides the label and places <see cref="Content" /> across the full width of the item.
-    /// Defaults to the form setting, or <see langword="false" /> without a form.
-    /// While it is <see langword="true" />, <see cref="Layout" />, <see cref="LabelColInfo" /> and
-    /// <see cref="WrapperColInfo" /> have no effect on the grid of the item.
+    /// Gets or sets whether to show the label. The default follows the form, or is <see langword="true" />
+    /// without a form. When hidden, the content spans the available width.
     /// </summary>
-    public bool IsHideItemLabel
+    public bool IsLabelVisible
     {
-        get => GetValue(IsHideItemLabelProperty);
-        set => SetValue(IsHideItemLabelProperty, value);
+        get => GetValue(IsLabelVisibleProperty);
+        set => SetValue(IsLabelVisibleProperty, value);
     }
 
     #endregion
@@ -154,8 +152,8 @@ public partial class FormItem : AbstractFormItem
     internal static readonly DirectProperty<FormItem, Form?> OwnerFormProperty =
         AvaloniaProperty.RegisterDirect<FormItem, Form?>(nameof(OwnerForm), item => item.OwnerForm);
 
-    internal static readonly StyledProperty<bool> IsShowColonProperty =
-        Form.IsShowColonProperty.AddOwner<FormItem>();
+    internal static readonly StyledProperty<bool> IsColonVisibleProperty =
+        Form.IsColonVisibleProperty.AddOwner<FormItem>();
 
     internal static readonly StyledProperty<CustomizableSizeType> SizeTypeProperty =
         CustomizableSizeTypeControlProperty.SizeTypeProperty.AddOwner<FormItem>();
@@ -163,11 +161,11 @@ public partial class FormItem : AbstractFormItem
     internal static readonly StyledProperty<InputControlStyleVariant> StyleVariantProperty =
         InputControlStyleVariantProperty.StyleVariantProperty.AddOwner<FormItem>();
 
-    internal static readonly DirectProperty<FormItem, bool> IsColonVisibleProperty =
+    internal static readonly DirectProperty<FormItem, bool> IsEffectiveColonVisibleProperty =
         AvaloniaProperty.RegisterDirect<FormItem, bool>(
-            nameof(IsColonVisible),
-            o => o.IsColonVisible,
-            (o, v) => o.IsColonVisible = v);
+            nameof(IsEffectiveColonVisible),
+            o => o.IsEffectiveColonVisible,
+            (o, v) => o.IsEffectiveColonVisible = v);
 
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<FormItem>();
@@ -196,12 +194,6 @@ public partial class FormItem : AbstractFormItem
             o => o.IsCustomOptionalMarkSet,
             (o, v) => o.IsCustomOptionalMarkSet = v);
 
-    internal static readonly DirectProperty<FormItem, bool> IsHelpVisibleProperty =
-        AvaloniaProperty.RegisterDirect<FormItem, bool>(
-            nameof(IsHelpVisible),
-            o => o.IsHelpVisible,
-            (o, v) => o.IsHelpVisible = v);
-
     internal static readonly StyledProperty<IBrush?> ErrorMessageForegroundProperty =
         Form.ErrorMessageForegroundProperty.AddOwner<FormItem>();
 
@@ -211,18 +203,18 @@ public partial class FormItem : AbstractFormItem
     internal static readonly StyledProperty<IDataTemplate?> FeedbackTemplateProperty =
         Form.FeedbackTemplateProperty.AddOwner<FormItem>();
 
-    internal static readonly StyledProperty<bool> IsShowItemDeleteButtonProperty =
-        Form.IsShowItemDeleteButtonProperty.AddOwner<FormItem>();
+    internal static readonly StyledProperty<bool> IsDeleteButtonVisibleProperty =
+        Form.IsDeleteButtonVisibleProperty.AddOwner<FormItem>();
 
-    internal static readonly StyledProperty<bool> IsEffectiveShowItemDeleteButtonProperty =
-        AvaloniaProperty.Register<FormItem, bool>(nameof(IsEffectiveShowItemDeleteButton));
+    internal static readonly StyledProperty<bool> IsEffectiveDeleteButtonVisibleProperty =
+        AvaloniaProperty.Register<FormItem, bool>(nameof(IsEffectiveDeleteButtonVisible));
 
     internal new Form? OwnerForm => base.OwnerForm as Form;
 
-    internal bool IsShowColon
+    internal bool IsColonVisible
     {
-        get => GetValue(IsShowColonProperty);
-        set => SetValue(IsShowColonProperty, value);
+        get => GetValue(IsColonVisibleProperty);
+        set => SetValue(IsColonVisibleProperty, value);
     }
 
     internal CustomizableSizeType SizeType
@@ -237,12 +229,12 @@ public partial class FormItem : AbstractFormItem
         set => SetValue(StyleVariantProperty, value);
     }
 
-    private bool _isColonVisible;
+    private bool _isEffectiveColonVisible;
 
-    internal bool IsColonVisible
+    internal bool IsEffectiveColonVisible
     {
-        get => _isColonVisible;
-        set => SetAndRaise(IsColonVisibleProperty, ref _isColonVisible, value);
+        get => _isEffectiveColonVisible;
+        set => SetAndRaise(IsEffectiveColonVisibleProperty, ref _isEffectiveColonVisible, value);
     }
 
     internal bool IsMotionEnabled
@@ -292,14 +284,6 @@ public partial class FormItem : AbstractFormItem
         set => SetAndRaise(IsCustomOptionalMarkSetProperty, ref _isCustomOptionalMarkSet, value);
     }
 
-    private bool _isHelpVisible;
-
-    internal bool IsHelpVisible
-    {
-        get => _isHelpVisible;
-        set => SetAndRaise(IsHelpVisibleProperty, ref _isHelpVisible, value);
-    }
-
     internal IBrush? ErrorMessageForeground
     {
         get => GetValue(ErrorMessageForegroundProperty);
@@ -318,16 +302,16 @@ public partial class FormItem : AbstractFormItem
         set => SetValue(FeedbackTemplateProperty, value);
     }
 
-    internal bool IsShowItemDeleteButton
+    internal bool IsDeleteButtonVisible
     {
-        get => GetValue(IsShowItemDeleteButtonProperty);
-        set => SetValue(IsShowItemDeleteButtonProperty, value);
+        get => GetValue(IsDeleteButtonVisibleProperty);
+        set => SetValue(IsDeleteButtonVisibleProperty, value);
     }
 
-    internal bool IsEffectiveShowItemDeleteButton
+    internal bool IsEffectiveDeleteButtonVisible
     {
-        get => GetValue(IsEffectiveShowItemDeleteButtonProperty);
-        set => SetValue(IsEffectiveShowItemDeleteButtonProperty, value);
+        get => GetValue(IsEffectiveDeleteButtonVisibleProperty);
+        set => SetValue(IsEffectiveDeleteButtonVisibleProperty, value);
     }
 
     #endregion
@@ -414,7 +398,8 @@ public partial class FormItem : AbstractFormItem
         {
             _defaultTooltipIcon = null;
         }
-        if (change.Property == IsShowColonProperty ||
+        if (change.Property == IsColonVisibleProperty ||
+            change.Property == IsLabelVisibleProperty ||
             change.Property == LabelTextProperty ||
             change.Property == LayoutProperty)
         {
@@ -424,7 +409,7 @@ public partial class FormItem : AbstractFormItem
         if (change.Property == LayoutProperty ||
             change.Property == LabelColInfoProperty ||
             change.Property == WrapperColInfoProperty ||
-            change.Property == IsHideItemLabelProperty)
+            change.Property == IsLabelVisibleProperty)
         {
             ConfigureLayout();
         }
@@ -444,14 +429,11 @@ public partial class FormItem : AbstractFormItem
         }
 
         if (change.Property == FeedbackTemplateProperty ||
+            change.Property == IsValueItemProperty ||
             change.Property == IsValidateFeedbackEnabledProperty)
         {
             ReleaseFeedback();
             RefreshFeedback();
-        }
-        else if (change.Property == HelpProperty)
-        {
-            UpdateHelpVisibility();
         }
     }
 
@@ -546,7 +528,6 @@ public partial class FormItem : AbstractFormItem
     /// </remarks>
     protected override void OnValidationMessagesChanged()
     {
-        UpdateHelpVisibility();
         BuildMessageItems();
     }
 
@@ -600,7 +581,7 @@ public partial class FormItem : AbstractFormItem
 
     private void RefreshFeedback()
     {
-        if (Content is not IFormItemFeedbackAware target || OwnerForm is not { } owner ||
+        if (!IsValueItem || Content is not IFormItemFeedbackAware target || OwnerForm is not { } owner ||
             !IsValidateFeedbackEnabled || !this.IsAttachedToVisualTree())
         {
             ReleaseFeedback();
@@ -618,7 +599,7 @@ public partial class FormItem : AbstractFormItem
 
     private void HandleMediaBreakChanged(object? sender, MediaBreakPointChangedEventArgs args)
     {
-        if (!IsHideItemLabel && Layout == FormItemLayout.Horizontal)
+        if (IsLabelVisible && Layout == FormItemLayout.Horizontal)
         {
             ConfigureLayout();
         }
@@ -626,7 +607,8 @@ public partial class FormItem : AbstractFormItem
 
     private void ConfigureLabelColonVisible()
     {
-        IsColonVisible = !string.IsNullOrWhiteSpace(LabelText) && IsShowColon && Layout == FormItemLayout.Horizontal;
+        IsEffectiveColonVisible = IsLabelVisible && IsColonVisible && Layout == FormItemLayout.Horizontal &&
+                                  !string.IsNullOrWhiteSpace(LabelText);
     }
 
     private void ConfigureLayout()
@@ -638,7 +620,7 @@ public partial class FormItem : AbstractFormItem
 
         var columns = _bodyLayout.ColumnDefinitions;
         var rows = _bodyLayout.RowDefinitions;
-        if (!IsHideItemLabel && Layout == FormItemLayout.Horizontal)
+        if (IsLabelVisible && Layout == FormItemLayout.Horizontal)
         {
             var breakpoint = _mediaOwner?.MediaBreakPoint ?? MediaBreakPoint.Large;
             var label = LabelColInfo is { } labelInfo ? GetGridLengthForMediaBreak(breakpoint, labelInfo) : GridLength.Star;
@@ -659,7 +641,7 @@ public partial class FormItem : AbstractFormItem
             return;
         }
 
-        var contentRow = IsHideItemLabel ? 0 : 1;
+        var contentRow = IsLabelVisible ? 1 : 0;
         if (columns.Count == 1 && rows.Count == contentRow + 1)
         {
             return;
@@ -686,11 +668,6 @@ public partial class FormItem : AbstractFormItem
         MediaBreakPoint.ExtraExtraLarge or MediaBreakPoint.ExtraExtraExtraLarge => info.ExtraExtraLarge,
         _ => GridLength.Auto
     };
-
-    private void UpdateHelpVisibility()
-    {
-        IsHelpVisible = ValidateErrorMessages?.Count > 0 || ValidateWarningMessages?.Count > 0 || !string.IsNullOrWhiteSpace(Help);
-    }
 
     private void BuildMessageItems()
     {

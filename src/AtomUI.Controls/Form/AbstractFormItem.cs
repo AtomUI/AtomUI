@@ -160,6 +160,12 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
         AvaloniaProperty.Register<AbstractFormItem, bool>(nameof(IsValidateContentType), true);
 
     /// <summary>
+    /// Identifies the <see cref="IsValidatedWhenHidden" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool?> IsValidatedWhenHiddenProperty =
+        AvaloniaProperty.Register<AbstractFormItem, bool?>(nameof(IsValidatedWhenHidden));
+
+    /// <summary>
     /// Identifies the <see cref="IsValueItem" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsValueItemProperty =
@@ -419,9 +425,9 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
 
     /// <summary>
     /// Gets or sets the value control of the item.
-    /// The control must implement <see cref="IFormItemAware" /> so that the item can read and write its value.
-    /// A control that does not is rejected when it is added, unless <see cref="IsValidateContentType" /> is
-    /// <see langword="false" />.
+    /// The content of a value item must implement <see cref="IFormItemAware" /> so that the item can access its value.
+    /// Set <see cref="IsValidateContentType" /> to <see langword="false" /> to disable this check for a value item.
+    /// A display item accepts any control.
     /// When it is <see langword="null" />, the default, <see cref="GetItemValue" /> returns
     /// <see langword="null" /> and <see cref="SetItemValue" /> does nothing.
     /// </summary>
@@ -433,7 +439,7 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
     }
 
     /// <summary>
-    /// Gets or sets whether the item requires <see cref="Content" /> to implement <see cref="IFormItemAware" />.
+    /// Gets or sets whether a value item requires <see cref="Content" /> to implement <see cref="IFormItemAware" />.
     /// When it is <see langword="true" />, the default, adding other content throws an
     /// <see cref="InvalidOperationException" />. When it is <see langword="false" />, any control is accepted,
     /// but the item cannot read or write the value of a control that is not <see cref="IFormItemAware" />.
@@ -445,8 +451,20 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
     }
 
     /// <summary>
+    /// Gets or sets whether the form validates this value item while it is hidden.
+    /// The default, <see langword="null" />, follows <see cref="AbstractForm.ValidateScope" />.
+    /// An explicit value overrides the form setting without changing the value snapshot.
+    /// </summary>
+    public bool? IsValidatedWhenHidden
+    {
+        get => GetValue(IsValidatedWhenHiddenProperty);
+        set => SetValue(IsValidatedWhenHiddenProperty, value);
+    }
+
+    /// <summary>
     /// Gets or sets whether the item participates in form values, validation, reset and deletion.
     /// A value item without a field name can be validated but has no entry in the value snapshot.
+    /// A display item accepts any control and shows neither a required mark nor a delete button.
     /// The default is <see langword="true" />. Changing the content or name preserves the setting.
     /// </summary>
     public bool IsValueItem
@@ -575,7 +593,7 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
     /// The change of the <see cref="Content" /> property.
     /// </param>
     /// <exception cref="InvalidOperationException">
-    /// The new content does not implement <see cref="IFormItemAware" /> while <see cref="IsValidateContentType" />
+    /// The new content of a value item does not implement <see cref="IFormItemAware" /> while <see cref="IsValidateContentType" />
     /// is <see langword="true" />.
     /// </exception>
     /// <remarks>
@@ -585,7 +603,7 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
     protected virtual void NotifyContentAdded(AvaloniaPropertyChangedEventArgs change)
     {
         CancelValidation();
-        if (change.OldValue is Control oldControl)
+        if (IsValueItem && change.OldValue is Control oldControl)
         {
             StopObservingContent(oldControl);
             FormDataValidationErrors.ClearFormErrors(oldControl);
@@ -598,12 +616,9 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
             }
         }
 
-        if (change.NewValue is Control content)
+        if (IsValueItem && change.NewValue is Control content)
         {
-            if (content is not IFormItemAware && IsValidateContentType)
-            {
-                throw new InvalidOperationException($"Form item content must implement {nameof(IFormItemAware)}.");
-            }
+            EnsureValueContent(content);
             if (OwnerForm is not null || this.IsAttachedToVisualTree())
             {
                 ObserveContent(content);
@@ -640,6 +655,23 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
             ClearValidationResult();
             SetAndRaise(IsTouchedProperty, ref _isTouched, false);
             _externalErrors = null;
+            if (change.Property == IsValueItemProperty && Content is { } content)
+            {
+                if (IsValueItem)
+                {
+                    EnsureValueContent(content);
+                    if (OwnerForm is not null || this.IsAttachedToVisualTree())
+                    {
+                        ObserveContent(content);
+                    }
+                }
+                else
+                {
+                    StopObservingContent(content);
+                    FormDataValidationErrors.ClearFormErrors(content);
+                    (content as IFormItemAware)?.NotifyValidateStatus(FormValidateStatus.Default);
+                }
+            }
             UpdateFieldIdentity();
             RefreshStoredErrors();
         }
@@ -654,10 +686,18 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
         {
             InvalidateRules();
         }
-        else if (change.Property == IsVisibleProperty)
+        else if (change.Property == IsVisibleProperty ||
+                 change.Property == IsValidatedWhenHiddenProperty && !IsVisible)
         {
-            OwnerForm?.InvalidateFieldValidation(this);
-            OwnerForm?.OnFieldsChanged();
+            var wasIncluded = change.Property == IsVisibleProperty
+                ? change.GetOldValue<bool>() || ShouldValidateHidden(IsValidatedWhenHidden)
+                : ShouldValidateHidden(change.GetOldValue<bool?>());
+            if (IsValueItem && wasIncluded != IsInValidationScope)
+            {
+                OwnerForm?.InvalidateFieldValidation(this);
+                CancelValidation();
+                OwnerForm?.OnFieldsChanged();
+            }
         }
     }
 
@@ -671,7 +711,7 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        if (Content is { } content)
+        if (IsValueItem && Content is { } content)
         {
             if (!_observesContent)
             {
@@ -699,7 +739,7 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         CancelValidation();
-        if (Content is { } content)
+        if (IsValueItem && Content is { } content)
         {
             StopObservingContent(content);
         }
@@ -728,29 +768,29 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
     }
 
     /// <summary>
-    /// Returns the value of <see cref="Content" />. The result is <see langword="null" /> when there is no content
+    /// Returns the value of <see cref="Content" />. The result is <see langword="null" /> for display items, when there is no content
     /// or when the content does not implement <see cref="IFormItemAware" />.
     /// </summary>
-    public object? GetItemValue() => (Content as IFormItemAware)?.GetFormValue();
+    public object? GetItemValue() => IsValueItem ? (Content as IFormItemAware)?.GetFormValue() : null;
 
     /// <summary>
     /// Writes a value to <see cref="Content" />.
     /// </summary>
     /// <remarks>
-    /// Nothing happens when there is no content or the content does not implement <see cref="IFormItemAware" />.
+    /// Nothing happens for display items, when there is no content or the content does not implement <see cref="IFormItemAware" />.
     /// The write counts as a programmatic change: it does not set <see cref="IsTouched" />, starts no validation and
     /// is reported to the owner form as not made by the user. The validation state is left as it is.
     /// </remarks>
     public void SetItemValue(object? value)
     {
-        if (Content is IFormItemAware content)
+        if (IsValueItem && Content is IFormItemAware content)
         {
             WriteContentValue(content, value, clear: false);
         }
     }
 
     /// <summary>
-    /// Restores the value and the validation state of the item.
+    /// Restores the value and the validation state of a value item. Display items are unchanged.
     /// </summary>
     /// <remarks>
     /// <see cref="Content" /> receives <see cref="InitialValue" />, or is cleared while <see cref="InitialValue" />
@@ -773,10 +813,16 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
     /// <see cref="ValidateChanged" /> is raised before the task completes. A validation that is already running is
     /// canceled and its outcome is discarded. The outcome of this run is discarded as well when the token is
     /// canceled or a newer validation starts; the validation state then stays as it is.
-    /// The method validates whatever <see cref="ValidateTrigger" /> is.
+    /// The method ignores <see cref="ValidateTrigger" /> but skips display items and excluded hidden items.
     /// </remarks>
-    public async Task ValidateValueAsync(CancellationToken cancellationToken) =>
-        await ValidateFieldAsync(isSilent: false, cancellationToken);
+    public async Task ValidateValueAsync(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (IsValueItem && IsInValidationScope)
+        {
+            await ValidateFieldAsync(isSilent: false, cancellationToken);
+        }
+    }
 
     /// <summary>
     /// Cancels the validations of the item that are pending or running, including a pending debounce.
@@ -799,8 +845,13 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
     // The registration key is shared by value snapshots, writes and external errors.
     internal string? ValueKey { get; private set; }
 
-    internal bool IsValidationParticipant(bool includeHidden) =>
-        IsValueItem && (includeHidden || IsVisible) && (Content is IFormItemAware || Validators is { Count: > 0 });
+    internal bool IsValidationParticipant =>
+        IsValueItem && IsInValidationScope && (Content is IFormItemAware || Validators is { Count: > 0 });
+
+    private bool IsInValidationScope => IsVisible || ShouldValidateHidden(IsValidatedWhenHidden);
+
+    private bool ShouldValidateHidden(bool? itemOverride) =>
+        itemOverride ?? OwnerForm?.ValidateScope == FormValidateScope.All;
 
     internal void SetOwner(AbstractForm? owner)
     {
@@ -815,7 +866,7 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
         var oldOwner = OwnerForm;
         OwnerForm = owner;
         ValueKey = owner is not null && IsValueItem && IsField ? FieldName : null;
-        if (Content is { } content)
+        if (IsValueItem && Content is { } content)
         {
             if (owner is null)
             {
@@ -865,6 +916,10 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
 
     internal void ResetItemValue(bool hasInitial, object? initial)
     {
+        if (!IsValueItem)
+        {
+            return;
+        }
         CancelValidation();
         if (Content is IFormItemAware content)
         {
@@ -909,6 +964,14 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
 
     #endregion
 
+    private void EnsureValueContent(Control content)
+    {
+        if (content is not IFormItemAware && IsValidateContentType)
+        {
+            throw new InvalidOperationException($"Form item content must implement {nameof(IFormItemAware)}.");
+        }
+    }
+
     private void UpdateFieldIdentity()
     {
         if (OwnerForm is { } owner)
@@ -940,7 +1003,7 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
 
     private void RefreshStoredErrors()
     {
-        if (Content is { } target)
+        if (IsValueItem && Content is { } target)
         {
             SetStoredErrors(target);
         }
@@ -1105,13 +1168,16 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
 
     private void RefreshEffectiveState()
     {
-        var messages = Content is { } target ? FormDataValidationErrors.GetErrorMessages(target) : [];
+        var messages = IsValueItem && Content is { } target ? FormDataValidationErrors.GetErrorMessages(target) : [];
         ValidateErrorMessages = messages.Count == 0 ? null : messages;
         var status = messages.Count > 0 ? FormValidateStatus.Error : _settledStatus;
         ValidateResult = StatusToResult(status);
         ValidateStatus = IsValidating ? FormValidateStatus.Validating : status;
         PseudoClasses.Set(":has-error", messages.Count > 0);
-        (Content as IFormItemAware)?.NotifyValidateStatus(ValidateStatus);
+        if (IsValueItem)
+        {
+            (Content as IFormItemAware)?.NotifyValidateStatus(ValidateStatus);
+        }
         OnValidationMessagesChanged();
         OwnerForm?.UpdateFormValidity();
     }
@@ -1126,6 +1192,10 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
     private void ScheduleValidation(TimeSpan debounce)
     {
         CancelRun(isSilent: false);
+        if (!IsValueItem || !IsInValidationScope)
+        {
+            return;
+        }
         if (debounce > TimeSpan.Zero)
         {
             _validationDebounce = DispatcherTimer.RunOnce(() =>

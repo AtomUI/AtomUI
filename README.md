@@ -45,6 +45,8 @@
 
 Documentation Language: [English](README.md) | [简体中文](README.zh-CN.md)
 
+<img src="./resources/images/readme/atomui-oss-photo-workspace.webp" width="1200" alt="AtomUI OSS photo workspace with a file list, star ratings, export steps and a color picker"/>
+
 #### Overview
 
 AtomUI is an Ant Design 6 component system for Avalonia/.NET desktop applications. It brings Ant Design's enterprise

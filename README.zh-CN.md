@@ -43,6 +43,8 @@
 
 文档语言: [English](README.md) | [简体中文](README.zh-CN.md)
 
+<img src="./resources/images/readme/atomui-oss-photo-workspace.webp" width="1200" alt="由 AtomUI OSS 控件组成的照片工作区，展示文件列表、星级评分、导出步骤和取色器"/>
+
 #### 介绍
 
 AtomUI 是面向 Avalonia/.NET 桌面应用的 Ant Design 6 组件体系，目标是把 Ant Design 的企业级交互模式、

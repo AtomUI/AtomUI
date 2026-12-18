@@ -51,10 +51,10 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
         AvaloniaProperty.Register<Tour, IEnumerable<ITourStepOption>?>(nameof(StepsSource));
 
     /// <summary>
-    /// Identifies the <see cref="ItemTemplate" /> property.
+    /// Identifies the <see cref="DescriptionTemplate" /> property.
     /// </summary>
-    public static readonly StyledProperty<IDataTemplate?> ItemTemplateProperty =
-        AvaloniaProperty.Register<Tour, IDataTemplate?>(nameof(ItemTemplate));
+    public static readonly StyledProperty<IDataTemplate?> DescriptionTemplateProperty =
+        AvaloniaProperty.Register<Tour, IDataTemplate?>(nameof(DescriptionTemplate));
 
     /// <summary>
     /// Identifies the <see cref="IsMotionEnabled" /> property.
@@ -75,34 +75,32 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
         AvaloniaProperty.Register<Tour, bool>(nameof(IsPointAtCenter), false);
 
     /// <summary>
-    /// Identifies the <see cref="CloseIcon" /> property.
+    /// Identifies the <see cref="CloseIconTemplate" /> property.
     /// </summary>
-    public static readonly StyledProperty<IIconTemplate?> CloseIconProperty =
-        AvaloniaProperty.Register<Tour, IIconTemplate?>(nameof(CloseIcon));
+    public static readonly StyledProperty<IIconTemplate?> CloseIconTemplateProperty =
+        AvaloniaProperty.Register<Tour, IIconTemplate?>(nameof(CloseIconTemplate));
 
     /// <summary>
-    /// Identifies the <see cref="IsTargetInteractionEnabled" /> property.
+    /// Identifies the <see cref="IsInteractive" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsTargetInteractionEnabledProperty =
-        AvaloniaProperty.Register<Tour, bool>(nameof(IsTargetInteractionEnabled), true);
+    public static readonly StyledProperty<bool> IsInteractiveProperty =
+        AvaloniaProperty.Register<Tour, bool>(nameof(IsInteractive), true);
 
     /// <summary>
-    /// Identifies the <see cref="GapOffsetX" /> property.
+    /// Identifies the <see cref="Gap" /> property.
     /// </summary>
-    public static readonly StyledProperty<double> GapOffsetXProperty =
-        AvaloniaProperty.Register<Tour, double>(nameof(GapOffsetX), 6, validate: IsValidGap);
-
-    /// <summary>
-    /// Identifies the <see cref="GapOffsetY" /> property.
-    /// </summary>
-    public static readonly StyledProperty<double> GapOffsetYProperty =
-        AvaloniaProperty.Register<Tour, double>(nameof(GapOffsetY), 6, validate: IsValidGap);
+    public static readonly StyledProperty<Thickness> GapProperty =
+        AvaloniaProperty.Register<Tour, Thickness>(nameof(Gap), new Thickness(6),
+            validate: static gap => IsValidGap(gap.Left) && IsValidGap(gap.Top) &&
+                                    IsValidGap(gap.Right) && IsValidGap(gap.Bottom));
 
     /// <summary>
     /// Identifies the <see cref="GapRadius" /> property.
     /// </summary>
-    public static readonly StyledProperty<double> GapRadiusProperty =
-        AvaloniaProperty.Register<Tour, double>(nameof(GapRadius), 2, validate: IsValidGap);
+    public static readonly StyledProperty<CornerRadius> GapRadiusProperty =
+        AvaloniaProperty.Register<Tour, CornerRadius>(nameof(GapRadius), new CornerRadius(2),
+            validate: static radius => IsValidGap(radius.TopLeft) && IsValidGap(radius.TopRight) &&
+                                       IsValidGap(radius.BottomRight) && IsValidGap(radius.BottomLeft));
 
     /// <summary>
     /// Identifies the <see cref="Placement" /> property.
@@ -129,10 +127,10 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
         AvaloniaProperty.Register<Tour, TourStyleType>(nameof(StyleType));
 
     /// <summary>
-    /// Identifies the <see cref="IsScrollIntoViewEnabled" /> property.
+    /// Identifies the <see cref="IsAutoScrollEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsScrollIntoViewEnabledProperty =
-        AvaloniaProperty.Register<Tour, bool>(nameof(IsScrollIntoViewEnabled), true);
+    public static readonly StyledProperty<bool> IsAutoScrollEnabledProperty =
+        AvaloniaProperty.Register<Tour, bool>(nameof(IsAutoScrollEnabled), true);
 
     /// <summary>
     /// Identifies the <see cref="IsOpen" /> property.
@@ -182,10 +180,10 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
     /// Template for the description area of data steps. It receives the original item. With no template,
     /// the step uses its description and description template. A declared TourStep keeps its own content.
     /// </summary>
-    public IDataTemplate? ItemTemplate
+    public IDataTemplate? DescriptionTemplate
     {
-        get => GetValue(ItemTemplateProperty);
-        set => SetValue(ItemTemplateProperty, value);
+        get => GetValue(DescriptionTemplateProperty);
+        set => SetValue(DescriptionTemplateProperty, value);
     }
 
     /// <summary>
@@ -219,50 +217,40 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
     }
 
     /// <summary>
-    /// The icon of the close button in the step card. The theme sets the <c>CloseOutlined</c> icon.
+    /// Template for the close button icon. The theme supplies <c>CloseOutlined</c> by default.
     /// </summary>
-    public IIconTemplate? CloseIcon
+    public IIconTemplate? CloseIconTemplate
     {
-        get => GetValue(CloseIconProperty);
-        set => SetValue(CloseIconProperty, value);
+        get => GetValue(CloseIconTemplateProperty);
+        set => SetValue(CloseIconTemplateProperty, value);
     }
 
     /// <summary>
     /// Whether pointer input can reach the target through the mask opening. The default is true.
     /// A tour without a mask leaves the underlying page interactive.
     /// </summary>
-    public bool IsTargetInteractionEnabled
+    public bool IsInteractive
     {
-        get => GetValue(IsTargetInteractionEnabledProperty);
-        set => SetValue(IsTargetInteractionEnabledProperty, value);
+        get => GetValue(IsInteractiveProperty);
+        set => SetValue(IsInteractiveProperty, value);
     }
 
     /// <summary>
-    /// The horizontal distance between the target of the current step and the edge of the mask cutout around it,
-    /// in device-independent units. For a step placed to the left or right of its target it also sets the gap
-    /// between the popup and the target.
+    /// The space around the target on each side, in device-independent pixels. The mask expands
+    /// by these distances and the popup uses the side on which it appears after placement.
+    /// Each distance must be finite and non-negative. The default is 6 on all sides.
     /// </summary>
-    public double GapOffsetX
+    public Thickness Gap
     {
-        get => GetValue(GapOffsetXProperty);
-        set => SetValue(GapOffsetXProperty, value);
+        get => GetValue(GapProperty);
+        set => SetValue(GapProperty, value);
     }
 
     /// <summary>
-    /// The vertical distance between the target of the current step and the edge of the mask cutout around it, in
-    /// device-independent units. For a step placed above or below its target it also sets the gap between the
-    /// popup and the target.
+    /// The radii of the mask cutout around the target, in device-independent pixels.
+    /// Each radius must be finite and non-negative. The default is 2 on all corners.
     /// </summary>
-    public double GapOffsetY
-    {
-        get => GetValue(GapOffsetYProperty);
-        set => SetValue(GapOffsetYProperty, value);
-    }
-
-    /// <summary>
-    /// The corner radius of the mask cutout around the target of the current step, in device-independent units.
-    /// </summary>
-    public double GapRadius
+    public CornerRadius GapRadius
     {
         get => GetValue(GapRadiusProperty);
         set => SetValue(GapRadiusProperty, value);
@@ -313,10 +301,10 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
     /// Whether opening or changing steps brings the target into view. Defaults to true.
     /// A non-null step setting takes precedence.
     /// </summary>
-    public bool IsScrollIntoViewEnabled
+    public bool IsAutoScrollEnabled
     {
-        get => GetValue(IsScrollIntoViewEnabledProperty);
-        set => SetValue(IsScrollIntoViewEnabledProperty, value);
+        get => GetValue(IsAutoScrollEnabledProperty);
+        set => SetValue(IsAutoScrollEnabledProperty, value);
     }
 
     /// <summary>
@@ -397,7 +385,7 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
     /// Raised after navigation to a different index in an open tour, including programmatic navigation.
     /// Opening and resetting on close do not raise this event.
     /// </summary>
-    public event EventHandler? StepChanged;
+    public event EventHandler<TourStepChangedEventArgs>? StepChanged;
 
     /// <summary>
     /// Raised once when the user accepts the final step, before the tour closes.
@@ -407,7 +395,7 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
     /// <summary>
     /// Raised after a displayed tour has closed and its index has been reset.
     /// </summary>
-    public event EventHandler? Closed;
+    public event EventHandler<TourClosedEventArgs>? Closed;
 
     /// <inheritdoc />
     public event EventHandler? CrossRootsChanged;
@@ -477,6 +465,7 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
     private ITourStepOption? _activeStep;
     private TopLevel? _host;
     private IInputElement? _previousFocus;
+    private bool _isFinishing;
 
     /// <summary>
     /// Creates an empty tour. Its own collections remain editable while it is detached.
@@ -639,21 +628,20 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
             Present();
             if (previous is not null && _activeStep is not null)
             {
-                StepChanged?.Invoke(this, EventArgs.Empty);
+                StepChanged?.Invoke(this, new TourStepChangedEventArgs(change.GetOldValue<int>(), change.GetNewValue<int>()));
             }
         }
         else if (property == IndicatorProperty)
         {
             UpdateIndicator();
         }
-        else if (property == GapOffsetXProperty || property == GapOffsetYProperty ||
-                 property == GapRadiusProperty || property == PopupMarginToAnchorProperty ||
+        else if (property == GapProperty || property == GapRadiusProperty || property == PopupMarginToAnchorProperty ||
                  property == MaskColorProperty || property == IsMaskVisibleProperty ||
-                 property == IsTargetInteractionEnabledProperty || property == StyleTypeProperty ||
+                 property == IsInteractiveProperty || property == StyleTypeProperty ||
                  property == IsArrowVisibleProperty || property == IsPointAtCenterProperty ||
-                 property == IsScrollIntoViewEnabledProperty || property == PlacementProperty ||
-                 property == IsMotionEnabledProperty || property == CloseIconProperty ||
-                 property == ItemTemplateProperty)
+                 property == IsAutoScrollEnabledProperty || property == PlacementProperty ||
+                 property == IsMotionEnabledProperty || property == CloseIconTemplateProperty ||
+                 property == DescriptionTemplateProperty)
         {
             Present();
         }
@@ -676,9 +664,21 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
             case TourStepNavType.Next when CurrentIndex + 1 < StepCount:
                 SetCurrentValue(CurrentIndexProperty, CurrentIndex + 1);
                 break;
-            case TourStepNavType.Finished when !IsPopupPinnedOpen && CurrentIndex == StepCount - 1:
-                Finished?.Invoke(this, EventArgs.Empty);
-                HideTour();
+            case TourStepNavType.Finished when !_isFinishing && !IsPopupPinnedOpen && CurrentIndex == StepCount - 1:
+                _isFinishing = true;
+                try
+                {
+                    Finished?.Invoke(this, EventArgs.Empty);
+                    // A handler can close this tour and immediately open another session.
+                    if (_isFinishing)
+                    {
+                        HideTour();
+                    }
+                }
+                finally
+                {
+                    _isFinishing = false;
+                }
                 return;
         }
         if (hadFocus && IsOpen && _stepsView is { } view)
@@ -795,7 +795,7 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
         ObserveStep(step);
         var targetChanged = !ReferenceEquals(target, _target);
         ObserveTarget(target);
-        if ((stepChanged || targetChanged) && (step.IsScrollIntoViewEnabled ?? IsScrollIntoViewEnabled))
+        if ((stepChanged || targetChanged) && (step.IsAutoScrollEnabled ?? IsAutoScrollEnabled))
         {
             target?.BringIntoView();
         }
@@ -848,8 +848,8 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
     {
         if (sender is not TourStep || e.PropertyName is nameof(TourStep.Target) or nameof(TourStep.Placement)
             or nameof(TourStep.StyleType) or nameof(TourStep.IsMaskVisible) or nameof(TourStep.IsArrowVisible)
-            or nameof(TourStep.IsPointAtCenter) or nameof(TourStep.IsTargetInteractionEnabled)
-            or nameof(TourStep.IsScrollIntoViewEnabled) or nameof(TourStep.CloseIcon) or nameof(TourStep.MaskColor))
+            or nameof(TourStep.IsPointAtCenter) or nameof(TourStep.IsInteractive)
+            or nameof(TourStep.IsAutoScrollEnabled) or nameof(TourStep.CloseIconTemplate) or nameof(TourStep.MaskColor))
         {
             Present();
         }
@@ -910,7 +910,7 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
     {
         var visible = step.IsMaskVisible ?? IsMaskVisible;
         var changed = visible != layer.IsVisible;
-        layer.IsTargetInteractionEnabled = step.IsTargetInteractionEnabled ?? IsTargetInteractionEnabled;
+        layer.IsInteractive = step.IsInteractive ?? IsInteractive;
         layer.IsVisible = visible;
         layer.SetCurrentValue(TourLayer.BackgroundProperty, step.MaskColor ?? MaskColor);
         layer.TargetRegionCornerRadius = GapRadius;
@@ -931,7 +931,7 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
             var visible = bounds.Bounds.TransformToAABB(bounds.Transform).Intersect(bounds.Clip);
             if (visible.Width > 0 && visible.Height > 0)
             {
-                region = visible.TransformToAABB(inverse).Inflate(new Thickness(GapOffsetX, GapOffsetY));
+                region = visible.TransformToAABB(inverse).Inflate(Gap);
             }
         }
         layer.SetRegion(region);
@@ -973,6 +973,9 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
     private void EndPresentation()
     {
         var wasOpen = _layer is not null;
+        var lastIndex = CurrentIndex;
+        var isFinished = _isFinishing;
+        _isFinishing = false;
         ReleasePresentation();
         if (IsOpen)
         {
@@ -981,7 +984,7 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
         if (wasOpen)
         {
             SetCurrentValue(CurrentIndexProperty, 0);
-            Closed?.Invoke(this, EventArgs.Empty);
+            Closed?.Invoke(this, new TourClosedEventArgs(isFinished, lastIndex));
         }
     }
 
@@ -1040,19 +1043,11 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
     {
         var placement = target is null ? TourPlacementMode.Center : step.Placement ?? Placement;
         var requested = GetPopupPlacement(placement);
-        var gap = placement switch
-        {
-            TourPlacementMode.Center => 0,
-            TourPlacementMode.Left or TourPlacementMode.LeftTop or TourPlacementMode.LeftBottom
-                or TourPlacementMode.Right or TourPlacementMode.RightTop or TourPlacementMode.RightBottom => GapOffsetX,
-            _ => GapOffsetY
-        };
         var center = step.IsPointAtCenter ?? IsPointAtCenter;
         var arrow = placement != TourPlacementMode.Center && (step.IsArrowVisible ?? IsArrowVisible);
         var arrowChanged = popup.IsPointAtCenter != center || CurrentArrowVisible != arrow;
         CurrentArrowVisible = arrow;
         popup.IsPointAtCenter = center;
-        popup.MarginToAnchor = PopupMarginToAnchor + gap;
         SetArrowPosition(requested, popup.IsHorizontalFlipped, popup.IsVerticalFlipped);
         popup.Placement = requested;
         popup.PlacementTarget = target ?? _host;

@@ -365,22 +365,21 @@
                                     <atom:Button ButtonType="Primary" Click="HandleBeginTour" Tag="{Binding #CustomGapTour}" Content="{product:TourShowCaseLangResource P2ContentBeginTour}" />
                                     <DockPanel LastChildFill="True">
                                         <TextBlock Width="200" DockPanel.Dock="Left" Text="{product:TourShowCaseLangResource P2TextRadius}" />
-                                        <atom:Slider Minimum="0" Maximum="100" Value="{Binding ViewModel.CustomGapRadius, RelativeSource={RelativeSource AncestorType=views:TourShowCase}, Mode=TwoWay}"/>
+                                        <atom:Slider Minimum="0" Maximum="100" Value="{Binding ViewModel.Radius, RelativeSource={RelativeSource AncestorType=views:TourShowCase}, Mode=TwoWay}"/>
                                     </DockPanel>
                                     <DockPanel LastChildFill="True">
                                         <TextBlock Width="200" DockPanel.Dock="Left" Text="{product:TourShowCaseLangResource P2TextHorizontalOffset}" />
-                                        <atom:Slider Minimum="1" Maximum="50" Value="{Binding ViewModel.CustomGapOffsetX, RelativeSource={RelativeSource AncestorType=views:TourShowCase}, Mode=TwoWay}"/>
+                                        <atom:Slider Minimum="1" Maximum="50" Value="{Binding ViewModel.HorizontalGap, RelativeSource={RelativeSource AncestorType=views:TourShowCase}, Mode=TwoWay}"/>
                                     </DockPanel>
                                     <DockPanel LastChildFill="True">
                                         <TextBlock Width="200" DockPanel.Dock="Left" Text="{product:TourShowCaseLangResource P2TextVerticalOffset}" />
-                                        <atom:Slider Minimum="1" Maximum="50" Value="{Binding ViewModel.CustomGapOffsetY, RelativeSource={RelativeSource AncestorType=views:TourShowCase}, Mode=TwoWay}"/>
+                                        <atom:Slider Minimum="1" Maximum="50" Value="{Binding ViewModel.VerticalGap, RelativeSource={RelativeSource AncestorType=views:TourShowCase}, Mode=TwoWay}"/>
                                     </DockPanel>
                                 </StackPanel>
 
                                 <atom:Tour Name="CustomGapTour" Placement="Top"
                                            GapRadius="{Binding ViewModel.CustomGapRadius, RelativeSource={RelativeSource AncestorType=views:TourShowCase}}"
-                                           GapOffsetX="{Binding ViewModel.CustomGapOffsetX, RelativeSource={RelativeSource AncestorType=views:TourShowCase}}"
-                                           GapOffsetY="{Binding ViewModel.CustomGapOffsetY, RelativeSource={RelativeSource AncestorType=views:TourShowCase}}">
+                                           Gap="{Binding ViewModel.CustomGap, RelativeSource={RelativeSource AncestorType=views:TourShowCase}}">
                                     <atom:TourStep Target="{Binding #CustomGapControl}"
                                                    Title="{product:TourShowCaseLangResource P2TitleUploadFile}"
                                                    Description="{product:TourShowCaseLangResource P2DescriptionPutYourFilesHere}">
@@ -533,11 +532,11 @@
                                 <atom:Button ButtonType="Primary" Click="HandleBeginTour" Tag="{Binding #SourceTour}"
                                              Content="{product:TourShowCaseLangResource P2ContentBeginTour}" />
                                 <atom:Tour Name="SourceTour" StepsSource="{Binding ViewModel.DataSteps, RelativeSource={RelativeSource AncestorType=views:TourShowCase}, Mode=OneWay}">
-                                    <atom:Tour.ItemTemplate>
+                                    <atom:Tour.DescriptionTemplate>
                                         <DataTemplate x:DataType="atom:TourStepOption">
                                             <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
                                         </DataTemplate>
-                                    </atom:Tour.ItemTemplate>
+                                    </atom:Tour.DescriptionTemplate>
                                 </atom:Tour>
                             </StackPanel>
                         </DataTemplate>
@@ -570,11 +569,11 @@
                                 <atom:Button ButtonType="Primary" Click="HandleBeginTour" Tag="{Binding #InteractionTour}"
                                              Content="{product:TourShowCaseLangResource P2ContentBeginTour}" />
                                 <atom:CheckBox Name="InteractionTarget" Content="{product:TourShowCaseLangResource P2ContentSave}" />
-                                <atom:Tour Name="InteractionTour">
+                                <atom:Tour Name="InteractionTour" Gap="4,8,12,16" GapRadius="2,8,12,4">
                                     <atom:TourStep Target="{Binding #InteractionTarget}"
                                                    Title="{product:TourShowCaseLangResource InteractionTitle}"
                                                    Description="{product:TourShowCaseLangResource InteractionDescription}" />
-                                    <atom:TourStep Target="{Binding #InteractionTarget}" IsTargetInteractionEnabled="False"
+                                    <atom:TourStep Target="{Binding #InteractionTarget}" IsInteractive="False"
                                                    Title="{product:TourShowCaseLangResource InteractionTitle}"
                                                    Description="{product:TourShowCaseLangResource InteractionDescription}" />
                                 </atom:Tour>
@@ -597,7 +596,7 @@
                                         <atom:Button Name="LastTarget" Content="{product:TourShowCaseLangResource P2ContentSave}" />
                                     </StackPanel>
                                 </atom:ScrollViewer>
-                                <atom:Tour Name="ScrollTour" IsScrollIntoViewEnabled="True">
+                                <atom:Tour Name="ScrollTour" IsAutoScrollEnabled="True">
                                     <atom:TourStep Target="{Binding #FirstTarget}" Title="{product:TourShowCaseLangResource P2TitleUploadFile}" />
                                     <atom:TourStep Target="{Binding #LastTarget}" Title="{product:TourShowCaseLangResource P2TitleSave}" />
                                 </atom:Tour>

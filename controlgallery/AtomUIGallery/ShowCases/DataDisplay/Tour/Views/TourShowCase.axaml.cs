@@ -3,8 +3,14 @@ using Avalonia.Interactivity;
 
 namespace AtomUIGallery.ShowCases.Tour;
 
+/// <summary>
+/// Demonstrates tour navigation, target interaction and step templates.
+/// </summary>
 public partial class TourShowCase : GalleryReactiveUserControl<TourViewModel>
 {
+    /// <summary>
+    /// Localization scope for the tour showcase.
+    /// </summary>
     public const string LanguageId = nameof(TourShowCase);
 
     public TourShowCase()
@@ -43,13 +49,6 @@ public partial class TourShowCase : GalleryReactiveUserControl<TourViewModel>
 public sealed class SkipTourActionButton : AtomUIButton, ITourAction
 {
     private AtomUITour? _tour;
-
-    /// <inheritdoc />
-    public int StepCount { get; set; }
-    /// <inheritdoc />
-    public int ActiveIndex { get; set; }
-    /// <inheritdoc />
-    public TourStyleType StyleType { get; set; }
 
     /// <inheritdoc />
     public void NotifyAttached(AtomUITour tour) => _tour = tour;

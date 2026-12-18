@@ -29,7 +29,7 @@ Tour 的设计语言围绕控件职责、可观察状态和主题契约组织，
 | 维度 | 含义 | Tour 中的表达 |
 | --- | --- | --- |
 | 产品语义 | 控件在界面中承担的稳定职责。 | Tour 是 AtomUI 桌面控件体系中的漫游引导控件，用于按步骤高亮界面目标并展示说明。 |
-| 内容承载 | 用户数据、展示内容、集合项或操作入口如何进入控件。 | `CloseIcon`、`CoverTemplate`、`Description`、`DescriptionTemplate`、`ItemSpacing`、`ItemTemplate`、`Title`、`TitleTemplate`。 |
+| 内容承载 | 用户数据、展示内容、集合项或操作入口如何进入控件。 | `CloseIconTemplate`、`Cover`、`CoverTemplate`、`Description`、`DescriptionTemplate`、`Title`、`TitleTemplate`。 |
 | 状态反馈 | public API、内部状态和伪类如何形成用户可感知反馈。 | selection/checked/active、open/close、motion、visual option。 |
 | 主题语义 | ControlTheme、SharedToken、控件 Token 和模板绑定如何表达视觉。 | Tour Token + ControlTheme。 |
 
@@ -37,29 +37,45 @@ Tour 的设计语言围绕控件职责、可观察状态和主题契约组织，
 
 直接在 `Steps` 中声明 `TourStep`，或者把实现 `ITourStepOption` 的数据集合赋给 `StepsSource`。
 指定数据源后，`Steps` 只读。清除数据源后可以重新添加步骤。可观察列表支持运行时增删、移动和替换。
-`TourStepOption` 会通知属性变化。自定义数据项要在显示期间更新内容或目标，需实现 `INotifyPropertyChanged`。
+`ITourStepOption` 只要求实现只读的 `Title` 和 `Description`，其他选项默认返回 `null`。
+`TourStepOption` 提供可写属性并通知属性变化。自定义数据项要在显示期间更新内容或目标，需实现 `INotifyPropertyChanged`。
 
-数据步骤默认显示标题、封面和说明。指定 `ItemTemplate` 后，说明区模板接收原始数据项。
+数据步骤默认显示标题、封面和说明。指定 `Tour.DescriptionTemplate` 后，说明区模板接收原始数据项。
+清除模板会恢复数据项的 `Description` 和 `DescriptionTemplate`。标题、封面和导航按钮各自独立。
 直接声明的 `TourStep` 仍使用自己的内容模板。步骤的可空配置优先于 Tour 的配置，清除局部值即可恢复继承。
-同一份数据可供多个 Tour 使用，继承的选项不会写回数据项。
+同一份数据可供多个 Tour 使用，继承的选项不会写回数据项。步骤的 `CloseIconTemplate` 为空时采用 Tour 提供的模板。
+每个步骤从模板创建独立图标。封面可直接提供 `Cover` 或配合 `CoverTemplate` 呈现数据。
+
+```csharp
+public sealed record HelpStep(object? Title, object? Description) : ITourStepOption;
+```
+
+```xml
+<atom:Tour Gap="4,8,12,16" GapRadius="2,8,12,4" IsInteractive="True">
+    <atom:TourStep Target="{Binding #SaveButton}" Title="保存" Description="保存当前文件。" />
+    <atom:TourStep Title="完成" Description="没有目标的步骤居中显示。" />
+</atom:Tour>
+```
 
 | 入口 | 行为 |
 | --- | --- |
 | `IsOpen`、`ShowTour()` | 在模板加载且存在步骤时显示，允许提前请求打开。 |
 | `CurrentIndex`、`StepCount` | 索引从 0 开始，空集合为 -1，超出范围时取最近的有效索引。总数只读。 |
 | `HideTour()`、`ResetState()` | 关闭已显示的引导并回到第一步。钉住时忽略普通关闭，重置仍回到第一步。 |
-| `StepChanged` | 引导打开期间索引变化后触发，包括程序设置。打开与关闭复位不触发。 |
-| `Finished`、`Closed` | 用户点击完成时先触发 `Finished`，关闭并复位后触发 `Closed`。直接关闭只触发后者。 |
+| `StepChanged` | 打开期间导航或程序修改索引后触发，`TourStepChangedEventArgs` 提供 `OldIndex`、`NewIndex`。打开与关闭复位不触发。 |
+| `Finished`、`Closed` | 点击完成时先触发 `Finished`，关闭并复位后触发 `Closed`。`TourClosedEventArgs.LastIndex` 是复位前的索引，直接关闭最后一步时 `IsFinished` 仍为 `false`。 |
 
 `IsOpen` 和 `CurrentIndex` 默认双向绑定。编辑集合时优先保留当前对象，移除该对象后使用原位置的后继，末项被移除时回到新末项。清空正在展示的集合会关闭引导。
 
 ## 4. 目标、输入与遮罩
 
 - `Placement` 默认为下方。无目标时卡片居中且隐藏箭头。`IsPointAtCenter` 控制边缘对齐时的箭头指向。
-- `IsScrollIntoViewEnabled` 默认为真，打开或切换目标时请求将目标滚入视口。
-- `IsMaskVisible` 和 `IsTargetInteractionEnabled` 默认为真。后者控制指针能否穿过遮罩开孔。关闭遮罩时页面仍能交互。
-- `GapOffsetX`、`GapOffsetY` 默认为 6 DIP，`GapRadius` 默认为 2 DIP。三者均接受非负有限值。
-- 自定义控件按 `CustomActions` 中的顺序显示在内置按钮前。`ITourAction` 实现可在加入页脚时取得 Tour，离开时释放引用。
+- `IsAutoScrollEnabled` 默认为真，打开或切换目标时请求将目标滚入视口。
+- `IsMaskVisible` 和 `IsInteractive` 默认为真。后者控制指针能否穿过遮罩开孔。关闭遮罩时页面仍能交互。
+- `Gap` 使用 `Thickness`，四边默认各为 6 DIP。`GapRadius` 使用 `CornerRadius`，四角默认各为 2 DIP。所有分量须有限且非负。弹层翻转后按实际方向选择间距。
+- 自定义控件按 `CustomActions` 中的顺序显示在内置按钮前。普通控件可直接加入。
+  `ITourAction` 实现通过 `NotifyAttached(Tour)` 取得 Tour，在 `NotifyDetached()` 中释放引用。
+  需要跟随当前步骤的操作可实现 `NotifyStateChanged(int currentIndex, int stepCount, TourStyleType styleType)`，接收初始状态和后续变化。
 - Tab 在卡片内切换焦点，Enter 和空格激活聚焦按钮，Escape 关闭未钉住的引导。
 
 ## 5. 视觉与主题模型

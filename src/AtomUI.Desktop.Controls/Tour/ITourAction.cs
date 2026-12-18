@@ -1,26 +1,10 @@
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// Contract for a custom action of a tour: a control added to <see cref="Tour.CustomActions" /> that is shown in
-/// the footer in front of the built-in navigation buttons. The tour keeps <see cref="StepCount" />,
-/// <see cref="ActiveIndex" /> and <see cref="StyleType" /> of the control in sync with its own state: when the
-/// control is added, and whenever the step count, the active step or the style type changes.
+/// Optional lifecycle notifications for a control in <see cref="Tour.CustomActions" />.
 /// </summary>
 public interface ITourAction
 {
-    /// <summary>
-    /// The number of steps of the tour.
-    /// </summary>
-    int StepCount { get; set; }
-    /// <summary>
-    /// The zero-based index of the step that is currently active.
-    /// </summary>
-    int ActiveIndex { get; set; }
-    /// <summary>
-    /// The style type that the tour currently uses.
-    /// </summary>
-    TourStyleType StyleType { get; set; }
-
     /// <summary>
     /// Called when the action enters the footer.
     /// </summary>
@@ -33,4 +17,20 @@ public interface ITourAction
     /// Called when the action leaves the footer. Release references to the tour here.
     /// </summary>
     void NotifyDetached();
+
+    /// <summary>
+    /// Called after attachment and whenever the current index, step count or effective style changes.
+    /// </summary>
+    /// <param name="currentIndex">
+    /// The zero-based index of the current step.
+    /// </param>
+    /// <param name="stepCount">
+    /// The number of steps in the tour.
+    /// </param>
+    /// <param name="styleType">
+    /// The style of the current step, including any step override.
+    /// </param>
+    void NotifyStateChanged(int currentIndex, int stepCount, TourStyleType styleType)
+    {
+    }
 }

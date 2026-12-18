@@ -1,6 +1,7 @@
 using AtomUI.Controls;
 using AtomUI.Controls.Primitives;
-using AtomUI.Utils;
+using AtomUI.Controls.Utils;
+using AtomUI.Media;
 using AtomUI.Generated.AtomUIDesktopControls;
 using Avalonia.Rendering;
 using Avalonia;
@@ -19,8 +20,8 @@ internal sealed class TourLayer : Control, IMotionAwareControl, ICustomHitTest
     public static readonly StyledProperty<IBrush?> BackgroundProperty =
         AvaloniaProperty.Register<TourLayer, IBrush?>(nameof(Background));
 
-    public static readonly StyledProperty<double> TargetRegionCornerRadiusProperty =
-        AvaloniaProperty.Register<TourLayer, double>(nameof(TargetRegionCornerRadius));
+    public static readonly StyledProperty<CornerRadius> TargetRegionCornerRadiusProperty =
+        AvaloniaProperty.Register<TourLayer, CornerRadius>(nameof(TargetRegionCornerRadius));
 
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<TourLayer>();
@@ -37,7 +38,7 @@ internal sealed class TourLayer : Control, IMotionAwareControl, ICustomHitTest
         set => SetValue(BackgroundProperty, value);
     }
 
-    public double TargetRegionCornerRadius
+    public CornerRadius TargetRegionCornerRadius
     {
         get => GetValue(TargetRegionCornerRadiusProperty);
         set => SetValue(TargetRegionCornerRadiusProperty, value);
@@ -51,14 +52,13 @@ internal sealed class TourLayer : Control, IMotionAwareControl, ICustomHitTest
     #endregion
 
     private readonly RectangleGeometry _layerGeometry = new();
-    private readonly RectangleGeometry _targetRegionGeometry = new();
     private CombinedGeometry? _combinedGeometry;
     private Rect _combinedLayerRect;
     private Rect _requestedRegion;
     private Rect _combinedTargetRegion;
-    private double _combinedTargetRegionCornerRadius = double.NaN;
+    private CornerRadius _combinedTargetRegionCornerRadius;
 
-    internal bool IsTargetInteractionEnabled { get; set; }
+    internal bool IsInteractive { get; set; }
 
     protected override bool BypassFlowDirectionPolicies => true;
 
@@ -75,7 +75,7 @@ internal sealed class TourLayer : Control, IMotionAwareControl, ICustomHitTest
     public bool HitTest(Point point)
     {
         return new Rect(Bounds.Size).Contains(point) &&
-               (!IsTargetInteractionEnabled || !TargetRegion.Contains(point) || GetCombinedGeometry().FillContains(point));
+               (!IsInteractive || !TargetRegion.Contains(point) || GetCombinedGeometry().FillContains(point));
     }
 
     #region 内部协作 API
@@ -127,7 +127,7 @@ internal sealed class TourLayer : Control, IMotionAwareControl, ICustomHitTest
         if (_combinedGeometry is not null &&
             _combinedLayerRect == layerRect &&
             _combinedTargetRegion == targetRegion &&
-            MathUtils.AreClose(_combinedTargetRegionCornerRadius, targetRegionCornerRadius))
+            _combinedTargetRegionCornerRadius == targetRegionCornerRadius)
         {
             return _combinedGeometry;
         }
@@ -136,12 +136,16 @@ internal sealed class TourLayer : Control, IMotionAwareControl, ICustomHitTest
         _combinedTargetRegion            = targetRegion;
         _combinedTargetRegionCornerRadius = targetRegionCornerRadius;
         _layerGeometry.Rect               = layerRect;
-        _targetRegionGeometry.Rect        = targetRegion;
-        _targetRegionGeometry.RadiusX     = targetRegionCornerRadius;
-        _targetRegionGeometry.RadiusY     = targetRegionCornerRadius;
-        _combinedGeometry                 = new CombinedGeometry(GeometryCombineMode.Exclude,
-            _layerGeometry,
-            _targetRegionGeometry);
+        var radius = CornerRadiusUtils.ScaleToSize(targetRegionCornerRadius, targetRegion.Width, targetRegion.Height);
+        var points = RoundRectGeometryBuilder.CalculateRoundedCornersRectangleWinUI(
+            targetRegion, default, radius, BackgroundSizing.OuterBorderEdge);
+        var cutout = new StreamGeometry();
+        using (var path = cutout.Open())
+        {
+            RoundRectGeometryBuilder.DrawRoundedCornersRectangle(path, ref points);
+        }
+
+        _combinedGeometry = new CombinedGeometry(GeometryCombineMode.Exclude, _layerGeometry, cutout);
         return _combinedGeometry;
     }
 

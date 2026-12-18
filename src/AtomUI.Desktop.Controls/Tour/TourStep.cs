@@ -31,10 +31,10 @@ public class TourStep : ContentControl, ITourStepOption
         AvaloniaProperty.Register<TourStep, bool?>(nameof(IsArrowVisible));
 
     /// <summary>
-    /// Identifies the <see cref="IsTargetInteractionEnabled" /> property.
+    /// Identifies the <see cref="IsInteractive" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool?> IsTargetInteractionEnabledProperty =
-        AvaloniaProperty.Register<TourStep, bool?>(nameof(IsTargetInteractionEnabled));
+    public static readonly StyledProperty<bool?> IsInteractiveProperty =
+        AvaloniaProperty.Register<TourStep, bool?>(nameof(IsInteractive));
 
     /// <summary>
     /// Identifies the <see cref="IsPointAtCenter" /> property.
@@ -43,10 +43,10 @@ public class TourStep : ContentControl, ITourStepOption
         AvaloniaProperty.Register<TourStep, bool?>(nameof(IsPointAtCenter));
 
     /// <summary>
-    /// Identifies the <see cref="CloseIcon" /> property.
+    /// Identifies the <see cref="CloseIconTemplate" /> property.
     /// </summary>
-    public static readonly StyledProperty<IIconTemplate?> CloseIconProperty =
-        AvaloniaProperty.Register<TourStep, IIconTemplate?>(nameof(CloseIcon));
+    public static readonly StyledProperty<IIconTemplate?> CloseIconTemplateProperty =
+        AvaloniaProperty.Register<TourStep, IIconTemplate?>(nameof(CloseIconTemplate));
 
     /// <summary>
     /// Identifies the <see cref="Cover" /> property.
@@ -109,10 +109,10 @@ public class TourStep : ContentControl, ITourStepOption
         AvaloniaProperty.Register<TourStep, TourStyleType?>(nameof(StyleType));
 
     /// <summary>
-    /// Identifies the <see cref="IsScrollIntoViewEnabled" /> property.
+    /// Identifies the <see cref="IsAutoScrollEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool?> IsScrollIntoViewEnabledProperty =
-        AvaloniaProperty.Register<TourStep, bool?>(nameof(IsScrollIntoViewEnabled));
+    public static readonly StyledProperty<bool?> IsAutoScrollEnabledProperty =
+        AvaloniaProperty.Register<TourStep, bool?>(nameof(IsAutoScrollEnabled));
 
     /// <summary>
     /// Control this step points at while it is current: the popup is placed next to it and the mask leaves it
@@ -138,10 +138,10 @@ public class TourStep : ContentControl, ITourStepOption
     }
 
     /// <inheritdoc />
-    public bool? IsTargetInteractionEnabled
+    public bool? IsInteractive
     {
-        get => GetValue(IsTargetInteractionEnabledProperty);
-        set => SetValue(IsTargetInteractionEnabledProperty, value);
+        get => GetValue(IsInteractiveProperty);
+        set => SetValue(IsInteractiveProperty, value);
     }
 
     /// <summary>
@@ -157,10 +157,10 @@ public class TourStep : ContentControl, ITourStepOption
     /// <summary>
     /// Template for the close icon, or null to follow the tour.
     /// </summary>
-    public IIconTemplate? CloseIcon
+    public IIconTemplate? CloseIconTemplate
     {
-        get => GetValue(CloseIconProperty);
-        set => SetValue(CloseIconProperty, value);
+        get => GetValue(CloseIconTemplateProperty);
+        set => SetValue(CloseIconTemplateProperty, value);
     }
 
     /// <summary>
@@ -268,13 +268,13 @@ public class TourStep : ContentControl, ITourStepOption
     }
 
     /// <summary>
-    /// Per-step value of <see cref="Tour.IsScrollIntoViewEnabled" />.
+    /// Per-step value of <see cref="Tour.IsAutoScrollEnabled" />.
     /// <see langword="null" /> (the default) uses the value of the Tour.
     /// </summary>
-    public bool? IsScrollIntoViewEnabled
+    public bool? IsAutoScrollEnabled
     {
-        get => GetValue(IsScrollIntoViewEnabledProperty);
-        set => SetValue(IsScrollIntoViewEnabledProperty, value);
+        get => GetValue(IsAutoScrollEnabledProperty);
+        set => SetValue(IsAutoScrollEnabledProperty, value);
     }
     #endregion
 
@@ -330,11 +330,11 @@ public class TourStep : ContentControl, ITourStepOption
             TitleTemplate       = item.TitleTemplate;
             Cover               = item.Cover;
             CoverTemplate       = item.CoverTemplate;
-            Description         = owner.ItemTemplate is null ? item.Description : item;
-            DescriptionTemplate = owner.ItemTemplate ?? item.DescriptionTemplate;
+            Description         = owner.DescriptionTemplate is null ? item.Description : item;
+            DescriptionTemplate = owner.DescriptionTemplate ?? item.DescriptionTemplate;
         }
 
-        var icon = item.CloseIcon ?? owner.CloseIcon;
+        var icon = item.CloseIconTemplate ?? owner.CloseIconTemplate;
         if (!ReferenceEquals(icon, _appliedIcon))
         {
             _appliedIcon       = icon;

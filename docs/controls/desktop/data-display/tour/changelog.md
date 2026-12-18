@@ -2,6 +2,14 @@
 
 本文档记录 Tour 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- `IsTargetInteractionEnabled` 和 `IsScrollIntoViewEnabled` 分别改名为 `IsInteractive`、`IsAutoScrollEnabled`。遮罩显隐仍使用 `IsMaskVisible`。
+- `Tour.ItemTemplate` 改名为 `DescriptionTemplate`，关闭图标模板统一命名为 `CloseIconTemplate`。自定义步骤只需提供标题与说明。
+- 自定义操作保留挂载和脱离回调，状态变化通过可选的 `NotifyStateChanged` 统一通知。
+- `StepChanged` 提供前后索引。`Closed` 提供是否完成以及复位前的索引。
+- 用 `Gap` 的四边间距替代 `GapOffsetX` 与 `GapOffsetY`，`GapRadius` 支持四角独立设置。
+
 ## 2026-12-14
 
 - 将 `IsShowMask` 迁移为 `IsMaskVisible`，将 `IsScrollIntoView` 迁移为 `IsScrollIntoViewEnabled`。

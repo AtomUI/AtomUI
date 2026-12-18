@@ -6,45 +6,89 @@ using ReactiveUI;
 
 namespace AtomUIGallery.ShowCases.Tour;
 
+/// <summary>
+/// Binds the editable tour examples to their current settings.
+/// </summary>
 public class TourViewModel : ReactiveObject, IRoutableViewModel
 {
+    /// <summary>
+    /// Gallery route for the tour examples.
+    /// </summary>
     public static EntityKey ID = "Tour";
 
+    /// <summary>
+    /// Screen hosting this showcase.
+    /// </summary>
     public IScreen HostScreen { get; }
 
+    /// <summary>
+    /// The routing segment for the showcase.
+    /// </summary>
     public string? UrlPathSegment => ID.ToString();
 
     private bool _basicCaseTourOpened;
 
+    /// <summary>
+    /// Whether the basic tour is open.
+    /// </summary>
     public bool BasicCaseTourOpened
     {
         get => _basicCaseTourOpened;
         set => this.RaiseAndSetIfChanged(ref _basicCaseTourOpened, value);
     }
 
-    private double _customGapRadius = 2;
+    private double _radius = 2;
+    private double _horizontalGap = 6;
+    private double _verticalGap = 6;
 
-    public double CustomGapRadius
+    /// <summary>
+    /// Uniform corner radius selected by the slider.
+    /// </summary>
+    public double Radius
     {
-        get => _customGapRadius;
-        set => this.RaiseAndSetIfChanged(ref _customGapRadius, value);
+        get => _radius;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _radius, value);
+            this.RaisePropertyChanged(nameof(CustomGapRadius));
+        }
     }
 
-    private double _customGapOffsetX;
-
-    public double CustomGapOffsetX
+    /// <summary>
+    /// Left and right distances from the highlighted control.
+    /// </summary>
+    public double HorizontalGap
     {
-        get => _customGapOffsetX;
-        set => this.RaiseAndSetIfChanged(ref _customGapOffsetX, value);
+        get => _horizontalGap;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _horizontalGap, value);
+            this.RaisePropertyChanged(nameof(CustomGap));
+        }
     }
 
-    private double _customGapOffsetY;
-
-    public double CustomGapOffsetY
+    /// <summary>
+    /// Top and bottom distances from the highlighted control.
+    /// </summary>
+    public double VerticalGap
     {
-        get => _customGapOffsetY;
-        set => this.RaiseAndSetIfChanged(ref _customGapOffsetY, value);
+        get => _verticalGap;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _verticalGap, value);
+            this.RaisePropertyChanged(nameof(CustomGap));
+        }
     }
+
+    /// <summary>
+    /// The mask opening configured by the two gap sliders.
+    /// </summary>
+    public Thickness CustomGap => new(HorizontalGap, VerticalGap);
+
+    /// <summary>
+    /// The corner radii configured by the radius slider.
+    /// </summary>
+    public CornerRadius CustomGapRadius => new(Radius);
 
     private int _dynamicIndex;
 
@@ -67,6 +111,12 @@ public class TourViewModel : ReactiveObject, IRoutableViewModel
     /// </summary>
     public ObservableCollection<TourStepOption> DynamicSteps { get; }
 
+    /// <summary>
+    /// Creates localized example steps for the hosting screen.
+    /// </summary>
+    /// <param name="screen">
+    /// The host screen for this showcase.
+    /// </param>
     public TourViewModel(IScreen screen)
     {
         HostScreen = screen;

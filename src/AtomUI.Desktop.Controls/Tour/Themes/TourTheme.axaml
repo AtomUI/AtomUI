@@ -9,6 +9,8 @@
             <ControlTemplate TargetType="atom:Tour">
                 <atom:Popup Name="PART_Popup"
                             WindowManagerAddShadowHint="False"
+                            MarginToAnchor="{TemplateBinding PopupMarginToAnchor}"
+                            PlacementTargetGap="{TemplateBinding Gap}"
                             IsPopupPinnedOpen="{TemplateBinding IsPinActive}"
                             IsLightDismissEnabled="False"
                             IsMotionEnabled="False"
@@ -43,7 +45,7 @@
             </Style>
         </Style>
                 
-        <Setter Property="CloseIcon">
+        <Setter Property="CloseIconTemplate">
             <atom:IconTemplate><antdicons:CloseOutlined/></atom:IconTemplate>
         </Setter>
         
@@ -57,7 +59,7 @@
                         <atom:RectTransition Property="TargetRegion"
                                              atom:TokenTransitions.Duration="StateTransitionDuration"
                                              Easing="CubicEaseOut" atom:TokenTransitions.Easing="StateTransitionEasingOverride" />
-                        <DoubleTransition Property="TargetRegionCornerRadius"
+                        <CornerRadiusTransition Property="TargetRegionCornerRadius"
                                           atom:TokenTransitions.Duration="StateTransitionDuration"
                                           Easing="CubicEaseOut" atom:TokenTransitions.Easing="StateTransitionEasingOverride" />
                     </Transitions>

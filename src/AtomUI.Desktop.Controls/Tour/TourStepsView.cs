@@ -62,6 +62,7 @@ internal sealed class TourStepsView : ItemsControl
     private Button? _next;
     private Button? _finish;
     private int _actionCount;
+    private (int Index, int Count, TourStyleType Style)? _lastActionState;
     private TourStep? _current;
 
     static TourStepsView()
@@ -181,6 +182,7 @@ internal sealed class TourStepsView : ItemsControl
 
     private void ClearActions()
     {
+        _lastActionState = null;
         while (_actionsPanel is not null && _actionCount > 0)
         {
             var control = _actionsPanel.Children[--_actionCount];
@@ -194,13 +196,18 @@ internal sealed class TourStepsView : ItemsControl
 
     private void SyncActions(Tour owner)
     {
-        for (var i = 0; i < _actionCount; ++i)
+        var state = (owner.CurrentIndex, owner.StepCount, owner.CurrentStyleType);
+        if (_actionCount == 0 || _lastActionState == state)
+        {
+            return;
+        }
+
+        _lastActionState = state;
+        for (var i = 0; i < _actionCount && _lastActionState == state; ++i)
         {
             if (_actionsPanel!.Children[i] is ITourAction action)
             {
-                action.StyleType   = owner.CurrentStyleType;
-                action.ActiveIndex = owner.CurrentIndex;
-                action.StepCount   = owner.StepCount;
+                action.NotifyStateChanged(state.CurrentIndex, state.StepCount, state.CurrentStyleType);
             }
         }
     }

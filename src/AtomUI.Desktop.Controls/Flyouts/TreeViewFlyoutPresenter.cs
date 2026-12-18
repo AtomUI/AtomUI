@@ -130,14 +130,9 @@ public class TreeViewFlyoutPresenter : FloatableTreeView, IArrowAwareShadowMaskI
     /// </summary>
     public Rect GetMaskBounds()
     {
-        if (_arrowDecoratedBox is not null)
-        {
-            var contentRect = _arrowDecoratedBox.GetMaskBounds();
-            var adjustedPos = _arrowDecoratedBox.TranslatePoint(contentRect.Position, this) ?? default;
-            return new Rect(adjustedPos, contentRect.Size);
-        }
-
-        return Bounds;
+        return _arrowDecoratedBox is { } box && box.TryGetCurrentMaskBounds(this, out var bounds)
+            ? bounds
+            : Bounds;
     }
 
     /// <summary>

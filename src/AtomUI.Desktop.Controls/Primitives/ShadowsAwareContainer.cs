@@ -198,12 +198,11 @@ internal class ShadowsAwareContainer : Decorator
         if (_frameRenderer != null)
         {
             var shadowBounds = Child?.Bounds ?? default;
-            if (_arrowDecoratedBox?.ContentDecorator is { } body &&
-                body.TransformToVisual(this) is { } bodyTransform)
+            if (_arrowDecoratedBox is { } box && box.TryGetCurrentMaskBounds(this, out var bodyBounds))
             {
                 // The presenter can round its bounds wider than the actual body. Using those bounds for the
                 // shadow cutout leaves a transparent strip beyond the body's outline.
-                shadowBounds = new Rect(body.Bounds.Size).TransformToAABB(bodyTransform);
+                shadowBounds = bodyBounds;
             }
             _frameRenderer.Arrange(shadowBounds);
         }
@@ -395,7 +394,13 @@ internal class ShadowsAwareContainer : Decorator
 
     private void HandleBoxPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
-        if (e.Property == ArrowDecoratedBox.ArrowDirectionProperty || e.Property == ArrowDecoratedBox.IsArrowVisibleProperty)
+        if (e.Property == TemplatedControl.TemplateProperty)
+        {
+            // TemplateApplied is not raised when the box loses its template.
+            ConfigureContentSurface();
+            InvalidateMeasure();
+        }
+        else if (e.Property == ArrowDecoratedBox.ArrowDirectionProperty || e.Property == ArrowDecoratedBox.IsArrowVisibleProperty)
         {
             InvalidateMeasure();
         }

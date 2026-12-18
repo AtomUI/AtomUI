@@ -54,7 +54,7 @@ public partial class Popup
 
         if (!IsUsingOverlayLayer &&
             OpenMotion is { Origin: null } and IPlacementAwareMotion { RequiresPositionedAnchorForEntry: true } && CanPlayMotion &&
-            PopupUtils.IsCanonicalAnchorPlacementMode(RequestedPlacement ?? Placement) &&
+            PopupUtils.IsCanonicalAnchorPlacementMode(Placement) &&
             TopLevel.GetTopLevel(target) is PopupRoot root && root.IsWaylandPopupPositionPending())
         {
             // Wayland supplies the PopupRoot position asynchronously. Keep the
@@ -296,7 +296,7 @@ public partial class Popup
 
     private PlacementMotionContext GetMotionGeometry()
     {
-        var placement = RequestedPlacement ?? Placement;
+        var placement = Placement;
         var bounds = default(Rect);
         var anchorBounds = default(Rect);
         var hasAlignment = false;

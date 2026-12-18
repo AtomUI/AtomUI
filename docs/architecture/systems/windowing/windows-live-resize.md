@@ -190,7 +190,7 @@ Gallery Release 构建、不挂调试器。
 - 在 `WM_PAINT` 前同步 `UpdateLayout()` 无效：Avalonia 在 `WM_SIZE` 内已同步完成布局（实测布局耗时恒为 0），
   该方向不再尝试。
 - 透明窗口回归验证：overlay Popup（标题栏菜单、Tooltip）与原生窗口 Popup（InfoFlyout
-  `IsOverlayPopupEnabled=False` 的悬停/点击浮层）在两种合成模式下截图一致（PSNR ≥ 55dB 或完全相同），
+  `PopupHostMode=Native` 的悬停/点击浮层）在两种合成模式下截图一致（PSNR ≥ 55dB 或完全相同），
   圆角、箭头和阴影透明合成正常，无黑框；Splash 透明圆角与阴影正常。
 - 代价：`RedirectionSurface` 下 `AcrylicBlur`/`Mica` 不可用（`CompositionEffectsSurface` 为空），
   `Transparent` 走 `DwmEnableBlurBehindWindow` 旧式透明。需要材质效果的应用可显式覆盖 `CompositionMode`。

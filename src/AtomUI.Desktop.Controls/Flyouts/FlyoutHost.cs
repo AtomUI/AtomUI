@@ -124,10 +124,10 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl, IFlyoutCo
         Popup.CloseMotionProperty.AddOwner<FlyoutHost>();
 
     /// <summary>
-    /// Identifies the <see cref="IsOverlayPopupEnabled" /> property.
+    /// Identifies the <see cref="PopupHostMode" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
-        Flyout.IsOverlayPopupEnabledProperty.AddOwner<FlyoutHost>();
+    public static readonly StyledProperty<PopupHostMode> PopupHostModeProperty =
+        Flyout.PopupHostModeProperty.AddOwner<FlyoutHost>();
 
     /// <summary>
     /// Identifies the <see cref="IsPopupPinnedOpen" /> property.
@@ -289,14 +289,13 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl, IFlyoutCo
     }
 
     /// <summary>
-    /// Shows the flyout in the overlay layer of the window instead of a native top-level popup window. The overlay
-    /// layer is also used on platforms without native popup windows. <see cref="OverlayHostShadow" /> applies in the
-    /// overlay layer and <see cref="PopupRootShadow" /> in a native window. The default is <see langword="true" />.
+    /// The preferred host for the attached flyout. The default is <see cref="PopupHostMode.Overlay" />.
+    /// <see cref="PopupHostMode.Native" /> falls back to the overlay layer if native popups are unavailable.
     /// </summary>
-    public bool IsOverlayPopupEnabled
+    public PopupHostMode PopupHostMode
     {
-        get => GetValue(IsOverlayPopupEnabledProperty);
-        set => SetValue(IsOverlayPopupEnabledProperty, value);
+        get => GetValue(PopupHostModeProperty);
+        set => SetValue(PopupHostModeProperty, value);
     }
 
     /// <summary>
@@ -362,7 +361,7 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl, IFlyoutCo
         (CloseMotionProperty, FlyoutControl.CloseMotionProperty),
         (PopupRootShadowProperty, FlyoutControl.PopupRootShadowProperty),
         (OverlayHostShadowProperty, FlyoutControl.OverlayHostShadowProperty),
-        (IsOverlayPopupEnabledProperty, FlyoutControl.IsOverlayPopupEnabledProperty),
+        (PopupHostModeProperty, FlyoutControl.PopupHostModeProperty),
         (IsPopupPinnedOpenProperty, FlyoutControl.IsPopupPinnedOpenProperty)
     ];
 

@@ -52,7 +52,7 @@
                                 IsLightDismissEnabled="True"
                                 OverlayDismissEventPassThrough="True"
                                 ShouldUseOverlayLayer="True"
-                                RequestedPlacement="{TemplateBinding OverflowPopupPlacement}"
+                                Placement="{TemplateBinding OverflowPopupPlacement}"
                                 IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                 IsPopupPinnedOpen="{TemplateBinding IsPopupPinnedOpen}" />
                 </Panel>

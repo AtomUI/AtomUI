@@ -97,10 +97,18 @@ public partial class Popup : AvaloniaPopup, IMotionAwareControl
         AvaloniaProperty.Register<Popup, AbstractMotion?>(nameof(CloseMotion));
 
     /// <summary>
-    /// Identifies the <see cref="RequestedPlacement" /> property.
+    /// Identifies the <see cref="Placement" /> property.
     /// </summary>
-    public static readonly StyledProperty<PlacementMode?> RequestedPlacementProperty =
-        AvaloniaProperty.Register<Popup, PlacementMode?>(nameof(RequestedPlacement));
+    public new static readonly StyledProperty<PlacementMode> PlacementProperty =
+        AvaloniaProperty.Register<Popup, PlacementMode>(nameof(Placement), PlacementMode.Bottom);
+
+    /// <summary>
+    /// Identifies the <see cref="PlacementStrategy" /> property.
+    /// </summary>
+    public static readonly StyledProperty<PopupPlacementStrategy> PlacementStrategyProperty =
+        AvaloniaProperty.Register<Popup, PopupPlacementStrategy>(
+            nameof(PlacementStrategy), PopupPlacementStrategy.Enhanced,
+            validate: static strategy => Enum.IsDefined(strategy));
 
     /// <summary>
     /// Identifies the <see cref="MarginToAnchor" /> property.
@@ -206,6 +214,9 @@ public partial class Popup : AvaloniaPopup, IMotionAwareControl
     /// this value; it only exposes the property. The default is <see langword="false" /> and the Popup theme sets no
     /// value.
     /// </summary>
+    /// <remarks>
+    /// Only extra visual effects are affected. Hover and focus cues remain available.
+    /// </remarks>
     public bool IsVisualFeedbackEnabled
     {
         get => GetValue(IsVisualFeedbackEnabledProperty);
@@ -237,15 +248,25 @@ public partial class Popup : AvaloniaPopup, IMotionAwareControl
     }
 
     /// <summary>
-    /// Requests AtomUI positioning relative to the anchor. While set, <c>Placement</c> reads as
-    /// <c>Custom</c>. Clearing the request restores the current native placement and callback, including
-    /// changes made by bindings while the request was active. Set <c>Custom</c> to use the native callback
-    /// directly. <c>Center</c> uses the window and <c>Pointer</c> captures the initial pointer position.
+    /// Gets or sets the requested placement relative to the target. The default is
+    /// <see cref="PlacementMode.Bottom" />. The value stays unchanged when the popup flips.
+    /// Use <see cref="PlacementMode.Custom" /> with <see cref="AvaloniaPopup.CustomPopupPlacementCallback" />
+    /// to supply the positioning callback directly.
     /// </summary>
-    public PlacementMode? RequestedPlacement
+    public new PlacementMode Placement
     {
-        get => GetValue(RequestedPlacementProperty);
-        set => SetValue(RequestedPlacementProperty, value);
+        get => GetValue(PlacementProperty);
+        set => SetValue(PlacementProperty, value);
+    }
+
+    /// <summary>
+    /// Selects enhanced or native placement. The default is <see cref="PopupPlacementStrategy.Enhanced" />.
+    /// Explicit custom placement uses the caller's callback with either strategy.
+    /// </summary>
+    public PopupPlacementStrategy PlacementStrategy
+    {
+        get => GetValue(PlacementStrategyProperty);
+        set => SetValue(PlacementStrategyProperty, value);
     }
 
     /// <summary>
@@ -271,7 +292,7 @@ public partial class Popup : AvaloniaPopup, IMotionAwareControl
 
     /// <summary>
     /// Callback that lets the owner of the popup adjust the placement that was computed for
-    /// <see cref="RequestedPlacement" />. It runs after <see cref="PositionFlipped" /> was raised and also for a
+    /// <see cref="Placement" />. It runs after <see cref="PositionFlipped" /> was raised and also for a
     /// centered popup, which reports both flip values as <see langword="false" />. <see langword="null" />, the
     /// default, keeps the computed placement unchanged.
     /// </summary>
@@ -309,6 +330,9 @@ public partial class Popup : AvaloniaPopup, IMotionAwareControl
     internal static readonly StyledProperty<Thickness> MotionMarginProperty =
         AvaloniaProperty.Register<Popup, Thickness>(nameof(MotionMargin));
 
+    internal static readonly StyledProperty<Thickness> PlacementTargetGapProperty =
+        AvaloniaProperty.Register<Popup, Thickness>(nameof(PlacementTargetGap));
+
     internal static readonly StyledProperty<Control?> VerticalPlacementFrameProperty =
         AvaloniaProperty.Register<Popup, Control?>(nameof(VerticalPlacementFrame));
 
@@ -336,6 +360,12 @@ public partial class Popup : AvaloniaPopup, IMotionAwareControl
     {
         get => GetValue(MotionMarginProperty);
         private set => SetCurrentValue(MotionMarginProperty, value);
+    }
+
+    internal Thickness PlacementTargetGap
+    {
+        get => GetValue(PlacementTargetGapProperty);
+        set => SetValue(PlacementTargetGapProperty, value);
     }
 
     internal Control? VerticalPlacementFrame
@@ -429,11 +459,13 @@ public partial class Popup : AvaloniaPopup, IMotionAwareControl
 
     static Popup()
     {
-        // Let the property system retain the caller's values and bindings beneath the active request.
-        PlacementProperty.OverrideMetadata<Popup>(new StyledPropertyMetadata<PlacementMode>(
-            coerce: static (sender, value) => ((Popup)sender).RequestedPlacement.HasValue ? PlacementMode.Custom : value));
+        // Avalonia reads its own non-virtual Placement when positioning the host. Only project
+        // Custom onto that property. The caller's placement and bindings remain on this type.
+        AvaloniaPopup.PlacementProperty.OverrideMetadata<Popup>(new StyledPropertyMetadata<PlacementMode>(
+            coerce: static (owner, _) => ((Popup)owner).HostPlacement));
         CustomPopupPlacementCallbackProperty.OverrideMetadata<Popup>(new StyledPropertyMetadata<CustomPopupPlacementCallback?>(
-            coerce: static (sender, value) => sender is Popup popup && UsesAtomPlacement(popup.RequestedPlacement) ? popup.HandleCustomPlacement : value));
+            coerce: static (owner, value) => owner is Popup { IsEnhancedPlacementEnabled: true } popup
+                ? popup.HandleCustomPlacement : value));
         // The base class attaches the new logical child before we transfer the host content.
         ChildProperty.Changed.AddClassHandler<Popup>(static (popup, change) => popup.HandleChildChanged(change));
         IsOpenProperty.OverrideMetadata<Popup>(
@@ -444,6 +476,7 @@ public partial class Popup : AvaloniaPopup, IMotionAwareControl
 
     public Popup()
     {
+        UpdateHostPlacement();
         this.AddClosingEventHandler(HandlePopupClosing);
         Opened += HandlePopupOpened;
         Closed += HandlePopupClosed;
@@ -487,17 +520,25 @@ public partial class Popup : AvaloniaPopup, IMotionAwareControl
                 ReleaseDecorationAnchor();
             }
         }
-        else if (change.Property == RequestedPlacementProperty)
+        else if (change.Property == PlacementProperty || change.Property == PlacementStrategyProperty)
         {
-            UpdateRequestedPlacement(change.GetOldValue<PlacementMode?>());
+            UpdateHostPlacement();
+        }
+        else if (change.Property == CustomPopupPlacementCallbackProperty && Placement == PlacementMode.Custom)
+        {
+            if (_hasRaisedOpened)
+            {
+                this.HandlePositionChange();
+            }
         }
         else if (change.Property == MarginToAnchorProperty ||
+                 change.Property == PlacementTargetGapProperty ||
                  change.Property == VerticalPlacementFrameProperty ||
                  change.Property == IsPointAtCenterProperty ||
                  change.Property == CustomPlacementCallbackProperty ||
-                 (change.Property == PlacementGravityProperty && RequestedPlacement == PlacementMode.AnchorAndGravity))
+                 (change.Property == PlacementGravityProperty && Placement == PlacementMode.AnchorAndGravity))
         {
-            if (_hasRaisedOpened && UsesAtomPlacement(RequestedPlacement))
+            if (_hasRaisedOpened && IsEnhancedPlacementEnabled)
             {
                 this.HandlePositionChange();
             }
@@ -533,8 +574,7 @@ public partial class Popup : AvaloniaPopup, IMotionAwareControl
         }
 
         if (change.Property == PlacementTargetProperty ||
-            change.Property == PlacementProperty ||
-            change.Property == RequestedPlacementProperty)
+            change.Property == PlacementProperty)
         {
             UpdatePlacementTransformTracker();
             if (change.Property == PlacementTargetProperty)

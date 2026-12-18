@@ -2,6 +2,13 @@
 
 本文档记录 Menu 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- `MenuItemData.Children` 改为自有只读引用。将 `Children = [item]` 改为 `Children = { item }`，外部列表逐项加入，跨父级移动使用 `MoveTo`。
+- `DisplayPageSize` 和 `DisplayPageSizeProperty` 分别迁移为 `MaxVisibleRows` 和 `MaxVisibleRowsProperty`。同步更新样式、绑定及模板。新增可选的 `MaxPopupHeight`，`MenuFlyout` 可直接设置两项。
+- `Menu.Closed` 仍同步触发。等待全部弹层退出使用 `CloseAsync` 或 `CloseCompleted`。
+- 菜单组支持跨组导航。关闭分支会清空组内选择，保留勾选值。菜单和树的 Flyout 按逻辑条目树传递容器主题。
+
 ## 2026-12-15
 
 - ContextMenu 的四个固定访问恢复到专用边界。MenuFlyout 和 TreeViewFlyout 共用内部无参构造入口，数据源切换仍由 ItemCollection 管理。

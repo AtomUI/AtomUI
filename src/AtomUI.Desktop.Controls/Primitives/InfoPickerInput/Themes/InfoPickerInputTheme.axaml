@@ -95,7 +95,7 @@
                             IsPopupPinnedOpen="{TemplateBinding IsPopupPinnedOpen}"
                             IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                             ShouldUseOverlayLayer="{TemplateBinding ShouldUseOverlayPopup}"
-                            RequestedPlacement="{TemplateBinding PickerPlacement}"
+                            Placement="{TemplateBinding PickerPlacement}"
                             IsPointAtCenter="{TemplateBinding IsPointAtCenter}"
                             IsHorizontalFlipped="{TemplateBinding IsPopupHorizontalFlipped, Mode=TwoWay}"
                             IsVerticalFlipped="{TemplateBinding IsPopupVerticalFlipped, Mode=TwoWay}"

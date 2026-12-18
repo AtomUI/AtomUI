@@ -25,7 +25,7 @@
         <Setter Property="IsMotionEnabled" Value="{atom:PopupConfirmTokenResource EnableMotion}"/>
         <Setter Property="PopupRootShadow" Value="{atom:FlyoutHostTokenResource PopupRootShadow}"/>
         <Setter Property="OverlayHostShadow" Value="{atom:FlyoutHostTokenResource OverlayHostShadow}"/>
-        <Setter Property="IsOverlayPopupEnabled" Value="True"/>
+        <Setter Property="PopupHostMode" Value="Overlay"/>
         <Setter Property="ClipToBounds" Value="False"/>
     </ControlTheme>
 </ResourceDictionary>

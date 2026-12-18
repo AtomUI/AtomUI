@@ -13,7 +13,7 @@ namespace AtomUI.Desktop.Controls;
 /// <summary>
 /// Presents the items of a <see cref="AtomUI.Desktop.Controls.MenuFlyout" /> as the menu of its popup. The
 /// theme wraps the items in an arrow decorated box and a scroll host, and limits the height of the popup
-/// to <see cref="DisplayPageSize" /> item rows while <see cref="IsScrollEnabled" /> is <see langword="true" />.
+/// to <see cref="MaxVisibleRows" /> item rows while <see cref="IsScrollEnabled" /> is <see langword="true" />.
 /// The flyout that creates the presenter relays its arrow, motion and scrolling settings to it; the
 /// presenter relays motion, size type, page size and the overlay popup switch to its menu items.
 /// </summary>
@@ -38,10 +38,16 @@ public class MenuFlyoutPresenter : MenuBase,
         ArrowDecoratedBox.ArrowPositionProperty.AddOwner<MenuFlyoutPresenter>();
 
     /// <summary>
-    /// Identifies the <see cref="DisplayPageSize" /> property.
+    /// Identifies the <see cref="MaxVisibleRows" /> property.
     /// </summary>
-    public static readonly StyledProperty<int> DisplayPageSizeProperty =
-        Menu.DisplayPageSizeProperty.AddOwner<MenuFlyoutPresenter>();
+    public static readonly StyledProperty<int> MaxVisibleRowsProperty =
+        Menu.MaxVisibleRowsProperty.AddOwner<MenuFlyoutPresenter>();
+
+    /// <summary>
+    /// Identifies the <see cref="MaxPopupHeight" /> property.
+    /// </summary>
+    public static readonly StyledProperty<double?> MaxPopupHeightProperty =
+        Menu.MaxPopupHeightProperty.AddOwner<MenuFlyoutPresenter>();
 
     /// <summary>
     /// Identifies the <see cref="SizeType" /> property.
@@ -62,10 +68,10 @@ public class MenuFlyoutPresenter : MenuBase,
         ScrollAwareControlProperty.IsScrollEnabledProperty.AddOwner<MenuFlyoutPresenter>();
 
     /// <summary>
-    /// Identifies the <see cref="IsOverlayPopupEnabled" /> property.
+    /// Identifies the <see cref="PopupHostMode" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
-        Menu.IsOverlayPopupEnabledProperty.AddOwner<MenuFlyoutPresenter>();
+    public static readonly StyledProperty<PopupHostMode> PopupHostModeProperty =
+        Menu.PopupHostModeProperty.AddOwner<MenuFlyoutPresenter>();
 
     /// <summary>
     /// Gets or sets whether the popup shows its indicator arrow. The theme forwards the value to the
@@ -96,10 +102,21 @@ public class MenuFlyoutPresenter : MenuBase,
     /// Positive number of rows used to limit the popup height when <see cref="IsScrollEnabled" /> is
     /// <see langword="true" />. The registered default is 10. Nested menus can override the inherited value.
     /// </summary>
-    public int DisplayPageSize
+    public int MaxVisibleRows
     {
-        get => GetValue(DisplayPageSizeProperty);
-        set => SetValue(DisplayPageSizeProperty, value);
+        get => GetValue(MaxVisibleRowsProperty);
+        set => SetValue(MaxVisibleRowsProperty, value);
+    }
+
+    /// <summary>
+    /// Optional positive, finite height limit in device-independent pixels, including popup padding.
+    /// Scrolling uses the smaller of this limit and the height calculated from <see cref="MaxVisibleRows" />.
+    /// The default is <see langword="null" />. Disabling scrolling suspends both limits.
+    /// </summary>
+    public double? MaxPopupHeight
+    {
+        get => GetValue(MaxPopupHeightProperty);
+        set => SetValue(MaxPopupHeightProperty, value);
     }
 
     /// <summary>
@@ -126,7 +143,7 @@ public class MenuFlyoutPresenter : MenuBase,
     /// <summary>
     /// Gets or sets whether the popup scrolls. The theme forwards the value to the scroll host of the template,
     /// and the hosting flyout relays its own value here. While it is <see langword="true" />, the height of the
-    /// popup is limited to <see cref="DisplayPageSize" /> item rows plus the padding; while it is
+    /// popup is limited to <see cref="MaxVisibleRows" /> item rows plus the padding; while it is
     /// <see langword="false" />, the popup has no height limit.
     /// </summary>
     public bool IsScrollEnabled
@@ -136,14 +153,13 @@ public class MenuFlyoutPresenter : MenuBase,
     }
 
     /// <summary>
-    /// Gets or sets the overlay popup switch of the menu. The presenter does not read the value itself: it is
-    /// relayed to every <see cref="MenuItem" /> container, and the hosting flyout relays its own value here.
-    /// Without a value, the default that <c>Menu</c>, the owner of the property, gives it applies.
+    /// The preferred host for the submenus. The default is <see cref="PopupHostMode.Overlay" />.
+    /// <see cref="PopupHostMode.Native" /> falls back to the overlay layer if native popups are unavailable.
     /// </summary>
-    public bool IsOverlayPopupEnabled
+    public PopupHostMode PopupHostMode
     {
-        get => GetValue(IsOverlayPopupEnabledProperty);
-        set => SetValue(IsOverlayPopupEnabledProperty, value);
+        get => GetValue(PopupHostModeProperty);
+        set => SetValue(PopupHostModeProperty, value);
     }
 
     /// <summary>
@@ -186,8 +202,8 @@ public class MenuFlyoutPresenter : MenuBase,
     internal static readonly StyledProperty<bool> IsPopupPinnedOpenProperty =
         Popup.IsPopupPinnedOpenProperty.AddOwner<MenuFlyoutPresenter>();
 
-    internal static readonly StyledProperty<double> MaxPopupHeightProperty =
-        AvaloniaProperty.Register<MenuFlyoutPresenter, double>(nameof(MaxPopupHeight));
+    internal static readonly StyledProperty<double> EffectiveMaxPopupHeightProperty =
+        AvaloniaProperty.Register<MenuFlyoutPresenter, double>(nameof(EffectiveMaxPopupHeight));
 
     internal double ItemHeight
     {
@@ -201,10 +217,10 @@ public class MenuFlyoutPresenter : MenuBase,
         set => SetValue(IsPopupPinnedOpenProperty, value);
     }
 
-    internal double MaxPopupHeight
+    internal double EffectiveMaxPopupHeight
     {
-        get => GetValue(MaxPopupHeightProperty);
-        set => SetValue(MaxPopupHeightProperty, value);
+        get => GetValue(EffectiveMaxPopupHeightProperty);
+        set => SetValue(EffectiveMaxPopupHeightProperty, value);
     }
 
     #endregion
@@ -283,7 +299,7 @@ public class MenuFlyoutPresenter : MenuBase,
 
     /// <summary>
     /// Called when a property of the presenter changes. After the base call it recalculates the maximum popup
-    /// height when <see cref="DisplayPageSize" />, <see cref="IsScrollEnabled" />, <c>ItemHeight</c> or
+    /// height when <see cref="MaxVisibleRows" />, <see cref="IsScrollEnabled" />, <c>ItemHeight</c> or
     /// <c>Padding</c> changes, applies the pinned-open state to the item containers or releases it when
     /// <c>IsPopupPinnedOpen</c> or the item count changes, and passes a change of <c>SelectedIndex</c> on to
     /// the pinned-open scope while the popup is pinned. Overrides must call the base member to keep these in
@@ -292,12 +308,13 @@ public class MenuFlyoutPresenter : MenuBase,
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == DisplayPageSizeProperty ||
+        if (change.Property == MaxVisibleRowsProperty ||
+            change.Property == MaxPopupHeightProperty ||
             change.Property == ItemHeightProperty ||
             change.Property == PaddingProperty ||
             change.Property == IsScrollEnabledProperty)
         {
-            ConfigureMaxPopupHeight();
+            ConfigureEffectiveMaxPopupHeight();
         }
         else if (change.Property == IsPopupPinnedOpenProperty || change.Property == ItemCountProperty)
         {
@@ -315,14 +332,25 @@ public class MenuFlyoutPresenter : MenuBase,
     /// </summary>
     protected override Size MeasureOverride(Size availableSize)
     {
-        var size = base.MeasureOverride(availableSize);
-        if (MenuFlyout?.Target is DropdownButton { IsPopupMatchButtonWidth: true } button &&
-            ReferenceEquals(button.DropdownFlyout, MenuFlyout))
+        if (MenuFlyout?.Target is not DropdownButton button || !ReferenceEquals(button.DropdownFlyout, MenuFlyout))
         {
-            return size.WithWidth(Math.Max(size.Width, button.Bounds.Width));
+            return base.MeasureOverride(availableSize);
         }
 
-        return size;
+        var request = button.PopupWidth;
+        if (request == DropdownButtonPopupWidth.Auto)
+        {
+            return base.MeasureOverride(availableSize);
+        }
+
+        var width = Math.Min(availableSize.Width, request.Resolve(button.Bounds.Width));
+        if (request == DropdownButtonPopupWidth.AtLeastButtonWidth)
+        {
+            var size = base.MeasureOverride(availableSize);
+            return size.WithWidth(Math.Max(size.Width, width));
+        }
+
+        return base.MeasureOverride(availableSize.WithWidth(width)).WithWidth(width);
     }
 
     /// <summary>
@@ -419,7 +447,7 @@ public class MenuFlyoutPresenter : MenuBase,
         // shared ArrowDecoratedBox theme, because that would also mark other ArrowDecoratedBox popups, so it is
         // injected at runtime when the template is applied, as the DropdownButton semantic part contract defines.
         _arrowDecoratedBox?.Classes.Add(DropdownButtonSemanticParts.PopupRootClass);
-        ConfigureMaxPopupHeight();
+        ConfigureEffectiveMaxPopupHeight();
     }
 
     /// <summary>
@@ -464,14 +492,9 @@ public class MenuFlyoutPresenter : MenuBase,
     /// </summary>
     public Rect GetMaskBounds()
     {
-        if (_arrowDecoratedBox is not null)
-        {
-            var contentRect = _arrowDecoratedBox.GetMaskBounds();
-            var adjustedPos = _arrowDecoratedBox.TranslatePoint(contentRect.Position, this) ?? default;
-            return new Rect(adjustedPos, contentRect.Size);
-        }
-
-        return Bounds;
+        return _arrowDecoratedBox is { } box && box.TryGetCurrentMaskBounds(this, out var bounds)
+            ? bounds
+            : Bounds;
     }
 
     /// <summary>
@@ -499,10 +522,10 @@ public class MenuFlyoutPresenter : MenuBase,
         }
     }
 
-    private void ConfigureMaxPopupHeight()
+    private void ConfigureEffectiveMaxPopupHeight()
     {
-        SetCurrentValue(MaxPopupHeightProperty,
-            MenuPopupScrollHost.CalculateMaxHeight(IsScrollEnabled, DisplayPageSize, ItemHeight, Padding));
+        SetCurrentValue(EffectiveMaxPopupHeightProperty,
+            MenuPopupScrollHost.CalculateMaxHeight(IsScrollEnabled, MaxVisibleRows, MaxPopupHeight, ItemHeight, Padding));
     }
 }
 

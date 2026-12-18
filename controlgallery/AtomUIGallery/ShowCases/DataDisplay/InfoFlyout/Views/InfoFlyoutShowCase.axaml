@@ -36,7 +36,7 @@
                                              IsArrowVisible="True"
                                              Placement="Bottom">
                                 <atom:FlyoutHost.Flyout>
-                                    <atom:Flyout IsOverlayPopupEnabled="True">
+                                    <atom:Flyout PopupHostMode="Overlay">
                                         <Border Width="240" Padding="16">
                                             <TextBlock Text="{product:InfoFlyoutShowCaseLangResource SemanticPreviewContentText}"
                                                        TextWrapping="Wrap" />
@@ -77,7 +77,7 @@
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:InfoFlyoutViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
-            <atom:FlyoutHost TriggerType="Hover" IsOverlayPopupEnabled="False">
+            <atom:FlyoutHost TriggerType="Hover" PopupHostMode="Native">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
                         <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
@@ -97,7 +97,7 @@
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:InfoFlyoutViewModel">
         <StackPanel Orientation="Horizontal" Spacing="10">
-            <atom:FlyoutHost TriggerType="Hover" IsOverlayPopupEnabled="False">
+            <atom:FlyoutHost TriggerType="Hover" PopupHostMode="Native">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
                         <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
@@ -105,7 +105,7 @@
                 </atom:FlyoutHost.Flyout>
                 <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentHoverMe}" />
             </atom:FlyoutHost>
-            <atom:FlyoutHost TriggerType="Focus" IsOverlayPopupEnabled="False">
+            <atom:FlyoutHost TriggerType="Focus" PopupHostMode="Native">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
                         <TextBlock Width="220" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
@@ -113,7 +113,7 @@
                 </atom:FlyoutHost.Flyout>
                 <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentFocusMe}" />
             </atom:FlyoutHost>
-            <atom:FlyoutHost TriggerType="Click" IsOverlayPopupEnabled="False">
+            <atom:FlyoutHost TriggerType="Click" PopupHostMode="Native">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
                         <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
@@ -494,7 +494,7 @@
             </StackPanel.Styles>
             <atom:FlyoutHost Classes="semantic-styles-object-demo"
                              TriggerType="Hover"
-                             IsOverlayPopupEnabled="False"
+                             PopupHostMode="Native"
                              IsArrowVisible="False"
                              Placement="Top">
                 <atom:FlyoutHost.Flyout>
@@ -507,7 +507,7 @@
 
             <atom:FlyoutHost Classes="semantic-styles-function-demo"
                              TriggerType="Hover"
-                             IsOverlayPopupEnabled="False"
+                             PopupHostMode="Native"
                              IsArrowVisible="False"
                              Placement="Top">
                 <atom:FlyoutHost.Flyout>

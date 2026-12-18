@@ -72,6 +72,14 @@ Popup 接入边界：`Menu` / MenuFlyout 负责业务状态和内容准备，men
 - 数据对象、选项对象、任务对象或节点对象只保存业务数据，不应反向持有不可释放的视觉对象。
 - 弹层、窗口、计时器、异步 loader 和全局管理器必须有明确关闭、解绑或释放路径。
 
+### 菜单关闭与条目所有权
+
+`Menu.Close.cs` 在逻辑关闭前记录已实现分支中仍挂载的 Popup。只等待该轮宿主的 `Closed`，并在逻辑事件处理器返回后发布 `CloseCompleted`。重开打断旧等待，卸载和换模板通过弹层自身的生命周期释放宿主。`CloseAsync` 的取消令牌仅控制调用者的等待。
+
+`MenuItemData` 在改动前检查索引、归属和祖先关系。跨父级移动保留目标位置，阻止移除通知中的重新挂载和循环。观察者抛错时仍保持集合与父引用一致。组内选择在分支关闭前清理，跨组方向键沿同一弹层中的可交互行移动。
+
+`FlyoutItemThemeScope` 通过容器准备和逻辑父级变更跟踪菜单与树的实际条目，向子项传递最近的容器主题。单项样式只针对匹配类型。逻辑条目移除或呈现器替换后解除订阅，不进入用户内容。
+
 ## 4. 状态与数据流
 
 菜单栏、子菜单、分组、上下文菜单和 Flyout 共用同一个容器准备顺序。
@@ -96,15 +104,15 @@ Public API / ItemsSource / Command / Event
 源码中的状态入口按以下语义维护：
 
 - 内容与数据：`Items`、`MenuItem`、`MenuItemData` 和 `MenuSeparatorData`。
-- 选择与集合：`DisplayPageSize`、`IsScrollEnabled`。
-- 交互与状态：`IsMotionEnabled`、`IsOverlayPopupEnabled`。
+- 选择与集合：`MaxVisibleRows`、`MaxPopupHeight`、`IsScrollEnabled`。
+- 交互与状态：`IsMotionEnabled`、`PopupHostMode`。
 - 视觉与布局：`LineWidth`、`Orientation`、`OverlayHostShadow`、`PopupRootShadow`、`SizeType`。
 - 子菜单/独立浮层动效：由 MenuItem、ContextMenu、MenuFlyout 的实际配置入口提供，不广播根 Menu 的空值。
 
 维护要求：
 
 - 外部设置的 Avalonia 属性必须在模板应用前后保持一致。
-- `IsScrollEnabled=true` 时，`DisplayPageSize` 参与 popup 最大高度计算并由 `ScrollViewer` 承载溢出内容；`IsScrollEnabled=false` 时，最大高度使用 `double.PositiveInfinity`，弹层内容直接显示全部菜单项。
+- `IsScrollEnabled=true` 时，`MaxVisibleRows` 和 `MaxPopupHeight` 参与 popup 最大高度计算并由 `ScrollViewer` 承载溢出内容；`IsScrollEnabled=false` 时，最大高度使用 `double.PositiveInfinity`，弹层内容直接显示全部菜单项。
 - 集合、选择、展开、过滤、分页、上传任务或异步 loader 必须能处理 reset、replace 和 clear。
 - 伪类和 internal state 必须从单一 owner 推导，避免双向同步导致循环更新。
 - overview.md 的 API 契约说明应与源码实际状态流一致。
@@ -220,7 +228,7 @@ Menu 的交互事件应从输入源收敛到控件级语义事件：
 维护者需要重点关注以下流程：
 
 - API 默认值到 effective state 的归一。
-- 弹层最大高度计算：`IsScrollEnabled=true` 时使用 `ItemHeight * DisplayPageSize + verticalPadding`，`IsScrollEnabled=false` 时使用 `double.PositiveInfinity`。
+- 弹层最大高度计算：`IsScrollEnabled=true` 时使用 标准行高乘行数再加上下内距，与可选 `MaxPopupHeight` 取较小值，`IsScrollEnabled=false` 时使用 `double.PositiveInfinity`。
 - Template part 重新应用时的状态回放。
 - 主题资源、Token 和 SharedToken 计算后的视觉更新。
 - ItemsSource、selection、checked、expanded、filter、paging 或 upload task 的集合同步。
@@ -289,7 +297,7 @@ Menu 的交互事件应从输入源收敛到控件级语义事件：
 - 旧 template part、事件订阅、Popup/Flyout/Window host 和 collection view 的释放路径。
 - `DefaultMenuInteractionHandler` 的公开类型、构造函数和外部注入能力。
 - `IsScrollEnabled` 默认值、继承传播、本地覆盖和 `MenuFlyout` 到 presenter 中继语义。
-- 滚动禁用时不创建 `ScrollViewer`，滚动开启时 `DisplayPageSize` 继续限制弹层最大高度。
+- 滚动禁用时不创建 `ScrollViewer`，滚动开启时 `MaxVisibleRows` 继续限制弹层最大高度。
 - 选择状态、Popup 状态与 hover intent 的职责分离。
 - `MenuItem.SyncSubMenuPopupOpenState` 的非重入性：`Popup.IsOpen` 的打开 / 关闭结果会回写 `IsSubMenuOpen`，写入
   又触发同一同步方法。弹层无法保持打开时（放置目标跑出 `TopLevel` 可视矩形）该回写链曾无限递归直至栈溢出，因此同步

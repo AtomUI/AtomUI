@@ -85,7 +85,7 @@
         <atom:PopupConfirm
             Title="{product:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
             Description="{product:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
-            IsOverlayPopupEnabled="False"
+            PopupHostMode="Native"
             OkText="{product:PopupConfirmShowCaseLangResource P2OkTextOk}"
             CancelText="{product:PopupConfirmShowCaseLangResource P2CancelTextCancel}"
             Placement="Top"
@@ -103,7 +103,7 @@
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:PopupConfirmViewModel">
         <atom:PopupConfirm
-            IsOverlayPopupEnabled="False"
+            PopupHostMode="Native"
             Title="{product:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
             Description="{product:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}">
             <atom:Button ButtonType="Default" IsDanger="True" Content="{product:PopupConfirmShowCaseLangResource P2ContentDelete}" />
@@ -309,7 +309,7 @@
             </StackPanel.Styles>
             <atom:PopupConfirm Classes="semantic-styles-object-demo"
                                TriggerType="Click"
-                               IsOverlayPopupEnabled="False"
+                               PopupHostMode="Native"
                                IsArrowVisible="False"
                                Placement="Top"
                                Title="{product:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
@@ -321,7 +321,7 @@
 
             <atom:PopupConfirm Classes="semantic-styles-function-demo"
                                TriggerType="Click"
-                               IsOverlayPopupEnabled="False"
+                               PopupHostMode="Native"
                                IsArrowVisible="False"
                                Placement="Top"
                                Title="{product:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"

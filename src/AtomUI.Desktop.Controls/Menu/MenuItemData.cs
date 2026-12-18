@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Collections.Specialized;
 using AtomUI.Controls;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -91,58 +90,170 @@ public class MenuItemData : IMenuItemData
     public bool IsDanger { get; init; }
 
     private ChildCollection? _children;
+    private MenuItemData? _pendingParent;
 
     /// <summary>
-    /// The live submenu entries. An initializer copies its entries into this collection. Modify the returned
-    /// list to update an open menu. A <see cref="MenuItemData" /> can belong to only one parent at a time.
+    /// The live submenu entries. Use a collection initializer or edit this collection in place.
+    /// A <see cref="MenuItemData" /> can belong to only one parent at a time.
     /// </summary>
-    public IList<IMenuItemData> Children
-    {
-        get => _children ??= new ChildCollection(this);
-        init
-        {
-            ArgumentNullException.ThrowIfNull(value);
-            var children = new ChildCollection(this);
-            try
-            {
-                foreach (var child in value)
-                {
-                    children.Add(child);
-                }
-            }
-            catch
-            {
-                children.Clear();
-                throw;
-            }
+    public ObservableCollection<IMenuItemData> Children => OwnedChildren;
 
-            _children = children;
-        }
-    }
+    private ChildCollection OwnedChildren => _children ??= new ChildCollection(this);
 
     IEnumerable<IMenuItemData> ITreeNode<IMenuItemData>.Children => Children;
 
-    // Publish the new parent before observers process a collection change. Move preserves ownership.
+    /// <summary>
+    /// Moves this entry and its subtree to another position or parent. A move within the same
+    /// collection raises one move notification. Moving between parents raises a removal and an addition.
+    /// </summary>
+    /// <param name="newParent">
+    /// The entry that will own this entry. It cannot be this entry or one of its descendants.
+    /// </param>
+    /// <param name="index">
+    /// The final zero-based position. Omitting it moves the entry to the end.
+    /// </param>
+    /// <exception cref="InvalidOperationException">
+    /// This entry has no owning data parent, the move would form a cycle, or a participating
+    /// collection is already notifying its observers of a change.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// The requested final position is outside the destination collection.
+    /// </exception>
+    public void MoveTo(MenuItemData newParent, int? index = null)
+    {
+        ArgumentNullException.ThrowIfNull(newParent);
+        if (ParentNode is not MenuItemData parent)
+        {
+            throw new InvalidOperationException("Only an entry owned by a menu data parent can be moved.");
+        }
+
+        var source = parent.OwnedChildren;
+        var oldIndex = source.IndexOfReference(this);
+        if (oldIndex < 0)
+        {
+            throw new InvalidOperationException("The parent does not own this menu entry.");
+        }
+
+        var target = newParent.OwnedChildren;
+        if (source == target)
+        {
+            source.Move(oldIndex, index ?? source.Count - 1);
+            return;
+        }
+
+        var position = index ?? target.Count;
+        if (position < 0 || position > target.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(index));
+        }
+        source.Transfer(this, oldIndex, target, position);
+    }
+
     private sealed class ChildCollection(MenuItemData owner) : ObservableCollection<IMenuItemData>
     {
+        private bool _isChanging;
+
+        internal int IndexOfReference(MenuItemData node)
+        {
+            for (var i = 0; i < Count; ++i)
+            {
+                if (ReferenceEquals(this[i], node))
+                {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        internal void Transfer(MenuItemData entry, int oldIndex, ChildCollection target, int newIndex)
+        {
+            target.ValidateAncestry(entry);
+            using var from = BeginChange();
+            using var to = target.BeginChange();
+
+            // Removal observers see no parent. Reserve the destination until both notifications
+            // finish so another collection cannot take the entry or create an indirect cycle.
+            entry._pendingParent = target.Owner;
+            try
+            {
+                entry.ParentNode = null;
+                try
+                {
+                    base.RemoveItem(oldIndex);
+                }
+                finally
+                {
+                    // An observer can throw after the removal has taken effect. Finish the move
+                    // before propagating that exception so the branch is never left detached.
+                    target.InsertOwned(newIndex, entry);
+                }
+            }
+            finally
+            {
+                entry._pendingParent = null;
+            }
+        }
+
+        private MenuItemData Owner => owner;
+
         protected override void InsertItem(int index, IMenuItemData item)
         {
+            using var change = BeginChange();
             Validate(item);
+            InsertOwned(index, item);
+        }
+
+        private void InsertOwned(int index, IMenuItemData item)
+        {
+            if (item is MenuItemData node)
+            {
+                node.ParentNode = owner;
+            }
             base.InsertItem(index, item);
+        }
+
+        protected override void RemoveItem(int index)
+        {
+            using var change = BeginChange();
+            if (this[index] is MenuItemData removed)
+            {
+                removed.ParentNode = null;
+            }
+            base.RemoveItem(index);
         }
 
         protected override void SetItem(int index, IMenuItemData item)
         {
+            using var change = BeginChange();
             if (!ReferenceEquals(this[index], item))
             {
                 Validate(item);
-                base.SetItem(index, item);
+                if (this[index] is MenuItemData removed)
+                {
+                    removed.ParentNode = null;
+                }
+                if (item is MenuItemData added)
+                {
+                    added.ParentNode = owner;
+                }
             }
+            base.SetItem(index, item);
+        }
+
+        protected override void MoveItem(int oldIndex, int newIndex)
+        {
+            using var change = BeginChange();
+            // ObservableCollection removes the old item before checking the destination.
+            if ((uint)newIndex >= (uint)Count)
+            {
+                throw new ArgumentOutOfRangeException(nameof(newIndex));
+            }
+            base.MoveItem(oldIndex, newIndex);
         }
 
         protected override void ClearItems()
         {
-            CheckReentrancy();
+            using var change = BeginChange();
             foreach (var child in this)
             {
                 if (child is MenuItemData node)
@@ -153,37 +264,42 @@ public class MenuItemData : IMenuItemData
             base.ClearItems();
         }
 
-        protected override void OnCollectionChanged(NotifyCollectionChangedEventArgs e)
-        {
-            if (e.Action != NotifyCollectionChangedAction.Move)
-            {
-                if (e.OldItems?[0] is MenuItemData removed)
-                {
-                    removed.ParentNode = null;
-                }
-                if (e.NewItems?[0] is MenuItemData added)
-                {
-                    added.ParentNode = owner;
-                }
-            }
-            base.OnCollectionChanged(e);
-        }
-
         private void Validate(IMenuItemData item)
         {
             ArgumentNullException.ThrowIfNull(item);
-            if (item is MenuItemData { ParentNode: not null })
+            if (item is MenuItemData node && (node.ParentNode is not null || node._pendingParent is not null))
             {
-                throw new InvalidOperationException("Remove the menu entry from its parent before adding it again.");
+                throw new InvalidOperationException("Use MoveTo to transfer an entry already owned by another menu.");
             }
+            ValidateAncestry(item);
+        }
 
-            for (ITreeNode<IMenuItemData>? ancestor = owner; ancestor is not null; ancestor = ancestor.ParentNode)
+        private void ValidateAncestry(IMenuItemData item)
+        {
+            for (MenuItemData? ancestor = owner; ancestor is not null;
+                 ancestor = ancestor._pendingParent ?? ancestor.ParentNode as MenuItemData)
             {
                 if (ReferenceEquals(ancestor, item))
                 {
                     throw new InvalidOperationException("A menu entry cannot contain itself or an ancestor.");
                 }
             }
+        }
+
+        private ChangeScope BeginChange()
+        {
+            if (_isChanging)
+            {
+                throw new InvalidOperationException("The menu collection is already publishing a change.");
+            }
+            CheckReentrancy();
+            _isChanging = true;
+            return new ChangeScope(this);
+        }
+
+        private readonly struct ChangeScope(ChildCollection collection) : IDisposable
+        {
+            public void Dispose() => collection._isChanging = false;
         }
     }
 }

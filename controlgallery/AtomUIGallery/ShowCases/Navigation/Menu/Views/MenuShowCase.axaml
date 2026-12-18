@@ -195,7 +195,11 @@
                 <atom:TextBlock VerticalAlignment="Center"
                                 Text="{product:MenuShowCaseLangResource P2TextEnablePopupScroll}" />
             </StackPanel>
-            <atom:Menu IsScrollEnabled="{Binding IsPopupScrollEnabled}">
+            <atom:Menu IsScrollEnabled="{Binding IsPopupScrollEnabled}"
+                       MaxVisibleRows="6" MaxPopupHeight="180"
+                       Opened="HandleMenuOpened"
+                       Closed="HandleMenuClosed"
+                       CloseCompleted="HandleMenuCloseCompleted">
                 <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderMenu}">
                     <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderMenuItem}" />
                     <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderMenuItem}" />
@@ -211,6 +215,7 @@
                     <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderMenuItem}" />
                 </atom:MenuItem>
             </atom:Menu>
+            <atom:TextBlock Text="{Binding MenuLifecycle}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -322,7 +327,13 @@
             <atom:Separator Title="{product:MenuShowCaseLangResource P2TitleNormal}" />
             <Border Classes="ContextFlyoutContainer">
                 <Border.ContextFlyout>
-                    <atom:MenuFlyout IsMotionEnabled="True">
+                    <atom:MenuFlyout IsMotionEnabled="True" MaxVisibleRows="5">
+                        <atom:MenuFlyout.ItemContainerTheme>
+                            <ControlTheme TargetType="atom:MenuItem"
+                                          BasedOn="{StaticResource {x:Type atom:MenuItem}}">
+                                <Setter Property="FontWeight" Value="Medium" />
+                            </ControlTheme>
+                        </atom:MenuFlyout.ItemContainerTheme>
                         <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
                         <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C" Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />

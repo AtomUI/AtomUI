@@ -129,7 +129,7 @@
                             IsPopupPinnedOpen="{TemplateBinding IsPopupPinnedOpen}"
                             IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                             ShouldUseOverlayLayer="{TemplateBinding ShouldUseOverlayPopup}"
-                            RequestedPlacement="{TemplateBinding PickerPlacement}"
+                            Placement="{TemplateBinding PickerPlacement}"
                             VerticalPlacementFrame="{CompiledBinding ElementName=PART_AddOnDecoratedBox}"
                             IsPointAtCenter="{TemplateBinding IsPointAtCenter}"
                             OverlayDismissEventPassThrough="True"

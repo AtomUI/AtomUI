@@ -483,7 +483,7 @@ public partial class AvatarGroup : TemplatedControl, IMotionAwareControl, ICusto
         {
             Content = avatar,
             Flyout = new Flyout { Content = panel },
-            IsOverlayPopupEnabled = true,
+            PopupHostMode = PopupHostMode.Overlay,
             ZIndex = int.MaxValue
         };
         _overflowAvatar = avatar;

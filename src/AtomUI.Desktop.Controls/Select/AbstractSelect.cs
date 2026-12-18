@@ -81,16 +81,10 @@ public abstract class AbstractSelect : TemplatedControl,
         AvaloniaProperty.Register<AbstractSelect, bool>(nameof(IsPopupMatchSelectWidth), true);
 
     /// <summary>
-    /// Identifies the <see cref="IsOverlayPopupEnabled" /> property.
+    /// Identifies the <see cref="PopupHostMode" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
-        AvaloniaProperty.Register<AbstractSelect, bool>(nameof(IsOverlayPopupEnabled), true);
-
-    /// <summary>
-    /// Identifies the <see cref="IsFilterEnabled" /> property.
-    /// </summary>
-    public static readonly StyledProperty<bool> IsFilterEnabledProperty =
-        AvaloniaProperty.Register<AbstractSelect, bool>(nameof(IsFilterEnabled));
+    public static readonly StyledProperty<PopupHostMode> PopupHostModeProperty =
+        AvaloniaProperty.Register<AbstractSelect, PopupHostMode>(nameof(PopupHostMode), PopupHostMode.Overlay);
 
     /// <summary>
     /// Identifies the <see cref="IsShowOverflowTip" /> property.
@@ -373,26 +367,13 @@ public abstract class AbstractSelect : TemplatedControl,
     }
 
     /// <summary>
-    /// When <see langword="true" />, the drop-down is hosted in the overlay layer of the top level, so that
-    /// the ancestors of the control cannot clip it. When <see langword="false" />, it stays in the visual tree
-    /// of the control. The value is passed to the popup. The default is <see langword="true" />.
+    /// The preferred host for the drop-down. The default is <see cref="PopupHostMode.Overlay" />.
+    /// <see cref="PopupHostMode.Native" /> falls back to the overlay layer if native popups are unavailable.
     /// </summary>
-    public bool IsOverlayPopupEnabled
+    public PopupHostMode PopupHostMode
     {
-        get => GetValue(IsOverlayPopupEnabledProperty);
-        set => SetValue(IsOverlayPopupEnabledProperty, value);
-    }
-
-    /// <summary>
-    /// When <see langword="true" />, the user can type a search text that filters the candidate list while
-    /// the drop-down is open, and the handle shows the search indicator instead of the open arrow while it is
-    /// open. When <see langword="false" />, the input shows a hand cursor. <c>Select</c> passes an effective
-    /// value that it derives from this property on to its parts.
-    /// </summary>
-    public bool IsFilterEnabled
-    {
-        get => GetValue(IsFilterEnabledProperty);
-        set => SetValue(IsFilterEnabledProperty, value);
+        get => GetValue(PopupHostModeProperty);
+        set => SetValue(PopupHostModeProperty, value);
     }
 
     /// <summary>

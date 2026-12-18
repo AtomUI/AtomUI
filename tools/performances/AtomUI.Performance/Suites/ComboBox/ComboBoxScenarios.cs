@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 namespace AtomUI.Performance;
 
 using AtomComboBox = AtomUI.Desktop.Controls.ComboBox;
+using PopupHostMode = AtomUI.Desktop.Controls.PopupHostMode;
 using AtomComboBoxItem = AtomUI.Desktop.Controls.ComboBoxItem;
 
 internal static partial class Program
@@ -19,7 +20,7 @@ internal static partial class Program
             {
                 Width           = 300,
                 PlaceholderText = "Please select",
-                IsOverlayPopupEnabled = false,
+                PopupHostMode = PopupHostMode.Native,
                 ItemsSource     = CreateComboBoxData(8),
                 ItemTemplate    = new FuncDataTemplate<ComboBoxOptionData>((item, _) =>
                     new TextBlock
@@ -40,7 +41,7 @@ internal static partial class Program
         {
             Width             = 300,
             PlaceholderText   = "Please select",
-            IsOverlayPopupEnabled = false,
+            PopupHostMode = PopupHostMode.Native,
             ContentRightAddOn = contentRightAddOn
         };
 

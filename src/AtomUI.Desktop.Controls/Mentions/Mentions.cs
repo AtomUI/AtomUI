@@ -124,10 +124,10 @@ public partial class Mentions : TemplatedControl,
         AvaloniaProperty.Register<Mentions, string?>(nameof(Split));
 
     /// <summary>
-    /// Identifies the <see cref="IsOverlayPopupEnabled" /> property.
+    /// Identifies the <see cref="PopupHostMode" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
-        AvaloniaProperty.Register<Mentions, bool>(nameof(IsOverlayPopupEnabled), true);
+    public static readonly StyledProperty<PopupHostMode> PopupHostModeProperty =
+        AvaloniaProperty.Register<Mentions, PopupHostMode>(nameof(PopupHostMode), PopupHostMode.Overlay);
     
     /// <summary>
     /// Identifies the <see cref="ContentLeftAddOn" /> property.
@@ -414,14 +414,13 @@ public partial class Mentions : TemplatedControl,
     }
 
     /// <summary>
-    /// Renders the candidate list in the overlay layer of the window while <see langword="true" />, the default,
-    /// so that no ancestor clips or covers it. <see langword="false" /> renders it inside the control's own
-    /// visual tree.
+    /// The preferred host for the candidate list. The default is <see cref="PopupHostMode.Overlay" />.
+    /// <see cref="PopupHostMode.Native" /> falls back to the overlay layer if native popups are unavailable.
     /// </summary>
-    public bool IsOverlayPopupEnabled
+    public PopupHostMode PopupHostMode
     {
-        get => GetValue(IsOverlayPopupEnabledProperty);
-        set => SetValue(IsOverlayPopupEnabledProperty, value);
+        get => GetValue(PopupHostModeProperty);
+        set => SetValue(PopupHostModeProperty, value);
     }
     
     /// <summary>

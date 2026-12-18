@@ -57,7 +57,7 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
     /// Identifies the <see cref="RequestedPlacement" /> property.
     /// </summary>
     public static readonly StyledProperty<PlacementMode?> RequestedPlacementProperty =
-        PopupControl.RequestedPlacementProperty.AddOwner<Flyout>();
+        AvaloniaProperty.Register<Flyout, PlacementMode?>(nameof(RequestedPlacement));
 
     /// <summary>
     /// Identifies the <see cref="IsPointAtCenter" /> property.
@@ -96,10 +96,10 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
         MotionAwareControlProperty.MotionDurationProperty.AddOwner<Flyout>();
 
     /// <summary>
-    /// Identifies the <see cref="IsOverlayPopupEnabled" /> property.
+    /// Identifies the <see cref="PopupHostMode" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
-        AvaloniaProperty.Register<Flyout, bool>(nameof(IsOverlayPopupEnabled), true);
+    public static readonly StyledProperty<PopupHostMode> PopupHostModeProperty =
+        AvaloniaProperty.Register<Flyout, PopupHostMode>(nameof(PopupHostMode), PopupHostMode.Overlay);
 
     /// <summary>
     /// Identifies the <see cref="IsLightDismissEnabled" /> property.
@@ -227,15 +227,13 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
     }
 
     /// <summary>
-    /// Shows the flyout in the overlay layer of the target's window instead of a native top-level popup window.
-    /// The overlay layer is also used on platforms without native popup windows. The host also decides which
-    /// shadow applies: <see cref="OverlayHostShadow" /> in the overlay layer and <see cref="PopupRootShadow" />
-    /// in a native window. The default is <see langword="true" />.
+    /// The preferred host for the flyout. The default is <see cref="PopupHostMode.Overlay" />.
+    /// <see cref="PopupHostMode.Native" /> falls back to the overlay layer if native popups are unavailable.
     /// </summary>
-    public bool IsOverlayPopupEnabled
+    public PopupHostMode PopupHostMode
     {
-        get => GetValue(IsOverlayPopupEnabledProperty);
-        set => SetValue(IsOverlayPopupEnabledProperty, value);
+        get => GetValue(PopupHostModeProperty);
+        set => SetValue(PopupHostModeProperty, value);
     }
 
     /// <summary>
@@ -332,6 +330,7 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
     private bool _hasPendingPinnedOpen;
 
     private PopupControl? _popupControl;
+    private bool _showAtPointer;
 
     private CompositeDisposable? _defaultMotionValues;
 
@@ -482,6 +481,11 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
             }
             if (Popup is PopupControl popup)
             {
+                if (!IsOpen)
+                {
+                    _showAtPointer = showAtPointer;
+                    ApplyPopupPlacement(popup);
+                }
                 popup.SetCurrentValue(PopupControl.IsPopupPinnedOpenProperty, IsPopupPinnedOpen);
                 ApplyLightDismissConfiguration(popup);
                 if (IsOpen && popup.IsPlayingCloseMotion && ReferenceEquals(popup.PlacementTarget, placementTarget))
@@ -589,6 +593,15 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
         {
             UpdatePointerOffsetTokenBindings();
         }
+        if ((change.Property == PlacementProperty || change.Property == RequestedPlacementProperty) &&
+            _popupControl is { } placementPopup)
+        {
+            ApplyPopupPlacement(placementPopup);
+        }
+        if (change.Property == CustomPopupPlacementCallbackProperty && _popupControl is { } callbackPopup)
+        {
+            callbackPopup.CustomPopupPlacementCallback = CustomPopupPlacementCallback;
+        }
     }
 
     /// <summary>
@@ -691,6 +704,7 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
     {
         // The popup creates the presenter outside a template. Its owner releases these one-way
         // bindings and the collection adapter together on replacement, retaining them across reopens.
+        bindings.Add(new FlyoutItemThemeScope(presenter));
         bindings.Add(FlyoutItemsSource.Attach(presenter, items));
         bindings.Add(BindUtils.RelayBind(this, itemTemplate, presenter, ItemsControl.ItemTemplateProperty));
         bindings.Add(BindUtils.RelayBind(this, ItemsControl.ItemContainerThemeProperty, presenter));
@@ -848,6 +862,16 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
         }
     }
 
+    private void ApplyPopupPlacement(PopupControl popup)
+    {
+        // PopupFlyoutBase supplies an implicit pointer placement for context requests.
+        // An explicit AtomUI placement takes precedence for this flyout.
+        popup.Placement = RequestedPlacement ?? (_showAtPointer ? PlacementMode.Pointer : Placement);
+        popup.PlacementStrategy = RequestedPlacement.HasValue
+            ? PopupPlacementStrategy.Enhanced
+            : PopupPlacementStrategy.Native;
+    }
+
     private Popup CreatePopup()
     {
         var popup = new PopupControl
@@ -860,7 +884,7 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
         ConfigureDefaultMotionValues();
 
         // The non-visual flyout creates and owns this popup for its lifetime, outside any ControlTemplate.
-        popup[!PopupControl.RequestedPlacementProperty]     = this[!RequestedPlacementProperty];
+        ApplyPopupPlacement(popup);
         popup[!PopupControl.PlacementAnchorProperty]        = this[!PlacementAnchorProperty];
         popup[!PopupControl.PlacementGravityProperty]       = this[!PlacementGravityProperty];
         popup[!PopupControl.PopupRootShadowProperty]        = this[!PopupRootShadowProperty];
@@ -872,7 +896,9 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
         popup[!PopupControl.MarginToAnchorProperty]         = this[!MarginToAnchorProperty];
         popup[!PopupControl.IsPointAtCenterProperty]        = this[!IsPointAtCenterProperty];
         popup[!PopupControl.IsPopupPinnedOpenProperty]      = this[!IsPopupPinnedOpenProperty];
-        popup[!PopupControl.ShouldUseOverlayLayerProperty]  = this[!IsOverlayPopupEnabledProperty];
+        // This popup is created outside the control template, so no TemplateBinding can reach its owner.
+        popup.Bind(PopupControl.ShouldUseOverlayLayerProperty,
+            this.GetObservable(PopupHostModeProperty, PopupHostModeConverter.ShouldUseOverlayLayer));
         this[!IsPopupHorizontalFlippedProperty]             = popup[!PopupControl.IsHorizontalFlippedProperty];
         this[!IsPopupVerticalFlippedProperty]               = popup[!PopupControl.IsVerticalFlippedProperty];
         ApplyLightDismissConfiguration(popup);

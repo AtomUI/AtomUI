@@ -15,27 +15,26 @@ namespace AtomUI.Desktop.Controls;
 
 public partial class Popup
 {
-    private static bool UsesAtomPlacement(PlacementMode? placement) =>
-        placement is not null and not PlacementMode.Custom;
+    private bool IsEnhancedPlacementEnabled =>
+        PlacementStrategy == PopupPlacementStrategy.Enhanced && Placement != PlacementMode.Custom;
 
-    private void UpdateRequestedPlacement(PlacementMode? previous)
+    private PlacementMode HostPlacement => IsEnhancedPlacementEnabled ? PlacementMode.Custom : Placement;
+
+    private void UpdateHostPlacement()
     {
         _pointerPlacementAnchor = null;
-        var previousPlacement = Placement;
-        if (UsesAtomPlacement(previous) != UsesAtomPlacement(RequestedPlacement))
-        {
-            CoerceValue(CustomPopupPlacementCallbackProperty);
-        }
-        if (previous.HasValue != RequestedPlacement.HasValue)
-        {
-            CoerceValue(PlacementProperty);
-        }
-        // Avalonia repositions on a change of Placement, but two AtomUI requests both project to Custom.
-        if (_hasRaisedOpened && previousPlacement == Placement)
+        var previous = base.Placement;
+        var previousCallback = CustomPopupPlacementCallback;
+        CoerceValue(CustomPopupPlacementCallbackProperty);
+        CoerceValue(Avalonia.Controls.Primitives.Popup.PlacementProperty);
+        // Enhanced directions share the same host mode. Restoring a caller's Custom callback
+        // already requests a position update through its own property change.
+        if (_hasRaisedOpened && previous == base.Placement &&
+            (Placement != PlacementMode.Custom || previousCallback == CustomPopupPlacementCallback))
         {
             this.HandlePositionChange();
         }
-        if (!UsesAtomPlacement(RequestedPlacement))
+        if (!IsEnhancedPlacementEnabled)
         {
             HorizontalSlide = 0;
             IsHorizontalFlipped = false;
@@ -45,12 +44,8 @@ public partial class Popup
 
     private void HandleCustomPlacement(CustomPopupPlacement placement)
     {
-        if (RequestedPlacement is not { } requestedPlacement || requestedPlacement == PlacementMode.Custom)
-        {
-            return;
-        }
-
-        var          isUseOverlayHost   = _hasRaisedOpened
+        var requestedPlacement = Placement;
+        var isUseOverlayHost   = _hasRaisedOpened
             ? IsUsingOverlayLayer
             : ShouldUseOverlayLayer || !RuntimePlatform.Features.SupportsNativeWindow;
         var          shadowThickness    = GetPositioningShadowThickness(isUseOverlayHost);
@@ -172,7 +167,8 @@ public partial class Popup
                 physicalShadow,
                 anchor,
                 gravity,
-                arrowIndicatorLayoutBounds);
+                arrowIndicatorLayoutBounds,
+                PlacementTargetGap);
 
             // Avalonia mirrors anchor and gravity after this callback. Offsets and rectangles are already physical.
             if (mirrorHorizontally)
@@ -296,8 +292,7 @@ public partial class Popup
             return false;
         }
 
-        var placement = RequestedPlacement ?? Placement;
-        return placement is not PlacementMode.Pointer and not PlacementMode.Center;
+        return Placement is not PlacementMode.Pointer and not PlacementMode.Center;
     }
 
     private void ClearPlacementTransformTracker()

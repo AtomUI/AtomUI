@@ -7,6 +7,7 @@ using Avalonia.VisualTree;
 namespace AtomUI.Performance;
 
 using AtomComboBox = AtomUI.Desktop.Controls.ComboBox;
+using PopupHostMode = AtomUI.Desktop.Controls.PopupHostMode;
 
 internal static partial class Program
 {
@@ -75,7 +76,7 @@ internal static partial class Program
             frame = GetPopupFrame(comboBox);
             foreach (var overlay in new[] { false, true })
             {
-                comboBox.IsOverlayPopupEnabled = overlay;
+                comboBox.PopupHostMode = overlay ? PopupHostMode.Overlay : PopupHostMode.Native;
                 RefreshLayout(realized.Window);
                 Expect(popup?.ShouldUseOverlayLayer == overlay, "Popup host selection must follow the control.", failures);
             }

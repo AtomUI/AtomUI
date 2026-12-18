@@ -37,6 +37,17 @@ public class MenuViewModel : ReactiveObject, IRoutableViewModel, IActivatableVie
         set => this.RaiseAndSetIfChanged(ref _contextMenuItems, value);
     }
 
+    private string? _menuLifecycle;
+
+    /// <summary>
+    /// The last menu event or sequence observed in the scrolling example.
+    /// </summary>
+    public string? MenuLifecycle
+    {
+        get => _menuLifecycle;
+        set => this.RaiseAndSetIfChanged(ref _menuLifecycle, value);
+    }
+
     private bool _isPopupScrollEnabled = true;
 
     public bool IsPopupScrollEnabled

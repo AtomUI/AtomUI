@@ -67,8 +67,8 @@ internal static partial class Program
             $"Attached InfoFlyout should create {InfoFlyoutRegistrationCount} registration. Actual: {GetInfoFlyoutBindingDisposableCount(host)}.",
             failures);
 
-        host.IsOverlayPopupEnabled = true;
-        Expect(firstFlyout.IsOverlayPopupEnabled, "The current flyout should receive the overlay setting.", failures);
+        host.PopupHostMode = PopupHostMode.Overlay;
+        Expect(firstFlyout.PopupHostMode == PopupHostMode.Overlay, "The current flyout should receive the overlay setting.", failures);
         host.Placement = PlacementMode.Bottom;
         host.IsArrowVisible = true;
         RefreshLayout(realized.Window);
@@ -89,10 +89,10 @@ internal static partial class Program
             $"Replacing InfoFlyout.Flyout should keep exactly {InfoFlyoutRegistrationCount} active registration. Actual: {GetInfoFlyoutBindingDisposableCount(host)}.",
             failures);
 
-        host.IsOverlayPopupEnabled = false;
+        host.PopupHostMode = PopupHostMode.Native;
         host.IsArrowVisible = false;
         RefreshLayout(realized.Window);
-        Expect(!secondFlyout.IsOverlayPopupEnabled, "The replacement should receive the overlay setting.", failures);
+        Expect(secondFlyout.PopupHostMode == PopupHostMode.Native, "The replacement should receive the overlay setting.", failures);
         Expect(!secondFlyout.IsArrowVisible,
             "Replacement InfoFlyout should receive subsequent host property changes.",
             failures);

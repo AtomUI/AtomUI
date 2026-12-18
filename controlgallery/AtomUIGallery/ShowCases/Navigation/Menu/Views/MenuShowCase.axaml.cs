@@ -45,6 +45,30 @@ public partial class MenuShowCase : GalleryReactiveUserControl<MenuViewModel>
         });
     }
 
+    private void HandleMenuOpened(object? sender, RoutedEventArgs args)
+    {
+        if (sender is AtomUI.Desktop.Controls.Menu { DataContext: MenuViewModel model })
+        {
+            model.MenuLifecycle = nameof(AtomUI.Desktop.Controls.Menu.Opened);
+        }
+    }
+
+    private void HandleMenuClosed(object? sender, RoutedEventArgs args)
+    {
+        if (sender is AtomUI.Desktop.Controls.Menu { DataContext: MenuViewModel model })
+        {
+            model.MenuLifecycle = nameof(AtomUI.Desktop.Controls.Menu.Closed);
+        }
+    }
+
+    private void HandleMenuCloseCompleted(object? sender, EventArgs args)
+    {
+        if (sender is AtomUI.Desktop.Controls.Menu { DataContext: MenuViewModel model })
+        {
+            model.MenuLifecycle = "Closed → CloseCompleted";
+        }
+    }
+
     private void HandlePopupHostSemanticPreviewLoaded(object? sender, RoutedEventArgs args)
     {
         _semanticPreviewPopupRoots.Attach(sender);
@@ -124,7 +148,7 @@ public partial class MenuShowCase : GalleryReactiveUserControl<MenuViewModel>
             {
                 Header = Lang(MenuShowCaseLangResourceKind.P2HeaderPaste, "Paste"),
                 Children =
-                [
+                {
                     new MenuItemData
                     {
                         Header       = Lang(MenuShowCaseLangResourceKind.P2HeaderPaste, "Paste"),
@@ -136,7 +160,7 @@ public partial class MenuShowCase : GalleryReactiveUserControl<MenuViewModel>
                         Header       = Lang(MenuShowCaseLangResourceKind.P2HeaderPasteFromHistory, "Paste from History"),
                         InputGesture = KeyGesture.Parse("Ctrl+Shift+V")
                     }
-                ]
+                }
             }
         };
     }
@@ -149,7 +173,7 @@ public partial class MenuShowCase : GalleryReactiveUserControl<MenuViewModel>
             {
                 Header = DisplayLang(MenuShowCaseLangResourceKind.P2HeaderFile, "File"),
                 Children =
-                [
+                {
                     new MenuItemData
                     {
                         Header       = Lang(MenuShowCaseLangResourceKind.P2HeaderNewTextFile, "New Text File"),
@@ -165,13 +189,13 @@ public partial class MenuShowCase : GalleryReactiveUserControl<MenuViewModel>
                         Header       = Lang(MenuShowCaseLangResourceKind.P2HeaderNewWindow, "New Window"),
                         InputGesture = KeyGesture.Parse("Ctrl+Shift+N")
                     }
-                ]
+                }
             },
             new MenuItemData
             {
                 Header = DisplayLang(MenuShowCaseLangResourceKind.P2HeaderEdit, "Edit"),
                 Children =
-                [
+                {
                     new MenuItemData
                     {
                         Header       = Lang(MenuShowCaseLangResourceKind.P2HeaderUndo, "Undo"),
@@ -183,7 +207,7 @@ public partial class MenuShowCase : GalleryReactiveUserControl<MenuViewModel>
                         Header       = Lang(MenuShowCaseLangResourceKind.P2HeaderCut, "Cut"),
                         InputGesture = KeyGesture.Parse("Ctrl+X")
                     }
-                ]
+                }
             },
             new MenuItemData
             {
@@ -219,7 +243,7 @@ public partial class MenuShowCase : GalleryReactiveUserControl<MenuViewModel>
             {
                 Header = Lang(MenuShowCaseLangResourceKind.P2HeaderPaste, "Paste"),
                 Children =
-                [
+                {
                     new MenuItemData
                     {
                         Header       = Lang(MenuShowCaseLangResourceKind.P2HeaderPaste, "Paste"),
@@ -232,7 +256,7 @@ public partial class MenuShowCase : GalleryReactiveUserControl<MenuViewModel>
                         Header       = Lang(MenuShowCaseLangResourceKind.P2HeaderPasteFromHistory, "Paste from History"),
                         InputGesture = KeyGesture.Parse("Ctrl+Shift+V"),
                     }
-                ]
+                }
             }
         };
     }

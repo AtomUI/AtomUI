@@ -57,16 +57,22 @@ public class ContextMenu : AvaloniaContextMenu,
         ScrollAwareControlProperty.IsScrollEnabledProperty.AddOwner<ContextMenu>();
 
     /// <summary>
-    /// Identifies the <see cref="DisplayPageSize" /> property.
+    /// Identifies the <see cref="MaxVisibleRows" /> property.
     /// </summary>
-    public static readonly StyledProperty<int> DisplayPageSizeProperty =
-        Menu.DisplayPageSizeProperty.AddOwner<ContextMenu>();
+    public static readonly StyledProperty<int> MaxVisibleRowsProperty =
+        Menu.MaxVisibleRowsProperty.AddOwner<ContextMenu>();
 
     /// <summary>
-    /// Identifies the <see cref="IsOverlayPopupEnabled" /> property.
+    /// Identifies the <see cref="MaxPopupHeight" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
-        Menu.IsOverlayPopupEnabledProperty.AddOwner<ContextMenu>();
+    public static readonly StyledProperty<double?> MaxPopupHeightProperty =
+        Menu.MaxPopupHeightProperty.AddOwner<ContextMenu>();
+
+    /// <summary>
+    /// Identifies the <see cref="PopupHostMode" /> property.
+    /// </summary>
+    public static readonly StyledProperty<PopupHostMode> PopupHostModeProperty =
+        Menu.PopupHostModeProperty.AddOwner<ContextMenu>();
 
     /// <summary>
     /// Identifies the <see cref="MotionDuration" /> property.
@@ -88,7 +94,7 @@ public class ContextMenu : AvaloniaContextMenu,
 
     /// <summary>
     /// Shadow around the frame of the popup of the menu while the popup is not hosted in the overlay layer, which
-    /// is the case while <see cref="IsOverlayPopupEnabled" /> is <see langword="false" />. The value is handed to
+    /// requires a native popup window. The value is handed to
     /// the popup through a binding. The theme sets it from the <c>MenuPopupShadows</c> token of the context menu,
     /// the same value as <see cref="OverlayHostShadow" />.
     /// </summary>
@@ -100,7 +106,7 @@ public class ContextMenu : AvaloniaContextMenu,
 
     /// <summary>
     /// Shadow around the frame of the popup of the menu while the popup is hosted in the overlay layer of the
-    /// window, which is the case while <see cref="IsOverlayPopupEnabled" /> is <see langword="true" />. The value
+    /// window, including the fallback for a native popup request. The value
     /// is handed to the popup through a binding. The theme sets it from the <c>MenuPopupShadows</c> token of the
     /// context menu, the same value as <see cref="PopupRootShadow" />.
     /// </summary>
@@ -134,7 +140,7 @@ public class ContextMenu : AvaloniaContextMenu,
 
     /// <summary>
     /// Whether the items are hosted in a scroll viewer. With it, a menu with more than
-    /// <see cref="DisplayPageSize" /> rows is limited to that many item heights plus the padding of the menu and
+    /// <see cref="MaxVisibleRows" /> rows is limited to that many item heights plus the padding of the menu and
     /// scrolls. Without it the popup gets no height limit from the menu and the items are shown without a scroll
     /// viewer. The value inherits, so the menu items follow the value set on the context menu. The default is
     /// <see langword="true" />.
@@ -149,21 +155,31 @@ public class ContextMenu : AvaloniaContextMenu,
     /// Positive number of rows used to limit the popup height when <see cref="IsScrollEnabled" /> is
     /// <see langword="true" />. The theme sets 8. Nested menus can override the inherited value.
     /// </summary>
-    public int DisplayPageSize
+    public int MaxVisibleRows
     {
-        get => GetValue(DisplayPageSizeProperty);
-        set => SetValue(DisplayPageSizeProperty, value);
+        get => GetValue(MaxVisibleRowsProperty);
+        set => SetValue(MaxVisibleRowsProperty, value);
     }
 
     /// <summary>
-    /// Whether the popup of the menu is hosted in the overlay layer of the window (<see langword="true" />) or
-    /// outside it (<see langword="false" />). The theme sets it to <see langword="true" />. The value is handed to
-    /// the popup and bound through to every <see cref="MenuItem" />, which hands it to its own popup.
+    /// Optional positive, finite height limit in device-independent pixels, including popup padding.
+    /// Scrolling uses the smaller of this limit and the height calculated from <see cref="MaxVisibleRows" />.
+    /// The default is <see langword="null" />. Disabling scrolling suspends both limits.
     /// </summary>
-    public bool IsOverlayPopupEnabled
+    public double? MaxPopupHeight
     {
-        get => GetValue(IsOverlayPopupEnabledProperty);
-        set => SetValue(IsOverlayPopupEnabledProperty, value);
+        get => GetValue(MaxPopupHeightProperty);
+        set => SetValue(MaxPopupHeightProperty, value);
+    }
+
+    /// <summary>
+    /// The preferred host for the context menu and its submenus. The default is <see cref="PopupHostMode.Overlay" />.
+    /// <see cref="PopupHostMode.Native" /> falls back to the overlay layer if native popups are unavailable.
+    /// </summary>
+    public PopupHostMode PopupHostMode
+    {
+        get => GetValue(PopupHostModeProperty);
+        set => SetValue(PopupHostModeProperty, value);
     }
 
     /// <summary>
@@ -203,8 +219,8 @@ public class ContextMenu : AvaloniaContextMenu,
     internal static readonly StyledProperty<double> ItemHeightProperty =
         AvaloniaProperty.Register<ContextMenu, double>(nameof(ItemHeight));
 
-    internal static readonly StyledProperty<double> MaxPopupHeightProperty =
-        AvaloniaProperty.Register<ContextMenu, double>(nameof(MaxPopupHeight));
+    internal static readonly StyledProperty<double> EffectiveMaxPopupHeightProperty =
+        AvaloniaProperty.Register<ContextMenu, double>(nameof(EffectiveMaxPopupHeight));
 
     internal static readonly StyledProperty<bool> IsPopupPinnedOpenProperty =
         Popup.IsPopupPinnedOpenProperty.AddOwner<ContextMenu>();
@@ -215,10 +231,10 @@ public class ContextMenu : AvaloniaContextMenu,
         set => SetValue(ItemHeightProperty, value);
     }
 
-    internal double MaxPopupHeight
+    internal double EffectiveMaxPopupHeight
     {
-        get => GetValue(MaxPopupHeightProperty);
-        set => SetValue(MaxPopupHeightProperty, value);
+        get => GetValue(EffectiveMaxPopupHeightProperty);
+        set => SetValue(EffectiveMaxPopupHeightProperty, value);
     }
 
     internal bool IsPopupPinnedOpen
@@ -327,7 +343,7 @@ public class ContextMenu : AvaloniaContextMenu,
 
     /// <summary>
     /// Keeps the popup of the menu in step with the menu after the base member has run. A change of
-    /// <see cref="DisplayPageSize" />, <c>ItemHeight</c>, <c>Padding</c> or <see cref="IsScrollEnabled" />
+    /// <see cref="MaxVisibleRows" />, <c>ItemHeight</c>, <c>Padding</c> or <see cref="IsScrollEnabled" />
     /// recalculates the maximum height of the popup. The menu supplies its placement to the popup
     /// as an AtomUI placement request. <see langword="true" /> for
     /// <c>IsPopupPinnedOpen</c> opens the menu on its owner when the menu is closed and the owner is attached
@@ -336,16 +352,17 @@ public class ContextMenu : AvaloniaContextMenu,
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == DisplayPageSizeProperty ||
+        if (change.Property == MaxVisibleRowsProperty ||
+            change.Property == MaxPopupHeightProperty ||
             change.Property == ItemHeightProperty ||
             change.Property == PaddingProperty ||
             change.Property == IsScrollEnabledProperty)
         {
-            ConfigureMaxPopupHeight();
+            ConfigureEffectiveMaxPopupHeight();
         }
         else if (change.Property == PlacementProperty && _popup is not null)
         {
-            _popup.RequestedPlacement = Placement;
+            _popup.Placement = Placement;
         }
         else if (change.Property == IsPopupPinnedOpenProperty && change.GetNewValue<bool>())
         {
@@ -359,7 +376,7 @@ public class ContextMenu : AvaloniaContextMenu,
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        ConfigureMaxPopupHeight();
+        ConfigureEffectiveMaxPopupHeight();
     }
 
     #endregion
@@ -370,7 +387,7 @@ public class ContextMenu : AvaloniaContextMenu,
     {
         _popup = new Popup
         {
-            RequestedPlacement             = Placement,
+            Placement             = Placement,
             IsLightDismissEnabled          = true,
             OverlayDismissEventPassThrough = true,
             TakesFocusFromNativeControl    = Popup.GetTakesFocusFromNativeControl(this),
@@ -387,7 +404,9 @@ public class ContextMenu : AvaloniaContextMenu,
         _popup[!Popup.OpenMotionProperty]            = this[!OpenMotionProperty];
         _popup[!Popup.CloseMotionProperty]           = this[!CloseMotionProperty];
         _popup[!Popup.IsMotionEnabledProperty]       = this[!IsMotionEnabledProperty];
-        _popup[!Popup.ShouldUseOverlayLayerProperty] = this[!IsOverlayPopupEnabledProperty];
+        // This popup is created outside the control template, so no TemplateBinding can reach its owner.
+        _popup.Bind(Popup.ShouldUseOverlayLayerProperty,
+            this.GetObservable(PopupHostModeProperty, PopupHostModeConverter.ShouldUseOverlayLayer));
         _popup[!Popup.IsPopupPinnedOpenProperty]     = this[!IsPopupPinnedOpenProperty];
 
         this.SetPopup(_popup);
@@ -462,7 +481,7 @@ public class ContextMenu : AvaloniaContextMenu,
 
     private void DismissPointerMenu()
     {
-        if (_popup is { RequestedPlacement: PlacementMode.Pointer, IsLightDismissEnabled: true } popup)
+        if (_popup is { Placement: PlacementMode.Pointer, IsLightDismissEnabled: true } popup)
         {
             popup.CloseWithoutMotion();
         }
@@ -541,10 +560,10 @@ public class ContextMenu : AvaloniaContextMenu,
         _ownerWindowSubscription = null;
     }
 
-    private void ConfigureMaxPopupHeight()
+    private void ConfigureEffectiveMaxPopupHeight()
     {
-        SetCurrentValue(MaxPopupHeightProperty,
-            MenuPopupScrollHost.CalculateMaxHeight(IsScrollEnabled, DisplayPageSize, ItemHeight, Padding));
+        SetCurrentValue(EffectiveMaxPopupHeightProperty,
+            MenuPopupScrollHost.CalculateMaxHeight(IsScrollEnabled, MaxVisibleRows, MaxPopupHeight, ItemHeight, Padding));
     }
 
     #endregion

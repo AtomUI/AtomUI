@@ -1371,7 +1371,7 @@ public partial class ToolTip : ContentControl,
             var placement = GetToolTipValue(host, PlacementProperty);
             IsArrowVisibleEffective = GetToolTipValue(host, IsArrowVisibleProperty) &&
                                       PopupUtils.CanEnabledArrow(placement);
-            popup.RequestedPlacement = placement;
+            popup.Placement = placement;
             UpdateArrowPosition(placement, popup);
         }
         if (property is null || property == TipHostWidthProperty)
@@ -1420,9 +1420,9 @@ public partial class ToolTip : ContentControl,
 
     private void HandlePositionFlipped(object? sender, PopupFlippedEventArgs args)
     {
-        if (sender is Popup { RequestedPlacement: { } placement } popup)
+        if (sender is Popup popup)
         {
-            UpdateArrowPosition(placement, popup);
+            UpdateArrowPosition(popup.Placement, popup);
         }
     }
 

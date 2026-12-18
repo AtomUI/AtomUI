@@ -2,6 +2,13 @@
 
 本文档记录 Popup 控件级 API、Theme、Token、实现结构和设计契约变化，不替代仓库根目录 `CHANGELOG.md`。
 
+## 2026-12-18
+
+- ArrowDecoratedBox 提供只读 `ArrangedMaskBounds` 及跨坐标系的 `TryGetMaskBounds`。保留 `GetMaskBounds()` 实时查询，菜单及树形菜单支持带缩放和旋转的遮罩边界。
+- 移除 `Popup.RequestedPlacement`。方向统一写入 `Placement`，默认使用增强定位。依赖原生定位的调用方需指定 `PlacementStrategy="Native"`。
+
+- 弹层宿主选择统一为 `PopupHostMode`。默认 `Overlay`，请求 `Native` 且平台无法创建独立弹窗时使用覆盖层。
+
 ## 2026-12-15
 
 - 将轻触关闭的底层层查询和注册租约解析收口，保持原宿主、穿透对象及关闭时序。

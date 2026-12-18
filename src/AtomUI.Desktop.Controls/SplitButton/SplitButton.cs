@@ -163,10 +163,10 @@ public partial class SplitButton : ContentControl,
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<SplitButton>();
 
     /// <summary>
-    /// Identifies the <see cref="IsOverlayPopupEnabled" /> property.
+    /// Identifies the <see cref="PopupHostMode" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
-        Flyout.IsOverlayPopupEnabledProperty.AddOwner<SplitButton>();
+    public static readonly StyledProperty<PopupHostMode> PopupHostModeProperty =
+        Flyout.PopupHostModeProperty.AddOwner<SplitButton>();
 
     /// <summary>
     /// Identifies the <see cref="IsPopupPinnedOpen" /> property.
@@ -401,14 +401,13 @@ public partial class SplitButton : ContentControl,
     }
 
     /// <summary>
-    /// Whether the flyout is shown in the overlay layer of the window instead of a native popup window. The value
-    /// is relayed to the flyout, which also uses the overlay layer on platforms without native popup windows. The
-    /// default is <see langword="true" />.
+    /// The preferred host for the attached flyout. The default is <see cref="PopupHostMode.Overlay" />.
+    /// <see cref="PopupHostMode.Native" /> falls back to the overlay layer if native popups are unavailable.
     /// </summary>
-    public bool IsOverlayPopupEnabled
+    public PopupHostMode PopupHostMode
     {
-        get => GetValue(IsOverlayPopupEnabledProperty);
-        set => SetValue(IsOverlayPopupEnabledProperty, value);
+        get => GetValue(PopupHostModeProperty);
+        set => SetValue(PopupHostModeProperty, value);
     }
 
     /// <summary>
@@ -979,7 +978,7 @@ public partial class SplitButton : ContentControl,
             Relay(IsPointAtCenterProperty);
             Relay(GutterToFlyoutProperty, Flyout.MarginToAnchorProperty);
             Relay(IsMotionEnabledProperty);
-            Relay(IsOverlayPopupEnabledProperty);
+            Relay(PopupHostModeProperty);
             Relay(IsPopupPinnedOpenProperty);
         }
         catch

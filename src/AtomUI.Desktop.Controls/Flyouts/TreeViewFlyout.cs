@@ -69,7 +69,8 @@ public class TreeViewFlyout : Flyout
     }
 
     /// <summary>
-    /// Theme for generated <see cref="TreeViewItem" /> containers, or <see langword="null" /> to use their default theme.
+    /// Default theme for compatible direct and generated nodes at every level.
+    /// A node's own theme wins. A branch can override the default for its children.
     /// </summary>
     public ControlTheme? ItemContainerTheme
     {
@@ -102,7 +103,7 @@ public class TreeViewFlyout : Flyout
 
     static TreeViewFlyout()
     {
-        IsOverlayPopupEnabledProperty.OverrideDefaultValue<TreeViewFlyout>(true);
+        PopupHostModeProperty.OverrideDefaultValue<TreeViewFlyout>(PopupHostMode.Overlay);
     }
 
     public TreeViewFlyout()

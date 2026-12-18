@@ -142,10 +142,10 @@ public partial class ComboBox : AvaloniaComboBox,
         AvaloniaProperty.Register<ComboBox, int>(nameof (DropDownDisplayPageSize), 10);
 
     /// <summary>
-    /// Identifies the <see cref="IsOverlayPopupEnabled" /> property.
+    /// Identifies the <see cref="PopupHostMode" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
-        AvaloniaProperty.Register<ComboBox, bool>(nameof(IsOverlayPopupEnabled), true);
+    public static readonly StyledProperty<PopupHostMode> PopupHostModeProperty =
+        AvaloniaProperty.Register<ComboBox, PopupHostMode>(nameof(PopupHostMode), PopupHostMode.Overlay);
 
     /// <summary>
     /// Identifies the <see cref="IsPopupPinnedOpen" /> property.
@@ -399,13 +399,13 @@ public partial class ComboBox : AvaloniaComboBox,
     }
 
     /// <summary>
-    /// Value handed to the drop-down popup as <c>ShouldUseOverlayLayer</c>. When
-    /// <see langword="true" />, the default, the popup is hosted in the overlay layer of the window.
+    /// The preferred host for the drop-down. The default is <see cref="PopupHostMode.Overlay" />.
+    /// <see cref="PopupHostMode.Native" /> falls back to the overlay layer if native popups are unavailable.
     /// </summary>
-    public bool IsOverlayPopupEnabled
+    public PopupHostMode PopupHostMode
     {
-        get => GetValue(IsOverlayPopupEnabledProperty);
-        set => SetValue(IsOverlayPopupEnabledProperty, value);
+        get => GetValue(PopupHostModeProperty);
+        set => SetValue(PopupHostModeProperty, value);
     }
 
     /// <summary>

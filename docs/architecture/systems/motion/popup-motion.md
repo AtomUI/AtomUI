@@ -159,7 +159,7 @@ DatePicker 从 InfoPickerInput 继承同名入口，实例配置写法为：
 | 右 | SlideLeftIn/Out | `(0,0)` |
 | 左 | SlideRightIn/Out | `(1,0)` |
 
-选择器/Picker 使用上下分支，Dropdown 使用四方向。最终 placement 与已有翻转结果共同决定方向，不能只读取 RequestedPlacement。
+选择器/Picker 使用上下分支，Dropdown 使用四方向。最终 placement 与已有翻转结果共同决定方向，需要结合 `Popup.Placement` 与翻转结果判断实际方向。
 Horizontal Menu 是固定 SlideUp 的单独规格，不合并进自动翻转策略。RTL 不改变上下 Slide 的缩放轴。
 
 ### 4.2 独立 Menu 与 Dropdown 子菜单

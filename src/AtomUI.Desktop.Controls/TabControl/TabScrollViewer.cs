@@ -186,7 +186,7 @@ internal sealed class TabScrollViewer : ScrollViewer, ITabOverflowPopupActionTar
             {
                 return;
             }
-            popup.SetCurrentValue(Popup.RequestedPlacementProperty, OverflowPopupPlacement);
+            popup.SetCurrentValue(Popup.PlacementProperty, OverflowPopupPlacement);
             if (!IsCurrentSession(sessionId, owner, context))
             {
                 return;
@@ -303,7 +303,7 @@ internal sealed class TabScrollViewer : ScrollViewer, ITabOverflowPopupActionTar
             // Click on release reopens it). With the pass-through element the press is
             // delivered straight to the indicator and the popup stays open.
             _overflowPopup.OverlayInputPassThroughElement = _menuIndicator;
-            _overflowPopup.SetCurrentValue(Popup.RequestedPlacementProperty, OverflowPopupPlacement);
+            _overflowPopup.SetCurrentValue(Popup.PlacementProperty, OverflowPopupPlacement);
         }
 
         SetupIndicatorsVisibility();
@@ -762,7 +762,7 @@ internal sealed class TabScrollViewer : ScrollViewer, ITabOverflowPopupActionTar
         };
         if (_overflowPopup is not null)
         {
-            _overflowPopup.SetCurrentValue(Popup.RequestedPlacementProperty, OverflowPopupPlacement);
+            _overflowPopup.SetCurrentValue(Popup.PlacementProperty, OverflowPopupPlacement);
         }
     }
 

@@ -8,6 +8,7 @@ using AtomUI.Desktop.Controls.DesignTokens;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
+using Avalonia.Data;
 using Avalonia.Metadata;
 using Avalonia.Styling;
 
@@ -48,6 +49,18 @@ public class MenuFlyout : Flyout, IScrollAwareControl
         AvaloniaProperty.Register<MenuFlyout, ControlTheme?>(nameof(FlyoutPresenterTheme));
 
     /// <summary>
+    /// Identifies the <see cref="MaxVisibleRows" /> property.
+    /// </summary>
+    public static readonly StyledProperty<int> MaxVisibleRowsProperty =
+        Menu.MaxVisibleRowsProperty.AddOwner<MenuFlyout>();
+
+    /// <summary>
+    /// Identifies the <see cref="MaxPopupHeight" /> property.
+    /// </summary>
+    public static readonly StyledProperty<double?> MaxPopupHeightProperty =
+        Menu.MaxPopupHeightProperty.AddOwner<MenuFlyout>();
+
+    /// <summary>
     /// Identifies the <see cref="IsScrollEnabled" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsScrollEnabledProperty =
@@ -77,7 +90,8 @@ public class MenuFlyout : Flyout, IScrollAwareControl
     }
 
     /// <summary>
-    /// Theme for generated <see cref="MenuItem" /> containers, or <see langword="null" /> to use their default theme.
+    /// Default theme for compatible direct and generated rows, including groups and submenus.
+    /// A row's own theme wins. A branch can override the default for its children.
     /// </summary>
     public ControlTheme? ItemContainerTheme
     {
@@ -97,13 +111,34 @@ public class MenuFlyout : Flyout, IScrollAwareControl
 
     /// <summary>
     /// Controls scrolling in a menu that is taller than one display page. With <see langword="true" /> the height of
-    /// the popup is limited to <c>DisplayPageSize</c> item rows plus the padding of the presenter, and the items
+    /// the popup is limited to <c>MaxVisibleRows</c> item rows plus the padding of the presenter, and the items
     /// scroll inside it. With <see langword="false" /> the height is unlimited and no scroll viewer is used.
     /// </summary>
     public bool IsScrollEnabled
     {
         get => GetValue(IsScrollEnabledProperty);
         set => SetValue(IsScrollEnabledProperty, value);
+    }
+
+    /// <summary>
+    /// Positive number of standard rows used to limit the popup while scrolling is enabled.
+    /// The default is 10. A branch can override this value.
+    /// </summary>
+    public int MaxVisibleRows
+    {
+        get => GetValue(MaxVisibleRowsProperty);
+        set => SetValue(MaxVisibleRowsProperty, value);
+    }
+
+    /// <summary>
+    /// Optional positive, finite height limit in device-independent pixels, including popup padding.
+    /// Scrolling uses the smaller of this limit and the height calculated from <see cref="MaxVisibleRows" />.
+    /// The default is <see langword="null" />. Disabling scrolling suspends both limits.
+    /// </summary>
+    public double? MaxPopupHeight
+    {
+        get => GetValue(MaxPopupHeightProperty);
+        set => SetValue(MaxPopupHeightProperty, value);
     }
 
     /// <summary>
@@ -139,7 +174,7 @@ public class MenuFlyout : Flyout, IScrollAwareControl
 
     static MenuFlyout()
     {
-        IsOverlayPopupEnabledProperty.OverrideDefaultValue<MenuFlyout>(true);
+        PopupHostModeProperty.OverrideDefaultValue<MenuFlyout>(PopupHostMode.Overlay);
     }
 
     public MenuFlyout()
@@ -183,7 +218,7 @@ public class MenuFlyout : Flyout, IScrollAwareControl
     protected override Control CreatePresenter()
     {
         _presenterBindingDisposables?.Dispose();
-        _presenterBindingDisposables = new CompositeDisposable(9);
+        _presenterBindingDisposables = new CompositeDisposable(14);
 
         if (Presenter != null)
         {
@@ -235,9 +270,27 @@ public class MenuFlyout : Flyout, IScrollAwareControl
     {
         BindItemsPresenter(presenter, Items, ItemTemplateProperty, bindings);
         // These menu-specific options follow the same runtime presenter as the shared item bindings.
-        bindings.Add(BindUtils.RelayBind(this, IsScrollEnabledProperty, presenter));
-        bindings.Add(BindUtils.RelayBind(this, IsOverlayPopupEnabledProperty, presenter,
-            MenuFlyoutPresenter.IsOverlayPopupEnabledProperty));
+        BindScrollSetting(IsScrollEnabledProperty);
+        BindScrollSetting(MaxVisibleRowsProperty);
+        BindScrollSetting(MaxPopupHeightProperty);
+        bindings.Add(BindUtils.RelayBind(this, PopupHostModeProperty, presenter,
+            MenuFlyoutPresenter.PopupHostModeProperty));
+
+        void BindScrollSetting<T>(StyledProperty<T> property)
+        {
+            // A flyout creates its presenter outside a control template. Relay explicit settings
+            // at template priority, leaving local overrides and the presenter's theme intact.
+            // An unset binding at template priority would still mask a theme setter with the
+            // registered default. Remove the value entry itself when the owner clears its value.
+            var setting = new SerialDisposable();
+            bindings.Add(setting);
+            bindings.Add(this.GetObservable(property).Subscribe(value =>
+            {
+                setting.Disposable = IsSet(property)
+                    ? presenter.SetValue(property, value, BindingPriority.Template)
+                    : null;
+            }));
+        }
     }
 
     #region 内部实现

@@ -59,10 +59,16 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
         ScrollAwareControlProperty.IsScrollEnabledProperty.AddOwner<MenuItem>();
 
     /// <summary>
-    /// Identifies the <see cref="DisplayPageSize" /> property.
+    /// Identifies the <see cref="MaxVisibleRows" /> property.
     /// </summary>
-    public static readonly StyledProperty<int> DisplayPageSizeProperty =
-        Menu.DisplayPageSizeProperty.AddOwner<MenuItem>();
+    public static readonly StyledProperty<int> MaxVisibleRowsProperty =
+        Menu.MaxVisibleRowsProperty.AddOwner<MenuItem>();
+
+    /// <summary>
+    /// Identifies the <see cref="MaxPopupHeight" /> property.
+    /// </summary>
+    public static readonly StyledProperty<double?> MaxPopupHeightProperty =
+        Menu.MaxPopupHeightProperty.AddOwner<MenuItem>();
 
     /// <summary>
     /// Identifies the <see cref="IsDanger" /> property.
@@ -117,7 +123,7 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
 
     /// <summary>
     /// Whether the items of the submenu are hosted in a scroll viewer. With it, the popup of the submenu is
-    /// limited to <see cref="DisplayPageSize" /> item rows plus the padding of the popup and scrolls; without it
+    /// limited to <see cref="MaxVisibleRows" /> item rows plus the padding of the popup and scrolls; without it
     /// the popup gets no height limit from the entry. The value inherits, so the entries follow the value set on
     /// the owning menu or context menu. The default is <see langword="true" />.
     /// </summary>
@@ -133,10 +139,21 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
     /// many item heights plus the padding of the popup, and further rows are reached by scrolling. The value inherits
     /// from the nearest menu or entry unless locally overridden. The registered default is 10.
     /// </summary>
-    public int DisplayPageSize
+    public int MaxVisibleRows
     {
-        get => GetValue(DisplayPageSizeProperty);
-        set => SetValue(DisplayPageSizeProperty, value);
+        get => GetValue(MaxVisibleRowsProperty);
+        set => SetValue(MaxVisibleRowsProperty, value);
+    }
+
+    /// <summary>
+    /// Optional positive, finite height limit in device-independent pixels, including popup padding.
+    /// Scrolling uses the smaller of this limit and the height calculated from <see cref="MaxVisibleRows" />.
+    /// The default is <see langword="null" />. Disabling scrolling suspends both limits.
+    /// </summary>
+    public double? MaxPopupHeight
+    {
+        get => GetValue(MaxPopupHeightProperty);
+        set => SetValue(MaxPopupHeightProperty, value);
     }
 
     /// <summary>
@@ -196,8 +213,8 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<MenuItem>();
 
-    internal static readonly StyledProperty<double> MaxPopupHeightProperty =
-        AvaloniaProperty.Register<MenuItem, double>(nameof(MaxPopupHeight));
+    internal static readonly StyledProperty<double> EffectiveMaxPopupHeightProperty =
+        AvaloniaProperty.Register<MenuItem, double>(nameof(EffectiveMaxPopupHeight));
 
     internal static readonly StyledProperty<double> ItemHeightProperty =
         AvaloniaProperty.Register<MenuItem, double>(nameof(ItemHeight));
@@ -205,8 +222,8 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
     internal static readonly StyledProperty<Thickness> PopupPaddingProperty =
         AvaloniaProperty.Register<MenuItem, Thickness>(nameof(PopupPadding));
 
-    internal static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
-        Menu.IsOverlayPopupEnabledProperty.AddOwner<MenuItem>();
+    internal static readonly StyledProperty<PopupHostMode> PopupHostModeProperty =
+        Menu.PopupHostModeProperty.AddOwner<MenuItem>();
 
     internal static readonly StyledProperty<bool> IsPopupPinnedOpenProperty =
         Popup.IsPopupPinnedOpenProperty.AddOwner<MenuItem>();
@@ -240,10 +257,10 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
         set => SetValue(IsMotionEnabledProperty, value);
     }
 
-    internal double MaxPopupHeight
+    internal double EffectiveMaxPopupHeight
     {
-        get => GetValue(MaxPopupHeightProperty);
-        set => SetValue(MaxPopupHeightProperty, value);
+        get => GetValue(EffectiveMaxPopupHeightProperty);
+        set => SetValue(EffectiveMaxPopupHeightProperty, value);
     }
 
     internal double ItemHeight
@@ -258,10 +275,10 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
         set => SetValue(PopupPaddingProperty, value);
     }
 
-    internal bool IsOverlayPopupEnabled
+    internal PopupHostMode PopupHostMode
     {
-        get => GetValue(IsOverlayPopupEnabledProperty);
-        set => SetValue(IsOverlayPopupEnabledProperty, value);
+        get => GetValue(PopupHostModeProperty);
+        set => SetValue(PopupHostModeProperty, value);
     }
 
     internal bool IsPopupPinnedOpen
@@ -276,6 +293,8 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
 
     internal bool IsPointerOverSubMenu => _popup?.IsPointerOverPopup ?? false;
 
+    internal Popup? SubMenuPopup => _popup;
+
     internal void AttachOwner(ItemsControl owner)
     {
         ReleaseOwner();
@@ -285,7 +304,7 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
         {
             Bind(SizeTypeProperty, owner.GetObservable(SizeTypeProperty), BindingPriority.Template),
             Bind(IsMotionEnabledProperty, owner.GetObservable(IsMotionEnabledProperty), BindingPriority.Template),
-            Bind(IsOverlayPopupEnabledProperty, owner.GetObservable(IsOverlayPopupEnabledProperty), BindingPriority.Template)
+            Bind(PopupHostModeProperty, owner.GetObservable(PopupHostModeProperty), BindingPriority.Template)
         };
     }
 
@@ -352,7 +371,7 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
     /// <c>IsSubMenuOpen</c> opens or closes the popup of the submenu to match and starts or ends the placement
     /// tracking for a detached title bar. After the base member has run, a new <c>Icon</c> gets this entry as
     /// its templated parent, a change of <c>IsChecked</c> raises <see cref="IsCheckStateChanged" />, a change of
-    /// <see cref="DisplayPageSize" />, <c>ItemHeight</c>, <c>PopupPadding</c> or <see cref="IsScrollEnabled" />
+    /// <see cref="MaxVisibleRows" />, <c>ItemHeight</c>, <c>PopupPadding</c> or <see cref="IsScrollEnabled" />
     /// recalculates the maximum height of the popup, and a change of <c>IsPopupPinnedOpen</c>,
     /// <c>ItemCount</c> or <c>SelectedIndex</c> updates the pinned-open state of the popup and of the child
     /// entries.
@@ -361,6 +380,10 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
     {
         if (change.Property == IsSubMenuOpenProperty)
         {
+            if (!IsSubMenuOpen)
+            {
+                MenuContainer.ClearGroupSelection(this);
+            }
             SyncSubMenuPopupOpenState();
         }
 
@@ -395,12 +418,13 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
         {
             RaiseEvent(new RoutedEventArgs(IsCheckStateChangedEvent, this));
         }
-        else if (change.Property == DisplayPageSizeProperty ||
+        else if (change.Property == MaxVisibleRowsProperty ||
+                 change.Property == MaxPopupHeightProperty ||
                  change.Property == ItemHeightProperty ||
                  change.Property == PopupPaddingProperty ||
                  change.Property == IsScrollEnabledProperty)
         {
-            ConfigureMaxPopupHeight();
+            ConfigureEffectiveMaxPopupHeight();
         }
         else if (change.Property == IsPopupPinnedOpenProperty)
         {
@@ -506,6 +530,10 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
         {
             _popup.Opened -= HandleSubMenuPopupOpened;
             _popup.Closed -= HandleSubMenuPopupClosed;
+            if (_popup.IsHostOpen)
+            {
+                _popup.CloseForLifecycle();
+            }
         }
 
         base.OnApplyTemplate(e);
@@ -523,7 +551,7 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
             }
         }
         UpdatePseudoClasses();
-        ConfigureMaxPopupHeight();
+        ConfigureEffectiveMaxPopupHeight();
     }
 
     /// <summary>
@@ -763,10 +791,10 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
         }
     }
 
-    private void ConfigureMaxPopupHeight()
+    private void ConfigureEffectiveMaxPopupHeight()
     {
-        SetCurrentValue(MaxPopupHeightProperty,
-            MenuPopupScrollHost.CalculateMaxHeight(IsScrollEnabled, DisplayPageSize, ItemHeight, PopupPadding));
+        SetCurrentValue(EffectiveMaxPopupHeightProperty,
+            MenuPopupScrollHost.CalculateMaxHeight(IsScrollEnabled, MaxVisibleRows, MaxPopupHeight, ItemHeight, PopupPadding));
     }
 
     #endregion

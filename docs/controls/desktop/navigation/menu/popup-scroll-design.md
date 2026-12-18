@@ -6,19 +6,19 @@
 
 Menu 家族的弹层滚动模式用于统一控制 `Menu` 顶层菜单弹层、`MenuItem` 子菜单弹层、`ContextMenu`、`MenuFlyout` 和 `MenuFlyoutPresenter` 的内容承载方式。该模式只控制弹层内容区域是否由 `ScrollViewer` 管理，不改变菜单项生成、hover intent、keyboard navigation、checked state、命令触发或 popup placement 语义。
 
-`DisplayPageSize` 和 `IsScrollEnabled` 共同决定弹层内容高度策略：
+`MaxVisibleRows`、`MaxPopupHeight` 和 `IsScrollEnabled` 共同决定弹层内容高度。
 
-- `IsScrollEnabled=true` 时，弹层内容由 `ScrollViewer` 承载，`DisplayPageSize` 用于计算弹层最大高度。
-- `IsScrollEnabled=false` 时，弹层内容直接显示全部菜单项，不创建 `ScrollViewer`，也不使用 `DisplayPageSize` 限制弹层高度。
+- `IsScrollEnabled=true` 时，弹层内容由 `ScrollViewer` 承载，`MaxVisibleRows` 用于计算弹层最大高度。
+- `IsScrollEnabled=false` 时，弹层内容直接显示全部菜单项，不创建 `ScrollViewer`，也不使用 `MaxVisibleRows` 或 `MaxPopupHeight` 限制弹层高度。
 
-`SideNav` 与 `TopNav` 是导航控件，不属于本文档定义的 Menu 弹层滚动模式；导航控件不公开 `IsScrollEnabled` / `DisplayPageSize`，导航弹层（`NavFlyoutPresenter`）复用 `MenuPopupScrollHost`，最大高度由 `NavFlyoutPresenterToken.MenuPopupMaxHeight` 决定。
+`SideNav` 与 `TopNav` 是导航控件，不属于本文档定义的 Menu 弹层滚动模式；导航控件不公开 `IsScrollEnabled` / `MaxVisibleRows`，导航弹层（`NavFlyoutPresenter`）复用 `MenuPopupScrollHost`，最大高度由 `NavFlyoutPresenterToken.MenuPopupMaxHeight` 决定。
 
 ## 2. 设计原则
 
 - 默认行为保持滚动开启，现有 Menu、ContextMenu、MenuFlyout 和子菜单在未设置新属性时仍使用滚动弹层。
 - 禁用滚动的语义是视觉树中不存在 `ScrollViewer`，不是隐藏滚动条、禁用滚动条或设置 `ScrollBarVisibility=Disabled`。
 - 滚动模式沿 Menu 层级向子菜单继承，子 `MenuItem` 可以通过本地值覆盖父级配置。
-- `DisplayPageSize` 只在滚动开启时参与最大高度计算；滚动禁用时弹层高度交给内容和外部布局约束决定。
+- `MaxVisibleRows` 只在滚动开启时参与最大高度计算；滚动禁用时弹层高度交给内容和外部布局约束决定。
 - 模板分支集中在一个内部弹层内容宿主中，避免四套弹层模板复制同一段 `ScrollViewer`/`ItemsPresenter` 分支。
 - 滚动模式是实例运行时状态，不进入 `MenuToken`，也不通过 DynamicResource 或主题 Token 表达。
 - 模板结构优先使用 AXAML、`TemplateBinding` 和继承属性，不使用 C# `EnsureScrollViewer`/`ClearScrollViewer` 动态创建视觉树。
@@ -62,13 +62,13 @@ public abstract class ScrollAwareControlProperty
 | `MenuFlyoutPresenter` | `MenuFlyout` 的实际菜单项 presenter 和模板 owner。 | `AddOwner<MenuFlyoutPresenter>()`，并公开 CLR wrapper。 |
 | `MenuPopupScrollHost` | 内部模板宿主。 | internal 控件，仅承载模板分支，不作为用户 API。 |
 
-`MenuFlyout` 与 `MenuFlyoutPresenter` 的生命周期不同，`MenuFlyout` 不在菜单项逻辑树中承载弹层模板，因此 `MenuFlyout` 的 `IsScrollEnabled` 需要在 `CreatePresenter()` 中中继给 `MenuFlyoutPresenter`。这个中继与现有 `ItemTemplate`、`IsMotionEnabled`、`IsOverlayPopupEnabled` 等 presenter 绑定属于同一类 owner-to-presenter 配置。
+`MenuFlyout` 与 `MenuFlyoutPresenter` 的生命周期不同，`MenuFlyout` 不在菜单项逻辑树中承载弹层模板，因此 `MenuFlyout` 的 `IsScrollEnabled`、`MaxVisibleRows` 和 `MaxPopupHeight` 需要在 `CreatePresenter()` 中中继给 `MenuFlyoutPresenter`。这个中继与现有 `ItemTemplate`、`IsMotionEnabled`、`PopupHostMode` 等 presenter 绑定属于同一类 owner-to-presenter 配置。
 
 ## 4. 状态策略
 
 滚动模式按以下矩阵解析：
 
-| Owner | 子项默认值来源 | 本地覆盖 | `DisplayPageSize` 生效条件 |
+| Owner | 子项默认值来源 | 本地覆盖 | `MaxVisibleRows` 生效条件 |
 | --- | --- | --- | --- |
 | `Menu` | 属性默认值 `true` 或调用方设置。 | 直接设置 `MenuItem.IsScrollEnabled`。 | 当前弹层 owner 的 `IsScrollEnabled=true`。 |
 | `ContextMenu` | 属性默认值 `true` 或调用方设置。 | 直接设置 `MenuItem.IsScrollEnabled`。 | 当前弹层 owner 的 `IsScrollEnabled=true`。 |
@@ -131,25 +131,26 @@ MenuFlyoutPresenter
 
 ## 7. 核心算法、数据流与生命周期
 
-最大高度计算使用当前弹层 owner 的 item height、page size 和 popup padding：
+最大高度计算使用当前弹层 owner 的 标准行高、行数、可选高度和上下内距：
 
 ```csharp
-MaxPopupHeight = IsScrollEnabled
-    ? ItemHeight * DisplayPageSize + verticalPadding
+EffectiveMaxPopupHeight = IsScrollEnabled
+    ? Math.Min(ItemHeight * MaxVisibleRows + verticalPadding, MaxPopupHeight ?? double.PositiveInfinity)
     : double.PositiveInfinity;
 ```
 
 其中：
 
 - `ItemHeight` 来自 Menu Token。
-- `DisplayPageSize` 只接受正整数，默认 10。上下文菜单的主题默认值为 8。菜单项继承最近的值，清除本地值后恢复继承。
+- `MaxPopupHeight` 默认为 `null`。非空值须为有限正数，表示包含上下内距的 DIP 总高度上限。最终高度保存在内部 `EffectiveMaxPopupHeight`，不写回请求值。
+- `MaxVisibleRows` 只接受正整数，默认 10。上下文菜单的主题默认值为 8。菜单项继承最近的值，清除本地值后恢复继承。
 - `verticalPadding` 对 `ContextMenu` 使用 `Padding.Top + Padding.Bottom`，对子菜单和 `MenuFlyoutPresenter` 使用其 popup content padding。
 - `double.PositiveInfinity` 表示 AtomUI 不再主动限制弹层内容高度；最终裁剪或屏幕约束由 Avalonia popup host、窗口边界和外部布局决定。
 
 重新计算触发条件：
 
 - `IsScrollEnabled` 变化。
-- `DisplayPageSize` 变化。
+- `MaxVisibleRows` 或 `MaxPopupHeight` 变化。
 - `ItemHeight` 变化。
 - popup padding 变化。
 - 模板重新应用后需要回放当前高度策略。
@@ -175,11 +176,11 @@ MaxPopupHeight = IsScrollEnabled
 
 ## 9. 兼容性与定制边界
 
-- 默认 `IsScrollEnabled=true` 保持现有滚动行为和 `DisplayPageSize` 默认语义。
-- `DisplayPageSize` 不被废弃；它仍然是滚动开启时的菜单弹层显示页数上限。
+- 默认 `IsScrollEnabled=true` 保持现有滚动行为和 `MaxVisibleRows` 默认语义。
+- 行数上限按标准行高折算。混合高度、标题和分隔项不保证恰好显示指定数量的完整行。
 - `IsScrollEnabled=false` 的稳定语义是“不创建 `ScrollViewer` 并显示全部菜单项”，应用不应依赖隐藏滚动条或禁用滚动条这样的中间状态。
 - 主题自定义可以替换 `MenuPopupScrollHost` 的模板，但必须保持 `PART_ItemsPresenter` 在两种模式下都可被菜单项生成逻辑找到。
-- 外部模板若绕过 `MenuPopupScrollHost`，需要自行承担滚动开关和 `DisplayPageSize` 的语义一致性。
+- 外部模板若绕过 `MenuPopupScrollHost`，需要自行承担滚动开关和 `MaxVisibleRows` 的语义一致性。
 - Token 不表达滚动开关；滚动模式属于实例 API 和模板组合策略。
 
 ## 10. 验证要求
@@ -192,7 +193,7 @@ MaxPopupHeight = IsScrollEnabled
 | 属性传播 | 覆盖 `Menu` 到顶层 `MenuItem`、`MenuItem` 到子 `MenuItem`、`ContextMenu` 到 `MenuItem` 的继承传播，以及子项本地值覆盖。 |
 | `MenuFlyout` 中继 | 覆盖 `MenuFlyout.IsScrollEnabled` 传递到 `MenuFlyoutPresenter`，并在 presenter 重建时保持配置。 |
 | 模板结构 | 覆盖滚动开启时存在 `ScrollViewer`，滚动禁用时视觉树中不存在 `ScrollViewer`。 |
-| 高度算法 | 覆盖滚动开启时按 `ItemHeight * DisplayPageSize + padding` 计算，滚动禁用时为 `double.PositiveInfinity`。 |
+| 高度算法 | 覆盖滚动开启时按 `ItemHeight * MaxVisibleRows + padding` 计算，滚动禁用时为 `double.PositiveInfinity`。 |
 | 交互回归 | 覆盖 hover intent、keyboard navigation、checked item、separator、click close 和 popup close 行为不因滚动模式变化而改变。 |
 | Gallery | 走查 Menu、ContextMenu 和 MenuFlyout 示例，验证长菜单滚动与禁用滚动的可观察行为。 |
 | AOT | 确认没有新增反射、字符串 binding、动态注册或手工维护生成文件。 |

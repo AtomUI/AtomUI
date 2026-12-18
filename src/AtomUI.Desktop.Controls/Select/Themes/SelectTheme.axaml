@@ -169,8 +169,8 @@
                                 WindowManagerAddShadowHint="False"
                                 IsLightDismissEnabled="True"
                                 OverlayDismissEventPassThrough="True"
-                                RequestedPlacement="{TemplateBinding PopupPlacement}"
-                                ShouldUseOverlayLayer="{TemplateBinding IsOverlayPopupEnabled}">
+                                Placement="{TemplateBinding PopupPlacement}"
+                                ShouldUseOverlayLayer="{TemplateBinding PopupHostMode, Converter={x:Static atom:PopupHostModeConverter.UseOverlayLayer}}">
                         <Border Name="PopupFrame"
                                 Classes.semantic-popup-root="True"
                                 MaxHeight="{TemplateBinding MaxPopupHeight}"

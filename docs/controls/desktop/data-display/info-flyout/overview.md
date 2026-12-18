@@ -67,7 +67,7 @@ FlyoutHost 提供 OpenMotion/CloseMotion；托管组合在 Host 配置，独立 
 
 普通正文由 `FlyoutPresenter` 呈现，公开部件见 [Semantic Part 契约](semantic-part.md)。菜单和树由各自的
 Presenter 提供容器及布局，外层使用 `ArrowDecoratedBox`。箭头须同时满足 `IsArrowVisible` 和定位支持条件。
-边缘翻转改变箭头方向，指针定位不显示箭头。默认使用 Overlay，可通过 `IsOverlayPopupEnabled` 请求独立弹窗。
+边缘翻转改变箭头方向，指针定位不显示箭头。默认使用 Overlay，可通过 `PopupHostMode=Native` 请求独立弹窗。平台不支持时回退至 Overlay。
 
 ## 6. 控件家族或集成关系
 

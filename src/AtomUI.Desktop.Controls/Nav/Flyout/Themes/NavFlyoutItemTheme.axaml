@@ -40,9 +40,9 @@
                                 CloseMotion="{TemplateBinding CloseMotion}"
                                 WindowManagerAddShadowHint="False"
                                 IsLightDismissEnabled="False"
-                                RequestedPlacement="RightEdgeAlignedTop"
+                                Placement="RightEdgeAlignedTop"
                                 IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                ShouldUseOverlayLayer="{TemplateBinding IsOverlayPopupEnabled}">
+                                ShouldUseOverlayLayer="{TemplateBinding PopupHostMode, Converter={x:Static atom:PopupHostModeConverter.UseOverlayLayer}}">
                         <Border Name="PopupFrame"
                                 Classes.semantic-popup-root="True">
                             <atom:MenuPopupScrollHost IsScrollEnabled="{TemplateBinding IsScrollEnabled}"

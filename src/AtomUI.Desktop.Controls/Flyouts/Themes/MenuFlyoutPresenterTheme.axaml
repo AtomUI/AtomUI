@@ -32,7 +32,7 @@
                                     IsArrowVisible="{TemplateBinding IsArrowVisible}"
                                     ArrowPosition="{TemplateBinding ArrowPosition}"
                                     Padding="{TemplateBinding Padding}"
-                                    MaxHeight="{TemplateBinding MaxPopupHeight}">
+                                    MaxHeight="{TemplateBinding EffectiveMaxPopupHeight}">
                 <atom:MenuPopupScrollHost IsScrollEnabled="{TemplateBinding IsScrollEnabled}"
                                           IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                           atom:ScrollViewer.IsLiteMode="{TemplateBinding atom:ScrollViewer.IsLiteMode}"

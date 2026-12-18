@@ -32,7 +32,7 @@ internal static partial class Program
             TriggerType          = triggerType,
             Placement             = PlacementMode.Top,
             IsArrowVisible        = true,
-            IsOverlayPopupEnabled = false,
+            PopupHostMode = PopupHostMode.Native,
             Flyout                = CreateTextFlyout(),
             Content               = new AtomUI.Desktop.Controls.Button
             {

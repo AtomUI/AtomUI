@@ -1022,9 +1022,9 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
 
     private void HandlePositionFlipped(object? sender, PopupFlippedEventArgs args)
     {
-        if (_popup?.RequestedPlacement is { } placement)
+        if (_popup is { } popup)
         {
-            SetArrowPosition(placement, args.HorizontalFlipped, args.VerticalFlipped);
+            SetArrowPosition(popup.Placement, args.HorizontalFlipped, args.VerticalFlipped);
         }
     }
 
@@ -1054,7 +1054,7 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
         popup.IsPointAtCenter = center;
         popup.MarginToAnchor = PopupMarginToAnchor + gap;
         SetArrowPosition(requested, popup.IsHorizontalFlipped, popup.IsVerticalFlipped);
-        popup.RequestedPlacement = requested;
+        popup.Placement = requested;
         popup.PlacementTarget = target ?? _host;
         if (arrowChanged && popup.IsOpen)
         {

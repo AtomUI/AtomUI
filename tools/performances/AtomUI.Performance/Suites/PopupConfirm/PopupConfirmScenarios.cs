@@ -40,7 +40,7 @@ internal static partial class Program
             CancelText            = "Cancel",
             Placement             = placement,
             IsArrowVisible        = true,
-            IsOverlayPopupEnabled = shouldUseOverlayPopup,
+            PopupHostMode = shouldUseOverlayPopup ? PopupHostMode.Overlay : PopupHostMode.Native,
             Content               = new AtomUI.Desktop.Controls.Button
             {
                 ButtonType = ButtonType.Default,

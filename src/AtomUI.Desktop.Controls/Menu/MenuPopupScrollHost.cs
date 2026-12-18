@@ -39,9 +39,16 @@ internal partial class MenuPopupScrollHost : ContentControl, IMotionAwareControl
 
     #region 内部协作 API
 
-    internal static double CalculateMaxHeight(bool isScrollEnabled, int rows, double itemHeight, Thickness padding)
+    internal static double CalculateMaxHeight(bool isScrollEnabled, int rows, double? maxHeight,
+                                               double itemHeight, Thickness padding)
     {
-        return isScrollEnabled ? itemHeight * rows + padding.Top + padding.Bottom : double.PositiveInfinity;
+        if (!isScrollEnabled)
+        {
+            return double.PositiveInfinity;
+        }
+
+        var rowLimit = itemHeight * rows + padding.Top + padding.Bottom;
+        return maxHeight.HasValue ? Math.Min(rowLimit, maxHeight.Value) : rowLimit;
     }
 
     #endregion

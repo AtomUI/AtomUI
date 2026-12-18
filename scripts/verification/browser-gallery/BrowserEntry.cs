@@ -27,7 +27,7 @@ internal static class BrowserEntry
             await WaitFor(() => view.IsLoaded && view.Bounds.Width > 0, "Gallery view");
             var toolbar = view.GetVisualDescendants().OfType<BrowserMenu>().First(m =>
                 m.Items.Count == 1 && m.Items[0] is BrowserMenuItem { ItemCount: 3 });
-            if (!toolbar.IsOverlayPopupEnabled || toolbar.Bounds.Width <= 0)
+            if (toolbar.PopupHostMode != AtomUI.Desktop.Controls.PopupHostMode.Overlay || toolbar.Bounds.Width <= 0)
             {
                 throw new InvalidOperationException("Browser toolbar did not enable overlay popups");
             }

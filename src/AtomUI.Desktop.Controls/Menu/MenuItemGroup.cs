@@ -137,6 +137,7 @@ public class MenuItemGroup : SelectingItemsControl
         if (change.Property == ParentProperty && Parent is null)
         {
             SemanticLevel = MenuSemanticLevel.None;
+            MenuContainer.ClearGroupSelection(this);
         }
     }
 

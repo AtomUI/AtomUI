@@ -108,10 +108,10 @@ public partial class DropdownButton : Button, IFlyoutConfigurationOwner
         AvaloniaProperty.Register<DropdownButton, PathIcon?>(nameof(OpenIndicator));
 
     /// <summary>
-    /// Identifies the <see cref="IsOverlayPopupEnabled" /> property.
+    /// Identifies the <see cref="PopupHostMode" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
-        AvaloniaProperty.Register<DropdownButton, bool>(nameof(IsOverlayPopupEnabled), true);
+    public static readonly StyledProperty<PopupHostMode> PopupHostModeProperty =
+        AvaloniaProperty.Register<DropdownButton, PopupHostMode>(nameof(PopupHostMode), PopupHostMode.Overlay);
 
     /// <summary>
     /// Identifies the <see cref="IsPopupMatchButtonWidth" /> property.
@@ -280,13 +280,13 @@ public partial class DropdownButton : Button, IFlyoutConfigurationOwner
     }
 
     /// <summary>
-    /// Shows the flyout in the overlay layer of the button's window instead of a native popup window. The value is
-    /// forwarded to the flyout. The default is <see langword="true" />.
+    /// The preferred host for the menu flyout. The default is <see cref="PopupHostMode.Overlay" />.
+    /// <see cref="PopupHostMode.Native" /> falls back to the overlay layer if native popups are unavailable.
     /// </summary>
-    public bool IsOverlayPopupEnabled
+    public PopupHostMode PopupHostMode
     {
-        get => GetValue(IsOverlayPopupEnabledProperty);
-        set => SetValue(IsOverlayPopupEnabledProperty, value);
+        get => GetValue(PopupHostModeProperty);
+        set => SetValue(PopupHostModeProperty, value);
     }
 
     /// <summary>
@@ -357,7 +357,7 @@ public partial class DropdownButton : Button, IFlyoutConfigurationOwner
         (IsPointAtCenterProperty, FlyoutControl.IsPointAtCenterProperty),
         (MarginToAnchorProperty, FlyoutControl.MarginToAnchorProperty),
         (IsMotionEnabledProperty, FlyoutControl.IsMotionEnabledProperty),
-        (IsOverlayPopupEnabledProperty, MenuFlyout.IsOverlayPopupEnabledProperty),
+        (PopupHostModeProperty, MenuFlyout.PopupHostModeProperty),
         (IsPopupPinnedOpenProperty, FlyoutControl.IsPopupPinnedOpenProperty)
     ];
 

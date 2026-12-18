@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
+using Avalonia.Layout;
 using AtomUI.Media;
 using AtomUI.Reflection;
 using Avalonia.Media;
@@ -124,6 +125,20 @@ public abstract class AbstractArrowDecoratedBox : ContentControl,
     /// </summary>
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractArrowDecoratedBox>();
+
+    /// <summary>
+    /// Identifies the read-only <see cref="ArrangedMaskBounds" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractArrowDecoratedBox, Rect> ArrangedMaskBoundsProperty =
+        AvaloniaProperty.RegisterDirect<AbstractArrowDecoratedBox, Rect>(
+            nameof(ArrangedMaskBounds), static box => box.ArrangedMaskBounds);
+
+    /// <summary>
+    /// Gets the last arranged body rectangle in box coordinates, excluding the arrow and outer shadow.
+    /// It is empty before the first arrangement and when the template is cleared. Pending layout and
+    /// render transforms alone leave this snapshot unchanged.
+    /// </summary>
+    public Rect ArrangedMaskBounds => _arrangedMaskBounds;
 
     /// <summary>
     /// Gets or sets whether the box shows its arrow. While it is <see langword="false" />, the arrow is not laid out
@@ -299,6 +314,8 @@ public abstract class AbstractArrowDecoratedBox : ContentControl,
 
     #endregion
 
+    private Rect _arrangedMaskBounds;
+    private bool _isMaskLayoutComplete;
     private ArrowIndicator? _arrowIndicator;
     private StreamGeometry? _outlineGeometry;
     private Geometry? _arrowFillGeometry;
@@ -357,14 +374,57 @@ public abstract class AbstractArrowDecoratedBox : ContentControl,
     public IBrush? GetMaskBackground() => Background;
 
     /// <summary>
-    /// Returns the last arranged content rectangle in box coordinates, or an empty rectangle before layout.
+    /// Returns the arranged body rectangle in box coordinates using current visual transforms.
     /// A pending placement change takes effect when layout moves the content.
     /// </summary>
+    /// <returns>
+    /// The axis-aligned bounds of the body, or an empty rectangle when the body or transform is unavailable.
+    /// </returns>
     public Rect GetMaskBounds()
     {
-        return ContentDecorator is { } body && body.TransformToVisual(this) is { } transform
-            ? new Rect(body.Bounds.Size).TransformToAABB(transform)
-            : default;
+        return TryGetCurrentMaskBounds(this, out var bounds) ? bounds : default;
+    }
+
+    /// <summary>
+    /// Tries to transform the body rectangle to another visual's coordinates without forcing layout.
+    /// </summary>
+    /// <param name="relativeTo">
+    /// The visual whose coordinate system receives the result.
+    /// </param>
+    /// <param name="bounds">
+    /// The axis-aligned body bounds in device-independent units, or an empty rectangle on failure.
+    /// </param>
+    /// <returns>
+    /// True when layout is complete and the transform exists, even for a zero-sized body.
+    /// </returns>
+    public bool TryGetMaskBounds(Visual relativeTo, out Rect bounds)
+    {
+        if (_isMaskLayoutComplete && IsMeasureValid && IsArrangeValid &&
+            ContentDecorator is { IsMeasureValid: true, IsArrangeValid: true } &&
+            relativeTo is not null and not Layoutable { IsArrangeValid: false })
+        {
+            return TryGetCurrentMaskBounds(relativeTo, out bounds);
+        }
+
+        bounds = default;
+        return false;
+    }
+
+    // Presenters and shadow renderers also need the current geometry during their own layout.
+    internal bool TryGetCurrentMaskBounds(Visual relativeTo, out Rect bounds)
+    {
+        if (ContentDecorator is { } body && body.TransformToVisual(relativeTo) is { } transform)
+        {
+            bounds = new Rect(body.Bounds.Size).TransformToAABB(transform);
+            if (double.IsFinite(bounds.X) && double.IsFinite(bounds.Y) &&
+                double.IsFinite(bounds.Width) && double.IsFinite(bounds.Height))
+            {
+                return true;
+            }
+        }
+
+        bounds = default;
+        return false;
     }
 
     /// <summary>
@@ -408,6 +468,7 @@ public abstract class AbstractArrowDecoratedBox : ContentControl,
     /// <inheritdoc />
     protected override void OnTemplateChanged(AvaloniaPropertyChangedEventArgs change)
     {
+        ReleaseTemplateParts();
         if (change.OldValue is not null)
         {
             // The border and direction selectors subscribe to the box. Logical detach alone only removes
@@ -420,24 +481,53 @@ public abstract class AbstractArrowDecoratedBox : ContentControl,
         base.OnTemplateChanged(change);
     }
 
-    /// <inheritdoc />
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    private void ReleaseTemplateParts()
     {
-        base.OnApplyTemplate(e);
         if (ContentDecorator is not null)
         {
             ContentDecorator.PropertyChanged -= HandleContentPropertyChanged;
+            ContentDecorator = null;
         }
         if (_arrowIndicator is not null)
         {
             _arrowIndicator.PropertyChanged -= HandleArrowPropertyChanged;
+            _arrowIndicator = null;
         }
+        ArrowIndicatorLayoutPart = null;
+        _isMaskLayoutComplete = false;
+        SetAndRaise(ArrangedMaskBoundsProperty, ref _arrangedMaskBounds, default);
+    }
 
-        ContentDecorator         = e.NameScope.Get<Border>("PART_ContentDecorator");
-        ArrowIndicatorLayoutPart = e.NameScope.Get<Control>("PART_ArrowIndicatorLayout");
-        _arrowIndicator          = e.NameScope.Get<ArrowIndicator>("PART_ArrowIndicator");
-        ContentDecorator.PropertyChanged += HandleContentPropertyChanged;
-        _arrowIndicator.PropertyChanged += HandleArrowPropertyChanged;
+    /// <inheritdoc />
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        ReleaseTemplateParts();
+        ContentDecorator         = e.NameScope.Find<Border>("PART_ContentDecorator");
+        ArrowIndicatorLayoutPart = e.NameScope.Find<Control>("PART_ArrowIndicatorLayout");
+        _arrowIndicator          = e.NameScope.Find<ArrowIndicator>("PART_ArrowIndicator");
+        if (ContentDecorator is not null)
+        {
+            ContentDecorator.PropertyChanged += HandleContentPropertyChanged;
+        }
+        if (_arrowIndicator is not null)
+        {
+            _arrowIndicator.PropertyChanged += HandleArrowPropertyChanged;
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void ArrangeCore(Rect finalRect)
+    {
+        // Avalonia marks the box arrange-valid before the body and arrow have been arranged.
+        _isMaskLayoutComplete = false;
+        base.ArrangeCore(finalRect);
+        if (IsVisible && IsArrangeValid && ContentDecorator is { IsArrangeValid: true } &&
+            TryGetCurrentMaskBounds(this, out var bounds))
+        {
+            SetAndRaise(ArrangedMaskBoundsProperty, ref _arrangedMaskBounds, bounds);
+            _isMaskLayoutComplete = true;
+        }
     }
 
     /// <summary>

@@ -199,10 +199,10 @@ public abstract class AbstractColorPicker : AvaloniaButton,
         AvaloniaProperty.Register<AbstractColorPicker, int>(nameof(MouseLeaveDelay), 200);
 
     /// <summary>
-    /// Identifies the <see cref="IsOverlayPopupEnabled" /> property.
+    /// Identifies the <see cref="PopupHostMode" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
-        AvaloniaProperty.Register<AbstractColorPicker, bool>(nameof(IsOverlayPopupEnabled), true);
+    public static readonly StyledProperty<PopupHostMode> PopupHostModeProperty =
+        AvaloniaProperty.Register<AbstractColorPicker, PopupHostMode>(nameof(PopupHostMode), PopupHostMode.Overlay);
 
     /// <summary>
     /// Identifies the <see cref="IsPopupPinnedOpen" /> property.
@@ -472,13 +472,13 @@ public abstract class AbstractColorPicker : AvaloniaButton,
     }
 
     /// <summary>
-    /// Shows the popup in the overlay layer of the window instead of a native popup window. The value is
-    /// forwarded to the popup. The default is <see langword="true" />.
+    /// The preferred host for the color picker popup. The default is <see cref="PopupHostMode.Overlay" />.
+    /// <see cref="PopupHostMode.Native" /> falls back to the overlay layer if native popups are unavailable.
     /// </summary>
-    public bool IsOverlayPopupEnabled
+    public PopupHostMode PopupHostMode
     {
-        get => GetValue(IsOverlayPopupEnabledProperty);
-        set => SetValue(IsOverlayPopupEnabledProperty, value);
+        get => GetValue(PopupHostModeProperty);
+        set => SetValue(PopupHostModeProperty, value);
     }
 
     /// <summary>

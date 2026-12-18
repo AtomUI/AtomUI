@@ -42,16 +42,23 @@ public partial class Menu : AvaloniaMenu,
         ScrollAwareControlProperty.IsScrollEnabledProperty.AddOwner<Menu>();
 
     /// <summary>
-    /// Identifies the <see cref="DisplayPageSize" /> property.
+    /// Identifies the <see cref="MaxVisibleRows" /> property.
     /// </summary>
-    public static readonly StyledProperty<int> DisplayPageSizeProperty =
-        AvaloniaProperty.Register<Menu, int>(nameof(DisplayPageSize), 10, inherits: true, validate: static rows => rows > 0);
+    public static readonly StyledProperty<int> MaxVisibleRowsProperty =
+        AvaloniaProperty.Register<Menu, int>(nameof(MaxVisibleRows), 10, inherits: true, validate: static rows => rows > 0);
 
     /// <summary>
-    /// Identifies the <see cref="IsOverlayPopupEnabled" /> property.
+    /// Identifies the <see cref="MaxPopupHeight" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
-        Flyout.IsOverlayPopupEnabledProperty.AddOwner<Menu>();
+    public static readonly StyledProperty<double?> MaxPopupHeightProperty =
+        AvaloniaProperty.Register<Menu, double?>(nameof(MaxPopupHeight), inherits: true,
+            validate: static height => height is null || height > 0 && double.IsFinite(height.Value));
+
+    /// <summary>
+    /// Identifies the <see cref="PopupHostMode" /> property.
+    /// </summary>
+    public static readonly StyledProperty<PopupHostMode> PopupHostModeProperty =
+        Flyout.PopupHostModeProperty.AddOwner<Menu>();
 
     /// <summary>
     /// Identifies the <see cref="IsPopupPinnedOpen" /> property.
@@ -83,7 +90,7 @@ public partial class Menu : AvaloniaMenu,
 
     /// <summary>
     /// Whether the items of a submenu popup are hosted in a scroll viewer. A submenu with more than
-    /// <see cref="DisplayPageSize" /> rows is then limited to that many item rows plus the popup padding and
+    /// <see cref="MaxVisibleRows" /> rows is then limited to that many item rows plus the popup padding and
     /// scrolls. The value inherits, so the menu items and popups below the menu follow the value set on it.
     /// The default is <see langword="true" />.
     /// </summary>
@@ -97,21 +104,31 @@ public partial class Menu : AvaloniaMenu,
     /// Positive number of rows used to limit the popup height when <see cref="IsScrollEnabled" /> is
     /// <see langword="true" />. The default is 10. Entries inherit this value unless a branch overrides it.
     /// </summary>
-    public int DisplayPageSize
+    public int MaxVisibleRows
     {
-        get => GetValue(DisplayPageSizeProperty);
-        set => SetValue(DisplayPageSizeProperty, value);
+        get => GetValue(MaxVisibleRowsProperty);
+        set => SetValue(MaxVisibleRowsProperty, value);
     }
 
     /// <summary>
-    /// Whether the popup of a submenu is placed in the overlay layer of the window (<see langword="true" />) or in
-    /// the visual tree of its entry (<see langword="false" />). The theme sets it to <see langword="true" />.
-    /// The value is bound through to every first-level <see cref="MenuItem" />, which hands it to its popup.
+    /// Optional positive, finite height limit in device-independent pixels, including popup padding.
+    /// Scrolling uses the smaller of this limit and the height calculated from <see cref="MaxVisibleRows" />.
+    /// The default is <see langword="null" />. Disabling scrolling suspends both limits.
     /// </summary>
-    public bool IsOverlayPopupEnabled
+    public double? MaxPopupHeight
     {
-        get => GetValue(IsOverlayPopupEnabledProperty);
-        set => SetValue(IsOverlayPopupEnabledProperty, value);
+        get => GetValue(MaxPopupHeightProperty);
+        set => SetValue(MaxPopupHeightProperty, value);
+    }
+
+    /// <summary>
+    /// The preferred host for the submenus. The default is <see cref="PopupHostMode.Overlay" />.
+    /// <see cref="PopupHostMode.Native" /> falls back to the overlay layer if native popups are unavailable.
+    /// </summary>
+    public PopupHostMode PopupHostMode
+    {
+        get => GetValue(PopupHostModeProperty);
+        set => SetValue(PopupHostModeProperty, value);
     }
 
     /// <summary>
@@ -226,7 +243,11 @@ public partial class Menu : AvaloniaMenu,
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == IsPopupPinnedOpenProperty)
+        if (change.Property == IsOpenProperty && IsOpen)
+        {
+            _pendingClose?.Interrupt();
+        }
+        else if (change.Property == IsPopupPinnedOpenProperty)
         {
             if (change.GetNewValue<bool>())
             {
@@ -259,9 +280,9 @@ public partial class Menu : AvaloniaMenu,
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        if (IsPopupPinnedOpen)
+        if (IsPopupPinnedOpen || IsOpen || _pendingClose is not null)
         {
-            ClosePinnedForLifecycle();
+            CloseForLifecycle();
         }
 
         base.OnDetachedFromVisualTree(e);
@@ -311,17 +332,7 @@ public partial class Menu : AvaloniaMenu,
     /// </summary>
     public override void Close()
     {
-        if (IsPopupPinnedOpen)
-        {
-            return;
-        }
-
-        CancelHover();
-        if (IsOpen)
-        {
-            MenuContainer.CloseBranches(this);
-            HandleMenuClosed();
-        }
+        RequestClose();
     }
 
     private void EnsurePinnedOpenMenuItem()
@@ -416,21 +427,24 @@ public partial class Menu : AvaloniaMenu,
         }
     }
 
-    private void ClosePinnedForLifecycle()
+    private void CloseForLifecycle()
     {
         _isClosingForLifecycle = true;
         try
         {
             CancelHover();
             ClearPinnedOpenMenuItem();
-            MenuContainer.CloseForLifecycle(this);
-
-            if (IsOpen)
+            if (_pendingClose is { } closing)
             {
-                HandleMenuClosed();
+                closing.CloseForLifecycle();
+            }
+            else if (IsOpen)
+            {
+                RequestClose();
             }
             else
             {
+                MenuContainer.CloseForLifecycle(this);
                 SetCurrentValue(SelectedIndexProperty, -1);
             }
         }
@@ -442,8 +456,8 @@ public partial class Menu : AvaloniaMenu,
 
     private void HandleMenuClosed()
     {
-        IsOpen        = false;
-        SelectedIndex = -1;
+        IsOpen = false;
+        SetCurrentValue(SelectedIndexProperty, -1);
         RaiseEvent(new RoutedEventArgs
         {
             RoutedEvent = ClosedEvent,

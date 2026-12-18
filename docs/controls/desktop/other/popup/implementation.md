@@ -104,10 +104,18 @@ native host 使用同一份有效 box-shadow thickness 分配 measure/arrange �
 已占用的 thickness。frame 直接使用主体在容器中的矩形，保留 shadow、Margin 和 Padding 的偏移。
 overlay host 使用 `IsOverlayMode=true`，不把 native shadow buffer 加入 layout。
 
-`RequestedPlacement` 通过属性元数据同时约束 `Placement` 与原生回调，先更新回调再计算有效定位模式。
-从一个 AtomUI 请求切换到另一个时，两个请求都投射为 `Custom`，由 Popup 发起一次重新定位。
-清空请求恢复原生定位和回调，并清零翻转与水平滑移结果。Flyout 保留自己的原生定位值，ContextMenu 将
-菜单方向传给 Popup，二者都无需监听并改写原生回调。
+`AbstractArrowDecoratedBox` 在主体与箭头完成排列后更新只读 `ArrangedMaskBounds`。
+菜单、树形菜单和阴影容器将实际主体矩形直接映射到目标坐标系，再计算轴对齐外接矩形。
+主体或变换不可用时，菜单保留自身边界，阴影容器回退到子控件边界。更换模板会解除旧主体与
+箭头的监听，清空排列快照。对外的 `TryGetMaskBounds` 还会拒绝未完成和已失效的布局。
+
+AtomUI `Popup.Placement` 保存调用方的方向，宿主读取 Avalonia 基类注册的定位属性。增强策略将宿主模式
+约束为 `Custom`，通过属性元数据选择内部回调，保留调用方的方向绑定和原生回调。切换方向时若宿主
+模式不变，Popup 主动重新定位。原生策略和显式 `Placement="Custom"` 使用调用方的原生回调，并清零
+翻转与水平滑移结果。
+
+`Flyout.RequestedPlacement` 是可空的独立配置。设置时使用增强策略，清空时恢复继承的 `Placement`
+和原生策略。ContextMenu 将菜单方向直接传给 `Popup.Placement`。
 
 AtomUI 定位统一计算锚点、重力、偏移、阴影、箭头居中和翻转。`AnchorAndGravity` 使用调用方的
 `PlacementAnchor` 与 `PlacementGravity`。带箭头时，沿主轴的间距为 `MarginToAnchor + max(底边宽度 / 2 - 箭头布局深度, 0)`，
@@ -344,7 +352,7 @@ Pinned target/ancestor 订阅只在请求有效期内存在，并由 target repl
 `PopupLightDismissReflectionExtensions` 负责取得当前弹层的原生关闭注册和输入处理器。
 弹层关闭后没有活动状态，固定展开时允许没有注册。已打开但清理对象布局不匹配时明确失败。
 `PopupLightDismissRegistration` 只接管该弹层的租约，不销毁共享层。SplitView 的 Overlay 面板重新挂载时
-由 `SplitViewReflectionExtensions` 请求基类重建关闭订阅，避免重复触发面板事件。
+由 [SplitView](../../layout/split-view/implementation.md) 重新挂接窗口输入，并释放基类额外创建的关闭监听。
 
 `PopupReflectionExtensions` 集中反射 Avalonia Popup 的非公开 closing event、parent setter 与定位刷新入口，
 通过固定类型与成员名限定访问范围。更改访问路径后需要验证实际裁剪产物。
@@ -396,7 +404,7 @@ Popup 单向消费配置 owner 的有效 OpenMotion/CloseMotion，拥有真实�
 
 实机验证状态为 Windows、macOS 已测试；Linux X11、原生 Wayland 仅验证窗口型 Popup 阴影输入穿透（见下）。
 
-窗口型 Popup 阴影输入穿透（macOS，Avalonia.Native，Gallery InfoFlyout“三种触发方式”示例，`IsOverlayPopupEnabled=False`）：
+窗口型 Popup 阴影输入穿透（macOS，Avalonia.Native，Gallery InfoFlyout“三种触发方式”示例，`PopupHostMode=Native`）：
 CGEvent 驱动真实指针，`CGWindowList` 读取 Popup 窗口 frame（288×188 pt，内容约 215×115），临时日志记录原始输入与状态切换：
 
 - 修复前（路由 `PointerMoved` 版本）：从内容移入右侧阴影，原始 Move 的命中为空、无路由事件，窗口不穿透，Hover 浮层一直保持打开。
@@ -409,7 +417,7 @@ CGEvent 驱动真实指针，`CGWindowList` 读取 Popup 窗口 frame（288×188
 
 未覆盖：禁用内容（与 Windows 共用 `enabledElementsOnly: false` 判定）、多显示器、Intel x64 实机、动效中途交互的逐帧录制。
 
-窗口型 Popup 阴影输入穿透（X11，XWayland，100% 缩放）：临时探针应用以 X11 后端打开 `IsOverlayPopupEnabled=False` 的
+窗口型 Popup 阴影输入穿透（X11，XWayland，100% 缩放）：临时探针应用以 X11 后端打开 `PopupHostMode=Native` 的
 FlyoutHost，用 `XShapeGetRectangles(ShapeInput)` 读取 Popup 窗口实际输入形状：窗口 288×188 px，输入区域为 216×116 内容主体
 （圆角逐行内缩，面积约 46%），箭头显示时顶部为三角形逐行 1/3/5/7… px；打开动效约 230ms 内与关闭动效期间为空区域，
 关闭后窗口销毁且无 SHAPE 错误。Hover 交互（XTest 驱动指针，`TriggerType=Hover` 窗口型浮层，阴影盖住按钮）：
@@ -418,7 +426,7 @@ exit/enter 并关闭；映射前置空后不再产生越界事件，浮层保持
 未覆盖：鼠标实际穿透到下方窗口的交互录制、非整数缩放、GNOME/KDE 原生 X11 会话。
 
 窗口型 Popup 阴影输入穿透（原生 Wayland，GNOME Mutter，166.7% 分数缩放）：临时探针应用以 Wayland 后端打开
-`TriggerType=Hover`、`IsOverlayPopupEnabled=False` 的 FlyoutHost（compositor 翻转到 trigger 上方，箭头朝下，trigger 位于浮层底部阴影下，
+`TriggerType=Hover`、`PopupHostMode=Native` 的 FlyoutHost（compositor 翻转到 trigger 上方，箭头朝下，trigger 位于浮层底部阴影下，
 相邻按钮位于左侧阴影下），经 Mutter RemoteDesktop D-Bus 驱动真实指针，`WAYLAND_DEBUG=client` 记录协议：
 
 - 修复前：指针停在 trigger 上时浮层反复“打开→trigger exit→关闭→trigger enter”。

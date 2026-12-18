@@ -525,7 +525,8 @@ internal static class PopupUtils
         Thickness shadowThickness,
         PopupAnchor anchor,
         PopupGravity gravity,
-        Rect arrowIndicatorLayoutBounds = default)
+        Rect arrowIndicatorLayoutBounds,
+        Thickness placementTargetGap)
     {
         placement.Anchor  = anchor;
         placement.Gravity = gravity;
@@ -566,6 +567,16 @@ internal static class PopupUtils
             // popup that shows an arrow. The arrow sticks out by its depth only, so its tip stays the difference
             // further from the target than the margin.
             marginToAnchor += GetArrowBodyOffset(direction, arrowIndicatorLayoutBounds);
+            // The tour cutout is physical. Resolve its facing edge after mirroring and flipping
+            // but before constraining the popup to the visible frame.
+            marginToAnchor += direction switch
+            {
+                Direction.Left => placementTargetGap.Left,
+                Direction.Top => placementTargetGap.Top,
+                Direction.Right => placementTargetGap.Right,
+                Direction.Bottom => placementTargetGap.Bottom,
+                _ => 0
+            };
 
             if (!isUseOverlayHost)
             {

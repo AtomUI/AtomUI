@@ -75,7 +75,12 @@ public class DefaultMenuInteractionHandler : AvaloniaDefaultMenuInteractionHandl
     {
         var wasHandled = e.Handled;
         var origin = e.Source as Visual ?? sender as Visual;
-        if (!wasHandled && origin?.FlowDirection == FlowDirection.RightToLeft && e.Key is Key.Left or Key.Right)
+        if (!wasHandled && e.Key is Key.Up or Key.Down &&
+            TryMoveBetweenGroups(GetMenuItemCore(origin as Control), e.Key == Key.Down))
+        {
+            e.Handled = true;
+        }
+        else if (!wasHandled && origin?.FlowDirection == FlowDirection.RightToLeft && e.Key is Key.Left or Key.Right)
         {
             var logicalEvent = new KeyEventArgs
             {
@@ -565,6 +570,86 @@ public class DefaultMenuInteractionHandler : AvaloniaDefaultMenuInteractionHandl
                ReferenceEquals(parent.ContainerFromIndex(targetIndex), target);
     }
 
+    private static bool TryMoveBetweenGroups(MenuItem? current, bool forward)
+    {
+        if (current is null)
+        {
+            return false;
+        }
+
+        var owner = current.Parent as ItemsControl;
+        while (owner is MenuItemGroup)
+        {
+            owner = owner.Parent as ItemsControl;
+        }
+        if (owner is not (MenuItem or MenuFlyoutPresenter or ContextMenu) ||
+            !owner.GetRealizedContainers().Any(static container => container is MenuItemGroup))
+        {
+            return false;
+        }
+
+        // A group title has no command and is not a menu element. Walk the displayed rows of
+        // this popup only, treating the rows of each group as part of the same keyboard order.
+        MenuItem? first = null;
+        MenuItem? previous = null;
+        MenuItem? next = null;
+        var found = false;
+        foreach (var row in EnumerateRows(owner))
+        {
+            first ??= row;
+            if (found && forward)
+            {
+                next = row;
+                break;
+            }
+            if (row == current)
+            {
+                found = true;
+                if (!forward && previous is not null)
+                {
+                    next = previous;
+                    break;
+                }
+            }
+            previous = row;
+        }
+
+        next ??= forward ? first : previous;
+        if (!found || next is null)
+        {
+            return false;
+        }
+        if (current != next && current.IsSubMenuOpen)
+        {
+            current.Close();
+        }
+        SelectItemAndAncestors(next);
+        next.Focus(NavigationMethod.Directional);
+        return true;
+    }
+
+    private static IEnumerable<MenuItem> EnumerateRows(ItemsControl owner)
+    {
+        foreach (var control in owner.GetRealizedContainers())
+        {
+            if (!control.IsEffectivelyEnabled || !control.IsEffectivelyVisible)
+            {
+                continue;
+            }
+            if (control is MenuItemGroup group)
+            {
+                foreach (var row in EnumerateRows(group))
+                {
+                    yield return row;
+                }
+            }
+            else if (control is MenuItem { Focusable: true } item)
+            {
+                yield return item;
+            }
+        }
+    }
+
     private static void SelectItemAndAncestors(MenuItem target)
     {
         Control current = target;
@@ -576,7 +661,12 @@ public class DefaultMenuInteractionHandler : AvaloniaDefaultMenuInteractionHandl
                 return;
             }
 
-            parent.SelectedIndex = targetIndex;
+            if (parent.SelectedIndex >= 0 && parent.SelectedIndex != targetIndex &&
+                parent.ContainerFromIndex(parent.SelectedIndex) is MenuItemGroup previous)
+            {
+                MenuContainer.ClearGroupSelection(previous);
+            }
+            parent.SetCurrentValue(SelectingItemsControl.SelectedIndexProperty, targetIndex);
             if (parent is not (MenuItem or MenuItemGroup))
             {
                 return;
@@ -598,7 +688,7 @@ public class DefaultMenuInteractionHandler : AvaloniaDefaultMenuInteractionHandl
             parent.SelectedIndex == targetIndex &&
             ReferenceEquals(parent.ContainerFromIndex(targetIndex), target))
         {
-            parent.SelectedIndex = -1;
+            parent.SetCurrentValue(SelectingItemsControl.SelectedIndexProperty, -1);
         }
     }
 

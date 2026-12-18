@@ -34,12 +34,23 @@ content 决定 Padding、边框、箭头和业务视觉。
 
 ## 3. API 与契约模型
 
+### 弹层宿主
+
+Flyout、FlyoutHost、菜单、下拉按钮及选择器通过 `PopupHostMode` 指定下一次打开弹层时的宿主。
+默认值 `Overlay` 使用当前窗口的覆盖层。`Native` 请求独立弹窗，平台无法创建时由 Avalonia 回退到覆盖层。
+回退不改写配置。菜单项与子菜单沿用所属菜单的选择，替换 Flyout 后新实例接收当前配置。
+模板与运行时创建的弹层都将该枚举映射到 Avalonia 的 `ShouldUseOverlayLayer`。
+定位方向、阴影与关闭策略由各自的属性控制。
+
+### Popup 原语
+
 | API | 类型 | 语义 |
 | --- | --- | --- |
 | `SurfaceBackground` | `IBrush?` | Popup frame 在 Child bounds 内绘制的可选表面；默认 `null`，表示内容拥有表面。只有显式非空 Brush 才启用 host-owned surface。 |
 | `PopupRootShadow` | `BoxShadows` | native `PopupRoot` 路径的 frame shadow。 |
 | `OverlayHostShadow` | `BoxShadows` | `OverlayPopupHost` 路径的 frame shadow。 |
-| `RequestedPlacement` | `PlacementMode?` | 默认 `null` 使用原生定位。指定方向、锚点与重力、指针或居中时启用 AtomUI 定位，`Custom` 使用调用方的原生回调。 |
+| `Placement` | `PlacementMode` | 默认 `Bottom`，表示调用方设置的方向或定位方式。发生翻转后仍保留配置值。 |
+| `PlacementStrategy` | `PopupPlacementStrategy` | 默认 `Enhanced`，计算锚点间距、阴影、箭头和翻转。`Native` 由 Avalonia 定位。 |
 | `MarginToAnchor` | `double` | 内容 frame 与 anchor 之间的逻辑像素间距。 |
 | `IsPointAtCenter` | `bool` | 箭头型内容是否按目标中心修正定位。 |
 | `CustomPlacementCallback` | `CustomPlacementCallback?` | AtomUI 完成 placement 后的扩展回调。 |
@@ -53,13 +64,12 @@ gravity、overlay 选择和焦点行为。AtomUI 不复制这些契约。
 
 ### 选择定位方式
 
-直接使用 Popup 时，把带间距、箭头与翻转通知的定位方式写在 `RequestedPlacement` 上。例如
-`<atom:Popup RequestedPlacement="BottomEdgeAlignedLeft" MarginToAnchor="4" />`。请求有效期间，Popup 的
-`Placement` 读作 `Custom`，`Placement` 和 `CustomPopupPlacementCallback` 的绑定仍会接收新值。
-清空请求后立即恢复这两个属性的当前值。只设置 `Placement` 时使用 Avalonia 原生定位。
+直接使用 Popup 时，可用 `<atom:Popup Placement="BottomEdgeAlignedLeft" MarginToAnchor="4" />` 设置方向和间距。
+`CustomPlacementCallback` 可以在增强定位后修改计算结果。要完全接管定位，在任一策略下设置
+`Placement="Custom"` 并提供 `CustomPopupPlacementCallback`。
 
-`CustomPlacementCallback` 可以在 AtomUI 定位后修改计算结果。要完全接管定位，使用
-`Placement="Custom"` 与 `CustomPopupPlacementCallback`，并保持 `RequestedPlacement` 为空。
+打开期间可切换策略或通过绑定更新方向。`PlacementStrategy` 和宿主选择互相独立，在覆盖层和独立弹窗上
+均可使用增强或原生定位。需要 Avalonia 原生定位时指定 `PlacementStrategy="Native"`。
 
 打开期间可以替换 `Child`。新内容接管现有宿主和滚轮事件，旧内容脱离视觉树，替换本身不触发
 `Closed` 或 `Opened`。常驻打开模式下移除内容会结束本次会话。
@@ -136,6 +146,29 @@ Windows 上阴影区域不接收鼠标输入（见 [实现原理](implementation
 
 内容相对 anchor 的位置与阴影厚度无关：native 路径在朝向 anchor 的一侧扣除残余阴影后再留出 `MarginToAnchor`，
 与 overlay 路径落在同一屏幕位置。
+
+### 箭头布局与遮罩边界
+
+`ArrowDecoratedBox` 的 `Bounds` 包含箭头，坐标相对父级。遮罩只覆盖主体，排除箭头与阴影。
+下面三个入口均以 DIP 表示轴对齐的外接矩形，读取时不会触发布局。
+
+| 入口 | 用途 |
+| --- | --- |
+| `ArrangedMaskBounds` | 绑定最近一次排列的框体局部矩形。首次排列前或清除模板后为空。布局待更新时保留上一次结果，矩形未变时不重复通知。 |
+| `GetMaskBounds()` | 立即用当前视觉变换计算主体在框体内的位置。仅改变渲染变换时，返回值可能与排列快照不同。 |
+| `TryGetMaskBounds(relativeTo, out bounds)` | 将整个主体直接转换到指定视觉对象的坐标系。布局未完成、部件不可用或变换不可建立时返回 `false` 和空矩形，已排好的零尺寸矩形也能查询成功。 |
+
+```xml
+<StackPanel>
+    <atom:ArrowDecoratedBox x:Name="ArrowBox" ArrowPosition="Top" Content="预览" />
+    <TextBlock Text="{Binding #ArrowBox.ArrangedMaskBounds}" />
+</StackPanel>
+```
+
+在另一个视觉层绘制遮罩时，使用 `if (box.TryGetMaskBounds(maskLayer, out var bounds)) { UpdateMask(bounds); }`。
+`ArrowAnchorOffset` 仅沿边移动箭头。框体与锚点之间的距离由宿主的 `MarginToAnchor` 决定。
+PrimeNG 的 FlyoutHost 默认保留 4 DIP，隐藏箭头后也一样。ToolTip 使用独立的 0.5 DIP 默认值。
+实例上的显式值优先，清除后重新采用当前样式和主题。
 
 ### 弹层动效契约
 

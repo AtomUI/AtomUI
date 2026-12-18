@@ -147,8 +147,8 @@
                                 IsPopupPinnedOpen="{TemplateBinding IsPopupPinnedOpen}"
                                 IsLightDismissEnabled="True"
                                 OverlayDismissEventPassThrough="True"
-                                ShouldUseOverlayLayer="{TemplateBinding IsOverlayPopupEnabled}"
-                                RequestedPlacement="BottomEdgeAlignedLeft">
+                                ShouldUseOverlayLayer="{TemplateBinding PopupHostMode, Converter={x:Static atom:PopupHostModeConverter.UseOverlayLayer}}"
+                                Placement="BottomEdgeAlignedLeft">
                         <Border
                             Name="PopupFrame"
                             Classes.semantic-popup-root="True"

@@ -43,7 +43,7 @@ internal sealed class BrowserGalleryView : GalleryBrowserShellView
             WorkspaceWindowLangResourceKind.MenuItemLayoutDirectionRightToLeft));
         return new DesktopMenu
         {
-            IsOverlayPopupEnabled = true,
+            PopupHostMode = AtomUI.Desktop.Controls.PopupHostMode.Overlay,
             Items = { directionMenu }
         };
 

@@ -126,6 +126,21 @@ internal static class MenuContainer
         }
     }
 
+    internal static void ClearGroupSelection(ItemsControl owner)
+    {
+        foreach (var container in owner.GetRealizedContainers())
+        {
+            if (container is MenuItemGroup group)
+            {
+                ClearGroupSelection(group);
+            }
+        }
+        if (owner is MenuItemGroup selected && selected.SelectedIndex >= 0)
+        {
+            selected.SetCurrentValue(MenuItemGroup.SelectedIndexProperty, -1);
+        }
+    }
+
     internal static void CloseBranches(ItemsControl owner)
     {
         for (var i = 0; i < owner.ItemCount; i++)
@@ -138,6 +153,7 @@ internal static class MenuContainer
                     break;
                 case MenuItemGroup group:
                     CloseBranches(group);
+                    group.SetCurrentValue(MenuItemGroup.SelectedIndexProperty, -1);
                     break;
             }
         }
@@ -154,6 +170,7 @@ internal static class MenuContainer
                     break;
                 case MenuItemGroup group:
                     CloseForLifecycle(group);
+                    group.SetCurrentValue(MenuItemGroup.SelectedIndexProperty, -1);
                     break;
             }
         }

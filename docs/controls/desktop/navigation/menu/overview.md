@@ -42,8 +42,8 @@ Menu 的公共契约由 public/protected 类型成员、Avalonia 属性、事件
 | 契约组 | 代表成员 | 维护含义 |
 | --- | --- | --- |
 | 内容与数据 | `Items`、`MenuItem`、`MenuItemData`、`MenuSeparatorData` | 定义菜单项集合、数据驱动菜单项和分割项入口。 |
-| 选择与集合 | `DisplayPageSize`、`IsScrollEnabled` | 维护弹层显示页数上限、滚动开关、选择、展开和集合状态。 |
-| 交互与状态 | `IsMotionEnabled`、`IsOverlayPopupEnabled`、`MenuItem.IsDanger`、`MenuItemData.IsDanger` | 表达用户可观察状态、可用性、清除、加载或反馈语义。 |
+| 选择与集合 | `MaxVisibleRows`、`MaxPopupHeight`、`IsScrollEnabled` | 维护弹层标准行数上限、滚动开关、选择、展开和集合状态。 |
+| 交互与状态 | `IsMotionEnabled`、`PopupHostMode`、`MenuItem.IsDanger`、`MenuItemData.IsDanger` | 表达用户可观察状态、可用性、清除、加载或反馈语义。 |
 | 视觉与布局 | `LineWidth`、`Orientation`、`OverlayHostShadow`、`PopupRootShadow`、`SizeType` | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
 | 子菜单/独立浮层动效 | MenuItem 的 `OpenMotion` / `CloseMotion`，ContextMenu / MenuFlyout 的既有同名入口 | 配置所在项或根浮层；Menu 本体不增加整树配置。 |
 
@@ -58,15 +58,19 @@ MenuFlyoutPresenter 准备容器时投影到未本地设置该属性的 `MenuIte
 
 - 没有模板时，数据项直接显示 `Header`，`Children` 提供子项。提供模板时，模板收到整条数据，
   `TreeDataTemplate` 自行指定子项绑定。组标题和组内容分别来自分组的 `Header` 和 `Children`。
-- `MenuItemData.Children` 初始化时复制输入项。此后修改该属性返回的集合，已展开的菜单和
-  `ParentNode` 随之更新。移动到另一父节点前先移除旧关系。重复挂载及祖先循环会抛出
-  `InvalidOperationException`。
+- `MenuItemData.Children` 是只有 getter 的 `ObservableCollection<IMenuItemData>`。在原集合上编辑可实时更新已展开的菜单。初始化时用 `Children = { item }`。
+- 同级排序使用 `Children.Move(oldIndex, newIndex)`。将已有父级的内置节点移到另一分支时用 `item.MoveTo(newParent, index)`，省略索引即追加。指定索引表示最终位置。
+- 重复挂载、循环或非法索引会在变更前被拒绝。跨父级移动先移除、再加入，两个集合分别通知。通知时 `ParentNode` 已同步，通知处理器不应再修改参与移动的集合。
 - `SizeType` 的 `Small`、`Middle` 和 `Large` 使用预设尺寸。`Custom` 使用基础值，调用方可接管
   最小高度、内距、字号和圆角。菜单项本地值优先于宿主提供的默认配置。
-- `DisplayPageSize` 必须是正整数。注册默认值为 10，内置上下文菜单主题使用 8。下级弹层继承最近的值，
-  本地覆盖只影响该分支。`IsScrollEnabled` 关闭时不限制行数。
+- `MaxVisibleRows` 必须是正整数。注册默认值为 10，内置上下文菜单主题使用 8。下级弹层继承最近的值，
+  本地覆盖只影响该分支。`MaxPopupHeight` 可指定包含内距的 DIP 上限，默认为 `null`，非空值必须为有限正数。两项同时配置时采用较小上限，禁用滚动时同时暂停。
+- `MenuFlyout` 可直接配置行数和高度，未指定时沿用呈现器主题。分组标题、分隔线或混合行高会影响实际露出的完整行数。
 - `Menu.Close()` 同步结束逻辑打开状态并触发一次 `Closed`，退出动效由弹层完成。已钉住的菜单拒绝普通关闭。
-  `MenuItem.CloseItemAsync` 接到已取消的令牌时返回已取消任务，保留打开状态。
+- `await menu.CloseAsync(token)` 会等待本轮所有弹层离场，包括已经开始退出的分支。完全关闭后返回 `true`。钉住拒绝关闭或离场期间重开返回 `false`。预取消不会触发关闭，开始后取消只结束本次等待。
+- `CloseCompleted` 在本轮 `Closed` 处理器返回且全部弹层退出后触发一次。重复调用加入同一次等待。已经关闭时不会重复发事件。`MenuItem.CloseItemAsync` 仍只等待单分支逻辑关闭。
+- `MenuItemGroup.SelectedIndex` 和 `SelectedItem` 记录当前导航位置。上下键跳过标题、隐藏项、禁用项和分隔线，可跨组。移入当前项的子菜单仍保留路径，离组或关闭分支后清空。业务激活请监听 `Click` 或绑定 `Command`，勾选状态使用 `IsChecked`。
+- `MenuFlyout.ItemContainerTheme` 作用于目标类型匹配的直接和生成条目，包括组内与子菜单的行。分支上的 `ItemContainerTheme` 覆盖后代，单项 `Theme` 仅覆盖自身。清除覆盖后恢复最近上级配置。普通菜单栏的横向主题仍只作用于顶层。
 - `IsCheckStateChanged` 在勾选状态改变后冒泡，处理器可读取新值。
 
 主要公开类型与枚举：
@@ -132,7 +136,7 @@ Public API / inherited command / item source / user input
 
 - Disabled 或不可交互状态优先屏蔽 pointer、keyboard、motion 和提交类反馈。
 - open/close、collection/filter、motion、visual option 状态由控件实例或明确的数据 owner 推导，不能在 template part 之间双向竞争。
-- `IsScrollEnabled` 控制弹层内容是否创建 `ScrollViewer`。滚动开启时 `DisplayPageSize` 参与最大高度计算；滚动禁用时弹层直接显示全部菜单项，不使用 `DisplayPageSize` 限高。
+- `IsScrollEnabled` 控制弹层内容是否创建 `ScrollViewer`。滚动开启时 `MaxVisibleRows` 和 `MaxPopupHeight` 参与最大高度计算；滚动禁用时弹层直接显示全部菜单项，不使用 `MaxVisibleRows` 或 `MaxPopupHeight` 限高。
 - 模板重套用时必须把 public API 对应状态回放到新的 part、伪类和主题变量。
 - 集合、弹层、异步、动效或窗口相关状态必须能处理 reset、close、cancel、detach 和 owner 释放。
 
@@ -207,7 +211,7 @@ Menu 与同分类控件共享尺寸、状态、Token、Gallery 展示和验证�
 - 不擅自新增、删除、重命名或改变 public/protected API、Avalonia 属性、事件和默认值。
 - 不破坏 template part、伪类、ControlTheme key、Token 名称和资源 key。
 - 不改变 Gallery 已展示的 XAML 用法、默认外观、交互顺序和状态优先级。
-- `IsScrollEnabled` 默认值必须保持为 `true`；滚动禁用时视觉树中不得创建 `ScrollViewer`，也不得继续按 `DisplayPageSize` 限制弹层高度。
+- `IsScrollEnabled` 默认值必须保持为 `true`；滚动禁用时视觉树中不得创建 `ScrollViewer`，也不得继续按 `MaxVisibleRows` 限制弹层高度。
 - Template part 重新应用、集合替换、弹层关闭、窗口失活和控件 detach 时必须释放旧订阅和资源宿主。
 - 不通过隐藏延迟、强制刷新或吞异常掩盖状态同步问题。
 - 不把 `SelectedItem`、`IsSubMenuOpen` 或一次 callback 内的 pointer 判断当作 hover intent 的替代状态；延迟任务必须有明确 owner、目标身份和失效边界。
@@ -254,7 +258,7 @@ Menu 的视觉选项通过 public API 归一为 theme variables、伪类或模�
 
 ### 8.5 弹层滚动模式
 
-Menu 家族弹层滚动模式由 `IsScrollEnabled` 和 `DisplayPageSize` 共同表达。`IsScrollEnabled=true` 时，弹层内容使用 `ScrollViewer`，`DisplayPageSize` 按 item height 和 popup padding 计算最大高度；`IsScrollEnabled=false` 时，弹层内容直接承载 `PART_ItemsPresenter`，不创建 `ScrollViewer`，不使用 `DisplayPageSize` 限高。
+Menu 家族弹层滚动模式由 `IsScrollEnabled`、`MaxVisibleRows` 和 `MaxPopupHeight` 共同表达。`IsScrollEnabled=true` 时，弹层内容使用 `ScrollViewer`，`MaxVisibleRows` 按 item height 和 popup padding 计算最大高度；`IsScrollEnabled=false` 时，弹层内容直接承载 `PART_ItemsPresenter`，不创建 `ScrollViewer`，不使用 `MaxVisibleRows` 或 `MaxPopupHeight` 限高。
 
 `Menu`、`ContextMenu`、`MenuItem`、`MenuFlyout` 和 `MenuFlyoutPresenter` 共享同一公共语义。详细 API、模板、算法和验证边界见 [Menu 弹层滚动模式设计](popup-scroll-design.md)。
 

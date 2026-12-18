@@ -50,10 +50,10 @@ public abstract class AbstractLineProgress : AbstractProgressBar
         AvaloniaProperty.Register<AbstractLineProgress, Orientation>(nameof(Orientation));
 
     /// <summary>
-    /// Identifies the <see cref="PercentageLabelColor" /> property.
+    /// Identifies the <see cref="PercentageLabelBrush" /> property.
     /// </summary>
-    public static readonly StyledProperty<IBrush?> PercentageLabelColorProperty =
-        AvaloniaProperty.Register<AbstractLineProgress, IBrush?>(nameof(PercentageLabelColor));
+    public static readonly StyledProperty<IBrush?> PercentageLabelBrushProperty =
+        AvaloniaProperty.Register<AbstractLineProgress, IBrush?>(nameof(PercentageLabelBrush));
 
     /// <summary>
     /// Gets or sets whether the bar runs horizontally or vertically; horizontal is the default. The value selects
@@ -67,16 +67,34 @@ public abstract class AbstractLineProgress : AbstractProgressBar
     }
 
     /// <summary>
-    /// The brush of the percentage text. The theme binds the foreground of the percentage label to it.
+    /// The brush of the percentage text. A null value uses the automatic label color.
     /// </summary>
-    public IBrush? PercentageLabelColor
+    public IBrush? PercentageLabelBrush
     {
-        get => GetValue(PercentageLabelColorProperty);
-        set => SetValue(PercentageLabelColorProperty, value);
+        get => GetValue(PercentageLabelBrushProperty);
+        set => SetValue(PercentageLabelBrushProperty, value);
     }
     #endregion
 
     #region 内部属性定义
+
+    internal static readonly DirectProperty<AbstractLineProgress, IBrush?> EffectivePercentageLabelBrushProperty =
+        AvaloniaProperty.RegisterDirect<AbstractLineProgress, IBrush?>(nameof(EffectivePercentageLabelBrush),
+            owner => owner.EffectivePercentageLabelBrush);
+
+    private IBrush? _effectivePercentageLabelBrush;
+    internal IBrush? EffectivePercentageLabelBrush => _effectivePercentageLabelBrush;
+
+    /// <summary>
+    /// Provides the label color when no percentage brush has been supplied.
+    /// </summary>
+    private protected virtual IBrush? AutomaticLabelBrush => Foreground;
+
+    private protected void UpdatePercentageLabelBrush()
+    {
+        SetAndRaise(EffectivePercentageLabelBrushProperty, ref _effectivePercentageLabelBrush,
+            PercentageLabelBrush ?? AutomaticLabelBrush);
+    }
 
     internal static readonly StyledProperty<double> LineProgressPaddingProperty =
         AvaloniaProperty.Register<AbstractLineProgress, double>(
@@ -409,6 +427,14 @@ public abstract class AbstractLineProgress : AbstractProgressBar
     protected override void NotifyPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.NotifyPropertyChanged(change);
+        if (change.Property == PercentageLabelBrushProperty || change.Property == ForegroundProperty)
+        {
+            UpdatePercentageLabelBrush();
+        }
+        if (change.Property == BoundsProperty && change.GetOldValue<Rect>().Size != change.GetNewValue<Rect>().Size)
+        {
+            UpdateProgressInfo();
+        }
 
         if (change.Property == LineSizeTokenResourceModeProperty && ((ILogical)this).IsAttachedToLogicalTree)
         {
@@ -457,6 +483,7 @@ public abstract class AbstractLineProgress : AbstractProgressBar
     /// </remarks>
     private protected virtual void NotifyLineMetricsChanged()
     {
+        _progressInfoSizeDirty = false;
         _extraInfoSize = CalculateExtraInfoSize(FontSize);
         InvalidateMeasure();
         InvalidateArrange();
@@ -541,6 +568,7 @@ public abstract class AbstractLineProgress : AbstractProgressBar
         base.OnApplyTemplate(e);
 
         UpdateEffectiveSizeTypeFromExplicitDimension();
+        _progressInfoSizeDirty = false;
         _extraInfoSize = CalculateExtraInfoSize(FontSize);
         NotifyOrientationChanged();
     }
@@ -555,12 +583,36 @@ public abstract class AbstractLineProgress : AbstractProgressBar
     /// Recalculates the info area size and invalidates the layout after custom progress info content is set or
     /// cleared. Derived overrides must call the base member.
     /// </summary>
-    protected override void NotifyProgressInfoContentChanged()
+    protected override void OnProgressInfoContentChanged()
     {
-        base.NotifyProgressInfoContentChanged();
+        base.OnProgressInfoContentChanged();
+        _progressInfoSizeDirty = false;
         _extraInfoSize = CalculateExtraInfoSize(FontSize);
         InvalidateMeasure();
         InvalidateArrange();
+    }
+
+    private bool _progressInfoSizeDirty;
+
+    /// <summary>
+    /// Registers properties whose changes require a new measurement of the information area.
+    /// Call this once from the static constructor of the derived control.
+    /// </summary>
+    protected static void AffectsProgressInfoSize<T>(params AvaloniaProperty[] properties) where T : AbstractLineProgress
+    {
+        foreach (var property in properties)
+        {
+            property.Changed.AddClassHandler<T>(static (control, _) => control.InvalidateProgressInfoSize());
+        }
+    }
+
+    /// <summary>
+    /// Requests an updated information size and track layout. Changes before the next measure pass are combined.
+    /// </summary>
+    protected void InvalidateProgressInfoSize()
+    {
+        _progressInfoSizeDirty = true;
+        InvalidateMeasure();
     }
 
     /// <summary>
@@ -569,8 +621,12 @@ public abstract class AbstractLineProgress : AbstractProgressBar
     /// </summary>
     protected override Size MeasureOverride(Size availableSize)
     {
-        // Custom info content can change size after it was set; the info area follows its current desired size.
-        if (ProgressInfoContent is not null)
+        if (_progressInfoSizeDirty)
+        {
+            NotifyLineMetricsChanged();
+            UpdateEffectiveSizeTypeFromExplicitDimension();
+        }
+        else if (ProgressInfoContent is not null)
         {
             RefreshProgressInfoContentSize();
         }
@@ -589,6 +645,7 @@ public abstract class AbstractLineProgress : AbstractProgressBar
     /// </remarks>
     private protected virtual void RefreshProgressInfoContentSize()
     {
+        _progressInfoSizeDirty = false;
         _extraInfoSize = CalculateExtraInfoSize(FontSize);
     }
 

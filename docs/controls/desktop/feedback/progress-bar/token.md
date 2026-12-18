@@ -27,8 +27,8 @@ CircleProgress 的默认进度色，`Controls[ProgressBar].Tokens[DefaultColor]`
 - `Value`、`Minimum`、`Maximum`、`Percentage` 等实例进度值。
 - `Status`、`IsIndeterminate`、completed、disabled 等运行时状态。
 - `PercentPosition`、`Orientation`、`StepCount`、`Steps`、`DashboardGapPosition` 等布局或形态状态。
-- `StrokeBrush`、`SuccessStrokeBrush`、`GrooveBrush` 等实例画刷覆盖。
-- `IndicatorThickness`、`ChunkWidth`、显式 `Width` / `Height` 等实例尺寸覆盖。
+- `StrokeBrush`、`SuccessStrokeBrush`、`RailBrush` 等实例画刷覆盖。
+- `StrokeThickness`、`StepLength`、显式 `Width` / `Height` 等实例尺寸覆盖。
 
 这些状态分别由 public API、internal effective state、主题 selector 和模板几何布局逻辑处理。
 
@@ -44,7 +44,7 @@ CircleProgress 的默认进度色，`Controls[ProgressBar].Tokens[DefaultColor]`
 
 线形 `ProgressBar` 的默认填充按各语言规则取值。Ant Design 使用 `ColorInfo`，PrimeNG 使用预设的进度色，
 Shadcn 使用其基础色板的 `Primary` 与 `Muted`。改变品牌种子不保证每种语言的默认填充都会改变。
-要固定单个进度条的填充色或轨道色，可设置 `StrokeBrush` 或 `GrooveBrush`。
+要固定单个进度条的填充色或轨道色，可设置 `StrokeBrush` 或 `RailBrush`。
 
 ### 2.2 线形 Token（ProgressBar、StepsProgressBar）
 
@@ -55,7 +55,7 @@ Shadcn 使用其基础色板的 `Primary` 与 `Muted`。改变品牌种子不保
 ### 2.3 ProgressBar Token
 
 - `LineStrokeThicknessLG` / `LineStrokeThickness` / `LineStrokeThicknessSM` 提供大、中、小三档线宽，默认 8/6/4 DIP。
-  控件通过资源读取组直接取得这三档值，以计算档位和轨道厚度。显式 `IndicatorThickness` 与内嵌信息区尺寸规则继续参与有效厚度计算。
+  控件通过资源读取组直接取得这三档值，以计算档位和轨道厚度。显式 `StrokeThickness` 与内嵌信息区尺寸规则继续参与有效厚度计算。
 - `LineBorderRadius`：圆头（`StrokeLineCap=Round`）线形进度的 rail / track / success 圆角，默认 100（胶囊形；此前主题
   硬编码 `CornerRadius=1000`，对高度小于 200px 的进度条两者都是胶囊）。
 - `LineProgressPadding`：内嵌百分比文本和进度条边缘之间的内部 padding，默认 `UniformlyPaddingXXS / 2`。
@@ -68,7 +68,7 @@ Shadcn 使用其基础色板的 `Primary` 与 `Muted`。改变品牌种子不保
 ### 2.4 StepsProgressBar Token
 
 - `ProgressStepMarginInlineEnd`：相邻步骤之间的间距（double），默认 `UniformlyMarginXXS / 2`（2）。
-- `ProgressStepMinWidth`：步骤最小宽度，默认等于 `ProgressStepMarginInlineEnd`。自动宽度和显式 `ChunkWidth` 都不小于它。
+- `ProgressStepMinWidth`：步骤最小宽度，默认等于 `ProgressStepMarginInlineEnd`。自动宽度和显式 `StepLength` 都不小于它。
 
 ### 2.5 圆形 Token（CircleProgress、DashboardProgress）
 
@@ -97,7 +97,7 @@ direct render + template part layout
 
 | Token 分类 | 主要消费点 |
 | --- | --- |
-| 默认颜色 | 各控件主题设置默认 `StrokeBrush` 和 `GrooveBrush`。 |
+| 默认颜色 | 各控件主题设置默认 `StrokeBrush` 和 `RailBrush`。 |
 | 线形间距 | 普通和分段进度条通过资源读取组读取各自的 `LineExtraInfoMargin`，普通进度条还读取 `LineProgressPadding`。 |
 | 线形状态图标 | `ProgressBarTheme.axaml` 和 `StepsProgressBarTheme.axaml` 按 `EffectiveSizeType` 将对应的尺寸 Token 写入 `LineInfoIconSize`。信息区测量与图标宽高都使用该有效值。 |
 | 步骤间距 | 分步主题启用步骤预设，控件读取 `ProgressStepMarginInlineEnd` 和 `ProgressStepMinWidth` 作为间距与长度下限。 |

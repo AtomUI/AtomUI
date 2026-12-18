@@ -327,8 +327,8 @@
     </unit>
     <unit id="ProgressSizesDescription">
       <segment>
-        <source>Compare the three presets. IndicatorThickness sets the thickness of a step and ChunkWidth sets its length.</source>
-        <target state="translated">比較三種預設尺寸。分步進度條用 IndicatorThickness 設定每格厚度，用 ChunkWidth 設定每格長度。</target>
+        <source>Compare the three presets. StrokeThickness sets the thickness of a step and StepLength sets its length.</source>
+        <target state="translated">比較三種預設尺寸。分步進度條用 StrokeThickness 設定每格厚度，用 StepLength 設定每格長度。</target>
       </segment>
     </unit>
     <unit id="CustomRangeTitle">

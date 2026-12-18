@@ -123,7 +123,7 @@ public abstract class AbstractSteps : ItemsControl
     protected AbstractSteps()
     {
         ItemsView.CollectionChanged += HandleItemsCollectionChanged;
-        UpdatePseudoClasses();
+        UpdateOrientationPseudoClasses(Orientation);
     }
 
     /// <summary>
@@ -237,7 +237,7 @@ public abstract class AbstractSteps : ItemsControl
         base.OnPropertyChanged(change);
         if (change.Property == OrientationProperty)
         {
-            UpdatePseudoClasses();
+            OnOrientationChanged();
         }
         else if (change.Property == InitialProperty)
         {
@@ -366,10 +366,18 @@ public abstract class AbstractSteps : ItemsControl
         }
     }
 
-    private void UpdatePseudoClasses()
+    /// <summary>
+    /// Updates the orientation classes. Hosts with a constrained layout can project their effective orientation here.
+    /// </summary>
+    private protected virtual void OnOrientationChanged()
     {
-        PseudoClasses.Set(StdPseudoClass.Vertical, Orientation == Orientation.Vertical);
-        PseudoClasses.Set(StdPseudoClass.Horizontal, Orientation == Orientation.Horizontal);
+        UpdateOrientationPseudoClasses(Orientation);
+    }
+
+    private protected void UpdateOrientationPseudoClasses(Orientation orientation)
+    {
+        PseudoClasses.Set(StdPseudoClass.Vertical, orientation == Orientation.Vertical);
+        PseudoClasses.Set(StdPseudoClass.Horizontal, orientation == Orientation.Horizontal);
     }
 
     private sealed class DefaultStepsItem : AbstractStepsItem;

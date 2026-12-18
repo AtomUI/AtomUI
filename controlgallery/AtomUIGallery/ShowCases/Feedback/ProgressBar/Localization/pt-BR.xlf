@@ -327,8 +327,8 @@
     </unit>
     <unit id="ProgressSizesDescription">
       <segment>
-        <source>Compare the three presets. IndicatorThickness sets the thickness of a step and ChunkWidth sets its length.</source>
-        <target state="translated">Compare os três tamanhos. IndicatorThickness define a espessura de cada segmento e ChunkWidth define seu comprimento.</target>
+        <source>Compare the three presets. StrokeThickness sets the thickness of a step and StepLength sets its length.</source>
+        <target state="translated">Compare os três tamanhos. StrokeThickness define a espessura de cada segmento e StepLength define seu comprimento.</target>
       </segment>
     </unit>
     <unit id="CustomRangeTitle">

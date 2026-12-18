@@ -234,7 +234,7 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
     protected const double SMALL_CIRCLE_SIZE = 60;
     /// <summary>
     /// Smallest stroke thickness, in DIPs, the circle is drawn with. An <see
-    /// cref="AbstractProgressBar.IndicatorThickness" /> below this value is raised to it.
+    /// cref="AbstractProgressBar.StrokeThickness" /> below this value is raised to it.
     /// </summary>
     protected const double CIRCLE_MIN_STROKE_THICKNESS = 3;
 
@@ -385,7 +385,7 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
     }
 
     /// <inheritdoc />
-    private protected override bool CanPresentInfo(ProgressInfoKind kind)
+    protected override bool CanPresentProgressInfo(ProgressInfoKind kind)
     {
         var diameter = CalculateCircleSize();
         if (Bounds.Width > 0 && Bounds.Height > 0)
@@ -429,7 +429,7 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
 
         if (this.IsAttachedToVisualTree())
         {
-            if (change.Property == IndicatorThicknessProperty ||
+            if (change.Property == StrokeThicknessProperty ||
                 change.Property == WidthProperty || change.Property == HeightProperty ||
                 change.Property == CircleMinimumTextFontSizeProperty ||
                 change.Property == CircleMinimumIconSizeProperty)
@@ -439,7 +439,7 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
             else if (change.Property == FontSizeProperty || change.Property == FontFamilyProperty ||
                      change.Property == ExtraInfoIconSizeProperty || change.Property == BoundsProperty)
             {
-                NotifyUpdateProgress();
+                UpdateProgressInfo();
             }
         }
 
@@ -616,7 +616,7 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
 
     /// <summary>
     /// Sets <see cref="AbstractProgressBar.EffectiveStrokeThickness" /> for the current circle size. An
-    /// <see cref="AbstractProgressBar.IndicatorThickness" /> that is not <see langword="NaN" /> is used, raised to at least
+    /// <see cref="AbstractProgressBar.StrokeThickness" /> that is not <see langword="NaN" /> is used, raised to at least
     /// <see cref="CIRCLE_MIN_STROKE_THICKNESS" />; otherwise the default thickness is scaled in proportion to the
     /// circle size, with the same minimum.
     /// </summary>
@@ -629,9 +629,9 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
     {
         var calculatedValue = MIDDLE_STROKE_THICKNESS / MIDDLE_CIRCLE_SIZE * circleSize;
         calculatedValue = Math.Max(calculatedValue, CIRCLE_MIN_STROKE_THICKNESS);
-        if (!double.IsNaN(IndicatorThickness))
+        if (!double.IsNaN(StrokeThickness))
         {
-            calculatedValue = Math.Max(IndicatorThickness, CIRCLE_MIN_STROKE_THICKNESS);
+            calculatedValue = Math.Max(StrokeThickness, CIRCLE_MIN_STROKE_THICKNESS);
         }
 
         EffectiveStrokeThickness = calculatedValue;
@@ -655,7 +655,7 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
         var circleSize = CalculateCircleSize();
         CalculateStrokeThickness(circleSize);
         SetupExtraInfoSize(circleSize);
-        NotifyUpdateProgress();
+        UpdateProgressInfo();
     }
 
     /// <inheritdoc />
@@ -683,7 +683,7 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
     /// <inheritdoc />
     protected override void RenderGroove(DrawingContext context)
     {
-        PenUtils.TryModifyOrCreate(ref _groovePen, GrooveBrush, EffectiveStrokeThickness, lineCap: ShapeStrokeLineCap);
+        PenUtils.TryModifyOrCreate(ref _groovePen, EffectiveRailBrush, EffectiveStrokeThickness, lineCap: ShapeStrokeLineCap);
         context.DrawGeometry(null, _groovePen, GetRailGeometry(GetCircleProgressPathRect(Bounds.Size)));
     }
 
@@ -691,7 +691,7 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
     protected override void RenderIndicatorBar(DrawingContext context)
     {
         var bounds = GetCircleProgressPathRect(Bounds.Size);
-        PenUtils.TryModifyOrCreate(ref _indicatorPen, StrokeBrush, EffectiveStrokeThickness, lineCap: ShapeStrokeLineCap);
+        PenUtils.TryModifyOrCreate(ref _indicatorPen, EffectiveStrokeBrush, EffectiveStrokeThickness, lineCap: ShapeStrokeLineCap);
         if (IsDrawingIndeterminate)
         {
             DrawIndeterminateArc(context, _indicatorPen, bounds);
@@ -701,7 +701,7 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
         context.DrawGeometry(null, _indicatorPen, GetTrackGeometry(bounds));
         if (!double.IsNaN(SuccessThreshold))
         {
-            PenUtils.TryModifyOrCreate(ref _successPen, SuccessStrokeBrush, EffectiveStrokeThickness, lineCap: ShapeStrokeLineCap);
+            PenUtils.TryModifyOrCreate(ref _successPen, EffectiveSuccessStrokeBrush, EffectiveStrokeThickness, lineCap: ShapeStrokeLineCap);
             context.DrawGeometry(null, _successPen, GetSuccessGeometry(bounds));
         }
     }

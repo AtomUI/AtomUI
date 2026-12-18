@@ -21,7 +21,7 @@
                             <ItemsPanelTemplate>
                                 <atom:StepsPanel
                                     Type="{Binding Type, RelativeSource={RelativeSource AncestorType=atom:Steps}}"
-                                    Orientation="{Binding Orientation, RelativeSource={RelativeSource AncestorType=atom:Steps}}"
+                                    Orientation="{Binding EffectiveOrientation, RelativeSource={RelativeSource AncestorType=atom:Steps}}"
                                     Offset="{Binding Offset, RelativeSource={RelativeSource AncestorType=atom:Steps}}"
                                     HorizontalContentAlignment="{Binding HorizontalContentAlignment, RelativeSource={RelativeSource AncestorType=atom:Steps}}"
                                     TitlePlacement="{Binding TitlePlacement, RelativeSource={RelativeSource AncestorType=atom:Steps}}"

@@ -25,7 +25,7 @@
 
         <Style Selector="^ /template/ Path#PART_ProgressRail">
             <Setter Property="Stroke"
-                    Value="{TemplateBinding GrooveBrush}" />
+                    Value="{TemplateBinding EffectiveRailBrush}" />
             <Setter Property="StrokeThickness"
                     Value="{TemplateBinding EffectiveStrokeThickness}" />
             <Setter Property="StrokeLineCap"
@@ -34,7 +34,7 @@
 
         <Style Selector="^ /template/ Path#PART_ProgressTrack">
             <Setter Property="Stroke"
-                    Value="{TemplateBinding StrokeBrush}" />
+                    Value="{TemplateBinding EffectiveStrokeBrush}" />
             <Setter Property="StrokeThickness"
                     Value="{TemplateBinding EffectiveStrokeThickness}" />
             <Setter Property="StrokeLineCap"
@@ -50,7 +50,7 @@
 
         <Style Selector="^ /template/ Path#PART_ProgressSuccess">
             <Setter Property="Stroke"
-                    Value="{TemplateBinding SuccessStrokeBrush}" />
+                    Value="{TemplateBinding EffectiveSuccessStrokeBrush}" />
             <Setter Property="StrokeThickness"
                     Value="{TemplateBinding EffectiveStrokeThickness}" />
             <Setter Property="StrokeLineCap"

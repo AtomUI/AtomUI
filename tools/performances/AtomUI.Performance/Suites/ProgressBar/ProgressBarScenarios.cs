@@ -75,9 +75,9 @@ internal static partial class Program
             SizeType         = sizeType,
             Orientation      = orientation,
             PercentPosition  = percentPosition,
-            IndicatorThickness = indicatorThickness,
-            ChunkWidth       = chunkWidth,
-            StepsStrokeBrush = stepsStrokeBrush
+            StrokeThickness = indicatorThickness,
+            StepLength       = chunkWidth,
+            StepBrushes = stepsStrokeBrush
         };
     }
 
@@ -103,7 +103,7 @@ internal static partial class Program
             SizeType           = sizeType,
             StepCount          = stepCount,
             StepGap            = stepGap,
-            IndicatorThickness = indicatorThickness,
+            StrokeThickness = indicatorThickness,
             SuccessThreshold   = successThreshold,
             StrokeBrush        = strokeBrush,
             StrokeLineCap      = strokeLineCap,
@@ -145,7 +145,7 @@ internal static partial class Program
             GapDegree            = gapDegree,
             StepCount            = stepCount,
             StepGap              = stepGap,
-            IndicatorThickness   = indicatorThickness,
+            StrokeThickness   = indicatorThickness,
             SuccessThreshold     = successThreshold,
             SuccessStrokeBrush   = successStrokeBrush,
             StrokeBrush          = strokeBrush,
@@ -283,7 +283,7 @@ internal static partial class Program
                     CreateLineProgressBar(50, sizeType: SizeType.Large),
                     CreateLineProgressBar(50, sizeType: SizeType.Middle),
                     CreateLineProgressBar(50, sizeType: SizeType.Small),
-                    ConfigureProgressControl(CreateLineProgressBar(50), progress => progress.IndicatorThickness = 20)),
+                    ConfigureProgressControl(CreateLineProgressBar(50), progress => progress.StrokeThickness = 20)),
                 CreateProgressWrapPanel(
                     CreateCircleProgress(50, sizeType: SizeType.Large),
                     CreateCircleProgress(50, sizeType: SizeType.Middle),

@@ -25,6 +25,20 @@ public partial class Steps : AbstractSteps,
     #region 公共属性定义
 
     /// <summary>
+    /// Identifies the read-only <see cref="EffectiveOrientation" /> property.
+    /// </summary>
+    public static readonly DirectProperty<Steps, Orientation> EffectiveOrientationProperty =
+        AvaloniaProperty.RegisterDirect<Steps, Orientation>(nameof(EffectiveOrientation), owner => owner.EffectiveOrientation);
+
+    private Orientation _effectiveOrientation = Orientation.Horizontal;
+
+    /// <summary>
+    /// Gets the direction used by the panel and its items. Panel steps always run horizontally.
+    /// Other types use the requested <see cref="AbstractSteps.Orientation" />.
+    /// </summary>
+    public Orientation EffectiveOrientation => _effectiveOrientation;
+
+    /// <summary>
     /// Identifies the <see cref="Percent" /> property.
     /// </summary>
     public static readonly StyledProperty<double?> PercentProperty =
@@ -306,7 +320,7 @@ public partial class Steps : AbstractSteps,
     // so the container cannot get its initial values through a ControlTheme ancestor binding.
     private static readonly AvaloniaProperty[] s_itemProperties =
     [
-        TypeProperty, PanelVariantProperty, OrientationProperty, TitlePlacementProperty, SizeTypeProperty,
+        TypeProperty, PanelVariantProperty, TitlePlacementProperty, SizeTypeProperty,
         IsItemClickableProperty, IsMotionEnabledProperty, PercentProperty,
         ItemHeaderForegroundProperty, ItemSubHeaderForegroundProperty, ItemRailBackgroundProperty
     ];
@@ -357,6 +371,7 @@ public partial class Steps : AbstractSteps,
         }
 
         stepsItem.Classes.Add(StepsSemanticParts.ItemClass);
+        stepsItem.Orientation = EffectiveOrientation;
 
         if (!ReferenceEquals(container, item))
         {
@@ -379,7 +394,17 @@ public partial class Steps : AbstractSteps,
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (Array.IndexOf(s_itemProperties, change.Property) < 0)
+        if (change.Property == TypeProperty)
+        {
+            OnOrientationChanged();
+        }
+        var property = change.Property;
+        if (property == EffectiveOrientationProperty)
+        {
+            UpdateOrientationPseudoClasses(EffectiveOrientation);
+            property = OrientationProperty;
+        }
+        else if (Array.IndexOf(s_itemProperties, property) < 0)
         {
             return;
         }
@@ -389,7 +414,7 @@ public partial class Steps : AbstractSteps,
         {
             if (container is StepsItem item && ReferenceEquals(item.Owner, this))
             {
-                item.SetValue(change.Property, value);
+                item.SetValue(property, value);
             }
         }
     }
@@ -398,6 +423,15 @@ public partial class Steps : AbstractSteps,
     /// Applies to the step the status of the connector after it: the effective status of the next step, or
     /// <see cref="StepsStatus.Wait" /> behind the last step. The step then updates whether it can be invoked
     /// based on its owner and enabled state.
+    /// </summary>
+    private protected override void OnOrientationChanged()
+    {
+        var effective = Type == StepsType.Panel ? Orientation.Horizontal : Orientation;
+        SetAndRaise(EffectiveOrientationProperty, ref _effectiveOrientation, effective);
+    }
+
+    /// <summary>
+    /// Updates the connector to reflect the following step, or the waiting state at the end.
     /// </summary>
     private protected override void OnStepStateChanged(AbstractStepsItem item, int index)
     {
@@ -410,6 +444,7 @@ public partial class Steps : AbstractSteps,
     /// </summary>
     private protected override void OnStepDetached(AbstractStepsItem item, bool generatedContainer)
     {
+        item.ClearValue(OrientationProperty);
         foreach (var property in s_itemProperties)
         {
             item.ClearValue(property);

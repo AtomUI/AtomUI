@@ -17,12 +17,30 @@ using Avalonia.VisualTree;
 
 namespace AtomUI.Controls.Commons;
 
-internal enum ProgressInfoKind
+/// <summary>
+/// Identifies the information presented alongside the current progress.
+/// </summary>
+public enum ProgressInfoKind
 {
+    /// <summary>
+    /// No information is visible.
+    /// </summary>
     None,
+    /// <summary>
+    /// The formatted percentage.
+    /// </summary>
     Percent,
+    /// <summary>
+    /// The success status icon.
+    /// </summary>
     Success,
+    /// <summary>
+    /// The exception status icon.
+    /// </summary>
     Exception,
+    /// <summary>
+    /// The content supplied by the application.
+    /// </summary>
     Custom
 }
 
@@ -102,10 +120,10 @@ public abstract class AbstractProgressBar : RangeBase,
         AvaloniaProperty.Register<AbstractProgressBar, ProgressStatus>(nameof(Status));
 
     /// <summary>
-    /// Identifies the <see cref="IndicatorThickness" /> property.
+    /// Identifies the <see cref="StrokeThickness" /> property.
     /// </summary>
-    public static readonly StyledProperty<double> IndicatorThicknessProperty =
-        AvaloniaProperty.Register<AbstractProgressBar, double>(nameof(IndicatorThickness), double.NaN,
+    public static readonly StyledProperty<double> StrokeThicknessProperty =
+        AvaloniaProperty.Register<AbstractProgressBar, double>(nameof(StrokeThickness), double.NaN,
             validate: value => double.IsNaN(value) || double.IsFinite(value) && value >= 0);
 
     /// <summary>
@@ -165,10 +183,10 @@ public abstract class AbstractProgressBar : RangeBase,
             o => o.EffectiveStrokeThickness);
 
     /// <summary>
-    /// Identifies the <see cref="GrooveBrush" /> property.
+    /// Identifies the <see cref="RailBrush" /> property.
     /// </summary>
-    public static readonly StyledProperty<IBrush?> GrooveBrushProperty =
-        AvaloniaProperty.Register<AbstractProgressBar, IBrush?>(nameof(GrooveBrush));
+    public static readonly StyledProperty<IBrush?> RailBrushProperty =
+        AvaloniaProperty.Register<AbstractProgressBar, IBrush?>(nameof(RailBrush));
 
     /// <summary>
     /// Identifies the <see cref="IsPercentLabelVisible" /> property.
@@ -255,7 +273,7 @@ public abstract class AbstractProgressBar : RangeBase,
     /// <summary>
     /// Brush of the indicator, the filled part of the bar. The control theme sets it from <see cref="Status" /> and
     /// shows the success color once the progress is complete. A value set here replaces those colors for every
-    /// status; clearing it returns to them.
+    /// status. A null brush follows the current status.
     /// </summary>
     public IBrush? StrokeBrush
     {
@@ -299,10 +317,10 @@ public abstract class AbstractProgressBar : RangeBase,
     /// Nonnegative finite stroke thickness in DIPs, or <see cref="double.NaN" /> for automatic sizing.
     /// Steps use at least 1 DIP and arcs at least 3 DIPs. Inline text can increase the line thickness.
     /// </summary>
-    public double IndicatorThickness
+    public double StrokeThickness
     {
-        get => GetValue(IndicatorThicknessProperty);
-        set => SetValue(IndicatorThicknessProperty, value);
+        get => GetValue(StrokeThicknessProperty);
+        set => SetValue(StrokeThicknessProperty, value);
     }
 
     /// <summary>
@@ -318,7 +336,7 @@ public abstract class AbstractProgressBar : RangeBase,
 
     /// <summary>
     /// Brush of the part of the indicator that lies up to <see cref="SuccessThreshold" />. The theme sets it to the
-    /// success color while the control is enabled.
+    /// success color while enabled. A null brush follows the current theme.
     /// </summary>
     public IBrush? SuccessStrokeBrush
     {
@@ -405,10 +423,10 @@ public abstract class AbstractProgressBar : RangeBase,
     /// Brush of the groove, the unfilled part of the bar. The built-in themes set it from the <c>RemainingColor</c>
     /// Token of the progress control and, while the control is disabled, from <c>ColorBgContainerDisabled</c>.
     /// </summary>
-    public IBrush? GrooveBrush
+    public IBrush? RailBrush
     {
-        get => GetValue(GrooveBrushProperty);
-        set => SetValue(GrooveBrushProperty, value);
+        get => GetValue(RailBrushProperty);
+        set => SetValue(RailBrushProperty, value);
     }
 
     /// <summary>
@@ -450,13 +468,24 @@ public abstract class AbstractProgressBar : RangeBase,
     internal static readonly StyledProperty<IBrush?> SuccessIconBrushProperty =
         AvaloniaProperty.Register<AbstractProgressBar, IBrush?>(nameof(SuccessIconBrush));
 
-    // The theme publishes its indicator and groove brushes here and projects the same instances onto StrokeBrush and
-    // GrooveBrush: the bar is the theme's own while the base value of the public property is that very brush.
+    // Preserve the current theme brushes when an application binding supplies null.
+    internal static readonly StyledProperty<IBrush?> ThemeSuccessStrokeBrushProperty =
+        AvaloniaProperty.Register<AbstractProgressBar, IBrush?>(nameof(ThemeSuccessStrokeBrush));
+
+    internal static readonly DirectProperty<AbstractProgressBar, IBrush?> EffectiveRailBrushProperty =
+        AvaloniaProperty.RegisterDirect<AbstractProgressBar, IBrush?>(nameof(EffectiveRailBrush), o => o.EffectiveRailBrush);
+
+    internal static readonly DirectProperty<AbstractProgressBar, IBrush?> EffectiveStrokeBrushProperty =
+        AvaloniaProperty.RegisterDirect<AbstractProgressBar, IBrush?>(nameof(EffectiveStrokeBrush), o => o.EffectiveStrokeBrush);
+
+    internal static readonly DirectProperty<AbstractProgressBar, IBrush?> EffectiveSuccessStrokeBrushProperty =
+        AvaloniaProperty.RegisterDirect<AbstractProgressBar, IBrush?>(nameof(EffectiveSuccessStrokeBrush), o => o.EffectiveSuccessStrokeBrush);
+
     internal static readonly StyledProperty<IBrush?> ThemeStrokeBrushProperty =
         AvaloniaProperty.Register<AbstractProgressBar, IBrush?>(nameof(ThemeStrokeBrush));
 
-    internal static readonly StyledProperty<IBrush?> ThemeGrooveBrushProperty =
-        AvaloniaProperty.Register<AbstractProgressBar, IBrush?>(nameof(ThemeGrooveBrush));
+    internal static readonly StyledProperty<IBrush?> ThemeRailBrushProperty =
+        AvaloniaProperty.Register<AbstractProgressBar, IBrush?>(nameof(ThemeRailBrush));
 
     /// <summary>
     /// Identifies the <see cref="IsDrawingIndeterminate" /> property used by progress themes.
@@ -513,16 +542,31 @@ public abstract class AbstractProgressBar : RangeBase,
         set => SetValue(SuccessIconBrushProperty, value);
     }
 
+    internal IBrush? ThemeSuccessStrokeBrush
+    {
+        get => GetValue(ThemeSuccessStrokeBrushProperty);
+        set => SetValue(ThemeSuccessStrokeBrushProperty, value);
+    }
+
+    private IBrush? _effectiveRailBrush;
+    internal IBrush? EffectiveRailBrush => _effectiveRailBrush;
+
+    private IBrush? _effectiveStrokeBrush;
+    internal IBrush? EffectiveStrokeBrush => _effectiveStrokeBrush;
+
+    private IBrush? _effectiveSuccessStrokeBrush;
+    internal IBrush? EffectiveSuccessStrokeBrush => _effectiveSuccessStrokeBrush;
+
     internal IBrush? ThemeStrokeBrush
     {
         get => GetValue(ThemeStrokeBrushProperty);
         set => SetValue(ThemeStrokeBrushProperty, value);
     }
 
-    internal IBrush? ThemeGrooveBrush
+    internal IBrush? ThemeRailBrush
     {
-        get => GetValue(ThemeGrooveBrushProperty);
-        set => SetValue(ThemeGrooveBrushProperty, value);
+        get => GetValue(ThemeRailBrushProperty);
+        set => SetValue(ThemeRailBrushProperty, value);
     }
 
     private bool _isDrawingIndeterminate;
@@ -672,11 +716,11 @@ public abstract class AbstractProgressBar : RangeBase,
             ProgressInfoContentProperty,
             ProgressInfoContentTemplateProperty,
             InfoKindProperty);
-        AffectsRender<AbstractProgressBar>(StrokeBrushProperty,
+        AffectsRender<AbstractProgressBar>(EffectiveStrokeBrushProperty,
             StrokeLineCapProperty,
-            GrooveBrushProperty,
+            EffectiveRailBrushProperty,
             EffectiveStrokeThicknessProperty,
-            SuccessStrokeBrushProperty,
+            EffectiveSuccessStrokeBrushProperty,
             SuccessThresholdProperty);
         ValueProperty.OverrideMetadata<AbstractProgressBar>(
             new StyledPropertyMetadata<double>(defaultBindingMode: BindingMode.OneWay));
@@ -699,6 +743,19 @@ public abstract class AbstractProgressBar : RangeBase,
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+
+        if (change.Property == RailBrushProperty || change.Property == ThemeRailBrushProperty)
+        {
+            SetAndRaise(EffectiveRailBrushProperty, ref _effectiveRailBrush, RailBrush ?? ThemeRailBrush);
+        }
+        else if (change.Property == StrokeBrushProperty || change.Property == ThemeStrokeBrushProperty)
+        {
+            SetAndRaise(EffectiveStrokeBrushProperty, ref _effectiveStrokeBrush, StrokeBrush ?? ThemeStrokeBrush);
+        }
+        else if (change.Property == SuccessStrokeBrushProperty || change.Property == ThemeSuccessStrokeBrushProperty)
+        {
+            SetAndRaise(EffectiveSuccessStrokeBrushProperty, ref _effectiveSuccessStrokeBrush, SuccessStrokeBrush ?? ThemeSuccessStrokeBrush);
+        }
 
         if (change.Property == IsIndeterminateProperty || change.Property == StatusProperty)
         {
@@ -745,11 +802,11 @@ public abstract class AbstractProgressBar : RangeBase,
             change.Property == IsStatusIconVisibleProperty || change.Property == ProgressTextFormatProperty ||
             change.Property == ProgressInfoContentProperty)
         {
-            NotifyUpdateProgress();
+            UpdateProgressInfo();
         }
         if (change.Property == ProgressInfoContentProperty)
         {
-            NotifyProgressInfoContentChanged();
+            OnProgressInfoContentChanged();
         }
         else if (change.Property == SizeTypeProperty)
         {
@@ -772,7 +829,7 @@ public abstract class AbstractProgressBar : RangeBase,
         SuccessCompletedIconPresenter = e.NameScope.Find<IconPresenter>(SuccessCompletedIconPresenterPart);
         ProgressInfoContentPresenter = e.NameScope.Find<ContentPresenter>(ProgressInfoContentPresenterPart);
         NotifyEffectSizeTypeChanged();
-        NotifyUpdateProgress();
+        UpdateProgressInfo();
     }
 
     private void HandleTemplateRootChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -841,7 +898,7 @@ public abstract class AbstractProgressBar : RangeBase,
     protected abstract Rect GetExtraInfoRect(Rect controlRect);
 
     /// <summary>
-    /// Draws the groove with <see cref="GrooveBrush" />. The base class calls it from <see cref="Render" /> after
+    /// Draws the groove with <see cref="RailBrush" />. The base class calls it from <see cref="Render" /> after
     /// <see cref="NotifyPrepareDrawingContext" />, unless <see cref="HasTemplateProgressVisuals" /> is
     /// <see langword="true" />.
     /// </summary>
@@ -905,7 +962,7 @@ public abstract class AbstractProgressBar : RangeBase,
     /// <summary>
     /// Whether the requested label or icon fits the available space.
     /// </summary>
-    private protected virtual bool CanPresentInfo(ProgressInfoKind kind) => true;
+    protected virtual bool CanPresentProgressInfo(ProgressInfoKind kind) => true;
 
     private ProgressInfoKind ResolveInfoKind()
     {
@@ -932,26 +989,34 @@ public abstract class AbstractProgressBar : RangeBase,
         }
 
         var enabled = kind == ProgressInfoKind.Percent ? IsPercentLabelVisible : IsStatusIconVisible;
-        return enabled && CanPresentInfo(kind) ? kind : ProgressInfoKind.None;
+        return enabled && CanPresentProgressInfo(kind) ? kind : ProgressInfoKind.None;
     }
 
     /// <summary>
     /// Selects one information layer for the template and its layout.
     /// </summary>
-    protected virtual void NotifyUpdateProgress()
+    protected void UpdateProgressInfo()
     {
         var kind = ResolveInfoKind();
         IsProgressInfoPresented = kind != ProgressInfoKind.None;
         SetAndRaise(InfoKindProperty, ref _infoKind, kind);
         var text = kind == ProgressInfoKind.Percent ? string.Format(ProgressTextFormat, Percentage) : null;
         SetAndRaise(ProgressTextProperty, ref _progressText, text);
+        OnProgressInfoUpdated();
+    }
+
+    /// <summary>
+    /// Called after the information and formatted text have been updated. Layout may still be pending.
+    /// </summary>
+    protected virtual void OnProgressInfoUpdated()
+    {
     }
 
     /// <summary>
     /// Called after <see cref="ProgressInfoContent" /> is set or cleared, so that a derived class can recalculate
     /// the size of the progress info area.
     /// </summary>
-    protected virtual void NotifyProgressInfoContentChanged()
+    protected virtual void OnProgressInfoContentChanged()
     {
     }
 

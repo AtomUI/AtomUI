@@ -10,9 +10,9 @@
             <themes:AbstractLineProgressTheme TargetType="atom:ProgressBar" />
         </ControlTheme.BasedOn>
 
-        <Setter Property="PercentageLabelColor" Value="{CompiledBinding $self.DefaultLabelBrush}" />
+        <Setter Property="PercentageLabelBrush" Value="{CompiledBinding $self.DefaultLabelBrush}" />
         <Setter Property="LineSizeTokenResourceMode" Value="FontAndStrokePresets" />
-        <Setter Property="ThemeGrooveBrush" Value="{atom:ProgressBarTokenResource RemainingColor}" />
+        <Setter Property="ThemeRailBrush" Value="{atom:ProgressBarTokenResource RemainingColor}" />
         <Setter Property="ThemeStrokeBrush" Value="{atom:ProgressBarTokenResource DefaultColor}" />
         <Setter Property="LineInfoIconSize" Value="{atom:ProgressBarTokenResource LineInfoIconSize}" />
 
@@ -40,7 +40,7 @@
                                    Padding="0"
                                    Margin="0"
                                    VerticalContentAlignment="Center"
-                                   Foreground="{TemplateBinding PercentageLabelColor}"
+                                   Foreground="{TemplateBinding EffectivePercentageLabelBrush}"
                                    Opacity="{TemplateBinding LabelOpacity}"
                                    IsEnabled="{TemplateBinding IsEnabled}" />
                         </LayoutTransformControl>
@@ -74,17 +74,17 @@
         <Style Selector="^ /template/ Border#PART_ProgressRail">
             <Setter Property="CornerRadius" Value="{TemplateBinding TrackRadius}" />
             <Setter Property="Background"
-                    Value="{TemplateBinding GrooveBrush}" />
+                    Value="{TemplateBinding EffectiveRailBrush}" />
         </Style>
         <Style Selector="^ /template/ Border#PART_ProgressTrack">
             <Setter Property="CornerRadius" Value="{TemplateBinding TrackRadius}" />
             <Setter Property="Background"
-                    Value="{TemplateBinding StrokeBrush}" />
+                    Value="{TemplateBinding EffectiveStrokeBrush}" />
         </Style>
         <Style Selector="^ /template/ Border#PART_ProgressSuccess">
             <Setter Property="CornerRadius" Value="{TemplateBinding TrackRadius}" />
             <Setter Property="Background"
-                    Value="{TemplateBinding SuccessStrokeBrush}" />
+                    Value="{TemplateBinding EffectiveSuccessStrokeBrush}" />
         </Style>
 
         <Style Selector="^[StrokeLineCap=Round]">

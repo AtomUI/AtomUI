@@ -30,10 +30,10 @@ public abstract class AbstractGeneralStepsProgressBar : AbstractLineProgress
             LinePercentAlignment.End);
 
     /// <summary>
-    /// Identifies the <see cref="StepsStrokeBrush" /> property.
+    /// Identifies the <see cref="StepBrushes" /> property.
     /// </summary>
-    public static readonly StyledProperty<IReadOnlyList<IBrush>?> StepsStrokeBrushProperty =
-        AvaloniaProperty.Register<AbstractGeneralStepsProgressBar, IReadOnlyList<IBrush>?>(nameof(StepsStrokeBrush));
+    public static readonly StyledProperty<IReadOnlyList<IBrush?>?> StepBrushesProperty =
+        AvaloniaProperty.Register<AbstractGeneralStepsProgressBar, IReadOnlyList<IBrush?>?>(nameof(StepBrushes));
 
     /// <summary>
     /// Identifies the <see cref="Steps" /> property.
@@ -42,10 +42,10 @@ public abstract class AbstractGeneralStepsProgressBar : AbstractLineProgress
         AvaloniaProperty.Register<AbstractGeneralStepsProgressBar, int>(nameof(Steps), 1, coerce: (o, v) => Math.Max(v, 1));
 
     /// <summary>
-    /// Identifies the <see cref="ChunkWidth" /> property.
+    /// Identifies the <see cref="StepLength" /> property.
     /// </summary>
-    public static readonly StyledProperty<double> ChunkWidthProperty =
-        AvaloniaProperty.Register<AbstractGeneralStepsProgressBar, double>(nameof(ChunkWidth), double.NaN,
+    public static readonly StyledProperty<double> StepLengthProperty =
+        AvaloniaProperty.Register<AbstractGeneralStepsProgressBar, double>(nameof(StepLength), double.NaN,
             coerce: (o, v) => Math.Max(v, 1));
 
     /// <summary>
@@ -70,13 +70,12 @@ public abstract class AbstractGeneralStepsProgressBar : AbstractLineProgress
     /// <remarks>
     /// Collections implementing <see cref="INotifyCollectionChanged" /> also update in place.
     /// A success brush takes precedence within the completed success segment.
-    /// A filled step whose index is outside the list, and every filled step while the list is
-    /// <see langword="null" />, uses <see cref="AbstractProgressBar.StrokeBrush" />.
+    /// A missing or null entry uses <see cref="AbstractProgressBar.StrokeBrush" />.
     /// </remarks>
-    public IReadOnlyList<IBrush>? StepsStrokeBrush
+    public IReadOnlyList<IBrush?>? StepBrushes
     {
-        get => GetValue(StepsStrokeBrushProperty);
-        set => SetValue(StepsStrokeBrushProperty, value);
+        get => GetValue(StepBrushesProperty);
+        set => SetValue(StepBrushesProperty, value);
     }
 
     /// <summary>
@@ -100,10 +99,10 @@ public abstract class AbstractGeneralStepsProgressBar : AbstractLineProgress
     /// The result is never smaller than the minimum step length a derived control supplies through
     /// <see cref="SetResourceStepSize" />.
     /// </remarks>
-    public double ChunkWidth
+    public double StepLength
     {
-        get => GetValue(ChunkWidthProperty);
-        set => SetValue(ChunkWidthProperty, value);
+        get => GetValue(StepLengthProperty);
+        set => SetValue(StepLengthProperty, value);
     }
 
     #endregion
@@ -126,14 +125,14 @@ public abstract class AbstractGeneralStepsProgressBar : AbstractLineProgress
             : (0, (int)Math.Round(Steps * Percentage / 100));
     }
 
-    internal double GetChunkWidth()
+    internal double GetStepLength()
     {
-        var length = double.IsNaN(ChunkWidth) ? EffectiveSizeType switch
+        var length = double.IsNaN(StepLength) ? EffectiveSizeType switch
         {
             SizeType.Large => LARGE_CHUNK_WIDTH,
             SizeType.Middle => MIDDLE_CHUNK_WIDTH,
             _ => SMALL_CHUNK_WIDTH
-        } : ChunkWidth;
+        } : StepLength;
         return Math.Max(length, _resourceStepSize.MinimumWidth);
     }
 
@@ -150,17 +149,17 @@ public abstract class AbstractGeneralStepsProgressBar : AbstractLineProgress
     internal IBrush? GetStepBrush(int index)
     {
         if (!IsDrawingIndeterminate && !double.IsNaN(SuccessThreshold) &&
-            index < Math.Round(Steps * SuccessRatio) && SuccessStrokeBrush is { } success)
+            index < Math.Round(Steps * SuccessRatio) && EffectiveSuccessStrokeBrush is { } success)
         {
             return success;
         }
 
-        if (StepsStrokeBrush is not null && index >= 0 && index < StepsStrokeBrush.Count)
+        if (StepBrushes is not null && index >= 0 && index < StepBrushes.Count)
         {
-            return StepsStrokeBrush[index];
+            return StepBrushes[index] ?? EffectiveStrokeBrush;
         }
 
-        return StrokeBrush;
+        return EffectiveStrokeBrush;
     }
 
     #endregion
@@ -171,17 +170,17 @@ public abstract class AbstractGeneralStepsProgressBar : AbstractLineProgress
     private protected override TimeSpan IndeterminateCycleDuration => TimeSpan.FromMilliseconds(1800);
 
     /// <summary>
-    /// Length of one step, in DIPs, when <see cref="ChunkWidth" /> is <see cref="double.NaN" /> and the effective
+    /// Length of one step, in DIPs, when <see cref="StepLength" /> is <see cref="double.NaN" /> and the effective
     /// size type is <see cref="SizeType.Large" />.
     /// </summary>
     protected const double LARGE_CHUNK_WIDTH = 14;
     /// <summary>
-    /// Length of one step, in DIPs, when <see cref="ChunkWidth" /> is <see cref="double.NaN" /> and the effective
+    /// Length of one step, in DIPs, when <see cref="StepLength" /> is <see cref="double.NaN" /> and the effective
     /// size type is <see cref="SizeType.Middle" />.
     /// </summary>
     protected const double MIDDLE_CHUNK_WIDTH = 6;
     /// <summary>
-    /// Length of one step, in DIPs, when <see cref="ChunkWidth" /> is <see cref="double.NaN" /> and the effective
+    /// Length of one step, in DIPs, when <see cref="StepLength" /> is <see cref="double.NaN" /> and the effective
     /// size type is <see cref="SizeType.Small" />.
     /// </summary>
     protected const double SMALL_CHUNK_WIDTH = 2;
@@ -203,8 +202,8 @@ public abstract class AbstractGeneralStepsProgressBar : AbstractLineProgress
 
     static AbstractGeneralStepsProgressBar()
     {
-        AffectsMeasure<AbstractGeneralStepsProgressBar>(StepsProperty, ChunkWidthProperty, EffectiveStrokeThicknessProperty, PercentPositionProperty);
-        AffectsRender<AbstractGeneralStepsProgressBar>(StepsStrokeBrushProperty, StepsProperty, ChunkWidthProperty);
+        AffectsMeasure<AbstractGeneralStepsProgressBar>(StepsProperty, StepLengthProperty, EffectiveStrokeThicknessProperty, PercentPositionProperty);
+        AffectsRender<AbstractGeneralStepsProgressBar>(StepBrushesProperty, StepsProperty, StepLengthProperty);
     }
 
     /// <inheritdoc />
@@ -218,7 +217,7 @@ public abstract class AbstractGeneralStepsProgressBar : AbstractLineProgress
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        if (StepsStrokeBrush is INotifyCollectionChanged brushes)
+        if (StepBrushes is INotifyCollectionChanged brushes)
         {
             brushes.CollectionChanged += HandleBrushesChanged;
         }
@@ -227,7 +226,7 @@ public abstract class AbstractGeneralStepsProgressBar : AbstractLineProgress
     /// <inheritdoc />
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        if (StepsStrokeBrush is INotifyCollectionChanged brushes)
+        if (StepBrushes is INotifyCollectionChanged brushes)
         {
             brushes.CollectionChanged -= HandleBrushesChanged;
         }
@@ -248,7 +247,7 @@ public abstract class AbstractGeneralStepsProgressBar : AbstractLineProgress
 
     /// <summary>
     /// Stores the step row rectangle computed from the control bounds as the groove for
-    /// <see cref="RenderIndicatorBar" />, and fills one rectangle per step with <c>GrooveBrush</c>.
+    /// <see cref="RenderIndicatorBar" />, and fills only the uncompleted steps with the rail brush.
     /// </summary>
     /// <remarks>
     /// The base class calls it from <c>Render</c> only when the template has no step panel.
@@ -257,37 +256,15 @@ public abstract class AbstractGeneralStepsProgressBar : AbstractLineProgress
     {
         _grooveRect = GetProgressBarRect(new Rect(new Point(0, 0), Bounds.Size));
 
-        if (Orientation == Orientation.Horizontal)
-        {
-            var chunkWidth  = GetChunkWidth();
-            var chunkHeight = EffectiveStrokeThickness;
-            var offsetX     = _grooveRect.X;
-            var offsetY     = _grooveRect.Y;
-            for (var i = 0; i < Steps; ++i)
-            {
-                var chunkRect = new Rect(offsetX, offsetY, chunkWidth, chunkHeight);
-                context.FillRectangle(GrooveBrush!, chunkRect);
-                offsetX += chunkWidth + ChunkSpace;
-            }
-        }
-        else
-        {
-            var chunkWidth  = EffectiveStrokeThickness;
-            var chunkHeight = GetChunkWidth();
-            var offsetX     = _grooveRect.X;
-            var offsetY     = _grooveRect.Y;
-            for (var i = 0; i < Steps; ++i)
-            {
-                var chunkRect = new Rect(offsetX, offsetY, chunkWidth, chunkHeight);
-                context.FillRectangle(GrooveBrush!, chunkRect);
-                offsetY += chunkHeight + ChunkSpace;
-            }
-        }
+        // Painting the rail beneath a completed step would change transparent and translucent brushes.
+        var (start, count) = GetDisplayedStepRange();
+        RenderStepRange(context, 0, start, false);
+        RenderStepRange(context, start + count, Steps - start - count, false);
     }
 
     /// <summary>
     /// Paints the steps selected by the current progress value or indeterminate phase on the row stored by
-    /// <see cref="RenderGroove" />. Each step takes its brush from <see cref="StepsStrokeBrush" /> or falls back to
+    /// <see cref="RenderGroove" />. Each step takes its brush from <see cref="StepBrushes" /> or falls back to
     /// <see cref="AbstractProgressBar.StrokeBrush" />.
     /// </summary>
     /// <remarks>
@@ -300,19 +277,19 @@ public abstract class AbstractGeneralStepsProgressBar : AbstractLineProgress
         {
             using (context.PushOpacity(GetIndeterminatePulseOpacity()))
             {
-                RenderStepRange(context, start, count);
+                RenderStepRange(context, start, count, true);
             }
         }
         else
         {
-            RenderStepRange(context, start, count);
+            RenderStepRange(context, start, count, true);
         }
     }
 
-    private void RenderStepRange(DrawingContext context, int start, int count)
+    private void RenderStepRange(DrawingContext context, int start, int count, bool completed)
     {
         var horizontal = Orientation == Orientation.Horizontal;
-        var chunkWidth = GetChunkWidth();
+        var chunkWidth = GetStepLength();
         var chunkHeight = EffectiveStrokeThickness;
         var stride = chunkWidth + ChunkSpace;
         var end = start + count;
@@ -322,7 +299,7 @@ public abstract class AbstractGeneralStepsProgressBar : AbstractLineProgress
             var rect = horizontal
                 ? new Rect(_grooveRect.X + offset, _grooveRect.Y, chunkWidth, chunkHeight)
                 : new Rect(_grooveRect.X, _grooveRect.Y + offset, chunkHeight, chunkWidth);
-            if (GetStepBrush(index) is { } brush)
+            if ((completed ? GetStepBrush(index) : EffectiveRailBrush) is { } brush)
             {
                 context.FillRectangle(brush, rect);
             }
@@ -339,9 +316,9 @@ public abstract class AbstractGeneralStepsProgressBar : AbstractLineProgress
     /// <inheritdoc />
     protected override void CalculateStrokeThickness()
     {
-        EffectiveStrokeThickness = double.IsNaN(IndicatorThickness)
+        EffectiveStrokeThickness = double.IsNaN(StrokeThickness)
             ? QueryLineStrokeThickness(SizeType.Large)
-            : Math.Max(1, IndicatorThickness);
+            : Math.Max(1, StrokeThickness);
     }
 
     /// <summary>
@@ -365,9 +342,9 @@ public abstract class AbstractGeneralStepsProgressBar : AbstractLineProgress
     /// <remarks>
     /// The base class calls it when custom progress info content is set or cleared. Call the base member first.
     /// </remarks>
-    protected override void NotifyProgressInfoContentChanged()
+    protected override void OnProgressInfoContentChanged()
     {
-        base.NotifyProgressInfoContentChanged();
+        base.OnProgressInfoContentChanged();
         CalculateMinBarThickness();
     }
 
@@ -392,7 +369,7 @@ public abstract class AbstractGeneralStepsProgressBar : AbstractLineProgress
     private void CalculateMinBarThickness()
     {
         var thickness     = 0d;
-        var extraInfoSize = CalculateExtraInfoSize(FontSize);
+        var extraInfoSize = _extraInfoSize;
         if (Orientation == Orientation.Horizontal)
         {
             thickness += CalculateInfoLineHeight(extraInfoSize, FontSize, false);
@@ -528,17 +505,17 @@ public abstract class AbstractGeneralStepsProgressBar : AbstractLineProgress
     protected override void NotifyPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.NotifyPropertyChanged(change);
-        if (change.Property == IndicatorThicknessProperty)
+        if (change.Property == StrokeThicknessProperty)
         {
             CalculateStrokeThickness();
         }
-        else if (change.Property == StepsStrokeBrushProperty && this.IsAttachedToVisualTree())
+        else if (change.Property == StepBrushesProperty && this.IsAttachedToVisualTree())
         {
             if (change.OldValue is INotifyCollectionChanged oldBrushes)
             {
                 oldBrushes.CollectionChanged -= HandleBrushesChanged;
             }
-            if (StepsStrokeBrush is INotifyCollectionChanged newBrushes)
+            if (StepBrushes is INotifyCollectionChanged newBrushes)
             {
                 newBrushes.CollectionChanged += HandleBrushesChanged;
             }
@@ -561,7 +538,7 @@ public abstract class AbstractGeneralStepsProgressBar : AbstractLineProgress
 
         if (Orientation == Orientation.Horizontal)
         {
-            var chunkWidth  = GetChunkWidth();
+            var chunkWidth  = GetStepLength();
             var chunkHeight = EffectiveStrokeThickness;
             targetWidth = chunkWidth * Steps + ChunkSpace * (Steps - 1);
             if (IsProgressInfoPresented)
@@ -581,7 +558,7 @@ public abstract class AbstractGeneralStepsProgressBar : AbstractLineProgress
         else
         {
             var chunkWidth  = EffectiveStrokeThickness;
-            var chunkHeight = GetChunkWidth();
+            var chunkHeight = GetStepLength();
             targetHeight = chunkHeight * Steps + ChunkSpace * (Steps - 1);
             if (IsProgressInfoPresented)
             {

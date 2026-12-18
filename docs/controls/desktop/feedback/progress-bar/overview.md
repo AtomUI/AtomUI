@@ -28,7 +28,7 @@ ProgressBar 的设计语言来自轨道、已完成段、状态色、状态图�
 | 状态结果 | 表达普通、活动、成功、异常状态。 | `Status`、`:completed`、状态图标。 |
 | 成功阈值 | 在整体进度中标记成功段。 | `SuccessThreshold`、`SuccessStrokeBrush`。 |
 | 信息展示 | 显示百分比或自定义格式文本。 | `IsProgressInfoVisible`、`ProgressTextFormat`、`PercentPosition`。 |
-| 尺寸语义 | 根据大中小规格或显式厚度计算视觉尺寸。 | `SizeType`、`IndicatorThickness`、`ChunkWidth`。 |
+| 尺寸语义 | 根据大中小规格或显式厚度计算视觉尺寸。 | `SizeType`、`StrokeThickness`、`StepLength`。 |
 | 动效 | 进度值和颜色变化可以带 transition。 | `IsMotionEnabled`。 |
 
 ProgressBar 的主视觉必须是进度本身。百分比文本、状态图标和成功阈值是辅助反馈，不应改变 `Value` 的业务含义。
@@ -63,7 +63,7 @@ ProgressBar 家族由一个共享基类模型和四个具体控件组成。
 | `IsProgressInfoVisible` | `bool` | 是否显示百分比文本或状态图标区域。 |
 | `ProgressTextFormat` | `string` | 百分比文本格式，默认 `{0:0}%`。 |
 | `StrokeBrush` | `IBrush?` | 已完成段画刷。 |
-| `GrooveBrush` | `IBrush?` | 剩余轨道画刷。清除局部值后恢复当前样式。 |
+| `RailBrush` | `IBrush?` | 剩余轨道画刷。清除局部值后恢复当前样式。 |
 | `ProgressInfoContent`、`ProgressInfoContentTemplate` | `object?`、`IDataTemplate?` | 自定义内容优先显示，可在不确定模式下使用。 |
 | `IsPercentLabelVisible`、`IsStatusIconVisible` | `bool` | 分别允许显示百分比和状态图标，默认均为 true。空间不足时圆形控件隐藏对应内容，保留设置。 |
 | `IsProgressInfoPresented` | `bool` | 只读，表示是否为当前内容分配信息区。 |
@@ -71,7 +71,7 @@ ProgressBar 家族由一个共享基类模型和四个具体控件组成。
 | `StrokeLineCap` | `PenLineCap` | 已完成段端点形态，默认 `Round`。 |
 | `SizeType` | `SizeType` | 大中小规格，默认 `Large`。 |
 | `Status` | `ProgressStatus` | 普通、成功、异常、活动状态。 |
-| `IndicatorThickness` | `double` | 非负有限值或 `NaN`。默认 `NaN`，由形态和尺寸决定。内嵌文字需要更多空间时会增加厚度。 |
+| `StrokeThickness` | `double` | 非负有限值或 `NaN`。默认 `NaN`，由形态和尺寸决定。内嵌文字需要更多空间时会增加厚度。 |
 | `SuccessThreshold` | `double` | 成功段阈值；`NaN` 时不绘制成功段。 |
 | `SuccessStrokeBrush` | `IBrush?` | 成功段画刷。 |
 | `IsMotionEnabled` | `bool` | 是否启用进度值和颜色 transition。 |
@@ -86,9 +86,9 @@ ProgressBar 家族由一个共享基类模型和四个具体控件组成。
 | `PercentPosition` | `ProgressBar` | `PercentPosition` | 百分比文本在进度条内外及起点、中间、终点的定位。 |
 | `PercentPosition` | `StepsProgressBar` | `LinePercentAlignment` | 步骤进度百分比文本的起点、中间、终点定位。 |
 | `Steps` | `StepsProgressBar` | `int` | 步骤数量，最小为 1。 |
-| `StepsStrokeBrush` | `StepsProgressBar` | `IReadOnlyList<IBrush>?` | 按顺序指定画刷。实现 `INotifyCollectionChanged` 的列表支持原地更新，普通列表需替换实例。 |
-| `ChunkWidth` | `StepsProgressBar` | `double` | 沿进度方向的单格长度，`NaN` 时由 `SizeType` 计算。 |
-| `PercentageLabelColor` | `ProgressBar`、`StepsProgressBar` | `IBrush?` | 标签画刷。显式值优先于主题的默认配色。 |
+| `StepBrushes` | `StepsProgressBar` | `IReadOnlyList<IBrush?>?` | 按顺序指定画刷。实现 `INotifyCollectionChanged` 的列表支持原地更新，普通列表需替换实例。 |
+| `StepLength` | `StepsProgressBar` | `double` | 沿进度方向的单格长度，`NaN` 时由 `SizeType` 计算。 |
+| `PercentageLabelBrush` | `ProgressBar`、`StepsProgressBar` | `IBrush?` | 标签画刷。显式值优先于主题的默认配色。 |
 
 圆形和仪表盘扩展 API：
 
@@ -123,9 +123,21 @@ ProgressBar 家族由一个共享基类模型和四个具体控件组成。
 | `:labelinner-center` | 内嵌百分比位于中间。 |
 | `:labelinner-end` | 内嵌百分比位于终点。 |
 
-ProgressBar 当前不实现 `ICustomizableSizeTypeAware`。自定义尺寸通过 `IndicatorThickness`、`Width`、`Height` 和 `ChunkWidth` 等现有属性表达。
+ProgressBar 当前不实现 `ICustomizableSizeTypeAware`。自定义尺寸通过 `StrokeThickness`、`Width`、`Height` 和 `StepLength` 等现有属性表达。
 
 ## 4. 行为与状态模型
+
+底轨、普通进度、成功段与百分比标签分别使用 `RailBrush`、`StrokeBrush`、`SuccessStrokeBrush` 和
+`PercentageLabelBrush`。画刷输入为 null 时使用当前主题状态或标签自动对比色，透明画刷则保留透明度。
+清除局部字面值恢复下层样式。绑定仍然存在时，下一次源更新会重新提供值。
+普通 `Color?` 绑定可通过 Avalonia 的 `ColorToBrushConverter` 转成画刷。
+
+自定义直线和分步进度条可在静态构造函数中调用 `AffectsProgressInfoSize<T>(...)`，登记影响
+`CalculateExtraInfoSize(double)` 的属性。非属性输入改变时调用 `InvalidateProgressInfoSize()`。
+两者在下一轮测量合并刷新。重写 `CanPresentProgressInfo(ProgressInfoKind)` 时应保留基类判断，
+并按可用空间限制默认百分比或图标。自定义内容优先。调用 `UpdateProgressInfo()` 重新计算后，
+`OnProgressInfoUpdated()` 可读取最新状态，布局可能仍在进行。`OnProgressInfoContentChanged()` 响应自定义内容变化。
+
 
 基础进度状态流：
 
@@ -168,10 +180,10 @@ render groove / progress / success segment + extra info
 尺寸状态：
 
 - 线形进度默认根据 `SizeType` 映射到大、中、小三档厚度。
-- `IndicatorThickness` 有值时覆盖线形和圆形的计算厚度。
+- `StrokeThickness` 有值时覆盖线形和圆形的计算厚度。
 - 圆形进度默认尺寸由 `SizeType` 映射为 `120 / 90 / 60`，显式 `Width` / `Height` 会参与最终尺寸。
 - `StepsProgressBar` 使用格数、单格尺寸和当前 Token 提供的间距计算总尺寸。
-- `StepsProgressBar` 的厚度由 `IndicatorThickness` 控制，默认 8 DIP，显式值的下限为 1 DIP。横竖方向使用相同的长度与厚度语义。
+- `StepsProgressBar` 的厚度由 `StrokeThickness` 控制，默认 8 DIP，显式值的下限为 1 DIP。横竖方向使用相同的长度与厚度语义。
 
 百分比文本：
 

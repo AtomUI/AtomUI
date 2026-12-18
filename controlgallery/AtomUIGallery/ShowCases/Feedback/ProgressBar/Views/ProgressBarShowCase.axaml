@@ -432,7 +432,7 @@
             <atom:StepsProgressBar Value="100" Minimum="0" Maximum="100" Steps="5" SizeType="Middle" />
             <atom:StepsProgressBar Value="80" Minimum="0" Maximum="100" Steps="8" SizeType="Small" />
             <atom:StepsProgressBar Value="60" Minimum="0" Maximum="100" Steps="5"
-                                   StepsStrokeBrush="{Binding StepsChunkBrushes}" />
+                                   StepBrushes="{Binding StepsChunkBrushes}" />
         </StackPanel>
 
             </DataTemplate>
@@ -448,24 +448,24 @@
         <StackPanel Orientation="Vertical" Spacing="5">
             <WrapPanel Orientation="Horizontal">
                 <atom:CircleProgress Value="50" Minimum="0" Maximum="100" StepCount="4" StepGap="8"
-                                     IndicatorThickness="20" />
+                                     StrokeThickness="20" />
                 <atom:CircleProgress Value="100" Minimum="0" Maximum="100" StepCount="10" StepGap="8"
-                                     IndicatorThickness="20" />
+                                     StrokeThickness="20" />
                 <atom:CircleProgress Value="77" Minimum="0" Maximum="100" StepCount="8" StepGap="10"
-                                     IndicatorThickness="20" Status="Exception" />
+                                     StrokeThickness="20" Status="Exception" />
                 <atom:CircleProgress Value="77" Minimum="0" Maximum="100" StepCount="8" StepGap="10"
-                                     IndicatorThickness="20"
+                                     StrokeThickness="20"
                                      SuccessThreshold="30" />
             </WrapPanel>
             <WrapPanel Orientation="Horizontal">
                 <atom:DashboardProgress Value="50" Minimum="0" Maximum="100" StepCount="4" StepGap="8"
-                                        IndicatorThickness="20" />
+                                        StrokeThickness="20" />
                 <atom:DashboardProgress Value="70" Minimum="0" Maximum="100" StepCount="10" StepGap="8"
-                                        IndicatorThickness="20" />
+                                        StrokeThickness="20" />
                 <atom:DashboardProgress Value="77" Minimum="0" Maximum="100" StepCount="8" StepGap="10"
-                                        IndicatorThickness="20" Status="Exception" />
+                                        StrokeThickness="20" Status="Exception" />
                 <atom:DashboardProgress Value="77" Minimum="0" Maximum="100" StepCount="8" StepGap="10"
-                                        IndicatorThickness="20"
+                                        StrokeThickness="20"
                                         SuccessThreshold="30" />
             </WrapPanel>
         </StackPanel>
@@ -486,7 +486,7 @@
                     <atom:ProgressBar Value="50" Minimum="0" Maximum="100" SizeType="Large" />
                     <atom:ProgressBar Value="50" Minimum="0" Maximum="100" SizeType="Middle" />
                     <atom:ProgressBar Value="50" Minimum="0" Maximum="100" SizeType="Small" />
-                    <atom:ProgressBar Value="50" Minimum="0" Maximum="100" IndicatorThickness="20" />
+                    <atom:ProgressBar Value="50" Minimum="0" Maximum="100" StrokeThickness="20" />
                 </StackPanel>
                 <WrapPanel Orientation="Horizontal">
                     <atom:CircleProgress Value="50" Minimum="0" Maximum="100" SizeType="Large" />
@@ -505,10 +505,10 @@
                     <atom:StepsProgressBar Value="50" Minimum="0" Maximum="100" Steps="3" SizeType="Large" />
                     <atom:StepsProgressBar Value="50" Minimum="0" Maximum="100" Steps="3" SizeType="Middle" />
                     <atom:StepsProgressBar Value="50" Minimum="0" Maximum="100" Steps="3" SizeType="Small" />
-                    <atom:StepsProgressBar Value="50" Minimum="0" Maximum="100" Steps="3" IndicatorThickness="20"
-                                           ChunkWidth="20" />
-                    <atom:StepsProgressBar Value="50" Minimum="0" Maximum="100" Steps="3" IndicatorThickness="30"
-                                           ChunkWidth="20" />
+                    <atom:StepsProgressBar Value="50" Minimum="0" Maximum="100" Steps="3" StrokeThickness="20"
+                                           StepLength="20" />
+                    <atom:StepsProgressBar Value="50" Minimum="0" Maximum="100" Steps="3" StrokeThickness="30"
+                                           StepLength="20" />
                 </WrapPanel>
             </StackPanel>
         </StackPanel>

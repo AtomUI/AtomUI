@@ -86,13 +86,13 @@ Gallery 示例位于 `controlgallery/AtomUIGallery/ShowCases/Feedback/ProgressBa
 
 ### 7.3 步骤线形
 
-单格长度取 `ChunkWidth` 或当前档位预设，并受 `ProgressStepMinWidth` 约束。
-厚度取 `IndicatorThickness` 或默认厚度，横竖方向共用这两个量。总长度为
+单格长度取 `StepLength` 或当前档位预设，并受 `ProgressStepMinWidth` 约束。
+厚度取 `StrokeThickness` 或默认厚度，横竖方向共用这两个量。总长度为
 `Steps × 单格长度 + (Steps - 1) × 间距`，再加外置信息占用的空间。
 
 `StepsProgressPanel` 在数量变化时只增减尾部矩形。进度变化只改写亮格区间差集。
 画刷来源、范围、阈值或模式变化会重新投射画刷。成功画刷优先，其余已完成格按索引读取
-`StepsStrokeBrush`，列表不足时回落到 `StrokeBrush`。未完成格使用 `GrooveBrush`。
+`StepBrushes`，列表不足或当前条目为 null 时回落到 `StrokeBrush`。未完成格使用 `RailBrush`。直接绘制时仅未完成格填充底轨，透明画刷的效果与模板一致。
 
 ### 7.4 圆环和仪表盘
 
@@ -158,5 +158,5 @@ body 是 owner 模板 target；已声明的 rail、track 和 indicator 是 body 
 
 内嵌标签在空轨上首选 `InnerLabelColor`，在进度段上首选 `ColorTextLightSolid`。控件以画刷基础值区分主题与应用设置。
 主题画刷从两种候选色中选择可读颜色。应用提供的实色画刷按当前背景和调色板求解，显式设置的候选色按原值使用。
-渐变画刷回落到前景色。主题把计算结果作为 `PercentageLabelColor` 的默认值，调用方的样式和局部值仍然生效。
+渐变画刷回落到前景色。主题把计算结果作为 `PercentageLabelBrush` 的默认值，调用方的样式和局部值仍然生效。
 详见[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)。

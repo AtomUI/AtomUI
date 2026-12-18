@@ -119,7 +119,7 @@ internal sealed class StepsProgressPanel : Panel
         }
 
         var grooveRect = _owner.GetStepsProgressBarRect(finalSize);
-        var chunkWidth = _owner.GetChunkWidth();
+        var chunkWidth = _owner.GetStepLength();
         var chunkHeight = _owner.EffectiveStrokeThickness;
         var offsetX = grooveRect.X;
         var offsetY = grooveRect.Y;
@@ -191,19 +191,19 @@ internal sealed class StepsProgressPanel : Panel
         }
         if (e.Property == AbstractGeneralStepsProgressBar.StepsProperty ||
             e.Property == AbstractProgressBar.IsDrawingIndeterminateProperty ||
-            e.Property == AbstractProgressBar.StrokeBrushProperty ||
-            e.Property == AbstractProgressBar.GrooveBrushProperty ||
-            e.Property == AbstractProgressBar.SuccessStrokeBrushProperty ||
+            e.Property == AbstractProgressBar.EffectiveStrokeBrushProperty ||
+            e.Property == AbstractProgressBar.EffectiveRailBrushProperty ||
+            e.Property == AbstractProgressBar.EffectiveSuccessStrokeBrushProperty ||
             e.Property == AbstractProgressBar.SuccessThresholdProperty ||
             e.Property == AbstractProgressBar.MinimumProperty ||
             e.Property == AbstractProgressBar.MaximumProperty ||
-            e.Property == AbstractGeneralStepsProgressBar.StepsStrokeBrushProperty)
+            e.Property == AbstractGeneralStepsProgressBar.StepBrushesProperty)
         {
             UpdateTrackBrushes();
         }
 
         if (e.Property == AbstractGeneralStepsProgressBar.StepsProperty ||
-            e.Property == AbstractGeneralStepsProgressBar.ChunkWidthProperty ||
+            e.Property == AbstractGeneralStepsProgressBar.StepLengthProperty ||
             e.Property == AbstractProgressBar.EffectiveStrokeThicknessProperty ||
             e.Property == AbstractProgressBar.EffectiveSizeTypeProperty ||
             e.Property == AbstractLineProgress.OrientationProperty ||
@@ -259,7 +259,7 @@ internal sealed class StepsProgressPanel : Panel
         for (var index = 0; index < _tracks.Count; index++)
         {
             var track = _tracks[index];
-            track.StepBrush = index >= start && index < end ? _owner.GetStepBrush(index) : _owner.GrooveBrush;
+            track.StepBrush = index >= start && index < end ? _owner.GetStepBrush(index) : _owner.EffectiveRailBrush;
             track.Classes.Set("indeterminate-pulse", pulse);
         }
         if (pulse)
@@ -292,7 +292,7 @@ internal sealed class StepsProgressPanel : Panel
         {
             if (index < next.Start || index >= nextEnd)
             {
-                _tracks[index].StepBrush = owner.GrooveBrush;
+                _tracks[index].StepBrush = owner.EffectiveRailBrush;
             }
         }
         for (var index = next.Start; index < nextEnd; index++)

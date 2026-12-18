@@ -94,14 +94,14 @@ internal class StepsPanel : Panel
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        return EffectiveOrientation == Orientation.Vertical
+        return Orientation == Orientation.Vertical
             ? MeasureVertically(availableSize)
             : MeasureHorizontally(availableSize);
     }
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        if (EffectiveOrientation == Orientation.Vertical)
+        if (Orientation == Orientation.Vertical)
         {
             ArrangeVertically(finalSize);
         }
@@ -112,10 +112,8 @@ internal class StepsPanel : Panel
         return finalSize;
     }
 
-    private Orientation EffectiveOrientation => Type == StepsType.Panel ? Orientation.Horizontal : Orientation;
-
     private bool HasEqualCells => Type is StepsType.Navigation or StepsType.Panel ||
-        StepsItemLayoutPanel.ResolveTitlePlacement(Type, EffectiveOrientation, TitlePlacement) == Orientation.Vertical;
+        StepsItemLayoutPanel.ResolveTitlePlacement(Type, Orientation, TitlePlacement) == Orientation.Vertical;
 
     private int LeadingCells => Type == StepsType.Inline ? Math.Max(0, Offset) : 0;
 

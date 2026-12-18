@@ -10,9 +10,9 @@
             <themes:AbstractLineProgressTheme TargetType="atom:StepsProgressBar" />
         </ControlTheme.BasedOn>
 
-        <Setter Property="PercentageLabelColor" Value="{CompiledBinding $self.Foreground}" />
+        <Setter Property="PercentageLabelBrush" Value="{CompiledBinding $self.Foreground}" />
         <Setter Property="LineSizeTokenResourceMode" Value="FontAndStepPresets" />
-        <Setter Property="ThemeGrooveBrush" Value="{atom:StepsProgressBarTokenResource RemainingColor}" />
+        <Setter Property="ThemeRailBrush" Value="{atom:StepsProgressBarTokenResource RemainingColor}" />
         <Setter Property="ThemeStrokeBrush" Value="{atom:StepsProgressBarTokenResource DefaultColor}" />
         <Setter Property="LineInfoIconSize" Value="{atom:StepsProgressBarTokenResource LineInfoIconSize}" />
 
@@ -42,7 +42,7 @@
                                                 IsVisible="{TemplateBinding ProgressText, Converter={x:Static ObjectConverters.IsNotNull}}">
                             <Label Name="PART_PercentageLabel"
                                    Content="{TemplateBinding ProgressText}"
-                                   Foreground="{TemplateBinding PercentageLabelColor}"
+                                   Foreground="{TemplateBinding EffectivePercentageLabelBrush}"
                                    Padding="0"
                                    Margin="0"
                                    VerticalContentAlignment="Center"

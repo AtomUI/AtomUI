@@ -67,7 +67,8 @@ Steps 表达“有序流程 + 当前进度 + 可选导航请求”。
 | `Percent` | `double?` | 当前 Process item 的局部进度；`null` 表示不显示。 |
 | `Type` | `StepsType` | `Default`、`Dot`、`OutlineDot`、`Navigation`、`Inline` 或 `Panel`。Panel 强制采用水平等宽布局。 |
 | `PanelVariant` | `StepsPanelVariant` | Panel 的视觉变体：`Filled`（默认）或 `Outlined`。其他类型忽略。 |
-| `Orientation` | `Orientation` | 步骤排列方向，默认 `Horizontal`。 |
+| `Orientation` | `Orientation` | 请求的步骤排列方向，默认 `Horizontal`。Panel 模式下保留此值。 |
+| `EffectiveOrientation` | `Orientation` | 只读，反映实际排列方向。Panel 为水平，其余类型跟随请求。方向伪类和步骤项使用该值。 |
 | `TitlePlacement` | `Orientation` | 标题相对 Indicator 的请求布局，默认 `Horizontal`。 |
 | `SizeType` | `SizeType` | Indicator、文字和间距尺寸，默认 `Middle`。 |
 | `IsItemClickable` | `bool` | 是否允许 item 发出导航请求，默认 `false`。 |
@@ -259,7 +260,7 @@ null
 有效标题布局：
 
 ```text
-Orientation == Vertical -> Horizontal
+EffectiveOrientation == Vertical -> Horizontal
 Type == Dot             -> Vertical
 Type == OutlineDot      -> Vertical
 Type == Inline          -> Vertical

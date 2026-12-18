@@ -273,7 +273,7 @@
     </unit>
     <unit id="ProgressSizesDescription">
       <segment>
-        <source>Compare the three presets. IndicatorThickness sets the thickness of a step and ChunkWidth sets its length.</source>
+        <source>Compare the three presets. StrokeThickness sets the thickness of a step and StepLength sets its length.</source>
       </segment>
     </unit>
     <unit id="CustomRangeTitle">

@@ -10,7 +10,7 @@
             <themes:AbstractCircleProgressTheme TargetType="atom:DashboardProgress" />
         </ControlTheme.BasedOn>
 
-        <Setter Property="ThemeGrooveBrush" Value="{atom:DashboardProgressTokenResource RemainingColor}" />
+        <Setter Property="ThemeRailBrush" Value="{atom:DashboardProgressTokenResource RemainingColor}" />
         <Setter Property="ThemeStrokeBrush" Value="{atom:DashboardProgressTokenResource DefaultColor}" />
         <Setter Property="UseExtraInfoSizeTokenResources" Value="True" />
         <Style Selector="^[IsEnabled=True]">

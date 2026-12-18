@@ -117,7 +117,7 @@ internal class StepsItemLayoutPanel : Panel
         set => SetValue(VerticalItemPaddingProperty, value);
     }
 
-    public Orientation EffectiveTitlePlacement => ResolveTitlePlacement(Type, EffectiveOrientation, TitlePlacement);
+    public Orientation EffectiveTitlePlacement => ResolveTitlePlacement(Type, Orientation, TitlePlacement);
 
     #endregion
 
@@ -158,8 +158,6 @@ internal class StepsItemLayoutPanel : Panel
     }
 
     #endregion
-
-    private Orientation EffectiveOrientation => Type == StepsType.Panel ? Orientation.Horizontal : Orientation;
 
     private static readonly object[] s_layoutKeys =
     [
@@ -265,7 +263,7 @@ internal class StepsItemLayoutPanel : Panel
         var sectionHeadingHeight = section?.HeadingHeight ?? 0;
         var connectorControl = Type == StepsType.Navigation ? null : FindChild(StepsItemLayoutRole.Connector);
         var connector = connectorControl?.DesiredSize ?? default;
-        if (EffectiveOrientation == Orientation.Horizontal && connectorControl is { IsVisible: true })
+        if (Orientation == Orientation.Horizontal && connectorControl is { IsVisible: true })
         {
             // An empty rail otherwise requests only its margins and has no drawable
             // length at natural size. This is a preferred extent, not MinWidth:
@@ -288,7 +286,7 @@ internal class StepsItemLayoutPanel : Panel
                     Padding);
             }
 
-            var desiredSize = EffectiveOrientation == Orientation.Vertical
+            var desiredSize = Orientation == Orientation.Vertical
                 ? new Size(
                     indicator.Width + indicatorSpacing + bodyWidth,
                     Math.Max(bodyHeightWithHeading, indicator.Height + connector.Height) + Math.Max(0, VerticalItemPadding))
@@ -303,10 +301,10 @@ internal class StepsItemLayoutPanel : Panel
             return Inflate(desiredSize, Padding);
         }
 
-        var verticalTitleWidth = EffectiveOrientation == Orientation.Horizontal
+        var verticalTitleWidth = Orientation == Orientation.Horizontal
             ? Math.Max(indicator.Width, bodyWidth)
             : Math.Max(indicator.Width + connector.Width, bodyWidth);
-        if (EffectiveOrientation == Orientation.Horizontal && connectorControl is { IsVisible: true })
+        if (Orientation == Orientation.Horizontal && connectorControl is { IsVisible: true })
         {
             verticalTitleWidth = Math.Max(verticalTitleWidth,
                 indicator.Width + Math.Max(0, HorizontalConnectorGap) * 2 + connector.Width);
@@ -458,7 +456,7 @@ internal class StepsItemLayoutPanel : Panel
         var headingHeight = Math.Max(indicatorSize.Height, sectionHeadingHeight);
         var indicatorSpacing = sectionBodyWidth > 0 ? IndicatorSpacing : 0;
         var groupWidth = Math.Min(layoutWidth, indicatorSize.Width + indicatorSpacing + sectionBodyWidth);
-        var groupX = Type == StepsType.Navigation && EffectiveOrientation == Orientation.Horizontal
+        var groupX = Type == StepsType.Navigation && Orientation == Orientation.Horizontal
             ? Math.Max(0, (layoutWidth - groupWidth) / 2)
             : 0;
         var bodyStart = groupX + indicatorSize.Width + indicatorSpacing;
@@ -489,7 +487,7 @@ internal class StepsItemLayoutPanel : Panel
         {
             var connectorThickness = Math.Max(0, ConnectorThickness);
             var connectorX = layoutRect.X + bodyX + Math.Max(0, section?.HeadingLineRight ?? 0);
-            connector.Arrange(EffectiveOrientation == Orientation.Vertical
+            connector.Arrange(Orientation == Orientation.Vertical
                 ? new Rect(
                     arrangedIndicatorBounds.Center.X - connectorThickness / 2,
                     arrangedIndicatorBounds.Bottom + Math.Max(0, VerticalConnectorMargin),
@@ -599,7 +597,7 @@ internal class StepsItemLayoutPanel : Panel
         }
 
         var arrowSize = GetNavigationArrowSize(arrow);
-        arrow.Arrange(EffectiveOrientation == Orientation.Vertical
+        arrow.Arrange(Orientation == Orientation.Vertical
             ? new Rect(
                 itemRect.X + Math.Max(0, (itemRect.Width - arrowSize.Width) / 2),
                 itemRect.Bottom - arrowSize.Height / 2,
@@ -637,7 +635,7 @@ internal class StepsItemLayoutPanel : Panel
     private Size GetNavigationArrowSize(Control arrow)
     {
         var size = arrow.DesiredSize;
-        if (EffectiveOrientation == Orientation.Vertical)
+        if (Orientation == Orientation.Vertical)
         {
             return new Size(size.Width * 2 / 3, size.Height * 2 / 3);
         }

@@ -86,6 +86,10 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
 
     private IBrush? _defaultLabelBrush;
     internal IBrush? DefaultLabelBrush => _defaultLabelBrush;
+    /// <summary>
+    /// Uses the theme label color when available, falling back to the inherited foreground.
+    /// </summary>
+    private protected override IBrush? AutomaticLabelBrush => DefaultLabelBrush ?? Foreground;
 
     #endregion
 
@@ -179,7 +183,7 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
 
     static AbstractGeneralProgressBar()
     {
-        AffectsMeasure<AbstractGeneralProgressBar>(IndicatorThicknessProperty, PercentPositionProperty);
+        AffectsMeasure<AbstractGeneralProgressBar>(StrokeThicknessProperty, PercentPositionProperty);
     }
 
     /// <summary>
@@ -251,7 +255,7 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
     {
         var controlRect = new Rect(new Point(0, 0), Bounds.Size);
         _grooveRect = GetProgressBarRect(controlRect);
-        DrawProgressRectangle(context, GrooveBrush, _grooveRect);
+        DrawProgressRectangle(context, EffectiveRailBrush, _grooveRect);
     }
 
     /// <inheritdoc />
@@ -260,14 +264,14 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
         var fill = GetLineTrackRectForRender(_grooveRect);
         if (IsLineTrackVisible(fill))
         {
-            DrawProgressRectangle(context, StrokeBrush, fill);
+            DrawProgressRectangle(context, EffectiveStrokeBrush, fill);
         }
         if (!IsDrawingIndeterminate && !double.IsNaN(SuccessThreshold))
         {
             var success = GetSuccessTrackRect(_grooveRect);
             if (IsLineTrackVisible(success))
             {
-                DrawProgressRectangle(context, SuccessStrokeBrush, success);
+                DrawProgressRectangle(context, EffectiveSuccessStrokeBrush, success);
             }
         }
     }
@@ -296,7 +300,7 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
     /// <inheritdoc />
     protected override void CalculateStrokeThickness()
     {
-        var thickness = double.IsNaN(IndicatorThickness) ? QueryLineStrokeThickness(EffectiveSizeType) : IndicatorThickness;
+        var thickness = double.IsNaN(StrokeThickness) ? QueryLineStrokeThickness(EffectiveSizeType) : StrokeThickness;
         if (IsProgressInfoPresented && PercentPosition.IsInner)
         {
             thickness = Math.Max(thickness, Orientation == Orientation.Horizontal ? MinHeight : MinWidth);
@@ -512,10 +516,14 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
     protected override void NotifyPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.NotifyPropertyChanged(change);
+        if (change.Property == DefaultLabelBrushProperty)
+        {
+            UpdatePercentageLabelBrush();
+        }
         if (change.Property == StrokeBrushProperty ||
-            change.Property == GrooveBrushProperty ||
+            change.Property == RailBrushProperty ||
             change.Property == ThemeStrokeBrushProperty ||
-            change.Property == ThemeGrooveBrushProperty ||
+            change.Property == ThemeRailBrushProperty ||
             change.Property == PercentageProperty && PercentPosition.IsInner ||
             change.Property == ForegroundProperty ||
             change.Property == PercentPositionProperty)
@@ -525,13 +533,13 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
         if (change.Property == PercentPositionProperty)
         {
             UpdatePseudoClasses();
-            NotifyUpdateProgress();
+            UpdateProgressInfo();
             NotifyLineMetricsChanged();
         }
 
         // An explicit indicator thickness (a host Token such as Upload.TextListProgressLineHeight) replaces the
         // size preset; a later change must recompute the stroke, not wait for the next size or metrics change.
-        if (change.Property == IndicatorThicknessProperty)
+        if (change.Property == StrokeThicknessProperty)
         {
             CalculateStrokeThickness();
         }
@@ -584,7 +592,7 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
     private void CalculateMinBarThickness()
     {
         var thickness     = LineProgressPadding * 2;
-        var extraInfoSize = CalculateExtraInfoSize(FontSize);
+        var extraInfoSize = _extraInfoSize;
         if (Orientation == Orientation.Horizontal)
         {
             thickness += CalculateInfoLineHeight(extraInfoSize, FontSize, PercentPosition.IsInner);
@@ -621,10 +629,10 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
         // the label follows the foreground.
         var onGroove = MathUtils.AreClose(Percentage, 0);
         var (fillProperty, themeFill) = onGroove
-            ? (GrooveBrushProperty, ThemeGrooveBrush)
+            ? (RailBrushProperty, ThemeRailBrush)
             : (StrokeBrushProperty, ThemeStrokeBrush);
         var fill = this.GetBaseValue(fillProperty);
-        if (!fill.HasValue || fill.Value is not ISolidColorBrush brush)
+        if ((fill.HasValue ? fill.Value ?? themeFill : themeFill) is not ISolidColorBrush brush)
         {
             ObserveApplicationLabelFill(null);
             SetAndRaise(DefaultLabelBrushProperty, ref _defaultLabelBrush, Foreground);

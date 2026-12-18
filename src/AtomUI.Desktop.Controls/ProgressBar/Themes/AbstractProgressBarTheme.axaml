@@ -35,10 +35,12 @@
         <Setter Property="IsMotionEnabled" Value="{atom:OwnerTokenResource EnableMotion}" />
         <Setter Property="ExceptionIconBrush" Value="{atom:OwnerTokenResource ColorError}" />
         <Setter Property="SuccessIconBrush" Value="{atom:OwnerTokenResource ColorSuccess}" />
-        <!-- The theme bars are published in ThemeStrokeBrush and ThemeGrooveBrush and projected here; a brush the
+        <Setter Property="ThemeSuccessStrokeBrush" Value="{atom:OwnerTokenResource ColorSuccess}" />
+        <Setter Property="SuccessStrokeBrush" Value="{CompiledBinding $self.ThemeSuccessStrokeBrush}" />
+        <!-- The theme bars are published in ThemeStrokeBrush and ThemeRailBrush and projected here; a brush the
              application supplies replaces the projection, and only such a bar gets its inner label fitted. -->
         <Setter Property="StrokeBrush" Value="{CompiledBinding $self.ThemeStrokeBrush}" />
-        <Setter Property="GrooveBrush" Value="{CompiledBinding $self.ThemeGrooveBrush}" />
+        <Setter Property="RailBrush" Value="{CompiledBinding $self.ThemeRailBrush}" />
 
         <Style Selector="^[IsMotionEnabled=True]">
             <Setter Property="Transitions">
@@ -54,7 +56,6 @@
 
         <Style Selector="^[IsEnabled=True]">
             <Setter Property="Foreground" Value="{atom:OwnerTokenResource ColorTextLabel}" />
-            <Setter Property="SuccessStrokeBrush" Value="{atom:OwnerTokenResource ColorSuccess}" />
         </Style>
 
         <Style Selector="^[Status=Success], ^:completed:not(:indeterminate)">
@@ -65,13 +66,14 @@
         </Style>
 
         <Style Selector="^:disabled">
-            <Setter Property="ThemeGrooveBrush"
+            <Setter Property="ThemeRailBrush"
                     Value="{atom:OwnerTokenResource ColorBgContainerDisabled}" />
             <Setter Property="ThemeStrokeBrush"
                     Value="{atom:OwnerTokenResource ControlItemBgActiveDisabled}" />
             <Setter Property="Foreground" Value="{atom:OwnerTokenResource ColorTextDisabled}" />
             <Setter Property="ExceptionIconBrush" Value="{atom:OwnerTokenResource ControlItemBgActiveDisabled}" />
             <Setter Property="SuccessIconBrush" Value="{atom:OwnerTokenResource ControlItemBgActiveDisabled}" />
+            <Setter Property="ThemeSuccessStrokeBrush" Value="{atom:OwnerTokenResource ControlItemBgActiveDisabled}" />
         </Style>
     </Style>
 </ControlTheme>

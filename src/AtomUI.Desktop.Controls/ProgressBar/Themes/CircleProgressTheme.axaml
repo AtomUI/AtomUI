@@ -10,7 +10,7 @@
             <themes:AbstractCircleProgressTheme TargetType="atom:CircleProgress" />
         </ControlTheme.BasedOn>
 
-        <Setter Property="ThemeGrooveBrush" Value="{atom:CircleProgressTokenResource RemainingColor}" />
+        <Setter Property="ThemeRailBrush" Value="{atom:CircleProgressTokenResource RemainingColor}" />
         <Setter Property="ThemeStrokeBrush" Value="{atom:CircleProgressTokenResource DefaultColor}" />
         <Setter Property="UseExtraInfoSizeTokenResources" Value="True" />
         <Style Selector="^[IsEnabled=True]">

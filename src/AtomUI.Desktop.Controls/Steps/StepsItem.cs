@@ -189,8 +189,6 @@ public class StepsItem : AbstractStepsItem
 
     #region 内部协作 API
 
-    internal new Steps? Owner => base.Owner as Steps;
-
     internal void ApplyDesktopConnectorStatus(StepsStatus status)
     {
         ConnectorStatus = status;
@@ -342,9 +340,9 @@ public class StepsItem : AbstractStepsItem
     /// </summary>
     protected override void OnKeyUp(KeyEventArgs e)
     {
-        if (CanInvoke && e.Key is Key.Enter or Key.Space)
+        if (CanInvoke && Owner is Steps owner && e.Key is Key.Enter or Key.Space)
         {
-            Owner?.RequestCurrentChange(this);
+            owner.RequestCurrentChange(this);
             _indicator?.PlayInteractionEffect(InteractionEffectInputSource.Keyboard, null);
             e.Handled = true;
         }
@@ -354,17 +352,17 @@ public class StepsItem : AbstractStepsItem
 
     private void UpdateCanInvoke()
     {
-        CanInvoke = Owner is not null && IsItemClickable && IsEffectivelyEnabled;
+        CanInvoke = Owner is Steps && IsItemClickable && IsEffectivelyEnabled;
     }
 
     private void InvokeFromPointer(PointerReleasedEventArgs args)
     {
-        if (!CanInvoke)
+        if (!CanInvoke || Owner is not Steps owner)
         {
             return;
         }
 
-        Owner?.RequestCurrentChange(this);
+        owner.RequestCurrentChange(this);
         if (_indicator is { } indicator)
         {
             indicator.PlayInteractionEffect(InteractionEffectInputSource.Pointer, args.GetPosition(indicator));

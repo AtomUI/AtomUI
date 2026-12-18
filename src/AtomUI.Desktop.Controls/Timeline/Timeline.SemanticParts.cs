@@ -57,11 +57,11 @@ namespace AtomUI.Desktop.Controls;
     Since = "6.2.0",
     RuntimeCreated = true)]
 // The label presenter for text, controls or templated data. Null and blank labels collapse.
-// Repeats once per item. TimelineItemTitleStyle applies to the title of each item.
+// Repeats once per item. TimelineItemLabelStyle applies to the label of each item.
 [SemanticPart(
-    "itemTitle",
-    SelectorClass = "semantic-item-title",
-    SelectorRoute = "> .semantic-item /template/ .semantic-item-title",
+    "itemLabel",
+    SelectorClass = "semantic-item-label",
+    SelectorRoute = "> .semantic-item /template/ .semantic-item-label",
     ContractType = typeof(ContentPresenter),
     Cardinality = SemanticPartCardinality.Multiple,
     Since = "6.2.0",

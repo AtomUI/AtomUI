@@ -70,8 +70,8 @@
                                     Path="itemHeader"
                                     Description="{product:TimelineShowCaseLangResource SemanticTimelineItemHeaderDescription}" />
                                 <gallery:SemanticPartDescription
-                                    Path="itemTitle"
-                                    Description="{product:TimelineShowCaseLangResource SemanticTimelineItemTitleDescription}" />
+                                    Path="itemLabel"
+                                    Description="{product:TimelineShowCaseLangResource SemanticTimelineItemLabelDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="itemContent"
                                     Description="{product:TimelineShowCaseLangResource SemanticTimelineItemContentDescription}" />
@@ -115,7 +115,7 @@
                                     Path="itemHeader"
                                     Description="{product:TimelineShowCaseLangResource SemanticTimelineItemsHeaderDescription}" />
                                 <gallery:SemanticPartDescription
-                                    Path="itemTitle"
+                                    Path="itemLabel"
                                     Description="{product:TimelineShowCaseLangResource SemanticTimelineItemsTitleDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="itemContent"
@@ -173,7 +173,7 @@
                         <DataTemplate x:DataType="vm:TimelineViewModel">
                             <StackPanel>
                                 <atom:Timeline
-                                    Pending="{product:TimelineShowCaseLangResource P2ContentRecording}"
+                                    PendingContent="{product:TimelineShowCaseLangResource P2ContentRecording}"
                                     IsReverse="{CompiledBinding $parent[vm:TimelineShowCase].ViewModel.ReverseTimelineIsReverse}"
                                     x:Name="ReverseTimeline">
                                     <atom:TimelineItem Label="2024-01-01" Content="{product:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiatedN1}" />
@@ -257,7 +257,7 @@
                         <DataTemplate x:DataType="vm:TimelineViewModel">
                             <StackPanel Spacing="16">
                                 <atom:Timeline ItemsSource="{CompiledBinding $parent[vm:TimelineShowCase].ViewModel.Events}"
-                                               Pending="{product:TimelineShowCaseLangResource P2ContentRecording}">
+                                               PendingContent="{product:TimelineShowCaseLangResource P2ContentRecording}">
                                     <atom:Timeline.ItemTemplate>
                                         <DataTemplate x:DataType="x:String">
                                             <TextBlock Text="{Binding}" FontWeight="SemiBold" TextWrapping="Wrap" />
@@ -318,18 +318,18 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:TimelineShowCaseLangResource PendingTemplateTitle}"
-                                      Description="{product:TimelineShowCaseLangResource PendingTemplateDescription}"
+                <gallery:ShowCaseItem Title="{product:TimelineShowCaseLangResource PendingContentTemplateTitle}"
+                                      Description="{product:TimelineShowCaseLangResource PendingContentTemplateDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TimelineViewModel">
-                            <atom:Timeline Pending="{product:TimelineShowCaseLangResource P2ContentRecording}"
+                            <atom:Timeline PendingContent="{product:TimelineShowCaseLangResource P2ContentRecording}"
                                            PendingIconTemplate="{StaticResource TimelineClock}">
-                                <atom:Timeline.PendingTemplate>
+                                <atom:Timeline.PendingContentTemplate>
                                     <DataTemplate x:DataType="x:String">
                                         <TextBlock Text="{Binding}" FontStyle="Italic" TextWrapping="Wrap" />
                                     </DataTemplate>
-                                </atom:Timeline.PendingTemplate>
+                                </atom:Timeline.PendingContentTemplate>
                                 <atom:TimelineItem Content="{product:TimelineShowCaseLangResource P2ContentCreateAServicesSite}" />
                                 <atom:TimelineItem Content="{product:TimelineShowCaseLangResource P2ContentSolveInitialNetworkProblems}" />
                             </atom:Timeline>
@@ -404,9 +404,9 @@
                                     <Style Selector="atom|Timeline.semantic-object">
                                         <Setter Property="Padding" Value="8" />
                                         <Setter Property="CornerRadius" Value="4" />
-                                        <atom:TimelineItemTitleStyle x:SetterTargetType="ContentPresenter">
+                                        <atom:TimelineItemLabelStyle x:SetterTargetType="ContentPresenter">
                                             <Setter Property="FontWeight" Value="Bold" />
-                                        </atom:TimelineItemTitleStyle>
+                                        </atom:TimelineItemLabelStyle>
                                         <atom:TimelineItemRailStyle x:SetterTargetType="Border">
                                             <Setter Property="Background" Value="#A294F9" />
                                         </atom:TimelineItemRailStyle>

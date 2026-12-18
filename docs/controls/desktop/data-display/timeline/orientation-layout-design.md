@@ -1,6 +1,6 @@
 # Timeline 方向与布局设计
 
-本文档定义 Timeline 在垂直、水平、Start、End、Alternate、Reverse、RTL、隐藏项和 Pending 组合下的稳定布局契约。公共设计入口见 [Timeline 桌面版架构设计](overview.md)，内部实现职责见 [Timeline 桌面版实现原理](implementation.md)，视觉变量边界见 [Timeline Token 设计](token.md)。
+本文档定义 Timeline 在垂直、水平、Start、End、Alternate、Reverse、RTL、隐藏项和 PendingContent 组合下的稳定布局契约。公共设计入口见 [Timeline 桌面版架构设计](overview.md)，内部实现职责见 [Timeline 桌面版实现原理](implementation.md)，视觉变量边界见 [Timeline Token 设计](token.md)。
 
 ## 1. 设计定位
 
@@ -13,11 +13,11 @@ Timeline 使用两个正交维度描述布局：
 
 ## 2. 设计原则
 
-- Timeline 是方向、Mode、视觉顺序和 Pending 相邻状态的唯一 owner。
+- Timeline 是方向、Mode、视觉顺序和 PendingContent 相邻状态的唯一 owner。
 - `Start`、`End` 使用逻辑位置语义，不使用固定物理 Left/Right 表达公共契约。
 - Item、Panel、Indicator 和 Theme 只消费 Timeline 单向投影的状态，不反向修改 owner 状态。
 - 水平 Timeline 的所有可见项等宽，节点共用一条水平轴线。
-- 隐藏项不占布局槽位，也不参与 Alternate、首尾或 Pending 相邻状态计算。
+- 隐藏项不占布局槽位，也不参与 Alternate、首尾或 PendingContent 相邻状态计算。
 - `IsReverse` 只反转主轴视觉顺序，不改变 Mode 的交叉轴语义。
 - 窄宽度通过项内文本换行退化，不自动改变 Orientation，也不创建内部水平滚动。
 - 垂直和水平布局复用现有模板节点，不复制 ControlTemplate 或新增方向专用视觉树。
@@ -79,7 +79,7 @@ public enum TimelineMode
 - Horizontal + Start 固定表示轴线下方，Horizontal + End 固定表示轴线上方。
 - FlowDirection 可以镜像水平 Timeline 的主轴阅读顺序，但不交换上方和下方。
 
-### 4.3 Reverse、隐藏项与 Pending
+### 4.3 Reverse、隐藏项与 PendingContent
 
 - `IsReverse=false` 时视觉顺序等于过滤隐藏项后的源顺序。
 - `IsReverse=true` 时视觉顺序是过滤隐藏项后的源顺序反转。
@@ -93,7 +93,7 @@ public enum TimelineMode
 
 | 类型或文件 | 稳定职责 |
 | --- | --- |
-| `AbstractTimeline` | 拥有 Orientation、Mode、IsReverse、Items 和 Pending，计算视觉顺序并向 Item 单向投影状态。 |
+| `AbstractTimeline` | 拥有 Orientation、Mode、IsReverse、Items 和 PendingContent，计算视觉顺序并向 Item 单向投影状态。 |
 | `AbstractTimelineItem` | 保存用户内容和 Timeline 投影的内部状态，在 Label 或可见性变化时请求 owner 重新计算。 |
 | `TimelineStackPanel` | 沿主轴测量和排列可见 Item，处理 Reverse、Spacing 和水平等宽槽位。 |
 | `TimelineSectionPanel` | 将 Label、Indicator、Content 按 Orientation 和 Effective Mode 排列。 |
@@ -135,7 +135,7 @@ TimelineItem
 
 - 保留 `RootLayout`、`Section`、`Header`、`Label`、`Indicator`、`PART_Layout`、`PART_Rail`、`PART_Dot`、`PART_IconHost`、
   `PART_IconPresenter` 和 `ContentPresenter` 的稳定职责。
-- Vertical 专属的 item bottom padding 和 Pending 大间距不能泄漏到 Horizontal 布局。
+- Vertical 专属的 item bottom padding 和 PendingContent 大间距不能泄漏到 Horizontal 布局。
 - Horizontal Indicator 沿横向 Stretch；Vertical Indicator 保持固定的交叉轴尺寸。
 - Mode 和 Orientation 差异通过属性、selector 和 Panel 布局表达，不复制模板。
 - Timeline 的内部 ScrollViewer 不提供水平滚动；有限宽度由 TimelineStackPanel 分配给等宽 Item。
@@ -146,7 +146,7 @@ TimelineItem
 
 每次结构状态变化时按以下顺序计算：
 
-1. 从业务容器和可选的独立 Pending 容器中筛选 `IsVisible=true` 的项。
+1. 从业务容器和可选的独立 PendingContent 容器中筛选 `IsVisible=true` 的项。
 2. 保持源顺序或根据 `IsReverse` 反转，形成视觉顺序。
 3. 按视觉索引设置 `IsOdd`、`IsFirst` 和 `IsLast`。
 4. 直接计算每个节点的 `NextIsPending`，仅在值变化时更新。
@@ -212,16 +212,16 @@ Alternate 布局中，每个 Item 使用 Label 和 Content 高度的较大值作
 
 | 变化 | 必须执行的动作 |
 | --- | --- |
-| Items 增删、替换、Reset、容器索引变化 | 重算视觉顺序、Label 布局、首尾和 Pending 邻接。 |
+| Items 增删、替换、Reset、容器索引变化 | 重算视觉顺序、Label 布局、首尾和 PendingContent 邻接。 |
 | Item `IsVisible` 或 `Label` 变化 | 重算可见项视觉顺序或 Label 布局。 |
-| `IsReverse` 或 Pending 变化 | 重算视觉顺序和 Pending 邻接。 |
+| `IsReverse` 或 PendingContent 变化 | 重算视觉顺序和 PendingContent 邻接。 |
 | `Mode` 变化 | 重新 Measure/Arrange Item，不改变源集合顺序。 |
 | `Orientation` 变化 | 重新 Measure/Arrange Timeline、Item 和 Indicator，并重新 Render 轴线。 |
 | FlowDirection 变化 | 重新排列逻辑 Start/End，不改变 Effective Mode。 |
 
 ## 8. 资源、性能与 AOT 边界
 
-- 视觉顺序计算为 O(N)，在集合、可见性、标签有无、反转、布局模式、方向或 Pending 结构变化时合并执行，不进入 Render 热路径。
+- 视觉顺序计算为 O(N)，在集合、可见性、标签有无、反转、布局模式、方向或 PendingContent 结构变化时合并执行，不进入 Render 热路径。
 - 水平 Measure 和 Arrange 均为 O(N)，不创建方向专用 Visual，也不复制 Item 模板。
 - TimelineIndicator 不再自绘：rail、圆点与图标宿主都是模板元素，几何在 Arrange 阶段计算，无 Pen 缓存。
 - Orientation 和 Mode 使用静态 AvaloniaProperty 注册及模板绑定，不使用反射、动态类型发现或运行时扫描。
@@ -243,7 +243,7 @@ Alternate 布局中，每个 Item 使用 Label 和 Content 高度的较大值作
 | 层级 | 必须覆盖的行为 |
 | --- | --- |
 | API | TimelineMode 精确值、Orientation/Mode 默认值和运行时切换。 |
-| 状态 | 可见项视觉索引、Alternate 首项、Reverse、隐藏项、首尾、Label 和 Pending 邻接。 |
+| 状态 | 可见项视觉索引、Alternate 首项、Reverse、隐藏项、首尾、Label 和 PendingContent 邻接。 |
 | Panel | Vertical 既有布局、Horizontal 等宽、Spacing、零项、无限宽和 final width 重算。 |
 | Item | Orientation x Start/End/Alternate x Label 矩阵、长文本换行和轴线对齐。 |
 | Indicator | 垂直/水平首尾 rail 裁剪、内置圆点几何、图标宿主掩膜与 `:icon-present` 切换。 |

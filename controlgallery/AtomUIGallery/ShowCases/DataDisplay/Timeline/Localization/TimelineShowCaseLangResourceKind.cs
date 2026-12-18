@@ -45,11 +45,11 @@ public enum TimelineShowCaseLangResourceKind
     /// <summary>
     /// Heading for the pending template example.
     /// </summary>
-    PendingTemplateTitle,
+    PendingContentTemplateTitle,
     /// <summary>
     /// Description for the pending template example.
     /// </summary>
-    PendingTemplateDescription,
+    PendingContentTemplateDescription,
     /// <summary>
     /// Heading for the unequal rows example.
     /// </summary>
@@ -221,7 +221,7 @@ public enum TimelineShowCaseLangResourceKind
     /// <summary>
     /// Detailed hint for the item title part.
     /// </summary>
-    SemanticTimelineItemTitleDescription,
+    SemanticTimelineItemLabelDescription,
     /// <summary>
     /// Detailed hint for the item content part.
     /// </summary>

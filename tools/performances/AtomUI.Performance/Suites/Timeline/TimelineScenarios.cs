@@ -17,7 +17,7 @@ internal static partial class Program
         [
             new PerfScenario("Timeline.Basic.Items3", _ => CreateBasicTimeline()),
             new PerfScenario("Timeline.Color.Items5", _ => CreateColorTimeline()),
-            new PerfScenario("Timeline.Pending.Items3", _ => CreatePendingTimeline()),
+            new PerfScenario("Timeline.PendingContent.Items3", _ => CreatePendingTimeline()),
             new PerfScenario("Timeline.Alternate.Items4", _ => CreateModeTimeline(TimelineMode.Alternate)),
             new PerfScenario("Timeline.Label.Items4", _ => CreateLabelTimeline()),
             new PerfScenario("Timeline.End.Items4", _ => CreateModeTimeline(TimelineMode.End)),
@@ -65,7 +65,7 @@ internal static partial class Program
         var timeline = new Timeline
         {
             Width     = 760,
-            Pending   = "Recording...",
+            PendingContent   = "Recording...",
             IsReverse = false
         };
         timeline.Items.Add(new TimelineItem { Label = "2024-01-01", Content = "AtomUI Officially Initiated. 1" });

@@ -25,8 +25,8 @@ internal sealed class TimelineIndicator : TemplatedControl
     public static readonly StyledProperty<Orientation> OrientationProperty =
         StackPanel.OrientationProperty.AddOwner<TimelineIndicator>();
 
-    public static readonly StyledProperty<IconTemplate?> IndicatorIconTemplateProperty =
-        AvaloniaProperty.Register<TimelineIndicator, IconTemplate?>(nameof(IndicatorIconTemplate));
+    public static readonly StyledProperty<IIconTemplate?> IndicatorIconTemplateProperty =
+        AvaloniaProperty.Register<TimelineIndicator, IIconTemplate?>(nameof(IndicatorIconTemplate));
 
     public static readonly StyledProperty<IBrush?> IndicatorColorProperty =
         AvaloniaProperty.Register<TimelineIndicator, IBrush?>(nameof(IndicatorColor));
@@ -37,7 +37,7 @@ internal sealed class TimelineIndicator : TemplatedControl
         set => SetValue(OrientationProperty, value);
     }
 
-    public IconTemplate? IndicatorIconTemplate
+    public IIconTemplate? IndicatorIconTemplate
     {
         get => GetValue(IndicatorIconTemplateProperty);
         set => SetValue(IndicatorIconTemplateProperty, value);

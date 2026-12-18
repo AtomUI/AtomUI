@@ -31,7 +31,7 @@ internal static partial class Program
     {
         var timeline = new Timeline
         {
-            Pending = "Recording..."
+            PendingContent = "Recording..."
         };
         timeline.Items.Add(new TimelineItem { Content = "First" });
         timeline.Items.Add(new TimelineItem { Content = "Second" });
@@ -44,23 +44,23 @@ internal static partial class Program
             $"Timeline should count only the two source events, actual {timeline.Items.Count}.",
             failures);
 
-        timeline.Pending = null;
+        timeline.PendingContent = null;
         RefreshLayout(realized.Window);
         Expect(GetPendingTimelineItems(timeline).Count == 0,
-            $"Timeline should remove pending item when Pending is cleared, actual {GetPendingTimelineItems(timeline).Count}.",
+            $"Timeline should remove pending item when PendingContent is cleared, actual {GetPendingTimelineItems(timeline).Count}.",
             failures);
         Expect(timeline.Items.Count == 2,
-            $"Timeline should restore user item count after Pending is cleared, actual {timeline.Items.Count}.",
+            $"Timeline should restore user item count after PendingContent is cleared, actual {timeline.Items.Count}.",
             failures);
 
-        timeline.Pending = "Again";
+        timeline.PendingContent = "Again";
         RefreshLayout(realized.Window);
         var pendingItems = GetPendingTimelineItems(timeline);
         Expect(pendingItems.Count == 1,
-            $"Timeline should recreate one pending item when Pending is set again, actual {pendingItems.Count}.",
+            $"Timeline should recreate one pending item when PendingContent is set again, actual {pendingItems.Count}.",
             failures);
         Expect(Equals(pendingItems.FirstOrDefault()?.Content, "Again"),
-            $"Timeline recreated pending item should use latest Pending content, actual {pendingItems.FirstOrDefault()?.Content ?? "<null>"}.",
+            $"Timeline recreated pending item should use latest PendingContent content, actual {pendingItems.FirstOrDefault()?.Content ?? "<null>"}.",
             failures);
     }
 
@@ -68,7 +68,7 @@ internal static partial class Program
     {
         var timeline = new Timeline
         {
-            Pending = "Recording..."
+            PendingContent = "Recording..."
         };
         timeline.Items.Add(new TimelineItem { Content = "First" });
 

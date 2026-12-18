@@ -4,7 +4,7 @@
 
 ## 1. 定位
 
-Timeline Token 只表达节点、连接线和 Item 的组件级尺寸、间距与颜色。Token 不承载 Orientation、Mode、视觉索引、首尾、Reverse、Pending 邻接或其他实例运行时状态。
+Timeline Token 只表达节点、连接线和 Item 的组件级尺寸、间距与颜色。Token 不承载 Orientation、Mode、视觉索引、首尾、Reverse、PendingContent 邻接或其他实例运行时状态。
 
 当前 Token scope：
 
@@ -17,7 +17,7 @@ Token 按控件语义分类维护：
 | 分类 | 语义 | 代表 Token |
 | --- | --- | --- |
 | 尺寸与密度 | 连接线宽度、节点尺寸、圆点尺寸与边框宽度。 | `IndicatorTailWidth`、`IndicatorSize`、`IndicatorDotSize`、`IndicatorDotBorderWidth` |
-| 垂直 Item 间距 | 垂直 Timeline 中普通 Item 和 Pending 邻接 Item 的 block-end 间距。 | `ItemPaddingBottom`、`ItemPaddingBottomLG` |
+| 垂直 Item 间距 | 垂直 Timeline 中普通 Item 和 PendingContent 邻接 Item 的 block-end 间距。 | `ItemPaddingBottom`、`ItemPaddingBottomLG` |
 | 逻辑位置间距 | Vertical Start、End 和双侧模式中 Indicator 与相邻内容的间距。 | `IndicatorStartModeMargin`、`IndicatorEndModeMargin`、`IndicatorMiddleModeMargin` |
 | 颜色与装饰 | 节点连接线的颜色和节点的结构视觉。 | `IndicatorTailColor`、`IndicatorTailWidth`、`IndicatorDotSize`、`IndicatorDotBorderWidth` |
 
@@ -48,8 +48,8 @@ Timeline 的控件专项模型通过 Theme 消费 Token：
 ### 设计语言与像素边界
 
 Ant Design 和 Shadcn 使用各自全局色和尺寸。PrimeNG 的 Aura、Lara 和 Nora 使用预设内容边框色和 2 DIP 连接线。
-连接线几何遵守同一像素边界，不能通过覆盖半透明颜色来填缝。圆点、图标及 Pending 复用已有尺寸 Token。
-标签和 Pending 模板随容器使用所属 Timeline 的有效 Token，不依赖当前主题的固定色值。
+连接线几何遵守同一像素边界，不能通过覆盖半透明颜色来填缝。圆点、图标及 PendingContent 复用已有尺寸 Token。
+标签和 PendingContent 模板随容器使用所属 Timeline 的有效 Token，不依赖当前主题的固定色值。
 
 ## 4. 控件家族影响
 
@@ -77,4 +77,4 @@ Ant Design 和 Shadcn 使用各自全局色和尺寸。PrimeNG 的 Aura、Lara �
 | Token 文档 | `git diff --check`，检查相对链接存在。 |
 | Token 默认值 | 运行对应控件测试，走查 Vertical/Horizontal、Light/Dark 和 Browser 主题。 |
 | Token 名称或数量 | 检查 generated TokenResource key、AXAML 引用和 token.md。 |
-| 主题映射 | 覆盖 Orientation x Start/End/Alternate、RTL、Pending 和 Label 布局。 |
+| 主题映射 | 覆盖 Orientation x Start/End/Alternate、RTL、PendingContent 和 Label 布局。 |

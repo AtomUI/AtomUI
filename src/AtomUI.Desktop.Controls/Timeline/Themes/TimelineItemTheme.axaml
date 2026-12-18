@@ -19,7 +19,7 @@
                                                 IndicatorSpacing="{atom:TimelineTokenResource UniformlyPaddingXS}">
                         <StackPanel Name="Header" Classes.semantic-item-header="True">
                             <ContentPresenter Name="Label"
-                                              Classes.semantic-item-title="True"
+                                              Classes.semantic-item-label="True"
                                               VerticalAlignment="Top"
                                               TextWrapping="Wrap"
                                               IsVisible="{TemplateBinding HasLabel}"

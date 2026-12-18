@@ -13,13 +13,13 @@
 
 ## 3. 核心类职责
 
-AbstractTimeline 管理独立 Pending 节点并按可见顺序投影状态。TimelineStackPanel 负责主轴槽位。
+AbstractTimeline 管理独立 PendingContent 节点并按可见顺序投影状态。TimelineStackPanel 负责主轴槽位。
 TimelineSectionPanel 将标签、正文和指示器放进槽位。TimelineIndicator 负责节点形状、图标和连接线的几何。
 默认图标在桌面主题中定义，避免基础库依赖特定图标包。
 
 ## 4. 状态与数据流
 
-ItemsControl 为数据项生成 TimelineItem，也接受显式容器。Pending 使用相同的语义容器，但拥有独立的内容和模板。
+ItemsControl 为数据项生成 TimelineItem，也接受显式容器。PendingContent 使用相同的语义容器，但拥有独立的内容和模板。
 只有业务项进入生成器的索引空间。容器集合变化、可见性、标签存在性和反转使顺序失效。
 在测量子项前按当前可见序列计算最终状态，只有实际差异产生属性通知。正文更新不重置首尾和奇偶。正序插入或删除时，从尾部更新到首个变动位置的前一个可见节点。反转、标签布局变化等情况重新计算全部可见项。
 
@@ -28,7 +28,7 @@ ItemsControl 为数据项生成 TimelineItem，也接受显式容器。Pending �
 ```text
 Timeline → Frame → ScrollViewer → ItemsPresenter → TimelineStackPanel
   ├─ 业务项容器
-  └─ 可选 Pending 容器
+  └─ 可选 PendingContent 容器
 TimelineItem → RootLayout → Section
   ├─ Header → Label
   ├─ Indicator → PART_Layout → PART_Rail、PART_Dot、PART_IconHost → PART_IconPresenter
@@ -43,13 +43,13 @@ TimelineItem → RootLayout → Section
 | Label、ContentPresenter | template-stable | 两个独立内容模板，普通字符串换行 |
 | PART_Rail、PART_Dot、PART_IconHost | template-stable | 边框元素承担连接线、圆点和图标背景 |
 
-普通容器和 Pending 的逻辑父级均为 Timeline，`> .semantic-item` 路由对三种来源一致。
+普通容器和 PendingContent 的逻辑父级均为 Timeline，`> .semantic-item` 路由对三种来源一致。
 模板 marker 和公开类型见[语义部件](semantic-part.md)。
 
 ## 6. 生命周期与模板接入
 
 - 生成器管理业务容器。面板移除节点时解除旧顺序状态，显式容器也必须覆盖。节点不保留旧宿主的属性绑定。
-- 面板挂载时接入 Pending。换内容复用节点，清除或拆除时断开视觉和逻辑父级并释放内部内容。
+- 面板挂载时接入 PendingContent。换内容复用节点，清除或拆除时断开视觉和逻辑父级并释放内部内容。
 - 每个 IconTemplatePresenter 只拥有自己的图标。更换时释放尺寸与画刷绑定，解除旧图标的逻辑父级、视觉父级和所继承的模板父级。
 - 部件查找在模板接入时完成。指示器直接读取自身的 OwnerTokenSet，替换资源键时释放旧集合。
 
@@ -60,7 +60,7 @@ TimelineItem → RootLayout → Section
 
 ## 8. 内部算法与关键流程
 
-先按可见业务项与 Pending 确定共同标签布局和数目，再按最终顺序派生首尾、奇偶和 Pending 邻接。
+先按可见业务项与 PendingContent 确定共同标签布局和数目，再按最终顺序派生首尾、奇偶和 PendingContent 邻接。
 不通过清空再恢复状态触发样式。水平槽位共用边界，垂直连接线根据相邻节点计算端点。
 单项、空集合和全部隐藏都有明确的零长度或空尺寸结果。
 
@@ -71,7 +71,7 @@ TimelineItem → RootLayout → Section
 
 ## 10. 维护不变量
 
-业务集合计数不包含 Pending。布局过程只消费容器，不增删业务数据。
+业务集合计数不包含 PendingContent。布局过程只消费容器，不增删业务数据。
 节点和连接线不能因横纵切换、标签换行、图标混用或 RTL 产生断开或重复覆盖。
 
 ## 11. 测试与验证

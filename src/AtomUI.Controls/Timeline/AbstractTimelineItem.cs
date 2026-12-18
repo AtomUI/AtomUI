@@ -31,8 +31,8 @@ public abstract class AbstractTimelineItem : ContentControl
     /// <summary>
     /// Identifies the <see cref="IndicatorIconTemplate" /> property.
     /// </summary>
-    public static readonly StyledProperty<IconTemplate?> IndicatorIconTemplateProperty =
-        AvaloniaProperty.Register<AbstractTimelineItem, IconTemplate?>(nameof(IndicatorIconTemplate));
+    public static readonly StyledProperty<IIconTemplate?> IndicatorIconTemplateProperty =
+        AvaloniaProperty.Register<AbstractTimelineItem, IIconTemplate?>(nameof(IndicatorIconTemplate));
 
     /// <summary>
     /// Identifies the <see cref="IndicatorColor" /> property.
@@ -62,7 +62,7 @@ public abstract class AbstractTimelineItem : ContentControl
     /// <summary>
     /// Creates a separate icon for this node. Null, the default, shows the built-in dot.
     /// </summary>
-    public IconTemplate? IndicatorIconTemplate
+    public IIconTemplate? IndicatorIconTemplate
     {
         get => GetValue(IndicatorIconTemplateProperty);
         set => SetValue(IndicatorIconTemplateProperty, value);
@@ -97,7 +97,7 @@ public abstract class AbstractTimelineItem : ContentControl
     public const string OrderLastPC = "order-last";
     /// <summary>
     /// Pseudo-class of the pending item, which a timeline creates when
-    /// <see cref="AbstractTimeline.Pending" /> is set.
+    /// <see cref="AbstractTimeline.PendingContent" /> is set.
     /// </summary>
     public const string PendingItemPC = "pending-item";
 

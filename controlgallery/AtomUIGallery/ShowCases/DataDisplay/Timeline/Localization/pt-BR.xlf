@@ -75,8 +75,8 @@
     </unit>
     <unit id="LastNodeAndReversingDescription">
       <segment>
-        <source>A non-null Pending adds an event outside the collection. Reverse places it first.</source>
-        <target state="translated">Um Pending diferente de null exibe um evento fora da coleção. Inverta a ordem para mostrá-lo primeiro.</target>
+        <source>A non-null PendingContent adds an event outside the collection. Reverse places it first.</source>
+        <target state="translated">Um PendingContent diferente de null exibe um evento fora da coleção. Inverta a ordem para mostrá-lo primeiro.</target>
       </segment>
     </unit>
     <unit id="LastNodeAndReversingTitle">
@@ -259,7 +259,7 @@
         <target state="translated">Seção que emparelha o cabeçalho com o conteúdo ao redor do eixo</target>
       </segment>
     </unit>
-    <unit id="SemanticTimelineItemTitleDescription">
+    <unit id="SemanticTimelineItemLabelDescription">
       <segment>
         <source>Label presenter for text, controls and templated data</source>
         <target state="translated">Apresentador do rótulo para texto, controles e modelos</target>
@@ -339,7 +339,7 @@
     </unit>
     <unit id="LiveEventsDescription">
       <segment>
-        <source>Add, move or remove an event. Pending stays at the end even when the collection is empty.</source>
+        <source>Add, move or remove an event. PendingContent stays at the end even when the collection is empty.</source>
         <target state="translated">Adicione, mova ou remova um evento. O item pendente permanece no fim mesmo com a coleção vazia.</target>
       </segment>
     </unit>
@@ -385,13 +385,13 @@
         <target state="translated">Cada evento cria seu próprio relógio a partir do mesmo modelo.</target>
       </segment>
     </unit>
-    <unit id="PendingTemplateTitle">
+    <unit id="PendingContentTemplateTitle">
       <segment>
         <source>Custom pending event</source>
         <target state="translated">Evento pendente personalizado</target>
       </segment>
     </unit>
-    <unit id="PendingTemplateDescription">
+    <unit id="PendingContentTemplateDescription">
       <segment>
         <source>Use a static clock and italic text for the pending event.</source>
         <target state="translated">Use um relógio estático e texto em itálico para o evento pendente.</target>

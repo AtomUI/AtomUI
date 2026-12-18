@@ -63,7 +63,7 @@
     </unit>
     <unit id="LastNodeAndReversingDescription">
       <segment>
-        <source>A non-null Pending adds an event outside the collection. Reverse places it first.</source>
+        <source>A non-null PendingContent adds an event outside the collection. Reverse places it first.</source>
       </segment>
     </unit>
     <unit id="LastNodeAndReversingTitle">
@@ -216,7 +216,7 @@
         <source>Section pairing the header with the content around the axis</source>
       </segment>
     </unit>
-    <unit id="SemanticTimelineItemTitleDescription">
+    <unit id="SemanticTimelineItemLabelDescription">
       <segment>
         <source>Label presenter for text, controls and templated data</source>
       </segment>
@@ -283,7 +283,7 @@
     </unit>
     <unit id="LiveEventsDescription">
       <segment>
-        <source>Add, move or remove an event. Pending stays at the end even when the collection is empty.</source>
+        <source>Add, move or remove an event. PendingContent stays at the end even when the collection is empty.</source>
       </segment>
     </unit>
     <unit id="AddEvent">
@@ -321,12 +321,12 @@
         <source>Each event builds its own clock from the same template.</source>
       </segment>
     </unit>
-    <unit id="PendingTemplateTitle">
+    <unit id="PendingContentTemplateTitle">
       <segment>
         <source>Custom pending event</source>
       </segment>
     </unit>
-    <unit id="PendingTemplateDescription">
+    <unit id="PendingContentTemplateDescription">
       <segment>
         <source>Use a static clock and italic text for the pending event.</source>
       </segment>

@@ -17,7 +17,7 @@ Ant Design 与 Shadcn 采用各自的全局配色和尺寸推导。PrimeNG 由�
 | Timeline | `Items`、`ItemsSource` | 沿用 ItemsControl 集合契约。支持显式节点和数据项。索引和计数只包含业务项 |
 | Timeline | `ItemTemplate`、`ItemContainerTheme` | 生成项的内容模板和容器主题，可在容器主题上绑定标签与图标 |
 | Timeline | `Orientation`、`Mode`、`IsReverse` | 默认 Vertical、Start、false。反转视觉顺序，不写回源集合 |
-| Timeline | `Pending`、`PendingTemplate` | 可空内容和独立的数据模板。仅 null 取消附加节点。更新非空值复用当前容器 |
+| Timeline | `PendingContent`、`PendingContentTemplate` | 可空内容和独立的数据模板。仅 null 取消附加节点。更新非空值复用当前容器 |
 | Timeline | `PendingIconTemplate` | 主题默认提供旋转图标。应用模板自行决定动画，显式 null 显示圆点 |
 | TimelineItem | `Label`、`LabelTemplate` | 可空对象与可空数据模板，支持字符串、控件或模型。空白字符串和 null 不占用标签 |
 | TimelineItem | `Content`、`ContentTemplate` | 正文原样传给呈现器，未指定模板的字符串自动换行 |
@@ -28,15 +28,15 @@ Ant Design 与 Shadcn 采用各自的全局配色和尺寸推导。PrimeNG 由�
 
 ## 4. 行为与状态模型
 
-按业务顺序排列，存在 Pending 时追加一个独立节点，再过滤不可见节点，并按需反转。
-首尾、奇偶、交替侧和 Pending 相邻间距都按最终顺序计算。只有 Pending 时显示一个节点且没有连接线。
-清空数据不清除 Pending。独立节点不进入业务集合，也不接受业务项的内容模板。
+按业务顺序排列，存在 PendingContent 时追加一个独立节点，再过滤不可见节点，并按需反转。
+首尾、奇偶、交替侧和 PendingContent 相邻间距都按最终顺序计算。只有 PendingContent 时显示一个节点且没有连接线。
+清空数据不清除 PendingContent。独立节点不进入业务集合，也不接受业务项的内容模板。
 
 ## 5. 视觉与主题模型
 
 水平和垂直共用模板。纵向有任何可见标签时，所有节点共用双侧布局。水平方向每个可见节点等宽，长文本在槽内换行。
 方向、模式、RTL 和连接线的精确规则见[方向与布局设计](orientation-layout-design.md)。
-[语义部件](semantic-part.md)保留 root、item、itemWrapper、itemSection、itemHeader、itemTitle、itemContent、itemIcon 和 itemRail。
+[语义部件](semantic-part.md)保留 root、item、itemWrapper、itemSection、itemHeader、itemLabel、itemContent、itemIcon 和 itemRail。
 标题与正文均通过 ContentPresenter 定制，连接线不参与命中。
 
 ## 6. 控件家族或集成关系
@@ -51,10 +51,14 @@ Ant Design 与 Shadcn 采用各自的全局配色和尺寸推导。PrimeNG 由�
 
 ## 8. 专项模型
 
-业务事件与待处理记录采用独立模板。以下示例中的 Pending 由 CurrentTask 的值决定。
+`PendingIconTemplate`、`IndicatorIconTemplate` 与 `IconTemplatePresenter.IconTemplate` 均使用 `IIconTemplate`。
+可在 AXAML 声明 `IconTemplate`，也可传入 `IconFuncTemplate` 或自定义实现。每次构建都应返回独立的图标。
+`TimelineItemLabelStyle` 以 `ContentPresenter` 为目标，仅定制 `itemLabel`。空白标签不占位。
+
+业务事件与待处理记录采用独立模板。以下示例中的 PendingContent 由 CurrentTask 的值决定。
 
 ```xml
-<atom:Timeline ItemsSource="{Binding Events}" Pending="{Binding CurrentTask}">
+<atom:Timeline ItemsSource="{Binding Events}" PendingContent="{Binding CurrentTask}">
     <atom:Timeline.ItemTemplate>
         <DataTemplate x:DataType="vm:Event">
             <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />

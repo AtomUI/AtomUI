@@ -33,22 +33,22 @@ public abstract class AbstractTimeline : ItemsControl
         AvaloniaProperty.Register<AbstractTimeline, bool>(nameof(IsReverse));
 
     /// <summary>
-    /// Identifies the <see cref="Pending" /> property.
+    /// Identifies the <see cref="PendingContent" /> property.
     /// </summary>
-    public static readonly StyledProperty<object?> PendingProperty =
-        AvaloniaProperty.Register<AbstractTimeline, object?>(nameof(Pending));
+    public static readonly StyledProperty<object?> PendingContentProperty =
+        AvaloniaProperty.Register<AbstractTimeline, object?>(nameof(PendingContent));
 
     /// <summary>
-    /// Identifies the <see cref="PendingTemplate" /> property.
+    /// Identifies the <see cref="PendingContentTemplate" /> property.
     /// </summary>
-    public static readonly StyledProperty<IDataTemplate?> PendingTemplateProperty =
-        AvaloniaProperty.Register<AbstractTimeline, IDataTemplate?>(nameof(PendingTemplate));
+    public static readonly StyledProperty<IDataTemplate?> PendingContentTemplateProperty =
+        AvaloniaProperty.Register<AbstractTimeline, IDataTemplate?>(nameof(PendingContentTemplate));
 
     /// <summary>
     /// Identifies the <see cref="PendingIconTemplate" /> property.
     /// </summary>
-    public static readonly StyledProperty<IconTemplate?> PendingIconTemplateProperty =
-        AvaloniaProperty.Register<AbstractTimeline, IconTemplate?>(nameof(PendingIconTemplate));
+    public static readonly StyledProperty<IIconTemplate?> PendingIconTemplateProperty =
+        AvaloniaProperty.Register<AbstractTimeline, IIconTemplate?>(nameof(PendingIconTemplate));
 
     /// <summary>
     /// The side of the axis on which to place event content. Defaults to <see cref="TimelineMode.Start" />.
@@ -83,26 +83,26 @@ public abstract class AbstractTimeline : ItemsControl
     /// Content of an extra event after the last source item, or null to omit it.
     /// It also works with ItemsSource and never contributes to ItemCount.
     /// </summary>
-    public object? Pending
+    public object? PendingContent
     {
-        get => GetValue(PendingProperty);
-        set => SetValue(PendingProperty, value);
+        get => GetValue(PendingContentProperty);
+        set => SetValue(PendingContentProperty, value);
     }
 
     /// <summary>
-    /// Template for <see cref="Pending" />. Null uses regular content presentation independently of ItemTemplate.
+    /// Template for <see cref="PendingContent" />. Null uses regular content presentation independently of ItemTemplate.
     /// </summary>
-    public IDataTemplate? PendingTemplate
+    public IDataTemplate? PendingContentTemplate
     {
-        get => GetValue(PendingTemplateProperty);
-        set => SetValue(PendingTemplateProperty, value);
+        get => GetValue(PendingContentTemplateProperty);
+        set => SetValue(PendingContentTemplateProperty, value);
     }
 
     /// <summary>
     /// Creates the pending icon. The desktop theme supplies a spinning icon by default.
     /// Custom templates own their animation. An explicit null shows a dot.
     /// </summary>
-    public IconTemplate? PendingIconTemplate
+    public IIconTemplate? PendingIconTemplate
     {
         get => GetValue(PendingIconTemplateProperty);
         set => SetValue(PendingIconTemplateProperty, value);
@@ -114,7 +114,7 @@ public abstract class AbstractTimeline : ItemsControl
 
     internal void UpdatePending(TimelineStackPanel panel)
     {
-        if (Pending is null)
+        if (PendingContent is null)
         {
             ReleasePending(panel);
             return;
@@ -128,8 +128,8 @@ public abstract class AbstractTimeline : ItemsControl
             LogicalChildren.Add(item);
             panel.SetPending(item);
         }
-        item.ContentTemplate = PendingTemplate;
-        item.Content = Pending;
+        item.ContentTemplate = PendingContentTemplate;
+        item.Content = PendingContent;
         item.IndicatorIconTemplate = PendingIconTemplate;
     }
 
@@ -211,7 +211,7 @@ public abstract class AbstractTimeline : ItemsControl
         {
             return;
         }
-        if (change.Property == PendingProperty || change.Property == PendingTemplateProperty ||
+        if (change.Property == PendingContentProperty || change.Property == PendingContentTemplateProperty ||
             change.Property == PendingIconTemplateProperty)
         {
             if (panel.IsAttachedToVisualTree())

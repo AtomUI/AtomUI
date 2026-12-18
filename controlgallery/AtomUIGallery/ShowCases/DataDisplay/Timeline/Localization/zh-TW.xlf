@@ -75,8 +75,8 @@
     </unit>
     <unit id="LastNodeAndReversingDescription">
       <segment>
-        <source>A non-null Pending adds an event outside the collection. Reverse places it first.</source>
-        <target state="translated">Pending 非空時額外顯示進行中節點。反轉後該節點位於最前，原集合維持原順序。</target>
+        <source>A non-null PendingContent adds an event outside the collection. Reverse places it first.</source>
+        <target state="translated">PendingContent 非空時額外顯示進行中節點。反轉後該節點位於最前，原集合維持原順序。</target>
       </segment>
     </unit>
     <unit id="LastNodeAndReversingTitle">
@@ -259,7 +259,7 @@
         <target state="translated">將 Header 與 Content 配對在軸線兩側的區段</target>
       </segment>
     </unit>
-    <unit id="SemanticTimelineItemTitleDescription">
+    <unit id="SemanticTimelineItemLabelDescription">
       <segment>
         <source>Label presenter for text, controls and templated data</source>
         <target state="translated">呈現文字、控制項與範本資料的標籤區域</target>
@@ -339,7 +339,7 @@
     </unit>
     <unit id="LiveEventsDescription">
       <segment>
-        <source>Add, move or remove an event. Pending stays at the end even when the collection is empty.</source>
+        <source>Add, move or remove an event. PendingContent stays at the end even when the collection is empty.</source>
         <target state="translated">新增、移動或刪除事件。清空集合後仍保留末尾的進行中節點。</target>
       </segment>
     </unit>
@@ -385,13 +385,13 @@
         <target state="translated">同一範本為每個事件建立獨立的時鐘圖示。</target>
       </segment>
     </unit>
-    <unit id="PendingTemplateTitle">
+    <unit id="PendingContentTemplateTitle">
       <segment>
         <source>Custom pending event</source>
         <target state="translated">自訂進行中節點</target>
       </segment>
     </unit>
-    <unit id="PendingTemplateDescription">
+    <unit id="PendingContentTemplateDescription">
       <segment>
         <source>Use a static clock and italic text for the pending event.</source>
         <target state="translated">用靜態時鐘和斜體文字顯示進行中狀態。</target>

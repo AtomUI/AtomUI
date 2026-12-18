@@ -27,12 +27,7 @@
                     Value="{Binding (atom:AbstractAutoComplete).PopupBackground, RelativeSource={RelativeSource TemplatedParent}}" />
             <Setter Property="CornerRadius"
                     Value="{atom:PopupTokenResource PopupCornerRadius}" />
-        </Style>
-
-        <Style Selector="^[IsPopupMatchSelectWidth=True]">
-            <Style Selector="^ /template/ Border#PopupFrame">
-                <Setter Property="Width" Value="{Binding EffectivePopupWidth, RelativeSource={RelativeSource TemplatedParent}}" />
-            </Style>
+            <Setter Property="Width" Value="{Binding EffectivePopupWidth, RelativeSource={RelativeSource TemplatedParent}}" />
         </Style>
 
         <Setter Property="OptionTemplate">

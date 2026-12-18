@@ -140,7 +140,7 @@ public partial class CascaderView
                 target.Add(child);
                 if (!ReferenceEquals(child.ParentNode, option))
                 {
-                    child.UpdateParentNode(option);
+                    child.SetParentNode(option);
                 }
             }
         }

@@ -240,7 +240,7 @@ public partial class BindableCascaderOption : AvaloniaObject, ICascaderOption, I
 
     /// <summary>
     /// The option that lists this option in its <see cref="Children" />, or <see langword="null" /> while the option
-    /// is not attached to a parent. Only <see cref="UpdateParentNode" /> changes it.
+    /// is not attached to a parent. Only <see cref="ICascaderOption.SetParentNode" /> changes it.
     /// </summary>
     public ITreeNode<ICascaderOption>? ParentNode { get; private set; }
 
@@ -251,12 +251,7 @@ public partial class BindableCascaderOption : AvaloniaObject, ICascaderOption, I
         AttachChildren(Children);
     }
 
-    /// <summary>
-    /// Sets <see cref="ParentNode" /> to the given parent, or clears it when <see langword="null" /> is passed.
-    /// The owner of a children list calls it for each item that is added to or removed from that list; application
-    /// code does not need to call it.
-    /// </summary>
-    public void UpdateParentNode(ICascaderOption? parentNode)
+    void ICascaderOption.SetParentNode(ICascaderOption? parentNode)
     {
         ParentNode = parentNode;
     }
@@ -311,7 +306,7 @@ public partial class BindableCascaderOption : AvaloniaObject, ICascaderOption, I
 
     private void AttachChild(ICascaderOption child)
     {
-        child.UpdateParentNode(this);
+        child.SetParentNode(this);
         _attachedChildren.Add(child);
     }
 
@@ -319,7 +314,7 @@ public partial class BindableCascaderOption : AvaloniaObject, ICascaderOption, I
     {
         if (ReferenceEquals(child.ParentNode, this))
         {
-            child.UpdateParentNode(null);
+            child.SetParentNode(null);
         }
 
         _attachedChildren.Remove(child);
@@ -331,7 +326,7 @@ public partial class BindableCascaderOption : AvaloniaObject, ICascaderOption, I
         {
             if (ReferenceEquals(child.ParentNode, this))
             {
-                child.UpdateParentNode(null);
+                child.SetParentNode(null);
             }
         }
 

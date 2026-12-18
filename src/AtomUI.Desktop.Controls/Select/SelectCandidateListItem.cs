@@ -7,13 +7,13 @@ internal class SelectCandidateListItem : ListViewItem
 {
     #region 公共属性定义
 
-    public static readonly StyledProperty<bool> IsCandidateSelectedProperty =
-        AvaloniaProperty.Register<SelectCandidateListItem, bool>(nameof(IsCandidateSelected));
+    public static readonly StyledProperty<bool> IsActiveCandidateProperty =
+        AvaloniaProperty.Register<SelectCandidateListItem, bool>(nameof(IsActiveCandidate));
 
-    public bool IsCandidateSelected
+    public bool IsActiveCandidate
     {
-        get => GetValue(IsCandidateSelectedProperty);
-        set => SetValue(IsCandidateSelectedProperty, value);
+        get => GetValue(IsActiveCandidateProperty);
+        set => SetValue(IsActiveCandidateProperty, value);
     }
     #endregion
 

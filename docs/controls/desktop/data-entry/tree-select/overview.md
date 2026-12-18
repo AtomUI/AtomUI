@@ -20,6 +20,10 @@ TreeSelect 是 AtomUI 桌面数据录入体系中的树形选择控件，用于�
 
 TreeSelect 的职责是从 `ITreeItemNode` 层级数据中选择一个或多个节点。它不负责远程数据协议、业务权限过滤、级联业务规则、树节点编辑、拖放排序或复杂数据持久化；这些能力应由业务层、TreeView 或专用数据控件承担。
 
+`IsDropDownOpen` 默认 false，按双向模式绑定。视图模型可以在模板准备前请求初次展开。
+程序、键盘或鼠标触发的开关会同步绑定源。取消 `DropDownOpening` 或 `DropDownClosing` 后，
+控件和绑定源恢复原状态。在弹层外点击也会回写关闭状态。
+
 ## 2. 设计语言
 
 TreeSelect 的设计语言来自输入框、树形候选弹层和已选结果的组合。
@@ -38,7 +42,7 @@ TreeSelect 的设计语言来自输入框、树形候选弹层和已选结果的
 
 ## 3. API 与契约模型
 
-`IsOverlayPopupEnabled` 选择下拉弹层的宿主。树中的选中项自动滚动沿用 Avalonia 的 `AutoScrollToSelectedItem`。
+`PopupHostMode` 选择下拉弹层的宿主。树中的选中项自动滚动沿用 Avalonia 的 `AutoScrollToSelectedItem`。
 
 TreeSelect 继承 `AbstractSelect` 的输入壳体、弹层、清除、状态、尺寸、Addon、Form 和 CompactSpace 契约；自身提供树数据、树选择、过滤和勾选策略契约。
 

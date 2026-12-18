@@ -30,12 +30,12 @@ namespace AtomUI.Desktop.Controls;
     SelectorRoute = "/template/ .semantic-content > .semantic-placeholder",
     ContractType = typeof(TextBlock),
     Since = "6.2.0")]
-// The filter text box that takes the place of the selected path in a single selection while filtering is
-// enabled; it is collapsed in every other mode. CascaderInputStyle applies to the text box.
+// CascaderInputStyle covers the template input in single selection and the search input created
+// in the tag box in multiple selection.
 [SemanticPart(
     "input",
     SelectorClass = "semantic-input",
-    SelectorRoute = "/template/ .semantic-content > .semantic-input",
+    SelectorRoute = "/template/ .semantic-content >> .semantic-input",
     ContractType = typeof(TextBox),
     Since = "6.2.0")]
 // The area at the right end of the input box, which holds the max count indicator, the right add-on content

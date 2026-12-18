@@ -487,6 +487,18 @@
         <target state="translated">Pesquisa o opções while expanded.</target>
       </segment>
     </unit>
+    <unit id="QueryTitle">
+      <segment>
+        <source>Search as you type</source>
+        <target state="translated">Pesquisar ao digitar</target>
+      </segment>
+    </unit>
+    <unit id="QueryDescription">
+      <segment>
+        <source>Search by name or ID. Earlier selections stay in place when new results arrive.</source>
+        <target state="translated">Pesquise por nome ou ID. As pessoas selecionadas permanecem quando chegam novos resultados.</target>
+      </segment>
+    </unit>
     <unit id="SearchFieldTitle">
       <segment>
         <source>Select with search field</source>

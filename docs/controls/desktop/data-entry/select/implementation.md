@@ -35,7 +35,7 @@ Tags 模式的动态选项必须作为 Select 自身运行时状态维护。用�
 
 `Select` 是选项选择协调器。它维护用户选项源、运行时动态选项、有效候选选项、`SelectedOption`、`SelectedOptions`、`Mode`、过滤值、默认值映射和候选列表同步。它不直接绘制候选项或标签，而是把状态传给内部控件。
 
-`SelectCandidateList` 是候选选择边界。它继承 `ListView`，拥有唯一 active candidate，负责把鼠标移动和键盘导航映射到同一候选状态，并处理过滤、分组、虚拟化容器、最大选择数禁用和 `Commit/Cancel` 事件。完整交互不变量见 [Select 候选交互设计](candidate-interaction-design.md)。
+`SelectCandidateList` 是候选选择边界。它继承 `ListView`，拥有唯一 active candidate，负责把鼠标移动和键盘导航映射到同一候选状态，并处理过滤、分组、虚拟化容器、最大选择数禁用和 `Committed/Canceled` 事件。完整交互不变量见 [Select 候选交互设计](candidate-interaction-design.md)。
 
 `SelectResultOptionsBox` 是多选结果边界。它按选项引用保留未变化的标签前缀和后缀，只替换中间发生变化的部分。搜索编辑框留在面板内，外部写值不抢焦点。
 固定上限仅创建可见标签。响应式面板先检查标签和编辑框能否完整排入一行，发生溢出时才测量实际提示文字并腾出位置。`SelectTag` 的底色（Filled 使用 `FilledMultipleItemBg`，其余外观使用 `MultipleItemBg`，经 `SelectTag.TagBackground` 继承）作为 Tag 的计算底色投射，文字保持主题配对，不在运行期求值；只有应用样式为标签设置的 `Background` 才求值。[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)
@@ -75,7 +75,7 @@ OptionsSource changed
 选择同步流：
 
 ```text
-CandidateList.Commit / SelectionChanged
+CandidateList.Committed / SelectionChanged
   → SelectedOption or SelectedOptions
   → update SelectedCount / placeholder / result visibility
   → sync CandidateList.SelectedItem / SelectedItems
@@ -88,8 +88,8 @@ CandidateList.Commit / SelectionChanged
 ```text
 PointerMoved / Up / Down
   → resolve enabled non-group candidate
-  → update CandidateSelectedIndex + CandidateSelectedItem
-  → project IsCandidateSelected to realized container
+  → update ActiveIndex + ActiveItem
+  → project IsActiveCandidate to realized container
   → SelectCandidateListItemTheme active visual
 Enter / pointer click
   → commit or toggle the same interaction target
@@ -103,10 +103,11 @@ active candidate 是提交前交互状态，不写入 `ISelectOption`，也不�
 ```text
 SelectFilterTextBox.TextChanged
   → FilterValue = trimmed text or null
-  → CandidateList filters by Filter + FilterValue + FilterValueSelector
-  → Tags mode may create runtime dynamic option
-  → update the dynamic tail of the effective options
-  → project the active candidate without resubmitting the selection
+  → RefreshQuery cancels any superseded request
+  → OptionsProvider, otherwise Populating
+  → if unanswered, filter the local collection by Filter + FilterValue + FilterValueSelector
+  → on success, allow a new tag when no option matched
+  → project the active candidate and publish a read-only Populated.Options snapshot
 ```
 
 Form 流：
@@ -151,11 +152,11 @@ Popup 打开期间，`AbstractSelect.PopupOpened()` 通过 `SubscriptionsOnOpen`
 
 ## 6. 交互与事件处理
 
-候选交互由 [Select 候选交互设计](candidate-interaction-design.md) 定义。`SelectCandidateList` 维护唯一 active candidate；`IsCandidateSelected` 是容器投影，`:pointerover` 只作为鼠标命中输入。
+候选交互由 [Select 候选交互设计](candidate-interaction-design.md) 定义。`SelectCandidateList` 维护唯一 active candidate；`IsActiveCandidate` 是容器投影，`:pointerover` 只作为鼠标命中输入。
 
 键盘路径：
 
-- `Select.OnKeyDown()` 优先处理 `F4` 和 `Alt+Up/Down`。弹层打开时，其余候选导航、提交和取消由 `SelectCandidateList.HandleKeyDown()` 处理。
+- `Select.OnKeyDown()` 优先处理 `F4` 和 `Alt+Up/Down`。弹层打开时，其余候选导航、提交和取消由 `SelectCandidateList.ProcessKeyDown()` 处理。
 - `Up/Down` 从当前视图位置按方向查找下一项，跳过组头、禁用项和隐藏项。一次最多遍历一圈，找到目标就停止，候选变化后滚动到可见区域。
 - `Enter` 提交或切换当前 active candidate，不能从鼠标或键盘之外的视觉状态推导提交目标。
 - 弹层关闭时 `Up/Down`、`Enter`、`Space` 打开弹层。
@@ -174,7 +175,7 @@ Popup 打开期间，`AbstractSelect.PopupOpened()` 通过 `SubscriptionsOnOpen`
 候选提交：
 
 ```text
-SelectCandidateList.Commit
+SelectCandidateList.Committed
   → Single: SelectedOption = CandidateList.SelectedItem
   → Multiple/Tags: SelectedOptions = CandidateList.SelectedItems copy
   → IsDropDownOpen = false
@@ -185,7 +186,7 @@ SelectCandidateList.Commit
 候选取消：
 
 ```text
-SelectCandidateList.Cancel
+SelectCandidateList.Canceled
   → IsDropDownOpen = false
 ```
 
@@ -227,12 +228,15 @@ Select 必须分离三类选项状态：
   = Tags 模式根据过滤输入创建的 IsDynamicAdded 选项
 
 有效候选选项
-  = 用户选项源 + 运行时动态选项
+  = 本地筛选时使用用户选项源和运行时动态选项
+  = 外部提供时使用当前查询返回的有序快照
 ```
 
 `SelectCandidateList.ItemsSource` 应消费有效候选选项，而不是直接消费 `Options`。这样可以保持 `OptionsSource` 的 ItemsSource 契约，避免在外部集合处于只读绑定语义时写入运行时 tag。
 
-Tags 模式下，搜索文本非空且当前候选列表没有结果时，控件创建 `IsDynamicAdded=true` 的 `SelectOption`，并加入运行时动态选项集合。如果该动态选项未被选中且输入内容不再匹配，或者选中项变化后不再包含它，控件只从运行时动态选项集合中移除。
+外部查询结果直接按返回顺序显示。控件使用 `ItemKey` 为新实例投影勾选状态，保留原有选择和表单值。查询中、失败、取消及过期的结果都不能触发新标签。
+
+Tags 模式下，本地查询成功、搜索文本非空且当前候选列表没有结果时，控件创建 `IsDynamicAdded=true` 的 `SelectOption`，并加入运行时动态选项集合。如果该动态选项未被选中且输入内容不再匹配，或者选中项变化后不再包含它，控件只从运行时动态选项集合中移除。
 
 删除 tag 时，如果被删除选项是动态选项，只更新 `SelectedOptions`、运行时动态选项集合和有效候选选项。不得修改用户 `OptionsSource`，也不得向 XAML 内容子项 `Options` 执行 `Add` / `Remove`。
 
@@ -256,10 +260,10 @@ MaxPopupHeight = ItemHeight * DisplayPageSize
 
 ### 7.6 右侧内容和 handle binding
 
-Select 根模板中的稳定 template part 关系优先由 AXAML 表达。右侧内容区域位于 `SelectAddOnDecoratedBox.ContentRightAddOn` 内容边界内，内部节点不能依赖 `TemplateBinding` 取得 Select，因此使用 `$parent[atom:Select]` compiled ancestor binding：
+Select 根模板中的稳定 template part 关系优先由 AXAML 表达。右侧内容区域位于 `SelectAddOnDecoratedBox.InnerRightContent` 内容边界内，内部节点不能依赖 `TemplateBinding` 取得 Select，因此使用 `$parent[atom:Select]` compiled ancestor binding：
 
 - `SelectMaxCountIndicator` 通过 compiled ancestor binding 接收 `MaxCount`、`SelectedCount` 和 `IsShowMaxCountIndicator`。
-- `PART_ContentRightAddOnPresenter` 通过 compiled ancestor binding 接收 `ContentRightAddOn`、`ContentRightAddOnTemplate`，并用 `ObjectConverters.IsNotNull` 控制显示。
+- `PART_ContentRightAddOnPresenter` 通过 compiled ancestor binding 接收 `InnerRightContent`、`InnerRightContentTemplate`，并用 `ObjectConverters.IsNotNull` 控制显示。
 - `SelectHandle` 通过 compiled ancestor binding 接收 Form feedback、loading 图标、展开图标、过滤状态、启用状态、motion、loading、clear、选择为空和下拉打开状态。
 
 ### 7.7 选择投射与回调重入
@@ -302,7 +306,7 @@ AOT 边界：
 - Tags 运行时动态选项不能写入用户 `OptionsSource`，也不能写入 XAML 内容子项 `Options`。
 - 候选列表必须绑定到有效候选选项源，不能直接绑定到只读用户选项源。
 - `SelectCandidateList` 必须是 active candidate 的唯一 owner；鼠标和键盘不能分别维护候选状态。
-- `CandidateSelectedIndex`、`CandidateSelectedItem` 和已准备容器的 `IsCandidateSelected` 必须指向同一候选。
+- `ActiveIndex`、`ActiveItem` 和已准备容器的 `IsActiveCandidate` 必须指向同一候选。
 - `:pointerover` 只能产生鼠标候选迁移请求，不能独立决定 Select 候选背景或 `Enter` 提交目标。
 - active candidate 迁移不能提前修改 public selection，selected 视觉必须继续覆盖候选 active 视觉。
 - 打开或关闭被取消时，恢复的请求值与弹层当前状态一致，不触发反向事件。模板接入、首次展开和回调内关闭都按此规则处理。

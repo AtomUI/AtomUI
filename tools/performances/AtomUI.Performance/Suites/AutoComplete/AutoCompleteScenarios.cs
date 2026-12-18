@@ -37,20 +37,20 @@ internal static partial class Program
             new PerfScenario("AutoComplete.TextArea.Closed", _ => new AutoCompleteTextArea
             {
                 Width         = 300,
-                Lines         = 5,
+                PreferredLines         = 5,
                 IsAllowClear  = true,
                 OptionsSource = CreateAutoCompleteOptions()
             }),
             new PerfScenario("AutoComplete.AsyncDebounce.Closed", _ => new AutoComplete
             {
                 Width             = 240,
-                AsyncLoadDebounce = TimeSpan.FromMilliseconds(120),
+                QueryDelay = TimeSpan.FromMilliseconds(120),
                 OptionsSource     = CreateAutoCompleteOptions()
             }),
             new PerfScenario("AutoComplete.PopupMaterialized", _ => new AutoComplete
             {
                 Width               = 240,
-                MinimumPrefixLength = 0,
+                MinQueryLength = 0,
                 OptionsSource       = CreateAutoCompleteOptions(),
                 Value               = "a",
                 IsDropDownOpen      = true
@@ -58,7 +58,7 @@ internal static partial class Program
             new PerfScenario("AutoComplete.SearchEdit.PopupMaterialized", _ => new AutoCompleteSearchEdit
             {
                 Width               = 300,
-                MinimumPrefixLength = 0,
+                MinQueryLength = 0,
                 OptionsSource       = CreateAutoCompleteOptions(),
                 Value               = "a",
                 IsDropDownOpen      = true

@@ -46,7 +46,7 @@ public class CompactSpaceAwareAutoComplete : AbstractAutoComplete, ICompactSpace
     /// Reads the editor border used to overlap adjacent compact space items.
     /// </summary>
     protected virtual double GetBorderThicknessForCompactSpace() =>
-        TextInputBox is ICompactSpaceAware editor ? editor.GetBorderThickness() : 0;
+        InputBox is ICompactSpaceAware editor ? editor.GetBorderThickness() : 0;
 
     #region 实现 ICompactSpaceAware 接口
 

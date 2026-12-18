@@ -22,6 +22,10 @@ Cascader 由外层输入控件和内部级联弹层组成。外层 `Cascader` �
 
 Cascader 不负责树节点编辑、拖拽排序、远程协议封装、业务权限过滤、复杂图形化层级展示或任意树操作。这些能力应由业务层、TreeView、TreeSelect 或专用数据控件承担。
 
+`IsDropDownOpen` 默认 false，按双向模式绑定。视图模型可以在模板准备前请求初次展开。
+程序、键盘或鼠标触发的开关会同步绑定源。取消 `DropDownOpening` 或 `DropDownClosing` 后，
+控件和绑定源恢复原状态。在弹层外点击也会回写关闭状态。
+
 ## 2. 设计语言
 
 Cascader 的设计语言来自输入框、路径选择和多列层级弹层的组合。
@@ -34,7 +38,7 @@ Cascader 的设计语言来自输入框、路径选择和多列层级弹层的�
 | 勾选展示 | 多选结果可展示全部、父级或叶子节点。 | `ShowCheckedStrategy`、`EffectiveSelectedOptions`。 |
 | 父级可选 | 非叶子节点可作为选择结果。 | `IsAllowSelectParent`。 |
 | 异步加载 | 展开未加载节点时按节点加载子项。 | `DataLoader`、`LoadingIcon`、内部 `CascaderView.AsyncLoadTimeout`。 |
-| 搜索过滤 | 输入过滤值后展示完整路径结果。 | `Filter`、`FilterValue`、`FilterHighlightMode`。 |
+| 搜索过滤 | 输入过滤值后展示完整路径结果。 | `Filter`、`FilterValue`、`HighlightMode`。 |
 | 输入表面 | 继承输入家族的尺寸、variant、status、Addon、清除和 Form feedback。 | `SizeType`、`StyleVariant`、`Status`、Addon、`SelectHandle`。 |
 
 `SizeType=Custom` 不是 Cascader 的第四套专属 Token。主题层把 `Custom` 归入 `Middle` 默认字体和 padding 分支；用户显式设置高度等尺寸属性时由 Avalonia 属性优先级决定最终布局。
@@ -54,7 +58,7 @@ Cascader 通过 `OptionsSource` 和 `Options` 接收 `ICascaderOption` 数据。
 
 `ICascaderOption.Header` 是默认显示内容；`ItemKey` 优先作为稳定 identity；`Value` 是 identity 兜底和业务值承载；`Children` 是层级结构入口；`ParentNode` 用于路径回溯、展开路径和显示路径计算。
 
-自定义节点必须实现 `ICascaderOption.UpdateParentNode`。添加子节点时维护父引用，替换或移除时只解除仍指向原父节点的引用。按需加载需要可写的 `IList<ICascaderOption>` 子集合。
+自定义节点必须实现 `ICascaderOption.SetParentNode`。添加子节点时维护父引用，替换或移除时只解除仍指向原父节点的引用。按需加载需要可写的 `IList<ICascaderOption>` 子集合。
 
 ### 3.2 选项与选择 API
 
@@ -82,9 +86,10 @@ Cascader 通过 `OptionsSource` 和 `Options` 接收 `ICascaderOption` 数据。
 | `CascaderView.AsyncLoadTimeout` | internal view API | 内部弹层 view 的异步加载超时边界，不是外层 `Cascader` 当前 public property。 |
 | `Filter` | `IValueFilter?` | 路径过滤器；为空时初始化为 contains 过滤。 |
 | `FilterValue` | inherited `object?` | 当前过滤输入值。 |
-| `FilterHighlightMode` | `TextHighlightMode` | 路径命中的显示范围，默认 Match。 |
-| `IsFilterHighlightBoldEnabled` | `bool` | 是否加粗命中内容，默认为 true。 |
-| `FilterHighlightForeground` | `IBrush?` | 过滤命中高亮前景色。 |
+| `HighlightMode` | `TextHighlightMode` | 路径命中的显示范围，默认 Match。 |
+| `HighlightFontWeight` | `FontWeight?` | 命中内容的字重，默认为 Bold，传 null 时保留原值。 |
+| `HighlightForeground` | `IBrush?` | 过滤命中高亮前景色，默认由主题的 FilterHighlightColor 提供。 |
+| `HighlightBackground` | `IBrush?` | 命中内容的背景画刷，默认保留原背景。 |
 
 ### 3.4 输入表面 API
 
@@ -101,8 +106,8 @@ Cascader 继承 `AbstractSelect` 的输入表面契约：
 | `OverflowTipDelay` | 溢出 tooltip 打开前的延迟时间，单位毫秒，默认 `1200`。 |
 | `OverflowTipPlacement` | 溢出 tooltip 相对单选路径或多选 tag 的位置，默认 `TopEdgeAlignedLeft`。 |
 | `IsAllowClear` / `SuffixIcon` / `SuffixLoadingIcon` | 清除、展开指示和 loading 指示入口。 |
-| `LeftAddOn` / `RightAddOn` / `ContentLeftAddOn` / `ContentRightAddOn` | 外部和内部 AddOn 内容。 |
-| `IsDropDownOpen` / `PopupPlacement` / `IsOverlayPopupEnabled` / `IsPopupMatchSelectWidth` | popup 打开、定位、宿主和宽度匹配契约。 |
+| `LeftAddOn` / `RightAddOn` / `InnerLeftContent` / `InnerRightContent` | 外部和内部 AddOn 内容。 |
+| `IsDropDownOpen` / `PopupPlacement` / `PopupHostMode` / `IsPopupMatchSelectWidth` | popup 打开、定位、宿主和宽度匹配契约。 |
 | `DropDownOpening` / `DropDownOpened` / `DropDownClosing` / `DropDownClosed` | 继承自 `AbstractSelect` 的 popup 生命周期事件。 |
 
 ### 3.5 内部 view 事件契约

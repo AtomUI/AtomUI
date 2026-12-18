@@ -50,7 +50,7 @@ AutoComplete 家族有三个 public owner：`AutoComplete`、`AutoCompleteSearch
 ### 1.3 职责说明
 
 - `root`：AutoComplete owner 本身，承载数据源、过滤、弹层与状态的组织边界，可定制 owner 级视觉属性。
-- `prefix`：输入框框架的前缀区域（`ContentLeftAddOn` 宿主）。
+- `prefix`：输入框框架的前缀区域（`InnerLeftContent` 宿主）。
 - `content`：输入内容面板，承载文本呈现器与占位符。
 - `placeholder`：输入为空时显示的占位符文本。
 - `input`：可编辑输入区域的 `TextPresenter`。
@@ -101,7 +101,7 @@ owner 级 Setter 写在外层普通 Style 上。
 - `.semantic-root`、`PART_*`、Name selector、internal 类型或视觉祖先顺序作为应用主题契约。
 - 把 `Border.semantic-popup-root` 等 `ContractType` 写入 Part 身份 selector。
 - 直接复制 `/template/ .semantic-scope-*` route；scope class 只用于生成 Style 的 owner-relative 路由。
-- 穿过 `OptionTemplate`、`ContentLeftAddOnTemplate` 等用户模板继续匹配内部 Visual。
+- 穿过 `OptionTemplate`、`InnerLeftContentTemplate` 等用户模板继续匹配内部 Visual。
 
 搜索框的弹层应使用 `AutoCompleteSearchEditPopupRootStyle` 和 `AutoCompleteSearchEditPopupListStyle`。
 多行输入使用 `AutoCompleteTextArea` 前缀的专用 Style。替换候选源时，`popup.listItem` 随实际行容器创建和回收，

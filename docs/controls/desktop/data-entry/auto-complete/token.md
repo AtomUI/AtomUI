@@ -44,7 +44,7 @@ AutoComplete 的控件专项模型通过 Theme 消费 Token：
   AutoComplete 的 owner；控件上解析保持读取点集中在控件主题）。`PlaceholderForeground` 经模板绑定交给内部输入框。
 - 内部 AutoCompleteTextAreaBox 跟随 AutoCompleteTextArea 宿主；LineEdit/SearchEdit 子控件沿现有独立输入身份使用默认主题，SearchEdit 的公开搜索 Button 保持 Button 身份。
 - `OptionHeight` 设置候选行的最小高度，并参与弹层高度计算。上限取 `MaxDropDownHeight` 与
-  `OptionHeight × DisplayCandidateCount + PopupContentPadding.Top + PopupContentPadding.Bottom` 中的较小值。
+  `OptionHeight × MaxVisibleOptions + PopupContentPadding.Top + PopupContentPadding.Bottom` 中的较小值。
   自定义行内容可能高于最小高度，行数用于计算高度预算，实际可见行数由视口决定。
 - 各终端成组读取 `OptionHeight` 与 `PopupContentPadding`。任一项更新时重新计算弹层高度，`MinPopupWidth` 直接由弹层边框读取。
 - AutoComplete、AutoCompleteSearchEdit、AutoCompleteTextArea 均有独立 Own：OptionHeight、PopupContentPadding、MinPopupWidth、MaxPopupWidth；共享 AbstractAutoCompleteToken 的属性定义，取值规则由取值包的共享辅助类复用（Ant Design：`AutoCompleteTokenCalculator`），彼此的覆盖不传播。

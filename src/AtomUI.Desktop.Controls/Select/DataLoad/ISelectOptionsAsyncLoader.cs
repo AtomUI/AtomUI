@@ -7,7 +7,7 @@ namespace AtomUI.Desktop.Controls;
 public interface ISelectOptionsAsyncLoader
 {
     /// <summary>
-    /// Loads one batch of options. The select applies its <see cref="Select.AsyncLoadTimeout" /> to the task.
+    /// Loads one batch of options. The select applies its <see cref="Select.QueryTimeout" /> to the task.
     /// </summary>
     /// <param name="context">
     /// The <see cref="Select.OptionsAsyncLoadContext" /> of the select, which tells the loader what to request.

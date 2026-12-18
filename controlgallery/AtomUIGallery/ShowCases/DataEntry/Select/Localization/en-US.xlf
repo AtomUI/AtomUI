@@ -406,6 +406,16 @@
         <source>Search the options while expanded.</source>
       </segment>
     </unit>
+    <unit id="QueryTitle">
+      <segment>
+        <source>Search as you type</source>
+      </segment>
+    </unit>
+    <unit id="QueryDescription">
+      <segment>
+        <source>Search by name or ID. Earlier selections stay in place when new results arrive.</source>
+      </segment>
+    </unit>
     <unit id="SearchFieldTitle">
       <segment>
         <source>Select with search field</source>

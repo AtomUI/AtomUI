@@ -29,6 +29,8 @@ public static class SelectInputTokenCalculator
         token.OptionFontSize =  global.FontSize;
         token.InputFontSizeSM = global.FontSize;
         token.MultipleItemBg = global.ColorFillSecondary;
+        // The translucent item fill composes over both the resting and hovered field.
+        token.FilledMultipleItemBg = token.MultipleItemBg;
         token.MultipleItemHeight = multipleItemHeight - 2;
         token.MultipleItemHeightSM = multipleItemHeightSM + 4;
         token.MultipleItemHeightLG = multipleItemHeightLG;

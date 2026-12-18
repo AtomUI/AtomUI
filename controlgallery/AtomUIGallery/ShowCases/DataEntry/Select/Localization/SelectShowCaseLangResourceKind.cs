@@ -7,6 +7,14 @@ namespace AtomUIGallery.Localization;
 public enum SelectShowCaseLangResourceKind
 {
     /// <summary>
+    /// Title of the asynchronous search example.
+    /// </summary>
+    QueryTitle,
+    /// <summary>
+    /// Describes selection across successive queries.
+    /// </summary>
+    QueryDescription,
+    /// <summary>
     /// Card title for basic selection.
     /// </summary>
     BasicTitle,

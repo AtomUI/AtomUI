@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.Shadcn;
 using AtomUI.Theme.DesignTokens;
 using AtomUI.Theme.Languages;
@@ -59,5 +60,16 @@ public static class SelectInputTokenCalculator
         token.SingleModePadding   = new Thickness(multiPaddingRight, multiPaddingVertical);
         token.SingleModePaddingSM = new Thickness(multiPaddingRightSM, multiPaddingVerticalSM);
         token.SingleModePaddingLG = new Thickness(multiPaddingRightLG,  multiPaddingVerticalLG);
+    }
+
+    internal static void ApplyFilledBackground<TToken>(ControlTokenTarget<TToken> target)
+        where TToken : AbstractSelectInputToken
+    {
+        var token = target.Own;
+        var global = target.Global;
+        // Secondary and muted may use the same neutral. Layer the foreground over a filled
+        // field so the chip stays distinct as the field moves between rest, hover and focus.
+        token.FilledMultipleItemBg = target.FromOwn(nameof(token.MultipleItemBg), token.MultipleItemBg)
+            .OrDefault(ShadcnRecipes.WithPercent(global.ColorText, 12)).Color;
     }
 }

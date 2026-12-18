@@ -18,6 +18,8 @@ public partial class Select
     private OptionsRequest? _optionsRequest;
     private bool _asyncOptionsLoaded;
 
+    private bool IsOpeningAllowedAfterInitialLoad => Options.Count > 0 || IsEffectiveFilterEnabled || Populating is not null;
+
     private bool CoerceOpenRequest(bool requested)
     {
         if (!requested)
@@ -25,7 +27,7 @@ public partial class Select
             InvalidateOptionsRequest();
             return false;
         }
-        if (OptionsLoader is not { } loader)
+        if (OptionsProvider is not null || OptionsLoader is not { } loader)
         {
             return true;
         }
@@ -35,7 +37,7 @@ public partial class Select
         }
         if (_asyncOptionsLoaded)
         {
-            return Options.Count > 0;
+            return IsOpeningAllowedAfterInitialLoad;
         }
         if (_optionsRequest is null)
         {
@@ -55,7 +57,7 @@ public partial class Select
     {
         if (_optionsRequest is not null)
         {
-            SetCurrentValue(IsDropDownOpenProperty, false);
+            RestoreDropDownState(false);
         }
     }
 
@@ -87,9 +89,9 @@ public partial class Select
             SelectOptionsLoadResult result;
             try
             {
-                if (AsyncLoadTimeout > TimeSpan.Zero)
+                if (QueryTimeout > TimeSpan.Zero)
                 {
-                    request.Cancellation.CancelAfter(AsyncLoadTimeout);
+                    request.Cancellation.CancelAfter(QueryTimeout);
                 }
                 var loading = new SelectOptionsLoadingEventArgs(request.Context);
                 NotifyOptionsLoading(loading);
@@ -153,13 +155,13 @@ public partial class Select
 
             _asyncOptionsLoaded = result.IsSuccess;
             _optionsRequest = null;
-            if (result.IsSuccess && result.Data is { Count: > 0 })
+            if (result.IsSuccess && IsOpeningAllowedAfterInitialLoad)
             {
                 CoerceValue(IsDropDownOpenProperty);
             }
             else
             {
-                SetCurrentValue(IsDropDownOpenProperty, false);
+                RestoreDropDownState(false);
             }
         }
         finally

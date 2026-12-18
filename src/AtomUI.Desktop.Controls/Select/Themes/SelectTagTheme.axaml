@@ -6,7 +6,7 @@
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atom:SelectTag}" TargetType="atom:SelectTag">
         <ControlTheme.BasedOn>
-            <themes:TagTheme TargetType="atom:SelectTag" />
+            <themes:TagBaseTheme TargetType="atom:SelectTag" />
         </ControlTheme.BasedOn>
 
         <Style Selector="^:is(atom|SelectTag)">

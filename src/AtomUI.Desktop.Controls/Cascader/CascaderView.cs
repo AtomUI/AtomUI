@@ -122,16 +122,16 @@ public partial class CascaderView : TemplatedControl,
         AvaloniaProperty.Register<CascaderView, DefaultFilterValueSelector?>(nameof(FilterValueSelector));
     
     /// <summary>
-    /// Identifies the <see cref="FilterHighlightMode" /> property.
+    /// Identifies the <see cref="HighlightMode" /> property.
     /// </summary>
-    public static readonly StyledProperty<TextHighlightMode> FilterHighlightModeProperty =
-        AvaloniaProperty.Register<CascaderView, TextHighlightMode>(nameof(FilterHighlightMode), TextHighlightMode.Match);
+    public static readonly StyledProperty<TextHighlightMode> HighlightModeProperty =
+        AvaloniaProperty.Register<CascaderView, TextHighlightMode>(nameof(HighlightMode), TextHighlightMode.Match);
 
     /// <summary>
-    /// Identifies the <see cref="IsFilterHighlightBoldEnabled" /> property.
+    /// Identifies the <see cref="HighlightFontWeight" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsFilterHighlightBoldEnabledProperty =
-        AvaloniaProperty.Register<CascaderView, bool>(nameof(IsFilterHighlightBoldEnabled), true);
+    public static readonly StyledProperty<FontWeight?> HighlightFontWeightProperty =
+        AvaloniaProperty.Register<CascaderView, FontWeight?>(nameof(HighlightFontWeight), FontWeight.Bold);
     
     /// <summary>
     /// Identifies the <see cref="FilterResultCount" /> property.
@@ -141,10 +141,16 @@ public partial class CascaderView : TemplatedControl,
             o => o.FilterResultCount);
     
     /// <summary>
-    /// Identifies the <see cref="FilterHighlightForeground" /> property.
+    /// Identifies the <see cref="HighlightForeground" /> property.
     /// </summary>
-    public static readonly StyledProperty<IBrush?> FilterHighlightForegroundProperty =
-        AvaloniaProperty.Register<CascaderView, IBrush?>(nameof(FilterHighlightForeground));
+    public static readonly StyledProperty<IBrush?> HighlightForegroundProperty =
+        AvaloniaProperty.Register<CascaderView, IBrush?>(nameof(HighlightForeground));
+
+    /// <summary>
+    /// Identifies the <see cref="HighlightBackground" /> property.
+    /// </summary>
+    public static readonly StyledProperty<IBrush?> HighlightBackgroundProperty =
+        AvaloniaProperty.Register<CascaderView, IBrush?>(nameof(HighlightBackground));
     
     /// <summary>
     /// Identifies the <see cref="EmptyIndicator" /> property.
@@ -330,19 +336,19 @@ public partial class CascaderView : TemplatedControl,
     /// <summary>
     /// How matched text is styled in the filtered result. Defaults to individual matches.
     /// </summary>
-    public TextHighlightMode FilterHighlightMode
+    public TextHighlightMode HighlightMode
     {
-        get => GetValue(FilterHighlightModeProperty);
-        set => SetValue(FilterHighlightModeProperty, value);
+        get => GetValue(HighlightModeProperty);
+        set => SetValue(HighlightModeProperty, value);
     }
 
     /// <summary>
-    /// Whether to emphasize filtered matches in bold. Defaults to true.
+    /// The weight of highlighted text. Defaults to bold. Null preserves the original weight.
     /// </summary>
-    public bool IsFilterHighlightBoldEnabled
+    public FontWeight? HighlightFontWeight
     {
-        get => GetValue(IsFilterHighlightBoldEnabledProperty);
-        set => SetValue(IsFilterHighlightBoldEnabledProperty, value);
+        get => GetValue(HighlightFontWeightProperty);
+        set => SetValue(HighlightFontWeightProperty, value);
     }
     
     private int _filterResultCount;
@@ -361,10 +367,19 @@ public partial class CascaderView : TemplatedControl,
     /// The foreground brush of the matched text in the filter result list. When left unset, it takes the
     /// <c>FilterHighlightColor</c> token.
     /// </summary>
-    public IBrush? FilterHighlightForeground
+    public IBrush? HighlightForeground
     {
-        get => GetValue(FilterHighlightForegroundProperty);
-        set => SetValue(FilterHighlightForegroundProperty, value);
+        get => GetValue(HighlightForegroundProperty);
+        set => SetValue(HighlightForegroundProperty, value);
+    }
+
+    /// <summary>
+    /// The background of highlighted text. The default leaves the background unchanged.
+    /// </summary>
+    public IBrush? HighlightBackground
+    {
+        get => GetValue(HighlightBackgroundProperty);
+        set => SetValue(HighlightBackgroundProperty, value);
     }
     
     /// <summary>

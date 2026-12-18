@@ -72,9 +72,9 @@ Select 是唯一 Semantic owner，公开 13 个 Semantic Part（语义对齐：`
 | Customization | `Selector` |
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
-| AtomUI 节点 | `SelectTheme.axaml` 中投影给 `SelectAddOnDecoratedBox.ContentLeftAddOn` 的 `AddOnContentPresenter`（经 `$parent[atom:Select]` 编译绑定呈现公共 API 值） |
-| 职责 | 选择框内容前缀区域，承载 `ContentLeftAddOn` 用户内容，在内容框内联展示。 |
-| 相关 API | `ContentLeftAddOn`、`ContentLeftAddOnTemplate` |
+| AtomUI 节点 | `SelectTheme.axaml` 中投影给 `SelectAddOnDecoratedBox.InnerLeftContent` 的 `AddOnContentPresenter`（经 `$parent[atom:Select]` 编译绑定呈现公共 API 值） |
+| 职责 | 选择框内容前缀区域，承载 `InnerLeftContent` 用户内容，在内容框内联展示。 |
+| 相关 API | `InnerLeftContent`、`InnerLeftContentTemplate` |
 | 相关 Token | SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -133,8 +133,8 @@ Select 是唯一 Semantic owner，公开 13 个 Semantic Part（语义对齐：`
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
 | AtomUI 节点 | 单选：`SelectTheme.axaml` 中 `PART_SingleFilterInput`；多选/标签：`SelectResultOptionsBox` 运行时创建的搜索 `SelectFilterTextBox`（两处均 internal，公共契约承诺 Avalonia `TextBox`） |
-| 职责 | 过滤模式（`IsFilterEnabled`）下渲染的搜索输入框；单选时同一节点兼作只读结果展示，多选和标签模式使用标签盒内的运行时编辑框。`SelectInputStyle` 沿内容区后代匹配两种输入框。 |
-| 相关 API | `IsFilterEnabled`、`Filter`、`FilterValue` |
+| 职责 | 过滤模式（`IsSearchEnabled`）下渲染的搜索输入框；单选时同一节点兼作只读结果展示，多选和标签模式使用标签盒内的运行时编辑框。`SelectInputStyle` 沿内容区后代匹配两种输入框。 |
+| 相关 API | `IsSearchEnabled`、`Filter`、`FilterValue` |
 | 相关 Token | SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -152,9 +152,9 @@ Select 是唯一 Semantic owner，公开 13 个 Semantic Part（语义对齐：`
 | Customization | `Selector` |
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
-| AtomUI 节点 | `SelectTheme.axaml` 中 `ContentRightAddOn` StackPanel |
-| 职责 | 内容后缀区域，承载最大数量指示、用户 `ContentRightAddOn` 与选择 handle。 |
-| 相关 API | `ContentRightAddOn`、`ContentRightAddOnTemplate`、`MaxCount` |
+| AtomUI 节点 | `SelectTheme.axaml` 中 `InnerRightContent` StackPanel |
+| 职责 | 内容后缀区域，承载最大数量指示、用户 `InnerRightContent` 与选择 handle。 |
+| 相关 API | `InnerRightContent`、`InnerRightContentTemplate`、`MaxCount` |
 | 相关 Token | SharedToken `ColorTextQuaternary`（默认前景）、`ColorTextDescription`（Shadcn Luma 默认前景） |
 | 稳定性 | stable since 6.2.0 |
 
@@ -201,7 +201,7 @@ Select 是唯一 Semantic owner，公开 13 个 Semantic Part（语义对齐：`
 | AtomUI 节点 | internal `SelectTag` 实例（`SelectResultOptionsBox` 创建标签容器时注入 marker），公共契约承诺 public `Tag` |
 | 职责 | 多选模式下选择器中的选中标签。 |
 | 相关 API | `Mode=Multiple`、`SelectedOptions`、`MaxTagCount`、`IsResponsiveTagMode` |
-| 相关 Token | SelectToken（MultipleItemBg、MultipleItemHeight*） |
+| 相关 Token | AbstractSelectInputToken（MultipleItemBg、FilledMultipleItemBg、MultipleItemHeight*） |
 | 稳定性 | stable since 6.2.0 |
 
 #### `itemContent`
@@ -218,7 +218,7 @@ Select 是唯一 Semantic owner，公开 13 个 Semantic Part（语义对齐：`
 | Customization | `Selector` |
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
-| AtomUI 节点 | `TagTheme.axaml` 中 `TagTextLabel`（`SelectTag : Tag` 复用其模板） |
+| AtomUI 节点 | `TagBaseTheme.axaml` 中 `TagTextLabel`（`SelectTag : Tag` 复用其模板） |
 | 职责 | 选中标签内的文本内容。 |
 | 相关 API | 无（随 tag 展示） |
 | 相关 Token | TagToken（TagLineHeight） |
@@ -238,7 +238,7 @@ Select 是唯一 Semantic owner，公开 13 个 Semantic Part（语义对齐：`
 | Customization | `Selector` |
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
-| AtomUI 节点 | `TagTheme.axaml` 中 `PART_CloseButton`（`IsClosable=false` 时隐藏但模板节点存在） |
+| AtomUI 节点 | `TagBaseTheme.axaml` 中 `PART_CloseButton`（`IsClosable=false` 时隐藏但模板节点存在） |
 | 职责 | 选中标签内的移除按钮。 |
 | 相关 API | `IsClosable`（经标签机制） |
 | 相关 Token | SharedToken（IconSizeXS） |
@@ -328,7 +328,7 @@ Select 是唯一 Semantic owner，公开 13 个 Semantic Part（语义对齐：`
 
 `root`、`prefix`、`content`、`placeholder`、`input`、`suffix`、`clear`、`itemContent`、`itemRemove`、
 `popup.root`、`popup.list` 均为静态模板节点或每弹层唯一容器，`Single`；状态变化（`Mode`、
-`IsFilterEnabled`、`IsAllowClear`、选择非空、disabled、`IsClosable`）只切换可见性或有效视觉值，不增删
+`IsSearchEnabled`、`IsAllowClear`、选择非空、disabled、`IsClosable`）只切换可见性或有效视觉值，不增删
 marker。`item` / `popup.listItem` 为 `Multiple`：`item` 随选中项集合在标签区创建与销毁；`popup.listItem`
 条目数量随选项与过滤结果变化，虚拟化回收复用容器时 marker 保持不变。
 
@@ -369,10 +369,10 @@ marker。`item` / `popup.listItem` 为 `Multiple`：`item` 随选中项集合在
     </Style>
 </StackPanel.Styles>
 <atom:Select Classes="semantic-styles-demo"
-             ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=MehOutlined}" ... />
+             InnerLeftContent="{antdicons:AntDesignIconProvider Kind=MehOutlined}" ... />
 <atom:Select Classes="semantic-styles-demo semantic-styles-filled-demo"
              StyleVariant="Filled"
-             ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=MehOutlined}" ... />
+             InnerLeftContent="{antdicons:AntDesignIconProvider Kind=MehOutlined}" ... />
 ```
 
 `prefix` 为文本内容时，`SelectPrefixStyle` 上的 `TextElement.Foreground` 可着色前缀文本；`prefix` 为
@@ -416,7 +416,7 @@ Style 命中 `SelectHandle` 内的 `IconPresenter`，其 `IconBrush` 已桥接 `
 - owner descriptor 只包含 §1 的 13 个 Part，字段值与本文一致。
 - `SelectTheme.axaml` 携带 `prefix` / `content` / `placeholder` / `input` / `suffix` / `popup.root`
   的静态 marker 与 `clear` / `item` / 弹层路由所需的 scope 锚点；`SelectHandleTheme.axaml` 携带
-  `clear` marker；`TagTheme.axaml` 携带 `itemContent` / `itemRemove` marker。
+  `clear` marker；`TagBaseTheme.axaml` 携带 `itemContent` / `itemRemove` marker。
 - `item` / `popup.list` / `popup.listItem` 的 marker 在运行时容器创建路径注入
   （`SelectResultOptionsBox` 标签创建、`Select.EnsurePopupContent` 候选列表创建、`SelectCandidateList`
   容器创建）。

@@ -15,7 +15,7 @@ public interface ICompleteOptionsAsyncLoader
     /// </param>
     /// <param name="token">
     /// Canceled when the control stops waiting for this load, for example because a newer request replaced it or
-    /// because <see cref="AbstractAutoComplete.AsyncLoadTimeout" /> elapsed.
+    /// because <see cref="AbstractAutoComplete.QueryTimeout" /> elapsed.
     /// </param>
     /// <returns>
     /// The loaded options with a successful status, or a result that states why none were loaded.

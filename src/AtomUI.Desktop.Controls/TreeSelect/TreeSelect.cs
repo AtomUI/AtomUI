@@ -33,6 +33,12 @@ public partial class TreeSelect : AbstractSelect
     #region 公共属性定义
 
     /// <summary>
+    /// Identifies the <see cref="IsFilterEnabled" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsFilterEnabledProperty =
+        AvaloniaProperty.Register<TreeSelect, bool>(nameof(IsFilterEnabled));
+
+    /// <summary>
     /// Identifies the <see cref="ShowCheckedStrategy" /> property.
     /// </summary>
     public static readonly StyledProperty<TreeSelectCheckedStrategy> ShowCheckedStrategyProperty =
@@ -180,6 +186,15 @@ public partial class TreeSelect : AbstractSelect
             (o, v) => o.SelectedItems = v,
             defaultBindingMode: BindingMode.TwoWay,
             enableDataValidation: true);
+
+    /// <summary>
+    /// Enables the search input in the open dropdown. The default is false.
+    /// </summary>
+    public bool IsFilterEnabled
+    {
+        get => GetValue(IsFilterEnabledProperty);
+        set => SetValue(IsFilterEnabledProperty, value);
+    }
 
     /// <summary>
     /// Chooses which of the <see cref="SelectedItems" /> are listed as tags in the selection box while

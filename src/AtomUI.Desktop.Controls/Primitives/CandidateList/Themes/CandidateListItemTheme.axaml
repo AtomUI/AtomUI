@@ -48,7 +48,7 @@
             <Setter Property="Background" Value="{atom:OwnerTokenResource ColorTransparent}" />
         </Style>
 
-        <Style Selector="^[IsSelected=False][IsCandidateSelected=True]:not(:disabled)">
+        <Style Selector="^[IsSelected=False][IsActiveCandidate=True]:not(:disabled)">
             <Setter Property="ItemColor" Value="{CompiledBinding $parent[atom:CandidateList].ItemColor}" />
             <Setter Property="ItemHoverBg" Value="{CompiledBinding $parent[atom:CandidateList].ItemHoverBg}" />
             <Setter Property="ThemeItemHoverBg" Value="{CompiledBinding $parent[atom:CandidateList].ThemeItemHoverBg}" />

@@ -75,6 +75,20 @@ public partial class MentionsShowCase : GalleryReactiveUserControl<MentionsViewM
         ];
     }
 
+    private void HandleAliasPopulating(object? sender, MentionsPopulatingEventArgs e)
+    {
+        if (sender is AtomUIMentions mentions && e.Predicate is { Length: > 0 } alias &&
+            mentions.OptionsSource is { } options &&
+            string.Equals(alias, "dev", StringComparison.OrdinalIgnoreCase))
+        {
+            var team = options.FirstOrDefault(option => option.Header is "engineering");
+            if (team != null)
+            {
+                e.SetOptions([team]);
+            }
+        }
+    }
+
     private void HandleCandidateTriggered(object? sender, MentionCandidateTriggeredEventArgs e)
     {
         if (sender is AtomUIMentions mentions && DataContext is MentionsViewModel viewModel)

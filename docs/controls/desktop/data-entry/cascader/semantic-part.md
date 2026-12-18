@@ -72,9 +72,9 @@ Popup 模板内：`popup.root` 标注在宿主模板节点上，`popup.list` 的
 | Customization | `Selector` |
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
-| AtomUI 节点 | `CascaderTheme.axaml` 中投影给 `HierarchicalSelectDecoratedBox.ContentLeftAddOn` 的 `AddOnContentPresenter`（经 `$parent[atom:Cascader]` 编译绑定呈现公共 API 值） |
-| 职责 | 选择框内容前缀区域，承载 `ContentLeftAddOn` 用户内容，在内容框内联展示。 |
-| 相关 API | `ContentLeftAddOn`、`ContentLeftAddOnTemplate` |
+| AtomUI 节点 | `CascaderTheme.axaml` 中投影给 `HierarchicalSelectDecoratedBox.InnerLeftContent` 的 `AddOnContentPresenter`（经 `$parent[atom:Cascader]` 编译绑定呈现公共 API 值） |
+| 职责 | 选择框内容前缀区域，承载 `InnerLeftContent` 用户内容，在内容框内联展示。 |
+| 相关 API | `InnerLeftContent`、`InnerLeftContentTemplate` |
 | 相关 Token | SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -125,14 +125,14 @@ Popup 模板内：`popup.root` 标注在宿主模板节点上，`popup.list` 的
 | Owner | `Cascader` |
 | Part | `input` |
 | Selector | `.semantic-input` |
-| SelectorRoute | `/template/ .semantic-content > .semantic-input` |
+| SelectorRoute | `/template/ .semantic-content >> .semantic-input` |
 | Style Type | `CascaderInputStyle` |
 | ContractType | `TextBox` |
 | Cardinality | `Single` |
 | Customization | `Selector` |
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
-| AtomUI 节点 | `CascaderTheme.axaml` 中 `PART_SingleFilterInput`（internal `SelectFilterTextBox`，公共契约承诺 Avalonia `TextBox`） |
+| AtomUI 节点 | `CascaderTheme.axaml` 的单选输入框 `PART_SingleFilterInput` 与多选标签区运行时创建的输入框，公共契约为 Avalonia `TextBox`。 |
 | 职责 | 过滤模式（`IsFilterEnabled`）下渲染的搜索输入框；非过滤态隐藏但模板节点存在。 |
 | 相关 API | `IsFilterEnabled`、`Filter`、`FilterValue` |
 | 相关 Token | SharedToken |
@@ -152,9 +152,9 @@ Popup 模板内：`popup.root` 标注在宿主模板节点上，`popup.list` 的
 | Customization | `Selector` |
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
-| AtomUI 节点 | `CascaderTheme.axaml` 中 `ContentRightAddOn` StackPanel |
-| 职责 | 内容后缀区域，承载最大数量指示、用户 `ContentRightAddOn` 与选择 handle。 |
-| 相关 API | `ContentRightAddOn`、`ContentRightAddOnTemplate`、`MaxCount` |
+| AtomUI 节点 | `CascaderTheme.axaml` 中 `InnerRightContent` StackPanel |
+| 职责 | 内容后缀区域，承载最大数量指示、用户 `InnerRightContent` 与选择 handle。 |
+| 相关 API | `InnerRightContent`、`InnerRightContentTemplate`、`MaxCount` |
 | 相关 Token | SharedToken `ColorTextQuaternary`（默认前景） |
 | 稳定性 | stable since 6.2.0 |
 
@@ -200,7 +200,7 @@ suffix 区默认前景色为 `ColorTextQuaternary`，下拉指示箭头（Select
 | AtomUI 节点 | internal `SelectTag` 实例（`SelectTagAwareTextBox` 创建标签容器时注入 marker），公共契约承诺 public `Tag` |
 | 职责 | 多选模式下选择器中的选中标签。 |
 | 相关 API | `IsMultiple`、`SelectedOptions`、`MaxTagCount`、`IsResponsiveTagMode` |
-| 相关 Token | SelectToken（MultipleItemBg、MultipleItemHeight*） |
+| 相关 Token | AbstractSelectInputToken（MultipleItemBg、FilledMultipleItemBg、MultipleItemHeight*） |
 | 稳定性 | stable since 6.2.0 |
 
 #### `itemContent`

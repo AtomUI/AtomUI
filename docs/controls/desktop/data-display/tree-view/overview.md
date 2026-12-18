@@ -171,6 +171,8 @@ prepare 路径幂等添加，其余四个 marker 静态声明于 `TreeViewItemHe
 
 ## 4. 行为与状态模型
 
+`TreeViewFlyout.ItemContainerTheme` 为各层直接声明和数据生成的节点提供默认容器主题。单个节点的 `Theme` 只影响自身，分支的 `ItemContainerTheme` 管理后代。清除覆盖后恢复最近上级的当前配置。节点移到另一个浮层时改用新宿主，节点内容中的独立控件不参与传递。
+
 TreeView 的状态模型由节点状态、选择状态、勾选状态、展开状态、过滤状态、异步加载状态、拖拽状态、键盘活动项和空状态组成。
 
 选择行为：

@@ -15,6 +15,10 @@ TreeSelectToken 不承载以下状态：
 - 树节点 hover、pressed、selected、checked、expanded、disabled 的当前实例状态。
 - Popup 当前宽度、高度、offset、placement 或异步加载结果。
 
+多选标签与折叠数量标签使用 `AbstractSelectInputToken` 的两种背景色。普通外观取 `MultipleItemBg`。
+Filled 外观默认采用设计语言的配色，应用显式指定 `MultipleItemBg` 时沿用该值。
+单独配置 `FilledMultipleItemBg` 可覆盖 Filled 背景，普通外观维持原值。
+
 ## 2. Token 分类
 
 ### 2.1 弹层宽度 Token

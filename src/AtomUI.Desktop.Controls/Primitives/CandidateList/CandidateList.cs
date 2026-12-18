@@ -13,7 +13,7 @@ namespace AtomUI.Desktop.Controls.Primitives;
 /// <summary>
 /// The list of candidates that a host control such as AutoComplete or Mentions shows in its popup, based on
 /// <see cref="ListBox" />. Next to the selection it keeps an active candidate
-/// (<see cref="CandidateSelectedItem" />): the highlighted item that Enter commits or toggles and that the
+/// (<see cref="ActiveItem" />): the highlighted item that Enter commits or toggles and that the
 /// arrow keys and the mouse move. The list uses the hosting control's theme resources.
 /// </summary>
 [TokenOwnerTransparent]
@@ -22,29 +22,30 @@ public class CandidateList : ListBox, ICandidateList
     #region 公共属性定义
 
     /// <summary>
-    /// Identifies the <see cref="IsCandidateItemNavigationEnabled" /> property.
+    /// Identifies the <see cref="IsArrowKeyNavigationEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsCandidateItemNavigationEnabledProperty =
-        AvaloniaProperty.Register<CandidateList, bool>(nameof(IsCandidateItemNavigationEnabled), true);
+    public static readonly StyledProperty<bool> IsArrowKeyNavigationEnabledProperty =
+        AvaloniaProperty.Register<CandidateList, bool>(nameof(IsArrowKeyNavigationEnabled), true);
 
     /// <summary>
-    /// Identifies the <see cref="CandidateSelectedItem" /> property.
+    /// Identifies the <see cref="ActiveItem" /> property.
     /// </summary>
-    public static readonly DirectProperty<CandidateList, object?> CandidateSelectedItemProperty =
+    public static readonly DirectProperty<CandidateList, object?> ActiveItemProperty =
         AvaloniaProperty.RegisterDirect<CandidateList, object?>(
-            nameof(CandidateSelectedItem),
-            o => o.CandidateSelectedItem,
-            (o, v) => o.CandidateSelectedItem = v,
+            nameof(ActiveItem),
+            o => o.ActiveItem,
+            (o, v) => o.ActiveItem = v,
             defaultBindingMode: BindingMode.TwoWay, enableDataValidation: true);
 
     /// <summary>
-    /// Identifies the <see cref="CandidateSelectedIndex" /> property.
+    /// Identifies the <see cref="ActiveIndex" /> property.
     /// </summary>
-    public static readonly DirectProperty<CandidateList, int> CandidateSelectedIndexProperty =
+    public static readonly DirectProperty<CandidateList, int> ActiveIndexProperty =
         AvaloniaProperty.RegisterDirect<CandidateList, int>(
-            nameof(CandidateSelectedIndex),
-            o => o.CandidateSelectedIndex,
-            (o, v) => o.CandidateSelectedIndex = v,
+            nameof(ActiveIndex),
+            o => o.ActiveIndex,
+            (o, v) => o.ActiveIndex = v,
+            unsetValue: -1,
             defaultBindingMode: BindingMode.TwoWay, enableDataValidation: true);
 
     /// <summary>
@@ -56,44 +57,44 @@ public class CandidateList : ListBox, ICandidateList
     /// <summary>
     /// Enables Up and Down navigation by default. When disabled the host retains those keys.
     /// </summary>
-    public bool IsCandidateItemNavigationEnabled
+    public bool IsArrowKeyNavigationEnabled
     {
-        get => GetValue(IsCandidateItemNavigationEnabledProperty);
-        set => SetValue(IsCandidateItemNavigationEnabledProperty, value);
+        get => GetValue(IsArrowKeyNavigationEnabledProperty);
+        set => SetValue(IsArrowKeyNavigationEnabledProperty, value);
     }
 
-    private object? _candidateSelectedItem;
+    private object? _activeItem;
 
     /// <summary>
     /// Gets or sets the active candidate, the highlighted item that a commit acts on, or <see langword="null" />
     /// when no candidate is active. Setting an item that is not available as a candidate (not in the list,
     /// disabled, or blocked by <see cref="MaxCount" />) clears the active candidate instead.
     /// </summary>
-    public object? CandidateSelectedItem
+    public object? ActiveItem
     {
-        get => _candidateSelectedItem;
+        get => _activeItem;
         set
         {
-            if (value is null || !TrySetCandidateItemSelected(value))
+            if (value is null || !TrySetActiveItem(value))
             {
                 ClearActiveCandidate();
             }
         }
     }
 
-    private int _candidateSelectedIndex = -1;
+    private int _activeIndex = -1;
 
     /// <summary>
-    /// Gets or sets the index of the active candidate (<see cref="CandidateSelectedItem" />) in <c>Items</c>, or -1
+    /// Gets or sets the index of the active candidate (<see cref="ActiveItem" />) in <c>Items</c>, or -1
     /// when no candidate is active. Setting a negative index, or an index whose item is not available as a
     /// candidate, clears the active candidate.
     /// </summary>
-    public int CandidateSelectedIndex
+    public int ActiveIndex
     {
-        get => _candidateSelectedIndex;
+        get => _activeIndex;
         set
         {
-            if (!TrySetCandidateItemSelected(value))
+            if (!TrySetActiveIndex(value))
             {
                 ClearActiveCandidate();
             }
@@ -114,39 +115,38 @@ public class CandidateList : ListBox, ICandidateList
     #region 公共事件定义
 
     /// <summary>
-    /// Identifies the <see cref="Commit" /> routed event.
+    /// Identifies the <see cref="Committed" /> routed event.
     /// </summary>
-    public static readonly RoutedEvent<RoutedEventArgs> CommitEvent =
-        RoutedEvent.Register<CandidateList, RoutedEventArgs>(
-            nameof(Commit),
+    public static readonly RoutedEvent<CandidateEventArgs> CommittedEvent =
+        RoutedEvent.Register<CandidateList, CandidateEventArgs>(
+            nameof(Committed),
             RoutingStrategies.Bubble);
 
     /// <summary>
-    /// Identifies the <see cref="Cancel" /> routed event.
+    /// Identifies the <see cref="Canceled" /> routed event.
     /// </summary>
-    public static readonly RoutedEvent<RoutedEventArgs> CancelEvent =
-        RoutedEvent.Register<CandidateList, RoutedEventArgs>(
-            nameof(Cancel),
+    public static readonly RoutedEvent<CandidateEventArgs> CanceledEvent =
+        RoutedEvent.Register<CandidateList, CandidateEventArgs>(
+            nameof(Canceled),
             RoutingStrategies.Bubble);
 
     /// <summary>
     /// Raised once for a valid single-selection click or Enter. The selected item is available to the handler.
-    /// The list clears the completed choice on return unless the handler has changed the selection or candidate.
+    /// The selection remains after the navigation highlight is cleared.
     /// </summary>
-    public event EventHandler<RoutedEventArgs>? Commit
+    public event EventHandler<CandidateEventArgs>? Committed
     {
-        add => AddHandler(CommitEvent, value);
-        remove => RemoveHandler(CommitEvent, value);
+        add => AddHandler(CommittedEvent, value);
+        remove => RemoveHandler(CommittedEvent, value);
     }
 
     /// <summary>
-    /// Raised before Escape clears the active candidate and any temporary single selection.
-    /// A multiple selection is preserved.
+    /// Raised before Escape clears the active candidate. The committed selection is preserved.
     /// </summary>
-    public event EventHandler<RoutedEventArgs>? Cancel
+    public event EventHandler<CandidateEventArgs>? Canceled
     {
-        add => AddHandler(CancelEvent, value);
-        remove => RemoveHandler(CancelEvent, value);
+        add => AddHandler(CanceledEvent, value);
+        remove => RemoveHandler(CanceledEvent, value);
     }
     #endregion
 
@@ -229,7 +229,7 @@ public class CandidateList : ListBox, ICandidateList
 
     internal void InvalidateCandidate(CandidateListItem row)
     {
-        if (IndexFromContainer(row) == CandidateSelectedIndex)
+        if (IndexFromContainer(row) == ActiveIndex)
         {
             ClearActiveCandidate();
         }
@@ -282,23 +282,31 @@ public class CandidateList : ListBox, ICandidateList
     /// Activates the first reference match, falling back to value equality. A missing or unavailable item
     /// returns <see langword="false" /> without changing the current candidate.
     /// </summary>
-    public bool TrySetCandidateItemSelected(object item)
+    public bool TrySetActiveItem(object item)
     {
+        if (item is null)
+        {
+            return false;
+        }
+        if (ReferenceEquals(item, ActiveItem) && TrySetActiveIndex(ActiveIndex))
+        {
+            return true;
+        }
         for (var i = 0; i < ItemCount; i++)
         {
             if (ReferenceEquals(Items[i], item))
             {
-                return TrySetCandidateItemSelected(i);
+                return TrySetActiveIndex(i);
             }
         }
-        return TrySetCandidateItemSelected(Items.IndexOf(item));
+        return TrySetActiveIndex(Items.IndexOf(item));
     }
 
     /// <summary>
     /// Activates and reveals an available source slot. An invalid or unavailable index returns
     /// <see langword="false" /> without changing the current candidate.
     /// </summary>
-    public bool TrySetCandidateItemSelected(int index)
+    public bool TrySetActiveIndex(int index)
     {
         if (!IsUserSelectableIndex(index))
         {
@@ -314,8 +322,12 @@ public class CandidateList : ListBox, ICandidateList
     }
 
     /// <inheritdoc />
-    public void HandleKeyDown(KeyEventArgs e)
+    public void ProcessKeyDown(KeyEventArgs e)
     {
+        if (e.Handled)
+        {
+            return;
+        }
         switch (e.Key)
         {
             case Key.Enter when IsSingleMode():
@@ -324,11 +336,11 @@ public class CandidateList : ListBox, ICandidateList
             case Key.Enter:
                 ToggleCandidate();
                 break;
-            case Key.Up when IsCandidateItemNavigationEnabled:
-                SelectPreviousCandidateItem();
+            case Key.Up when IsArrowKeyNavigationEnabled:
+                MoveToPreviousCandidate();
                 break;
-            case Key.Down when IsCandidateItemNavigationEnabled:
-                SelectNextCandidateItem();
+            case Key.Down when IsArrowKeyNavigationEnabled:
+                MoveToNextCandidate();
                 break;
             case Key.Escape:
                 CancelCandidate();
@@ -342,29 +354,29 @@ public class CandidateList : ListBox, ICandidateList
     /// <summary>
     /// Moves backward through available rows with wraparound. Call the base method to retain this navigation.
     /// </summary>
-    protected virtual void SelectPreviousCandidateItem() => MoveCandidate(-1);
+    protected virtual void MoveToPreviousCandidate() => MoveCandidate(-1);
 
     /// <summary>
     /// Moves forward through available rows with wraparound. Call the base method to retain this navigation.
     /// </summary>
-    protected virtual void SelectNextCandidateItem() => MoveCandidate(1);
+    protected virtual void MoveToNextCandidate() => MoveCandidate(1);
 
     /// <summary>
     /// Raises the commit event once the candidate is selected. Call the base method to notify the host.
     /// </summary>
-    protected virtual void NotifyCommit() => RaiseEvent(new RoutedEventArgs(CommitEvent, this));
+    protected virtual void OnCommitted(CandidateEventArgs e) => RaiseEvent(e);
 
     /// <summary>
     /// Raises the cancellation event before cleanup. Call the base method to notify the host.
     /// </summary>
-    protected virtual void NotifyCancel() => RaiseEvent(new RoutedEventArgs(CancelEvent, this));
+    protected virtual void OnCanceled(CandidateEventArgs e) => RaiseEvent(e);
 
     /// <inheritdoc />
     protected override void NotifyListBoxItemClicked(ListBoxItem item)
     {
         if (IsSingleMode() && item is CandidateListItem row && TryActivateRow(row))
         {
-            CommitCandidate();
+            CommitCandidate(isPointerCommit: true);
         }
     }
 
@@ -433,7 +445,7 @@ public class CandidateList : ListBox, ICandidateList
         if (container is CandidateListItem row)
         {
             ApplyCandidateAvailability(row, item, index);
-            SetHighlight(row, index == CandidateSelectedIndex);
+            SetHighlight(row, index == ActiveIndex);
         }
     }
 
@@ -442,7 +454,7 @@ public class CandidateList : ListBox, ICandidateList
     {
         // ListBox already checks IListItemData, the filter and the effective state of a realized row.
         return IsSelectable && IsEffectivelyEnabled && base.IsUserSelectableIndex(index) &&
-               Items[index] is { } item && ItemEnabledResolver?.Invoke(item) != false && IsWithinLimit(index);
+               IsCandidateAvailable(Items[index], index);
     }
 
     private bool IsSingleMode() => (SelectionMode & SelectionMode.Multiple) == 0;
@@ -450,11 +462,13 @@ public class CandidateList : ListBox, ICandidateList
     private bool IsWithinLimit(int index) =>
         IsSingleMode() || MaxCount == int.MaxValue || Selection.Count < MaxCount || Selection.IsSelected(index);
 
+    private bool IsCandidateAvailable(object? item, int index) =>
+        item is not null and not IListItemData { IsEnabled: false } and not IGroupListItemData { IsGroupItem: true } &&
+        ItemEnabledResolver?.Invoke(item) != false && IsWithinLimit(index);
+
     private void ApplyCandidateAvailability(CandidateListItem row, object? item, int index)
     {
-        var enabled = item is not null and not IListItemData { IsEnabled: false } &&
-                      ItemEnabledResolver?.Invoke(item) != false && IsWithinLimit(index);
-        row.SetBlockedByList(!enabled);
+        row.SetBlockedByList(!IsCandidateAvailable(item, index));
     }
 
     private void RefreshAvailability()
@@ -473,9 +487,15 @@ public class CandidateList : ListBox, ICandidateList
         ClearActiveCandidateIfUnavailable();
     }
 
+    /// <inheritdoc />
+    private protected override void OnFilterRefreshed()
+    {
+        ClearActiveCandidateIfUnavailable();
+    }
+
     private void ClearActiveCandidateIfUnavailable()
     {
-        if (CandidateSelectedIndex >= 0 && !IsUserSelectableIndex(CandidateSelectedIndex))
+        if (ActiveIndex >= 0 && !IsUserSelectableIndex(ActiveIndex))
         {
             ClearActiveCandidate();
         }
@@ -490,7 +510,7 @@ public class CandidateList : ListBox, ICandidateList
         }
 
         var count = ItemCount;
-        var index = CandidateSelectedIndex >= 0 ? CandidateSelectedIndex : SelectedIndex;
+        var index = ActiveIndex >= 0 ? ActiveIndex : SelectedIndex;
         if (index < 0 && direction < 0)
         {
             index = count;
@@ -498,7 +518,7 @@ public class CandidateList : ListBox, ICandidateList
         for (var visited = 0; visited < count; visited++)
         {
             index = (index + direction + count) % count;
-            if (TrySetCandidateItemSelected(index))
+            if (TrySetActiveIndex(index))
             {
                 return;
             }
@@ -518,10 +538,10 @@ public class CandidateList : ListBox, ICandidateList
         return IsCurrentCandidate(index, item);
     }
 
-    private void CommitCandidate()
+    private void CommitCandidate(bool isPointerCommit = false)
     {
-        var index = CandidateSelectedIndex;
-        var item = CandidateSelectedItem;
+        var index = ActiveIndex;
+        var item = ActiveItem;
         if (!IsUserSelectableIndex(index))
         {
             ClearActiveCandidate();
@@ -530,43 +550,38 @@ public class CandidateList : ListBox, ICandidateList
 
         var source = ItemsSource;
         SetCurrentValue(SelectedIndexProperty, index);
-        if (!ReferenceEquals(source, ItemsSource) || SelectedIndex != index || !IsCurrentCandidate(index, item))
+        if (!ReferenceEquals(source, ItemsSource) || SelectedIndex != index ||
+            !IsCurrentCandidate(index, item) || !IsUserSelectableIndex(index))
         {
             return;
         }
 
-        NotifyCommit();
-        FinishInteraction(source, index, item, index);
+        OnCommitted(new CandidateEventArgs(CommittedEvent, item, index) { IsPointerCommit = isPointerCommit });
+        FinishInteraction(source, index, item);
     }
 
     private void CancelCandidate()
     {
+        ClearActiveCandidateIfUnavailable();
         var source = ItemsSource;
-        var index = CandidateSelectedIndex;
-        var item = CandidateSelectedItem;
-        var selected = SelectedIndex;
-        NotifyCancel();
-        FinishInteraction(source, index, item, selected);
+        var index = ActiveIndex;
+        var item = ActiveItem;
+        OnCanceled(new CandidateEventArgs(CanceledEvent, item, index));
+        FinishInteraction(source, index, item);
     }
 
-    private void FinishInteraction(object? source, int index, object? item, int selected)
+    private void FinishInteraction(object? source, int index, object? item)
     {
-        // Both the routed event and the candidate change can start a new interaction synchronously.
-        if (!ReferenceEquals(source, ItemsSource) || !IsCurrentCandidate(index, item) || SelectedIndex != selected)
+        // The routed event may start a new interaction before this one returns.
+        if (ReferenceEquals(source, ItemsSource) && IsCurrentCandidate(index, item))
         {
-            return;
-        }
-
-        ClearActiveCandidate();
-        if (IsSingleMode() && ReferenceEquals(source, ItemsSource) && CandidateSelectedIndex < 0 && SelectedIndex == selected)
-        {
-            Selection.Clear();
+            ClearActiveCandidate();
         }
     }
 
     private void ToggleCandidate()
     {
-        var index = CandidateSelectedIndex;
+        var index = ActiveIndex;
         if (!IsUserSelectableIndex(index))
         {
             ClearActiveCandidate();
@@ -582,7 +597,7 @@ public class CandidateList : ListBox, ICandidateList
     }
 
     private bool IsCurrentCandidate(int index, object? item) =>
-        CandidateSelectedIndex == index && ReferenceEquals(CandidateSelectedItem, item);
+        ActiveIndex == index && ReferenceEquals(ActiveItem, item);
 
     private void ClearActiveCandidate() => SetActiveCandidate(-1, null);
 
@@ -593,10 +608,10 @@ public class CandidateList : ListBox, ICandidateList
             return false;
         }
 
-        var oldItem = _candidateSelectedItem;
-        var oldIndex = _candidateSelectedIndex;
-        _candidateSelectedItem = item;
-        _candidateSelectedIndex = index;
+        var oldItem = _activeItem;
+        var oldIndex = _activeIndex;
+        _activeItem = item;
+        _activeIndex = index;
         if (oldIndex >= 0 && ContainerFromIndex(oldIndex) is CandidateListItem previous)
         {
             SetHighlight(previous, false);
@@ -608,26 +623,26 @@ public class CandidateList : ListBox, ICandidateList
         // Observers of either property can replace the source or activate a different slot synchronously.
         if (!ReferenceEquals(oldItem, item) && IsCurrentCandidate(index, item))
         {
-            RaisePropertyChanged(CandidateSelectedItemProperty, oldItem, item);
+            RaisePropertyChanged(ActiveItemProperty, oldItem, item);
         }
         if (oldIndex != index && IsCurrentCandidate(index, item))
         {
-            RaisePropertyChanged(CandidateSelectedIndexProperty, oldIndex, index);
+            RaisePropertyChanged(ActiveIndexProperty, oldIndex, index);
         }
         return true;
     }
 
     private static void SetHighlight(CandidateListItem row, bool active)
     {
-        if (row.IsCandidateSelected != active)
+        if (row.IsActiveCandidate != active)
         {
-            row.SetCurrentValue(CandidateListItem.IsCandidateSelectedProperty, active);
+            row.SetCurrentValue(CandidateListItem.IsActiveCandidateProperty, active);
         }
     }
 
     private void HandleCandidateItemsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        var index = CandidateSelectedIndex;
+        var index = ActiveIndex;
         if (index < 0)
         {
             return;
@@ -662,6 +677,6 @@ public class CandidateList : ListBox, ICandidateList
         }
         // Containers still have their old indexes during this notification. A surviving row carries its
         // highlight with it, and preparation projects the new slot when the panel re-creates that row.
-        SetAndRaise(CandidateSelectedIndexProperty, ref _candidateSelectedIndex, index);
+        SetAndRaise(ActiveIndexProperty, ref _activeIndex, index);
     }
 }

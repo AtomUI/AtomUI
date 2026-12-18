@@ -150,7 +150,7 @@ internal static partial class Program
         {
             Width         = 300,
             IsAllowClear  = true,
-            Lines         = 3,
+            PreferredLines         = 3,
             OptionsSource = options
         });
 

@@ -18,7 +18,7 @@ internal sealed class MentionTextArea : TextArea
 
     internal void UpdateTrigger()
     {
-        if (Owner is not { } owner)
+        if (_isProcessingTextInput || Owner is not { } owner)
         {
             return;
         }
@@ -27,7 +27,7 @@ internal sealed class MentionTextArea : TextArea
         // parsing instead of keeping a second set of properties on the editor.
         var previous = Trigger;
         Trigger = FindTrigger(owner);
-        if (previous != Trigger && (IsFocused || owner.IsDropDownOpen))
+        if (!_isInserting && previous != Trigger && (IsFocused || owner.IsDropDownOpen))
         {
             owner.NotifyTriggerChanged(previous);
         }
@@ -47,11 +47,11 @@ internal sealed class MentionTextArea : TextArea
             : null;
     }
 
-    internal void InsertMentionOption(string value)
+    internal bool TryInsertMentionOption(string value)
     {
         if (IsReadOnly || !IsEffectivelyEnabled || Trigger is not { } trigger || Text is not { } text)
         {
-            return;
+            return false;
         }
 
         var split = Owner?.Split;
@@ -72,19 +72,39 @@ internal sealed class MentionTextArea : TextArea
             right = string.Empty;
         }
 
-        this.SnapshotUndoRedo();
-        SetCurrentValue(SelectionStartProperty, trigger.Index);
-        SetCurrentValue(SelectionEndProperty, end);
-        this.HandleTextInput(string.Concat(left, trigger.Prefix, value, right));
+        var insertion = string.Concat(left, trigger.Prefix, value, right);
+        var expected = string.Concat(before, insertion, text.AsSpan(end));
+        if (MaxLength > 0 && GetTextLength(expected) > MaxLength)
+        {
+            return false;
+        }
+
+        // Selection and text changes move the caret several times during one native undoable edit.
+        // Intermediate prefixes must not start another query.
+        _isInserting = true;
+        try
+        {
+            this.SnapshotUndoRedo();
+            SetCurrentValue(SelectionStartProperty, trigger.Index);
+            SetCurrentValue(SelectionEndProperty, end);
+            this.HandleTextInput(insertion);
+            return Text == expected && CaretIndex == trigger.Index + insertion.Length;
+        }
+        finally
+        {
+            _isInserting = false;
+        }
     }
 
     #endregion
 
     private TextPresenter? _textPresenter;
+    private bool _isInserting;
+    private bool _isProcessingTextInput;
 
     static MentionTextArea()
     {
-        LinesProperty.OverrideDefaultValue<MentionTextArea>(1);
+        PreferredLinesProperty.OverrideDefaultValue<MentionTextArea>(1);
     }
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -111,6 +131,22 @@ internal sealed class MentionTextArea : TextArea
             {
                 UpdateTrigger();
             }
+        }
+    }
+
+    protected override void OnTextInput(TextInputEventArgs e)
+    {
+        // Replacing a selection publishes Text before moving the caret through the selection start.
+        // Query once with the final caret, even when old and new text have the same length.
+        _isProcessingTextInput = true;
+        try
+        {
+            base.OnTextInput(e);
+        }
+        finally
+        {
+            _isProcessingTextInput = false;
+            UpdateTrigger();
         }
     }
 

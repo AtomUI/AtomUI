@@ -37,5 +37,6 @@ internal sealed class TreeSelectTokenRule : IControlTokenRule<PrimeNGToken, Tree
         token.PopupContentPadding = new Thickness(global.UniformlyPaddingXXS / 2);
         // PrimeNG: the preset's control values, over the formulas.
         PrimeNGTreeSelectTokens.EvaluateOwn(in context, global, token);
+        SelectInputTokenCalculator.ApplyFilledBackground(target);
     }
 }

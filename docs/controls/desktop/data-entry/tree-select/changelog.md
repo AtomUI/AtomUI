@@ -3,6 +3,10 @@
 本文档记录 TreeSelect 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- `IsDropDownOpen` 默认双向绑定，取消开关时恢复绑定源。使用 `TreeSelectInputStyle` 同时定制单选和多选搜索框。普通标签与折叠数量标签共用 `MultipleItemBg` 和 `FilledMultipleItemBg`。
+
 ## 2026-12-14
 
 - TreeSelect 从 AbstractSelect 继承的弹层开关统一采用 `Is` 前缀。`ShouldUseOverlayPopup` → `IsOverlayPopupEnabled`。 复用 Avalonia 注册的 `AutoScrollToSelectedItem` 保留原名。

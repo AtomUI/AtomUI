@@ -3,9 +3,8 @@ using AtomUI.Controls;
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// The outcome of an options load of a <see cref="Select" />, as reported by the
-/// <see cref="Select.OptionsLoaded" /> event: the result that
-/// <see cref="ISelectOptionsAsyncLoader.LoadAsync" /> returned, or a failure that the select recorded itself.
+/// Reports the outcome of an initial options load or asynchronous search through
+/// <see cref="Select.OptionsLoaded" />.
 /// </summary>
 public class SelectOptionsLoadResult
 {
@@ -25,8 +24,8 @@ public class SelectOptionsLoadResult
     /// </summary>
     public string? UserFriendlyMessage { get; init; }
     /// <summary>
-    /// The loaded options. When the current load succeeds, the select takes them as its
-    /// <see cref="Select.OptionsSource" /> and opens the dropdown only when the list has at least one item.
+    /// The loaded options. The initial loader sets <see cref="Select.OptionsSource" />.
+    /// A search supplies only the candidates for its query.
     /// </summary>
     public IReadOnlyList<ISelectOption>? Data { get; init; }
 }

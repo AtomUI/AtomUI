@@ -31,12 +31,12 @@ namespace AtomUI.Desktop.Controls;
     SelectorRoute = "/template/ .semantic-content > .semantic-placeholder",
     ContractType = typeof(TextBlock),
     Since = "6.2.0")]
-// The filter input of single selection (IsMultiple is false). It is hidden in multiple selection, where the
-// tag box takes its place. TreeSelectInputStyle applies to the text box.
+// TreeSelectInputStyle covers the template input in single selection and the search input created
+// in the tag box in multiple selection.
 [SemanticPart(
     "input",
     SelectorClass = "semantic-input",
-    SelectorRoute = "/template/ .semantic-content > .semantic-input",
+    SelectorRoute = "/template/ .semantic-content >> .semantic-input",
     ContractType = typeof(TextBox),
     Since = "6.2.0")]
 // The strip at the right end of the input. It holds the indicator of SelectedCount against MaxCount (only

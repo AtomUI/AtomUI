@@ -53,6 +53,18 @@ public partial class Select : AbstractSelect
 {
     #region 公共属性定义
     /// <summary>
+    /// Identifies the <see cref="IsSearchEnabled" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsSearchEnabledProperty =
+        AvaloniaProperty.Register<Select, bool>(nameof(IsSearchEnabled));
+
+    /// <summary>
+    /// Identifies the <see cref="IsSearchClearedOnSelect" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsSearchClearedOnSelectProperty =
+        AvaloniaProperty.Register<Select, bool>(nameof(IsSearchClearedOnSelect), true);
+
+    /// <summary>
     /// Identifies the <see cref="OptionsSource" /> property.
     /// </summary>
     public static readonly StyledProperty<IEnumerable<ISelectOption>?> OptionsSourceProperty =
@@ -148,11 +160,11 @@ public partial class Select : AbstractSelect
         AvaloniaProperty.Register<Select, ISelectOptionsAsyncLoader?>(nameof(OptionsLoader));
 
     /// <summary>
-    /// Identifies the <see cref="AsyncLoadTimeout" /> property.
+    /// Identifies the <see cref="QueryTimeout" /> property.
     /// </summary>
-    public static readonly StyledProperty<TimeSpan> AsyncLoadTimeoutProperty =
+    public static readonly StyledProperty<TimeSpan> QueryTimeoutProperty =
         AvaloniaProperty.Register<Select, TimeSpan>(
-            nameof(AsyncLoadTimeout),
+            nameof(QueryTimeout),
             TimeSpan.FromSeconds(10));
 
     /// <summary>
@@ -167,6 +179,25 @@ public partial class Select : AbstractSelect
     public static readonly StyledProperty<DefaultFilterValueSelector?> FilterValueSelectorProperty =
         AvaloniaProperty.Register<Select, DefaultFilterValueSelector?>(
             nameof(FilterValueSelector));
+
+    /// <summary>
+    /// Enables the search input in the open dropdown. The default is false. Tags mode always accepts text.
+    /// </summary>
+    public bool IsSearchEnabled
+    {
+        get => GetValue(IsSearchEnabledProperty);
+        set => SetValue(IsSearchEnabledProperty, value);
+    }
+
+    /// <summary>
+    /// Whether choosing an option in a multiple or tags <see cref="Select" /> clears its search text.
+    /// Defaults to true. Changing a bound selection does not clear the search.
+    /// </summary>
+    public bool IsSearchClearedOnSelect
+    {
+        get => GetValue(IsSearchClearedOnSelectProperty);
+        set => SetValue(IsSearchClearedOnSelectProperty, value);
+    }
 
     /// <summary>
     /// The options offered in the dropdown, or <see langword="null" /> to use only the options declared in
@@ -340,7 +371,8 @@ public partial class Select : AbstractSelect
     /// <summary>
     /// The loader invoked on the first request to open the dropdown by pointer, keyboard or
     /// <see cref="AbstractSelect.IsDropDownOpen" />. The dropdown stays closed until the current request
-    /// succeeds with at least one option. Successful loads are cached until the source, context or loader changes.
+    /// succeeds. An empty collection can still open for searches. Successful loads are cached until
+    /// the source, context or loader changes.
     /// </summary>
     public ISelectOptionsAsyncLoader? OptionsLoader
     {
@@ -352,10 +384,10 @@ public partial class Select : AbstractSelect
     /// The maximum wait for an options load. Expiry cancels the request token and is reported through
     /// <see cref="OptionsLoaded" />. A nonpositive interval disables the timeout. The default is 10 seconds.
     /// </summary>
-    public TimeSpan AsyncLoadTimeout
+    public TimeSpan QueryTimeout
     {
-        get => GetValue(AsyncLoadTimeoutProperty);
-        set => SetValue(AsyncLoadTimeoutProperty, value);
+        get => GetValue(QueryTimeoutProperty);
+        set => SetValue(QueryTimeoutProperty, value);
     }
 
     /// <summary>
@@ -389,9 +421,9 @@ public partial class Select : AbstractSelect
     /// </summary>
     public event EventHandler<SelectOptionsLoadingEventArgs>? OptionsLoading;
     /// <summary>
-    /// Raised when the current request finishes. On success the options are already available through
-    /// <see cref="OptionsSource" />. On failure the dropdown stays closed and the next open request retries.
-    /// A superseded request completes silently.
+    /// Reports the current asynchronous load or search. An initial collection load updates
+    /// <see cref="OptionsSource" />. Search results affect only the current candidate list.
+    /// Superseded requests complete silently.
     /// </summary>
     public event EventHandler<SelectOptionsLoadedEventArgs>? OptionsLoaded;
     /// <summary>
@@ -484,8 +516,11 @@ public partial class Select : AbstractSelect
     static Select()
     {
         FocusableProperty.OverrideDefaultValue<Select>(true);
+        FilterValueProperty.OverrideMetadata<Select>(
+            new StyledPropertyMetadata<object?>(defaultBindingMode: BindingMode.TwoWay));
         IsDropDownOpenProperty.OverrideMetadata<Select>(new StyledPropertyMetadata<bool>(
-            coerce: static (owner, requested) => ((Select)owner).CoerceOpenRequest(requested)));
+            coerce: static (owner, requested) => ((Select)owner).CoerceOpenRequest(requested),
+            enableDataValidation: true));
         SelectHandle.ClearRequestedEvent.AddClassHandler<Select>((select, args) => select.ClearValue());
         OptionsSourceProperty.Changed.AddClassHandler<Select>((select, e) => select.HandleOptionsSourcePropertyChanged(e));
         SelectFilterTextBox.TextChangedEvent.AddClassHandler<Select>((select, e) => select.HandleSearchInputTextChanged(e));
@@ -554,6 +589,7 @@ public partial class Select : AbstractSelect
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        CancelQuery();
         CancelPendingOptionsLoad();
         ClearPopupContent();
         ReleaseSelectedOptionsCollectionChangedSource();
@@ -622,10 +658,6 @@ public partial class Select : AbstractSelect
                 bindings.Add(list.Bind(ListView.IsShowEmptyIndicatorProperty, this[!IsShowEmptyIndicatorProperty]));
                 bindings.Add(list.Bind(ListView.EmptyIndicatorProperty, this[!EmptyIndicatorProperty]));
                 bindings.Add(list.Bind(ListView.EmptyIndicatorTemplateProperty, this[!EmptyIndicatorTemplateProperty]));
-                bindings.Add(list.Bind(ListView.FilterProperty, this[!FilterProperty]));
-                bindings.Add(list.Bind(ListView.FilterValueProperty, this[!FilterValueProperty]));
-                bindings.Add(list.Bind(ListView.FilterValueSelectorProperty, this[!FilterValueSelectorProperty]));
-                bindings.Add(list.Bind(ListView.IsGroupEnabledProperty, this[!IsGroupEnabledProperty]));
                 bindings.Add(list.Bind(ListView.GroupPropertySelectorProperty, this[!GroupPropertySelectorProperty]));
                 bindings.Add(list.Bind(ListView.IsMotionEnabledProperty, this[!IsMotionEnabledProperty]));
                 bindings.Add(list.Bind(SelectCandidateList.IsHideSelectedOptionsProperty, this[!IsHideSelectedOptionsProperty]));
@@ -641,10 +673,11 @@ public partial class Select : AbstractSelect
             }
             _candidateBindings = bindings;
             _candidateList = list;
+            ConfigureLocalFilter();
             ConfigureEmptyIndicatorPadding();
             ((ICandidateList)list).SelectionChanged += HandleCandidateListSelectionChanged;
-            list.Commit += HandleCandidateListComplete;
-            list.Cancel += HandleCandidateListCanceled;
+            list.Committed += HandleCandidateListCommitted;
+            list.Canceled += HandleCandidateListCanceled;
             SyncSelectionToCandidateList();
         }
 
@@ -669,6 +702,7 @@ public partial class Select : AbstractSelect
         base.OnPropertyChanged(change);
         if (change.Property == TemplateProperty && change.OldValue is not null)
         {
+            CancelQuery();
             CancelPendingOptionsLoad();
             ClearPopupContent();
             _selectedOptionsBoxSearchInputSubscription?.Dispose();
@@ -678,10 +712,15 @@ public partial class Select : AbstractSelect
             ReleasePopupTemplateParts();
         }
         if (change.Property == OptionsLoaderProperty || change.Property == OptionsAsyncLoadContextProperty ||
+            change.Property == OptionsProviderProperty ||
             (change.Property == OptionsSourceProperty && !IsCommittingOptions(change.NewValue)))
         {
             _asyncOptionsLoaded = false;
             CancelPendingOptionsLoad();
+            if (change.Property != OptionsSourceProperty)
+            {
+                RefreshQuery();
+            }
         }
         if (change.Property == IsDropDownOpenProperty)
         {
@@ -731,9 +770,18 @@ public partial class Select : AbstractSelect
         else if (change.Property == FilterValueProperty)
         {
             ConfigurePlaceholderVisible();
-            if (Mode == SelectMode.Single && IsDropDownOpen && IsEffectiveFilterEnabled)
+            if (IsDropDownOpen && IsEffectiveFilterEnabled)
             {
-                ConfigureSingleFilterTextBox();
+                SyncSearchInput();
+            }
+            RefreshQuery();
+        }
+        else if (change.Property == FilterProperty || change.Property == FilterValueSelectorProperty ||
+                 change.Property == IsGroupEnabledProperty)
+        {
+            if (_query is null && _queryOptions is null)
+            {
+                ConfigureLocalFilter();
             }
         }
         else if (change.Property == PlaceholderTextProperty)
@@ -741,7 +789,7 @@ public partial class Select : AbstractSelect
             ConfigureSingleFilterTextBox();
         }
 
-        if (change.Property == IsFilterEnabledProperty)
+        if (change.Property == IsSearchEnabledProperty)
         {
             ConfigureEffectiveSearchEnabled();
             ConfigureSingleFilterTextBox();
@@ -768,7 +816,7 @@ public partial class Select : AbstractSelect
         }
         else if (IsDropDownOpen && _candidateList is not null)
         {
-            _candidateList.HandleKeyDown(e);
+            _candidateList.ProcessKeyDown(e);
         }
         else if (!IsDropDownOpen && (e.Key == Key.Down || e.Key == Key.Up))
         {
@@ -777,7 +825,7 @@ public partial class Select : AbstractSelect
         }
         else if ((IsDropDownOpen || _optionsRequest is not null) && e.Key == Key.Escape)
         {
-            SetCurrentValue(IsDropDownOpenProperty, false);
+            RestoreDropDownState(false);
             e.Handled = true;
         }
         else if (!IsDropDownOpen && (e.Key == Key.Enter || e.Key == Key.Space))
@@ -875,8 +923,10 @@ public partial class Select : AbstractSelect
     protected override void PopupClosed(object? sender, EventArgs e)
     {
         _candidateListActivated = false;
+        CancelQuery();
         _candidateList?.ClearActiveCandidate();
         SetCurrentValue(FilterValueProperty, null);
+        SetCandidateOptions(null, _queryRevision);
         base.PopupClosed(sender, e);
     }
 
@@ -888,12 +938,8 @@ public partial class Select : AbstractSelect
     protected override void PopupOpened(object? sender, EventArgs e)
     {
         _candidateListActivated = true;
-        SyncSelectionToCandidateList();
-
-        if (IsDefaultActiveFirstOption)
-        {
-            _candidateList?.ActivateFirstOption();
-        }
+        SyncSearchInput();
+        RefreshQuery();
         if (Mode == SelectMode.Single && IsEffectiveFilterEnabled)
         {
             _singleFilterInput?.Focus();
@@ -1105,10 +1151,12 @@ public partial class Select : AbstractSelect
         _candidateBindings = null;
         _candidateListActivated = false;
         ((ICandidateList)list).SelectionChanged -= HandleCandidateListSelectionChanged;
-        list.Commit -= HandleCandidateListComplete;
-        list.Cancel -= HandleCandidateListCanceled;
+        list.Committed -= HandleCandidateListCommitted;
+        list.Canceled -= HandleCandidateListCanceled;
         list.ClearActiveCandidate();
         bindings?.Dispose();
+        _queryOptions = null;
+        _optionsByKey = null;
         list.ItemsSource = null;
         list.SetTemplatedParent(null);
         if (frame is not null && ReferenceEquals(frame.Child, list))
@@ -1117,7 +1165,7 @@ public partial class Select : AbstractSelect
         }
     }
 
-    private void HandleCandidateListComplete(object? sender, RoutedEventArgs e)
+    private void HandleCandidateListCommitted(object? sender, CandidateEventArgs e)
     {
         if (sender is not SelectCandidateList list || !ReferenceEquals(list, _candidateList))
         {
@@ -1125,7 +1173,7 @@ public partial class Select : AbstractSelect
         }
         if (Mode == SelectMode.Single)
         {
-            SelectedOption = list.SelectedItem as ISelectOption;
+            SelectedOption = e.Item as ISelectOption;
         }
         else
         {
@@ -1134,7 +1182,7 @@ public partial class Select : AbstractSelect
         SetCurrentValue(IsDropDownOpenProperty, false);
     }
 
-    private void HandleCandidateListCanceled(object? sender, RoutedEventArgs e)
+    private void HandleCandidateListCanceled(object? sender, CandidateEventArgs e)
     {
         if (ReferenceEquals(sender, _candidateList))
         {
@@ -1150,10 +1198,11 @@ public partial class Select : AbstractSelect
             return;
         }
 
-        var removed = new HashSet<ISelectOption>(e.RemovedItems.OfType<ISelectOption>(), ReferenceEqualityComparer.Instance);
+        var removed = new HashSet<ISelectOption>(
+            e.RemovedItems.OfType<ISelectOption>().Select(ResolveSelectedOption), ReferenceEqualityComparer.Instance);
         var next = SelectedOptions?.Where(option => !removed.Contains(option)).ToList() ?? [];
         var present = new HashSet<ISelectOption>(next, ReferenceEqualityComparer.Instance);
-        foreach (var option in e.AddedItems.OfType<ISelectOption>())
+        foreach (var option in e.AddedItems.OfType<ISelectOption>().Select(ResolveSelectedOption))
         {
             if (present.Add(option))
             {
@@ -1161,8 +1210,9 @@ public partial class Select : AbstractSelect
             }
         }
         SetSelectedOptionsIfChanged(next);
-        if (IsAutoClearSearchValue && e.AddedItems.Count > 0 && ReferenceEquals(sender, _candidateList))
+        if (IsSearchClearedOnSelect && e.AddedItems.Count > 0 && ReferenceEquals(sender, _candidateList))
         {
+            SetCurrentValue(FilterValueProperty, null);
             _selectedOptionsBox?.ClearSearchInput();
         }
     }
@@ -1192,11 +1242,13 @@ public partial class Select : AbstractSelect
                 revision = _selectionRevision;
                 if (Mode == SelectMode.Single)
                 {
-                    list.SelectedItem = SelectedOption;
+                    list.SelectedItem = SelectedOption is null ? null : ResolveQueryOption(SelectedOption);
                 }
                 else
                 {
-                    list.SelectedItems = SelectedOptions as IList ?? SelectedOptions?.ToList();
+                    list.SelectedItems = _queryOptions is null
+                        ? SelectedOptions as IList ?? SelectedOptions?.ToList()
+                        : SelectedOptions?.Select(ResolveQueryOption).ToList();
                     _candidateList?.UpdateSelectionLimit();
                 }
             }
@@ -1344,57 +1396,31 @@ public partial class Select : AbstractSelect
         _singleFilterInput.ResetCaretToStart();
     }
 
+    private void SyncSearchInput()
+    {
+        if (Mode == SelectMode.Single)
+        {
+            ConfigureSingleFilterTextBox();
+        }
+        else if (IsEffectiveFilterEnabled)
+        {
+            _selectedOptionsBox?.SetSearchInputText(FilterValue?.ToString());
+        }
+    }
+
     private void HandleSearchInputTextChanged(TextChangedEventArgs e)
     {
-        if (_candidateList is { } list)
+        if (_candidateList is null || !IsDropDownOpen || !IsEffectiveFilterEnabled ||
+            e.Source is not AbstractTextInput { IsComposing: false } textInput ||
+            _syncingSingleFilterInputText || (Mode == SelectMode.Single) != ReferenceEquals(textInput, _singleFilterInput))
         {
-            if (e.Source is AbstractTextInput textInput)
-            {
-                if (ReferenceEquals(textInput, _singleFilterInput) &&
-                    (Mode != SelectMode.Single || _syncingSingleFilterInputText || !IsDropDownOpen || !IsEffectiveFilterEnabled))
-                {
-                    e.Handled = true;
-                    return;
-                }
+            return;
+        }
 
-                var searchText = textInput.Text?.Trim();
-                SetCurrentValue(FilterValueProperty, string.IsNullOrEmpty(searchText) ? null : searchText);
-            }
-
-            if (!ReferenceEquals(list, _candidateList))
-            {
-                return;
-            }
-            var filterValue = FilterValue?.ToString();
-            if (_addNewOption != null)
-            {
-                var isSelected     = SelectedOptions?.Contains(_addNewOption, ReferenceEqualityComparer.Instance) == true;
-                var isCurrentInput = filterValue == _addNewOption.Header?.ToString();
-                if (!isSelected && !isCurrentInput)
-                {
-                    RemoveRuntimeDynamicOption(_addNewOption);
-                }
-                else if (!isSelected && isCurrentInput)
-                {
-                    _candidateList.TrySetCandidateItemSelected(_addNewOption);
-                }
-            }
-            ConfigurePlaceholderVisible();
-
-            // The temporary tag belongs to the query and must stay out of the caller's source.
-            if (Mode == SelectMode.Tags &&
-                _candidateList.TotalItemCount == 0 &&
-                !string.IsNullOrWhiteSpace(filterValue))
-            {
-                _addNewOption = new SelectOption()
-                {
-                    Header         = filterValue,
-                    Content        = filterValue,
-                    IsDynamicAdded = true
-                };
-                AddRuntimeDynamicOption(_addNewOption);
-                _candidateList.TrySetCandidateItemSelected(_addNewOption);
-            }
+        var searchText = textInput.Text?.Trim();
+        if (!string.Equals(searchText, FilterValue?.ToString() ?? string.Empty, StringComparison.Ordinal))
+        {
+            SetCurrentValue(FilterValueProperty, string.IsNullOrEmpty(searchText) ? null : searchText);
         }
         e.Handled = true;
     }
@@ -1432,7 +1458,7 @@ public partial class Select : AbstractSelect
 
     private void ConfigureEffectiveSearchEnabled()
     {
-        IsEffectiveFilterEnabled = Mode == SelectMode.Tags || IsFilterEnabled;
+        IsEffectiveFilterEnabled = Mode == SelectMode.Tags || IsSearchEnabled;
     }
 
 }

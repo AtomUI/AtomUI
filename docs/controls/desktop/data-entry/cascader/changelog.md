@@ -3,6 +3,12 @@
 本文档记录 Cascader 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- `IsDropDownOpen` 默认双向绑定，取消开关时恢复绑定源。使用 `CascaderInputStyle` 同时定制单选和多选搜索框。普通标签与折叠数量标签共用 `MultipleItemBg` 和 `FilledMultipleItemBg`。
+- Cascader 与 CascaderView 统一以 `HighlightMode`、`HighlightFontWeight`、`HighlightForeground` 和 `HighlightBackground` 设置命中路径样式。外观变化保留过滤结果。
+- 自定义节点实现 `ICascaderOption.SetParentNode`。内置节点通过集合维护只读父引用，移除时仅解除仍指向原父节点的引用。
+
 ## 2026-12-15
 
 - 破坏性变更。将 `Cascader.OptionsSource` 的 CLR 类型收紧为 `IEnumerable<ICascaderOption>?`，与属性注册一致。非泛型来源需提供类型化集合。自定义 `ICascaderOption` 必须实现 `UpdateParentNode`，传入 `null` 表示解除父引用。使用旧程序集编译的调用方需重新编译。

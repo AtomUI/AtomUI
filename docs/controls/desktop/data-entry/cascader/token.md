@@ -6,6 +6,10 @@
 
 `CascaderToken` 描述 Cascader 输入弹层和级联选项的尺寸、列宽、选项状态色、padding、过滤高亮和内部元素间距。它只表达控件主题常量，不表达实例选择状态、当前展开路径、当前过滤值、当前 loading 状态或最大选择数量状态。
 
+多选标签与折叠数量标签使用 `AbstractSelectInputToken` 的两种背景色。普通外观取 `MultipleItemBg`。
+Filled 外观默认采用设计语言的配色，应用显式指定 `MultipleItemBg` 时沿用该值。
+单独配置 `FilledMultipleItemBg` 可覆盖 Filled 背景，普通外观维持原值。
+
 ## 2. Token 分类
 
 | 分类 | Token | 语义 | 主要消费位置 |

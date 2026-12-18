@@ -8,7 +8,8 @@
             <atom:AbstractAutoCompleteTheme TargetType="atom:AutoCompleteSearchEdit" />
         </ControlTheme.BasedOn>
         <Setter Property="PopupLayoutTokenResourceKeys" Value="{x:Static atom:AutoCompletePopupLayoutResources.SearchEdit}" />
-        <Style Selector="^[IsPopupMatchSelectWidth=False] /template/ Border#PopupFrame">
+        <Style Selector="^:auto-popup-width /template/ Border#PopupFrame">
+            <Setter Property="MinWidth" Value="{atom:AutoCompleteSearchEditTokenResource MinPopupWidth}" />
             <Setter Property="MaxWidth" Value="{atom:AutoCompleteSearchEditTokenResource MaxPopupWidth}" />
         </Style>
         
@@ -57,7 +58,6 @@
                         <Border Name="PopupFrame"
                                 Classes.semantic-popup-root="True"
                                 MaxHeight="{TemplateBinding MaxPopupHeight}"
-                                MinWidth="{atom:AutoCompleteSearchEditTokenResource MinPopupWidth}"
                                 Padding="{TemplateBinding PopupContentPadding}">
                             <atom:CandidateList Name="{x:Static atom:AutoCompleteThemeConstants.CandidateListPart}"
                                                 Classes.semantic-popup-list="True"

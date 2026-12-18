@@ -9,6 +9,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
+using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Metadata;
@@ -52,16 +53,13 @@ public abstract class AbstractSelect : TemplatedControl,
         AvaloniaProperty.Register<AbstractSelect, bool>(nameof(IsAllowClear));
 
     /// <summary>
-    /// Identifies the <see cref="IsAutoClearSearchValue" /> property.
-    /// </summary>
-    public static readonly StyledProperty<bool> IsAutoClearSearchValueProperty =
-        AvaloniaProperty.Register<AbstractSelect, bool>(nameof(IsAutoClearSearchValue), true);
-
-    /// <summary>
     /// Identifies the <see cref="IsDropDownOpen" /> property.
     /// </summary>
+    // Avalonia's validation-aware expression supports UpdateSource for a veto or a canceled load.
+    // The optimized single-property expression ignores that call and suppresses the corrective echo.
     public static readonly StyledProperty<bool> IsDropDownOpenProperty =
-        AvaloniaProperty.Register<AbstractSelect, bool>(nameof(IsDropDownOpen));
+        AvaloniaProperty.Register<AbstractSelect, bool>(nameof(IsDropDownOpen),
+            defaultBindingMode: BindingMode.TwoWay, enableDataValidation: true);
 
     /// <summary>
     /// Identifies the <see cref="PlaceholderText" /> property.
@@ -313,22 +311,13 @@ public abstract class AbstractSelect : TemplatedControl,
     }
 
     /// <summary>
-    /// Whether choosing an option in a multiple or tags <see cref="Select" /> clears its search text.
-    /// Defaults to true. Changing a bound selection does not clear the search.
-    /// </summary>
-    public bool IsAutoClearSearchValue
-    {
-        get => GetValue(IsAutoClearSearchValueProperty);
-        set => SetValue(IsAutoClearSearchValueProperty, value);
-    }
-
-    /// <summary>
     /// Whether the drop-down is open. Setting <see langword="true" /> raises <see cref="DropDownOpening" /> and
     /// then opens the popup; setting <see langword="false" /> raises <see cref="DropDownClosing" /> and then
     /// closes it. The control sets it to <see langword="false" /> by itself when the window deactivates, when
     /// the control becomes invisible and after the popup closed by light dismiss. While
     /// <see cref="IsPopupPinnedOpen" /> is <see langword="true" />, a change to <see langword="false" /> is
-    /// reverted.
+    /// reverted. Bindings are two-way by default. A request made before the template is ready opens
+    /// the popup once its template has been applied.
     /// </summary>
     public bool IsDropDownOpen
     {
@@ -1168,7 +1157,7 @@ public abstract class AbstractSelect : TemplatedControl,
 
         if (args.Cancel)
         {
-            SetCurrentValue(IsDropDownOpenProperty, oldValue);
+            RestoreDropDownState(oldValue);
         }
         else if (!IsDropDownOpen)
         {
@@ -1236,7 +1225,7 @@ public abstract class AbstractSelect : TemplatedControl,
 
         if (args.Cancel)
         {
-            SetCurrentValue(IsDropDownOpenProperty, oldValue);
+            RestoreDropDownState(oldValue);
         }
         else if (IsDropDownOpen && Popup is not null)
         {
@@ -1509,12 +1498,20 @@ public abstract class AbstractSelect : TemplatedControl,
         }
     }
 
+    private protected void RestoreDropDownState(bool value)
+    {
+        SetCurrentValue(IsDropDownOpenProperty, value);
+        // A pending load can be canceled while the effective value is already false. In this
+        // case there is no property change to deliver the rejected request back to the source.
+        BindingOperations.GetBindingExpressionBase(this, IsDropDownOpenProperty)?.UpdateSource();
+    }
+
     private void HandleIsDropDownOpenChanged()
     {
         // A veto restores the requested value to the current popup state. No inverse transition is needed.
         if (!IsDropDownOpen && IsPopupPinnedOpen)
         {
-            SetCurrentValue(IsDropDownOpenProperty, true);
+            RestoreDropDownState(true);
         }
         else if (Popup is not null && IsDropDownOpen != PopupHasOpened)
         {

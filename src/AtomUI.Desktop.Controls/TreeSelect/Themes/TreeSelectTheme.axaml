@@ -14,6 +14,10 @@
         <Setter Property="atom:SelectTag.MultipleSelectionPrefixIndent" Value="{atom:TreeSelectTokenResource MultiModePrefixIndent}" />
         <Setter Property="atom:SelectTag.SingleSelectionPadding" Value="{atom:TreeSelectTokenResource SingleModePadding}" />
 
+        <Style Selector="^[StyleVariant=Filled]">
+            <Setter Property="atom:SelectTag.TagBackground" Value="{atom:TreeSelectTokenResource FilledMultipleItemBg}" />
+        </Style>
+
         <Style Selector="^[SizeType=Small]">
             <Setter Property="atom:SelectTag.TagHeight" Value="{atom:TreeSelectTokenResource MultipleItemHeightSM}" />
             <Setter Property="atom:SelectTag.MultipleSelectionPadding" Value="{CompiledBinding $self.(atom:SelectTag.CompactMultipleSelectionPadding)}" />
@@ -81,7 +85,7 @@
                                     SelectedCount="{CompiledBinding $parent[atom:TreeSelect].SelectedCount}"
                                     IsVisible="{CompiledBinding $parent[atom:TreeSelect].IsShowMaxCountIndicator}" />
                                 <atom:AddOnContentPresenter
-                                    Name="PART_InnerRightContentPresenter"
+                                    Name="PART_ContentRightAddOnPresenter"
                                     Content="{CompiledBinding $parent[atom:TreeSelect].InnerRightContent}"
                                     ContentTemplate="{CompiledBinding $parent[atom:TreeSelect].InnerRightContentTemplate}" />
                                 <atom:SelectHandle

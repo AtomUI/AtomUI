@@ -449,6 +449,10 @@
         <StackPanel HorizontalAlignment="Left" Spacing="20">
             <StackPanel.Styles>
                 <Style Selector="atom|TreeSelect.semantic-styles-demo">
+                    <atom:TreeSelectInputStyle x:SetterTargetType="TextBox">
+                        <Setter Property="LetterSpacing" Value="0.8" />
+                        <Setter Property="CaretBrush" Value="#1677FF" />
+                    </atom:TreeSelectInputStyle>
                     <atom:TreeSelectPrefixStyle x:SetterTargetType="ContentPresenter">
                         <Style Selector="^ atom|Icon">
                             <Setter Property="StrokeBrush" Value="#1890FF" />
@@ -479,6 +483,7 @@
             </StackPanel.Styles>
             <atom:TreeSelect Classes="semantic-styles-demo"
                              Name="ObjectStylesTreeSelect"
+                             IsFilterEnabled="True"
                              Width="300"
                              IsAllowClear="True"
                              IsDefaultExpandAll="True"
@@ -487,6 +492,8 @@
                              PlaceholderText="Object" />
             <atom:TreeSelect Classes="semantic-styles-demo semantic-styles-filled-demo"
                              Name="FunctionStylesTreeSelect"
+                             IsFilterEnabled="True"
+                             IsMultiple="True"
                              Width="300"
                              IsAllowClear="True"
                              IsDefaultExpandAll="True"

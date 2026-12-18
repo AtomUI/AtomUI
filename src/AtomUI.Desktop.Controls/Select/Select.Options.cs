@@ -49,12 +49,15 @@ public partial class Select
         if (revision == _selectionRevision && mode == Mode && ReferenceEquals(OptionsSource, source))
         {
             RemapSelection();
-            if (revision != _selectionRevision)
+        }
+        if (ReferenceEquals(OptionsSource, source))
+        {
+            SyncSelectionToCandidateList();
+            if (!IsCommittingOptions(source))
             {
-                return;
+                RefreshQuery();
             }
         }
-        SyncSelectionToCandidateList();
     }
 
     private void RemapSelection()

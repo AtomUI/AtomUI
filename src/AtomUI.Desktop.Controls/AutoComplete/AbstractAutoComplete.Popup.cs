@@ -52,11 +52,13 @@ public abstract partial class AbstractAutoComplete
     {
         if (_popup != null)
         {
-            _popup.OverlayInputPassThroughElement = IsPopupPinnedOpen ? null : TextInputBox;
+            _popup.OverlayInputPassThroughElement = IsPopupPinnedOpen ? null : InputBox;
         }
     }
 
-    private bool CanOpen() => IsEffectivelyEnabled && IsEffectivelyVisible && IsVisible && !IsReadOnly;
+    private bool CanOpen() => IsQueryEnabled && CanEdit();
+
+    private bool CanEdit() => IsEffectivelyEnabled && IsEffectivelyVisible && IsVisible && !IsReadOnly;
 
     private void HandleDropDownRequest()
     {

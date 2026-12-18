@@ -55,7 +55,7 @@ public interface ICascaderOption : ITreeNode<ICascaderOption>
     /// <see cref="CascaderOption" /> calls it for every option added to or removed from its children, and the
     /// cascader view calls it for children that were loaded on demand.
     /// </remarks>
-    void UpdateParentNode(ICascaderOption? parentNode);
+    void SetParentNode(ICascaderOption? parentNode);
 }
 
 /// <summary>
@@ -111,7 +111,7 @@ public record CascaderOption : ICascaderOption, ISelectTagTextProvider
 {
     /// <summary>
     /// The parent of the option, or <see langword="null" /> for a root option or for one that was removed from the
-    /// children of its parent. Only <see cref="UpdateParentNode" /> changes it.
+    /// children of its parent. Only <see cref="ICascaderOption.SetParentNode" /> changes it.
     /// </summary>
     public ITreeNode<ICascaderOption>? ParentNode { get; private set; }
     
@@ -177,14 +177,7 @@ public record CascaderOption : ICascaderOption, ISelectTagTextProvider
 
     IEnumerable<ICascaderOption> ITreeNode<ICascaderOption>.Children => Children;
     
-    /// <summary>
-    /// Sets <see cref="ParentNode" /> to <paramref name="parentNode" />, which detaches the option when it is
-    /// <see langword="null" />.
-    /// </summary>
-    /// <param name="parentNode">
-    /// The new parent, or <see langword="null" /> to detach the option.
-    /// </param>
-    public void UpdateParentNode(ICascaderOption? parentNode)
+    void ICascaderOption.SetParentNode(ICascaderOption? parentNode)
     {
         ParentNode = parentNode;
     }
@@ -206,7 +199,7 @@ public record CascaderOption : ICascaderOption, ISelectTagTextProvider
             {
                 if (ReferenceEquals(child.ParentNode, this))
                 {
-                    child.UpdateParentNode(null);
+                    child.SetParentNode(null);
                 }
             }
         }
@@ -214,7 +207,7 @@ public record CascaderOption : ICascaderOption, ISelectTagTextProvider
         {
             foreach (ICascaderOption child in added)
             {
-                child.UpdateParentNode(this);
+                child.SetParentNode(this);
             }
         }
     }

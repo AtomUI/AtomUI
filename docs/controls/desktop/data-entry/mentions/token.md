@@ -25,7 +25,7 @@ MentionsToken 不承载以下状态：
 
 - `OptionHeight`
 
-该 Token 是列表行的最小高度，默认取 `SharedToken.ControlHeight`。弹层最大高度等于 `OptionHeight × DisplayCandidateCount` 加上下内边距。自定义模板实际行高可超过最小值，这时视口内的完整行数会减少。
+该 Token 是列表行的最小高度，默认取 `SharedToken.ControlHeight`。弹层最大高度等于 `OptionHeight × MaxVisibleOptions` 加上下内边距。自定义模板实际行高可超过最小值，这时视口内的完整行数会减少。
 
 ### 2.3 候选弹层最小宽度 Token
 
@@ -58,7 +58,7 @@ PopupFrame + MaxPopupHeight + CandidateList viewport
 - `OptionHeight` 和 `PopupContentPadding` 由同一资源观察组读取。任一项更新时刷新弹层高度。
 - `MinPopupWidth` 由实际弹层边框读取。
 
-`MaxPopupHeight` 由候选项基准高度、`DisplayCandidateCount` 和 `PopupContentPadding` 算出，是弹层模板使用的运行时布局结果。
+`MaxPopupHeight` 由候选项基准高度、`MaxVisibleOptions` 和 `PopupContentPadding` 算出，是弹层模板使用的运行时布局结果。
 
 ## 4. 控件家族影响
 
@@ -80,7 +80,7 @@ Token 变更要求：
 - 不擅自重命名或删除 `PopupContentPadding`、`OptionHeight`、`MinPopupWidth`。
 - 不把实例数据、过滤状态、loading 状态、候选选择状态或 Form 状态迁移为 Token。
 - 不在 MentionsToken 中复制 TextArea 输入边框、字体、清除按钮或校验状态 Token。
-- 不把 `DisplayCandidateCount` 变成 Token；它是实例级行为属性。
+- 不把 `MaxVisibleOptions` 变成 Token；它是实例级行为属性。
 - 需要破坏性变更时，必须先说明影响范围并获得授权。
 
 ## 6. 验证策略
@@ -88,7 +88,7 @@ Token 变更要求：
 | 改动类型 | 验证要求 |
 | --- | --- |
 | 修改 `PopupContentPadding` | 验证 popup 内边距、loading 布局、候选项裁剪和 `MaxPopupHeight`。 |
-| 修改 `OptionHeight` | 验证候选项高度、键盘选中项可见性和 `DisplayCandidateCount` 对弹层高度的影响。 |
+| 修改 `OptionHeight` | 验证候选项高度、键盘选中项可见性和 `MaxVisibleOptions` 对弹层高度的影响。 |
 | 修改 `MinPopupWidth` | 验证短候选、长候选、Top/Bottom placement 和 Gallery 示例弹层宽度。 |
 | 删除或重命名 Token | 默认不允许；如获授权，需同步 AXAML 引用、生成文件、Token 类型、生成数据和 token.md和控件文档。 |
 | 文档改动 | 运行 `git diff --check`，检查文档链接存在。 |

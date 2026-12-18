@@ -18,6 +18,12 @@ public abstract partial class AbstractSelectInputToken : AbstractControlDesignTo
     public partial Color MultipleItemBg { get; set; }
 
     /// <summary>
+    /// Background of a selected tag on a filled input. An explicit
+    /// <see cref="MultipleItemBg" /> also applies here unless this token is set.
+    /// </summary>
+    public partial Color FilledMultipleItemBg { get; set; }
+
+    /// <summary>
     /// Height of a tag in a regular multiple-selection field.
     /// </summary>
     public partial double MultipleItemHeight { get; set; }

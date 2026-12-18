@@ -213,7 +213,7 @@ internal static partial class Program
     {
         var filterSelect = new Select
         {
-            IsFilterEnabled = true,
+            IsSearchEnabled = true,
             OptionsSource   = CreateSelectOptions(),
             PlaceholderText = "Choose fruit"
         };
@@ -355,33 +355,33 @@ internal static partial class Program
             return;
         }
 
-        candidateList.CandidateSelectedIndex = 0;
+        candidateList.ActiveIndex = 0;
         RefreshLayout(realized.Window);
-        Expect(firstItem.IsCandidateSelected && !secondItem.IsCandidateSelected,
+        Expect(firstItem.IsActiveCandidate && !secondItem.IsActiveCandidate,
             "Selecting the first candidate should highlight only the first option.",
             failures);
 
-        candidateList.CandidateSelectedIndex = 1;
+        candidateList.ActiveIndex = 1;
         RefreshLayout(realized.Window);
-        Expect(!firstItem.IsCandidateSelected && secondItem.IsCandidateSelected,
+        Expect(!firstItem.IsActiveCandidate && secondItem.IsActiveCandidate,
             "Moving candidate highlight should clear the old option and highlight the new option.",
             failures);
 
-        candidateList.CandidateSelectedIndex = -1;
+        candidateList.ActiveIndex = -1;
         RefreshLayout(realized.Window);
-        Expect(!firstItem.IsCandidateSelected && !secondItem.IsCandidateSelected,
+        Expect(!firstItem.IsActiveCandidate && !secondItem.IsActiveCandidate,
             "Clearing candidate highlight should leave no visible option highlighted.",
             failures);
 
-        candidateList.CandidateSelectedItem = candidateList.Items[0];
+        candidateList.ActiveItem = candidateList.Items[0];
         RefreshLayout(realized.Window);
-        Expect(firstItem.IsCandidateSelected && !secondItem.IsCandidateSelected,
+        Expect(firstItem.IsActiveCandidate && !secondItem.IsActiveCandidate,
             "Selecting a candidate by item should highlight only that option.",
             failures);
 
-        candidateList.CandidateSelectedItem = candidateList.Items[1];
+        candidateList.ActiveItem = candidateList.Items[1];
         RefreshLayout(realized.Window);
-        Expect(!firstItem.IsCandidateSelected && secondItem.IsCandidateSelected,
+        Expect(!firstItem.IsActiveCandidate && secondItem.IsActiveCandidate,
             "Changing candidate item directly should clear the old option and highlight the new option.",
             failures);
     }
@@ -522,7 +522,7 @@ internal static partial class Program
         var select = new Select
         {
             Mode            = SelectMode.Multiple,
-            IsFilterEnabled = true,
+            IsSearchEnabled = true,
             OptionsSource   = options,
             SelectedOptions = options.Take(2).Cast<ISelectOption>().ToList()
         };
@@ -594,7 +594,7 @@ internal static partial class Program
         {
             Width           = 240,
             Mode            = SelectMode.Single,
-            IsFilterEnabled = true,
+            IsSearchEnabled = true,
             OptionsSource   = CreateSelectOptions()
         };
 
@@ -627,7 +627,7 @@ internal static partial class Program
         var select = new Select
         {
             Mode            = SelectMode.Multiple,
-            IsFilterEnabled = true,
+            IsSearchEnabled = true,
             OptionsSource   = options
         };
 
@@ -832,7 +832,7 @@ internal static partial class Program
         var options = CreateSelectOptions();
         var select = new Select
         {
-            IsFilterEnabled = true,
+            IsSearchEnabled = true,
             OptionsSource   = options,
             SelectedOption  = options[1],
             PlaceholderText = "Choose fruit"
@@ -1009,7 +1009,7 @@ internal static partial class Program
         var options = CreateSelectOptions();
         var select = new Select
         {
-            IsFilterEnabled = false,
+            IsSearchEnabled = false,
             OptionsSource   = options,
             SelectedOption  = options[0]
         };

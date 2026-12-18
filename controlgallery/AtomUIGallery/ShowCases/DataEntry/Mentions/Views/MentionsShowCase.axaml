@@ -181,7 +181,9 @@
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:MentionsViewModel">
         <atom:Mentions HorizontalAlignment="Stretch"
-                       AsyncLoadDebounce="0:0:0.2"
+                       QueryDelay="0:0:0.2"
+                       QueryTimeout="0:0:5"
+                       MaxVisibleOptions="5"
                        OptionsAsyncLoader="{Binding MentionOptionAsyncLoader}" />
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -196,6 +198,7 @@
         <atom:Mentions HorizontalAlignment="Stretch"
                        TriggerPrefix="{Binding MentionTriggers}"
                        CandidateTriggered="HandleCandidateTriggered"
+                       Populating="HandleAliasPopulating"
                        PlaceholderText="{product:MentionsShowCaseLangResource P2PlaceholderTextInputToMentionPeopleToMentionTag}"/>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -288,7 +291,7 @@
                            Name="ClearableMentions2"
                            OptionsSource="{Binding BasicMentionOptions}"
                            IsAllowClear="True"
-                           Lines="3"/>
+                           PreferredLines="3"/>
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -345,7 +348,7 @@
             <atom:Mentions Classes="semantic-styles-demo"
                            Name="MultilineStylesMentions"
                            Width="300"
-                           Lines="3"
+                           PreferredLines="3"
                            IsAllowClear="True"
                            OptionsSource="{Binding StyleClassOptions}"
                            PlaceholderText="Multiline" />

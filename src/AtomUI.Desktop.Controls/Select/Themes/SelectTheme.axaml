@@ -93,7 +93,7 @@
                                     SelectedCount="{CompiledBinding $parent[atom:Select].SelectedCount}"
                                     IsVisible="{CompiledBinding $parent[atom:Select].IsShowMaxCountIndicator}" />
                                 <atom:AddOnContentPresenter
-                                    Name="PART_InnerRightContentPresenter"
+                                    Name="PART_ContentRightAddOnPresenter"
                                     Content="{CompiledBinding $parent[atom:Select].InnerRightContent}"
                                     ContentTemplate="{CompiledBinding $parent[atom:Select].InnerRightContentTemplate}" />
                                 <atom:SelectHandle
@@ -215,7 +215,7 @@
             <Style Selector="^ /template/ atom|SelectFilterTextBox#PART_SingleFilterInput">
                 <Setter Property="IsVisible" Value="True" />
             </Style>
-            <Style Selector="^[IsFilterEnabled=False]">
+            <Style Selector="^[IsSearchEnabled=False]">
                 <Style Selector="^ /template/ atom|SelectAddOnDecoratedBox#PART_AddOnDecoratedBox">
                     <Setter Property="Cursor" Value="Hand" />
                 </Style>
@@ -227,7 +227,7 @@
             <Style Selector="^ /template/ atom|SelectResultOptionsBox#SelectedOptionsBox">
                 <Setter Property="IsVisible" Value="True" />
             </Style>
-            <Style Selector="^[IsFilterEnabled=False]">
+            <Style Selector="^[IsSearchEnabled=False]">
                 <Style Selector="^ /template/ atom|SelectAddOnDecoratedBox#PART_AddOnDecoratedBox">
                     <Setter Property="Cursor" Value="Hand" />
                 </Style>
@@ -238,7 +238,7 @@
             <Style Selector="^ /template/ atom|SelectResultOptionsBox#SelectedOptionsBox">
                 <Setter Property="IsVisible" Value="True" />
             </Style>
-            <Style Selector="^[IsFilterEnabled=False]">
+            <Style Selector="^[IsSearchEnabled=False]">
                 <Style Selector="^ /template/ atom|SelectAddOnDecoratedBox#PART_AddOnDecoratedBox">
                     <Setter Property="Cursor" Value="Hand" />
                 </Style>

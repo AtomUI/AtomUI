@@ -50,24 +50,18 @@ internal static partial class Program
             Dispatcher.UIThread.RunJobs();
             Expect(opened == 1 && closed == 1 && !popup.IsOpen, "Opening and closing must each notify once.", failures);
 
-            MentionsPopulatingEventArgs? request = null;
-            mentions.Populating += (_, args) =>
-            {
-                request = args;
-                args.Cancel = true;
-            };
+            var request = new TaskCompletionSource<IReadOnlyList<IMentionOption>>();
+            mentions.Populating += (_, args) => args.SetOptions(request.Task);
             mentions.IsDropDownOpen = true;
             Dispatcher.UIThread.RunJobs();
-            Expect(request != null && mentions.IsLoading && spin.IsVisible && !list.IsVisible,
+            Expect(mentions.IsLoading && spin.IsVisible && !list.IsVisible,
                 "A pending query must show the loading indicator in place of the list.", failures);
-            if (request != null)
-            {
-                mentions.PopulateComplete(request, CreateMentionOptions());
-            }
+            request.SetResult(CreateMentionOptions());
+            Dispatcher.UIThread.RunJobs();
             Expect(!mentions.IsLoading && !spin.IsVisible && list.IsVisible && list.ItemCount > 0,
                 "Completing the query must restore candidates.", failures);
 
-            mentions.AsyncLoadDebounce = TimeSpan.FromSeconds(1);
+            mentions.QueryDelay = TimeSpan.FromSeconds(1);
             window.Content = null;
             Dispatcher.UIThread.RunJobs();
             Expect(!popup.IsOpen && !mentions.IsDropDownOpen && !mentions.IsLoading && list.ItemsSource == null,

@@ -15,6 +15,10 @@
         <Setter Property="atom:SelectTag.MultipleSelectionPrefixIndent" Value="{atom:CascaderTokenResource MultiModePrefixIndent}" />
         <Setter Property="atom:SelectTag.SingleSelectionPadding" Value="{atom:CascaderTokenResource SingleModePadding}" />
 
+        <Style Selector="^[StyleVariant=Filled]">
+            <Setter Property="atom:SelectTag.TagBackground" Value="{atom:CascaderTokenResource FilledMultipleItemBg}" />
+        </Style>
+
         <Style Selector="^[SizeType=Small]">
             <Setter Property="atom:SelectTag.TagHeight" Value="{atom:CascaderTokenResource MultipleItemHeightSM}" />
             <Setter Property="atom:SelectTag.MultipleSelectionPadding" Value="{CompiledBinding $self.(atom:SelectTag.CompactMultipleSelectionPadding)}" />
@@ -82,7 +86,7 @@
                                     SelectedCount="{CompiledBinding $parent[atom:Cascader].SelectedCount}"
                                     IsVisible="{CompiledBinding $parent[atom:Cascader].IsShowMaxCountIndicator}" />
                                 <atom:AddOnContentPresenter
-                                    Name="PART_InnerRightContentPresenter"
+                                    Name="PART_ContentRightAddOnPresenter"
                                     Content="{CompiledBinding $parent[atom:Cascader].InnerRightContent}"
                                     ContentTemplate="{CompiledBinding $parent[atom:Cascader].InnerRightContentTemplate}" />
                                 <atom:SelectHandle
@@ -180,12 +184,13 @@
                                                FilterValue="{TemplateBinding FilterValue, Mode=TwoWay}"
                                                Filter="{TemplateBinding Filter}"
                                                BorderThickness="0"
-                                               FilterHighlightMode="{TemplateBinding FilterHighlightMode}"
-                                               IsFilterHighlightBoldEnabled="{TemplateBinding IsFilterHighlightBoldEnabled}"
+                                               HighlightMode="{TemplateBinding HighlightMode}"
+                                               HighlightFontWeight="{TemplateBinding HighlightFontWeight}"
                                                OptionTemplate="{TemplateBinding OptionTemplate}"
                                                SelectedOption="{TemplateBinding SelectedOption}"
                                                DataLoader="{TemplateBinding DataLoader}"
-                                               FilterHighlightForeground="{TemplateBinding FilterHighlightForeground}"
+                                               HighlightForeground="{TemplateBinding HighlightForeground}"
+                                               HighlightBackground="{TemplateBinding HighlightBackground}"
                                                IsShowEmptyIndicator="{TemplateBinding IsShowEmptyIndicator}"
                                                IsMaxSelectReached="{TemplateBinding IsMaxSelectReached}"
                                                ExpandIcon="{TemplateBinding ExpandIcon}"
@@ -201,7 +206,7 @@
         </Setter>
         <Setter Property="IsPopupMatchSelectWidth"
                 Value="False" />
-        <Setter Property="FilterHighlightForeground"
+        <Setter Property="HighlightForeground"
                 Value="{atom:CascaderTokenResource FilterHighlightColor}" />
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Top" />

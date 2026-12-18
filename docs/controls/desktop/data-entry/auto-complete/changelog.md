@@ -2,6 +2,14 @@
 
 本文档记录 AutoComplete 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- `Populating` 通过 `SetOptions` 接受候选或异步任务。读取最终候选改用 `Populated.Options`。
+- `MinimumPrefixLength` 改为 `MinQueryLength`。原来用 -1 停用查询的场景改为 `IsQueryEnabled="False"`。
+- `DisplayCandidateCount`、`AsyncLoadDebounce`、`AsyncLoadTimeout` 依次改为 `MaxVisibleOptions`、`QueryDelay`、`QueryTimeout`。
+- `IsPopupMatchSelectWidth` 改为 `PopupWidth`，原来的 true、false 分别使用 `MatchInput`、`Auto`。派生类读取 `InputBox` 并通过 `GetPopupWidth` 返回宽度。
+- 搜索按钮使用 `SearchButtonContent` 和 `SearchButtonContentTemplate`。多行输入使用 `PreferredLines`。
+
 ## 2026-12-15
 
 ### AutoComplete 输入与候选查询

@@ -11,10 +11,10 @@ public partial class AutoCompleteTextArea : AbstractAutoComplete
     #region 公共属性定义
 
     /// <summary>
-    /// Identifies the <see cref="Lines" /> property.
+    /// Identifies the <see cref="PreferredLines" /> property.
     /// </summary>
-    public static readonly StyledProperty<int> LinesProperty =
-        TextArea.LinesProperty.AddOwner<AutoCompleteTextArea>();
+    public static readonly StyledProperty<int> PreferredLinesProperty =
+        TextArea.PreferredLinesProperty.AddOwner<AutoCompleteTextArea>();
 
     /// <summary>
     /// Identifies the <see cref="IsAutoSize" /> property.
@@ -37,16 +37,16 @@ public partial class AutoCompleteTextArea : AbstractAutoComplete
     /// <summary>
     /// The number of text rows the input is high for; longer text scrolls inside it. The default is 2. The value
     /// is passed to the inner <see cref="TextArea" />. It sets the height only while <see cref="IsAutoSize" /> is
-    /// false, the value is greater than 0 and the inner <see cref="TextArea" /> has no <c>Height</c>.
+    /// false and the inner <see cref="TextArea" /> has no <c>Height</c>.
     /// </summary>
-    public int Lines
+    public int PreferredLines
     {
-        get => GetValue(LinesProperty);
-        set => SetValue(LinesProperty, value);
+        get => GetValue(PreferredLinesProperty);
+        set => SetValue(PreferredLinesProperty, value);
     }
 
     /// <summary>
-    /// <see langword="true" /> makes the input grow and shrink with its text; <see cref="Lines" /> then no longer
+    /// <see langword="true" /> makes the input grow and shrink with its text; <see cref="PreferredLines" /> then no longer
     /// sets the height. The default is <see langword="false" />. The value is passed to the inner
     /// <see cref="TextArea" />.
     /// </summary>
@@ -99,7 +99,7 @@ public partial class AutoCompleteTextArea : AbstractAutoComplete
     /// <inheritdoc />
     private protected override void UpdatePopupAnchor()
     {
-        if (!IsDropDownOpen || _popup == null || TextInputBox is not AutoCompleteTextAreaBox box ||
+        if (!IsDropDownOpen || _popup == null || InputBox is not AutoCompleteTextAreaBox box ||
             box.GetCaretBounds(this) is not { } caret)
         {
             return;

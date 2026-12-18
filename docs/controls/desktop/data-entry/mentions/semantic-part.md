@@ -12,7 +12,7 @@ Mentions 是唯一 Semantic owner，公开 9 个 Semantic Part。声明位于 `M
 Mentions 的输入表面整体委托给内部 `MentionTextArea : TextArea`，因此 `prefix` / `content` / `placeholder` /
 `input` / `clear` 五个输入区部件复用 AutoCompleteTextArea 的跨嵌套 owner 路由：`MentionTextArea` 节点在宿主模板
 上标注 `.semantic-scope-input` 锚点，随后跨入共享 `TextAreaTheme` 与 `TextAreaDecoratedBoxTheme` 的模板边界命中
-真实 marker。`prefix` 的 marker 本体是宿主模板 `TextAreaTheme.axaml` 里投影给 `TextAreaDecoratedBox.ContentLeftAddOn`
+真实 marker。`prefix` 的 marker 本体是宿主模板 `TextAreaTheme.axaml` 里投影给 `TextAreaDecoratedBox.InnerLeftContent`
 的 `AddOnContentPresenter`，其经共享 `TextAreaDecoratedBoxTheme` 的 `.semantic-scope-prefix` 锚点路由可达。弹层三部件
 与 AutoComplete 同构：`popup.root` 是宿主模板 `PopupFrame` 静态 Border，`popup.list` 是模板内 `CandidateList`
 静态节点，`popup.listItem` 的 marker 由 `CandidateList` 容器创建路径注入。
@@ -51,9 +51,9 @@ Mentions 的输入表面整体委托给内部 `MentionTextArea : TextArea`，因
 | Customization | `Selector` |
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
-| AtomUI 节点 | `TextAreaTheme.axaml` 中投影给 `TextAreaDecoratedBox.ContentLeftAddOn` 的 `AddOnContentPresenter` |
-| 职责 | 输入内容前缀区域，承载 `ContentLeftAddOn` 用户内容，在内容框内联展示。 |
-| 相关 API | `ContentLeftAddOn`、`ContentLeftAddOnTemplate` |
+| AtomUI 节点 | `TextAreaTheme.axaml` 中投影给 `TextAreaDecoratedBox.InnerLeftContent` 的 `AddOnContentPresenter` |
+| 职责 | 输入内容前缀区域，承载 `InnerLeftContent` 用户内容，在内容框内联展示。 |
+| 相关 API | `InnerLeftContent`、`InnerLeftContentTemplate` |
 | 相关 Token | SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -73,7 +73,7 @@ Mentions 的输入表面整体委托给内部 `MentionTextArea : TextArea`，因
 | RuntimeCreated | `false` |
 | AtomUI 节点 | `TextAreaTheme.axaml` 中 `ContentLayout` 内容面板 |
 | 职责 | 输入内容面板，承载占位符和多行文本 presenter。 |
-| 相关 API | `Value`、`PlaceholderText`、`Lines`、`MinLines`、`MaxLines`、`IsAutoSize` |
+| 相关 API | `Value`、`PlaceholderText`、`PreferredLines`、`MinLines`、`MaxLines`、`IsAutoSize` |
 | 相关 Token | SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -193,7 +193,7 @@ Mentions 的输入表面整体委托给内部 `MentionTextArea : TextArea`，因
 | RuntimeCreated | `true` |
 | AtomUI 节点 | public `CandidateListItem`（`CandidateList.CreateContainerForItemOverride()` 注入 marker） |
 | 职责 | 候选列表中的单个选项条目，运行时容器创建，虚拟化回收复用时 marker 保持。 |
-| 相关 API | `OptionTemplate`、`DisplayCandidateCount` |
+| 相关 API | `OptionTemplate`、`MaxVisibleOptions` |
 | 相关 Token | SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -239,7 +239,7 @@ Mentions 的输入表面整体委托给内部 `MentionTextArea : TextArea`，因
     </Style>
 </StackPanel.Styles>
 <atom:Mentions Classes="semantic-styles-demo"
-               ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=MehOutlined}" ... />
+               InnerLeftContent="{antdicons:AntDesignIconProvider Kind=MehOutlined}" ... />
 ```
 
 `prefix` 为 `Icon` 时，AtomUI 图标由 `StrokeBrush` / `FillBrush` 驱动而非 `Foreground`，因此在

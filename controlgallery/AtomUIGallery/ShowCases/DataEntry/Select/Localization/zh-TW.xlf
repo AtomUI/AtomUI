@@ -487,6 +487,18 @@
         <target state="translated">展開時搜索選項。</target>
       </segment>
     </unit>
+    <unit id="QueryTitle">
+      <segment>
+        <source>Search as you type</source>
+        <target state="translated">隨輸入查詢</target>
+      </segment>
+    </unit>
+    <unit id="QueryDescription">
+      <segment>
+        <source>Search by name or ID. Earlier selections stay in place when new results arrive.</source>
+        <target state="translated">依姓名或識別碼查詢。切換搜尋詞後，仍會保留先前選取的人員。</target>
+      </segment>
+    </unit>
     <unit id="SearchFieldTitle">
       <segment>
         <source>Select with search field</source>

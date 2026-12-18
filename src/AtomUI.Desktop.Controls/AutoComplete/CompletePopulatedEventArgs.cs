@@ -8,16 +8,16 @@ public class CompletePopulatedEventArgs : EventArgs
     /// <summary>
     /// The read-only candidate snapshot shown by the popup for this query.
     /// </summary>
-    public IList<IAutoCompleteOption>? Data { get; init; }
+    public IReadOnlyList<IAutoCompleteOption> Options { get; }
     
     /// <summary>
     /// Creates the arguments for the <see cref="AbstractAutoComplete.Populated" /> event.
     /// </summary>
-    /// <param name="data">
-    /// The matched options; stored as <see cref="Data" /> without being copied.
+    /// <param name="options">
+    /// The final candidates in display order, or an empty list if nothing matched.
     /// </param>
-    public CompletePopulatedEventArgs(IList<IAutoCompleteOption>? data)
+    public CompletePopulatedEventArgs(IReadOnlyList<IAutoCompleteOption> options)
     {
-        Data = data;
+        Options = options ?? throw new ArgumentNullException(nameof(options));
     }
 }

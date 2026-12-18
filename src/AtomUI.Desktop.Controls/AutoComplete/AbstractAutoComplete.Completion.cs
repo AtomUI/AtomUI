@@ -1,5 +1,6 @@
 using System.Collections.Specialized;
 using AtomUI.Controls;
+using AtomUI.Desktop.Controls.Primitives;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -10,11 +11,11 @@ namespace AtomUI.Desktop.Controls;
 
 public abstract partial class AbstractAutoComplete
 {
-    private IList<IAutoCompleteOption>? _view;
+    private IReadOnlyList<IAutoCompleteOption>? _view;
 
     private void ConnectEditor()
     {
-        if (TextInputBox is { } input)
+        if (InputBox is { } input)
         {
             // TextChanged observes the final selection after editing. A two-way template binding
             // would also send back the transient text of a selection replacement.
@@ -33,9 +34,9 @@ public abstract partial class AbstractAutoComplete
 
     private void DisconnectEditor()
     {
-        if (TextInputBox != null)
+        if (InputBox != null)
         {
-            TextInputBox.TextChanged -= HandleTextChanged;
+            InputBox.TextChanged -= HandleTextChanged;
         }
         _popupLayoutTokens?.Dispose();
         _popupLayoutTokens = null;
@@ -47,15 +48,15 @@ public abstract partial class AbstractAutoComplete
         DisconnectEditor();
         CancelQuery();
         ReleaseOpenSubscriptions();
-        if (TextInputBox != null)
+        if (InputBox != null)
         {
-            TextInputBox.PropertyChanged -= HandleEditorPropertyChanged;
-            TextInputBox = null;
+            InputBox.PropertyChanged -= HandleEditorPropertyChanged;
+            InputBox = null;
         }
         if (_candidateList != null)
         {
-            _candidateList.Commit -= HandleCandidateListComplete;
-            _candidateList.Cancel -= HandleCandidateListCanceled;
+            _candidateList.Committed -= HandleCandidateListCommitted;
+            _candidateList.Canceled -= HandleCandidateListCanceled;
             _candidateList.ItemsSource = null;
             _candidateList = null;
         }
@@ -72,7 +73,7 @@ public abstract partial class AbstractAutoComplete
 
     private void HandleEditorPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
-        if (!ReferenceEquals(sender, TextInputBox))
+        if (!ReferenceEquals(sender, InputBox))
         {
             return;
         }
@@ -85,7 +86,7 @@ public abstract partial class AbstractAutoComplete
             Dismiss();
         }
         else if (e.Property == AvaloniaTextBox.TextProperty && IsLoading &&
-                 !SameText(TextInputBox?.Text, Value))
+                 !SameText(InputBox?.Text, Value))
         {
             // Invalidate immediately, before a queued loader continuation can publish the old text.
             CancelQuery();
@@ -97,7 +98,7 @@ public abstract partial class AbstractAutoComplete
 
     private void HandleTextChanged(object? sender, TextChangedEventArgs e)
     {
-        if (ReferenceEquals(sender, TextInputBox) && TextInputBox is { } input &&
+        if (ReferenceEquals(sender, InputBox) && InputBox is { } input &&
             input is not AbstractTextInput { IsComposing: true } && !SameText(Value, input.Text))
         {
             SetCurrentValue(ValueProperty, input.Text);
@@ -106,7 +107,7 @@ public abstract partial class AbstractAutoComplete
 
     private void WriteEditorText(string? value)
     {
-        if (TextInputBox is { } input && !SameText(input.Text, value))
+        if (InputBox is { } input && !SameText(input.Text, value))
         {
             input.SetCurrentValue(AvaloniaTextBox.TextProperty, value ?? string.Empty);
             if (!SameText(input.Text, value) && Value == value)
@@ -120,7 +121,7 @@ public abstract partial class AbstractAutoComplete
     private void HandleValueChanged(string? previous)
     {
         var value = Value;
-        var edited = TextInputBox is { } input && SameText(value, input.Text);
+        var edited = InputBox is { } input && SameText(value, input.Text);
         var fromSelection = SelectedOption is { } selected && GetCommitText(selected) == value;
         if (!fromSelection)
         {
@@ -180,7 +181,7 @@ public abstract partial class AbstractAutoComplete
 
     private void ClearTextSelection()
     {
-        if (TextInputBox is { } input)
+        if (InputBox is { } input)
         {
             input.SelectionStart = input.SelectionEnd = input.Text?.Length ?? 0;
         }
@@ -209,7 +210,7 @@ public abstract partial class AbstractAutoComplete
 
     private void LocalItemsChanged()
     {
-        if (OptionsAsyncLoader != null)
+        if (OptionsAsyncLoader != null || _hasSubmittedOptions)
         {
             return;
         }
@@ -222,7 +223,7 @@ public abstract partial class AbstractAutoComplete
 
     private void RefreshLocalQuery()
     {
-        if (OptionsAsyncLoader == null && _queryOrigin != QueryOrigin.None && !IsLoading)
+        if (!_hasSubmittedOptions && OptionsAsyncLoader == null && _queryOrigin != QueryOrigin.None && !IsLoading)
         {
             PublishLocal(++_queryId);
         }
@@ -269,7 +270,7 @@ public abstract partial class AbstractAutoComplete
             matches?.Add(option);
             count++;
         }
-        IList<IAutoCompleteOption> view = matches != null ? matches.AsReadOnly()
+        IReadOnlyList<IAutoCompleteOption> view = matches != null ? matches.AsReadOnly()
             : count == 0 ? Array.Empty<IAutoCompleteOption>()
             : count == previous!.Count ? previous : Array.AsReadOnly(previous.Take(count).ToArray());
         PublishView(request, view);
@@ -281,18 +282,18 @@ public abstract partial class AbstractAutoComplete
         if (_candidateList != null)
         {
             _candidateList.ItemsSource = null;
-            _candidateList.CandidateSelectedItem = null;
+            _candidateList.ActiveItem = null;
             _candidateList.SelectedItem = null;
         }
     }
 
-    private void PublishView(long request, IList<IAutoCompleteOption> view)
+    private void PublishView(long request, IReadOnlyList<IAutoCompleteOption> view)
     {
         if (request != _queryId || _candidateList is not { } list)
         {
             return;
         }
-        var active = list.CandidateSelectedItem;
+        var active = list.ActiveItem;
         _view = view;
         if (!ReferenceEquals(list.ItemsSource, view))
         {
@@ -301,7 +302,7 @@ public abstract partial class AbstractAutoComplete
             {
                 return;
             }
-            list.CandidateSelectedItem = active != null && view.Any(item => ReferenceEquals(item, active))
+            list.ActiveItem = active != null && view.Any(item => ReferenceEquals(item, active))
                 ? active : null;
         }
         IsLoading = false;
@@ -321,10 +322,10 @@ public abstract partial class AbstractAutoComplete
         }
     }
 
-    private void UpdateCompletion(IList<IAutoCompleteOption> view)
+    private void UpdateCompletion(IReadOnlyList<IAutoCompleteOption> view)
     {
         var prefix = FilterValue ?? string.Empty;
-        var input = TextInputBox;
+        var input = InputBox;
         var complete = _queryOrigin == QueryOrigin.Complete && IsCompletionEnabled && prefix.Length > 0 &&
                        input != null && input.SelectionStart == input.SelectionEnd &&
                        input.CaretIndex == prefix.Length && input.Text == prefix;
@@ -359,18 +360,13 @@ public abstract partial class AbstractAutoComplete
         // active row or scroll a newly matched item into view ahead of a keyboard or pointer action.
         if (_popup?.IsOpen != true || complete)
         {
-            list.CandidateSelectedItem = match;
-            list.SelectedItem = match;
-        }
-        else if (list.SelectedItem != null && !ReferenceEquals(list.SelectedItem, match))
-        {
-            list.SelectedItem = null;
+            list.ActiveItem = match;
         }
     }
 
     private void SelectCandidate(IAutoCompleteOption? option)
     {
-        if (option != null && TextInputBox is { } input && GetCommitText(option) is { } text &&
+        if (option != null && InputBox is { } input && GetCommitText(option) is { } text &&
             !SameText(input.Text, text))
         {
             // SelectedText records a native edit. Replacing Text directly discards the undo history.
@@ -387,10 +383,10 @@ public abstract partial class AbstractAutoComplete
         SetCurrentValue(SelectedOptionProperty, option);
     }
 
-    private void HandleCandidateListComplete(object? sender, RoutedEventArgs e)
+    private void HandleCandidateListCommitted(object? sender, CandidateEventArgs e)
     {
         if (!IsDropDownOpen || IsLoading || !CanOpen() ||
-            _candidateList?.SelectedItem is not IAutoCompleteOption { IsEnabled: true } selected)
+            !ReferenceEquals(sender, _candidateList) || e.Item is not IAutoCompleteOption { IsEnabled: true } selected)
         {
             return;
         }
@@ -398,10 +394,18 @@ public abstract partial class AbstractAutoComplete
         SelectCandidate(selected);
         SetCurrentValue(IsDropDownOpenProperty, false);
         ClearTextSelection();
-        TextInputBox?.Focus();
+        InputBox?.Focus();
     }
 
-    private void HandleCandidateListCanceled(object? sender, RoutedEventArgs e)
+    private void HandleCandidateListCanceled(object? sender, CandidateEventArgs e)
+    {
+        if (ReferenceEquals(sender, _candidateList))
+        {
+            CancelCandidateNavigation();
+        }
+    }
+
+    private void CancelCandidateNavigation()
     {
         if (_queryOrigin == QueryOrigin.Complete && !SameText(Value, FilterValue))
         {

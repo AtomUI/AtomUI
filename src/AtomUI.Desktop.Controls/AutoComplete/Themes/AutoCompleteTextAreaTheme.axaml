@@ -8,7 +8,8 @@
             <atom:AbstractAutoCompleteTheme TargetType="atom:AutoCompleteTextArea" />
         </ControlTheme.BasedOn>
         <Setter Property="PopupLayoutTokenResourceKeys" Value="{x:Static atom:AutoCompletePopupLayoutResources.TextArea}" />
-        <Style Selector="^[IsPopupMatchSelectWidth=False] /template/ Border#PopupFrame">
+        <Style Selector="^:auto-popup-width /template/ Border#PopupFrame">
+            <Setter Property="MinWidth" Value="{atom:AutoCompleteTextAreaTokenResource MinPopupWidth}" />
             <Setter Property="MaxWidth" Value="{atom:AutoCompleteTextAreaTokenResource MaxPopupWidth}" />
         </Style>
 
@@ -33,7 +34,7 @@
                                                   PlaceholderForeground="{TemplateBinding PlaceholderForeground}"
                                                   IsReadOnly="{TemplateBinding IsReadOnly}"
                                                   Focusable="{TemplateBinding IsReadOnly, Converter={x:Static BoolConverters.Not}}"
-                                                  Lines="{TemplateBinding Lines}"
+                                                  PreferredLines="{TemplateBinding PreferredLines}"
                                                   IsAutoSize="{TemplateBinding IsAutoSize}"
                                                   IsShowCount="{TemplateBinding IsShowCount}"
                                                   IsResizable="{TemplateBinding IsResizable}"
@@ -55,7 +56,6 @@
                         <Border Name="PopupFrame"
                                 Classes.semantic-popup-root="True"
                                 MaxHeight="{TemplateBinding MaxPopupHeight}"
-                                MinWidth="{atom:AutoCompleteTextAreaTokenResource MinPopupWidth}"
                                 Padding="{TemplateBinding PopupContentPadding}">
                             <atom:CandidateList Name="{x:Static atom:AutoCompleteThemeConstants.CandidateListPart}"
                                                 Classes.semantic-popup-list="True"

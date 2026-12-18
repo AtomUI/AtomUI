@@ -68,7 +68,7 @@
                 <Setter Property="Background" Value="Transparent" />
             </Style>
 
-            <Style Selector="^[IsGroupItem=False][IsSelected=False][IsCandidateSelected=True]:not(:disabled)">
+            <Style Selector="^[IsGroupItem=False][IsSelected=False][IsActiveCandidate=True]:not(:disabled)">
                 <Setter Property="Background" Value="{atom:SelectTokenResource OptionActiveBg}" />
             </Style>
 

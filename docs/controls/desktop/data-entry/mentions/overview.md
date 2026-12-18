@@ -31,8 +31,8 @@ Mentions 的设计语言来自文本区域、触发符和候选弹层的组合�
 | 候选数据 | 候选项可来自本地集合或异步 loader。 | `OptionsSource`、`OptionsAsyncLoader`、`Populating`、`Populated`。 |
 | 输入表面 | 输入框边框、背景和反馈状态。 | `StyleVariant`、`Status`、`SizeType`。 |
 | 弹层位置 | 候选弹层相对触发位置向上或向下展开。 | `Placement=Top/Bottom`。 |
-| 多行输入 | 输入区域可固定行数或自动高度。 | `Lines`、`MinLines`、`MaxLines`、`IsAutoSize`。 |
-| 加载状态 | 异步候选加载时弹层展示 loading。 | `IsLoading`、`AsyncLoadDebounce`、`AsyncLoadTimeout`。 |
+| 多行输入 | 输入区域可固定行数或自动高度。 | `PreferredLines`、`MinLines`、`MaxLines`、`IsAutoSize`。 |
+| 加载状态 | 异步候选加载时弹层展示 loading。 | `IsLoading`、`QueryDelay`、`QueryTimeout`。 |
 
 `Custom` 尺寸不是 Mentions 的第四套专属 Token。它沿用 TextArea 的 Custom size 规则：未显式设置时以 `Middle` 为视觉基线，用户可通过常规尺寸属性覆盖实际大小。
 
@@ -51,7 +51,7 @@ Mentions 的公共 API 由文本值、触发符、候选数据、过滤、弹层
 | `IsAllowClear` / `ClearIcon` | `bool` / `PathIcon?` | 清除按钮入口和图标。 |
 | `IsAutoFocus` | `bool` | 控件加载后请求内部文本区域焦点。 |
 | `IsAutoSize` | `bool` | 内部 TextArea 根据内容自动调整高度。 |
-| `Lines` / `MinLines` / `MaxLines` | `int` | 多行输入显示行数和自动高度边界。 |
+| `PreferredLines` / `MinLines` / `MaxLines` | `int` | 首选行数必须为正，默认 1。测量时受行数边界约束，自动模式保留首选值。 |
 
 候选与触发 API：
 
@@ -64,7 +64,7 @@ Mentions 的公共 API 由文本值、触发符、候选数据、过滤、弹层
 | `OptionTemplate` | `IDataTemplate?` | 候选项显示模板。默认模板显示 `IMentionOption.Header`。 |
 | `Filter` | `IValueFilter?` | 候选过滤器。为空时使用 contains 过滤。 |
 | `FilterValueSelector` | `DefaultFilterValueSelector?` | 从候选项提取过滤文本的 selector。 |
-| `DisplayCandidateCount` | `int` | 弹层可显示的候选项数量，必须大于零，用于计算最大高度。默认 `10`。 |
+| `MaxVisibleOptions` | `int` | 弹层可显示的候选项数量，必须大于零，用于计算最大高度。默认 `10`。 |
 
 弹层与异步 API：
 
@@ -72,9 +72,9 @@ Mentions 的公共 API 由文本值、触发符、候选数据、过滤、弹层
 | --- | --- | --- |
 | `Placement` | `MentionsPlacementMode` | 候选弹层相对触发位置的展开方向，默认 `Bottom`。 |
 | `IsDropDownOpen` | `bool` | 候选弹层打开状态。 |
-| `IsOverlayPopupEnabled` | `bool` | 是否使用 overlay popup 宿主，默认 `true`。 |
-| `AsyncLoadDebounce` | `TimeSpan` | 异步加载前的防抖时间，默认 `TimeSpan.Zero`，值必须非负。 |
-| `AsyncLoadTimeout` | `TimeSpan` | 异步加载超时时间，默认 10 秒。零或 `Timeout.InfiniteTimeSpan` 关闭超时。 |
+| `PopupHostMode` | `PopupHostMode` | 默认 `Overlay`。设为 `Native` 请求原生弹窗，平台不支持时使用覆盖层。 |
+| `QueryDelay` | `TimeSpan` | 本地与远程共用的防抖时间，默认零。连续输入重新计时，范围为 0 到 4294967294 毫秒。 |
+| `QueryTimeout` | `TimeSpan` | 异步加载超时时间，默认 10 秒。零或 `Timeout.InfiniteTimeSpan` 关闭超时。 |
 | `IsLoading` | `bool` | 异步或事件填充过程中的内部 loading 状态，只读公开。 |
 
 输入表面 API：
@@ -84,8 +84,8 @@ Mentions 的公共 API 由文本值、触发符、候选数据、过滤、弹层
 | `SizeType` | `CustomizableSizeType` | 输入尺寸密度。 |
 | `StyleVariant` | `InputControlStyleVariant` | 输入表面样式。 |
 | `Status` | `InputControlStatus` | 显式输入反馈状态；最终视觉由 `InputControlFrame.EffectiveStatus` 计算，native validation error 以 `DataValidationErrors` 为唯一真源。 |
-| `ContentLeftAddOn` / `ContentRightAddOn` | `object?` | 内部左右附加内容，传递给内部 `MentionTextArea`。 |
-| `ContentLeftAddOnTemplate` / `ContentRightAddOnTemplate` | `IDataTemplate?` | 内部左右附加内容模板。 |
+| `InnerLeftContent` / `InnerRightContent` | `object?` | 内部左右附加内容，传递给内部 `MentionTextArea`。 |
+| `InnerLeftContentTemplate` / `InnerRightContentTemplate` | `IDataTemplate?` | 内部左右附加内容模板。 |
 | `IsMotionEnabled` | `bool` | 内部输入和候选列表的动效开关。默认弹层不播放开关动效。 |
 
 候选项契约：
@@ -102,9 +102,12 @@ Mentions 的公共 API 由文本值、触发符、候选数据、过滤、弹层
 | 事件 | 语义 |
 | --- | --- |
 | `CandidateTriggered` | 新前缀或触发位置激活时触发，`TriggerChar` 返回完整前缀。 |
-| `Populating` | 候选弹层准备填充前触发，可取消默认填充并调用 `PopulateComplete(request, options)` 提交这次请求的数据。 |
+| `Populating` | 未指定加载器时调用，处理程序用 `SetOptions` 提供同步结果或异步任务。 |
 | `Populated` | 候选视图刷新后触发，事件参数包含只读候选视图。 |
-| `OptionsLoaded` | 异步 loader 完成后触发，包含加载结果或错误状态。 |
+| `OptionsLoaded` | 加载器或手动提交的异步任务完成后触发，包含加载结果或错误状态。 |
+| `OptionClicked` | 指针点击可用项时触发，提供 `Option` 和完整的 `TriggerPrefix`。 |
+| `MentionInserting` | 点击或 Enter 确认时触发。可设置 `Cancel` 取消或修改 `Text`，正文不含前缀和分隔符。 |
+| `MentionInserted` | 成功后提供 `Option`、`TriggerPrefix` 和实际插入的 `Text`。悬停、预选和取消均不触发。 |
 | `DropDownOpening` / `DropDownClosing` | 弹层打开/关闭前触发，可取消。 |
 | `DropDownOpened` / `DropDownClosed` | 弹层打开/关闭后触发。 |
 
@@ -127,14 +130,38 @@ Mentions 的公共 API 由文本值、触发符、候选数据、过滤、弹层
 | 数据方式 | 输入变化 | 结果归属 |
 | --- | --- | --- |
 | 本地 | 从 `OptionsSource` 取得候选，经 `Filter` 过滤。 | 数据源归调用方，集合通知使本地快照失效。 |
-| 事件 | 处理 `Populating` 并设置 `e.Cancel = true`，在 UI 线程调用 `mentions.PopulateComplete(e, results)`。 | 只有当前请求的原始事件参数有效，重复完成或晚到的结果自动失效。 |
-| 异步 | 设置 `OptionsAsyncLoader` 后，每次查询经防抖调用加载器，跳过 `Populating`。 | `OptionsLoaded` 报告当前请求的结果。成功后过滤并显示，失败或超时清空候选。移除加载器后复用本地源。 |
+| 事件 | 在 `Populating` 中调用 `e.SetOptions(options)` 或 `e.SetOptions(task)`。无需设置 `Cancel`。 | 取本次查询的首次提交，按原顺序采用。单独设置 `Cancel` 则停止本次查询。 |
+| 异步 | 设置 `OptionsAsyncLoader` 后，每次查询经防抖调用加载器，跳过 `Populating`。 | `OptionsLoaded` 报告当前请求的结果。成功后按原顺序显示，失败或超时清空候选。移除加载器后复用本地源。 |
 
 `OptionsSource` 保留调用方的绑定。成功填充后 `Populated.Options` 给出只读列表。查询变化立即取消前一次请求，即使新请求还在防抖中。关闭、卸载和切换加载器同样会令旧请求失效。
 
+可先处理本地别名匹配。下面的 `SearchPeopleAsync` 返回 `Task<IReadOnlyList<IMentionOption>>`，
+检索结果中的“张三”无需包含查询词“zs”。
+
+```csharp
+mentions.Populating += (_, e) =>
+{
+    if (e.Predicate == "zs")
+    {
+        e.SetOptions([new MentionOption { Header = "张三", Value = "zhangsan" }]);
+    }
+    else if (!string.IsNullOrEmpty(e.Predicate))
+    {
+        e.SetOptions(SearchPeopleAsync(e.Predicate));
+    }
+};
+mentions.MentionInserting += (_, e) =>
+{
+    if (e.TriggerPrefix == "@@" && e.Option.Header is string label)
+    {
+        e.Text = label;
+    }
+};
+```
+
 键盘行为：
 
-- 弹层打开时，按键优先交给 `CandidateList.HandleKeyDown()`。
+- 弹层打开时，按键优先交给 `CandidateList.ProcessKeyDown()`。
 - `Escape` 取消候选并关闭弹层。
 - 首次打开时预选首个可用项。更新候选时优先保留仍可用的活动项，全部禁用时不预选。
 - `Up` / `Down` 在启用的候选项之间移动 active candidate，跨越视口与首尾回绕时跳过禁用项。
@@ -165,7 +192,7 @@ Mentions 属于 Data Entry 文本输入控件家族，与 LineEdit/TextArea 共�
 集成关系：
 
 - `MentionTextArea` 继承 `TextArea`，复用多行输入能力，并增加 trigger scan、过滤值同步和候选插入。
-- `Popup` 提供候选弹层宿主，可通过 `IsOverlayPopupEnabled` 选择 overlay 宿主。
+- `Popup` 提供候选弹层宿主，可通过 `PopupHostMode` 选择 overlay 宿主。
 - `CandidateList` 提供候选项展示、键盘导航、提交和取消。
 - `AsyncSearchLoadCoordinator` 协调异步加载、跳过过期结果、取消和超时。
 - `IFormItemAware` / `IFormItemFeedbackAware` 将 `Value`、Form 扩展状态和 feedback 接入 Form；error 由 `DataValidationErrors` 投射到 shared `InputControlFrame` 和内部输入框。
@@ -181,7 +208,7 @@ Mentions 属于 Data Entry 文本输入控件家族，与 LineEdit/TextArea 共�
 - 触发扫描不能跨越空白或控制字符。
 - `OptionsSource` 集合变化必须同步到内部缓存和候选视图。
 - `OptionsAsyncLoader` 存在时必须优先走异步加载，并通过 `OptionsLoaded` 报告结果。
-- `AsyncLoadDebounce` 变化必须释放旧 timer，避免重复填充。
+- `QueryDelay` 变化必须释放旧 timer，避免重复填充。
 - 重新套用模板必须解绑旧 `MentionTextArea`、旧 `Popup` 和旧 `CandidateList` 事件。
 - 弹层打开期间的可见性、启用状态和窗口失活必须关闭弹层。
 - 候选提交必须通过 `MentionTextArea.InsertMentionOption()` 写回文本，保持 undo/redo 快照和 caret/selection 语义。

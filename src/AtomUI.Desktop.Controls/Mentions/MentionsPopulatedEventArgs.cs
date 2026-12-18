@@ -1,7 +1,7 @@
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// Data for the <see cref="Mentions.Populated" /> event, which the control raises after it filtered its
+/// Data for the <see cref="Mentions.Populated" /> event, which the control raises after it resolved the
 /// candidates for the current text and handed them to the candidate list.
 /// </summary>
 public class MentionsPopulatedEventArgs
@@ -15,10 +15,10 @@ public class MentionsPopulatedEventArgs
     /// Creates the arguments for a populated candidate list.
     /// </summary>
     /// <param name="options">
-    /// The filtered candidates; stored as <see cref="Options" />.
+    /// The final candidates in display order, or an empty list if nothing matched.
     /// </param>
     public MentionsPopulatedEventArgs(IReadOnlyList<IMentionOption> options)
     {
-        Options = options;
+        Options = options ?? throw new ArgumentNullException(nameof(options));
     }
 }

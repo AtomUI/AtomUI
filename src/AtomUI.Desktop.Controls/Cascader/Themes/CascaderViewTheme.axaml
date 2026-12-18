@@ -64,10 +64,11 @@
                         <atom:CascaderViewFilterList.ItemTemplate>
                             <DataTemplate x:DataType="atom:CascaderViewFilterListItemData">
                                 <atom:HighlightableTextBlock Text="{Binding Path}"
-                                                             HighlightForeground="{Binding FilterHighlightForeground, RelativeSource={RelativeSource AncestorType=atom:CascaderView}}"
-                                                             HighlightMode="{CompiledBinding $parent[atom:CascaderView].FilterHighlightMode}"
-                                                             IsHighlightBoldEnabled="{CompiledBinding $parent[atom:CascaderView].IsFilterHighlightBoldEnabled}"
-                                                             HighlightQuery="{CompiledBinding $parent[atom:CascaderView].FilterValue}" />
+                                                             HighlightForeground="{CompiledBinding $parent[atom:CascaderView].HighlightForeground}"
+                                                             HighlightBackground="{CompiledBinding $parent[atom:CascaderView].HighlightBackground}"
+                                                             HighlightMode="{CompiledBinding $parent[atom:CascaderView].HighlightMode}"
+                                                             HighlightFontWeight="{CompiledBinding $parent[atom:CascaderView].HighlightFontWeight}"
+                                                             HighlightText="{CompiledBinding $parent[atom:CascaderView].FilterValue}" />
                             </DataTemplate>
                         </atom:CascaderViewFilterList.ItemTemplate>
                     </atom:CascaderViewFilterList>
@@ -77,7 +78,7 @@
     </Setter>
 
     <Style Selector="^:is(atom|CascaderView)">
-        <Setter Property="FilterHighlightForeground"
+        <Setter Property="HighlightForeground"
                 Value="{atom:CascaderTokenResource FilterHighlightColor}" />
         <Setter Property="EmptyIndicatorPadding" Value="{atom:CascaderViewTokenResource Padding}" />
         <Setter Property="atom:ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />

@@ -19,7 +19,7 @@ internal class SelectTagAwareTextBox : TemplatedControl
             (o, v) => o.SelectedItems = v);
 
     public static readonly StyledProperty<bool> IsFilterEnabledProperty =
-        Select.IsFilterEnabledProperty.AddOwner<SelectTagAwareTextBox>();
+        SelectHandle.IsFilterEnabledProperty.AddOwner<SelectTagAwareTextBox>();
 
     public static readonly StyledProperty<bool> IsShowOverflowTipProperty =
         AbstractSelect.IsShowOverflowTipProperty.AddOwner<SelectTagAwareTextBox>();
@@ -174,7 +174,7 @@ internal class SelectTagAwareTextBox : TemplatedControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == SelectedItemsProperty)
+        if (change.Property == SelectedItemsProperty || change.Property == MaxTagCountProperty)
         {
             HandleEffectiveSelectedItemsChanged();
         }
@@ -200,17 +200,6 @@ internal class SelectTagAwareTextBox : TemplatedControl
             change.Property == InputBorderThicknessProperty)
         {
             ConfigureEffectiveTagHeight();
-        }
-
-        if (change.Property == MaxTagCountProperty ||
-            change.Property == SelectedItemsProperty)
-        {
-            ConfigureMaxTagCountInfoVisible();
-        }
-
-        if (change.Property == MaxTagCountProperty)
-        {
-            HandleEffectiveSelectedItemsChanged();
         }
     }
 
@@ -260,7 +249,6 @@ internal class SelectTagAwareTextBox : TemplatedControl
 
         ConfigureSearchTextControl();
         HandleEffectiveSelectedItemsChanged();
-        ConfigureMaxTagCountInfoVisible();
     }
 
     private void HandleEffectiveSelectedItemsChanged()
@@ -280,12 +268,19 @@ internal class SelectTagAwareTextBox : TemplatedControl
             }
         }
         var index = 0;
+        var hidden = 0;
+        var limit = IsResponsiveTagMode ? int.MaxValue : Math.Max(0, MaxTagCount ?? int.MaxValue);
         if (_selectedItems != null)
         {
             foreach (var item in _selectedItems)
             {
                 if (item is ISelectTagTextProvider tagTextProvider)
                 {
+                    if (index >= limit)
+                    {
+                        hidden++;
+                        continue;
+                    }
                     var tag = new SelectTag
                     {
                         Text = tagTextProvider.TagText,
@@ -297,8 +292,12 @@ internal class SelectTagAwareTextBox : TemplatedControl
                 }
             }
         }
-        if (IsResponsiveTagMode && _collapsedInfoTag != null)
+        if ((IsResponsiveTagMode || hidden > 0) && _collapsedInfoTag != null)
         {
+            if (!IsResponsiveTagMode)
+            {
+                _collapsedInfoTag.SetRemainText(hidden);
+            }
             panel.Children.Insert(index, _collapsedInfoTag);
         }
         if (_searchTextBox != null && !ReferenceEquals(_searchTextBox.Parent, panel))
@@ -357,29 +356,6 @@ internal class SelectTagAwareTextBox : TemplatedControl
             {
                 _searchTextBox.Clear();
                 _searchTextBox.IsReadOnly = true;
-            }
-        }
-    }
-
-    private void ConfigureMaxTagCountInfoVisible()
-    {
-        if (_collapsedInfoTag != null)
-        {
-            if (MaxTagCount != null)
-            {
-                if (SelectedItems != null && SelectedItems.Count > 0 && MaxTagCount < SelectedItems.Count)
-                {
-                    _collapsedInfoTag.IsVisible = true;
-                    _collapsedInfoTag.SetRemainText(SelectedItems.Count - MaxTagCount.Value);
-                }
-                else
-                {
-                    _collapsedInfoTag.IsVisible = false;
-                }
-            }
-            else
-            {
-                _collapsedInfoTag.IsVisible = SelectedItems != null && SelectedItems.Count > 0;
             }
         }
     }

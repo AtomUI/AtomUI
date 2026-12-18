@@ -15,7 +15,7 @@ public interface IMentionOptionsAsyncLoader
     /// <see langword="null" /> when the popup opens without a trigger character.
     /// </param>
     /// <param name="token">
-    /// Canceled when a newer request supersedes this one or when <see cref="Mentions.AsyncLoadTimeout" /> elapses.
+    /// Canceled when a newer request supersedes this one or when <see cref="Mentions.QueryTimeout" /> elapses.
     /// </param>
     /// <returns>
     /// A task that completes when the load finished. The control takes <see cref="MentionOptionsLoadResult.Data" />

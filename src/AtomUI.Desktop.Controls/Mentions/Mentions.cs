@@ -191,10 +191,10 @@ public partial class Mentions : TemplatedControl,
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<Mentions>();
     
     /// <summary>
-    /// Identifies the <see cref="Lines" /> property.
+    /// Identifies the <see cref="PreferredLines" /> property.
     /// </summary>
-    public static readonly StyledProperty<int> LinesProperty =
-        TextArea.LinesProperty.AddOwner<Mentions>();
+    public static readonly StyledProperty<int> PreferredLinesProperty =
+        TextArea.PreferredLinesProperty.AddOwner<Mentions>();
     
     /// <summary>
     /// Identifies the <see cref="MinLines" /> property.
@@ -223,10 +223,10 @@ public partial class Mentions : TemplatedControl,
             o => o.IsLoading);
     
     /// <summary>
-    /// Identifies the <see cref="DisplayCandidateCount" /> property.
+    /// Identifies the <see cref="MaxVisibleOptions" /> property.
     /// </summary>
-    public static readonly StyledProperty<int> DisplayCandidateCountProperty = 
-        AvaloniaProperty.Register<Mentions, int>(nameof(DisplayCandidateCount), 10, validate: static count => count > 0);
+    public static readonly StyledProperty<int> MaxVisibleOptionsProperty =
+        AvaloniaProperty.Register<Mentions, int>(nameof(MaxVisibleOptions), 10, validate: static count => count > 0);
     
     /// <summary>
     /// Identifies the <see cref="IsReadOnly" /> property.
@@ -248,22 +248,22 @@ public partial class Mentions : TemplatedControl,
             nameof(FilterValueSelector));
     
     /// <summary>
-    /// Identifies the <see cref="AsyncLoadDebounce" /> property.
+    /// Identifies the <see cref="QueryDelay" /> property.
     /// </summary>
-    public static readonly StyledProperty<TimeSpan> AsyncLoadDebounceProperty =
+    public static readonly StyledProperty<TimeSpan> QueryDelayProperty =
         AvaloniaProperty.Register<Mentions, TimeSpan>(
-            nameof(AsyncLoadDebounce),
+            nameof(QueryDelay),
             TimeSpan.Zero,
-            validate: IsValidAsyncLoadDebounce);
+            validate: IsValidQueryDelay);
 
     /// <summary>
-    /// Identifies the <see cref="AsyncLoadTimeout" /> property.
+    /// Identifies the <see cref="QueryTimeout" /> property.
     /// </summary>
-    public static readonly StyledProperty<TimeSpan> AsyncLoadTimeoutProperty =
+    public static readonly StyledProperty<TimeSpan> QueryTimeoutProperty =
         AvaloniaProperty.Register<Mentions, TimeSpan>(
-            nameof(AsyncLoadTimeout),
+            nameof(QueryTimeout),
             TimeSpan.FromSeconds(10),
-            validate: static value => value == Timeout.InfiniteTimeSpan || IsValidAsyncLoadDebounce(value));
+            validate: static value => value == Timeout.InfiniteTimeSpan || IsValidQueryDelay(value));
     
     /// <summary>
     /// Identifies the <see cref="IsDropDownOpen" /> property.
@@ -525,13 +525,13 @@ public partial class Mentions : TemplatedControl,
     }
 
     /// <summary>
-    /// Number of text rows that sets the height of the input area while <see cref="IsAutoSize" /> is
+    /// Positive number of text rows that sets the height of the input area while <see cref="IsAutoSize" /> is
     /// <see langword="false" />. The value is passed to the inner text area. The default is 1.
     /// </summary>
-    public int Lines
+    public int PreferredLines
     {
-        get => GetValue(LinesProperty);
-        set => SetValue(LinesProperty, value);
+        get => GetValue(PreferredLinesProperty);
+        set => SetValue(PreferredLinesProperty, value);
     }
     
     /// <summary>
@@ -580,10 +580,10 @@ public partial class Mentions : TemplatedControl,
     /// Number of candidates the list shows before it scrolls. The popup is at most as high as this many candidate
     /// rows plus the popup padding. The default is 10. Only positive counts are valid.
     /// </summary>
-    public int DisplayCandidateCount
+    public int MaxVisibleOptions
     {
-        get => GetValue(DisplayCandidateCountProperty);
-        set => SetValue(DisplayCandidateCountProperty, value);
+        get => GetValue(MaxVisibleOptionsProperty);
+        set => SetValue(MaxVisibleOptionsProperty, value);
     }
     
     /// <summary>
@@ -623,21 +623,21 @@ public partial class Mentions : TemplatedControl,
     /// Delay before each query. A new request restarts the delay. Zero, the default, starts immediately.
     /// Valid delays range from zero to 4,294,967,294 milliseconds.
     /// </summary>
-    public TimeSpan AsyncLoadDebounce
+    public TimeSpan QueryDelay
     {
-        get => GetValue(AsyncLoadDebounceProperty);
-        set => SetValue(AsyncLoadDebounceProperty, value);
+        get => GetValue(QueryDelayProperty);
+        set => SetValue(QueryDelayProperty, value);
     }
 
     /// <summary>
-    /// Time limit for each asynchronous load, in the same range as <see cref="AsyncLoadDebounce" />.
+    /// Time limit for each asynchronous load, in the same range as <see cref="QueryDelay" />.
     /// Zero and <see cref="Timeout.InfiniteTimeSpan" /> disable the limit. The default is 10 seconds.
     /// On timeout, <see cref="OptionsLoaded" /> reports the timeout and the list stays empty.
     /// </summary>
-    public TimeSpan AsyncLoadTimeout
+    public TimeSpan QueryTimeout
     {
-        get => GetValue(AsyncLoadTimeoutProperty);
-        set => SetValue(AsyncLoadTimeoutProperty, value);
+        get => GetValue(QueryTimeoutProperty);
+        set => SetValue(QueryTimeoutProperty, value);
     }
     
     /// <summary>
@@ -676,17 +676,44 @@ public partial class Mentions : TemplatedControl,
     #region 公共事件定义
 
     /// <summary>
+    /// Identifies the <see cref="OptionClicked" /> routed event.
+    /// </summary>
+    public static readonly RoutedEvent<MentionOptionClickedEventArgs> OptionClickedEvent =
+        RoutedEvent.Register<Mentions, MentionOptionClickedEventArgs>(nameof(OptionClicked), RoutingStrategies.Bubble);
+
+    /// <summary>
+    /// Raised when a pointer chooses an enabled candidate, before <see cref="MentionInserting" />.
+    /// Keyboard confirmation skips this event.
+    /// </summary>
+    public event EventHandler<MentionOptionClickedEventArgs> OptionClicked
+    {
+        add => AddHandler(OptionClickedEvent, value);
+        remove => RemoveHandler(OptionClickedEvent, value);
+    }
+
+    /// <summary>
+    /// Raised when a candidate is confirmed by pointer or keyboard. A handler may cancel the insertion
+    /// or replace its text without changing the candidate.
+    /// </summary>
+    public event EventHandler<MentionInsertingEventArgs>? MentionInserting;
+
+    /// <summary>
+    /// Raised after the editor accepts the complete insertion.
+    /// </summary>
+    public event EventHandler<MentionInsertedEventArgs>? MentionInserted;
+
+    /// <summary>
     /// Reports the current asynchronous result, including errors and timeouts, before it is displayed.
     /// Superseded requests raise no event.
     /// </summary>
     public event EventHandler<MentionOptionsLoadedEventArgs>? OptionsLoaded;
     /// <summary>
-    /// Raised for each local query. Set <c>Cancel</c> to take ownership of the request, then pass these
-    /// arguments and the results to <see cref="PopulateComplete" /> on the UI thread.
+    /// Raised before local filtering. Call <c>SetOptions</c> on the event arguments with candidates or a task
+    /// to supply the final results for this query.
     /// </summary>
     public event EventHandler<MentionsPopulatingEventArgs>? Populating;
     /// <summary>
-    /// Reports the filtered candidates after a successful query, once loading has ended.
+    /// Reports the final candidates after a successful query, once loading has ended.
     /// </summary>
     public event EventHandler<MentionsPopulatedEventArgs>? Populated;
     /// <summary>
@@ -782,8 +809,8 @@ public partial class Mentions : TemplatedControl,
         {
             if (_candidateList != null)
             {
-                _candidateList.Commit      -= HandleCandidateListComplete;
-                _candidateList.Cancel      -= HandleCandidateListCanceled;
+                _candidateList.Committed      -= HandleCandidateListCommitted;
+                _candidateList.Canceled      -= HandleCandidateListCanceled;
                 _candidateList.ItemsSource =  null;
                 if (_candidateList is Primitives.CandidateList oldCandidateList)
                 {
@@ -795,8 +822,8 @@ public partial class Mentions : TemplatedControl,
 
             if (_candidateList != null)
             {
-                _candidateList.Commit      += HandleCandidateListComplete;
-                _candidateList.Cancel      += HandleCandidateListCanceled;
+                _candidateList.Committed      += HandleCandidateListCommitted;
+                _candidateList.Canceled      += HandleCandidateListCanceled;
                 if (_candidateList is Primitives.CandidateList newCandidateList)
                 {
                     newCandidateList.ItemEnabledResolver = IsOptionEnabled;
@@ -925,7 +952,6 @@ public partial class Mentions : TemplatedControl,
     private IReadOnlyList<IMentionOption>? _items;
     private IReadOnlyList<IMentionOption>? _queryResults;
     private IReadOnlyList<IMentionOption>? _view;
-    private MentionsPopulatingEventArgs? _pendingPopulate;
     private DropDownOpenChangeReason _dropDownOpenChangeReason;
     private long _populateRequestId;
     private IDisposable? _collectionChangeSubscription;
@@ -944,7 +970,7 @@ public partial class Mentions : TemplatedControl,
         LogicalFocusWithin.IsScopeHostProperty.OverrideDefaultValue<Mentions>(true);
         // The inner text area is the keyboard stop; the host would only add a stop with no visual.
         IsTabStopProperty.OverrideDefaultValue<Mentions>(false);
-        LinesProperty.OverrideDefaultValue<Mentions>(1);
+        PreferredLinesProperty.OverrideDefaultValue<Mentions>(1);
         
         IsDropDownOpenProperty.Changed.AddClassHandler<Mentions>((mentions,e) => mentions.HandleIsDropDownOpenChanged(e));
         PlacementProperty.Changed.AddClassHandler<Mentions>((mentions, _) => mentions.ConfigurePopupPlacement());
@@ -1142,7 +1168,7 @@ public partial class Mentions : TemplatedControl,
         {
             UpdatePopupLayoutTokenSubscription();
         }
-        else if (change.Property == DisplayCandidateCountProperty ||
+        else if (change.Property == MaxVisibleOptionsProperty ||
                  change.Property == PopupContentPaddingProperty)
         {
             ConfigureMaxPopupHeight();
@@ -1167,8 +1193,8 @@ public partial class Mentions : TemplatedControl,
         {
             _textArea?.UpdateTrigger();
         }
-        else if (change.Property == OptionsAsyncLoaderProperty || change.Property == AsyncLoadDebounceProperty ||
-                 change.Property == AsyncLoadTimeoutProperty)
+        else if (change.Property == OptionsAsyncLoaderProperty || change.Property == QueryDelayProperty ||
+                 change.Property == QueryTimeoutProperty)
         {
             if (_popup?.IsOpen == true)
             {
@@ -1187,14 +1213,14 @@ public partial class Mentions : TemplatedControl,
     #endregion
 
     /// <summary>
-    /// Calculates the maximum popup height from <see cref="DisplayCandidateCount" />, the minimum row height
+    /// Calculates the maximum popup height from <see cref="MaxVisibleOptions" />, the minimum row height
     /// and the popup padding. The default theme resolves the layout tokens on first open and tracks changes
     /// until detach.
     /// Call the base method to keep the height bound to these values.
     /// </summary>
     protected virtual void ConfigureMaxPopupHeight()
     {
-        MaxPopupHeight = _itemHeight * DisplayCandidateCount + PopupContentPadding.Top + PopupContentPadding.Bottom;
+        MaxPopupHeight = _itemHeight * MaxVisibleOptions + PopupContentPadding.Top + PopupContentPadding.Bottom;
     }
 
     /// <summary>
@@ -1276,29 +1302,7 @@ public partial class Mentions : TemplatedControl,
         }
         else if (IsDropDownOpen && !IsLoading)
         {
-            CandidateList?.HandleKeyDown(e);
-        }
-    }
-
-    /// <summary>
-    /// Completes a manually handled local query on the UI thread. A result for an older query or an
-    /// already completed request is ignored. This leaves <see cref="OptionsSource" /> unchanged.
-    /// </summary>
-    /// <param name="request">
-    /// The original <see cref="Populating" /> arguments whose <c>Cancel</c> was set to true.
-    /// </param>
-    /// <param name="options">
-    /// Candidates to filter and show for this request. Null means no candidates.
-    /// </param>
-    public void PopulateComplete(MentionsPopulatingEventArgs request, IReadOnlyList<IMentionOption>? options)
-    {
-        VerifyAccess();
-        ArgumentNullException.ThrowIfNull(request);
-        if (request.Cancel && ReferenceEquals(_pendingPopulate, request))
-        {
-            _pendingPopulate = null;
-            _queryResults = options?.ToArray() ?? Array.Empty<IMentionOption>();
-            PublishResults(_populateRequestId);
+            CandidateList?.ProcessKeyDown(e);
         }
     }
 
@@ -1405,7 +1409,7 @@ public partial class Mentions : TemplatedControl,
 
     #region 属性变更处理
 
-    private static bool IsValidAsyncLoadDebounce(TimeSpan value) => value >= TimeSpan.Zero && value.TotalMilliseconds <= uint.MaxValue - 1;
+    private static bool IsValidQueryDelay(TimeSpan value) => value >= TimeSpan.Zero && value.TotalMilliseconds <= uint.MaxValue - 1;
 
     private void HandleValueChanged()
     {
@@ -1678,20 +1682,48 @@ public partial class Mentions : TemplatedControl,
 
     #region 候选交互
 
-    private void HandleCandidateListComplete(object? sender, RoutedEventArgs e)
+    private void HandleCandidateListCommitted(object? sender, CandidateEventArgs e)
     {
         if (!IsDropDownOpen || IsLoading || !CanOpen() ||
-            CandidateList?.SelectedItem is not IMentionOption { IsEnabled: true } option)
+            !ReferenceEquals(sender, CandidateList) || e.Item is not IMentionOption { IsEnabled: true } option)
         {
             return;
         }
 
-        _textArea?.InsertMentionOption(option.Value?.ToString() ?? option.Header?.ToString() ?? string.Empty);
+        if (_textArea is not { Trigger: { } trigger } editor)
+        {
+            return;
+        }
+
+        var request = _populateRequestId;
+        var text = editor.Text;
+        bool IsCurrent() => request == _populateRequestId && ReferenceEquals(_textArea, editor) &&
+                            editor.Trigger == trigger && editor.Text == text && option.IsEnabled &&
+                            IsDropDownOpen && CanOpen();
+
+        if (e.IsPointerCommit)
+        {
+            RaiseEvent(new MentionOptionClickedEventArgs(option, trigger.Prefix));
+            if (!IsCurrent())
+            {
+                return;
+            }
+        }
+
+        var value = option.Value?.ToString() ?? option.Header?.ToString() ?? string.Empty;
+        var inserting = new MentionInsertingEventArgs(option, trigger.Prefix, value);
+        MentionInserting?.Invoke(this, inserting);
+        if (inserting.Cancel || !IsCurrent() || !editor.TryInsertMentionOption(inserting.Text))
+        {
+            return;
+        }
+
         SetCurrentValue(IsDropDownOpenProperty, false);
-        _textArea?.Focus();
+        editor.Focus();
+        MentionInserted?.Invoke(this, new MentionInsertedEventArgs(option, trigger.Prefix, inserting.Text));
     }
 
-    private void HandleCandidateListCanceled(object? sender, RoutedEventArgs e)
+    private void HandleCandidateListCanceled(object? sender, CandidateEventArgs e)
     {
         SetCurrentValue(IsDropDownOpenProperty, false);
         _textArea?.Focus();
@@ -1716,7 +1748,6 @@ public partial class Mentions : TemplatedControl,
     private void InvalidateQuery()
     {
         _populateRequestId++;
-        _pendingPopulate = null;
         _delayTimer?.Stop();
         _asyncLoadCoordinator?.Cancel();
     }
@@ -1731,7 +1762,7 @@ public partial class Mentions : TemplatedControl,
         InvalidateQuery();
         var request = _populateRequestId;
         _queryResults = null;
-        var delay = AsyncLoadDebounce;
+        var delay = QueryDelay;
         if (OptionsAsyncLoader != null || delay > TimeSpan.Zero)
         {
             ClearView();
@@ -1764,41 +1795,68 @@ public partial class Mentions : TemplatedControl,
         var predicate = _textArea?.Trigger?.Predicate;
         if (OptionsAsyncLoader is { } loader)
         {
-            _asyncLoadCoordinator ??= new();
-            _asyncLoadCoordinator.Timeout = AsyncLoadTimeout;
-            _ = PopulateAsync(predicate, loader, request);
+            _ = PopulateAsync(predicate, request,
+                (text, token) => loader.LoadAsync(text, token).WaitAsync(token));
             return;
         }
 
         if (Populating != null || GetType() != typeof(Mentions))
         {
             var args = new MentionsPopulatingEventArgs(predicate);
-            _pendingPopulate = args;
             IsLoading = true;
             if (request != _populateRequestId)
             {
                 return;
             }
-            NotifyPopulating(args);
-            if (!ReferenceEquals(_pendingPopulate, args))
+            try
+            {
+                NotifyPopulating(args);
+            }
+            catch
+            {
+                if (request == _populateRequestId)
+                {
+                    IsLoading = false;
+                }
+                throw;
+            }
+            if (request != _populateRequestId)
             {
                 return;
             }
-            if (args.Cancel)
+            if (args.PendingOptions is { } task)
             {
                 ClearView();
+                if (request == _populateRequestId)
+                {
+                    _ = PopulateAsync(predicate, request, async (_, token) =>
+                        new MentionOptionsLoadResult { Data = await task.WaitAsync(token) });
+                }
                 return;
             }
-            _pendingPopulate = null;
+            if (args.Options is { } options)
+            {
+                _queryResults = options;
+            }
+            else if (args.Cancel)
+            {
+                ClearView();
+                if (request == _populateRequestId)
+                {
+                    IsLoading = false;
+                }
+                return;
+            }
         }
-
         PublishResults(request);
     }
 
-    private async Task PopulateAsync(string? predicate, IMentionOptionsAsyncLoader loader, long request)
+    private async Task PopulateAsync(string? predicate, long request,
+                                    Func<string?, CancellationToken, Task<MentionOptionsLoadResult>> load)
     {
-        var outcome = await _asyncLoadCoordinator!.LoadAsync(predicate,
-            (query, token) => loader.LoadAsync(query, token).WaitAsync(token));
+        _asyncLoadCoordinator ??= new();
+        _asyncLoadCoordinator.Timeout = QueryTimeout;
+        var outcome = await _asyncLoadCoordinator.LoadAsync(predicate, load);
         if (outcome.IsSkipped || request != _populateRequestId)
         {
             return;
@@ -1862,7 +1920,7 @@ public partial class Mentions : TemplatedControl,
         if (_candidateList != null)
         {
             _candidateList.ItemsSource = null;
-            _candidateList.CandidateSelectedItem = null;
+            _candidateList.ActiveItem = null;
             _candidateList.SelectedItem = null;
         }
     }
@@ -1881,7 +1939,7 @@ public partial class Mentions : TemplatedControl,
         }
 
         var predicate = _textArea?.Trigger?.Predicate;
-        if (string.IsNullOrEmpty(predicate))
+        if (_queryResults is not null || string.IsNullOrEmpty(predicate))
         {
             _view = source;
         }
@@ -1918,7 +1976,7 @@ public partial class Mentions : TemplatedControl,
             _view = matches == null ? source : matches.AsReadOnly();
         }
 
-        ApplyView(_candidateList?.CandidateSelectedItem);
+        ApplyView(_candidateList?.ActiveItem);
     }
 
     private void ApplyView(object? previous)
@@ -1948,8 +2006,7 @@ public partial class Mentions : TemplatedControl,
             }
         }
         list.ItemsSource = _view;
-        list.CandidateSelectedItem = active;
-        list.SelectedItem = list.CandidateSelectedItem;
+        list.ActiveItem = active;
     }
 
     #endregion

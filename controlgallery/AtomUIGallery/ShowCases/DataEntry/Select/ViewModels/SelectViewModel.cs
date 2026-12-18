@@ -139,6 +139,18 @@ public class SelectViewModel : ReactiveObject, IRoutableViewModel
         set => this.RaiseAndSetIfChanged(ref _singleLucyOptions, value);
     }
 
+    /// <summary>
+    /// Searches by display name or identifier and simulates a cancellable service request.
+    /// </summary>
+    public SelectOptionsProvider FindPeople => async (filterValue, cancellationToken) =>
+    {
+        await Task.Delay(250, cancellationToken);
+        var search = filterValue?.ToString() ?? string.Empty;
+        return SearchOptions?.Where(option =>
+            option.Header?.ToString()?.Contains(search, StringComparison.OrdinalIgnoreCase) == true ||
+            option.Content?.ToString()?.Contains(search, StringComparison.OrdinalIgnoreCase) == true).ToArray() ?? [];
+    };
+
     private List<ISelectOption>? _searchOptions;
 
     /// <summary>

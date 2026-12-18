@@ -28,6 +28,12 @@ public partial class Cascader : AbstractSelect
 {
     #region 公共属性定义
     /// <summary>
+    /// Identifies the <see cref="IsFilterEnabled" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsFilterEnabledProperty =
+        AvaloniaProperty.Register<Cascader, bool>(nameof(IsFilterEnabled));
+
+    /// <summary>
     /// Identifies the <see cref="ShowCheckedStrategy" /> property.
     /// </summary>
     public static readonly StyledProperty<TreeSelectCheckedStrategy> ShowCheckedStrategyProperty =
@@ -106,22 +112,28 @@ public partial class Cascader : AbstractSelect
         CascaderView.FilterProperty.AddOwner<Cascader>();
     
     /// <summary>
-    /// Identifies the <see cref="FilterHighlightMode" /> property.
+    /// Identifies the <see cref="HighlightMode" /> property.
     /// </summary>
-    public static readonly StyledProperty<TextHighlightMode> FilterHighlightModeProperty =
-        CascaderView.FilterHighlightModeProperty.AddOwner<Cascader>();
+    public static readonly StyledProperty<TextHighlightMode> HighlightModeProperty =
+        CascaderView.HighlightModeProperty.AddOwner<Cascader>();
 
     /// <summary>
-    /// Identifies the <see cref="IsFilterHighlightBoldEnabled" /> property.
+    /// Identifies the <see cref="HighlightFontWeight" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsFilterHighlightBoldEnabledProperty =
-        CascaderView.IsFilterHighlightBoldEnabledProperty.AddOwner<Cascader>();
+    public static readonly StyledProperty<FontWeight?> HighlightFontWeightProperty =
+        CascaderView.HighlightFontWeightProperty.AddOwner<Cascader>();
     
     /// <summary>
-    /// Identifies the <see cref="FilterHighlightForeground" /> property.
+    /// Identifies the <see cref="HighlightForeground" /> property.
     /// </summary>
-    public static readonly StyledProperty<IBrush?> FilterHighlightForegroundProperty =
-        CascaderView.FilterHighlightForegroundProperty.AddOwner<Cascader>();
+    public static readonly StyledProperty<IBrush?> HighlightForegroundProperty =
+        CascaderView.HighlightForegroundProperty.AddOwner<Cascader>();
+
+    /// <summary>
+    /// Identifies the <see cref="HighlightBackground" /> property.
+    /// </summary>
+    public static readonly StyledProperty<IBrush?> HighlightBackgroundProperty =
+        CascaderView.HighlightBackgroundProperty.AddOwner<Cascader>();
     
     /// <summary>
     /// Identifies the <see cref="DefaultSelectOptionPath" /> property.
@@ -135,6 +147,15 @@ public partial class Cascader : AbstractSelect
     public static readonly StyledProperty<bool> IsAllowSelectParentProperty =
         CascaderView.IsAllowSelectParentProperty.AddOwner<Cascader>();
     
+    /// <summary>
+    /// Enables the search input in the open dropdown. The default is false.
+    /// </summary>
+    public bool IsFilterEnabled
+    {
+        get => GetValue(IsFilterEnabledProperty);
+        set => SetValue(IsFilterEnabledProperty, value);
+    }
+
     /// <summary>
     /// Chooses which selected options are shown as tags in the selection box. It applies only when
     /// <see cref="IsMultiple" /> is <see langword="true" />. With
@@ -274,19 +295,19 @@ public partial class Cascader : AbstractSelect
     /// <summary>
     /// How matched text is styled in the filtered result. Defaults to individual matches.
     /// </summary>
-    public TextHighlightMode FilterHighlightMode
+    public TextHighlightMode HighlightMode
     {
-        get => GetValue(FilterHighlightModeProperty);
-        set => SetValue(FilterHighlightModeProperty, value);
+        get => GetValue(HighlightModeProperty);
+        set => SetValue(HighlightModeProperty, value);
     }
 
     /// <summary>
-    /// Whether to emphasize filtered matches in bold. Defaults to true.
+    /// The weight of highlighted text. Defaults to bold. Null preserves the original weight.
     /// </summary>
-    public bool IsFilterHighlightBoldEnabled
+    public FontWeight? HighlightFontWeight
     {
-        get => GetValue(IsFilterHighlightBoldEnabledProperty);
-        set => SetValue(IsFilterHighlightBoldEnabledProperty, value);
+        get => GetValue(HighlightFontWeightProperty);
+        set => SetValue(HighlightFontWeightProperty, value);
     }
     
     /// <summary>
@@ -294,10 +315,19 @@ public partial class Cascader : AbstractSelect
     /// Cascader; the theme forwards it to the drop-down view. The registered default is
     /// <see langword="null" />; the theme then supplies the <c>FilterHighlightColor</c> token of the Cascader.
     /// </summary>
-    public IBrush? FilterHighlightForeground
+    public IBrush? HighlightForeground
     {
-        get => GetValue(FilterHighlightForegroundProperty);
-        set => SetValue(FilterHighlightForegroundProperty, value);
+        get => GetValue(HighlightForegroundProperty);
+        set => SetValue(HighlightForegroundProperty, value);
+    }
+
+    /// <summary>
+    /// The background of highlighted text. The default leaves the background unchanged.
+    /// </summary>
+    public IBrush? HighlightBackground
+    {
+        get => GetValue(HighlightBackgroundProperty);
+        set => SetValue(HighlightBackgroundProperty, value);
     }
     
     /// <summary>

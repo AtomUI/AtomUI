@@ -30,12 +30,12 @@ internal static partial class Program
             }),
             new PerfScenario("Select.Single.Filter.Closed", _ => new Select
             {
-                IsFilterEnabled = true,
+                IsSearchEnabled = true,
                 OptionsSource   = CreateSelectOptions()
             }),
             new PerfScenario("Select.Single.Filter.PopupMaterialized", _ => MaterializePopupAfterLoaded(new Select
             {
-                IsFilterEnabled = true,
+                IsSearchEnabled = true,
                 OptionsSource   = CreateSelectOptions()
             })),
             new PerfScenario("Select.Multiple.Empty", _ => new Select

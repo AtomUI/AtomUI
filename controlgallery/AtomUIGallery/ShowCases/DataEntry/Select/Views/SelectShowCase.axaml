@@ -37,7 +37,7 @@
                                          IsDropDownOpen="True"
                                          IsPopupPinnedOpen="True"
                                          Mode="Multiple"
-                                         IsFilterEnabled="True"
+                                         IsSearchEnabled="True"
                                          InnerLeftContent="prefix"
                                          SelectedOptions="{Binding SemanticPreviewSelectedOptions}"
                                          OptionsSource="{Binding SemanticPreviewOptions}"
@@ -170,7 +170,7 @@
                 <atom:Select Mode="Multiple"
                              PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextSelectAPerson}"
                              IsAllowClear="True"
-                             IsFilterEnabled="True"
+                             IsSearchEnabled="True"
                              Width="300"
                              OptionsSource="{Binding BasicSelectedOptions}"
                              SelectedOptions="{Binding BoundSelectedOptions}" />
@@ -200,12 +200,29 @@
             <DataTemplate x:DataType="vm:SelectViewModel">
         <atom:Select Mode="Single"
                      PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
-                     IsFilterEnabled="True"
+                     IsSearchEnabled="True"
                      OptionsSource="{Binding SearchOptions}" />
 
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
+
+                <gallery:ShowCaseItem
+                    Title="{product:SelectShowCaseLangResource QueryTitle}"
+                    Description="{product:SelectShowCaseLangResource QueryDescription}"
+                    IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:SelectViewModel">
+                            <atom:Select Mode="Multiple" Width="300"
+                                         IsSearchEnabled="True"
+                                         IsSearchClearedOnSelect="True"
+                                         QueryDelay="0:0:0.2"
+                                         QueryTimeout="0:0:5"
+                                         PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextSelectAPerson}"
+                                         OptionsProvider="{Binding FindPeople}" />
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
         Title="{product:SelectShowCaseLangResource CustomSearchTitle}"
@@ -217,7 +234,7 @@
                      AttachedToVisualTree="HandleCustomSearchSelectAttached"
                      Mode="Single"
                      PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextSelectAPerson}"
-                     IsFilterEnabled="True"
+                     IsSearchEnabled="True"
                      IsDefaultActiveFirstOption="True"
                      Filter="{atom:ValueFilterProvider Contains}"
                      OptionsSource="{Binding SearchOptions}" />
@@ -234,12 +251,12 @@
             <DataTemplate x:DataType="vm:SelectViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <atom:Select Name="MultiSelect1"
-                         IsAutoClearSearchValue="False"
+                         IsSearchClearedOnSelect="False"
                          Mode="Multiple"
                          PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextSelectAPerson}"
                          IsAllowClear="True"
                          HorizontalAlignment="Stretch"
-                         IsFilterEnabled="True"
+                         IsSearchEnabled="True"
                          DefaultValues="a10, c12"
                          OptionsSource="{Binding RandomOptions}" />
             <atom:Select Name="MultiSelect2"
@@ -267,7 +284,7 @@
                          Mode="Tags"
                          PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextTagsMode}"
                          HorizontalAlignment="Stretch"
-                         IsFilterEnabled="True"
+                         IsSearchEnabled="True"
                          Filter="{atom:ValueFilterProvider Contains}"
                          OptionsSource="{Binding RandomOptions}" />
         </StackPanel>
@@ -283,7 +300,7 @@
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:SelectViewModel">
         <atom:Select Mode="Multiple" PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
-                     IsFilterEnabled="True"
+                     IsSearchEnabled="True"
                      HorizontalAlignment="Stretch"
                      IsAllowClear="True"
                      OptionsSource="{Binding CustomCountryOptions}">
@@ -311,7 +328,7 @@
                      DefaultValues="lucy"
                      Width="200"
                      IsGroupEnabled="True"
-                     IsFilterEnabled="True"
+                     IsSearchEnabled="True"
                      OptionsSource="{Binding GroupedPersonOptions}" />
 
             </DataTemplate>
@@ -327,7 +344,7 @@
         <atom:Select Mode="Multiple"
                      PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextInsertedAreRemoved}"
                      IsHideSelectedOptions="True"
-                     IsFilterEnabled="True"
+                     IsSearchEnabled="True"
                      HorizontalAlignment="Stretch"
                      OptionsSource="{Binding HideSelectedOptions}" />
 
@@ -365,7 +382,7 @@
                          Mode="Multiple"
                          PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextSelectItem}"
                          HorizontalAlignment="Stretch"
-                         IsFilterEnabled="True"
+                         IsSearchEnabled="True"
                          IsResponsiveTagMode="True"
                          OptionsSource="{Binding MaxTagCountOptions}" />
 
@@ -374,7 +391,7 @@
                          PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextSelectItem}"
                          IsEnabled="False"
                          HorizontalAlignment="Stretch"
-                         IsFilterEnabled="True"
+                         IsSearchEnabled="True"
                          IsResponsiveTagMode="True"
                          OptionsSource="{Binding MaxTagCountOptions}" />
 
@@ -382,7 +399,7 @@
                          Mode="Multiple"
                          PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextSelectItem}"
                          HorizontalAlignment="Stretch"
-                         IsFilterEnabled="True"
+                         IsSearchEnabled="True"
                          MaxTagCount="5"
                          OptionsSource="{Binding MaxTagCountOptions}" />
         </StackPanel>
@@ -417,7 +434,7 @@
                          Mode="Single"
                          SizeType="{Binding SelectSizeType}"
                          PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextSelectAPerson}"
-                         IsFilterEnabled="False"
+                         IsSearchEnabled="False"
                          DefaultValues="a10"
                          Width="200"
                          OptionsSource="{Binding RandomOptions}" />
@@ -429,7 +446,7 @@
                          PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextSelectAPerson}"
                          IsAllowClear="True"
                          HorizontalAlignment="Stretch"
-                         IsFilterEnabled="False"
+                         IsSearchEnabled="False"
                          DefaultValues="a10, c12"
                          OptionsSource="{Binding RandomOptions}" />
         </StackPanel>
@@ -454,7 +471,7 @@
                 <atom:Select Mode="Multiple" PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              HorizontalAlignment="Stretch"
                              DefaultValues="lucy"
-                             IsFilterEnabled="True"
+                             IsSearchEnabled="True"
                              OptionsSource="{Binding VariantOptions}" />
             </UniformGrid>
 
@@ -467,7 +484,7 @@
                 <atom:Select Mode="Multiple" PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              HorizontalAlignment="Stretch"
                              StyleVariant="Filled"
-                             IsFilterEnabled="True"
+                             IsSearchEnabled="True"
                              DefaultValues="lucy"
                              OptionsSource="{Binding VariantOptions}" />
             </UniformGrid>
@@ -481,7 +498,7 @@
                 <atom:Select Mode="Multiple" PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              HorizontalAlignment="Stretch"
                              StyleVariant="Borderless"
-                             IsFilterEnabled="True"
+                             IsSearchEnabled="True"
                              DefaultValues="lucy"
                              OptionsSource="{Binding VariantOptions}" />
             </UniformGrid>
@@ -495,7 +512,7 @@
                 <atom:Select Mode="Multiple" PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              HorizontalAlignment="Stretch"
                              StyleVariant="Underlined"
-                             IsFilterEnabled="True"
+                             IsSearchEnabled="True"
                              DefaultValues="lucy"
                              OptionsSource="{Binding VariantOptions}" />
             </UniformGrid>
@@ -538,7 +555,7 @@
                 <atom:Select Mode="Single" PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              HorizontalAlignment="Stretch"
                              DefaultValues="lucy"
-                             IsFilterEnabled="True"
+                             IsSearchEnabled="True"
                              Width="200"
                              InnerRightContent="{antdicons:AntDesignIconProvider Kind=SmileOutlined}"
                              OptionsSource="{Binding PrefixSuffixOptions}" />
@@ -546,7 +563,7 @@
                 <atom:Select Mode="Single" PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              HorizontalAlignment="Stretch"
                              DefaultValues="lucy"
-                             IsFilterEnabled="True"
+                             IsSearchEnabled="True"
                              Width="200"
                              IsEnabled="False"
                              InnerRightContent="{antdicons:AntDesignIconProvider Kind=SmileOutlined}"
@@ -564,7 +581,7 @@
                 <atom:Select Mode="Multiple" PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              HorizontalAlignment="Stretch"
                              DefaultValues="lucy"
-                             IsFilterEnabled="True"
+                             IsSearchEnabled="True"
                              Width="200"
                              InnerRightContent="{antdicons:AntDesignIconProvider Kind=SmileOutlined}"
                              OptionsSource="{Binding PrefixSuffixOptions}" />
@@ -572,7 +589,7 @@
                 <atom:Select Mode="Multiple" PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              HorizontalAlignment="Stretch"
                              DefaultValues="lucy"
-                             IsFilterEnabled="True"
+                             IsSearchEnabled="True"
                              Width="200"
                              IsEnabled="False"
                              InnerRightContent="{antdicons:AntDesignIconProvider Kind=SmileOutlined}"
@@ -595,6 +612,10 @@
         <StackPanel HorizontalAlignment="Left" Spacing="20">
             <StackPanel.Styles>
                 <Style Selector="atom|Select.semantic-styles-demo">
+                    <atom:SelectInputStyle x:SetterTargetType="TextBox">
+                        <Setter Property="LetterSpacing" Value="0.8" />
+                        <Setter Property="CaretBrush" Value="#1677FF" />
+                    </atom:SelectInputStyle>
                     <atom:SelectPrefixStyle x:SetterTargetType="ContentPresenter">
                         <Style Selector="^ atom|Icon">
                             <Setter Property="StrokeBrush" Value="#1890FF" />
@@ -621,6 +642,7 @@
             </StackPanel.Styles>
             <atom:Select Classes="semantic-styles-demo"
                          Name="ObjectStylesSelect"
+                         IsSearchEnabled="True"
                          Mode="Single"
                          Width="300"
                          IsAllowClear="True"
@@ -629,7 +651,8 @@
                          PlaceholderText="Object" />
             <atom:Select Classes="semantic-styles-demo semantic-styles-filled-demo"
                          Name="FunctionStylesSelect"
-                         Mode="Single"
+                         IsSearchEnabled="True"
+                         Mode="Multiple"
                          Width="300"
                          IsAllowClear="True"
                          StyleVariant="Filled"

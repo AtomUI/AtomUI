@@ -20,6 +20,10 @@ Select 是 AtomUI 桌面数据录入体系中的选项选择控件，用于在�
 
 Select 的职责是选择一个或多个 `ISelectOption`，或在 `Tags` 模式下基于用户输入临时创建动态选项。它不负责远程服务协议、权限过滤、业务对象持久化、复杂树形选择、级联选择或富文本标签编辑；这些能力应由业务层或 TreeSelect / Cascader 等专用控件承担。
 
+`IsDropDownOpen` 默认 false，按双向模式绑定。视图模型可以在模板准备前请求初次展开。
+程序、键盘或鼠标触发的开关会同步绑定源。取消 `DropDownOpening` 或 `DropDownClosing` 后，
+控件和绑定源恢复原状态。在弹层外点击也会回写关闭状态。
+
 ## 2. 设计语言
 
 Select 的设计语言来自输入框、已选结果和候选弹层的组合。
@@ -29,7 +33,7 @@ Select 的设计语言来自输入框、已选结果和候选弹层的组合。
 | 选择模式 | 控件选择单个选项、多个选项或允许用户创建标签。 | `Mode=Single/Multiple/Tags`。 |
 | 选项数据 | 候选项可来自本地集合、内容子项或异步 loader。 | `OptionsSource`、`Options`、`OptionsLoader`。 |
 | 选择结果 | 单选结果显示为文本，多选和 Tags 显示为可关闭标签。 | `SelectedOption`、`SelectedOptions`、`MaxTagCount`。 |
-| 搜索过滤 | 输入搜索文本后过滤候选项。 | `IsFilterEnabled`、`FilterValue`、`Filter`、`FilterValueSelector`。 |
+| 搜索过滤 | 输入搜索文本后过滤候选项。 | `IsSearchEnabled`、`FilterValue`、`Filter`、`FilterValueSelector`。 |
 | 输入表面 | 控件边框、背景、尺寸、状态和附加内容。 | `StyleVariant`、`Status`、`SizeType`、Addon。 |
 | 弹层语义 | 候选列表按 placement 打开，并可匹配控件宽度。 | `IsDropDownOpen`、`Placement`、`IsPopupMatchSelectWidth`。 |
 | 异步加载 | 打开控件时按上下文加载候选数据。 | `OptionsLoader`、`OptionsAsyncLoadContext`、`IsLoading`。 |
@@ -58,14 +62,14 @@ Select 的公共 API 分布在 `AbstractSelect` 和 `Select` 两层。`AbstractS
 
 | API | 类型 | 语义 |
 | --- | --- | --- |
-| `IsFilterEnabled` | `bool` | 是否启用搜索过滤。`Tags` 模式始终形成有效过滤能力。 |
+| `IsSearchEnabled` | `bool` | 是否启用搜索过滤。`Tags` 模式始终形成有效过滤能力。 |
 | `FilterValue` | `object?` | 当前过滤输入值。 |
 | `Filter` | `IValueFilter?` | 默认按标题匹配子串，忽略大小写。显式设置为 `null` 可关闭本地过滤。 |
 | `FilterValueSelector` | `DefaultFilterValueSelector?` | 从候选项中提取过滤文本。默认使用 `HeaderFilterPropertySelector`。 |
 | `IsGroupEnabled` | `bool` | 是否启用候选项分组。 |
 | `GroupPropertySelector` | `DefaultFilterValueSelector?` | 分组值 selector。 |
 | `IsDefaultActiveFirstOption` | `bool` | 默认关闭。启用后，展开或过滤时高亮首个可用项，确认后才提交。 |
-| `IsAutoClearSearchValue` | `bool` | 默认开启。多选和 Tags 下用户选中一项后清空查询。设为 false 可连续选择匹配项。 |
+| `IsSearchClearedOnSelect` | `bool` | 默认开启。多选和 Tags 下用户选中一项后清空查询。设为 false 可连续选择匹配项。 |
 | `OptionFontSize` | `double` | 候选行与已选标签字号，默认取同名 Token。 |
 | `EmptyIndicatorPadding` | `Thickness` | 空内容内边距，未覆盖时由列表尺寸主题提供。 |
 | `IsHideSelectedOptions` | `bool` | 多选候选列表中隐藏已选项。 |
@@ -86,10 +90,14 @@ Select 的公共 API 分布在 `AbstractSelect` 和 `Select` 两层。`AbstractS
 | `IsDropDownOpen` | `bool` | 候选弹层打开状态。 |
 | `Placement` | `SelectPopupPlacement` | 候选弹层展开位置。省略此属性时沿阅读起始边向下展开，属性默认值为 `BottomEdgeAlignedLeft`。显式位置的 Left 和 Right 指物理边。 |
 | `IsPopupMatchSelectWidth` | `bool` | 弹层最小宽度是否匹配 Select 宽度，默认 `true`。 |
-| `IsOverlayPopupEnabled` | `bool` | 是否使用 overlay popup 宿主，默认 `true`。 |
-| `OptionsLoader` | `ISelectOptionsAsyncLoader?` | 异步候选加载器。 |
+| `PopupHostMode` | `PopupHostMode` | 默认 `Overlay`。设为 `Native` 请求原生弹窗，平台不支持时使用覆盖层。 |
+| `OptionsLoader` | `ISelectOptionsAsyncLoader?` | 每个上下文首次打开时加载完整集合。 |
+| `OptionsProvider` | `SelectOptionsProvider?` | 按本次查询返回候选项。 |
+| `QueryDelay` | `TimeSpan` | 外部查询的等待间隔，默认零。 |
+| `Populating` | event | 可用 `SetOptions` 同步或异步提供结果。 |
+| `Populated` | event | 成功后的候选快照 `Options` 为只读列表。 |
 | `OptionsAsyncLoadContext` | `object?` | 传给异步 loader 的上下文。 |
-| `AsyncLoadTimeout` | `TimeSpan` | 异步加载超时时间，默认 `10` 秒。 |
+| `QueryTimeout` | `TimeSpan` | 异步加载超时时间，默认 `10` 秒。 |
 | `IsLoading` | `bool` | 异步加载或 loading 状态，只读公开。 |
 | `OptionsLoading` / `OptionsLoaded` | event | 调用加载器前触发可取消的开始事件。仅当前请求报告完成，开始时取消不触发完成事件。 |
 | `DropDownOpening` / `DropDownClosing` | event | 弹层打开/关闭前通知，可取消。 |
@@ -106,7 +114,7 @@ Select 的公共 API 分布在 `AbstractSelect` 和 `Select` 两层。`AbstractS
 | `IsAllowClear` / `ClearIcon` | `bool` / `PathIcon?` | 清除入口和图标。 |
 | `SuffixIcon` / `SuffixLoadingIcon` | `PathIcon?` | 普通展开指示和 loading 指示。 |
 | `LeftAddOn` / `RightAddOn` | `object?` | 外部左右 AddOn。 |
-| `ContentLeftAddOn` / `ContentRightAddOn` | `object?` | 内部左右内容。 |
+| `InnerLeftContent` / `InnerRightContent` | `object?` | 内部左右内容。 |
 | `IsMotionEnabled` | `bool` | 输入壳体、handle、候选列表和 popup 动效开关。 |
 | `IsShowOverflowTip` | `bool` | 选中结果文本或多选 tag 视觉溢出时是否显示完整内容 tooltip，默认 `true`。 |
 | `OverflowTipDelay` | `int` | 溢出 tooltip 打开前的延迟时间，单位毫秒，默认 `1200`。 |
@@ -202,7 +210,7 @@ Form value + SelectionChanged
 - `Up/Down` 在当前有效候选视图中移动 active candidate，并可以把键盘候选滚动到可见区域。
 - `Enter` 只提交或切换当前 active candidate，候选视觉目标和提交目标必须一致。
 - active candidate 与已确认选择相互独立；已选项继续保持 selected 视觉和公共选择语义。
-- `:pointerover` 只表达指针命中事实，不能与 `IsCandidateSelected` 分别绘制两个候选高亮。
+- `:pointerover` 只表达指针命中事实，不能与 `IsActiveCandidate` 分别绘制两个候选高亮。
 
 完整状态、Theme、虚拟化、性能和验证边界见 [Select 候选交互设计](candidate-interaction-design.md)。
 
@@ -298,13 +306,48 @@ Select 必须保持三层选项模型：
 
 候选列表只消费有效候选选项。动态选项的创建、选择、删除和清理只能影响运行时动态选项集合及有效候选选项，不能修改用户传入的 `OptionsSource` 或 XAML 内容子项 `Options`。当新的用户选项源中出现与已选动态选项相同 identity 的正式选项时，Select 可以把选择映射到正式选项，并清理对应动态选项，避免候选项重复。
 
-### 8.3 异步加载模型
+### 8.3 按输入查询
 
-鼠标、键盘和程序设置 `IsDropDownOpen=true` 都请求打开同一个下拉框。配置 loader 后，首次请求加载期间弹层保持关闭，重复请求共用这次加载。调用加载器前，`OptionsLoading` 的处理器可以设置 `Cancel=true` 结束本次请求，下次打开可重新加载。成功数据先写入 `OptionsSource`，再触发 `OptionsLoaded`；数据非空才打开。成功的空结果也会缓存。当前请求失败或超时时保留原数据，报告一次结果，下次打开可以重试。
+`IsSearchEnabled` 控制输入，`FilterValue` 默认双向绑定。本地完整集合由 `OptionsSource` 或内联 `Options` 提供。
+默认按标题忽略大小写匹配子串。通过 `FilterValueSelector` 选择比较值，设 `Filter = null` 可禁用本地筛选。
+
+1. 配置 `OptionsProvider` 后，控件以当前过滤值和取消令牌调用委托。
+2. 否则触发 `Populating`。在处理器返回前调用一次 `e.SetOptions(options)` 或 `e.SetOptions(task)` 即可接管本次查询。
+3. 没有提供结果时，控件筛选本地集合。显式空结果保持为空。外部结果保留原序，直接供列表显示。
+
+```xml
+<atom:Select Mode="Multiple" IsSearchEnabled="True"
+             FilterValue="{Binding Query}" OptionsProvider="{Binding FindPeople}"
+             QueryDelay="0:0:0.2" QueryTimeout="0:0:5" />
+```
+
+```csharp
+public SelectOptionsProvider FindPeople => async (filter, token) =>
+    await people.SearchAsync(filter?.ToString() ?? string.Empty, token);
+
+// Event-based alternative for a service returning Task<List<SelectOption>>.
+private void HandlePopulating(object? sender, SelectPopulatingEventArgs e)
+{
+    e.SetOptions(people.SearchAsync(e.FilterValue?.ToString() ?? string.Empty, e.CancellationToken));
+}
+```
+
+新查询、切换上下文、关闭或卸载都会取消先前请求。超时和异常通过 `OptionsLoaded.Result` 报告，
+过期结果不触发完成事件。当前查询成功后触发 `Populated`。外部结果不会替换完整集合或清除上次查询的选择，
+服务每次创建新对象时应提供稳定的 `ItemKey`。直接替换 `OptionsSource` 仍遵循换源规则。
+
+多选和 Tags 模式下，只有用户新增选择才按 `IsSearchClearedOnSelect` 清空搜索词。取消选择和程序回填保留搜索词。
+Tags 在本次查询成功且没有匹配项时提供新标签。打开时 `IsAutoScrollToSelectedOptions` 默认关闭，
+开启后按当前视图的选择锚点定位。
+
+### 8.4 首次加载完整集合
+
+
+鼠标、键盘和程序设置 `IsDropDownOpen=true` 都请求打开同一个下拉框。配置 loader 后，首次请求加载期间弹层保持关闭，重复请求共用这次加载。调用加载器前，`OptionsLoading` 的处理器可以设置 `Cancel=true` 结束本次请求，下次打开可重新加载。成功数据先写入 `OptionsSource`，再触发 `OptionsLoaded`。成功的空结果也会缓存。允许搜索、使用 Tags 或订阅 `Populating` 时，空集合仍然可以展开输入。其他情况下只有数据非空才会打开。当前请求失败或超时时保留原数据，报告一次结果，下次打开可以重试。
 
 替换选项源、loader 或加载上下文会使成功缓存失效。加载中发生这些替换、请求关闭、重套模板或卸载时，Select 取消当前请求，忽略迟到的结果。
 
-### 8.4 Custom SizeType 模型
+### 8.5 Custom SizeType 模型
 
 `SizeType=Custom` 共享 `Middle` 字体和 padding 默认分支。该语义必须同时传递给 `SelectAddOnDecoratedBox`、`SelectFilterTextBox`、`SelectResultOptionsBox` 和 `SelectTag`，保证单选、多选和 Tags 模式尺寸基线一致。
 

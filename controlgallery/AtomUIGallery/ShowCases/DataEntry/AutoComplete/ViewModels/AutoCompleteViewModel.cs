@@ -42,17 +42,6 @@ public class AutoCompleteViewModel : ReactiveObject, IRoutableViewModel
         set => this.RaiseAndSetIfChanged(ref _basicOptionsAsyncLoader, value);
     }
 
-    private ICompleteOptionsAsyncLoader? _customOptionsAsyncLoader;
-
-    /// <summary>
-    /// Builds email suggestions while the input contains no domain.
-    /// </summary>
-    public ICompleteOptionsAsyncLoader? CustomOptionsAsyncLoader
-    {
-        get => _customOptionsAsyncLoader;
-        set => this.RaiseAndSetIfChanged(ref _customOptionsAsyncLoader, value);
-    }
-
     private ICompleteOptionsAsyncLoader? _customInputOptionsAsyncLoader;
 
     /// <summary>
@@ -154,36 +143,6 @@ public class MockValOptionsAsyncLoader : ICompleteOptionsAsyncLoader
         {
             StatusCode = RpcStatusCode.Success,
             Data       = data
-        });
-    }
-}
-
-/// <summary>
-/// antd options demo: builds the value@domain email options from the input text.
-/// </summary>
-public class EmailOptionsAsyncLoader : ICompleteOptionsAsyncLoader
-{
-    private static readonly string[] Suffixes = ["gmail.com", "163.com", "qq.com"];
-
-    /// <inheritdoc />
-    public Task<CompleteOptionsLoadResult> LoadAsync(string? context, CancellationToken token)
-    {
-        List<IAutoCompleteOption> data = [];
-        if (!string.IsNullOrWhiteSpace(context) && !context.Contains('@'))
-        {
-            foreach (var suffix in Suffixes)
-            {
-                var value = $"{context}@{suffix}";
-                data.Add(new AutoCompleteOption()
-                {
-                    Header  = value,
-                    Content = value
-                });
-            }
-        }
-        return Task.FromResult(new CompleteOptionsLoadResult()
-        {
-            Data = data
         });
     }
 }

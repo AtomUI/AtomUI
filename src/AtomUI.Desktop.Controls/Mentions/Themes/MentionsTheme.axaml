@@ -20,7 +20,7 @@
                                           InnerLeftContentTemplate="{TemplateBinding InnerLeftContentTemplate}"
                                           InnerRightContent="{TemplateBinding InnerRightContent}"
                                           InnerRightContentTemplate="{TemplateBinding InnerRightContentTemplate}"
-                                          Lines="{TemplateBinding Lines}"
+                                          PreferredLines="{TemplateBinding PreferredLines}"
                                           MaxLines="{TemplateBinding MaxLines}"
                                           MinLines="{TemplateBinding MinLines}"
                                           PlaceholderText="{TemplateBinding PlaceholderText}"
@@ -95,7 +95,7 @@
             </DataTemplate>
         </Setter>
         <!-- Match the priority of the list theme's size-dependent padding. -->
-        <Style Selector="^ /template/ atom|CandidateList.semantic-popup-list">
+        <Style Selector="^ /template/ atom|CandidateList#PART_CandidateList[SelectionMode=Single]">
             <Setter Property="EmptyIndicatorPadding" Value="{TemplateBinding EmptyIndicatorPadding}" />
         </Style>
         <Style Selector="^ /template/ atom|CandidateList">

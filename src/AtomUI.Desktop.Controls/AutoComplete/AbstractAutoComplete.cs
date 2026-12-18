@@ -88,28 +88,34 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
             defaultBindingMode: BindingMode.TwoWay));
 
     /// <summary>
-    /// Identifies the <see cref="MinimumPrefixLength" /> property.
+    /// Identifies the <see cref="MinQueryLength" /> property.
     /// </summary>
-    public static readonly StyledProperty<int> MinimumPrefixLengthProperty =
+    public static readonly StyledProperty<int> MinQueryLengthProperty =
         AvaloniaProperty.Register<AbstractAutoComplete, int>(
-            nameof(MinimumPrefixLength), 1,
-            validate: static value => value >= -1);
+            nameof(MinQueryLength), 1,
+            validate: static value => value >= 0);
 
     /// <summary>
-    /// Identifies the <see cref="AsyncLoadDebounce" /> property.
+    /// Identifies the <see cref="IsQueryEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<TimeSpan> AsyncLoadDebounceProperty =
+    public static readonly StyledProperty<bool> IsQueryEnabledProperty =
+        AvaloniaProperty.Register<AbstractAutoComplete, bool>(nameof(IsQueryEnabled), true);
+
+    /// <summary>
+    /// Identifies the <see cref="QueryDelay" /> property.
+    /// </summary>
+    public static readonly StyledProperty<TimeSpan> QueryDelayProperty =
         AvaloniaProperty.Register<AbstractAutoComplete, TimeSpan>(
-            nameof(AsyncLoadDebounce),
+            nameof(QueryDelay),
             TimeSpan.Zero,
             validate: IsValidDelay);
 
     /// <summary>
-    /// Identifies the <see cref="AsyncLoadTimeout" /> property.
+    /// Identifies the <see cref="QueryTimeout" /> property.
     /// </summary>
-    public static readonly StyledProperty<TimeSpan> AsyncLoadTimeoutProperty =
+    public static readonly StyledProperty<TimeSpan> QueryTimeoutProperty =
         AvaloniaProperty.Register<AbstractAutoComplete, TimeSpan>(
-            nameof(AsyncLoadTimeout),
+            nameof(QueryTimeout),
             TimeSpan.FromSeconds(10),
             validate: static value => value == Timeout.InfiniteTimeSpan || IsValidDelay(value));
 
@@ -139,10 +145,10 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
         AvaloniaProperty.Register<AbstractAutoComplete, bool>(nameof(IsAutoFocus));
 
     /// <summary>
-    /// Identifies the <see cref="DisplayCandidateCount" /> property.
+    /// Identifies the <see cref="MaxVisibleOptions" /> property.
     /// </summary>
-    public static readonly StyledProperty<int> DisplayCandidateCountProperty =
-        AvaloniaProperty.Register<AbstractAutoComplete, int>(nameof(DisplayCandidateCount), 10,
+    public static readonly StyledProperty<int> MaxVisibleOptionsProperty =
+        AvaloniaProperty.Register<AbstractAutoComplete, int>(nameof(MaxVisibleOptions), 10,
             validate: static count => count > 0);
 
     /// <summary>
@@ -305,10 +311,10 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
         AvaloniaTextBox.ClearSelectionOnLostFocusProperty.AddOwner<AbstractAutoComplete>();
 
     /// <summary>
-    /// Identifies the <see cref="IsPopupMatchSelectWidth" /> property.
+    /// Identifies the <see cref="PopupWidth" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsPopupMatchSelectWidthProperty =
-        AvaloniaProperty.Register<AbstractAutoComplete, bool>(nameof(IsPopupMatchSelectWidth), true);
+    public static readonly StyledProperty<AutoCompletePopupWidth> PopupWidthProperty =
+        AvaloniaProperty.Register<AbstractAutoComplete, AutoCompletePopupWidth>(nameof(PopupWidth));
 
     /// <summary>
     /// Identifies the <see cref="PopupHostMode" /> property.
@@ -369,13 +375,22 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
     }
 
     /// <summary>
-    /// Number of characters that must be typed before the options are populated. The default is 1. A value below
-    /// 0 disables the population; values below -1 are rejected.
+    /// Minimum text length for local and remote queries. The default is 1. Zero allows an empty query.
     /// </summary>
-    public int MinimumPrefixLength
+    public int MinQueryLength
     {
-        get => GetValue(MinimumPrefixLengthProperty);
-        set => SetValue(MinimumPrefixLengthProperty, value);
+        get => GetValue(MinQueryLengthProperty);
+        set => SetValue(MinQueryLengthProperty, value);
+    }
+
+    /// <summary>
+    /// Enables suggestions, by default. Disabling queries stops pending work and closes the popup
+    /// while keeping the input editable and its <see cref="Value" /> binding active.
+    /// </summary>
+    public bool IsQueryEnabled
+    {
+        get => GetValue(IsQueryEnabledProperty);
+        set => SetValue(IsQueryEnabledProperty, value);
     }
 
     /// <summary>
@@ -383,20 +398,20 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
     /// <see cref="TimeSpan.Zero" />, populates immediately. The delay is applied whether or not an
     /// <see cref="OptionsAsyncLoader" /> is set.
     /// </summary>
-    public TimeSpan AsyncLoadDebounce
+    public TimeSpan QueryDelay
     {
-        get => GetValue(AsyncLoadDebounceProperty);
-        set => SetValue(AsyncLoadDebounceProperty, value);
+        get => GetValue(QueryDelayProperty);
+        set => SetValue(QueryDelayProperty, value);
     }
 
     /// <summary>
     /// Time limit for the loader after debounce. The default is 10 seconds. Zero or
     /// <see cref="Timeout.InfiniteTimeSpan" /> disables the timeout.
     /// </summary>
-    public TimeSpan AsyncLoadTimeout
+    public TimeSpan QueryTimeout
     {
-        get => GetValue(AsyncLoadTimeoutProperty);
-        set => SetValue(AsyncLoadTimeoutProperty, value);
+        get => GetValue(QueryTimeoutProperty);
+        set => SetValue(QueryTimeoutProperty, value);
     }
 
     /// <summary>
@@ -441,10 +456,10 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
     /// Positive number of candidate rows used to calculate the height limit including popup padding.
     /// The default is 10. The smaller of this limit and <see cref="MaxDropDownHeight" /> applies.
     /// </summary>
-    public int DisplayCandidateCount
+    public int MaxVisibleOptions
     {
-        get => GetValue(DisplayCandidateCountProperty);
-        set => SetValue(DisplayCandidateCountProperty, value);
+        get => GetValue(MaxVisibleOptionsProperty);
+        set => SetValue(MaxVisibleOptionsProperty, value);
     }
 
     /// <summary>
@@ -625,7 +640,7 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
     }
 
     /// <summary>
-    /// Requests the candidate popup. The input must meet <see cref="MinimumPrefixLength" />
+    /// Requests the candidate popup. The input must meet <see cref="MinQueryLength" />
     /// and have matches. Opening and closing can be cancelled before the popup changes state.
     /// </summary>
     public bool IsDropDownOpen
@@ -686,13 +701,13 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
     }
 
     /// <summary>
-    /// Applies the width of the control to the drop-down. The default is <see langword="true" />. While it is
-    /// <see langword="false" />, the width of the control is not applied.
+    /// Width of the suggestion popup. The default follows the input. Use
+    /// <see cref="AutoCompletePopupWidth.Auto" /> to measure the content or supply a fixed width.
     /// </summary>
-    public bool IsPopupMatchSelectWidth
+    public AutoCompletePopupWidth PopupWidth
     {
-        get => GetValue(IsPopupMatchSelectWidthProperty);
-        set => SetValue(IsPopupMatchSelectWidthProperty, value);
+        get => GetValue(PopupWidthProperty);
+        set => SetValue(PopupWidthProperty, value);
     }
 
     /// <summary>
@@ -735,7 +750,7 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
     /// <summary>
     /// The active editor of the template, available after template application.
     /// </summary>
-    protected AvaloniaTextBox? TextInputBox { get; private set; }
+    protected AvaloniaTextBox? InputBox { get; private set; }
 
     /// <summary>
     /// The template list that owns the highlighted candidate until commit.
@@ -789,10 +804,8 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
     public event EventHandler<CompleteOptionsLoadedEventArgs>? OptionsLoaded;
 
     /// <summary>
-    /// Raised before the options are matched against the typed text, while <see cref="IsLoading" /> is
-    /// <see langword="true" />. It is not raised while an <see cref="OptionsAsyncLoader" /> is set. Setting
-    /// <c>Cancel</c> stops the population: the options are not matched and
-    /// <see cref="Populated" /> is not raised.
+    /// Raised before local filtering. Call <c>SetOptions</c> with candidates or a task to replace the
+    /// local results for this query. An <see cref="OptionsAsyncLoader" /> bypasses this event.
     /// </summary>
     public event EventHandler<CompletePopulatingEventArgs>? Populating;
 
@@ -965,7 +978,7 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
     {
         base.OnApplyTemplate(e);
         ReleaseTemplate();
-        TextInputBox = e.NameScope.Find<AvaloniaTextBox>(AutoCompleteThemeConstants.TextBoxPart);
+        InputBox = e.NameScope.Find<AvaloniaTextBox>(AutoCompleteThemeConstants.TextBoxPart);
         _popup = e.NameScope.Find<Popup>(AutoCompleteThemeConstants.PopupPart);
         _candidateList = e.NameScope.Find<ICandidateList>(AutoCompleteThemeConstants.CandidateListPart);
         if (_popup != null)
@@ -976,12 +989,12 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
         }
         if (_candidateList != null)
         {
-            _candidateList.Commit += HandleCandidateListComplete;
-            _candidateList.Cancel += HandleCandidateListCanceled;
+            _candidateList.Committed += HandleCandidateListCommitted;
+            _candidateList.Canceled += HandleCandidateListCanceled;
         }
-        if (TextInputBox != null)
+        if (InputBox != null)
         {
-            TextInputBox.PropertyChanged += HandleEditorPropertyChanged;
+            InputBox.PropertyChanged += HandleEditorPropertyChanged;
         }
         if (this.IsAttachedToVisualTree())
         {
@@ -994,7 +1007,7 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
     {
         base.OnAttachedToVisualTree(e);
         _deactivationSubscription = TopLevelDeactivation.Subscribe(TopLevel.GetTopLevel(this), HandleWindowDeactivated);
-        if (TextInputBox != null)
+        if (InputBox != null)
         {
             ConnectEditor();
         }
@@ -1014,9 +1027,9 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
     protected override void OnLoaded(RoutedEventArgs e)
     {
         base.OnLoaded(e);
-        if (IsAutoFocus && CanOpen())
+        if (IsAutoFocus && CanEdit())
         {
-            TextInputBox?.Focus();
+            InputBox?.Focus();
         }
     }
 
@@ -1041,8 +1054,20 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
         {
             RefreshLocalQuery();
         }
-        else if (property == MinimumPrefixLengthProperty || property == OptionsAsyncLoaderProperty ||
-                 property == AsyncLoadDebounceProperty || property == AsyncLoadTimeoutProperty)
+        else if (property == IsQueryEnabledProperty || property == MinQueryLengthProperty)
+        {
+            if (!IsQueryEnabled)
+            {
+                CloseForLifecycle();
+            }
+            else if (this.IsAttachedToVisualTree())
+            {
+                var origin = IsKeyboardFocusWithin || IsDropDownOpen ? QueryOrigin.Edit : QueryOrigin.Value;
+                StartQuery(origin, Value);
+            }
+        }
+        else if (property == OptionsAsyncLoaderProperty || property == QueryDelayProperty ||
+                 property == QueryTimeoutProperty)
         {
             if (_queryOrigin != QueryOrigin.None)
             {
@@ -1082,12 +1107,12 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
         {
             UpdatePopupLayoutTokenSubscription();
         }
-        else if (property == DisplayCandidateCountProperty || property == MaxDropDownHeightProperty ||
+        else if (property == MaxVisibleOptionsProperty || property == MaxDropDownHeightProperty ||
                  property == PopupContentPaddingProperty)
         {
             ConfigureMaxPopupHeight();
         }
-        else if (property == IsPopupMatchSelectWidthProperty)
+        else if (property == PopupWidthProperty)
         {
             ConfigurePopupWidth(Bounds.Width);
         }
@@ -1105,26 +1130,34 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
     /// </summary>
     protected virtual void ConfigureMaxPopupHeight()
     {
-        var height = _itemHeight * DisplayCandidateCount + PopupContentPadding.Top + PopupContentPadding.Bottom;
+        var height = _itemHeight * MaxVisibleOptions + PopupContentPadding.Top + PopupContentPadding.Bottom;
         MaxPopupHeight = Math.Min(MaxDropDownHeight, height);
     }
 
     /// <summary>
-    /// Uses the arranged width when the popup follows the input.
+    /// Resolves the popup width for the current arranged input. Return <see cref="double.NaN" />
+    /// to measure the content within the theme limits.
     /// </summary>
-    protected virtual void ConfigurePopupWidth(double width)
+    /// <param name="inputWidth">
+    /// The arranged width of the input in device-independent pixels.
+    /// </param>
+    /// <returns>
+    /// The resolved width or <see cref="double.NaN" />.
+    /// </returns>
+    protected virtual double GetPopupWidth(double inputWidth) => PopupWidth.Resolve(inputWidth);
+
+    private void ConfigurePopupWidth(double inputWidth)
     {
-        if (IsPopupMatchSelectWidth)
-        {
-            EffectivePopupWidth = width;
-        }
+        var width = GetPopupWidth(inputWidth);
+        PseudoClasses.Set(":auto-popup-width", double.IsNaN(width));
+        EffectivePopupWidth = width;
     }
 
     /// <inheritdoc />
     protected override void OnGotFocus(FocusChangedEventArgs e)
     {
         base.OnGotFocus(e);
-        if (ReferenceEquals(e.Source, this) && TextInputBox is { } input && CanOpen())
+        if (ReferenceEquals(e.Source, this) && InputBox is { } input && CanEdit())
         {
             input.Focus();
             if (input.SelectionStart == input.SelectionEnd)
@@ -1144,7 +1177,7 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
             return;
         }
         if (ContextFlyout?.IsOpen == true || ContextMenu?.IsOpen == true ||
-            TextInputBox?.ContextFlyout?.IsOpen == true || TextInputBox?.ContextMenu?.IsOpen == true)
+            InputBox?.ContextFlyout?.IsOpen == true || InputBox?.ContextMenu?.IsOpen == true)
         {
             return;
         }
@@ -1159,7 +1192,7 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (e.Handled || !CanOpen() || TextInputBox is AbstractTextInput { IsComposing: true })
+        if (e.Handled || !CanOpen() || InputBox is AbstractTextInput { IsComposing: true })
         {
             return;
         }
@@ -1170,12 +1203,12 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
         }
         else if (e.Key == Key.Escape && (IsLoading || IsDropDownOpen))
         {
-            HandleCandidateListCanceled(this, e);
+            CancelCandidateNavigation();
             e.Handled = true;
         }
         else if (IsDropDownOpen && _popup?.IsOpen == true && !IsLoading)
         {
-            _candidateList?.HandleKeyDown(e);
+            _candidateList?.ProcessKeyDown(e);
         }
         else if (e.Key == Key.Down && !this.IsAllowedXYNavigationMode(e.KeyDeviceType))
         {

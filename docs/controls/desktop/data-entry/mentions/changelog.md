@@ -8,6 +8,13 @@
 - 不记录临时讨论、纯格式化或没有长期价值的实现细节。
 - 架构文档始终描述最新设计状态；历史变化记录在本文档。
 
+## 2026-12-18
+
+- `PopulateComplete` 改为在 `Populating` 中调用 `e.SetOptions`。手动和远程结果按原顺序显示。
+- 增加 `OptionClicked`、`MentionInserting` 和 `MentionInserted`。支持取消或替换本次插入文本。
+- `DisplayCandidateCount`、`AsyncLoadDebounce`、`AsyncLoadTimeout` 依次改为 `MaxVisibleOptions`、`QueryDelay`、`QueryTimeout`。
+- `Lines` 改为正整数 `PreferredLines`，默认 1。自适应高度使用 `IsAutoSize`。
+
 ## 2026-12-15
 
 - 文本编辑器从当前 Mentions 读取前缀、分隔符和展开状态，省去三个内部属性及对应的模板绑定。

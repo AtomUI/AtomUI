@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Theme.DesignTokens;
 using AtomUI.Theme.Languages;
@@ -61,5 +62,16 @@ public static class SelectInputTokenCalculator
         token.SingleModePadding   = new Thickness(multiPaddingRight, multiPaddingVertical);
         token.SingleModePaddingSM = new Thickness(multiPaddingRightSM, multiPaddingVerticalSM);
         token.SingleModePaddingLG = new Thickness(multiPaddingRightLG,  multiPaddingVerticalLG);
+    }
+
+    internal static void ApplyFilledBackground<TToken>(ControlTokenTarget<TToken> target)
+        where TToken : AbstractSelectInputToken
+    {
+        var token = target.Own;
+        var global = target.Global;
+        // The default chip shares the field's surface shade in Aura and Lara. The stronger fill
+        // sits one step beyond the hover shade in both light and dark palettes.
+        token.FilledMultipleItemBg = target.FromOwn(nameof(token.MultipleItemBg), token.MultipleItemBg)
+            .OrDefault(global.ColorFill).Color;
     }
 }

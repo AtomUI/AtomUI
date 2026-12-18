@@ -16,22 +16,22 @@ public class CandidateListItem : ListBoxItem
     #region 公共属性定义
 
     /// <summary>
-    /// Identifies the <see cref="IsCandidateSelected" /> property.
+    /// Identifies the <see cref="IsActiveCandidate" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsCandidateSelectedProperty =
-        AvaloniaProperty.Register<CandidateListItem, bool>(nameof(IsCandidateSelected));
+    public static readonly StyledProperty<bool> IsActiveCandidateProperty =
+        AvaloniaProperty.Register<CandidateListItem, bool>(nameof(IsActiveCandidate));
 
     /// <summary>
     /// Gets or sets whether this item is the current candidate of the hosting list: the item that navigation points
     /// at before the choice is committed.
-    /// The hosting list sets the value together with <see cref="ICandidateList.CandidateSelectedItem" /> without
+    /// The hosting list sets the value together with <see cref="ICandidateList.ActiveItem" /> without
     /// replacing a binding assigned by the application. The item themes show the candidate highlight while it is
     /// <see langword="true" /> and <c>IsSelected</c> is <see langword="false" />.
     /// </summary>
-    public bool IsCandidateSelected
+    public bool IsActiveCandidate
     {
-        get => GetValue(IsCandidateSelectedProperty);
-        set => SetValue(IsCandidateSelectedProperty, value);
+        get => GetValue(IsActiveCandidateProperty);
+        set => SetValue(IsActiveCandidateProperty, value);
     }
     #endregion
 
@@ -87,7 +87,7 @@ public class CandidateListItem : ListBoxItem
     {
         base.ResetRowState();
         SetBlockedByList(false);
-        SetCurrentValue(IsCandidateSelectedProperty, false);
+        SetCurrentValue(IsActiveCandidateProperty, false);
     }
 
     #endregion
@@ -105,7 +105,7 @@ public class CandidateListItem : ListBoxItem
     {
         base.OnPropertyChanged(change);
         if ((change.Property == IsEnabledProperty || change.Property == IsVisibleProperty) &&
-            IsCandidateSelected && (!IsEnabled || !IsVisible) && ItemsControl.ItemsControlFromItemContainer(this) is CandidateList list)
+            IsActiveCandidate && (!IsEnabled || !IsVisible) && ItemsControl.ItemsControlFromItemContainer(this) is CandidateList list)
         {
             list.InvalidateCandidate(this);
         }

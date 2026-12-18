@@ -16,6 +16,7 @@ internal sealed class TreeSelectTokenRule : IControlTokenRule<ShadcnToken, TreeS
         var token  = target.Own;
         var global = target.Global;
         SelectInputTokenCalculator.Calculate(in context, global, token);
+        SelectInputTokenCalculator.ApplyFilledBackground(target);
         var presentation = TreePresentationTokenCalculator.Calculate(global);
         // Ant Design formula kept as is: shadcn has no TreeSelect, so the language has no values of its own.
         token.HeaderHeight = presentation.HeaderHeight;

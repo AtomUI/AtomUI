@@ -22,7 +22,7 @@ internal class SelectResultOptionsBox : TemplatedControl
         AvaloniaProperty.Register<SelectResultOptionsBox, SelectMode>(nameof(Mode));
 
     public static readonly StyledProperty<bool> IsFilterEnabledProperty =
-        Select.IsFilterEnabledProperty.AddOwner<SelectResultOptionsBox>();
+        SelectHandle.IsFilterEnabledProperty.AddOwner<SelectResultOptionsBox>();
 
     public static readonly StyledProperty<bool> IsShowOverflowTipProperty =
         AbstractSelect.IsShowOverflowTipProperty.AddOwner<SelectResultOptionsBox>();
@@ -198,6 +198,14 @@ internal class SelectResultOptionsBox : TemplatedControl
     }
 
     internal void ClearSearchInput() => _searchTextBox?.Clear();
+
+    internal void SetSearchInputText(string? text)
+    {
+        if (_searchTextBox is { } input && !string.Equals(input.Text?.Trim(), text, StringComparison.Ordinal))
+        {
+            input.Text = text;
+        }
+    }
 
     #endregion
 

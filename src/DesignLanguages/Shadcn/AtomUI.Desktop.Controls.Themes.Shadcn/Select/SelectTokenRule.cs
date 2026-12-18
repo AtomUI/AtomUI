@@ -18,10 +18,7 @@ internal sealed class SelectTokenRule : IControlTokenRule<ShadcnToken, SelectTok
         var item   = context.Language.GetListItemRecipe(global);
         var frame = InputTokenCalculator.CalculateFieldGlobal(in context, global);
         SelectInputTokenCalculator.Calculate(in context, global, token);
-        // Secondary and muted may use the same neutral. Layer the foreground over a filled
-        // field so the chip stays distinct as the field moves between rest, hover and focus.
-        token.FilledMultipleItemBg = target.FromOwn(nameof(token.MultipleItemBg), token.MultipleItemBg)
-            .OrDefault(ShadcnRecipes.WithPercent(global.ColorText, 12)).Color;
+        SelectInputTokenCalculator.ApplyFilledBackground(target);
         // Ant Design's defaults: an outline on every side and a full-strength selected indicator, both replaced below.
         token.TransparentOutlineBorder = false;
         token.BottomOutlineBorder      = false;

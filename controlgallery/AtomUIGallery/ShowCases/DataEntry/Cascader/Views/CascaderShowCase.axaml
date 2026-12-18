@@ -866,6 +866,10 @@
                             <StackPanel HorizontalAlignment="Left" Spacing="20">
                                 <StackPanel.Styles>
                                     <Style Selector="atom|Cascader.semantic-styles-demo">
+                                        <atom:CascaderInputStyle x:SetterTargetType="TextBox">
+                                            <Setter Property="LetterSpacing" Value="0.8" />
+                                            <Setter Property="CaretBrush" Value="#1677FF" />
+                                        </atom:CascaderInputStyle>
                                         <atom:CascaderPrefixStyle x:SetterTargetType="ContentPresenter">
                                             <Setter Property="TextElement.Foreground" Value="#BFBFBF" />
                                         </atom:CascaderPrefixStyle>
@@ -895,6 +899,7 @@
                                 </StackPanel.Styles>
                                 <atom:Cascader Classes="semantic-styles-demo"
                                                Name="ObjectStylesCascader"
+                                               IsFilterEnabled="True"
                                                Width="260"
                                                IsAllowClear="True"
                                                InnerLeftContent="prefix"
@@ -902,6 +907,8 @@
                                                PlaceholderText="object styles" />
                                 <atom:Cascader Classes="semantic-styles-demo semantic-styles-filled-demo"
                                                Name="FunctionStylesCascader"
+                                               IsFilterEnabled="True"
+                                               IsMultiple="True"
                                                Width="260"
                                                IsAllowClear="True"
                                                StyleVariant="Filled"

@@ -77,9 +77,9 @@ ContractType=`Tag`）承转主题链完成校验。弹层三部件位于 owner �
 | Customization | `Selector` |
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
-| AtomUI 节点 | `TreeSelectTheme.axaml` 中投影给 `HierarchicalSelectDecoratedBox.ContentLeftAddOn` 的 `AddOnContentPresenter`（经 `$parent[atom:TreeSelect]` 编译绑定呈现公共 API 值） |
-| 职责 | 选择框内容前缀区域，承载 `ContentLeftAddOn` 用户内容，在内容框内联展示。 |
-| 相关 API | `ContentLeftAddOn`、`ContentLeftAddOnTemplate` |
+| AtomUI 节点 | `TreeSelectTheme.axaml` 中投影给 `HierarchicalSelectDecoratedBox.InnerLeftContent` 的 `AddOnContentPresenter`（经 `$parent[atom:TreeSelect]` 编译绑定呈现公共 API 值） |
+| 职责 | 选择框内容前缀区域，承载 `InnerLeftContent` 用户内容，在内容框内联展示。 |
+| 相关 API | `InnerLeftContent`、`InnerLeftContentTemplate` |
 | 相关 Token | SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -130,7 +130,7 @@ ContractType=`Tag`）承转主题链完成校验。弹层三部件位于 owner �
 | Owner | `TreeSelect` |
 | Part | `input` |
 | Selector | `.semantic-input` |
-| SelectorRoute | `/template/ .semantic-content > .semantic-input` |
+| SelectorRoute | `/template/ .semantic-content >> .semantic-input` |
 | Style Type | `TreeSelectInputStyle` |
 | ContractType | `TextBox` |
 | Cardinality | `Single` |
@@ -157,9 +157,9 @@ ContractType=`Tag`）承转主题链完成校验。弹层三部件位于 owner �
 | Customization | `Selector` |
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
-| AtomUI 节点 | `TreeSelectTheme.axaml` 中投影给 `ContentRightAddOn` 的水平 StackPanel（含最大数量指示、自定义后缀与 SelectHandle） |
+| AtomUI 节点 | `TreeSelectTheme.axaml` 中投影给 `InnerRightContent` 的水平 StackPanel（含最大数量指示、自定义后缀与 SelectHandle） |
 | 职责 | 选择框后缀区域，承载最大数量指示、用户后缀内容与选择 handle。 |
-| 相关 API | `ContentRightAddOn`、`ContentRightAddOnTemplate`、`SuffixIcon`、`MaxCount` |
+| 相关 API | `InnerRightContent`、`InnerRightContentTemplate`、`SuffixIcon`、`MaxCount` |
 | 相关 Token | SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -376,10 +376,10 @@ Setter 写在外层普通 Style 上。
     </Style>
 </StackPanel.Styles>
 <atom:TreeSelect Classes="semantic-styles-demo"
-                 ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=MehOutlined}" ... />
+                 InnerLeftContent="{antdicons:AntDesignIconProvider Kind=MehOutlined}" ... />
 <atom:TreeSelect Classes="semantic-styles-demo semantic-styles-filled-demo"
                  StyleVariant="Filled"
-                 ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=MehOutlined}" ... />
+                 InnerLeftContent="{antdicons:AntDesignIconProvider Kind=MehOutlined}" ... />
 ```
 
 `prefix` 为文本内容时，`TreeSelectPrefixStyle` 上的 `TextElement.Foreground` 可着色前缀文本；`prefix`

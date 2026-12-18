@@ -24,7 +24,6 @@ public partial class AutoCompleteShowCase : GalleryReactiveUserControl<AutoCompl
             if (DataContext is AutoCompleteViewModel viewModel)
             {
                 viewModel.BasicOptionsAsyncLoader            = new MockValOptionsAsyncLoader();
-                viewModel.CustomOptionsAsyncLoader           = new EmailOptionsAsyncLoader();
                 viewModel.CustomInputOptionsAsyncLoader      = new MockValOptionsAsyncLoader();
                 viewModel.UncertainCategoryOptionsAsyncLoader = new UncertainCategoryOptionsAsyncLoader();
                 InitCertainCategoryOptions(viewModel);
@@ -34,7 +33,6 @@ public partial class AutoCompleteShowCase : GalleryReactiveUserControl<AutoCompl
                 Disposable.Create(() =>
                 {
                     viewModel.BasicOptionsAsyncLoader             = null;
-                    viewModel.CustomOptionsAsyncLoader            = null;
                     viewModel.CustomInputOptionsAsyncLoader       = null;
                     viewModel.UncertainCategoryOptionsAsyncLoader = null;
                     viewModel.CertainCategoryOptions              = null;
@@ -44,6 +42,22 @@ public partial class AutoCompleteShowCase : GalleryReactiveUserControl<AutoCompl
                 }).DisposeWith(disposables);
             }
         });
+    }
+
+    private void HandleEmailPopulating(object? sender, CompletePopulatingEventArgs e)
+    {
+        var name = e.Predicate;
+        if (string.IsNullOrWhiteSpace(name) || name.Contains('@'))
+        {
+            e.SetOptions(Array.Empty<IAutoCompleteOption>());
+            return;
+        }
+
+        e.SetOptions([
+            new AutoCompleteOption { Header = $"{name}@gmail.com" },
+            new AutoCompleteOption { Header = $"{name}@163.com" },
+            new AutoCompleteOption { Header = $"{name}@qq.com" }
+        ]);
     }
 
     /// <summary>

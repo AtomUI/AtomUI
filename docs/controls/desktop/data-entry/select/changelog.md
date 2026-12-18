@@ -3,6 +3,11 @@
 本文档记录 Select 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- Select 通过 `OptionsProvider` 或 `Populating` 按输入查询。新增 `QueryDelay`、`QueryTimeout` 和 `Populated`。搜索开关使用 `IsSearchEnabled`，用户选中后是否清空由 `IsSearchClearedOnSelect` 决定。
+- `IsDropDownOpen` 默认双向绑定，取消开关时恢复绑定源。使用 `SelectInputStyle` 同时定制单选和多选搜索框。普通标签与折叠数量标签共用 `MultipleItemBg` 和 `FilledMultipleItemBg`。
+
 ## 2026-12-14
 
 - AbstractSelect 的弹层开关和 Select 的自动滚动选项统一采用 `Is` 前缀。`ShouldUseOverlayPopup` → `IsOverlayPopupEnabled`、`AutoScrollToSelectedOptions` → `IsAutoScrollToSelectedOptions`。

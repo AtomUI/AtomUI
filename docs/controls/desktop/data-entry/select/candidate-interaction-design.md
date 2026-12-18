@@ -41,7 +41,7 @@ TreeSelect、DatePicker/Calendar 和 TimePicker 不机械套用本契约：TreeS
 6. 分组标题、禁用项、隐藏项和达到 `MaxCount` 后不可新增选择的项不能成为新的 active candidate。
 7. 鼠标热路径只在目标候选变化时更新状态，不滚动列表，也不遍历全部候选容器。
 8. 键盘导航可以滚动 active candidate 到可见区域，但必须复用与鼠标相同的状态写入路径。
-9. 虚拟化容器的 `IsCandidateSelected` 是可重建投影，不能成为跨回收周期的状态 owner。
+9. 虚拟化容器的 `IsActiveCandidate` 是可重建投影，不能成为跨回收周期的状态 owner。
 
 ## 3. 候选模型与 Public API
 
@@ -52,24 +52,24 @@ TreeSelect、DatePicker/Calendar 和 TimePicker 不机械套用本契约：TreeS
 | Active candidate | 当前可以由 `Enter` 提交、切换选择或继续展开的唯一候选项。 |
 | Committed selection | 已写入 `SelectedOption` 或 `SelectedOptions` 的确认选择。 |
 | Pointer hit | Avalonia 通过 `IsPointerOver` / `:pointerover` 表达的当前指针命中事实。 |
-| Source index | 候选项在有效候选源中的索引，是 `CandidateSelectedIndex` 的索引语义。 |
+| Source index | 候选项在有效候选源中的索引，是 `ActiveIndex` 的索引语义。 |
 | View index | 过滤和分组后候选项在当前 ListView 投影中的位置。 |
-| Candidate projection | 已准备容器上的 `IsCandidateSelected` 状态。 |
+| Candidate projection | 已准备容器上的 `IsActiveCandidate` 状态。 |
 
 active candidate 使用以下 internal 状态表达（具体控件可使用等价的私有字段或 internal 属性）：
 
 ```text
-CandidateSelectedIndex
-CandidateSelectedItem
+ActiveIndex
+ActiveItem
 ```
 
 两者共同表示同一个逻辑候选：
 
 - 无 active candidate 时，index 为 `-1` 且 item 为 `null`。
 - 存在 active candidate 时，index 指向有效候选源中的同一项，item 持有该候选对象。
-- 已准备的目标容器投影 `IsCandidateSelected=true`，其他已准备容器投影为 `false`。
+- 已准备的目标容器投影 `IsActiveCandidate=true`，其他已准备容器投影为 `false`。
 
-该设计不新增或改变 Select Public API、Template Part、公共伪类、ControlTheme key 或 Token。`CandidateSelectedIndex`、`CandidateSelectedItem` 和 `IsCandidateSelected` 继续属于内部候选列表协作契约。
+`ICandidateList` 与公共 `CandidateList` 公开 `ActiveIndex` 和 `ActiveItem`。Select 使用内部候选列表，容器通过 `IsActiveCandidate` 呈现高亮。
 
 ### 3.2 状态优先级
 
@@ -106,7 +106,7 @@ CandidateSelectedItem
 | --- | --- | --- |
 | 下拉控件 | 公共选择属性、候选源、过滤、模式和 popup 生命周期协调 | 不直接维护容器 active 视觉 |
 | 候选列表 owner | active candidate owner、输入映射、索引转换、键盘滚动和提交/取消 | 不把 active 状态写入业务 option |
-| 候选项容器 | 投影 `IsCandidateSelected`、`IsSelected`、启用、分组和控件特有状态 | 不持有跨回收周期的候选状态 |
+| 候选项容器 | 投影 `IsActiveCandidate`、`IsSelected`、启用、分组和控件特有状态 | 不持有跨回收周期的候选状态 |
 | 虚拟化列表面板 | 键盘候选滚动到可见区域 | 不决定 active candidate |
 | 候选项主题 | 把 active、selected、disabled、expanded 或 checked 状态映射为视觉 | 不从 `:pointerover` 推导独立候选 |
 
@@ -134,7 +134,7 @@ Enter / pointer click
 
 1. 普通候选项使用默认前景和背景。
 2. `:pointerover` 保留为输入命中事实，但不能独立应用候选 hover 背景。
-3. `IsCandidateSelected=true` 且未确认选中时使用候选 active 背景。
+3. `IsActiveCandidate=true` 且未确认选中时使用候选 active 背景。
 4. `IsSelected=true` 使用已确认选择的背景、前景和字重，并覆盖 active 候选视觉。
 5. disabled 和 group item 不显示 active candidate 视觉。
 6. `IsHideSelectedOptions=true` 时已选项继续按现有契约隐藏。
@@ -152,7 +152,7 @@ PointerMoved
     -> 从事件源解析最近的候选项容器
     -> 验证非 group、可见、启用且允许选择
     -> view index 映射为 source index
-    -> 与 CandidateSelectedIndex 比较
+    -> 与 ActiveIndex 比较
     -> 相同则返回
     -> 更新 active candidate，不调用候选滚动方法
 ```
@@ -173,11 +173,11 @@ Up / Down
 
 鼠标和键盘路径共享候选状态提交逻辑。滚动属于键盘导航附加行为，不能成为共享状态写入方法的隐式副作用。
 
-公共 `CandidateList` 的上下键受 `IsCandidateItemNavigationEnabled` 控制。列表按源位置移动，Select 则在当前过滤视图中移动，再把视图位置转换为源索引。两者都要求 Enter 的目标当前仍可用。无有效目标时，按键不会回退到上一次的选择。取消多选导航保留已提交的选择。
+公共 `CandidateList` 的上下键受 `IsArrowKeyNavigationEnabled` 控制。列表按源位置移动，Select 则在当前过滤视图中移动，再把视图位置转换为源索引。两者都要求 Enter 的目标当前仍可用。无有效目标时，按键不会回退到上一次的选择。取消导航保留单选和多选已提交的结果。确认事件 `Committed` 和取消事件 `Canceled` 通过 `CandidateEventArgs` 传递不可变的对象及源索引。
 
 ### 7.3 虚拟化与失效
 
-- 容器清理或回收时必须清除本地 `IsCandidateSelected`。
+- 容器清理或回收时必须清除本地 `IsActiveCandidate`。
 - 容器重新准备时，根据 owner 的 active source index 或 item 恢复候选投影。
 - active candidate 暂时没有已准备容器时，owner 状态继续存在；容器出现后重建视觉。
 - 过滤、选项移除、禁用状态或 `MaxCount` 变化使 active candidate 不再可用时，清除 index、item 和旧容器投影。
@@ -212,6 +212,6 @@ Up / Down
 | 选择独立性 | active candidate 迁移不修改公共选择；selected 项保持 selected 视觉。 |
 | 可用性 | group、disabled、hidden 和不可新增选择项不能成为新的 active candidate。 |
 | 模式 | `Single` 提交并关闭；`Multiple/Tags` 对 active candidate 切换选择且保留弹层语义。 |
-| 虚拟化 | recycle、reprepare、过滤和滚动不泄漏旧 `IsCandidateSelected`，未准备候选可恢复投影。 |
+| 虚拟化 | recycle、reprepare、过滤和滚动不泄漏旧 `IsActiveCandidate`，未准备候选可恢复投影。 |
 | 生命周期 | popup 关闭、内容释放、detach 和候选失效清除 active candidate。 |
 | 性能与 AOT | 同项 PointerMoved 不扫描容器或滚动；实现不引入反射、动态发现和额外长期订阅。 |

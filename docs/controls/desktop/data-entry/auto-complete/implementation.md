@@ -53,8 +53,10 @@ AutoComplete / AutoCompleteSearchEdit / AutoCompleteTextArea
 因为回调可启动下一次查询、替换模板或卸载控件。
 
 加载任务成功返回后检查 CompleteOptionsLoadResult.IsSuccess。仅当前请求的成功数据可成为只读候选快照。
-远程结果保留服务端排序和匹配范围，既不修改 OptionsSource，也不触发本地过滤。失败信息通过 OptionsLoaded
-传递。Populating 只适用于本地查询，取消后结束加载状态且不触发 Populated。
+`IsQueryEnabled` 单独控制查询。停用时保留编辑器与文本绑定，并立即终止等待。长度阈值适用于所有来源。
+有加载器时跳过 `Populating`。无加载器时，从事件参数中取得首次提交的候选快照或异步任务。
+无提交且未取消才筛选本地源。外部结果不覆盖 `OptionsSource`，也不由本地源通知刷新。
+两种异步路径都在 UI 线程触发 `OptionsLoaded`，成功后才更新列表并触发 `Populated`。
 
 ## 模板、弹层与资源
 
@@ -63,7 +65,9 @@ AutoComplete / AutoCompleteSearchEdit / AutoCompleteTextArea
   卸载时取消尺寸观察、清空候选投影并终止查询。
 - 普通开合请求允许取消。完成事件取自真实 Popup，退出动画中重开时取消退出。
   钉住时禁用普通轻触关闭，失效宿主走[生命周期关闭](../../other/popup/popup-pinned-open-design.md)。
-- 宽度匹配使用排列宽度。最大高度按[行高、内边距和实例上限](token.md)计算。多行输入始终在同一坐标系内
+- 基类在打开、调整大小和宽度变更时调用 `GetPopupWidth(inputWidth)`。派生类可返回固定宽度或
+  `double.NaN`。仅按内容测量时使用主题上下限。受保护的 `InputBox` 和 `CandidateList` 始终指向当前模板。
+  最大高度按[行高、内边距和实例上限](token.md)计算。多行输入始终在同一坐标系内
   计算光标上下沿与宿主边缘的距离，实际放置和翻转由 Popup 处理。
 - 主题负责动效、校验状态、长度限制和输入部件的固定绑定。焦点通过 TopLevel 的公开 FocusManager 查询。
   维护模板时同时检查专用 Style、原生校验、关闭动效、重挂载和 NativeAOT 下的编译绑定。

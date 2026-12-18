@@ -162,7 +162,7 @@ SelectTag.Closed
 TreeSelect 根模板中的稳定 template part 关系优先由 AXAML 表达：
 
 - `SelectMaxCountIndicator` 通过 compiled ancestor binding 接收 `MaxCount`、`SelectedCount` 和 `IsShowMaxCountIndicator`。
-- `PART_ContentRightAddOnPresenter` 通过 compiled ancestor binding 接收 `ContentRightAddOn`、`ContentRightAddOnTemplate`，并用 `ObjectConverters.IsNotNull` 控制显示。
+- `PART_ContentRightAddOnPresenter` 通过 compiled ancestor binding 接收 `InnerRightContent`、`InnerRightContentTemplate`，并用 `ObjectConverters.IsNotNull` 控制显示。
 - `SelectHandle` 通过 compiled ancestor binding 接收 Form feedback、loading 图标、展开图标、过滤状态、启用状态、motion、loading、clear、选择为空和下拉打开状态。
 
 `SelectHandle` 的悬停与按下状态通过编译祖先绑定读取 `HierarchicalSelectDecoratedBox` 的输入区状态。绑定随模板部件的生命周期更新。

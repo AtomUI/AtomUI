@@ -3,11 +3,9 @@ using System.ComponentModel;
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// Data for the <see cref="Mentions.Populating" /> event, which the control raises before it filters its
-/// candidates for the current text; it is not raised while <see cref="Mentions.OptionsAsyncLoader" /> is set.
-/// Setting <see cref="CancelEventArgs.Cancel" /> to <see langword="true" /> keeps the control from filtering
-/// and from raising <see cref="Mentions.Populated" />. Pass these arguments and the candidates to
-/// <see cref="Mentions.PopulateComplete" /> to finish the query.
+/// Data for <see cref="Mentions.Populating" />. Submit the options or their task during the event
+/// to replace local filtering for this query. The first submission wins. Setting
+/// <see cref="CancelEventArgs.Cancel" /> without a submission cancels the query.
 /// </summary>
 public class MentionsPopulatingEventArgs : CancelEventArgs
 {
@@ -26,5 +24,39 @@ public class MentionsPopulatingEventArgs : CancelEventArgs
     public MentionsPopulatingEventArgs(string? predicate)
     {
         Predicate = predicate;
+    }
+
+    internal IReadOnlyList<IMentionOption>? Options { get; private set; }
+    internal Task<IReadOnlyList<IMentionOption>>? PendingOptions { get; private set; }
+
+    /// <summary>
+    /// Supplies the final candidates in display order. The control copies them without changing its local source.
+    /// </summary>
+    /// <param name="options">
+    /// The candidates, or an empty list if nothing matches.
+    /// </param>
+    public void SetOptions(IReadOnlyList<IMentionOption> options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        if (Options is null && PendingOptions is null)
+        {
+            Options = Array.AsReadOnly(options.ToArray());
+        }
+    }
+
+    /// <summary>
+    /// Supplies an asynchronous query. The control waits for the task only while this request is current,
+    /// applies the configured timeout and publishes the result on the UI thread.
+    /// </summary>
+    /// <param name="options">
+    /// A task returning the final candidates in display order.
+    /// </param>
+    public void SetOptions(Task<IReadOnlyList<IMentionOption>> options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        if (Options is null && PendingOptions is null)
+        {
+            PendingOptions = options;
+        }
     }
 }

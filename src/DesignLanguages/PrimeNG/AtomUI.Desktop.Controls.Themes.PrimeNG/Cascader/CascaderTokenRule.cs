@@ -38,5 +38,6 @@ internal sealed class CascaderTokenRule : IControlTokenRule<PrimeNGToken, Cascad
         token.ItemHeaderSpacing        = global.SpacingXXS;
         // PrimeNG: the preset's control values, over the formulas.
         PrimeNGCascaderTokens.EvaluateOwn(in context, global, token);
+        SelectInputTokenCalculator.ApplyFilledBackground(target);
     }
 }

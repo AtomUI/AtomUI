@@ -15,7 +15,7 @@ NuGet 包和 C# 命名空间均为 `AtomUI.Desktop.Controls`。AXAML 使用 `xml
 | --- | --- | --- |
 | `AutoComplete` | 单行输入，如邮箱补全 | 使用 LineEdit，可放在 CompactSpace 中 |
 | `AutoCompleteSearchEdit` | 在选择建议和提交搜索之间切换 | 搜索按钮和 `SearchRequested`，支持 CompactSpace |
-| `AutoCompleteTextArea` | 多行文本 | 弹层跟随光标行，支持 `Lines`、`IsAutoSize`、`IsResizable`、`IsShowCount` |
+| `AutoCompleteTextArea` | 多行文本 | 弹层跟随光标行，支持 `PreferredLines`、`IsAutoSize`、`IsResizable`、`IsShowCount` |
 
 ## 公共 API
 
@@ -24,23 +24,28 @@ NuGet 包和 C# 命名空间均为 `AtomUI.Desktop.Controls`。AXAML 使用 `xml
 | `Value`、`SelectedOption` | 均支持原生校验，默认双向绑定。设置选项会写入文本，清空选项保留自由输入。初始文本直接设置 Value |
 | `Options`、`OptionsSource`、`OptionsView` | 本地候选可用 AXAML 子项或外部源提供，两种方式互斥。设置外部源后 Options 只读。OptionsView 是未过滤视图 |
 | `OptionTemplate` | 替换候选行的展示。默认显示 Header。确认时依次取 Content、Header、ItemKey 的字符串 |
-| `Filter`、`FilterValueSelector` | 本地默认按开头匹配。显式设置 Filter 为 null 关闭过滤。默认按 Header、Content、ItemKey 依次取值，选择器可替代取值规则 |
-| `MinimumPrefixLength` | 默认 1，0 允许空文本查询，−1 停用常规查询 |
+| `Filter`、`FilterValueSelector` | 本地默认忽略大小写按前缀匹配。显式设置 Filter 为 null 关闭过滤。默认按 Header、Content、ItemKey 依次取值，选择器可替代取值规则 |
+| `MinQueryLength` | 默认 1，0 允许空文本查询，负数非法。对本地和远程都生效 |
+| `IsQueryEnabled` | 默认开启。关闭时停止防抖和等待，关闭弹层并保留编辑与双向绑定。重新打开时按当前文本查询 |
 | `FilterValue`、`IsCompletionEnabled` | 前者是查询原文。后者默认关闭，开启后可在末尾输入时补全首个可用的前缀匹配项并选中后缀 |
 | `OptionsAsyncLoader` | 由加载器决定候选和排序。本地源与绑定保持独立，清除加载器后恢复本地查询 |
-| `AsyncLoadDebounce`、`AsyncLoadTimeout` | 防抖默认零，作用于本地和远程查询。远程请求默认超时 10 秒，零和 Timeout.InfiniteTimeSpan 禁用超时 |
+| `QueryDelay`、`QueryTimeout` | 防抖默认零，作用于本地和远程查询。远程请求默认超时 10 秒，零和 Timeout.InfiniteTimeSpan 禁用超时 |
 | `IsLoading` | 只读，覆盖防抖及查询过程。搜索按钮的忙碌状态由 IsOperating 独立控制 |
 | `MaxLength`、`IsAutoFocus` | 长度限制交给内部编辑器，默认零表示不限。自动聚焦默认关闭，加载时仅对可编辑且可见的控件生效 |
-| `DisplayCandidateCount`、`MaxDropDownHeight` | 默认按 10 行计算，行数必须为正。额外高度上限包含内边距，默认无限制 |
-| `IsPopupMatchSelectWidth`、`Placement` | 默认匹配实际排列宽度，默认向下展开，支持向上展开 |
+| `MaxVisibleOptions`、`MaxDropDownHeight` | 默认按 10 行计算，行数必须为正。额外高度上限包含内边距，默认无限制 |
+| `PopupWidth`、`Placement` | 默认 `MatchInput` 跟随输入框，`Auto` 按内容在主题范围内测量，固定数值按 DIP 指定。默认向下展开，支持向上展开 |
 | `IsDropDownOpen`、`IsPopupPinnedOpen` | 控制展开和预览钉住。普通展开需要满足查询条件并有候选。卸载或失去可交互条件时强制收起 |
-| `IsOverlayPopupEnabled`、`OpenMotion`、`CloseMotion` | 默认使用窗口覆盖层。动效由主题提供，可按实例指定，受 IsMotionEnabled 控制 |
+| `PopupHostMode`、`OpenMotion`、`CloseMotion` | 默认使用窗口覆盖层。动效由主题提供，可按实例指定，受 IsMotionEnabled 控制 |
 
 ## 事件与命令
 
-本地查询先触发 `Populating`，设置 `Cancel` 会终止该次查询并退出加载状态。远程查询通过
-`OptionsLoaded` 报告当前请求的结果。只有成功的查询才会在发布候选后触发 `Populated`。
-被新查询替换的请求不能回写候选。事件中可读取 `Predicate` 区分查询文本。
+未配置加载器时，先触发 `Populating`。在此事件中调用 `e.SetOptions(options)` 或
+`e.SetOptions(task)` 直接提供候选，无需设置 `Cancel`。只采用首次提交，保留顺序，
+跳过本地过滤。未提交时，设置 `Cancel` 会终止查询，否则按 `Filter` 筛选本地源。
+
+`OptionsAsyncLoader` 跳过 `Populating`。加载器和事件提交的异步任务均通过
+`OptionsLoaded` 报告当前请求的结果、取消、超时或异常。`Populated.Options` 是成功后显示的只读列表，
+没有匹配项时为空。新查询、关闭、停用和卸载使旧请求失效。外部结果不会写回 `OptionsSource`。
 
 `ValueChanged` 和 `SelectionChanged` 分别报告文本和选项变化。上下键移动活动项，跳过禁用项。
 Enter 确认当前活动项，Escape 取消补全，F4 切换弹层。搜索变体的 Enter 在展开时用于候选，
@@ -51,20 +56,36 @@ Enter 确认当前活动项，Escape 取消补全，F4 切换弹层。搜索变�
 
 ## 使用示例
 
+输入邮箱前半段时直接提供建议，输入已包含域名时清空候选。对于返回
+`Task<IReadOnlyList<IAutoCompleteOption>>` 的检索方法，可直接把返回的任务交给 `SetOptions`。
+
+```csharp
+email.Populating += (_, e) =>
+{
+    var name = e.Predicate;
+    if (string.IsNullOrWhiteSpace(name) || name.Contains('@'))
+    {
+        e.SetOptions(Array.Empty<IAutoCompleteOption>());
+        return;
+    }
+    e.SetOptions([new AutoCompleteOption { Header = $"{name}@example.org" }]);
+};
+```
+
 ```xml
 <atom:AutoComplete Width="280"
                    Value="{Binding Query}"
                    OptionsSource="{Binding Suggestions}"
                    IsAllowClear="True"
-                   DisplayCandidateCount="5"
+                   MaxVisibleOptions="5"
                    MaxDropDownHeight="200" />
 ```
 
 ```xml
 <atom:AutoCompleteSearchEdit Width="320"
                              OptionsAsyncLoader="{Binding SearchLoader}"
-                             AsyncLoadDebounce="0:0:0.15"
-                             MinimumPrefixLength="2"
+                             QueryDelay="0:0:0.15"
+                             MinQueryLength="2"
                              SearchButtonStyle="Primary" />
 ```
 

@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.Grid.GridShowCase"
              xmlns:vm="using:AtomUIGallery.ShowCases.Grid"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              x:DataType="vm:GridViewModel">
     <UserControl.Styles>
         <Style Selector="Border.grid-cell">
@@ -35,10 +36,10 @@
             <gallery:GalleryStickyTabsHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Grid"
-                    Category="{gallery:GridShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:GridShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:GridShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:GridShowCaseLangResource PageDescription}"
+                    Category="{product:GridShowCaseLangResource ComponentCategory}"
+                    Status="{product:GridShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:GridShowCaseLangResource PageSubtitle}"
+                    Description="{product:GridShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Controls"
                     Package="AtomUI.Controls"
                     BaseClass="Panel"
@@ -52,65 +53,65 @@
                                    InitialDeferredLoadItemCount="4"
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
-    <gallery:ShowCaseItem Title="{gallery:GridShowCaseLangResource BasicGridTitle}" Description="{gallery:GridShowCaseLangResource BasicGridDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem Title="{product:GridShowCaseLangResource BasicGridTitle}" Description="{product:GridShowCaseLangResource BasicGridDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:GridViewModel">
         <StackPanel Margin="20" Spacing="12">
             <atom:Row Gutter="16,16">
                 <atom:Col Span="24">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextCol}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextCol}" />
                     </Border>
                 </atom:Col>
             </atom:Row>
             <atom:Row Gutter="16,16">
                 <atom:Col Span="12">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN12}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN12}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="12">
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN12}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN12}" />
                     </Border>
                 </atom:Col>
             </atom:Row>
             <atom:Row Gutter="16,16">
                 <atom:Col Span="8">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN8}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN8}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="8">
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN8}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN8}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="8">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN8}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN8}" />
                     </Border>
                 </atom:Col>
             </atom:Row>
             <atom:Row Gutter="16,16">
                 <atom:Col Span="6">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="6">
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="6">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="6">
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6}" />
                     </Border>
                 </atom:Col>
             </atom:Row>
@@ -119,122 +120,122 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{gallery:GridShowCaseLangResource GutterTitle}" Description="{gallery:GridShowCaseLangResource GutterDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem Title="{product:GridShowCaseLangResource GutterTitle}" Description="{product:GridShowCaseLangResource GutterDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:GridViewModel">
         <StackPanel Margin="20" Spacing="12">
-            <TextBlock Classes="grid-section-title" Text="{gallery:GridShowCaseLangResource P2TextHorizontal}" />
+            <TextBlock Classes="grid-section-title" Text="{product:GridShowCaseLangResource P2TextHorizontal}" />
             <atom:Row Gutter="16,16">
                 <atom:Col Span="6">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="6">
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="6">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="6">
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6}" />
                     </Border>
                 </atom:Col>
             </atom:Row>
 
-            <TextBlock Classes="grid-section-title" Text="{gallery:GridShowCaseLangResource P2TextResponsive}" />
+            <TextBlock Classes="grid-section-title" Text="{product:GridShowCaseLangResource P2TextResponsive}" />
             <atom:Row Gutter="16,16">
                 <atom:Col Xs="24" Sm="12" Md="16" Lg="6" Xl="6">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Xs="24" Sm="12" Md="16" Lg="6" Xl="6">
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Xs="24" Sm="12" Md="16" Lg="6" Xl="6">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Xs="24" Sm="12" Md="16" Lg="6" Xl="6">
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6}" />
                     </Border>
                 </atom:Col>
             </atom:Row>
 
-            <TextBlock Classes="grid-section-title" Text="{gallery:GridShowCaseLangResource P2TextVertical}" />
+            <TextBlock Classes="grid-section-title" Text="{product:GridShowCaseLangResource P2TextVertical}" />
             <atom:Row Gutter="16,24" IsWrapped="True">
                 <atom:Col Span="6">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="6">
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="6">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="6">
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="6">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="6">
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="6">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="6">
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6}" />
                     </Border>
                 </atom:Col>
             </atom:Row>
 
-            <TextBlock Classes="grid-section-title" Text="{gallery:GridShowCaseLangResource P2TextGutterString}" />
+            <TextBlock Classes="grid-section-title" Text="{product:GridShowCaseLangResource P2TextGutterString}" />
             <atom:Row Gutter="16">
                 <atom:Col Span="6">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="6">
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="6">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="6">
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6}" />
                     </Border>
                 </atom:Col>
             </atom:Row>
@@ -243,40 +244,40 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{gallery:GridShowCaseLangResource OffsetTitle}" Description="{gallery:GridShowCaseLangResource OffsetDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem Title="{product:GridShowCaseLangResource OffsetTitle}" Description="{product:GridShowCaseLangResource OffsetDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:GridViewModel">
         <StackPanel Margin="20" Spacing="12">
             <atom:Row Gutter="16,16">
                 <atom:Col Span="8">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN8}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN8}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="8" Offset="8">
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN8ColOffsetN8}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN8ColOffsetN8}" />
                     </Border>
                 </atom:Col>
             </atom:Row>
             <atom:Row Gutter="16,16">
                 <atom:Col Span="6" Offset="6">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6ColOffsetN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6ColOffsetN6}" />
                     </Border>
                 </atom:Col>
             </atom:Row>
             <atom:Row Gutter="16,16">
                 <atom:Col Span="12" Offset="6">
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN12ColOffsetN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN12ColOffsetN6}" />
                     </Border>
                 </atom:Col>
             </atom:Row>
             <atom:Row Gutter="16,16">
                 <atom:Col Span="6" Offset="18">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6ColOffsetN18}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6ColOffsetN18}" />
                     </Border>
                 </atom:Col>
             </atom:Row>
@@ -285,19 +286,19 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{gallery:GridShowCaseLangResource PushPullTitle}" Description="{gallery:GridShowCaseLangResource PushPullDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem Title="{product:GridShowCaseLangResource PushPullTitle}" Description="{product:GridShowCaseLangResource PushPullDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:GridViewModel">
         <StackPanel Margin="20" Spacing="12">
             <atom:Row Gutter="16,16">
                 <atom:Col Span="18" Push="6">
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN18ColPushN6}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN18ColPushN6}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="6" Pull="18">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6ColPullN18}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6ColPullN18}" />
                     </Border>
                 </atom:Col>
             </atom:Row>
@@ -306,161 +307,161 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{gallery:GridShowCaseLangResource JustifyTitle}" Description="{gallery:GridShowCaseLangResource JustifyDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem Title="{product:GridShowCaseLangResource JustifyTitle}" Description="{product:GridShowCaseLangResource JustifyDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:GridViewModel">
         <StackPanel Margin="20" Spacing="12">
-            <TextBlock Classes="grid-section-title" Text="{gallery:GridShowCaseLangResource P2TextSubElementAlignLeft}" />
+            <TextBlock Classes="grid-section-title" Text="{product:GridShowCaseLangResource P2TextSubElementAlignLeft}" />
             <Border Classes="grid-row-surface">
                 <atom:Row Gutter="16,16" Justify="start">
                     <atom:Col Span="4">
                         <Border Classes="grid-cell">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell alt">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell alt">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                 </atom:Row>
             </Border>
 
-            <TextBlock Classes="grid-section-title" Text="{gallery:GridShowCaseLangResource P2TextSubElementAlignCenter}" />
+            <TextBlock Classes="grid-section-title" Text="{product:GridShowCaseLangResource P2TextSubElementAlignCenter}" />
             <Border Classes="grid-row-surface">
                 <atom:Row Gutter="16,16" Justify="center">
                     <atom:Col Span="4">
                         <Border Classes="grid-cell">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell alt">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell alt">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                 </atom:Row>
             </Border>
 
-            <TextBlock Classes="grid-section-title" Text="{gallery:GridShowCaseLangResource P2TextSubElementAlignEnd}" />
+            <TextBlock Classes="grid-section-title" Text="{product:GridShowCaseLangResource P2TextSubElementAlignEnd}" />
             <Border Classes="grid-row-surface">
                 <atom:Row Gutter="16,16" Justify="end">
                     <atom:Col Span="4">
                         <Border Classes="grid-cell">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell alt">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell alt">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                 </atom:Row>
             </Border>
 
-            <TextBlock Classes="grid-section-title" Text="{gallery:GridShowCaseLangResource P2TextSubElementAlignBetween}" />
+            <TextBlock Classes="grid-section-title" Text="{product:GridShowCaseLangResource P2TextSubElementAlignBetween}" />
             <Border Classes="grid-row-surface">
                 <atom:Row Gutter="16,16" Justify="SpaceBetween">
                     <atom:Col Span="4">
                         <Border Classes="grid-cell">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell alt">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell alt">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                 </atom:Row>
             </Border>
 
-            <TextBlock Classes="grid-section-title" Text="{gallery:GridShowCaseLangResource P2TextSubElementAlignAround}" />
+            <TextBlock Classes="grid-section-title" Text="{product:GridShowCaseLangResource P2TextSubElementAlignAround}" />
             <Border Classes="grid-row-surface">
                 <atom:Row Gutter="16,16" Justify="SpaceAround">
                     <atom:Col Span="4">
                         <Border Classes="grid-cell">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell alt">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell alt">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                 </atom:Row>
             </Border>
 
-            <TextBlock Classes="grid-section-title" Text="{gallery:GridShowCaseLangResource P2TextSubElementAlignEvenly}" />
+            <TextBlock Classes="grid-section-title" Text="{product:GridShowCaseLangResource P2TextSubElementAlignEvenly}" />
             <Border Classes="grid-row-surface">
                 <atom:Row Gutter="16,16" Justify="SpaceEvenly">
                     <atom:Col Span="4">
                         <Border Classes="grid-cell">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell alt">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell alt">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                 </atom:Row>
@@ -470,83 +471,83 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{gallery:GridShowCaseLangResource AlignTitle}" Description="{gallery:GridShowCaseLangResource AlignDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem Title="{product:GridShowCaseLangResource AlignTitle}" Description="{product:GridShowCaseLangResource AlignDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:GridViewModel">
         <StackPanel Margin="20" Spacing="12">
-            <TextBlock Classes="grid-section-title" Text="{gallery:GridShowCaseLangResource P2TextAlignTop}" />
+            <TextBlock Classes="grid-section-title" Text="{product:GridShowCaseLangResource P2TextAlignTop}" />
             <Border Classes="grid-row-surface">
                 <atom:Row Gutter="16,16" Justify="center" Align="top">
                     <atom:Col Span="4">
                         <Border Classes="grid-cell" Height="72">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell alt" Height="48">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell" Height="64">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell alt" Height="56">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                 </atom:Row>
             </Border>
 
-            <TextBlock Classes="grid-section-title" Text="{gallery:GridShowCaseLangResource P2TextAlignMiddle}" />
+            <TextBlock Classes="grid-section-title" Text="{product:GridShowCaseLangResource P2TextAlignMiddle}" />
             <Border Classes="grid-row-surface">
                 <atom:Row Gutter="16,16" Justify="center" Align="middle">
                     <atom:Col Span="4">
                         <Border Classes="grid-cell" Height="72">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell alt" Height="48">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell" Height="64">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell alt" Height="56">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                 </atom:Row>
             </Border>
 
-            <TextBlock Classes="grid-section-title" Text="{gallery:GridShowCaseLangResource P2TextAlignBottom}" />
+            <TextBlock Classes="grid-section-title" Text="{product:GridShowCaseLangResource P2TextAlignBottom}" />
             <Border Classes="grid-row-surface">
                 <atom:Row Gutter="16,16" Justify="center" Align="bottom">
                     <atom:Col Span="4">
                         <Border Classes="grid-cell" Height="72">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell alt" Height="48">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell" Height="64">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Span="4">
                         <Border Classes="grid-cell alt" Height="56">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4}" />
                         </Border>
                     </atom:Col>
                 </atom:Row>
@@ -556,54 +557,54 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{gallery:GridShowCaseLangResource OrderTitle}" Description="{gallery:GridShowCaseLangResource OrderDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem Title="{product:GridShowCaseLangResource OrderTitle}" Description="{product:GridShowCaseLangResource OrderDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:GridViewModel">
         <StackPanel Margin="20" Spacing="12">
-            <TextBlock Classes="grid-section-title" Text="{gallery:GridShowCaseLangResource P2TextNormal}" />
+            <TextBlock Classes="grid-section-title" Text="{product:GridShowCaseLangResource P2TextNormal}" />
             <atom:Row Gutter="16,16">
                 <atom:Col Span="6" Order="1">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextN4ColOrderN1}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextN4ColOrderN1}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="6" Order="2">
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextN3ColOrderN2}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextN3ColOrderN2}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="6" Order="3">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextN2ColOrderN3}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextN2ColOrderN3}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="6" Order="4">
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextN1ColOrderN4}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextN1ColOrderN4}" />
                     </Border>
                 </atom:Col>
             </atom:Row>
 
-            <TextBlock Classes="grid-section-title" Text="{gallery:GridShowCaseLangResource P2TextResponsive}" />
+            <TextBlock Classes="grid-section-title" Text="{product:GridShowCaseLangResource P2TextResponsive}" />
             <atom:Row Gutter="16,16">
                 <atom:Col Span="6" Order="1" Sm="{atom:ColInfo Order=2}">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextN3ColOrderResponsive}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextN3ColOrderResponsive}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="6" Order="2" Sm="{atom:ColInfo Order=1}">
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextN4ColOrderResponsive}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextN4ColOrderResponsive}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="6" Order="3" Sm="{atom:ColInfo Order=4}">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextN2ColOrderResponsive}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextN2ColOrderResponsive}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="6" Order="4" Sm="{atom:ColInfo Order=3}">
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextN1ColOrderResponsive}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextN1ColOrderResponsive}" />
                     </Border>
                 </atom:Col>
             </atom:Row>
@@ -612,51 +613,51 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{gallery:GridShowCaseLangResource FlexTitle}" Description="{gallery:GridShowCaseLangResource FlexDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem Title="{product:GridShowCaseLangResource FlexTitle}" Description="{product:GridShowCaseLangResource FlexDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:GridViewModel">
         <StackPanel Margin="20" Spacing="12">
-            <TextBlock Classes="grid-section-title" Text="{gallery:GridShowCaseLangResource P2TextPercentageColumns}" />
+            <TextBlock Classes="grid-section-title" Text="{product:GridShowCaseLangResource P2TextPercentageColumns}" />
             <atom:Row Gutter="16,16">
                 <atom:Col Flex="2">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColFlex2}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColFlex2}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Flex="3">
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColFlex3}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColFlex3}" />
                     </Border>
                 </atom:Col>
             </atom:Row>
 
-            <TextBlock Classes="grid-section-title" Text="{gallery:GridShowCaseLangResource P2TextFillRest}" />
+            <TextBlock Classes="grid-section-title" Text="{product:GridShowCaseLangResource P2TextFillRest}" />
             <atom:Row Gutter="16,16">
                 <atom:Col Flex="100px">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextCol100Px}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextCol100Px}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Flex="auto">
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColFlexAuto}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColFlexAuto}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Flex="1">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColFlexFill}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColFlexFill}" />
                     </Border>
                 </atom:Col>
             </atom:Row>
 
-            <TextBlock Classes="grid-section-title" Text="{gallery:GridShowCaseLangResource P2TextResponsiveFlex}" />
+            <TextBlock Classes="grid-section-title" Text="{product:GridShowCaseLangResource P2TextResponsiveFlex}" />
             <Border Classes="grid-row-surface">
                 <atom:Row Gutter="16,16"
                           JustifyInfo="xs: start, md: space-between"
                           AlignInfo="xs: top, md: middle">
                     <atom:Col Span="6">
                         <Border Classes="grid-cell" Height="64">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN6}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN6}" />
                         </Border>
                     </atom:Col>
                     <atom:Col Flex="1">
@@ -664,7 +665,7 @@
                             <atom:ColInfo Flex="2" />
                         </atom:Col.Lg>
                         <Border Classes="grid-cell alt" Height="48">
-                            <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColFlexResponsive}" />
+                            <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColFlexResponsive}" />
                         </Border>
                     </atom:Col>
                 </atom:Row>
@@ -674,7 +675,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{gallery:GridShowCaseLangResource ColInfoTitle}" Description="{gallery:GridShowCaseLangResource ColInfoDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem Title="{product:GridShowCaseLangResource ColInfoTitle}" Description="{product:GridShowCaseLangResource ColInfoDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:GridViewModel">
         <StackPanel Margin="20" Spacing="12">
@@ -688,7 +689,7 @@
                 <atom:ColInfo x:Key="LgCol3" Span="6" Order="3" />
                 <atom:ColInfo x:Key="LgCol4" Span="6" Order="4" />
             </StackPanel.Resources>
-            <TextBlock Classes="grid-section-title" Text="{gallery:GridShowCaseLangResource P2TextBaseMdLgOverrides}" />
+            <TextBlock Classes="grid-section-title" Text="{product:GridShowCaseLangResource P2TextBaseMdLgOverrides}" />
             <atom:Row Gutter="16,16">
                 <atom:Col Span="24">
                     <atom:Col.Md>
@@ -698,7 +699,7 @@
                         <atom:ColInfo Span="6" Order="1" />
                     </atom:Col.Lg>
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN1WithColinfo}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN1WithColinfo}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="24">
@@ -709,7 +710,7 @@
                         <atom:ColInfo Span="6" Order="2" />
                     </atom:Col.Lg>
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN2WithColinfo}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN2WithColinfo}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="24">
@@ -720,7 +721,7 @@
                         <atom:ColInfo Span="6" Order="3" />
                     </atom:Col.Lg>
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN3WithColinfo}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN3WithColinfo}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="24">
@@ -731,30 +732,30 @@
                         <atom:ColInfo Span="6" Order="4" />
                     </atom:Col.Lg>
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextColN4WithColinfo}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextColN4WithColinfo}" />
                     </Border>
                 </atom:Col>
             </atom:Row>
-            <TextBlock Classes="grid-section-title" Text="{gallery:GridShowCaseLangResource P2TextSharedResources}" />
+            <TextBlock Classes="grid-section-title" Text="{product:GridShowCaseLangResource P2TextSharedResources}" />
             <atom:Row Gutter="16,16">
                 <atom:Col Span="24" Md="{StaticResource MdCol1}" Lg="{StaticResource LgCol1}">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextResColN1}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextResColN1}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="24" Md="{StaticResource MdCol2}" Lg="{StaticResource LgCol2}">
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextResColN2}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextResColN2}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="24" Md="{StaticResource MdCol3}" Lg="{StaticResource LgCol3}">
                     <Border Classes="grid-cell">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextResColN3}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextResColN3}" />
                     </Border>
                 </atom:Col>
                 <atom:Col Span="24" Md="{StaticResource MdCol4}" Lg="{StaticResource LgCol4}">
                     <Border Classes="grid-cell alt">
-                        <TextBlock Classes="grid-cell-text" Text="{gallery:GridShowCaseLangResource P2TextResColN4}" />
+                        <TextBlock Classes="grid-cell-text" Text="{product:GridShowCaseLangResource P2TextResColN4}" />
                     </Border>
                 </atom:Col>
             </atom:Row>

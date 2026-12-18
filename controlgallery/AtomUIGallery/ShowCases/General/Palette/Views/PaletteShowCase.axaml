@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Palette.PaletteShowCase"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Palette"
              x:DataType="vm:PaletteViewModel">
 
@@ -65,10 +66,10 @@
             <gallery:GalleryStickyTabsHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Palette"
-                    Category="{gallery:PaletteShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:PaletteShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:PaletteShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:PaletteShowCaseLangResource PageDescription}"
+                    Category="{product:PaletteShowCaseLangResource ComponentCategory}"
+                    Status="{product:PaletteShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:PaletteShowCaseLangResource PageSubtitle}"
+                    Description="{product:PaletteShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Theme.Derivation"
                     Package="AtomUI.Controls"
                     BaseClass="PresetPalettes"
@@ -79,10 +80,10 @@
                 <atom:TabStrip Name="ScenarioTabs"
                                SizeType="Large"
                                SelectedIndex="0">
-                    <atom:TabStripItem Content="{gallery:PaletteShowCaseLangResource P2HeaderLight}"
+                    <atom:TabStripItem Content="{product:PaletteShowCaseLangResource P2HeaderLight}"
                                        Tag="Light"
                                        IsSelected="True" />
-                    <atom:TabStripItem Content="{gallery:PaletteShowCaseLangResource P2HeaderDark}"
+                    <atom:TabStripItem Content="{product:PaletteShowCaseLangResource P2HeaderDark}"
                                        Tag="Dark" />
                 </atom:TabStrip>
             </gallery:GalleryStickyTabsHost.StickyContent>

@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Tooltip.TooltipShowCase"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Tooltip"
              x:DataType="vm:TooltipViewModel">
 
@@ -11,10 +12,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Tooltip"
-                    Category="{gallery:TooltipShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:TooltipShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:TooltipShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:TooltipShowCaseLangResource PageDescription}"
+                    Category="{product:TooltipShowCaseLangResource ComponentCategory}"
+                    Status="{product:TooltipShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:TooltipShowCaseLangResource PageSubtitle}"
+                    Description="{product:TooltipShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="ContentControl" />
@@ -33,18 +34,18 @@
                             -->
                             <atom:ToolTip x:Name="TooltipSemanticOwner"
                                           HorizontalAlignment="Center"
-                                          Content="{gallery:TooltipShowCaseLangResource P2ToolTipTipPromptText}" />
+                                          Content="{product:TooltipShowCaseLangResource P2ToolTipTipPromptText}" />
                         </gallery:SemanticPartPreview.PreviewContent>
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:TooltipShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:TooltipShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="container"
-                                Description="{gallery:TooltipShowCaseLangResource SemanticContainerDescription}" />
+                                Description="{product:TooltipShowCaseLangResource SemanticContainerDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="arrow"
-                                Description="{gallery:TooltipShowCaseLangResource SemanticArrowDescription}" />
+                                Description="{product:TooltipShowCaseLangResource SemanticArrowDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -57,23 +58,23 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
     <gallery:ShowCaseItem
-        Title="{gallery:TooltipShowCaseLangResource BasicTitle}"
-        Description="{gallery:TooltipShowCaseLangResource BasicDescription}"
+        Title="{product:TooltipShowCaseLangResource BasicTitle}"
+        Description="{product:TooltipShowCaseLangResource BasicDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TooltipViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <atom:TextBlock
                 HorizontalAlignment="Left"
-                atom:ToolTip.Tip="{gallery:TooltipShowCaseLangResource P2ToolTipTipPromptText}" Text="{gallery:TooltipShowCaseLangResource P2TextTooltipWillShowOnMouseEnter}" />
+                atom:ToolTip.Tip="{product:TooltipShowCaseLangResource P2ToolTipTipPromptText}" Text="{product:TooltipShowCaseLangResource P2TextTooltipWillShowOnMouseEnter}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TooltipShowCaseLangResource PlacementTitle}"
-        Description="{gallery:TooltipShowCaseLangResource PlacementDescription}"
+        Title="{product:TooltipShowCaseLangResource PlacementTitle}"
+        Description="{product:TooltipShowCaseLangResource PlacementDescription}"
         IsDeferredContentEnabled="True"
         IsOccupyEntireRow="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -83,7 +84,7 @@
                 <Style Selector="atom|Button">
                     <Setter Property="Margin" Value="5" />
                     <Setter Property="Width" Value="80" />
-                    <Setter Property="atom:ToolTip.Tip" Value="{gallery:TooltipShowCaseLangResource P2ToolTipTipPromptText}" />
+                    <Setter Property="atom:ToolTip.Tip" Value="{product:TooltipShowCaseLangResource P2ToolTipTipPromptText}" />
                 </Style>
             </Grid.Styles>
             <Grid.RowDefinitions>
@@ -101,43 +102,43 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <atom:Button Grid.Row="1" Grid.Column="0" Content="{gallery:TooltipShowCaseLangResource P2ContentLT}">
+            <atom:Button Grid.Row="1" Grid.Column="0" Content="{product:TooltipShowCaseLangResource P2ContentLT}">
                 <atom:ToolTip.Placement>LeftEdgeAlignedTop</atom:ToolTip.Placement>
             </atom:Button>
-            <atom:Button Grid.Row="2" Grid.Column="0" Content="{gallery:TooltipShowCaseLangResource P2ContentLeft}">
+            <atom:Button Grid.Row="2" Grid.Column="0" Content="{product:TooltipShowCaseLangResource P2ContentLeft}">
                 <atom:ToolTip.Placement>Left</atom:ToolTip.Placement>
             </atom:Button>
-            <atom:Button Grid.Row="3" Grid.Column="0" Content="{gallery:TooltipShowCaseLangResource P2ContentLB}">
+            <atom:Button Grid.Row="3" Grid.Column="0" Content="{product:TooltipShowCaseLangResource P2ContentLB}">
                 <atom:ToolTip.Placement>LeftEdgeAlignedBottom</atom:ToolTip.Placement>
             </atom:Button>
 
-            <atom:Button Grid.Row="0" Grid.Column="1" Content="{gallery:TooltipShowCaseLangResource P2ContentTL}">
+            <atom:Button Grid.Row="0" Grid.Column="1" Content="{product:TooltipShowCaseLangResource P2ContentTL}">
                 <atom:ToolTip.Placement>TopEdgeAlignedLeft</atom:ToolTip.Placement>
             </atom:Button>
-            <atom:Button Grid.Row="0" Grid.Column="2" Content="{gallery:TooltipShowCaseLangResource P2ContentTop}">
+            <atom:Button Grid.Row="0" Grid.Column="2" Content="{product:TooltipShowCaseLangResource P2ContentTop}">
                 <atom:ToolTip.Placement>Top</atom:ToolTip.Placement>
             </atom:Button>
-            <atom:Button Grid.Row="0" Grid.Column="3" Content="{gallery:TooltipShowCaseLangResource P2ContentTR}">
+            <atom:Button Grid.Row="0" Grid.Column="3" Content="{product:TooltipShowCaseLangResource P2ContentTR}">
                 <atom:ToolTip.Placement>TopEdgeAlignedRight</atom:ToolTip.Placement>
             </atom:Button>
 
-            <atom:Button Grid.Row="1" Grid.Column="4" Content="{gallery:TooltipShowCaseLangResource P2ContentRT}">
+            <atom:Button Grid.Row="1" Grid.Column="4" Content="{product:TooltipShowCaseLangResource P2ContentRT}">
                 <atom:ToolTip.Placement>RightEdgeAlignedTop</atom:ToolTip.Placement>
             </atom:Button>
-            <atom:Button Grid.Row="2" Grid.Column="4" Content="{gallery:TooltipShowCaseLangResource P2ContentRight}">
+            <atom:Button Grid.Row="2" Grid.Column="4" Content="{product:TooltipShowCaseLangResource P2ContentRight}">
                 <atom:ToolTip.Placement>Right</atom:ToolTip.Placement>
             </atom:Button>
-            <atom:Button Grid.Row="3" Grid.Column="4" Content="{gallery:TooltipShowCaseLangResource P2ContentRB}">
+            <atom:Button Grid.Row="3" Grid.Column="4" Content="{product:TooltipShowCaseLangResource P2ContentRB}">
                 <atom:ToolTip.Placement>RightEdgeAlignedBottom</atom:ToolTip.Placement>
             </atom:Button>
 
-            <atom:Button Grid.Row="4" Grid.Column="1" Content="{gallery:TooltipShowCaseLangResource P2ContentBL}">
+            <atom:Button Grid.Row="4" Grid.Column="1" Content="{product:TooltipShowCaseLangResource P2ContentBL}">
                 <atom:ToolTip.Placement>BottomEdgeAlignedLeft</atom:ToolTip.Placement>
             </atom:Button>
-            <atom:Button Grid.Row="4" Grid.Column="2" Content="{gallery:TooltipShowCaseLangResource P2ContentBottom}">
+            <atom:Button Grid.Row="4" Grid.Column="2" Content="{product:TooltipShowCaseLangResource P2ContentBottom}">
                 <atom:ToolTip.Placement>Bottom</atom:ToolTip.Placement>
             </atom:Button>
-            <atom:Button Grid.Row="4" Grid.Column="3" Content="{gallery:TooltipShowCaseLangResource P2ContentBR}">
+            <atom:Button Grid.Row="4" Grid.Column="3" Content="{product:TooltipShowCaseLangResource P2ContentBR}">
                 <atom:ToolTip.Placement>BottomEdgeAlignedRight</atom:ToolTip.Placement>
             </atom:Button>
 
@@ -147,8 +148,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TooltipShowCaseLangResource ArrowTitle}"
-        Description="{gallery:TooltipShowCaseLangResource ArrowDescription}"
+        Title="{product:TooltipShowCaseLangResource ArrowTitle}"
+        Description="{product:TooltipShowCaseLangResource ArrowDescription}"
         IsDeferredContentEnabled="True"
         IsOccupyEntireRow="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -156,16 +157,16 @@
         <StackPanel Orientation="Vertical" Spacing="10">
             <atom:Segmented x:Name="ArrowSegmented"
                             SelectionChanged="HandleArrowSegmentedSelectionChanged">
-                <atom:SegmentedItem Content="{gallery:TooltipShowCaseLangResource P2ContentShow}" />
-                <atom:SegmentedItem Content="{gallery:TooltipShowCaseLangResource P2ContentHide}" />
-                <atom:SegmentedItem Content="{gallery:TooltipShowCaseLangResource P2ContentCenter}" />
+                <atom:SegmentedItem Content="{product:TooltipShowCaseLangResource P2ContentShow}" />
+                <atom:SegmentedItem Content="{product:TooltipShowCaseLangResource P2ContentHide}" />
+                <atom:SegmentedItem Content="{product:TooltipShowCaseLangResource P2ContentCenter}" />
             </atom:Segmented>
             <Grid>
                 <Grid.Styles>
                     <Style Selector="atom|Button">
                         <Setter Property="Margin" Value="5" />
                         <Setter Property="Width" Value="80" />
-                        <Setter Property="atom:ToolTip.Tip" Value="{gallery:TooltipShowCaseLangResource P2ToolTipTipPromptText}" />
+                        <Setter Property="atom:ToolTip.Tip" Value="{product:TooltipShowCaseLangResource P2ToolTipTipPromptText}" />
                     </Style>
                 </Grid.Styles>
                 <Grid.RowDefinitions>
@@ -183,69 +184,69 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <atom:Button Grid.Row="1" Grid.Column="0" Content="{gallery:TooltipShowCaseLangResource P2ContentLT}"
+                <atom:Button Grid.Row="1" Grid.Column="0" Content="{product:TooltipShowCaseLangResource P2ContentLT}"
                              atom:ToolTip.IsArrowVisible="{Binding ShowArrow}"
                              atom:ToolTip.IsPointAtCenter="{Binding IsPointAtCenter}">
                     <atom:ToolTip.Placement>LeftEdgeAlignedTop</atom:ToolTip.Placement>
                 </atom:Button>
-                <atom:Button Grid.Row="2" Grid.Column="0" Content="{gallery:TooltipShowCaseLangResource P2ContentLeft}"
+                <atom:Button Grid.Row="2" Grid.Column="0" Content="{product:TooltipShowCaseLangResource P2ContentLeft}"
                              atom:ToolTip.IsArrowVisible="{Binding ShowArrow}"
                              atom:ToolTip.IsPointAtCenter="{Binding IsPointAtCenter}">
                     <atom:ToolTip.Placement>Left</atom:ToolTip.Placement>
                 </atom:Button>
-                <atom:Button Grid.Row="3" Grid.Column="0" Content="{gallery:TooltipShowCaseLangResource P2ContentLB}"
+                <atom:Button Grid.Row="3" Grid.Column="0" Content="{product:TooltipShowCaseLangResource P2ContentLB}"
                              atom:ToolTip.IsArrowVisible="{Binding ShowArrow}"
                              atom:ToolTip.IsPointAtCenter="{Binding IsPointAtCenter}">
                     <atom:ToolTip.Placement>LeftEdgeAlignedBottom</atom:ToolTip.Placement>
                 </atom:Button>
 
-                <atom:Button Grid.Row="0" Grid.Column="1" Content="{gallery:TooltipShowCaseLangResource P2ContentTL}"
+                <atom:Button Grid.Row="0" Grid.Column="1" Content="{product:TooltipShowCaseLangResource P2ContentTL}"
                              atom:ToolTip.IsArrowVisible="{Binding ShowArrow}"
                              atom:ToolTip.IsPointAtCenter="{Binding IsPointAtCenter}">
                     <atom:ToolTip.Placement>TopEdgeAlignedLeft</atom:ToolTip.Placement>
                 </atom:Button>
-                <atom:Button Grid.Row="0" Grid.Column="2" Content="{gallery:TooltipShowCaseLangResource P2ContentTop}"
+                <atom:Button Grid.Row="0" Grid.Column="2" Content="{product:TooltipShowCaseLangResource P2ContentTop}"
                              atom:ToolTip.IsArrowVisible="{Binding ShowArrow}"
                              atom:ToolTip.IsPointAtCenter="{Binding IsPointAtCenter}">
                     <atom:ToolTip.Placement>Top</atom:ToolTip.Placement>
                 </atom:Button>
-                <atom:Button Grid.Row="0" Grid.Column="3" Content="{gallery:TooltipShowCaseLangResource P2ContentTR}"
+                <atom:Button Grid.Row="0" Grid.Column="3" Content="{product:TooltipShowCaseLangResource P2ContentTR}"
                              atom:ToolTip.IsArrowVisible="{Binding ShowArrow}"
                              atom:ToolTip.IsPointAtCenter="{Binding IsPointAtCenter}">
                     <atom:ToolTip.Placement>TopEdgeAlignedRight</atom:ToolTip.Placement>
                 </atom:Button>
 
-                <atom:Button Grid.Row="1" Grid.Column="4" Content="{gallery:TooltipShowCaseLangResource P2ContentRT}"
+                <atom:Button Grid.Row="1" Grid.Column="4" Content="{product:TooltipShowCaseLangResource P2ContentRT}"
                              atom:ToolTip.IsArrowVisible="{Binding ShowArrow}"
                              atom:ToolTip.IsPointAtCenter="{Binding IsPointAtCenter}">
                     <atom:ToolTip.Placement>RightEdgeAlignedTop</atom:ToolTip.Placement>
                 </atom:Button>
 
-                <atom:Button Grid.Row="2" Grid.Column="4" Content="{gallery:TooltipShowCaseLangResource P2ContentRight}"
+                <atom:Button Grid.Row="2" Grid.Column="4" Content="{product:TooltipShowCaseLangResource P2ContentRight}"
                              atom:ToolTip.IsArrowVisible="{Binding ShowArrow}"
                              atom:ToolTip.IsPointAtCenter="{Binding IsPointAtCenter}">
                     <atom:ToolTip.Placement>Right</atom:ToolTip.Placement>
                 </atom:Button>
 
-                <atom:Button Grid.Row="3" Grid.Column="4" Content="{gallery:TooltipShowCaseLangResource P2ContentRB}"
+                <atom:Button Grid.Row="3" Grid.Column="4" Content="{product:TooltipShowCaseLangResource P2ContentRB}"
                              atom:ToolTip.IsArrowVisible="{Binding ShowArrow}"
                              atom:ToolTip.IsPointAtCenter="{Binding IsPointAtCenter}">
                     <atom:ToolTip.Placement>RightEdgeAlignedBottom</atom:ToolTip.Placement>
                 </atom:Button>
 
-                <atom:Button Grid.Row="4" Grid.Column="1" Content="{gallery:TooltipShowCaseLangResource P2ContentBL}"
+                <atom:Button Grid.Row="4" Grid.Column="1" Content="{product:TooltipShowCaseLangResource P2ContentBL}"
                              atom:ToolTip.IsArrowVisible="{Binding ShowArrow}"
                              atom:ToolTip.IsPointAtCenter="{Binding IsPointAtCenter}">
                     <atom:ToolTip.Placement>BottomEdgeAlignedLeft</atom:ToolTip.Placement>
                 </atom:Button>
 
-                <atom:Button Grid.Row="4" Grid.Column="2" Content="{gallery:TooltipShowCaseLangResource P2ContentBottom}"
+                <atom:Button Grid.Row="4" Grid.Column="2" Content="{product:TooltipShowCaseLangResource P2ContentBottom}"
                              atom:ToolTip.IsArrowVisible="{Binding ShowArrow}"
                              atom:ToolTip.IsPointAtCenter="{Binding IsPointAtCenter}">
                     <atom:ToolTip.Placement>Bottom</atom:ToolTip.Placement>
                 </atom:Button>
 
-                <atom:Button Grid.Row="4" Grid.Column="3" Content="{gallery:TooltipShowCaseLangResource P2ContentBR}"
+                <atom:Button Grid.Row="4" Grid.Column="3" Content="{product:TooltipShowCaseLangResource P2ContentBR}"
                              atom:ToolTip.IsArrowVisible="{Binding ShowArrow}"
                              atom:ToolTip.IsPointAtCenter="{Binding IsPointAtCenter}">
                     <atom:ToolTip.Placement>BottomEdgeAlignedRight</atom:ToolTip.Placement>
@@ -258,8 +259,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TooltipShowCaseLangResource ColorfulTooltipTitle}"
-        Description="{gallery:TooltipShowCaseLangResource ColorfulTooltipDescription}"
+        Title="{product:TooltipShowCaseLangResource ColorfulTooltipTitle}"
+        Description="{product:TooltipShowCaseLangResource ColorfulTooltipDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TooltipViewModel">
@@ -267,68 +268,68 @@
             <StackPanel.Styles>
                 <Style Selector="atom|Button">
                     <Setter Property="Margin" Value="5" />
-                    <Setter Property="atom:ToolTip.Tip" Value="{gallery:TooltipShowCaseLangResource P2ToolTipTipPromptText}" />
+                    <Setter Property="atom:ToolTip.Tip" Value="{product:TooltipShowCaseLangResource P2ToolTipTipPromptText}" />
                 </Style>
             </StackPanel.Styles>
-            <TextBlock FontWeight="Bold" FontSize="14" Margin="0, 0, 0, 10" Text="{gallery:TooltipShowCaseLangResource P2TextPresets}" />
+            <TextBlock FontWeight="Bold" FontSize="14" Margin="0, 0, 0, 10" Text="{product:TooltipShowCaseLangResource P2TextPresets}" />
             <WrapPanel HorizontalAlignment="Left">
-                <atom:Button Content="{gallery:TooltipShowCaseLangResource P2ContentBlue}" atom:ToolTip.PresetColor="Blue">
+                <atom:Button Content="{product:TooltipShowCaseLangResource P2ContentBlue}" atom:ToolTip.PresetColor="Blue">
                     <atom:ToolTip.Placement>Top</atom:ToolTip.Placement>
                 </atom:Button>
-                <atom:Button Content="{gallery:TooltipShowCaseLangResource P2ContentRed}" atom:ToolTip.PresetColor="Red">
-                    <atom:ToolTip.Placement>Top</atom:ToolTip.Placement>
-                </atom:Button>
-
-                <atom:Button Content="{gallery:TooltipShowCaseLangResource P2ContentVolcano}" atom:ToolTip.PresetColor="Volcano">
+                <atom:Button Content="{product:TooltipShowCaseLangResource P2ContentRed}" atom:ToolTip.PresetColor="Red">
                     <atom:ToolTip.Placement>Top</atom:ToolTip.Placement>
                 </atom:Button>
 
-                <atom:Button Content="{gallery:TooltipShowCaseLangResource P2ContentOrange}" atom:ToolTip.PresetColor="Orange">
+                <atom:Button Content="{product:TooltipShowCaseLangResource P2ContentVolcano}" atom:ToolTip.PresetColor="Volcano">
                     <atom:ToolTip.Placement>Top</atom:ToolTip.Placement>
                 </atom:Button>
 
-                <atom:Button Content="{gallery:TooltipShowCaseLangResource P2ContentGold}" atom:ToolTip.PresetColor="Gold">
+                <atom:Button Content="{product:TooltipShowCaseLangResource P2ContentOrange}" atom:ToolTip.PresetColor="Orange">
                     <atom:ToolTip.Placement>Top</atom:ToolTip.Placement>
                 </atom:Button>
 
-                <atom:Button Content="{gallery:TooltipShowCaseLangResource P2ContentYellow}" atom:ToolTip.PresetColor="Yellow">
+                <atom:Button Content="{product:TooltipShowCaseLangResource P2ContentGold}" atom:ToolTip.PresetColor="Gold">
                     <atom:ToolTip.Placement>Top</atom:ToolTip.Placement>
                 </atom:Button>
 
-                <atom:Button Content="{gallery:TooltipShowCaseLangResource P2ContentLime}" atom:ToolTip.PresetColor="Lime">
+                <atom:Button Content="{product:TooltipShowCaseLangResource P2ContentYellow}" atom:ToolTip.PresetColor="Yellow">
                     <atom:ToolTip.Placement>Top</atom:ToolTip.Placement>
                 </atom:Button>
 
-                <atom:Button Content="{gallery:TooltipShowCaseLangResource P2ContentGreen}" atom:ToolTip.PresetColor="Green">
+                <atom:Button Content="{product:TooltipShowCaseLangResource P2ContentLime}" atom:ToolTip.PresetColor="Lime">
                     <atom:ToolTip.Placement>Top</atom:ToolTip.Placement>
                 </atom:Button>
 
-                <atom:Button Content="{gallery:TooltipShowCaseLangResource P2ContentCyan}" atom:ToolTip.PresetColor="Cyan">
+                <atom:Button Content="{product:TooltipShowCaseLangResource P2ContentGreen}" atom:ToolTip.PresetColor="Green">
                     <atom:ToolTip.Placement>Top</atom:ToolTip.Placement>
                 </atom:Button>
 
-                <atom:Button Content="{gallery:TooltipShowCaseLangResource P2ContentGeekBlue}" atom:ToolTip.PresetColor="GeekBlue">
+                <atom:Button Content="{product:TooltipShowCaseLangResource P2ContentCyan}" atom:ToolTip.PresetColor="Cyan">
                     <atom:ToolTip.Placement>Top</atom:ToolTip.Placement>
                 </atom:Button>
 
-                <atom:Button Content="{gallery:TooltipShowCaseLangResource P2ContentPurple}" atom:ToolTip.PresetColor="Purple">
+                <atom:Button Content="{product:TooltipShowCaseLangResource P2ContentGeekBlue}" atom:ToolTip.PresetColor="GeekBlue">
                     <atom:ToolTip.Placement>Top</atom:ToolTip.Placement>
                 </atom:Button>
 
-                <atom:Button Content="{gallery:TooltipShowCaseLangResource P2ContentPink}" atom:ToolTip.PresetColor="Pink">
+                <atom:Button Content="{product:TooltipShowCaseLangResource P2ContentPurple}" atom:ToolTip.PresetColor="Purple">
                     <atom:ToolTip.Placement>Top</atom:ToolTip.Placement>
                 </atom:Button>
 
-                <atom:Button Content="{gallery:TooltipShowCaseLangResource P2ContentMagenta}" atom:ToolTip.PresetColor="Magenta">
+                <atom:Button Content="{product:TooltipShowCaseLangResource P2ContentPink}" atom:ToolTip.PresetColor="Pink">
                     <atom:ToolTip.Placement>Top</atom:ToolTip.Placement>
                 </atom:Button>
 
-                <atom:Button Content="{gallery:TooltipShowCaseLangResource P2ContentGrey}" atom:ToolTip.PresetColor="Grey">
+                <atom:Button Content="{product:TooltipShowCaseLangResource P2ContentMagenta}" atom:ToolTip.PresetColor="Magenta">
+                    <atom:ToolTip.Placement>Top</atom:ToolTip.Placement>
+                </atom:Button>
+
+                <atom:Button Content="{product:TooltipShowCaseLangResource P2ContentGrey}" atom:ToolTip.PresetColor="Grey">
                     <atom:ToolTip.Placement>Top</atom:ToolTip.Placement>
                 </atom:Button>
             </WrapPanel>
 
-            <TextBlock FontWeight="Bold" FontSize="14" Margin="0, 20, 0, 10" Text="{gallery:TooltipShowCaseLangResource P2TextCustom}" />
+            <TextBlock FontWeight="Bold" FontSize="14" Margin="0, 20, 0, 10" Text="{product:TooltipShowCaseLangResource P2TextCustom}" />
             <WrapPanel HorizontalAlignment="Left">
                 <atom:Button Content="#f50" atom:ToolTip.Color="#f50">
                     <atom:ToolTip.Placement>Top</atom:ToolTip.Placement>
@@ -352,10 +353,10 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TooltipShowCaseLangResource SemanticPartStyleTitle}"
-        Description="{gallery:TooltipShowCaseLangResource SemanticPartStyleDescription}"
+        Title="{product:TooltipShowCaseLangResource SemanticPartStyleTitle}"
+        Description="{product:TooltipShowCaseLangResource SemanticPartStyleDescription}"
         SourceKey="tooltip-semantic-part"
-        BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+        BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TooltipViewModel">

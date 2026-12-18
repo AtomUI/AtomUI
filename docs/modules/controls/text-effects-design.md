@@ -229,4 +229,4 @@ src/AtomUI.Controls/TextEffects/
 
 桌面支持按平台取证。macOS 验证真实窗口、字体回退和 NativeAOT 的正反消费场景。Windows 验证停播、高对比和系统自动化树。Linux 在实际采用的桌面后端验证字体回退、嵌套滚动和窗口切换，并记录后端类型。Browser 另验收裁剪后 AXAML 装载、页面隐藏与恢复。Mobile 的支持声明以其宿主验证为准。
 
-Gallery 使用 GalleryBase 的 `ShowCasePanel` 和 `ShowCaseItem`。内滚动和多宽度对照用 `IsOccupyEntireRow="True"`。迁移已有消费场景时以其原布局和可见行为作对照，例如带宽度插值的 Morph 要保留父布局的过渡。控件使用说明随 API 稳定后进入对应控件文档。验收复用临时用例与参数化场景，记录结论和关键数据，清理临时产物后再完成受影响模块验证。 [Gallery 编写模式](../../gallery/authoring/gallery-showcase-design-pattern.md) · [测试与验收](../../engineering/development/test-value-and-lifecycle.md)
+Gallery 使用 GalleryKit 的 `ShowCasePanel` 和 `ShowCaseItem`。内滚动和多宽度对照用 `IsOccupyEntireRow="True"`。迁移已有消费场景时以其原布局和可见行为作对照，例如带宽度插值的 Morph 要保留父布局的过渡。控件使用说明随 API 稳定后进入对应控件文档。验收复用临时用例与参数化场景，记录结论和关键数据，清理临时产物后再完成受影响模块验证。 [Gallery 编写模式](../../gallery/authoring/gallery-showcase-design-pattern.md) · [测试与验收](../../engineering/development/test-value-and-lifecycle.md)

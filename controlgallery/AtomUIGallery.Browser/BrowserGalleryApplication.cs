@@ -7,7 +7,6 @@ using AtomUI.Desktop.Controls;
 using AtomUI.Fonts.AlibabaPuHuiTi;
 using AtomUI.Fonts.AlibabaSans;
 using AtomUI.Localization;
-using AtomUI.Toolkits.GalleryBase;
 using AtomUIGallery.Localization;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;

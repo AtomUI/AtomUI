@@ -5,16 +5,17 @@
              x:DataType="vm:NumberUpDownViewModel"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery">
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="NumberUpDown"
-                    Category="{gallery:NumberUpDownShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:NumberUpDownShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:NumberUpDownShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:NumberUpDownShowCaseLangResource PageDescription}"
+                    Category="{product:NumberUpDownShowCaseLangResource ComponentCategory}"
+                    Status="{product:NumberUpDownShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:NumberUpDownShowCaseLangResource PageSubtitle}"
+                    Description="{product:NumberUpDownShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="AtomUI.Controls.AbstractNumericUpDown" />
@@ -38,19 +39,19 @@
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:NumberUpDownShowCaseLangResource SemanticRootDescription}" />
+                                    Description="{product:NumberUpDownShowCaseLangResource SemanticRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="prefix"
-                                    Description="{gallery:NumberUpDownShowCaseLangResource SemanticPrefixDescription}" />
+                                    Description="{product:NumberUpDownShowCaseLangResource SemanticPrefixDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="input"
-                                    Description="{gallery:NumberUpDownShowCaseLangResource SemanticInputDescription}" />
+                                    Description="{product:NumberUpDownShowCaseLangResource SemanticInputDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="suffix"
-                                    Description="{gallery:NumberUpDownShowCaseLangResource SemanticSuffixDescription}" />
+                                    Description="{product:NumberUpDownShowCaseLangResource SemanticSuffixDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="clear"
-                                    Description="{gallery:NumberUpDownShowCaseLangResource SemanticClearDescription}" />
+                                    Description="{product:NumberUpDownShowCaseLangResource SemanticClearDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
 
@@ -72,19 +73,19 @@
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:NumberUpDownShowCaseLangResource SemanticSpinnerRootDescription}" />
+                                    Description="{product:NumberUpDownShowCaseLangResource SemanticSpinnerRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="prefix"
-                                    Description="{gallery:NumberUpDownShowCaseLangResource SemanticSpinnerPrefixDescription}" />
+                                    Description="{product:NumberUpDownShowCaseLangResource SemanticSpinnerPrefixDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="input"
-                                    Description="{gallery:NumberUpDownShowCaseLangResource SemanticSpinnerInputDescription}" />
+                                    Description="{product:NumberUpDownShowCaseLangResource SemanticSpinnerInputDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="suffix"
-                                    Description="{gallery:NumberUpDownShowCaseLangResource SemanticSpinnerSuffixDescription}" />
+                                    Description="{product:NumberUpDownShowCaseLangResource SemanticSpinnerSuffixDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="clear"
-                                    Description="{gallery:NumberUpDownShowCaseLangResource SemanticSpinnerClearDescription}" />
+                                    Description="{product:NumberUpDownShowCaseLangResource SemanticSpinnerClearDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
                     </StackPanel>
@@ -105,9 +106,9 @@
     </gallery:ShowCasePanel.Styles>
 
     <gallery:ShowCaseItem
-        Title="{gallery:NumberUpDownShowCaseLangResource BasicUsageTitle}"
+        Title="{product:NumberUpDownShowCaseLangResource BasicUsageTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:NumberUpDownShowCaseLangResource BasicUsageDescription}">
+        Description="{product:NumberUpDownShowCaseLangResource BasicUsageDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:NumberUpDownViewModel">
         <atom:NumericUpDown Value="3"
@@ -117,10 +118,10 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:NumberUpDownShowCaseLangResource SpinnerModeTitle}"
+        Title="{product:NumberUpDownShowCaseLangResource SpinnerModeTitle}"
         BadgeText="v6.0.5"
         IsDeferredContentEnabled="True"
-        Description="{gallery:NumberUpDownShowCaseLangResource SpinnerModeDescription}">
+        Description="{product:NumberUpDownShowCaseLangResource SpinnerModeDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:NumberUpDownViewModel">
         <StackPanel Orientation="Vertical"
@@ -148,10 +149,10 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:NumberUpDownShowCaseLangResource HideHandleTitle}"
+        Title="{product:NumberUpDownShowCaseLangResource HideHandleTitle}"
         BadgeText="v6.0.7"
         IsDeferredContentEnabled="True"
-        Description="{gallery:NumberUpDownShowCaseLangResource HideHandleDescription}">
+        Description="{product:NumberUpDownShowCaseLangResource HideHandleDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:NumberUpDownViewModel">
         <StackPanel Orientation="Vertical"
@@ -177,9 +178,9 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:NumberUpDownShowCaseLangResource StringModeTitle}"
+        Title="{product:NumberUpDownShowCaseLangResource StringModeTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:NumberUpDownShowCaseLangResource StringModeDescription}">
+        Description="{product:NumberUpDownShowCaseLangResource StringModeDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:NumberUpDownViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
@@ -188,9 +189,9 @@
                                 Increment="0.0001"
                                 Minimum="0"
                                 Maximum="100"
-                                PlaceholderText="{gallery:NumberUpDownShowCaseLangResource P2PlaceholderTextInputWeight}" />
+                                PlaceholderText="{product:NumberUpDownShowCaseLangResource P2PlaceholderTextInputWeight}" />
             <TextBlock>
-                <Run Text="{gallery:NumberUpDownShowCaseLangResource P2TextRawValuePrefix}" />
+                <Run Text="{product:NumberUpDownShowCaseLangResource P2TextRawValuePrefix}" />
                 <Run Text="{Binding StringModeValue}" />
             </TextBlock>
         </StackPanel>
@@ -199,40 +200,40 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:NumberUpDownShowCaseLangResource KeyboardBehaviorTitle}"
+        Title="{product:NumberUpDownShowCaseLangResource KeyboardBehaviorTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:NumberUpDownShowCaseLangResource KeyboardBehaviorDescription}">
+        Description="{product:NumberUpDownShowCaseLangResource KeyboardBehaviorDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:NumberUpDownViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
-            <atom:CheckBox Content="{gallery:NumberUpDownShowCaseLangResource P2ContentKeyboardEnabled}"
+            <atom:CheckBox Content="{product:NumberUpDownShowCaseLangResource P2ContentKeyboardEnabled}"
                            IsChecked="{Binding KeyboardEnabled}" />
             <atom:NumericUpDown Value="1.2"
                                 Increment="0.1"
                                 IsKeyboardEnabled="{Binding KeyboardEnabled}"
-                                PlaceholderText="{gallery:NumberUpDownShowCaseLangResource P2PlaceholderTextKeyboardDisabled}" />
+                                PlaceholderText="{product:NumberUpDownShowCaseLangResource P2PlaceholderTextKeyboardDisabled}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:NumberUpDownShowCaseLangResource MouseWheelBehaviorTitle}"
+        Title="{product:NumberUpDownShowCaseLangResource MouseWheelBehaviorTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:NumberUpDownShowCaseLangResource MouseWheelBehaviorDescription}">
+        Description="{product:NumberUpDownShowCaseLangResource MouseWheelBehaviorDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:NumberUpDownViewModel">
         <atom:NumericUpDown Value="2.5"
                             Increment="0.5"
-                            PlaceholderText="{gallery:NumberUpDownShowCaseLangResource P2PlaceholderTextFocusAndScrollWheel}" />
+                            PlaceholderText="{product:NumberUpDownShowCaseLangResource P2PlaceholderTextFocusAndScrollWheel}" />
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:NumberUpDownShowCaseLangResource MinMaxTitle}"
+        Title="{product:NumberUpDownShowCaseLangResource MinMaxTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:NumberUpDownShowCaseLangResource MinMaxDescription}">
+        Description="{product:NumberUpDownShowCaseLangResource MinMaxDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:NumberUpDownViewModel">
         <atom:NumericUpDown Minimum="0"
@@ -244,9 +245,9 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:NumberUpDownShowCaseLangResource DecimalStepTitle}"
+        Title="{product:NumberUpDownShowCaseLangResource DecimalStepTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:NumberUpDownShowCaseLangResource DecimalStepDescription}">
+        Description="{product:NumberUpDownShowCaseLangResource DecimalStepDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:NumberUpDownViewModel">
         <atom:NumericUpDown Value="1.2"
@@ -258,9 +259,9 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:NumberUpDownShowCaseLangResource SizesTitle}"
+        Title="{product:NumberUpDownShowCaseLangResource SizesTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:NumberUpDownShowCaseLangResource SizesDescription}">
+        Description="{product:NumberUpDownShowCaseLangResource SizesDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:NumberUpDownViewModel">
         <StackPanel Orientation="Vertical" Spacing="10" Margin="0, 0, 20, 0">
@@ -279,9 +280,9 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:NumberUpDownShowCaseLangResource VariantsTitle}"
+        Title="{product:NumberUpDownShowCaseLangResource VariantsTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:NumberUpDownShowCaseLangResource VariantsDescription}">
+        Description="{product:NumberUpDownShowCaseLangResource VariantsDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:NumberUpDownViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
@@ -294,9 +295,9 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:NumberUpDownShowCaseLangResource DisabledTitle}"
+        Title="{product:NumberUpDownShowCaseLangResource DisabledTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:NumberUpDownShowCaseLangResource DisabledDescription}">
+        Description="{product:NumberUpDownShowCaseLangResource DisabledDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:NumberUpDownViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
@@ -309,9 +310,9 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:NumberUpDownShowCaseLangResource PrePostTabTitle}"
+        Title="{product:NumberUpDownShowCaseLangResource PrePostTabTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:NumberUpDownShowCaseLangResource PrePostTabDescription}">
+        Description="{product:NumberUpDownShowCaseLangResource PrePostTabDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:NumberUpDownViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
@@ -335,12 +336,12 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:NumberUpDownShowCaseLangResource WithClearIconTitle}"
+        Title="{product:NumberUpDownShowCaseLangResource WithClearIconTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:NumberUpDownShowCaseLangResource WithClearIconDescription}">
+        Description="{product:NumberUpDownShowCaseLangResource WithClearIconDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:NumberUpDownViewModel">
-        <atom:NumericUpDown PlaceholderText="{gallery:NumberUpDownShowCaseLangResource P2PlaceholderTextInputWithClearIcon}"
+        <atom:NumericUpDown PlaceholderText="{product:NumberUpDownShowCaseLangResource P2PlaceholderTextInputWithClearIcon}"
                             Width="400"
                             HorizontalAlignment="Left"
                             IsAllowClear="True" />
@@ -349,13 +350,13 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:NumberUpDownShowCaseLangResource PrefixAndSuffixTitle}"
+        Title="{product:NumberUpDownShowCaseLangResource PrefixAndSuffixTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:NumberUpDownShowCaseLangResource PrefixAndSuffixDescription}">
+        Description="{product:NumberUpDownShowCaseLangResource PrefixAndSuffixDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:NumberUpDownViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
-            <atom:NumericUpDown PlaceholderText="{gallery:NumberUpDownShowCaseLangResource P2PlaceholderTextEnterYourValue}"
+            <atom:NumericUpDown PlaceholderText="{product:NumberUpDownShowCaseLangResource P2PlaceholderTextEnterYourValue}"
                                 InnerLeftContent="{antdicons:AntDesignIconProvider Kind=UserOutlined, FillBrush=#D7D7D7}"
                                 InnerRightContent="{antdicons:AntDesignIconProvider Kind=InfoCircleOutlined, FillBrush=#8C8C8C}" />
             <atom:NumericUpDown InnerLeftContent="￥" InnerRightContent="RMB" />
@@ -366,35 +367,35 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:NumberUpDownShowCaseLangResource StatusTitle}"
+        Title="{product:NumberUpDownShowCaseLangResource StatusTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:NumberUpDownShowCaseLangResource StatusDescription}">
+        Description="{product:NumberUpDownShowCaseLangResource StatusDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:NumberUpDownViewModel">
         <StackPanel Orientation="Vertical" Spacing="10" Margin="0, 0, 20, 0">
-            <atom:NumericUpDown PlaceholderText="{gallery:NumberUpDownShowCaseLangResource P2PlaceholderTextError}" Status="Error" />
-            <atom:NumericUpDown PlaceholderText="{gallery:NumberUpDownShowCaseLangResource P2PlaceholderTextWarning}" Status="Warning" />
-            <atom:NumericUpDown PlaceholderText="{gallery:NumberUpDownShowCaseLangResource P2PlaceholderTextErrorWithPrefix}"
+            <atom:NumericUpDown PlaceholderText="{product:NumberUpDownShowCaseLangResource P2PlaceholderTextError}" Status="Error" />
+            <atom:NumericUpDown PlaceholderText="{product:NumberUpDownShowCaseLangResource P2PlaceholderTextWarning}" Status="Warning" />
+            <atom:NumericUpDown PlaceholderText="{product:NumberUpDownShowCaseLangResource P2PlaceholderTextErrorWithPrefix}"
                                 InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}"
                                 Status="Error" />
-            <atom:NumericUpDown PlaceholderText="{gallery:NumberUpDownShowCaseLangResource P2PlaceholderTextWarningWithPrefix}"
+            <atom:NumericUpDown PlaceholderText="{product:NumberUpDownShowCaseLangResource P2PlaceholderTextWarningWithPrefix}"
                                 InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}"
                                 Status="Warning" />
 
-            <atom:NumericUpDown PlaceholderText="{gallery:NumberUpDownShowCaseLangResource P2PlaceholderTextError}"
+            <atom:NumericUpDown PlaceholderText="{product:NumberUpDownShowCaseLangResource P2PlaceholderTextError}"
                                 Status="Error"
                                 InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}"
                                 StyleVariant="Filled" />
-            <atom:NumericUpDown PlaceholderText="{gallery:NumberUpDownShowCaseLangResource P2PlaceholderTextWarning}"
+            <atom:NumericUpDown PlaceholderText="{product:NumberUpDownShowCaseLangResource P2PlaceholderTextWarning}"
                                 Status="Warning"
                                 InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}"
                                 StyleVariant="Filled" />
 
-            <atom:NumericUpDown PlaceholderText="{gallery:NumberUpDownShowCaseLangResource P2PlaceholderTextError}"
+            <atom:NumericUpDown PlaceholderText="{product:NumberUpDownShowCaseLangResource P2PlaceholderTextError}"
                                 Status="Error"
                                 InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}"
                                 StyleVariant="Borderless" />
-            <atom:NumericUpDown PlaceholderText="{gallery:NumberUpDownShowCaseLangResource P2PlaceholderTextWarning}"
+            <atom:NumericUpDown PlaceholderText="{product:NumberUpDownShowCaseLangResource P2PlaceholderTextWarning}"
                                 Status="Warning"
                                 InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}"
                                 StyleVariant="Borderless" />
@@ -403,10 +404,10 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
     <gallery:ShowCaseItem
-        Title="{gallery:NumberUpDownShowCaseLangResource SemanticPartStyleTitle}"
-        Description="{gallery:NumberUpDownShowCaseLangResource SemanticPartStyleDescription}"
+        Title="{product:NumberUpDownShowCaseLangResource SemanticPartStyleTitle}"
+        Description="{product:NumberUpDownShowCaseLangResource SemanticPartStyleDescription}"
         SourceKey="numericupdown-semantic-part"
-        BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+        BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
         IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>

@@ -1,7 +1,7 @@
 <atom:Window xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:product="https://atomui.net/gallery"
              x:Class="AtomUIGallery.ShowCases.Window.FrameLayerDemoWindow"
              x:ClassModifier="internal"
              Title="AtomUI Window"
@@ -33,7 +33,7 @@
         </Border>
     </atom:Window.WindowFrameLayer>
     <StackPanel Margin="24" Spacing="12">
-        <atom:TextBlock Text="{gallery:WindowShowCaseLangResource FrameLayerTitle}" FontWeight="Bold" />
-        <atom:TextBlock Text="{gallery:WindowShowCaseLangResource FrameLayerHint}" TextWrapping="Wrap" />
+        <atom:TextBlock Text="{product:WindowShowCaseLangResource FrameLayerTitle}" FontWeight="Bold" />
+        <atom:TextBlock Text="{product:WindowShowCaseLangResource FrameLayerHint}" TextWrapping="Wrap" />
     </StackPanel>
 </atom:Window>

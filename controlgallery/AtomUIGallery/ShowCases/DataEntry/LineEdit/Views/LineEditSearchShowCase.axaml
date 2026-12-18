@@ -4,87 +4,88 @@
              xmlns:vm="using:AtomUIGallery.ShowCases.LineEdit"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              x:DataType="vm:LineEditViewModel">
     <gallery:ShowCasePanel Name="ExamplesContent">
         <gallery:ShowCaseItem
-            Title="{gallery:LineEditShowCaseLangResource SearchBoxTitle}"
-            Description="{gallery:LineEditShowCaseLangResource SearchBoxDescription}">
+            Title="{product:LineEditShowCaseLangResource SearchBoxTitle}"
+            Description="{product:LineEditShowCaseLangResource SearchBoxDescription}">
             <StackPanel Orientation="Vertical" Spacing="10">
-                <atom:Separator Title="{gallery:LineEditShowCaseLangResource P2TitleSearch}" />
-                <atom:SearchEdit PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch" SizeType="Large" />
-                <atom:SearchEdit PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
-                                 SearchButtonText="{gallery:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
+                <atom:Separator Title="{product:LineEditShowCaseLangResource P2TitleSearch}" />
+                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch" SizeType="Large" />
+                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
+                                 SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
 
-                <atom:SearchEdit PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
-                                 SearchButtonStyle="Primary" SearchButtonText="{gallery:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
-                <atom:SearchEdit PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
-                                 SearchButtonStyle="Primary" SearchButtonText="{gallery:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
+                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
+                                 SearchButtonStyle="Primary" SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
+                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
+                                 SearchButtonStyle="Primary" SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
 
-                <atom:SearchEdit PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}"
+                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}"
                                  HorizontalAlignment="Stretch"
                                  SearchButtonStyle="Primary"
-                                 SearchButtonText="{gallery:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
+                                 SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
                                  IsAllowClear="True" />
-                <atom:SearchEdit PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}"
+                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}"
                                  HorizontalAlignment="Stretch"
                                  SearchButtonStyle="Primary"
-                                 SearchButtonText="{gallery:LineEditShowCaseLangResource P2SearchButtonTextText}"
+                                 SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextText}"
                                  InnerRightContent="{antdicons:AntDesignIconProvider Kind=AudioOutlined, StrokeBrush=#1677ff, Width=16, Height=16}"
                                  IsAllowClear="True"
                                  SizeType="Large" />
-                <atom:Separator Title="{gallery:LineEditShowCaseLangResource P2TitleFilled}" />
-                <atom:SearchEdit PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
-                                 SearchButtonText="{gallery:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
+                <atom:Separator Title="{product:LineEditShowCaseLangResource P2TitleFilled}" />
+                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
+                                 SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
                                  LeftAddOn="https://"
                                  StyleVariant="Filled" />
-                <atom:SearchEdit PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
+                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
                                  LeftAddOn="https://"
                                  StyleVariant="Filled" />
-                <atom:Separator Title="{gallery:LineEditShowCaseLangResource P2TitleBorderless}" />
-                <atom:SearchEdit PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
-                                 SearchButtonText="{gallery:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
+                <atom:Separator Title="{product:LineEditShowCaseLangResource P2TitleBorderless}" />
+                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
+                                 SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
                                  LeftAddOn="https://"
                                  StyleVariant="Borderless" />
-                <atom:SearchEdit PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
+                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
                                  LeftAddOn="https://"
                                  StyleVariant="Borderless" />
-                <atom:Separator Title="{gallery:LineEditShowCaseLangResource P2TitleUnderlined}" />
-                <atom:SearchEdit PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
-                                 SearchButtonText="{gallery:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
+                <atom:Separator Title="{product:LineEditShowCaseLangResource P2TitleUnderlined}" />
+                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
+                                 SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
                                  LeftAddOn="https://"
                                  StyleVariant="Underlined" />
-                <atom:SearchEdit PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
+                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
                                  LeftAddOn="https://"
                                  StyleVariant="Underlined" />
             </StackPanel>
         </gallery:ShowCaseItem>
 
         <gallery:ShowCaseItem
-            Title="{gallery:LineEditShowCaseLangResource DisabledSearchBoxTitle}"
-            Description="{gallery:LineEditShowCaseLangResource DisabledSearchBoxDescription}">
+            Title="{product:LineEditShowCaseLangResource DisabledSearchBoxTitle}"
+            Description="{product:LineEditShowCaseLangResource DisabledSearchBoxDescription}">
             <StackPanel Orientation="Vertical" Spacing="10" Margin="0, 0, 20, 0">
-                <atom:SearchEdit PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left" SizeType="Large"
+                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left" SizeType="Large"
                                  IsEnabled="False" />
-                <atom:SearchEdit PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left"
-                                 SearchButtonText="{gallery:LineEditShowCaseLangResource P2SearchButtonTextSearch}" IsEnabled="False" />
+                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left"
+                                 SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" IsEnabled="False" />
 
-                <atom:SearchEdit PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left"
-                                 SearchButtonStyle="Primary" SearchButtonText="{gallery:LineEditShowCaseLangResource P2SearchButtonTextSearch}" IsEnabled="False" />
-                <atom:SearchEdit PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left"
-                                 SearchButtonStyle="Primary" SearchButtonText="{gallery:LineEditShowCaseLangResource P2SearchButtonTextSearch}" IsEnabled="False" />
+                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left"
+                                 SearchButtonStyle="Primary" SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" IsEnabled="False" />
+                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left"
+                                 SearchButtonStyle="Primary" SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" IsEnabled="False" />
 
-                <atom:SearchEdit PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}"
+                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}"
                                  Width="400"
                                  HorizontalAlignment="Left"
                                  SearchButtonStyle="Primary"
-                                 SearchButtonText="{gallery:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
+                                 SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
                                  IsAllowClear="True" IsEnabled="False" />
-                <atom:SearchEdit PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}"
+                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}"
                                  Width="400"
                                  HorizontalAlignment="Left"
                                  SearchButtonStyle="Primary"
-                                 SearchButtonText="{gallery:LineEditShowCaseLangResource P2SearchButtonTextText}"
+                                 SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextText}"
                                  IsAllowClear="True"
                                  SizeType="Large" IsEnabled="False">
                     <atom:SearchEdit.InnerRightContent>
@@ -101,24 +102,24 @@
         </gallery:ShowCaseItem>
 
         <gallery:ShowCaseItem
-            Title="{gallery:LineEditShowCaseLangResource SearchBoxWithLoadingTitle}"
-            Description="{gallery:LineEditShowCaseLangResource SearchBoxWithLoadingDescription}">
+            Title="{product:LineEditShowCaseLangResource SearchBoxWithLoadingTitle}"
+            Description="{product:LineEditShowCaseLangResource SearchBoxWithLoadingDescription}">
             <StackPanel Orientation="Vertical" Spacing="10" Margin="0, 0, 20, 0">
-                <atom:SearchEdit PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextInputSearchLoadingDefault}"
+                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchLoadingDefault}"
                                  Width="400"
                                  IsOperating="True"
                                  HorizontalAlignment="Left" />
-                <atom:SearchEdit PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextInputSearchLoadingWithEnterbutton}" Width="400"
+                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchLoadingWithEnterbutton}" Width="400"
                                  HorizontalAlignment="Left"
                                  IsOperating="True"
                                  SearchButtonStyle="Primary" />
 
-                <atom:SearchEdit PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}"
+                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}"
                                  Width="400"
                                  IsOperating="True"
                                  HorizontalAlignment="Left"
                                  SearchButtonStyle="Primary"
-                                 SearchButtonText="{gallery:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
+                                 SearchButtonText="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
                                  SizeType="Large" />
             </StackPanel>
         </gallery:ShowCaseItem>

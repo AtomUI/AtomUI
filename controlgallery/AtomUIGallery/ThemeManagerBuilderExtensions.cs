@@ -1,6 +1,6 @@
 using AtomUI;
 using AtomUI.Generated.AtomUIGallery;
-using AtomUI.Toolkits.GalleryBase;
+using AtomUI.GalleryKit.Desktop;
 
 namespace AtomUIGallery;
 
@@ -13,6 +13,6 @@ public static class ThemeManagerBuilderExtensions
     {
         ArgumentNullException.ThrowIfNull(builder);
         return PackageMetadata.Definition.Register(builder, static package => package
-            .DependsOn(static root => root.UseGalleryBase(AtomUIGalleryModule.Configure)));
+            .DependsOn(static root => root.UseGalleryKit(AtomUIGalleryModule.Configure)));
     }
 }

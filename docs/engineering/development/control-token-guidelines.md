@@ -119,7 +119,7 @@ Token 类与 Token 属性的写法：
   实现部分由 `TokenPropertyImplementationGenerator` 生成：getter 是 `get => field`，setter 为
   `if (IsFrozen(nameof(StarSize))) return; field = value;`：显式值在推导之前冻结，推导对它的写入被忽略（没有冻结项时只是一次
   空判断）。Token 类只有声明，不写初始化器或计算方法，取值属于设计语言的取值包。类或属性不是 partial 时报 `ATOMUIGEN049`，该属性不产出实现。不要手写实现部分。
-- Global、Language 和 Own Token 的类型、可复用的抽象基类和属性统一声明为 `public`。GalleryBase 和第三方控件包采用同一规则。
+- Global、Language 和 Own Token 的类型、可复用的抽象基类和属性统一声明为 `public`。GalleryKit 和第三方控件包采用同一规则。
   各设计语言共用同一份控件 Token 定义，通过公开属性直接取值（见[编写设计语言](../../guides/theming/writing-design-languages.md#4-取值包)）。
 - 一个属性表达一个可独立取值的设计语义。即使各语言目前给出相同的默认值，按下底色、选中路径前景等独立角色仍各有具名 Token。
   已有 Token 表达同一语义时直接复用。状态位、缓存和计算中间量留在实现代码中。

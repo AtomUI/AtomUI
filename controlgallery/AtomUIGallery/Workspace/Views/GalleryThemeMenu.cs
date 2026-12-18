@@ -2,7 +2,7 @@ using System.ComponentModel;
 using System.Windows.Input;
 using AtomUI.Desktop.Controls;
 using AtomUI.Theme;
-using AtomUI.Toolkits.GalleryBase.Shell;
+using AtomUI.GalleryKit.Desktop.Shell;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;

@@ -324,7 +324,7 @@ shutil.copyfile(".artifacts/{suite}-output.json", os.environ["ATOMUI_MEASUREMENT
                 row["samples"] = [dict(iteration=i, trigger="SideNavLeafClick", allocatedBytes=100,
                                        elapsedTicks=10, stats=[1016, 3] + [9] * (profile["shapeFields"] - 2))
                                   for i in range(1, 31)]
-        check, _, data = self.measurement_fixture(profile, rounds, ["AtomUI.Toolkits.GalleryBase.dll"])
+        check, _, data = self.measurement_fixture(profile, rounds, [p["project"] + ".dll" for p in profile["products"]])
         self.assertEqual(10, data["comparison"]["RadioButtonShowCase"]["candidateP95Ticks"])
         planner = self.planner()
         plan = planner.plan(["src/Controls/Button/Button.cs"], scope="iterate")

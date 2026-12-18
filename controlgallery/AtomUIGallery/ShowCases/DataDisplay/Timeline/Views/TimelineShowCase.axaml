@@ -3,7 +3,8 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:atom="https://atomui.net"
     xmlns:antdicons="https://atomui.net/icons/antdesign"
-    xmlns:gallery="https://atomui.net/oss-controls/gallery"
+    xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+    xmlns:product="https://atomui.net/gallery"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:AtomUIGallery.ShowCases.Timeline"
     x:DataType="vm:TimelineViewModel"
@@ -20,10 +21,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Timeline"
-                    Category="{gallery:TimelineShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:TimelineShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:TimelineShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:TimelineShowCaseLangResource PageDescription}"
+                    Category="{product:TimelineShowCaseLangResource ComponentCategory}"
+                    Status="{product:TimelineShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:TimelineShowCaseLangResource PageSubtitle}"
+                    Description="{product:TimelineShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="AbstractTimeline" />
@@ -41,42 +42,42 @@
                                                Width="400"
                                                HorizontalAlignment="Left">
                                     <atom:TimelineItem Label="2015-09-01"
-                                                       Content="{gallery:TimelineShowCaseLangResource P2ContentCreateAServices}" />
+                                                       Content="{product:TimelineShowCaseLangResource P2ContentCreateAServices}" />
                                     <atom:TimelineItem Label="2015-09-01 09:12:11"
-                                                       Content="{gallery:TimelineShowCaseLangResource P2ContentSolveInitialNetworkProblems}" />
-                                    <atom:TimelineItem Content="{gallery:TimelineShowCaseLangResource P2ContentTechnicalTesting}" />
+                                                       Content="{product:TimelineShowCaseLangResource P2ContentSolveInitialNetworkProblems}" />
+                                    <atom:TimelineItem Content="{product:TimelineShowCaseLangResource P2ContentTechnicalTesting}" />
                                     <atom:TimelineItem Label="2015-09-01 09:12:11"
-                                                       Content="{gallery:TimelineShowCaseLangResource P2ContentNetworkProblemsBeingSolved}" />
+                                                       Content="{product:TimelineShowCaseLangResource P2ContentNetworkProblemsBeingSolved}" />
                                 </atom:Timeline>
                             </gallery:SemanticPartPreview.PreviewContent>
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:TimelineShowCaseLangResource SemanticTimelineRootDescription}" />
+                                    Description="{product:TimelineShowCaseLangResource SemanticTimelineRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="item"
-                                    Description="{gallery:TimelineShowCaseLangResource SemanticTimelineItemDescription}" />
+                                    Description="{product:TimelineShowCaseLangResource SemanticTimelineItemDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="itemWrapper"
-                                    Description="{gallery:TimelineShowCaseLangResource SemanticTimelineItemWrapperDescription}" />
+                                    Description="{product:TimelineShowCaseLangResource SemanticTimelineItemWrapperDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="itemIcon"
-                                    Description="{gallery:TimelineShowCaseLangResource SemanticTimelineItemIconDescription}" />
+                                    Description="{product:TimelineShowCaseLangResource SemanticTimelineItemIconDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="itemSection"
-                                    Description="{gallery:TimelineShowCaseLangResource SemanticTimelineItemSectionDescription}" />
+                                    Description="{product:TimelineShowCaseLangResource SemanticTimelineItemSectionDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="itemHeader"
-                                    Description="{gallery:TimelineShowCaseLangResource SemanticTimelineItemHeaderDescription}" />
+                                    Description="{product:TimelineShowCaseLangResource SemanticTimelineItemHeaderDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="itemTitle"
-                                    Description="{gallery:TimelineShowCaseLangResource SemanticTimelineItemTitleDescription}" />
+                                    Description="{product:TimelineShowCaseLangResource SemanticTimelineItemTitleDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="itemContent"
-                                    Description="{gallery:TimelineShowCaseLangResource SemanticTimelineItemContentDescription}" />
+                                    Description="{product:TimelineShowCaseLangResource SemanticTimelineItemContentDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="itemRail"
-                                    Description="{gallery:TimelineShowCaseLangResource SemanticTimelineItemRailDescription}" />
+                                    Description="{product:TimelineShowCaseLangResource SemanticTimelineItemRailDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
 
@@ -89,39 +90,39 @@
                                                Width="400"
                                                HorizontalAlignment="Left">
                                     <atom:TimelineItem Label="2015-09-01 09:12:11"
-                                                       Content="{gallery:TimelineShowCaseLangResource P2ContentSolveInitialNetworkProblems}" />
+                                                       Content="{product:TimelineShowCaseLangResource P2ContentSolveInitialNetworkProblems}" />
                                     <atom:TimelineItem Label="2015-09-01 11:11:11"
-                                                       Content="{gallery:TimelineShowCaseLangResource P2ContentTechnicalTesting}" />
+                                                       Content="{product:TimelineShowCaseLangResource P2ContentTechnicalTesting}" />
                                 </atom:Timeline>
                             </gallery:SemanticPartPreview.PreviewContent>
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:TimelineShowCaseLangResource SemanticTimelineItemsRootDescription}" />
+                                    Description="{product:TimelineShowCaseLangResource SemanticTimelineItemsRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="item"
-                                    Description="{gallery:TimelineShowCaseLangResource SemanticTimelineItemsItemDescription}" />
+                                    Description="{product:TimelineShowCaseLangResource SemanticTimelineItemsItemDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="itemWrapper"
-                                    Description="{gallery:TimelineShowCaseLangResource SemanticTimelineItemsWrapperDescription}" />
+                                    Description="{product:TimelineShowCaseLangResource SemanticTimelineItemsWrapperDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="itemIcon"
-                                    Description="{gallery:TimelineShowCaseLangResource SemanticTimelineItemsIconDescription}" />
+                                    Description="{product:TimelineShowCaseLangResource SemanticTimelineItemsIconDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="itemSection"
-                                    Description="{gallery:TimelineShowCaseLangResource SemanticTimelineItemsSectionDescription}" />
+                                    Description="{product:TimelineShowCaseLangResource SemanticTimelineItemsSectionDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="itemHeader"
-                                    Description="{gallery:TimelineShowCaseLangResource SemanticTimelineItemsHeaderDescription}" />
+                                    Description="{product:TimelineShowCaseLangResource SemanticTimelineItemsHeaderDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="itemTitle"
-                                    Description="{gallery:TimelineShowCaseLangResource SemanticTimelineItemsTitleDescription}" />
+                                    Description="{product:TimelineShowCaseLangResource SemanticTimelineItemsTitleDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="itemContent"
-                                    Description="{gallery:TimelineShowCaseLangResource SemanticTimelineItemsContentDescription}" />
+                                    Description="{product:TimelineShowCaseLangResource SemanticTimelineItemsContentDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="itemRail"
-                                    Description="{gallery:TimelineShowCaseLangResource SemanticTimelineItemsRailDescription}" />
+                                    Description="{product:TimelineShowCaseLangResource SemanticTimelineItemsRailDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
                     </StackPanel>
@@ -135,72 +136,72 @@
                                    DeferredLoadViewportBuffer="0"
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem Description="{gallery:TimelineShowCaseLangResource BasicUsageDescription}"
-                                      Title="{gallery:TimelineShowCaseLangResource BasicUsageTitle}"
+                <gallery:ShowCaseItem Description="{product:TimelineShowCaseLangResource BasicUsageDescription}"
+                                      Title="{product:TimelineShowCaseLangResource BasicUsageTitle}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TimelineViewModel">
                             <atom:Timeline>
-                                <atom:TimelineItem Content="{gallery:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiated}" />
-                                <atom:TimelineItem IndicatorColor="green" Content="{gallery:TimelineShowCaseLangResource P2ContentN2024N08N12AfterMoreThanN7Months}" />
-                                <atom:TimelineItem IndicatorColor="red" Content="{gallery:TimelineShowCaseLangResource P2ContentN2024N10N01ReleaseOfTheN0N0}" />
+                                <atom:TimelineItem Content="{product:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiated}" />
+                                <atom:TimelineItem IndicatorColor="green" Content="{product:TimelineShowCaseLangResource P2ContentN2024N08N12AfterMoreThanN7Months}" />
+                                <atom:TimelineItem IndicatorColor="red" Content="{product:TimelineShowCaseLangResource P2ContentN2024N10N01ReleaseOfTheN0N0}" />
                             </atom:Timeline>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Description="{gallery:TimelineShowCaseLangResource ColorDescription}"
-                                      Title="{gallery:TimelineShowCaseLangResource ColorTitle}"
+                <gallery:ShowCaseItem Description="{product:TimelineShowCaseLangResource ColorDescription}"
+                                      Title="{product:TimelineShowCaseLangResource ColorTitle}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TimelineViewModel">
                             <atom:Timeline>
-                                <atom:TimelineItem IndicatorColor="green" Content="{gallery:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiated}" />
-                                <atom:TimelineItem IndicatorColor="blue" Content="{gallery:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiated}" />
-                                <atom:TimelineItem IndicatorColor="Red" Content="{gallery:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiated}" />
-                                <atom:TimelineItem IndicatorColor="gray" Content="{gallery:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiated}" />
-                                <atom:TimelineItem IndicatorColor="#00CCFF" Content="{gallery:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiated}" />
+                                <atom:TimelineItem IndicatorColor="green" Content="{product:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiated}" />
+                                <atom:TimelineItem IndicatorColor="blue" Content="{product:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiated}" />
+                                <atom:TimelineItem IndicatorColor="Red" Content="{product:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiated}" />
+                                <atom:TimelineItem IndicatorColor="gray" Content="{product:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiated}" />
+                                <atom:TimelineItem IndicatorColor="#00CCFF" Content="{product:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiated}" />
                             </atom:Timeline>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Description="{gallery:TimelineShowCaseLangResource LastNodeAndReversingDescription}"
-                                      Title="{gallery:TimelineShowCaseLangResource LastNodeAndReversingTitle}"
+                <gallery:ShowCaseItem Description="{product:TimelineShowCaseLangResource LastNodeAndReversingDescription}"
+                                      Title="{product:TimelineShowCaseLangResource LastNodeAndReversingTitle}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TimelineViewModel">
                             <StackPanel>
                                 <atom:Timeline
-                                    Pending="{gallery:TimelineShowCaseLangResource P2ContentRecording}"
+                                    Pending="{product:TimelineShowCaseLangResource P2ContentRecording}"
                                     IsReverse="{CompiledBinding $parent[vm:TimelineShowCase].ViewModel.ReverseTimelineIsReverse}"
                                     x:Name="ReverseTimeline">
-                                    <atom:TimelineItem Label="2024-01-01" Content="{gallery:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiatedN1}" />
-                                    <atom:TimelineItem Label="2024-08-12" Content="{gallery:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiatedN2}" />
-                                    <atom:TimelineItem Label="2024-10-01" Content="{gallery:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiatedN3}" />
+                                    <atom:TimelineItem Label="2024-01-01" Content="{product:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiatedN1}" />
+                                    <atom:TimelineItem Label="2024-08-12" Content="{product:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiatedN2}" />
+                                    <atom:TimelineItem Label="2024-10-01" Content="{product:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiatedN3}" />
                                 </atom:Timeline>
                                 <DockPanel>
                                     <atom:Button ButtonType="Primary"
                                                  x:Name="ReverseButton"
                                                  Click="ReverseButtonClick"
-                                                 Content="{gallery:TimelineShowCaseLangResource P2ContentToggleReverse}" />
+                                                 Content="{product:TimelineShowCaseLangResource P2ContentToggleReverse}" />
                                 </DockPanel>
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Description="{gallery:TimelineShowCaseLangResource AlternateDescription}"
-                                      Title="{gallery:TimelineShowCaseLangResource AlternateTitle}"
+                <gallery:ShowCaseItem Description="{product:TimelineShowCaseLangResource AlternateDescription}"
+                                      Title="{product:TimelineShowCaseLangResource AlternateTitle}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TimelineViewModel">
                             <atom:Timeline Mode="Alternate">
-                                <atom:TimelineItem Label="2024-01-01" Content="{gallery:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiated}" />
-                                <atom:TimelineItem Content="{gallery:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiated}" />
-                                <atom:TimelineItem Content="{gallery:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiated}" />
+                                <atom:TimelineItem Label="2024-01-01" Content="{product:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiated}" />
+                                <atom:TimelineItem Content="{product:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiated}" />
+                                <atom:TimelineItem Content="{product:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiated}" />
                                 <atom:TimelineItem IndicatorColor="Red" Label="2024-01-01"
-                                                   Content="{gallery:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiated}">
+                                                   Content="{product:TimelineShowCaseLangResource P2ContentN2024N01N01AtomuiOfficiallyInitiated}">
                                     <atom:TimelineItem.IndicatorIconTemplate>
                                         <atom:IconTemplate>
                                             <antdicons:ClockCircleOutlined />
@@ -212,8 +213,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Description="{gallery:TimelineShowCaseLangResource DynamicModeDescription}"
-                                      Title="{gallery:TimelineShowCaseLangResource DynamicModeTitle}"
+                <gallery:ShowCaseItem Description="{product:TimelineShowCaseLangResource DynamicModeDescription}"
+                                      Title="{product:TimelineShowCaseLangResource DynamicModeTitle}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TimelineViewModel">
@@ -228,35 +229,35 @@
                                                       x:Name="ModeStart"
                                                       Tag="{x:Static atom:TimelineMode.Start}"
                                                       IsCheckedChanged="ModeChecked"
-                                                      Content="{gallery:TimelineShowCaseLangResource P2ContentStart}" />
+                                                      Content="{product:TimelineShowCaseLangResource P2ContentStart}" />
                                     <atom:RadioButton x:Name="ModeEnd"
                                                       Tag="{x:Static atom:TimelineMode.End}"
                                                       IsCheckedChanged="ModeChecked"
-                                                      Content="{gallery:TimelineShowCaseLangResource P2ContentEnd}" />
+                                                      Content="{product:TimelineShowCaseLangResource P2ContentEnd}" />
                                     <atom:RadioButton x:Name="ModeAlternate"
                                                       Tag="{x:Static atom:TimelineMode.Alternate}"
                                                       IsCheckedChanged="ModeChecked"
-                                                      Content="{gallery:TimelineShowCaseLangResource P2ContentAlternate}" />
+                                                      Content="{product:TimelineShowCaseLangResource P2ContentAlternate}" />
                                 </WrapPanel>
                                 <atom:Timeline Mode="{CompiledBinding $parent[vm:TimelineShowCase].ViewModel.SelectedTimelineMode}" x:Name="LabelTimeline">
-                                    <atom:TimelineItem Label="2024-01-01" Content="{gallery:TimelineShowCaseLangResource P2ContentAtomuiOfficiallyInitiated}" />
-                                    <atom:TimelineItem Label="2015-09-01 09:12:11" Content="{gallery:TimelineShowCaseLangResource P2ContentCreateAServicesSite}" />
-                                    <atom:TimelineItem Content="{gallery:TimelineShowCaseLangResource P2ContentQinwareWebsiteOnline}" />
-                                    <atom:TimelineItem Label="2029-09-01" Content="{gallery:TimelineShowCaseLangResource P2ContentNetworkProblemsBeingSolved}" />
+                                    <atom:TimelineItem Label="2024-01-01" Content="{product:TimelineShowCaseLangResource P2ContentAtomuiOfficiallyInitiated}" />
+                                    <atom:TimelineItem Label="2015-09-01 09:12:11" Content="{product:TimelineShowCaseLangResource P2ContentCreateAServicesSite}" />
+                                    <atom:TimelineItem Content="{product:TimelineShowCaseLangResource P2ContentQinwareWebsiteOnline}" />
+                                    <atom:TimelineItem Label="2029-09-01" Content="{product:TimelineShowCaseLangResource P2ContentNetworkProblemsBeingSolved}" />
                                 </atom:Timeline>
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:TimelineShowCaseLangResource LiveEventsTitle}"
-                                      Description="{gallery:TimelineShowCaseLangResource LiveEventsDescription}"
+                <gallery:ShowCaseItem Title="{product:TimelineShowCaseLangResource LiveEventsTitle}"
+                                      Description="{product:TimelineShowCaseLangResource LiveEventsDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TimelineViewModel">
                             <StackPanel Spacing="16">
                                 <atom:Timeline ItemsSource="{CompiledBinding $parent[vm:TimelineShowCase].ViewModel.Events}"
-                                               Pending="{gallery:TimelineShowCaseLangResource P2ContentRecording}">
+                                               Pending="{product:TimelineShowCaseLangResource P2ContentRecording}">
                                     <atom:Timeline.ItemTemplate>
                                         <DataTemplate x:DataType="x:String">
                                             <TextBlock Text="{Binding}" FontWeight="SemiBold" TextWrapping="Wrap" />
@@ -265,31 +266,31 @@
                                 </atom:Timeline>
                                 <WrapPanel>
                                     <atom:Button Margin="0,0,8,4" Click="AddEvent" ButtonType="Primary"
-                                                 Content="{gallery:TimelineShowCaseLangResource AddEvent}" />
+                                                 Content="{product:TimelineShowCaseLangResource AddEvent}" />
                                     <atom:Button Margin="0,0,8,4" Click="MoveEvent"
-                                                 Content="{gallery:TimelineShowCaseLangResource MoveEvent}" />
+                                                 Content="{product:TimelineShowCaseLangResource MoveEvent}" />
                                     <atom:Button Margin="0,0,0,4" Click="RemoveEvent"
-                                                 Content="{gallery:TimelineShowCaseLangResource RemoveEvent}" />
+                                                 Content="{product:TimelineShowCaseLangResource RemoveEvent}" />
                                 </WrapPanel>
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:TimelineShowCaseLangResource RichLabelsTitle}"
-                                      Description="{gallery:TimelineShowCaseLangResource RichLabelsDescription}"
+                <gallery:ShowCaseItem Title="{product:TimelineShowCaseLangResource RichLabelsTitle}"
+                                      Description="{product:TimelineShowCaseLangResource RichLabelsDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TimelineViewModel">
                             <atom:Timeline>
-                                <atom:TimelineItem Label="2024-01-01" Content="{gallery:TimelineShowCaseLangResource P2ContentAtomuiOfficiallyInitiated}">
+                                <atom:TimelineItem Label="2024-01-01" Content="{product:TimelineShowCaseLangResource P2ContentAtomuiOfficiallyInitiated}">
                                     <atom:TimelineItem.LabelTemplate>
                                         <DataTemplate x:DataType="x:String">
                                             <TextBlock Text="{Binding}" FontWeight="Bold" TextWrapping="Wrap" />
                                         </DataTemplate>
                                     </atom:TimelineItem.LabelTemplate>
                                 </atom:TimelineItem>
-                                <atom:TimelineItem Content="{gallery:TimelineShowCaseLangResource P2ContentTechnicalTesting}">
+                                <atom:TimelineItem Content="{product:TimelineShowCaseLangResource P2ContentTechnicalTesting}">
                                     <atom:TimelineItem.Label>
                                         <StackPanel HorizontalAlignment="Right">
                                             <TextBlock Text="2024-08-12" FontWeight="Bold" />
@@ -302,69 +303,69 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:TimelineShowCaseLangResource SharedIconTitle}"
-                                      Description="{gallery:TimelineShowCaseLangResource SharedIconDescription}"
+                <gallery:ShowCaseItem Title="{product:TimelineShowCaseLangResource SharedIconTitle}"
+                                      Description="{product:TimelineShowCaseLangResource SharedIconDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TimelineViewModel">
                             <atom:Timeline>
                                 <atom:TimelineItem Label="09:00" IndicatorIconTemplate="{StaticResource TimelineClock}"
-                                                   Content="{gallery:TimelineShowCaseLangResource P2ContentCreateAServicesSite}" />
+                                                   Content="{product:TimelineShowCaseLangResource P2ContentCreateAServicesSite}" />
                                 <atom:TimelineItem Label="10:30" IndicatorIconTemplate="{StaticResource TimelineClock}"
-                                                   Content="{gallery:TimelineShowCaseLangResource P2ContentTechnicalTesting}" />
+                                                   Content="{product:TimelineShowCaseLangResource P2ContentTechnicalTesting}" />
                             </atom:Timeline>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:TimelineShowCaseLangResource PendingTemplateTitle}"
-                                      Description="{gallery:TimelineShowCaseLangResource PendingTemplateDescription}"
+                <gallery:ShowCaseItem Title="{product:TimelineShowCaseLangResource PendingTemplateTitle}"
+                                      Description="{product:TimelineShowCaseLangResource PendingTemplateDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TimelineViewModel">
-                            <atom:Timeline Pending="{gallery:TimelineShowCaseLangResource P2ContentRecording}"
+                            <atom:Timeline Pending="{product:TimelineShowCaseLangResource P2ContentRecording}"
                                            PendingIconTemplate="{StaticResource TimelineClock}">
                                 <atom:Timeline.PendingTemplate>
                                     <DataTemplate x:DataType="x:String">
                                         <TextBlock Text="{Binding}" FontStyle="Italic" TextWrapping="Wrap" />
                                     </DataTemplate>
                                 </atom:Timeline.PendingTemplate>
-                                <atom:TimelineItem Content="{gallery:TimelineShowCaseLangResource P2ContentCreateAServicesSite}" />
-                                <atom:TimelineItem Content="{gallery:TimelineShowCaseLangResource P2ContentSolveInitialNetworkProblems}" />
+                                <atom:TimelineItem Content="{product:TimelineShowCaseLangResource P2ContentCreateAServicesSite}" />
+                                <atom:TimelineItem Content="{product:TimelineShowCaseLangResource P2ContentSolveInitialNetworkProblems}" />
                             </atom:Timeline>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Description="{gallery:TimelineShowCaseLangResource HorizontalDescription}"
-                                      Title="{gallery:TimelineShowCaseLangResource HorizontalTitle}"
+                <gallery:ShowCaseItem Description="{product:TimelineShowCaseLangResource HorizontalDescription}"
+                                      Title="{product:TimelineShowCaseLangResource HorizontalTitle}"
                                       IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TimelineViewModel">
                             <StackPanel Spacing="24">
                                 <StackPanel Spacing="8">
-                                    <atom:TextBlock Text="{gallery:TimelineShowCaseLangResource P2ContentStart}" />
+                                    <atom:TextBlock Text="{product:TimelineShowCaseLangResource P2ContentStart}" />
                                     <atom:Timeline Orientation="Horizontal" Mode="Start">
-                                        <atom:TimelineItem Label="2024-01-01" Content="{gallery:TimelineShowCaseLangResource P2ContentAtomuiOfficiallyInitiated}" />
-                                        <atom:TimelineItem Label="2024-08-12" Content="{gallery:TimelineShowCaseLangResource P2ContentCreateAServicesSite}" />
-                                        <atom:TimelineItem Label="2024-10-01" Content="{gallery:TimelineShowCaseLangResource P2ContentQinwareWebsiteOnline}" />
+                                        <atom:TimelineItem Label="2024-01-01" Content="{product:TimelineShowCaseLangResource P2ContentAtomuiOfficiallyInitiated}" />
+                                        <atom:TimelineItem Label="2024-08-12" Content="{product:TimelineShowCaseLangResource P2ContentCreateAServicesSite}" />
+                                        <atom:TimelineItem Label="2024-10-01" Content="{product:TimelineShowCaseLangResource P2ContentQinwareWebsiteOnline}" />
                                     </atom:Timeline>
                                 </StackPanel>
                                 <StackPanel Spacing="8">
-                                    <atom:TextBlock Text="{gallery:TimelineShowCaseLangResource P2ContentEnd}" />
+                                    <atom:TextBlock Text="{product:TimelineShowCaseLangResource P2ContentEnd}" />
                                     <atom:Timeline Orientation="Horizontal" Mode="End">
-                                        <atom:TimelineItem Label="2024-01-01" Content="{gallery:TimelineShowCaseLangResource P2ContentAtomuiOfficiallyInitiated}" />
-                                        <atom:TimelineItem Label="2024-08-12" Content="{gallery:TimelineShowCaseLangResource P2ContentCreateAServicesSite}" />
-                                        <atom:TimelineItem Label="2024-10-01" Content="{gallery:TimelineShowCaseLangResource P2ContentQinwareWebsiteOnline}" />
+                                        <atom:TimelineItem Label="2024-01-01" Content="{product:TimelineShowCaseLangResource P2ContentAtomuiOfficiallyInitiated}" />
+                                        <atom:TimelineItem Label="2024-08-12" Content="{product:TimelineShowCaseLangResource P2ContentCreateAServicesSite}" />
+                                        <atom:TimelineItem Label="2024-10-01" Content="{product:TimelineShowCaseLangResource P2ContentQinwareWebsiteOnline}" />
                                     </atom:Timeline>
                                 </StackPanel>
                                 <StackPanel Spacing="8">
-                                    <atom:TextBlock Text="{gallery:TimelineShowCaseLangResource P2ContentAlternate}" />
+                                    <atom:TextBlock Text="{product:TimelineShowCaseLangResource P2ContentAlternate}" />
                                     <atom:Timeline Orientation="Horizontal" Mode="Alternate">
-                                        <atom:TimelineItem Label="2024-01-01" Content="{gallery:TimelineShowCaseLangResource P2ContentAtomuiOfficiallyInitiated}" />
-                                        <atom:TimelineItem Label="2024-08-12" Content="{gallery:TimelineShowCaseLangResource P2ContentCreateAServicesSite}" />
-                                        <atom:TimelineItem Label="2024-10-01" Content="{gallery:TimelineShowCaseLangResource P2ContentQinwareWebsiteOnline}" />
+                                        <atom:TimelineItem Label="2024-01-01" Content="{product:TimelineShowCaseLangResource P2ContentAtomuiOfficiallyInitiated}" />
+                                        <atom:TimelineItem Label="2024-08-12" Content="{product:TimelineShowCaseLangResource P2ContentCreateAServicesSite}" />
+                                        <atom:TimelineItem Label="2024-10-01" Content="{product:TimelineShowCaseLangResource P2ContentQinwareWebsiteOnline}" />
                                     </atom:Timeline>
                                 </StackPanel>
                             </StackPanel>
@@ -372,26 +373,26 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:TimelineShowCaseLangResource UnequalRowsTitle}"
-                                      Description="{gallery:TimelineShowCaseLangResource UnequalRowsDescription}"
+                <gallery:ShowCaseItem Title="{product:TimelineShowCaseLangResource UnequalRowsTitle}"
+                                      Description="{product:TimelineShowCaseLangResource UnequalRowsDescription}"
                                       IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TimelineViewModel">
                             <atom:Timeline Orientation="Horizontal" Mode="End">
-                                <atom:TimelineItem Label="2024-01-01" Content="{gallery:TimelineShowCaseLangResource P2ContentAtomuiOfficiallyInitiated}" />
+                                <atom:TimelineItem Label="2024-01-01" Content="{product:TimelineShowCaseLangResource P2ContentAtomuiOfficiallyInitiated}" />
                                 <atom:TimelineItem Label="2024-08-12" IndicatorIconTemplate="{StaticResource TimelineClock}"
-                                                   Content="{gallery:TimelineShowCaseLangResource P2ContentN2024N08N12AfterMoreThanN7Months}" />
-                                <atom:TimelineItem Content="{gallery:TimelineShowCaseLangResource P2ContentQinwareWebsiteOnline}" />
+                                                   Content="{product:TimelineShowCaseLangResource P2ContentN2024N08N12AfterMoreThanN7Months}" />
+                                <atom:TimelineItem Content="{product:TimelineShowCaseLangResource P2ContentQinwareWebsiteOnline}" />
                             </atom:Timeline>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem SourceKey="timeline-semantic-part"
-                                      Title="{gallery:TimelineShowCaseLangResource SemanticPartStyleTitle}"
-                                      Description="{gallery:TimelineShowCaseLangResource SemanticPartStyleDescription}"
-                                      BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+                                      Title="{product:TimelineShowCaseLangResource SemanticPartStyleTitle}"
+                                      Description="{product:TimelineShowCaseLangResource SemanticPartStyleDescription}"
+                                      BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
                                       IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -425,17 +426,17 @@
                                 </StackPanel.Styles>
                                 <atom:Timeline Classes="semantic-object" Orientation="Horizontal">
                                     <atom:TimelineItem Label="2015-09-01"
-                                                       Content="{gallery:TimelineShowCaseLangResource P2ContentCreateAServicesSite}" />
+                                                       Content="{product:TimelineShowCaseLangResource P2ContentCreateAServicesSite}" />
                                     <atom:TimelineItem Label="2015-09-01 09:12:11"
-                                                       Content="{gallery:TimelineShowCaseLangResource P2ContentSolveInitialNetworkProblems}" />
-                                    <atom:TimelineItem Content="{gallery:TimelineShowCaseLangResource P2ContentTechnicalTesting}" />
+                                                       Content="{product:TimelineShowCaseLangResource P2ContentSolveInitialNetworkProblems}" />
+                                    <atom:TimelineItem Content="{product:TimelineShowCaseLangResource P2ContentTechnicalTesting}" />
                                 </atom:Timeline>
                                 <atom:Timeline Classes="semantic-function">
                                     <atom:TimelineItem Label="2015-09-01"
-                                                       Content="{gallery:TimelineShowCaseLangResource P2ContentCreateAServicesSite}" />
+                                                       Content="{product:TimelineShowCaseLangResource P2ContentCreateAServicesSite}" />
                                     <atom:TimelineItem Label="2015-09-01 09:12:11"
-                                                       Content="{gallery:TimelineShowCaseLangResource P2ContentSolveInitialNetworkProblems}" />
-                                    <atom:TimelineItem Content="{gallery:TimelineShowCaseLangResource P2ContentTechnicalTesting}" />
+                                                       Content="{product:TimelineShowCaseLangResource P2ContentSolveInitialNetworkProblems}" />
+                                    <atom:TimelineItem Content="{product:TimelineShowCaseLangResource P2ContentTechnicalTesting}" />
                                 </atom:Timeline>
                             </StackPanel>
                         </DataTemplate>

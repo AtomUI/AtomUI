@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.Segmented.SegmentedShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Segmented"
              x:DataType="vm:SegmentedViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -11,10 +12,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Segmented"
-                    Category="{gallery:SegmentedShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:SegmentedShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:SegmentedShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:SegmentedShowCaseLangResource PageDescription}"
+                    Category="{product:SegmentedShowCaseLangResource ComponentCategory}"
+                    Status="{product:SegmentedShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:SegmentedShowCaseLangResource PageSubtitle}"
+                    Description="{product:SegmentedShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="AbstractSegmented" />
@@ -32,8 +33,8 @@
                                         Spacing="16">
                                 <atom:Segmented x:Name="SegmentedSemanticOwner">
                                     <atom:SegmentedItem Icon="{antdicons:AntDesignIconProvider Kind=BarsOutlined}"
-                                                        Content="{gallery:SegmentedShowCaseLangResource P2ContentList}" />
-                                    <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentKanban}"
+                                                        Content="{product:SegmentedShowCaseLangResource P2ContentList}" />
+                                    <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentKanban}"
                                                         Icon="{antdicons:AntDesignIconProvider Kind=AppstoreOutlined}" />
                                     <atom:SegmentedItem Icon="{antdicons:AntDesignIconProvider Kind=SunOutlined}" />
                                 </atom:Segmented>
@@ -41,10 +42,10 @@
                                                 Orientation="Vertical"
                                                 HorizontalAlignment="Left">
                                     <atom:SegmentedItem Icon="{antdicons:AntDesignIconProvider Kind=BarsOutlined}"
-                                                        Content="{gallery:SegmentedShowCaseLangResource P2ContentList}" />
-                                    <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentKanban}"
+                                                        Content="{product:SegmentedShowCaseLangResource P2ContentList}" />
+                                    <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentKanban}"
                                                         Icon="{antdicons:AntDesignIconProvider Kind=AppstoreOutlined}" />
-                                    <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentAtomUI}"
+                                    <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentAtomUI}"
                                                         Icon="{antdicons:AntDesignIconProvider Kind=WindowsOutlined}" />
                                 </atom:Segmented>
                             </StackPanel>
@@ -52,16 +53,16 @@
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:SegmentedShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:SegmentedShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="item"
-                                Description="{gallery:SegmentedShowCaseLangResource SemanticItemDescription}" />
+                                Description="{product:SegmentedShowCaseLangResource SemanticItemDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="icon"
-                                Description="{gallery:SegmentedShowCaseLangResource SemanticIconDescription}" />
+                                Description="{product:SegmentedShowCaseLangResource SemanticIconDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="label"
-                                Description="{gallery:SegmentedShowCaseLangResource SemanticLabelDescription}" />
+                                Description="{product:SegmentedShowCaseLangResource SemanticLabelDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -75,18 +76,18 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
                 <gallery:ShowCaseItem
-                    Title="{gallery:SegmentedShowCaseLangResource BasicTitle}"
-                    Description="{gallery:SegmentedShowCaseLangResource BasicDescription}"
+                    Title="{product:SegmentedShowCaseLangResource BasicTitle}"
+                    Description="{product:SegmentedShowCaseLangResource BasicDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SegmentedViewModel">
                     <StackPanel HorizontalAlignment="Left" Orientation="Vertical" Spacing="10">
                         <atom:Segmented Margin="20">
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentDaily}" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentWeekly}" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentMonthly}" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentQuarterly}" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentYearly}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentDaily}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentWeekly}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentMonthly}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentQuarterly}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentYearly}" />
                         </atom:Segmented>
                     </StackPanel>
                         </DataTemplate>
@@ -94,8 +95,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:SegmentedShowCaseLangResource VerticalTitle}"
-                    Description="{gallery:SegmentedShowCaseLangResource VerticalDescription}"
+                    Title="{product:SegmentedShowCaseLangResource VerticalTitle}"
+                    Description="{product:SegmentedShowCaseLangResource VerticalDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SegmentedViewModel">
@@ -110,8 +111,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:SegmentedShowCaseLangResource BlockSegmentedTitle}"
-                    Description="{gallery:SegmentedShowCaseLangResource BlockSegmentedDescription}"
+                    Title="{product:SegmentedShowCaseLangResource BlockSegmentedTitle}"
+                    Description="{product:SegmentedShowCaseLangResource BlockSegmentedDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SegmentedViewModel">
@@ -119,7 +120,7 @@
                         <atom:Segmented IsExpanding="True" Margin="20">
                             <atom:SegmentedItem>123</atom:SegmentedItem>
                             <atom:SegmentedItem>456</atom:SegmentedItem>
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentLongtextLongtextLongtextLongtext}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentLongtextLongtextLongtextLongtext}" />
                         </atom:Segmented>
                     </StackPanel>
                         </DataTemplate>
@@ -127,8 +128,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:SegmentedShowCaseLangResource RoundShapeTitle}"
-                    Description="{gallery:SegmentedShowCaseLangResource RoundShapeDescription}"
+                    Title="{product:SegmentedShowCaseLangResource RoundShapeTitle}"
+                    Description="{product:SegmentedShowCaseLangResource RoundShapeDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SegmentedViewModel">
@@ -140,11 +141,11 @@
                                                 SelectedIndex="1"
                                                 SelectedValueBinding="{CompiledBinding Tag, DataType={x:Type atom:SegmentedItem}}">
                                     <atom:SegmentedItem Tag="{x:Static atom:CustomizableSizeType.Small}"
-                                                        Content="{gallery:SegmentedShowCaseLangResource SizeSmall}" />
+                                                        Content="{product:SegmentedShowCaseLangResource SizeSmall}" />
                                     <atom:SegmentedItem Tag="{x:Static atom:CustomizableSizeType.Middle}"
-                                                        Content="{gallery:SegmentedShowCaseLangResource SizeMiddle}" />
+                                                        Content="{product:SegmentedShowCaseLangResource SizeMiddle}" />
                                     <atom:SegmentedItem Tag="{x:Static atom:CustomizableSizeType.Large}"
-                                                        Content="{gallery:SegmentedShowCaseLangResource SizeLarge}" />
+                                                        Content="{product:SegmentedShowCaseLangResource SizeLarge}" />
                                 </atom:Segmented>
                                 <atom:Segmented SizeType="{Binding #RoundSize.SelectedValue, FallbackValue=Middle, TargetNullValue=Middle}"
                                                 Shape="Round">
@@ -157,23 +158,23 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:SegmentedShowCaseLangResource DisabledTitle}"
-                    Description="{gallery:SegmentedShowCaseLangResource DisabledDescription}"
+                    Title="{product:SegmentedShowCaseLangResource DisabledTitle}"
+                    Description="{product:SegmentedShowCaseLangResource DisabledDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SegmentedViewModel">
                     <StackPanel HorizontalAlignment="Stretch" Orientation="Vertical" Spacing="10">
                         <atom:Segmented Margin="20">
-                            <atom:SegmentedItem IsEnabled="False" Content="{gallery:SegmentedShowCaseLangResource P2ContentMap}" />
-                            <atom:SegmentedItem IsEnabled="False" Content="{gallery:SegmentedShowCaseLangResource P2ContentTransit}" />
-                            <atom:SegmentedItem IsEnabled="False" Content="{gallery:SegmentedShowCaseLangResource P2ContentSatellite}" />
+                            <atom:SegmentedItem IsEnabled="False" Content="{product:SegmentedShowCaseLangResource P2ContentMap}" />
+                            <atom:SegmentedItem IsEnabled="False" Content="{product:SegmentedShowCaseLangResource P2ContentTransit}" />
+                            <atom:SegmentedItem IsEnabled="False" Content="{product:SegmentedShowCaseLangResource P2ContentSatellite}" />
                         </atom:Segmented>
                         <atom:Segmented>
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentDaily}" />
-                            <atom:SegmentedItem IsEnabled="False" Content="{gallery:SegmentedShowCaseLangResource P2ContentWeekly}" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentMonthly}" />
-                            <atom:SegmentedItem IsEnabled="False" Content="{gallery:SegmentedShowCaseLangResource P2ContentQuarterly}" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentYearly}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentDaily}" />
+                            <atom:SegmentedItem IsEnabled="False" Content="{product:SegmentedShowCaseLangResource P2ContentWeekly}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentMonthly}" />
+                            <atom:SegmentedItem IsEnabled="False" Content="{product:SegmentedShowCaseLangResource P2ContentQuarterly}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentYearly}" />
                         </atom:Segmented>
                     </StackPanel>
                         </DataTemplate>
@@ -182,8 +183,8 @@
 
                 <gallery:ShowCaseItem
                     SourceKey="segmented-dynamic"
-                    Title="{gallery:SegmentedShowCaseLangResource DynamicTitle}"
-                    Description="{gallery:SegmentedShowCaseLangResource DynamicDescription}"
+                    Title="{product:SegmentedShowCaseLangResource DynamicTitle}"
+                    Description="{product:SegmentedShowCaseLangResource DynamicDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SegmentedViewModel">
@@ -196,41 +197,41 @@
                                              HorizontalAlignment="Left"
                                              IsEnabled="{Binding IsDynamicOptionsLoaded, Converter={x:Static BoolConverters.Not}}"
                                              Command="{Binding LoadMoreOptionsCommand}"
-                                             Content="{gallery:SegmentedShowCaseLangResource LoadMoreOptions}" />
+                                             Content="{product:SegmentedShowCaseLangResource LoadMoreOptions}" />
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:SegmentedShowCaseLangResource ThreeSizesTitle}"
-                    Description="{gallery:SegmentedShowCaseLangResource ThreeSizesDescription}"
+                    Title="{product:SegmentedShowCaseLangResource ThreeSizesTitle}"
+                    Description="{product:SegmentedShowCaseLangResource ThreeSizesDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SegmentedViewModel">
                     <StackPanel HorizontalAlignment="Left" Orientation="Vertical" Spacing="10">
                         <atom:Segmented SizeType="Large" Margin="20">
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentDaily}" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentWeekly}" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentMonthly}" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentQuarterly}" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentYearly}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentDaily}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentWeekly}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentMonthly}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentQuarterly}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentYearly}" />
                         </atom:Segmented>
 
                         <atom:Segmented Margin="20">
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentDaily}" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentWeekly}" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentMonthly}" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentQuarterly}" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentYearly}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentDaily}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentWeekly}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentMonthly}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentQuarterly}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentYearly}" />
                         </atom:Segmented>
 
                         <atom:Segmented SizeType="Small" Margin="20">
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentDaily}" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentWeekly}" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentMonthly}" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentQuarterly}" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentYearly}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentDaily}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentWeekly}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentMonthly}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentQuarterly}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentYearly}" />
                         </atom:Segmented>
 
                         <atom:Segmented SizeType="Custom"
@@ -247,10 +248,10 @@
                                     </atom:SegmentedItemStyle>
                                 </Style>
                             </atom:Segmented.Styles>
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentDaily}" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentWeekly}" IsSelected="True" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentMonthly}" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentQuarterly}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentDaily}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentWeekly}" IsSelected="True" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentMonthly}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentQuarterly}" />
                         </atom:Segmented>
                     </StackPanel>
                         </DataTemplate>
@@ -258,8 +259,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:SegmentedShowCaseLangResource IconOnlyTitle}"
-                    Description="{gallery:SegmentedShowCaseLangResource IconOnlyDescription}"
+                    Title="{product:SegmentedShowCaseLangResource IconOnlyTitle}"
+                    Description="{product:SegmentedShowCaseLangResource IconOnlyDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SegmentedViewModel">
@@ -274,31 +275,31 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:SegmentedShowCaseLangResource WithIconTitle}"
-                    Description="{gallery:SegmentedShowCaseLangResource WithIconDescription}"
+                    Title="{product:SegmentedShowCaseLangResource WithIconTitle}"
+                    Description="{product:SegmentedShowCaseLangResource WithIconDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SegmentedViewModel">
                     <StackPanel HorizontalAlignment="Left" Orientation="Vertical" Spacing="10">
                         <atom:Segmented Margin="20">
-                            <atom:SegmentedItem Icon="{antdicons:AntDesignIconProvider Kind=BarsOutlined}" Content="{gallery:SegmentedShowCaseLangResource P2ContentList}" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentKanban}" Icon="{antdicons:AntDesignIconProvider Kind=AppstoreOutlined}" />
+                            <atom:SegmentedItem Icon="{antdicons:AntDesignIconProvider Kind=BarsOutlined}" Content="{product:SegmentedShowCaseLangResource P2ContentList}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentKanban}" Icon="{antdicons:AntDesignIconProvider Kind=AppstoreOutlined}" />
                         </atom:Segmented>
 
                         <atom:Segmented Margin="20">
-                            <atom:SegmentedItem Icon="{antdicons:AntDesignIconProvider Kind=BarsOutlined}" Content="{gallery:SegmentedShowCaseLangResource P2ContentAva}" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentAtomUI}" Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" IsEnabled="False"/>
+                            <atom:SegmentedItem Icon="{antdicons:AntDesignIconProvider Kind=BarsOutlined}" Content="{product:SegmentedShowCaseLangResource P2ContentAva}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentAtomUI}" Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" IsEnabled="False"/>
 
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentAtomUI}"
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentAtomUI}"
                                                 Icon="{antdicons:AntDesignIconProvider Kind=WindowsOutlined}" />
 
                         </atom:Segmented>
 
                         <atom:Segmented SizeType="Large" Margin="20">
-                            <atom:SegmentedItem Icon="{antdicons:AntDesignIconProvider Kind=BarsOutlined}" Content="{gallery:SegmentedShowCaseLangResource P2ContentAva}" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentAtomUI}" Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" />
+                            <atom:SegmentedItem Icon="{antdicons:AntDesignIconProvider Kind=BarsOutlined}" Content="{product:SegmentedShowCaseLangResource P2ContentAva}" />
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentAtomUI}" Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" />
 
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentAtomUI}"
+                            <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentAtomUI}"
                                                 Icon="{antdicons:AntDesignIconProvider Kind=WindowsOutlined}" />
 
                         </atom:Segmented>
@@ -309,9 +310,9 @@
                 </gallery:ShowCaseItem>
                 <gallery:ShowCaseItem
                     SourceKey="segmented-semantic-part"
-                    Title="{gallery:SegmentedShowCaseLangResource SemanticPartStyleTitle}"
-                    Description="{gallery:SegmentedShowCaseLangResource SemanticPartStyleDescription}"
-                    BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+                    Title="{product:SegmentedShowCaseLangResource SemanticPartStyleTitle}"
+                    Description="{product:SegmentedShowCaseLangResource SemanticPartStyleDescription}"
+                    BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -342,8 +343,8 @@
                                 <atom:Segmented Classes="semantic-object"
                                                 Margin="0,4,0,0">
                                     <atom:SegmentedItem Icon="{antdicons:AntDesignIconProvider Kind=BarsOutlined}"
-                                                        Content="{gallery:SegmentedShowCaseLangResource P2ContentList}" />
-                                    <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentKanban}"
+                                                        Content="{product:SegmentedShowCaseLangResource P2ContentList}" />
+                                    <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentKanban}"
                                                         Icon="{antdicons:AntDesignIconProvider Kind=AppstoreOutlined}" />
                                     <atom:SegmentedItem Icon="{antdicons:AntDesignIconProvider Kind=SunOutlined}" />
                                 </atom:Segmented>
@@ -353,10 +354,10 @@
                                                 HorizontalAlignment="Left"
                                                 Margin="0,4,0,0">
                                     <atom:SegmentedItem Icon="{antdicons:AntDesignIconProvider Kind=BarsOutlined}"
-                                                        Content="{gallery:SegmentedShowCaseLangResource P2ContentList}" />
-                                    <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentKanban}"
+                                                        Content="{product:SegmentedShowCaseLangResource P2ContentList}" />
+                                    <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentKanban}"
                                                         Icon="{antdicons:AntDesignIconProvider Kind=AppstoreOutlined}" />
-                                    <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentAtomUI}"
+                                    <atom:SegmentedItem Content="{product:SegmentedShowCaseLangResource P2ContentAtomUI}"
                                                         Icon="{antdicons:AntDesignIconProvider Kind=WindowsOutlined}" />
                                 </atom:Segmented>
                             </StackPanel>

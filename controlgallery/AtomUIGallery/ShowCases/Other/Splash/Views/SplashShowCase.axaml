@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Splash.SplashShowCase"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Splash"
              x:DataType="vm:SplashViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -10,12 +11,12 @@
             <gallery:GalleryStickyTabsHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Splash"
-                    Category="{gallery:SplashShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:SplashShowCaseLangResource ComponentStatusPreview}"
+                    Category="{product:SplashShowCaseLangResource ComponentCategory}"
+                    Status="{product:SplashShowCaseLangResource ComponentStatusPreview}"
                     StatusTagColor="processing"
-                    IntroducedVersion="{gallery:SplashShowCaseLangResource ComponentIntroducedVersion}"
-                    Subtitle="{gallery:SplashShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:SplashShowCaseLangResource PageDescription}"
+                    IntroducedVersion="{product:SplashShowCaseLangResource ComponentIntroducedVersion}"
+                    Subtitle="{product:SplashShowCaseLangResource PageSubtitle}"
+                    Description="{product:SplashShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Controls"
                     Package="AtomUI.Controls"
                     BaseClass="TemplatedControl"
@@ -39,26 +40,26 @@
                     </ResourceDictionary>
                 </gallery:ShowCasePanel.Resources>
 
-                <gallery:ShowCaseItem Title="{gallery:SplashShowCaseLangResource BasicTitle}"
-                                      Description="{gallery:SplashShowCaseLangResource BasicDescription}"
+                <gallery:ShowCaseItem Title="{product:SplashShowCaseLangResource BasicTitle}"
+                                      Description="{product:SplashShowCaseLangResource BasicDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SplashViewModel">
                             <atom:Splash Title="AtomUI"
-                                         Message="{gallery:SplashShowCaseLangResource P2MessagePreparingShell}"
+                                         Message="{product:SplashShowCaseLangResource P2MessagePreparingShell}"
                                          IsIndeterminate="True"
                                          HorizontalAlignment="Left"/>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:SplashShowCaseLangResource DeterminateTitle}"
-                                      Description="{gallery:SplashShowCaseLangResource DeterminateDescription}"
+                <gallery:ShowCaseItem Title="{product:SplashShowCaseLangResource DeterminateTitle}"
+                                      Description="{product:SplashShowCaseLangResource DeterminateDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SplashViewModel">
                             <atom:Splash Title="AtomUI"
-                                         Message="{gallery:SplashShowCaseLangResource P2MessagePreparingShell}"
+                                         Message="{product:SplashShowCaseLangResource P2MessagePreparingShell}"
                                          IsIndeterminate="False"
                                          Progress="0.6"
                                          HorizontalAlignment="Left"/>
@@ -66,13 +67,13 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:SplashShowCaseLangResource ErrorTitle}"
-                                      Description="{gallery:SplashShowCaseLangResource ErrorDescription}"
+                <gallery:ShowCaseItem Title="{product:SplashShowCaseLangResource ErrorTitle}"
+                                      Description="{product:SplashShowCaseLangResource ErrorDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SplashViewModel">
                             <atom:Splash Title="AtomUI"
-                                         Message="{gallery:SplashShowCaseLangResource ErrorMessage}"
+                                         Message="{product:SplashShowCaseLangResource ErrorMessage}"
                                          Status="Error"
                                          HorizontalAlignment="Left"/>
                         </DataTemplate>

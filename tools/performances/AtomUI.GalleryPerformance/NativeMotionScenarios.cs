@@ -2,7 +2,7 @@ using System.Reactive.Linq;
 using AtomUI.Controls;
 using AtomUI.Desktop.Controls;
 using AtomUI.Controls.Primitives;
-using AtomUI.Toolkits.GalleryBase.Shell;
+using AtomUI.GalleryKit.Desktop.Shell;
 using AtomUIGallery.Workspace.Views;
 using Avalonia;
 using Avalonia.Animation;

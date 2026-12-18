@@ -2,6 +2,14 @@
 
 本文档记录 Message 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-16
+
+- 恢复 `Message` 的可继承性和带可选参数的构造函数，保留单参数构造函数。
+  `new Message("已保存", MessageType.Success)` 和对象初始化器均可使用。
+  正文只读，其余选项仍限初始化时设置，消息对象不发送属性变更通知。
+- `MessageCard` 新增 `IsCloseRequested`。原来通过绑定写入 `IsClosed` 的页面可将绑定移到
+  `IsCloseRequested`，通过只读的 `IsClosed` 或 `MessageClosed` 观察关闭完成。
+
 ## 2026-12-14
 
 - **破坏性变更**　`Message` 改为密封类型，构造函数只接收正文。类型、图标、时长和关闭回调通过初始化器设置。

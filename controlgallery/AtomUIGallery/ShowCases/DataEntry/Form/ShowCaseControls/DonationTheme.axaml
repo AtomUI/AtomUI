@@ -1,9 +1,9 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:gallery="https://atomui.net/oss-controls/gallery"
+                    xmlns:product="https://atomui.net/gallery"
                     xmlns:atom="https://atomui.net"
                     x:CompileBindings="True">
-    <ControlTheme x:Key="{x:Type gallery:Donation}" TargetType="gallery:Donation">
+    <ControlTheme x:Key="{x:Type product:Donation}" TargetType="product:Donation">
         <Setter Property="Template">
             <ControlTemplate>
                 <atom:CompactSpace>

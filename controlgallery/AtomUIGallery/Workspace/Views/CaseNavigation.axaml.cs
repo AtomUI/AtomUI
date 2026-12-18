@@ -2,8 +2,9 @@ using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
 using AtomUI.Desktop.Controls;
 using AtomUI.Icons.AntDesign;
-using AtomUI.Toolkits.GalleryBase.Navigation;
-using AtomUI.Toolkits.GalleryBase.Shell;
+using AtomUI.GalleryKit.Desktop.Configuration;
+using AtomUI.GalleryKit.Desktop.Navigation;
+using AtomUI.GalleryKit.Desktop.Shell;
 using AtomUIGallery.Workspace.ViewModels;
 using Avalonia;
 using Avalonia.Automation;
@@ -75,7 +76,7 @@ public partial class CaseNavigation : GalleryReactiveUserControl<CaseNavigationV
 
     private void ConfigureNavigation()
     {
-        var configuration = AtomUIGalleryModule.GetConfiguration();
+        var configuration = GalleryKitConfigurationProvider.GetRequired();
         var adapter       = new GalleryNavigationMenuAdapter();
 
         ShowCaseSideNav.Items.Clear();

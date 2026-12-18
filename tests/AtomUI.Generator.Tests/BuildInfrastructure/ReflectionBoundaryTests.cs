@@ -160,8 +160,7 @@ public class ReflectionBoundaryTests
                 if ((file, method, id) is not
                     ("src/AtomUI.Controls.Shared/Data/DataMemberAccessors/DataMemberRuntimeComparerFactory.cs", "GetRuntimeGeneratedComparer", "IL3050") and not
                     ("src/AtomUI.Controls.Shared/Data/ListCollectionViews/ListCollectionView.Editing.cs", "FindConstructor", "IL2075") and not
-                    ("src/AtomUI.Controls.Shared/Data/ListCollectionViews/ListSortDescription.cs", "Initialize" or "GetValue", "IL2026") and not
-                    ("src/AtomUI.Toolkits.GalleryBase/Shell/GalleryMediaBreakPointResolver.cs", "ReadWidth", "IL2026") &&
+                    ("src/AtomUI.Controls.Shared/Data/ListCollectionViews/ListSortDescription.cs", "Initialize" or "GetValue", "IL2026") &&
                     id?.StartsWith("IL", StringComparison.Ordinal) == true)
                 {
                     yield return At(attribute);

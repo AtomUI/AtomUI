@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.DropdownButton.DropdownButtonShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.DropdownButton"
              x:DataType="vm:DropdownButtonViewModel"
              x:CompileBindings="True">
@@ -12,10 +13,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="DropdownButton"
-                    Category="{gallery:DropdownButtonShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:DropdownButtonShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:DropdownButtonShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:DropdownButtonShowCaseLangResource PageDescription}"
+                    Category="{product:DropdownButtonShowCaseLangResource ComponentCategory}"
+                    Status="{product:DropdownButtonShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:DropdownButtonShowCaseLangResource PageSubtitle}"
+                    Description="{product:DropdownButtonShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="Button" />
@@ -33,26 +34,26 @@
                             <atom:DropdownButton x:Name="DropdownButtonSemanticOwner"
                                                  ButtonType="Link"
                                                  TriggerType="Hover"
-                                                 Content="{gallery:DropdownButtonShowCaseLangResource P2ContentHoverMe}"
+                                                 Content="{product:DropdownButtonShowCaseLangResource P2ContentHoverMe}"
                                                  IsMotionEnabled="False"
                                                  IsPopupPinnedOpen="True">
                                 <atom:DropdownButton.DropdownFlyout>
                                     <atom:MenuFlyout>
-                                        <atom:MenuItemGroup Header="{gallery:DropdownButtonShowCaseLangResource SemanticPreviewGroupTitle}">
-                                            <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticPreviewFirstMenuItem}"
+                                        <atom:MenuItemGroup Header="{product:DropdownButtonShowCaseLangResource SemanticPreviewGroupTitle}">
+                                            <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource SemanticPreviewFirstMenuItem}"
                                                            Icon="{antdicons:AntDesignIconProvider Kind=SaveOutlined}" />
-                                            <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticPreviewSecondMenuItem}"
+                                            <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource SemanticPreviewSecondMenuItem}"
                                                            Icon="{antdicons:AntDesignIconProvider Kind=EditOutlined}" />
                                         </atom:MenuItemGroup>
-                                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticPreviewSubMenu}"
+                                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource SemanticPreviewSubMenu}"
                                                        IsSubMenuOpen="True">
-                                            <atom:MenuItemGroup Header="{gallery:DropdownButtonShowCaseLangResource SemanticPreviewItem1}">
-                                                <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticPreviewOption1}" />
-                                                <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticPreviewOption2}" />
+                                            <atom:MenuItemGroup Header="{product:DropdownButtonShowCaseLangResource SemanticPreviewItem1}">
+                                                <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource SemanticPreviewOption1}" />
+                                                <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource SemanticPreviewOption2}" />
                                             </atom:MenuItemGroup>
                                         </atom:MenuItem>
                                         <atom:MenuSeparator />
-                                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderDelete}"
+                                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderDelete}"
                                                        Foreground="{atom:SharedTokenResource ColorError}"
                                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                                     </atom:MenuFlyout>
@@ -61,15 +62,15 @@
                         </gallery:SemanticPartPreview.PreviewContent>
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription Path="popup.root"
-                                Description="{gallery:DropdownButtonShowCaseLangResource SemanticPopupRootDescription}" />
+                                Description="{product:DropdownButtonShowCaseLangResource SemanticPopupRootDescription}" />
                             <gallery:SemanticPartDescription Path="itemTitle"
-                                Description="{gallery:DropdownButtonShowCaseLangResource SemanticItemTitleDescription}" />
+                                Description="{product:DropdownButtonShowCaseLangResource SemanticItemTitleDescription}" />
                             <gallery:SemanticPartDescription Path="item"
-                                Description="{gallery:DropdownButtonShowCaseLangResource SemanticItemDescription}" />
+                                Description="{product:DropdownButtonShowCaseLangResource SemanticItemDescription}" />
                             <gallery:SemanticPartDescription Path="itemContent"
-                                Description="{gallery:DropdownButtonShowCaseLangResource SemanticItemContentDescription}" />
+                                Description="{product:DropdownButtonShowCaseLangResource SemanticItemContentDescription}" />
                             <gallery:SemanticPartDescription Path="itemIcon"
-                                Description="{gallery:DropdownButtonShowCaseLangResource SemanticItemIconDescription}" />
+                                Description="{product:DropdownButtonShowCaseLangResource SemanticItemIconDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -83,23 +84,23 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
     <gallery:ShowCaseItem
-        Title="{gallery:DropdownButtonShowCaseLangResource BasicTitle}"
-        Description="{gallery:DropdownButtonShowCaseLangResource BasicDescription}"
+        Title="{product:DropdownButtonShowCaseLangResource BasicTitle}"
+        Description="{product:DropdownButtonShowCaseLangResource BasicDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:DropdownButtonViewModel">
-        <atom:DropdownButton ButtonType="Link" TriggerType="Hover" x:Name="Test" Content="{gallery:DropdownButtonShowCaseLangResource P2ContentHoverMe}">
+        <atom:DropdownButton ButtonType="Link" TriggerType="Hover" x:Name="Test" Content="{product:DropdownButtonShowCaseLangResource P2ContentHoverMe}">
             <atom:DropdownButton.DropdownFlyout>
                 <atom:MenuFlyout>
-                    <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                    <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                    Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                    <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C" Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                    <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                    <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C" Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
+                    <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                    Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
-                    <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderPaste}">
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderPaste}" InputGesture="Ctrl+P"
+                    <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderPaste}">
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderPaste}" InputGesture="Ctrl+P"
                                        Icon="{antdicons:AntDesignIconProvider Kind=FileDoneOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderPasteFromHistory}" InputGesture="Ctrl+Shift+V" />
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderPasteFromHistory}" InputGesture="Ctrl+Shift+V" />
                     </atom:MenuItem>
                 </atom:MenuFlyout>
             </atom:DropdownButton.DropdownFlyout>
@@ -109,76 +110,76 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:DropdownButtonShowCaseLangResource ButtonTypesTitle}"
-        Description="{gallery:DropdownButtonShowCaseLangResource ButtonTypesDescription}"
+        Title="{product:DropdownButtonShowCaseLangResource ButtonTypesTitle}"
+        Description="{product:DropdownButtonShowCaseLangResource ButtonTypesDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:DropdownButtonViewModel">
         <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="10">
-            <atom:DropdownButton ButtonType="Primary" TriggerType="Click" Content="{gallery:DropdownButtonShowCaseLangResource P2ContentEditFile}">
+            <atom:DropdownButton ButtonType="Primary" TriggerType="Click" Content="{product:DropdownButtonShowCaseLangResource P2ContentEditFile}">
                 <atom:DropdownButton.DropdownFlyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderPaste}">
-                            <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderPaste}" InputGesture="Ctrl+P"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderPaste}">
+                            <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderPaste}" InputGesture="Ctrl+P"
                                            Icon="{antdicons:AntDesignIconProvider Kind=FileDoneOutlined}" />
-                            <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderPasteFromHistory}" InputGesture="Ctrl+Shift+V" />
+                            <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderPasteFromHistory}" InputGesture="Ctrl+Shift+V" />
                         </atom:MenuItem>
                     </atom:MenuFlyout>
                 </atom:DropdownButton.DropdownFlyout>
             </atom:DropdownButton>
 
-            <atom:DropdownButton ButtonType="Primary" Shape="Round" TriggerType="Click" Content="{gallery:DropdownButtonShowCaseLangResource P2ContentEditFile}">
+            <atom:DropdownButton ButtonType="Primary" Shape="Round" TriggerType="Click" Content="{product:DropdownButtonShowCaseLangResource P2ContentEditFile}">
                 <atom:DropdownButton.DropdownFlyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                     </atom:MenuFlyout>
                 </atom:DropdownButton.DropdownFlyout>
             </atom:DropdownButton>
 
-            <atom:DropdownButton ButtonType="Default" TriggerType="Click" Content="{gallery:DropdownButtonShowCaseLangResource P2ContentEditFile}">
+            <atom:DropdownButton ButtonType="Default" TriggerType="Click" Content="{product:DropdownButtonShowCaseLangResource P2ContentEditFile}">
                 <atom:DropdownButton.DropdownFlyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                     </atom:MenuFlyout>
                 </atom:DropdownButton.DropdownFlyout>
             </atom:DropdownButton>
 
             <atom:DropdownButton ButtonType="Dashed"
-                                 Content="{gallery:DropdownButtonShowCaseLangResource P2ContentEditFile}">
+                                 Content="{product:DropdownButtonShowCaseLangResource P2ContentEditFile}">
                 <atom:DropdownButton.DropdownFlyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCut}"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCut}"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCopy}"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCopy}"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
                     </atom:MenuFlyout>
                 </atom:DropdownButton.DropdownFlyout>
             </atom:DropdownButton>
 
-            <atom:DropdownButton ButtonType="Text" TriggerType="Click" Content="{gallery:DropdownButtonShowCaseLangResource P2ContentEditFile}">
+            <atom:DropdownButton ButtonType="Text" TriggerType="Click" Content="{product:DropdownButtonShowCaseLangResource P2ContentEditFile}">
                 <atom:DropdownButton.DropdownFlyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                     </atom:MenuFlyout>
                 </atom:DropdownButton.DropdownFlyout>
@@ -189,8 +190,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:DropdownButtonShowCaseLangResource SizeTypeTitle}"
-        Description="{gallery:DropdownButtonShowCaseLangResource SizeTypeDescription}"
+        Title="{product:DropdownButtonShowCaseLangResource SizeTypeTitle}"
+        Description="{product:DropdownButtonShowCaseLangResource SizeTypeDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:DropdownButtonViewModel">
@@ -198,14 +199,14 @@
             <atom:DropdownButton ButtonType="Primary"
                                  SizeType="Large"
                                  TriggerType="Click"
-                                 Content="{gallery:DropdownButtonShowCaseLangResource P2ContentLarge}">
+                                 Content="{product:DropdownButtonShowCaseLangResource P2ContentLarge}">
                 <atom:DropdownButton.DropdownFlyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                     </atom:MenuFlyout>
                 </atom:DropdownButton.DropdownFlyout>
@@ -214,14 +215,14 @@
             <atom:DropdownButton ButtonType="Default"
                                  SizeType="Middle"
                                  TriggerType="Click"
-                                 Content="{gallery:DropdownButtonShowCaseLangResource P2ContentMiddle}">
+                                 Content="{product:DropdownButtonShowCaseLangResource P2ContentMiddle}">
                 <atom:DropdownButton.DropdownFlyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                     </atom:MenuFlyout>
                 </atom:DropdownButton.DropdownFlyout>
@@ -230,14 +231,14 @@
             <atom:DropdownButton ButtonType="Default"
                                  SizeType="Small"
                                  TriggerType="Click"
-                                 Content="{gallery:DropdownButtonShowCaseLangResource P2ContentSmall}">
+                                 Content="{product:DropdownButtonShowCaseLangResource P2ContentSmall}">
                 <atom:DropdownButton.DropdownFlyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                     </atom:MenuFlyout>
                 </atom:DropdownButton.DropdownFlyout>
@@ -249,14 +250,14 @@
                                  Padding="18,0"
                                  FontSize="15"
                                  TriggerType="Click"
-                                 Content="{gallery:DropdownButtonShowCaseLangResource P2ContentCustom}">
+                                 Content="{product:DropdownButtonShowCaseLangResource P2ContentCustom}">
                 <atom:DropdownButton.DropdownFlyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                     </atom:MenuFlyout>
                 </atom:DropdownButton.DropdownFlyout>
@@ -267,8 +268,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:DropdownButtonShowCaseLangResource ArrowTitle}"
-        Description="{gallery:DropdownButtonShowCaseLangResource ArrowDescription}"
+        Title="{product:DropdownButtonShowCaseLangResource ArrowTitle}"
+        Description="{product:DropdownButtonShowCaseLangResource ArrowDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.Styles>
             <Style Selector="atom|DropdownButton">
@@ -280,14 +281,14 @@
         <WrapPanel>
             <atom:DropdownButton ButtonType="Default" TriggerType="Hover" IsArrowVisible="True"
                                  Placement="BottomEdgeAlignedLeft"
-                                 Content="{gallery:DropdownButtonShowCaseLangResource P2ContentBottomLeft}">
+                                 Content="{product:DropdownButtonShowCaseLangResource P2ContentBottomLeft}">
                 <atom:DropdownButton.DropdownFlyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                     </atom:MenuFlyout>
                 </atom:DropdownButton.DropdownFlyout>
@@ -295,14 +296,14 @@
 
             <atom:DropdownButton ButtonType="Default" TriggerType="Hover" IsArrowVisible="True"
                                  Placement="Bottom"
-                                 Content="{gallery:DropdownButtonShowCaseLangResource P2ContentBottom}">
+                                 Content="{product:DropdownButtonShowCaseLangResource P2ContentBottom}">
                 <atom:DropdownButton.DropdownFlyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                     </atom:MenuFlyout>
                 </atom:DropdownButton.DropdownFlyout>
@@ -310,14 +311,14 @@
 
             <atom:DropdownButton ButtonType="Default" TriggerType="Hover" IsArrowVisible="True"
                                  Placement="BottomEdgeAlignedRight"
-                                 Content="{gallery:DropdownButtonShowCaseLangResource P2ContentBottomRight}">
+                                 Content="{product:DropdownButtonShowCaseLangResource P2ContentBottomRight}">
                 <atom:DropdownButton.DropdownFlyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                     </atom:MenuFlyout>
                 </atom:DropdownButton.DropdownFlyout>
@@ -325,14 +326,14 @@
 
             <atom:DropdownButton ButtonType="Default" TriggerType="Hover" IsArrowVisible="True"
                                  Placement="TopEdgeAlignedLeft"
-                                 Content="{gallery:DropdownButtonShowCaseLangResource P2ContentTopLeft}">
+                                 Content="{product:DropdownButtonShowCaseLangResource P2ContentTopLeft}">
                 <atom:DropdownButton.DropdownFlyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                     </atom:MenuFlyout>
                 </atom:DropdownButton.DropdownFlyout>
@@ -340,14 +341,14 @@
 
             <atom:DropdownButton ButtonType="Default" TriggerType="Hover" IsArrowVisible="True"
                                  Placement="Top"
-                                 Content="{gallery:DropdownButtonShowCaseLangResource P2ContentTop}">
+                                 Content="{product:DropdownButtonShowCaseLangResource P2ContentTop}">
                 <atom:DropdownButton.DropdownFlyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                     </atom:MenuFlyout>
                 </atom:DropdownButton.DropdownFlyout>
@@ -355,14 +356,14 @@
 
             <atom:DropdownButton ButtonType="Default" TriggerType="Hover" IsArrowVisible="True"
                                  Placement="TopEdgeAlignedRight"
-                                 Content="{gallery:DropdownButtonShowCaseLangResource P2ContentTopRight}">
+                                 Content="{product:DropdownButtonShowCaseLangResource P2ContentTopRight}">
                 <atom:DropdownButton.DropdownFlyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                     </atom:MenuFlyout>
                 </atom:DropdownButton.DropdownFlyout>
@@ -373,8 +374,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:DropdownButtonShowCaseLangResource PlacementTitle}"
-        Description="{gallery:DropdownButtonShowCaseLangResource PlacementDescription}"
+        Title="{product:DropdownButtonShowCaseLangResource PlacementTitle}"
+        Description="{product:DropdownButtonShowCaseLangResource PlacementDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.Styles>
             <Style Selector="atom|DropdownButton">
@@ -386,14 +387,14 @@
         <WrapPanel>
             <atom:DropdownButton ButtonType="Default" TriggerType="Hover"
                                  Placement="BottomEdgeAlignedLeft"
-                                 Content="{gallery:DropdownButtonShowCaseLangResource P2ContentBottomLeft}">
+                                 Content="{product:DropdownButtonShowCaseLangResource P2ContentBottomLeft}">
                 <atom:DropdownButton.DropdownFlyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                     </atom:MenuFlyout>
                 </atom:DropdownButton.DropdownFlyout>
@@ -401,14 +402,14 @@
 
             <atom:DropdownButton ButtonType="Default" TriggerType="Hover"
                                  Placement="Bottom"
-                                 Content="{gallery:DropdownButtonShowCaseLangResource P2ContentBottom}">
+                                 Content="{product:DropdownButtonShowCaseLangResource P2ContentBottom}">
                 <atom:DropdownButton.DropdownFlyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                     </atom:MenuFlyout>
                 </atom:DropdownButton.DropdownFlyout>
@@ -416,14 +417,14 @@
 
             <atom:DropdownButton ButtonType="Default" TriggerType="Hover"
                                  Placement="BottomEdgeAlignedRight"
-                                 Content="{gallery:DropdownButtonShowCaseLangResource P2ContentBottomRight}">
+                                 Content="{product:DropdownButtonShowCaseLangResource P2ContentBottomRight}">
                 <atom:DropdownButton.DropdownFlyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                     </atom:MenuFlyout>
                 </atom:DropdownButton.DropdownFlyout>
@@ -431,14 +432,14 @@
 
             <atom:DropdownButton ButtonType="Default" TriggerType="Hover"
                                  Placement="TopEdgeAlignedLeft"
-                                 Content="{gallery:DropdownButtonShowCaseLangResource P2ContentTopLeft}">
+                                 Content="{product:DropdownButtonShowCaseLangResource P2ContentTopLeft}">
                 <atom:DropdownButton.DropdownFlyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                     </atom:MenuFlyout>
                 </atom:DropdownButton.DropdownFlyout>
@@ -446,14 +447,14 @@
 
             <atom:DropdownButton ButtonType="Default" TriggerType="Hover"
                                  Placement="Top"
-                                 Content="{gallery:DropdownButtonShowCaseLangResource P2ContentTop}">
+                                 Content="{product:DropdownButtonShowCaseLangResource P2ContentTop}">
                 <atom:DropdownButton.DropdownFlyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                     </atom:MenuFlyout>
                 </atom:DropdownButton.DropdownFlyout>
@@ -461,14 +462,14 @@
 
             <atom:DropdownButton ButtonType="Default" TriggerType="Hover"
                                  Placement="TopEdgeAlignedRight"
-                                 Content="{gallery:DropdownButtonShowCaseLangResource P2ContentTopRight}">
+                                 Content="{product:DropdownButtonShowCaseLangResource P2ContentTopRight}">
                 <atom:DropdownButton.DropdownFlyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                     </atom:MenuFlyout>
                 </atom:DropdownButton.DropdownFlyout>
@@ -479,24 +480,24 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:DropdownButtonShowCaseLangResource SemanticStylesTitle}"
-        Description="{gallery:DropdownButtonShowCaseLangResource SemanticStylesDescription}"
+        Title="{product:DropdownButtonShowCaseLangResource SemanticStylesTitle}"
+        Description="{product:DropdownButtonShowCaseLangResource SemanticStylesDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:DropdownButtonViewModel">
                 <StackPanel Spacing="24">
                     <atom:DropdownButton Classes="semantic-object-style-demo"
                                          IsPopupMatchButtonWidth="True"
-                                         Content="{gallery:DropdownButtonShowCaseLangResource SemanticStylesObjectButton}">
+                                         Content="{product:DropdownButtonShowCaseLangResource SemanticStylesObjectButton}">
                         <atom:DropdownButton.DropdownFlyout>
                             <atom:MenuFlyout>
-                                <atom:MenuItemGroup Header="{gallery:DropdownButtonShowCaseLangResource SemanticPreviewGroupTitle}">
-                                    <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticStylesItemProfile}" />
-                                    <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticStylesItemSettings}"
+                                <atom:MenuItemGroup Header="{product:DropdownButtonShowCaseLangResource SemanticPreviewGroupTitle}">
+                                    <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource SemanticStylesItemProfile}" />
+                                    <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource SemanticStylesItemSettings}"
                                                    Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}" />
                                 </atom:MenuItemGroup>
                                 <atom:MenuSeparator />
-                                <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticStylesItemLogout}"
+                                <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource SemanticStylesItemLogout}"
                                                Foreground="{atom:SharedTokenResource ColorError}"
                                                Icon="{antdicons:AntDesignIconProvider Kind=LogoutOutlined}" />
                             </atom:MenuFlyout>
@@ -528,14 +529,14 @@
                                          ButtonType="Primary"
                                          TriggerType="Click"
                                          IsPopupMatchButtonWidth="True"
-                                         Content="{gallery:DropdownButtonShowCaseLangResource SemanticStylesFunctionButton}">
+                                         Content="{product:DropdownButtonShowCaseLangResource SemanticStylesFunctionButton}">
                         <atom:DropdownButton.DropdownFlyout>
                             <atom:MenuFlyout>
-                                <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticStylesItemProfile}" />
-                                <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticStylesItemSettings}"
+                                <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource SemanticStylesItemProfile}" />
+                                <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource SemanticStylesItemSettings}"
                                                Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}" />
                                 <atom:MenuSeparator />
-                                <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticStylesItemLogout}"
+                                <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource SemanticStylesItemLogout}"
                                                Foreground="{atom:SharedTokenResource ColorError}"
                                                Icon="{antdicons:AntDesignIconProvider Kind=LogoutOutlined}" />
                             </atom:MenuFlyout>

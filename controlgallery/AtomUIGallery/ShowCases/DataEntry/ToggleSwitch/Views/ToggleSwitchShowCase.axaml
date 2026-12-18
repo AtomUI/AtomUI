@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.ToggleSwitch.ToggleSwitchShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:showCase="clr-namespace:AtomUIGallery.ShowCases.ToggleSwitch"
              xmlns:vm="using:AtomUIGallery.ShowCases.ToggleSwitch"
              x:DataType="vm:ToggleSwitchViewModel">
@@ -12,10 +13,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="ToggleSwitch"
-                    Category="{gallery:ToggleSwitchShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:ToggleSwitchShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:ToggleSwitchShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:ToggleSwitchShowCaseLangResource PageDescription}"
+                    Category="{product:ToggleSwitchShowCaseLangResource ComponentCategory}"
+                    Status="{product:ToggleSwitchShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:ToggleSwitchShowCaseLangResource PageSubtitle}"
+                    Description="{product:ToggleSwitchShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="AbstractToggleSwitch" />
@@ -35,13 +36,13 @@
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:ToggleSwitchShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:ToggleSwitchShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="content"
-                                Description="{gallery:ToggleSwitchShowCaseLangResource SemanticContentDescription}" />
+                                Description="{product:ToggleSwitchShowCaseLangResource SemanticContentDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="indicator"
-                                Description="{gallery:ToggleSwitchShowCaseLangResource SemanticIndicatorDescription}" />
+                                Description="{product:ToggleSwitchShowCaseLangResource SemanticIndicatorDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -54,8 +55,8 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
                 <gallery:ShowCaseItem
-                    Title="{gallery:ToggleSwitchShowCaseLangResource BasicTitle}"
-                    Description="{gallery:ToggleSwitchShowCaseLangResource BasicDescription}"
+                    Title="{product:ToggleSwitchShowCaseLangResource BasicTitle}"
+                    Description="{product:ToggleSwitchShowCaseLangResource BasicDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ToggleSwitchViewModel">
@@ -67,8 +68,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ToggleSwitchShowCaseLangResource DisabledTitle}"
-                    Description="{gallery:ToggleSwitchShowCaseLangResource DisabledDescription}"
+                    Title="{product:ToggleSwitchShowCaseLangResource DisabledTitle}"
+                    Description="{product:ToggleSwitchShowCaseLangResource DisabledDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ToggleSwitchViewModel">
@@ -77,26 +78,26 @@
                                                    IsEnabled="{Binding IsDisabledDemoEnabled}" />
                                 <atom:Button ButtonType="Primary"
                                              Click="HandleToggleDisabledButtonClick"
-                                             Content="{gallery:ToggleSwitchShowCaseLangResource P2ContentToggleDisabled}" />
+                                             Content="{product:ToggleSwitchShowCaseLangResource P2ContentToggleDisabled}" />
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ToggleSwitchShowCaseLangResource TextAndIconTitle}"
-                    Description="{gallery:ToggleSwitchShowCaseLangResource TextAndIconDescription}"
+                    Title="{product:ToggleSwitchShowCaseLangResource TextAndIconTitle}"
+                    Description="{product:ToggleSwitchShowCaseLangResource TextAndIconDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ToggleSwitchViewModel">
                             <StackPanel HorizontalAlignment="Left" Spacing="10" Orientation="Vertical">
                                 <atom:ToggleSwitch
-                                    OnContent="{gallery:ToggleSwitchShowCaseLangResource P2OnContentOn}"
-                                    OffContent="{gallery:ToggleSwitchShowCaseLangResource P2OffContentOff}"
+                                    OnContent="{product:ToggleSwitchShowCaseLangResource P2OnContentOn}"
+                                    OffContent="{product:ToggleSwitchShowCaseLangResource P2OffContentOff}"
                                     IsChecked="True" />
                                 <atom:ToggleSwitch
-                                    OnContent="{gallery:ToggleSwitchShowCaseLangResource P2OnContentText}"
-                                    OffContent="{gallery:ToggleSwitchShowCaseLangResource P2OffContentText}" />
+                                    OnContent="{product:ToggleSwitchShowCaseLangResource P2OnContentText}"
+                                    OffContent="{product:ToggleSwitchShowCaseLangResource P2OffContentText}" />
                                 <atom:ToggleSwitch
                                     OnContent="{antdicons:AntDesignIconProvider Kind=TwitterOutlined}"
                                     OffContent="{antdicons:AntDesignIconProvider Kind=WechatOutlined}"/>
@@ -118,8 +119,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ToggleSwitchShowCaseLangResource TwoSizesTitle}"
-                    Description="{gallery:ToggleSwitchShowCaseLangResource TwoSizesDescription}"
+                    Title="{product:ToggleSwitchShowCaseLangResource TwoSizesTitle}"
+                    Description="{product:ToggleSwitchShowCaseLangResource TwoSizesDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ToggleSwitchViewModel">
@@ -130,16 +131,16 @@
                                                    Width="112"
                                                    SizeType="Custom"
                                                    IsChecked="True"
-                                                   OnContent="{gallery:ToggleSwitchShowCaseLangResource P2ContentCustom}"
-                                                   OffContent="{gallery:ToggleSwitchShowCaseLangResource P2ContentCustom}" />
+                                                   OnContent="{product:ToggleSwitchShowCaseLangResource P2ContentCustom}"
+                                                   OffContent="{product:ToggleSwitchShowCaseLangResource P2ContentCustom}" />
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ToggleSwitchShowCaseLangResource LoadingTitle}"
-                    Description="{gallery:ToggleSwitchShowCaseLangResource LoadingDescription}"
+                    Title="{product:ToggleSwitchShowCaseLangResource LoadingTitle}"
+                    Description="{product:ToggleSwitchShowCaseLangResource LoadingDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ToggleSwitchViewModel">
@@ -148,16 +149,16 @@
                                 <atom:ToggleSwitch SizeType="Small" IsLoading="{Binding IsLoadingDemoLoading}" x:Name="ToggleSwitchSmall" />
                                 <atom:Button ButtonType="Primary"
                                              Click="HandleToggleLoadingButtonClick"
-                                             Content="{gallery:ToggleSwitchShowCaseLangResource P2ContentToggleLoading}" />
+                                             Content="{product:ToggleSwitchShowCaseLangResource P2ContentToggleLoading}" />
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
                 <gallery:ShowCaseItem
-                    Title="{gallery:ToggleSwitchShowCaseLangResource SemanticPartStyleTitle}"
-                    Description="{gallery:ToggleSwitchShowCaseLangResource SemanticPartStyleDescription}"
+                    Title="{product:ToggleSwitchShowCaseLangResource SemanticPartStyleTitle}"
+                    Description="{product:ToggleSwitchShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="toggleswitch-semantic-part"
-                    BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+                    BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>

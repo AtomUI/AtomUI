@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
 using AtomUI.Controls;
 using AtomUI.Theme.Derivation;
-using AtomUI.Toolkits.GalleryBase.Models;
+using AtomUI.GalleryKit.Desktop.Models;
 using ReactiveUI;
 
 namespace AtomUIGallery.ShowCases.Palette;

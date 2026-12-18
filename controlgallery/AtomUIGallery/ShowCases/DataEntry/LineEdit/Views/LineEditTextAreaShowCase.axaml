@@ -3,47 +3,48 @@
              x:Class="AtomUIGallery.ShowCases.LineEdit.LineEditTextAreaShowCase"
              xmlns:vm="using:AtomUIGallery.ShowCases.LineEdit"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              x:DataType="vm:LineEditViewModel">
     <gallery:ShowCasePanel Name="ExamplesContent">
         <gallery:ShowCaseItem
-            Title="{gallery:LineEditShowCaseLangResource TextAreaTitle}"
-            Description="{gallery:LineEditShowCaseLangResource TextAreaDescription}">
+            Title="{product:LineEditShowCaseLangResource TextAreaTitle}"
+            Description="{product:LineEditShowCaseLangResource TextAreaDescription}">
             <StackPanel Orientation="Vertical" Spacing="10" Margin="0, 0, 20, 0">
                 <atom:TextArea Lines="4" />
-                <atom:TextArea Lines="4" PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextMaxlengthIsN6}" MaxLength="6" />
-                <atom:TextArea Lines="4" PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextMaxlengthIsN6}" MaxLength="6" StyleVariant="Filled" />
-                <atom:TextArea Lines="4" PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextDisabled}" MaxLength="6" IsEnabled="False" />
+                <atom:TextArea Lines="4" PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextMaxlengthIsN6}" MaxLength="6" />
+                <atom:TextArea Lines="4" PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextMaxlengthIsN6}" MaxLength="6" StyleVariant="Filled" />
+                <atom:TextArea Lines="4" PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextDisabled}" MaxLength="6" IsEnabled="False" />
             </StackPanel>
         </gallery:ShowCaseItem>
 
         <gallery:ShowCaseItem
-            Title="{gallery:LineEditShowCaseLangResource AutoSizeTextAreaTitle}"
-            Description="{gallery:LineEditShowCaseLangResource AutoSizeTextAreaDescription}">
+            Title="{product:LineEditShowCaseLangResource AutoSizeTextAreaTitle}"
+            Description="{product:LineEditShowCaseLangResource AutoSizeTextAreaDescription}">
             <StackPanel Orientation="Vertical" Spacing="10" Margin="0, 0, 20, 0">
-                <atom:TextArea PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextAutosizeHeightBasedOnContentLines}" IsAutoSize="True" />
-                <atom:TextArea PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextAutosizeHeightWithMinimumAndMaximumNumberOf}" MinLines="3"
+                <atom:TextArea PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextAutosizeHeightBasedOnContentLines}" IsAutoSize="True" />
+                <atom:TextArea PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextAutosizeHeightWithMinimumAndMaximumNumberOf}" MinLines="3"
                                MaxLines="6" />
             </StackPanel>
         </gallery:ShowCaseItem>
 
         <gallery:ShowCaseItem
-            Title="{gallery:LineEditShowCaseLangResource CharacterCountingTitle}"
-            Description="{gallery:LineEditShowCaseLangResource CharacterCountingDescription}">
+            Title="{product:LineEditShowCaseLangResource CharacterCountingTitle}"
+            Description="{product:LineEditShowCaseLangResource CharacterCountingDescription}">
             <StackPanel Orientation="Vertical" Spacing="10" Margin="0, 0, 20, 0">
                 <atom:LineEdit IsShowCount="True" MaxLength="20" />
-                <atom:TextArea IsShowCount="True" MaxLength="100" PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextCanResize}" IsResizable="True" />
-                <atom:TextArea IsShowCount="True" MaxLength="100" PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextDisableResize}" Height="120"
+                <atom:TextArea IsShowCount="True" MaxLength="100" PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextCanResize}" IsResizable="True" />
+                <atom:TextArea IsShowCount="True" MaxLength="100" PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextDisableResize}" Height="120"
                                IsResizable="False" />
             </StackPanel>
         </gallery:ShowCaseItem>
 
         <gallery:ShowCaseItem
-            Title="{gallery:LineEditShowCaseLangResource TextAreaStatusTitle}"
-            Description="{gallery:LineEditShowCaseLangResource TextAreaStatusDescription}">
+            Title="{product:LineEditShowCaseLangResource TextAreaStatusTitle}"
+            Description="{product:LineEditShowCaseLangResource TextAreaStatusDescription}">
             <StackPanel Orientation="Vertical" Spacing="10" Margin="0, 0, 20, 0">
-                <atom:TextArea IsShowCount="True" MaxLength="100" PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextError}" IsResizable="True" Status="Error" />
-                <atom:TextArea IsShowCount="True" MaxLength="100" PlaceholderText="{gallery:LineEditShowCaseLangResource P2PlaceholderTextWarning}" IsResizable="True" Status="Warning"/>
+                <atom:TextArea IsShowCount="True" MaxLength="100" PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextError}" IsResizable="True" Status="Error" />
+                <atom:TextArea IsShowCount="True" MaxLength="100" PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextWarning}" IsResizable="True" Status="Warning"/>
             </StackPanel>
         </gallery:ShowCaseItem>
     </gallery:ShowCasePanel>

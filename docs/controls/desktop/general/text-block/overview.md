@@ -30,7 +30,7 @@
 
 普通、高亮及可选文本向 Form 暴露字符串值。写入和清空采用当前值，保留绑定。Form 只读写 Text，
 富文本的组织由应用负责。ListBox、Cascader 传递查询与高亮选项。Upload 与 DataGrid 以链接作为操作入口。
-GalleryBase 的复制菜单读取 CanCopy。使用示例见 Gallery 的 General / TextBlock。
+GalleryKit 的复制菜单读取 CanCopy。使用示例见 Gallery 的 General / TextBlock。
 
 ## 6. 示例
 

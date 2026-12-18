@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.Tour.TourShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Tour"
              xmlns:views="using:AtomUIGallery.ShowCases.Tour"
              x:DataType="vm:TourViewModel"
@@ -13,10 +14,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Tour"
-                    Category="{gallery:TourShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:TourShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:TourShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:TourShowCaseLangResource PageDescription}"
+                    Category="{product:TourShowCaseLangResource ComponentCategory}"
+                    Status="{product:TourShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:TourShowCaseLangResource PageSubtitle}"
+                    Description="{product:TourShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="Tour"
@@ -69,16 +70,16 @@
                                                IsPopupPinnedOpen="True"
                                                IsMaskVisible="True">
                                         <atom:TourStep Target="{Binding #TourSemanticAnchorButton}"
-                                                       Title="{gallery:TourShowCaseLangResource P2SemanticStepTitle}"
-                                                       Description="{gallery:TourShowCaseLangResource P2SemanticStepDescription}">
+                                                       Title="{product:TourShowCaseLangResource P2SemanticStepTitle}"
+                                                       Description="{product:TourShowCaseLangResource P2SemanticStepDescription}">
                                             <atom:TourStep.Cover>
                                                 <Image Source="/Assets/TourShowCase/Cover.png"
                                                        Width="360" />
                                             </atom:TourStep.Cover>
                                         </atom:TourStep>
                                         <atom:TourStep Target="{Binding #TourSemanticAnchorButton}"
-                                                       Title="{gallery:TourShowCaseLangResource P2SemanticStepSaveTitle}"
-                                                       Description="{gallery:TourShowCaseLangResource P2SemanticStepSaveDescription}" />
+                                                       Title="{product:TourShowCaseLangResource P2SemanticStepSaveTitle}"
+                                                       Description="{product:TourShowCaseLangResource P2SemanticStepSaveDescription}" />
                                     </atom:Tour>
                                 </StackPanel>
                                 </VisualLayerManager>
@@ -87,43 +88,43 @@
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:TourShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:TourShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.root"
-                                Description="{gallery:TourShowCaseLangResource SemanticPopupRootDescription}" />
+                                Description="{product:TourShowCaseLangResource SemanticPopupRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.mask"
-                                Description="{gallery:TourShowCaseLangResource SemanticPopupMaskDescription}" />
+                                Description="{product:TourShowCaseLangResource SemanticPopupMaskDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.section"
-                                Description="{gallery:TourShowCaseLangResource SemanticPopupSectionDescription}" />
+                                Description="{product:TourShowCaseLangResource SemanticPopupSectionDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.cover"
-                                Description="{gallery:TourShowCaseLangResource SemanticPopupCoverDescription}" />
+                                Description="{product:TourShowCaseLangResource SemanticPopupCoverDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.close"
-                                Description="{gallery:TourShowCaseLangResource SemanticPopupCloseDescription}" />
+                                Description="{product:TourShowCaseLangResource SemanticPopupCloseDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.header"
-                                Description="{gallery:TourShowCaseLangResource SemanticPopupHeaderDescription}" />
+                                Description="{product:TourShowCaseLangResource SemanticPopupHeaderDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.title"
-                                Description="{gallery:TourShowCaseLangResource SemanticPopupTitleDescription}" />
+                                Description="{product:TourShowCaseLangResource SemanticPopupTitleDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.description"
-                                Description="{gallery:TourShowCaseLangResource SemanticPopupDescriptionDescription}" />
+                                Description="{product:TourShowCaseLangResource SemanticPopupDescriptionDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.footer"
-                                Description="{gallery:TourShowCaseLangResource SemanticPopupFooterDescription}" />
+                                Description="{product:TourShowCaseLangResource SemanticPopupFooterDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.actions"
-                                Description="{gallery:TourShowCaseLangResource SemanticPopupActionsDescription}" />
+                                Description="{product:TourShowCaseLangResource SemanticPopupActionsDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.indicators"
-                                Description="{gallery:TourShowCaseLangResource SemanticPopupIndicatorsDescription}" />
+                                Description="{product:TourShowCaseLangResource SemanticPopupIndicatorsDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.indicator"
-                                Description="{gallery:TourShowCaseLangResource SemanticPopupIndicatorDescription}" />
+                                Description="{product:TourShowCaseLangResource SemanticPopupIndicatorDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -136,34 +137,34 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
                 <gallery:ShowCaseItem
-                    Title="{gallery:TourShowCaseLangResource BasicTitle}"
-                    Description="{gallery:TourShowCaseLangResource BasicDescription}" IsDeferredContentEnabled="True">
+                    Title="{product:TourShowCaseLangResource BasicTitle}"
+                    Description="{product:TourShowCaseLangResource BasicDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TourViewModel">
                             <StackPanel Orientation="Vertical" Spacing="10">
-                                <atom:Button ButtonType="Primary" Click="HandleBasicBeginTour" Content="{gallery:TourShowCaseLangResource P2ContentBeginTour}" />
+                                <atom:Button ButtonType="Primary" Click="HandleBasicBeginTour" Content="{product:TourShowCaseLangResource P2ContentBeginTour}" />
                                 <atom:Separator />
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <atom:Button Name="BasicCaseUpload" Content="{gallery:TourShowCaseLangResource P2ContentUpload}" />
-                                    <atom:Button ButtonType="Primary" Name="BasicCaseSave" Content="{gallery:TourShowCaseLangResource P2ContentSave}" />
+                                    <atom:Button Name="BasicCaseUpload" Content="{product:TourShowCaseLangResource P2ContentUpload}" />
+                                    <atom:Button ButtonType="Primary" Name="BasicCaseSave" Content="{product:TourShowCaseLangResource P2ContentSave}" />
                                     <atom:Button Name="BasicCaseEllipsis"
                                                  Icon="{antdicons:AntDesignIconProvider EllipsisOutlined}" />
                                 </StackPanel>
                                 <atom:Tour IsOpen="{Binding ViewModel.BasicCaseTourOpened, RelativeSource={RelativeSource AncestorType=views:TourShowCase}, Mode=TwoWay}">
                                     <atom:TourStep Target="{Binding #BasicCaseUpload}"
-                                                   Title="{gallery:TourShowCaseLangResource P2TitleUploadFile}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionPutYourFilesHere}">
+                                                   Title="{product:TourShowCaseLangResource P2TitleUploadFile}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionPutYourFilesHere}">
                                         <atom:TourStep.Cover>
                                             <Image Source="/Assets/TourShowCase/Cover.png"
                                                    Width="400" />
                                         </atom:TourStep.Cover>
                                     </atom:TourStep>
                                     <atom:TourStep Target="{Binding #BasicCaseSave}"
-                                                   Title="{gallery:TourShowCaseLangResource P2TitleSave}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionSaveYourChanges}" />
+                                                   Title="{product:TourShowCaseLangResource P2TitleSave}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionSaveYourChanges}" />
                                     <atom:TourStep Target="{Binding #BasicCaseEllipsis}"
-                                                   Title="{gallery:TourShowCaseLangResource P2TitleOtherActions}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionClickToSeeOtherActions}" />
+                                                   Title="{product:TourShowCaseLangResource P2TitleOtherActions}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionClickToSeeOtherActions}" />
                                 </atom:Tour>
                             </StackPanel>
                         </DataTemplate>
@@ -172,34 +173,34 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:TourShowCaseLangResource NonModalTitle}"
-                    Description="{gallery:TourShowCaseLangResource NonModalDescription}" IsDeferredContentEnabled="True">
+                    Title="{product:TourShowCaseLangResource NonModalTitle}"
+                    Description="{product:TourShowCaseLangResource NonModalDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TourViewModel">
                             <StackPanel Orientation="Vertical" Spacing="10">
-                                <atom:Button ButtonType="Primary" Click="HandleBeginTour" Tag="{Binding #NonMaskTour}" Content="{gallery:TourShowCaseLangResource P2ContentBeginNonModalTour}" />
+                                <atom:Button ButtonType="Primary" Click="HandleBeginTour" Tag="{Binding #NonMaskTour}" Content="{product:TourShowCaseLangResource P2ContentBeginNonModalTour}" />
                                 <atom:Separator />
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <atom:Button Name="NonMaskCaseUpload" Content="{gallery:TourShowCaseLangResource P2ContentUpload}" />
-                                    <atom:Button ButtonType="Primary" Name="NonMaskSave" Content="{gallery:TourShowCaseLangResource P2ContentSave}" />
+                                    <atom:Button Name="NonMaskCaseUpload" Content="{product:TourShowCaseLangResource P2ContentUpload}" />
+                                    <atom:Button ButtonType="Primary" Name="NonMaskSave" Content="{product:TourShowCaseLangResource P2ContentSave}" />
                                     <atom:Button Name="NonMaskEllipsis"
                                                  Icon="{antdicons:AntDesignIconProvider EllipsisOutlined}" />
                                 </StackPanel>
                                 <atom:Tour Name="NonMaskTour" IsMaskVisible="False" StyleType="Primary">
                                     <atom:TourStep Target="{Binding #NonMaskCaseUpload}"
-                                                   Title="{gallery:TourShowCaseLangResource P2TitleUploadFile}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionPutYourFilesHere}">
+                                                   Title="{product:TourShowCaseLangResource P2TitleUploadFile}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionPutYourFilesHere}">
                                         <atom:TourStep.Cover>
                                             <Image Source="/Assets/TourShowCase/Cover.png"
                                                    Width="400" />
                                         </atom:TourStep.Cover>
                                     </atom:TourStep>
                                     <atom:TourStep Target="{Binding #NonMaskSave}"
-                                                   Title="{gallery:TourShowCaseLangResource P2TitleSave}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionSaveYourChanges}" />
+                                                   Title="{product:TourShowCaseLangResource P2TitleSave}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionSaveYourChanges}" />
                                     <atom:TourStep Target="{Binding #NonMaskEllipsis}"
-                                                   Title="{gallery:TourShowCaseLangResource P2TitleOtherActions}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionClickToSeeOtherActions}" />
+                                                   Title="{product:TourShowCaseLangResource P2TitleOtherActions}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionClickToSeeOtherActions}" />
                                 </atom:Tour>
                             </StackPanel>
                         </DataTemplate>
@@ -208,26 +209,26 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:TourShowCaseLangResource PlacementTitle}"
-                    Description="{gallery:TourShowCaseLangResource PlacementDescription}" IsDeferredContentEnabled="True">
+                    Title="{product:TourShowCaseLangResource PlacementTitle}"
+                    Description="{product:TourShowCaseLangResource PlacementDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TourViewModel">
                             <StackPanel Orientation="Vertical" Spacing="10">
-                                <atom:Button ButtonType="Primary" Click="HandleBeginTour" Tag="{Binding #PlacementTour}" Name="PlacementBeginTour" Content="{gallery:TourShowCaseLangResource P2ContentBeginTour}" />
+                                <atom:Button ButtonType="Primary" Click="HandleBeginTour" Tag="{Binding #PlacementTour}" Name="PlacementBeginTour" Content="{product:TourShowCaseLangResource P2ContentBeginTour}" />
                                 <atom:Tour Name="PlacementTour" IsMaskVisible="True">
-                                    <atom:TourStep Title="{gallery:TourShowCaseLangResource P2TitleCenter}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionDisplayedInTheCenterOfScreen}" />
+                                    <atom:TourStep Title="{product:TourShowCaseLangResource P2TitleCenter}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionDisplayedInTheCenterOfScreen}" />
                                     <atom:TourStep Target="{Binding #PlacementBeginTour}"
-                                                   Title="{gallery:TourShowCaseLangResource P2TitleRight}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionOnTheRightOfTarget}"
+                                                   Title="{product:TourShowCaseLangResource P2TitleRight}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionOnTheRightOfTarget}"
                                                    Placement="Right" />
                                     <atom:TourStep Target="{Binding #PlacementBeginTour}"
-                                                   Title="{gallery:TourShowCaseLangResource P2TitleTop}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionOnTheTopOfTarget}"
+                                                   Title="{product:TourShowCaseLangResource P2TitleTop}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionOnTheTopOfTarget}"
                                                    Placement="Top" />
                                     <atom:TourStep Target="{Binding #PlacementBeginTour}"
-                                                   Title="{gallery:TourShowCaseLangResource P2TitleLeft}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionOnTheLeftOfTarget}"
+                                                   Title="{product:TourShowCaseLangResource P2TitleLeft}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionOnTheLeftOfTarget}"
                                                    Placement="Left" />
                                 </atom:Tour>
                             </StackPanel>
@@ -237,16 +238,16 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:TourShowCaseLangResource CustomIndicatorTitle}"
-                    Description="{gallery:TourShowCaseLangResource CustomIndicatorDescription}" IsDeferredContentEnabled="True">
+                    Title="{product:TourShowCaseLangResource CustomIndicatorTitle}"
+                    Description="{product:TourShowCaseLangResource CustomIndicatorDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TourViewModel">
                             <StackPanel Orientation="Vertical" Spacing="10">
-                                <atom:Button ButtonType="Primary" Click="HandleBeginTour" Tag="{Binding #CustomIndicatorTour}" Content="{gallery:TourShowCaseLangResource P2ContentBeginTour}" />
+                                <atom:Button ButtonType="Primary" Click="HandleBeginTour" Tag="{Binding #CustomIndicatorTour}" Content="{product:TourShowCaseLangResource P2ContentBeginTour}" />
                                 <atom:Separator />
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <atom:Button Name="CustomIndicatorUpload" Content="{gallery:TourShowCaseLangResource P2ContentUpload}" />
-                                    <atom:Button ButtonType="Primary" Name="CustomIndicatorSave" Content="{gallery:TourShowCaseLangResource P2ContentSave}" />
+                                    <atom:Button Name="CustomIndicatorUpload" Content="{product:TourShowCaseLangResource P2ContentUpload}" />
+                                    <atom:Button ButtonType="Primary" Name="CustomIndicatorSave" Content="{product:TourShowCaseLangResource P2ContentSave}" />
                                     <atom:Button Name="CustomIndicatorEllipsis"
                                                  Icon="{antdicons:AntDesignIconProvider EllipsisOutlined}" />
                                 </StackPanel>
@@ -255,19 +256,19 @@
                                         <atom:TextTourIndicator />
                                     </atom:Tour.Indicator>
                                     <atom:TourStep Target="{Binding #CustomIndicatorUpload}"
-                                                   Title="{gallery:TourShowCaseLangResource P2TitleUploadFile}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionPutYourFilesHere}">
+                                                   Title="{product:TourShowCaseLangResource P2TitleUploadFile}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionPutYourFilesHere}">
                                         <atom:TourStep.Cover>
                                             <Image Source="/Assets/TourShowCase/Cover.png"
                                                    Width="400" />
                                         </atom:TourStep.Cover>
                                     </atom:TourStep>
                                     <atom:TourStep Target="{Binding #CustomIndicatorSave}"
-                                                   Title="{gallery:TourShowCaseLangResource P2TitleSave}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionSaveYourChanges}" />
+                                                   Title="{product:TourShowCaseLangResource P2TitleSave}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionSaveYourChanges}" />
                                     <atom:TourStep Target="{Binding #CustomIndicatorEllipsis}"
-                                                   Title="{gallery:TourShowCaseLangResource P2TitleOtherActions}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionClickToSeeOtherActions}" />
+                                                   Title="{product:TourShowCaseLangResource P2TitleOtherActions}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionClickToSeeOtherActions}" />
                                 </atom:Tour>
                             </StackPanel>
                         </DataTemplate>
@@ -276,36 +277,36 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:TourShowCaseLangResource CustomMaskTitle}"
-                    Description="{gallery:TourShowCaseLangResource CustomMaskDescription}" IsDeferredContentEnabled="True">
+                    Title="{product:TourShowCaseLangResource CustomMaskTitle}"
+                    Description="{product:TourShowCaseLangResource CustomMaskDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TourViewModel">
                             <StackPanel Orientation="Vertical" Spacing="10">
-                                <atom:Button ButtonType="Primary" Click="HandleBeginTour" Tag="{Binding #CustomMaskTour}" Content="{gallery:TourShowCaseLangResource P2ContentBeginTour}" />
+                                <atom:Button ButtonType="Primary" Click="HandleBeginTour" Tag="{Binding #CustomMaskTour}" Content="{product:TourShowCaseLangResource P2ContentBeginTour}" />
                                 <atom:Separator />
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <atom:Button Name="CustomMaskUpload" Content="{gallery:TourShowCaseLangResource P2ContentUpload}" />
-                                    <atom:Button ButtonType="Primary" Name="CustomMaskSave" Content="{gallery:TourShowCaseLangResource P2ContentSave}" />
+                                    <atom:Button Name="CustomMaskUpload" Content="{product:TourShowCaseLangResource P2ContentUpload}" />
+                                    <atom:Button ButtonType="Primary" Name="CustomMaskSave" Content="{product:TourShowCaseLangResource P2ContentSave}" />
                                     <atom:Button Name="CustomMaskEllipsis"
                                                  Icon="{antdicons:AntDesignIconProvider EllipsisOutlined}" />
                                 </StackPanel>
                                 <atom:Tour Name="CustomMaskTour"
                                            MaskColor="#6650FFFF">
                                     <atom:TourStep Target="{Binding #CustomMaskUpload}"
-                                                   Title="{gallery:TourShowCaseLangResource P2TitleUploadFile}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionPutYourFilesHere}">
+                                                   Title="{product:TourShowCaseLangResource P2TitleUploadFile}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionPutYourFilesHere}">
                                         <atom:TourStep.Cover>
                                             <Image Source="/Assets/TourShowCase/Cover.png"
                                                    Width="400" />
                                         </atom:TourStep.Cover>
                                     </atom:TourStep>
                                     <atom:TourStep Target="{Binding #CustomMaskSave}"
-                                                   Title="{gallery:TourShowCaseLangResource P2TitleSave}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionSaveYourChanges}"
+                                                   Title="{product:TourShowCaseLangResource P2TitleSave}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionSaveYourChanges}"
                                                    MaskColor="#662800FF"/>
                                     <atom:TourStep Target="{Binding #CustomMaskEllipsis}"
-                                                   Title="{gallery:TourShowCaseLangResource P2TitleOtherActions}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionClickToSeeOtherActions}"
+                                                   Title="{product:TourShowCaseLangResource P2TitleOtherActions}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionClickToSeeOtherActions}"
                                                    IsMaskVisible="False"/>
                                 </atom:Tour>
                             </StackPanel>
@@ -315,37 +316,37 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:TourShowCaseLangResource CustomActionTitle}"
-                    Description="{gallery:TourShowCaseLangResource CustomActionDescription}" IsDeferredContentEnabled="True">
+                    Title="{product:TourShowCaseLangResource CustomActionTitle}"
+                    Description="{product:TourShowCaseLangResource CustomActionDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TourViewModel">
                             <StackPanel Orientation="Vertical" Spacing="10">
-                                <atom:Button ButtonType="Primary" Click="HandleBeginTour" Tag="{Binding #CustomActionTour}" Content="{gallery:TourShowCaseLangResource P2ContentBeginTour}" />
+                                <atom:Button ButtonType="Primary" Click="HandleBeginTour" Tag="{Binding #CustomActionTour}" Content="{product:TourShowCaseLangResource P2ContentBeginTour}" />
                                 <atom:Separator />
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <atom:Button Name="CustomActionUpload" Content="{gallery:TourShowCaseLangResource P2ContentUpload}" />
-                                    <atom:Button ButtonType="Primary" Name="CustomActionSave" Content="{gallery:TourShowCaseLangResource P2ContentSave}" />
+                                    <atom:Button Name="CustomActionUpload" Content="{product:TourShowCaseLangResource P2ContentUpload}" />
+                                    <atom:Button ButtonType="Primary" Name="CustomActionSave" Content="{product:TourShowCaseLangResource P2ContentSave}" />
                                     <atom:Button Name="CustomActionEllipsis"
                                                  Icon="{antdicons:AntDesignIconProvider EllipsisOutlined}" />
                                 </StackPanel>
                                 <atom:Tour Name="CustomActionTour">
                                     <atom:Tour.CustomActions>
-                                        <views:SkipTourActionButton SizeType="Small" Content="{gallery:TourShowCaseLangResource P2ContentSkip}" />
+                                        <views:SkipTourActionButton SizeType="Small" Content="{product:TourShowCaseLangResource P2ContentSkip}" />
                                     </atom:Tour.CustomActions>
                                     <atom:TourStep Target="{Binding #CustomActionUpload}"
-                                                   Title="{gallery:TourShowCaseLangResource P2TitleUploadFile}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionPutYourFilesHere}">
+                                                   Title="{product:TourShowCaseLangResource P2TitleUploadFile}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionPutYourFilesHere}">
                                         <atom:TourStep.Cover>
                                             <Image Source="/Assets/TourShowCase/Cover.png"
                                                    Width="400" />
                                         </atom:TourStep.Cover>
                                     </atom:TourStep>
                                     <atom:TourStep Target="{Binding #CustomActionSave}"
-                                                   Title="{gallery:TourShowCaseLangResource P2TitleSave}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionSaveYourChanges}" />
+                                                   Title="{product:TourShowCaseLangResource P2TitleSave}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionSaveYourChanges}" />
                                     <atom:TourStep Target="{Binding #CustomActionEllipsis}"
-                                                   Title="{gallery:TourShowCaseLangResource P2TitleOtherActions}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionClickToSeeOtherActions}" />
+                                                   Title="{product:TourShowCaseLangResource P2TitleOtherActions}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionClickToSeeOtherActions}" />
                                 </atom:Tour>
                             </StackPanel>
                         </DataTemplate>
@@ -354,24 +355,24 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:TourShowCaseLangResource CustomHighlightedAreaStyleTitle}"
-                    Description="{gallery:TourShowCaseLangResource CustomHighlightedAreaStyleDescription}"
+                    Title="{product:TourShowCaseLangResource CustomHighlightedAreaStyleTitle}"
+                    Description="{product:TourShowCaseLangResource CustomHighlightedAreaStyleDescription}"
                     IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TourViewModel">
                             <StackPanel Orientation="Vertical" Margin="50, 0, 50, 0">
                                 <StackPanel Orientation="Vertical" Spacing="10" Name="CustomGapControl">
-                                    <atom:Button ButtonType="Primary" Click="HandleBeginTour" Tag="{Binding #CustomGapTour}" Content="{gallery:TourShowCaseLangResource P2ContentBeginTour}" />
+                                    <atom:Button ButtonType="Primary" Click="HandleBeginTour" Tag="{Binding #CustomGapTour}" Content="{product:TourShowCaseLangResource P2ContentBeginTour}" />
                                     <DockPanel LastChildFill="True">
-                                        <TextBlock Width="200" DockPanel.Dock="Left" Text="{gallery:TourShowCaseLangResource P2TextRadius}" />
+                                        <TextBlock Width="200" DockPanel.Dock="Left" Text="{product:TourShowCaseLangResource P2TextRadius}" />
                                         <atom:Slider Minimum="0" Maximum="100" Value="{Binding ViewModel.CustomGapRadius, RelativeSource={RelativeSource AncestorType=views:TourShowCase}, Mode=TwoWay}"/>
                                     </DockPanel>
                                     <DockPanel LastChildFill="True">
-                                        <TextBlock Width="200" DockPanel.Dock="Left" Text="{gallery:TourShowCaseLangResource P2TextHorizontalOffset}" />
+                                        <TextBlock Width="200" DockPanel.Dock="Left" Text="{product:TourShowCaseLangResource P2TextHorizontalOffset}" />
                                         <atom:Slider Minimum="1" Maximum="50" Value="{Binding ViewModel.CustomGapOffsetX, RelativeSource={RelativeSource AncestorType=views:TourShowCase}, Mode=TwoWay}"/>
                                     </DockPanel>
                                     <DockPanel LastChildFill="True">
-                                        <TextBlock Width="200" DockPanel.Dock="Left" Text="{gallery:TourShowCaseLangResource P2TextVerticalOffset}" />
+                                        <TextBlock Width="200" DockPanel.Dock="Left" Text="{product:TourShowCaseLangResource P2TextVerticalOffset}" />
                                         <atom:Slider Minimum="1" Maximum="50" Value="{Binding ViewModel.CustomGapOffsetY, RelativeSource={RelativeSource AncestorType=views:TourShowCase}, Mode=TwoWay}"/>
                                     </DockPanel>
                                 </StackPanel>
@@ -381,8 +382,8 @@
                                            GapOffsetX="{Binding ViewModel.CustomGapOffsetX, RelativeSource={RelativeSource AncestorType=views:TourShowCase}}"
                                            GapOffsetY="{Binding ViewModel.CustomGapOffsetY, RelativeSource={RelativeSource AncestorType=views:TourShowCase}}">
                                     <atom:TourStep Target="{Binding #CustomGapControl}"
-                                                   Title="{gallery:TourShowCaseLangResource P2TitleUploadFile}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionPutYourFilesHere}">
+                                                   Title="{product:TourShowCaseLangResource P2TitleUploadFile}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionPutYourFilesHere}">
                                         <atom:TourStep.Cover>
                                             <Image Source="/Assets/TourShowCase/Cover.png"
                                                    Width="400" />
@@ -396,22 +397,22 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:TourShowCaseLangResource SemanticStylesTitle}"
-                    Description="{gallery:TourShowCaseLangResource SemanticStylesDescription}"
+                    Title="{product:TourShowCaseLangResource SemanticStylesTitle}"
+                    Description="{product:TourShowCaseLangResource SemanticStylesDescription}"
                     IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TourViewModel">
                             <StackPanel Orientation="Vertical" Spacing="10">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <atom:Button ButtonType="Primary" Click="HandleBeginTour" Tag="{Binding #SemanticStylesObjectTour}"
-                                                 Content="{gallery:TourShowCaseLangResource SemanticStylesObjectButton}" />
+                                                 Content="{product:TourShowCaseLangResource SemanticStylesObjectButton}" />
                                     <atom:Button ButtonType="Primary" Click="HandleBeginTour" Tag="{Binding #SemanticStylesFunctionTour}"
-                                                 Content="{gallery:TourShowCaseLangResource SemanticStylesFunctionButton}" />
+                                                 Content="{product:TourShowCaseLangResource SemanticStylesFunctionButton}" />
                                 </StackPanel>
                                 <atom:Separator />
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <atom:Button Name="SemanticStylesUpload" Content="{gallery:TourShowCaseLangResource P2ContentUpload}" />
-                                    <atom:Button ButtonType="Primary" Name="SemanticStylesSave" Content="{gallery:TourShowCaseLangResource P2ContentSave}" />
+                                    <atom:Button Name="SemanticStylesUpload" Content="{product:TourShowCaseLangResource P2ContentUpload}" />
+                                    <atom:Button ButtonType="Primary" Name="SemanticStylesSave" Content="{product:TourShowCaseLangResource P2ContentSave}" />
                                     <atom:Button Name="SemanticStylesEllipsis"
                                                  Icon="{antdicons:AntDesignIconProvider EllipsisOutlined}" />
                                 </StackPanel>
@@ -439,19 +440,19 @@
                                         </Style>
                                     </atom:Tour.Styles>
                                     <atom:TourStep Target="{Binding #SemanticStylesUpload}"
-                                                   Title="{gallery:TourShowCaseLangResource P2TitleUploadFile}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionPutYourFilesHere}">
+                                                   Title="{product:TourShowCaseLangResource P2TitleUploadFile}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionPutYourFilesHere}">
                                         <atom:TourStep.Cover>
                                             <Image Source="/Assets/TourShowCase/Cover.png"
                                                    Width="400" />
                                         </atom:TourStep.Cover>
                                     </atom:TourStep>
                                     <atom:TourStep Target="{Binding #SemanticStylesSave}"
-                                                   Title="{gallery:TourShowCaseLangResource P2TitleSave}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionSaveYourChanges}" />
+                                                   Title="{product:TourShowCaseLangResource P2TitleSave}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionSaveYourChanges}" />
                                     <atom:TourStep Target="{Binding #SemanticStylesEllipsis}"
-                                                   Title="{gallery:TourShowCaseLangResource P2TitleOtherActions}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionClickToSeeOtherActions}" />
+                                                   Title="{product:TourShowCaseLangResource P2TitleOtherActions}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionClickToSeeOtherActions}" />
                                 </atom:Tour>
 
                                 <!-- Function styles: section/mask customization of the primary variant -->
@@ -501,19 +502,19 @@
                                         </Style>
                                     </atom:Tour.Styles>
                                     <atom:TourStep Target="{Binding #SemanticStylesUpload}"
-                                                   Title="{gallery:TourShowCaseLangResource P2TitleUploadFile}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionPutYourFilesHere}">
+                                                   Title="{product:TourShowCaseLangResource P2TitleUploadFile}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionPutYourFilesHere}">
                                         <atom:TourStep.Cover>
                                             <Image Source="/Assets/TourShowCase/Cover.png"
                                                    Width="400" />
                                         </atom:TourStep.Cover>
                                     </atom:TourStep>
                                     <atom:TourStep Target="{Binding #SemanticStylesSave}"
-                                                   Title="{gallery:TourShowCaseLangResource P2TitleSave}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionSaveYourChanges}" />
+                                                   Title="{product:TourShowCaseLangResource P2TitleSave}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionSaveYourChanges}" />
                                     <atom:TourStep Target="{Binding #SemanticStylesEllipsis}"
-                                                   Title="{gallery:TourShowCaseLangResource P2TitleOtherActions}"
-                                                   Description="{gallery:TourShowCaseLangResource P2DescriptionClickToSeeOtherActions}" />
+                                                   Title="{product:TourShowCaseLangResource P2TitleOtherActions}"
+                                                   Description="{product:TourShowCaseLangResource P2DescriptionClickToSeeOtherActions}" />
                                 </atom:Tour>
                             </StackPanel>
                         </DataTemplate>
@@ -523,14 +524,14 @@
 
 
 
-                <gallery:ShowCaseItem Title="{gallery:TourShowCaseLangResource SourceTitle}"
-                                      Description="{gallery:TourShowCaseLangResource SourceDescription}"
+                <gallery:ShowCaseItem Title="{product:TourShowCaseLangResource SourceTitle}"
+                                      Description="{product:TourShowCaseLangResource SourceDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TourViewModel">
                             <StackPanel Spacing="10">
                                 <atom:Button ButtonType="Primary" Click="HandleBeginTour" Tag="{Binding #SourceTour}"
-                                             Content="{gallery:TourShowCaseLangResource P2ContentBeginTour}" />
+                                             Content="{product:TourShowCaseLangResource P2ContentBeginTour}" />
                                 <atom:Tour Name="SourceTour" StepsSource="{Binding ViewModel.DataSteps, RelativeSource={RelativeSource AncestorType=views:TourShowCase}, Mode=OneWay}">
                                     <atom:Tour.ItemTemplate>
                                         <DataTemplate x:DataType="atom:TourStepOption">
@@ -543,15 +544,15 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:TourShowCaseLangResource DynamicTitle}"
-                                      Description="{gallery:TourShowCaseLangResource DynamicDescription}"
+                <gallery:ShowCaseItem Title="{product:TourShowCaseLangResource DynamicTitle}"
+                                      Description="{product:TourShowCaseLangResource DynamicDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TourViewModel">
                             <StackPanel Spacing="10">
                                 <atom:Button ButtonType="Primary" Click="HandleBeginTour" Tag="{Binding #DynamicTour}"
-                                             Content="{gallery:TourShowCaseLangResource P2ContentBeginTour}" />
-                                <atom:Button Click="HandleToggleLast" Content="{gallery:TourShowCaseLangResource ToggleLast}" />
+                                             Content="{product:TourShowCaseLangResource P2ContentBeginTour}" />
+                                <atom:Button Click="HandleToggleLast" Content="{product:TourShowCaseLangResource ToggleLast}" />
                                 <TextBlock Text="{Binding ViewModel.DynamicIndex, RelativeSource={RelativeSource AncestorType=views:TourShowCase}}" />
                                 <atom:Tour Name="DynamicTour" StepsSource="{Binding ViewModel.DynamicSteps, RelativeSource={RelativeSource AncestorType=views:TourShowCase}}" IsMaskVisible="False"
                                            CurrentIndex="{Binding ViewModel.DynamicIndex, RelativeSource={RelativeSource AncestorType=views:TourShowCase}, Mode=TwoWay}" />
@@ -560,45 +561,45 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:TourShowCaseLangResource InteractionTitle}"
-                                      Description="{gallery:TourShowCaseLangResource InteractionDescription}"
+                <gallery:ShowCaseItem Title="{product:TourShowCaseLangResource InteractionTitle}"
+                                      Description="{product:TourShowCaseLangResource InteractionDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TourViewModel">
                             <StackPanel Spacing="10">
                                 <atom:Button ButtonType="Primary" Click="HandleBeginTour" Tag="{Binding #InteractionTour}"
-                                             Content="{gallery:TourShowCaseLangResource P2ContentBeginTour}" />
-                                <atom:CheckBox Name="InteractionTarget" Content="{gallery:TourShowCaseLangResource P2ContentSave}" />
+                                             Content="{product:TourShowCaseLangResource P2ContentBeginTour}" />
+                                <atom:CheckBox Name="InteractionTarget" Content="{product:TourShowCaseLangResource P2ContentSave}" />
                                 <atom:Tour Name="InteractionTour">
                                     <atom:TourStep Target="{Binding #InteractionTarget}"
-                                                   Title="{gallery:TourShowCaseLangResource InteractionTitle}"
-                                                   Description="{gallery:TourShowCaseLangResource InteractionDescription}" />
+                                                   Title="{product:TourShowCaseLangResource InteractionTitle}"
+                                                   Description="{product:TourShowCaseLangResource InteractionDescription}" />
                                     <atom:TourStep Target="{Binding #InteractionTarget}" IsTargetInteractionEnabled="False"
-                                                   Title="{gallery:TourShowCaseLangResource InteractionTitle}"
-                                                   Description="{gallery:TourShowCaseLangResource InteractionDescription}" />
+                                                   Title="{product:TourShowCaseLangResource InteractionTitle}"
+                                                   Description="{product:TourShowCaseLangResource InteractionDescription}" />
                                 </atom:Tour>
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:TourShowCaseLangResource ScrollTitle}"
-                                      Description="{gallery:TourShowCaseLangResource ScrollDescription}"
+                <gallery:ShowCaseItem Title="{product:TourShowCaseLangResource ScrollTitle}"
+                                      Description="{product:TourShowCaseLangResource ScrollDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TourViewModel">
                             <StackPanel Spacing="10">
                                 <atom:Button ButtonType="Primary" Click="HandleBeginTour" Tag="{Binding #ScrollTour}"
-                                             Content="{gallery:TourShowCaseLangResource P2ContentBeginTour}" />
+                                             Content="{product:TourShowCaseLangResource P2ContentBeginTour}" />
                                 <atom:ScrollViewer Height="144" VerticalScrollBarVisibility="Visible">
                                     <StackPanel Spacing="240">
-                                        <atom:Button Name="FirstTarget" Content="{gallery:TourShowCaseLangResource P2ContentUpload}" />
-                                        <atom:Button Name="LastTarget" Content="{gallery:TourShowCaseLangResource P2ContentSave}" />
+                                        <atom:Button Name="FirstTarget" Content="{product:TourShowCaseLangResource P2ContentUpload}" />
+                                        <atom:Button Name="LastTarget" Content="{product:TourShowCaseLangResource P2ContentSave}" />
                                     </StackPanel>
                                 </atom:ScrollViewer>
                                 <atom:Tour Name="ScrollTour" IsScrollIntoViewEnabled="True">
-                                    <atom:TourStep Target="{Binding #FirstTarget}" Title="{gallery:TourShowCaseLangResource P2TitleUploadFile}" />
-                                    <atom:TourStep Target="{Binding #LastTarget}" Title="{gallery:TourShowCaseLangResource P2TitleSave}" />
+                                    <atom:TourStep Target="{Binding #FirstTarget}" Title="{product:TourShowCaseLangResource P2TitleUploadFile}" />
+                                    <atom:TourStep Target="{Binding #LastTarget}" Title="{product:TourShowCaseLangResource P2TitleSave}" />
                                 </atom:Tour>
                             </StackPanel>
                         </DataTemplate>

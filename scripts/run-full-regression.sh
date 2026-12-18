@@ -35,13 +35,11 @@ PROJECTS=(
     AtomUI.DesignLanguages.Shadcn.Tests
     AtomUI.DesignLanguages.PrimeNG.Tests
     AtomUI.DesignLanguages.Parity.Tests
-    AtomUI.Toolkits.GalleryBase.Tests
     AtomUI.Controls.Shared.Tests
     AtomUI.Desktop.Controls.DataGrid.Tests
     AtomUI.Build.Tasks.Tests
     AtomUI.Localization.Tests
     AtomUI.Controls.Tests
-    AtomUI.Toolkits.GalleryBase.Generator.Tests
     AtomUI.Icons.Shared.Tests
 )
 

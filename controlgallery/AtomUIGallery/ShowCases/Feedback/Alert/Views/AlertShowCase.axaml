@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.Alert.AlertShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Alert"
              x:DataType="vm:AlertViewModel">
     <UserControl.Styles>
@@ -22,10 +23,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Alert"
-                    Category="{gallery:AlertShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:AlertShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:AlertShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:AlertShowCaseLangResource PageDescription}"
+                    Category="{product:AlertShowCaseLangResource ComponentCategory}"
+                    Status="{product:AlertShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:AlertShowCaseLangResource PageSubtitle}"
+                    Description="{product:AlertShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="TemplatedControl" />
@@ -62,25 +63,25 @@
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:AlertShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:AlertShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="icon"
-                                Description="{gallery:AlertShowCaseLangResource SemanticIconDescription}" />
+                                Description="{product:AlertShowCaseLangResource SemanticIconDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="section"
-                                Description="{gallery:AlertShowCaseLangResource SemanticSectionDescription}" />
+                                Description="{product:AlertShowCaseLangResource SemanticSectionDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="title"
-                                Description="{gallery:AlertShowCaseLangResource SemanticTitleDescription}" />
+                                Description="{product:AlertShowCaseLangResource SemanticTitleDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="description"
-                                Description="{gallery:AlertShowCaseLangResource SemanticDescriptionDescription}" />
+                                Description="{product:AlertShowCaseLangResource SemanticDescriptionDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="actions"
-                                Description="{gallery:AlertShowCaseLangResource SemanticActionsDescription}" />
+                                Description="{product:AlertShowCaseLangResource SemanticActionsDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="close"
-                                Description="{gallery:AlertShowCaseLangResource SemanticCloseDescription}" />
+                                Description="{product:AlertShowCaseLangResource SemanticCloseDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -93,37 +94,37 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
     <gallery:ShowCaseItem
-        Title="{gallery:AlertShowCaseLangResource BasicTitle}"
-        Description="{gallery:AlertShowCaseLangResource BasicDescription}"
+        Title="{product:AlertShowCaseLangResource BasicTitle}"
+        Description="{product:AlertShowCaseLangResource BasicDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:AlertViewModel">
         <StackPanel Orientation="Vertical">
-            <atom:Alert Type="Success" Message="{gallery:AlertShowCaseLangResource P2ContentSuccessText}" />
+            <atom:Alert Type="Success" Message="{product:AlertShowCaseLangResource P2ContentSuccessText}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:AlertShowCaseLangResource MoreTypesTitle}"
-        Description="{gallery:AlertShowCaseLangResource MoreTypesDescription}"
+        Title="{product:AlertShowCaseLangResource MoreTypesTitle}"
+        Description="{product:AlertShowCaseLangResource MoreTypesDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:AlertViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
-            <atom:Alert Type="Success" Message="{gallery:AlertShowCaseLangResource P2ContentSuccessText}" />
-            <atom:Alert Type="Info" Message="{gallery:AlertShowCaseLangResource P2ContentInfoText}" />
-            <atom:Alert Type="Warning" Message="{gallery:AlertShowCaseLangResource P2ContentWarningText}" />
-            <atom:Alert Type="Error" Message="{gallery:AlertShowCaseLangResource P2ContentErrorText}" />
+            <atom:Alert Type="Success" Message="{product:AlertShowCaseLangResource P2ContentSuccessText}" />
+            <atom:Alert Type="Info" Message="{product:AlertShowCaseLangResource P2ContentInfoText}" />
+            <atom:Alert Type="Warning" Message="{product:AlertShowCaseLangResource P2ContentWarningText}" />
+            <atom:Alert Type="Error" Message="{product:AlertShowCaseLangResource P2ContentErrorText}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:AlertShowCaseLangResource ClosableTitle}"
-        Description="{gallery:AlertShowCaseLangResource ClosableDescription}"
+        Title="{product:AlertShowCaseLangResource ClosableTitle}"
+        Description="{product:AlertShowCaseLangResource ClosableDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:AlertViewModel">
@@ -132,23 +133,23 @@
                                 Type="Warning"
                                 IsClosable="True"
                                 CloseRequest="HandleCloseRequest"
-                                Message="{gallery:AlertShowCaseLangResource P2ContentWarningTextWarningTextWarningTextWarningText}" />
+                                Message="{product:AlertShowCaseLangResource P2ContentWarningTextWarningTextWarningTextWarningText}" />
                     <atom:Alert Name="ErrorAlert"
                                 Type="Error"
                                 IsClosable="True"
                                 CloseRequest="HandleCloseRequest"
-                                Message="{gallery:AlertShowCaseLangResource P2ContentErrorText}"
-                                Description="{gallery:AlertShowCaseLangResource P2DescriptionErrorDescriptionErrorDescriptionErrorDescriptionErrorDesc}" />
+                                Message="{product:AlertShowCaseLangResource P2ContentErrorText}"
+                                Description="{product:AlertShowCaseLangResource P2DescriptionErrorDescriptionErrorDescriptionErrorDescriptionErrorDesc}" />
                     <atom:Alert Name="CustomCloseAlert"
                                 Type="Error"
                                 IsClosable="True"
                                 CloseRequest="HandleCloseRequest"
                                 CloseIcon="{antdicons:AntDesignIconProvider CloseSquareFilled}"
-                                Message="{gallery:AlertShowCaseLangResource P2ContentErrorText}"
-                                Description="{gallery:AlertShowCaseLangResource P2DescriptionErrorDescriptionErrorDescriptionErrorDescriptionErrorDesc}" />
+                                Message="{product:AlertShowCaseLangResource P2ContentErrorText}"
+                                Description="{product:AlertShowCaseLangResource P2DescriptionErrorDescriptionErrorDescriptionErrorDescriptionErrorDesc}" />
                     <atom:Button HorizontalAlignment="Left"
                                  SizeType="Small"
-                                 Content="{gallery:AlertShowCaseLangResource RestoreAlerts}"
+                                 Content="{product:AlertShowCaseLangResource RestoreAlerts}"
                                  Click="HandleRestoreAlerts">
                         <atom:Button.IsVisible>
                             <MultiBinding Converter="{x:Static BoolConverters.Or}" x:CompileBindings="True">
@@ -164,24 +165,24 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:AlertShowCaseLangResource DescriptionTitle}"
-        Description="{gallery:AlertShowCaseLangResource DescriptionDescription}"
+        Title="{product:AlertShowCaseLangResource DescriptionTitle}"
+        Description="{product:AlertShowCaseLangResource DescriptionDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:AlertViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <atom:Alert Type="Success"
-                        Message="{gallery:AlertShowCaseLangResource P2MessageSuccessText}"
-                        Description="{gallery:AlertShowCaseLangResource P2DescriptionSuccessDescriptionSuccessDescriptionSuccessDescription}" />
+                        Message="{product:AlertShowCaseLangResource P2MessageSuccessText}"
+                        Description="{product:AlertShowCaseLangResource P2DescriptionSuccessDescriptionSuccessDescriptionSuccessDescription}" />
             <atom:Alert Type="Info"
-                        Message="{gallery:AlertShowCaseLangResource P2MessageInfoText}"
-                        Description="{gallery:AlertShowCaseLangResource P2DescriptionInfoDescriptionInfoDescriptionInfoDescriptionInfoDescript}" />
+                        Message="{product:AlertShowCaseLangResource P2MessageInfoText}"
+                        Description="{product:AlertShowCaseLangResource P2DescriptionInfoDescriptionInfoDescriptionInfoDescriptionInfoDescript}" />
             <atom:Alert Type="Warning"
-                        Message="{gallery:AlertShowCaseLangResource P2MessageWarningText}"
-                        Description="{gallery:AlertShowCaseLangResource P2DescriptionWarningDescriptionWarningDescriptionWarningDescriptionWar}" />
+                        Message="{product:AlertShowCaseLangResource P2MessageWarningText}"
+                        Description="{product:AlertShowCaseLangResource P2DescriptionWarningDescriptionWarningDescriptionWarningDescriptionWar}" />
             <atom:Alert Type="Error"
-                        Message="{gallery:AlertShowCaseLangResource P2MessageErrorText}"
-                        Description="{gallery:AlertShowCaseLangResource P2DescriptionErrorDescriptionErrorDescriptionErrorDescriptionErrorDesc2}" />
+                        Message="{product:AlertShowCaseLangResource P2MessageErrorText}"
+                        Description="{product:AlertShowCaseLangResource P2DescriptionErrorDescriptionErrorDescriptionErrorDescriptionErrorDesc2}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -189,83 +190,83 @@
 
 
     <gallery:ShowCaseItem
-        Title="{gallery:AlertShowCaseLangResource IconTitle}"
-        Description="{gallery:AlertShowCaseLangResource IconDescription}"
+        Title="{product:AlertShowCaseLangResource IconTitle}"
+        Description="{product:AlertShowCaseLangResource IconDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:AlertViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <atom:Alert Type="Success"
-                        Message="{gallery:AlertShowCaseLangResource P2MessageSuccessTips}"
+                        Message="{product:AlertShowCaseLangResource P2MessageSuccessTips}"
                         IsShowIcon="True" />
             <atom:Alert Type="Info"
-                        Message="{gallery:AlertShowCaseLangResource P2MessageInformationalNotes}"
+                        Message="{product:AlertShowCaseLangResource P2MessageInformationalNotes}"
                         IsShowIcon="True" />
             <atom:Alert Type="Warning"
-                        Message="{gallery:AlertShowCaseLangResource P2MessageWarning}"
+                        Message="{product:AlertShowCaseLangResource P2MessageWarning}"
                         IsShowIcon="True"
                         IsClosable="True" />
             <atom:Alert Type="Error"
-                        Message="{gallery:AlertShowCaseLangResource P2MessageError}"
+                        Message="{product:AlertShowCaseLangResource P2MessageError}"
                         IsShowIcon="True" />
 
             <atom:Alert Type="Success"
-                        Message="{gallery:AlertShowCaseLangResource P2MessageSuccessTips}"
+                        Message="{product:AlertShowCaseLangResource P2MessageSuccessTips}"
                         IsShowIcon="True"
-                        Description="{gallery:AlertShowCaseLangResource P2DescriptionDetailedDescriptionAndAdviceAboutSuccessfulCopywriting}" />
+                        Description="{product:AlertShowCaseLangResource P2DescriptionDetailedDescriptionAndAdviceAboutSuccessfulCopywriting}" />
             <atom:Alert Type="Info"
-                        Message="{gallery:AlertShowCaseLangResource P2MessageInformationalNotes}"
+                        Message="{product:AlertShowCaseLangResource P2MessageInformationalNotes}"
                         IsShowIcon="True"
-                        Description="{gallery:AlertShowCaseLangResource P2DescriptionAdditionalDescriptionAndInformationAboutCopywriting}" />
+                        Description="{product:AlertShowCaseLangResource P2DescriptionAdditionalDescriptionAndInformationAboutCopywriting}" />
             <atom:Alert Type="Warning"
-                        Message="{gallery:AlertShowCaseLangResource P2MessageWarning}"
+                        Message="{product:AlertShowCaseLangResource P2MessageWarning}"
                         IsClosable="True"
                         IsShowIcon="True"
-                        Description="{gallery:AlertShowCaseLangResource P2DescriptionThisIsAWarningNoticeAboutCopywriting}" />
+                        Description="{product:AlertShowCaseLangResource P2DescriptionThisIsAWarningNoticeAboutCopywriting}" />
             <atom:Alert Type="Error"
-                        Message="{gallery:AlertShowCaseLangResource P2MessageError}"
+                        Message="{product:AlertShowCaseLangResource P2MessageError}"
                         IsShowIcon="True"
-                        Description="{gallery:AlertShowCaseLangResource P2DescriptionThisIsAnErrorMessageAboutCopywriting}" />
+                        Description="{product:AlertShowCaseLangResource P2DescriptionThisIsAnErrorMessageAboutCopywriting}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:AlertShowCaseLangResource CustomActionTitle}"
-        Description="{gallery:AlertShowCaseLangResource CustomActionDescription}"
+        Title="{product:AlertShowCaseLangResource CustomActionTitle}"
+        Description="{product:AlertShowCaseLangResource CustomActionDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:AlertViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
-            <atom:Alert Message="{gallery:AlertShowCaseLangResource P2MessageSuccessTips}" Type="Success"
+            <atom:Alert Message="{product:AlertShowCaseLangResource P2MessageSuccessTips}" Type="Success"
                         IsShowIcon="True"
                         IsClosable="true">
                 <atom:Alert.ExtraAction>
-                    <atom:Button ButtonType="Text" SizeType="Small" Content="{gallery:AlertShowCaseLangResource P2ContentUndo}" />
+                    <atom:Button ButtonType="Text" SizeType="Small" Content="{product:AlertShowCaseLangResource P2ContentUndo}" />
                 </atom:Alert.ExtraAction></atom:Alert>
 
-            <atom:Alert Message="{gallery:AlertShowCaseLangResource P2MessageErrorText}" Type="Error"
+            <atom:Alert Message="{product:AlertShowCaseLangResource P2MessageErrorText}" Type="Error"
                         IsShowIcon="True"
-                        Description="{gallery:AlertShowCaseLangResource P2DescriptionErrorDescriptionErrorDescriptionErrorDescriptionErrorDesc2}">
+                        Description="{product:AlertShowCaseLangResource P2DescriptionErrorDescriptionErrorDescriptionErrorDescriptionErrorDesc2}">
                 <atom:Alert.ExtraAction>
-                    <atom:Button ButtonType="Default" SizeType="Small" IsDanger="True" Content="{gallery:AlertShowCaseLangResource P2ContentDetail}" />
+                    <atom:Button ButtonType="Default" SizeType="Small" IsDanger="True" Content="{product:AlertShowCaseLangResource P2ContentDetail}" />
                 </atom:Alert.ExtraAction></atom:Alert>
 
-            <atom:Alert Message="{gallery:AlertShowCaseLangResource P2MessageWarningText}" Type="Warning"
+            <atom:Alert Message="{product:AlertShowCaseLangResource P2MessageWarningText}" Type="Warning"
                         IsClosable="true">
                 <atom:Alert.ExtraAction>
-                    <atom:Button ButtonType="Text" SizeType="Small" Content="{gallery:AlertShowCaseLangResource P2ContentDone}" />
+                    <atom:Button ButtonType="Text" SizeType="Small" Content="{product:AlertShowCaseLangResource P2ContentDone}" />
                 </atom:Alert.ExtraAction></atom:Alert>
 
-            <atom:Alert Message="{gallery:AlertShowCaseLangResource P2MessageInfoText}" Type="Info"
+            <atom:Alert Message="{product:AlertShowCaseLangResource P2MessageInfoText}" Type="Info"
                         IsShowIcon="False"
                         IsClosable="true"
-                        Description="{gallery:AlertShowCaseLangResource P2DescriptionInfoDescriptionInfoDescriptionInfoDescriptionInfoDescript}">
+                        Description="{product:AlertShowCaseLangResource P2DescriptionInfoDescriptionInfoDescriptionInfoDescriptionInfoDescript}">
                 <atom:Alert.ExtraAction>
                     <StackPanel Orientation="Vertical" Spacing="5">
-                        <atom:Button ButtonType="Primary" SizeType="Small" Content="{gallery:AlertShowCaseLangResource P2ContentAccept}" />
-                        <atom:Button SizeType="Small" IsDanger="True" IsGhost="True" Content="{gallery:AlertShowCaseLangResource P2ContentDecline}" />
+                        <atom:Button ButtonType="Primary" SizeType="Small" Content="{product:AlertShowCaseLangResource P2ContentAccept}" />
+                        <atom:Button SizeType="Small" IsDanger="True" IsGhost="True" Content="{product:AlertShowCaseLangResource P2ContentDecline}" />
                     </StackPanel>
                 </atom:Alert.ExtraAction></atom:Alert>
         </StackPanel>
@@ -274,19 +275,19 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:AlertShowCaseLangResource LoopBannerTitle}"
-        Description="{gallery:AlertShowCaseLangResource LoopBannerDescription}"
+        Title="{product:AlertShowCaseLangResource LoopBannerTitle}"
+        Description="{product:AlertShowCaseLangResource LoopBannerDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:AlertViewModel">
-        <atom:Alert Type="Warning" IsShowIcon="True" IsMessageMarqueeEnabled="True" Message="{gallery:AlertShowCaseLangResource P2ContentICanBeAReactComponentMultipleReact}" />
+        <atom:Alert Type="Warning" IsShowIcon="True" IsMessageMarqueeEnabled="True" Message="{product:AlertShowCaseLangResource P2ContentICanBeAReactComponentMultipleReact}" />
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:AlertShowCaseLangResource SemanticPartStyleTitle}"
-                    Description="{gallery:AlertShowCaseLangResource SemanticPartStyleDescription}"
+                    Title="{product:AlertShowCaseLangResource SemanticPartStyleTitle}"
+                    Description="{product:AlertShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="alert-semantic-part"
                     BadgeText="v6.1.3"
                     IsOccupyEntireRow="True"
@@ -341,11 +342,11 @@
                                             Type="Info"
                                             IsShowIcon="True"
                                             IsClosable="True"
-                                            Description="{gallery:AlertShowCaseLangResource P2DescriptionAdditionalDescriptionAndInformationAboutCopywriting}"
+                                            Description="{product:AlertShowCaseLangResource P2DescriptionAdditionalDescriptionAndInformationAboutCopywriting}"
                                             Message="Object styles">
                                     <atom:Alert.ExtraAction>
                                         <atom:Button SizeType="Small"
-                                                     Content="{gallery:AlertShowCaseLangResource P2ContentDetail}" />
+                                                     Content="{product:AlertShowCaseLangResource P2ContentDetail}" />
                                     </atom:Alert.ExtraAction>
                                 </atom:Alert>
                                 <atom:Alert Name="AlertFunctionSemanticDemo"

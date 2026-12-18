@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.CheckBox.CheckBoxShowCase"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.CheckBox"
              x:DataType="vm:CheckBoxViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -10,10 +11,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="CheckBox"
-                    Category="{gallery:CheckBoxShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:CheckBoxShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:CheckBoxShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:CheckBoxShowCaseLangResource PageDescription}"
+                    Category="{product:CheckBoxShowCaseLangResource ComponentCategory}"
+                    Status="{product:CheckBoxShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:CheckBoxShowCaseLangResource PageSubtitle}"
+                    Description="{product:CheckBoxShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="AbstractCheckBox" />
@@ -26,18 +27,18 @@
                                                  SemanticOwnerType="{x:Type atom:CheckBox}">
                         <gallery:SemanticPartPreview.PreviewContent>
                             <atom:CheckBox x:Name="CheckBoxSemanticOwner"
-                                           Content="{gallery:CheckBoxShowCaseLangResource P2ContentCheckbox}" />
+                                           Content="{product:CheckBoxShowCaseLangResource P2ContentCheckbox}" />
                         </gallery:SemanticPartPreview.PreviewContent>
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:CheckBoxShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:CheckBoxShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="icon"
-                                Description="{gallery:CheckBoxShowCaseLangResource SemanticIconDescription}" />
+                                Description="{product:CheckBoxShowCaseLangResource SemanticIconDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="label"
-                                Description="{gallery:CheckBoxShowCaseLangResource SemanticLabelDescription}" />
+                                Description="{product:CheckBoxShowCaseLangResource SemanticLabelDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -55,39 +56,39 @@
                     </Style>
                 </gallery:ShowCasePanel.Styles>
                 <gallery:ShowCaseItem
-                    Title="{gallery:CheckBoxShowCaseLangResource BasicTitle}"
-                    Description="{gallery:CheckBoxShowCaseLangResource BasicDescription}"
+                    Title="{product:CheckBoxShowCaseLangResource BasicTitle}"
+                    Description="{product:CheckBoxShowCaseLangResource BasicDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CheckBoxViewModel">
                             <StackPanel HorizontalAlignment="Left" Spacing="10">
-                                <atom:CheckBox Content="{gallery:CheckBoxShowCaseLangResource P2ContentCheckbox}" />
+                                <atom:CheckBox Content="{product:CheckBoxShowCaseLangResource P2ContentCheckbox}" />
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CheckBoxShowCaseLangResource DisabledTitle}"
-                    Description="{gallery:CheckBoxShowCaseLangResource DisabledDescription}"
+                    Title="{product:CheckBoxShowCaseLangResource DisabledTitle}"
+                    Description="{product:CheckBoxShowCaseLangResource DisabledDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CheckBoxViewModel">
                             <StackPanel HorizontalAlignment="Left" Spacing="10" Orientation="Vertical">
                                 <atom:CheckBox IsChecked="False" IsEnabled="False"
-                                               Content="{gallery:CheckBoxShowCaseLangResource P2ContentUnchecked}" />
+                                               Content="{product:CheckBoxShowCaseLangResource P2ContentUnchecked}" />
                                 <atom:CheckBox IsChecked="{x:Null}" IsEnabled="False"
-                                               Content="{gallery:CheckBoxShowCaseLangResource P2ContentIndeterminate}" />
+                                               Content="{product:CheckBoxShowCaseLangResource P2ContentIndeterminate}" />
                                 <atom:CheckBox IsChecked="True" IsEnabled="False"
-                                               Content="{gallery:CheckBoxShowCaseLangResource P2ContentChecked}" />
+                                               Content="{product:CheckBoxShowCaseLangResource P2ContentChecked}" />
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CheckBoxShowCaseLangResource ControlledCheckboxTitle}"
-                    Description="{gallery:CheckBoxShowCaseLangResource ControlledCheckboxDescription}"
+                    Title="{product:CheckBoxShowCaseLangResource ControlledCheckboxTitle}"
+                    Description="{product:CheckBoxShowCaseLangResource ControlledCheckboxDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CheckBoxViewModel">
@@ -112,33 +113,33 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CheckBoxShowCaseLangResource CheckboxGroupTitle}"
-                    Description="{gallery:CheckBoxShowCaseLangResource CheckboxGroupDescription}"
+                    Title="{product:CheckBoxShowCaseLangResource CheckboxGroupTitle}"
+                    Description="{product:CheckBoxShowCaseLangResource CheckboxGroupDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CheckBoxViewModel">
                             <StackPanel HorizontalAlignment="Left" Spacing="10" Orientation="Vertical">
                                 <atom:CheckBoxGroup>
                                     <atom:CheckBox IsChecked="True"
-                                                   Content="{gallery:CheckBoxShowCaseLangResource P2ContentApple}" />
+                                                   Content="{product:CheckBoxShowCaseLangResource P2ContentApple}" />
                                     <atom:CheckBox IsChecked="True"
-                                                   Content="{gallery:CheckBoxShowCaseLangResource P2ContentPear}" />
+                                                   Content="{product:CheckBoxShowCaseLangResource P2ContentPear}" />
                                     <atom:CheckBox IsChecked="True"
-                                                   Content="{gallery:CheckBoxShowCaseLangResource P2ContentOrange}" />
+                                                   Content="{product:CheckBoxShowCaseLangResource P2ContentOrange}" />
                                 </atom:CheckBoxGroup>
                                 <atom:CheckBoxGroup>
-                                    <atom:CheckBox Content="{gallery:CheckBoxShowCaseLangResource P2ContentApple}" />
+                                    <atom:CheckBox Content="{product:CheckBoxShowCaseLangResource P2ContentApple}" />
                                     <atom:CheckBox IsChecked="True"
-                                                   Content="{gallery:CheckBoxShowCaseLangResource P2ContentPear}" />
-                                    <atom:CheckBox Content="{gallery:CheckBoxShowCaseLangResource P2ContentOrange}" />
+                                                   Content="{product:CheckBoxShowCaseLangResource P2ContentPear}" />
+                                    <atom:CheckBox Content="{product:CheckBoxShowCaseLangResource P2ContentOrange}" />
                                 </atom:CheckBoxGroup>
                                 <atom:CheckBoxGroup>
                                     <atom:CheckBox IsChecked="True" IsEnabled="False"
-                                                   Content="{gallery:CheckBoxShowCaseLangResource P2ContentApple}" />
+                                                   Content="{product:CheckBoxShowCaseLangResource P2ContentApple}" />
                                     <atom:CheckBox IsEnabled="False"
-                                                   Content="{gallery:CheckBoxShowCaseLangResource P2ContentPear}" />
+                                                   Content="{product:CheckBoxShowCaseLangResource P2ContentPear}" />
                                     <atom:CheckBox IsEnabled="False"
-                                                   Content="{gallery:CheckBoxShowCaseLangResource P2ContentOrange}" />
+                                                   Content="{product:CheckBoxShowCaseLangResource P2ContentOrange}" />
                                 </atom:CheckBoxGroup>
                                 <atom:CheckBoxGroup Name="BasicCheckBoxGroup"
                                                     ItemsSource="{Binding CheckBoxOptions}"
@@ -149,8 +150,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CheckBoxShowCaseLangResource CheckedItemsBindingTitle}"
-                    Description="{gallery:CheckBoxShowCaseLangResource CheckedItemsBindingDescription}"
+                    Title="{product:CheckBoxShowCaseLangResource CheckedItemsBindingTitle}"
+                    Description="{product:CheckBoxShowCaseLangResource CheckedItemsBindingDescription}"
                     BadgeText="v6.0.8"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -168,10 +169,10 @@
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <atom:Button SizeType="Small"
                                                  Command="{Binding AddPearToTwoWayCheckedItemsCommand}"
-                                                 Content="{gallery:CheckBoxShowCaseLangResource P2ContentAddPear}" />
+                                                 Content="{product:CheckBoxShowCaseLangResource P2ContentAddPear}" />
                                     <atom:Button SizeType="Small"
                                                  Command="{Binding ClearTwoWayCheckedItemsCommand}"
-                                                 Content="{gallery:CheckBoxShowCaseLangResource P2ContentClear}" />
+                                                 Content="{product:CheckBoxShowCaseLangResource P2ContentClear}" />
                                 </StackPanel>
                             </StackPanel>
                         </DataTemplate>
@@ -179,8 +180,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CheckBoxShowCaseLangResource CheckAllTitle}"
-                    Description="{gallery:CheckBoxShowCaseLangResource CheckAllDescription}"
+                    Title="{product:CheckBoxShowCaseLangResource CheckAllTitle}"
+                    Description="{product:CheckBoxShowCaseLangResource CheckAllDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CheckBoxViewModel">
@@ -188,18 +189,18 @@
                                 <StackPanel>
                                     <atom:CheckBox Name="CheckAllCheckbox"
                                                    IsChecked="{Binding CheckedAllStatus}"
-                                                   Content="{gallery:CheckBoxShowCaseLangResource P2ContentCheckAll}" />
+                                                   Content="{product:CheckBoxShowCaseLangResource P2ContentCheckAll}" />
                                 </StackPanel>
                                 <WrapPanel Margin="0, 20, 0, 0">
                                     <atom:CheckBox Name="AppleCheckBox"
                                                    IsChecked="{Binding AppleCheckedStatus}"
-                                                   Content="{gallery:CheckBoxShowCaseLangResource P2ContentApple}" />
+                                                   Content="{product:CheckBoxShowCaseLangResource P2ContentApple}" />
                                     <atom:CheckBox Name="PearCheckBox"
                                                    IsChecked="{Binding PearCheckedStatus}"
-                                                   Content="{gallery:CheckBoxShowCaseLangResource P2ContentPear}" />
+                                                   Content="{product:CheckBoxShowCaseLangResource P2ContentPear}" />
                                     <atom:CheckBox Name="OrangeCheckBox"
                                                    IsChecked="{Binding OrangeCheckedStatus}"
-                                                   Content="{gallery:CheckBoxShowCaseLangResource P2ContentOrange}" />
+                                                   Content="{product:CheckBoxShowCaseLangResource P2ContentOrange}" />
                                 </WrapPanel>
                             </StackPanel>
                         </DataTemplate>
@@ -207,32 +208,32 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CheckBoxShowCaseLangResource UseWithGridTitle}"
-                    Description="{gallery:CheckBoxShowCaseLangResource UseWithGridDescription}"
+                    Title="{product:CheckBoxShowCaseLangResource UseWithGridTitle}"
+                    Description="{product:CheckBoxShowCaseLangResource UseWithGridDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CheckBoxViewModel">
                             <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto,Auto" Margin="10">
                                 <atom:CheckBox Grid.Row="0" Grid.Column="0"
-                                               Content="{gallery:CheckBoxShowCaseLangResource P2ContentA}" />
+                                               Content="{product:CheckBoxShowCaseLangResource P2ContentA}" />
                                 <atom:CheckBox Grid.Row="0" Grid.Column="1"
-                                               Content="{gallery:CheckBoxShowCaseLangResource P2ContentB}" />
+                                               Content="{product:CheckBoxShowCaseLangResource P2ContentB}" />
                                 <atom:CheckBox Grid.Row="0" Grid.Column="2"
-                                               Content="{gallery:CheckBoxShowCaseLangResource P2ContentC}" />
+                                               Content="{product:CheckBoxShowCaseLangResource P2ContentC}" />
                                 <atom:CheckBox Grid.Row="1" Grid.Column="0"
-                                               Content="{gallery:CheckBoxShowCaseLangResource P2ContentD}" />
+                                               Content="{product:CheckBoxShowCaseLangResource P2ContentD}" />
                                 <atom:CheckBox Grid.Row="1" Grid.Column="1"
-                                               Content="{gallery:CheckBoxShowCaseLangResource P2ContentE}" />
+                                               Content="{product:CheckBoxShowCaseLangResource P2ContentE}" />
                             </Grid>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CheckBoxShowCaseLangResource SemanticPartStyleTitle}"
-                    Description="{gallery:CheckBoxShowCaseLangResource SemanticPartStyleDescription}"
+                    Title="{product:CheckBoxShowCaseLangResource SemanticPartStyleTitle}"
+                    Description="{product:CheckBoxShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="checkbox-semantic-part"
-                    BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+                    BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
                     Span="Full"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -266,10 +267,10 @@
                                 </StackPanel.Styles>
 
                                 <atom:CheckBox Classes="semantic-fixed"
-                                               Content="{gallery:CheckBoxShowCaseLangResource SemanticPartFixedTitle}" />
+                                               Content="{product:CheckBoxShowCaseLangResource SemanticPartFixedTitle}" />
                                 <atom:CheckBox Classes="semantic-conditional"
                                                IsChecked="True"
-                                               Content="{gallery:CheckBoxShowCaseLangResource SemanticPartConditionalTitle}" />
+                                               Content="{product:CheckBoxShowCaseLangResource SemanticPartConditionalTitle}" />
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>

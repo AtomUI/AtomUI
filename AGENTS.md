@@ -38,7 +38,6 @@ AtomUI/
 │   ├── AtomUI.Desktop.Controls.DataGrid
 │   ├── AtomUI.Desktop.Controls.ColorPicker
 │   ├── AtomUI.Desktop.Controls.Extras # Stable supplemental controls beyond Ant Design
-│   ├── AtomUI.Toolkits.GalleryBase # Product-neutral Gallery base controls and themes
 │   ├── AtomUI.Icons.*            # Icon infrastructure and Ant Design icon package
 │   ├── AtomUI.Toolchain          # Build tasks, shared build models, ILLink/ILC registration backends
 │   └── AtomUI.Generator          # Roslyn source generators
@@ -56,10 +55,10 @@ Important source boundaries:
 - `AtomUI.Controls`: common controls and primitives.
 - `AtomUI.Desktop.Controls`: main desktop control package.
 - `AtomUI.Desktop.Controls.DataGrid`, `AtomUI.Desktop.Controls.ColorPicker`, and `AtomUI.Desktop.Controls.Extras`: optional desktop packages.
-- `AtomUI.Toolkits.GalleryBase`: product-neutral Gallery base controls, models, themes, and runtime helpers.
+- `AtomUI.GalleryKit.Desktop` and `AtomUI.GalleryKit.Desktop.Generator` are external NuGet dependencies of [AtomUIGallery](docs/gallery/overview.md).
 - `AtomUI.Generator`: Roslyn source generators referenced as analyzers.
 - `AtomUI.Toolchain`: one build-tool project with isolated Tasks/ILLink8/ILLink10 profiles and the ILC8 adapter recipe; never an application runtime dependency.
-- `AtomUIGallery`: Gallery shell, showcases, API tables, token tables, and NativeAOT publish target.
+- `AtomUIGallery`: product branding, navigation, routes, showcases, localization, and platform hosts.
 
 Mobile boundary: `AtomUI.Mobile.Controls` lives in the separate AtomUI.Mobile repository and consumes AtomUI packages from
 NuGet. `AtomUI.Core`, `AtomUI.Controls.Shared`, `AtomUI.Controls` and `AtomUI.Native` grant it internal visibility; Mobile
@@ -95,7 +94,7 @@ Read the relevant document before touching the corresponding area:
 - Control registration generator: [docs/modules/generator/control-registration.md](docs/modules/generator/control-registration.md)
 - AOT programming, dynamic data, source generators: [docs/engineering/development/aot-programming-guidelines.md](docs/engineering/development/aot-programming-guidelines.md)
 - Compiler diagnostics: [docs/engineering/development/compiler-diagnostics-guidelines.md](docs/engineering/development/compiler-diagnostics-guidelines.md)
-- Code style: [docs/engineering/development/code-style-guidelines.md](docs/engineering/development/code-style-guidelines.md)
+- [Code style](docs/engineering/development/code-style-guidelines.md) and [method naming by responsibility](docs/engineering/development/code-style-guidelines.md#方法命名). Use `On` for lifecycle and event callbacks, `Notify` for cross-object notifications, and `Handle` for private event handlers.
 - Source comments: [docs/engineering/development/code-comment-guidelines.md](docs/engineering/development/code-comment-guidelines.md)
 - AtomUI-owned Boolean properties must start with `Is`. New controls and new or changed control properties must follow [Control property forms and naming](docs/engineering/development/control-development-guidelines.md#控件属性形态与命名).
 - Documentation structure and file naming: [docs/engineering/contributing/documentation-structure-guidelines.md](docs/engineering/contributing/documentation-structure-guidelines.md)

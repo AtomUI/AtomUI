@@ -3,7 +3,7 @@
              x:Class="AtomUIGallery.ShowCases.Community.CommunityPage"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:views="clr-namespace:AtomUIGallery.ShowCases.Community">
     <UserControl.Styles>
         <Style Selector="Svg#AtomInnovationLogo">
@@ -47,7 +47,7 @@
                     <StackPanel Grid.Column="1"
                                 Spacing="14"
                                 VerticalAlignment="Center">
-                        <atom:TextBlock Text="{gallery:CommunityPageLangResource AboutAtomUI}"
+                        <atom:TextBlock Text="{product:CommunityPageLangResource AboutAtomUI}"
                                         FontSize="20"
                                         FontWeight="Bold" />
 
@@ -57,11 +57,11 @@
                                     Padding="12,10">
                                 <Grid ColumnDefinitions="Auto,*"
                                       ColumnSpacing="10">
-                                    <atom:TextBlock Text="{gallery:CommunityPageLangResource VisionLabel}"
+                                    <atom:TextBlock Text="{product:CommunityPageLangResource VisionLabel}"
                                                     Foreground="{atom:SharedTokenResource ColorPrimary}"
                                                     FontWeight="Bold" />
                                     <atom:TextBlock Grid.Column="1"
-                                                    Text="{gallery:CommunityPageLangResource VisionText}"
+                                                    Text="{product:CommunityPageLangResource VisionText}"
                                                     TextWrapping="Wrap"
                                                     Foreground="{atom:SharedTokenResource ColorText}" />
                                 </Grid>
@@ -72,11 +72,11 @@
                                     Padding="12,10">
                                 <Grid ColumnDefinitions="Auto,*"
                                       ColumnSpacing="10">
-                                    <atom:TextBlock Text="{gallery:CommunityPageLangResource MissionLabel}"
+                                    <atom:TextBlock Text="{product:CommunityPageLangResource MissionLabel}"
                                                     Foreground="{atom:SharedTokenResource ColorText}"
                                                     FontWeight="Bold" />
                                     <atom:TextBlock Grid.Column="1"
-                                                    Text="{gallery:CommunityPageLangResource MissionText}"
+                                                    Text="{product:CommunityPageLangResource MissionText}"
                                                     TextWrapping="Wrap"
                                                     Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
                                 </Grid>
@@ -89,7 +89,7 @@
                                                   IconWidth="18"
                                                   IconHeight="18"
                                                   NavigateUri="https://www.atomui.net"
-                                                  Content="{gallery:CommunityPageLangResource HomePage}" />
+                                                  Content="{product:CommunityPageLangResource HomePage}" />
                             <atom:HyperLinkButton Icon="{antdicons:AntDesignIconProvider Kind=GiteeOutlined}"
                                                   IconWidth="18"
                                                   IconHeight="18"
@@ -122,17 +122,17 @@
                                 Spacing="16"
                                 VerticalAlignment="Center">
                         <StackPanel Spacing="6">
-                            <atom:TextBlock Text="{gallery:CommunityPageLangResource IncubationEyebrow}"
+                            <atom:TextBlock Text="{product:CommunityPageLangResource IncubationEyebrow}"
                                             FontSize="12"
                                             FontWeight="Bold"
                                             Foreground="{atom:SharedTokenResource ColorPrimary}" />
-                            <atom:TextBlock Text="{gallery:CommunityPageLangResource IncubationTitle}"
+                            <atom:TextBlock Text="{product:CommunityPageLangResource IncubationTitle}"
                                             FontSize="24"
                                             FontWeight="Bold"
                                             LineHeight="30"
                                             TextWrapping="Wrap"
                                             Foreground="{atom:SharedTokenResource ColorText}" />
-                            <atom:TextBlock Text="{gallery:CommunityPageLangResource IncubationDescription}"
+                            <atom:TextBlock Text="{product:CommunityPageLangResource IncubationDescription}"
                                             FontSize="14"
                                             LineHeight="22"
                                             TextWrapping="Wrap"
@@ -148,7 +148,7 @@
                                                 FontSize="12"
                                                 FontWeight="Bold"
                                                 Foreground="{atom:SharedTokenResource ColorPrimary}" />
-                                <atom:TextBlock Text="{gallery:CommunityPageLangResource IncubationPointOpenSource}"
+                                <atom:TextBlock Text="{product:CommunityPageLangResource IncubationPointOpenSource}"
                                                 FontSize="15"
                                                 FontWeight="Bold"
                                                 TextWrapping="Wrap"
@@ -163,7 +163,7 @@
                                                 FontSize="12"
                                                 FontWeight="Bold"
                                                 Foreground="{atom:SharedTokenResource ColorPrimary}" />
-                                <atom:TextBlock Text="{gallery:CommunityPageLangResource IncubationPointEcosystem}"
+                                <atom:TextBlock Text="{product:CommunityPageLangResource IncubationPointEcosystem}"
                                                 FontSize="15"
                                                 FontWeight="Bold"
                                                 TextWrapping="Wrap"
@@ -178,7 +178,7 @@
                                                 FontSize="12"
                                                 FontWeight="Bold"
                                                 Foreground="{atom:SharedTokenResource ColorPrimary}" />
-                                <atom:TextBlock Text="{gallery:CommunityPageLangResource IncubationPointLicense}"
+                                <atom:TextBlock Text="{product:CommunityPageLangResource IncubationPointLicense}"
                                                 FontSize="15"
                                                 FontWeight="Bold"
                                                 TextWrapping="Wrap"
@@ -197,7 +197,7 @@
                         CornerRadius="8"
                         Padding="16">
                     <StackPanel Spacing="10">
-                        <atom:TextBlock Text="{gallery:CommunityPageLangResource WeChatOfficial}"
+                        <atom:TextBlock Text="{product:CommunityPageLangResource WeChatOfficial}"
                                         FontSize="16"
                                         FontWeight="Bold"
                                         HorizontalAlignment="Center"
@@ -215,7 +215,7 @@
                         CornerRadius="8"
                         Padding="16">
                     <StackPanel Spacing="10">
-                        <atom:TextBlock Text="{gallery:CommunityPageLangResource TelegramGroup}"
+                        <atom:TextBlock Text="{product:CommunityPageLangResource TelegramGroup}"
                                         FontSize="16"
                                         FontWeight="Bold"
                                         HorizontalAlignment="Center"
@@ -233,7 +233,7 @@
                         CornerRadius="8"
                         Padding="16">
                     <StackPanel Spacing="10">
-                        <atom:TextBlock Text="{gallery:CommunityPageLangResource WeChatGroup}"
+                        <atom:TextBlock Text="{product:CommunityPageLangResource WeChatGroup}"
                                         FontSize="16"
                                         FontWeight="Bold"
                                         HorizontalAlignment="Center"
@@ -251,7 +251,7 @@
                         CornerRadius="8"
                         Padding="16">
                     <StackPanel Spacing="10">
-                        <atom:TextBlock Text="{gallery:CommunityPageLangResource QQGroup}"
+                        <atom:TextBlock Text="{product:CommunityPageLangResource QQGroup}"
                                         FontSize="16"
                                         FontWeight="Bold"
                                         HorizontalAlignment="Center"

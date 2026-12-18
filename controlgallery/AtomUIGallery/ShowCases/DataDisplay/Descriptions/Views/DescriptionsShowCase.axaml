@@ -4,16 +4,17 @@
              x:Class="AtomUIGallery.ShowCases.Descriptions.DescriptionsShowCase"
              x:DataType="vm:DescriptionsViewModel"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery">
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Descriptions"
-                    Category="{gallery:DescriptionsShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:DescriptionsShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:DescriptionsShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:DescriptionsShowCaseLangResource PageDescription}"
+                    Category="{product:DescriptionsShowCaseLangResource ComponentCategory}"
+                    Status="{product:DescriptionsShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:DescriptionsShowCaseLangResource PageSubtitle}"
+                    Description="{product:DescriptionsShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="TemplatedControl" />
@@ -27,43 +28,43 @@
                             <atom:Descriptions Name="DescriptionsSemanticOwner"
                                                MaxWidth="760"
                                                HorizontalAlignment="Stretch"
-                                               Header="{gallery:DescriptionsShowCaseLangResource P2HeaderUserInfo}"
+                                               Header="{product:DescriptionsShowCaseLangResource P2HeaderUserInfo}"
                                                IsBordered="True"
                                                SizeType="Large"
                                                ColumnInfo="2">
                                 <atom:Descriptions.Extra>
                                     <atom:Button ButtonType="Link"
-                                                 Content="{gallery:DescriptionsShowCaseLangResource P2ContentEdit}" />
+                                                 Content="{product:DescriptionsShowCaseLangResource P2ContentEdit}" />
                                 </atom:Descriptions.Extra>
-                                <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelProduct}"
-                                                      Content="{gallery:DescriptionsShowCaseLangResource P2ContentCloudDatabase}" />
-                                <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelBillingMode}"
-                                                      Content="{gallery:DescriptionsShowCaseLangResource P2ContentPrepaid}" />
-                                <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelStatus}"
-                                                      Content="{gallery:DescriptionsShowCaseLangResource P2ContentRunning}" />
-                                <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelAddress}"
-                                                      Content="{gallery:DescriptionsShowCaseLangResource P2ContentAddress}" />
+                                <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelProduct}"
+                                                      Content="{product:DescriptionsShowCaseLangResource P2ContentCloudDatabase}" />
+                                <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelBillingMode}"
+                                                      Content="{product:DescriptionsShowCaseLangResource P2ContentPrepaid}" />
+                                <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelStatus}"
+                                                      Content="{product:DescriptionsShowCaseLangResource P2ContentRunning}" />
+                                <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelAddress}"
+                                                      Content="{product:DescriptionsShowCaseLangResource P2ContentAddress}" />
                             </atom:Descriptions>
                         </gallery:SemanticPartPreview.PreviewContent>
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:DescriptionsShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:DescriptionsShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="header"
-                                Description="{gallery:DescriptionsShowCaseLangResource SemanticHeaderDescription}" />
+                                Description="{product:DescriptionsShowCaseLangResource SemanticHeaderDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="title"
-                                Description="{gallery:DescriptionsShowCaseLangResource SemanticTitleDescription}" />
+                                Description="{product:DescriptionsShowCaseLangResource SemanticTitleDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="extra"
-                                Description="{gallery:DescriptionsShowCaseLangResource SemanticExtraDescription}" />
+                                Description="{product:DescriptionsShowCaseLangResource SemanticExtraDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="label"
-                                Description="{gallery:DescriptionsShowCaseLangResource SemanticLabelDescription}" />
+                                Description="{product:DescriptionsShowCaseLangResource SemanticLabelDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="content"
-                                Description="{gallery:DescriptionsShowCaseLangResource SemanticContentDescription}" />
+                                Description="{product:DescriptionsShowCaseLangResource SemanticContentDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -75,46 +76,46 @@
                                    InitialDeferredLoadItemCount="4"
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem Title="{gallery:DescriptionsShowCaseLangResource BasicTitle}" Description="{gallery:DescriptionsShowCaseLangResource BasicDescription}" IsOccupyEntireRow="True"
+                <gallery:ShowCaseItem Title="{product:DescriptionsShowCaseLangResource BasicTitle}" Description="{product:DescriptionsShowCaseLangResource BasicDescription}" IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DescriptionsViewModel">
-                    <atom:Descriptions Header="{gallery:DescriptionsShowCaseLangResource P2HeaderUserInfo}">
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelUserName}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentZhouMaomao}" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelTelephone}" Content="1810000000" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelLive}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentHangzhouZhejiang}" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelRemark}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentEmpty}" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelAddress}"
-                                              Content="{gallery:DescriptionsShowCaseLangResource P2ContentAddress}" />
+                    <atom:Descriptions Header="{product:DescriptionsShowCaseLangResource P2HeaderUserInfo}">
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelUserName}" Content="{product:DescriptionsShowCaseLangResource P2ContentZhouMaomao}" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelTelephone}" Content="1810000000" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelLive}" Content="{product:DescriptionsShowCaseLangResource P2ContentHangzhouZhejiang}" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelRemark}" Content="{product:DescriptionsShowCaseLangResource P2ContentEmpty}" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelAddress}"
+                                              Content="{product:DescriptionsShowCaseLangResource P2ContentAddress}" />
                     </atom:Descriptions>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:DescriptionsShowCaseLangResource BorderTitle}" Description="{gallery:DescriptionsShowCaseLangResource BorderDescription}"
+                <gallery:ShowCaseItem Title="{product:DescriptionsShowCaseLangResource BorderTitle}" Description="{product:DescriptionsShowCaseLangResource BorderDescription}"
                                       IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DescriptionsViewModel">
                     <atom:Descriptions IsBordered="True">
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelProduct}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentCloudDatabase}" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelBillingMode}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentPrepaid}" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelAutomaticRenewal}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentYes}" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelOrderTime}" Content="2018-04-24 18:00:00" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelUsageTime}" Content="2019-04-24 18:00:00" Span="2" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelStatus}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentRunning}" Span="3" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelNegotiatedAmount}" Content="$80.00" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelDiscount}" Content="$20.00" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelOfficialReceipts}" Content="$60.00" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelConfigInfo}">
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelProduct}" Content="{product:DescriptionsShowCaseLangResource P2ContentCloudDatabase}" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelBillingMode}" Content="{product:DescriptionsShowCaseLangResource P2ContentPrepaid}" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelAutomaticRenewal}" Content="{product:DescriptionsShowCaseLangResource P2ContentYes}" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelOrderTime}" Content="2018-04-24 18:00:00" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelUsageTime}" Content="2019-04-24 18:00:00" Span="2" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelStatus}" Content="{product:DescriptionsShowCaseLangResource P2ContentRunning}" Span="3" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelNegotiatedAmount}" Content="$80.00" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelDiscount}" Content="$20.00" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelOfficialReceipts}" Content="$60.00" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelConfigInfo}">
                             <atom:DescriptionItem.Content>
                                 <StackPanel Orientation="Vertical" Spacing="5">
-                                    <TextBlock Text="{gallery:DescriptionsShowCaseLangResource P2TextDataDiskTypeMongodb}" />
-                                    <TextBlock Text="{gallery:DescriptionsShowCaseLangResource P2TextDatabaseVersionN3N4}" />
-                                    <TextBlock Text="{gallery:DescriptionsShowCaseLangResource P2TextPackageDdsMongoMid}" />
-                                    <TextBlock Text="{gallery:DescriptionsShowCaseLangResource P2TextStorageSpaceN10Gb}" />
-                                    <TextBlock Text="{gallery:DescriptionsShowCaseLangResource P2TextReplicationFactorN3}" />
-                                    <TextBlock Text="{gallery:DescriptionsShowCaseLangResource P2TextRegionEastChinaN1}" />
+                                    <TextBlock Text="{product:DescriptionsShowCaseLangResource P2TextDataDiskTypeMongodb}" />
+                                    <TextBlock Text="{product:DescriptionsShowCaseLangResource P2TextDatabaseVersionN3N4}" />
+                                    <TextBlock Text="{product:DescriptionsShowCaseLangResource P2TextPackageDdsMongoMid}" />
+                                    <TextBlock Text="{product:DescriptionsShowCaseLangResource P2TextStorageSpaceN10Gb}" />
+                                    <TextBlock Text="{product:DescriptionsShowCaseLangResource P2TextReplicationFactorN3}" />
+                                    <TextBlock Text="{product:DescriptionsShowCaseLangResource P2TextRegionEastChinaN1}" />
                                 </StackPanel>
                             </atom:DescriptionItem.Content>
                         </atom:DescriptionItem>
@@ -123,7 +124,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:DescriptionsShowCaseLangResource CustomSizeTitle}" Description="{gallery:DescriptionsShowCaseLangResource CustomSizeDescription}"
+                <gallery:ShowCaseItem Title="{product:DescriptionsShowCaseLangResource CustomSizeTitle}" Description="{product:DescriptionsShowCaseLangResource CustomSizeDescription}"
                                       IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -134,93 +135,93 @@
                                               IsChecked="True"
                                               Tag="{x:Static atom:SizeType.Large}"
                                               IsCheckedChanged="SizeTypeCheckChanged"
-                                              Content="{gallery:DescriptionsShowCaseLangResource P2ContentLarge}" />
+                                              Content="{product:DescriptionsShowCaseLangResource P2ContentLarge}" />
                             <atom:RadioButton Name="MiddleSizeRadioButton"
                                               Tag="{x:Static atom:SizeType.Middle}"
                                               IsCheckedChanged="SizeTypeCheckChanged"
-                                              Content="{gallery:DescriptionsShowCaseLangResource P2ContentMiddle}" />
+                                              Content="{product:DescriptionsShowCaseLangResource P2ContentMiddle}" />
                             <atom:RadioButton Name="SmallSizeRadioButton"
                                               Tag="{x:Static atom:SizeType.Small}"
                                               IsCheckedChanged="SizeTypeCheckChanged"
-                                              Content="{gallery:DescriptionsShowCaseLangResource P2ContentSmall}" />
+                                              Content="{product:DescriptionsShowCaseLangResource P2ContentSmall}" />
                         </StackPanel>
                         <atom:Descriptions IsBordered="True"
                                            SizeType="{CompiledBinding $parent[vm:DescriptionsShowCase].ViewModel.DescriptionsSizeType}"
-                                           Header="{gallery:DescriptionsShowCaseLangResource P2HeaderCustomSize}">
+                                           Header="{product:DescriptionsShowCaseLangResource P2HeaderCustomSize}">
                             <atom:Descriptions.Extra>
-                                <atom:Button ButtonType="Primary" Content="{gallery:DescriptionsShowCaseLangResource P2ContentEdit}" />
+                                <atom:Button ButtonType="Primary" Content="{product:DescriptionsShowCaseLangResource P2ContentEdit}" />
                             </atom:Descriptions.Extra>
-                            <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelProduct}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentCloudDatabase}" />
-                            <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelBillingMode}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentPrepaid}" />
-                            <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelAutomaticRenewal}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentYes}" />
-                            <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelOrderTime}" Content="2018-04-24 18:00:00" />
-                            <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelUsageTime}" Content="2019-04-24 18:00:00" Span="2" />
-                            <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelStatus}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentRunning}" Span="3" />
-                            <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelNegotiatedAmount}" Content="$80.00" />
-                            <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelDiscount}" Content="$20.00" />
-                            <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelOfficialReceipts}" Content="$60.00" />
-                            <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelConfigInfo}">
+                            <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelProduct}" Content="{product:DescriptionsShowCaseLangResource P2ContentCloudDatabase}" />
+                            <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelBillingMode}" Content="{product:DescriptionsShowCaseLangResource P2ContentPrepaid}" />
+                            <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelAutomaticRenewal}" Content="{product:DescriptionsShowCaseLangResource P2ContentYes}" />
+                            <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelOrderTime}" Content="2018-04-24 18:00:00" />
+                            <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelUsageTime}" Content="2019-04-24 18:00:00" Span="2" />
+                            <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelStatus}" Content="{product:DescriptionsShowCaseLangResource P2ContentRunning}" Span="3" />
+                            <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelNegotiatedAmount}" Content="$80.00" />
+                            <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelDiscount}" Content="$20.00" />
+                            <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelOfficialReceipts}" Content="$60.00" />
+                            <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelConfigInfo}">
                                 <atom:DescriptionItem.Content>
                                     <StackPanel Orientation="Vertical" Spacing="5">
-                                        <TextBlock Text="{gallery:DescriptionsShowCaseLangResource P2TextDataDiskTypeMongodb}" />
-                                        <TextBlock Text="{gallery:DescriptionsShowCaseLangResource P2TextDatabaseVersionN3N4}" />
-                                        <TextBlock Text="{gallery:DescriptionsShowCaseLangResource P2TextPackageDdsMongoMid}" />
-                                        <TextBlock Text="{gallery:DescriptionsShowCaseLangResource P2TextStorageSpaceN10Gb}" />
-                                        <TextBlock Text="{gallery:DescriptionsShowCaseLangResource P2TextReplicationFactorN3}" />
-                                        <TextBlock Text="{gallery:DescriptionsShowCaseLangResource P2TextRegionEastChinaN1}" />
+                                        <TextBlock Text="{product:DescriptionsShowCaseLangResource P2TextDataDiskTypeMongodb}" />
+                                        <TextBlock Text="{product:DescriptionsShowCaseLangResource P2TextDatabaseVersionN3N4}" />
+                                        <TextBlock Text="{product:DescriptionsShowCaseLangResource P2TextPackageDdsMongoMid}" />
+                                        <TextBlock Text="{product:DescriptionsShowCaseLangResource P2TextStorageSpaceN10Gb}" />
+                                        <TextBlock Text="{product:DescriptionsShowCaseLangResource P2TextReplicationFactorN3}" />
+                                        <TextBlock Text="{product:DescriptionsShowCaseLangResource P2TextRegionEastChinaN1}" />
                                     </StackPanel>
                                 </atom:DescriptionItem.Content>
                             </atom:DescriptionItem>
                         </atom:Descriptions>
 
-                        <atom:Descriptions Header="{gallery:DescriptionsShowCaseLangResource P2HeaderCustomSize}"
+                        <atom:Descriptions Header="{product:DescriptionsShowCaseLangResource P2HeaderCustomSize}"
                                            SizeType="{CompiledBinding $parent[vm:DescriptionsShowCase].ViewModel.DescriptionsSizeType}">
                             <atom:Descriptions.Extra>
-                                <atom:Button ButtonType="Primary" Content="{gallery:DescriptionsShowCaseLangResource P2ContentEdit}" />
+                                <atom:Button ButtonType="Primary" Content="{product:DescriptionsShowCaseLangResource P2ContentEdit}" />
                             </atom:Descriptions.Extra>
-                            <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelUserName}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentZhouMaomao}" />
-                            <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelTelephone}" Content="1810000000" />
-                            <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelLive}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentHangzhouZhejiang}" />
-                            <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelRemark}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentEmpty}" />
-                            <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelAddress}"
-                                                  Content="{gallery:DescriptionsShowCaseLangResource P2ContentAddress}" />
+                            <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelUserName}" Content="{product:DescriptionsShowCaseLangResource P2ContentZhouMaomao}" />
+                            <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelTelephone}" Content="1810000000" />
+                            <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelLive}" Content="{product:DescriptionsShowCaseLangResource P2ContentHangzhouZhejiang}" />
+                            <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelRemark}" Content="{product:DescriptionsShowCaseLangResource P2ContentEmpty}" />
+                            <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelAddress}"
+                                                  Content="{product:DescriptionsShowCaseLangResource P2ContentAddress}" />
                         </atom:Descriptions>
                     </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:DescriptionsShowCaseLangResource ResponsiveTitle}"
-                                      Description="{gallery:DescriptionsShowCaseLangResource ResponsiveDescription}"
+                <gallery:ShowCaseItem Title="{product:DescriptionsShowCaseLangResource ResponsiveTitle}"
+                                      Description="{product:DescriptionsShowCaseLangResource ResponsiveDescription}"
                                       IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DescriptionsViewModel">
                     <atom:Descriptions IsBordered="True"
                                        SizeType="{CompiledBinding $parent[vm:DescriptionsShowCase].ViewModel.DescriptionsSizeType}"
-                                       Header="{gallery:DescriptionsShowCaseLangResource P2HeaderResponsiveDescriptions}"
+                                       Header="{product:DescriptionsShowCaseLangResource P2HeaderResponsiveDescriptions}"
                                        ColumnInfo="xs: 1, sm: 2, md: 3, lg: 3, xl: 4, xxl: 4">
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelProduct}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentCloudDatabase}" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelBilling}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentPrepaid}" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelTime}" Content="18:00:00" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelAmount}" Content="$80.00" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelDiscount}" Content="$20.00" Span="xl: 2, xxl: 2" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelOfficial}" Content="$60.00" Span="xl: 2, xxl: 2" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelConfigInfo}" Span="xs: 1, sm: 2, md: 3, lg: 3, xl: 2, xxl: 2">
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelProduct}" Content="{product:DescriptionsShowCaseLangResource P2ContentCloudDatabase}" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelBilling}" Content="{product:DescriptionsShowCaseLangResource P2ContentPrepaid}" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelTime}" Content="18:00:00" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelAmount}" Content="$80.00" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelDiscount}" Content="$20.00" Span="xl: 2, xxl: 2" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelOfficial}" Content="$60.00" Span="xl: 2, xxl: 2" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelConfigInfo}" Span="xs: 1, sm: 2, md: 3, lg: 3, xl: 2, xxl: 2">
                             <atom:DescriptionItem.Content>
                                 <StackPanel Orientation="Vertical">
-                                    <TextBlock Text="{gallery:DescriptionsShowCaseLangResource P2TextDataDiskTypeMongodb}" />
-                                    <TextBlock Text="{gallery:DescriptionsShowCaseLangResource P2TextDatabaseVersionN3N4}" />
-                                    <TextBlock Text="{gallery:DescriptionsShowCaseLangResource P2TextPackageDdsMongoMid}" />
+                                    <TextBlock Text="{product:DescriptionsShowCaseLangResource P2TextDataDiskTypeMongodb}" />
+                                    <TextBlock Text="{product:DescriptionsShowCaseLangResource P2TextDatabaseVersionN3N4}" />
+                                    <TextBlock Text="{product:DescriptionsShowCaseLangResource P2TextPackageDdsMongoMid}" />
                                 </StackPanel>
                             </atom:DescriptionItem.Content>
                         </atom:DescriptionItem>
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelHardwareInfo}" Span="xs: 1, sm: 2, md: 3, lg: 3, xl: 2, xxl: 2">
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelHardwareInfo}" Span="xs: 1, sm: 2, md: 3, lg: 3, xl: 2, xxl: 2">
                             <atom:DescriptionItem.Content>
                                 <StackPanel Orientation="Vertical">
-                                    <TextBlock Text="{gallery:DescriptionsShowCaseLangResource P2TextCpuN6CoreN3N5Ghz}" />
-                                    <TextBlock Text="{gallery:DescriptionsShowCaseLangResource P2TextReplicationFactorN3}" />
-                                    <TextBlock Text="{gallery:DescriptionsShowCaseLangResource P2TextRegionEastChinaN1}" />
+                                    <TextBlock Text="{product:DescriptionsShowCaseLangResource P2TextCpuN6CoreN3N5Ghz}" />
+                                    <TextBlock Text="{product:DescriptionsShowCaseLangResource P2TextReplicationFactorN3}" />
+                                    <TextBlock Text="{product:DescriptionsShowCaseLangResource P2TextRegionEastChinaN1}" />
                                 </StackPanel>
                             </atom:DescriptionItem.Content>
                         </atom:DescriptionItem>
@@ -229,47 +230,47 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:DescriptionsShowCaseLangResource VerticalTitle}" Description="{gallery:DescriptionsShowCaseLangResource VerticalDescription}" IsOccupyEntireRow="True"
+                <gallery:ShowCaseItem Title="{product:DescriptionsShowCaseLangResource VerticalTitle}" Description="{product:DescriptionsShowCaseLangResource VerticalDescription}" IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DescriptionsViewModel">
-                    <atom:Descriptions Header="{gallery:DescriptionsShowCaseLangResource P2HeaderUserInfo}" Layout="Vertical">
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelUserName}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentZhouMaomao}" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelTelephone}" Content="1810000000" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelLive}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentHangzhouZhejiang}" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelRemark}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentEmpty}" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelAddress}"
-                                              Content="{gallery:DescriptionsShowCaseLangResource P2ContentAddress}" />
+                    <atom:Descriptions Header="{product:DescriptionsShowCaseLangResource P2HeaderUserInfo}" Layout="Vertical">
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelUserName}" Content="{product:DescriptionsShowCaseLangResource P2ContentZhouMaomao}" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelTelephone}" Content="1810000000" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelLive}" Content="{product:DescriptionsShowCaseLangResource P2ContentHangzhouZhejiang}" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelRemark}" Content="{product:DescriptionsShowCaseLangResource P2ContentEmpty}" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelAddress}"
+                                              Content="{product:DescriptionsShowCaseLangResource P2ContentAddress}" />
                     </atom:Descriptions>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:DescriptionsShowCaseLangResource VerticalBorderTitle}"
-                                      Description="{gallery:DescriptionsShowCaseLangResource VerticalBorderDescription}"
+                <gallery:ShowCaseItem Title="{product:DescriptionsShowCaseLangResource VerticalBorderTitle}"
+                                      Description="{product:DescriptionsShowCaseLangResource VerticalBorderDescription}"
                                       IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DescriptionsViewModel">
                     <atom:Descriptions IsBordered="True" Layout="Vertical">
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelProduct}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentCloudDatabase}" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelBillingMode}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentPrepaid}" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelAutomaticRenewal}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentYes}" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelOrderTime}" Content="2018-04-24 18:00:00" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelUsageTime}" Content="2019-04-24 18:00:00" Span="2" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelStatus}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentRunning}" Span="3" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelNegotiatedAmount}" Content="$80.00" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelDiscount}" Content="$20.00" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelOfficialReceipts}" Content="$60.00" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelConfigInfo}">
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelProduct}" Content="{product:DescriptionsShowCaseLangResource P2ContentCloudDatabase}" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelBillingMode}" Content="{product:DescriptionsShowCaseLangResource P2ContentPrepaid}" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelAutomaticRenewal}" Content="{product:DescriptionsShowCaseLangResource P2ContentYes}" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelOrderTime}" Content="2018-04-24 18:00:00" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelUsageTime}" Content="2019-04-24 18:00:00" Span="2" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelStatus}" Content="{product:DescriptionsShowCaseLangResource P2ContentRunning}" Span="3" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelNegotiatedAmount}" Content="$80.00" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelDiscount}" Content="$20.00" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelOfficialReceipts}" Content="$60.00" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelConfigInfo}">
                             <atom:DescriptionItem.Content>
                                 <StackPanel Orientation="Vertical" Spacing="5">
-                                    <TextBlock Text="{gallery:DescriptionsShowCaseLangResource P2TextDataDiskTypeMongodb}" />
-                                    <TextBlock Text="{gallery:DescriptionsShowCaseLangResource P2TextDatabaseVersionN3N4}" />
-                                    <TextBlock Text="{gallery:DescriptionsShowCaseLangResource P2TextPackageDdsMongoMid}" />
-                                    <TextBlock Text="{gallery:DescriptionsShowCaseLangResource P2TextStorageSpaceN10Gb}" />
-                                    <TextBlock Text="{gallery:DescriptionsShowCaseLangResource P2TextReplicationFactorN3}" />
-                                    <TextBlock Text="{gallery:DescriptionsShowCaseLangResource P2TextRegionEastChinaN1}" />
+                                    <TextBlock Text="{product:DescriptionsShowCaseLangResource P2TextDataDiskTypeMongodb}" />
+                                    <TextBlock Text="{product:DescriptionsShowCaseLangResource P2TextDatabaseVersionN3N4}" />
+                                    <TextBlock Text="{product:DescriptionsShowCaseLangResource P2TextPackageDdsMongoMid}" />
+                                    <TextBlock Text="{product:DescriptionsShowCaseLangResource P2TextStorageSpaceN10Gb}" />
+                                    <TextBlock Text="{product:DescriptionsShowCaseLangResource P2TextReplicationFactorN3}" />
+                                    <TextBlock Text="{product:DescriptionsShowCaseLangResource P2TextRegionEastChinaN1}" />
                                 </StackPanel>
                             </atom:DescriptionItem.Content>
                         </atom:DescriptionItem>
@@ -278,23 +279,23 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:DescriptionsShowCaseLangResource RowTitle}" Description="{gallery:DescriptionsShowCaseLangResource RowDescription}" IsOccupyEntireRow="True"
+                <gallery:ShowCaseItem Title="{product:DescriptionsShowCaseLangResource RowTitle}" Description="{product:DescriptionsShowCaseLangResource RowDescription}" IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DescriptionsViewModel">
-                    <atom:Descriptions Header="{gallery:DescriptionsShowCaseLangResource P2HeaderUserInfo}" IsBordered="True">
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelUserName}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentZhouMaomao}" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelLive}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentHangzhouZhejiang}" IsFilled="True" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelRemark}" Content="{gallery:DescriptionsShowCaseLangResource P2ContentEmpty}" IsFilled="True" />
-                        <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelAddress}"
-                                              Content="{gallery:DescriptionsShowCaseLangResource P2ContentAddress}" />
+                    <atom:Descriptions Header="{product:DescriptionsShowCaseLangResource P2HeaderUserInfo}" IsBordered="True">
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelUserName}" Content="{product:DescriptionsShowCaseLangResource P2ContentZhouMaomao}" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelLive}" Content="{product:DescriptionsShowCaseLangResource P2ContentHangzhouZhejiang}" IsFilled="True" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelRemark}" Content="{product:DescriptionsShowCaseLangResource P2ContentEmpty}" IsFilled="True" />
+                        <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelAddress}"
+                                              Content="{product:DescriptionsShowCaseLangResource P2ContentAddress}" />
                     </atom:Descriptions>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:DescriptionsShowCaseLangResource SemanticPartStyleTitle}"
-                                      Description="{gallery:DescriptionsShowCaseLangResource SemanticPartStyleDescription}"
+                <gallery:ShowCaseItem Title="{product:DescriptionsShowCaseLangResource SemanticPartStyleTitle}"
+                                      Description="{product:DescriptionsShowCaseLangResource SemanticPartStyleDescription}"
                                       SourceKey="descriptions-semantic-part"
                                       BadgeText="v6.1.3"
                                       IsOccupyEntireRow="True"
@@ -326,37 +327,37 @@
                                 </StackPanel.Styles>
 
                                 <atom:Descriptions Classes="semantic-demo semantic-demo-small"
-                                                   Header="{gallery:DescriptionsShowCaseLangResource P2HeaderUserInfo}"
+                                                   Header="{product:DescriptionsShowCaseLangResource P2HeaderUserInfo}"
                                                    IsBordered="True"
                                                    SizeType="Small"
                                                    ColumnInfo="3">
-                                    <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelProduct}"
-                                                          Content="{gallery:DescriptionsShowCaseLangResource P2ContentCloudDatabase}" />
-                                    <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelBillingMode}"
-                                                          Content="{gallery:DescriptionsShowCaseLangResource P2ContentPrepaid}" />
-                                    <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelAutomaticRenewal}"
-                                                          Content="{gallery:DescriptionsShowCaseLangResource P2ContentYes}" />
+                                    <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelProduct}"
+                                                          Content="{product:DescriptionsShowCaseLangResource P2ContentCloudDatabase}" />
+                                    <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelBillingMode}"
+                                                          Content="{product:DescriptionsShowCaseLangResource P2ContentPrepaid}" />
+                                    <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelAutomaticRenewal}"
+                                                          Content="{product:DescriptionsShowCaseLangResource P2ContentYes}" />
                                 </atom:Descriptions>
 
                                 <atom:Descriptions Classes="semantic-demo semantic-demo-default"
-                                                   Header="{gallery:DescriptionsShowCaseLangResource P2HeaderUserInfo}"
+                                                   Header="{product:DescriptionsShowCaseLangResource P2HeaderUserInfo}"
                                                    IsBordered="True"
                                                    SizeType="Large"
                                                    ColumnInfo="3">
-                                    <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelProduct}"
-                                                          Content="{gallery:DescriptionsShowCaseLangResource P2ContentCloudDatabase}" />
-                                    <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelBillingMode}"
-                                                          Content="{gallery:DescriptionsShowCaseLangResource P2ContentPrepaid}" />
-                                    <atom:DescriptionItem Label="{gallery:DescriptionsShowCaseLangResource P2LabelAutomaticRenewal}"
-                                                          Content="{gallery:DescriptionsShowCaseLangResource P2ContentYes}" />
+                                    <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelProduct}"
+                                                          Content="{product:DescriptionsShowCaseLangResource P2ContentCloudDatabase}" />
+                                    <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelBillingMode}"
+                                                          Content="{product:DescriptionsShowCaseLangResource P2ContentPrepaid}" />
+                                    <atom:DescriptionItem Label="{product:DescriptionsShowCaseLangResource P2LabelAutomaticRenewal}"
+                                                          Content="{product:DescriptionsShowCaseLangResource P2ContentYes}" />
                                 </atom:Descriptions>
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:DescriptionsShowCaseLangResource LiveTitle}"
-                                      Description="{gallery:DescriptionsShowCaseLangResource LiveDescription}"
+                <gallery:ShowCaseItem Title="{product:DescriptionsShowCaseLangResource LiveTitle}"
+                                      Description="{product:DescriptionsShowCaseLangResource LiveDescription}"
                                       IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -367,9 +368,9 @@
                                                    ItemsSource="{CompiledBinding $parent[vm:DescriptionsShowCase].ViewModel.Specifications}" />
                                 <WrapPanel>
                                     <atom:Button Margin="0,0,8,4" ButtonType="Primary" Click="MoveFirst"
-                                                 Content="{gallery:DescriptionsShowCaseLangResource MoveFirst}" />
+                                                 Content="{product:DescriptionsShowCaseLangResource MoveFirst}" />
                                     <atom:Button Margin="0,0,0,4" Click="ToggleStorage"
-                                                 Content="{gallery:DescriptionsShowCaseLangResource ToggleStorage}" />
+                                                 Content="{product:DescriptionsShowCaseLangResource ToggleStorage}" />
                                 </WrapPanel>
                             </StackPanel>
                         </DataTemplate>

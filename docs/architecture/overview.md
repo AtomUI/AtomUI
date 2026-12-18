@@ -33,7 +33,7 @@ flowchart TD
     ColorPicker["AtomUI.Desktop.Controls.ColorPicker\n独立 ColorPicker 包"]
     Extras["AtomUI.Desktop.Controls.Extras\n稳定补充控件包"]
     Generator["AtomUI.Generator\nToken、主题资产与本地化源生成器"]
-    GalleryBase["AtomUI.Toolkits.GalleryBase\nGallery 应用底座库"]
+    GalleryKit["AtomUI.GalleryKit.Desktop\n外部 NuGet 包"]
     Gallery["AtomUIGallery\n示例与展示宿主"]
 
     Native --> Core
@@ -52,11 +52,11 @@ flowchart TD
     Fonts --> Gallery
     Icons --> Controls
     Controls --> Desktop
-    Desktop --> GalleryBase
+    Desktop --> GalleryKit
     Desktop --> DataGrid
     Desktop --> ColorPicker
     Desktop --> Extras
-    GalleryBase --> Gallery
+    GalleryKit --> Gallery
     Desktop --> Gallery
     DataGrid --> Gallery
     ColorPicker --> Gallery
@@ -114,7 +114,7 @@ descriptor 和 ControlTheme asset manifest；本地化链路收集 Catalog、编
 - `AtomUI.Desktop.Controls` 提供桌面主 Control 包、Popup、Overlay 和 Window 能力。
 - DataGrid、ColorPicker 和 Extras 是按需引用的独立桌面包。
 - `AtomUI.Generator` 以 Analyzer 方式提供静态 descriptor、资源键、注册和本地化输出。
-- `AtomUI.Toolkits.GalleryBase` 为 Gallery 应用提供产品中立的工具层。
+- [GalleryKit](../gallery/overview.md) 通过 NuGet 提供通用展示控件和专用源码生成器。
 
 上述列表是当前源码包。`AtomUI.Mobile.Controls` 位于 AtomUI.Mobile 仓库，不在本解决方案中，也不由本仓库发布。
 

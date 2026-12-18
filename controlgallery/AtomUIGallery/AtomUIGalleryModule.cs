@@ -1,7 +1,8 @@
+using AtomUI.GalleryKit.Desktop.Configuration;
+using AtomUI.GalleryKit.Desktop.Localization;
+using AtomUI.GalleryKit.Desktop.Navigation;
+using AtomUI.GalleryKit.Desktop.Routing;
 using AtomUI.Icons.AntDesign;
-using AtomUI.Toolkits.GalleryBase.Configuration;
-using AtomUI.Toolkits.GalleryBase.Localization;
-using AtomUI.Toolkits.GalleryBase.Routing;
 using AtomUIGallery.SourceCode;
 using AtomUIGallery.ShowCases.Alert;
 using AtomUIGallery.ShowCases.AutoComplete;
@@ -89,24 +90,21 @@ using ReactiveUI;
 
 namespace AtomUIGallery;
 
+/// <summary>
+/// Supplies the product content and view factories shared by the Desktop and Browser hosts.
+/// </summary>
 public static class AtomUIGalleryModule
 {
     // Only fixed types and deferred factories are shared; application configuration stays application-owned.
     private static readonly Lazy<IReadOnlyList<GalleryRouteDescriptor>> RouteDescriptors = new(CreateRouteDescriptors);
 
-    public static GalleryBaseConfiguration CreateConfiguration()
-    {
-        var options = new GalleryBaseOptions();
-        Configure(options);
-        return options.BuildConfiguration();
-    }
-
-    public static GalleryBaseConfiguration GetConfiguration()
-    {
-        return GalleryBaseConfigurationProvider.Current ?? CreateConfiguration();
-    }
-
-    public static void Configure(GalleryBaseOptions options)
+    /// <summary>
+    /// Configures the current application with AtomUI branding, navigation, routes and example sources.
+    /// </summary>
+    /// <param name="options">
+    /// The options supplied by GalleryKit during application registration.
+    /// </param>
+    public static void Configure(GalleryKitOptions options)
     {
         ConfigureBranding(options.Branding);
         ConfigureNavigation(options.Navigation);
@@ -117,6 +115,12 @@ public static class AtomUIGalleryModule
         ConfigureSourceCodeDisplay(options.SourceCodeDisplay);
     }
 
+    /// <summary>
+    /// Registers the same routes with ReactiveUI without creating pages before navigation.
+    /// </summary>
+    /// <param name="locator">
+    /// The view locator supplied by the host during ReactiveUI setup.
+    /// </param>
     public static void RegisterViews(DefaultViewLocator locator)
     {
         foreach (var route in RouteDescriptors.Value)
@@ -148,7 +152,7 @@ public static class AtomUIGalleryModule
         sourceCodeDisplay.SnippetProvider = new AtomUIGalleryShowCaseCodeSnippetProvider();
     }
 
-    private static void ConfigureNavigation(AtomUI.Toolkits.GalleryBase.Navigation.GalleryNavigationBuilder navigation)
+    private static void ConfigureNavigation(GalleryNavigationBuilder navigation)
     {
         navigation.DefaultRoute = OverviewViewModel.ID;
         navigation.DefaultOpenKeys.Add("Components");

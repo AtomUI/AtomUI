@@ -3,17 +3,18 @@
              x:Class="AtomUIGallery.ShowCases.FlexPanel.FlexPanelShowCase"
              xmlns:vm="using:AtomUIGallery.ShowCases.FlexPanel"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              x:DataType="vm:FlexPanelViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
         <gallery:GalleryStickyTabsHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryStickyTabsHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="FlexPanel"
-                    Category="{gallery:FlexPanelShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:FlexPanelShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:FlexPanelShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:FlexPanelShowCaseLangResource PageDescription}"
+                    Category="{product:FlexPanelShowCaseLangResource ComponentCategory}"
+                    Status="{product:FlexPanelShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:FlexPanelShowCaseLangResource PageSubtitle}"
+                    Description="{product:FlexPanelShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Controls"
                     Package="AtomUI.Controls"
                     BaseClass="Panel"
@@ -27,13 +28,13 @@
                                    InitialDeferredLoadItemCount="4"
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem Title="{gallery:FlexPanelShowCaseLangResource BasicLayoutTitle}" Description="{gallery:FlexPanelShowCaseLangResource BasicLayoutDescription}" IsDeferredContentEnabled="True" IsOccupyEntireRow="True">
+                <gallery:ShowCaseItem Title="{product:FlexPanelShowCaseLangResource BasicLayoutTitle}" Description="{product:FlexPanelShowCaseLangResource BasicLayoutDescription}" IsDeferredContentEnabled="True" IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:FlexPanelViewModel">
         <StackPanel Margin="20" Spacing="16" AttachedToVisualTree="InitializeBasicExample">
             <StackPanel Orientation="Horizontal" Spacing="20">
-                <atom:RadioButton x:Name="DirectionHorizontal" IsChecked="True" Content="{gallery:FlexPanelShowCaseLangResource P2ContentHorizontal}" />
-                <atom:RadioButton x:Name="DirectionVertical" Content="{gallery:FlexPanelShowCaseLangResource P2ContentVertical}" />
+                <atom:RadioButton x:Name="DirectionHorizontal" IsChecked="True" Content="{product:FlexPanelShowCaseLangResource P2ContentHorizontal}" />
+                <atom:RadioButton x:Name="DirectionVertical" Content="{product:FlexPanelShowCaseLangResource P2ContentVertical}" />
             </StackPanel>
 
             <atom:PixelAlignedBorder BorderBrush="{atom:SharedTokenResource ColorBorder}" BorderThickness="1" CornerRadius="6" Padding="12"
@@ -53,26 +54,26 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:FlexPanelShowCaseLangResource AlignmentTitle}" Description="{gallery:FlexPanelShowCaseLangResource AlignmentDescription}" IsDeferredContentEnabled="True" IsOccupyEntireRow="True">
+                <gallery:ShowCaseItem Title="{product:FlexPanelShowCaseLangResource AlignmentTitle}" Description="{product:FlexPanelShowCaseLangResource AlignmentDescription}" IsDeferredContentEnabled="True" IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:FlexPanelViewModel">
         <StackPanel Margin="20" Spacing="12" AttachedToVisualTree="InitializeAlignmentExample">
-            <atom:TextBlock FontWeight="Bold" Text="{gallery:FlexPanelShowCaseLangResource P2TextSelectJustify}" />
+            <atom:TextBlock FontWeight="Bold" Text="{product:FlexPanelShowCaseLangResource P2TextSelectJustify}" />
             <atom:Segmented x:Name="JustifySegmented">
-                <atom:SegmentedItem IsSelected="True" Content="{gallery:FlexPanelShowCaseLangResource P2ContentFlexStart}" />
-                <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentCenter}" />
-                <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentFlexEnd}" />
-                <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentSpaceBetween}" />
-                <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentSpaceAround}" />
-                <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentSpaceEvenly}" />
+                <atom:SegmentedItem IsSelected="True" Content="{product:FlexPanelShowCaseLangResource P2ContentFlexStart}" />
+                <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentCenter}" />
+                <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentFlexEnd}" />
+                <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentSpaceBetween}" />
+                <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentSpaceAround}" />
+                <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentSpaceEvenly}" />
             </atom:Segmented>
 
-            <atom:TextBlock FontWeight="Bold" Text="{gallery:FlexPanelShowCaseLangResource P2TextSelectAlign}" />
+            <atom:TextBlock FontWeight="Bold" Text="{product:FlexPanelShowCaseLangResource P2TextSelectAlign}" />
             <atom:Segmented x:Name="AlignSegmented">
-                <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentFlexStart}" />
-                <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentCenter}" />
-                <atom:SegmentedItem IsSelected="True" Content="{gallery:FlexPanelShowCaseLangResource P2ContentFlexEnd}" />
-                <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentStretch}" />
+                <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentFlexStart}" />
+                <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentCenter}" />
+                <atom:SegmentedItem IsSelected="True" Content="{product:FlexPanelShowCaseLangResource P2ContentFlexEnd}" />
+                <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentStretch}" />
             </atom:Segmented>
 
             <atom:PixelAlignedBorder BorderBrush="{atom:SharedTokenResource ColorBorder}" BorderThickness="1" CornerRadius="6"  Height="120">
@@ -80,10 +81,10 @@
                                 Direction="Row"
                                 JustifyContent="FlexStart"
                                 AlignItems="FlexEnd">
-                    <atom:Button ButtonType="Primary" Content="{gallery:FlexPanelShowCaseLangResource P2ContentPrimary}" />
-                    <atom:Button ButtonType="Primary" Content="{gallery:FlexPanelShowCaseLangResource P2ContentPrimary}" />
-                    <atom:Button ButtonType="Primary" Content="{gallery:FlexPanelShowCaseLangResource P2ContentPrimary}" />
-                    <atom:Button ButtonType="Primary" Content="{gallery:FlexPanelShowCaseLangResource P2ContentPrimary}" />
+                    <atom:Button ButtonType="Primary" Content="{product:FlexPanelShowCaseLangResource P2ContentPrimary}" />
+                    <atom:Button ButtonType="Primary" Content="{product:FlexPanelShowCaseLangResource P2ContentPrimary}" />
+                    <atom:Button ButtonType="Primary" Content="{product:FlexPanelShowCaseLangResource P2ContentPrimary}" />
+                    <atom:Button ButtonType="Primary" Content="{product:FlexPanelShowCaseLangResource P2ContentPrimary}" />
                 </atom:FlexPanel>
             </atom:PixelAlignedBorder>
         </StackPanel>
@@ -91,19 +92,19 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:FlexPanelShowCaseLangResource GapTitle}" Description="{gallery:FlexPanelShowCaseLangResource GapDescription}" IsDeferredContentEnabled="True" IsOccupyEntireRow="True">
+                <gallery:ShowCaseItem Title="{product:FlexPanelShowCaseLangResource GapTitle}" Description="{product:FlexPanelShowCaseLangResource GapDescription}" IsDeferredContentEnabled="True" IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:FlexPanelViewModel">
         <StackPanel Margin="20" Spacing="16" AttachedToVisualTree="InitializeGapExample">
             <StackPanel Orientation="Horizontal" Spacing="20">
-                <atom:RadioButton x:Name="GapSmall" IsChecked="True" GroupName="GapMode" Content="{gallery:FlexPanelShowCaseLangResource P2ContentSmall}" />
-                <atom:RadioButton x:Name="GapMiddle" GroupName="GapMode" Content="{gallery:FlexPanelShowCaseLangResource P2ContentMiddle}" />
-                <atom:RadioButton x:Name="GapLarge" GroupName="GapMode" Content="{gallery:FlexPanelShowCaseLangResource P2ContentLarge}" />
-                <atom:RadioButton x:Name="GapCustomize" GroupName="GapMode" Content="{gallery:FlexPanelShowCaseLangResource P2ContentCustomize}" />
+                <atom:RadioButton x:Name="GapSmall" IsChecked="True" GroupName="GapMode" Content="{product:FlexPanelShowCaseLangResource P2ContentSmall}" />
+                <atom:RadioButton x:Name="GapMiddle" GroupName="GapMode" Content="{product:FlexPanelShowCaseLangResource P2ContentMiddle}" />
+                <atom:RadioButton x:Name="GapLarge" GroupName="GapMode" Content="{product:FlexPanelShowCaseLangResource P2ContentLarge}" />
+                <atom:RadioButton x:Name="GapCustomize" GroupName="GapMode" Content="{product:FlexPanelShowCaseLangResource P2ContentCustomize}" />
             </StackPanel>
 
             <StackPanel x:Name="GapCustomPanel" Orientation="Horizontal" Spacing="8" IsVisible="False">
-                <atom:TextBlock VerticalAlignment="Center" Text="{gallery:FlexPanelShowCaseLangResource P2TextCustomGap}" />
+                <atom:TextBlock VerticalAlignment="Center" Text="{product:FlexPanelShowCaseLangResource P2TextCustomGap}" />
                 <Slider x:Name="GapValueSlider"
                         Width="200"
                         Minimum="0"
@@ -113,23 +114,23 @@
             </StackPanel>
 
             <atom:FlexPanel x:Name="GapFlexPanel" Direction="Row" ColumnSpacing="8" RowSpacing="8">
-                <atom:Button ButtonType="Primary" Content="{gallery:FlexPanelShowCaseLangResource P2ContentPrimary}" />
-                <atom:Button ButtonType="Default" Content="{gallery:FlexPanelShowCaseLangResource P2ContentDefault}" />
-                <atom:Button ButtonType="Dashed" Content="{gallery:FlexPanelShowCaseLangResource P2ContentDashed}" />
-                <atom:Button ButtonType="Link" Content="{gallery:FlexPanelShowCaseLangResource P2ContentLink}" />
+                <atom:Button ButtonType="Primary" Content="{product:FlexPanelShowCaseLangResource P2ContentPrimary}" />
+                <atom:Button ButtonType="Default" Content="{product:FlexPanelShowCaseLangResource P2ContentDefault}" />
+                <atom:Button ButtonType="Dashed" Content="{product:FlexPanelShowCaseLangResource P2ContentDashed}" />
+                <atom:Button ButtonType="Link" Content="{product:FlexPanelShowCaseLangResource P2ContentLink}" />
             </atom:FlexPanel>
         </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:FlexPanelShowCaseLangResource AutoWrapTitle}" Description="{gallery:FlexPanelShowCaseLangResource AutoWrapDescription}" IsDeferredContentEnabled="True" IsOccupyEntireRow="True">
+                <gallery:ShowCaseItem Title="{product:FlexPanelShowCaseLangResource AutoWrapTitle}" Description="{product:FlexPanelShowCaseLangResource AutoWrapDescription}" IsDeferredContentEnabled="True" IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:FlexPanelViewModel">
         <StackPanel Margin="20" Spacing="16" AttachedToVisualTree="InitializeAutoWrapExample">
             <StackPanel Orientation="Horizontal" Spacing="20">
-                <atom:RadioButton x:Name="WrapEnabled" IsChecked="True" GroupName="WrapMode" Content="{gallery:FlexPanelShowCaseLangResource P2ContentWrap}" />
-                <atom:RadioButton x:Name="WrapDisabled" GroupName="WrapMode" Content="{gallery:FlexPanelShowCaseLangResource P2ContentNowrap}" />
+                <atom:RadioButton x:Name="WrapEnabled" IsChecked="True" GroupName="WrapMode" Content="{product:FlexPanelShowCaseLangResource P2ContentWrap}" />
+                <atom:RadioButton x:Name="WrapDisabled" GroupName="WrapMode" Content="{product:FlexPanelShowCaseLangResource P2ContentNowrap}" />
             </StackPanel>
             <atom:PixelAlignedBorder BorderBrush="{atom:SharedTokenResource ColorBorder}" BorderThickness="1" CornerRadius="6" Padding="12">
                 <atom:ScrollViewer x:Name="WrapScrollViewer"
@@ -141,21 +142,21 @@
                                     ColumnSpacing="8"
                                     RowSpacing="8"
                                     JustifyContent="FlexStart">
-                        <atom:Button ButtonType="Primary" Content="{gallery:FlexPanelShowCaseLangResource P2ContentButton}" />
-                        <atom:Button ButtonType="Primary" Content="{gallery:FlexPanelShowCaseLangResource P2ContentButton}" />
-                        <atom:Button ButtonType="Primary" Content="{gallery:FlexPanelShowCaseLangResource P2ContentButton}" />
-                        <atom:Button ButtonType="Primary" Content="{gallery:FlexPanelShowCaseLangResource P2ContentButton}" />
-                        <atom:Button ButtonType="Primary" Content="{gallery:FlexPanelShowCaseLangResource P2ContentButton}" />
-                        <atom:Button ButtonType="Primary" Content="{gallery:FlexPanelShowCaseLangResource P2ContentButton}" />
-                        <atom:Button ButtonType="Primary" Content="{gallery:FlexPanelShowCaseLangResource P2ContentButton}" />
-                        <atom:Button ButtonType="Primary" Content="{gallery:FlexPanelShowCaseLangResource P2ContentButton}" />
-                        <atom:Button ButtonType="Primary" Content="{gallery:FlexPanelShowCaseLangResource P2ContentButton}" />
-                        <atom:Button ButtonType="Primary" Content="{gallery:FlexPanelShowCaseLangResource P2ContentButton}" />
-                        <atom:Button ButtonType="Primary" Content="{gallery:FlexPanelShowCaseLangResource P2ContentButton}" />
-                        <atom:Button ButtonType="Primary" Content="{gallery:FlexPanelShowCaseLangResource P2ContentButton}" />
-                        <atom:Button ButtonType="Primary" Content="{gallery:FlexPanelShowCaseLangResource P2ContentButton}" />
-                        <atom:Button ButtonType="Primary" Content="{gallery:FlexPanelShowCaseLangResource P2ContentButton}" />
-                        <atom:Button ButtonType="Primary" Content="{gallery:FlexPanelShowCaseLangResource P2ContentButton}" />
+                        <atom:Button ButtonType="Primary" Content="{product:FlexPanelShowCaseLangResource P2ContentButton}" />
+                        <atom:Button ButtonType="Primary" Content="{product:FlexPanelShowCaseLangResource P2ContentButton}" />
+                        <atom:Button ButtonType="Primary" Content="{product:FlexPanelShowCaseLangResource P2ContentButton}" />
+                        <atom:Button ButtonType="Primary" Content="{product:FlexPanelShowCaseLangResource P2ContentButton}" />
+                        <atom:Button ButtonType="Primary" Content="{product:FlexPanelShowCaseLangResource P2ContentButton}" />
+                        <atom:Button ButtonType="Primary" Content="{product:FlexPanelShowCaseLangResource P2ContentButton}" />
+                        <atom:Button ButtonType="Primary" Content="{product:FlexPanelShowCaseLangResource P2ContentButton}" />
+                        <atom:Button ButtonType="Primary" Content="{product:FlexPanelShowCaseLangResource P2ContentButton}" />
+                        <atom:Button ButtonType="Primary" Content="{product:FlexPanelShowCaseLangResource P2ContentButton}" />
+                        <atom:Button ButtonType="Primary" Content="{product:FlexPanelShowCaseLangResource P2ContentButton}" />
+                        <atom:Button ButtonType="Primary" Content="{product:FlexPanelShowCaseLangResource P2ContentButton}" />
+                        <atom:Button ButtonType="Primary" Content="{product:FlexPanelShowCaseLangResource P2ContentButton}" />
+                        <atom:Button ButtonType="Primary" Content="{product:FlexPanelShowCaseLangResource P2ContentButton}" />
+                        <atom:Button ButtonType="Primary" Content="{product:FlexPanelShowCaseLangResource P2ContentButton}" />
+                        <atom:Button ButtonType="Primary" Content="{product:FlexPanelShowCaseLangResource P2ContentButton}" />
                     </atom:FlexPanel>
                 </atom:ScrollViewer>
             </atom:PixelAlignedBorder>
@@ -164,22 +165,22 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:FlexPanelShowCaseLangResource AlignSelfTitle}" Description="{gallery:FlexPanelShowCaseLangResource AlignSelfDescription}" IsDeferredContentEnabled="True" IsOccupyEntireRow="True">
+                <gallery:ShowCaseItem Title="{product:FlexPanelShowCaseLangResource AlignSelfTitle}" Description="{product:FlexPanelShowCaseLangResource AlignSelfDescription}" IsDeferredContentEnabled="True" IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:FlexPanelViewModel">
         <StackPanel Margin="20" Spacing="12" AttachedToVisualTree="InitializeAlignSelfExample">
             <atom:Segmented x:Name="AlignSelfSegmented">
-                <atom:SegmentedItem IsSelected="True" Content="{gallery:FlexPanelShowCaseLangResource P2ContentFlexStart}" />
-                <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentCenter}" />
-                <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentFlexEnd}" />
-                <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentStretch}" />
+                <atom:SegmentedItem IsSelected="True" Content="{product:FlexPanelShowCaseLangResource P2ContentFlexStart}" />
+                <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentCenter}" />
+                <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentFlexEnd}" />
+                <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentStretch}" />
             </atom:Segmented>
 
             <atom:PixelAlignedBorder BorderBrush="{atom:SharedTokenResource ColorBorder}" BorderThickness="1" CornerRadius="6" Padding="12" Height="140">
                 <atom:FlexPanel x:Name="AlignSelfFlexPanel" Direction="Row" ColumnSpacing="8" AlignItems="FlexStart">
                     <Border Background="#4F7CF5" Height="50" Width="80" CornerRadius="4" />
                     <Border x:Name="AlignSelfTarget" Background="#1F5BFF" Height="70" Width="80" CornerRadius="4">
-                        <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" Text="{gallery:FlexPanelShowCaseLangResource P2TextItemA}" />
+                        <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" Text="{product:FlexPanelShowCaseLangResource P2TextItemA}" />
                     </Border>
                     <Border Background="#4F7CF5" Height="60" Width="80" CornerRadius="4" />
                 </atom:FlexPanel>
@@ -189,29 +190,29 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:FlexPanelShowCaseLangResource OrderTitle}" Description="{gallery:FlexPanelShowCaseLangResource OrderDescription}" IsDeferredContentEnabled="True" IsOccupyEntireRow="True">
+                <gallery:ShowCaseItem Title="{product:FlexPanelShowCaseLangResource OrderTitle}" Description="{product:FlexPanelShowCaseLangResource OrderDescription}" IsDeferredContentEnabled="True" IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:FlexPanelViewModel">
         <StackPanel Margin="20" Spacing="12" AttachedToVisualTree="InitializeOrderExample">
             <atom:Segmented x:Name="OrderSegmented">
-                <atom:SegmentedItem IsSelected="True" Content="{gallery:FlexPanelShowCaseLangResource P2ContentDefault2}" />
-                <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentReverse}" />
-                <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentCustom}" />
+                <atom:SegmentedItem IsSelected="True" Content="{product:FlexPanelShowCaseLangResource P2ContentDefault2}" />
+                <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentReverse}" />
+                <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentCustom}" />
             </atom:Segmented>
 
             <atom:PixelAlignedBorder BorderBrush="{atom:SharedTokenResource ColorBorder}" BorderThickness="1" CornerRadius="6" Padding="12">
                 <atom:FlexPanel Direction="Row" ColumnSpacing="8">
                     <Border x:Name="OrderItemA" Background="#4F7CF5" Width="80" Height="50" CornerRadius="4">
-                        <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#0A0A0A" Text="{gallery:FlexPanelShowCaseLangResource P2TextA}" />
+                        <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#0A0A0A" Text="{product:FlexPanelShowCaseLangResource P2TextA}" />
                     </Border>
                     <Border x:Name="OrderItemB" Background="#1F5BFF" Width="80" Height="50" CornerRadius="4">
-                        <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" Text="{gallery:FlexPanelShowCaseLangResource P2TextB}" />
+                        <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" Text="{product:FlexPanelShowCaseLangResource P2TextB}" />
                     </Border>
                     <Border x:Name="OrderItemC" Background="#4F7CF5" Width="80" Height="50" CornerRadius="4">
-                        <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#0A0A0A" Text="{gallery:FlexPanelShowCaseLangResource P2TextC}" />
+                        <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#0A0A0A" Text="{product:FlexPanelShowCaseLangResource P2TextC}" />
                     </Border>
                     <Border x:Name="OrderItemD" Background="#1F5BFF" Width="80" Height="50" CornerRadius="4">
-                        <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" Text="{gallery:FlexPanelShowCaseLangResource P2TextD}" />
+                        <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" Text="{product:FlexPanelShowCaseLangResource P2TextD}" />
                     </Border>
                 </atom:FlexPanel>
             </atom:PixelAlignedBorder>
@@ -220,19 +221,19 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:FlexPanelShowCaseLangResource BasisTitle}" Description="{gallery:FlexPanelShowCaseLangResource BasisDescription}" IsDeferredContentEnabled="True" IsOccupyEntireRow="True">
+                <gallery:ShowCaseItem Title="{product:FlexPanelShowCaseLangResource BasisTitle}" Description="{product:FlexPanelShowCaseLangResource BasisDescription}" IsDeferredContentEnabled="True" IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:FlexPanelViewModel">
         <StackPanel Margin="20" Spacing="12" AttachedToVisualTree="InitializeBasisExample">
             <StackPanel Orientation="Horizontal" Spacing="16">
                 <atom:Segmented x:Name="BasisKindSegmented">
-                    <atom:SegmentedItem IsSelected="True" Content="{gallery:FlexPanelShowCaseLangResource P2ContentAuto}" />
-                    <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentAbsolute}" />
-                    <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentRelative}" />
+                    <atom:SegmentedItem IsSelected="True" Content="{product:FlexPanelShowCaseLangResource P2ContentAuto}" />
+                    <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentAbsolute}" />
+                    <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentRelative}" />
                 </atom:Segmented>
 
                 <StackPanel x:Name="BasisValuePanel" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <atom:TextBlock VerticalAlignment="Center" Text="{gallery:FlexPanelShowCaseLangResource P2TextValue}" />
+                    <atom:TextBlock VerticalAlignment="Center" Text="{product:FlexPanelShowCaseLangResource P2TextValue}" />
                     <atom:NumericUpDown x:Name="BasisValueInput"
                                         Width="120"
                                         Minimum="0"
@@ -240,12 +241,12 @@
                                         Increment="1"
                                         FormatString="0"
                                         Value="120" />
-                    <atom:TextBlock x:Name="BasisValueUnit" VerticalAlignment="Center" Text="{gallery:FlexPanelShowCaseLangResource P2TextPx}" />
+                    <atom:TextBlock x:Name="BasisValueUnit" VerticalAlignment="Center" Text="{product:FlexPanelShowCaseLangResource P2TextPx}" />
                 </StackPanel>
 
                 <StackPanel x:Name="BasisPercentPanel" Orientation="Horizontal" Spacing="8"
                             VerticalAlignment="Center" IsVisible="False">
-                    <atom:TextBlock VerticalAlignment="Center" Text="{gallery:FlexPanelShowCaseLangResource P2TextPercent}" />
+                    <atom:TextBlock VerticalAlignment="Center" Text="{product:FlexPanelShowCaseLangResource P2TextPercent}" />
                     <Slider x:Name="BasisValueSlider"
                             Width="160"
                             Minimum="0"
@@ -259,13 +260,13 @@
             <atom:PixelAlignedBorder BorderBrush="{atom:SharedTokenResource ColorBorder}" BorderThickness="1" CornerRadius="6" Padding="12">
                 <atom:FlexPanel x:Name="BasisFlexPanel" Direction="Row" ColumnSpacing="8">
                     <Border x:Name="BasisItem"  Background="#4F7CF5" Height="50" MinWidth="60" CornerRadius="4">
-                        <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#0A0A0A" Text="{gallery:FlexPanelShowCaseLangResource P2TextItemA}" />
+                        <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#0A0A0A" Text="{product:FlexPanelShowCaseLangResource P2TextItemA}" />
                     </Border>
                     <Border x:Name="BasisGrowItem1" Background="#1F5BFF" Height="50" Flex.Grow="1" CornerRadius="4">
-                        <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" Text="{gallery:FlexPanelShowCaseLangResource P2TextGrow}" />
+                        <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" Text="{product:FlexPanelShowCaseLangResource P2TextGrow}" />
                     </Border>
                     <Border x:Name="BasisGrowItem2" Background="#4F7CF5" Height="50" Flex.Grow="1" CornerRadius="4">
-                        <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#0A0A0A" Text="{gallery:FlexPanelShowCaseLangResource P2TextGrow}" />
+                        <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#0A0A0A" Text="{product:FlexPanelShowCaseLangResource P2TextGrow}" />
                     </Border>
                 </atom:FlexPanel>
             </atom:PixelAlignedBorder>
@@ -274,12 +275,12 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:FlexPanelShowCaseLangResource FlexGrowTitle}" Description="{gallery:FlexPanelShowCaseLangResource FlexGrowDescription}" IsDeferredContentEnabled="True" IsOccupyEntireRow="True">
+                <gallery:ShowCaseItem Title="{product:FlexPanelShowCaseLangResource FlexGrowTitle}" Description="{product:FlexPanelShowCaseLangResource FlexGrowDescription}" IsDeferredContentEnabled="True" IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:FlexPanelViewModel">
         <StackPanel Margin="20" Spacing="12" AttachedToVisualTree="InitializeGrowExample">
             <StackPanel Orientation="Horizontal" Spacing="16">
-                <atom:TextBlock VerticalAlignment="Center" Text="{gallery:FlexPanelShowCaseLangResource P2TextItemA2}" />
+                <atom:TextBlock VerticalAlignment="Center" Text="{product:FlexPanelShowCaseLangResource P2TextItemA2}" />
                 <atom:NumericUpDown x:Name="GrowInputA"
                                     Width="80"
                                     Minimum="0"
@@ -287,7 +288,7 @@
                                     Increment="1"
                                     FormatString="0"
                                     Value="1" />
-                <atom:TextBlock VerticalAlignment="Center" Text="{gallery:FlexPanelShowCaseLangResource P2TextItemB2}" />
+                <atom:TextBlock VerticalAlignment="Center" Text="{product:FlexPanelShowCaseLangResource P2TextItemB2}" />
                 <atom:NumericUpDown x:Name="GrowInputB"
                                     Width="80"
                                     Minimum="0"
@@ -300,10 +301,10 @@
             <atom:PixelAlignedBorder BorderBrush="{atom:SharedTokenResource ColorBorder}" BorderThickness="1" CornerRadius="6" Padding="12">
                 <atom:FlexPanel x:Name="GrowFlexPanel" Direction="Row" ColumnSpacing="8">
                     <Border x:Name="GrowItemA" Background="#4F7CF5" Height="50" MinWidth="60" CornerRadius="4" >
-                        <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#0A0A0A" Text="{gallery:FlexPanelShowCaseLangResource P2TextItemA}" />
+                        <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#0A0A0A" Text="{product:FlexPanelShowCaseLangResource P2TextItemA}" />
                     </Border>
                     <Border x:Name="GrowItemB" Background="#1F5BFF" Height="50" MinWidth="60" CornerRadius="4" >
-                        <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" Text="{gallery:FlexPanelShowCaseLangResource P2TextItemB}" />
+                        <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" Text="{product:FlexPanelShowCaseLangResource P2TextItemB}" />
                     </Border>
                     <Border x:Name="GrowItemC" Background="#4F7CF5" Height="50" MinWidth="60" CornerRadius="4" />
                 </atom:FlexPanel>
@@ -313,12 +314,12 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:FlexPanelShowCaseLangResource FlexShrinkTitle}" Description="{gallery:FlexPanelShowCaseLangResource FlexShrinkDescription}" IsDeferredContentEnabled="True" IsOccupyEntireRow="True">
+                <gallery:ShowCaseItem Title="{product:FlexPanelShowCaseLangResource FlexShrinkTitle}" Description="{product:FlexPanelShowCaseLangResource FlexShrinkDescription}" IsDeferredContentEnabled="True" IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:FlexPanelViewModel">
         <StackPanel Margin="20" Spacing="12" AttachedToVisualTree="InitializeShrinkExample">
             <StackPanel Orientation="Horizontal" Spacing="12">
-                <atom:TextBlock VerticalAlignment="Center" Text="{gallery:FlexPanelShowCaseLangResource P2TextContainerWidth}" />
+                <atom:TextBlock VerticalAlignment="Center" Text="{product:FlexPanelShowCaseLangResource P2TextContainerWidth}" />
                 <Slider x:Name="ShrinkWidthSlider"
                         Width="200"
                         Minimum="180"
@@ -345,7 +346,7 @@
                             <atom:TextBlock HorizontalAlignment="Center"
                                             VerticalAlignment="Center"
                                             Foreground="#0A0A0A"
-                                            Text="{gallery:FlexPanelShowCaseLangResource P2TextBasisN200}" />
+                                            Text="{product:FlexPanelShowCaseLangResource P2TextBasisN200}" />
                         </Border>
                         <Border Background="#1F5BFF"
                                 Height="50"
@@ -355,7 +356,7 @@
                             <atom:TextBlock HorizontalAlignment="Center"
                                             VerticalAlignment="Center"
                                             Foreground="White"
-                                            Text="{gallery:FlexPanelShowCaseLangResource P2TextBasisN100}" />
+                                            Text="{product:FlexPanelShowCaseLangResource P2TextBasisN100}" />
                         </Border>
                     </atom:FlexPanel>
                 </atom:PixelAlignedBorder>
@@ -365,7 +366,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:FlexPanelShowCaseLangResource CombinationTitle}" Description="{gallery:FlexPanelShowCaseLangResource CombinationDescription}" IsDeferredContentEnabled="True" IsOccupyEntireRow="True">
+                <gallery:ShowCaseItem Title="{product:FlexPanelShowCaseLangResource CombinationTitle}" Description="{product:FlexPanelShowCaseLangResource CombinationDescription}" IsDeferredContentEnabled="True" IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:FlexPanelViewModel">
         <StackPanel Margin="20" Spacing="16">
@@ -383,10 +384,10 @@
                         <atom:TextBlock FontSize="20"
                                         FontWeight="Bold"
                                         TextWrapping="Wrap"
-                                        Text="{gallery:FlexPanelShowCaseLangResource P2TextAtomuiIsAnEnterpriseClassUiDesignLanguage}" />
+                                        Text="{product:FlexPanelShowCaseLangResource P2TextAtomuiIsAnEnterpriseClassUiDesignLanguage}" />
                         <atom:Button ButtonType="Primary"
                                      Width="120"
-                                     Flex.AlignSelf="FlexEnd" Content="{gallery:FlexPanelShowCaseLangResource P2ContentGetStarted}" />
+                                     Flex.AlignSelf="FlexEnd" Content="{product:FlexPanelShowCaseLangResource P2ContentGetStarted}" />
                     </atom:FlexPanel>
                 </atom:FlexPanel>
             </atom:PixelAlignedBorder>
@@ -395,69 +396,69 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:FlexPanelShowCaseLangResource PlaygroundTitle}" Description="{gallery:FlexPanelShowCaseLangResource PlaygroundDescription}" IsDeferredContentEnabled="True" IsOccupyEntireRow="True">
+                <gallery:ShowCaseItem Title="{product:FlexPanelShowCaseLangResource PlaygroundTitle}" Description="{product:FlexPanelShowCaseLangResource PlaygroundDescription}" IsDeferredContentEnabled="True" IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:FlexPanelViewModel">
         <StackPanel Margin="20" Spacing="16" AttachedToVisualTree="InitializePlaygroundExample">
             <StackPanel Spacing="12">
-                <atom:TextBlock FontWeight="Bold" Text="{gallery:FlexPanelShowCaseLangResource P2TextPanel}" />
+                <atom:TextBlock FontWeight="Bold" Text="{product:FlexPanelShowCaseLangResource P2TextPanel}" />
 
                 <StackPanel Orientation="Horizontal" Spacing="12">
-                    <atom:TextBlock VerticalAlignment="Center" Text="{gallery:FlexPanelShowCaseLangResource P2TextDirection}" />
+                    <atom:TextBlock VerticalAlignment="Center" Text="{product:FlexPanelShowCaseLangResource P2TextDirection}" />
                     <atom:Segmented x:Name="PlaygroundDirectionSegmented">
-                        <atom:SegmentedItem IsSelected="True" Content="{gallery:FlexPanelShowCaseLangResource P2ContentRow}" />
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentColumn}" />
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentRowReverse}" />
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentColumnReverse}" />
+                        <atom:SegmentedItem IsSelected="True" Content="{product:FlexPanelShowCaseLangResource P2ContentRow}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentColumn}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentRowReverse}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentColumnReverse}" />
                     </atom:Segmented>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" Spacing="12">
-                    <atom:TextBlock VerticalAlignment="Center" Text="{gallery:FlexPanelShowCaseLangResource P2TextWrap}" />
+                    <atom:TextBlock VerticalAlignment="Center" Text="{product:FlexPanelShowCaseLangResource P2TextWrap}" />
                     <atom:Segmented x:Name="PlaygroundWrapSegmented">
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentNowrap}" />
-                        <atom:SegmentedItem IsSelected="True" Content="{gallery:FlexPanelShowCaseLangResource P2ContentWrap}" />
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentWrapReverse}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentNowrap}" />
+                        <atom:SegmentedItem IsSelected="True" Content="{product:FlexPanelShowCaseLangResource P2ContentWrap}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentWrapReverse}" />
                     </atom:Segmented>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" Spacing="12">
-                    <atom:TextBlock VerticalAlignment="Center" Text="{gallery:FlexPanelShowCaseLangResource P2TextJustify}" />
+                    <atom:TextBlock VerticalAlignment="Center" Text="{product:FlexPanelShowCaseLangResource P2TextJustify}" />
                     <atom:Segmented x:Name="PlaygroundJustifySegmented">
-                        <atom:SegmentedItem IsSelected="True" Content="{gallery:FlexPanelShowCaseLangResource P2ContentFlexStart}" />
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentCenter}" />
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentFlexEnd}" />
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentSpaceBetween}" />
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentSpaceAround}" />
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentSpaceEvenly}" />
+                        <atom:SegmentedItem IsSelected="True" Content="{product:FlexPanelShowCaseLangResource P2ContentFlexStart}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentCenter}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentFlexEnd}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentSpaceBetween}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentSpaceAround}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentSpaceEvenly}" />
                     </atom:Segmented>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" Spacing="12">
-                    <atom:TextBlock VerticalAlignment="Center" Text="{gallery:FlexPanelShowCaseLangResource P2TextAlignItems}" />
+                    <atom:TextBlock VerticalAlignment="Center" Text="{product:FlexPanelShowCaseLangResource P2TextAlignItems}" />
                     <atom:Segmented x:Name="PlaygroundAlignItemsSegmented">
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentFlexStart}" />
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentCenter}" />
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentFlexEnd}" />
-                        <atom:SegmentedItem IsSelected="True" Content="{gallery:FlexPanelShowCaseLangResource P2ContentStretch}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentFlexStart}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentCenter}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentFlexEnd}" />
+                        <atom:SegmentedItem IsSelected="True" Content="{product:FlexPanelShowCaseLangResource P2ContentStretch}" />
                     </atom:Segmented>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" Spacing="12">
-                    <atom:TextBlock VerticalAlignment="Center" Text="{gallery:FlexPanelShowCaseLangResource P2TextAlignContent}" />
+                    <atom:TextBlock VerticalAlignment="Center" Text="{product:FlexPanelShowCaseLangResource P2TextAlignContent}" />
                     <atom:Segmented x:Name="PlaygroundAlignContentSegmented">
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentFlexStart}" />
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentCenter}" />
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentFlexEnd}" />
-                        <atom:SegmentedItem IsSelected="True" Content="{gallery:FlexPanelShowCaseLangResource P2ContentStretch}" />
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentSpaceBetween}" />
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentSpaceAround}" />
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentSpaceEvenly}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentFlexStart}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentCenter}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentFlexEnd}" />
+                        <atom:SegmentedItem IsSelected="True" Content="{product:FlexPanelShowCaseLangResource P2ContentStretch}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentSpaceBetween}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentSpaceAround}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentSpaceEvenly}" />
                     </atom:Segmented>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" Spacing="12">
-                    <atom:TextBlock VerticalAlignment="Center" Text="{gallery:FlexPanelShowCaseLangResource P2TextColumnGap}" />
+                    <atom:TextBlock VerticalAlignment="Center" Text="{product:FlexPanelShowCaseLangResource P2TextColumnGap}" />
                     <Slider x:Name="PlaygroundColumnSpacingSlider"
                             Width="140"
                             Minimum="0"
@@ -465,7 +466,7 @@
                             TickFrequency="2"
                             Value="8" />
                     <atom:TextBlock x:Name="PlaygroundColumnSpacingText" VerticalAlignment="Center" Text="8px" />
-                    <atom:TextBlock VerticalAlignment="Center" Text="{gallery:FlexPanelShowCaseLangResource P2TextRowGap}" />
+                    <atom:TextBlock VerticalAlignment="Center" Text="{product:FlexPanelShowCaseLangResource P2TextRowGap}" />
                     <Slider x:Name="PlaygroundRowSpacingSlider"
                             Width="140"
                             Minimum="0"
@@ -476,7 +477,7 @@
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" Spacing="12">
-                    <atom:TextBlock VerticalAlignment="Center" Text="{gallery:FlexPanelShowCaseLangResource P2TextWidth}" />
+                    <atom:TextBlock VerticalAlignment="Center" Text="{product:FlexPanelShowCaseLangResource P2TextWidth}" />
                     <Slider x:Name="PlaygroundWidthSlider"
                             Width="200"
                             Minimum="200"
@@ -484,7 +485,7 @@
                             TickFrequency="20"
                             Value="320" />
                     <atom:TextBlock x:Name="PlaygroundWidthText" VerticalAlignment="Center" Text="320px" />
-                    <atom:TextBlock VerticalAlignment="Center" Text="{gallery:FlexPanelShowCaseLangResource P2TextHeight}" />
+                    <atom:TextBlock VerticalAlignment="Center" Text="{product:FlexPanelShowCaseLangResource P2TextHeight}" />
                     <Slider x:Name="PlaygroundHeightSlider"
                             Width="160"
                             Minimum="120"
@@ -496,38 +497,38 @@
             </StackPanel>
 
             <StackPanel Spacing="12">
-                <atom:TextBlock FontWeight="Bold" Text="{gallery:FlexPanelShowCaseLangResource P2TextItem}" />
+                <atom:TextBlock FontWeight="Bold" Text="{product:FlexPanelShowCaseLangResource P2TextItem}" />
 
                 <StackPanel Orientation="Horizontal" Spacing="12">
-                    <atom:TextBlock VerticalAlignment="Center" Text="{gallery:FlexPanelShowCaseLangResource P2TextSelect}" />
+                    <atom:TextBlock VerticalAlignment="Center" Text="{product:FlexPanelShowCaseLangResource P2TextSelect}" />
                     <atom:Segmented x:Name="PlaygroundItemSegmented">
-                        <atom:SegmentedItem IsSelected="True" Content="{gallery:FlexPanelShowCaseLangResource P2ContentA}" />
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentB}" />
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentC}" />
+                        <atom:SegmentedItem IsSelected="True" Content="{product:FlexPanelShowCaseLangResource P2ContentA}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentB}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentC}" />
                     </atom:Segmented>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" Spacing="12">
-                    <atom:TextBlock VerticalAlignment="Center" Text="{gallery:FlexPanelShowCaseLangResource P2TextAlignSelf}" />
+                    <atom:TextBlock VerticalAlignment="Center" Text="{product:FlexPanelShowCaseLangResource P2TextAlignSelf}" />
                     <atom:Segmented x:Name="PlaygroundAlignSelfSegmented">
-                        <atom:SegmentedItem IsSelected="True" Content="{gallery:FlexPanelShowCaseLangResource P2ContentAuto}" />
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentFlexStart}" />
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentCenter}" />
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentFlexEnd}" />
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentStretch}" />
+                        <atom:SegmentedItem IsSelected="True" Content="{product:FlexPanelShowCaseLangResource P2ContentAuto}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentFlexStart}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentCenter}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentFlexEnd}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentStretch}" />
                     </atom:Segmented>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" Spacing="12">
-                    <atom:TextBlock VerticalAlignment="Center" Text="{gallery:FlexPanelShowCaseLangResource P2TextBasis}" />
+                    <atom:TextBlock VerticalAlignment="Center" Text="{product:FlexPanelShowCaseLangResource P2TextBasis}" />
                     <atom:Segmented x:Name="PlaygroundBasisKindSegmented">
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentAuto}" />
-                        <atom:SegmentedItem IsSelected="True" Content="{gallery:FlexPanelShowCaseLangResource P2ContentAbsolute}" />
-                        <atom:SegmentedItem Content="{gallery:FlexPanelShowCaseLangResource P2ContentRelative}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentAuto}" />
+                        <atom:SegmentedItem IsSelected="True" Content="{product:FlexPanelShowCaseLangResource P2ContentAbsolute}" />
+                        <atom:SegmentedItem Content="{product:FlexPanelShowCaseLangResource P2ContentRelative}" />
                     </atom:Segmented>
 
                     <StackPanel x:Name="PlaygroundBasisValuePanel" Orientation="Horizontal" Spacing="8">
-                        <atom:TextBlock VerticalAlignment="Center" Text="{gallery:FlexPanelShowCaseLangResource P2TextValue}" />
+                        <atom:TextBlock VerticalAlignment="Center" Text="{product:FlexPanelShowCaseLangResource P2TextValue}" />
                         <atom:NumericUpDown x:Name="PlaygroundBasisValueInput"
                                             Width="100"
                                             Minimum="0"
@@ -535,12 +536,12 @@
                                             Increment="1"
                                             FormatString="0"
                                             Value="160" />
-                        <atom:TextBlock x:Name="PlaygroundBasisValueUnit" VerticalAlignment="Center" Text="{gallery:FlexPanelShowCaseLangResource P2TextPx}" />
+                        <atom:TextBlock x:Name="PlaygroundBasisValueUnit" VerticalAlignment="Center" Text="{product:FlexPanelShowCaseLangResource P2TextPx}" />
                     </StackPanel>
 
                     <StackPanel x:Name="PlaygroundBasisPercentPanel" Orientation="Horizontal" Spacing="8"
                                 IsVisible="False">
-                        <atom:TextBlock VerticalAlignment="Center" Text="{gallery:FlexPanelShowCaseLangResource P2TextPercent}" />
+                        <atom:TextBlock VerticalAlignment="Center" Text="{product:FlexPanelShowCaseLangResource P2TextPercent}" />
                         <Slider x:Name="PlaygroundBasisValueSlider"
                                 Width="140"
                                 Minimum="0"
@@ -552,7 +553,7 @@
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" Spacing="12">
-                    <atom:TextBlock VerticalAlignment="Center" Text="{gallery:FlexPanelShowCaseLangResource P2TextGrow2}" />
+                    <atom:TextBlock VerticalAlignment="Center" Text="{product:FlexPanelShowCaseLangResource P2TextGrow2}" />
                     <atom:NumericUpDown x:Name="PlaygroundGrowInput"
                                         Width="70"
                                         Minimum="0"
@@ -560,7 +561,7 @@
                                         Increment="1"
                                         FormatString="0"
                                         Value="1" />
-                    <atom:TextBlock VerticalAlignment="Center" Text="{gallery:FlexPanelShowCaseLangResource P2TextShrink}" />
+                    <atom:TextBlock VerticalAlignment="Center" Text="{product:FlexPanelShowCaseLangResource P2TextShrink}" />
                     <atom:NumericUpDown x:Name="PlaygroundShrinkInput"
                                         Width="70"
                                         Minimum="0"
@@ -568,7 +569,7 @@
                                         Increment="1"
                                         FormatString="0"
                                         Value="1" />
-                    <atom:TextBlock VerticalAlignment="Center" Text="{gallery:FlexPanelShowCaseLangResource P2TextOrder}" />
+                    <atom:TextBlock VerticalAlignment="Center" Text="{product:FlexPanelShowCaseLangResource P2TextOrder}" />
                     <atom:NumericUpDown x:Name="PlaygroundOrderInput"
                                         Width="70"
                                         Minimum="-5"
@@ -607,7 +608,7 @@
                             <atom:TextBlock HorizontalAlignment="Center"
                                             VerticalAlignment="Center"
                                             Foreground="#0A0A0A"
-                                            Text="{gallery:FlexPanelShowCaseLangResource P2TextA}" />
+                                            Text="{product:FlexPanelShowCaseLangResource P2TextA}" />
                         </Border>
                         <Border x:Name="PlaygroundItemB"
                                 Background="#1F5BFF"
@@ -620,7 +621,7 @@
                             <atom:TextBlock HorizontalAlignment="Center"
                                             VerticalAlignment="Center"
                                             Foreground="White"
-                                            Text="{gallery:FlexPanelShowCaseLangResource P2TextB}" />
+                                            Text="{product:FlexPanelShowCaseLangResource P2TextB}" />
                         </Border>
                         <Border x:Name="PlaygroundItemC"
                                 Background="#4F7CF5"
@@ -633,7 +634,7 @@
                             <atom:TextBlock HorizontalAlignment="Center"
                                             VerticalAlignment="Center"
                                             Foreground="#0A0A0A"
-                                            Text="{gallery:FlexPanelShowCaseLangResource P2TextC}" />
+                                            Text="{product:FlexPanelShowCaseLangResource P2TextC}" />
                         </Border>
                     </atom:FlexPanel>
                 </atom:PixelAlignedBorder>

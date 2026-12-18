@@ -519,7 +519,7 @@ ReactiveUI.dll : warning IL3053
 
 ### GeneratedFiles 出现在 `git status`
 
-构建产出的 `GeneratedFiles/**/*.g.cs` 默认已加入 `.gitignore`，不会作为工作区源码变更；只有 GalleryBase 中被结构测试读取的少量快照保留跟踪。
+构建产出的 `GeneratedFiles/**/*.g.cs` 默认已加入 `.gitignore`，不会作为工作区源码变更。
 
 如果本地仍看到已跟踪快照显示 modified，先确认 `git diff` 是否为空，再刷新 Git 索引：
 

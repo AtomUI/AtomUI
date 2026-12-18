@@ -7,7 +7,7 @@ Semantic Part Preview 是 Gallery 中面向控件公共视觉契约的交互式�
 `ControlSemanticDescriptor`，在独立 Tab 中展示 Part 元数据、真实控件预览和用户侧 AXAML 用法，并在用户主动选择
 某个 Part 时高亮当前已实例化的目标节点。
 
-Preview 只属于 `AtomUI.Toolkits.GalleryBase` 和具体产品 Gallery。它不能向 AtomUI Control、ControlTheme、Semantic Part
+Preview 只属于 `AtomUI.GalleryKit.Desktop` 和具体产品 Gallery。它不能向 AtomUI Control、ControlTheme、Semantic Part
 descriptor 或普通应用运行时注入演示状态。
 
 ## 1. 设计目标
@@ -37,16 +37,16 @@ Semantic Part Preview 不负责：
 
 ```text
 具体产品 Gallery
-        -> AtomUI.Toolkits.GalleryBase
+        -> AtomUI.GalleryKit.Desktop
         -> AtomUI.Desktop.Controls
 ```
 
 - `AtomUI.Core` 和 Control 包拥有 descriptor、registry 与 `.semantic-*` marker。
-- `AtomUI.Toolkits.GalleryBase` 拥有 ShowCase Tab 宿主、目标解析、高亮会话、Adorner 和代码片段构建。
+- `AtomUI.GalleryKit.Desktop` 拥有 ShowCase Tab 宿主、目标解析、高亮会话、Adorner 和代码片段构建。
 - 具体产品 Gallery 拥有真实演示控件、本地化职责描述和页面接入。
-- Control 包不得引用 GalleryBase；GalleryBase 不得把 Preview 状态回写到 Control。
+- Control 包不得引用 GalleryKit；GalleryKit 不得把 Preview 状态回写到 Control。
 
-因此普通应用未引用 GalleryBase 时，Semantic Part Preview 不进入其依赖闭包、IL、对象生命周期或运行时初始化链路。
+因此普通应用未引用 GalleryKit 时，Semantic Part Preview 不进入其依赖闭包、IL、对象生命周期或运行时初始化链路。
 
 ## 4. ShowCase 页面模型
 
@@ -65,7 +65,7 @@ GalleryShowCaseHost
       当前 Tab 内容
 ```
 
-`GalleryShowCaseHost` 是 GalleryBase 的标准宿主，负责：
+`GalleryShowCaseHost` 是 GalleryKit 的标准宿主，负责：
 
 - 默认选择 Examples。
 - 只有提供 `SemanticPartsContentTemplate` 时才显示 Semantic Parts Tab。
@@ -122,7 +122,7 @@ ControlTemplate 中，再依赖宿主主动应用模板或扫描任意逻辑树�
 
 ## 6. Preview 模型
 
-`SemanticPartPreview` 是 GalleryBase 控件。它承载一个真实 Preview 内容，并解析一个明确的 owner descriptor 与一组 owner 实例：
+`SemanticPartPreview` 是 GalleryKit 控件。它承载一个真实 Preview 内容，并解析一个明确的 owner descriptor 与一组 owner 实例：
 
 - 一个 Preview 永远只对应一个 owner descriptor（一个 owner type）。控件家族拥有多个 public owner 时必须使用多个
   Preview，不能把不同 owner 的 Part 拼接成一个虚拟 descriptor。
@@ -346,7 +346,7 @@ Children 删除 Visual 不能作为完整生命周期契约。
 除描边外还要把目标本体显现出来，让用户看到部件的真实视觉：
 
 - 高亮会话对每个解析出的目标设置 `AtomUI.Theme.SemanticPartPreviewState.IsPreviewTarget=true`
-  （会话释放与刷新时置回 `false`）。该附加属性是预览状态契约，位于 AtomUI.Core——写入方（GalleryBase 会话）与
+  （会话释放与刷新时置回 `false`）。该附加属性是预览状态契约，位于 AtomUI.Core——写入方（GalleryKit 会话）与
   读取方（控件 ControlTheme）分属不同程序集，依赖方向要求契约下沉；伪类是 `protected`，外部无法设置。
 - 控件 ControlTheme 以属性条件选择器响应并自行决定显现方式。cover 遮罩的显现是把遮罩 Border 的 `Opacity` 提到 1
   （Style 优先级高于 TemplateBinding，状态移除后自动回落到 `MaskOpacity` 绑定）：
@@ -401,7 +401,7 @@ public interface ISemanticPartCrossRootProvider
 - 描边 adorner 按 `AdornerLayer.GetAdornerLayer(target)` 落在宿主窗口自己的 AdornerLayer；`RestHidden` 显现状态
   （`SemanticPartPreviewState.IsPreviewTarget`）直接设在目标节点上——二者天然跨根，无需额外处理。
 - 宿主关闭后控件必须把根从 `GetCrossRoots()` 收回（如置空 open state），会话刷新后高亮与显现状态一并释放。
-- 契约位于 AtomUI.Core：写入方（GalleryBase 会话）与实现方（控件）依赖方向都指向 Core；不要求产品 Control 增加
+- 契约位于 AtomUI.Core：写入方（GalleryKit 会话）与实现方（控件）依赖方向都指向 Core；不要求产品 Control 增加
   Gallery 专用接口。宿主根的生命周期由控件自己管理，会话不做逻辑树推断或全局 TopLevel 扫描。
 
 带模板 Popup 的控件（AutoComplete 先例）演示 `popup.*` 部件时，演示控件按以下模式钉住弹层常开，使 `popup.root`、
@@ -470,7 +470,7 @@ Popup 首次打开竞态、直接 Child wrapper 契约和 pinned light-dismiss �
 - `SelectorAndTheme` 可以补充强类型 Theme 属性入口，但 Selector 仍是基础契约。
 - 不生成 `ContractType.semantic-*` 或 `:is(ContractType).semantic-*`。
 
-代码展示复用 GalleryBase 已有源码查看能力，不引入第二套语法高亮器。Snippet 只有在用户打开 Info 时生成并缓存为纯字符串。
+代码展示复用 GalleryKit 已有源码查看能力，不引入第二套语法高亮器。Snippet 只有在用户打开 Info 时生成并缓存为纯字符串。
 
 ## 13. 性能与 AOT
 
@@ -478,7 +478,7 @@ Popup 首次打开竞态、直接 Child wrapper 契约和 pinned light-dismiss �
 
 | 状态 | 允许成本 |
 |---|---|
-| 普通应用未引用 GalleryBase | 无 Preview 增量成本 |
+| 普通应用未引用 GalleryKit | 无 Preview 增量成本 |
 | Gallery 未创建 Semantic Tab 内容 | 只有 Tab header；无 Preview 对象和 registry 查询 |
 | Preview 已创建但无有效选择 | descriptor 查询和列表 Visual；无目标扫描、Adorner 或目标事件订阅 |
 | Hover/Pin 有效 Part | 一次 owner 实例作用域内查找（见 §8.4）、有限 Adorner 和原生布局跟踪 |
@@ -544,7 +544,7 @@ Button、ButtonTheme 和 Button Browser Theme 不因 Gallery Preview 新增任�
 
 - [Semantic Part 系统](../../architecture/systems/theming/semantic-parts.md)
 - [Gallery ShowCase 页面设计](gallery-showcase-design-pattern.md)
-- [GalleryBase ShowCase 控件设计](../../modules/toolkits-gallery-base/showcase-controls.md)
-- [GalleryBase 架构](../../modules/toolkits-gallery-base/architecture.md)
+- [GalleryKit ShowCase 控件设计](https://github.com/AtomUI/AtomUI.GalleryKit/blob/release/6.0/docs/modules/desktop/showcase.md)
+- [GalleryKit 架构](https://github.com/AtomUI/AtomUI.GalleryKit/blob/release/6.0/docs/modules/desktop/overview.md)
 - [AOT 编程规范](../../engineering/development/aot-programming-guidelines.md)
 - [Semantic Part Popup 首次打开生命周期竞态案例](../../engineering/case-studies/semantic-part-popup-first-open-lifecycle-case-study.md)

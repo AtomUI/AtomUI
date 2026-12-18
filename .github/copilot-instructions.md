@@ -294,7 +294,7 @@ public sealed partial class ToolTipToken : AbstractControlDesignToken
 ```
 
 **Rules:**
-- Token class MUST be decorated with `[ControlDesignToken]`, be `sealed partial` (abstract definition layers are `abstract partial`), and is `public` in the AtomUI control packages (GalleryBase keeps `internal`).
+- Token class MUST be decorated with `[ControlDesignToken]`, be `sealed partial` (abstract definition layers are `abstract partial`), and is `public` in the AtomUI control packages.
 - Every token property MUST be a `partial` property (`public partial Color X { get; set; }`); the generator emits the implementation (`get => field`, a setter that records writes for theme algorithms). A non-partial class or property is error `ATOMUIGEN049`.
 - Override `CalculateTokenValues(bool isDarkMode)` as `protected override` (the base method is `protected virtual`) to compute token values from `EffectiveGlobalToken`.
 - All color, spacing, size, and font values MUST be derived from `EffectiveGlobalToken` properties — do NOT hardcode magic numbers.
@@ -432,7 +432,7 @@ public static readonly StyledProperty<SizeType> SizeTypeProperty =
 - **Naming**: PascalCase for properties, methods, types; `I` prefix for interfaces; `Abstract` prefix for abstract base classes.
 - **Constants**: Use `public const string` for pseudo-class names, template part names, token IDs.
 - **Avoid `any`/`object`**: Use strongly-typed APIs.
-- **Access modifiers**: control token classes in the AtomUI control packages are `public partial` (theme algorithms write them; applications still customize through generated token resources and theme configuration), GalleryBase token classes stay `internal`; control classes are `public`; theme code-behind classes match their visibility needs.
+- **Access modifiers**: control token classes in the AtomUI control packages are `public partial` (theme algorithms write them; applications still customize through generated token resources and theme configuration). Control classes are `public`. Theme code-behind classes match their visibility needs.
 - **Virtual members**: Consider `protected virtual` for extensibility-critical members.
 
 ---

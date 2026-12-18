@@ -25,6 +25,12 @@ public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedb
     #region 公共属性定义
 
     /// <summary>
+    /// Identifies the <see cref="IsCloseRequested" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsCloseRequestedProperty =
+        AvaloniaProperty.Register<MessageCard, bool>(nameof(IsCloseRequested));
+
+    /// <summary>
     /// Defines the <see cref="IsClosing" /> property.
     /// </summary>
     public static readonly DirectProperty<MessageCard, bool> IsClosingProperty =
@@ -78,6 +84,17 @@ public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedb
     /// </summary>
     public static readonly StyledProperty<BoxShadows> BoxShadowProperty =
         Border.BoxShadowProperty.AddOwner<MessageCard>();
+
+    /// <summary>
+    /// Set to <see langword="true" /> to request the same dismissal as <see cref="Close" />.
+    /// The default is <see langword="false" />. Resetting the request does not cancel dismissal
+    /// or reopen the card. The card never writes back to the request binding.
+    /// </summary>
+    public bool IsCloseRequested
+    {
+        get => GetValue(IsCloseRequestedProperty);
+        set => SetValue(IsCloseRequestedProperty, value);
+    }
 
     private bool _isClosing;
 
@@ -304,14 +321,18 @@ public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedb
     }
 
     /// <summary>
-    /// Updates the status independently of attachment. A card can change type while its presenter
-    /// is being replaced. Overrides must call the base implementation.
+    /// Handles dismissal requests and updates the status independently of attachment.
+    /// Overrides must call the base implementation.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property == MessageTypeProperty || change.Property == IconProperty)
+        if (change.Property == IsCloseRequestedProperty && change.GetNewValue<bool>())
+        {
+            Close();
+        }
+        else if (change.Property == MessageTypeProperty || change.Property == IconProperty)
         {
             if (change.Property == MessageTypeProperty)
             {

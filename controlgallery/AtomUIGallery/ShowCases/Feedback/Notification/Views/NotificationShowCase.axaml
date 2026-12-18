@@ -2,16 +2,17 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Notification.NotificationShowCase"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:viewModels="clr-namespace:AtomUIGallery.ShowCases.Notification"
              x:DataType="viewModels:NotificationViewModel">
     <UserControl.Resources>
         <DataTemplate x:Key="NotificationActions" x:DataType="atom:WindowNotificationManager">
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <atom:Button Content="{gallery:NotificationShowCaseLangResource P2ContentDestroyAll}"
+                <atom:Button Content="{product:NotificationShowCaseLangResource P2ContentDestroyAll}"
                              ButtonType="Link" SizeType="Small"
                              Click="CloseAllNotifications" />
-                <atom:Button Content="{gallery:NotificationShowCaseLangResource P2ContentConfirm}"
+                <atom:Button Content="{product:NotificationShowCaseLangResource P2ContentConfirm}"
                              ButtonType="Link" SizeType="Small"
                              CommandParameter="{CompiledBinding $parent[atom:NotificationCard]}"
                              Click="CloseNotification" />
@@ -102,10 +103,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Notification"
-                    Category="{gallery:NotificationShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:NotificationShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:NotificationShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:NotificationShowCaseLangResource PageDescription}"
+                    Category="{product:NotificationShowCaseLangResource ComponentCategory}"
+                    Status="{product:NotificationShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:NotificationShowCaseLangResource PageSubtitle}"
+                    Description="{product:NotificationShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="WindowNotificationManager" />
@@ -156,37 +157,37 @@
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription Path="root"
                                                              OwnerType="{x:Type atom:NotificationCard}"
-                                                             Description="{gallery:NotificationShowCaseLangResource SemanticRootDescription}" />
+                                                             Description="{product:NotificationShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription Path="wrapper"
                                                              OwnerType="{x:Type atom:NotificationCard}"
-                                                             Description="{gallery:NotificationShowCaseLangResource SemanticWrapperDescription}" />
+                                                             Description="{product:NotificationShowCaseLangResource SemanticWrapperDescription}" />
                             <gallery:SemanticPartDescription Path="icon"
                                                              OwnerType="{x:Type atom:NotificationCard}"
-                                                             Description="{gallery:NotificationShowCaseLangResource SemanticIconDescription}" />
+                                                             Description="{product:NotificationShowCaseLangResource SemanticIconDescription}" />
                             <gallery:SemanticPartDescription Path="section"
                                                              OwnerType="{x:Type atom:NotificationCard}"
-                                                             Description="{gallery:NotificationShowCaseLangResource SemanticSectionDescription}" />
+                                                             Description="{product:NotificationShowCaseLangResource SemanticSectionDescription}" />
                             <gallery:SemanticPartDescription Path="title"
                                                              OwnerType="{x:Type atom:NotificationCard}"
-                                                             Description="{gallery:NotificationShowCaseLangResource SemanticTitleDescription}" />
+                                                             Description="{product:NotificationShowCaseLangResource SemanticTitleDescription}" />
                             <gallery:SemanticPartDescription Path="description"
                                                              OwnerType="{x:Type atom:NotificationCard}"
-                                                             Description="{gallery:NotificationShowCaseLangResource SemanticDescriptionDescription}" />
+                                                             Description="{product:NotificationShowCaseLangResource SemanticDescriptionDescription}" />
                             <gallery:SemanticPartDescription Path="close"
                                                              OwnerType="{x:Type atom:NotificationCard}"
-                                                             Description="{gallery:NotificationShowCaseLangResource SemanticCloseDescription}" />
+                                                             Description="{product:NotificationShowCaseLangResource SemanticCloseDescription}" />
                             <gallery:SemanticPartDescription Path="actions"
                                                              OwnerType="{x:Type atom:NotificationCard}"
-                                                             Description="{gallery:NotificationShowCaseLangResource SemanticActionsDescription}" />
+                                                             Description="{product:NotificationShowCaseLangResource SemanticActionsDescription}" />
                             <gallery:SemanticPartDescription Path="progress"
                                                              OwnerType="{x:Type atom:NotificationCard}"
-                                                             Description="{gallery:NotificationShowCaseLangResource SemanticProgressDescription}" />
+                                                             Description="{product:NotificationShowCaseLangResource SemanticProgressDescription}" />
                             <gallery:SemanticPartDescription Path="root"
                                                              OwnerType="{x:Type atom:WindowNotificationManager}"
-                                                             Description="{gallery:NotificationShowCaseLangResource SemanticListRootDescription}" />
+                                                             Description="{product:NotificationShowCaseLangResource SemanticListRootDescription}" />
                             <gallery:SemanticPartDescription Path="listContent"
                                                              OwnerType="{x:Type atom:WindowNotificationManager}"
-                                                             Description="{gallery:NotificationShowCaseLangResource SemanticListContentDescription}" />
+                                                             Description="{product:NotificationShowCaseLangResource SemanticListContentDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -198,55 +199,55 @@
                                    InitialDeferredLoadItemCount="4"
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem Title="{gallery:NotificationShowCaseLangResource BasicTitle}" Description="{gallery:NotificationShowCaseLangResource BasicDescription}" IsDeferredContentEnabled="True">
+                <gallery:ShowCaseItem Title="{product:NotificationShowCaseLangResource BasicTitle}" Description="{product:NotificationShowCaseLangResource BasicDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:NotificationViewModel">
-                            <atom:Button ButtonType="Primary" Click="ShowSimpleNotification" Content="{gallery:NotificationShowCaseLangResource P2ContentShowNotification}" />
+                            <atom:Button ButtonType="Primary" Click="ShowSimpleNotification" Content="{product:NotificationShowCaseLangResource P2ContentShowNotification}" />
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:NotificationShowCaseLangResource DurationTitle}"
-                                  Description="{gallery:NotificationShowCaseLangResource DurationDescription}" IsDeferredContentEnabled="True">
+                <gallery:ShowCaseItem Title="{product:NotificationShowCaseLangResource DurationTitle}"
+                                  Description="{product:NotificationShowCaseLangResource DurationDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:NotificationViewModel">
-                            <atom:Button ButtonType="Primary" Click="ShowNeverCloseNotification" Content="{gallery:NotificationShowCaseLangResource P2ContentOpenTheNotificationBox}" />
+                            <atom:Button ButtonType="Primary" Click="ShowNeverCloseNotification" Content="{product:NotificationShowCaseLangResource P2ContentOpenTheNotificationBox}" />
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:NotificationShowCaseLangResource WithIconTitle}"
-                                  Description="{gallery:NotificationShowCaseLangResource WithIconDescription}" IsDeferredContentEnabled="True">
+                <gallery:ShowCaseItem Title="{product:NotificationShowCaseLangResource WithIconTitle}"
+                                  Description="{product:NotificationShowCaseLangResource WithIconDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:NotificationViewModel">
                             <StackPanel Orientation="Horizontal" Spacing="10">
-                                <atom:Button ButtonType="Default" Click="ShowSuccessNotification" Content="{gallery:NotificationShowCaseLangResource P2ContentSuccess}" />
-                                <atom:Button ButtonType="Default" Click="ShowInfoNotification" Content="{gallery:NotificationShowCaseLangResource P2ContentInfo}" />
-                                <atom:Button ButtonType="Default" Click="ShowWarningNotification" Content="{gallery:NotificationShowCaseLangResource P2ContentWarning}" />
-                                <atom:Button ButtonType="Default" Click="ShowErrorNotification" Content="{gallery:NotificationShowCaseLangResource P2ContentError}" />
+                                <atom:Button ButtonType="Default" Click="ShowSuccessNotification" Content="{product:NotificationShowCaseLangResource P2ContentSuccess}" />
+                                <atom:Button ButtonType="Default" Click="ShowInfoNotification" Content="{product:NotificationShowCaseLangResource P2ContentInfo}" />
+                                <atom:Button ButtonType="Default" Click="ShowWarningNotification" Content="{product:NotificationShowCaseLangResource P2ContentWarning}" />
+                                <atom:Button ButtonType="Default" Click="ShowErrorNotification" Content="{product:NotificationShowCaseLangResource P2ContentError}" />
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:NotificationShowCaseLangResource PlacementTitle}"
-                                  Description="{gallery:NotificationShowCaseLangResource PlacementDescription}" IsDeferredContentEnabled="True">
+                <gallery:ShowCaseItem Title="{product:NotificationShowCaseLangResource PlacementTitle}"
+                                  Description="{product:NotificationShowCaseLangResource PlacementDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:NotificationViewModel">
                             <StackPanel Orientation="Vertical" Spacing="10">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <atom:Button ButtonType="Primary" Click="ShowTopNotification" Content="{gallery:NotificationShowCaseLangResource P2ContentTop}" />
-                                    <atom:Button ButtonType="Primary" Click="ShowBottomNotification" Content="{gallery:NotificationShowCaseLangResource P2ContentBottom}" />
+                                    <atom:Button ButtonType="Primary" Click="ShowTopNotification" Content="{product:NotificationShowCaseLangResource P2ContentTop}" />
+                                    <atom:Button ButtonType="Primary" Click="ShowBottomNotification" Content="{product:NotificationShowCaseLangResource P2ContentBottom}" />
                                 </StackPanel>
                                 <atom:Separator />
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <atom:Button ButtonType="Primary" Click="ShowTopLeftNotification" Content="{gallery:NotificationShowCaseLangResource P2ContentTopleft}" />
-                                    <atom:Button ButtonType="Primary" Click="ShowTopRightNotification" Content="{gallery:NotificationShowCaseLangResource P2ContentTopright}" />
+                                    <atom:Button ButtonType="Primary" Click="ShowTopLeftNotification" Content="{product:NotificationShowCaseLangResource P2ContentTopleft}" />
+                                    <atom:Button ButtonType="Primary" Click="ShowTopRightNotification" Content="{product:NotificationShowCaseLangResource P2ContentTopright}" />
                                 </StackPanel>
                                 <atom:Separator />
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <atom:Button ButtonType="Primary" Click="ShowBottomLeftNotification" Content="{gallery:NotificationShowCaseLangResource P2ContentBottomleft}" />
-                                    <atom:Button ButtonType="Primary" Click="ShowBottomRightNotification" Content="{gallery:NotificationShowCaseLangResource P2ContentBottomright}" />
+                                    <atom:Button ButtonType="Primary" Click="ShowBottomLeftNotification" Content="{product:NotificationShowCaseLangResource P2ContentBottomleft}" />
+                                    <atom:Button ButtonType="Primary" Click="ShowBottomRightNotification" Content="{product:NotificationShowCaseLangResource P2ContentBottomright}" />
                                 </StackPanel>
                             </StackPanel>
                         </DataTemplate>
@@ -254,8 +255,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:NotificationShowCaseLangResource StackTitle}"
-                    Description="{gallery:NotificationShowCaseLangResource StackDescription}"
+                    Title="{product:NotificationShowCaseLangResource StackTitle}"
+                    Description="{product:NotificationShowCaseLangResource StackDescription}"
                     BadgeText="v6.1.9"
                     SourceKey="notification-stack"
                     IsDeferredContentEnabled="True">
@@ -269,7 +270,7 @@
                                                 VerticalAlignment="Center"
                                                 Spacing="12">
                                         <TextBlock VerticalAlignment="Center"
-                                                   Text="{gallery:NotificationShowCaseLangResource StackEnabledLabel}" />
+                                                   Text="{product:NotificationShowCaseLangResource StackEnabledLabel}" />
                                         <atom:ToggleSwitch x:Name="NotificationStackEnabledSwitch"
                                                            VerticalAlignment="Center"
                                                            IsChecked="True"
@@ -279,7 +280,7 @@
                                                 VerticalAlignment="Center"
                                                 Spacing="12">
                                         <TextBlock VerticalAlignment="Center"
-                                                   Text="{gallery:NotificationShowCaseLangResource StackThresholdLabel}" />
+                                                   Text="{product:NotificationShowCaseLangResource StackThresholdLabel}" />
                                         <atom:NumericUpDown Name="NotificationStackThresholdInput"
                                                             Width="100"
                                                             VerticalAlignment="Center"
@@ -297,58 +298,58 @@
                                     <atom:Button Name="OpenStackNotificationButton"
                                                  ButtonType="Primary"
                                                  Click="ShowStackNotification"
-                                                 Content="{gallery:NotificationShowCaseLangResource P2ContentOpenTheNotificationBox}" />
+                                                 Content="{product:NotificationShowCaseLangResource P2ContentOpenTheNotificationBox}" />
                                     <atom:Button Name="DestroyStackNotificationsButton"
                                                  ButtonType="Default"
                                                  Click="DestroyStackNotifications"
-                                                 Content="{gallery:NotificationShowCaseLangResource P2ContentDestroyAll}" />
+                                                 Content="{product:NotificationShowCaseLangResource P2ContentDestroyAll}" />
                                 </StackPanel>
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:NotificationShowCaseLangResource CustomizedIconTitle}"
-                                  Description="{gallery:NotificationShowCaseLangResource CustomizedIconDescription}" IsDeferredContentEnabled="True">
+                <gallery:ShowCaseItem Title="{product:NotificationShowCaseLangResource CustomizedIconTitle}"
+                                  Description="{product:NotificationShowCaseLangResource CustomizedIconDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:NotificationViewModel">
-                            <atom:Button ButtonType="Primary" Click="ShowCustomIconNotification" Content="{gallery:NotificationShowCaseLangResource P2ContentOpenTheNotificationBox}" />
+                            <atom:Button ButtonType="Primary" Click="ShowCustomIconNotification" Content="{product:NotificationShowCaseLangResource P2ContentOpenTheNotificationBox}" />
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:NotificationShowCaseLangResource ProgressTitle}"
-                                  Description="{gallery:NotificationShowCaseLangResource ProgressDescription}" IsDeferredContentEnabled="True">
+                <gallery:ShowCaseItem Title="{product:NotificationShowCaseLangResource ProgressTitle}"
+                                  Description="{product:NotificationShowCaseLangResource ProgressDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:NotificationViewModel">
                             <StackPanel Orientation="Vertical" Spacing="10">
                                 <atom:OptionButtonGroup Name="HoverOptionGroup" ButtonStyle="Outline">
-                                    <atom:OptionButton IsChecked="True" Content="{gallery:NotificationShowCaseLangResource P2ContentPauseOnHover}" />
-                                    <atom:OptionButton Content="{gallery:NotificationShowCaseLangResource P2ContentDonTPauseOnHover}" />
+                                    <atom:OptionButton IsChecked="True" Content="{product:NotificationShowCaseLangResource P2ContentPauseOnHover}" />
+                                    <atom:OptionButton Content="{product:NotificationShowCaseLangResource P2ContentDonTPauseOnHover}" />
                                 </atom:OptionButtonGroup>
-                                <atom:Button ButtonType="Primary" Click="ShowProgressNotification" Content="{gallery:NotificationShowCaseLangResource P2ContentShowNotification}" />
+                                <atom:Button ButtonType="Primary" Click="ShowProgressNotification" Content="{product:NotificationShowCaseLangResource P2ContentShowNotification}" />
                             </StackPanel>
 
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:NotificationShowCaseLangResource ActionsTitle}"
-                                  Description="{gallery:NotificationShowCaseLangResource ActionsDescription}" IsDeferredContentEnabled="True">
+                <gallery:ShowCaseItem Title="{product:NotificationShowCaseLangResource ActionsTitle}"
+                                  Description="{product:NotificationShowCaseLangResource ActionsDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:NotificationViewModel">
-                            <atom:Button ButtonType="Primary" Click="ShowActionsNotification" Content="{gallery:NotificationShowCaseLangResource P2ContentOpenTheNotificationBox}" />
+                            <atom:Button ButtonType="Primary" Click="ShowActionsNotification" Content="{product:NotificationShowCaseLangResource P2ContentOpenTheNotificationBox}" />
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:NotificationShowCaseLangResource SemanticPartStyleTitle}"
-                                  Description="{gallery:NotificationShowCaseLangResource SemanticPartStyleDescription}" IsDeferredContentEnabled="True">
+                <gallery:ShowCaseItem Title="{product:NotificationShowCaseLangResource SemanticPartStyleTitle}"
+                                  Description="{product:NotificationShowCaseLangResource SemanticPartStyleDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:NotificationViewModel">
                             <StackPanel Orientation="Horizontal" Spacing="10">
-                                <atom:Button ButtonType="Primary" Click="HandleShowDefaultStyleNotification" Content="{gallery:NotificationShowCaseLangResource P2ContentDefaultNotification}" />
-                                <atom:Button ButtonType="Default" Click="HandleShowErrorStyleNotification" Content="{gallery:NotificationShowCaseLangResource P2ContentErrorNotification}" />
+                                <atom:Button ButtonType="Primary" Click="HandleShowDefaultStyleNotification" Content="{product:NotificationShowCaseLangResource P2ContentDefaultNotification}" />
+                                <atom:Button ButtonType="Default" Click="HandleShowErrorStyleNotification" Content="{product:NotificationShowCaseLangResource P2ContentErrorNotification}" />
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>

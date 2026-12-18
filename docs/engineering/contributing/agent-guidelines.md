@@ -91,6 +91,8 @@
 
 ## Public API 变更约束
 
+提出删除建议前，按 [API 删除评审](../development/control-development-guidelines.md#api-删除评审) 核对调用场景和职责冗余的证据。
+
 修复 bug 时，默认不得引入新的 Public API，除非已经得到用户明确允许。
 
 Public API 包括但不限于 `public` / `protected` 类型、成员、构造函数、Avalonia 属性、事件、公开接口、可被 XAML 引用的公开控件类型、主题资源 key、`ControlTheme` key、`TemplatePart`、伪类等对外契约。
@@ -209,15 +211,15 @@ Gallery 改动时注意：
 
 ### 命名约定
 
-C# 命名约定的唯一事实来源是仓库根目录的 [.editorconfig](../../../.editorconfig)（`dotnet_naming_rule` 机器规则，IDE 与
-`dotnet format style` 均可执行）。核心约定：
+C# 标识符的大小写和字段前缀以仓库根目录的 [.editorconfig](../../../.editorconfig) 为准。
+方法动词按[方法命名规范](../development/code-style-guidelines.md#方法命名)选择，评审时结合调用点核对职责和时机。
 
 - 局部变量、模式匹配命名变量（`is Type name`）、`out var` 命名使用 camelCase。
 - 方法参数使用 camelCase。
 - 私有实例字段使用 `_camelCase`；私有静态可变字段使用 `s_camelCase`；私有 `static readonly` 与 `const` 字段使用 PascalCase。
 - 公共/受保护/内部成员与类型使用 PascalCase；接口以 `I` 为前缀。
 
-提交前可用 `dotnet format style --verify-no-changes` 检查命名违规（默认报告 warning 级以上，`--severity info`
+提交前可用 `dotnet format style --verify-no-changes` 检查机器可识别的命名违规（默认报告 warning 级以上，`--severity info`
 可查看全部）。存量违规随触及文件逐步清理，不做一次性全仓重命名。
 
 ## 控件研发标准

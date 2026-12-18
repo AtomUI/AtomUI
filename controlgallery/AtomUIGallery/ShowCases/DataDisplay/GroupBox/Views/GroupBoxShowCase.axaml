@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.GroupBox.GroupBoxShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.GroupBox"
              x:DataType="vm:GroupBoxViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -11,10 +12,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="GroupBox"
-                    Category="{gallery:GroupBoxShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:GroupBoxShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:GroupBoxShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:GroupBoxShowCaseLangResource PageDescription}"
+                    Category="{product:GroupBoxShowCaseLangResource ComponentCategory}"
+                    Status="{product:GroupBoxShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:GroupBoxShowCaseLangResource PageSubtitle}"
+                    Description="{product:GroupBoxShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="ContentControl" />
@@ -36,19 +37,19 @@
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:GroupBoxShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:GroupBoxShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="header"
-                                Description="{gallery:GroupBoxShowCaseLangResource SemanticHeaderDescription}" />
+                                Description="{product:GroupBoxShowCaseLangResource SemanticHeaderDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="icon"
-                                Description="{gallery:GroupBoxShowCaseLangResource SemanticIconDescription}" />
+                                Description="{product:GroupBoxShowCaseLangResource SemanticIconDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="title"
-                                Description="{gallery:GroupBoxShowCaseLangResource SemanticTitleDescription}" />
+                                Description="{product:GroupBoxShowCaseLangResource SemanticTitleDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="content"
-                                Description="{gallery:GroupBoxShowCaseLangResource SemanticContentDescription}" />
+                                Description="{product:GroupBoxShowCaseLangResource SemanticContentDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -61,14 +62,14 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
                 <gallery:ShowCaseItem
-                    Title="{gallery:GroupBoxShowCaseLangResource BasicTitle}"
-                    Description="{gallery:GroupBoxShowCaseLangResource BasicDescription}"
+                    Title="{product:GroupBoxShowCaseLangResource BasicTitle}"
+                    Description="{product:GroupBoxShowCaseLangResource BasicDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:GroupBoxViewModel">
-                    <atom:GroupBox HeaderTitle="{gallery:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}">
+                    <atom:GroupBox HeaderTitle="{product:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}">
                         <Panel Height="100">
-                            <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{gallery:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
+                            <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{product:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
                         </Panel>
                     </atom:GroupBox>
                         </DataTemplate>
@@ -76,17 +77,17 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:GroupBoxShowCaseLangResource AutoHeightTitle}"
-                    Description="{gallery:GroupBoxShowCaseLangResource AutoHeightDescription}"
+                    Title="{product:GroupBoxShowCaseLangResource AutoHeightTitle}"
+                    Description="{product:GroupBoxShowCaseLangResource AutoHeightDescription}"
                     BadgeText="v6.0.8"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:GroupBoxViewModel">
-                    <atom:GroupBox HeaderTitle="{gallery:GroupBoxShowCaseLangResource AutoHeightTitle}">
+                    <atom:GroupBox HeaderTitle="{product:GroupBoxShowCaseLangResource AutoHeightTitle}">
                         <StackPanel Spacing="8">
-                            <atom:TextBlock Text="{gallery:GroupBoxShowCaseLangResource AutoHeightContentOverview}" TextWrapping="Wrap" />
-                            <atom:TextBlock Text="{gallery:GroupBoxShowCaseLangResource AutoHeightContentDetail}" TextWrapping="Wrap" />
-                            <atom:TextBlock Text="{gallery:GroupBoxShowCaseLangResource AutoHeightContentFooter}" TextWrapping="Wrap" />
+                            <atom:TextBlock Text="{product:GroupBoxShowCaseLangResource AutoHeightContentOverview}" TextWrapping="Wrap" />
+                            <atom:TextBlock Text="{product:GroupBoxShowCaseLangResource AutoHeightContentDetail}" TextWrapping="Wrap" />
+                            <atom:TextBlock Text="{product:GroupBoxShowCaseLangResource AutoHeightContentFooter}" TextWrapping="Wrap" />
                         </StackPanel>
                     </atom:GroupBox>
                         </DataTemplate>
@@ -94,25 +95,25 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:GroupBoxShowCaseLangResource HeaderPositionTitle}"
-                    Description="{gallery:GroupBoxShowCaseLangResource HeaderPositionDescription}"
+                    Title="{product:GroupBoxShowCaseLangResource HeaderPositionTitle}"
+                    Description="{product:GroupBoxShowCaseLangResource HeaderPositionDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:GroupBoxViewModel">
                     <StackPanel Orientation="Vertical" Spacing="10">
-                        <atom:GroupBox HeaderTitle="{gallery:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}">
+                        <atom:GroupBox HeaderTitle="{product:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}">
                             <Panel Height="40">
-                                <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{gallery:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
+                                <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{product:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
                             </Panel>
                         </atom:GroupBox>
-                        <atom:GroupBox HeaderTitle="{gallery:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}" HeaderTitlePosition="Center">
+                        <atom:GroupBox HeaderTitle="{product:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}" HeaderTitlePosition="Center">
                             <Panel Height="40">
-                                <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{gallery:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
+                                <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{product:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
                             </Panel>
                         </atom:GroupBox>
-                        <atom:GroupBox HeaderTitle="{gallery:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}" HeaderTitlePosition="Right">
+                        <atom:GroupBox HeaderTitle="{product:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}" HeaderTitlePosition="Right">
                             <Panel Height="40">
-                                <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{gallery:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
+                                <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{product:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
                             </Panel>
                         </atom:GroupBox>
                     </StackPanel>
@@ -121,31 +122,31 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:GroupBoxShowCaseLangResource HeaderStyleTitle}"
-                    Description="{gallery:GroupBoxShowCaseLangResource HeaderStyleDescription}"
+                    Title="{product:GroupBoxShowCaseLangResource HeaderStyleTitle}"
+                    Description="{product:GroupBoxShowCaseLangResource HeaderStyleDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:GroupBoxViewModel">
                     <StackPanel Orientation="Vertical" Spacing="10">
-                        <atom:GroupBox HeaderTitle="{gallery:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}" HeaderFontStyle="Italic">
+                        <atom:GroupBox HeaderTitle="{product:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}" HeaderFontStyle="Italic">
                             <Panel Height="40">
-                                <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{gallery:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
+                                <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{product:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
                             </Panel>
                         </atom:GroupBox>
-                        <atom:GroupBox HeaderTitle="{gallery:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}" HeaderTitlePosition="Center" HeaderFontWeight="Bold">
+                        <atom:GroupBox HeaderTitle="{product:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}" HeaderTitlePosition="Center" HeaderFontWeight="Bold">
                             <Panel Height="40">
-                                <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{gallery:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
+                                <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{product:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
                             </Panel>
                         </atom:GroupBox>
-                        <atom:GroupBox HeaderTitle="{gallery:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}" HeaderTitlePosition="Right" HeaderFontStyle="Oblique">
+                        <atom:GroupBox HeaderTitle="{product:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}" HeaderTitlePosition="Right" HeaderFontStyle="Oblique">
                             <Panel Height="40">
-                                <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{gallery:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
+                                <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{product:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
                             </Panel>
                         </atom:GroupBox>
-                        <atom:GroupBox HeaderTitle="{gallery:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}" HeaderTitlePosition="Center" HeaderFontStyle="Oblique"
+                        <atom:GroupBox HeaderTitle="{product:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}" HeaderTitlePosition="Center" HeaderFontStyle="Oblique"
                                        HeaderTitleColor="Coral" HeaderFontWeight="Medium">
                             <Panel Height="40">
-                                <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{gallery:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
+                                <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{product:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
                             </Panel>
                         </atom:GroupBox>
                     </StackPanel>
@@ -154,26 +155,26 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:GroupBoxShowCaseLangResource HeaderIconTitle}"
-                    Description="{gallery:GroupBoxShowCaseLangResource HeaderIconDescription}"
+                    Title="{product:GroupBoxShowCaseLangResource HeaderIconTitle}"
+                    Description="{product:GroupBoxShowCaseLangResource HeaderIconDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:GroupBoxViewModel">
                             <StackPanel Spacing="12">
-                                <atom:GroupBox HeaderTitle="{gallery:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}"
+                                <atom:GroupBox HeaderTitle="{product:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}"
                                                HeaderIcon="{antdicons:AntDesignIconProvider Kind=GithubOutlined}">
                                     <Panel Height="100">
                                         <TextBlock HorizontalAlignment="Center"
                                                    VerticalAlignment="Center"
-                                                   Text="{gallery:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
+                                                   Text="{product:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
                                     </Panel>
                                 </atom:GroupBox>
                                 <atom:GroupBox HeaderIcon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}"
-                                               AutomationProperties.Name="{gallery:GroupBoxShowCaseLangResource IconOnly}">
-                                    <atom:TextBlock Text="{gallery:GroupBoxShowCaseLangResource IconOnly}" />
+                                               AutomationProperties.Name="{product:GroupBoxShowCaseLangResource IconOnly}">
+                                    <atom:TextBlock Text="{product:GroupBoxShowCaseLangResource IconOnly}" />
                                 </atom:GroupBox>
-                                <atom:GroupBox AutomationProperties.Name="{gallery:GroupBoxShowCaseLangResource NoHeader}">
-                                    <atom:TextBlock Text="{gallery:GroupBoxShowCaseLangResource NoHeader}" />
+                                <atom:GroupBox AutomationProperties.Name="{product:GroupBoxShowCaseLangResource NoHeader}">
+                                    <atom:TextBlock Text="{product:GroupBoxShowCaseLangResource NoHeader}" />
                                 </atom:GroupBox>
                             </StackPanel>
                         </DataTemplate>
@@ -181,10 +182,10 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:GroupBoxShowCaseLangResource SemanticPartStyleTitle}"
-                    Description="{gallery:GroupBoxShowCaseLangResource SemanticPartStyleDescription}"
+                    Title="{product:GroupBoxShowCaseLangResource SemanticPartStyleTitle}"
+                    Description="{product:GroupBoxShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="group-box-semantic-part"
-                    BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+                    BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -244,29 +245,29 @@
                                 </StackPanel.Styles>
 
                                 <atom:GroupBox Classes="semantic-object"
-                                               HeaderTitle="{gallery:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}">
-                                    <atom:TextBlock TextWrapping="Wrap" Text="{gallery:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
+                                               HeaderTitle="{product:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}">
+                                    <atom:TextBlock TextWrapping="Wrap" Text="{product:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
                                 </atom:GroupBox>
 
                                 <atom:GroupBox Classes="semantic-function"
-                                               HeaderTitle="{gallery:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}"
+                                               HeaderTitle="{product:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}"
                                                HeaderIcon="{antdicons:AntDesignIconProvider Kind=GithubOutlined}">
-                                    <atom:TextBlock TextWrapping="Wrap" Text="{gallery:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
+                                    <atom:TextBlock TextWrapping="Wrap" Text="{product:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
                                 </atom:GroupBox>
 
                                 <atom:TextBlock Name="SemanticBorderCaption"
                                                 Margin="0,4,0,0"
                                                 TextWrapping="Wrap"
-                                                Text="{gallery:GroupBoxShowCaseLangResource SemanticBorderDescription}" />
+                                                Text="{product:GroupBoxShowCaseLangResource SemanticBorderDescription}" />
 
                                 <atom:GroupBox Classes="semantic-border"
-                                               HeaderTitle="{gallery:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}">
-                                    <atom:TextBlock TextWrapping="Wrap" Text="{gallery:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
+                                               HeaderTitle="{product:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}">
+                                    <atom:TextBlock TextWrapping="Wrap" Text="{product:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
                                 </atom:GroupBox>
 
                                 <atom:GroupBox Classes="semantic-border-plain"
-                                               HeaderTitle="{gallery:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}">
-                                    <atom:TextBlock TextWrapping="Wrap" Text="{gallery:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
+                                               HeaderTitle="{product:GroupBoxShowCaseLangResource P2HeaderTitleTitleInfo}">
+                                    <atom:TextBlock TextWrapping="Wrap" Text="{product:GroupBoxShowCaseLangResource P2TextContentOfGroupBox}" />
                                 </atom:GroupBox>
                             </StackPanel>
                         </DataTemplate>

@@ -20,7 +20,6 @@ $AtomUIReleasePackages = @(
     [PSCustomObject]@{ Group = "Base"; PackageRole = "RuntimeProduct"; PackageId = "AtomUI.DesignLanguages.PrimeNG"; ProjectPath = "src/DesignLanguages/PrimeNG/AtomUI.DesignLanguages.PrimeNG/AtomUI.DesignLanguages.PrimeNG.csproj"; AllowUnpublishedBaseline = $true },
     [PSCustomObject]@{ Group = "Base"; PackageRole = "RuntimeProduct"; PackageId = "AtomUI.Controls.Themes.PrimeNG"; ProjectPath = "src/DesignLanguages/PrimeNG/AtomUI.Controls.Themes.PrimeNG/AtomUI.Controls.Themes.PrimeNG.csproj"; AllowUnpublishedBaseline = $true },
     [PSCustomObject]@{ Group = "Base"; PackageRole = "RuntimeProduct"; PackageId = "AtomUI.Desktop.Controls.Themes.PrimeNG"; ProjectPath = "src/DesignLanguages/PrimeNG/AtomUI.Desktop.Controls.Themes.PrimeNG/AtomUI.Desktop.Controls.Themes.PrimeNG.csproj"; AllowUnpublishedBaseline = $true },
-    [PSCustomObject]@{ Group = "Base"; PackageRole = "RuntimeProduct"; PackageId = "AtomUI.Toolkits.GalleryBase"; ProjectPath = "src/AtomUI.Toolkits.GalleryBase/AtomUI.Toolkits.GalleryBase.csproj" },
     [PSCustomObject]@{ Group = "Base"; PackageRole = "Analyzer"; PackageId = "AtomUI.Generator"; ProjectPath = "src/AtomUI.Generator/AtomUI.Generator.csproj" },
     [PSCustomObject]@{ Group = "Base"; PackageRole = "RuntimeProduct"; PackageId = "AtomUI.Icons.Shared"; ProjectPath = "src/AtomUI.Icons.Shared/AtomUI.Icons.Shared.csproj" },
     [PSCustomObject]@{ Group = "Base"; PackageRole = "RuntimeProduct"; PackageId = "AtomUI.Icons.AntDesign"; ProjectPath = "src/AtomUI.Icons.AntDesign/AtomUI.Icons.AntDesign.csproj" },

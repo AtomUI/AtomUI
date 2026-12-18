@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.TreeView.TreeViewShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.TreeView"
              x:DataType="vm:TreeViewViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -11,10 +12,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="TreeView"
-                    Category="{gallery:TreeViewShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:TreeViewShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:TreeViewShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:TreeViewShowCaseLangResource PageDescription}"
+                    Category="{product:TreeViewShowCaseLangResource ComponentCategory}"
+                    Status="{product:TreeViewShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:TreeViewShowCaseLangResource PageSubtitle}"
+                    Description="{product:TreeViewShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="TreeView"
@@ -41,13 +42,13 @@
                                         </atom:IconTemplate>
                                     </atom:TreeView.SwitcherRotationIcon>
                                     <atom:TreeViewItem x:Name="TreeViewItemSemanticOwner"
-                                                       Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1}"
+                                                       Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1}"
                                                        ItemKey="0-0"
                                                        Icon="{antdicons:AntDesignIconProvider Kind=SmileOutlined}">
-                                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeaf}"
+                                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeaf}"
                                                            ItemKey="0-0-0"
                                                            Icon="{antdicons:AntDesignIconProvider Kind=MehOutlined}" />
-                                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeaf}"
+                                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeaf}"
                                                            ItemKey="0-0-1"
                                                            Icon="{antdicons:AntDesignIconProvider Kind=FrownOutlined}" />
                                     </atom:TreeViewItem>
@@ -56,22 +57,22 @@
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:TreeViewShowCaseLangResource SemanticNodeRootDescription}" />
+                                    Description="{product:TreeViewShowCaseLangResource SemanticNodeRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="item"
-                                    Description="{gallery:TreeViewShowCaseLangResource SemanticItemDescription}" />
+                                    Description="{product:TreeViewShowCaseLangResource SemanticItemDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="itemSwitcher"
-                                    Description="{gallery:TreeViewShowCaseLangResource SemanticItemSwitcherDescription}" />
+                                    Description="{product:TreeViewShowCaseLangResource SemanticItemSwitcherDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="itemIcon"
-                                    Description="{gallery:TreeViewShowCaseLangResource SemanticItemIconDescription}" />
+                                    Description="{product:TreeViewShowCaseLangResource SemanticItemIconDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="itemTitle"
-                                    Description="{gallery:TreeViewShowCaseLangResource SemanticItemTitleDescription}" />
+                                    Description="{product:TreeViewShowCaseLangResource SemanticItemTitleDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="itemIndicator"
-                                    Description="{gallery:TreeViewShowCaseLangResource SemanticItemIndicatorDescription}" />
+                                    Description="{product:TreeViewShowCaseLangResource SemanticItemIndicatorDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
                     </StackPanel>
@@ -86,8 +87,8 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
                 <gallery:ShowCaseItem
-                    Title="{gallery:TreeViewShowCaseLangResource BasicTitle}"
-                    Description="{gallery:TreeViewShowCaseLangResource BasicDescription}"
+                    Title="{product:TreeViewShowCaseLangResource BasicTitle}"
+                    Description="{product:TreeViewShowCaseLangResource BasicDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TreeViewViewModel">
@@ -95,17 +96,17 @@
                        DefaultExpandedPaths="{Binding BasicTreeViewDefaultExpandedPaths}"
                        DefaultSelectedPaths="{Binding BasicTreeViewDefaultSelectedPaths}"
                        DefaultCheckedPaths="{Binding BasicTreeViewDefaultCheckedPaths}">
-            <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1}" ItemKey="0-0">
-                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1N0}" ItemKey="0-0-0">
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeaf}" ItemKey="0-0-0-0" IsEnabled="False" />
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeaf}" ItemKey="0-0-0-1" />
+            <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1}" ItemKey="0-0">
+                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1N0}" ItemKey="0-0-0">
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeaf}" ItemKey="0-0-0-0" IsEnabled="False" />
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeaf}" ItemKey="0-0-0-1" />
                 </atom:TreeViewItem>
-                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1N1}" ItemKey="0-0-1">
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderSss}" ItemKey="0-0-1-0">
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderCcc}" ItemKey="0-0-1-0-0" />
+                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1N1}" ItemKey="0-0-1">
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderSss}" ItemKey="0-0-1-0">
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderCcc}" ItemKey="0-0-1-0-0" />
                     </atom:TreeViewItem>
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderXxx}" ItemKey="0-0-1-1">
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderAaaa}" ItemKey="0-0-1-1-0" />
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderXxx}" ItemKey="0-0-1-1">
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderAaaa}" ItemKey="0-0-1-1-0" />
                     </atom:TreeViewItem>
                 </atom:TreeViewItem>
             </atom:TreeViewItem>
@@ -115,8 +116,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:TreeViewShowCaseLangResource GenerateByTemplateTitle}"
-                    Description="{gallery:TreeViewShowCaseLangResource GenerateByTemplateDescription}"
+                    Title="{product:TreeViewShowCaseLangResource GenerateByTemplateTitle}"
+                    Description="{product:TreeViewShowCaseLangResource GenerateByTemplateDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TreeViewViewModel">
@@ -136,8 +137,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:TreeViewShowCaseLangResource SelectionBindingTitle}"
-                    Description="{gallery:TreeViewShowCaseLangResource SelectionBindingDescription}"
+                    Title="{product:TreeViewShowCaseLangResource SelectionBindingTitle}"
+                    Description="{product:TreeViewShowCaseLangResource SelectionBindingDescription}"
                     BadgeText="v6.0.8"
                     Span="Full"
                     IsDeferredContentEnabled="True">
@@ -146,7 +147,7 @@
         <Grid ColumnDefinitions="300,*" ColumnSpacing="24">
             <StackPanel Grid.Column="0" Spacing="8">
                 <TextBlock FontWeight="SemiBold"
-                           Text="{gallery:TreeViewShowCaseLangResource P2TextSelectedItemBinding}" />
+                           Text="{product:TreeViewShowCaseLangResource P2TextSelectedItemBinding}" />
                 <atom:TreeView ItemsSource="{Binding BasicTreeNodes}"
                                DefaultExpandedPaths="{Binding BasicTreeViewDefaultExpandedPaths}"
                                SelectedItem="{Binding BoundSelectedTreeNode, Mode=TwoWay}">
@@ -160,24 +161,24 @@
 
             <StackPanel Grid.Column="1" MinWidth="260" Spacing="10">
                 <TextBlock FontWeight="SemiBold"
-                           Text="{gallery:TreeViewShowCaseLangResource SelectionBindingValueTitle}" />
+                           Text="{product:TreeViewShowCaseLangResource SelectionBindingValueTitle}" />
                 <StackPanel Spacing="4">
-                    <TextBlock Text="{gallery:TreeViewShowCaseLangResource P2TextSelectedItemBinding}" />
+                    <TextBlock Text="{product:TreeViewShowCaseLangResource P2TextSelectedItemBinding}" />
                     <atom:TextBlock Text="{Binding BoundSelectedTreeNodeText}" />
                 </StackPanel>
                 <WrapPanel>
                     <atom:Button Margin="0,0,8,8"
                                  SizeType="Small"
                                  Click="HandleSelectFirstBindingTreeNodeClick"
-                                 Content="{gallery:TreeViewShowCaseLangResource SelectionBindingSelectFirst}" />
+                                 Content="{product:TreeViewShowCaseLangResource SelectionBindingSelectFirst}" />
                     <atom:Button Margin="0,0,8,8"
                                  SizeType="Small"
                                  Click="HandleSelectSecondBindingTreeNodeClick"
-                                 Content="{gallery:TreeViewShowCaseLangResource SelectionBindingSelectSecond}" />
+                                 Content="{product:TreeViewShowCaseLangResource SelectionBindingSelectSecond}" />
                     <atom:Button Margin="0,0,8,8"
                                  SizeType="Small"
                                  Click="HandleClearBindingTreeNodeSelectionClick"
-                                 Content="{gallery:TreeViewShowCaseLangResource SelectionBindingClear}" />
+                                 Content="{product:TreeViewShowCaseLangResource SelectionBindingClear}" />
                 </WrapPanel>
             </StackPanel>
         </Grid>
@@ -186,8 +187,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:TreeViewShowCaseLangResource SelectionItemsBindingTitle}"
-                    Description="{gallery:TreeViewShowCaseLangResource SelectionItemsBindingDescription}"
+                    Title="{product:TreeViewShowCaseLangResource SelectionItemsBindingTitle}"
+                    Description="{product:TreeViewShowCaseLangResource SelectionItemsBindingDescription}"
                     BadgeText="v6.0.8"
                     Span="Full"
                     IsDeferredContentEnabled="True">
@@ -196,7 +197,7 @@
         <Grid ColumnDefinitions="300,*" ColumnSpacing="24">
             <StackPanel Grid.Column="0" Spacing="8">
                 <TextBlock FontWeight="SemiBold"
-                           Text="{gallery:TreeViewShowCaseLangResource P2TextSelectedItemsBinding}" />
+                           Text="{product:TreeViewShowCaseLangResource P2TextSelectedItemsBinding}" />
                 <atom:TreeView ItemsSource="{Binding BasicTreeNodes}"
                                DefaultExpandedPaths="{Binding BasicTreeViewDefaultExpandedPaths}"
                                SelectionMode="Multiple"
@@ -211,28 +212,28 @@
 
             <StackPanel Grid.Column="1" MinWidth="260" Spacing="10">
                 <TextBlock FontWeight="SemiBold"
-                           Text="{gallery:TreeViewShowCaseLangResource SelectionBindingValueTitle}" />
+                           Text="{product:TreeViewShowCaseLangResource SelectionBindingValueTitle}" />
                 <StackPanel Spacing="4">
-                    <TextBlock Text="{gallery:TreeViewShowCaseLangResource P2TextSelectedItemsBinding}" />
+                    <TextBlock Text="{product:TreeViewShowCaseLangResource P2TextSelectedItemsBinding}" />
                     <atom:TextBlock Text="{Binding BoundSelectedTreeNodesText}" TextWrapping="Wrap" />
                 </StackPanel>
                 <WrapPanel>
                     <atom:Button Margin="0,0,8,8"
                                  SizeType="Small"
                                  Click="HandleSelectFirstBindingTreeNodesClick"
-                                 Content="{gallery:TreeViewShowCaseLangResource SelectionBindingSelectFirst}" />
+                                 Content="{product:TreeViewShowCaseLangResource SelectionBindingSelectFirst}" />
                     <atom:Button Margin="0,0,8,8"
                                  SizeType="Small"
                                  Click="HandleSelectSecondBindingTreeNodesClick"
-                                 Content="{gallery:TreeViewShowCaseLangResource SelectionBindingSelectSecond}" />
+                                 Content="{product:TreeViewShowCaseLangResource SelectionBindingSelectSecond}" />
                     <atom:Button Margin="0,0,8,8"
                                  SizeType="Small"
                                  Click="HandleSelectBothBindingTreeNodesClick"
-                                 Content="{gallery:TreeViewShowCaseLangResource SelectionBindingSelectBoth}" />
+                                 Content="{product:TreeViewShowCaseLangResource SelectionBindingSelectBoth}" />
                     <atom:Button Margin="0,0,8,8"
                                  SizeType="Small"
                                  Click="HandleClearBindingTreeNodesSelectionClick"
-                                 Content="{gallery:TreeViewShowCaseLangResource SelectionBindingClear}" />
+                                 Content="{product:TreeViewShowCaseLangResource SelectionBindingClear}" />
                 </WrapPanel>
             </StackPanel>
         </Grid>
@@ -241,15 +242,15 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:TreeViewShowCaseLangResource BlockNodeTitle}"
-                    Description="{gallery:TreeViewShowCaseLangResource BlockNodeDescription}"
+                    Title="{product:TreeViewShowCaseLangResource BlockNodeTitle}"
+                    Description="{product:TreeViewShowCaseLangResource BlockNodeDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TreeViewViewModel">
         <atom:TreeView ToggleType="CheckBox" IsDefaultExpandAll="True" NodeHoverMode="Block">
-            <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParent}">
-                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderChildN1}" IsEnabled="False" />
-                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderChildN2}" IsIndicatorEnabled="False" />
+            <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParent}">
+                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderChildN1}" IsEnabled="False" />
+                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderChildN2}" IsIndicatorEnabled="False" />
             </atom:TreeViewItem>
         </atom:TreeView>
                         </DataTemplate>
@@ -257,38 +258,38 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:TreeViewShowCaseLangResource TreeWithLineTitle}"
-                    Description="{gallery:TreeViewShowCaseLangResource TreeWithLineDescription}"
+                    Title="{product:TreeViewShowCaseLangResource TreeWithLineTitle}"
+                    Description="{product:TreeViewShowCaseLangResource TreeWithLineDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TreeViewViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <StackPanel Orientation="Horizontal" Spacing="10">
-                <TextBlock VerticalAlignment="Center" Text="{gallery:TreeViewShowCaseLangResource P2TextShowline}" />
+                <TextBlock VerticalAlignment="Center" Text="{product:TreeViewShowCaseLangResource P2TextShowline}" />
                 <atom:ToggleSwitch VerticalAlignment="Center"
                                    IsChecked="{Binding ShowLineSwitchChecked,Mode=TwoWay}" />
             </StackPanel>
 
             <StackPanel Orientation="Horizontal" Spacing="10">
-                <TextBlock VerticalAlignment="Center" Text="{gallery:TreeViewShowCaseLangResource P2TextShowicon}" />
+                <TextBlock VerticalAlignment="Center" Text="{product:TreeViewShowCaseLangResource P2TextShowicon}" />
                 <atom:ToggleSwitch VerticalAlignment="Center"
                                    IsChecked="{Binding ShowIconSwitchChecked,Mode=TwoWay}" />
             </StackPanel>
 
             <StackPanel Orientation="Horizontal" Spacing="10">
-                <TextBlock VerticalAlignment="Center" Text="{gallery:TreeViewShowCaseLangResource P2TextShowleaficon}" />
+                <TextBlock VerticalAlignment="Center" Text="{product:TreeViewShowCaseLangResource P2TextShowleaficon}" />
                 <atom:ToggleSwitch VerticalAlignment="Center"
                                    IsChecked="{Binding ShowLeafIconSwitchChecked,Mode=TwoWay}" />
             </StackPanel>
 
             <StackPanel Orientation="Horizontal" Spacing="10">
-                <TextBlock VerticalAlignment="Center" Text="{gallery:TreeViewShowCaseLangResource P2TextNodeHoverMode}" />
+                <TextBlock VerticalAlignment="Center" Text="{product:TreeViewShowCaseLangResource P2TextNodeHoverMode}" />
                 <atom:RadioButton IsChecked="True" IsCheckedChanged="HandleHoverModeChanged"
-                                  Tag="{x:Static atom:TreeItemHoverMode.Default}" Content="{gallery:TreeViewShowCaseLangResource P2ContentDefault}" />
+                                  Tag="{x:Static atom:TreeItemHoverMode.Default}" Content="{product:TreeViewShowCaseLangResource P2ContentDefault}" />
                 <atom:RadioButton IsCheckedChanged="HandleHoverModeChanged"
-                                  Tag="{x:Static atom:TreeItemHoverMode.Block}" Content="{gallery:TreeViewShowCaseLangResource P2ContentBlock}" />
+                                  Tag="{x:Static atom:TreeItemHoverMode.Block}" Content="{product:TreeViewShowCaseLangResource P2ContentBlock}" />
                 <atom:RadioButton IsCheckedChanged="HandleHoverModeChanged"
-                                  Tag="{x:Static atom:TreeItemHoverMode.WholeLine}" Content="{gallery:TreeViewShowCaseLangResource P2ContentWholeline}" />
+                                  Tag="{x:Static atom:TreeItemHoverMode.WholeLine}" Content="{product:TreeViewShowCaseLangResource P2ContentWholeline}" />
             </StackPanel>
 
             <atom:TreeView IsShowLine="{Binding ShowLineSwitchChecked}"
@@ -296,33 +297,33 @@
                            IsShowLeafIcon="{Binding ShowLeafIconSwitchChecked}"
                            NodeHoverMode="{Binding TreeViewNodeHoverMode}"
                            IsSwitcherRotation="{Binding ShowLineSwitchChecked, Converter={x:Static BoolConverters.Not}}">
-                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1}" Icon="{antdicons:AntDesignIconProvider Kind=CarryOutOutlined}"
+                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1}" Icon="{antdicons:AntDesignIconProvider Kind=CarryOutOutlined}"
                                    IsExpanded="True">
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1N0}"
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1N0}"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CarryOutOutlined}"
                                        IsExpanded="True">
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeafN1}"
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeafN1}"
                                            Icon="{antdicons:AntDesignIconProvider Kind=CarryOutOutlined}" />
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeafN2}"
-                                           Icon="{antdicons:AntDesignIconProvider Kind=CarryOutOutlined}" />
-                    </atom:TreeViewItem>
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1N1}">
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeaf}"
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeafN2}"
                                            Icon="{antdicons:AntDesignIconProvider Kind=CarryOutOutlined}" />
                     </atom:TreeViewItem>
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1N2}">
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeafN1}"
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1N1}">
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeaf}"
                                            Icon="{antdicons:AntDesignIconProvider Kind=CarryOutOutlined}" />
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeafN2}"
+                    </atom:TreeViewItem>
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1N2}">
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeafN1}"
+                                           Icon="{antdicons:AntDesignIconProvider Kind=CarryOutOutlined}" />
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeafN2}"
                                            Icon="{antdicons:AntDesignIconProvider Kind=CarryOutOutlined}" />
                     </atom:TreeViewItem>
                 </atom:TreeViewItem>
-                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN2}">
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN2N0}"
+                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN2}">
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN2N0}"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CarryOutOutlined}">
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeafN1}"
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeafN1}"
                                            Icon="{antdicons:AntDesignIconProvider Kind=CarryOutOutlined}" />
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeafN2}"
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeafN2}"
                                            Icon="{antdicons:AntDesignIconProvider Kind=CarryOutOutlined}" />
                     </atom:TreeViewItem>
                 </atom:TreeViewItem>
@@ -333,47 +334,47 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:TreeViewShowCaseLangResource DraggableTitle}"
-                    Description="{gallery:TreeViewShowCaseLangResource DraggableDescription}"
+                    Title="{product:TreeViewShowCaseLangResource DraggableTitle}"
+                    Description="{product:TreeViewShowCaseLangResource DraggableDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TreeViewViewModel">
         <atom:TreeView IsDraggable="True" NodeHoverMode="Block">
-            <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N0}">
-                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N0N0}">
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N0N0N0}" />
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N0N0N1}" />
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N0N0N2}" />
+            <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N0}">
+                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N0N0}">
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N0N0N0}" />
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N0N0N1}" />
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N0N0N2}" />
                 </atom:TreeViewItem>
-                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N0N1}">
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N0N1N0}" />
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N0N1N1}" />
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N0N1N2}" />
+                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N0N1}">
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N0N1N0}" />
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N0N1N1}" />
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N0N1N2}" />
                 </atom:TreeViewItem>
-                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N0N2}" />
+                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N0N2}" />
             </atom:TreeViewItem>
-            <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N1}">
-                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N1N0}">
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N1N0N0}" />
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N1N0N1}" />
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N1N0N2}" />
+            <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N1}">
+                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N1N0}">
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N1N0N0}" />
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N1N0N1}" />
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N1N0N2}" />
                 </atom:TreeViewItem>
-                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N1N1}">
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N1N1N0}" />
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N1N1N1}" />
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N1N1N2}" />
+                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N1N1}">
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N1N1N0}" />
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N1N1N1}" />
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N1N1N2}" />
                 </atom:TreeViewItem>
-                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N1N2}" />
+                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N1N2}" />
             </atom:TreeViewItem>
-            <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N2}" />
+            <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N2}" />
         </atom:TreeView>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:TreeViewShowCaseLangResource CustomizeExpandIconTitle}"
-                    Description="{gallery:TreeViewShowCaseLangResource CustomizeExpandIconDescription}"
+                    Title="{product:TreeViewShowCaseLangResource CustomizeExpandIconTitle}"
+                    Description="{product:TreeViewShowCaseLangResource CustomizeExpandIconDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TreeViewViewModel">
@@ -384,18 +385,18 @@
                     <antdicons:RightOutlined />
                 </atom:IconTemplate>
             </atom:TreeView.SwitcherRotationIcon>
-            <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1}" ItemKey="0-0">
-                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1N0}" ItemKey="0-0-0">
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeaf}" ItemKey="0-0-0-0" />
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeaf}" ItemKey="0-0-0-1" />
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeaf}" ItemKey="0-0-0-2" />
+            <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1}" ItemKey="0-0">
+                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1N0}" ItemKey="0-0-0">
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeaf}" ItemKey="0-0-0-0" />
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeaf}" ItemKey="0-0-0-1" />
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeaf}" ItemKey="0-0-0-2" />
                 </atom:TreeViewItem>
-                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1N1}" ItemKey="0-0-1">
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeaf}" ItemKey="0-0-1-0" />
+                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1N1}" ItemKey="0-0-1">
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeaf}" ItemKey="0-0-1-0" />
                 </atom:TreeViewItem>
-                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1N2}" ItemKey="0-0-2">
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeaf}" ItemKey="0-0-2-0" />
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeaf}" ItemKey="0-0-2-1" />
+                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1N2}" ItemKey="0-0-2">
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeaf}" ItemKey="0-0-2-0" />
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeaf}" ItemKey="0-0-2-1" />
                 </atom:TreeViewItem>
             </atom:TreeViewItem>
         </atom:TreeView>
@@ -404,8 +405,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:TreeViewShowCaseLangResource AsyncLoadDataTitle}"
-                    Description="{gallery:TreeViewShowCaseLangResource AsyncLoadDataDescription}"
+                    Title="{product:TreeViewShowCaseLangResource AsyncLoadDataTitle}"
+                    Description="{product:TreeViewShowCaseLangResource AsyncLoadDataDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TreeViewViewModel">
@@ -422,13 +423,13 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:TreeViewShowCaseLangResource SearchableByTemplateTitle}"
-                    Description="{gallery:TreeViewShowCaseLangResource SearchableByTemplateDescription}"
+                    Title="{product:TreeViewShowCaseLangResource SearchableByTemplateTitle}"
+                    Description="{product:TreeViewShowCaseLangResource SearchableByTemplateDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TreeViewViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
-            <atom:SearchEdit PlaceholderText="{gallery:TreeViewShowCaseLangResource P2PlaceholderTextSearch}"
+            <atom:SearchEdit PlaceholderText="{product:TreeViewShowCaseLangResource P2PlaceholderTextSearch}"
                              SearchRequested="HandleFilterItemsSourceTreeSearchRequested" />
             <atom:TreeView Name="SearchTreeViewByItemsSource"
                            FilterStrategy="FullTree"
@@ -445,43 +446,43 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:TreeViewShowCaseLangResource SearchableTitle}"
-                    Description="{gallery:TreeViewShowCaseLangResource SearchableDescription}"
+                    Title="{product:TreeViewShowCaseLangResource SearchableTitle}"
+                    Description="{product:TreeViewShowCaseLangResource SearchableDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TreeViewViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
-            <atom:SearchEdit PlaceholderText="{gallery:TreeViewShowCaseLangResource P2PlaceholderTextSearch}"
+            <atom:SearchEdit PlaceholderText="{product:TreeViewShowCaseLangResource P2PlaceholderTextSearch}"
                              SearchRequested="HandleFilterTreeSearchRequested" />
             <atom:TreeView Name="SearchTreeView"
                            FilterStrategy="FullTree">
-                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N0}">
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N0N0}">
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N0N0N0}" />
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N0N0N1}" />
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N0N0N2}" />
+                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N0}">
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N0N0}">
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N0N0N0}" />
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N0N0N1}" />
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N0N0N2}" />
                     </atom:TreeViewItem>
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N0N1}">
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N0N1N0}" />
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N0N1N1}" />
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N0N1N2}" />
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N0N1}">
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N0N1N0}" />
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N0N1N1}" />
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N0N1N2}" />
                     </atom:TreeViewItem>
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N0N2}" />
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N0N2}" />
                 </atom:TreeViewItem>
-                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N1}">
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N1N0}">
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N1N0N0}" />
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N1N0N1}" />
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N1N0N2}" />
+                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N1}">
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N1N0}">
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N1N0N0}" />
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N1N0N1}" />
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N1N0N2}" />
                     </atom:TreeViewItem>
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N1N1}">
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N1N1N0}" />
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N1N1N1}" />
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N1N1N2}" />
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N1N1}">
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N1N1N0}" />
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N1N1N1}" />
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N1N1N2}" />
                     </atom:TreeViewItem>
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N0N2}" />
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N0N2}" />
                 </atom:TreeViewItem>
-                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderN0N2}" />
+                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderN0N2}" />
             </atom:TreeView>
         </StackPanel>
                         </DataTemplate>
@@ -489,14 +490,14 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:TreeViewShowCaseLangResource ContextMenuTitle}"
-                    Description="{gallery:TreeViewShowCaseLangResource ContextMenuDescription}"
+                    Title="{product:TreeViewShowCaseLangResource ContextMenuTitle}"
+                    Description="{product:TreeViewShowCaseLangResource ContextMenuDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TreeViewViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <StackPanel Orientation="Horizontal" Spacing="10">
-                <TextBlock VerticalAlignment="Center" Text="{gallery:TreeViewShowCaseLangResource P2TextIsselectonrightclick}" />
+                <TextBlock VerticalAlignment="Center" Text="{product:TreeViewShowCaseLangResource P2TextIsselectonrightclick}" />
                 <atom:ToggleSwitch Name="ContextMenuSelectOnRightClickSwitch"
                                    IsChecked="{Binding IsContextMenuSelectOnRightClick, Mode=TwoWay}"
                                    VerticalAlignment="Center"/>
@@ -510,37 +511,37 @@
                     <atom:MenuFlyout x:Key="TreeItemContextMenu"
                                      Placement="Pointer"
                                      IsMotionEnabled="{Binding #ContextMenuTree.IsMotionEnabled}">
-                        <atom:MenuItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderNewNode}" Click="HandleContextMenuNewNodeClick">
+                        <atom:MenuItem Header="{product:TreeViewShowCaseLangResource P2HeaderNewNode}" Click="HandleContextMenuNewNodeClick">
                             <atom:MenuItem.Icon>
                                 <antdicons:PlusOutlined />
                             </atom:MenuItem.Icon>
                         </atom:MenuItem>
-                        <atom:MenuItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderRename}" Click="HandleContextMenuRenameClick">
+                        <atom:MenuItem Header="{product:TreeViewShowCaseLangResource P2HeaderRename}" Click="HandleContextMenuRenameClick">
                             <atom:MenuItem.Icon>
                                 <antdicons:EditOutlined />
                             </atom:MenuItem.Icon>
                         </atom:MenuItem>
                         <atom:MenuSeparator />
-                        <atom:MenuItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderDelete}" Click="HandleContextMenuDeleteClick">
+                        <atom:MenuItem Header="{product:TreeViewShowCaseLangResource P2HeaderDelete}" Click="HandleContextMenuDeleteClick">
                             <atom:MenuItem.Icon>
                                 <antdicons:DeleteOutlined />
                             </atom:MenuItem.Icon>
                         </atom:MenuItem>
                     </atom:MenuFlyout>
                 </atom:TreeView.Resources>
-                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1}">
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1N0}">
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeafN1}" />
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeafN2}" />
+                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1}">
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1N0}">
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeafN1}" />
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeafN2}" />
                     </atom:TreeViewItem>
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1N1}">
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeaf}" />
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1N1}">
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeaf}" />
                     </atom:TreeViewItem>
                 </atom:TreeViewItem>
-                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN2}">
-                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN2N0}">
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeafN1}" />
-                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeafN2}" />
+                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN2}">
+                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN2N0}">
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeafN1}" />
+                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeafN2}" />
                     </atom:TreeViewItem>
                 </atom:TreeViewItem>
             </atom:TreeView>
@@ -550,8 +551,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:TreeViewShowCaseLangResource EmptyIndicatorTitle}"
-                    Description="{gallery:TreeViewShowCaseLangResource EmptyIndicatorDescription}"
+                    Title="{product:TreeViewShowCaseLangResource EmptyIndicatorTitle}"
+                    Description="{product:TreeViewShowCaseLangResource EmptyIndicatorDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TreeViewViewModel">
@@ -565,7 +566,7 @@
                                                                 HorizontalAlignment="Center"
                                                                 Foreground="{atom:SharedTokenResource ColorPrimary}" />
                                         <atom:TextBlock
-                                            Text="{gallery:TreeViewShowCaseLangResource P2TextCustomEmptyIndicator}"
+                                            Text="{product:TreeViewShowCaseLangResource P2TextCustomEmptyIndicator}"
                                             Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
                                     </StackPanel>
                                 </atom:TreeView.EmptyIndicator>
@@ -575,10 +576,10 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:TreeViewShowCaseLangResource SemanticPartStyleTitle}"
-                    Description="{gallery:TreeViewShowCaseLangResource SemanticPartStyleDescription}"
+                    Title="{product:TreeViewShowCaseLangResource SemanticPartStyleTitle}"
+                    Description="{product:TreeViewShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="tree-view-semantic-part"
-                    BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+                    BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
                     Span="Full"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -628,18 +629,18 @@
                                         Padding="8">
                                     <atom:TreeView Classes="semantic-object"
                                                    ToggleType="CheckBox">
-                                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1}"
+                                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1}"
                                                            ItemKey="0-0">
-                                            <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1N0}"
+                                            <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1N0}"
                                                                ItemKey="0-0-0">
-                                                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeaf}"
+                                                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeaf}"
                                                                    ItemKey="0-0-0-0" />
-                                                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeaf}"
+                                                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeaf}"
                                                                    ItemKey="0-0-0-1" />
                                             </atom:TreeViewItem>
-                                            <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1N1}"
+                                            <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1N1}"
                                                                ItemKey="0-0-1">
-                                                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeaf}"
+                                                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeaf}"
                                                                    ItemKey="0-0-1-0" />
                                             </atom:TreeViewItem>
                                         </atom:TreeViewItem>
@@ -653,18 +654,18 @@
                                     <atom:TreeView Classes="semantic-function"
                                                    IsDefaultExpandAll="True"
                                                    DefaultSelectedPaths="{Binding SemanticPartTreeDefaultSelectedPaths}">
-                                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1}"
+                                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1}"
                                                            ItemKey="0-0">
-                                            <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1N0}"
+                                            <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1N0}"
                                                                ItemKey="0-0-0">
-                                                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeaf}"
+                                                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeaf}"
                                                                    ItemKey="0-0-0-0" />
-                                                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeaf}"
+                                                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeaf}"
                                                                    ItemKey="0-0-0-1" />
                                             </atom:TreeViewItem>
-                                            <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1N1}"
+                                            <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1N1}"
                                                                ItemKey="0-0-1">
-                                                <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeaf}"
+                                                <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeaf}"
                                                                    ItemKey="0-0-1-0" />
                                             </atom:TreeViewItem>
                                         </atom:TreeViewItem>
@@ -676,9 +677,9 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:TreeViewShowCaseLangResource KeyboardNavigationTitle}"
-                    Description="{gallery:TreeViewShowCaseLangResource KeyboardNavigationDescription}"
-                    BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+                    Title="{product:TreeViewShowCaseLangResource KeyboardNavigationTitle}"
+                    Description="{product:TreeViewShowCaseLangResource KeyboardNavigationDescription}"
+                    BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
                     Span="Full"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -689,28 +690,28 @@
                                   RowSpacing="8">
                                 <atom:TextBlock Grid.Row="0"
                                                 Grid.Column="0"
-                                                Text="{gallery:TreeViewShowCaseLangResource KeyboardNavigationSingleCaption}" />
+                                                Text="{product:TreeViewShowCaseLangResource KeyboardNavigationSingleCaption}" />
                                 <atom:TextBlock Grid.Row="0"
                                                 Grid.Column="1"
-                                                Text="{gallery:TreeViewShowCaseLangResource KeyboardNavigationCheckableCaption}" />
+                                                Text="{product:TreeViewShowCaseLangResource KeyboardNavigationCheckableCaption}" />
                                 <Border Grid.Row="1" Grid.Column="0">
                                 <atom:TreeView>
-                                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1}"
+                                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1}"
                                                        ItemKey="0-0"
                                                        IsExpanded="True">
-                                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1N0}"
+                                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1N0}"
                                                            ItemKey="0-0-0">
-                                            <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeaf}"
+                                            <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeaf}"
                                                                ItemKey="0-0-0-0"
                                                                IsEnabled="False" />
-                                            <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeaf}"
+                                            <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeaf}"
                                                                ItemKey="0-0-0-1" />
                                         </atom:TreeViewItem>
-                                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1N1}"
+                                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1N1}"
                                                            ItemKey="0-0-1">
-                                            <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderSss}"
+                                            <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderSss}"
                                                                ItemKey="0-0-1-0" />
-                                            <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderXxx}"
+                                            <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderXxx}"
                                                                ItemKey="0-0-1-1" />
                                         </atom:TreeViewItem>
                                     </atom:TreeViewItem>
@@ -718,22 +719,22 @@
                                 </Border>
                                 <Border Grid.Row="1" Grid.Column="1">
                                 <atom:TreeView ToggleType="CheckBox">
-                                    <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1}"
+                                    <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1}"
                                                        ItemKey="0-0"
                                                        IsExpanded="True">
-                                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1N0}"
+                                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1N0}"
                                                            ItemKey="0-0-0">
-                                            <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeaf}"
+                                            <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeaf}"
                                                                ItemKey="0-0-0-0"
                                                                IsEnabled="False" />
-                                            <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderLeaf}"
+                                            <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderLeaf}"
                                                                ItemKey="0-0-0-1" />
                                         </atom:TreeViewItem>
-                                        <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderParentN1N1}"
+                                        <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderParentN1N1}"
                                                            ItemKey="0-0-1">
-                                            <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderSss}"
+                                            <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderSss}"
                                                                ItemKey="0-0-1-0" />
-                                            <atom:TreeViewItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderXxx}"
+                                            <atom:TreeViewItem Header="{product:TreeViewShowCaseLangResource P2HeaderXxx}"
                                                                ItemKey="0-0-1-1" />
                                         </atom:TreeViewItem>
                                     </atom:TreeViewItem>

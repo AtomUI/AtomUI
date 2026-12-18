@@ -116,7 +116,7 @@ flowchart TD
 每个具有 Token、Semantic Part 或导出主题的 Control 可以拥有片段。internal presenter 可以只有资源，不能为了注册而
 伪造公开 Token identity。共享一个不可分割字典的多个 Control 通过真实工厂引用形成保留关系，资产按 AssetId 去重。
 
-Common、Desktop、DataGrid、ColorPicker、Extras、GalleryBase 均采用此模型。Common 的图片加载、codec 与语言仍属于
+Common、Desktop、DataGrid、ColorPicker、Extras 均采用此模型。Common 的图片加载、codec 与语言仍属于
 Package Core，其控件主题也按实际契约选择；不能继续用 Common 整包注册绕过新模型。
 
 ## 5. 构建与消费模式

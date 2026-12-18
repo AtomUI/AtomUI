@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Calendar.CalendarShowCase"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Calendar"
              x:DataType="vm:CalendarViewModel">
     <UserControl.Resources>
@@ -19,10 +20,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Calendar"
-                    Category="{gallery:CalendarShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:CalendarShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:CalendarShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:CalendarShowCaseLangResource PageDescription}"
+                    Category="{product:CalendarShowCaseLangResource ComponentCategory}"
+                    Status="{product:CalendarShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:CalendarShowCaseLangResource PageSubtitle}"
+                    Description="{product:CalendarShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="TemplatedControl" />
@@ -39,22 +40,22 @@
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:CalendarShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:CalendarShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="header"
-                                Description="{gallery:CalendarShowCaseLangResource SemanticHeaderDescription}" />
+                                Description="{product:CalendarShowCaseLangResource SemanticHeaderDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="body"
-                                Description="{gallery:CalendarShowCaseLangResource SemanticBodyDescription}" />
+                                Description="{product:CalendarShowCaseLangResource SemanticBodyDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="content"
-                                Description="{gallery:CalendarShowCaseLangResource SemanticContentDescription}" />
+                                Description="{product:CalendarShowCaseLangResource SemanticContentDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="item"
-                                Description="{gallery:CalendarShowCaseLangResource SemanticItemDescription}" />
+                                Description="{product:CalendarShowCaseLangResource SemanticItemDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="itemContent"
-                                Description="{gallery:CalendarShowCaseLangResource SemanticItemContentDescription}" />
+                                Description="{product:CalendarShowCaseLangResource SemanticItemContentDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -68,8 +69,8 @@
                                    DeferredLoadViewportBuffer="0"
                                    MaxColumns="1"
                                    ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem Title="{gallery:CalendarShowCaseLangResource BasicTitle}"
-                                      Description="{gallery:CalendarShowCaseLangResource BasicDescription}"
+                <gallery:ShowCaseItem Title="{product:CalendarShowCaseLangResource BasicTitle}"
+                                      Description="{product:CalendarShowCaseLangResource BasicDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CalendarViewModel">
@@ -80,8 +81,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:CalendarShowCaseLangResource NoticeCalendarTitle}"
-                                      Description="{gallery:CalendarShowCaseLangResource NoticeCalendarDescription}"
+                <gallery:ShowCaseItem Title="{product:CalendarShowCaseLangResource NoticeCalendarTitle}"
+                                      Description="{product:CalendarShowCaseLangResource NoticeCalendarDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CalendarViewModel">
@@ -106,7 +107,7 @@
                                                           IsVisible="{Binding ., Converter={StaticResource NoticeCalendarDateEventVisibilityConverter}, ConverterParameter=8|10|15}">
                                                         <atom:DotBadge Status="Warning" VerticalAlignment="Center" />
                                                         <atom:TextBlock Grid.Column="1"
-                                                                        Text="{gallery:CalendarShowCaseLangResource NoticeCalendarWarningEventText}"
+                                                                        Text="{product:CalendarShowCaseLangResource NoticeCalendarWarningEventText}"
                                                                         TextTrimming="CharacterEllipsis" />
                                                     </Grid>
                                                     <Grid ColumnDefinitions="14,*"
@@ -115,7 +116,7 @@
                                                           IsVisible="{Binding ., Converter={StaticResource NoticeCalendarDateEventVisibilityConverter}, ConverterParameter=8|10}">
                                                         <atom:DotBadge Status="Success" VerticalAlignment="Center" />
                                                         <atom:TextBlock Grid.Column="1"
-                                                                        Text="{gallery:CalendarShowCaseLangResource NoticeCalendarUsualEventText}"
+                                                                        Text="{product:CalendarShowCaseLangResource NoticeCalendarUsualEventText}"
                                                                         TextTrimming="CharacterEllipsis" />
                                                     </Grid>
                                                     <Grid ColumnDefinitions="14,*"
@@ -124,7 +125,7 @@
                                                           IsVisible="{Binding ., Converter={StaticResource NoticeCalendarDateEventVisibilityConverter}, ConverterParameter=10}">
                                                         <atom:DotBadge Status="Error" VerticalAlignment="Center" />
                                                         <atom:TextBlock Grid.Column="1"
-                                                                        Text="{gallery:CalendarShowCaseLangResource NoticeCalendarErrorEventText}"
+                                                                        Text="{product:CalendarShowCaseLangResource NoticeCalendarErrorEventText}"
                                                                         TextTrimming="CharacterEllipsis" />
                                                     </Grid>
                                                     <Grid ColumnDefinitions="14,*"
@@ -133,7 +134,7 @@
                                                           IsVisible="{Binding ., Converter={StaticResource NoticeCalendarDateEventVisibilityConverter}, ConverterParameter=15}">
                                                         <atom:DotBadge Status="Success" VerticalAlignment="Center" />
                                                         <atom:TextBlock Grid.Column="1"
-                                                                        Text="{gallery:CalendarShowCaseLangResource NoticeCalendarLongUsualEventText}"
+                                                                        Text="{product:CalendarShowCaseLangResource NoticeCalendarLongUsualEventText}"
                                                                         TextTrimming="CharacterEllipsis" />
                                                     </Grid>
                                                     <Grid ColumnDefinitions="14,*"
@@ -142,7 +143,7 @@
                                                           IsVisible="{Binding ., Converter={StaticResource NoticeCalendarDateEventVisibilityConverter}, ConverterParameter=15}">
                                                         <atom:DotBadge Status="Error" VerticalAlignment="Center" />
                                                         <atom:TextBlock Grid.Column="1"
-                                                                        Text="{gallery:CalendarShowCaseLangResource NoticeCalendarErrorEvent1Text}"
+                                                                        Text="{product:CalendarShowCaseLangResource NoticeCalendarErrorEvent1Text}"
                                                                         TextTrimming="CharacterEllipsis" />
                                                     </Grid>
                                                     <Grid ColumnDefinitions="14,*"
@@ -151,7 +152,7 @@
                                                           IsVisible="{Binding ., Converter={StaticResource NoticeCalendarDateEventVisibilityConverter}, ConverterParameter=15}">
                                                         <atom:DotBadge Status="Error" VerticalAlignment="Center" />
                                                         <atom:TextBlock Grid.Column="1"
-                                                                        Text="{gallery:CalendarShowCaseLangResource NoticeCalendarErrorEvent2Text}"
+                                                                        Text="{product:CalendarShowCaseLangResource NoticeCalendarErrorEvent2Text}"
                                                                         TextTrimming="CharacterEllipsis" />
                                                     </Grid>
                                                     <Grid ColumnDefinitions="14,*"
@@ -160,7 +161,7 @@
                                                           IsVisible="{Binding ., Converter={StaticResource NoticeCalendarDateEventVisibilityConverter}, ConverterParameter=15}">
                                                         <atom:DotBadge Status="Error" VerticalAlignment="Center" />
                                                         <atom:TextBlock Grid.Column="1"
-                                                                        Text="{gallery:CalendarShowCaseLangResource NoticeCalendarErrorEvent3Text}"
+                                                                        Text="{product:CalendarShowCaseLangResource NoticeCalendarErrorEvent3Text}"
                                                                         TextTrimming="CharacterEllipsis" />
                                                     </Grid>
                                                     <Grid ColumnDefinitions="14,*"
@@ -169,7 +170,7 @@
                                                           IsVisible="{Binding ., Converter={StaticResource NoticeCalendarDateEventVisibilityConverter}, ConverterParameter=15}">
                                                         <atom:DotBadge Status="Error" VerticalAlignment="Center" />
                                                         <atom:TextBlock Grid.Column="1"
-                                                                        Text="{gallery:CalendarShowCaseLangResource NoticeCalendarErrorEvent4Text}"
+                                                                        Text="{product:CalendarShowCaseLangResource NoticeCalendarErrorEvent4Text}"
                                                                         TextTrimming="CharacterEllipsis" />
                                                     </Grid>
                                                 </StackPanel>
@@ -182,7 +183,7 @@
                                                                 FontSize="{atom:SharedTokenResource FontSizeXL}"
                                                                 FontWeight="SemiBold"
                                                                 HorizontalAlignment="Center" />
-                                                <atom:TextBlock Text="{gallery:CalendarShowCaseLangResource NoticeCalendarBacklogText}"
+                                                <atom:TextBlock Text="{product:CalendarShowCaseLangResource NoticeCalendarBacklogText}"
                                                                 Foreground="{atom:SharedTokenResource ColorTextSecondary}"
                                                                 HorizontalAlignment="Center" />
                                             </StackPanel>
@@ -194,8 +195,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:CalendarShowCaseLangResource CrossDateEventsTitle}"
-                                      Description="{gallery:CalendarShowCaseLangResource CrossDateEventsDescription}"
+                <gallery:ShowCaseItem Title="{product:CalendarShowCaseLangResource CrossDateEventsTitle}"
+                                      Description="{product:CalendarShowCaseLangResource CrossDateEventsDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CalendarViewModel">
@@ -205,19 +206,19 @@
                                 <atom:Calendar.RangeBars>
                                     <atom:CalendarRangeBar StartDate="2026-01-08"
                                                            EndDate="2026-01-10"
-                                                           Label="{gallery:CalendarShowCaseLangResource CrossDateEventsReleaseText}"
+                                                           Label="{product:CalendarShowCaseLangResource CrossDateEventsReleaseText}"
                                                            Background="{atom:SharedTokenResource ColorPrimary}" />
                                     <atom:CalendarRangeBar StartDate="2026-01-14"
                                                            EndDate="2026-01-14"
-                                                           Label="{gallery:CalendarShowCaseLangResource CrossDateEventsDesignReviewText}"
+                                                           Label="{product:CalendarShowCaseLangResource CrossDateEventsDesignReviewText}"
                                                            Background="{atom:SharedTokenResource ColorSuccess}" />
                                     <atom:CalendarRangeBar StartDate="2026-01-21"
                                                            EndDate="2026-01-24"
-                                                           Label="{gallery:CalendarShowCaseLangResource CrossDateEventsMaintenanceText}"
+                                                           Label="{product:CalendarShowCaseLangResource CrossDateEventsMaintenanceText}"
                                                            Background="{atom:SharedTokenResource ColorWarning}" />
                                     <atom:CalendarRangeBar StartDate="2026-01-30"
                                                            EndDate="2026-01-31"
-                                                           Label="{gallery:CalendarShowCaseLangResource CrossDateEventsBugFixText}"
+                                                           Label="{product:CalendarShowCaseLangResource CrossDateEventsBugFixText}"
                                                            Background="{atom:SharedTokenResource ColorError}" />
                                 </atom:Calendar.RangeBars>
                             </atom:Calendar>
@@ -225,8 +226,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:CalendarShowCaseLangResource CardTitle}"
-                                      Description="{gallery:CalendarShowCaseLangResource CardDescription}"
+                <gallery:ShowCaseItem Title="{product:CalendarShowCaseLangResource CardTitle}"
+                                      Description="{product:CalendarShowCaseLangResource CardDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CalendarViewModel">
@@ -241,8 +242,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:CalendarShowCaseLangResource LunarCalendarTitle}"
-                                      Description="{gallery:CalendarShowCaseLangResource LunarCalendarDescription}"
+                <gallery:ShowCaseItem Title="{product:CalendarShowCaseLangResource LunarCalendarTitle}"
+                                      Description="{product:CalendarShowCaseLangResource LunarCalendarDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CalendarViewModel">
@@ -258,8 +259,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:CalendarShowCaseLangResource LunarCalendarCardTitle}"
-                                      Description="{gallery:CalendarShowCaseLangResource LunarCalendarCardDescription}"
+                <gallery:ShowCaseItem Title="{product:CalendarShowCaseLangResource LunarCalendarCardTitle}"
+                                      Description="{product:CalendarShowCaseLangResource LunarCalendarCardDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CalendarViewModel">
@@ -279,8 +280,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:CalendarShowCaseLangResource SelectableCalendarTitle}"
-                                      Description="{gallery:CalendarShowCaseLangResource SelectableCalendarDescription}"
+                <gallery:ShowCaseItem Title="{product:CalendarShowCaseLangResource SelectableCalendarTitle}"
+                                      Description="{product:CalendarShowCaseLangResource SelectableCalendarDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CalendarViewModel">
@@ -296,8 +297,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:CalendarShowCaseLangResource ShowWeekTitle}"
-                                      Description="{gallery:CalendarShowCaseLangResource ShowWeekDescription}"
+                <gallery:ShowCaseItem Title="{product:CalendarShowCaseLangResource ShowWeekTitle}"
+                                      Description="{product:CalendarShowCaseLangResource ShowWeekDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CalendarViewModel">
@@ -321,8 +322,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:CalendarShowCaseLangResource CustomHeaderTitle}"
-                                      Description="{gallery:CalendarShowCaseLangResource CustomHeaderDescription}"
+                <gallery:ShowCaseItem Title="{product:CalendarShowCaseLangResource CustomHeaderTitle}"
+                                      Description="{product:CalendarShowCaseLangResource CustomHeaderDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CalendarViewModel">
@@ -337,7 +338,7 @@
                                         <DataTemplate x:DataType="atom:CalendarHeaderContext">
                                             <StackPanel Margin="8"
                                                         Spacing="{atom:SharedTokenResource UniformlyMarginXS}">
-                                                <atom:TextBlock Text="{gallery:CalendarShowCaseLangResource CustomHeaderContentTitle}"
+                                                <atom:TextBlock Text="{product:CalendarShowCaseLangResource CustomHeaderContentTitle}"
                                                                 FontSize="{atom:SharedTokenResource FontSizeXL}"
                                                                 FontWeight="SemiBold" />
                                                 <StackPanel Orientation="Horizontal"
@@ -346,8 +347,8 @@
                                                                             ButtonStyle="Outline"
                                                                             SelectedIndex="{Binding Mode, Converter={StaticResource CustomCalendarHeaderSelectionIndexConverter}, Mode=OneWay}"
                                                                             SelectionChanged="OnCustomHeaderModeSelectionChanged">
-                                                        <atom:OptionButton Content="{gallery:CalendarShowCaseLangResource CustomHeaderMonthText}" />
-                                                        <atom:OptionButton Content="{gallery:CalendarShowCaseLangResource CustomHeaderYearText}" />
+                                                        <atom:OptionButton Content="{product:CalendarShowCaseLangResource CustomHeaderMonthText}" />
+                                                        <atom:OptionButton Content="{product:CalendarShowCaseLangResource CustomHeaderYearText}" />
                                                     </atom:OptionButtonGroup>
                                                     <atom:ComboBox Name="CustomHeaderYearSelect"
                                                                    SizeType="Small"
@@ -374,8 +375,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CalendarShowCaseLangResource SemanticPartStyleTitle}"
-                    Description="{gallery:CalendarShowCaseLangResource SemanticPartStyleDescription}"
+                    Title="{product:CalendarShowCaseLangResource SemanticPartStyleTitle}"
+                    Description="{product:CalendarShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="calendar-semantic-part"
                     BadgeText="v6.1.3"
                     Span="Full"

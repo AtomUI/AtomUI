@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
-using AtomUI.Toolkits.GalleryBase.Controls;
+using AtomUI.GalleryKit.Desktop.Controls;
 using AtomUIGallery.Workspace.Views;
 using Avalonia;
 using Avalonia.Controls;

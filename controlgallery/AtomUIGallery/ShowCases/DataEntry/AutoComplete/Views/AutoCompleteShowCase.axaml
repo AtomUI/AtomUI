@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.AutoComplete.AutoCompleteShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.AutoComplete"
              x:DataType="vm:AutoCompleteViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -11,10 +12,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="AutoComplete"
-                    Category="{gallery:AutoCompleteShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:AutoCompleteShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:AutoCompleteShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:AutoCompleteShowCaseLangResource PageDescription}"
+                    Category="{product:AutoCompleteShowCaseLangResource ComponentCategory}"
+                    Status="{product:AutoCompleteShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:AutoCompleteShowCaseLangResource PageSubtitle}"
+                    Description="{product:AutoCompleteShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="AbstractAutoComplete" />
@@ -36,37 +37,37 @@
                                                IsPopupPinnedOpen="True"
                                                ContentLeftAddOn="prefix"
                                                OptionsSource="{Binding SemanticPreviewOptions}"
-                                               PlaceholderText="{gallery:AutoCompleteShowCaseLangResource P2PlaceholderTextInputHere}"
+                                               PlaceholderText="{product:AutoCompleteShowCaseLangResource P2PlaceholderTextInputHere}"
                                                Filter="{atom:ValueFilterProvider Contains}" />
                         </gallery:SemanticPartPreview.PreviewContent>
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:AutoCompleteShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:AutoCompleteShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="prefix"
-                                Description="{gallery:AutoCompleteShowCaseLangResource SemanticPrefixDescription}" />
+                                Description="{product:AutoCompleteShowCaseLangResource SemanticPrefixDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="content"
-                                Description="{gallery:AutoCompleteShowCaseLangResource SemanticContentDescription}" />
+                                Description="{product:AutoCompleteShowCaseLangResource SemanticContentDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="placeholder"
-                                Description="{gallery:AutoCompleteShowCaseLangResource SemanticPlaceholderDescription}" />
+                                Description="{product:AutoCompleteShowCaseLangResource SemanticPlaceholderDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="input"
-                                Description="{gallery:AutoCompleteShowCaseLangResource SemanticInputDescription}" />
+                                Description="{product:AutoCompleteShowCaseLangResource SemanticInputDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="clear"
-                                Description="{gallery:AutoCompleteShowCaseLangResource SemanticClearDescription}" />
+                                Description="{product:AutoCompleteShowCaseLangResource SemanticClearDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.root"
-                                Description="{gallery:AutoCompleteShowCaseLangResource SemanticPopupRootDescription}" />
+                                Description="{product:AutoCompleteShowCaseLangResource SemanticPopupRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.list"
-                                Description="{gallery:AutoCompleteShowCaseLangResource SemanticPopupListDescription}" />
+                                Description="{product:AutoCompleteShowCaseLangResource SemanticPopupListDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.listItem"
-                                Description="{gallery:AutoCompleteShowCaseLangResource SemanticPopupListItemDescription}" />
+                                Description="{product:AutoCompleteShowCaseLangResource SemanticPopupListItemDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -79,20 +80,20 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
                 <!-- 1. Basic usage -->
-                <gallery:ShowCaseItem Title="{gallery:AutoCompleteShowCaseLangResource BasicTitle}"
-                                      Description="{gallery:AutoCompleteShowCaseLangResource BasicDescription}"
+                <gallery:ShowCaseItem Title="{product:AutoCompleteShowCaseLangResource BasicTitle}"
+                                      Description="{product:AutoCompleteShowCaseLangResource BasicDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:AutoCompleteViewModel">
                             <StackPanel Spacing="10">
                                 <atom:AutoComplete Name="BasicAutoComplete"
                                                    OptionsAsyncLoader="{Binding BasicOptionsAsyncLoader}"
-                                                   PlaceholderText="{gallery:AutoCompleteShowCaseLangResource P2PlaceholderTextInputHere}"
+                                                   PlaceholderText="{product:AutoCompleteShowCaseLangResource P2PlaceholderTextInputHere}"
                                                    Width="200" />
                                 <atom:AutoComplete Name="ControlledAutoComplete"
                                                    Value="{Binding ControlledValue, Mode=TwoWay}"
                                                    OptionsAsyncLoader="{Binding BasicOptionsAsyncLoader}"
-                                                   PlaceholderText="{gallery:AutoCompleteShowCaseLangResource P2PlaceholderTextControlMode}"
+                                                   PlaceholderText="{product:AutoCompleteShowCaseLangResource P2PlaceholderTextControlMode}"
                                                    Width="200" />
                             </StackPanel>
                         </DataTemplate>
@@ -100,22 +101,22 @@
                 </gallery:ShowCaseItem>
 
                 <!-- 2. Custom options -->
-                <gallery:ShowCaseItem Title="{gallery:AutoCompleteShowCaseLangResource CustomOptionsTitle}"
-                                      Description="{gallery:AutoCompleteShowCaseLangResource CustomOptionsDescription}"
+                <gallery:ShowCaseItem Title="{product:AutoCompleteShowCaseLangResource CustomOptionsTitle}"
+                                      Description="{product:AutoCompleteShowCaseLangResource CustomOptionsDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:AutoCompleteViewModel">
                             <atom:AutoComplete Name="CustomOptionsAutoComplete"
                                                OptionsAsyncLoader="{Binding CustomOptionsAsyncLoader}"
-                                               PlaceholderText="{gallery:AutoCompleteShowCaseLangResource P2PlaceholderTextInputHere}"
+                                               PlaceholderText="{product:AutoCompleteShowCaseLangResource P2PlaceholderTextInputHere}"
                                                Width="200" />
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
                 <!-- 3. Custom input component -->
-                <gallery:ShowCaseItem Title="{gallery:AutoCompleteShowCaseLangResource CustomInputTitle}"
-                                      Description="{gallery:AutoCompleteShowCaseLangResource CustomInputDescription}"
+                <gallery:ShowCaseItem Title="{product:AutoCompleteShowCaseLangResource CustomInputTitle}"
+                                      Description="{product:AutoCompleteShowCaseLangResource CustomInputDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:AutoCompleteViewModel">
@@ -123,7 +124,7 @@
                                                        MaxLength="100"
                                                        IsShowCount="True"
                                                        OptionsAsyncLoader="{Binding CustomInputOptionsAsyncLoader}"
-                                                       PlaceholderText="{gallery:AutoCompleteShowCaseLangResource P2PlaceholderTextInputHere}"
+                                                       PlaceholderText="{product:AutoCompleteShowCaseLangResource P2PlaceholderTextInputHere}"
                                                        Width="200"
                                                        Height="50" />
                         </DataTemplate>
@@ -131,14 +132,14 @@
                 </gallery:ShowCaseItem>
 
                 <!-- 4. Case insensitive -->
-                <gallery:ShowCaseItem Title="{gallery:AutoCompleteShowCaseLangResource NonCaseSensitiveTitle}"
-                                      Description="{gallery:AutoCompleteShowCaseLangResource NonCaseSensitiveDescription}"
+                <gallery:ShowCaseItem Title="{product:AutoCompleteShowCaseLangResource NonCaseSensitiveTitle}"
+                                      Description="{product:AutoCompleteShowCaseLangResource NonCaseSensitiveDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:AutoCompleteViewModel">
                             <atom:AutoComplete Name="NonCaseSensitiveAutoComplete"
                                                OptionsSource="{Binding FilterCaseOptions}"
-                                               PlaceholderText="{gallery:AutoCompleteShowCaseLangResource P2PlaceholderTextTryToTypeB}"
+                                               PlaceholderText="{product:AutoCompleteShowCaseLangResource P2PlaceholderTextTryToTypeB}"
                                                Width="200"
                                                Filter="{atom:ValueFilterProvider Contains}" />
                         </DataTemplate>
@@ -146,8 +147,8 @@
                 </gallery:ShowCaseItem>
 
                 <!-- 5. Search mode - certain category -->
-                <gallery:ShowCaseItem Title="{gallery:AutoCompleteShowCaseLangResource CertainCategoryTitle}"
-                                      Description="{gallery:AutoCompleteShowCaseLangResource CertainCategoryDescription}"
+                <gallery:ShowCaseItem Title="{product:AutoCompleteShowCaseLangResource CertainCategoryTitle}"
+                                      Description="{product:AutoCompleteShowCaseLangResource CertainCategoryDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:AutoCompleteViewModel">
@@ -169,7 +170,7 @@
                                                          SizeType="Large"
                                                          IsPopupMatchSelectWidth="False"
                                                          OptionsSource="{Binding CertainCategoryOptions}"
-                                                         PlaceholderText="{gallery:AutoCompleteShowCaseLangResource P2PlaceholderTextInputHere}"
+                                                         PlaceholderText="{product:AutoCompleteShowCaseLangResource P2PlaceholderTextInputHere}"
                                                          Width="250">
                                 <atom:AutoCompleteSearchEdit.OptionTemplate>
                                     <DataTemplate x:DataType="vm:CategoryAutoCompleteOption">
@@ -186,7 +187,7 @@
                                                                FontWeight="Bold"
                                                                Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
                                                     <TextBlock Grid.Column="1"
-                                                               Text="{gallery:AutoCompleteShowCaseLangResource P2TextMore}"
+                                                               Text="{product:AutoCompleteShowCaseLangResource P2TextMore}"
                                                                Foreground="{atom:SharedTokenResource ColorPrimary}" />
                                                 </Grid>
                                             </Border>
@@ -213,8 +214,8 @@
                 </gallery:ShowCaseItem>
 
                 <!-- 6. Search mode - uncertain category -->
-                <gallery:ShowCaseItem Title="{gallery:AutoCompleteShowCaseLangResource UncertainCategoryTitle}"
-                                      Description="{gallery:AutoCompleteShowCaseLangResource UncertainCategoryDescription}"
+                <gallery:ShowCaseItem Title="{product:AutoCompleteShowCaseLangResource UncertainCategoryTitle}"
+                                      Description="{product:AutoCompleteShowCaseLangResource UncertainCategoryDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:AutoCompleteViewModel">
@@ -224,7 +225,7 @@
                                                          Width="300"
                                                          SearchButtonStyle="Primary"
                                                          OptionsAsyncLoader="{Binding UncertainCategoryOptionsAsyncLoader}"
-                                                         PlaceholderText="{gallery:AutoCompleteShowCaseLangResource P2PlaceholderTextInputHere}">
+                                                         PlaceholderText="{product:AutoCompleteShowCaseLangResource P2PlaceholderTextInputHere}">
                                 <atom:AutoCompleteSearchEdit.OptionTemplate>
                                     <DataTemplate x:DataType="vm:CustomAutoCompleteOption">
                                         <Grid ColumnDefinitions="*,Auto">
@@ -233,7 +234,7 @@
                                                        TextTrimming="CharacterEllipsis" />
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
                                                 <TextBlock Text="{Binding ResultCount}" />
-                                                <TextBlock Text="{gallery:AutoCompleteShowCaseLangResource P2TextResults}" />
+                                                <TextBlock Text="{product:AutoCompleteShowCaseLangResource P2TextResults}" />
                                             </StackPanel>
                                         </Grid>
                                     </DataTemplate>
@@ -244,8 +245,8 @@
                 </gallery:ShowCaseItem>
 
                 <!-- 7. Custom status -->
-                <gallery:ShowCaseItem Title="{gallery:AutoCompleteShowCaseLangResource StatusTitle}"
-                                      Description="{gallery:AutoCompleteShowCaseLangResource StatusDescription}"
+                <gallery:ShowCaseItem Title="{product:AutoCompleteShowCaseLangResource StatusTitle}"
+                                      Description="{product:AutoCompleteShowCaseLangResource StatusDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:AutoCompleteViewModel">
@@ -264,8 +265,8 @@
                 </gallery:ShowCaseItem>
 
                 <!-- 8. Variants -->
-                <gallery:ShowCaseItem Title="{gallery:AutoCompleteShowCaseLangResource VariantTitle}"
-                                      Description="{gallery:AutoCompleteShowCaseLangResource VariantDescription}"
+                <gallery:ShowCaseItem Title="{product:AutoCompleteShowCaseLangResource VariantTitle}"
+                                      Description="{product:AutoCompleteShowCaseLangResource VariantDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:AutoCompleteViewModel">
@@ -274,30 +275,30 @@
                                                    Name="OutlinedVariantAutoComplete"
                                                    OptionsAsyncLoader="{Binding BasicOptionsAsyncLoader}"
                                                    StyleVariant="Outlined"
-                                                   PlaceholderText="{gallery:AutoCompleteShowCaseLangResource P2PlaceholderTextOutline}" />
+                                                   PlaceholderText="{product:AutoCompleteShowCaseLangResource P2PlaceholderTextOutline}" />
                                 <atom:AutoComplete Width="200"
                                                    Name="FilledVariantAutoComplete"
                                                    OptionsAsyncLoader="{Binding BasicOptionsAsyncLoader}"
                                                    StyleVariant="Filled"
-                                                   PlaceholderText="{gallery:AutoCompleteShowCaseLangResource P2PlaceholderTextFilled}" />
+                                                   PlaceholderText="{product:AutoCompleteShowCaseLangResource P2PlaceholderTextFilled}" />
                                 <atom:AutoComplete Width="200"
                                                    Name="BorderlessVariantAutoComplete"
                                                    OptionsAsyncLoader="{Binding BasicOptionsAsyncLoader}"
                                                    StyleVariant="Borderless"
-                                                   PlaceholderText="{gallery:AutoCompleteShowCaseLangResource P2PlaceholderTextBorderless}" />
+                                                   PlaceholderText="{product:AutoCompleteShowCaseLangResource P2PlaceholderTextBorderless}" />
                                 <atom:AutoComplete Width="200"
                                                    Name="UnderlinedVariantAutoComplete"
                                                    OptionsAsyncLoader="{Binding BasicOptionsAsyncLoader}"
                                                    StyleVariant="Underlined"
-                                                   PlaceholderText="{gallery:AutoCompleteShowCaseLangResource P2PlaceholderTextUnderlined}" />
+                                                   PlaceholderText="{product:AutoCompleteShowCaseLangResource P2PlaceholderTextUnderlined}" />
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
                 <!-- 9. Custom clear button -->
-                <gallery:ShowCaseItem Title="{gallery:AutoCompleteShowCaseLangResource AllowClearTitle}"
-                                      Description="{gallery:AutoCompleteShowCaseLangResource AllowClearDescription}"
+                <gallery:ShowCaseItem Title="{product:AutoCompleteShowCaseLangResource AllowClearTitle}"
+                                      Description="{product:AutoCompleteShowCaseLangResource AllowClearDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:AutoCompleteViewModel">
@@ -305,12 +306,12 @@
                                 <atom:AutoComplete Width="200"
                                                    Name="UnClearableAutoComplete"
                                                    OptionsAsyncLoader="{Binding BasicOptionsAsyncLoader}"
-                                                   PlaceholderText="{gallery:AutoCompleteShowCaseLangResource P2PlaceholderTextUnclearable}" />
+                                                   PlaceholderText="{product:AutoCompleteShowCaseLangResource P2PlaceholderTextUnclearable}" />
                                 <atom:AutoComplete Width="200"
                                                    Name="CustomClearIconAutoComplete"
                                                    OptionsAsyncLoader="{Binding BasicOptionsAsyncLoader}"
                                                    IsAllowClear="True"
-                                                   PlaceholderText="{gallery:AutoCompleteShowCaseLangResource P2PlaceholderTextCustomizedClearIcon}"
+                                                   PlaceholderText="{product:AutoCompleteShowCaseLangResource P2PlaceholderTextCustomizedClearIcon}"
                                                    ClearIcon="{antdicons:AntDesignIconProvider CloseSquareFilled}" />
                             </StackPanel>
                         </DataTemplate>
@@ -318,10 +319,10 @@
                 </gallery:ShowCaseItem>
 
                 <!-- 10. Styles for the custom semantic structure -->
-                <gallery:ShowCaseItem Title="{gallery:AutoCompleteShowCaseLangResource StyleClassTitle}"
-                                      Description="{gallery:AutoCompleteShowCaseLangResource StyleClassDescription}"
+                <gallery:ShowCaseItem Title="{product:AutoCompleteShowCaseLangResource StyleClassTitle}"
+                                      Description="{product:AutoCompleteShowCaseLangResource StyleClassDescription}"
                                       SourceKey="auto-complete-semantic-part"
-                                      BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+                                      BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:AutoCompleteViewModel">

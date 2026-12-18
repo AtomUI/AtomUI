@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.Avatar.AvatarShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Avatar"
              x:DataType="vm:AvatarViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -11,10 +12,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Avatar"
-                    Category="{gallery:AvatarShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:AvatarShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:AvatarShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:AvatarShowCaseLangResource PageDescription}"
+                    Category="{product:AvatarShowCaseLangResource ComponentCategory}"
+                    Status="{product:AvatarShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:AvatarShowCaseLangResource PageSubtitle}"
+                    Description="{product:AvatarShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Controls"
                     Package="AtomUI.Controls"
                     BaseClass="AtomUI.Controls.AbstractAvatar" />
@@ -34,11 +35,11 @@
                                 </StackPanel>
                             </gallery:SemanticPartPreview.PreviewContent>
                             <gallery:SemanticPartPreview.PartDescriptions>
-                                <gallery:SemanticPartDescription Path="root" Description="{gallery:AvatarShowCaseLangResource AvatarRoot}" />
-                                <gallery:SemanticPartDescription Path="frame" Description="{gallery:AvatarShowCaseLangResource Frame}" />
-                                <gallery:SemanticPartDescription Path="icon" Description="{gallery:AvatarShowCaseLangResource Icon}" />
-                                <gallery:SemanticPartDescription Path="image" Description="{gallery:AvatarShowCaseLangResource Image}" />
-                                <gallery:SemanticPartDescription Path="text" Description="{gallery:AvatarShowCaseLangResource Text}" />
+                                <gallery:SemanticPartDescription Path="root" Description="{product:AvatarShowCaseLangResource AvatarRoot}" />
+                                <gallery:SemanticPartDescription Path="frame" Description="{product:AvatarShowCaseLangResource Frame}" />
+                                <gallery:SemanticPartDescription Path="icon" Description="{product:AvatarShowCaseLangResource Icon}" />
+                                <gallery:SemanticPartDescription Path="image" Description="{product:AvatarShowCaseLangResource Image}" />
+                                <gallery:SemanticPartDescription Path="text" Description="{product:AvatarShowCaseLangResource Text}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
                         <gallery:SemanticPartPreview Title="AvatarGroup" PreviewStageMinHeight="240"
@@ -54,10 +55,10 @@
                                 </atom:AvatarGroup>
                             </gallery:SemanticPartPreview.PreviewContent>
                             <gallery:SemanticPartPreview.PartDescriptions>
-                                <gallery:SemanticPartDescription Path="root" Description="{gallery:AvatarShowCaseLangResource GroupRoot}" />
-                                <gallery:SemanticPartDescription Path="overflow" Description="{gallery:AvatarShowCaseLangResource Overflow}" />
-                                <gallery:SemanticPartDescription Path="popup.root" Description="{gallery:AvatarShowCaseLangResource PopupRoot}" />
-                                <gallery:SemanticPartDescription Path="popup.list" Description="{gallery:AvatarShowCaseLangResource PopupList}" />
+                                <gallery:SemanticPartDescription Path="root" Description="{product:AvatarShowCaseLangResource GroupRoot}" />
+                                <gallery:SemanticPartDescription Path="overflow" Description="{product:AvatarShowCaseLangResource Overflow}" />
+                                <gallery:SemanticPartDescription Path="popup.root" Description="{product:AvatarShowCaseLangResource PopupRoot}" />
+                                <gallery:SemanticPartDescription Path="popup.list" Description="{product:AvatarShowCaseLangResource PopupList}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
                     </StackPanel>
@@ -75,8 +76,8 @@
                         <Setter Property="VerticalAlignment" Value="Center" />
                     </Style>
                 </gallery:ShowCasePanel.Styles>
-                <gallery:ShowCaseItem Title="{gallery:AvatarShowCaseLangResource BasicTitle}"
-                                      Description="{gallery:AvatarShowCaseLangResource BasicDescription}"
+                <gallery:ShowCaseItem Title="{product:AvatarShowCaseLangResource BasicTitle}"
+                                      Description="{product:AvatarShowCaseLangResource BasicDescription}"
                                       IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -102,8 +103,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:AvatarShowCaseLangResource TypeTitle}"
-                                      Description="{gallery:AvatarShowCaseLangResource TypeDescription}"
+                <gallery:ShowCaseItem Title="{product:AvatarShowCaseLangResource TypeTitle}"
+                                      Description="{product:AvatarShowCaseLangResource TypeDescription}"
                                       IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -111,10 +112,10 @@
                             <StackPanel Orientation="Vertical" Spacing="20">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <atom:Avatar Icon="{antdicons:AntDesignIconProvider UserOutlined}" />
-                                    <atom:Avatar Text="{gallery:AvatarShowCaseLangResource P2ContentU}" />
-                                    <atom:Avatar Size="40" Text="{gallery:AvatarShowCaseLangResource P2ContentUser}" />
+                                    <atom:Avatar Text="{product:AvatarShowCaseLangResource P2ContentU}" />
+                                    <atom:Avatar Size="40" Text="{product:AvatarShowCaseLangResource P2ContentUser}" />
                                     <atom:Avatar Source="avares://AtomUIGallery/Assets/AvatarShowCase/AntDesign.svg" />
-                                    <atom:Avatar Background="#fde3cf" Foreground="#f56a00" Text="{gallery:AvatarShowCaseLangResource P2ContentU}" />
+                                    <atom:Avatar Background="#fde3cf" Foreground="#f56a00" Text="{product:AvatarShowCaseLangResource P2ContentU}" />
                                     <atom:Avatar Background="#87d068" Icon="{antdicons:AntDesignIconProvider UserOutlined}" />
                                 </StackPanel>
                             </StackPanel>
@@ -122,8 +123,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:AvatarShowCaseLangResource NetworkImageTitle}"
-                                      Description="{gallery:AvatarShowCaseLangResource NetworkImageDescription}"
+                <gallery:ShowCaseItem Title="{product:AvatarShowCaseLangResource NetworkImageTitle}"
+                                      Description="{product:AvatarShowCaseLangResource NetworkImageDescription}"
                                       IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -145,8 +146,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:AvatarShowCaseLangResource AutoSetFontSizeTitle}"
-                                      Description="{gallery:AvatarShowCaseLangResource AutoSetFontSizeDescription}"
+                <gallery:ShowCaseItem Title="{product:AvatarShowCaseLangResource AutoSetFontSizeTitle}"
+                                      Description="{product:AvatarShowCaseLangResource AutoSetFontSizeDescription}"
                                       IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -160,19 +161,19 @@
                                              ButtonType="Default"
                                              SizeType="Small"
                                              Command="{Binding ChangeUserCommand}"
-                                             VerticalAlignment="Center" Content="{gallery:AvatarShowCaseLangResource P2ContentChangeuser}" />
+                                             VerticalAlignment="Center" Content="{product:AvatarShowCaseLangResource P2ContentChangeuser}" />
                                 <atom:Button Name="ChangeGapButton"
                                              ButtonType="Default"
                                              SizeType="Small"
                                              Command="{Binding ChangeGapCommand}"
-                                             VerticalAlignment="Center" Content="{gallery:AvatarShowCaseLangResource P2ContentChangegap}" />
+                                             VerticalAlignment="Center" Content="{product:AvatarShowCaseLangResource P2ContentChangegap}" />
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:AvatarShowCaseLangResource AvatarGroupTitle}"
-                                      Description="{gallery:AvatarShowCaseLangResource AvatarGroupDescription}"
+                <gallery:ShowCaseItem Title="{product:AvatarShowCaseLangResource AvatarGroupTitle}"
+                                      Description="{product:AvatarShowCaseLangResource AvatarGroupDescription}"
                                       IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -180,7 +181,7 @@
                             <StackPanel Orientation="Vertical" Spacing="20">
                                 <atom:AvatarGroup>
                                     <atom:Avatar Source="https://api.dicebear.com/10.x/lorelei/svg?seed=1" />
-                                    <atom:Avatar Background="#f56a00" Text="{gallery:AvatarShowCaseLangResource P2ContentK}" />
+                                    <atom:Avatar Background="#f56a00" Text="{product:AvatarShowCaseLangResource P2ContentK}" />
                                     <atom:Avatar Background="#87d068" Icon="{antdicons:AntDesignIconProvider UserOutlined}" />
                                     <atom:Avatar Icon="{antdicons:AntDesignIconProvider AntDesignOutlined}" Background="#1677ff" />
                                 </atom:AvatarGroup>
@@ -189,7 +190,7 @@
                                                   OverflowForeground="#f56a00"
                                                   OverflowBackground="#fde3cf">
                                     <atom:Avatar Source="https://api.dicebear.com/10.x/lorelei/svg?seed=2" />
-                                    <atom:Avatar Background="#f56a00" Text="{gallery:AvatarShowCaseLangResource P2ContentK}" />
+                                    <atom:Avatar Background="#f56a00" Text="{product:AvatarShowCaseLangResource P2ContentK}" />
                                     <atom:Avatar Background="#87d068" Icon="{antdicons:AntDesignIconProvider UserOutlined}" />
                                     <atom:Avatar Icon="{antdicons:AntDesignIconProvider AntDesignOutlined}" Background="#1677ff" />
                                 </atom:AvatarGroup>
@@ -199,7 +200,7 @@
                                                   OverflowBackground="#fde3cf"
                                                   SizeType="Large">
                                     <atom:Avatar Source="https://api.dicebear.com/10.x/lorelei/svg?seed=3" />
-                                    <atom:Avatar Background="#f56a00" Text="{gallery:AvatarShowCaseLangResource P2ContentK}" />
+                                    <atom:Avatar Background="#f56a00" Text="{product:AvatarShowCaseLangResource P2ContentK}" />
                                     <atom:Avatar Background="#87d068" Icon="{antdicons:AntDesignIconProvider UserOutlined}" />
                                     <atom:Avatar Icon="{antdicons:AntDesignIconProvider AntDesignOutlined}" Background="#1677ff" />
                                 </atom:AvatarGroup>
@@ -210,14 +211,14 @@
                                                   SizeType="Large"
                                                   OverflowTriggerType="Click">
                                     <atom:Avatar Source="https://zos.alipayobjects.com/rmsportal/ODTLcjxAfvqbxHnVXCYX.png" />
-                                    <atom:Avatar Background="#f56a00" Text="{gallery:AvatarShowCaseLangResource P2ContentK}" />
+                                    <atom:Avatar Background="#f56a00" Text="{product:AvatarShowCaseLangResource P2ContentK}" />
                                     <atom:Avatar Background="#87d068" Icon="{antdicons:AntDesignIconProvider UserOutlined}" />
                                     <atom:Avatar Icon="{antdicons:AntDesignIconProvider AntDesignOutlined}" Background="#1677ff" />
                                 </atom:AvatarGroup>
                                 <atom:Separator/>
                                 <atom:AvatarGroup Shape="Square">
-                                    <atom:Avatar Background="#fde3cf" Text="{gallery:AvatarShowCaseLangResource P2ContentA}" />
-                                    <atom:Avatar Background="#f56a00" Text="{gallery:AvatarShowCaseLangResource P2ContentK}" />
+                                    <atom:Avatar Background="#fde3cf" Text="{product:AvatarShowCaseLangResource P2ContentA}" />
+                                    <atom:Avatar Background="#f56a00" Text="{product:AvatarShowCaseLangResource P2ContentK}" />
                                     <atom:Avatar Background="#87d068" Icon="{antdicons:AntDesignIconProvider UserOutlined}" />
                                     <atom:Avatar Icon="{antdicons:AntDesignIconProvider AntDesignOutlined}" Background="#1677ff" />
                                 </atom:AvatarGroup>
@@ -225,8 +226,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem Title="{gallery:AvatarShowCaseLangResource DynamicTitle}"
-                                      Description="{gallery:AvatarShowCaseLangResource DynamicDescription}"
+                <gallery:ShowCaseItem Title="{product:AvatarShowCaseLangResource DynamicTitle}"
+                                      Description="{product:AvatarShowCaseLangResource DynamicDescription}"
                                       IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -238,16 +239,16 @@
                                     <atom:Avatar Text="C" />
                                     <atom:Avatar Text="D" />
                                 </atom:AvatarGroup>
-                                <atom:Button Content="{gallery:AvatarShowCaseLangResource AddMember}"
+                                <atom:Button Content="{product:AvatarShowCaseLangResource AddMember}"
                                              CommandParameter="{Binding #Members}" Click="HandleAddMember" />
-                                <atom:Button Content="{gallery:AvatarShowCaseLangResource RemoveMember}"
+                                <atom:Button Content="{product:AvatarShowCaseLangResource RemoveMember}"
                                              CommandParameter="{Binding #Members}" Click="HandleRemoveMember" />
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem Title="{gallery:AvatarShowCaseLangResource PartsTitle}"
-                                      Description="{gallery:AvatarShowCaseLangResource PartsDescription}"
+                <gallery:ShowCaseItem Title="{product:AvatarShowCaseLangResource PartsTitle}"
+                                      Description="{product:AvatarShowCaseLangResource PartsDescription}"
                                       IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>

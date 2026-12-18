@@ -588,7 +588,7 @@ Location: `controlgallery/AtomUIGallery/ShowCases/Views/{Category}/`
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Views.YourShowCase"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery">
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop">
     <gallery:ShowCasePanel>
         <!-- ShowCase items here -->
     </gallery:ShowCasePanel>

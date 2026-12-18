@@ -22,17 +22,17 @@ ShowCase Page
             DeferredContentTemplate
 ```
 
-推荐 AXAML 结构：
+按 [GalleryKit 接入说明](../overview.md#接入-gallerykit) 声明 `gallery` 和 `product` 两个前缀。页面结构如下。
 
 ```xml
 <gallery:GalleryStickyTabsHost>
     <gallery:GalleryStickyTabsHost.Header>
         <gallery:GalleryShowCaseHeader
             Title="Button"
-            Category="{gallery:ButtonShowCaseLangResource ComponentCategory}"
-            Status="{gallery:ButtonShowCaseLangResource ComponentStatusStable}"
-            Subtitle="{gallery:ButtonShowCaseLangResource PageSubtitle}"
-            Description="{gallery:ButtonShowCaseLangResource PageDescription}"
+            Category="{product:ButtonShowCaseLangResource ComponentCategory}"
+            Status="{product:ButtonShowCaseLangResource ComponentStatusStable}"
+            Subtitle="{product:ButtonShowCaseLangResource PageSubtitle}"
+            Description="{product:ButtonShowCaseLangResource PageDescription}"
             Namespace="AtomUI.Controls"
             Package="AtomUI.Desktop.Controls"
             BaseClass="AtomUIButton" />
@@ -68,7 +68,7 @@ ShowCase Page
 - `new XxxApiDataGrid()` 或 `new XxxDesignTokenDataGrid()`
 - API / Design Token DataGrid sidecar 引用或 `ApiRows` / `DesignTokenRows` metadata 绑定
 
-上述限制适用于当前只展示 Examples 的标准页面。采用 Semantic Part Preview 后，页面必须使用 GalleryBase 统一提供的
+上述限制适用于当前只展示 Examples 的标准页面。采用 Semantic Part Preview 后，页面必须使用 GalleryKit 统一提供的
 `GalleryShowCaseHost`，由宿主创建标准 `Examples/Semantic Parts` Tab；页面仍然不得手写 `ScenarioTabs`、
 `ScenarioContentHost`、`GalleryShowCaseScenarioController` 或切换 code-behind。
 
@@ -98,7 +98,7 @@ ShowCase Page
 
 ## Semantic Parts Tab 范式
 
-Semantic Part 接入页面迁移到 GalleryBase 统一提供的 `GalleryShowCaseHost`，由页面提供原 Examples 内容和
+Semantic Part 接入页面迁移到 GalleryKit 统一提供的 `GalleryShowCaseHost`，由页面提供原 Examples 内容和
 `SemanticPartsContentTemplate`：
 
 ```text

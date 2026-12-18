@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.ProgressBar.ProgressBarShowCase"
              xmlns:vm="using:AtomUIGallery.ShowCases.ProgressBar"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              x:DataType="vm:ProgressBarViewModel">
     <UserControl.Resources>
         <DataTemplate x:Key="SemanticProgressToolbarTemplate"
@@ -31,10 +32,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="ProgressBar"
-                    Category="{gallery:ProgressBarShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:ProgressBarShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:ProgressBarShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:ProgressBarShowCaseLangResource PageDescription}"
+                    Category="{product:ProgressBarShowCaseLangResource ComponentCategory}"
+                    Status="{product:ProgressBarShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:ProgressBarShowCaseLangResource PageSubtitle}"
+                    Description="{product:ProgressBarShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="AbstractProgressBar" />
@@ -70,15 +71,15 @@
                             </gallery:SemanticPartPreview.PreviewContent>
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription Path="root"
-                                                                 Description="{gallery:ProgressBarShowCaseLangResource SemanticRootDescription}" />
+                                                                 Description="{product:ProgressBarShowCaseLangResource SemanticRootDescription}" />
                                 <gallery:SemanticPartDescription Path="body"
-                                                                 Description="{gallery:ProgressBarShowCaseLangResource SemanticBodyDescription}" />
+                                                                 Description="{product:ProgressBarShowCaseLangResource SemanticBodyDescription}" />
                                 <gallery:SemanticPartDescription Path="rail"
-                                                                 Description="{gallery:ProgressBarShowCaseLangResource SemanticRailDescription}" />
+                                                                 Description="{product:ProgressBarShowCaseLangResource SemanticRailDescription}" />
                                 <gallery:SemanticPartDescription Path="track"
-                                                                 Description="{gallery:ProgressBarShowCaseLangResource SemanticTrackDescription}" />
+                                                                 Description="{product:ProgressBarShowCaseLangResource SemanticTrackDescription}" />
                                 <gallery:SemanticPartDescription Path="indicator"
-                                                                 Description="{gallery:ProgressBarShowCaseLangResource SemanticIndicatorDescription}" />
+                                                                 Description="{product:ProgressBarShowCaseLangResource SemanticIndicatorDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
 
@@ -104,13 +105,13 @@
                             </gallery:SemanticPartPreview.PreviewContent>
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription Path="root"
-                                                                 Description="{gallery:ProgressBarShowCaseLangResource SemanticRootDescription}" />
+                                                                 Description="{product:ProgressBarShowCaseLangResource SemanticRootDescription}" />
                                 <gallery:SemanticPartDescription Path="body"
-                                                                 Description="{gallery:ProgressBarShowCaseLangResource SemanticBodyDescription}" />
+                                                                 Description="{product:ProgressBarShowCaseLangResource SemanticBodyDescription}" />
                                 <gallery:SemanticPartDescription Path="track"
-                                                                 Description="{gallery:ProgressBarShowCaseLangResource SemanticTrackDescription}" />
+                                                                 Description="{product:ProgressBarShowCaseLangResource SemanticTrackDescription}" />
                                 <gallery:SemanticPartDescription Path="indicator"
-                                                                 Description="{gallery:ProgressBarShowCaseLangResource SemanticIndicatorDescription}" />
+                                                                 Description="{product:ProgressBarShowCaseLangResource SemanticIndicatorDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
 
@@ -135,15 +136,15 @@
                             </gallery:SemanticPartPreview.PreviewContent>
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription Path="root"
-                                                                 Description="{gallery:ProgressBarShowCaseLangResource SemanticRootDescription}" />
+                                                                 Description="{product:ProgressBarShowCaseLangResource SemanticRootDescription}" />
                                 <gallery:SemanticPartDescription Path="body"
-                                                                 Description="{gallery:ProgressBarShowCaseLangResource SemanticBodyDescription}" />
+                                                                 Description="{product:ProgressBarShowCaseLangResource SemanticBodyDescription}" />
                                 <gallery:SemanticPartDescription Path="rail"
-                                                                 Description="{gallery:ProgressBarShowCaseLangResource SemanticRailDescription}" />
+                                                                 Description="{product:ProgressBarShowCaseLangResource SemanticRailDescription}" />
                                 <gallery:SemanticPartDescription Path="track"
-                                                                 Description="{gallery:ProgressBarShowCaseLangResource SemanticTrackDescription}" />
+                                                                 Description="{product:ProgressBarShowCaseLangResource SemanticTrackDescription}" />
                                 <gallery:SemanticPartDescription Path="indicator"
-                                                                 Description="{gallery:ProgressBarShowCaseLangResource SemanticIndicatorDescription}" />
+                                                                 Description="{product:ProgressBarShowCaseLangResource SemanticIndicatorDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
 
@@ -168,15 +169,15 @@
                             </gallery:SemanticPartPreview.PreviewContent>
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription Path="root"
-                                                                 Description="{gallery:ProgressBarShowCaseLangResource SemanticRootDescription}" />
+                                                                 Description="{product:ProgressBarShowCaseLangResource SemanticRootDescription}" />
                                 <gallery:SemanticPartDescription Path="body"
-                                                                 Description="{gallery:ProgressBarShowCaseLangResource SemanticBodyDescription}" />
+                                                                 Description="{product:ProgressBarShowCaseLangResource SemanticBodyDescription}" />
                                 <gallery:SemanticPartDescription Path="rail"
-                                                                 Description="{gallery:ProgressBarShowCaseLangResource SemanticRailDescription}" />
+                                                                 Description="{product:ProgressBarShowCaseLangResource SemanticRailDescription}" />
                                 <gallery:SemanticPartDescription Path="track"
-                                                                 Description="{gallery:ProgressBarShowCaseLangResource SemanticTrackDescription}" />
+                                                                 Description="{product:ProgressBarShowCaseLangResource SemanticTrackDescription}" />
                                 <gallery:SemanticPartDescription Path="indicator"
-                                                                 Description="{gallery:ProgressBarShowCaseLangResource SemanticIndicatorDescription}" />
+                                                                 Description="{product:ProgressBarShowCaseLangResource SemanticIndicatorDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
                     </StackPanel>
@@ -202,8 +203,8 @@
                     </Style>
                 </gallery:ShowCasePanel.Styles>
     <gallery:ShowCaseItem
-        Title="{gallery:ProgressBarShowCaseLangResource ProgressBarTitle}"
-        Description="{gallery:ProgressBarShowCaseLangResource ProgressBarDescription}"
+        Title="{product:ProgressBarShowCaseLangResource ProgressBarTitle}"
+        Description="{product:ProgressBarShowCaseLangResource ProgressBarDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ProgressBarViewModel">
@@ -220,8 +221,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ProgressBarShowCaseLangResource IndeterminateTitle}"
-        Description="{gallery:ProgressBarShowCaseLangResource IndeterminateDescription}"
+        Title="{product:ProgressBarShowCaseLangResource IndeterminateTitle}"
+        Description="{product:ProgressBarShowCaseLangResource IndeterminateDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ProgressBarViewModel">
@@ -247,8 +248,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ProgressBarShowCaseLangResource CircularProgressBarTitle}"
-        Description="{gallery:ProgressBarShowCaseLangResource CircularProgressBarDescription}"
+        Title="{product:ProgressBarShowCaseLangResource CircularProgressBarTitle}"
+        Description="{product:ProgressBarShowCaseLangResource CircularProgressBarDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ProgressBarViewModel">
@@ -263,8 +264,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ProgressBarShowCaseLangResource MiniSizeTitle}"
-        Description="{gallery:ProgressBarShowCaseLangResource MiniSizeDescription}"
+        Title="{product:ProgressBarShowCaseLangResource MiniSizeTitle}"
+        Description="{product:ProgressBarShowCaseLangResource MiniSizeDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ProgressBarViewModel">
@@ -281,8 +282,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ProgressBarShowCaseLangResource SmallerCircularProgressBarTitle}"
-        Description="{gallery:ProgressBarShowCaseLangResource SmallerCircularProgressBarDescription}"
+        Title="{product:ProgressBarShowCaseLangResource SmallerCircularProgressBarTitle}"
+        Description="{product:ProgressBarShowCaseLangResource SmallerCircularProgressBarDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ProgressBarViewModel">
@@ -297,8 +298,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ProgressBarShowCaseLangResource DynamicTitle}"
-        Description="{gallery:ProgressBarShowCaseLangResource DynamicDescription}"
+        Title="{product:ProgressBarShowCaseLangResource DynamicTitle}"
+        Description="{product:ProgressBarShowCaseLangResource DynamicDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ProgressBarViewModel">
@@ -306,8 +307,8 @@
             <atom:ProgressBar Value="{Binding ProgressValue}" Minimum="0" Maximum="100" IsProgressInfoVisible="False" />
             <atom:CircleProgress Value="{Binding ProgressValue}" Minimum="0" Maximum="100" />
             <StackPanel Orientation="Horizontal" Spacing="10">
-                <atom:Button SizeType="Small" Command="{Binding SubProgressValue}" Content="{gallery:ProgressBarShowCaseLangResource P2ContentSub}" />
-                <atom:Button SizeType="Small" Command="{Binding AddProgressValue}" Content="{gallery:ProgressBarShowCaseLangResource P2ContentAdd}" />
+                <atom:Button SizeType="Small" Command="{Binding SubProgressValue}" Content="{product:ProgressBarShowCaseLangResource P2ContentSub}" />
+                <atom:Button SizeType="Small" Command="{Binding AddProgressValue}" Content="{product:ProgressBarShowCaseLangResource P2ContentAdd}" />
             </StackPanel>
         </StackPanel>
 
@@ -316,8 +317,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ProgressBarShowCaseLangResource CustomTextFormatTitle}"
-        Description="{gallery:ProgressBarShowCaseLangResource CustomTextFormatDescription}"
+        Title="{product:ProgressBarShowCaseLangResource CustomTextFormatTitle}"
+        Description="{product:ProgressBarShowCaseLangResource CustomTextFormatDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ProgressBarViewModel">
@@ -331,8 +332,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ProgressBarShowCaseLangResource DashboardTitle}"
-        Description="{gallery:ProgressBarShowCaseLangResource DashboardDescription}"
+        Title="{product:ProgressBarShowCaseLangResource DashboardTitle}"
+        Description="{product:ProgressBarShowCaseLangResource DashboardDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ProgressBarViewModel">
@@ -350,8 +351,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ProgressBarShowCaseLangResource SuccessSegmentTitle}"
-        Description="{gallery:ProgressBarShowCaseLangResource SuccessSegmentDescription}"
+        Title="{product:ProgressBarShowCaseLangResource SuccessSegmentTitle}"
+        Description="{product:ProgressBarShowCaseLangResource SuccessSegmentDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ProgressBarViewModel">
@@ -369,8 +370,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ProgressBarShowCaseLangResource StrokeLinecapTitle}"
-        Description="{gallery:ProgressBarShowCaseLangResource StrokeLinecapDescription}"
+        Title="{product:ProgressBarShowCaseLangResource StrokeLinecapTitle}"
+        Description="{product:ProgressBarShowCaseLangResource StrokeLinecapDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ProgressBarViewModel">
@@ -387,8 +388,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ProgressBarShowCaseLangResource CustomLineGradientTitle}"
-        Description="{gallery:ProgressBarShowCaseLangResource CustomLineGradientDescription}"
+        Title="{product:ProgressBarShowCaseLangResource CustomLineGradientTitle}"
+        Description="{product:ProgressBarShowCaseLangResource CustomLineGradientDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ProgressBarViewModel">
@@ -420,8 +421,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ProgressBarShowCaseLangResource StepsTitle}"
-        Description="{gallery:ProgressBarShowCaseLangResource StepsDescription}"
+        Title="{product:ProgressBarShowCaseLangResource StepsTitle}"
+        Description="{product:ProgressBarShowCaseLangResource StepsDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ProgressBarViewModel">
@@ -439,8 +440,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ProgressBarShowCaseLangResource CircularStepsTitle}"
-        Description="{gallery:ProgressBarShowCaseLangResource CircularStepsDescription}"
+        Title="{product:ProgressBarShowCaseLangResource CircularStepsTitle}"
+        Description="{product:ProgressBarShowCaseLangResource CircularStepsDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ProgressBarViewModel">
@@ -474,8 +475,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ProgressBarShowCaseLangResource ProgressSizesTitle}"
-        Description="{gallery:ProgressBarShowCaseLangResource ProgressSizesDescription}"
+        Title="{product:ProgressBarShowCaseLangResource ProgressSizesTitle}"
+        Description="{product:ProgressBarShowCaseLangResource ProgressSizesDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ProgressBarViewModel">
@@ -517,8 +518,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ProgressBarShowCaseLangResource PercentPositionTitle}"
-        Description="{gallery:ProgressBarShowCaseLangResource PercentPositionDescription}"
+        Title="{product:ProgressBarShowCaseLangResource PercentPositionTitle}"
+        Description="{product:ProgressBarShowCaseLangResource PercentPositionDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ProgressBarViewModel">
@@ -548,8 +549,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ProgressBarShowCaseLangResource StepsPercentPositionTitle}"
-        Description="{gallery:ProgressBarShowCaseLangResource StepsPercentPositionDescription}"
+        Title="{product:ProgressBarShowCaseLangResource StepsPercentPositionTitle}"
+        Description="{product:ProgressBarShowCaseLangResource StepsPercentPositionDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ProgressBarViewModel">
@@ -572,8 +573,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ProgressBarShowCaseLangResource VerticalLinearTitle}"
-        Description="{gallery:ProgressBarShowCaseLangResource VerticalLinearDescription}"
+        Title="{product:ProgressBarShowCaseLangResource VerticalLinearTitle}"
+        Description="{product:ProgressBarShowCaseLangResource VerticalLinearDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ProgressBarViewModel">
@@ -603,8 +604,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ProgressBarShowCaseLangResource VerticalStepsTitle}"
-        Description="{gallery:ProgressBarShowCaseLangResource VerticalStepsDescription}"
+        Title="{product:ProgressBarShowCaseLangResource VerticalStepsTitle}"
+        Description="{product:ProgressBarShowCaseLangResource VerticalStepsDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ProgressBarViewModel">
@@ -627,8 +628,8 @@
     </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ProgressBarShowCaseLangResource CustomRangeTitle}"
-                    Description="{gallery:ProgressBarShowCaseLangResource CustomRangeDescription}"
+                    Title="{product:ProgressBarShowCaseLangResource CustomRangeTitle}"
+                    Description="{product:ProgressBarShowCaseLangResource CustomRangeDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ProgressBarViewModel">
@@ -648,8 +649,8 @@
                 </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ProgressBarShowCaseLangResource ToggleDisabledStatusTitle}"
-        Description="{gallery:ProgressBarShowCaseLangResource ToggleDisabledStatusDescription}"
+        Title="{product:ProgressBarShowCaseLangResource ToggleDisabledStatusTitle}"
+        Description="{product:ProgressBarShowCaseLangResource ToggleDisabledStatusDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ProgressBarViewModel">
@@ -697,10 +698,10 @@
     </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ProgressBarShowCaseLangResource SemanticPartStyleTitle}"
-                    Description="{gallery:ProgressBarShowCaseLangResource SemanticPartStyleDescription}"
+                    Title="{product:ProgressBarShowCaseLangResource SemanticPartStyleTitle}"
+                    Description="{product:ProgressBarShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="progress-bar-semantic-part"
-                    BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+                    BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>

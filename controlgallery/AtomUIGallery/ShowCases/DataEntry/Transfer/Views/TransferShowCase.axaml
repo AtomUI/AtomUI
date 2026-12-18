@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Transfer.TransferShowCase"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Transfer"
              xmlns:viewModels="clr-namespace:AtomUIGallery.ShowCases.Transfer"
              x:DataType="vm:TransferViewModel">
@@ -33,10 +34,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Transfer"
-                    Category="{gallery:TransferShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:TransferShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:TransferShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:TransferShowCaseLangResource PageDescription}"
+                    Category="{product:TransferShowCaseLangResource ComponentCategory}"
+                    Status="{product:TransferShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:TransferShowCaseLangResource PageSubtitle}"
+                    Description="{product:TransferShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="ListTransfer / TreeTransfer"
@@ -65,18 +66,18 @@
                                     <atom:ListTransfer x:Name="ListTransferSemanticOwner"
                                                        Classes="semantic-antd-preview"
                                                        IsFilterEnabled="True"
-                                                       FilterPlaceholderText="{gallery:TransferShowCaseLangResource P2FilterPlaceholderTextSearchHere}"
+                                                       FilterPlaceholderText="{product:TransferShowCaseLangResource P2FilterPlaceholderTextSearchHere}"
                                                        ListWidth="200"
                                                        ListHeight="210"
-                                                       SourceTitle="{gallery:TransferShowCaseLangResource P2SourceTitle}"
-                                                       TargetTitle="{gallery:TransferShowCaseLangResource P2TargetTitle}"
+                                                       SourceTitle="{product:TransferShowCaseLangResource P2SourceTitle}"
+                                                       TargetTitle="{product:TransferShowCaseLangResource P2TargetTitle}"
                                                        ItemsSource="{Binding BasicTransferItems}"
                                                        TargetKeys="{Binding SemanticPreviewTargetKeys}">
                                         <atom:ListTransfer.SourceViewFooter>
-                                            <TextBlock Text="{gallery:TransferShowCaseLangResource SemanticPartFooterText}" />
+                                            <TextBlock Text="{product:TransferShowCaseLangResource SemanticPartFooterText}" />
                                         </atom:ListTransfer.SourceViewFooter>
                                         <atom:ListTransfer.TargetViewFooter>
-                                            <TextBlock Text="{gallery:TransferShowCaseLangResource SemanticPartFooterText}" />
+                                            <TextBlock Text="{product:TransferShowCaseLangResource SemanticPartFooterText}" />
                                         </atom:ListTransfer.TargetViewFooter>
                                     </atom:ListTransfer>
                                 </StackPanel>
@@ -84,88 +85,88 @@
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticRootDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="source.section"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticSourceDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticSourceDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="target.section"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticTargetDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticTargetDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="actions"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticActionsDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticActionsDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="header"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticHeaderDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticHeaderDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="title"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticTitleDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticTitleDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="body"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticBodyDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticBodyDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="list"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticListDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticListDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="footer"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticFooterDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticFooterDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="source.header"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticSourceHeaderDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticSourceHeaderDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="target.header"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticTargetHeaderDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticTargetHeaderDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="source.title"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticSourceTitleDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticSourceTitleDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="target.title"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticTargetTitleDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticTargetTitleDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="source.body"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticSourceBodyDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticSourceBodyDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="target.body"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticTargetBodyDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticTargetBodyDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="source.list"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticSourceListDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticSourceListDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="target.list"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticTargetListDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticTargetListDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="source.footer"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticSourceFooterDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticSourceFooterDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="target.footer"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticTargetFooterDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticTargetFooterDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="item"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticItemDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticItemDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="source.item"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticSourceItemDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticSourceItemDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="target.item"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticTargetItemDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticTargetItemDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="itemIcon"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticItemIconDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticItemIconDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="source.itemIcon"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticSourceItemIconDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticSourceItemIconDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="target.itemIcon"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticTargetItemIconDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticTargetItemIconDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="itemContent"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticItemContentDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticItemContentDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="source.itemContent"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticSourceItemContentDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticSourceItemContentDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="target.itemContent"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticTargetItemContentDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticTargetItemContentDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
 
@@ -175,8 +176,8 @@
                                                      SemanticOwnerType="{x:Type atom:TreeTransfer}">
                             <gallery:SemanticPartPreview.PreviewContent>
                                 <atom:TreeTransfer x:Name="TreeTransferSemanticOwner"
-                                                   SourceTitle="{gallery:TransferShowCaseLangResource P2SourceTitle}"
-                                                   TargetTitle="{gallery:TransferShowCaseLangResource P2TargetTitle}"
+                                                   SourceTitle="{product:TransferShowCaseLangResource P2SourceTitle}"
+                                                   TargetTitle="{product:TransferShowCaseLangResource P2TargetTitle}"
                                                    IsStretchView="True"
                                                    ItemsSource="{Binding TransferTreeNodes}"
                                                    TargetKeys="{Binding SemanticTreePreviewTargetKeys}">
@@ -184,80 +185,80 @@
                                         <atom:TransferTreeView IsDefaultExpandAll="True" />
                                     </atom:TreeTransfer.SourceView>
                                     <atom:TreeTransfer.SourceViewFooter>
-                                        <TextBlock Text="{gallery:TransferShowCaseLangResource SemanticPartFooterText}" />
+                                        <TextBlock Text="{product:TransferShowCaseLangResource SemanticPartFooterText}" />
                                     </atom:TreeTransfer.SourceViewFooter>
                                     <atom:TreeTransfer.TargetViewFooter>
-                                        <TextBlock Text="{gallery:TransferShowCaseLangResource SemanticPartFooterText}" />
+                                        <TextBlock Text="{product:TransferShowCaseLangResource SemanticPartFooterText}" />
                                     </atom:TreeTransfer.TargetViewFooter>
                                 </atom:TreeTransfer>
                             </gallery:SemanticPartPreview.PreviewContent>
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticRootDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="source.section"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticSourceDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticSourceDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="target.section"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticTargetDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticTargetDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="actions"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticActionsDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticActionsDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="header"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticHeaderDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticHeaderDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="title"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticTitleDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticTitleDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="body"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticBodyDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticBodyDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="list"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticListDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticListDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="footer"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticFooterDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticFooterDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="source.header"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticSourceHeaderDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticSourceHeaderDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="target.header"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticTargetHeaderDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticTargetHeaderDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="source.title"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticSourceTitleDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticSourceTitleDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="target.title"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticTargetTitleDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticTargetTitleDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="source.body"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticSourceBodyDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticSourceBodyDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="target.body"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticTargetBodyDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticTargetBodyDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="source.list"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticSourceListDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticSourceListDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="target.list"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticTargetListDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticTargetListDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="source.footer"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticSourceFooterDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticSourceFooterDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="target.footer"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticTargetFooterDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticTargetFooterDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="item"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticItemDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticItemDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="source.item"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticSourceItemDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticSourceItemDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="target.item"
-                                    Description="{gallery:TransferShowCaseLangResource SemanticTargetItemDescription}" />
+                                    Description="{product:TransferShowCaseLangResource SemanticTargetItemDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
                     </StackPanel>
@@ -272,50 +273,50 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
                 <gallery:ShowCaseItem
-        Title="{gallery:TransferShowCaseLangResource BasicTitle}"
+        Title="{product:TransferShowCaseLangResource BasicTitle}"
         IsOccupyEntireRow="True"
-        Description="{gallery:TransferShowCaseLangResource BasicDescription}" IsDeferredContentEnabled="True">
+        Description="{product:TransferShowCaseLangResource BasicDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TransferViewModel">
         <atom:ListTransfer Name="BasicListTransfer"
-                           SourceTitle="{gallery:TransferShowCaseLangResource P2SourceTitle}"
-                           TargetTitle="{gallery:TransferShowCaseLangResource P2TargetTitle}"
+                           SourceTitle="{product:TransferShowCaseLangResource P2SourceTitle}"
+                           TargetTitle="{product:TransferShowCaseLangResource P2TargetTitle}"
                            ItemsSource="{Binding BasicTransferItems}" />
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TransferShowCaseLangResource OneWayTitle}"
+        Title="{product:TransferShowCaseLangResource OneWayTitle}"
         IsOccupyEntireRow="True"
-        Description="{gallery:TransferShowCaseLangResource OneWayDescription}" IsDeferredContentEnabled="True">
+        Description="{product:TransferShowCaseLangResource OneWayDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TransferViewModel">
         <StackPanel Spacing="20">
             <atom:ListTransfer Name="OneWayTransferList"
-                               SourceTitle="{gallery:TransferShowCaseLangResource P2SourceTitle}"
-                               TargetTitle="{gallery:TransferShowCaseLangResource P2TargetTitle}"
+                               SourceTitle="{product:TransferShowCaseLangResource P2SourceTitle}"
+                               TargetTitle="{product:TransferShowCaseLangResource P2TargetTitle}"
                                IsOneWay="True"
                                IsEnabled="{Binding OneWayTransferEnabled}"
                                ItemsSource="{Binding OneWayTransferItems}" />
             <atom:ToggleSwitch IsChecked="{Binding OneWayTransferEnabled, Mode=TwoWay}"
-                               OnContent="{gallery:TransferShowCaseLangResource P2OnContentDisable}"
-                               OffContent="{gallery:TransferShowCaseLangResource P2OffContentEnable}" />
+                               OnContent="{product:TransferShowCaseLangResource P2OnContentDisable}"
+                               OffContent="{product:TransferShowCaseLangResource P2OffContentEnable}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TransferShowCaseLangResource SearchTitle}"
+        Title="{product:TransferShowCaseLangResource SearchTitle}"
         IsOccupyEntireRow="True"
-        Description="{gallery:TransferShowCaseLangResource SearchDescription}" IsDeferredContentEnabled="True">
+        Description="{product:TransferShowCaseLangResource SearchDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TransferViewModel">
         <StackPanel Spacing="20">
             <atom:ListTransfer Name="SearchTransferList"
                                IsFilterEnabled="True"
-                               FilterPlaceholderText="{gallery:TransferShowCaseLangResource P2FilterPlaceholderTextSearchHere}"
+                               FilterPlaceholderText="{product:TransferShowCaseLangResource P2FilterPlaceholderTextSearchHere}"
                                FilterValueSelector="{Binding TransferFilterValueSelector}"
                                ItemsSource="{Binding SearchTransferItems}" />
         </StackPanel>
@@ -324,34 +325,34 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TransferShowCaseLangResource ControlledKeysTitle}"
+        Title="{product:TransferShowCaseLangResource ControlledKeysTitle}"
         IsOccupyEntireRow="True"
         BadgeText="v6.0.8"
-        Description="{gallery:TransferShowCaseLangResource ControlledKeysDescription}" IsDeferredContentEnabled="True">
+        Description="{product:TransferShowCaseLangResource ControlledKeysDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TransferViewModel">
                 <StackPanel Spacing="20">
                     <atom:ListTransfer Name="ControlledTransferList"
-                                       SourceTitle="{gallery:TransferShowCaseLangResource P2SourceTitle}"
-                                       TargetTitle="{gallery:TransferShowCaseLangResource P2TargetTitle}"
+                                       SourceTitle="{product:TransferShowCaseLangResource P2SourceTitle}"
+                                       TargetTitle="{product:TransferShowCaseLangResource P2TargetTitle}"
                                        ItemsSource="{Binding ControlledTransferItems}"
                                        TargetKeys="{Binding ControlledTransferTargetKeys}"
                                        SelectedKeys="{Binding ControlledTransferSelectedKeys}" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <atom:Button SizeType="Small"
                                      Click="AddControlledTransferTargetKey"
-                                     Content="{gallery:TransferShowCaseLangResource P2ContentAddTargetKey}" />
+                                     Content="{product:TransferShowCaseLangResource P2ContentAddTargetKey}" />
                         <atom:Button SizeType="Small"
                                      Click="ClearControlledTransferTargetKeys"
-                                     Content="{gallery:TransferShowCaseLangResource P2ContentClearTargetKeys}" />
+                                     Content="{product:TransferShowCaseLangResource P2ContentClearTargetKeys}" />
                         <atom:Button SizeType="Small"
                                      Click="SelectControlledTransferSourceKey"
-                                     Content="{gallery:TransferShowCaseLangResource P2ContentSelectSourceKey}" />
+                                     Content="{product:TransferShowCaseLangResource P2ContentSelectSourceKey}" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <atom:TextBlock Text="{gallery:TransferShowCaseLangResource P2TargetKeysCountLabel}" />
+                        <atom:TextBlock Text="{product:TransferShowCaseLangResource P2TargetKeysCountLabel}" />
                         <atom:TextBlock Text="{Binding ControlledTransferTargetKeys.Count}" />
-                        <atom:TextBlock Text="{gallery:TransferShowCaseLangResource P2SelectedKeysCountLabel}" />
+                        <atom:TextBlock Text="{product:TransferShowCaseLangResource P2SelectedKeysCountLabel}" />
                         <atom:TextBlock Text="{Binding ControlledTransferSelectedKeys.Count}" />
                     </StackPanel>
                 </StackPanel>
@@ -360,28 +361,28 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TransferShowCaseLangResource AdvancedTitle}"
+        Title="{product:TransferShowCaseLangResource AdvancedTitle}"
         IsOccupyEntireRow="True"
-        Description="{gallery:TransferShowCaseLangResource AdvancedDescription}" IsDeferredContentEnabled="True">
+        Description="{product:TransferShowCaseLangResource AdvancedDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TransferViewModel">
-        <atom:ListTransfer ToTargetButtonText="{gallery:TransferShowCaseLangResource P2ToTargetButtonTextToRight}"
-                           ToSourceButtonText="{gallery:TransferShowCaseLangResource P2ToSourceButtonTextToLeft}"
+        <atom:ListTransfer ToTargetButtonText="{product:TransferShowCaseLangResource P2ToTargetButtonTextToRight}"
+                           ToSourceButtonText="{product:TransferShowCaseLangResource P2ToSourceButtonTextToLeft}"
                            ListWidth="300"
                            Name="AdvanceTransfer"
                            ItemsSource="{Binding AdvanceTransferItems}"
                            TargetKeys="{Binding AdvanceTransferDefaultTargetKeys, Mode=OneWay}">
             <atom:ListTransfer.SourceViewFooter>
-                <atom:Button SizeType="Small" Click="ReloadAdvancedTransferItems" Content="{gallery:TransferShowCaseLangResource P2ContentLeftButtonReload}" />
+                <atom:Button SizeType="Small" Click="ReloadAdvancedTransferItems" Content="{product:TransferShowCaseLangResource P2ContentLeftButtonReload}" />
             </atom:ListTransfer.SourceViewFooter>
             <atom:ListTransfer.TargetViewFooter>
-                <atom:Button SizeType="Small" Click="ReloadAdvancedTransferItems" Content="{gallery:TransferShowCaseLangResource P2ContentRightButtonReload}" />
+                <atom:Button SizeType="Small" Click="ReloadAdvancedTransferItems" Content="{product:TransferShowCaseLangResource P2ContentRightButtonReload}" />
             </atom:ListTransfer.TargetViewFooter>
             <atom:ListTransfer.ItemTemplate>
                 <DataTemplate x:DataType="viewModels:SearchCaseItemData">
                     <TextBlock TextTrimming="CharacterEllipsis">
                         <Run Text="{Binding Content}" />
-                        <Run Text="{gallery:TransferShowCaseLangResource P2TextText}" />
+                        <Run Text="{product:TransferShowCaseLangResource P2TextText}" />
                         <Run Text="{Binding Description}" />
                     </TextBlock>
                 </DataTemplate>
@@ -392,9 +393,9 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TransferShowCaseLangResource PaginationTitle}"
+        Title="{product:TransferShowCaseLangResource PaginationTitle}"
         IsOccupyEntireRow="True"
-        Description="{gallery:TransferShowCaseLangResource PaginationDescription}" IsDeferredContentEnabled="True">
+        Description="{product:TransferShowCaseLangResource PaginationDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TransferViewModel">
         <StackPanel Spacing="20">
@@ -404,17 +405,17 @@
                                ListHeight="370"
                                ItemsSource="{Binding PaginationTransferItems}" />
             <atom:ToggleSwitch IsChecked="{Binding PaginationIsOneWay, Mode=TwoWay}"
-                               OnContent="{gallery:TransferShowCaseLangResource P2OnContentOnyWay}"
-                               OffContent="{gallery:TransferShowCaseLangResource P2OffContentOnyWay}" />
+                               OnContent="{product:TransferShowCaseLangResource P2OnContentOnyWay}"
+                               OffContent="{product:TransferShowCaseLangResource P2OffContentOnyWay}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TransferShowCaseLangResource TreeTransferTitle}"
+        Title="{product:TransferShowCaseLangResource TreeTransferTitle}"
         IsOccupyEntireRow="True"
-        Description="{gallery:TransferShowCaseLangResource TreeTransferDescription}" IsDeferredContentEnabled="True">
+        Description="{product:TransferShowCaseLangResource TreeTransferDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TransferViewModel">
         <StackPanel Spacing="20">
@@ -427,17 +428,17 @@
                 </atom:TreeTransfer.SourceView>
             </atom:TreeTransfer>
             <atom:ToggleSwitch IsChecked="{Binding TreeTransferIsOneWay, Mode=TwoWay}"
-                               OnContent="{gallery:TransferShowCaseLangResource P2OnContentOnyWay}"
-                               OffContent="{gallery:TransferShowCaseLangResource P2OffContentOnyWay}" />
+                               OnContent="{product:TransferShowCaseLangResource P2OnContentOnyWay}"
+                               OffContent="{product:TransferShowCaseLangResource P2OffContentOnyWay}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TransferShowCaseLangResource StatusTitle}"
+        Title="{product:TransferShowCaseLangResource StatusTitle}"
         IsOccupyEntireRow="True"
-        Description="{gallery:TransferShowCaseLangResource StatusDescription}" IsDeferredContentEnabled="True">
+        Description="{product:TransferShowCaseLangResource StatusDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TransferViewModel">
         <StackPanel Spacing="20">
@@ -448,10 +449,10 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
     <gallery:ShowCaseItem
-        Title="{gallery:TransferShowCaseLangResource SemanticPartStyleTitle}"
-        Description="{gallery:TransferShowCaseLangResource SemanticPartStyleDescription}"
+        Title="{product:TransferShowCaseLangResource SemanticPartStyleTitle}"
+        Description="{product:TransferShowCaseLangResource SemanticPartStyleDescription}"
         SourceKey="transfer-semantic-part"
-        BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+        BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
         IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>

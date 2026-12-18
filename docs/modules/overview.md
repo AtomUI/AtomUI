@@ -18,9 +18,9 @@
 | [Themes](themes/overview.md) | `src/AtomUI.Themes.*`，PrimeNG / Shadcn 预设主题包 | [编译主题包](../architecture/systems/theming/compiled-theme-packages/overview.md) |
 | [Fonts](fonts/overview.md) | `src/AtomUI.Fonts.*` | [主题系统](../architecture/systems/theming/overview.md) |
 | [Icons](icons/overview.md) | `src/AtomUI.Icons.*` | [整体架构](../architecture/overview.md) |
-| [GalleryBase](toolkits-gallery-base/overview.md) | `src/AtomUI.Toolkits.GalleryBase` | [启动与注册](../architecture/foundations/startup-and-registration.md) |
+| [AtomUIGallery](../gallery/overview.md) | `controlgallery/AtomUIGallery` | [GalleryKit 接入](../gallery/overview.md#接入-gallerykit) |
 
-语言包项目和 GalleryBase Generator 作为跨项目系统的一部分，分别由本地化架构和对应宿主模块说明。
+语言包项目由本地化架构说明。GalleryKit 运行库与专用生成器在独立仓库维护。
 Toolchain 内部 profile 共用一个源码项目；表中的 ILLink10 文档不表示独立项目。
 
 表中 Mobile Controls 只是指向 AtomUI.Mobile 仓库的入口，不是本解决方案中的源码项目。

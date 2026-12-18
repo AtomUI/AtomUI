@@ -97,8 +97,8 @@ XAML 中使用生成的资源扩展：
 
 ```xml
 <gallery:ShowCaseItem
-    Title="{gallery:AutoCompleteShowCaseLangResource BasicUsageTitle}"
-    Description="{gallery:AutoCompleteShowCaseLangResource BasicUsageDescription}">
+    Title="{product:AutoCompleteShowCaseLangResource BasicUsageTitle}"
+    Description="{product:AutoCompleteShowCaseLangResource BasicUsageDescription}">
 ```
 
 ### 选项数据多语言

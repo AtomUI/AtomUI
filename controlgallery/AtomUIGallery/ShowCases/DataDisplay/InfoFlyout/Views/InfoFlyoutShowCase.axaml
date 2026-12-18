@@ -4,16 +4,17 @@
              x:Class="AtomUIGallery.ShowCases.InfoFlyout.InfoFlyoutShowCase"
              x:DataType="vm:InfoFlyoutViewModel"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery">
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="InfoFlyout"
-                    Category="{gallery:InfoFlyoutShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:InfoFlyoutShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:InfoFlyoutShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:InfoFlyoutShowCaseLangResource PageDescription}"
+                    Category="{product:InfoFlyoutShowCaseLangResource ComponentCategory}"
+                    Status="{product:InfoFlyoutShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:InfoFlyoutShowCaseLangResource PageSubtitle}"
+                    Description="{product:InfoFlyoutShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="ContentControl" />
@@ -37,26 +38,26 @@
                                 <atom:FlyoutHost.Flyout>
                                     <atom:Flyout IsOverlayPopupEnabled="True">
                                         <Border Width="240" Padding="16">
-                                            <TextBlock Text="{gallery:InfoFlyoutShowCaseLangResource SemanticPreviewContentText}"
+                                            <TextBlock Text="{product:InfoFlyoutShowCaseLangResource SemanticPreviewContentText}"
                                                        TextWrapping="Wrap" />
                                         </Border>
                                     </atom:Flyout>
                                 </atom:FlyoutHost.Flyout>
                                 <atom:Button ButtonType="Primary"
-                                             Content="{gallery:InfoFlyoutShowCaseLangResource SemanticPreviewTriggerContent}" />
+                                             Content="{product:InfoFlyoutShowCaseLangResource SemanticPreviewTriggerContent}" />
                             </atom:FlyoutHost>
                         </gallery:SemanticPartPreview.PreviewContent>
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription Path="root"
-                                Description="{gallery:InfoFlyoutShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:InfoFlyoutShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription Path="popup.root"
-                                Description="{gallery:InfoFlyoutShowCaseLangResource SemanticPopupRootDescription}" />
+                                Description="{product:InfoFlyoutShowCaseLangResource SemanticPopupRootDescription}" />
                             <gallery:SemanticPartDescription Path="popup.container"
-                                Description="{gallery:InfoFlyoutShowCaseLangResource SemanticPopupContainerDescription}" />
+                                Description="{product:InfoFlyoutShowCaseLangResource SemanticPopupContainerDescription}" />
                             <gallery:SemanticPartDescription Path="popup.content"
-                                Description="{gallery:InfoFlyoutShowCaseLangResource SemanticPopupContentDescription}" />
+                                Description="{product:InfoFlyoutShowCaseLangResource SemanticPopupContentDescription}" />
                             <gallery:SemanticPartDescription Path="popup.arrow"
-                                Description="{gallery:InfoFlyoutShowCaseLangResource SemanticPopupArrowDescription}" />
+                                Description="{product:InfoFlyoutShowCaseLangResource SemanticPopupArrowDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -70,8 +71,8 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
     <gallery:ShowCaseItem
-        Title="{gallery:InfoFlyoutShowCaseLangResource BasicTitle}"
-        Description="{gallery:InfoFlyoutShowCaseLangResource BasicDescription}"
+        Title="{product:InfoFlyoutShowCaseLangResource BasicTitle}"
+        Description="{product:InfoFlyoutShowCaseLangResource BasicDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:InfoFlyoutViewModel">
@@ -79,10 +80,10 @@
             <atom:FlyoutHost TriggerType="Hover" IsOverlayPopupEnabled="False">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
-                        <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                        <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                     </atom:Flyout>
                 </atom:FlyoutHost.Flyout>
-                <atom:Button ButtonType="Primary" Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentHoverMe}" />
+                <atom:Button ButtonType="Primary" Content="{product:InfoFlyoutShowCaseLangResource P2ContentHoverMe}" />
             </atom:FlyoutHost>
         </StackPanel>
             </DataTemplate>
@@ -90,8 +91,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:InfoFlyoutShowCaseLangResource TriggerWaysTitle}"
-        Description="{gallery:InfoFlyoutShowCaseLangResource TriggerWaysDescription}"
+        Title="{product:InfoFlyoutShowCaseLangResource TriggerWaysTitle}"
+        Description="{product:InfoFlyoutShowCaseLangResource TriggerWaysDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:InfoFlyoutViewModel">
@@ -99,26 +100,26 @@
             <atom:FlyoutHost TriggerType="Hover" IsOverlayPopupEnabled="False">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
-                        <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                        <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                     </atom:Flyout>
                 </atom:FlyoutHost.Flyout>
-                <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentHoverMe}" />
+                <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentHoverMe}" />
             </atom:FlyoutHost>
             <atom:FlyoutHost TriggerType="Focus" IsOverlayPopupEnabled="False">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
-                        <TextBlock Width="220" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                        <TextBlock Width="220" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                     </atom:Flyout>
                 </atom:FlyoutHost.Flyout>
-                <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentFocusMe}" />
+                <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentFocusMe}" />
             </atom:FlyoutHost>
             <atom:FlyoutHost TriggerType="Click" IsOverlayPopupEnabled="False">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
-                        <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                        <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                     </atom:Flyout>
                 </atom:FlyoutHost.Flyout>
-                <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentClickMe}" />
+                <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentClickMe}" />
             </atom:FlyoutHost>
         </StackPanel>
             </DataTemplate>
@@ -126,8 +127,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:InfoFlyoutShowCaseLangResource PlacementTitle}"
-        Description="{gallery:InfoFlyoutShowCaseLangResource PlacementDescription}"
+        Title="{product:InfoFlyoutShowCaseLangResource PlacementTitle}"
+        Description="{product:InfoFlyoutShowCaseLangResource PlacementDescription}"
         IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -157,109 +158,109 @@
             <atom:FlyoutHost Grid.Row="1" Grid.Column="0" TriggerType="Hover" Placement="LeftEdgeAlignedTop">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
-                        <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                        <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                     </atom:Flyout>
                 </atom:FlyoutHost.Flyout>
-                <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentLT}" />
+                <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentLT}" />
             </atom:FlyoutHost>
 
             <atom:FlyoutHost Grid.Row="2" Grid.Column="0" TriggerType="Hover" Placement="Left">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
-                        <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                        <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                     </atom:Flyout>
                 </atom:FlyoutHost.Flyout>
-                <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentLeft}" />
+                <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentLeft}" />
             </atom:FlyoutHost>
 
             <atom:FlyoutHost Grid.Row="3" Grid.Column="0" TriggerType="Hover" Placement="LeftEdgeAlignedBottom">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
-                        <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                        <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                     </atom:Flyout>
                 </atom:FlyoutHost.Flyout>
-                <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentLB}" />
+                <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentLB}" />
             </atom:FlyoutHost>
 
             <atom:FlyoutHost Grid.Row="0" Grid.Column="1" TriggerType="Hover" Placement="TopEdgeAlignedLeft">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
-                        <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                        <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                     </atom:Flyout>
                 </atom:FlyoutHost.Flyout>
-                <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentTL}" />
+                <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentTL}" />
             </atom:FlyoutHost>
 
             <atom:FlyoutHost Grid.Row="0" Grid.Column="2" TriggerType="Hover" Placement="Top">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
-                        <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                        <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                     </atom:Flyout>
                 </atom:FlyoutHost.Flyout>
-                <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentTop}" />
+                <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentTop}" />
             </atom:FlyoutHost>
 
             <atom:FlyoutHost Grid.Row="0" Grid.Column="3" TriggerType="Hover" Placement="TopEdgeAlignedRight">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
-                        <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                        <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                     </atom:Flyout>
                 </atom:FlyoutHost.Flyout>
-                <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentTR}" />
+                <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentTR}" />
             </atom:FlyoutHost>
 
             <atom:FlyoutHost Grid.Row="1" Grid.Column="4" TriggerType="Hover" Placement="RightEdgeAlignedTop">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
-                        <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                        <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                     </atom:Flyout>
                 </atom:FlyoutHost.Flyout>
-                <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentRT}" />
+                <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentRT}" />
             </atom:FlyoutHost>
 
             <atom:FlyoutHost Grid.Row="2" Grid.Column="4" TriggerType="Hover" Placement="Right">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
-                        <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                        <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                     </atom:Flyout>
                 </atom:FlyoutHost.Flyout>
-                <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentRight}" />
+                <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentRight}" />
             </atom:FlyoutHost>
 
             <atom:FlyoutHost Grid.Row="3" Grid.Column="4" TriggerType="Hover" Placement="RightEdgeAlignedBottom">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
-                        <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                        <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                     </atom:Flyout>
                 </atom:FlyoutHost.Flyout>
-                <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentRB}" />
+                <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentRB}" />
             </atom:FlyoutHost>
 
             <atom:FlyoutHost Grid.Row="4" Grid.Column="1" TriggerType="Hover" Placement="BottomEdgeAlignedLeft">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
-                        <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                        <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                     </atom:Flyout>
                 </atom:FlyoutHost.Flyout>
-                <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentBL}" />
+                <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentBL}" />
             </atom:FlyoutHost>
 
             <atom:FlyoutHost Grid.Row="4" Grid.Column="2" TriggerType="Hover" Placement="Bottom">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
-                        <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                        <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                     </atom:Flyout>
                 </atom:FlyoutHost.Flyout>
-                <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentBottom}" />
+                <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentBottom}" />
             </atom:FlyoutHost>
 
             <atom:FlyoutHost Grid.Row="4" Grid.Column="3" TriggerType="Hover" Placement="BottomEdgeAlignedRight">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
-                        <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                        <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                     </atom:Flyout>
                 </atom:FlyoutHost.Flyout>
-                <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentBR}" />
+                <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentBR}" />
             </atom:FlyoutHost>
 
         </Grid>
@@ -268,8 +269,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:InfoFlyoutShowCaseLangResource ArrowTitle}"
-        Description="{gallery:InfoFlyoutShowCaseLangResource ArrowDescription}"
+        Title="{product:InfoFlyoutShowCaseLangResource ArrowTitle}"
+        Description="{product:InfoFlyoutShowCaseLangResource ArrowDescription}"
         IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -277,9 +278,9 @@
         <StackPanel Orientation="Vertical" Spacing="10">
             <atom:Segmented x:Name="ArrowSegmented"
                             SelectionChanged="HandleArrowSegmentedSelectionChanged">
-                <atom:SegmentedItem Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentShow}" />
-                <atom:SegmentedItem Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentHide}" />
-                <atom:SegmentedItem Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentCenter}" />
+                <atom:SegmentedItem Content="{product:InfoFlyoutShowCaseLangResource P2ContentShow}" />
+                <atom:SegmentedItem Content="{product:InfoFlyoutShowCaseLangResource P2ContentHide}" />
+                <atom:SegmentedItem Content="{product:InfoFlyoutShowCaseLangResource P2ContentCenter}" />
             </atom:Segmented>
             <Grid>
                 <Grid.Styles>
@@ -310,10 +311,10 @@
                                  IsPointAtCenter="{Binding  IsPointAtCenter}">
                     <atom:FlyoutHost.Flyout>
                         <atom:Flyout>
-                            <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                            <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                         </atom:Flyout>
                     </atom:FlyoutHost.Flyout>
-                    <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentLT}" />
+                    <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentLT}" />
                 </atom:FlyoutHost>
 
                 <atom:FlyoutHost Grid.Row="2" Grid.Column="0"
@@ -323,10 +324,10 @@
                                  IsPointAtCenter="{Binding  IsPointAtCenter}">
                     <atom:FlyoutHost.Flyout>
                         <atom:Flyout>
-                            <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                            <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                         </atom:Flyout>
                     </atom:FlyoutHost.Flyout>
-                    <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentLeft}" />
+                    <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentLeft}" />
                 </atom:FlyoutHost>
 
                 <atom:FlyoutHost Grid.Row="3" Grid.Column="0"
@@ -336,10 +337,10 @@
                                  IsPointAtCenter="{Binding  IsPointAtCenter}">
                     <atom:FlyoutHost.Flyout>
                         <atom:Flyout>
-                            <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                            <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                         </atom:Flyout>
                     </atom:FlyoutHost.Flyout>
-                    <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentLB}" />
+                    <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentLB}" />
                 </atom:FlyoutHost>
 
                 <atom:FlyoutHost Grid.Row="0" Grid.Column="1"
@@ -349,10 +350,10 @@
                                  IsPointAtCenter="{Binding  IsPointAtCenter}">
                     <atom:FlyoutHost.Flyout>
                         <atom:Flyout>
-                            <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                            <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                         </atom:Flyout>
                     </atom:FlyoutHost.Flyout>
-                    <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentTL}" />
+                    <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentTL}" />
                 </atom:FlyoutHost>
 
                 <atom:FlyoutHost Grid.Row="0" Grid.Column="2"
@@ -362,10 +363,10 @@
                                  IsPointAtCenter="{Binding  IsPointAtCenter}">
                     <atom:FlyoutHost.Flyout>
                         <atom:Flyout>
-                            <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                            <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                         </atom:Flyout>
                     </atom:FlyoutHost.Flyout>
-                    <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentTop}" />
+                    <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentTop}" />
                 </atom:FlyoutHost>
 
                 <atom:FlyoutHost Grid.Row="0" Grid.Column="3"
@@ -375,10 +376,10 @@
                                  IsPointAtCenter="{Binding  IsPointAtCenter}">
                     <atom:FlyoutHost.Flyout>
                         <atom:Flyout>
-                            <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                            <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                         </atom:Flyout>
                     </atom:FlyoutHost.Flyout>
-                    <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentTR}" />
+                    <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentTR}" />
                 </atom:FlyoutHost>
 
                 <atom:FlyoutHost Grid.Row="1" Grid.Column="4"
@@ -388,10 +389,10 @@
                                  IsPointAtCenter="{Binding  IsPointAtCenter}">
                     <atom:FlyoutHost.Flyout>
                         <atom:Flyout>
-                            <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                            <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                         </atom:Flyout>
                     </atom:FlyoutHost.Flyout>
-                    <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentRT}" />
+                    <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentRT}" />
                 </atom:FlyoutHost>
 
                 <atom:FlyoutHost Grid.Row="2" Grid.Column="4"
@@ -401,10 +402,10 @@
                                  IsPointAtCenter="{Binding  IsPointAtCenter}">
                     <atom:FlyoutHost.Flyout>
                         <atom:Flyout>
-                            <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                            <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                         </atom:Flyout>
                     </atom:FlyoutHost.Flyout>
-                    <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentRight}" />
+                    <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentRight}" />
                 </atom:FlyoutHost>
 
                 <atom:FlyoutHost Grid.Row="3" Grid.Column="4"
@@ -414,10 +415,10 @@
                                  IsPointAtCenter="{Binding  IsPointAtCenter}">
                     <atom:FlyoutHost.Flyout>
                         <atom:Flyout>
-                            <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                            <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                         </atom:Flyout>
                     </atom:FlyoutHost.Flyout>
-                    <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentRB}" />
+                    <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentRB}" />
                 </atom:FlyoutHost>
 
                 <atom:FlyoutHost Grid.Row="4" Grid.Column="1"
@@ -427,10 +428,10 @@
                                  IsPointAtCenter="{Binding  IsPointAtCenter}">
                     <atom:FlyoutHost.Flyout>
                         <atom:Flyout>
-                            <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                            <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                         </atom:Flyout>
                     </atom:FlyoutHost.Flyout>
-                    <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentBL}" />
+                    <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentBL}" />
                 </atom:FlyoutHost>
 
                 <atom:FlyoutHost Grid.Row="4" Grid.Column="2"
@@ -440,10 +441,10 @@
                                  IsPointAtCenter="{Binding  IsPointAtCenter}">
                     <atom:FlyoutHost.Flyout>
                         <atom:Flyout>
-                            <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                            <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                         </atom:Flyout>
                     </atom:FlyoutHost.Flyout>
-                    <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentBottom}" />
+                    <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentBottom}" />
                 </atom:FlyoutHost>
 
                 <atom:FlyoutHost Grid.Row="4" Grid.Column="3"
@@ -453,10 +454,10 @@
                                  IsPointAtCenter="{Binding  IsPointAtCenter}">
                     <atom:FlyoutHost.Flyout>
                         <atom:Flyout>
-                            <TextBlock Width="200" Height="100" Padding="20" Text="{gallery:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
+                            <TextBlock Width="200" Height="100" Padding="20" Text="{product:InfoFlyoutShowCaseLangResource P2TextTheMostBasicExample}" />
                         </atom:Flyout>
                     </atom:FlyoutHost.Flyout>
-                    <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource P2ContentBR}" />
+                    <atom:Button Content="{product:InfoFlyoutShowCaseLangResource P2ContentBR}" />
                 </atom:FlyoutHost>
 
             </Grid>
@@ -466,10 +467,10 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:InfoFlyoutShowCaseLangResource StyleClassTitle}"
-        Description="{gallery:InfoFlyoutShowCaseLangResource StyleClassDescription}"
+        Title="{product:InfoFlyoutShowCaseLangResource StyleClassTitle}"
+        Description="{product:InfoFlyoutShowCaseLangResource StyleClassDescription}"
         SourceKey="infoflyout-semantic-part"
-        BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+        BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:InfoFlyoutViewModel">
@@ -498,10 +499,10 @@
                              Placement="Top">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
-                        <TextBlock Text="{gallery:InfoFlyoutShowCaseLangResource SemanticStyleObjectContent}" />
+                        <TextBlock Text="{product:InfoFlyoutShowCaseLangResource SemanticStyleObjectContent}" />
                     </atom:Flyout>
                 </atom:FlyoutHost.Flyout>
-                <atom:Button Content="{gallery:InfoFlyoutShowCaseLangResource SemanticStyleObjectTrigger}" />
+                <atom:Button Content="{product:InfoFlyoutShowCaseLangResource SemanticStyleObjectTrigger}" />
             </atom:FlyoutHost>
 
             <atom:FlyoutHost Classes="semantic-styles-function-demo"
@@ -511,11 +512,11 @@
                              Placement="Top">
                 <atom:FlyoutHost.Flyout>
                     <atom:Flyout>
-                        <TextBlock Text="{gallery:InfoFlyoutShowCaseLangResource SemanticStyleFunctionContent}" />
+                        <TextBlock Text="{product:InfoFlyoutShowCaseLangResource SemanticStyleFunctionContent}" />
                     </atom:Flyout>
                 </atom:FlyoutHost.Flyout>
                 <atom:Button ButtonType="Primary"
-                             Content="{gallery:InfoFlyoutShowCaseLangResource SemanticStyleFunctionTrigger}" />
+                             Content="{product:InfoFlyoutShowCaseLangResource SemanticStyleFunctionTrigger}" />
             </atom:FlyoutHost>
         </StackPanel>
             </DataTemplate>

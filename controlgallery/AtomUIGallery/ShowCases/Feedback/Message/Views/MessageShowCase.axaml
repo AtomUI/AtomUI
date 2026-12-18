@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Message.MessageShowCase"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Message"
              x:DataType="vm:MessageViewModel">
     <UserControl.Resources>
@@ -89,10 +90,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Message"
-                    Category="{gallery:MessageShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:MessageShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:MessageShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:MessageShowCaseLangResource PageDescription}"
+                    Category="{product:MessageShowCaseLangResource ComponentCategory}"
+                    Status="{product:MessageShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:MessageShowCaseLangResource PageSubtitle}"
+                    Description="{product:MessageShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="WindowMessageManager" />
@@ -146,22 +147,22 @@
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription Path="root"
                                                              OwnerType="{x:Type atom:MessageCard}"
-                                                             Description="{gallery:MessageShowCaseLangResource SemanticRootDescription}" />
+                                                             Description="{product:MessageShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription Path="wrapper"
                                                              OwnerType="{x:Type atom:MessageCard}"
-                                                             Description="{gallery:MessageShowCaseLangResource SemanticWrapperDescription}" />
+                                                             Description="{product:MessageShowCaseLangResource SemanticWrapperDescription}" />
                             <gallery:SemanticPartDescription Path="icon"
                                                              OwnerType="{x:Type atom:MessageCard}"
-                                                             Description="{gallery:MessageShowCaseLangResource SemanticIconDescription}" />
+                                                             Description="{product:MessageShowCaseLangResource SemanticIconDescription}" />
                             <gallery:SemanticPartDescription Path="title"
                                                              OwnerType="{x:Type atom:MessageCard}"
-                                                             Description="{gallery:MessageShowCaseLangResource SemanticTitleDescription}" />
+                                                             Description="{product:MessageShowCaseLangResource SemanticTitleDescription}" />
                             <gallery:SemanticPartDescription Path="root"
                                                              OwnerType="{x:Type atom:WindowMessageManager}"
-                                                             Description="{gallery:MessageShowCaseLangResource SemanticListRootDescription}" />
+                                                             Description="{product:MessageShowCaseLangResource SemanticListRootDescription}" />
                             <gallery:SemanticPartDescription Path="listContent"
                                                              OwnerType="{x:Type atom:WindowMessageManager}"
-                                                             Description="{gallery:MessageShowCaseLangResource SemanticListContentDescription}" />
+                                                             Description="{product:MessageShowCaseLangResource SemanticListContentDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -174,56 +175,56 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
                 <gallery:ShowCaseItem
-                    Title="{gallery:MessageShowCaseLangResource BasicTitle}"
-                    Description="{gallery:MessageShowCaseLangResource BasicDescription}"
+                    Title="{product:MessageShowCaseLangResource BasicTitle}"
+                    Description="{product:MessageShowCaseLangResource BasicDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:MessageViewModel">
-                            <atom:Button ButtonType="Primary" Click="ShowSimpleMessage" Content="{gallery:MessageShowCaseLangResource P2ContentDisplayNormalMessage}" />
+                            <atom:Button ButtonType="Primary" Click="ShowSimpleMessage" Content="{product:MessageShowCaseLangResource P2ContentDisplayNormalMessage}" />
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:MessageShowCaseLangResource OtherTypesTitle}"
-                    Description="{gallery:MessageShowCaseLangResource OtherTypesDescription}"
+                    Title="{product:MessageShowCaseLangResource OtherTypesTitle}"
+                    Description="{product:MessageShowCaseLangResource OtherTypesDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:MessageViewModel">
                             <StackPanel Orientation="Horizontal" Spacing="10">
-                                <atom:Button ButtonType="Default" Click="ShowSuccessMessage" Content="{gallery:MessageShowCaseLangResource P2ContentSuccess}" />
-                                <atom:Button ButtonType="Default" Click="ShowInfoMessage" Content="{gallery:MessageShowCaseLangResource P2ContentInfo}" />
-                                <atom:Button ButtonType="Default" Click="ShowWarningMessage" Content="{gallery:MessageShowCaseLangResource P2ContentWarning}" />
-                                <atom:Button ButtonType="Default" Click="ShowErrorMessage" Content="{gallery:MessageShowCaseLangResource P2ContentError}" />
+                                <atom:Button ButtonType="Default" Click="ShowSuccessMessage" Content="{product:MessageShowCaseLangResource P2ContentSuccess}" />
+                                <atom:Button ButtonType="Default" Click="ShowInfoMessage" Content="{product:MessageShowCaseLangResource P2ContentInfo}" />
+                                <atom:Button ButtonType="Default" Click="ShowWarningMessage" Content="{product:MessageShowCaseLangResource P2ContentWarning}" />
+                                <atom:Button ButtonType="Default" Click="ShowErrorMessage" Content="{product:MessageShowCaseLangResource P2ContentError}" />
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:MessageShowCaseLangResource LoadingIndicatorTitle}"
-                                      Description="{gallery:MessageShowCaseLangResource LoadingIndicatorDescription}"
+                <gallery:ShowCaseItem Title="{product:MessageShowCaseLangResource LoadingIndicatorTitle}"
+                                      Description="{product:MessageShowCaseLangResource LoadingIndicatorDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:MessageViewModel">
-                            <atom:Button ButtonType="Default" Click="ShowLoadingMessage" Content="{gallery:MessageShowCaseLangResource P2ContentDisplayALoadingIndicator}" />
+                            <atom:Button ButtonType="Default" Click="ShowLoadingMessage" Content="{product:MessageShowCaseLangResource P2ContentDisplayALoadingIndicator}" />
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:MessageShowCaseLangResource CallbackTitle}"
-                    Description="{gallery:MessageShowCaseLangResource CallbackDescription}"
+                    Title="{product:MessageShowCaseLangResource CallbackTitle}"
+                    Description="{product:MessageShowCaseLangResource CallbackDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:MessageViewModel">
-                            <atom:Button ButtonType="Default" Click="ShowSequentialMessage" Content="{gallery:MessageShowCaseLangResource P2ContentDisplayALoadingIndicator}" />
+                            <atom:Button ButtonType="Default" Click="ShowSequentialMessage" Content="{product:MessageShowCaseLangResource P2ContentDisplayALoadingIndicator}" />
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:MessageShowCaseLangResource StackTitle}"
-                    Description="{gallery:MessageShowCaseLangResource StackDescription}"
+                    Title="{product:MessageShowCaseLangResource StackTitle}"
+                    Description="{product:MessageShowCaseLangResource StackDescription}"
                     BadgeText="v6.1.9"
                     SourceKey="message-stack"
                     IsDeferredContentEnabled="True">
@@ -235,14 +236,14 @@
                                                 VerticalAlignment="Center"
                                                 Spacing="12">
                                         <TextBlock VerticalAlignment="Center"
-                                                   Text="{gallery:MessageShowCaseLangResource StackEnabledLabel}" />
+                                                   Text="{product:MessageShowCaseLangResource StackEnabledLabel}" />
                                         <atom:ToggleSwitch x:Name="StackEnabledSwitch"
                                                            IsChecked="True"
                                                            IsCheckedChanged="HandleStackEnabledChanged" />
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" Spacing="12">
                                         <TextBlock VerticalAlignment="Center"
-                                                   Text="{gallery:MessageShowCaseLangResource StackThresholdLabel}" />
+                                                   Text="{product:MessageShowCaseLangResource StackThresholdLabel}" />
                                         <atom:NumericUpDown Name="StackThresholdInput"
                                                             Width="100"
                                                             Minimum="1"
@@ -259,11 +260,11 @@
                                     <atom:Button Name="OpenStackMessageButton"
                                                  ButtonType="Primary"
                                                  Click="ShowStackMessage"
-                                                 Content="{gallery:MessageShowCaseLangResource P2ContentOpenMessageBox}" />
+                                                 Content="{product:MessageShowCaseLangResource P2ContentOpenMessageBox}" />
                                     <atom:Button Name="DestroyStackMessagesButton"
                                                  ButtonType="Default"
                                                  Click="DestroyStackMessages"
-                                                 Content="{gallery:MessageShowCaseLangResource P2ContentDestroyAll}" />
+                                                 Content="{product:MessageShowCaseLangResource P2ContentDestroyAll}" />
                                 </StackPanel>
                             </StackPanel>
                         </DataTemplate>
@@ -271,10 +272,10 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:MessageShowCaseLangResource SemanticPartStyleTitle}"
-                    Description="{gallery:MessageShowCaseLangResource SemanticPartStyleDescription}"
+                    Title="{product:MessageShowCaseLangResource SemanticPartStyleTitle}"
+                    Description="{product:MessageShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="message-semantic-part"
-                    BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+                    BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
                     Span="Full"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -292,10 +293,10 @@
                                 <StackPanel Orientation="Horizontal" Spacing="12">
                                     <atom:Button ButtonType="Default"
                                                  Click="HandleShowObjectStyleMessage"
-                                                 Content="{gallery:MessageShowCaseLangResource P2ContentObjectStyle}" />
+                                                 Content="{product:MessageShowCaseLangResource P2ContentObjectStyle}" />
                                     <atom:Button ButtonType="Primary"
                                                  Click="HandleShowFunctionStyleMessage"
-                                                 Content="{gallery:MessageShowCaseLangResource P2ContentFunctionStyle}" />
+                                                 Content="{product:MessageShowCaseLangResource P2ContentFunctionStyle}" />
                                 </StackPanel>
                             </StackPanel>
                         </DataTemplate>

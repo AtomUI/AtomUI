@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Icon.IconShowCase"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Icon"
              x:DataType="vm:IconViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}"
@@ -10,10 +11,10 @@
         <gallery:GalleryShowCaseHeader
             Grid.Row="0"
             Title="Icon"
-            Category="{gallery:IconShowCaseLangResource ComponentCategory}"
-            Status="{gallery:IconShowCaseLangResource ComponentStatusStable}"
-            Subtitle="{gallery:IconShowCaseLangResource PageSubtitle}"
-            Description="{gallery:IconShowCaseLangResource PageDescription}"
+            Category="{product:IconShowCaseLangResource ComponentCategory}"
+            Status="{product:IconShowCaseLangResource ComponentStatusStable}"
+            Subtitle="{product:IconShowCaseLangResource PageSubtitle}"
+            Description="{product:IconShowCaseLangResource PageDescription}"
             Namespace="AtomUI.Controls"
             Package="AtomUI.Icons.AntDesign"
             BaseClass="Icon"
@@ -24,12 +25,12 @@
                        Margin="28,0,28,0"
                        SizeType="Large"
                        SelectedIndex="0">
-            <atom:TabStripItem Content="{gallery:IconShowCaseLangResource P2HeaderOutlined}"
+            <atom:TabStripItem Content="{product:IconShowCaseLangResource P2HeaderOutlined}"
                                Tag="Outlined"
                                IsSelected="True" />
-            <atom:TabStripItem Content="{gallery:IconShowCaseLangResource P2HeaderFilled}"
+            <atom:TabStripItem Content="{product:IconShowCaseLangResource P2HeaderFilled}"
                                Tag="Filled" />
-            <atom:TabStripItem Content="{gallery:IconShowCaseLangResource P2HeaderTwoTone}"
+            <atom:TabStripItem Content="{product:IconShowCaseLangResource P2HeaderTwoTone}"
                                Tag="TwoTone" />
         </atom:TabStrip>
 

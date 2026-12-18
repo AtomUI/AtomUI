@@ -1,7 +1,7 @@
 <atom:Window xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
              x:Class="AtomUIGallery.ShowCases.Window.FullScreenTitleBarDemoWindow"
              x:ClassModifier="internal"
@@ -18,11 +18,11 @@
                                          IsCheckedChanged="HandlePinChanged" />
     </atom:Window.RightAddOn>
     <StackPanel Margin="24" Spacing="12">
-        <atom:TextBlock Text="{gallery:WindowShowCaseLangResource FullScreenTitleBarTitle}" FontWeight="Bold" />
-        <atom:TextBlock Text="{gallery:WindowShowCaseLangResource FullScreenTitleBarHint}" TextWrapping="Wrap" />
+        <atom:TextBlock Text="{product:WindowShowCaseLangResource FullScreenTitleBarTitle}" FontWeight="Bold" />
+        <atom:TextBlock Text="{product:WindowShowCaseLangResource FullScreenTitleBarHint}" TextWrapping="Wrap" />
         <atom:Button ButtonType="Primary"
                      HorizontalAlignment="Left"
-                     Content="{gallery:WindowShowCaseLangResource FullScreenTitleBarToggleText}"
+                     Content="{product:WindowShowCaseLangResource FullScreenTitleBarToggleText}"
                      Click="HandleToggleFullScreenClick" />
     </StackPanel>
 </atom:Window>

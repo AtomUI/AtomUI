@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Window.WindowShowCase"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Window"
              x:DataType="vm:WindowViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -10,10 +11,10 @@
             <gallery:GalleryStickyTabsHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Window"
-                    Category="{gallery:WindowShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:WindowShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:WindowShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:WindowShowCaseLangResource PageDescription}"
+                    Category="{product:WindowShowCaseLangResource ComponentCategory}"
+                    Status="{product:WindowShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:WindowShowCaseLangResource PageSubtitle}"
+                    Description="{product:WindowShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="Window" />
@@ -26,130 +27,130 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
                 <gallery:ShowCaseItem
-                    Title="{gallery:WindowShowCaseLangResource BasicTitle}"
-                    Description="{gallery:WindowShowCaseLangResource BasicDescription}"
+                    Title="{product:WindowShowCaseLangResource BasicTitle}"
+                    Description="{product:WindowShowCaseLangResource BasicDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:WindowViewModel">
                             <atom:Button ButtonType="Primary"
-                                         Content="{gallery:WindowShowCaseLangResource BasicOpenButtonText}"
+                                         Content="{product:WindowShowCaseLangResource BasicOpenButtonText}"
                                          Click="HandleBasicWindowButtonClick" />
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:WindowShowCaseLangResource TitleAlignmentTitle}"
-                    Description="{gallery:WindowShowCaseLangResource TitleAlignmentDescription}"
+                    Title="{product:WindowShowCaseLangResource TitleAlignmentTitle}"
+                    Description="{product:WindowShowCaseLangResource TitleAlignmentDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:WindowViewModel">
                             <atom:Button ButtonType="Primary"
-                                         Content="{gallery:WindowShowCaseLangResource TitleAlignmentOpenButtonText}"
+                                         Content="{product:WindowShowCaseLangResource TitleAlignmentOpenButtonText}"
                                          Click="HandleTitleAlignmentWindowButtonClick" />
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:WindowShowCaseLangResource IsTitleVisibleTitle}"
-                    Description="{gallery:WindowShowCaseLangResource IsTitleVisibleDescription}"
+                    Title="{product:WindowShowCaseLangResource IsTitleVisibleTitle}"
+                    Description="{product:WindowShowCaseLangResource IsTitleVisibleDescription}"
                     SourceKey="window-title-visibility"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:WindowViewModel">
                             <atom:Button ButtonType="Primary"
-                                         Content="{gallery:WindowShowCaseLangResource IsTitleVisibleOpenButtonText}"
+                                         Content="{product:WindowShowCaseLangResource IsTitleVisibleOpenButtonText}"
                                          Click="HandleIsTitleVisibleWindowButtonClick" />
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:WindowShowCaseLangResource LogoVisibilityTitle}"
-                    Description="{gallery:WindowShowCaseLangResource LogoVisibilityDescription}"
+                    Title="{product:WindowShowCaseLangResource LogoVisibilityTitle}"
+                    Description="{product:WindowShowCaseLangResource LogoVisibilityDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:WindowViewModel">
                             <atom:Button ButtonType="Primary"
-                                         Content="{gallery:WindowShowCaseLangResource LogoVisibilityOpenButtonText}"
+                                         Content="{product:WindowShowCaseLangResource LogoVisibilityOpenButtonText}"
                                          Click="HandleLogoVisibilityWindowButtonClick" />
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:WindowShowCaseLangResource AddOnTitle}"
-                    Description="{gallery:WindowShowCaseLangResource AddOnDescription}"
+                    Title="{product:WindowShowCaseLangResource AddOnTitle}"
+                    Description="{product:WindowShowCaseLangResource AddOnDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:WindowViewModel">
                             <atom:Button ButtonType="Primary"
-                                         Content="{gallery:WindowShowCaseLangResource AddOnOpenButtonText}"
+                                         Content="{product:WindowShowCaseLangResource AddOnOpenButtonText}"
                                          Click="HandleAddOnWindowButtonClick" />
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:WindowShowCaseLangResource FullScreenTitleBarTitle}"
-                    Description="{gallery:WindowShowCaseLangResource FullScreenTitleBarDescription}"
+                    Title="{product:WindowShowCaseLangResource FullScreenTitleBarTitle}"
+                    Description="{product:WindowShowCaseLangResource FullScreenTitleBarDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:WindowViewModel">
                             <atom:Button ButtonType="Primary"
-                                         Content="{gallery:WindowShowCaseLangResource FullScreenTitleBarOpenButtonText}"
+                                         Content="{product:WindowShowCaseLangResource FullScreenTitleBarOpenButtonText}"
                                          Click="HandleFullScreenTitleBarWindowButtonClick" />
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:WindowShowCaseLangResource CaptionButtonsTitle}"
-                    Description="{gallery:WindowShowCaseLangResource CaptionButtonsDescription}"
+                    Title="{product:WindowShowCaseLangResource CaptionButtonsTitle}"
+                    Description="{product:WindowShowCaseLangResource CaptionButtonsDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:WindowViewModel">
                             <atom:Button ButtonType="Primary"
-                                         Content="{gallery:WindowShowCaseLangResource CaptionButtonsOpenButtonText}"
+                                         Content="{product:WindowShowCaseLangResource CaptionButtonsOpenButtonText}"
                                          Click="HandleCaptionButtonsWindowButtonClick" />
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:WindowShowCaseLangResource TitleBarlessTitle}"
-                    Description="{gallery:WindowShowCaseLangResource TitleBarlessDescription}"
+                    Title="{product:WindowShowCaseLangResource TitleBarlessTitle}"
+                    Description="{product:WindowShowCaseLangResource TitleBarlessDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:WindowViewModel">
                             <atom:Button ButtonType="Primary"
-                                         Content="{gallery:WindowShowCaseLangResource TitleBarlessOpenButtonText}"
+                                         Content="{product:WindowShowCaseLangResource TitleBarlessOpenButtonText}"
                                          Click="HandleTitleBarlessWindowButtonClick" />
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:WindowShowCaseLangResource FrameLayerTitle}"
-                    Description="{gallery:WindowShowCaseLangResource FrameLayerDescription}"
+                    Title="{product:WindowShowCaseLangResource FrameLayerTitle}"
+                    Description="{product:WindowShowCaseLangResource FrameLayerDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:WindowViewModel">
                             <atom:Button ButtonType="Primary"
-                                         Content="{gallery:WindowShowCaseLangResource FrameLayerOpenButtonText}"
+                                         Content="{product:WindowShowCaseLangResource FrameLayerOpenButtonText}"
                                          Click="HandleFrameLayerWindowButtonClick" />
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
                 <gallery:ShowCaseItem
-                    Title="{gallery:WindowShowCaseLangResource PlaygroundTitle}"
-                    Description="{gallery:WindowShowCaseLangResource PlaygroundDescription}"
+                    Title="{product:WindowShowCaseLangResource PlaygroundTitle}"
+                    Description="{product:WindowShowCaseLangResource PlaygroundDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:WindowViewModel">
                             <atom:Button ButtonType="Primary"
-                                         Content="{gallery:WindowShowCaseLangResource PlaygroundOpenButtonText}"
+                                         Content="{product:WindowShowCaseLangResource PlaygroundOpenButtonText}"
                                          Click="HandlePlaygroundButtonClick" />
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>

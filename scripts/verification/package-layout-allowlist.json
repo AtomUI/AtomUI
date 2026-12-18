@@ -97,25 +97,6 @@
       ],
       "reason": "Same 6.1.9 build-tooling relocation as AtomUI.Desktop.Controls; documented in docs/releases/6.1.9-api-changes.md. v6.2.2 net10/TypeMap transition: exact retired TFM/registration paths and automatic registration tool assets are documented in docs/releases/6.2.2-api-changes.md."
     },
-    "AtomUI.Toolkits.GalleryBase": {
-      "allowed": [
-        "buildTransitive/AtomUI.Build.Tasks.Process.cs",
-        "tools/net10.0/*",
-        "tools/netstandard2.0/AtomUI.Build.Tasks.dll",
-        "buildTransitive/AtomUI.Registration.targets",
-        "tools/typemap/AtomUI.TypeMap.Linker.deps.json",
-        "tools/typemap/AtomUI.TypeMap.Linker.dll",
-        "buildTransitive/AtomUI.LinkedRegistration.props",
-        "buildTransitive/AtomUI.LinkedRegistration.SidecarConsumer.targets",
-        "buildTransitive/AtomUI.LinkedRegistration.targets",
-        "buildTransitive/AtomUI.LinkedRegistration/AtomUI.Toolkits.GalleryBase.dll",
-        "buildTransitive/AtomUI.LinkedRegistration/AtomUI.Toolkits.GalleryBase.dll.atomui-link.json",
-        "lib/net8.0/AtomUI.Toolkits.GalleryBase.dll",
-        "lib/net8.0/AtomUI.Toolkits.GalleryBase.pdb",
-        "tools/netstandard2.0/AtomUI.Generator.LinkedPublish.dll"
-      ],
-      "reason": "Same 6.1.9 build-tooling relocation as AtomUI.Desktop.Controls; documented in docs/releases/6.1.9-api-changes.md. v6.2.2 net10/TypeMap transition: exact retired TFM/registration paths and automatic registration tool assets are documented in docs/releases/6.2.2-api-changes.md."
-    },
     "AtomUI.Controls": {
       "allowed": [
         "buildTransitive/AtomUI.Build.Tasks.Process.cs",
@@ -353,22 +334,6 @@
         "lib/net8.0/AtomUI.Native.pdb"
       ],
       "reason": "v6.2.2 removes the net8.0 product assets; consumers must target net10.0. See docs/releases/6.2.2-api-changes.md."
-    },
-    "AtomUI.Toolkits.GalleryBase": {
-      "allowed": [
-        "buildTransitive/AtomUI.Registration.targets",
-        "tools/typemap/AtomUI.TypeMap.Linker.deps.json",
-        "tools/typemap/AtomUI.TypeMap.Linker.dll",
-        "buildTransitive/AtomUI.LinkedRegistration.props",
-        "buildTransitive/AtomUI.LinkedRegistration.SidecarConsumer.targets",
-        "buildTransitive/AtomUI.LinkedRegistration.targets",
-        "buildTransitive/AtomUI.LinkedRegistration/AtomUI.Toolkits.GalleryBase.dll",
-        "buildTransitive/AtomUI.LinkedRegistration/AtomUI.Toolkits.GalleryBase.dll.atomui-link.json",
-        "lib/net8.0/AtomUI.Toolkits.GalleryBase.dll",
-        "lib/net8.0/AtomUI.Toolkits.GalleryBase.pdb",
-        "tools/netstandard2.0/AtomUI.Generator.LinkedPublish.dll"
-      ],
-      "reason": "v6.2.2 removes net8.0 and retires LinkedRegistration/LinkedPublish package assets in favor of TypeMap registration targets and backend; see docs/releases/6.2.2-api-changes.md."
     }
   },
   "6.2.3": {
@@ -598,36 +563,6 @@
         "lib/net8.0/AtomUI.Native.pdb"
       ],
       "reason": "6.2.4 restores net8.0 Release libraries and adds the target-selected compatibility toolchain assets while preserving existing net10.0 payload paths; see docs/releases/6.2.4-api-changes.md sections 3-4."
-    },
-    "AtomUI.Toolkits.GalleryBase": {
-      "allowed": [
-        "buildTransitive/AtomUI.Net8.ILLink.Task.cs",
-        "buildTransitive/AtomUI.Registration.Bridge.targets",
-        "buildTransitive/AtomUI.Registration.Framework.targets",
-        "buildTransitive/AtomUI.Registration.Native8.targets",
-        "buildTransitive/AtomUI.Registration.Net8.Host.targets",
-        "buildTransitive/AtomUI.Registration.Net8.Transforms.targets",
-        "buildTransitive/AtomUI.Registration.Net8.targets",
-        "buildTransitive/AtomUI.Toolchain.Tasks.targets",
-        "lib/net8.0/AtomUI.Toolkits.GalleryBase.dll",
-        "lib/net8.0/AtomUI.Toolkits.GalleryBase.pdb",
-        "tools/registration/net8/ilc/LICENSE.runtime.txt",
-        "tools/registration/net8/ilc/THIRD-PARTY-NOTICES.runtime.txt",
-        "tools/registration/net8/ilc/managed-bundle/ILCompiler.Compiler.dll",
-        "tools/registration/net8/ilc/managed-bundle/ILCompiler.DependencyAnalysisFramework.dll",
-        "tools/registration/net8/ilc/managed-bundle/ILCompiler.MetadataTransform.dll",
-        "tools/registration/net8/ilc/managed-bundle/ILCompiler.RyuJit.dll",
-        "tools/registration/net8/ilc/managed-bundle/ILCompiler.TypeSystem.dll",
-        "tools/registration/net8/ilc/managed-bundle/System.CommandLine.dll",
-        "tools/registration/net8/ilc/managed-bundle/atomui-ilc8-capability.json",
-        "tools/registration/net8/ilc/managed-bundle/ilc.deps.json",
-        "tools/registration/net8/ilc/managed-bundle/ilc.dll",
-        "tools/registration/net8/ilc/managed-bundle/ilc.runtimeconfig.json",
-        "tools/registration/net8/illink/AtomUI.Registration.ILLink8.dll",
-        "tools/typemap/AtomUI.TypeMap.Linker.runtimeconfig.json",
-        "tools/typemap/Mono.Cecil.dll"
-      ],
-      "reason": "6.2.4 restores net8.0 Release libraries and adds the target-selected compatibility toolchain assets while preserving existing net10.0 payload paths; see docs/releases/6.2.4-api-changes.md sections 3-4."
     }
   },
   "6.2.5": {
@@ -745,25 +680,6 @@
       ],
       "reason": "6.2.6 compiled-theme pipeline: adds buildTransitive/AtomUI.CompiledThemes.targets and the Avalonia implementation assemblies that the isolated compiled-theme build task loads from tools/net10.0. Additive only; documented in docs/releases/6.2.6-api-changes.md."
     },
-    "AtomUI.Toolkits.GalleryBase": {
-      "allowed": [
-        "buildTransitive/AtomUI.CompiledThemes.targets",
-        "tools/net10.0/Avalonia.Base.dll",
-        "tools/net10.0/Avalonia.Controls.dll",
-        "tools/net10.0/Avalonia.DesignerSupport.dll",
-        "tools/net10.0/Avalonia.Dialogs.dll",
-        "tools/net10.0/Avalonia.dll",
-        "tools/net10.0/Avalonia.Markup.dll",
-        "tools/net10.0/Avalonia.Markup.Xaml.dll",
-        "tools/net10.0/Avalonia.Metal.dll",
-        "tools/net10.0/Avalonia.MicroCom.dll",
-        "tools/net10.0/Avalonia.OpenGL.dll",
-        "tools/net10.0/Avalonia.Remote.Protocol.dll",
-        "tools/net10.0/Avalonia.Vulkan.dll",
-        "tools/net10.0/MicroCom.Runtime.dll"
-      ],
-      "reason": "6.2.6 compiled-theme pipeline: adds buildTransitive/AtomUI.CompiledThemes.targets and the Avalonia implementation assemblies that the isolated compiled-theme build task loads from tools/net10.0. Additive only; documented in docs/releases/6.2.6-api-changes.md."
-    },
     "AtomUI.Fonts.AlibabaSans": {
       "allowed": [
         "buildTransitive/*",
@@ -846,12 +762,6 @@
       "reason": "6.2.14 adds the net11.0 Release target framework next to net8.0 and net10.0 (#538). Additive only; documented in docs/releases/6.2.14-api-changes.md."
     },
     "AtomUI.Native": {
-      "allowed": [
-        "lib/net11.0/*"
-      ],
-      "reason": "6.2.14 adds the net11.0 Release target framework next to net8.0 and net10.0 (#538). Additive only; documented in docs/releases/6.2.14-api-changes.md."
-    },
-    "AtomUI.Toolkits.GalleryBase": {
       "allowed": [
         "lib/net11.0/*"
       ],

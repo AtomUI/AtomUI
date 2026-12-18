@@ -10,7 +10,7 @@ using AtomUI.Controls;
 using AtomUI.Desktop.Controls;
 using AtomUI.Theme;
 using AtomUIGallery.Desktop;
-using AtomUI.Toolkits.GalleryBase.Controls;
+using AtomUI.GalleryKit.Desktop.Controls;
 using AtomUIGallery.ShowCases;
 using AtomUIGallery.ShowCases.Alert;
 using AtomUIGallery.ShowCases.AutoComplete;
@@ -294,8 +294,8 @@ internal static class Program
                 "AtomUIGallery.ShowCases.Calendar.CalendarShowCase",
                 "controlgallery/AtomUIGallery/ShowCases/DataDisplay/Calendar/Views/CalendarShowCase.axaml",
                 stats => stats.CalendarCount > 0 &&
-                         stats.CalendarItemCount > 0 &&
-                         stats.CalendarDayButtonCount >= 42),
+                         stats.DatePanelCount > 0 &&
+                         stats.CalendarCellFrameCount >= 42),
             ["button"] = new(
                 "ButtonShowCase",
                 ButtonViewModel.ID,
@@ -1141,7 +1141,7 @@ internal static class Program
     private static Point? FindSidebarLeafClickPoint(WorkspaceWindow window, EntityKey key)
     {
         var host = window.GetSelfAndVisualDescendants()
-                         .OfType<AtomUI.Toolkits.GalleryBase.Shell.IGallerySidebarNavHost>()
+                         .OfType<AtomUI.GalleryKit.Desktop.Shell.IGallerySidebarNavHost>()
                          .FirstOrDefault();
         if (host?.SidebarNav is not { IsCollapsed: false, IsEffectivelyVisible: true } nav ||
             FindNavPath(nav.Items.OfType<INavEntry>(), key) is not { } path)
@@ -2139,7 +2139,7 @@ internal static class Program
             return "none";
         }
 
-        return $"visuals={stats.VisualCount}, logical={stats.LogicalCount}, space={stats.SpaceCount}, compactSpace={stats.CompactSpaceCount}, compactItems={stats.CompactSpaceItemCount}, avatar={stats.AvatarCount}, avatarGroup={stats.AvatarGroupCount}, badge={stats.CountBadgeCount + stats.DotBadgeCount + stats.RibbonBadgeCount}, badgeAdorner={stats.CountBadgeAdornerCount + stats.DotBadgeAdornerCount + stats.RibbonBadgeAdornerCount}, flyoutHost={stats.FlyoutHostCount}, alert={stats.AlertCount}, marqueeLabel={stats.MarqueeLabelCount}, lineEdit={stats.LineEditCount}, button={stats.ButtonCount}, buttonSpinner={stats.ButtonSpinnerCount}, card={stats.CardCount}, cardActionPanel={stats.CardActionPanelCount}, groupBox={stats.GroupBoxCount}, groupBoxHeaderIcon={stats.GroupBoxHeaderIconPresenterCount}, collapse={stats.CollapseCount}, collapseItem={stats.CollapseItemCount}, collapseMotion={stats.CollapseContentViewportCount}, collapseExpandButton={stats.CollapseExpandButtonCount}, carousel={stats.CarouselCount}, carouselIndicator={stats.CarouselPageIndicatorCount}, carouselNavButton={stats.CarouselNavButtonCount}, carouselProgressBorder={stats.CarouselProgressBorderCount}, skeleton={stats.SkeletonCount}, skeletonLine={stats.SkeletonLineCount}, statistic={stats.StatisticCount}, timerStatistic={stats.TimerStatisticCount}, statisticCountUp={stats.StatisticCountUpCount}, steps={stats.StepsCount}, stepsItem={stats.StepsItemCount}, stepsIndicator={stats.StepsItemIndicatorCount}, calendar={stats.CalendarCount}, calendarItem={stats.CalendarItemCount}, calendarDayButton={stats.CalendarDayButtonCount}, calendarButton={stats.CalendarButtonCount}, select={stats.SelectCount}, comboBox={stats.ComboBoxCount}, comboBoxItem={stats.ComboBoxItemCount}, comboBoxHandle={stats.ComboBoxHandleCount}, comboBoxHost={stats.ComboBoxAccessoryHostCount}, colorPicker={stats.ColorPickerCount}, gradientColorPicker={stats.GradientColorPickerCount}, datePicker={stats.DatePickerCount}, rangeDatePicker={stats.RangeDatePickerCount}, datePickerPresenter={stats.DatePickerPresenterCount}, datePickerCalendar={stats.DatePickerCalendarCount}, timeView={stats.TimeViewCount}, autoComplete={stats.AutoCompleteCount}, autoCompletePopupFields={stats.AutoCompletePopupFieldCount}, autoCompleteCandidateFields={stats.AutoCompleteCandidateListFieldCount}, mentions={stats.MentionsCount}, mentionTextArea={stats.MentionTextAreaCount}, mentionsPopupFields={stats.MentionsPopupFieldCount}, mentionsCandidateFields={stats.MentionsCandidateListFieldCount}, candidateListVisuals={stats.CandidateListCount}, treeSelect={stats.TreeSelectCount}, cascader={stats.CascaderCount}, checkBox={stats.CheckBoxCount}, checkBoxGroup={stats.CheckBoxGroupCount}, checkBoxIndicator={stats.CheckBoxIndicatorCount}, radioButton={stats.RadioButtonCount}, radioButtonGroup={stats.RadioButtonGroupCount}, radioIndicator={stats.RadioIndicatorCount}, wave={stats.WaveSpiritDecoratorCount}, descriptions={stats.DescriptionsCount}, descriptionDefaultItem={stats.DescriptionDefaultItemCount}, descriptionBorderedLabel={stats.DescriptionBorderedItemLabelCount}, descriptionBorderedContent={stats.DescriptionBorderedItemContentCount}, drawer={stats.DrawerCount}, dialog={stats.DialogCount}, messageBox={stats.MessageBoxCount}, overlayPresenter={stats.OverlayDialogPresenterCount}, dialogWindow={stats.DialogWindowCount}, dialogSurface={stats.DialogSurfaceCount}, dialogButtonBox={stats.DialogButtonBoxCount}, dialogButton={stats.DialogButtonCount}, captionButton={stats.DialogCaptionButtonCount}, dialogMask={stats.OverlayDialogMaskCount}, dialogResizer={stats.OverlayDialogResizerCount}, messageBoxContent={stats.MessageBoxContentCount}, addOnDecoratedBox={stats.AddOnDecoratedBoxCount}";
+        return $"visuals={stats.VisualCount}, logical={stats.LogicalCount}, space={stats.SpaceCount}, compactSpace={stats.CompactSpaceCount}, compactItems={stats.CompactSpaceItemCount}, avatar={stats.AvatarCount}, avatarGroup={stats.AvatarGroupCount}, badge={stats.CountBadgeCount + stats.DotBadgeCount + stats.RibbonBadgeCount}, badgeAdorner={stats.CountBadgeAdornerCount + stats.DotBadgeAdornerCount + stats.RibbonBadgeAdornerCount}, flyoutHost={stats.FlyoutHostCount}, alert={stats.AlertCount}, marqueeLabel={stats.MarqueeLabelCount}, lineEdit={stats.LineEditCount}, button={stats.ButtonCount}, buttonSpinner={stats.ButtonSpinnerCount}, card={stats.CardCount}, cardActionPanel={stats.CardActionPanelCount}, groupBox={stats.GroupBoxCount}, groupBoxHeaderIcon={stats.GroupBoxHeaderIconPresenterCount}, collapse={stats.CollapseCount}, collapseItem={stats.CollapseItemCount}, collapseMotion={stats.CollapseContentViewportCount}, collapseExpandButton={stats.CollapseExpandButtonCount}, carousel={stats.CarouselCount}, carouselIndicator={stats.CarouselPageIndicatorCount}, carouselNavButton={stats.CarouselNavButtonCount}, carouselProgressBorder={stats.CarouselProgressBorderCount}, skeleton={stats.SkeletonCount}, skeletonLine={stats.SkeletonLineCount}, statistic={stats.StatisticCount}, timerStatistic={stats.TimerStatisticCount}, statisticCountUp={stats.StatisticCountUpCount}, steps={stats.StepsCount}, stepsItem={stats.StepsItemCount}, stepsIndicator={stats.StepsItemIndicatorCount}, calendar={stats.CalendarCount}, datePanel={stats.DatePanelCount}, calendarCellFrame={stats.CalendarCellFrameCount}, dateViewerCell={stats.DateViewerCellCount}, select={stats.SelectCount}, comboBox={stats.ComboBoxCount}, comboBoxItem={stats.ComboBoxItemCount}, comboBoxHandle={stats.ComboBoxHandleCount}, comboBoxHost={stats.ComboBoxAccessoryHostCount}, colorPicker={stats.ColorPickerCount}, gradientColorPicker={stats.GradientColorPickerCount}, datePicker={stats.DatePickerCount}, rangeDatePicker={stats.RangeDatePickerCount}, datePickerPresenter={stats.DatePickerPresenterCount}, datePickerCalendar={stats.DatePickerCalendarCount}, timeView={stats.TimeViewCount}, autoComplete={stats.AutoCompleteCount}, autoCompletePopupFields={stats.AutoCompletePopupFieldCount}, autoCompleteCandidateFields={stats.AutoCompleteCandidateListFieldCount}, mentions={stats.MentionsCount}, mentionTextArea={stats.MentionTextAreaCount}, mentionsPopupFields={stats.MentionsPopupFieldCount}, mentionsCandidateFields={stats.MentionsCandidateListFieldCount}, candidateListVisuals={stats.CandidateListCount}, treeSelect={stats.TreeSelectCount}, cascader={stats.CascaderCount}, checkBox={stats.CheckBoxCount}, checkBoxGroup={stats.CheckBoxGroupCount}, checkBoxIndicator={stats.CheckBoxIndicatorCount}, radioButton={stats.RadioButtonCount}, radioButtonGroup={stats.RadioButtonGroupCount}, radioIndicator={stats.RadioIndicatorCount}, wave={stats.WaveSpiritDecoratorCount}, descriptions={stats.DescriptionsCount}, descriptionDefaultItem={stats.DescriptionDefaultItemCount}, descriptionBorderedLabel={stats.DescriptionBorderedItemLabelCount}, descriptionBorderedContent={stats.DescriptionBorderedItemContentCount}, drawer={stats.DrawerCount}, dialog={stats.DialogCount}, messageBox={stats.MessageBoxCount}, overlayPresenter={stats.OverlayDialogPresenterCount}, dialogWindow={stats.DialogWindowCount}, dialogSurface={stats.DialogSurfaceCount}, dialogButtonBox={stats.DialogButtonBoxCount}, dialogButton={stats.DialogButtonCount}, captionButton={stats.DialogCaptionButtonCount}, dialogMask={stats.OverlayDialogMaskCount}, dialogResizer={stats.OverlayDialogResizerCount}, messageBoxContent={stats.MessageBoxContentCount}, addOnDecoratedBox={stats.AddOnDecoratedBoxCount}";
     }
 }
 
@@ -2503,9 +2503,9 @@ internal sealed record RouteStats(
     int StepsItemCount,
     int StepsItemIndicatorCount,
     int CalendarCount,
-    int CalendarItemCount,
-    int CalendarDayButtonCount,
-    int CalendarButtonCount,
+    int DatePanelCount,
+    int CalendarCellFrameCount,
+    int DateViewerCellCount,
     int SelectCount,
     int ComboBoxCount,
     int ComboBoxItemCount,
@@ -2784,9 +2784,9 @@ internal sealed record RouteStats(
             lineEditDirectCount,
             Count("AtomUI.Desktop.Controls.SearchEdit"),
             Count("AtomUI.Desktop.Controls.TextArea"),
-            Count("AtomUI.Toolkits.GalleryBase.Controls.ShowCaseItem"),
-            Count("AtomUI.Toolkits.GalleryBase.Controls.IconGallery"),
-            Count("AtomUI.Toolkits.GalleryBase.Controls.IconInfoItem"),
+            Count("AtomUI.GalleryKit.Desktop.Controls.ShowCaseItem"),
+            Count("AtomUI.GalleryKit.Desktop.Controls.IconGallery"),
+            Count("AtomUI.GalleryKit.Desktop.Controls.IconInfoItem"),
             Count("AtomUI.Desktop.Controls.AddOnDecoratedBox"),
             Count("AtomUI.Desktop.Controls.Button"),
             Count("AtomUI.Desktop.Controls.IconButton"),
@@ -2826,9 +2826,9 @@ internal sealed record RouteStats(
             Count("AtomUI.Desktop.Controls.StepsItem"),
             Count("AtomUI.Desktop.Controls.StepsItemIndicator"),
             Count("AtomUI.Desktop.Controls.Calendar"),
-            Count("AtomUI.Desktop.Controls.CalendarItem"),
-            Count("AtomUI.Desktop.Controls.BaseCalendarDayButton"),
-            Count("AtomUI.Desktop.Controls.BaseCalendarButton"),
+            Count("AtomUI.Desktop.Controls.Internal.DateViewer.DatePanel"),
+            Count("AtomUI.Desktop.Controls.Internal.Calendar.CalendarCellFrame"),
+            Count("AtomUI.Desktop.Controls.Internal.DateViewer.DateViewerCell"),
             Count("AtomUI.Desktop.Controls.Select"),
             Count("AtomUI.Desktop.Controls.ComboBox"),
             Count("AtomUI.Desktop.Controls.ComboBoxItem"),
@@ -2965,9 +2965,9 @@ internal sealed record RouteStats(
                StepsItemCount == other.StepsItemCount &&
                StepsItemIndicatorCount == other.StepsItemIndicatorCount &&
                CalendarCount == other.CalendarCount &&
-               CalendarItemCount == other.CalendarItemCount &&
-               CalendarDayButtonCount == other.CalendarDayButtonCount &&
-               CalendarButtonCount == other.CalendarButtonCount &&
+               DatePanelCount == other.DatePanelCount &&
+               CalendarCellFrameCount == other.CalendarCellFrameCount &&
+               DateViewerCellCount == other.DateViewerCellCount &&
                SelectCount == other.SelectCount &&
                ComboBoxCount == other.ComboBoxCount &&
                ComboBoxItemCount == other.ComboBoxItemCount &&
@@ -3120,7 +3120,7 @@ internal sealed record SourceXamlStats(
     int GroupBoxHeaderIconPresenterCount)
 {
     private const string AtomNamespace = "https://atomui.net";
-    private const string GalleryNamespace = "https://atomui.net/oss-controls/gallery";
+    private const string GalleryNamespace = "https://atomui.net/gallery-kit/desktop";
 
     public static SourceXamlStats Read(string relativePath)
     {

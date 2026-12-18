@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.Breadcrumb.BreadcrumbShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Breadcrumb"
              x:DataType="vm:BreadcrumbViewModel">
     <UserControl.Styles>
@@ -22,10 +23,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Breadcrumb"
-                    Category="{gallery:BreadcrumbShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:BreadcrumbShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:BreadcrumbShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:BreadcrumbShowCaseLangResource PageDescription}"
+                    Category="{product:BreadcrumbShowCaseLangResource ComponentCategory}"
+                    Status="{product:BreadcrumbShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:BreadcrumbShowCaseLangResource PageSubtitle}"
+                    Description="{product:BreadcrumbShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="ItemsControl" />
@@ -41,24 +42,24 @@
                                              HorizontalAlignment="Center"
                                              VerticalAlignment="Center">
                                 <atom:BreadcrumbItem Icon="{antdicons:AntDesignIconProvider Kind=HomeOutlined}"
-                                                     AutomationProperties.Name="{gallery:BreadcrumbShowCaseLangResource P2ContentHome}"
+                                                     AutomationProperties.Name="{product:BreadcrumbShowCaseLangResource P2ContentHome}"
                                                      NavigateContext="#" />
                                 <atom:BreadcrumbItem Icon="{antdicons:AntDesignIconProvider Kind=UserOutlined}"
                                                      NavigateContext="#"
-                                                     Content="{gallery:BreadcrumbShowCaseLangResource P2ContentApplicationList}" />
-                                <atom:BreadcrumbItem Content="{gallery:BreadcrumbShowCaseLangResource P2ContentApplication}" />
+                                                     Content="{product:BreadcrumbShowCaseLangResource P2ContentApplicationList}" />
+                                <atom:BreadcrumbItem Content="{product:BreadcrumbShowCaseLangResource P2ContentApplication}" />
                             </atom:Breadcrumb>
                         </gallery:SemanticPartPreview.PreviewContent>
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:BreadcrumbShowCaseLangResource SemanticPartRootDescription}" />
+                                Description="{product:BreadcrumbShowCaseLangResource SemanticPartRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="item"
-                                Description="{gallery:BreadcrumbShowCaseLangResource SemanticPartItemDescription}" />
+                                Description="{product:BreadcrumbShowCaseLangResource SemanticPartItemDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="separator"
-                                Description="{gallery:BreadcrumbShowCaseLangResource SemanticPartSeparatorDescription}" />
+                                Description="{product:BreadcrumbShowCaseLangResource SemanticPartSeparatorDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -71,18 +72,18 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
                 <gallery:ShowCaseItem
-                    Title="{gallery:BreadcrumbShowCaseLangResource BasicUsageTitle}"
-                    Description="{gallery:BreadcrumbShowCaseLangResource BasicUsageDescription}"
+                    Title="{product:BreadcrumbShowCaseLangResource BasicUsageTitle}"
+                    Description="{product:BreadcrumbShowCaseLangResource BasicUsageDescription}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BreadcrumbViewModel">
                             <StackPanel>
                                 <atom:Breadcrumb>
-                                    <atom:BreadcrumbItem Content="{gallery:BreadcrumbShowCaseLangResource P2ContentHome}" />
-                                    <atom:BreadcrumbItem NavigateContext="#" Content="{gallery:BreadcrumbShowCaseLangResource P2ContentApplicationCenter}" />
-                                    <atom:BreadcrumbItem NavigateContext="#" Content="{gallery:BreadcrumbShowCaseLangResource P2ContentApplicationList}" />
-                                    <atom:BreadcrumbItem Content="{gallery:BreadcrumbShowCaseLangResource P2ContentAnApplication}" />
+                                    <atom:BreadcrumbItem Content="{product:BreadcrumbShowCaseLangResource P2ContentHome}" />
+                                    <atom:BreadcrumbItem NavigateContext="#" Content="{product:BreadcrumbShowCaseLangResource P2ContentApplicationCenter}" />
+                                    <atom:BreadcrumbItem NavigateContext="#" Content="{product:BreadcrumbShowCaseLangResource P2ContentApplicationList}" />
+                                    <atom:BreadcrumbItem Content="{product:BreadcrumbShowCaseLangResource P2ContentAnApplication}" />
                                 </atom:Breadcrumb>
                             </StackPanel>
                         </DataTemplate>
@@ -90,8 +91,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:BreadcrumbShowCaseLangResource WithIconTitle}"
-                    Description="{gallery:BreadcrumbShowCaseLangResource WithIconDescription}"
+                    Title="{product:BreadcrumbShowCaseLangResource WithIconTitle}"
+                    Description="{product:BreadcrumbShowCaseLangResource WithIconDescription}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -99,9 +100,9 @@
                             <StackPanel>
                                 <atom:Breadcrumb>
                                     <atom:BreadcrumbItem Icon="{antdicons:AntDesignIconProvider Kind=HomeOutlined}"
-                                                         AutomationProperties.Name="{gallery:BreadcrumbShowCaseLangResource P2ContentHome}" />
-                                    <atom:BreadcrumbItem Icon="{antdicons:AntDesignIconProvider Kind=UserOutlined}" NavigateContext="#" Content="{gallery:BreadcrumbShowCaseLangResource P2ContentApplicationList}" />
-                                    <atom:BreadcrumbItem Content="{gallery:BreadcrumbShowCaseLangResource P2ContentApplication}" />
+                                                         AutomationProperties.Name="{product:BreadcrumbShowCaseLangResource P2ContentHome}" />
+                                    <atom:BreadcrumbItem Icon="{antdicons:AntDesignIconProvider Kind=UserOutlined}" NavigateContext="#" Content="{product:BreadcrumbShowCaseLangResource P2ContentApplicationList}" />
+                                    <atom:BreadcrumbItem Content="{product:BreadcrumbShowCaseLangResource P2ContentApplication}" />
                                 </atom:Breadcrumb>
                             </StackPanel>
                         </DataTemplate>
@@ -109,16 +110,16 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:BreadcrumbShowCaseLangResource WithParamsTitle}"
-                    Description="{gallery:BreadcrumbShowCaseLangResource WithParamsDescription}"
+                    Title="{product:BreadcrumbShowCaseLangResource WithParamsTitle}"
+                    Description="{product:BreadcrumbShowCaseLangResource WithParamsDescription}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BreadcrumbViewModel">
                             <StackPanel>
                                 <atom:Breadcrumb NavigateRequest="HandleNavigateRequest">
-                                    <atom:BreadcrumbItem Content="{gallery:BreadcrumbShowCaseLangResource P2ContentUsers}" />
-                                    <atom:BreadcrumbItem NavigateContext="Param(1)" Content="{gallery:BreadcrumbShowCaseLangResource P2ContentParam}" />
+                                    <atom:BreadcrumbItem Content="{product:BreadcrumbShowCaseLangResource P2ContentUsers}" />
+                                    <atom:BreadcrumbItem NavigateContext="Param(1)" Content="{product:BreadcrumbShowCaseLangResource P2ContentParam}" />
                                 </atom:Breadcrumb>
                             </StackPanel>
                         </DataTemplate>
@@ -126,18 +127,18 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:BreadcrumbShowCaseLangResource ConfiguringSeparatorTitle}"
-                    Description="{gallery:BreadcrumbShowCaseLangResource ConfiguringSeparatorDescription}"
+                    Title="{product:BreadcrumbShowCaseLangResource ConfiguringSeparatorTitle}"
+                    Description="{product:BreadcrumbShowCaseLangResource ConfiguringSeparatorDescription}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BreadcrumbViewModel">
                             <StackPanel>
                                 <atom:Breadcrumb Separator=">">
-                                    <atom:BreadcrumbItem Content="{gallery:BreadcrumbShowCaseLangResource P2ContentHome}" />
-                                    <atom:BreadcrumbItem NavigateContext="#" Content="{gallery:BreadcrumbShowCaseLangResource P2ContentApplicationCenter}" />
-                                    <atom:BreadcrumbItem NavigateContext="#" Content="{gallery:BreadcrumbShowCaseLangResource P2ContentApplicationList}" />
-                                    <atom:BreadcrumbItem Content="{gallery:BreadcrumbShowCaseLangResource P2ContentAnApplication}" />
+                                    <atom:BreadcrumbItem Content="{product:BreadcrumbShowCaseLangResource P2ContentHome}" />
+                                    <atom:BreadcrumbItem NavigateContext="#" Content="{product:BreadcrumbShowCaseLangResource P2ContentApplicationCenter}" />
+                                    <atom:BreadcrumbItem NavigateContext="#" Content="{product:BreadcrumbShowCaseLangResource P2ContentApplicationList}" />
+                                    <atom:BreadcrumbItem Content="{product:BreadcrumbShowCaseLangResource P2ContentAnApplication}" />
                                 </atom:Breadcrumb>
                             </StackPanel>
                         </DataTemplate>
@@ -145,18 +146,18 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:BreadcrumbShowCaseLangResource ConfiguringSeparatorIndependentlyTitle}"
-                    Description="{gallery:BreadcrumbShowCaseLangResource ConfiguringSeparatorIndependentlyDescription}"
+                    Title="{product:BreadcrumbShowCaseLangResource ConfiguringSeparatorIndependentlyTitle}"
+                    Description="{product:BreadcrumbShowCaseLangResource ConfiguringSeparatorIndependentlyDescription}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BreadcrumbViewModel">
                             <StackPanel>
                                 <atom:Breadcrumb>
-                                    <atom:BreadcrumbItem Separator=":" Content="{gallery:BreadcrumbShowCaseLangResource P2ContentLocation}" />
-                                    <atom:BreadcrumbItem NavigateContext="#" Content="{gallery:BreadcrumbShowCaseLangResource P2ContentApplicationCenter}" />
-                                    <atom:BreadcrumbItem NavigateContext="#" Content="{gallery:BreadcrumbShowCaseLangResource P2ContentApplicationList}" />
-                                    <atom:BreadcrumbItem Content="{gallery:BreadcrumbShowCaseLangResource P2ContentAnApplication}" />
+                                    <atom:BreadcrumbItem Separator=":" Content="{product:BreadcrumbShowCaseLangResource P2ContentLocation}" />
+                                    <atom:BreadcrumbItem NavigateContext="#" Content="{product:BreadcrumbShowCaseLangResource P2ContentApplicationCenter}" />
+                                    <atom:BreadcrumbItem NavigateContext="#" Content="{product:BreadcrumbShowCaseLangResource P2ContentApplicationList}" />
+                                    <atom:BreadcrumbItem Content="{product:BreadcrumbShowCaseLangResource P2ContentAnApplication}" />
                                 </atom:Breadcrumb>
                             </StackPanel>
                         </DataTemplate>
@@ -164,8 +165,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:BreadcrumbShowCaseLangResource GenerateByTemplateTitle}"
-                    Description="{gallery:BreadcrumbShowCaseLangResource GenerateByTemplateDescription}"
+                    Title="{product:BreadcrumbShowCaseLangResource GenerateByTemplateTitle}"
+                    Description="{product:BreadcrumbShowCaseLangResource GenerateByTemplateDescription}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -186,9 +187,9 @@
 
                 <gallery:ShowCaseItem
                     SourceKey="breadcrumb-semantic-part"
-                    BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
-                    Title="{gallery:BreadcrumbShowCaseLangResource SemanticPartStyleTitle}"
-                    Description="{gallery:BreadcrumbShowCaseLangResource SemanticPartStyleDescription}"
+                    BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
+                    Title="{product:BreadcrumbShowCaseLangResource SemanticPartStyleTitle}"
+                    Description="{product:BreadcrumbShowCaseLangResource SemanticPartStyleDescription}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -224,16 +225,16 @@
                                     </StackPanel.Styles>
 
                                     <atom:Breadcrumb Classes="semantic-style-demo-object">
-                                        <atom:BreadcrumbItem Content="{gallery:BreadcrumbShowCaseLangResource P2StyleItemAntDesign}" />
+                                        <atom:BreadcrumbItem Content="{product:BreadcrumbShowCaseLangResource P2StyleItemAntDesign}" />
                                         <atom:BreadcrumbItem NavigateContext="#"
-                                                             Content="{gallery:BreadcrumbShowCaseLangResource P2StyleItemComponent}" />
+                                                             Content="{product:BreadcrumbShowCaseLangResource P2StyleItemComponent}" />
                                     </atom:Breadcrumb>
 
                                     <atom:Breadcrumb Classes="semantic-style-demo-function">
-                                        <atom:BreadcrumbItem Content="{gallery:BreadcrumbShowCaseLangResource P2StyleItemAntDesign}" />
+                                        <atom:BreadcrumbItem Content="{product:BreadcrumbShowCaseLangResource P2StyleItemAntDesign}" />
                                         <atom:BreadcrumbItem NavigateContext="#"
-                                                             Content="{gallery:BreadcrumbShowCaseLangResource P2StyleItemComponent}" />
-                                        <atom:BreadcrumbItem Content="{gallery:BreadcrumbShowCaseLangResource P2StyleItemBreadcrumb}" />
+                                                             Content="{product:BreadcrumbShowCaseLangResource P2StyleItemComponent}" />
+                                        <atom:BreadcrumbItem Content="{product:BreadcrumbShowCaseLangResource P2StyleItemBreadcrumb}" />
                                     </atom:Breadcrumb>
                                 </StackPanel>
                             </Border>

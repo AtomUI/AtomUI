@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Splitter.SplitterShowCase"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Splitter"
              x:DataType="vm:SplitterViewModel">
     <UserControl.Styles>
@@ -39,10 +40,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Splitter"
-                    Category="{gallery:SplitterShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:SplitterShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:SplitterShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:SplitterShowCaseLangResource PageDescription}"
+                    Category="{product:SplitterShowCaseLangResource ComponentCategory}"
+                    Status="{product:SplitterShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:SplitterShowCaseLangResource PageSubtitle}"
+                    Description="{product:SplitterShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="TemplatedControl" />
@@ -63,24 +64,24 @@
                                     <Border Classes="splitter-panel"
                                             atom:Splitter.Size="45%">
                                         <TextBlock Classes="splitter-label"
-                                                   Text="{gallery:SplitterShowCaseLangResource P2TextFirst}" />
+                                                   Text="{product:SplitterShowCaseLangResource P2TextFirst}" />
                                     </Border>
                                     <Border Classes="splitter-panel alt">
                                         <TextBlock Classes="splitter-label"
-                                                   Text="{gallery:SplitterShowCaseLangResource P2TextSecond}" />
+                                                   Text="{product:SplitterShowCaseLangResource P2TextSecond}" />
                                     </Border>
                                 </atom:Splitter>
                             </gallery:SemanticPartPreview.PreviewContent>
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:SplitterShowCaseLangResource SemanticRootDescription}" />
+                                    Description="{product:SplitterShowCaseLangResource SemanticRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="panel"
-                                    Description="{gallery:SplitterShowCaseLangResource SemanticPanelDescription}" />
+                                    Description="{product:SplitterShowCaseLangResource SemanticPanelDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="dragger"
-                                    Description="{gallery:SplitterShowCaseLangResource SemanticDraggerDescription}" />
+                                    Description="{product:SplitterShowCaseLangResource SemanticDraggerDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
                     </StackPanel>
@@ -93,17 +94,17 @@
                                    InitialDeferredLoadItemCount="4"
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem Title="{gallery:SplitterShowCaseLangResource BasicTitle}" Description="{gallery:SplitterShowCaseLangResource BasicDescription}" IsOccupyEntireRow="True"
+                <gallery:ShowCaseItem Title="{product:SplitterShowCaseLangResource BasicTitle}" Description="{product:SplitterShowCaseLangResource BasicDescription}" IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SplitterViewModel">
                     <Border Classes="splitter-surface">
                         <atom:Splitter Orientation="Vertical" Height="220">
                             <Border Classes="splitter-panel" atom:Splitter.Size="30%">
-                                <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextFirst}" />
+                                <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextFirst}" />
                             </Border>
                             <Border Classes="splitter-panel" atom:Splitter.DefaultSize="100" atom:Splitter.MinSize="60">
-                                <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextSecond}" />
+                                <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextSecond}" />
                             </Border>
                         </atom:Splitter>
                     </Border>
@@ -111,17 +112,17 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:SplitterShowCaseLangResource HorizontalTitle}" Description="{gallery:SplitterShowCaseLangResource HorizontalDescription}" IsOccupyEntireRow="True"
+                <gallery:ShowCaseItem Title="{product:SplitterShowCaseLangResource HorizontalTitle}" Description="{product:SplitterShowCaseLangResource HorizontalDescription}" IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SplitterViewModel">
                     <Border Classes="splitter-surface">
                         <atom:Splitter Orientation="Horizontal" Height="220">
                             <Border Classes="splitter-panel" atom:Splitter.Size="40%">
-                                <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextTop}" />
+                                <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextTop}" />
                             </Border>
                             <Border Classes="splitter-panel alt">
-                                <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextBottom}" />
+                                <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextBottom}" />
                             </Border>
                         </atom:Splitter>
                     </Border>
@@ -129,21 +130,21 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:SplitterShowCaseLangResource CompositeTitle}" Description="{gallery:SplitterShowCaseLangResource CompositeDescription}" IsOccupyEntireRow="True"
+                <gallery:ShowCaseItem Title="{product:SplitterShowCaseLangResource CompositeTitle}" Description="{product:SplitterShowCaseLangResource CompositeDescription}" IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SplitterViewModel">
                     <Border Classes="splitter-surface">
                         <atom:Splitter Orientation="Vertical" Height="260">
                             <Border Classes="splitter-panel" atom:Splitter.Size="40%">
-                                <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextLeft}" />
+                                <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextLeft}" />
                             </Border>
                             <atom:Splitter Orientation="Horizontal">
                                 <Border Classes="splitter-panel">
-                                    <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextTop}" />
+                                    <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextTop}" />
                                 </Border>
                                 <Border Classes="splitter-panel alt">
-                                    <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextBottom}" />
+                                    <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextBottom}" />
                                 </Border>
                             </atom:Splitter>
                         </atom:Splitter>
@@ -152,20 +153,20 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:SplitterShowCaseLangResource ResizableDisabledTitle}" Description="{gallery:SplitterShowCaseLangResource ResizableDisabledDescription}" IsOccupyEntireRow="True"
+                <gallery:ShowCaseItem Title="{product:SplitterShowCaseLangResource ResizableDisabledTitle}" Description="{product:SplitterShowCaseLangResource ResizableDisabledDescription}" IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SplitterViewModel">
                     <Border Classes="splitter-surface">
                         <atom:Splitter Orientation="Vertical" Height="220">
                             <Border Classes="splitter-panel" atom:Splitter.Size="35%">
-                                <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextResizable}" />
+                                <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextResizable}" />
                             </Border>
                             <Border Classes="splitter-panel alt" atom:Splitter.DefaultSize="120" atom:Splitter.IsResizable="False">
-                                <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextNotResizable}" />
+                                <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextNotResizable}" />
                             </Border>
                             <Border Classes="splitter-panel" atom:Splitter.DefaultSize="120">
-                                <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextResizable}" />
+                                <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextResizable}" />
                             </Border>
                         </atom:Splitter>
                     </Border>
@@ -173,8 +174,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:SplitterShowCaseLangResource ShowCollapsibleIconTitle}"
-                                      Description="{gallery:SplitterShowCaseLangResource ShowCollapsibleIconDescription}"
+                <gallery:ShowCaseItem Title="{product:SplitterShowCaseLangResource ShowCollapsibleIconTitle}"
+                                      Description="{product:SplitterShowCaseLangResource ShowCollapsibleIconDescription}"
                                       IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -182,34 +183,34 @@
                     <Border Classes="splitter-surface" Padding="16">
                         <StackPanel Spacing="12">
                             <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                                <TextBlock VerticalAlignment="Center" Text="{gallery:SplitterShowCaseLangResource P2TextShowcollapsibleicon}" />
+                                <TextBlock VerticalAlignment="Center" Text="{product:SplitterShowCaseLangResource P2TextShowcollapsibleicon}" />
                                 <atom:RadioButton GroupName="ShowCollapsibleIconMode"
                                                   Tag="Hover"
-                                                  IsCheckedChanged="HandleShowCollapsibleIconChanged" Content="{gallery:SplitterShowCaseLangResource P2ContentHover}" />
+                                                  IsCheckedChanged="HandleShowCollapsibleIconChanged" Content="{product:SplitterShowCaseLangResource P2ContentHover}" />
                                 <atom:RadioButton GroupName="ShowCollapsibleIconMode"
                                                   Tag="True"
                                                   IsChecked="True"
-                                                  IsCheckedChanged="HandleShowCollapsibleIconChanged" Content="{gallery:SplitterShowCaseLangResource P2ContentTrue}" />
+                                                  IsCheckedChanged="HandleShowCollapsibleIconChanged" Content="{product:SplitterShowCaseLangResource P2ContentTrue}" />
                                 <atom:RadioButton GroupName="ShowCollapsibleIconMode"
                                                   Tag="False"
-                                                  IsCheckedChanged="HandleShowCollapsibleIconChanged" Content="{gallery:SplitterShowCaseLangResource P2ContentFalse}" />
+                                                  IsCheckedChanged="HandleShowCollapsibleIconChanged" Content="{product:SplitterShowCaseLangResource P2ContentFalse}" />
                             </StackPanel>
                             <atom:Splitter Orientation="Vertical" Height="220">
                                 <Border Classes="splitter-panel"
                                         x:Name="ShowCollapsiblePanelFirst"
                                         atom:Splitter.Collapsible="Always"
                                         atom:Splitter.DefaultSize="33%">
-                                    <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextFirst}" />
+                                    <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextFirst}" />
                                 </Border>
                                 <Border Classes="splitter-panel alt" x:Name="ShowCollapsiblePanelSecond"
                                         atom:Splitter.Collapsible="Always"
                                         atom:Splitter.DefaultSize="34%">
-                                    <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextSecond}" />
+                                    <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextSecond}" />
                                 </Border>
                                 <Border Classes="splitter-panel"
                                         atom:Splitter.Collapsible="Always"
                                         x:Name="ShowCollapsiblePanelThird">
-                                    <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextThird}" />
+                                    <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextThird}" />
                                 </Border>
                             </atom:Splitter>
                         </StackPanel>
@@ -218,23 +219,23 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:SplitterShowCaseLangResource MultiPanelsTitle}" Description="{gallery:SplitterShowCaseLangResource MultiPanelsDescription}" IsOccupyEntireRow="True"
+                <gallery:ShowCaseItem Title="{product:SplitterShowCaseLangResource MultiPanelsTitle}" Description="{product:SplitterShowCaseLangResource MultiPanelsDescription}" IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SplitterViewModel">
                     <Border Classes="splitter-surface">
                         <atom:Splitter Orientation="Vertical" Height="240">
                             <Border Classes="splitter-panel" atom:Splitter.Size="20%">
-                                <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextA}" />
+                                <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextA}" />
                             </Border>
                             <Border Classes="splitter-panel alt" atom:Splitter.Size="20%">
-                                <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextB}" />
+                                <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextB}" />
                             </Border>
                             <Border Classes="splitter-panel">
-                                <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextC}" />
+                                <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextC}" />
                             </Border>
                             <Border Classes="splitter-panel alt">
-                                <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextD}" />
+                                <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextD}" />
                             </Border>
                         </atom:Splitter>
                     </Border>
@@ -242,8 +243,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:SplitterShowCaseLangResource DoubleClickResetTitle}"
-                                      Description="{gallery:SplitterShowCaseLangResource DoubleClickResetDescription}"
+                <gallery:ShowCaseItem Title="{product:SplitterShowCaseLangResource DoubleClickResetTitle}"
+                                      Description="{product:SplitterShowCaseLangResource DoubleClickResetDescription}"
                                       SourceKey="splitter-double-click-reset"
                                       IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
@@ -254,13 +255,13 @@
                                        Height="220"
                                        DraggerDoubleClicked="HandleDraggerDoubleClicked">
                             <Border Classes="splitter-panel" atom:Splitter.DefaultSize="30%">
-                                <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextPanel1}" />
+                                <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextPanel1}" />
                             </Border>
                             <Border Classes="splitter-panel alt" atom:Splitter.DefaultSize="40%">
-                                <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextPanel2}" />
+                                <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextPanel2}" />
                             </Border>
                             <Border Classes="splitter-panel" atom:Splitter.DefaultSize="30%">
-                                <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextPanel3}" />
+                                <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextPanel3}" />
                             </Border>
                         </atom:Splitter>
                     </Border>
@@ -268,8 +269,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:SplitterShowCaseLangResource LazyTitle}"
-                                      Description="{gallery:SplitterShowCaseLangResource LazyDescription}"
+                <gallery:ShowCaseItem Title="{product:SplitterShowCaseLangResource LazyTitle}"
+                                      Description="{product:SplitterShowCaseLangResource LazyDescription}"
                                       IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -278,18 +279,18 @@
                         <StackPanel Spacing="12">
                             <atom:Splitter Orientation="Vertical" Height="140" IsLazy="True">
                                 <Border Classes="splitter-panel" atom:Splitter.Size="50%">
-                                    <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextFirst}" />
+                                    <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextFirst}" />
                                 </Border>
                                 <Border Classes="splitter-panel alt">
-                                    <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextSecond}" />
+                                    <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextSecond}" />
                                 </Border>
                             </atom:Splitter>
                             <atom:Splitter Orientation="Horizontal" Height="140" IsLazy="True">
                                 <Border Classes="splitter-panel" atom:Splitter.Size="50%">
-                                    <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextFirst}" />
+                                    <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextFirst}" />
                                 </Border>
                                 <Border Classes="splitter-panel alt">
-                                    <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextSecond}" />
+                                    <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextSecond}" />
                                 </Border>
                             </atom:Splitter>
                         </StackPanel>
@@ -298,8 +299,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:SplitterShowCaseLangResource LineStyleTitle}"
-                                      Description="{gallery:SplitterShowCaseLangResource LineStyleDescription}"
+                <gallery:ShowCaseItem Title="{product:SplitterShowCaseLangResource LineStyleTitle}"
+                                      Description="{product:SplitterShowCaseLangResource LineStyleDescription}"
                                       IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -315,21 +316,21 @@
                         <Border Classes="splitter-panel"
                                 CornerRadius="8,0,0,8"
                                 atom:Splitter.Size="45%">
-                            <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextFirst}" />
+                            <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextFirst}" />
                         </Border>
                         <Border Classes="splitter-panel alt"
                                 CornerRadius="0,8,8,0">
-                            <TextBlock Classes="splitter-label" Text="{gallery:SplitterShowCaseLangResource P2TextSecond}" />
+                            <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextSecond}" />
                         </Border>
                     </atom:Splitter>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:SplitterShowCaseLangResource SemanticPartStyleTitle}"
-                                      Description="{gallery:SplitterShowCaseLangResource SemanticPartStyleDescription}"
+                <gallery:ShowCaseItem Title="{product:SplitterShowCaseLangResource SemanticPartStyleTitle}"
+                                      Description="{product:SplitterShowCaseLangResource SemanticPartStyleDescription}"
                                       SourceKey="splitter-semantic-part"
-                                      BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+                                      BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
                                       Span="Full"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -363,11 +364,11 @@
                                            Orientation="Vertical">
                                 <Border>
                                     <TextBlock Classes="splitter-demo-label"
-                                               Text="{gallery:SplitterShowCaseLangResource P2TextFirst}" />
+                                               Text="{product:SplitterShowCaseLangResource P2TextFirst}" />
                                 </Border>
                                 <Border>
                                     <TextBlock Classes="splitter-demo-label"
-                                               Text="{gallery:SplitterShowCaseLangResource P2TextSecond}" />
+                                               Text="{product:SplitterShowCaseLangResource P2TextSecond}" />
                                 </Border>
                             </atom:Splitter>
                         </Border>
@@ -377,11 +378,11 @@
                                            Orientation="Vertical">
                                 <Border>
                                     <TextBlock Classes="splitter-label"
-                                               Text="{gallery:SplitterShowCaseLangResource P2TextFirst}" />
+                                               Text="{product:SplitterShowCaseLangResource P2TextFirst}" />
                                 </Border>
                                 <Border>
                                     <TextBlock Classes="splitter-label"
-                                               Text="{gallery:SplitterShowCaseLangResource P2TextSecond}" />
+                                               Text="{product:SplitterShowCaseLangResource P2TextSecond}" />
                                 </Border>
                             </atom:Splitter>
                         </Border>

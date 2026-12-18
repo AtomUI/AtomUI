@@ -200,7 +200,7 @@ Light 与 Dark 不是简单反色。Dark 样式有独立的根背景、子项背
 </Border>
 ```
 
-需要让出内容区宽度的外壳（如 antd 的 `Layout.Sider`）自己拥有并动画侧栏窗格宽度，折叠宽度读取 `InlineCollapsedWidth`；Gallery 外壳 `GalleryShellView` 以这种方式拥有侧栏宽度（见 [Shell 与平台集成](../../../../modules/toolkits-gallery-base/shell-and-platform.md)）。
+需要让出内容区宽度的外壳（如 antd 的 `Layout.Sider`）自己拥有并动画侧栏窗格宽度，折叠宽度读取 `InlineCollapsedWidth`；Gallery 外壳 `GalleryShellView` 以这种方式拥有侧栏宽度（见 [Shell 与平台集成](https://github.com/AtomUI/AtomUI.GalleryKit/blob/release/6.0/docs/modules/desktop/shell-and-platform.md)）。
 
 ### 5.3 动效
 

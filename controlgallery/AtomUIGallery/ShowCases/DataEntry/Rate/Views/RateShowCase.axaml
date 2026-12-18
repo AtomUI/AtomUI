@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.Rate.RateShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Rate"
              x:DataType="vm:RateViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -11,10 +12,10 @@
             <gallery:GalleryStickyTabsHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Rate"
-                    Category="{gallery:RateShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:RateShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:RateShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:RateShowCaseLangResource PageDescription}"
+                    Category="{product:RateShowCaseLangResource ComponentCategory}"
+                    Status="{product:RateShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:RateShowCaseLangResource PageSubtitle}"
+                    Description="{product:RateShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="AbstractRate" />
@@ -27,8 +28,8 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
                 <gallery:ShowCaseItem
-                    Title="{gallery:RateShowCaseLangResource BasicTitle}"
-                    Description="{gallery:RateShowCaseLangResource BasicDescription}"
+                    Title="{product:RateShowCaseLangResource BasicTitle}"
+                    Description="{product:RateShowCaseLangResource BasicDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:RateViewModel">
@@ -38,8 +39,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:RateShowCaseLangResource TwoWayBindingTitle}"
-                    Description="{gallery:RateShowCaseLangResource TwoWayBindingDescription}"
+                    Title="{product:RateShowCaseLangResource TwoWayBindingTitle}"
+                    Description="{product:RateShowCaseLangResource TwoWayBindingDescription}"
                     BadgeText="v6.0.8"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -50,10 +51,10 @@
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <atom:Button SizeType="Small"
                                                  Command="{Binding SetFourStarsCommand}"
-                                                 Content="{gallery:RateShowCaseLangResource P2ContentSetFourStars}" />
+                                                 Content="{product:RateShowCaseLangResource P2ContentSetFourStars}" />
                                     <atom:Button SizeType="Small"
                                                  Command="{Binding ClearTwoWayValueCommand}"
-                                                 Content="{gallery:RateShowCaseLangResource P2ContentClear}" />
+                                                 Content="{product:RateShowCaseLangResource P2ContentClear}" />
                                 </StackPanel>
                             </StackPanel>
                         </DataTemplate>
@@ -61,8 +62,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:RateShowCaseLangResource HalfStarTitle}"
-                    Description="{gallery:RateShowCaseLangResource HalfStarDescription}"
+                    Title="{product:RateShowCaseLangResource HalfStarTitle}"
+                    Description="{product:RateShowCaseLangResource HalfStarDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:RateViewModel">
@@ -72,8 +73,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:RateShowCaseLangResource ShowCopywritingTitle}"
-                    Description="{gallery:RateShowCaseLangResource ShowCopywritingDescription}"
+                    Title="{product:RateShowCaseLangResource ShowCopywritingTitle}"
+                    Description="{product:RateShowCaseLangResource ShowCopywritingDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:RateViewModel">
@@ -86,19 +87,19 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:RateShowCaseLangResource ReadOnlyTitle}"
-                    Description="{gallery:RateShowCaseLangResource ReadOnlyDescription}"
+                    Title="{product:RateShowCaseLangResource ReadOnlyTitle}"
+                    Description="{product:RateShowCaseLangResource ReadOnlyDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:RateViewModel">
                             <StackPanel Spacing="12">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <atom:Rate DefaultValue="2" IsReadOnly="True" />
-                                    <TextBlock Text="{gallery:RateShowCaseLangResource ReadOnlyLabel}" />
+                                    <TextBlock Text="{product:RateShowCaseLangResource ReadOnlyLabel}" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <atom:Rate DefaultValue="2" IsEnabled="False" />
-                                    <TextBlock Text="{gallery:RateShowCaseLangResource DisabledLabel}" />
+                                    <TextBlock Text="{product:RateShowCaseLangResource DisabledLabel}" />
                                 </StackPanel>
                             </StackPanel>
                         </DataTemplate>
@@ -106,19 +107,19 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:RateShowCaseLangResource ClearStarTitle}"
-                    Description="{gallery:RateShowCaseLangResource ClearStarDescription}"
+                    Title="{product:RateShowCaseLangResource ClearStarTitle}"
+                    Description="{product:RateShowCaseLangResource ClearStarDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:RateViewModel">
                             <StackPanel Spacing="20">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <atom:Rate DefaultValue="3" IsAllowClear="True" />
-                                    <TextBlock Text="{gallery:RateShowCaseLangResource P2TextIsallowclearTrue}" />
+                                    <TextBlock Text="{product:RateShowCaseLangResource P2TextIsallowclearTrue}" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <atom:Rate DefaultValue="3" IsAllowClear="False" />
-                                    <TextBlock Text="{gallery:RateShowCaseLangResource P2TextIsallowclearFalse}" />
+                                    <TextBlock Text="{product:RateShowCaseLangResource P2TextIsallowclearFalse}" />
                                 </StackPanel>
                             </StackPanel>
                         </DataTemplate>
@@ -126,8 +127,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:RateShowCaseLangResource OtherCharacterTitle}"
-                    Description="{gallery:RateShowCaseLangResource OtherCharacterDescription}"
+                    Title="{product:RateShowCaseLangResource OtherCharacterTitle}"
+                    Description="{product:RateShowCaseLangResource OtherCharacterDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:RateViewModel">

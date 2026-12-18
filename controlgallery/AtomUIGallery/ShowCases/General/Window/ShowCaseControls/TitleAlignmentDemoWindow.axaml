@@ -1,7 +1,7 @@
 <atom:Window xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:sc="clr-namespace:AtomUIGallery.ShowCases.Window"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
              x:Class="AtomUIGallery.ShowCases.Window.TitleAlignmentDemoWindow"
@@ -14,7 +14,7 @@
         <sc:AtomUiLogoIcon />
     </atom:Window.Logo>
     <StackPanel Margin="24" Spacing="16">
-        <atom:TextBlock Text="{gallery:WindowShowCaseLangResource TitleAlignmentHint}" TextWrapping="Wrap" />
+        <atom:TextBlock Text="{product:WindowShowCaseLangResource TitleAlignmentHint}" TextWrapping="Wrap" />
         <atom:Segmented SelectionChanged="HandleAlignmentSelectionChanged">
             <atom:SegmentedItem Content="Auto" />
             <atom:SegmentedItem Content="Left" />

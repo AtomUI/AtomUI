@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.Spin.SpinShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Spin"
              x:DataType="vm:SpinViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -11,10 +12,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Spin"
-                    Category="{gallery:SpinShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:SpinShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:SpinShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:SpinShowCaseLangResource PageDescription}"
+                    Category="{product:SpinShowCaseLangResource ComponentCategory}"
+                    Status="{product:SpinShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:SpinShowCaseLangResource PageSubtitle}"
+                    Description="{product:SpinShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="AbstractSpin" />
@@ -34,7 +35,7 @@
                                            IsTipVisible="True"
                                            IsMaskBackgroundEnabled="True"
                                            HorizontalAlignment="Stretch"
-                                           Tip="{gallery:SpinShowCaseLangResource P2TipLoading}">
+                                           Tip="{product:SpinShowCaseLangResource P2TipLoading}">
                                     <Border MinHeight="120"
                                             Background="#0D000000" />
                                 </atom:Spin>
@@ -42,22 +43,22 @@
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:SpinShowCaseLangResource SemanticRootDescription}" />
+                                    Description="{product:SpinShowCaseLangResource SemanticRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="container"
-                                    Description="{gallery:SpinShowCaseLangResource SemanticContainerDescription}" />
+                                    Description="{product:SpinShowCaseLangResource SemanticContainerDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="mask"
-                                    Description="{gallery:SpinShowCaseLangResource SemanticMaskDescription}" />
+                                    Description="{product:SpinShowCaseLangResource SemanticMaskDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="section"
-                                    Description="{gallery:SpinShowCaseLangResource SemanticSectionDescription}" />
+                                    Description="{product:SpinShowCaseLangResource SemanticSectionDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="indicator"
-                                    Description="{gallery:SpinShowCaseLangResource SemanticIndicatorDescription}" />
+                                    Description="{product:SpinShowCaseLangResource SemanticIndicatorDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="description"
-                                    Description="{gallery:SpinShowCaseLangResource SemanticDescriptionDescription}" />
+                                    Description="{product:SpinShowCaseLangResource SemanticDescriptionDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
 
@@ -72,10 +73,10 @@
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:SpinShowCaseLangResource SemanticIndicatorRootDescription}" />
+                                    Description="{product:SpinShowCaseLangResource SemanticIndicatorRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="content"
-                                    Description="{gallery:SpinShowCaseLangResource SemanticIndicatorContentDescription}" />
+                                    Description="{product:SpinShowCaseLangResource SemanticIndicatorContentDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
                     </StackPanel>
@@ -89,8 +90,8 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
                 <gallery:ShowCaseItem
-                    Title="{gallery:SpinShowCaseLangResource BasicUsageTitle}"
-                    Description="{gallery:SpinShowCaseLangResource BasicUsageDescription}"
+                    Title="{product:SpinShowCaseLangResource BasicUsageTitle}"
+                    Description="{product:SpinShowCaseLangResource BasicUsageDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SpinViewModel">
@@ -100,8 +101,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:SpinShowCaseLangResource SizeTitle}"
-                    Description="{gallery:SpinShowCaseLangResource SizeDescription}"
+                    Title="{product:SpinShowCaseLangResource SizeTitle}"
+                    Description="{product:SpinShowCaseLangResource SizeDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SpinViewModel">
@@ -116,8 +117,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:SpinShowCaseLangResource EmbeddedModeTitle}"
-                    Description="{gallery:SpinShowCaseLangResource EmbeddedModeDescription}"
+                    Title="{product:SpinShowCaseLangResource EmbeddedModeTitle}"
+                    Description="{product:SpinShowCaseLangResource EmbeddedModeDescription}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -126,23 +127,23 @@
                                 <atom:Spin IsSpinning="{Binding IsLoadingSwitchChecked}"
                                            IsTipVisible="True"
                                            HorizontalAlignment="Stretch"
-                                           Tip="{gallery:SpinShowCaseLangResource P2TipLoading}">
-                                    <atom:Alert Message="{gallery:SpinShowCaseLangResource P2MessageAlertMessageTitle}"
-                                                Description="{gallery:SpinShowCaseLangResource P2DescriptionFurtherDetailsAboutTheContextOfThisAlert}"
+                                           Tip="{product:SpinShowCaseLangResource P2TipLoading}">
+                                    <atom:Alert Message="{product:SpinShowCaseLangResource P2MessageAlertMessageTitle}"
+                                                Description="{product:SpinShowCaseLangResource P2DescriptionFurtherDetailsAboutTheContextOfThisAlert}"
                                                 Type="Info" />
                                 </atom:Spin>
 
                                 <atom:Spin IsSpinning="{Binding IsLoadingSwitchChecked}"
                                            IsTipVisible="True"
-                                           Tip="{gallery:SpinShowCaseLangResource P2TipLoading}"
+                                           Tip="{product:SpinShowCaseLangResource P2TipLoading}"
                                            HorizontalAlignment="Stretch"
                                            IsMaskBlurEnabled="True">
-                                    <atom:Alert Message="{gallery:SpinShowCaseLangResource P2MessageAlertMessageTitle}"
-                                                Description="{gallery:SpinShowCaseLangResource P2DescriptionFurtherDetailsAboutTheContextOfThisAlert}"
+                                    <atom:Alert Message="{product:SpinShowCaseLangResource P2MessageAlertMessageTitle}"
+                                                Description="{product:SpinShowCaseLangResource P2DescriptionFurtherDetailsAboutTheContextOfThisAlert}"
                                                 Type="Info" />
                                 </atom:Spin>
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <atom:TextBlock Text="{gallery:SpinShowCaseLangResource P2TextLoadingState}" />
+                                    <atom:TextBlock Text="{product:SpinShowCaseLangResource P2TextLoadingState}" />
                                     <atom:ToggleSwitch IsChecked="{Binding IsLoadingSwitchChecked}" />
                                 </StackPanel>
                             </StackPanel>
@@ -151,8 +152,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:SpinShowCaseLangResource CustomizedDescriptionTitle}"
-                    Description="{gallery:SpinShowCaseLangResource CustomizedDescriptionDescription}"
+                    Title="{product:SpinShowCaseLangResource CustomizedDescriptionTitle}"
+                    Description="{product:SpinShowCaseLangResource CustomizedDescriptionDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SpinViewModel">
@@ -160,26 +161,26 @@
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <atom:Spin IsSpinning="True" SizeType="Small"
                                                IsTipVisible="True"
-                                               Tip="{gallery:SpinShowCaseLangResource P2TipLoading}">
+                                               Tip="{product:SpinShowCaseLangResource P2TipLoading}">
                                         <Border Width="100" Height="100" Background="#0D000000" />
                                     </atom:Spin>
                                     <atom:Spin IsSpinning="True" SizeType="Middle"
                                                IsTipVisible="True"
-                                               Tip="{gallery:SpinShowCaseLangResource P2TipLoading}">
+                                               Tip="{product:SpinShowCaseLangResource P2TipLoading}">
                                         <Border Width="100" Height="100" Background="#0D000000" />
                                     </atom:Spin>
                                     <atom:Spin IsSpinning="True" SizeType="Large"
                                                IsTipVisible="True"
-                                               Tip="{gallery:SpinShowCaseLangResource P2TipLoading}">
+                                               Tip="{product:SpinShowCaseLangResource P2TipLoading}">
                                         <Border Width="100" Height="100" Background="#0D000000" />
                                     </atom:Spin>
                                 </StackPanel>
                                 <atom:Spin IsSpinning="True"
                                            IsMaskBlurEnabled="True"
                                            IsTipVisible="True"
-                                           Tip="{gallery:SpinShowCaseLangResource P2TipLoading}">
-                                    <atom:Alert Message="{gallery:SpinShowCaseLangResource P2MessageAlertMessageTitle}"
-                                                Description="{gallery:SpinShowCaseLangResource P2DescriptionFurtherDetailsAboutTheContextOfThisAlert}"
+                                           Tip="{product:SpinShowCaseLangResource P2TipLoading}">
+                                    <atom:Alert Message="{product:SpinShowCaseLangResource P2MessageAlertMessageTitle}"
+                                                Description="{product:SpinShowCaseLangResource P2DescriptionFurtherDetailsAboutTheContextOfThisAlert}"
                                                 Type="Info" />
                                 </atom:Spin>
                             </StackPanel>
@@ -188,8 +189,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:SpinShowCaseLangResource CustomIndicatorTitle}"
-                    Description="{gallery:SpinShowCaseLangResource CustomIndicatorDescription}"
+                    Title="{product:SpinShowCaseLangResource CustomIndicatorTitle}"
+                    Description="{product:SpinShowCaseLangResource CustomIndicatorDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SpinViewModel">
@@ -215,10 +216,10 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:SpinShowCaseLangResource SemanticPartStyleTitle}"
-                    Description="{gallery:SpinShowCaseLangResource SemanticPartStyleDescription}"
+                    Title="{product:SpinShowCaseLangResource SemanticPartStyleTitle}"
+                    Description="{product:SpinShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="spin-semantic-part"
-                    BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+                    BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>

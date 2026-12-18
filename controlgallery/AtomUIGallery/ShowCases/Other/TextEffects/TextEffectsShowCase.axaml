@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
              x:Class="AtomUIGallery.ShowCases.TextEffects.TextEffectsShowCase"
              xmlns:vm="using:AtomUIGallery.ShowCases.TextEffects"
              x:DataType="vm:TextEffectsViewModel">

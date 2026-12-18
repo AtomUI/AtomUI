@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.ButtonSpinner.ButtonSpinnerShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.ButtonSpinner"
              x:DataType="vm:ButtonSpinnerViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -11,10 +12,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="ButtonSpinner"
-                    Category="{gallery:ButtonSpinnerShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:ButtonSpinnerShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:ButtonSpinnerShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:ButtonSpinnerShowCaseLangResource PageDescription}"
+                    Category="{product:ButtonSpinnerShowCaseLangResource ComponentCategory}"
+                    Status="{product:ButtonSpinnerShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:ButtonSpinnerShowCaseLangResource PageSubtitle}"
+                    Description="{product:ButtonSpinnerShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="Spinner" />
@@ -38,25 +39,25 @@
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:ButtonSpinnerShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:ButtonSpinnerShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="content"
-                                Description="{gallery:ButtonSpinnerShowCaseLangResource SemanticContentDescription}" />
+                                Description="{product:ButtonSpinnerShowCaseLangResource SemanticContentDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="innerLeftContent"
-                                Description="{gallery:ButtonSpinnerShowCaseLangResource SemanticInnerLeftContentDescription}" />
+                                Description="{product:ButtonSpinnerShowCaseLangResource SemanticInnerLeftContentDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="innerRightContent"
-                                Description="{gallery:ButtonSpinnerShowCaseLangResource SemanticInnerRightContentDescription}" />
+                                Description="{product:ButtonSpinnerShowCaseLangResource SemanticInnerRightContentDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="actions"
-                                Description="{gallery:ButtonSpinnerShowCaseLangResource SemanticActionsDescription}" />
+                                Description="{product:ButtonSpinnerShowCaseLangResource SemanticActionsDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="increaseButton"
-                                Description="{gallery:ButtonSpinnerShowCaseLangResource SemanticIncreaseButtonDescription}" />
+                                Description="{product:ButtonSpinnerShowCaseLangResource SemanticIncreaseButtonDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="decreaseButton"
-                                Description="{gallery:ButtonSpinnerShowCaseLangResource SemanticDecreaseButtonDescription}" />
+                                Description="{product:ButtonSpinnerShowCaseLangResource SemanticDecreaseButtonDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -70,8 +71,8 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
     <gallery:ShowCaseItem
-        Title="{gallery:ButtonSpinnerShowCaseLangResource BasicTitle}"
-        Description="{gallery:ButtonSpinnerShowCaseLangResource BasicDescription}"
+        Title="{product:ButtonSpinnerShowCaseLangResource BasicTitle}"
+        Description="{product:ButtonSpinnerShowCaseLangResource BasicDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ButtonSpinnerViewModel">
@@ -86,8 +87,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ButtonSpinnerShowCaseLangResource HandleTitle}"
-        Description="{gallery:ButtonSpinnerShowCaseLangResource HandleDescription}"
+        Title="{product:ButtonSpinnerShowCaseLangResource HandleTitle}"
+        Description="{product:ButtonSpinnerShowCaseLangResource HandleDescription}"
         SourceKey="buttonspinner-handle"
         IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
@@ -104,11 +105,11 @@
                     </atom:ButtonSpinner>
                     <WrapPanel>
                         <atom:CheckBox Name="ShowHandle" IsChecked="True" Margin="0,0,16,0"
-                                       Content="{gallery:ButtonSpinnerShowCaseLangResource ShowHandleText}" />
+                                       Content="{product:ButtonSpinnerShowCaseLangResource ShowHandleText}" />
                         <atom:CheckBox Name="FloatHandle" IsChecked="True" Margin="0,0,16,0"
-                                       Content="{gallery:ButtonSpinnerShowCaseLangResource FloatHandleText}" />
+                                       Content="{product:ButtonSpinnerShowCaseLangResource FloatHandleText}" />
                         <atom:CheckBox Name="EnableSpin" IsChecked="True"
-                                       Content="{gallery:ButtonSpinnerShowCaseLangResource EnableSpinText}" />
+                                       Content="{product:ButtonSpinnerShowCaseLangResource EnableSpinText}" />
                     </WrapPanel>
                 </StackPanel>
             </DataTemplate>
@@ -116,8 +117,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ButtonSpinnerShowCaseLangResource ThreeSizesTitle}"
-        Description="{gallery:ButtonSpinnerShowCaseLangResource ThreeSizesDescription}"
+        Title="{product:ButtonSpinnerShowCaseLangResource ThreeSizesTitle}"
+        Description="{product:ButtonSpinnerShowCaseLangResource ThreeSizesDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ButtonSpinnerViewModel">
@@ -128,7 +129,7 @@
               Margin="0,0,20,0">
             <atom:TextBlock VerticalAlignment="Center"
                             Foreground="{atom:SharedTokenResource ColorTextSecondary}"
-                            Text="{gallery:ButtonSpinnerShowCaseLangResource P2LabelSizeTypeLarge}" />
+                            Text="{product:ButtonSpinnerShowCaseLangResource P2LabelSizeTypeLarge}" />
             <atom:ButtonSpinner Grid.Column="1" SizeType="Large">
                 <atom:TextBlock
                     HorizontalAlignment="Left"
@@ -139,7 +140,7 @@
             <atom:TextBlock Grid.Row="1"
                             VerticalAlignment="Center"
                             Foreground="{atom:SharedTokenResource ColorTextSecondary}"
-                            Text="{gallery:ButtonSpinnerShowCaseLangResource P2LabelSizeTypeMiddle}" />
+                            Text="{product:ButtonSpinnerShowCaseLangResource P2LabelSizeTypeMiddle}" />
             <atom:ButtonSpinner Grid.Row="1" Grid.Column="1" SizeType="Middle">
                 <atom:TextBlock
                     HorizontalAlignment="Left"
@@ -150,7 +151,7 @@
             <atom:TextBlock Grid.Row="2"
                             VerticalAlignment="Center"
                             Foreground="{atom:SharedTokenResource ColorTextSecondary}"
-                            Text="{gallery:ButtonSpinnerShowCaseLangResource P2LabelSizeTypeSmall}" />
+                            Text="{product:ButtonSpinnerShowCaseLangResource P2LabelSizeTypeSmall}" />
             <atom:ButtonSpinner Grid.Row="2" Grid.Column="1" SizeType="Small">
                 <atom:TextBlock
                     HorizontalAlignment="Left"
@@ -161,7 +162,7 @@
             <atom:TextBlock Grid.Row="3"
                             VerticalAlignment="Center"
                             Foreground="{atom:SharedTokenResource ColorTextSecondary}"
-                            Text="{gallery:ButtonSpinnerShowCaseLangResource P2LabelSizeTypeCustom}" />
+                            Text="{product:ButtonSpinnerShowCaseLangResource P2LabelSizeTypeCustom}" />
             <atom:ButtonSpinner Grid.Row="3"
                                 Grid.Column="1"
                                 SizeType="Custom"
@@ -179,8 +180,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ButtonSpinnerShowCaseLangResource VariantsTitle}"
-        Description="{gallery:ButtonSpinnerShowCaseLangResource VariantsDescription}"
+        Title="{product:ButtonSpinnerShowCaseLangResource VariantsTitle}"
+        Description="{product:ButtonSpinnerShowCaseLangResource VariantsDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ButtonSpinnerViewModel">
@@ -215,8 +216,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ButtonSpinnerShowCaseLangResource DisabledTitle}"
-        Description="{gallery:ButtonSpinnerShowCaseLangResource DisabledDescription}"
+        Title="{product:ButtonSpinnerShowCaseLangResource DisabledTitle}"
+        Description="{product:ButtonSpinnerShowCaseLangResource DisabledDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ButtonSpinnerViewModel">
@@ -251,8 +252,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ButtonSpinnerShowCaseLangResource PrePostTabTitle}"
-        Description="{gallery:ButtonSpinnerShowCaseLangResource PrePostTabDescription}"
+        Title="{product:ButtonSpinnerShowCaseLangResource PrePostTabTitle}"
+        Description="{product:ButtonSpinnerShowCaseLangResource PrePostTabDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ButtonSpinnerViewModel">
@@ -295,8 +296,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ButtonSpinnerShowCaseLangResource PrefixSuffixTitle}"
-        Description="{gallery:ButtonSpinnerShowCaseLangResource PrefixSuffixDescription}"
+        Title="{product:ButtonSpinnerShowCaseLangResource PrefixSuffixTitle}"
+        Description="{product:ButtonSpinnerShowCaseLangResource PrefixSuffixDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ButtonSpinnerViewModel">
@@ -340,8 +341,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ButtonSpinnerShowCaseLangResource StatusTitle}"
-        Description="{gallery:ButtonSpinnerShowCaseLangResource StatusDescription}"
+        Title="{product:ButtonSpinnerShowCaseLangResource StatusTitle}"
+        Description="{product:ButtonSpinnerShowCaseLangResource StatusDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ButtonSpinnerViewModel">
@@ -441,10 +442,10 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ButtonSpinnerShowCaseLangResource SemanticPartStyleTitle}"
-        Description="{gallery:ButtonSpinnerShowCaseLangResource SemanticPartStyleDescription}"
+        Title="{product:ButtonSpinnerShowCaseLangResource SemanticPartStyleTitle}"
+        Description="{product:ButtonSpinnerShowCaseLangResource SemanticPartStyleDescription}"
         SourceKey="buttonspinner-semantic-part"
-        BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+        BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
         IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>

@@ -264,7 +264,7 @@ internal static class ControlTokenRuleAnalysis
     }
 
     // A value package holds no controls; a compilation that declares its own control tokens is a control package that
-    // also carries values for them (GalleryBase) and is exempt.
+    // also carries values for them and is exempt.
     private static void ReportControlsInValuePackage(Compilation compilation, Action<Diagnostic> report, CancellationToken cancellationToken)
     {
         var tokenBase = compilation.GetTypeByMetadataName(ControlTokenBase);

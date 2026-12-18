@@ -4,7 +4,6 @@ using System.Xml.Linq;
 using AtomUI.Controls.Localization;
 using AtomUI.Desktop.Controls.Localization;
 using AtomUI.Localization;
-using AtomUI.Toolkits.GalleryBase.Localization;
 using Avalonia;
 using Shouldly;
 using Xunit;
@@ -31,7 +30,6 @@ public class GalleryCatalogCoverageTests
             typeof(DatePickerLangResourceKind).Assembly,
             typeof(ColorPickerLangResourceKind).Assembly,
             typeof(DataGridLangResourceKind).Assembly,
-            typeof(GalleryShowCaseHeaderLangResourceKind).Assembly,
             typeof(BaseGalleryApplication).Assembly
         }.Distinct().ToArray();
         var catalogTypes = assemblies
@@ -83,10 +81,6 @@ public class GalleryCatalogCoverageTests
                                   Path.Combine(root, "controlgallery", "AtomUIGallery"),
                                   "en-US.xlf",
                                   SearchOption.AllDirectories)
-                              .Concat(Directory.GetFiles(
-                                  Path.Combine(root, "src", "AtomUI.Toolkits.GalleryBase"),
-                                  "en-US.xlf",
-                                  SearchOption.AllDirectories))
                               .OrderBy(static path => path, StringComparer.Ordinal)
                               .ToArray();
 

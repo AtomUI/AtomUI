@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.Mentions.MentionsShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Mentions"
              x:DataType="vm:MentionsViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -11,10 +12,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Mentions"
-                    Category="{gallery:MentionsShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:MentionsShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:MentionsShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:MentionsShowCaseLangResource PageDescription}"
+                    Category="{product:MentionsShowCaseLangResource ComponentCategory}"
+                    Status="{product:MentionsShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:MentionsShowCaseLangResource PageSubtitle}"
+                    Description="{product:MentionsShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="TemplatedControl" />
@@ -35,36 +36,36 @@
                                            IsPopupPinnedOpen="True"
                                            ContentLeftAddOn="prefix"
                                            OptionsSource="{Binding SemanticPreviewOptions}"
-                                           PlaceholderText="{gallery:MentionsShowCaseLangResource P2PlaceholderTextInputToMentionPeopleToMentionTag}" />
+                                           PlaceholderText="{product:MentionsShowCaseLangResource P2PlaceholderTextInputToMentionPeopleToMentionTag}" />
                         </gallery:SemanticPartPreview.PreviewContent>
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:MentionsShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:MentionsShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="prefix"
-                                Description="{gallery:MentionsShowCaseLangResource SemanticPrefixDescription}" />
+                                Description="{product:MentionsShowCaseLangResource SemanticPrefixDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="content"
-                                Description="{gallery:MentionsShowCaseLangResource SemanticContentDescription}" />
+                                Description="{product:MentionsShowCaseLangResource SemanticContentDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="placeholder"
-                                Description="{gallery:MentionsShowCaseLangResource SemanticPlaceholderDescription}" />
+                                Description="{product:MentionsShowCaseLangResource SemanticPlaceholderDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="input"
-                                Description="{gallery:MentionsShowCaseLangResource SemanticInputDescription}" />
+                                Description="{product:MentionsShowCaseLangResource SemanticInputDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="clear"
-                                Description="{gallery:MentionsShowCaseLangResource SemanticClearDescription}" />
+                                Description="{product:MentionsShowCaseLangResource SemanticClearDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.root"
-                                Description="{gallery:MentionsShowCaseLangResource SemanticPopupRootDescription}" />
+                                Description="{product:MentionsShowCaseLangResource SemanticPopupRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.list"
-                                Description="{gallery:MentionsShowCaseLangResource SemanticPopupListDescription}" />
+                                Description="{product:MentionsShowCaseLangResource SemanticPopupListDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.listItem"
-                                Description="{gallery:MentionsShowCaseLangResource SemanticPopupListItemDescription}" />
+                                Description="{product:MentionsShowCaseLangResource SemanticPopupListItemDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -78,9 +79,9 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
     <gallery:ShowCaseItem
-        Title="{gallery:MentionsShowCaseLangResource BasicTitle}"
+        Title="{product:MentionsShowCaseLangResource BasicTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:MentionsShowCaseLangResource BasicDescription}">
+        Description="{product:MentionsShowCaseLangResource BasicDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:MentionsViewModel">
         <atom:Mentions Name="BasicMentions"
@@ -92,10 +93,10 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:MentionsShowCaseLangResource ValueBindingTitle}"
+        Title="{product:MentionsShowCaseLangResource ValueBindingTitle}"
         IsDeferredContentEnabled="True"
         BadgeText="v6.0.8"
-        Description="{gallery:MentionsShowCaseLangResource ValueBindingDescription}">
+        Description="{product:MentionsShowCaseLangResource ValueBindingDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:MentionsViewModel">
         <StackPanel Orientation="Vertical" Spacing="12">
@@ -105,17 +106,17 @@
                            Value="{Binding BoundValue}" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <atom:TextBlock VerticalAlignment="Center"
-                                Text="{gallery:MentionsShowCaseLangResource P2TextBoundValue}" />
+                                Text="{product:MentionsShowCaseLangResource P2TextBoundValue}" />
                 <atom:TextBlock VerticalAlignment="Center"
                                 Text="{Binding BoundValueText}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="10">
                 <atom:Button SizeType="Small"
                              Command="{Binding SetBoundValueCommand}"
-                             Content="{gallery:MentionsShowCaseLangResource P2ContentSetMention}" />
+                             Content="{product:MentionsShowCaseLangResource P2ContentSetMention}" />
                 <atom:Button SizeType="Small"
                              Command="{Binding ClearBoundValueCommand}"
-                             Content="{gallery:MentionsShowCaseLangResource P2ContentClear}" />
+                             Content="{product:MentionsShowCaseLangResource P2ContentClear}" />
             </StackPanel>
         </StackPanel>
             </DataTemplate>
@@ -123,31 +124,31 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:MentionsShowCaseLangResource SizeTypeTitle}"
+        Title="{product:MentionsShowCaseLangResource SizeTypeTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:MentionsShowCaseLangResource SizeTypeDescription}">
+        Description="{product:MentionsShowCaseLangResource SizeTypeDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:MentionsViewModel">
         <StackPanel Orientation="Vertical" Spacing="10" Margin="0, 0, 20, 0">
             <atom:Mentions HorizontalAlignment="Stretch"
                            OptionsSource="{Binding BasicMentionOptions}"
-                           PlaceholderText="{gallery:MentionsShowCaseLangResource P2PlaceholderTextLarge}"
+                           PlaceholderText="{product:MentionsShowCaseLangResource P2PlaceholderTextLarge}"
                            SizeType="Large"
                            ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=UserOutlined}" />
             <atom:Mentions HorizontalAlignment="Stretch"
                            OptionsSource="{Binding BasicMentionOptions}"
-                           PlaceholderText="{gallery:MentionsShowCaseLangResource P2PlaceholderTextMiddle}"
+                           PlaceholderText="{product:MentionsShowCaseLangResource P2PlaceholderTextMiddle}"
                            SizeType="Middle"
                            ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=UserOutlined}" />
             <atom:Mentions HorizontalAlignment="Stretch"
                            OptionsSource="{Binding BasicMentionOptions}"
-                           PlaceholderText="{gallery:MentionsShowCaseLangResource P2PlaceholderTextSmall}"
+                           PlaceholderText="{product:MentionsShowCaseLangResource P2PlaceholderTextSmall}"
                            SizeType="Small"
                            ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=UserOutlined}" />
             <atom:Mentions Name="CustomSizeTypeMentions"
                            HorizontalAlignment="Stretch"
                            OptionsSource="{Binding BasicMentionOptions}"
-                           PlaceholderText="{gallery:MentionsShowCaseLangResource P2PlaceholderTextCustom}"
+                           PlaceholderText="{product:MentionsShowCaseLangResource P2PlaceholderTextCustom}"
                            SizeType="Custom"
                            Height="38"
                            FontSize="15"
@@ -158,25 +159,25 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:MentionsShowCaseLangResource VariantsTitle}"
+        Title="{product:MentionsShowCaseLangResource VariantsTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:MentionsShowCaseLangResource VariantsDescription}">
+        Description="{product:MentionsShowCaseLangResource VariantsDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:MentionsViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
-            <atom:Mentions HorizontalAlignment="Stretch" StyleVariant="Outlined" PlaceholderText="{gallery:MentionsShowCaseLangResource P2PlaceholderTextOutlined}"/>
-            <atom:Mentions HorizontalAlignment="Stretch" StyleVariant="Filled" PlaceholderText="{gallery:MentionsShowCaseLangResource P2PlaceholderTextFilled}"/>
-            <atom:Mentions HorizontalAlignment="Stretch" StyleVariant="Borderless" PlaceholderText="{gallery:MentionsShowCaseLangResource P2PlaceholderTextBorderless}"/>
-            <atom:Mentions HorizontalAlignment="Stretch" StyleVariant="Underlined" PlaceholderText="{gallery:MentionsShowCaseLangResource P2PlaceholderTextUnderlined}"/>
+            <atom:Mentions HorizontalAlignment="Stretch" StyleVariant="Outlined" PlaceholderText="{product:MentionsShowCaseLangResource P2PlaceholderTextOutlined}"/>
+            <atom:Mentions HorizontalAlignment="Stretch" StyleVariant="Filled" PlaceholderText="{product:MentionsShowCaseLangResource P2PlaceholderTextFilled}"/>
+            <atom:Mentions HorizontalAlignment="Stretch" StyleVariant="Borderless" PlaceholderText="{product:MentionsShowCaseLangResource P2PlaceholderTextBorderless}"/>
+            <atom:Mentions HorizontalAlignment="Stretch" StyleVariant="Underlined" PlaceholderText="{product:MentionsShowCaseLangResource P2PlaceholderTextUnderlined}"/>
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:MentionsShowCaseLangResource AsynchronousLoadingTitle}"
+        Title="{product:MentionsShowCaseLangResource AsynchronousLoadingTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:MentionsShowCaseLangResource AsynchronousLoadingDescription}">
+        Description="{product:MentionsShowCaseLangResource AsynchronousLoadingDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:MentionsViewModel">
         <atom:Mentions HorizontalAlignment="Stretch"
@@ -187,23 +188,23 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:MentionsShowCaseLangResource CustomizeTriggerTokenTitle}"
+        Title="{product:MentionsShowCaseLangResource CustomizeTriggerTokenTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:MentionsShowCaseLangResource CustomizeTriggerTokenDescription}">
+        Description="{product:MentionsShowCaseLangResource CustomizeTriggerTokenDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:MentionsViewModel">
         <atom:Mentions HorizontalAlignment="Stretch"
                        TriggerPrefix="{Binding MentionTriggers}"
                        CandidateTriggered="HandleCandidateTriggered"
-                       PlaceholderText="{gallery:MentionsShowCaseLangResource P2PlaceholderTextInputToMentionPeopleToMentionTag}"/>
+                       PlaceholderText="{product:MentionsShowCaseLangResource P2PlaceholderTextInputToMentionPeopleToMentionTag}"/>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:MentionsShowCaseLangResource DisabledOrReadOnlyTitle}"
+        Title="{product:MentionsShowCaseLangResource DisabledOrReadOnlyTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:MentionsShowCaseLangResource DisabledOrReadOnlyDescription}">
+        Description="{product:MentionsShowCaseLangResource DisabledOrReadOnlyDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:MentionsViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
@@ -211,11 +212,11 @@
                            HorizontalAlignment="Stretch"
                            OptionsSource="{Binding BasicMentionOptions}"
                            IsEnabled="False"
-                           PlaceholderText="{gallery:MentionsShowCaseLangResource P2PlaceholderTextThisIsDisabledMentions}"/>
+                           PlaceholderText="{product:MentionsShowCaseLangResource P2PlaceholderTextThisIsDisabledMentions}"/>
             <atom:Mentions Name="ReadonlyMentions"
                            HorizontalAlignment="Stretch"
                            OptionsSource="{Binding BasicMentionOptions}"
-                           PlaceholderText="{gallery:MentionsShowCaseLangResource P2PlaceholderTextThisIsReadonlyMentions}"
+                           PlaceholderText="{product:MentionsShowCaseLangResource P2PlaceholderTextThisIsReadonlyMentions}"
                            IsReadOnly="True"/>
         </StackPanel>
             </DataTemplate>
@@ -223,9 +224,9 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:MentionsShowCaseLangResource PlacementTitle}"
+        Title="{product:MentionsShowCaseLangResource PlacementTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:MentionsShowCaseLangResource PlacementDescription}">
+        Description="{product:MentionsShowCaseLangResource PlacementDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:MentionsViewModel">
         <atom:Mentions Name="PlacementMentions"
@@ -237,9 +238,9 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:MentionsShowCaseLangResource StatusTitle}"
+        Title="{product:MentionsShowCaseLangResource StatusTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:MentionsShowCaseLangResource StatusDescription}">
+        Description="{product:MentionsShowCaseLangResource StatusDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:MentionsViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
@@ -259,9 +260,9 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:MentionsShowCaseLangResource AutoSizeTitle}"
+        Title="{product:MentionsShowCaseLangResource AutoSizeTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:MentionsShowCaseLangResource AutoSizeDescription}">
+        Description="{product:MentionsShowCaseLangResource AutoSizeDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:MentionsViewModel">
         <atom:Mentions Name="AutoSizeMentions"
@@ -273,9 +274,9 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:MentionsShowCaseLangResource WithClearIconTitle}"
+        Title="{product:MentionsShowCaseLangResource WithClearIconTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:MentionsShowCaseLangResource WithClearIconDescription}">
+        Description="{product:MentionsShowCaseLangResource WithClearIconDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:MentionsViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
@@ -294,10 +295,10 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:MentionsShowCaseLangResource StyleClassTitle}"
-        Description="{gallery:MentionsShowCaseLangResource StyleClassDescription}"
+        Title="{product:MentionsShowCaseLangResource StyleClassTitle}"
+        Description="{product:MentionsShowCaseLangResource StyleClassDescription}"
         SourceKey="mentions-semantic-part"
-        BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+        BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:MentionsViewModel">

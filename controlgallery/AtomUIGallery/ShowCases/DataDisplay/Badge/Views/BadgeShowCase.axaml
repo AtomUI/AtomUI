@@ -5,16 +5,17 @@
              x:DataType="vm:BadgeViewModel"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery">
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Badge"
-                    Category="{gallery:BadgeShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:BadgeShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:BadgeShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:BadgeShowCaseLangResource PageDescription}"
+                    Category="{product:BadgeShowCaseLangResource ComponentCategory}"
+                    Status="{product:BadgeShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:BadgeShowCaseLangResource PageSubtitle}"
+                    Description="{product:BadgeShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="CountBadge" />
@@ -45,10 +46,10 @@
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:BadgeShowCaseLangResource SemanticCountRootDescription}" />
+                                    Description="{product:BadgeShowCaseLangResource SemanticCountRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="indicator"
-                                    Description="{gallery:BadgeShowCaseLangResource SemanticCountIndicatorDescription}"
+                                    Description="{product:BadgeShowCaseLangResource SemanticCountIndicatorDescription}"
                                     CodeSnippet="{x:Static vm:BadgeShowCase.CountIndicatorCodeSnippet}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
@@ -75,10 +76,10 @@
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:BadgeShowCaseLangResource SemanticDotRootDescription}" />
+                                    Description="{product:BadgeShowCaseLangResource SemanticDotRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="indicator"
-                                    Description="{gallery:BadgeShowCaseLangResource SemanticDotIndicatorDescription}"
+                                    Description="{product:BadgeShowCaseLangResource SemanticDotIndicatorDescription}"
                                     CodeSnippet="{x:Static vm:BadgeShowCase.DotIndicatorCodeSnippet}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
@@ -102,14 +103,14 @@
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:BadgeShowCaseLangResource SemanticRibbonRootDescription}" />
+                                    Description="{product:BadgeShowCaseLangResource SemanticRibbonRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="indicator"
-                                    Description="{gallery:BadgeShowCaseLangResource SemanticRibbonIndicatorDescription}"
+                                    Description="{product:BadgeShowCaseLangResource SemanticRibbonIndicatorDescription}"
                                     CodeSnippet="{x:Static vm:BadgeShowCase.RibbonIndicatorCodeSnippet}" />
                                 <gallery:SemanticPartDescription
                                     Path="content"
-                                    Description="{gallery:BadgeShowCaseLangResource SemanticRibbonContentDescription}"
+                                    Description="{product:BadgeShowCaseLangResource SemanticRibbonContentDescription}"
                                     CodeSnippet="{x:Static vm:BadgeShowCase.RibbonContentCodeSnippet}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
@@ -123,8 +124,8 @@
                                    InitialDeferredLoadItemCount="4"
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,28,28,28">
-    <gallery:ShowCaseItem Title="{gallery:BadgeShowCaseLangResource BasicTitle}"
-                          Description="{gallery:BadgeShowCaseLangResource BasicDescription}"
+    <gallery:ShowCaseItem Title="{product:BadgeShowCaseLangResource BasicTitle}"
+                          Description="{product:BadgeShowCaseLangResource BasicDescription}"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:BadgeViewModel">
@@ -146,8 +147,8 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{gallery:BadgeShowCaseLangResource OverflowCountTitle}"
-                          Description="{gallery:BadgeShowCaseLangResource OverflowCountDescription}"
+    <gallery:ShowCaseItem Title="{product:BadgeShowCaseLangResource OverflowCountTitle}"
+                          Description="{product:BadgeShowCaseLangResource OverflowCountDescription}"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:BadgeViewModel">
@@ -181,8 +182,8 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{gallery:BadgeShowCaseLangResource OffsetTitle}"
-                          Description="{gallery:BadgeShowCaseLangResource OffsetDescription}"
+    <gallery:ShowCaseItem Title="{product:BadgeShowCaseLangResource OffsetTitle}"
+                          Description="{product:BadgeShowCaseLangResource OffsetDescription}"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:BadgeViewModel">
@@ -198,7 +199,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{gallery:BadgeShowCaseLangResource SizeTitle}" Description="{gallery:BadgeShowCaseLangResource SizeDescription}"
+    <gallery:ShowCaseItem Title="{product:BadgeShowCaseLangResource SizeTitle}" Description="{product:BadgeShowCaseLangResource SizeDescription}"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:BadgeViewModel">
@@ -221,7 +222,7 @@
     </gallery:ShowCaseItem>
 
     <!-- Diagnostic navigation can build the two interactive templates before the item receives its data. -->
-    <gallery:ShowCaseItem Title="{gallery:BadgeShowCaseLangResource StandaloneTitle}" Description="{gallery:BadgeShowCaseLangResource StandaloneDescription}"
+    <gallery:ShowCaseItem Title="{product:BadgeShowCaseLangResource StandaloneTitle}" Description="{product:BadgeShowCaseLangResource StandaloneDescription}"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:BadgeViewModel">
@@ -237,7 +238,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{gallery:BadgeShowCaseLangResource DynamicTitle}" Description="{gallery:BadgeShowCaseLangResource DynamicDescription}"
+    <gallery:ShowCaseItem Title="{product:BadgeShowCaseLangResource DynamicTitle}" Description="{product:BadgeShowCaseLangResource DynamicDescription}"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:BadgeViewModel">
@@ -252,9 +253,9 @@
                 <StackPanel VerticalAlignment="Center"
                             Orientation="Horizontal"
                             Spacing="10">
-                    <atom:Button Command="{CompiledBinding $parent[vm:BadgeShowCase].ViewModel.AddDynamicBadgeCount}" SizeType="Small" Content="{gallery:BadgeShowCaseLangResource P2ContentAdd}" />
-                    <atom:Button Command="{CompiledBinding $parent[vm:BadgeShowCase].ViewModel.SubDynamicBadgeCount}" SizeType="Small" Content="{gallery:BadgeShowCaseLangResource P2ContentSub}" />
-                    <atom:Button Command="{CompiledBinding $parent[vm:BadgeShowCase].ViewModel.RandomDynamicBadgeCount}" SizeType="Small" Content="{gallery:BadgeShowCaseLangResource P2ContentRandom}" />
+                    <atom:Button Command="{CompiledBinding $parent[vm:BadgeShowCase].ViewModel.AddDynamicBadgeCount}" SizeType="Small" Content="{product:BadgeShowCaseLangResource P2ContentAdd}" />
+                    <atom:Button Command="{CompiledBinding $parent[vm:BadgeShowCase].ViewModel.SubDynamicBadgeCount}" SizeType="Small" Content="{product:BadgeShowCaseLangResource P2ContentSub}" />
+                    <atom:Button Command="{CompiledBinding $parent[vm:BadgeShowCase].ViewModel.RandomDynamicBadgeCount}" SizeType="Small" Content="{product:BadgeShowCaseLangResource P2ContentRandom}" />
                 </StackPanel>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="20">
@@ -278,8 +279,8 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{gallery:BadgeShowCaseLangResource RedBadgeTitle}"
-                          Description="{gallery:BadgeShowCaseLangResource RedBadgeDescription}"
+    <gallery:ShowCaseItem Title="{product:BadgeShowCaseLangResource RedBadgeTitle}"
+                          Description="{product:BadgeShowCaseLangResource RedBadgeDescription}"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:BadgeViewModel">
@@ -289,16 +290,16 @@
                     <atom:Button ButtonType="Link" Icon="{antdicons:AntDesignIconProvider Kind=NotificationOutlined}" />
                 </atom:DotBadge>
                 <atom:DotBadge Offset="-4,0">
-                    <atom:Button ButtonType="Link" Content="{gallery:BadgeShowCaseLangResource P2ContentLinkSomething}" />
+                    <atom:Button ButtonType="Link" Content="{product:BadgeShowCaseLangResource P2ContentLinkSomething}" />
                 </atom:DotBadge>
-                <atom:Button ButtonType="Link" Content="{gallery:BadgeShowCaseLangResource P2ContentLinkSomething}" />
+                <atom:Button ButtonType="Link" Content="{product:BadgeShowCaseLangResource P2ContentLinkSomething}" />
             </StackPanel>
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{gallery:BadgeShowCaseLangResource StatusTitle}" Description="{gallery:BadgeShowCaseLangResource StatusDescription}"
+    <gallery:ShowCaseItem Title="{product:BadgeShowCaseLangResource StatusTitle}" Description="{product:BadgeShowCaseLangResource StatusDescription}"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:BadgeViewModel">
@@ -311,25 +312,25 @@
                 <atom:DotBadge Status="Warning" />
             </StackPanel>
             <StackPanel Orientation="Vertical" Spacing="10">
-                <atom:DotBadge Status="Success" Text="{gallery:BadgeShowCaseLangResource P2TextSuccess}" />
-                <atom:DotBadge Status="Error" Text="{gallery:BadgeShowCaseLangResource P2TextError}" />
-                <atom:DotBadge Status="Default" Text="{gallery:BadgeShowCaseLangResource P2TextDefault}" />
-                <atom:DotBadge Status="Processing" Text="{gallery:BadgeShowCaseLangResource P2TextProcessing}" />
-                <atom:DotBadge Status="Warning" Text="{gallery:BadgeShowCaseLangResource P2TextWarning}" />
+                <atom:DotBadge Status="Success" Text="{product:BadgeShowCaseLangResource P2TextSuccess}" />
+                <atom:DotBadge Status="Error" Text="{product:BadgeShowCaseLangResource P2TextError}" />
+                <atom:DotBadge Status="Default" Text="{product:BadgeShowCaseLangResource P2TextDefault}" />
+                <atom:DotBadge Status="Processing" Text="{product:BadgeShowCaseLangResource P2TextProcessing}" />
+                <atom:DotBadge Status="Warning" Text="{product:BadgeShowCaseLangResource P2TextWarning}" />
             </StackPanel>
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{gallery:BadgeShowCaseLangResource RibbonTitle}" Description="{gallery:BadgeShowCaseLangResource RibbonDescription}"
+    <gallery:ShowCaseItem Title="{product:BadgeShowCaseLangResource RibbonTitle}" Description="{product:BadgeShowCaseLangResource RibbonDescription}"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:BadgeViewModel">
         <StackPanel Margin="20,0,20,0"
                     Orientation="Vertical"
                     Spacing="20">
-            <atom:RibbonBadge Text="{gallery:BadgeShowCaseLangResource P2TextPolishExperience}">
+            <atom:RibbonBadge Text="{product:BadgeShowCaseLangResource P2TextPolishExperience}">
                 <atom:PixelAlignedBorder
                     Padding="10,32,10,0"
                     BorderBrush="#d9d9d9"
@@ -338,14 +339,14 @@
                     <StackPanel Orientation="Vertical">
                         <atom:TextBlock Height="38"
                                         FontWeight="Bold"
-                                        LineHeight="38" Text="{gallery:BadgeShowCaseLangResource P2TextPushesOpenTheWindow}" />
+                                        LineHeight="38" Text="{product:BadgeShowCaseLangResource P2TextPushesOpenTheWindow}" />
                         <atom:Separator LineColor="#d9d9d9" Orientation="Horizontal" />
-                        <atom:TextBlock Margin="0,10,0,0" Text="{gallery:BadgeShowCaseLangResource P2TextAndRaisesTheSpyglass}" />
+                        <atom:TextBlock Margin="0,10,0,0" Text="{product:BadgeShowCaseLangResource P2TextAndRaisesTheSpyglass}" />
                     </StackPanel>
                 </atom:PixelAlignedBorder>
             </atom:RibbonBadge>
 
-            <atom:RibbonBadge RibbonColor="Pink" Text="{gallery:BadgeShowCaseLangResource P2TextJiachenPlan}">
+            <atom:RibbonBadge RibbonColor="Pink" Text="{product:BadgeShowCaseLangResource P2TextJiachenPlan}">
                 <atom:PixelAlignedBorder
                     Padding="10,0,10,0"
                     BorderBrush="#d9d9d9"
@@ -354,14 +355,14 @@
                     <StackPanel Orientation="Vertical">
                         <TextBlock Height="38"
                                    FontWeight="Bold"
-                                   LineHeight="38" Text="{gallery:BadgeShowCaseLangResource P2TextPushesOpenTheWindow}" />
+                                   LineHeight="38" Text="{product:BadgeShowCaseLangResource P2TextPushesOpenTheWindow}" />
                         <atom:Separator LineColor="#d9d9d9" Orientation="Horizontal" />
-                        <TextBlock Margin="0,10,0,0" Text="{gallery:BadgeShowCaseLangResource P2TextAndRaisesTheSpyglass}" />
+                        <TextBlock Margin="0,10,0,0" Text="{product:BadgeShowCaseLangResource P2TextAndRaisesTheSpyglass}" />
                     </StackPanel>
                 </atom:PixelAlignedBorder>
             </atom:RibbonBadge>
 
-            <atom:RibbonBadge RibbonColor="Cyan" Text="{gallery:BadgeShowCaseLangResource P2TextAvaloniaExcellent}">
+            <atom:RibbonBadge RibbonColor="Cyan" Text="{product:BadgeShowCaseLangResource P2TextAvaloniaExcellent}">
                 <atom:PixelAlignedBorder
                     Padding="10,0,10,0"
                     BorderBrush="#d9d9d9"
@@ -370,14 +371,14 @@
                     <StackPanel Orientation="Vertical">
                         <TextBlock Height="38"
                                    FontWeight="Bold"
-                                   LineHeight="38" Text="{gallery:BadgeShowCaseLangResource P2TextPushesOpenTheWindow}" />
+                                   LineHeight="38" Text="{product:BadgeShowCaseLangResource P2TextPushesOpenTheWindow}" />
                         <atom:Separator LineColor="#d9d9d9" Orientation="Horizontal" />
-                        <TextBlock Margin="0,10,0,0" Text="{gallery:BadgeShowCaseLangResource P2TextAndRaisesTheSpyglass}" />
+                        <TextBlock Margin="0,10,0,0" Text="{product:BadgeShowCaseLangResource P2TextAndRaisesTheSpyglass}" />
                     </StackPanel>
                 </atom:PixelAlignedBorder>
             </atom:RibbonBadge>
 
-            <atom:RibbonBadge RibbonColor="Green" Text="{gallery:BadgeShowCaseLangResource P2TextHippies}">
+            <atom:RibbonBadge RibbonColor="Green" Text="{product:BadgeShowCaseLangResource P2TextHippies}">
                 <atom:PixelAlignedBorder
                     Padding="10,0,10,0"
                     BorderBrush="#d9d9d9"
@@ -386,15 +387,15 @@
                     <StackPanel Orientation="Vertical">
                         <TextBlock Height="38"
                                    FontWeight="Bold"
-                                   LineHeight="38" Text="{gallery:BadgeShowCaseLangResource P2TextPushesOpenTheWindow}" />
+                                   LineHeight="38" Text="{product:BadgeShowCaseLangResource P2TextPushesOpenTheWindow}" />
                         <atom:Separator LineColor="#d9d9d9" Orientation="Horizontal" />
-                        <TextBlock Margin="0,10,0,0" Text="{gallery:BadgeShowCaseLangResource P2TextAndRaisesTheSpyglass}" />
+                        <TextBlock Margin="0,10,0,0" Text="{product:BadgeShowCaseLangResource P2TextAndRaisesTheSpyglass}" />
                     </StackPanel>
                 </atom:PixelAlignedBorder>
             </atom:RibbonBadge>
 
             <atom:RibbonBadge RibbonColor="purple"
-                              Text="{gallery:BadgeShowCaseLangResource P2TextHippies}">
+                              Text="{product:BadgeShowCaseLangResource P2TextHippies}">
                 <atom:PixelAlignedBorder
                     Padding="10,0,10,0"
                     BorderBrush="#d9d9d9"
@@ -403,15 +404,15 @@
                     <StackPanel Orientation="Vertical">
                         <TextBlock Height="38"
                                    FontWeight="Bold"
-                                   LineHeight="38" Text="{gallery:BadgeShowCaseLangResource P2TextPushesOpenTheWindow}" />
+                                   LineHeight="38" Text="{product:BadgeShowCaseLangResource P2TextPushesOpenTheWindow}" />
                         <atom:Separator LineColor="#d9d9d9" Orientation="Horizontal" />
-                        <TextBlock Margin="0,10,0,0" Text="{gallery:BadgeShowCaseLangResource P2TextAndRaisesTheSpyglass}" />
+                        <TextBlock Margin="0,10,0,0" Text="{product:BadgeShowCaseLangResource P2TextAndRaisesTheSpyglass}" />
                     </StackPanel>
                 </atom:PixelAlignedBorder>
             </atom:RibbonBadge>
 
             <atom:RibbonBadge RibbonColor="volcano"
-                              Text="{gallery:BadgeShowCaseLangResource P2TextHippies}">
+                              Text="{product:BadgeShowCaseLangResource P2TextHippies}">
                 <atom:PixelAlignedBorder
                     Padding="10,0,10,0"
                     BorderBrush="#d9d9d9"
@@ -420,15 +421,15 @@
                     <StackPanel Orientation="Vertical">
                         <TextBlock Height="38"
                                    FontWeight="Bold"
-                                   LineHeight="38" Text="{gallery:BadgeShowCaseLangResource P2TextPushesOpenTheWindow}" />
+                                   LineHeight="38" Text="{product:BadgeShowCaseLangResource P2TextPushesOpenTheWindow}" />
                         <atom:Separator LineColor="#d9d9d9" Orientation="Horizontal" />
-                        <TextBlock Margin="0,10,0,0" Text="{gallery:BadgeShowCaseLangResource P2TextAndRaisesTheSpyglass}" />
+                        <TextBlock Margin="0,10,0,0" Text="{product:BadgeShowCaseLangResource P2TextAndRaisesTheSpyglass}" />
                     </StackPanel>
                 </atom:PixelAlignedBorder>
             </atom:RibbonBadge>
 
             <atom:RibbonBadge RibbonColor="magenta"
-                              Text="{gallery:BadgeShowCaseLangResource P2TextHippies}">
+                              Text="{product:BadgeShowCaseLangResource P2TextHippies}">
                 <atom:PixelAlignedBorder
                     Padding="10,0,10,0"
                     BorderBrush="#d9d9d9"
@@ -437,9 +438,9 @@
                     <StackPanel Orientation="Vertical">
                         <TextBlock Height="38"
                                    FontWeight="Bold"
-                                   LineHeight="38" Text="{gallery:BadgeShowCaseLangResource P2TextPushesOpenTheWindow}" />
+                                   LineHeight="38" Text="{product:BadgeShowCaseLangResource P2TextPushesOpenTheWindow}" />
                         <atom:Separator LineColor="#d9d9d9" Orientation="Horizontal" />
-                        <TextBlock Margin="0,10,0,0" Text="{gallery:BadgeShowCaseLangResource P2TextAndRaisesTheSpyglass}" />
+                        <TextBlock Margin="0,10,0,0" Text="{product:BadgeShowCaseLangResource P2TextAndRaisesTheSpyglass}" />
                     </StackPanel>
                 </atom:PixelAlignedBorder>
             </atom:RibbonBadge>
@@ -449,46 +450,46 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{gallery:BadgeShowCaseLangResource ColorfulBadgeTitle}"
-                          Description="{gallery:BadgeShowCaseLangResource ColorfulBadgeDescription}"
+    <gallery:ShowCaseItem Title="{product:BadgeShowCaseLangResource ColorfulBadgeTitle}"
+                          Description="{product:BadgeShowCaseLangResource ColorfulBadgeDescription}"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:BadgeViewModel">
         <StackPanel Orientation="Vertical" Spacing="20">
-            <atom:Separator Title="{gallery:BadgeShowCaseLangResource P2TitlePresets}"
+            <atom:Separator Title="{product:BadgeShowCaseLangResource P2TitlePresets}"
                             FontWeight="SemiBold"
                             TitlePosition="Left" />
             <StackPanel Orientation="Vertical" Spacing="10">
-                <atom:DotBadge DotColor="Pink" Text="{gallery:BadgeShowCaseLangResource P2TextPink}" />
-                <atom:DotBadge DotColor="Red" Text="{gallery:BadgeShowCaseLangResource P2TextRed}" />
-                <atom:DotBadge DotColor="Yellow" Text="{gallery:BadgeShowCaseLangResource P2TextYellow}" />
-                <atom:DotBadge DotColor="Orange" Text="{gallery:BadgeShowCaseLangResource P2TextOrange}" />
-                <atom:DotBadge DotColor="Cyan" Text="{gallery:BadgeShowCaseLangResource P2TextCyan}" />
-                <atom:DotBadge DotColor="Green" Text="{gallery:BadgeShowCaseLangResource P2TextGreen}" />
-                <atom:DotBadge DotColor="Blue" Text="{gallery:BadgeShowCaseLangResource P2TextBlue}" />
-                <atom:DotBadge DotColor="Purple" Text="{gallery:BadgeShowCaseLangResource P2TextPurple}" />
-                <atom:DotBadge DotColor="GeekBlue" Text="{gallery:BadgeShowCaseLangResource P2TextGeekblue}" />
-                <atom:DotBadge DotColor="Magenta" Text="{gallery:BadgeShowCaseLangResource P2TextMagenta}" />
-                <atom:DotBadge DotColor="Volcano" Text="{gallery:BadgeShowCaseLangResource P2TextVolcano}" />
-                <atom:DotBadge DotColor="Gold" Text="{gallery:BadgeShowCaseLangResource P2TextGold}" />
-                <atom:DotBadge DotColor="Lime" Text="{gallery:BadgeShowCaseLangResource P2TextLime}" />
+                <atom:DotBadge DotColor="Pink" Text="{product:BadgeShowCaseLangResource P2TextPink}" />
+                <atom:DotBadge DotColor="Red" Text="{product:BadgeShowCaseLangResource P2TextRed}" />
+                <atom:DotBadge DotColor="Yellow" Text="{product:BadgeShowCaseLangResource P2TextYellow}" />
+                <atom:DotBadge DotColor="Orange" Text="{product:BadgeShowCaseLangResource P2TextOrange}" />
+                <atom:DotBadge DotColor="Cyan" Text="{product:BadgeShowCaseLangResource P2TextCyan}" />
+                <atom:DotBadge DotColor="Green" Text="{product:BadgeShowCaseLangResource P2TextGreen}" />
+                <atom:DotBadge DotColor="Blue" Text="{product:BadgeShowCaseLangResource P2TextBlue}" />
+                <atom:DotBadge DotColor="Purple" Text="{product:BadgeShowCaseLangResource P2TextPurple}" />
+                <atom:DotBadge DotColor="GeekBlue" Text="{product:BadgeShowCaseLangResource P2TextGeekblue}" />
+                <atom:DotBadge DotColor="Magenta" Text="{product:BadgeShowCaseLangResource P2TextMagenta}" />
+                <atom:DotBadge DotColor="Volcano" Text="{product:BadgeShowCaseLangResource P2TextVolcano}" />
+                <atom:DotBadge DotColor="Gold" Text="{product:BadgeShowCaseLangResource P2TextGold}" />
+                <atom:DotBadge DotColor="Lime" Text="{product:BadgeShowCaseLangResource P2TextLime}" />
             </StackPanel>
-            <atom:Separator Title="{gallery:BadgeShowCaseLangResource P2TitleCustom}"
+            <atom:Separator Title="{product:BadgeShowCaseLangResource P2TitleCustom}"
                             FontWeight="SemiBold"
                             TitlePosition="Left" />
             <StackPanel Orientation="Vertical" Spacing="10">
                 <atom:DotBadge DotColor="#f50" Text="#f50" />
-                <atom:DotBadge DotColor="rgb(45, 183, 245)" Text="{gallery:BadgeShowCaseLangResource P2TextRgbN45N183N245}" />
-                <atom:DotBadge DotColor="hsl(102, 53%, 61%)" Text="{gallery:BadgeShowCaseLangResource P2TextHslN102N53N61}" />
-                <atom:DotBadge DotColor="rgb(15, 141, 230)" Text="{gallery:BadgeShowCaseLangResource P2TextRgbN15N141N230}" />
+                <atom:DotBadge DotColor="rgb(45, 183, 245)" Text="{product:BadgeShowCaseLangResource P2TextRgbN45N183N245}" />
+                <atom:DotBadge DotColor="hsl(102, 53%, 61%)" Text="{product:BadgeShowCaseLangResource P2TextHslN102N53N61}" />
+                <atom:DotBadge DotColor="rgb(15, 141, 230)" Text="{product:BadgeShowCaseLangResource P2TextRgbN15N141N230}" />
             </StackPanel>
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{gallery:BadgeShowCaseLangResource SemanticPartStyleTitle}"
-                          Description="{gallery:BadgeShowCaseLangResource SemanticPartStyleDescription}"
+    <gallery:ShowCaseItem Title="{product:BadgeShowCaseLangResource SemanticPartStyleTitle}"
+                          Description="{product:BadgeShowCaseLangResource SemanticPartStyleDescription}"
                           SourceKey="badge-semantic-part"
                           BadgeText="v6.1.3"
                           IsOccupyEntireRow="True"
@@ -561,29 +562,29 @@
                                        VerticalAlignment="Center"
                                        Status="Success"
                                        IsBordered="False"
-                                       Text="{gallery:BadgeShowCaseLangResource P2TextSuccess}" />
+                                       Text="{product:BadgeShowCaseLangResource P2TextSuccess}" />
                     </StackPanel>
 
                     <StackPanel Spacing="16">
                         <atom:RibbonBadge Classes="semantic-demo"
-                                          Text="{gallery:BadgeShowCaseLangResource SemanticPartRibbonText}">
+                                          Text="{product:BadgeShowCaseLangResource SemanticPartRibbonText}">
                             <atom:Card SizeType="Middle"
                                        BorderBrush="#d9d9d9"
                                        CornerRadius="10"
-                                       Header="{gallery:BadgeShowCaseLangResource SemanticPartCardHeader}">
+                                       Header="{product:BadgeShowCaseLangResource SemanticPartCardHeader}">
                                 <atom:TextBlock TextWrapping="Wrap"
-                                                Text="{gallery:BadgeShowCaseLangResource SemanticPartCardContent}" />
+                                                Text="{product:BadgeShowCaseLangResource SemanticPartCardContent}" />
                             </atom:Card>
                         </atom:RibbonBadge>
                         <atom:RibbonBadge Name="SemanticStyleRibbonBadge"
                                           Classes="semantic-demo semantic-custom"
-                                          Text="{gallery:BadgeShowCaseLangResource SemanticPartRibbonText}">
+                                          Text="{product:BadgeShowCaseLangResource SemanticPartRibbonText}">
                             <atom:Card SizeType="Middle"
                                        BorderBrush="#d9d9d9"
                                        CornerRadius="10"
-                                       Header="{gallery:BadgeShowCaseLangResource SemanticPartCardHeader}">
+                                       Header="{product:BadgeShowCaseLangResource SemanticPartCardHeader}">
                                 <atom:TextBlock TextWrapping="Wrap"
-                                                Text="{gallery:BadgeShowCaseLangResource SemanticPartCardContent}" />
+                                                Text="{product:BadgeShowCaseLangResource SemanticPartCardContent}" />
                             </atom:Card>
                         </atom:RibbonBadge>
                     </StackPanel>

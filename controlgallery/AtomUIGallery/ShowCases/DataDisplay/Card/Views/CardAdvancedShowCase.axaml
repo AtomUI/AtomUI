@@ -3,23 +3,24 @@
              x:Class="AtomUIGallery.ShowCases.Card.CardAdvancedShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Card"
              x:DataType="vm:CardViewModel">
     <gallery:ShowCasePanel Name="ExamplesContent">
-        <gallery:ShowCaseItem Title="{gallery:CardShowCaseLangResource LoadingCardTitle}"
-                              Description="{gallery:CardShowCaseLangResource LoadingCardDescription}"
+        <gallery:ShowCaseItem Title="{product:CardShowCaseLangResource LoadingCardTitle}"
+                              Description="{product:CardShowCaseLangResource LoadingCardDescription}"
                               IsOccupyEntireRow="True">
             <StackPanel Orientation="Vertical" Spacing="20">
                 <atom:ToggleSwitch IsChecked="{Binding IsLoading, Mode=TwoWay}" />
                 <atom:Card MinWidth="300" IsLoading="{Binding IsLoading}" HorizontalAlignment="Left">
-                    <atom:CardMetaContent Header="{gallery:CardShowCaseLangResource P2HeaderCardTitle}">
+                    <atom:CardMetaContent Header="{product:CardShowCaseLangResource P2HeaderCardTitle}">
                         <atom:CardMetaContent.Avatar>
                             <atom:Avatar Source="avares://AtomUIGallery/Assets/AvatarShowCase/PeopleAvatar1.svg" />
                         </atom:CardMetaContent.Avatar>
                         <StackPanel Orientation="Vertical" Spacing="3">
-                            <atom:TextBlock Text="{gallery:CardShowCaseLangResource P2TextThisIsTheDescription}" />
-                            <atom:TextBlock Text="{gallery:CardShowCaseLangResource P2TextThisIsTheDescription}" />
+                            <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextThisIsTheDescription}" />
+                            <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextThisIsTheDescription}" />
                         </StackPanel>
                     </atom:CardMetaContent>
                     <atom:Card.Actions>
@@ -30,13 +31,13 @@
                 </atom:Card>
 
                 <atom:Card MinWidth="300" IsLoading="{Binding IsLoading}" HorizontalAlignment="Left">
-                    <atom:CardMetaContent Header="{gallery:CardShowCaseLangResource P2HeaderCardTitle}">
+                    <atom:CardMetaContent Header="{product:CardShowCaseLangResource P2HeaderCardTitle}">
                         <atom:CardMetaContent.Avatar>
                             <atom:Avatar Source="avares://AtomUIGallery/Assets/AvatarShowCase/PeopleAvatar2.svg" />
                         </atom:CardMetaContent.Avatar>
                         <StackPanel Orientation="Vertical" Spacing="3">
-                            <atom:TextBlock Text="{gallery:CardShowCaseLangResource P2TextThisIsTheDescription}" />
-                            <atom:TextBlock Text="{gallery:CardShowCaseLangResource P2TextThisIsTheDescription}" />
+                            <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextThisIsTheDescription}" />
+                            <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextThisIsTheDescription}" />
                         </StackPanel>
                     </atom:CardMetaContent>
                     <atom:Card.Actions>
@@ -48,43 +49,43 @@
             </StackPanel>
         </gallery:ShowCaseItem>
 
-        <gallery:ShowCaseItem Title="{gallery:CardShowCaseLangResource WithTabsTitle}"
-                              Description="{gallery:CardShowCaseLangResource WithTabsDescription}"
+        <gallery:ShowCaseItem Title="{product:CardShowCaseLangResource WithTabsTitle}"
+                              Description="{product:CardShowCaseLangResource WithTabsDescription}"
                               IsOccupyEntireRow="True">
             <StackPanel Orientation="Vertical" Spacing="20">
-                <atom:Card Header="{gallery:CardShowCaseLangResource P2HeaderCardTitle}" HorizontalAlignment="Stretch" SizeType="Large">
+                <atom:Card Header="{product:CardShowCaseLangResource P2HeaderCardTitle}" HorizontalAlignment="Stretch" SizeType="Large">
                     <atom:Card.Extra>
-                        <atom:HyperLinkButton Content="{gallery:CardShowCaseLangResource P2ContentMore}" />
+                        <atom:HyperLinkButton Content="{product:CardShowCaseLangResource P2ContentMore}" />
                     </atom:Card.Extra>
                     <atom:CardTabsContent>
-                        <atom:TabItem Header="{gallery:CardShowCaseLangResource P2HeaderTab1}" Content="{gallery:CardShowCaseLangResource P2ContentContent1}" />
-                        <atom:TabItem Header="{gallery:CardShowCaseLangResource P2HeaderTab2}" Content="{gallery:CardShowCaseLangResource P2ContentContent2}" />
+                        <atom:TabItem Header="{product:CardShowCaseLangResource P2HeaderTab1}" Content="{product:CardShowCaseLangResource P2ContentContent1}" />
+                        <atom:TabItem Header="{product:CardShowCaseLangResource P2HeaderTab2}" Content="{product:CardShowCaseLangResource P2ContentContent2}" />
                     </atom:CardTabsContent>
                 </atom:Card>
 
                 <atom:Card HorizontalAlignment="Stretch">
                     <atom:CardTabsContent>
                         <atom:CardTabsContent.TabBarExtraContent>
-                            <atom:HyperLinkButton Content="{gallery:CardShowCaseLangResource P2ContentMore}" />
+                            <atom:HyperLinkButton Content="{product:CardShowCaseLangResource P2ContentMore}" />
                         </atom:CardTabsContent.TabBarExtraContent>
-                        <atom:TabItem Header="{gallery:CardShowCaseLangResource P2HeaderArticle}" Content="{gallery:CardShowCaseLangResource P2ContentArticleContent}" />
-                        <atom:TabItem Header="{gallery:CardShowCaseLangResource P2HeaderApp}" Content="{gallery:CardShowCaseLangResource P2ContentAppContent}" />
-                        <atom:TabItem Header="{gallery:CardShowCaseLangResource P2HeaderProject}" Content="{gallery:CardShowCaseLangResource P2ContentProjectContent}" />
+                        <atom:TabItem Header="{product:CardShowCaseLangResource P2HeaderArticle}" Content="{product:CardShowCaseLangResource P2ContentArticleContent}" />
+                        <atom:TabItem Header="{product:CardShowCaseLangResource P2HeaderApp}" Content="{product:CardShowCaseLangResource P2ContentAppContent}" />
+                        <atom:TabItem Header="{product:CardShowCaseLangResource P2HeaderProject}" Content="{product:CardShowCaseLangResource P2ContentProjectContent}" />
                     </atom:CardTabsContent>
                 </atom:Card>
             </StackPanel>
         </gallery:ShowCaseItem>
 
-        <gallery:ShowCaseItem Title="{gallery:CardShowCaseLangResource MoreContentConfigurationTitle}"
-                              Description="{gallery:CardShowCaseLangResource MoreContentConfigurationDescription}"
+        <gallery:ShowCaseItem Title="{product:CardShowCaseLangResource MoreContentConfigurationTitle}"
+                              Description="{product:CardShowCaseLangResource MoreContentConfigurationDescription}"
                               IsOccupyEntireRow="True">
             <atom:Card Width="300" HorizontalAlignment="Left">
                 <atom:Card.Cover>
                     <Image Source="/Assets/CardShowCase/Cover2.png" />
                 </atom:Card.Cover>
 
-                <atom:CardMetaContent Header="{gallery:CardShowCaseLangResource P2HeaderCardTitle}"
-                                      Content="{gallery:CardShowCaseLangResource P2ContentThisIsTheDescription}">
+                <atom:CardMetaContent Header="{product:CardShowCaseLangResource P2HeaderCardTitle}"
+                                      Content="{product:CardShowCaseLangResource P2ContentThisIsTheDescription}">
                     <atom:CardMetaContent.Avatar>
                         <atom:Avatar Source="avares://AtomUIGallery/Assets/AvatarShowCase/PeopleAvatar1.svg" />
                     </atom:CardMetaContent.Avatar>

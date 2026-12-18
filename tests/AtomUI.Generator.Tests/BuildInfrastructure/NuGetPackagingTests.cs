@@ -1,26 +1,32 @@
 using Shouldly;
 using Xunit;
 
-namespace AtomUIGallery.Tests.Toolkits;
+namespace AtomUI.Generator.Tests.BuildInfrastructure;
 
-public class GalleryBasePackagingTests
+/// <summary>
+/// Checks the release manifest shared by local packaging and the public workflow.
+/// </summary>
+public class NuGetPackagingTests
 {
     private const string PackageManifest = "scripts/NuGetPackageProjects.ps1";
     private const string PackageBuildScript = "scripts/BuildNuGetPackages.ps1";
-    private const string GalleryBaseProject = "src/AtomUI.Toolkits.GalleryBase/AtomUI.Toolkits.GalleryBase.csproj";
     private const string ExtrasProject = "src/AtomUI.Desktop.Controls.Extras/AtomUI.Desktop.Controls.Extras.csproj";
 
-    [Theory]
-    [InlineData("AtomUI.Toolkits.GalleryBase", GalleryBaseProject)]
-    [InlineData("AtomUI.Desktop.Controls.Extras", ExtrasProject)]
-    public void Release_Package_Manifest_Includes_Product_Package(string packageId, string projectPath)
+    /// <summary>
+    /// An optional control package still needs its own project and package ID in the release manifest.
+    /// </summary>
+    [Fact]
+    public void Release_Package_Manifest_Includes_Desktop_Extras()
     {
         var manifest = ReadRepoFile(PackageManifest);
 
-        manifest.ShouldContain($"PackageId = \"{packageId}\"");
-        manifest.ShouldContain($"ProjectPath = \"{projectPath}\"");
+        manifest.ShouldContain("PackageId = \"AtomUI.Desktop.Controls.Extras\"");
+        manifest.ShouldContain($"ProjectPath = \"{ExtrasProject}\"");
     }
 
+    /// <summary>
+    /// The local consumer must validate the built packages before the public feed receives them.
+    /// </summary>
     [Fact]
     public void Main_Release_Workflow_Uses_Verified_Package_Build_Script()
     {
@@ -37,6 +43,9 @@ public class GalleryBasePackagingTests
         publicPushStep.ShouldBeGreaterThan(localValidationStep);
     }
 
+    /// <summary>
+    /// A hidden output directory can leave the upload step without the packages or their manifest.
+    /// </summary>
     [Fact]
     public void Main_Release_Workflow_Uploads_From_Visible_Package_Directory_And_Fails_When_No_Artifacts_Match()
     {
@@ -54,6 +63,9 @@ public class GalleryBasePackagingTests
         uploadStep.ShouldContain("if-no-files-found: error");
     }
 
+    /// <summary>
+    /// Building all prerequisites first lets packing reuse the same binaries and detect missing or extra packages.
+    /// </summary>
     [Fact]
     public void Package_Build_Script_Builds_Prerequisites_Before_Packing_And_Verifies_All_Artifacts()
     {
@@ -83,6 +95,9 @@ public class GalleryBasePackagingTests
         script.ShouldContain("Unexpected NuGet packages");
     }
 
+    /// <summary>
+    /// The local feed must use the same verified package set as the public workflow.
+    /// </summary>
     [Fact]
     public void Local_NuGet_Publish_Script_Pushes_Only_After_Verified_Build()
     {

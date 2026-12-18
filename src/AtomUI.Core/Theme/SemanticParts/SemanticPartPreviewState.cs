@@ -10,7 +10,7 @@ namespace AtomUI.Theme;
 /// opacity of a hover mask to 1.
 /// </summary>
 /// <remarks>
-/// The contract lives in AtomUI.Core because its writer, the GalleryBase highlight session, and its readers, the
+/// The contract lives in AtomUI.Core because its writer, the GalleryKit highlight session, and its readers, the
 /// control ControlThemes, are in different assemblies and the dependency direction requires the shared contract to
 /// sit below both. A pseudo-class cannot be set from outside the control because pseudo-classes are protected, so
 /// the state is an attached property instead. The state changes only how a part looks in the preview; it does not

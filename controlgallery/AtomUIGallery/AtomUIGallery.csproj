@@ -10,7 +10,6 @@
 
     <ItemGroup>
         <AvaloniaResource Include="Assets/**/*.*"/>
-        <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="GallerySourceOriginalPath" />
     </ItemGroup>
 
     <ItemGroup>
@@ -34,7 +33,6 @@
         <ProjectReference Include="../../src/DesignLanguages/Shadcn/AtomUI.Desktop.Controls.Themes.Shadcn/AtomUI.Desktop.Controls.Themes.Shadcn.csproj"/>
         <ProjectReference Include="../../src/DesignLanguages/Shadcn/AtomUI.Desktop.Controls.ColorPicker.Themes.Shadcn/AtomUI.Desktop.Controls.ColorPicker.Themes.Shadcn.csproj"/>
         <ProjectReference Include="../../src/DesignLanguages/Shadcn/AtomUI.Desktop.Controls.DataGrid.Themes.Shadcn/AtomUI.Desktop.Controls.DataGrid.Themes.Shadcn.csproj"/>
-        <ProjectReference Include="../../src/AtomUI.Toolkits.GalleryBase/AtomUI.Toolkits.GalleryBase.csproj"/>
         <ProjectReference Include="../../src/AtomUI.Desktop.Controls/AtomUI.Desktop.Controls.csproj"/>
         <ProjectReference Include="../../src/AtomUI.Desktop.Controls.ColorPicker/AtomUI.Desktop.Controls.ColorPicker.csproj"/>
         <ProjectReference Include="../../src/AtomUI.Desktop.Controls.DataGrid/AtomUI.Desktop.Controls.DataGrid.csproj"/>
@@ -43,13 +41,11 @@
                           OutputItemType="Analyzer"
                           ReferenceOutputAssembly="false"
                           PrivateAssets="all" />
-        <ProjectReference Include="../../src/AtomUI.Toolkits.GalleryBase.Generator/AtomUI.Toolkits.GalleryBase.Generator.csproj"
-                          OutputItemType="Analyzer"
-                          ReferenceOutputAssembly="false"
-                          PrivateAssets="all" />
     </ItemGroup>
 
     <ItemGroup>
+        <PackageReference Include="AtomUI.GalleryKit.Desktop" />
+        <PackageReference Include="AtomUI.GalleryKit.Desktop.Generator" PrivateAssets="all" />
         <PackageReference Include="Avalonia" />
         <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="AvaloniaUI.DiagnosticsSupport"/>
     </ItemGroup>
@@ -57,7 +53,7 @@
     <Target Name="PrepareGallerySourceCodeDisplayAdditionalFiles"
             BeforeTargets="GenerateMSBuildEditorConfigFileShouldRun;CoreCompile">
         <ItemGroup>
-            <GallerySourceCodeDisplaySource Include="ShowCases/**/*.axaml" />
+            <!-- Avalonia already supplies AXAML as AdditionalFiles. Only mirror the C# sources. -->
             <GallerySourceCodeDisplaySource Include="ShowCases/**/*.axaml.cs" />
             <GallerySourceCodeDisplaySource Include="ShowCases/**/ViewModels/**/*.cs" />
             <_GallerySourceCodeDisplayFile Include="@(GallerySourceCodeDisplaySource)">

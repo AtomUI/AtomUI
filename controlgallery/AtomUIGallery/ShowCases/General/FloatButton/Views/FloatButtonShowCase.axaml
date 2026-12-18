@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.FloatButton.FloatButtonShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.FloatButton"
              x:DataType="vm:FloatButtonViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -11,10 +12,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="FloatButton"
-                    Category="{gallery:FloatButtonShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:FloatButtonShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:FloatButtonShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:FloatButtonShowCaseLangResource PageDescription}"
+                    Category="{product:FloatButtonShowCaseLangResource ComponentCategory}"
+                    Status="{product:FloatButtonShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:FloatButtonShowCaseLangResource PageSubtitle}"
+                    Description="{product:FloatButtonShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="AbstractFloatButton" />
@@ -32,19 +33,19 @@
                                 <atom:FloatButton x:Name="FloatButtonSemanticOwner"
                                                   Shape="Square"
                                                   Icon="{antdicons:AntDesignIconProvider FileTextOutlined}"
-                                                  Content="{gallery:FloatButtonShowCaseLangResource P2DescriptionHelpInfo}"
+                                                  Content="{product:FloatButtonShowCaseLangResource P2DescriptionHelpInfo}"
                                                   HorizontalAlignment="Center" />
                             </gallery:SemanticPartPreview.PreviewContent>
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:FloatButtonShowCaseLangResource SemanticRootDescription}" />
+                                    Description="{product:FloatButtonShowCaseLangResource SemanticRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="icon"
-                                    Description="{gallery:FloatButtonShowCaseLangResource SemanticIconDescription}" />
+                                    Description="{product:FloatButtonShowCaseLangResource SemanticIconDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="content"
-                                    Description="{gallery:FloatButtonShowCaseLangResource SemanticContentDescription}" />
+                                    Description="{product:FloatButtonShowCaseLangResource SemanticContentDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
 
@@ -64,13 +65,13 @@
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:FloatButtonShowCaseLangResource SemanticGroupRootDescription}" />
+                                    Description="{product:FloatButtonShowCaseLangResource SemanticGroupRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="trigger"
-                                    Description="{gallery:FloatButtonShowCaseLangResource SemanticTriggerDescription}" />
+                                    Description="{product:FloatButtonShowCaseLangResource SemanticTriggerDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="list"
-                                    Description="{gallery:FloatButtonShowCaseLangResource SemanticListDescription}" />
+                                    Description="{product:FloatButtonShowCaseLangResource SemanticListDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
 
@@ -80,19 +81,19 @@
                             <gallery:SemanticPartPreview.PreviewContent>
                                 <atom:BackTopFloatButton x:Name="BackTopFloatButtonSemanticOwner"
                                                          Shape="Square"
-                                                         Content="{gallery:FloatButtonShowCaseLangResource P2DescriptionHelpInfo}"
+                                                         Content="{product:FloatButtonShowCaseLangResource P2DescriptionHelpInfo}"
                                                          HorizontalAlignment="Center" />
                             </gallery:SemanticPartPreview.PreviewContent>
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:FloatButtonShowCaseLangResource SemanticBackTopRootDescription}" />
+                                    Description="{product:FloatButtonShowCaseLangResource SemanticBackTopRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="icon"
-                                    Description="{gallery:FloatButtonShowCaseLangResource SemanticIconDescription}" />
+                                    Description="{product:FloatButtonShowCaseLangResource SemanticIconDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="content"
-                                    Description="{gallery:FloatButtonShowCaseLangResource SemanticContentDescription}" />
+                                    Description="{product:FloatButtonShowCaseLangResource SemanticContentDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
                     </StackPanel>
@@ -106,8 +107,8 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
                 <gallery:ShowCaseItem
-                    Title="{gallery:FloatButtonShowCaseLangResource BasicTitle}"
-                    Description="{gallery:FloatButtonShowCaseLangResource BasicDescription}"
+                    Title="{product:FloatButtonShowCaseLangResource BasicTitle}"
+                    Description="{product:FloatButtonShowCaseLangResource BasicDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:FloatButtonViewModel">
@@ -123,8 +124,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:FloatButtonShowCaseLangResource TypeTitle}"
-                    Description="{gallery:FloatButtonShowCaseLangResource TypeDescription}"
+                    Title="{product:FloatButtonShowCaseLangResource TypeTitle}"
+                    Description="{product:FloatButtonShowCaseLangResource TypeDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:FloatButtonViewModel">
@@ -144,8 +145,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:FloatButtonShowCaseLangResource ShapeTitle}"
-                    Description="{gallery:FloatButtonShowCaseLangResource ShapeDescription}"
+                    Title="{product:FloatButtonShowCaseLangResource ShapeTitle}"
+                    Description="{product:FloatButtonShowCaseLangResource ShapeDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:FloatButtonViewModel">
@@ -167,8 +168,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:FloatButtonShowCaseLangResource DescriptionTitle}"
-                    Description="{gallery:FloatButtonShowCaseLangResource DescriptionDescription}"
+                    Title="{product:FloatButtonShowCaseLangResource DescriptionTitle}"
+                    Description="{product:FloatButtonShowCaseLangResource DescriptionDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:FloatButtonViewModel">
@@ -177,7 +178,7 @@
                                     <Panel Height="500">
                                         <atom:FloatButtonHost Shape="Square" Placement="Center"
                                                               Icon="{antdicons:AntDesignIconProvider FileTextOutlined}"
-                                                              Description="{gallery:FloatButtonShowCaseLangResource P2DescriptionHelpInfo}">
+                                                              Description="{product:FloatButtonShowCaseLangResource P2DescriptionHelpInfo}">
                                             <atom:FloatButtonHost.FloatOffsetX>
                                                 <MultiBinding Converter="{x:Static vm:FloatButtonShowCase.DescriptionOffset}" ConverterParameter="0X" x:CompileBindings="True">
                                                     <Binding Path="$parent[atom:ScrollViewer].Viewport.Width" />
@@ -202,7 +203,7 @@
                                             </atom:FloatButtonHost.FloatOffsetY>
                                         </atom:FloatButtonHost>
                                         <atom:FloatButtonHost Shape="Square" Placement="Center"
-                                                              Description="{gallery:FloatButtonShowCaseLangResource P2DescriptionHelpInfo}">
+                                                              Description="{product:FloatButtonShowCaseLangResource P2DescriptionHelpInfo}">
                                             <atom:FloatButtonHost.FloatOffsetX>
                                                 <MultiBinding Converter="{x:Static vm:FloatButtonShowCase.DescriptionOffset}" ConverterParameter="1X" x:CompileBindings="True">
                                                     <Binding Path="$parent[atom:ScrollViewer].Viewport.Width" />
@@ -228,7 +229,7 @@
                                         </atom:FloatButtonHost>
                                         <atom:FloatButtonHost Shape="Square" Placement="Center"
                                                               Icon="{antdicons:AntDesignIconProvider FileTextOutlined}"
-                                                              Description="{gallery:FloatButtonShowCaseLangResource P2DescriptionHelpInfo}">
+                                                              Description="{product:FloatButtonShowCaseLangResource P2DescriptionHelpInfo}">
                                             <atom:FloatButtonHost.FloatOffsetX>
                                                 <MultiBinding Converter="{x:Static vm:FloatButtonShowCase.DescriptionOffset}" ConverterParameter="2X" x:CompileBindings="True">
                                                     <Binding Path="$parent[atom:ScrollViewer].Viewport.Width" />
@@ -260,8 +261,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:FloatButtonShowCaseLangResource TooltipTitle}"
-                    Description="{gallery:FloatButtonShowCaseLangResource TooltipDescription}"
+                    Title="{product:FloatButtonShowCaseLangResource TooltipTitle}"
+                    Description="{product:FloatButtonShowCaseLangResource TooltipDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:FloatButtonViewModel">
@@ -269,8 +270,8 @@
                                 <Border Background="{atom:SharedTokenResource ColorBgContainer}">
                                     <Panel Height="500">
                                         <atom:FloatButtonHost FloatOffsetX="80"
-                                                              Tooltip="{gallery:FloatButtonShowCaseLangResource P2TooltipSinceN5N25N0}" TooltipColor="blue" />
-                                        <atom:FloatButtonHost Tooltip="{gallery:FloatButtonShowCaseLangResource P2TooltipDocuments}" />
+                                                              Tooltip="{product:FloatButtonShowCaseLangResource P2TooltipSinceN5N25N0}" TooltipColor="blue" />
+                                        <atom:FloatButtonHost Tooltip="{product:FloatButtonShowCaseLangResource P2TooltipDocuments}" />
                                     </Panel>
                                 </Border>
                             </atom:ScrollViewer>
@@ -279,8 +280,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:FloatButtonShowCaseLangResource GroupTitle}"
-                    Description="{gallery:FloatButtonShowCaseLangResource GroupDescription}"
+                    Title="{product:FloatButtonShowCaseLangResource GroupTitle}"
+                    Description="{product:FloatButtonShowCaseLangResource GroupDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:FloatButtonViewModel">
@@ -307,8 +308,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:FloatButtonShowCaseLangResource MenuModeTitle}"
-                    Description="{gallery:FloatButtonShowCaseLangResource MenuModeDescription}"
+                    Title="{product:FloatButtonShowCaseLangResource MenuModeTitle}"
+                    Description="{product:FloatButtonShowCaseLangResource MenuModeDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:FloatButtonViewModel">
@@ -339,8 +340,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:FloatButtonShowCaseLangResource ControlledModeTitle}"
-                    Description="{gallery:FloatButtonShowCaseLangResource ControlledModeDescription}"
+                    Title="{product:FloatButtonShowCaseLangResource ControlledModeTitle}"
+                    Description="{product:FloatButtonShowCaseLangResource ControlledModeDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:FloatButtonViewModel">
@@ -378,9 +379,9 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:FloatButtonShowCaseLangResource PlacementTitle}"
+                    Title="{product:FloatButtonShowCaseLangResource PlacementTitle}"
                     IsOccupyEntireRow="True"
-                    Description="{gallery:FloatButtonShowCaseLangResource PlacementDescription}"
+                    Description="{product:FloatButtonShowCaseLangResource PlacementDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:FloatButtonViewModel">
@@ -431,8 +432,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:FloatButtonShowCaseLangResource BackTopTitle}"
-                    Description="{gallery:FloatButtonShowCaseLangResource BackTopDescription}"
+                    Title="{product:FloatButtonShowCaseLangResource BackTopTitle}"
+                    Description="{product:FloatButtonShowCaseLangResource BackTopDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:FloatButtonViewModel">
@@ -440,14 +441,14 @@
                                 <Border Background="{atom:SharedTokenResource ColorBgContainer}">
                                     <Panel Height="1000">
                                         <StackPanel>
-                                            <TextBlock Text="{gallery:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
-                                            <TextBlock Text="{gallery:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
-                                            <TextBlock Text="{gallery:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
-                                            <TextBlock Text="{gallery:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
-                                            <TextBlock Text="{gallery:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
-                                            <TextBlock Text="{gallery:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
-                                            <TextBlock Text="{gallery:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
-                                            <TextBlock Text="{gallery:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
+                                            <TextBlock Text="{product:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
+                                            <TextBlock Text="{product:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
+                                            <TextBlock Text="{product:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
+                                            <TextBlock Text="{product:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
+                                            <TextBlock Text="{product:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
+                                            <TextBlock Text="{product:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
+                                            <TextBlock Text="{product:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
+                                            <TextBlock Text="{product:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
                                         </StackPanel>
                                         <atom:BackTopFloatButtonHost ButtonType="Default" />
                                     </Panel>
@@ -458,8 +459,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:FloatButtonShowCaseLangResource BackTopProgressTitle}"
-                    Description="{gallery:FloatButtonShowCaseLangResource BackTopProgressDescription}"
+                    Title="{product:FloatButtonShowCaseLangResource BackTopProgressTitle}"
+                    Description="{product:FloatButtonShowCaseLangResource BackTopProgressDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:FloatButtonViewModel">
@@ -467,14 +468,14 @@
                                 <Border Background="{atom:SharedTokenResource ColorBgContainer}">
                                     <Panel Height="1000">
                                         <StackPanel>
-                                            <TextBlock Text="{gallery:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
-                                            <TextBlock Text="{gallery:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
-                                            <TextBlock Text="{gallery:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
-                                            <TextBlock Text="{gallery:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
-                                            <TextBlock Text="{gallery:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
-                                            <TextBlock Text="{gallery:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
-                                            <TextBlock Text="{gallery:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
-                                            <TextBlock Text="{gallery:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
+                                            <TextBlock Text="{product:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
+                                            <TextBlock Text="{product:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
+                                            <TextBlock Text="{product:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
+                                            <TextBlock Text="{product:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
+                                            <TextBlock Text="{product:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
+                                            <TextBlock Text="{product:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
+                                            <TextBlock Text="{product:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
+                                            <TextBlock Text="{product:FloatButtonShowCaseLangResource P2TextScrollToBottom}" />
                                         </StackPanel>
                                         <atom:BackTopFloatButtonHost ButtonType="Default"
                                                                      IsShowProgress="True"
@@ -492,8 +493,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:FloatButtonShowCaseLangResource BadgeTitle}"
-                    Description="{gallery:FloatButtonShowCaseLangResource BadgeDescription}"
+                    Title="{product:FloatButtonShowCaseLangResource BadgeTitle}"
+                    Description="{product:FloatButtonShowCaseLangResource BadgeDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:FloatButtonViewModel">
@@ -528,8 +529,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:FloatButtonShowCaseLangResource CommandTitle}"
-                    Description="{gallery:FloatButtonShowCaseLangResource CommandDescription}"
+                    Title="{product:FloatButtonShowCaseLangResource CommandTitle}"
+                    Description="{product:FloatButtonShowCaseLangResource CommandDescription}"
                     SourceKey="float-button-command"
                     BadgeText="v6.0.8"
                     IsDeferredContentEnabled="True">
@@ -542,14 +543,14 @@
                                             <atom:FloatButtonHost ButtonType="Primary"
                                                                   Icon="{antdicons:AntDesignIconProvider ThunderboltOutlined}"
                                                                   Command="{Binding FloatButtonCommand}"
-                                                                  CommandParameter="{gallery:FloatButtonShowCaseLangResource P2CommandHost}"
+                                                                  CommandParameter="{product:FloatButtonShowCaseLangResource P2CommandHost}"
                                                                   FloatOffsetX="80" />
                                             <atom:FloatButtonGroupHost Shape="Circle"
                                                                        Trigger="Click">
                                                 <atom:FloatButton Icon="{antdicons:AntDesignIconProvider QuestionCircleOutlined}"
-                                                                  Tooltip="{gallery:FloatButtonShowCaseLangResource P2CommandGroupChild}"
+                                                                  Tooltip="{product:FloatButtonShowCaseLangResource P2CommandGroupChild}"
                                                                   Command="{Binding FloatButtonCommand}"
-                                                                  CommandParameter="{gallery:FloatButtonShowCaseLangResource P2CommandGroupChild}" />
+                                                                  CommandParameter="{product:FloatButtonShowCaseLangResource P2CommandGroupChild}" />
                                             </atom:FloatButtonGroupHost>
                                         </Panel>
                                     </Border>
@@ -568,7 +569,7 @@
                                           RowDefinitions="Auto,Auto"
                                           ColumnSpacing="12"
                                           RowSpacing="8">
-                                        <atom:TextBlock Text="{gallery:FloatButtonShowCaseLangResource P2CommandCount}"
+                                        <atom:TextBlock Text="{product:FloatButtonShowCaseLangResource P2CommandCount}"
                                                         Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
                                         <atom:TextBlock Grid.Column="1"
                                                         Text="{Binding CommandClickCount}"
@@ -576,7 +577,7 @@
                                                         FontWeight="SemiBold"
                                                         Foreground="{atom:SharedTokenResource ColorPrimary}" />
                                         <atom:TextBlock Grid.Row="1"
-                                                        Text="{gallery:FloatButtonShowCaseLangResource P2CommandSource}"
+                                                        Text="{product:FloatButtonShowCaseLangResource P2CommandSource}"
                                                         Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
                                         <atom:TextBlock Grid.Row="1"
                                                         Grid.Column="1"
@@ -590,10 +591,10 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:FloatButtonShowCaseLangResource SemanticPartStyleTitle}"
-                    Description="{gallery:FloatButtonShowCaseLangResource SemanticPartStyleDescription}"
+                    Title="{product:FloatButtonShowCaseLangResource SemanticPartStyleTitle}"
+                    Description="{product:FloatButtonShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="float-button-semantic-part"
-                    BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+                    BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
                     Span="Full"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>

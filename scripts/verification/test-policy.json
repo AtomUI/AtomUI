@@ -141,27 +141,6 @@
       "tests": []
     },
     {
-      "id": "gallery-base",
-      "roots": [
-        "src/AtomUI.Toolkits.GalleryBase"
-      ],
-      "depth": 2,
-      "tests": [
-        "tests/AtomUI.Toolkits.GalleryBase.Tests/**/*.cs",
-        "tests/AtomUIGallery.Tests/Toolkits/**/*.cs"
-      ]
-    },
-    {
-      "id": "gallery-generator",
-      "roots": [
-        "src/AtomUI.Toolkits.GalleryBase.Generator"
-      ],
-      "depth": 1,
-      "tests": [
-        "tests/AtomUI.Toolkits.GalleryBase.Generator.Tests/**/*.cs"
-      ]
-    },
-    {
       "id": "gallery",
       "roots": [
         "controlgallery/AtomUIGallery",
@@ -421,15 +400,6 @@
       ]
     },
     {
-      "id": "gallery-base-product-boundary",
-      "changes": [
-        "src/AtomUI.Toolkits.GalleryBase/**/*.cs"
-      ],
-      "tests": [
-        "tests/AtomUIGallery.Tests/**/AtomUIGalleryModuleTests.cs"
-      ]
-    },
-    {
       "id": "build-layout",
       "changes": [
         "**/*.csproj",
@@ -566,7 +536,6 @@
       "tests": [
         "tests/AtomUI.Build.Tasks.Tests/RegistrationBuildTasksTests.cs",
         "tests/AtomUI.Build.Tasks.Tests/TypeMapPublishGateTests.cs",
-        "tests/AtomUI.Toolkits.GalleryBase.Tests/Configuration/GalleryBaseRegistrationTests.cs",
         "tests/AtomUI.Build.Tasks.Tests/RegistrationSourceConsumerTests.cs"
       ]
     },
@@ -2161,9 +2130,9 @@
         "control": "Gallery",
         "products": [
           {
-            "project": "AtomUI.Toolkits.GalleryBase",
+            "project": "AtomUI.Desktop.Controls",
             "inputs": [
-              "Controls/Themes/ShowCaseItemTheme.axaml"
+              "RadioButton/Themes"
             ]
           }
         ],

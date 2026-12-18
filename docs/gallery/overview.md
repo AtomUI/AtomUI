@@ -1,7 +1,36 @@
 # Gallery 文档
 
-本目录维护 AtomUIGallery 的页面编写、工程组织、平台宿主和本地化约束。当前 Desktop/Browser-bound、产品中立的运行时
-基础设施由 [AtomUI.Toolkits.GalleryBase 模块](../modules/toolkits-gallery-base/overview.md) 维护；Mobile Foundation 不依赖该包。
+Desktop 与 Browser 共用 [AtomUIGallery](../../controlgallery/AtomUIGallery/AtomUIGallery.csproj) 的页面、导航和本地化。
+[AtomUI.GalleryKit](https://github.com/AtomUI/AtomUI.GalleryKit) 独立维护展示控件、工作区、路由、语义部件预览和源码生成器。
+
+## 接入 GalleryKit
+
+在 [Versions.props](../../build/Versions.props) 维护 `GalleryKitVersion`。
+[中央包管理](../../Directory.Packages.props) 将 `AtomUI.GalleryKit.Desktop` 与
+`AtomUI.GalleryKit.Desktop.Generator` 锁定到同一版本。专用生成器以 `PrivateAssets="all"` 参与编译。
+产品控件、设计语言与通用 `AtomUI.Generator` 使用本仓项目引用，控件包不依赖 GalleryKit。
+
+本地联调时，先将当前控件和依赖项按独立预览版本打到本地 NuGet 源，再由 GalleryKit 用该版本构建并验证两个包。
+开发机和 CI 都需要能还原所选的预览包。修改控件的二进制接口后需重新构建 GalleryKit 并更新版本，
+否则包内编译后的 AXAML 可能在运行时找不到成员。同一版本的包应保持内容不变。
+
+两个宿主各调用一次 `UseGalleryControls()`。它通过包依赖登记 `UseGalleryKit(AtomUIGalleryModule.Configure)`。
+[产品模块](../../controlgallery/AtomUIGallery/AtomUIGalleryModule.cs) 配置品牌、默认页、导航树、路由和源码提供器。
+ReactiveUI 通过 `RegisterViews` 登记延迟工厂。初始化后，工作区和导航通过
+`GalleryKitConfigurationProvider.GetRequired()` 共享当前应用的配置。
+
+```xml
+xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+xmlns:product="https://atomui.net/gallery"
+```
+
+`gallery:` 用于 `ShowCasePanel`、`ShowCaseItem` 和 `SemanticPartPreview` 等通用控件。
+`product:` 用于产品类型和资源扩展，例如 `{product:ButtonShowCaseLangResource PageSubtitle}`。
+
+Avalonia 已将 AXAML 作为 `AdditionalFiles` 传入。`PrepareGallerySourceCodeDisplayAdditionalFiles` 只将后台代码和 ViewModel 复制到中间目录，
+用 `.gallerysource` 文件及其 `GallerySourceOriginalPath` 元数据提供生成输入。
+GalleryKit 的生成器在产品程序集中生成 `ShowCaseCodeSnippetCatalog`。运行时通过
+`AtomUIGalleryShowCaseCodeSnippetProvider` 读取示例，无需访问源码目录。
 
 ## Authoring
 

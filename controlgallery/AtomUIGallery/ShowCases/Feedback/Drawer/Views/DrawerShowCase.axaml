@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.Drawer.DrawerShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Drawer"
              x:DataType="vm:DrawerViewModel">
     <UserControl.Styles>
@@ -18,10 +19,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Drawer"
-                    Category="{gallery:DrawerShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:DrawerShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:DrawerShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:DrawerShowCaseLangResource PageDescription}"
+                    Category="{product:DrawerShowCaseLangResource ComponentCategory}"
+                    Status="{product:DrawerShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:DrawerShowCaseLangResource PageSubtitle}"
+                    Description="{product:DrawerShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="Control" />
@@ -59,22 +60,22 @@
                                         <atom:TextBlock Margin="24,16,24,0"
                                                         VerticalAlignment="Top"
                                                         Foreground="{atom:SharedTokenResource ColorTextSecondary}"
-                                                        Text="{gallery:DrawerShowCaseLangResource SemanticStageHint}" />
+                                                        Text="{product:DrawerShowCaseLangResource SemanticStageHint}" />
                                         <atom:Drawer x:Name="DrawerSemanticOwner"
-                                                     Title="{gallery:DrawerShowCaseLangResource SemanticPreviewTitleText}"
+                                                     Title="{product:DrawerShowCaseLangResource SemanticPreviewTitleText}"
                                                      IsOpen="True"
                                                      IsPinnedOpen="True"
                                                      IsMotionEnabled="False"
                                                      DialogSize="300"
                                                      OpenOn="{Binding #DrawerSemanticStage}">
                                             <atom:Drawer.Extra>
-                                                <atom:Button Content="{gallery:DrawerShowCaseLangResource P2ContentCancel}" />
+                                                <atom:Button Content="{product:DrawerShowCaseLangResource P2ContentCancel}" />
                                             </atom:Drawer.Extra>
                                             <atom:Drawer.Footer>
                                                 <atom:Button ButtonType="Link"
-                                                             Content="{gallery:DrawerShowCaseLangResource SemanticPreviewFooterLink}" />
+                                                             Content="{product:DrawerShowCaseLangResource SemanticPreviewFooterLink}" />
                                             </atom:Drawer.Footer>
-                                            <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                            <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
                                         </atom:Drawer>
                                     </Grid>
                                 </Border>
@@ -82,23 +83,23 @@
                         </gallery:SemanticPartPreview.PreviewContent>
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription Path="root"
-                                Description="{gallery:DrawerShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:DrawerShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription Path="mask"
-                                Description="{gallery:DrawerShowCaseLangResource SemanticMaskDescription}" />
+                                Description="{product:DrawerShowCaseLangResource SemanticMaskDescription}" />
                             <gallery:SemanticPartDescription Path="section"
-                                Description="{gallery:DrawerShowCaseLangResource SemanticSectionDescription}" />
+                                Description="{product:DrawerShowCaseLangResource SemanticSectionDescription}" />
                             <gallery:SemanticPartDescription Path="header"
-                                Description="{gallery:DrawerShowCaseLangResource SemanticHeaderDescription}" />
+                                Description="{product:DrawerShowCaseLangResource SemanticHeaderDescription}" />
                             <gallery:SemanticPartDescription Path="title"
-                                Description="{gallery:DrawerShowCaseLangResource SemanticTitleDescription}" />
+                                Description="{product:DrawerShowCaseLangResource SemanticTitleDescription}" />
                             <gallery:SemanticPartDescription Path="extra"
-                                Description="{gallery:DrawerShowCaseLangResource SemanticExtraDescription}" />
+                                Description="{product:DrawerShowCaseLangResource SemanticExtraDescription}" />
                             <gallery:SemanticPartDescription Path="body"
-                                Description="{gallery:DrawerShowCaseLangResource SemanticBodyDescription}" />
+                                Description="{product:DrawerShowCaseLangResource SemanticBodyDescription}" />
                             <gallery:SemanticPartDescription Path="footer"
-                                Description="{gallery:DrawerShowCaseLangResource SemanticFooterDescription}" />
+                                Description="{product:DrawerShowCaseLangResource SemanticFooterDescription}" />
                             <gallery:SemanticPartDescription Path="close"
-                                Description="{gallery:DrawerShowCaseLangResource SemanticCloseDescription}" />
+                                Description="{product:DrawerShowCaseLangResource SemanticCloseDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -111,18 +112,18 @@
                                    InitialDeferredLoadItemCount="4"
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem Title="{gallery:DrawerShowCaseLangResource BasicTitle}" Description="{gallery:DrawerShowCaseLangResource BasicDescription}" IsDeferredContentEnabled="True">
+                <gallery:ShowCaseItem Title="{product:DrawerShowCaseLangResource BasicTitle}" Description="{product:DrawerShowCaseLangResource BasicDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DrawerViewModel">
                             <Panel>
                                 <atom:ToggleSwitch />
                                 <atom:Drawer IsOpen="{Binding $parent[Panel].((atom:ToggleSwitch)Children[0]).IsChecked}"
-                                             Title="{gallery:DrawerShowCaseLangResource P2TitleBasicDrawer}"
+                                             Title="{product:DrawerShowCaseLangResource P2TitleBasicDrawer}"
                                              DialogSize="50%">
                                     <StackPanel Orientation="Vertical" Spacing="5">
-                                        <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
-                                        <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
-                                        <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
                                     </StackPanel>
                                 </atom:Drawer>
                             </Panel>
@@ -130,42 +131,42 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:DrawerShowCaseLangResource MultiLevelTitle}"
-                                      Description="{gallery:DrawerShowCaseLangResource MultiLevelDescription}" IsDeferredContentEnabled="True">
+                <gallery:ShowCaseItem Title="{product:DrawerShowCaseLangResource MultiLevelTitle}"
+                                      Description="{product:DrawerShowCaseLangResource MultiLevelDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DrawerViewModel">
                             <Panel>
                                 <StackPanel Height="120" Classes="ControllerPanel">
                                     <StackPanel Orientation="Horizontal" Spacing="5" DockPanel.Dock="Top">
-                                        <atom:TextBlock VerticalAlignment="Center" Text="{gallery:DrawerShowCaseLangResource P2TextPlacement}" />
+                                        <atom:TextBlock VerticalAlignment="Center" Text="{product:DrawerShowCaseLangResource P2TextPlacement}" />
                                         <atom:OptionButtonGroup ButtonStyle="Outline"
                                                                 Name="MultiLevelPlacementGroup"
                                                                 OptionCheckedChanged="HandleMultiLevelPlacementChanged">
-                                            <atom:OptionButton Tag="{x:Static atom:DrawerPlacement.Left}" Content="{gallery:DrawerShowCaseLangResource P2ContentLeft}" />
-                                            <atom:OptionButton Tag="{x:Static atom:DrawerPlacement.Top}" Content="{gallery:DrawerShowCaseLangResource P2ContentTop}" />
-                                            <atom:OptionButton IsChecked="True" Tag="{x:Static atom:DrawerPlacement.Right}" Content="{gallery:DrawerShowCaseLangResource P2ContentRight}" />
-                                            <atom:OptionButton Tag="{x:Static atom:DrawerPlacement.Bottom}" Content="{gallery:DrawerShowCaseLangResource P2ContentBottom}" />
+                                            <atom:OptionButton Tag="{x:Static atom:DrawerPlacement.Left}" Content="{product:DrawerShowCaseLangResource P2ContentLeft}" />
+                                            <atom:OptionButton Tag="{x:Static atom:DrawerPlacement.Top}" Content="{product:DrawerShowCaseLangResource P2ContentTop}" />
+                                            <atom:OptionButton IsChecked="True" Tag="{x:Static atom:DrawerPlacement.Right}" Content="{product:DrawerShowCaseLangResource P2ContentRight}" />
+                                            <atom:OptionButton Tag="{x:Static atom:DrawerPlacement.Bottom}" Content="{product:DrawerShowCaseLangResource P2ContentBottom}" />
                                         </atom:OptionButtonGroup>
                                     </StackPanel>
                                     <atom:ToggleSwitch />
                                 </StackPanel>
 
-                                <atom:Drawer Title="{gallery:DrawerShowCaseLangResource P2TitleFirstLevelDrawer}"
+                                <atom:Drawer Title="{product:DrawerShowCaseLangResource P2TitleFirstLevelDrawer}"
                                              IsOpen="{Binding $parent[Panel].((Panel)Children[0]).((atom:ToggleSwitch)Children[1]).IsChecked}"
                                              Placement="{Binding MultiLevelPlacement}">
                                     <StackPanel Orientation="Vertical" Spacing="5">
-                                        <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
-                                        <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
-                                        <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
                                         <atom:Button ButtonType="Primary"
-                                                     Click="HandleOpenMultilevelLevelTwoDrawer" Content="{gallery:DrawerShowCaseLangResource P2ContentTwoLevelDrawer}" />
-                                        <atom:Drawer Title="{gallery:DrawerShowCaseLangResource P2TitleTwoLevelDrawer}"
+                                                     Click="HandleOpenMultilevelLevelTwoDrawer" Content="{product:DrawerShowCaseLangResource P2ContentTwoLevelDrawer}" />
+                                        <atom:Drawer Title="{product:DrawerShowCaseLangResource P2TitleTwoLevelDrawer}"
                                                      Name="MultiLevelDrawerLevelTwo"
                                                      Placement="{Binding MultiLevelPlacement}">
                                             <StackPanel Orientation="Vertical" Spacing="5">
-                                                <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
-                                                <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
-                                                <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                                <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                                <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                                <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
                                             </StackPanel>
                                         </atom:Drawer>
                                     </StackPanel>
@@ -175,45 +176,45 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:DrawerShowCaseLangResource ExtraAndFooterTitle}"
-                                      Description="{gallery:DrawerShowCaseLangResource ExtraAndFooterDescription}" IsDeferredContentEnabled="True">
+                <gallery:ShowCaseItem Title="{product:DrawerShowCaseLangResource ExtraAndFooterTitle}"
+                                      Description="{product:DrawerShowCaseLangResource ExtraAndFooterDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DrawerViewModel">
                             <Panel>
                                 <StackPanel Classes="ControllerPanel">
                                     <StackPanel Orientation="Horizontal" Spacing="5" DockPanel.Dock="Top">
-                                        <atom:TextBlock VerticalAlignment="Center" Text="{gallery:DrawerShowCaseLangResource P2TextPlacement}" />
+                                        <atom:TextBlock VerticalAlignment="Center" Text="{product:DrawerShowCaseLangResource P2TextPlacement}" />
                                         <atom:OptionButtonGroup ButtonStyle="Outline"
                                                                 Name="ExtraAndFooterPlacementGroup"
                                                                 OptionCheckedChanged="HandleExtraAndFooterPlacementChanged">
-                                            <atom:OptionButton Tag="{x:Static atom:DrawerPlacement.Left}" Content="{gallery:DrawerShowCaseLangResource P2ContentLeft}" />
-                                            <atom:OptionButton Tag="{x:Static atom:DrawerPlacement.Top}" Content="{gallery:DrawerShowCaseLangResource P2ContentTop}" />
-                                            <atom:OptionButton IsChecked="True" Tag="{x:Static atom:DrawerPlacement.Right}" Content="{gallery:DrawerShowCaseLangResource P2ContentRight}" />
-                                            <atom:OptionButton Tag="{x:Static atom:DrawerPlacement.Bottom}" Content="{gallery:DrawerShowCaseLangResource P2ContentBottom}" />
+                                            <atom:OptionButton Tag="{x:Static atom:DrawerPlacement.Left}" Content="{product:DrawerShowCaseLangResource P2ContentLeft}" />
+                                            <atom:OptionButton Tag="{x:Static atom:DrawerPlacement.Top}" Content="{product:DrawerShowCaseLangResource P2ContentTop}" />
+                                            <atom:OptionButton IsChecked="True" Tag="{x:Static atom:DrawerPlacement.Right}" Content="{product:DrawerShowCaseLangResource P2ContentRight}" />
+                                            <atom:OptionButton Tag="{x:Static atom:DrawerPlacement.Bottom}" Content="{product:DrawerShowCaseLangResource P2ContentBottom}" />
                                         </atom:OptionButtonGroup>
                                     </StackPanel>
-                                    <atom:ToggleSwitch Content="{gallery:DrawerShowCaseLangResource P2ContentOpen}" />
+                                    <atom:ToggleSwitch Content="{product:DrawerShowCaseLangResource P2ContentOpen}" />
                                 </StackPanel>
                                 <atom:Drawer IsOpen="{Binding $parent[Panel].((Panel)Children[0]).((atom:ToggleSwitch)Children[1]).IsChecked}"
-                                             Title="{gallery:DrawerShowCaseLangResource P2TitleBasicDrawer}"
+                                             Title="{product:DrawerShowCaseLangResource P2TitleBasicDrawer}"
                                              Placement="{Binding ExtraAndFooterPlacement}">
                                     <atom:Drawer.Extra>
                                         <StackPanel Orientation="Horizontal" Spacing="10">
-                                            <atom:Button Content="{gallery:DrawerShowCaseLangResource P2ContentCancel}" />
-                                            <atom:Button ButtonType="Primary" Content="{gallery:DrawerShowCaseLangResource P2ContentOk}" />
+                                            <atom:Button Content="{product:DrawerShowCaseLangResource P2ContentCancel}" />
+                                            <atom:Button ButtonType="Primary" Content="{product:DrawerShowCaseLangResource P2ContentOk}" />
                                         </StackPanel>
                                     </atom:Drawer.Extra>
                                     <atom:Drawer.Footer>
                                         <StackPanel Orientation="Horizontal" Spacing="10">
-                                            <atom:Button Content="{gallery:DrawerShowCaseLangResource P2ContentEdit}" />
-                                            <atom:Button ButtonType="Primary" Content="{gallery:DrawerShowCaseLangResource P2ContentUpload}" />
-                                            <atom:Button ButtonType="Primary" IsDanger="True" Content="{gallery:DrawerShowCaseLangResource P2ContentDelete}" />
+                                            <atom:Button Content="{product:DrawerShowCaseLangResource P2ContentEdit}" />
+                                            <atom:Button ButtonType="Primary" Content="{product:DrawerShowCaseLangResource P2ContentUpload}" />
+                                            <atom:Button ButtonType="Primary" IsDanger="True" Content="{product:DrawerShowCaseLangResource P2ContentDelete}" />
                                         </StackPanel>
                                     </atom:Drawer.Footer>
                                     <StackPanel Orientation="Vertical" Spacing="5">
-                                        <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
-                                        <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
-                                        <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
                                     </StackPanel>
                                 </atom:Drawer>
                             </Panel>
@@ -221,8 +222,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:DrawerShowCaseLangResource FormInDrawerTitle}"
-                                      Description="{gallery:DrawerShowCaseLangResource FormInDrawerDescription}"
+                <gallery:ShowCaseItem Title="{product:DrawerShowCaseLangResource FormInDrawerTitle}"
+                                      Description="{product:DrawerShowCaseLangResource FormInDrawerDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DrawerViewModel">
@@ -230,16 +231,16 @@
                                 <atom:Button ButtonType="Primary"
                                              Icon="{antdicons:AntDesignIconProvider Kind=PlusOutlined}"
                                              Click="HandleOpenFormDrawer"
-                                             Content="{gallery:DrawerShowCaseLangResource P2ContentNewAccount}" />
+                                             Content="{product:DrawerShowCaseLangResource P2ContentNewAccount}" />
 
                                 <atom:Drawer Name="FormDrawer"
-                                             Title="{gallery:DrawerShowCaseLangResource P2TitleCreateNewAccount}"
+                                             Title="{product:DrawerShowCaseLangResource P2TitleCreateNewAccount}"
                                              DialogSize="720"
                                              ContentPadding="24,24,24,80">
                                     <atom:Drawer.Extra>
                                         <StackPanel Orientation="Horizontal" Spacing="10">
-                                            <atom:Button Click="HandleCloseFormDrawer" Content="{gallery:DrawerShowCaseLangResource P2ContentCancel}" />
-                                            <atom:Button ButtonType="Primary" Click="HandleCloseFormDrawer" Content="{gallery:DrawerShowCaseLangResource P2ContentSubmit}" />
+                                            <atom:Button Click="HandleCloseFormDrawer" Content="{product:DrawerShowCaseLangResource P2ContentCancel}" />
+                                            <atom:Button ButtonType="Primary" Click="HandleCloseFormDrawer" Content="{product:DrawerShowCaseLangResource P2ContentSubmit}" />
                                         </StackPanel>
                                     </atom:Drawer.Extra>
 
@@ -249,24 +250,24 @@
                                         <atom:Form FormLayout="Vertical"
                                                    RequiredMark="Hidden"
                                                    IsShowColon="False">
-                                            <atom:FormItem LabelText="{gallery:DrawerShowCaseLangResource P2LabelTextName}"
+                                            <atom:FormItem LabelText="{product:DrawerShowCaseLangResource P2LabelTextName}"
                                                            FieldName="name"
                                                            IsRequired="True">
                                                 <atom:LineEdit HorizontalAlignment="Stretch"
-                                                               PlaceholderText="{gallery:DrawerShowCaseLangResource P2PlaceholderTextPleaseEnterUserName}" />
+                                                               PlaceholderText="{product:DrawerShowCaseLangResource P2PlaceholderTextPleaseEnterUserName}" />
                                             </atom:FormItem>
-                                            <atom:FormItem LabelText="{gallery:DrawerShowCaseLangResource P2LabelTextOwner}"
+                                            <atom:FormItem LabelText="{product:DrawerShowCaseLangResource P2LabelTextOwner}"
                                                            FieldName="owner"
                                                            IsRequired="True">
                                                 <atom:Select HorizontalAlignment="Stretch"
-                                                             PlaceholderText="{gallery:DrawerShowCaseLangResource P2PlaceholderTextPleaseSelectOwner}"
+                                                             PlaceholderText="{product:DrawerShowCaseLangResource P2PlaceholderTextPleaseSelectOwner}"
                                                              OptionsSource="{Binding AccountOwnerOptions}" />
                                             </atom:FormItem>
-                                            <atom:FormItem LabelText="{gallery:DrawerShowCaseLangResource P2LabelTextApprover}"
+                                            <atom:FormItem LabelText="{product:DrawerShowCaseLangResource P2LabelTextApprover}"
                                                            FieldName="approver"
                                                            IsRequired="True">
                                                 <atom:Select HorizontalAlignment="Stretch"
-                                                             PlaceholderText="{gallery:DrawerShowCaseLangResource P2PlaceholderTextPleaseChooseApprover}"
+                                                             PlaceholderText="{product:DrawerShowCaseLangResource P2PlaceholderTextPleaseChooseApprover}"
                                                              OptionsSource="{Binding AccountApproverOptions}" />
                                             </atom:FormItem>
                                         </atom:Form>
@@ -275,27 +276,27 @@
                                                    FormLayout="Vertical"
                                                    RequiredMark="Hidden"
                                                    IsShowColon="False">
-                                            <atom:FormItem LabelText="{gallery:DrawerShowCaseLangResource P2LabelTextUrl}"
+                                            <atom:FormItem LabelText="{product:DrawerShowCaseLangResource P2LabelTextUrl}"
                                                            FieldName="url"
                                                            IsRequired="True">
                                                 <atom:LineEdit HorizontalAlignment="Stretch"
                                                                LeftAddOn="http://"
                                                                RightAddOn=".com"
-                                                               PlaceholderText="{gallery:DrawerShowCaseLangResource P2PlaceholderTextPleaseEnterUrl}" />
+                                                               PlaceholderText="{product:DrawerShowCaseLangResource P2PlaceholderTextPleaseEnterUrl}" />
                                             </atom:FormItem>
-                                            <atom:FormItem LabelText="{gallery:DrawerShowCaseLangResource P2LabelTextType}"
+                                            <atom:FormItem LabelText="{product:DrawerShowCaseLangResource P2LabelTextType}"
                                                            FieldName="type"
                                                            IsRequired="True">
                                                 <atom:Select HorizontalAlignment="Stretch"
-                                                             PlaceholderText="{gallery:DrawerShowCaseLangResource P2PlaceholderTextPleaseChooseType}"
+                                                             PlaceholderText="{product:DrawerShowCaseLangResource P2PlaceholderTextPleaseChooseType}"
                                                              OptionsSource="{Binding AccountTypeOptions}" />
                                             </atom:FormItem>
-                                            <atom:FormItem LabelText="{gallery:DrawerShowCaseLangResource P2LabelTextDateTime}"
+                                            <atom:FormItem LabelText="{product:DrawerShowCaseLangResource P2LabelTextDateTime}"
                                                            FieldName="dateTime"
                                                            IsRequired="True">
                                                 <atom:RangeDatePicker HorizontalAlignment="Stretch"
-                                                                      PlaceholderText="{gallery:DrawerShowCaseLangResource P2PlaceholderTextStartDate}"
-                                                                      SecondaryPlaceholderText="{gallery:DrawerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}" />
+                                                                      PlaceholderText="{product:DrawerShowCaseLangResource P2PlaceholderTextStartDate}"
+                                                                      SecondaryPlaceholderText="{product:DrawerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}" />
                                             </atom:FormItem>
                                         </atom:Form>
 
@@ -305,12 +306,12 @@
                                                    FormLayout="Vertical"
                                                    RequiredMark="Hidden"
                                                    IsShowColon="False">
-                                            <atom:FormItem LabelText="{gallery:DrawerShowCaseLangResource P2LabelTextDescription}"
+                                            <atom:FormItem LabelText="{product:DrawerShowCaseLangResource P2LabelTextDescription}"
                                                            FieldName="description"
                                                            IsRequired="True">
                                                 <atom:TextArea Lines="4"
                                                                HorizontalAlignment="Stretch"
-                                                               PlaceholderText="{gallery:DrawerShowCaseLangResource P2PlaceholderTextPleaseEnterUrlDescription}" />
+                                                               PlaceholderText="{product:DrawerShowCaseLangResource P2PlaceholderTextPleaseEnterUrlDescription}" />
                                             </atom:FormItem>
                                         </atom:Form>
                                     </Grid>
@@ -320,18 +321,18 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:DrawerShowCaseLangResource NoMaskTitle}" Description="{gallery:DrawerShowCaseLangResource NoMaskDescription}" IsDeferredContentEnabled="True">
+                <gallery:ShowCaseItem Title="{product:DrawerShowCaseLangResource NoMaskTitle}" Description="{product:DrawerShowCaseLangResource NoMaskDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DrawerViewModel">
                             <Panel>
-                                <atom:ToggleSwitch Content="{gallery:DrawerShowCaseLangResource P2ContentOpen}" />
+                                <atom:ToggleSwitch Content="{product:DrawerShowCaseLangResource P2ContentOpen}" />
                                 <atom:Drawer IsOpen="{Binding $parent[Panel].((atom:ToggleSwitch)Children[0]).IsChecked}"
-                                             Title="{gallery:DrawerShowCaseLangResource P2TitleBasicDrawer}"
+                                             Title="{product:DrawerShowCaseLangResource P2TitleBasicDrawer}"
                                              IsShowMask="False">
                                     <StackPanel Orientation="Vertical" Spacing="5">
-                                        <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
-                                        <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
-                                        <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
                                     </StackPanel>
                                 </atom:Drawer>
                             </Panel>
@@ -339,29 +340,29 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:DrawerShowCaseLangResource CustomPlacementTitle}"
-                                      Description="{gallery:DrawerShowCaseLangResource CustomPlacementDescription}" IsDeferredContentEnabled="True">
+                <gallery:ShowCaseItem Title="{product:DrawerShowCaseLangResource CustomPlacementTitle}"
+                                      Description="{product:DrawerShowCaseLangResource CustomPlacementDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DrawerViewModel">
                             <Panel>
                                 <StackPanel Classes="ControllerPanel">
                                     <StackPanel Orientation="Horizontal" Spacing="5" DockPanel.Dock="Top">
-                                        <atom:TextBlock VerticalAlignment="Center" Text="{gallery:DrawerShowCaseLangResource P2TextPlacement}" />
+                                        <atom:TextBlock VerticalAlignment="Center" Text="{product:DrawerShowCaseLangResource P2TextPlacement}" />
                                         <atom:OptionButtonGroup ButtonStyle="Outline"
                                                                 Name="CustomPlacementGroup"
                                                                 OptionCheckedChanged="HandleCustomPlacementChanged">
-                                            <atom:OptionButton Tag="{x:Static atom:DrawerPlacement.Left}" Content="{gallery:DrawerShowCaseLangResource P2ContentLeft}" />
-                                            <atom:OptionButton Tag="{x:Static atom:DrawerPlacement.Top}" Content="{gallery:DrawerShowCaseLangResource P2ContentTop}" />
-                                            <atom:OptionButton IsChecked="True" Tag="{x:Static atom:DrawerPlacement.Right}" Content="{gallery:DrawerShowCaseLangResource P2ContentRight}" />
-                                            <atom:OptionButton Tag="{x:Static atom:DrawerPlacement.Bottom}" Content="{gallery:DrawerShowCaseLangResource P2ContentBottom}" />
+                                            <atom:OptionButton Tag="{x:Static atom:DrawerPlacement.Left}" Content="{product:DrawerShowCaseLangResource P2ContentLeft}" />
+                                            <atom:OptionButton Tag="{x:Static atom:DrawerPlacement.Top}" Content="{product:DrawerShowCaseLangResource P2ContentTop}" />
+                                            <atom:OptionButton IsChecked="True" Tag="{x:Static atom:DrawerPlacement.Right}" Content="{product:DrawerShowCaseLangResource P2ContentRight}" />
+                                            <atom:OptionButton Tag="{x:Static atom:DrawerPlacement.Bottom}" Content="{product:DrawerShowCaseLangResource P2ContentBottom}" />
                                         </atom:OptionButtonGroup>
                                     </StackPanel>
 
-                                    <atom:ToggleSwitch Content="{gallery:DrawerShowCaseLangResource P2ContentOpen}" />
+                                    <atom:ToggleSwitch Content="{product:DrawerShowCaseLangResource P2ContentOpen}" />
                                 </StackPanel>
 
                                 <atom:Drawer IsOpen="{Binding $parent[Panel].((Panel)Children[0]).((atom:ToggleSwitch)Children[1]).IsChecked}"
-                                             Title="{gallery:DrawerShowCaseLangResource P2TitleBasicDrawer}"
+                                             Title="{product:DrawerShowCaseLangResource P2TitleBasicDrawer}"
                                              Placement="{Binding CustomPlacement}"
                                              Classes="drag-close-example"
                                              IsDragToCloseEnabled="True">
@@ -373,9 +374,9 @@
                                         </Style>
                                     </atom:Drawer.Styles>
                                     <StackPanel Orientation="Vertical" Spacing="5">
-                                        <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
-                                        <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
-                                        <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
                                     </StackPanel>
                                 </atom:Drawer>
                             </Panel>
@@ -383,24 +384,24 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:DrawerShowCaseLangResource RenderInCurrentAreaTitle}"
-                                      Description="{gallery:DrawerShowCaseLangResource RenderInCurrentAreaDescription}"
+                <gallery:ShowCaseItem Title="{product:DrawerShowCaseLangResource RenderInCurrentAreaTitle}"
+                                      Description="{product:DrawerShowCaseLangResource RenderInCurrentAreaDescription}"
                                       Height="300" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DrawerViewModel">
                             <Panel>
                                 <StackPanel Orientation="Vertical" Spacing="10">
-                                    <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextRenderInThis}" />
+                                    <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextRenderInThis}" />
                                     <atom:ToggleSwitch />
                                 </StackPanel>
 
                                 <atom:Drawer IsOpen="{Binding $parent[Panel].((Panel)Children[0]).((atom:ToggleSwitch)Children[1]).IsChecked}"
-                                             Title="{gallery:DrawerShowCaseLangResource P2TitleBasicDrawer}"
+                                             Title="{product:DrawerShowCaseLangResource P2TitleBasicDrawer}"
                                              OpenOn="{Binding $parent[gallery:ShowCaseItem]}">
                                     <StackPanel Orientation="Vertical" Spacing="5">
-                                        <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
-                                        <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
-                                        <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
                                     </StackPanel>
                                 </atom:Drawer>
                             </Panel>
@@ -408,8 +409,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:DrawerShowCaseLangResource PresetSizeTitle}"
-                                      Description="{gallery:DrawerShowCaseLangResource PresetSizeDescription}" IsDeferredContentEnabled="True">
+                <gallery:ShowCaseItem Title="{product:DrawerShowCaseLangResource PresetSizeTitle}"
+                                      Description="{product:DrawerShowCaseLangResource PresetSizeDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DrawerViewModel">
                             <Panel>
@@ -420,43 +421,43 @@
                                         </Style>
                                     </WrapPanel.Styles>
                                     <atom:Button ButtonType="Primary"
-                                                 Click="HandleOpenDefaultSizeDrawer" Content="{gallery:DrawerShowCaseLangResource P2ContentOpenDefaultSizeN378px}" />
+                                                 Click="HandleOpenDefaultSizeDrawer" Content="{product:DrawerShowCaseLangResource P2ContentOpenDefaultSizeN378px}" />
                                     <atom:Button ButtonType="Primary"
-                                                 Click="HandleOpenLargeSizeDrawer" Content="{gallery:DrawerShowCaseLangResource P2ContentOpenLargeSizeN736px}" />
+                                                 Click="HandleOpenLargeSizeDrawer" Content="{product:DrawerShowCaseLangResource P2ContentOpenLargeSizeN736px}" />
 
                                     <atom:Button ButtonType="Primary"
-                                                 Click="HandleOpenCustomSizeDrawer" Content="{gallery:DrawerShowCaseLangResource P2ContentOpenCustomSizeN400px}" />
+                                                 Click="HandleOpenCustomSizeDrawer" Content="{product:DrawerShowCaseLangResource P2ContentOpenCustomSizeN400px}" />
 
                                     <atom:Button ButtonType="Primary"
-                                                 Click="HandleOpenCustomPercentageSizeDrawer" Content="{gallery:DrawerShowCaseLangResource P2ContentOpenCustomSizeN50}" />
+                                                 Click="HandleOpenCustomPercentageSizeDrawer" Content="{product:DrawerShowCaseLangResource P2ContentOpenCustomSizeN50}" />
                                 </WrapPanel>
 
-                                <atom:Drawer Title="{gallery:DrawerShowCaseLangResource P2TitleBasicDrawer}"
+                                <atom:Drawer Title="{product:DrawerShowCaseLangResource P2TitleBasicDrawer}"
                                              Name="PresetSizeDrawer">
                                     <StackPanel Orientation="Vertical" Spacing="5">
-                                        <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
-                                        <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
-                                        <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
                                     </StackPanel>
                                 </atom:Drawer>
                             </Panel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem Title="{gallery:DrawerShowCaseLangResource SemanticStylesTitle}"
-                                      Description="{gallery:DrawerShowCaseLangResource SemanticStylesDescription}"
+                <gallery:ShowCaseItem Title="{product:DrawerShowCaseLangResource SemanticStylesTitle}"
+                                      Description="{product:DrawerShowCaseLangResource SemanticStylesDescription}"
                                       Height="300" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DrawerViewModel">
                             <Panel>
                                 <StackPanel Orientation="Vertical" Spacing="10" VerticalAlignment="Top">
-                                    <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextRenderInThis}" />
-                                    <atom:ToggleSwitch Content="{gallery:DrawerShowCaseLangResource P2ContentOpen}" />
+                                    <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextRenderInThis}" />
+                                    <atom:ToggleSwitch Content="{product:DrawerShowCaseLangResource P2ContentOpen}" />
                                 </StackPanel>
 
                                 <atom:Drawer Classes="semantic-object-style-demo"
                                              IsOpen="{Binding $parent[Panel].((Panel)Children[0]).((atom:ToggleSwitch)Children[1]).IsChecked}"
-                                             Title="{gallery:DrawerShowCaseLangResource P2TitleBasicDrawer}"
+                                             Title="{product:DrawerShowCaseLangResource P2TitleBasicDrawer}"
                                              OpenOn="{Binding $parent[gallery:ShowCaseItem]}">
                                     <atom:Drawer.Styles>
                                         <Style Selector="atom|Drawer.semantic-object-style-demo">
@@ -488,12 +489,12 @@
                                     </atom:Drawer.Styles>
                                     <atom:Drawer.Footer>
                                         <atom:Button ButtonType="Link"
-                                                     Content="{gallery:DrawerShowCaseLangResource SemanticPreviewFooterLink}" />
+                                                     Content="{product:DrawerShowCaseLangResource SemanticPreviewFooterLink}" />
                                     </atom:Drawer.Footer>
                                     <StackPanel Orientation="Vertical" Spacing="5">
-                                        <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
-                                        <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
-                                        <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:DrawerShowCaseLangResource P2TextSomeContents}" />
                                     </StackPanel>
                                 </atom:Drawer>
                             </Panel>

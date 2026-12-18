@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.DatePicker.DatePickerShowCase"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
              xmlns:vm="using:AtomUIGallery.ShowCases.DatePicker"
              x:DataType="vm:DatePickerViewModel">
@@ -11,10 +12,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="DatePicker"
-                    Category="{gallery:DatePickerShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:DatePickerShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:DatePickerShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:DatePickerShowCaseLangResource PageDescription}"
+                    Category="{product:DatePickerShowCaseLangResource ComponentCategory}"
+                    Status="{product:DatePickerShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:DatePickerShowCaseLangResource PageSubtitle}"
+                    Description="{product:DatePickerShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="InfoPickerInput" />
@@ -43,49 +44,49 @@
                                                       ContentLeftAddOn="prefix"
                                                       StartDateTime="{Binding SemanticPreviewStart}"
                                                       EndDateTime="{Binding SemanticPreviewEnd}"
-                                                      PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextStartDate}"
-                                                      SecondaryPlaceholderText="{gallery:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}" />
+                                                      PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextStartDate}"
+                                                      SecondaryPlaceholderText="{product:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}" />
                         </gallery:SemanticPartPreview.PreviewContent>
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:DatePickerShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:DatePickerShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="prefix"
-                                Description="{gallery:DatePickerShowCaseLangResource SemanticPrefixDescription}" />
+                                Description="{product:DatePickerShowCaseLangResource SemanticPrefixDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="input"
-                                Description="{gallery:DatePickerShowCaseLangResource SemanticInputDescription}" />
+                                Description="{product:DatePickerShowCaseLangResource SemanticInputDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="secondaryInput"
-                                Description="{gallery:DatePickerShowCaseLangResource SemanticSecondaryInputDescription}" />
+                                Description="{product:DatePickerShowCaseLangResource SemanticSecondaryInputDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="suffix"
-                                Description="{gallery:DatePickerShowCaseLangResource SemanticSuffixDescription}" />
+                                Description="{product:DatePickerShowCaseLangResource SemanticSuffixDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="clear"
-                                Description="{gallery:DatePickerShowCaseLangResource SemanticClearDescription}" />
+                                Description="{product:DatePickerShowCaseLangResource SemanticClearDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.root"
-                                Description="{gallery:DatePickerShowCaseLangResource SemanticPopupRootDescription}" />
+                                Description="{product:DatePickerShowCaseLangResource SemanticPopupRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.container"
-                                Description="{gallery:DatePickerShowCaseLangResource SemanticPopupContainerDescription}" />
+                                Description="{product:DatePickerShowCaseLangResource SemanticPopupContainerDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.header"
-                                Description="{gallery:DatePickerShowCaseLangResource SemanticPopupHeaderDescription}" />
+                                Description="{product:DatePickerShowCaseLangResource SemanticPopupHeaderDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.body"
-                                Description="{gallery:DatePickerShowCaseLangResource SemanticPopupBodyDescription}" />
+                                Description="{product:DatePickerShowCaseLangResource SemanticPopupBodyDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.content"
-                                Description="{gallery:DatePickerShowCaseLangResource SemanticPopupContentDescription}" />
+                                Description="{product:DatePickerShowCaseLangResource SemanticPopupContentDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.cell"
-                                Description="{gallery:DatePickerShowCaseLangResource SemanticPopupCellDescription}" />
+                                Description="{product:DatePickerShowCaseLangResource SemanticPopupCellDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.footer"
-                                Description="{gallery:DatePickerShowCaseLangResource SemanticPopupFooterDescription}" />
+                                Description="{product:DatePickerShowCaseLangResource SemanticPopupFooterDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -99,41 +100,41 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
     <gallery:ShowCaseItem
-        Title="{gallery:DatePickerShowCaseLangResource BasicTitle}"
-        Description="{gallery:DatePickerShowCaseLangResource BasicDescription}"
+        Title="{product:DatePickerShowCaseLangResource BasicTitle}"
+        Description="{product:DatePickerShowCaseLangResource BasicDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:DatePickerViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <atom:DatePicker PickerMode="Date"
-                             PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" />
+                             PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" />
             <atom:DatePicker PickerMode="Week"
-                             PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectWeek}" />
+                             PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectWeek}" />
             <atom:DatePicker PickerMode="Month"
-                             PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectMonth}" />
+                             PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectMonth}" />
             <atom:DatePicker PickerMode="Quarter"
-                             PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectQuarter}" />
+                             PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectQuarter}" />
             <atom:DatePicker PickerMode="Year"
-                             PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectYear}" />
+                             PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectYear}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:DatePickerShowCaseLangResource PopupMotionTitle}"
-        Description="{gallery:DatePickerShowCaseLangResource PopupMotionDescription}"
+        Title="{product:DatePickerShowCaseLangResource PopupMotionTitle}"
+        Description="{product:DatePickerShowCaseLangResource PopupMotionDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:DatePickerViewModel">
                 <StackPanel Spacing="10" HorizontalAlignment="Left">
                     <atom:DatePicker Name="CustomMotionDatePicker" Width="260"
-                                     PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}">
+                                     PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}">
                         <atom:DatePicker.OpenMotion><atom:FadeInMotion /></atom:DatePicker.OpenMotion>
                         <atom:DatePicker.CloseMotion><atom:FadeOutMotion /></atom:DatePicker.CloseMotion>
                     </atom:DatePicker>
                     <atom:DatePicker Name="NoMotionDatePicker" Width="260"
-                                     PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}"
+                                     PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}"
                                      OpenMotion="{x:Null}" CloseMotion="{x:Null}" />
                 </StackPanel>
             </DataTemplate>
@@ -141,8 +142,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:DatePickerShowCaseLangResource SwitchableTitle}"
-        Description="{gallery:DatePickerShowCaseLangResource SwitchableDescription}"
+        Title="{product:DatePickerShowCaseLangResource SwitchableTitle}"
+        Description="{product:DatePickerShowCaseLangResource SwitchableDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:DatePickerViewModel">
@@ -166,9 +167,9 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:DatePickerShowCaseLangResource BindingTitle}"
-        Description="{gallery:DatePickerShowCaseLangResource BindingDescription}"
-        BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+        Title="{product:DatePickerShowCaseLangResource BindingTitle}"
+        Description="{product:DatePickerShowCaseLangResource BindingDescription}"
+        BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:DatePickerViewModel">
@@ -176,20 +177,20 @@
             <StackPanel Orientation="Vertical" Spacing="12">
                 <atom:DatePicker Width="240"
                                  SelectedDateTime="{Binding BoundSelectedDateTime}"
-                                 PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" />
+                                 PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <atom:TextBlock VerticalAlignment="Center"
-                                    Text="{gallery:DatePickerShowCaseLangResource P2TextSelectedDateTime}" />
+                                    Text="{product:DatePickerShowCaseLangResource P2TextSelectedDateTime}" />
                     <atom:TextBlock VerticalAlignment="Center"
                                     Text="{Binding BoundSelectedDateTimeText}" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <atom:Button SizeType="Small"
                                  Click="SetBoundSelectedDateTimeTomorrow"
-                                 Content="{gallery:DatePickerShowCaseLangResource P2ContentSetTomorrow}" />
+                                 Content="{product:DatePickerShowCaseLangResource P2ContentSetTomorrow}" />
                     <atom:Button SizeType="Small"
                                  Click="ClearBoundSelectedDateTime"
-                                 Content="{gallery:DatePickerShowCaseLangResource P2ContentClear}" />
+                                 Content="{product:DatePickerShowCaseLangResource P2ContentClear}" />
                 </StackPanel>
             </StackPanel>
             <StackPanel Orientation="Vertical" Spacing="12">
@@ -197,21 +198,21 @@
                                       IsShowTime="False"
                                       StartDateTime="{Binding BoundStartDateTime}"
                                       EndDateTime="{Binding BoundEndDateTime}"
-                                      PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextStartDate}"
-                                      SecondaryPlaceholderText="{gallery:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}" />
+                                      PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextStartDate}"
+                                      SecondaryPlaceholderText="{product:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <atom:TextBlock VerticalAlignment="Center"
-                                    Text="{gallery:DatePickerShowCaseLangResource P2TextSelectedDateRange}" />
+                                    Text="{product:DatePickerShowCaseLangResource P2TextSelectedDateRange}" />
                     <atom:TextBlock VerticalAlignment="Center"
                                     Text="{Binding BoundRangeSelectedDateText}" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <atom:Button SizeType="Small"
                                  Click="SetBoundSelectedDateRangeThisWeek"
-                                 Content="{gallery:DatePickerShowCaseLangResource P2ContentSetThisWeek}" />
+                                 Content="{product:DatePickerShowCaseLangResource P2ContentSetThisWeek}" />
                     <atom:Button SizeType="Small"
                                  Click="ClearBoundSelectedDateRange"
-                                 Content="{gallery:DatePickerShowCaseLangResource P2ContentClear}" />
+                                 Content="{product:DatePickerShowCaseLangResource P2ContentClear}" />
                 </StackPanel>
             </StackPanel>
         </StackPanel>
@@ -220,132 +221,132 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:DatePickerShowCaseLangResource PickerDisplayDateTitle}"
-        Description="{gallery:DatePickerShowCaseLangResource PickerDisplayDateDescription}"
-        BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+        Title="{product:DatePickerShowCaseLangResource PickerDisplayDateTitle}"
+        Description="{product:DatePickerShowCaseLangResource PickerDisplayDateDescription}"
+        BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:DatePickerViewModel">
         <atom:DatePicker PickerDisplayDate="2026-10-20"
-                         PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" />
+                         PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" />
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:DatePickerShowCaseLangResource MinMaxTitle}"
-        Description="{gallery:DatePickerShowCaseLangResource MinMaxDescription}"
+        Title="{product:DatePickerShowCaseLangResource MinMaxTitle}"
+        Description="{product:DatePickerShowCaseLangResource MinMaxDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:DatePickerViewModel">
                 <atom:DatePicker SelectedDateTime="2019-09-03"
                                  MinDate="2019-08-01"
                                  MaxDate="2020-10-31"
-                                 PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" />
+                                 PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" />
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:DatePickerShowCaseLangResource RangePickerTitle}"
-        Description="{gallery:DatePickerShowCaseLangResource RangePickerDescription}"
-        BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+        Title="{product:DatePickerShowCaseLangResource RangePickerTitle}"
+        Description="{product:DatePickerShowCaseLangResource RangePickerDescription}"
+        BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:DatePickerViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <atom:RangeDatePicker PickerMode="Date"
                                   IsShowTime="False"
-                                  PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextStartDate}"
-                                  SecondaryPlaceholderText="{gallery:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}" />
+                                  PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextStartDate}"
+                                  SecondaryPlaceholderText="{product:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}" />
             <atom:RangeDatePicker PickerMode="Date"
                                   IsShowTime="True"
-                                  PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextStartDate}"
-                                  SecondaryPlaceholderText="{gallery:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}" />
+                                  PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextStartDate}"
+                                  SecondaryPlaceholderText="{product:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}" />
             <atom:RangeDatePicker PickerMode="Week"
-                                  PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextStartWeek}"
-                                  SecondaryPlaceholderText="{gallery:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndWeek}" />
+                                  PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextStartWeek}"
+                                  SecondaryPlaceholderText="{product:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndWeek}" />
             <atom:RangeDatePicker PickerMode="Month"
-                                  PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextStartMonth}"
-                                  SecondaryPlaceholderText="{gallery:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndMonth}" />
+                                  PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextStartMonth}"
+                                  SecondaryPlaceholderText="{product:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndMonth}" />
             <atom:RangeDatePicker PickerMode="Quarter"
-                                  PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextStartQuarter}"
-                                  SecondaryPlaceholderText="{gallery:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndQuarter}" />
+                                  PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextStartQuarter}"
+                                  SecondaryPlaceholderText="{product:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndQuarter}" />
             <atom:RangeDatePicker PickerMode="Year"
-                                  PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextStartYear}"
-                                  SecondaryPlaceholderText="{gallery:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndYear}" />
+                                  PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextStartYear}"
+                                  SecondaryPlaceholderText="{product:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndYear}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:DatePickerShowCaseLangResource NeedConfirmTitle}"
-        Description="{gallery:DatePickerShowCaseLangResource NeedConfirmDescription}"
+        Title="{product:DatePickerShowCaseLangResource NeedConfirmTitle}"
+        Description="{product:DatePickerShowCaseLangResource NeedConfirmDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:DatePickerViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
-            <atom:DatePicker IsNeedConfirm="True" PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" />
-            <atom:RangeDatePicker IsNeedConfirm="True" IsShowTime="False" PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" SecondaryPlaceholderText="{gallery:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}" />
+            <atom:DatePicker IsNeedConfirm="True" PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" />
+            <atom:RangeDatePicker IsNeedConfirm="True" IsShowTime="False" PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" SecondaryPlaceholderText="{product:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:DatePickerShowCaseLangResource ChooseTimeTitle}"
-        Description="{gallery:DatePickerShowCaseLangResource ChooseTimeDescription}"
+        Title="{product:DatePickerShowCaseLangResource ChooseTimeTitle}"
+        Description="{product:DatePickerShowCaseLangResource ChooseTimeDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:DatePickerViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
-            <atom:DatePicker IsNeedConfirm="True" IsShowTime="True" PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" />
-            <atom:RangeDatePicker IsNeedConfirm="True" IsShowTime="True" PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" SecondaryPlaceholderText="{gallery:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}" />
+            <atom:DatePicker IsNeedConfirm="True" IsShowTime="True" PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" />
+            <atom:RangeDatePicker IsNeedConfirm="True" IsShowTime="True" PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" SecondaryPlaceholderText="{product:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:DatePickerShowCaseLangResource DisabledTitle}"
-        Description="{gallery:DatePickerShowCaseLangResource DisabledDescription}"
+        Title="{product:DatePickerShowCaseLangResource DisabledTitle}"
+        Description="{product:DatePickerShowCaseLangResource DisabledDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:DatePickerViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
-            <atom:DatePicker IsNeedConfirm="True" PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" SelectedDateTime="2024-01-20"
+            <atom:DatePicker IsNeedConfirm="True" PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" SelectedDateTime="2024-01-20"
                              IsEnabled="False" />
-            <atom:DatePicker IsNeedConfirm="True" PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" IsShowTime="True"
+            <atom:DatePicker IsNeedConfirm="True" PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" IsShowTime="True"
                              SelectedDateTime="2024-01-20 12:22:23 AM" IsEnabled="False" />
             <atom:RangeDatePicker IsNeedConfirm="True"
-                                  PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}"
-                                  SecondaryPlaceholderText="{gallery:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}"
+                                  PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}"
+                                  SecondaryPlaceholderText="{product:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}"
                                   DefaultStartDateTime="2024-01-20"
                                   DefaultEndDateTime="2024-03-20"
                                   IsEnabled="False" />
             <atom:RangeDatePicker IsNeedConfirm="True"
-                                  PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}"
-                                  SecondaryPlaceholderText="{gallery:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}"
+                                  PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}"
+                                  SecondaryPlaceholderText="{product:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}"
                                   IsShowTime="True"
                                   DefaultStartDateTime="2024-01-20 00:22:23"
                                   DefaultEndDateTime="2024-02-20 07:22:23"
                                   IsEnabled="False" />
             <atom:RangeDatePicker IsNeedConfirm="True"
-                                  PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}"
-                                  SecondaryPlaceholderText="{gallery:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}"
+                                  PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}"
+                                  SecondaryPlaceholderText="{product:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}"
                                   IsShowTime="True"
                                   DefaultStartDateTime="2024-01-20 00:22:23"
                                   DefaultEndDateTime="2024-02-20 07:22:23" />
-            <atom:DatePicker IsNeedConfirm="True" PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" SelectedDateTime="2024-01-20" />
+            <atom:DatePicker IsNeedConfirm="True" PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" SelectedDateTime="2024-01-20" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:DatePickerShowCaseLangResource ThreeSizesTitle}"
-        Description="{gallery:DatePickerShowCaseLangResource ThreeSizesDescription}"
+        Title="{product:DatePickerShowCaseLangResource ThreeSizesTitle}"
+        Description="{product:DatePickerShowCaseLangResource ThreeSizesDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:DatePickerViewModel">
@@ -362,24 +363,24 @@
                 </Style>
             </DockPanel.Styles>
             <StackPanel Orientation="Horizontal" Spacing="5" DockPanel.Dock="Top">
-                <atom:TextBlock VerticalAlignment="Center" Text="{gallery:DatePickerShowCaseLangResource P2TextExpandDirection}" />
+                <atom:TextBlock VerticalAlignment="Center" Text="{product:DatePickerShowCaseLangResource P2TextExpandDirection}" />
                 <atom:OptionButtonGroup ButtonStyle="Outline"
                                         Name="PickerSizeTypeOptionGroup"
                                         OptionCheckedChanged="HandlePickerSizeTypeOptionCheckedChanged">
-                    <atom:OptionButton Content="{gallery:DatePickerShowCaseLangResource P2ContentLarge}" />
-                    <atom:OptionButton IsChecked="True" Content="{gallery:DatePickerShowCaseLangResource P2ContentDefault}" />
-                    <atom:OptionButton Content="{gallery:DatePickerShowCaseLangResource P2ContentSmall}" />
-                    <atom:OptionButton Content="{gallery:DatePickerShowCaseLangResource P2ContentCustom}" />
+                    <atom:OptionButton Content="{product:DatePickerShowCaseLangResource P2ContentLarge}" />
+                    <atom:OptionButton IsChecked="True" Content="{product:DatePickerShowCaseLangResource P2ContentDefault}" />
+                    <atom:OptionButton Content="{product:DatePickerShowCaseLangResource P2ContentSmall}" />
+                    <atom:OptionButton Content="{product:DatePickerShowCaseLangResource P2ContentCustom}" />
                 </atom:OptionButtonGroup>
             </StackPanel>
 
             <StackPanel Orientation="Vertical" Margin="0, 20, 0, 0" Spacing="10">
-                <atom:DatePicker Classes="size-demo-picker" IsNeedConfirm="True" PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" SelectedDateTime="2024-01-20"
+                <atom:DatePicker Classes="size-demo-picker" IsNeedConfirm="True" PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" SelectedDateTime="2024-01-20"
                                  SizeType="{Binding PickerSizeType}" />
                 <atom:RangeDatePicker Classes="size-demo-picker"
                                       IsNeedConfirm="True"
-                                      PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}"
-                                      SecondaryPlaceholderText="{gallery:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}"
+                                      PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}"
+                                      SecondaryPlaceholderText="{product:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}"
                                       IsShowTime="True"
                                       DefaultStartDateTime="2024-01-20 00:22:23"
                                       DefaultEndDateTime="2024-02-20 07:22:23"
@@ -391,39 +392,39 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:DatePickerShowCaseLangResource StatusTitle}"
-        Description="{gallery:DatePickerShowCaseLangResource StatusDescription}"
+        Title="{product:DatePickerShowCaseLangResource StatusTitle}"
+        Description="{product:DatePickerShowCaseLangResource StatusDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:DatePickerViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <StackPanel Orientation="Horizontal" Spacing="5">
                 <atom:DatePicker Status="Default"
-                                 PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectTime}" />
+                                 PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectTime}" />
                 <atom:RangeDatePicker StyleVariant="Outlined"
                                       Status="Default"
-                                      PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextStartDate}"
-                                      SecondaryPlaceholderText="{gallery:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}"
+                                      PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextStartDate}"
+                                      SecondaryPlaceholderText="{product:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}"
                                       IsNeedConfirm="True"
                                       ClockIdentifier="HourClock24" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="5">
                 <atom:DatePicker Status="Warning"
-                                 PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectTime}" />
+                                 PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectTime}" />
                 <atom:RangeDatePicker StyleVariant="Outlined"
                                       Status="Warning"
-                                      PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextStartDate}"
-                                      SecondaryPlaceholderText="{gallery:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}"
+                                      PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextStartDate}"
+                                      SecondaryPlaceholderText="{product:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}"
                                       IsNeedConfirm="True"
                                       ClockIdentifier="HourClock24" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="5">
                 <atom:DatePicker Status="Error"
-                                 PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectTime}" />
+                                 PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectTime}" />
                 <atom:RangeDatePicker StyleVariant="Outlined"
                                       Status="Error"
-                                      PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextStartDate}"
-                                      SecondaryPlaceholderText="{gallery:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}"
+                                      PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextStartDate}"
+                                      SecondaryPlaceholderText="{product:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}"
                                       IsNeedConfirm="True"
                                       ClockIdentifier="HourClock24" />
             </StackPanel>
@@ -433,58 +434,58 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:DatePickerShowCaseLangResource VariantsTitle}"
-        Description="{gallery:DatePickerShowCaseLangResource VariantsDescription}"
+        Title="{product:DatePickerShowCaseLangResource VariantsTitle}"
+        Description="{product:DatePickerShowCaseLangResource VariantsDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:DatePickerViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <StackPanel Orientation="Horizontal" Spacing="5">
                 <atom:DatePicker StyleVariant="Outlined"
-                                 PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextOutline}" />
+                                 PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextOutline}" />
                 <atom:RangeDatePicker StyleVariant="Outlined"
-                                      SecondaryPlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextOutline}"
+                                      SecondaryPlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextOutline}"
                                       IsNeedConfirm="True"
                                       ClockIdentifier="HourClock24"
-                                      PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextOutline}" />
+                                      PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextOutline}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="5">
                 <atom:DatePicker StyleVariant="Filled"
-                                 PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextFilled}" />
+                                 PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextFilled}" />
                 <atom:RangeDatePicker StyleVariant="Filled"
-                                      SecondaryPlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextFilled}"
+                                      SecondaryPlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextFilled}"
                                       IsNeedConfirm="True"
                                       ClockIdentifier="HourClock24"
-                                      PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextFilled}" />
+                                      PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextFilled}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="5">
                 <atom:DatePicker StyleVariant="Filled"
                                  Status="Error"
-                                 PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextFilled}" />
+                                 PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextFilled}" />
                 <atom:RangeDatePicker StyleVariant="Filled"
                                       Status="Error"
-                                      SecondaryPlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextFilled}"
+                                      SecondaryPlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextFilled}"
                                       IsNeedConfirm="True"
                                       ClockIdentifier="HourClock24"
-                                      PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextFilled}" />
+                                      PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextFilled}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="5">
                 <atom:DatePicker StyleVariant="Underlined"
-                                 PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextUnderlined}" />
+                                 PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextUnderlined}" />
                 <atom:RangeDatePicker StyleVariant="Underlined"
-                                      SecondaryPlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextUnderlined}"
+                                      SecondaryPlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextUnderlined}"
                                       IsNeedConfirm="True"
                                       ClockIdentifier="HourClock24"
-                                      PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextUnderlined}" />
+                                      PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextUnderlined}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="5">
                 <atom:DatePicker StyleVariant="Borderless"
-                                 PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextBorderless}" />
+                                 PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextBorderless}" />
                 <atom:RangeDatePicker StyleVariant="Borderless"
-                                      SecondaryPlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextBorderless}"
+                                      SecondaryPlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextBorderless}"
                                       IsNeedConfirm="True"
                                       ClockIdentifier="HourClock24"
-                                      PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextBorderless}" />
+                                      PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextBorderless}" />
             </StackPanel>
         </StackPanel>
             </DataTemplate>
@@ -492,29 +493,29 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:DatePickerShowCaseLangResource PlacementTitle}"
-        Description="{gallery:DatePickerShowCaseLangResource PlacementDescription}"
+        Title="{product:DatePickerShowCaseLangResource PlacementTitle}"
+        Description="{product:DatePickerShowCaseLangResource PlacementDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:DatePickerViewModel">
 
         <StackPanel Spacing="20">
             <StackPanel Spacing="8">
-                <atom:TextBlock Text="{gallery:DatePickerShowCaseLangResource P2TextPlacement}" />
+                <atom:TextBlock Text="{product:DatePickerShowCaseLangResource P2TextPlacement}" />
                 <atom:OptionButtonGroup ButtonStyle="Outline"
                                         Name="PickerPlacementOptionGroup"
                                         OptionCheckedChanged="HandlePickerPlacementCheckedChanged">
-                    <atom:OptionButton Content="{gallery:DatePickerShowCaseLangResource P2ContentTopleft}" />
-                    <atom:OptionButton Content="{gallery:DatePickerShowCaseLangResource P2ContentTopright}" />
-                    <atom:OptionButton IsChecked="true" Content="{gallery:DatePickerShowCaseLangResource P2ContentBottomleft}" />
-                    <atom:OptionButton Content="{gallery:DatePickerShowCaseLangResource P2ContentBottomright}" />
+                    <atom:OptionButton Content="{product:DatePickerShowCaseLangResource P2ContentTopleft}" />
+                    <atom:OptionButton Content="{product:DatePickerShowCaseLangResource P2ContentTopright}" />
+                    <atom:OptionButton IsChecked="true" Content="{product:DatePickerShowCaseLangResource P2ContentBottomleft}" />
+                    <atom:OptionButton Content="{product:DatePickerShowCaseLangResource P2ContentBottomright}" />
                 </atom:OptionButtonGroup>
             </StackPanel>
 
             <StackPanel Orientation="Vertical" Spacing="10">
-                <atom:DatePicker IsNeedConfirm="True" PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" SelectedDateTime="2024-01-20"
+                <atom:DatePicker IsNeedConfirm="True" PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" SelectedDateTime="2024-01-20"
                                  PickerPlacement="{Binding PickerPlacement}" />
-                <atom:RangeDatePicker IsNeedConfirm="True" PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" IsShowTime="True"
+                <atom:RangeDatePicker IsNeedConfirm="True" PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" IsShowTime="True"
                                       DefaultStartDateTime="2024-01-20 00:22:23"
                                       DefaultEndDateTime="2024-02-20 07:22:23"
                                       PickerPlacement="{Binding PickerPlacement}" />
@@ -525,10 +526,10 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:DatePickerShowCaseLangResource StyleClassTitle}"
-        Description="{gallery:DatePickerShowCaseLangResource StyleClassDescription}"
+        Title="{product:DatePickerShowCaseLangResource StyleClassTitle}"
+        Description="{product:DatePickerShowCaseLangResource StyleClassDescription}"
         SourceKey="datepicker-semantic-part"
-        BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+        BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:DatePickerViewModel">
@@ -576,13 +577,13 @@
                              Name="ObjectStylesDatePicker"
                              Width="300"
                              ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
-                             PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" />
+                             PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}" />
             <atom:RangeDatePicker Classes="semantic-styles-filled-demo"
                                   Name="FunctionStylesRangeDatePicker"
                                   Width="420"
                                   StyleVariant="Filled"
-                                  PlaceholderText="{gallery:DatePickerShowCaseLangResource P2PlaceholderTextStartDate}"
-                                  SecondaryPlaceholderText="{gallery:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}" />
+                                  PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextStartDate}"
+                                  SecondaryPlaceholderText="{product:DatePickerShowCaseLangResource P2SecondaryPlaceholderTextEndDate}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>

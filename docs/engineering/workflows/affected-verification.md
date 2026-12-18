@@ -192,12 +192,12 @@ Expander 以 `883785c8bc465856ccdb81e1c3c002051db56b77` 为基线。验证器使
 图标以 `3d80c786079707f305c49cf5696ed34e088e7bb5` 为固定基线，
 只还原 `AtomUI.Controls/Icon/IconPresenter.cs`，每个场景 60 份。
 Gallery 以 `98803871a69f5e795f78aef0c437e13fb6bae0e8` 为基线，
-与候选使用相同的 `IsBadgeVisible` 属性名，只还原 `AtomUI.Toolkits.GalleryBase/Controls/Themes/ShowCaseItemTheme.axaml`，
+只还原被测页面使用的 `AtomUI.Desktop.Controls/RadioButton/Themes`，两侧使用同一版本的 GalleryKit，
 两侧均使用当前统计器和默认无界面绘图后端。各运行三轮，轮换先后顺序。每轮 Gallery 先进入一次，再预热 5 次、
 计时 30 次。核验逐次检查页面、触发方式、序号、结构和时长、分配总量，重算两侧各 90 次导航的 P95。
 P95 使用最近秩法，单位为 100 ns。该结果用于比较相同负载，原生窗口需另行实测。
 
-以下命令核验两个文件和卡片模板。两项均支持 Debug 和 Release，省略配置时默认 Debug。
+以下命令核验图标和 Gallery 导航负载。两项均支持 Debug 和 Release，省略配置时默认 Debug。
 同一次核验的 `check` 和 `run` 使用同一配置。回执按配置分开保存，不能跨配置使用。
 
 ```sh
@@ -206,7 +206,7 @@ python3 scripts/verification/test.py check --id performance-gallery --configurat
 python3 scripts/verification/test.py run --scope iterate --configuration Release \
   --path tools/performances/AtomUI.Performance/Suites/Icon/IconVerifications.cs \
   --path tools/performances/AtomUI.GalleryPerformance/Program.cs \
-  --path src/AtomUI.Toolkits.GalleryBase/Controls/Themes/ShowCaseItemTheme.axaml
+  --path src/AtomUI.Desktop.Controls/RadioButton/Themes
 ```
 
 GroupBox 以 `5fa13302430b1a4cb94721b402921b4e31425eb8` 为基线，仅还原

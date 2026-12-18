@@ -2,33 +2,34 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Expander.ExpanderBasicShowCase"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Expander"
              x:DataType="vm:ExpanderViewModel">
     <gallery:ShowCasePanel Name="ExamplesContent">
         <gallery:ShowCaseItem
-            Title="{gallery:ExpanderShowCaseLangResource ExpanderTitle}"
-            Description="{gallery:ExpanderShowCaseLangResource ExpanderDescription}">
-            <atom:Expander Header="{gallery:ExpanderShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
-                <atom:TextBlock TextWrapping="Wrap" Text="{gallery:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+            Title="{product:ExpanderShowCaseLangResource ExpanderTitle}"
+            Description="{product:ExpanderShowCaseLangResource ExpanderDescription}">
+            <atom:Expander Header="{product:ExpanderShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
+                <atom:TextBlock TextWrapping="Wrap" Text="{product:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
             </atom:Expander>
         </gallery:ShowCaseItem>
 
         <gallery:ShowCaseItem
-            Title="{gallery:ExpanderShowCaseLangResource SizeTitle}"
-            Description="{gallery:ExpanderShowCaseLangResource SizeDescription}">
+            Title="{product:ExpanderShowCaseLangResource SizeTitle}"
+            Description="{product:ExpanderShowCaseLangResource SizeDescription}">
             <StackPanel Orientation="Vertical" Spacing="20" Margin="0, 0, 10, 0">
-                <atom:Separator Title="{gallery:ExpanderShowCaseLangResource P2TitleDefaultSize}" TitlePosition="Left" FontWeight="Bold" />
-                <atom:Expander SizeType="Middle" Header="{gallery:ExpanderShowCaseLangResource P2HeaderThisIsDefaultSizePanelHeader}">
-                    <atom:TextBlock TextWrapping="Wrap" Text="{gallery:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                <atom:Separator Title="{product:ExpanderShowCaseLangResource P2TitleDefaultSize}" TitlePosition="Left" FontWeight="Bold" />
+                <atom:Expander SizeType="Middle" Header="{product:ExpanderShowCaseLangResource P2HeaderThisIsDefaultSizePanelHeader}">
+                    <atom:TextBlock TextWrapping="Wrap" Text="{product:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                 </atom:Expander>
-                <atom:Separator Title="{gallery:ExpanderShowCaseLangResource P2TitleSmallSize}" TitlePosition="Left" FontWeight="Bold" />
-                <atom:Expander SizeType="Small" Header="{gallery:ExpanderShowCaseLangResource P2HeaderThisIsSmallSizePanelHeader}">
-                    <atom:TextBlock TextWrapping="Wrap" Text="{gallery:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                <atom:Separator Title="{product:ExpanderShowCaseLangResource P2TitleSmallSize}" TitlePosition="Left" FontWeight="Bold" />
+                <atom:Expander SizeType="Small" Header="{product:ExpanderShowCaseLangResource P2HeaderThisIsSmallSizePanelHeader}">
+                    <atom:TextBlock TextWrapping="Wrap" Text="{product:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                 </atom:Expander>
-                <atom:Separator Title="{gallery:ExpanderShowCaseLangResource P2TitleLargeSize}" TitlePosition="Left" FontWeight="Bold" />
-                <atom:Expander SizeType="Large" Header="{gallery:ExpanderShowCaseLangResource P2HeaderThisIsLargeSizePanelHeader}">
-                    <atom:TextBlock TextWrapping="Wrap" Text="{gallery:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                <atom:Separator Title="{product:ExpanderShowCaseLangResource P2TitleLargeSize}" TitlePosition="Left" FontWeight="Bold" />
+                <atom:Expander SizeType="Large" Header="{product:ExpanderShowCaseLangResource P2HeaderThisIsLargeSizePanelHeader}">
+                    <atom:TextBlock TextWrapping="Wrap" Text="{product:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                 </atom:Expander>
             </StackPanel>
         </gallery:ShowCaseItem>

@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.CustomizeTheme.CustomizeThemeShowCase"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.CustomizeTheme"
              x:DataType="vm:CustomizeThemeViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -10,10 +11,10 @@
             <gallery:GalleryStickyTabsHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Customize Theme"
-                    Category="{gallery:CustomizeThemeShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:CustomizeThemeShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:CustomizeThemeShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:CustomizeThemeShowCaseLangResource PageDescription}"
+                    Category="{product:CustomizeThemeShowCaseLangResource ComponentCategory}"
+                    Status="{product:CustomizeThemeShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:CustomizeThemeShowCaseLangResource PageSubtitle}"
+                    Description="{product:CustomizeThemeShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Theme"
                     Package="AtomUI.Core"
                     BaseClass="ThemeConfigProvider"
@@ -36,50 +37,50 @@
                     </Style>
                 </gallery:ShowCasePanel.Styles>
                 <gallery:ShowCaseItem
-                    Title="{gallery:CustomizeThemeShowCaseLangResource CustomizeDesignTokenTitle}"
-                    Description="{gallery:CustomizeThemeShowCaseLangResource CustomizeDesignTokenDescription}"
+                    Title="{product:CustomizeThemeShowCaseLangResource CustomizeDesignTokenTitle}"
+                    Description="{product:CustomizeThemeShowCaseLangResource CustomizeDesignTokenDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CustomizeThemeViewModel">
         <StackPanel Orientation="Vertical">
             <WrapPanel HorizontalAlignment="Left" Orientation="Horizontal">
-                <atom:Button ButtonType="Primary" Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentPrimaryButton}" />
-                <atom:Button Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentDefaultButton}" />
-                <atom:Button ButtonType="Text" Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentTextButton}" />
-                <atom:Button ButtonType="Link" Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentLinkButton}" />
+                <atom:Button ButtonType="Primary" Content="{product:CustomizeThemeShowCaseLangResource P2ContentPrimaryButton}" />
+                <atom:Button Content="{product:CustomizeThemeShowCaseLangResource P2ContentDefaultButton}" />
+                <atom:Button ButtonType="Text" Content="{product:CustomizeThemeShowCaseLangResource P2ContentTextButton}" />
+                <atom:Button ButtonType="Link" Content="{product:CustomizeThemeShowCaseLangResource P2ContentLinkButton}" />
             </WrapPanel>
             <atom:ThemeConfigProvider Config="{Binding GreenThemeConfig}">
                 <WrapPanel HorizontalAlignment="Left" Orientation="Horizontal">
-                    <atom:Button ButtonType="Primary" Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentPrimaryButton}" />
-                    <atom:Button Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentDefaultButton}" />
-                    <atom:Button ButtonType="Text" Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentTextButton}" />
-                    <atom:Button ButtonType="Link" Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentLinkButton}" />
+                    <atom:Button ButtonType="Primary" Content="{product:CustomizeThemeShowCaseLangResource P2ContentPrimaryButton}" />
+                    <atom:Button Content="{product:CustomizeThemeShowCaseLangResource P2ContentDefaultButton}" />
+                    <atom:Button ButtonType="Text" Content="{product:CustomizeThemeShowCaseLangResource P2ContentTextButton}" />
+                    <atom:Button ButtonType="Link" Content="{product:CustomizeThemeShowCaseLangResource P2ContentLinkButton}" />
                 </WrapPanel>
             </atom:ThemeConfigProvider>
             <atom:ThemeConfigProvider Config="{Binding RedThemeConfig}">
                 <WrapPanel HorizontalAlignment="Left" Orientation="Horizontal">
-                    <atom:Button ButtonType="Primary" Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentPrimaryButton}" />
-                    <atom:Button Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentDefaultButton}" />
-                    <atom:Button ButtonType="Text" Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentTextButton}" />
-                    <atom:Button ButtonType="Link" Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentLinkButton}" />
+                    <atom:Button ButtonType="Primary" Content="{product:CustomizeThemeShowCaseLangResource P2ContentPrimaryButton}" />
+                    <atom:Button Content="{product:CustomizeThemeShowCaseLangResource P2ContentDefaultButton}" />
+                    <atom:Button ButtonType="Text" Content="{product:CustomizeThemeShowCaseLangResource P2ContentTextButton}" />
+                    <atom:Button ButtonType="Link" Content="{product:CustomizeThemeShowCaseLangResource P2ContentLinkButton}" />
                 </WrapPanel>
             </atom:ThemeConfigProvider>
             <atom:ThemeConfigProvider Config="{Binding PurpleThemeConfig}">
                 <StackPanel HorizontalAlignment="Left" Spacing="10" Orientation="Vertical" Margin="5, 10, 0, 0">
                     <WrapPanel Margin="0, 0, 0, 5">
-                        <atom:CheckBox IsChecked="True" Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentApple}" />
-                        <atom:CheckBox IsChecked="True" Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentPear}" />
-                        <atom:CheckBox IsChecked="True" Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentOrange}" />
+                        <atom:CheckBox IsChecked="True" Content="{product:CustomizeThemeShowCaseLangResource P2ContentApple}" />
+                        <atom:CheckBox IsChecked="True" Content="{product:CustomizeThemeShowCaseLangResource P2ContentPear}" />
+                        <atom:CheckBox IsChecked="True" Content="{product:CustomizeThemeShowCaseLangResource P2ContentOrange}" />
                     </WrapPanel>
                     <WrapPanel Margin="0, 0, 0, 5">
-                        <atom:CheckBox Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentApple}" />
-                        <atom:CheckBox IsChecked="True" Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentPear}" />
-                        <atom:CheckBox Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentOrange}" />
+                        <atom:CheckBox Content="{product:CustomizeThemeShowCaseLangResource P2ContentApple}" />
+                        <atom:CheckBox IsChecked="True" Content="{product:CustomizeThemeShowCaseLangResource P2ContentPear}" />
+                        <atom:CheckBox Content="{product:CustomizeThemeShowCaseLangResource P2ContentOrange}" />
                     </WrapPanel>
                     <WrapPanel Margin="0, 0, 0, 5">
-                        <atom:CheckBox IsChecked="True" IsEnabled="False" Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentApple}" />
-                        <atom:CheckBox IsEnabled="False" Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentPear}" />
-                        <atom:CheckBox IsEnabled="False" Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentOrange}" />
+                        <atom:CheckBox IsChecked="True" IsEnabled="False" Content="{product:CustomizeThemeShowCaseLangResource P2ContentApple}" />
+                        <atom:CheckBox IsEnabled="False" Content="{product:CustomizeThemeShowCaseLangResource P2ContentPear}" />
+                        <atom:CheckBox IsEnabled="False" Content="{product:CustomizeThemeShowCaseLangResource P2ContentOrange}" />
                     </WrapPanel>
                 </StackPanel>
             </atom:ThemeConfigProvider>
@@ -88,8 +89,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
                 <gallery:ShowCaseItem
-                    Title="{gallery:CustomizeThemeShowCaseLangResource PresetAlgorithmsTitle}"
-                    Description="{gallery:CustomizeThemeShowCaseLangResource PresetAlgorithmsDescription}"
+                    Title="{product:CustomizeThemeShowCaseLangResource PresetAlgorithmsTitle}"
+                    Description="{product:CustomizeThemeShowCaseLangResource PresetAlgorithmsDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CustomizeThemeViewModel">
@@ -99,11 +100,11 @@
                             Spacing="5"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center">
-                    <atom:LineEdit PlaceholderText="{gallery:CustomizeThemeShowCaseLangResource P2PlaceholderTextPleaseInput}"
+                    <atom:LineEdit PlaceholderText="{product:CustomizeThemeShowCaseLangResource P2PlaceholderTextPleaseInput}"
                                    Width="200"
                                    VerticalAlignment="Center" />
                     <atom:Button ButtonType="Primary"
-                                 Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentSubmit}"
+                                 Content="{product:CustomizeThemeShowCaseLangResource P2ContentSubmit}"
                                  VerticalAlignment="Center" />
                 </StackPanel>
             </Border>
@@ -113,8 +114,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CustomizeThemeShowCaseLangResource RuntimeTokenUpdatesTitle}"
-                    Description="{gallery:CustomizeThemeShowCaseLangResource RuntimeTokenUpdatesDescription}"
+                    Title="{product:CustomizeThemeShowCaseLangResource RuntimeTokenUpdatesTitle}"
+                    Description="{product:CustomizeThemeShowCaseLangResource RuntimeTokenUpdatesDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CustomizeThemeViewModel">
@@ -125,23 +126,23 @@
                                 Spacing="5"
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Center">
-                        <atom:LineEdit PlaceholderText="{gallery:CustomizeThemeShowCaseLangResource P2PlaceholderTextPleaseInput}"
+                        <atom:LineEdit PlaceholderText="{product:CustomizeThemeShowCaseLangResource P2PlaceholderTextPleaseInput}"
                                        Width="200"
                                        VerticalAlignment="Center" />
                         <atom:Button ButtonType="Primary"
-                                     Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentSubmit}"
+                                     Content="{product:CustomizeThemeShowCaseLangResource P2ContentSubmit}"
                                      VerticalAlignment="Center" />
                     </StackPanel>
                     <WrapPanel HorizontalAlignment="Left" Orientation="Horizontal">
                         <atom:Button SizeType="Small"
                                      Command="{Binding UseRuntimePrimaryBlue}"
-                                     Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentUseBlue}" />
+                                     Content="{product:CustomizeThemeShowCaseLangResource P2ContentUseBlue}" />
                         <atom:Button SizeType="Small"
                                      Command="{Binding UseRuntimePrimaryGreen}"
-                                     Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentUseGreen}" />
+                                     Content="{product:CustomizeThemeShowCaseLangResource P2ContentUseGreen}" />
                         <atom:Button SizeType="Small"
                                      Command="{Binding UseRuntimePrimaryMagenta}"
-                                     Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentUseMagenta}" />
+                                     Content="{product:CustomizeThemeShowCaseLangResource P2ContentUseMagenta}" />
                     </WrapPanel>
                 </StackPanel>
             </Border>
@@ -151,8 +152,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CustomizeThemeShowCaseLangResource CustomizeControlTokenTitle}"
-                    Description="{gallery:CustomizeThemeShowCaseLangResource CustomizeControlTokenDescription}"
+                    Title="{product:CustomizeThemeShowCaseLangResource CustomizeControlTokenTitle}"
+                    Description="{product:CustomizeThemeShowCaseLangResource CustomizeControlTokenDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CustomizeThemeViewModel">
@@ -161,20 +162,20 @@
             <StackPanel Spacing="10">
                 <atom:ThemeConfigProvider Config="{Binding ControlAlgorithmEnabledConfig}">
                     <StackPanel Orientation="Horizontal" Spacing="5">
-                        <atom:TextBlock VerticalAlignment="Center" Width="120" Text="{gallery:CustomizeThemeShowCaseLangResource P2TextEnableAlgorithm}" />
-                        <atom:LineEdit PlaceholderText="{gallery:CustomizeThemeShowCaseLangResource P2PlaceholderTextPleaseInput}" Width="200" VerticalAlignment="Center" />
+                        <atom:TextBlock VerticalAlignment="Center" Width="120" Text="{product:CustomizeThemeShowCaseLangResource P2TextEnableAlgorithm}" />
+                        <atom:LineEdit PlaceholderText="{product:CustomizeThemeShowCaseLangResource P2PlaceholderTextPleaseInput}" Width="200" VerticalAlignment="Center" />
                         <atom:Button ButtonType="Primary" VerticalAlignment="Center">
                             <atom:TextBlock Name="ControlTokenContentIsolationProbe"
-                                            Text="{gallery:CustomizeThemeShowCaseLangResource P2ContentSubmit}" />
+                                            Text="{product:CustomizeThemeShowCaseLangResource P2ContentSubmit}" />
                         </atom:Button>
                     </StackPanel>
                 </atom:ThemeConfigProvider>
                 <atom:Separator />
                 <atom:ThemeConfigProvider Config="{Binding ControlAlgorithmDisabledConfig}">
                     <StackPanel Orientation="Horizontal" Spacing="5">
-                        <atom:TextBlock VerticalAlignment="Center" Width="120" Text="{gallery:CustomizeThemeShowCaseLangResource P2TextDisableAlgorithm}" />
-                        <atom:LineEdit PlaceholderText="{gallery:CustomizeThemeShowCaseLangResource P2PlaceholderTextPleaseInput}" Width="200" VerticalAlignment="Center" />
-                        <atom:Button ButtonType="Primary" VerticalAlignment="Center" Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentSubmit}" />
+                        <atom:TextBlock VerticalAlignment="Center" Width="120" Text="{product:CustomizeThemeShowCaseLangResource P2TextDisableAlgorithm}" />
+                        <atom:LineEdit PlaceholderText="{product:CustomizeThemeShowCaseLangResource P2PlaceholderTextPleaseInput}" Width="200" VerticalAlignment="Center" />
+                        <atom:Button ButtonType="Primary" VerticalAlignment="Center" Content="{product:CustomizeThemeShowCaseLangResource P2ContentSubmit}" />
                     </StackPanel>
                 </atom:ThemeConfigProvider>
             </StackPanel>
@@ -184,20 +185,20 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CustomizeThemeShowCaseLangResource NestedThemeTitle}"
-                    Description="{gallery:CustomizeThemeShowCaseLangResource NestedThemeDescription}"
+                    Title="{product:CustomizeThemeShowCaseLangResource NestedThemeTitle}"
+                    Description="{product:CustomizeThemeShowCaseLangResource NestedThemeDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CustomizeThemeViewModel">
         <atom:ThemeConfigProvider Config="{Binding NestedBlueThemeConfig}">
             <Border Padding="20">
                 <StackPanel Orientation="Horizontal" Spacing="5">
-                    <atom:Button ButtonType="Primary" VerticalAlignment="Center" Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentThemeN1}" />
+                    <atom:Button ButtonType="Primary" VerticalAlignment="Center" Content="{product:CustomizeThemeShowCaseLangResource P2ContentThemeN1}" />
                     <atom:ThemeConfigProvider Config="{Binding NestedGreenThemeConfig}">
-                        <atom:Button ButtonType="Primary" VerticalAlignment="Center" Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentThemeN2}" />
+                        <atom:Button ButtonType="Primary" VerticalAlignment="Center" Content="{product:CustomizeThemeShowCaseLangResource P2ContentThemeN2}" />
                     </atom:ThemeConfigProvider>
                     <atom:ThemeConfigProvider Config="{Binding NestedOrangeThemeConfig}">
-                        <atom:Button ButtonType="Primary" VerticalAlignment="Center" Content="{gallery:CustomizeThemeShowCaseLangResource P2ContentThemeN3}" />
+                        <atom:Button ButtonType="Primary" VerticalAlignment="Center" Content="{product:CustomizeThemeShowCaseLangResource P2ContentThemeN3}" />
                     </atom:ThemeConfigProvider>
                 </StackPanel>
             </Border>

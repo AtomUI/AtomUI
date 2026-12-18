@@ -155,7 +155,7 @@ dotnet_diagnostic.ATOMUIAOT001.severity = error
 分别对应消息中的 `ATOMUIREG005`、`ATOMUIREG006`、`ATOMUIREG007`。REG 保持统一语义编号；不得通过私有 API 改写 ILLink 前缀。
 
 `ATOMUIGEN041`–`ATOMUIGEN047`（`046` 已退役；`040`、`048` 随 Token 类里的计算方法一起退役，见下文）属于主题消费精确性
-检查，保证"声称可定制的 Token 设置后一定有效果"。它们默认 Warning；仓库五个控件包与 GalleryBase 在项目 `WarningsAsErrors`
+检查，保证"声称可定制的 Token 设置后一定有效果"。它们默认 Warning；仓库五个控件包 在项目 `WarningsAsErrors`
 中将 041、042、043、044、045、047 统一提升为 Error。生成器在外部 AXAML/生成位置报告的诊断不受目录 `.editorconfig` 可靠控制，
 因此包级编译器门禁与现有消费合同共同验证；已退役的 ID 不进入活跃严重级别清单。
 `ATOMUIGEN050`–`ATOMUIGEN053` 是取值包的构建期检查（完整性、先读后写、覆盖、依赖方向），均为 Error。控件包生成

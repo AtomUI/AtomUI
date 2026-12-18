@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.SplitButton.SplitButtonShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.SplitButton"
              x:DataType="vm:SplitButtonViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -11,10 +12,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="SplitButton"
-                    Category="{gallery:SplitButtonShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:SplitButtonShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:SplitButtonShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:SplitButtonShowCaseLangResource PageDescription}"
+                    Category="{product:SplitButtonShowCaseLangResource ComponentCategory}"
+                    Status="{product:SplitButtonShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:SplitButtonShowCaseLangResource PageSubtitle}"
+                    Description="{product:SplitButtonShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="ContentControl" />
@@ -34,26 +35,26 @@
                             <atom:SplitButton x:Name="SplitButtonSemanticOwner"
                                               ButtonType="Primary"
                                               HorizontalAlignment="Center"
-                                              Content="{gallery:SplitButtonShowCaseLangResource SemanticStylesObjectPrimary}"
+                                              Content="{product:SplitButtonShowCaseLangResource SemanticStylesObjectPrimary}"
                                               IsMotionEnabled="False"
                                               IsPopupPinnedOpen="True">
                                 <atom:SplitButton.Flyout>
                                     <atom:MenuFlyout>
-                                        <atom:MenuItemGroup Header="{gallery:SplitButtonShowCaseLangResource SemanticPreviewGroupTitle}">
-                                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource SemanticPreviewFirstMenuItem}"
+                                        <atom:MenuItemGroup Header="{product:SplitButtonShowCaseLangResource SemanticPreviewGroupTitle}">
+                                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource SemanticPreviewFirstMenuItem}"
                                                            Icon="{antdicons:AntDesignIconProvider Kind=SaveOutlined}" />
-                                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource SemanticPreviewSecondMenuItem}"
+                                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource SemanticPreviewSecondMenuItem}"
                                                            Icon="{antdicons:AntDesignIconProvider Kind=EditOutlined}" />
                                         </atom:MenuItemGroup>
-                                        <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource SemanticPreviewSubMenu}"
+                                        <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource SemanticPreviewSubMenu}"
                                                        IsSubMenuOpen="True">
-                                            <atom:MenuItemGroup Header="{gallery:SplitButtonShowCaseLangResource SemanticPreviewGroupTitle}">
-                                                <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource SemanticPreviewOption1}" />
-                                                <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource SemanticPreviewOption2}" />
+                                            <atom:MenuItemGroup Header="{product:SplitButtonShowCaseLangResource SemanticPreviewGroupTitle}">
+                                                <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource SemanticPreviewOption1}" />
+                                                <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource SemanticPreviewOption2}" />
                                             </atom:MenuItemGroup>
                                         </atom:MenuItem>
                                         <atom:MenuSeparator />
-                                        <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderDelete}"
+                                        <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderDelete}"
                                                        Foreground="{atom:SharedTokenResource ColorError}"
                                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                                     </atom:MenuFlyout>
@@ -62,19 +63,19 @@
                         </gallery:SemanticPartPreview.PreviewContent>
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription Path="primary"
-                                Description="{gallery:SplitButtonShowCaseLangResource SemanticPrimaryDescription}" />
+                                Description="{product:SplitButtonShowCaseLangResource SemanticPrimaryDescription}" />
                             <gallery:SemanticPartDescription Path="secondary"
-                                Description="{gallery:SplitButtonShowCaseLangResource SemanticSecondaryDescription}" />
+                                Description="{product:SplitButtonShowCaseLangResource SemanticSecondaryDescription}" />
                             <gallery:SemanticPartDescription Path="popup.root"
-                                Description="{gallery:SplitButtonShowCaseLangResource SemanticPopupRootDescription}" />
+                                Description="{product:SplitButtonShowCaseLangResource SemanticPopupRootDescription}" />
                             <gallery:SemanticPartDescription Path="itemTitle"
-                                Description="{gallery:SplitButtonShowCaseLangResource SemanticItemTitleDescription}" />
+                                Description="{product:SplitButtonShowCaseLangResource SemanticItemTitleDescription}" />
                             <gallery:SemanticPartDescription Path="item"
-                                Description="{gallery:SplitButtonShowCaseLangResource SemanticItemDescription}" />
+                                Description="{product:SplitButtonShowCaseLangResource SemanticItemDescription}" />
                             <gallery:SemanticPartDescription Path="itemContent"
-                                Description="{gallery:SplitButtonShowCaseLangResource SemanticItemContentDescription}" />
+                                Description="{product:SplitButtonShowCaseLangResource SemanticItemContentDescription}" />
                             <gallery:SemanticPartDescription Path="itemIcon"
-                                Description="{gallery:SplitButtonShowCaseLangResource SemanticItemIconDescription}" />
+                                Description="{product:SplitButtonShowCaseLangResource SemanticItemIconDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -88,20 +89,20 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
     <gallery:ShowCaseItem
-        Title="{gallery:SplitButtonShowCaseLangResource BasicTitle}"
-        Description="{gallery:SplitButtonShowCaseLangResource BasicDescription}"
+        Title="{product:SplitButtonShowCaseLangResource BasicTitle}"
+        Description="{product:SplitButtonShowCaseLangResource BasicDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:SplitButtonViewModel">
         <atom:SplitButton TriggerType="Hover"
-                          Content="{gallery:SplitButtonShowCaseLangResource P2ContentHoverMe}">
+                          Content="{product:SplitButtonShowCaseLangResource P2ContentHoverMe}">
             <atom:SplitButton.Flyout>
                 <atom:MenuFlyout>
-                    <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                    <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                    Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                    <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                    <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                    Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                    <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                    <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                    Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                 </atom:MenuFlyout>
             </atom:SplitButton.Flyout>
@@ -112,8 +113,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:SplitButtonShowCaseLangResource SizeTitle}"
-        Description="{gallery:SplitButtonShowCaseLangResource SizeDescription}"
+        Title="{product:SplitButtonShowCaseLangResource SizeTitle}"
+        Description="{product:SplitButtonShowCaseLangResource SizeDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.Styles>
             <Style Selector="atom|SplitButton">
@@ -126,40 +127,40 @@
         <StackPanel Orientation="Vertical" Spacing="10">
             <WrapPanel>
                 <atom:SplitButton SizeType="Large"
-                                  Content="{gallery:SplitButtonShowCaseLangResource P2ContentLarge}">
+                                  Content="{product:SplitButtonShowCaseLangResource P2ContentLarge}">
                     <atom:SplitButton.Flyout>
                         <atom:MenuFlyout>
-                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                            Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                            Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                            Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                         </atom:MenuFlyout>
                     </atom:SplitButton.Flyout>
                 </atom:SplitButton>
                 <atom:SplitButton SizeType="Middle"
-                                  Content="{gallery:SplitButtonShowCaseLangResource P2ContentMiddle}">
+                                  Content="{product:SplitButtonShowCaseLangResource P2ContentMiddle}">
                     <atom:SplitButton.Flyout>
                         <atom:MenuFlyout>
-                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                            Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                            Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                            Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                         </atom:MenuFlyout>
                     </atom:SplitButton.Flyout>
                 </atom:SplitButton>
                 <atom:SplitButton SizeType="Small"
-                                  Content="{gallery:SplitButtonShowCaseLangResource P2ContentSmall}">
+                                  Content="{product:SplitButtonShowCaseLangResource P2ContentSmall}">
                     <atom:SplitButton.Flyout>
                         <atom:MenuFlyout>
-                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                            Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                            Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                            Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                         </atom:MenuFlyout>
                     </atom:SplitButton.Flyout>
@@ -168,42 +169,42 @@
             <WrapPanel>
                 <atom:SplitButton SizeType="Large"
                                   ButtonType="Primary"
-                                  Content="{gallery:SplitButtonShowCaseLangResource P2ContentLarge}">
+                                  Content="{product:SplitButtonShowCaseLangResource P2ContentLarge}">
                     <atom:SplitButton.Flyout>
                         <atom:MenuFlyout>
-                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                            Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                            Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                            Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                         </atom:MenuFlyout>
                     </atom:SplitButton.Flyout>
                 </atom:SplitButton>
                 <atom:SplitButton SizeType="Middle"
                                   ButtonType="Primary"
-                                  Content="{gallery:SplitButtonShowCaseLangResource P2ContentMiddle}">
+                                  Content="{product:SplitButtonShowCaseLangResource P2ContentMiddle}">
                     <atom:SplitButton.Flyout>
                         <atom:MenuFlyout>
-                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                            Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                            Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                            Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                         </atom:MenuFlyout>
                     </atom:SplitButton.Flyout>
                 </atom:SplitButton>
                 <atom:SplitButton SizeType="Small"
                                   ButtonType="Primary"
-                                  Content="{gallery:SplitButtonShowCaseLangResource P2ContentSmall}">
+                                  Content="{product:SplitButtonShowCaseLangResource P2ContentSmall}">
                     <atom:SplitButton.Flyout>
                         <atom:MenuFlyout>
-                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                            Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                            Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                            Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                         </atom:MenuFlyout>
                     </atom:SplitButton.Flyout>
@@ -214,14 +215,14 @@
                                   Height="44"
                                   Padding="18,0"
                                   FontSize="15"
-                                  Content="{gallery:SplitButtonShowCaseLangResource P2ContentCustom}">
+                                  Content="{product:SplitButtonShowCaseLangResource P2ContentCustom}">
                     <atom:SplitButton.Flyout>
                         <atom:MenuFlyout>
-                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                            Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                            Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                            Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                         </atom:MenuFlyout>
                     </atom:SplitButton.Flyout>
@@ -231,14 +232,14 @@
                                   Height="44"
                                   Padding="18,0"
                                   FontSize="15"
-                                  Content="{gallery:SplitButtonShowCaseLangResource P2ContentCustom}">
+                                  Content="{product:SplitButtonShowCaseLangResource P2ContentCustom}">
                     <atom:SplitButton.Flyout>
                         <atom:MenuFlyout>
-                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                            Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                            Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                            <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                            <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                            Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                         </atom:MenuFlyout>
                     </atom:SplitButton.Flyout>
@@ -251,8 +252,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:SplitButtonShowCaseLangResource DangerButtonsTitle}"
-        Description="{gallery:SplitButtonShowCaseLangResource DangerButtonsDescription}"
+        Title="{product:SplitButtonShowCaseLangResource DangerButtonsTitle}"
+        Description="{product:SplitButtonShowCaseLangResource DangerButtonsDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.Styles>
             <Style Selector="atom|SplitButton">
@@ -264,14 +265,14 @@
             <DataTemplate x:DataType="vm:SplitButtonViewModel">
         <WrapPanel HorizontalAlignment="Stretch" Orientation="Horizontal">
             <atom:SplitButton IsDanger="True"
-                              Content="{gallery:SplitButtonShowCaseLangResource P2ContentDefault}">
+                              Content="{product:SplitButtonShowCaseLangResource P2ContentDefault}">
                 <atom:SplitButton.Flyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                     </atom:MenuFlyout>
                 </atom:SplitButton.Flyout>
@@ -279,14 +280,14 @@
 
             <atom:SplitButton IsDanger="True"
                               ButtonType="Primary"
-                              Content="{gallery:SplitButtonShowCaseLangResource P2ContentPrimary}">
+                              Content="{product:SplitButtonShowCaseLangResource P2ContentPrimary}">
                 <atom:SplitButton.Flyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                     </atom:MenuFlyout>
                 </atom:SplitButton.Flyout>
@@ -298,8 +299,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:SplitButtonShowCaseLangResource CustomIconTitle}"
-        Description="{gallery:SplitButtonShowCaseLangResource CustomIconDescription}"
+        Title="{product:SplitButtonShowCaseLangResource CustomIconTitle}"
+        Description="{product:SplitButtonShowCaseLangResource CustomIconDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.Styles>
             <Style Selector="atom|SplitButton">
@@ -310,14 +311,14 @@
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:SplitButtonViewModel">
         <WrapPanel HorizontalAlignment="Stretch" Orientation="Horizontal">
-            <atom:SplitButton Content="{gallery:SplitButtonShowCaseLangResource P2ContentDefault}">
+            <atom:SplitButton Content="{product:SplitButtonShowCaseLangResource P2ContentDefault}">
                 <atom:SplitButton.Flyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                     </atom:MenuFlyout>
                 </atom:SplitButton.Flyout>
@@ -325,14 +326,14 @@
 
             <atom:SplitButton ButtonType="Primary"
                               OpenIndicator="{antdicons:AntDesignIconProvider Kind=UserOutlined}"
-                              Content="{gallery:SplitButtonShowCaseLangResource P2ContentPrimary}">
+                              Content="{product:SplitButtonShowCaseLangResource P2ContentPrimary}">
                 <atom:SplitButton.Flyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                     </atom:MenuFlyout>
                 </atom:SplitButton.Flyout>
@@ -344,8 +345,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:SplitButtonShowCaseLangResource FlyoutTriggerTypeTitle}"
-        Description="{gallery:SplitButtonShowCaseLangResource FlyoutTriggerTypeDescription}"
+        Title="{product:SplitButtonShowCaseLangResource FlyoutTriggerTypeTitle}"
+        Description="{product:SplitButtonShowCaseLangResource FlyoutTriggerTypeDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.Styles>
             <Style Selector="atom|SplitButton">
@@ -357,14 +358,14 @@
             <DataTemplate x:DataType="vm:SplitButtonViewModel">
         <WrapPanel HorizontalAlignment="Stretch" Orientation="Horizontal">
             <atom:SplitButton TriggerType="Hover"
-                              Content="{gallery:SplitButtonShowCaseLangResource P2ContentHoverMe}">
+                              Content="{product:SplitButtonShowCaseLangResource P2ContentHoverMe}">
                 <atom:SplitButton.Flyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                     </atom:MenuFlyout>
                 </atom:SplitButton.Flyout>
@@ -372,24 +373,24 @@
 
             <atom:SplitButton OpenIndicator="{antdicons:AntDesignIconProvider Kind=UserOutlined}"
                               TriggerType="Click"
-                              Content="{gallery:SplitButtonShowCaseLangResource P2ContentClickMe}">
+                              Content="{product:SplitButtonShowCaseLangResource P2ContentClickMe}">
                 <atom:SplitButton.Flyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
+                        <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C"
                                        Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
                     </atom:MenuFlyout>
                 </atom:SplitButton.Flyout>
             </atom:SplitButton>
 
-            <atom:SplitButton TriggerType="Focus" Content="{gallery:SplitButtonShowCaseLangResource FocusContent}">
+            <atom:SplitButton TriggerType="Focus" Content="{product:SplitButtonShowCaseLangResource FocusContent}">
                 <atom:SplitButton.Flyout>
                     <atom:MenuFlyout>
-                        <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCut}" />
-                        <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCopy}" />
+                        <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCut}" />
+                        <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCopy}" />
                     </atom:MenuFlyout>
                 </atom:SplitButton.Flyout>
             </atom:SplitButton>
@@ -400,8 +401,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:SplitButtonShowCaseLangResource ButtonTypeTitle}"
-        Description="{gallery:SplitButtonShowCaseLangResource ButtonTypeDescription}"
+        Title="{product:SplitButtonShowCaseLangResource ButtonTypeTitle}"
+        Description="{product:SplitButtonShowCaseLangResource ButtonTypeDescription}"
         IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -410,40 +411,40 @@
                     <atom:SplitButton ButtonType="Default" Content="Default">
                         <atom:SplitButton.Flyout>
                             <atom:MenuFlyout>
-                                <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCut}" />
-                                <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCopy}" />
+                                <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCut}" />
+                                <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCopy}" />
                             </atom:MenuFlyout>
                         </atom:SplitButton.Flyout>
                     </atom:SplitButton>
                     <atom:SplitButton ButtonType="Primary" Content="Primary">
                         <atom:SplitButton.Flyout>
                             <atom:MenuFlyout>
-                                <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCut}" />
-                                <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCopy}" />
+                                <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCut}" />
+                                <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCopy}" />
                             </atom:MenuFlyout>
                         </atom:SplitButton.Flyout>
                     </atom:SplitButton>
                     <atom:SplitButton ButtonType="Dashed" Content="Dashed">
                         <atom:SplitButton.Flyout>
                             <atom:MenuFlyout>
-                                <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCut}" />
-                                <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCopy}" />
+                                <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCut}" />
+                                <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCopy}" />
                             </atom:MenuFlyout>
                         </atom:SplitButton.Flyout>
                     </atom:SplitButton>
                     <atom:SplitButton ButtonType="Text" Content="Text">
                         <atom:SplitButton.Flyout>
                             <atom:MenuFlyout>
-                                <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCut}" />
-                                <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCopy}" />
+                                <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCut}" />
+                                <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCopy}" />
                             </atom:MenuFlyout>
                         </atom:SplitButton.Flyout>
                     </atom:SplitButton>
                     <atom:SplitButton ButtonType="Link" Content="Link">
                         <atom:SplitButton.Flyout>
                             <atom:MenuFlyout>
-                                <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCut}" />
-                                <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource P2HeaderCopy}" />
+                                <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCut}" />
+                                <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource P2HeaderCopy}" />
                             </atom:MenuFlyout>
                         </atom:SplitButton.Flyout>
                     </atom:SplitButton>
@@ -453,21 +454,21 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:SplitButtonShowCaseLangResource SemanticStylesTitle}"
-        Description="{gallery:SplitButtonShowCaseLangResource SemanticStylesDescription}"
+        Title="{product:SplitButtonShowCaseLangResource SemanticStylesTitle}"
+        Description="{product:SplitButtonShowCaseLangResource SemanticStylesDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:SplitButtonViewModel">
                 <StackPanel Spacing="24">
                     <atom:SplitButton Classes="semantic-object-style-demo"
-                                      Content="{gallery:SplitButtonShowCaseLangResource SemanticStylesObjectButton}">
+                                      Content="{product:SplitButtonShowCaseLangResource SemanticStylesObjectButton}">
                         <atom:SplitButton.Flyout>
                             <atom:MenuFlyout>
-                                <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource SemanticStylesItemProfile}" />
-                                <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource SemanticStylesItemSettings}"
+                                <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource SemanticStylesItemProfile}" />
+                                <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource SemanticStylesItemSettings}"
                                                Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}" />
                                 <atom:MenuSeparator />
-                                <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource SemanticStylesItemLogout}"
+                                <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource SemanticStylesItemLogout}"
                                                Foreground="{atom:SharedTokenResource ColorError}"
                                                Icon="{antdicons:AntDesignIconProvider Kind=LogoutOutlined}" />
                             </atom:MenuFlyout>
@@ -494,14 +495,14 @@
 
                     <atom:SplitButton Classes="semantic-function-style-demo"
                                       ButtonType="Primary"
-                                      Content="{gallery:SplitButtonShowCaseLangResource SemanticStylesObjectPrimary}">
+                                      Content="{product:SplitButtonShowCaseLangResource SemanticStylesObjectPrimary}">
                         <atom:SplitButton.Flyout>
                             <atom:MenuFlyout>
-                                <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource SemanticStylesItemProfile}" />
-                                <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource SemanticStylesItemSettings}"
+                                <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource SemanticStylesItemProfile}" />
+                                <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource SemanticStylesItemSettings}"
                                                Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}" />
                                 <atom:MenuSeparator />
-                                <atom:MenuItem Header="{gallery:SplitButtonShowCaseLangResource SemanticStylesItemLogout}"
+                                <atom:MenuItem Header="{product:SplitButtonShowCaseLangResource SemanticStylesItemLogout}"
                                                Foreground="{atom:SharedTokenResource ColorError}"
                                                Icon="{antdicons:AntDesignIconProvider Kind=LogoutOutlined}" />
                             </atom:MenuFlyout>

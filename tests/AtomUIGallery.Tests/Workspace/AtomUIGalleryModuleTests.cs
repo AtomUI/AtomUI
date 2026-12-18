@@ -1,16 +1,25 @@
-using AtomUI.Toolkits.GalleryBase.Navigation;
+using AtomUI.GalleryKit.Desktop.Configuration;
+using AtomUI.GalleryKit.Desktop.Navigation;
 using Shouldly;
 using Xunit;
 
-namespace AtomUIGallery.Tests.Toolkits;
+namespace AtomUIGallery.Tests.Workspace;
 
+/// <summary>
+/// Checks the product registration shared by the Desktop and Browser applications.
+/// </summary>
 public class AtomUIGalleryModuleTests
 {
+    /// <summary>
+    /// The registered application configuration must supply the source drawer and a route for every selectable page.
+    /// </summary>
     [Fact]
     public void AtomUI_Gallery_Module_Registers_All_Navigation_Pages_As_Routes()
     {
-        var configuration = AtomUIGalleryModule.CreateConfiguration();
+        AvaloniaTestApp.EnsureInitialized();
+        var configuration = GalleryKitConfigurationProvider.GetRequired();
 
+        configuration.SourceCodeDisplay.CanShowSourceCode.ShouldBeTrue();
         configuration.Routes.ContainsRoute(configuration.DefaultRoute).ShouldBeTrue();
 
         foreach (var node in Walk(configuration.NavigationNodes))
@@ -23,20 +32,9 @@ public class AtomUIGalleryModuleTests
         }
     }
 
-    [Fact]
-    public void GalleryBase_Does_Not_Reference_AtomUI_Gallery_Product_Module()
-    {
-        var sourceRoot = GetRepoPath("src/AtomUI.Toolkits.GalleryBase");
-        var sourceFiles = Directory.EnumerateFiles(sourceRoot, "*.cs", SearchOption.AllDirectories)
-            .Where(path => !path.Contains($"{Path.DirectorySeparatorChar}GeneratedFiles{Path.DirectorySeparatorChar}"));
-
-        foreach (var sourceFile in sourceFiles)
-        {
-            var source = File.ReadAllText(sourceFile);
-            source.ShouldNotContain("AtomUIGallery");
-        }
-    }
-
+    /// <summary>
+    /// Both hosts need the same deferred view factories for the shared navigation tree.
+    /// </summary>
     [Fact]
     public void Desktop_And_Browser_Register_Views_Through_Product_Module()
     {

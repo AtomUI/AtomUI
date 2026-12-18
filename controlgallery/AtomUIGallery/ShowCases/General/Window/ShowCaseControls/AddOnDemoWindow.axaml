@@ -1,7 +1,7 @@
 <atom:Window xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
              x:Class="AtomUIGallery.ShowCases.Window.AddOnDemoWindow"
              x:ClassModifier="internal"
@@ -28,7 +28,7 @@
         </StackPanel>
     </atom:Window.RightAddOn>
     <StackPanel Margin="24" Spacing="12">
-        <atom:TextBlock Text="{gallery:WindowShowCaseLangResource AddOnTitle}" FontWeight="Bold" />
-        <atom:TextBlock Text="{gallery:WindowShowCaseLangResource AddOnHint}" TextWrapping="Wrap" />
+        <atom:TextBlock Text="{product:WindowShowCaseLangResource AddOnTitle}" FontWeight="Bold" />
+        <atom:TextBlock Text="{product:WindowShowCaseLangResource AddOnHint}" TextWrapping="Wrap" />
     </StackPanel>
 </atom:Window>

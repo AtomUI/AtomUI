@@ -5,16 +5,17 @@
              x:DataType="vm:ListViewModel"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery">
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="List"
-                    Category="{gallery:ListShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:ListShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:ListShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:ListShowCaseLangResource PageDescription}"
+                    Category="{product:ListShowCaseLangResource ComponentCategory}"
+                    Status="{product:ListShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:ListShowCaseLangResource PageSubtitle}"
+                    Description="{product:ListShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="ItemsControl" />
@@ -35,13 +36,13 @@
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:ListShowCaseLangResource SemanticRootDescription}" />
+                                    Description="{product:ListShowCaseLangResource SemanticRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="item"
-                                    Description="{gallery:ListShowCaseLangResource SemanticItemDescription}" />
+                                    Description="{product:ListShowCaseLangResource SemanticItemDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="groupHeader"
-                                    Description="{gallery:ListShowCaseLangResource SemanticGroupHeaderDescription}" />
+                                    Description="{product:ListShowCaseLangResource SemanticGroupHeaderDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
 
@@ -56,10 +57,10 @@
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:ListShowCaseLangResource SemanticRootDescription}" />
+                                    Description="{product:ListShowCaseLangResource SemanticRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="item"
-                                    Description="{gallery:ListShowCaseLangResource SemanticItemDescription}" />
+                                    Description="{product:ListShowCaseLangResource SemanticItemDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
                     </StackPanel>
@@ -74,8 +75,8 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
                 <gallery:ShowCaseItem
-                    Title="{gallery:ListShowCaseLangResource BasicUsageTitle}"
-                    Description="{gallery:ListShowCaseLangResource BasicUsageDescription}"
+                    Title="{product:ListShowCaseLangResource BasicUsageTitle}"
+                    Description="{product:ListShowCaseLangResource BasicUsageDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ListViewModel">
@@ -85,20 +86,20 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ListShowCaseLangResource SelectionTitle}"
-                    Description="{gallery:ListShowCaseLangResource SelectionDescription}"
+                    Title="{product:ListShowCaseLangResource SelectionTitle}"
+                    Description="{product:ListShowCaseLangResource SelectionDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ListViewModel">
                     <StackPanel Spacing="20">
-                        <StackPanel Orientation="Horizontal" Spacing="5" DockPanel.Dock="Top">
-                            <atom:TextBlock VerticalAlignment="Center" Text="{gallery:ListShowCaseLangResource P2TextSelectionMode}" />
+                        <WrapPanel ItemSpacing="5" LineSpacing="8">
+                            <atom:TextBlock VerticalAlignment="Center" Text="{product:ListShowCaseLangResource P2TextSelectionMode}" />
                             <atom:OptionButtonGroup ButtonStyle="Solid" OptionCheckedChanged="HandleSelectionModeOptionCheckedChanged">
-                                <atom:OptionButton IsChecked="True" Tag="{x:Static SelectionMode.Single}" Content="{gallery:ListShowCaseLangResource P2ContentSingle}" />
-                                <atom:OptionButton Tag="{x:Static SelectionMode.Multiple}" Content="{gallery:ListShowCaseLangResource P2ContentMultiple}" />
-                                <atom:OptionButton Tag="{x:Static SelectionMode.Toggle}" Content="{gallery:ListShowCaseLangResource P2ContentToggle}" />
+                                <atom:OptionButton IsChecked="True" Tag="{x:Static SelectionMode.Single}" Content="{product:ListShowCaseLangResource P2ContentSingle}" />
+                                <atom:OptionButton Tag="{x:Static SelectionMode.Multiple}" Content="{product:ListShowCaseLangResource P2ContentMultiple}" />
+                                <atom:OptionButton Tag="{x:Static SelectionMode.Toggle}" Content="{product:ListShowCaseLangResource P2ContentToggle}" />
                             </atom:OptionButtonGroup>
-                        </StackPanel>
+                        </WrapPanel>
                         <atom:ListView SelectionMode="{Binding SelectionMode}"
                                        ItemsSource="{Binding SelectionListItems}"
                                        IsShowSelectedIndicator="True" />
@@ -108,8 +109,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ListShowCaseLangResource SelectedItemsBindingTitle}"
-                    Description="{gallery:ListShowCaseLangResource SelectedItemsBindingDescription}"
+                    Title="{product:ListShowCaseLangResource SelectedItemsBindingTitle}"
+                    Description="{product:ListShowCaseLangResource SelectedItemsBindingDescription}"
                     BadgeText="v6.0.8"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -125,7 +126,7 @@
                                        IsShowSelectedIndicator="True" />
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <atom:TextBlock VerticalAlignment="Center"
-                                            Text="{gallery:ListShowCaseLangResource P2TextSelectedItems}" />
+                                            Text="{product:ListShowCaseLangResource P2TextSelectedItems}" />
                             <atom:TextBlock VerticalAlignment="Center"
                                             Text="{Binding SelectionExampleText}" />
                         </StackPanel>
@@ -133,11 +134,11 @@
                             <atom:Button SizeType="Small"
                                          Command="{Binding SelectExampleItemsCommand}"
                                          CommandParameter="{Binding #SelectionExample.Selection}"
-                                         Content="{gallery:ListShowCaseLangResource P2ContentSelectColors}" />
+                                         Content="{product:ListShowCaseLangResource P2ContentSelectColors}" />
                             <atom:Button SizeType="Small"
                                          Command="{Binding ClearExampleSelectionCommand}"
                                          CommandParameter="{Binding #SelectionExample.Selection}"
-                                         Content="{gallery:ListShowCaseLangResource P2ContentClearSelection}" />
+                                         Content="{product:ListShowCaseLangResource P2ContentClearSelection}" />
                         </StackPanel>
                     </StackPanel>
                         </DataTemplate>
@@ -145,8 +146,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ListShowCaseLangResource GroupTitle}"
-                    Description="{gallery:ListShowCaseLangResource GroupDescription}"
+                    Title="{product:ListShowCaseLangResource GroupTitle}"
+                    Description="{product:ListShowCaseLangResource GroupDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ListViewModel">
@@ -159,8 +160,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ListShowCaseLangResource ItemDisabledTitle}"
-                    Description="{gallery:ListShowCaseLangResource ItemDisabledDescription}"
+                    Title="{product:ListShowCaseLangResource ItemDisabledTitle}"
+                    Description="{product:ListShowCaseLangResource ItemDisabledDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ListViewModel">
@@ -170,16 +171,16 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ListShowCaseLangResource EmptyTitle}"
-                    Description="{gallery:ListShowCaseLangResource EmptyDescription}"
+                    Title="{product:ListShowCaseLangResource EmptyTitle}"
+                    Description="{product:ListShowCaseLangResource EmptyDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ListViewModel">
                     <StackPanel Spacing="12">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <atom:Button Content="{gallery:ListShowCaseLangResource P2ContentAddItem}"
+                            <atom:Button Content="{product:ListShowCaseLangResource P2ContentAddItem}"
                                          Click="HandleAddEmptyItemClicked" />
-                            <atom:Button Content="{gallery:ListShowCaseLangResource P2ContentRemoveItem}"
+                            <atom:Button Content="{product:ListShowCaseLangResource P2ContentRemoveItem}"
                                          Click="HandleRemoveEmptyItemClicked" />
                         </StackPanel>
                         <atom:ListView
@@ -192,8 +193,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ListShowCaseLangResource ListViewEmptyIndicatorTitle}"
-                    Description="{gallery:ListShowCaseLangResource ListViewEmptyIndicatorDescription}"
+                    Title="{product:ListShowCaseLangResource ListViewEmptyIndicatorTitle}"
+                    Description="{product:ListShowCaseLangResource ListViewEmptyIndicatorDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ListViewModel">
@@ -207,7 +208,7 @@
                                                                 HorizontalAlignment="Center"
                                                                 Foreground="{atom:SharedTokenResource ColorPrimary}" />
                                         <atom:TextBlock
-                                            Text="{gallery:ListShowCaseLangResource P2TextCustomEmptyIndicator}"
+                                            Text="{product:ListShowCaseLangResource P2TextCustomEmptyIndicator}"
                                             Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
                                     </StackPanel>
                                 </atom:ListView.EmptyIndicator>
@@ -217,8 +218,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ListShowCaseLangResource ListBoxEmptyIndicatorTitle}"
-                    Description="{gallery:ListShowCaseLangResource ListBoxEmptyIndicatorDescription}"
+                    Title="{product:ListShowCaseLangResource ListBoxEmptyIndicatorTitle}"
+                    Description="{product:ListShowCaseLangResource ListBoxEmptyIndicatorDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ListViewModel">
@@ -232,7 +233,7 @@
                                                                 HorizontalAlignment="Center"
                                                                 Foreground="{atom:SharedTokenResource ColorPrimary}" />
                                         <atom:TextBlock
-                                            Text="{gallery:ListShowCaseLangResource P2TextCustomEmptyIndicator}"
+                                            Text="{product:ListShowCaseLangResource P2TextCustomEmptyIndicator}"
                                             Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
                                     </StackPanel>
                                 </atom:ListBox.EmptyIndicator>
@@ -242,8 +243,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ListShowCaseLangResource FilterTitle}"
-                    Description="{gallery:ListShowCaseLangResource FilterDescription}"
+                    Title="{product:ListShowCaseLangResource FilterTitle}"
+                    Description="{product:ListShowCaseLangResource FilterDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ListViewModel">
@@ -251,14 +252,14 @@
                                    ItemsSource="{Binding FilteredGroupListItems}"
                                    IsGroupEnabled="False"
                                    Filter="{atom:ValueFilterProvider Contains}"
-                                   FilterValue="{gallery:ListShowCaseLangResource P2FilterValue}"/>
+                                   FilterValue="{product:ListShowCaseLangResource P2FilterValue}"/>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ListShowCaseLangResource OrderedTitle}"
-                    Description="{gallery:ListShowCaseLangResource OrderedDescription}"
+                    Title="{product:ListShowCaseLangResource OrderedTitle}"
+                    Description="{product:ListShowCaseLangResource OrderedDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ListViewModel">
@@ -271,25 +272,25 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ListShowCaseLangResource SimpleListBoxTitle}"
-                    Description="{gallery:ListShowCaseLangResource SimpleListBoxDescription}"
+                    Title="{product:ListShowCaseLangResource SimpleListBoxTitle}"
+                    Description="{product:ListShowCaseLangResource SimpleListBoxDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ListViewModel">
                     <atom:ListBox>
-                        <atom:ListBoxItem Content="{gallery:ListShowCaseLangResource P2ContentRacingCarSpraysBurningFuelIntoCrowd}" />
-                        <atom:ListBoxItem Content="{gallery:ListShowCaseLangResource P2ContentJapanesePrincessToWedCommoner}" />
-                        <atom:ListBoxItem Content="{gallery:ListShowCaseLangResource P2ContentAustralianWalksN100kmAfterOutbackCrash}" />
-                        <atom:ListBoxItem Content="{gallery:ListShowCaseLangResource P2ContentManChargedOverMissingWeddingGirl}" />
-                        <atom:ListBoxItem Content="{gallery:ListShowCaseLangResource P2ContentLosAngelesBattlesHugeWildfires}" />
+                        <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentRacingCarSpraysBurningFuelIntoCrowd}" />
+                        <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentJapanesePrincessToWedCommoner}" />
+                        <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentAustralianWalksN100kmAfterOutbackCrash}" />
+                        <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentManChargedOverMissingWeddingGirl}" />
+                        <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentLosAngelesBattlesHugeWildfires}" />
                     </atom:ListBox>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ListShowCaseLangResource SimpleListBoxItemsSourceTitle}"
-                    Description="{gallery:ListShowCaseLangResource SimpleListBoxItemsSourceDescription}"
+                    Title="{product:ListShowCaseLangResource SimpleListBoxItemsSourceTitle}"
+                    Description="{product:ListShowCaseLangResource SimpleListBoxItemsSourceDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ListViewModel">
@@ -300,22 +301,22 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ListShowCaseLangResource SearchableTitle}"
-                    Description="{gallery:ListShowCaseLangResource SearchableDescription}"
+                    Title="{product:ListShowCaseLangResource SearchableTitle}"
+                    Description="{product:ListShowCaseLangResource SearchableDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ListViewModel">
                     <StackPanel Orientation="Vertical" Spacing="10">
-                        <atom:SearchEdit PlaceholderText="{gallery:ListShowCaseLangResource P2PlaceholderTextSearch}"
+                        <atom:SearchEdit PlaceholderText="{product:ListShowCaseLangResource P2PlaceholderTextSearch}"
                                          SearchRequested="HandleFilterListBoxSearchRequested"/>
                         <atom:ListBox Name="SearchListBox"
                                       Filter="{atom:ValueFilterProvider Contains}"
                                       FilterValue="{Binding SearchFilterValue}">
-                            <atom:ListBoxItem Content="{gallery:ListShowCaseLangResource P2ContentRacingCarSpraysBurningFuelIntoCrowd}" />
-                            <atom:ListBoxItem Content="{gallery:ListShowCaseLangResource P2ContentJapanesePrincessToWedCommoner}" />
-                            <atom:ListBoxItem Content="{gallery:ListShowCaseLangResource P2ContentAustralianWalksN100kmAfterOutbackCrash}" />
-                            <atom:ListBoxItem Content="{gallery:ListShowCaseLangResource P2ContentManChargedOverMissingWeddingGirl}" />
-                            <atom:ListBoxItem Content="{gallery:ListShowCaseLangResource P2ContentLosAngelesBattlesHugeWildfires}" />
+                            <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentRacingCarSpraysBurningFuelIntoCrowd}" />
+                            <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentJapanesePrincessToWedCommoner}" />
+                            <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentAustralianWalksN100kmAfterOutbackCrash}" />
+                            <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentManChargedOverMissingWeddingGirl}" />
+                            <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentLosAngelesBattlesHugeWildfires}" />
                         </atom:ListBox>
                     </StackPanel>
                         </DataTemplate>
@@ -323,8 +324,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ListShowCaseLangResource PaginationListTitle}"
-                    Description="{gallery:ListShowCaseLangResource PaginationListDescription}"
+                    Title="{product:ListShowCaseLangResource PaginationListTitle}"
+                    Description="{product:ListShowCaseLangResource PaginationListDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ListViewModel">
@@ -342,10 +343,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
                 <gallery:ShowCaseItem
-                    Title="{gallery:ListShowCaseLangResource SemanticPartStyleTitle}"
-                    Description="{gallery:ListShowCaseLangResource SemanticPartStyleDescription}"
+                    Title="{product:ListShowCaseLangResource SemanticPartStyleTitle}"
+                    Description="{product:ListShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="list-semantic-part"
-                    BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+                    BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
                     Span="Full"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>

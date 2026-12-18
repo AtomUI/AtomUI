@@ -5,16 +5,17 @@
              x:DataType="vm:RadioButtonViewModel"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery">
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="RadioButton"
-                    Category="{gallery:RadioButtonShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:RadioButtonShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:RadioButtonShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:RadioButtonShowCaseLangResource PageDescription}"
+                    Category="{product:RadioButtonShowCaseLangResource ComponentCategory}"
+                    Status="{product:RadioButtonShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:RadioButtonShowCaseLangResource PageSubtitle}"
+                    Description="{product:RadioButtonShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="Avalonia.Controls.RadioButton" />
@@ -27,18 +28,18 @@
                                                  SemanticOwnerType="{x:Type atom:RadioButton}">
                         <gallery:SemanticPartPreview.PreviewContent>
                             <atom:RadioButton x:Name="RadioButtonSemanticOwner"
-                                              Content="{gallery:RadioButtonShowCaseLangResource P2ContentRadio}" />
+                                              Content="{product:RadioButtonShowCaseLangResource P2ContentRadio}" />
                         </gallery:SemanticPartPreview.PreviewContent>
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:RadioButtonShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:RadioButtonShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="icon"
-                                Description="{gallery:RadioButtonShowCaseLangResource SemanticIconDescription}" />
+                                Description="{product:RadioButtonShowCaseLangResource SemanticIconDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="label"
-                                Description="{gallery:RadioButtonShowCaseLangResource SemanticLabelDescription}" />
+                                Description="{product:RadioButtonShowCaseLangResource SemanticLabelDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -51,73 +52,73 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
     <gallery:ShowCaseItem
-        Title="{gallery:RadioButtonShowCaseLangResource BasicTitle}"
+        Title="{product:RadioButtonShowCaseLangResource BasicTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:RadioButtonShowCaseLangResource BasicDescription}">
+        Description="{product:RadioButtonShowCaseLangResource BasicDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:RadioButtonViewModel">
         <StackPanel HorizontalAlignment="Left" Spacing="10" Orientation="Horizontal">
-            <atom:RadioButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentRadio}" />
+            <atom:RadioButton Content="{product:RadioButtonShowCaseLangResource P2ContentRadio}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:RadioButtonShowCaseLangResource DisabledTitle}"
+        Title="{product:RadioButtonShowCaseLangResource DisabledTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:RadioButtonShowCaseLangResource DisabledDescription}">
+        Description="{product:RadioButtonShowCaseLangResource DisabledDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:RadioButtonViewModel">
         <StackPanel HorizontalAlignment="Left" Orientation="Vertical">
             <StackPanel Orientation="Horizontal">
                 <atom:RadioButton x:Name="ToggleDisabledRadioUnChecked"
                                   IsEnabled="{Binding ToggleDisabledRadioUnCheckedEnabled}"
-                                  Content="{gallery:RadioButtonShowCaseLangResource P2ContentRadio1}" />
+                                  Content="{product:RadioButtonShowCaseLangResource P2ContentRadio1}" />
                 <atom:RadioButton x:Name="ToggleDisabledRadioChecked"
                                   IsChecked="True"
                                   IsEnabled="{Binding ToggleDisabledRadioCheckedEnabled}"
-                                  Content="{gallery:RadioButtonShowCaseLangResource P2ContentRadio2}" />
+                                  Content="{product:RadioButtonShowCaseLangResource P2ContentRadio2}" />
             </StackPanel>
             <atom:Button ButtonType="Primary"
                          x:Name="ToggleDisabledButton"
                          Margin="0, 20, 0, 0"
                          Command="{Binding ToggleDisabledCommand}"
-                         Content="{gallery:RadioButtonShowCaseLangResource P2ContentToggleDisabled}" />
+                         Content="{product:RadioButtonShowCaseLangResource P2ContentToggleDisabled}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:RadioButtonShowCaseLangResource RadioGroupTitle}"
+        Title="{product:RadioButtonShowCaseLangResource RadioGroupTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:RadioButtonShowCaseLangResource RadioGroupDescription}">
+        Description="{product:RadioButtonShowCaseLangResource RadioGroupDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:RadioButtonViewModel">
         <atom:RadioButtonGroup>
             <atom:RadioButton>
                 <StackPanel Spacing="5" Orientation="Vertical">
                     <antdicons:LineChartOutlined Width="18" Height="18" />
-                    <TextBlock Text="{gallery:RadioButtonShowCaseLangResource P2TextLinechart}" />
+                    <TextBlock Text="{product:RadioButtonShowCaseLangResource P2TextLinechart}" />
                 </StackPanel>
             </atom:RadioButton>
             <atom:RadioButton>
                 <StackPanel Spacing="5" Orientation="Vertical">
                     <antdicons:DotChartOutlined Width="18" Height="18" />
-                    <TextBlock Text="{gallery:RadioButtonShowCaseLangResource P2TextDotchart}" />
+                    <TextBlock Text="{product:RadioButtonShowCaseLangResource P2TextDotchart}" />
                 </StackPanel>
             </atom:RadioButton>
             <atom:RadioButton>
                 <StackPanel Spacing="5" Orientation="Vertical">
                     <antdicons:BarChartOutlined Width="18" Height="18" />
-                    <TextBlock Text="{gallery:RadioButtonShowCaseLangResource P2TextBarchart}" />
+                    <TextBlock Text="{product:RadioButtonShowCaseLangResource P2TextBarchart}" />
                 </StackPanel>
             </atom:RadioButton>
             <atom:RadioButton>
                 <StackPanel Spacing="5" Orientation="Vertical">
                     <antdicons:PieChartOutlined Width="18" Height="18" />
-                    <TextBlock Text="{gallery:RadioButtonShowCaseLangResource P2TextPiechart}" />
+                    <TextBlock Text="{product:RadioButtonShowCaseLangResource P2TextPiechart}" />
                 </StackPanel>
             </atom:RadioButton>
         </atom:RadioButtonGroup>
@@ -126,25 +127,25 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:RadioButtonShowCaseLangResource VerticalRadioGroupTitle}"
+        Title="{product:RadioButtonShowCaseLangResource VerticalRadioGroupTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:RadioButtonShowCaseLangResource VerticalRadioGroupDescription}">
+        Description="{product:RadioButtonShowCaseLangResource VerticalRadioGroupDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:RadioButtonViewModel">
         <atom:RadioButtonGroup Orientation="Vertical" HorizontalAlignment="Left">
-            <atom:RadioButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentOptionA}" />
-            <atom:RadioButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentOptionB}" />
-            <atom:RadioButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentOptionC}" />
-            <atom:RadioButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentOptionD}" />
+            <atom:RadioButton Content="{product:RadioButtonShowCaseLangResource P2ContentOptionA}" />
+            <atom:RadioButton Content="{product:RadioButtonShowCaseLangResource P2ContentOptionB}" />
+            <atom:RadioButton Content="{product:RadioButtonShowCaseLangResource P2ContentOptionC}" />
+            <atom:RadioButton Content="{product:RadioButtonShowCaseLangResource P2ContentOptionD}" />
         </atom:RadioButtonGroup>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:RadioButtonShowCaseLangResource ItemsSourceRadioGroupTitle}"
+        Title="{product:RadioButtonShowCaseLangResource ItemsSourceRadioGroupTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:RadioButtonShowCaseLangResource ItemsSourceRadioGroupDescription}">
+        Description="{product:RadioButtonShowCaseLangResource ItemsSourceRadioGroupDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:RadioButtonViewModel">
         <atom:RadioButtonGroup HorizontalAlignment="Left"
@@ -154,10 +155,10 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:RadioButtonShowCaseLangResource CheckedItemBindingTitle}"
+        Title="{product:RadioButtonShowCaseLangResource CheckedItemBindingTitle}"
         IsDeferredContentEnabled="True"
         BadgeText="v6.0.8"
-        Description="{gallery:RadioButtonShowCaseLangResource CheckedItemBindingDescription}">
+        Description="{product:RadioButtonShowCaseLangResource CheckedItemBindingDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:RadioButtonViewModel">
                 <StackPanel HorizontalAlignment="Left" Spacing="10" Orientation="Vertical">
@@ -167,10 +168,10 @@
                     <StackPanel Orientation="Horizontal" Spacing="10">
                         <atom:Button SizeType="Small"
                                      Command="{Binding SelectChengduCommand}"
-                                     Content="{gallery:RadioButtonShowCaseLangResource P2ContentSelectChengdu}" />
+                                     Content="{product:RadioButtonShowCaseLangResource P2ContentSelectChengdu}" />
                         <atom:Button SizeType="Small"
                                      Command="{Binding ClearTwoWayCheckedItemCommand}"
-                                     Content="{gallery:RadioButtonShowCaseLangResource P2ContentClear}" />
+                                     Content="{product:RadioButtonShowCaseLangResource P2ContentClear}" />
                     </StackPanel>
                 </StackPanel>
             </DataTemplate>
@@ -178,32 +179,32 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:RadioButtonShowCaseLangResource OptionButtonTitle}"
+        Title="{product:RadioButtonShowCaseLangResource OptionButtonTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:RadioButtonShowCaseLangResource OptionButtonDescription}">
+        Description="{product:RadioButtonShowCaseLangResource OptionButtonDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:RadioButtonViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                <atom:RadioButton IsChecked="True" Content="{gallery:RadioButtonShowCaseLangResource P2ContentApple}" />
-                <atom:RadioButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentPear}" />
-                <atom:RadioButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentOrange}" />
+                <atom:RadioButton IsChecked="True" Content="{product:RadioButtonShowCaseLangResource P2ContentApple}" />
+                <atom:RadioButton Content="{product:RadioButtonShowCaseLangResource P2ContentPear}" />
+                <atom:RadioButton Content="{product:RadioButtonShowCaseLangResource P2ContentOrange}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                <atom:RadioButton IsChecked="True" Content="{gallery:RadioButtonShowCaseLangResource P2ContentApple}" />
-                <atom:RadioButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentPear}" />
-                <atom:RadioButton IsEnabled="False" Content="{gallery:RadioButtonShowCaseLangResource P2ContentOrange}" />
+                <atom:RadioButton IsChecked="True" Content="{product:RadioButtonShowCaseLangResource P2ContentApple}" />
+                <atom:RadioButton Content="{product:RadioButtonShowCaseLangResource P2ContentPear}" />
+                <atom:RadioButton IsEnabled="False" Content="{product:RadioButtonShowCaseLangResource P2ContentOrange}" />
             </StackPanel>
             <atom:OptionButtonGroup ButtonStyle="Solid">
-                <atom:OptionButton IsChecked="True" Content="{gallery:RadioButtonShowCaseLangResource P2ContentApple}" />
-                <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentPear}" />
-                <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentOrange}" />
+                <atom:OptionButton IsChecked="True" Content="{product:RadioButtonShowCaseLangResource P2ContentApple}" />
+                <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentPear}" />
+                <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentOrange}" />
             </atom:OptionButtonGroup>
 
             <atom:OptionButtonGroup ButtonStyle="Outline">
-                <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentApple}" />
-                <atom:OptionButton IsChecked="True" Content="{gallery:RadioButtonShowCaseLangResource P2ContentPear}" />
-                <atom:OptionButton IsEnabled="False" Content="{gallery:RadioButtonShowCaseLangResource P2ContentOrange}" />
+                <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentApple}" />
+                <atom:OptionButton IsChecked="True" Content="{product:RadioButtonShowCaseLangResource P2ContentPear}" />
+                <atom:OptionButton IsEnabled="False" Content="{product:RadioButtonShowCaseLangResource P2ContentOrange}" />
             </atom:OptionButtonGroup>
         </StackPanel>
             </DataTemplate>
@@ -211,27 +212,27 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:RadioButtonShowCaseLangResource VerticalOptionButtonTitle}"
+        Title="{product:RadioButtonShowCaseLangResource VerticalOptionButtonTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:RadioButtonShowCaseLangResource VerticalOptionButtonDescription}">
+        Description="{product:RadioButtonShowCaseLangResource VerticalOptionButtonDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:RadioButtonViewModel">
                 <StackPanel Orientation="Vertical" Spacing="16">
                     <atom:OptionButtonGroup Orientation="Vertical"
                                             ButtonStyle="Outline"
                                             HorizontalAlignment="Left">
-                        <atom:OptionButton IsChecked="True" Content="{gallery:RadioButtonShowCaseLangResource P2ContentOptionA}" />
-                        <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentOptionB}" />
-                        <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentOptionC}" />
+                        <atom:OptionButton IsChecked="True" Content="{product:RadioButtonShowCaseLangResource P2ContentOptionA}" />
+                        <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentOptionB}" />
+                        <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentOptionC}" />
                     </atom:OptionButtonGroup>
 
                     <atom:OptionButtonGroup Orientation="Vertical"
                                             ButtonStyle="Solid"
                                             HorizontalAlignment="Left"
                                             Width="240">
-                        <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentOptionA}" />
-                        <atom:OptionButton IsChecked="True" Content="{gallery:RadioButtonShowCaseLangResource P2ContentOptionB}" />
-                        <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentOptionC}" />
+                        <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentOptionA}" />
+                        <atom:OptionButton IsChecked="True" Content="{product:RadioButtonShowCaseLangResource P2ContentOptionB}" />
+                        <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentOptionC}" />
                     </atom:OptionButtonGroup>
                 </StackPanel>
             </DataTemplate>
@@ -239,50 +240,50 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:RadioButtonShowCaseLangResource OptionButtonWithIconTitle}"
+        Title="{product:RadioButtonShowCaseLangResource OptionButtonWithIconTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:RadioButtonShowCaseLangResource OptionButtonWithIconDescription}">
+        Description="{product:RadioButtonShowCaseLangResource OptionButtonWithIconDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:RadioButtonViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <atom:OptionButtonGroup ButtonStyle="Solid">
-                <atom:OptionButton IsChecked="True" Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{gallery:RadioButtonShowCaseLangResource P2ContentMacos}" />
-                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=LinuxOutlined}" Content="{gallery:RadioButtonShowCaseLangResource P2ContentLinux}" />
-                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=WindowsOutlined}" Content="{gallery:RadioButtonShowCaseLangResource P2ContentWindows}" />
+                <atom:OptionButton IsChecked="True" Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{product:RadioButtonShowCaseLangResource P2ContentMacos}" />
+                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=LinuxOutlined}" Content="{product:RadioButtonShowCaseLangResource P2ContentLinux}" />
+                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=WindowsOutlined}" Content="{product:RadioButtonShowCaseLangResource P2ContentWindows}" />
             </atom:OptionButtonGroup>
 
             <atom:OptionButtonGroup ButtonStyle="Outline">
-                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{gallery:RadioButtonShowCaseLangResource P2ContentMacos}" />
-                <atom:OptionButton IsChecked="True" Icon="{antdicons:AntDesignIconProvider Kind=LinuxOutlined}" Content="{gallery:RadioButtonShowCaseLangResource P2ContentLinux}" />
-                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=WindowsOutlined}" Content="{gallery:RadioButtonShowCaseLangResource P2ContentWindows}" />
+                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{product:RadioButtonShowCaseLangResource P2ContentMacos}" />
+                <atom:OptionButton IsChecked="True" Icon="{antdicons:AntDesignIconProvider Kind=LinuxOutlined}" Content="{product:RadioButtonShowCaseLangResource P2ContentLinux}" />
+                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=WindowsOutlined}" Content="{product:RadioButtonShowCaseLangResource P2ContentWindows}" />
             </atom:OptionButtonGroup>
 
             <atom:OptionButtonGroup ButtonStyle="Solid" IsEnabled="False">
-                <atom:OptionButton IsChecked="True" Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{gallery:RadioButtonShowCaseLangResource P2ContentMacos}" />
-                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=LinuxOutlined}" Content="{gallery:RadioButtonShowCaseLangResource P2ContentLinux}" />
-                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=WindowsOutlined}" Content="{gallery:RadioButtonShowCaseLangResource P2ContentWindows}" />
+                <atom:OptionButton IsChecked="True" Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{product:RadioButtonShowCaseLangResource P2ContentMacos}" />
+                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=LinuxOutlined}" Content="{product:RadioButtonShowCaseLangResource P2ContentLinux}" />
+                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=WindowsOutlined}" Content="{product:RadioButtonShowCaseLangResource P2ContentWindows}" />
             </atom:OptionButtonGroup>
 
             <atom:OptionButtonGroup ButtonStyle="Outline" IsEnabled="False">
-                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{gallery:RadioButtonShowCaseLangResource P2ContentMacos}" />
-                <atom:OptionButton IsChecked="True" Icon="{antdicons:AntDesignIconProvider Kind=LinuxOutlined}" Content="{gallery:RadioButtonShowCaseLangResource P2ContentLinux}" />
-                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=WindowsOutlined}" Content="{gallery:RadioButtonShowCaseLangResource P2ContentWindows}" />
+                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{product:RadioButtonShowCaseLangResource P2ContentMacos}" />
+                <atom:OptionButton IsChecked="True" Icon="{antdicons:AntDesignIconProvider Kind=LinuxOutlined}" Content="{product:RadioButtonShowCaseLangResource P2ContentLinux}" />
+                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=WindowsOutlined}" Content="{product:RadioButtonShowCaseLangResource P2ContentWindows}" />
             </atom:OptionButtonGroup>
-            <atom:Separator Title="{gallery:RadioButtonShowCaseLangResource P2TitleSizetype}" />
+            <atom:Separator Title="{product:RadioButtonShowCaseLangResource P2TitleSizetype}" />
             <atom:OptionButtonGroup ButtonStyle="Outline" SizeType="Large">
-                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{gallery:RadioButtonShowCaseLangResource P2ContentMacos}" />
-                <atom:OptionButton IsChecked="True" Icon="{antdicons:AntDesignIconProvider Kind=LinuxOutlined}" Content="{gallery:RadioButtonShowCaseLangResource P2ContentLinux}" />
-                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=WindowsOutlined}" Content="{gallery:RadioButtonShowCaseLangResource P2ContentWindows}" />
+                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{product:RadioButtonShowCaseLangResource P2ContentMacos}" />
+                <atom:OptionButton IsChecked="True" Icon="{antdicons:AntDesignIconProvider Kind=LinuxOutlined}" Content="{product:RadioButtonShowCaseLangResource P2ContentLinux}" />
+                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=WindowsOutlined}" Content="{product:RadioButtonShowCaseLangResource P2ContentWindows}" />
             </atom:OptionButtonGroup>
             <atom:OptionButtonGroup ButtonStyle="Outline">
-                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{gallery:RadioButtonShowCaseLangResource P2ContentMacos}" />
-                <atom:OptionButton IsChecked="True" Icon="{antdicons:AntDesignIconProvider Kind=LinuxOutlined}" Content="{gallery:RadioButtonShowCaseLangResource P2ContentLinux}" />
-                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=WindowsOutlined}" Content="{gallery:RadioButtonShowCaseLangResource P2ContentWindows}" />
+                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{product:RadioButtonShowCaseLangResource P2ContentMacos}" />
+                <atom:OptionButton IsChecked="True" Icon="{antdicons:AntDesignIconProvider Kind=LinuxOutlined}" Content="{product:RadioButtonShowCaseLangResource P2ContentLinux}" />
+                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=WindowsOutlined}" Content="{product:RadioButtonShowCaseLangResource P2ContentWindows}" />
             </atom:OptionButtonGroup>
             <atom:OptionButtonGroup ButtonStyle="Outline" SizeType="Small">
-                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{gallery:RadioButtonShowCaseLangResource P2ContentMacos}" />
-                <atom:OptionButton IsChecked="True" Icon="{antdicons:AntDesignIconProvider Kind=LinuxOutlined}" Content="{gallery:RadioButtonShowCaseLangResource P2ContentLinux}" />
-                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=WindowsOutlined}" Content="{gallery:RadioButtonShowCaseLangResource P2ContentWindows}" />
+                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{product:RadioButtonShowCaseLangResource P2ContentMacos}" />
+                <atom:OptionButton IsChecked="True" Icon="{antdicons:AntDesignIconProvider Kind=LinuxOutlined}" Content="{product:RadioButtonShowCaseLangResource P2ContentLinux}" />
+                <atom:OptionButton Icon="{antdicons:AntDesignIconProvider Kind=WindowsOutlined}" Content="{product:RadioButtonShowCaseLangResource P2ContentWindows}" />
             </atom:OptionButtonGroup>
         </StackPanel>
             </DataTemplate>
@@ -290,31 +291,31 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:RadioButtonShowCaseLangResource OptionStyleTitle}"
+        Title="{product:RadioButtonShowCaseLangResource OptionStyleTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:RadioButtonShowCaseLangResource OptionStyleDescription}">
+        Description="{product:RadioButtonShowCaseLangResource OptionStyleDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:RadioButtonViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <atom:OptionButtonGroup>
-                <atom:OptionButton IsChecked="True" Content="{gallery:RadioButtonShowCaseLangResource P2ContentHangzhou}" />
-                <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentShanghai}" />
-                <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentBeijing}" />
-                <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentChengdu}" />
+                <atom:OptionButton IsChecked="True" Content="{product:RadioButtonShowCaseLangResource P2ContentHangzhou}" />
+                <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentShanghai}" />
+                <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentBeijing}" />
+                <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentChengdu}" />
             </atom:OptionButtonGroup>
 
             <atom:OptionButtonGroup>
-                <atom:OptionButton IsChecked="True" Content="{gallery:RadioButtonShowCaseLangResource P2ContentHangzhou}" />
-                <atom:OptionButton IsEnabled="False" Content="{gallery:RadioButtonShowCaseLangResource P2ContentShanghai}" />
-                <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentBeijing}" />
-                <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentChengdu}" />
+                <atom:OptionButton IsChecked="True" Content="{product:RadioButtonShowCaseLangResource P2ContentHangzhou}" />
+                <atom:OptionButton IsEnabled="False" Content="{product:RadioButtonShowCaseLangResource P2ContentShanghai}" />
+                <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentBeijing}" />
+                <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentChengdu}" />
             </atom:OptionButtonGroup>
 
             <atom:OptionButtonGroup>
-                <atom:OptionButton IsChecked="True" IsEnabled="False" Content="{gallery:RadioButtonShowCaseLangResource P2ContentHangzhou}" />
-                <atom:OptionButton IsEnabled="False" Content="{gallery:RadioButtonShowCaseLangResource P2ContentShanghai}" />
-                <atom:OptionButton IsEnabled="False" Content="{gallery:RadioButtonShowCaseLangResource P2ContentBeijing}" />
-                <atom:OptionButton IsEnabled="False" Content="{gallery:RadioButtonShowCaseLangResource P2ContentChengdu}" />
+                <atom:OptionButton IsChecked="True" IsEnabled="False" Content="{product:RadioButtonShowCaseLangResource P2ContentHangzhou}" />
+                <atom:OptionButton IsEnabled="False" Content="{product:RadioButtonShowCaseLangResource P2ContentShanghai}" />
+                <atom:OptionButton IsEnabled="False" Content="{product:RadioButtonShowCaseLangResource P2ContentBeijing}" />
+                <atom:OptionButton IsEnabled="False" Content="{product:RadioButtonShowCaseLangResource P2ContentChengdu}" />
             </atom:OptionButtonGroup>
         </StackPanel>
             </DataTemplate>
@@ -322,31 +323,31 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:RadioButtonShowCaseLangResource SolidOptionButtonTitle}"
+        Title="{product:RadioButtonShowCaseLangResource SolidOptionButtonTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:RadioButtonShowCaseLangResource SolidOptionButtonDescription}">
+        Description="{product:RadioButtonShowCaseLangResource SolidOptionButtonDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:RadioButtonViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <atom:OptionButtonGroup ButtonStyle="Solid">
-                <atom:OptionButton IsChecked="True" Content="{gallery:RadioButtonShowCaseLangResource P2ContentHangzhou}" />
-                <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentShanghai}" />
-                <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentBeijing}" />
-                <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentChengdu}" />
+                <atom:OptionButton IsChecked="True" Content="{product:RadioButtonShowCaseLangResource P2ContentHangzhou}" />
+                <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentShanghai}" />
+                <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentBeijing}" />
+                <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentChengdu}" />
             </atom:OptionButtonGroup>
 
             <atom:OptionButtonGroup ButtonStyle="Solid">
-                <atom:OptionButton IsChecked="True" Content="{gallery:RadioButtonShowCaseLangResource P2ContentHangzhou}" />
-                <atom:OptionButton IsEnabled="False" Content="{gallery:RadioButtonShowCaseLangResource P2ContentShanghai}" />
-                <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentBeijing}" />
-                <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentChengdu}" />
+                <atom:OptionButton IsChecked="True" Content="{product:RadioButtonShowCaseLangResource P2ContentHangzhou}" />
+                <atom:OptionButton IsEnabled="False" Content="{product:RadioButtonShowCaseLangResource P2ContentShanghai}" />
+                <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentBeijing}" />
+                <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentChengdu}" />
             </atom:OptionButtonGroup>
 
             <atom:OptionButtonGroup ButtonStyle="Solid">
-                <atom:OptionButton IsChecked="True" IsEnabled="False" Content="{gallery:RadioButtonShowCaseLangResource P2ContentHangzhou}" />
-                <atom:OptionButton IsEnabled="False" Content="{gallery:RadioButtonShowCaseLangResource P2ContentShanghai}" />
-                <atom:OptionButton IsEnabled="False" Content="{gallery:RadioButtonShowCaseLangResource P2ContentBeijing}" />
-                <atom:OptionButton IsEnabled="False" Content="{gallery:RadioButtonShowCaseLangResource P2ContentChengdu}" />
+                <atom:OptionButton IsChecked="True" IsEnabled="False" Content="{product:RadioButtonShowCaseLangResource P2ContentHangzhou}" />
+                <atom:OptionButton IsEnabled="False" Content="{product:RadioButtonShowCaseLangResource P2ContentShanghai}" />
+                <atom:OptionButton IsEnabled="False" Content="{product:RadioButtonShowCaseLangResource P2ContentBeijing}" />
+                <atom:OptionButton IsEnabled="False" Content="{product:RadioButtonShowCaseLangResource P2ContentChengdu}" />
             </atom:OptionButtonGroup>
         </StackPanel>
             </DataTemplate>
@@ -354,41 +355,41 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:RadioButtonShowCaseLangResource SizeTypeTitle}"
+        Title="{product:RadioButtonShowCaseLangResource SizeTypeTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:RadioButtonShowCaseLangResource SizeTypeDescription}">
+        Description="{product:RadioButtonShowCaseLangResource SizeTypeDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:RadioButtonViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <atom:OptionButtonGroup SizeType="Large">
-                <atom:OptionButton IsChecked="True" Content="{gallery:RadioButtonShowCaseLangResource P2ContentHangzhou}" />
-                <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentShanghai}" />
-                <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentBeijing}" />
-                <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentChengdu}" />
+                <atom:OptionButton IsChecked="True" Content="{product:RadioButtonShowCaseLangResource P2ContentHangzhou}" />
+                <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentShanghai}" />
+                <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentBeijing}" />
+                <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentChengdu}" />
             </atom:OptionButtonGroup>
 
             <atom:OptionButtonGroup SizeType="Middle">
-                <atom:OptionButton IsChecked="True" Content="{gallery:RadioButtonShowCaseLangResource P2ContentHangzhou}" />
-                <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentShanghai}" />
-                <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentBeijing}" />
-                <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentChengdu}" />
+                <atom:OptionButton IsChecked="True" Content="{product:RadioButtonShowCaseLangResource P2ContentHangzhou}" />
+                <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentShanghai}" />
+                <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentBeijing}" />
+                <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentChengdu}" />
             </atom:OptionButtonGroup>
 
             <atom:OptionButtonGroup SizeType="Small">
-                <atom:OptionButton IsChecked="True" Content="{gallery:RadioButtonShowCaseLangResource P2ContentHangzhou}" />
-                <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentShanghai}" />
-                <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentBeijing}" />
-                <atom:OptionButton Content="{gallery:RadioButtonShowCaseLangResource P2ContentChengdu}" />
+                <atom:OptionButton IsChecked="True" Content="{product:RadioButtonShowCaseLangResource P2ContentHangzhou}" />
+                <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentShanghai}" />
+                <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentBeijing}" />
+                <atom:OptionButton Content="{product:RadioButtonShowCaseLangResource P2ContentChengdu}" />
             </atom:OptionButtonGroup>
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
     <gallery:ShowCaseItem
-        Title="{gallery:RadioButtonShowCaseLangResource SemanticPartStyleTitle}"
-        Description="{gallery:RadioButtonShowCaseLangResource SemanticPartStyleDescription}"
+        Title="{product:RadioButtonShowCaseLangResource SemanticPartStyleTitle}"
+        Description="{product:RadioButtonShowCaseLangResource SemanticPartStyleDescription}"
         SourceKey="radio-button-semantic-part"
-        BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+        BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
         Span="Full"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -432,9 +433,9 @@
                     <atom:RadioButtonGroup Orientation="Vertical">
                         <atom:RadioButton Classes="semantic-fixed"
                                           IsChecked="True"
-                                          Content="{gallery:RadioButtonShowCaseLangResource SemanticPartFixedTitle}" />
+                                          Content="{product:RadioButtonShowCaseLangResource SemanticPartFixedTitle}" />
                         <atom:RadioButton Classes="semantic-conditional"
-                                          Content="{gallery:RadioButtonShowCaseLangResource SemanticPartConditionalTitle}" />
+                                          Content="{product:RadioButtonShowCaseLangResource SemanticPartConditionalTitle}" />
                     </atom:RadioButtonGroup>
                 </StackPanel>
             </DataTemplate>

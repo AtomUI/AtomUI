@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.Space.SpaceShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:viewModels="clr-namespace:AtomUIGallery.ShowCases.Space"
              x:DataType="viewModels:SpaceViewModel">
     <UserControl.Styles>
@@ -34,10 +35,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Space"
-                    Category="{gallery:SpaceShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:SpaceShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:SpaceShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:SpaceShowCaseLangResource PageDescription}"
+                    Category="{product:SpaceShowCaseLangResource ComponentCategory}"
+                    Status="{product:SpaceShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:SpaceShowCaseLangResource PageSubtitle}"
+                    Description="{product:SpaceShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="Control"
@@ -60,21 +61,21 @@
                                             <atom:Separator Orientation="Vertical" />
                                         </Template>
                                     </atom:Space.SplitTemplate>
-                                    <atom:Button ButtonType="Primary" Content="{gallery:SpaceShowCaseLangResource P2ContentPrimary}" />
-                                    <atom:Button Content="{gallery:SpaceShowCaseLangResource P2ContentDefault}" />
-                                    <atom:Button ButtonType="Dashed" Content="{gallery:SpaceShowCaseLangResource P2ContentDashed}" />
+                                    <atom:Button ButtonType="Primary" Content="{product:SpaceShowCaseLangResource P2ContentPrimary}" />
+                                    <atom:Button Content="{product:SpaceShowCaseLangResource P2ContentDefault}" />
+                                    <atom:Button ButtonType="Dashed" Content="{product:SpaceShowCaseLangResource P2ContentDashed}" />
                                 </atom:Space>
                             </gallery:SemanticPartPreview.PreviewContent>
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:SpaceShowCaseLangResource SemanticRootDescription}" />
+                                    Description="{product:SpaceShowCaseLangResource SemanticRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="item"
-                                    Description="{gallery:SpaceShowCaseLangResource SemanticItemDescription}" />
+                                    Description="{product:SpaceShowCaseLangResource SemanticItemDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="separator"
-                                    Description="{gallery:SpaceShowCaseLangResource SemanticSeparatorDescription}" />
+                                    Description="{product:SpaceShowCaseLangResource SemanticSeparatorDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
                     </StackPanel>
@@ -87,23 +88,23 @@
                                    InitialDeferredLoadItemCount="4"
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
-    <gallery:ShowCaseItem Description="{gallery:SpaceShowCaseLangResource BasicDescription}"
-                          Title="{gallery:SpaceShowCaseLangResource BasicTitle}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem Description="{product:SpaceShowCaseLangResource BasicDescription}"
+                          Title="{product:SpaceShowCaseLangResource BasicTitle}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:SpaceViewModel">
         <StackPanel Orientation="Horizontal" Spacing="10">
-            <atom:TextBlock VerticalAlignment="Center" Text="{gallery:SpaceShowCaseLangResource P2TextSpace}" />
+            <atom:TextBlock VerticalAlignment="Center" Text="{product:SpaceShowCaseLangResource P2TextSpace}" />
             <atom:Space>
-                <atom:Button ButtonType="Primary" Content="{gallery:SpaceShowCaseLangResource P2ContentButton}" />
-                <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}" Content="{gallery:SpaceShowCaseLangResource P2ContentClickToUpload}" />
+                <atom:Button ButtonType="Primary" Content="{product:SpaceShowCaseLangResource P2ContentButton}" />
+                <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}" Content="{product:SpaceShowCaseLangResource P2ContentClickToUpload}" />
                 <atom:PopupConfirm
-                    Title="{gallery:SpaceShowCaseLangResource P2TitleDeleteTheTask}"
-                    Description="{gallery:SpaceShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
-                    OkText="{gallery:SpaceShowCaseLangResource P2OkTextOk}"
-                    CancelText="{gallery:SpaceShowCaseLangResource P2CancelTextCancel}"
+                    Title="{product:SpaceShowCaseLangResource P2TitleDeleteTheTask}"
+                    Description="{product:SpaceShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                    OkText="{product:SpaceShowCaseLangResource P2OkTextOk}"
+                    CancelText="{product:SpaceShowCaseLangResource P2CancelTextCancel}"
                     Placement="Top"
                     IsArrowVisible="True">
-                    <atom:Button ButtonType="Default" IsDanger="True" Content="{gallery:SpaceShowCaseLangResource P2ContentConfirm}" />
+                    <atom:Button ButtonType="Default" IsDanger="True" Content="{product:SpaceShowCaseLangResource P2ContentConfirm}" />
                 </atom:PopupConfirm>
             </atom:Space>
         </StackPanel>
@@ -111,29 +112,29 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Description="{gallery:SpaceShowCaseLangResource VerticalSpaceDescription}"
-                          Title="{gallery:SpaceShowCaseLangResource VerticalSpaceTitle}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem Description="{product:SpaceShowCaseLangResource VerticalSpaceDescription}"
+                          Title="{product:SpaceShowCaseLangResource VerticalSpaceTitle}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:SpaceViewModel">
         <atom:Space Orientation="Vertical" HorizontalAlignment="Stretch" Height="300">
-            <atom:Card Header="{gallery:SpaceShowCaseLangResource P2HeaderCard}" SizeType="Middle" HorizontalAlignment="Stretch">
+            <atom:Card Header="{product:SpaceShowCaseLangResource P2HeaderCard}" SizeType="Middle" HorizontalAlignment="Stretch">
                 <StackPanel Orientation="Vertical" Spacing="10">
-                    <atom:TextBlock Text="{gallery:SpaceShowCaseLangResource P2TextCardContent}" />
-                    <atom:TextBlock Text="{gallery:SpaceShowCaseLangResource P2TextCardContent}" />
+                    <atom:TextBlock Text="{product:SpaceShowCaseLangResource P2TextCardContent}" />
+                    <atom:TextBlock Text="{product:SpaceShowCaseLangResource P2TextCardContent}" />
                 </StackPanel>
             </atom:Card>
 
-            <atom:Card Header="{gallery:SpaceShowCaseLangResource P2HeaderCard}" SizeType="Middle" HorizontalAlignment="Stretch">
+            <atom:Card Header="{product:SpaceShowCaseLangResource P2HeaderCard}" SizeType="Middle" HorizontalAlignment="Stretch">
                 <StackPanel Orientation="Vertical" Spacing="10">
-                    <atom:TextBlock Text="{gallery:SpaceShowCaseLangResource P2TextCardContent}" />
-                    <atom:TextBlock Text="{gallery:SpaceShowCaseLangResource P2TextCardContent}" />
+                    <atom:TextBlock Text="{product:SpaceShowCaseLangResource P2TextCardContent}" />
+                    <atom:TextBlock Text="{product:SpaceShowCaseLangResource P2TextCardContent}" />
                 </StackPanel>
             </atom:Card>
 
-            <atom:Card Header="{gallery:SpaceShowCaseLangResource P2HeaderCard}" SizeType="Middle" HorizontalAlignment="Stretch">
+            <atom:Card Header="{product:SpaceShowCaseLangResource P2HeaderCard}" SizeType="Middle" HorizontalAlignment="Stretch">
                 <StackPanel Orientation="Vertical" Spacing="10">
-                    <atom:TextBlock Text="{gallery:SpaceShowCaseLangResource P2TextCardContent}" />
-                    <atom:TextBlock Text="{gallery:SpaceShowCaseLangResource P2TextCardContent}" />
+                    <atom:TextBlock Text="{product:SpaceShowCaseLangResource P2TextCardContent}" />
+                    <atom:TextBlock Text="{product:SpaceShowCaseLangResource P2TextCardContent}" />
                 </StackPanel>
             </atom:Card>
         </atom:Space>
@@ -141,22 +142,22 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{gallery:SpaceShowCaseLangResource SizeTitle}"
+    <gallery:ShowCaseItem Title="{product:SpaceShowCaseLangResource SizeTitle}"
                           IsOccupyEntireRow="True"
-                          Description="{gallery:SpaceShowCaseLangResource SizeDescription}"  IsDeferredContentEnabled="True">
+                          Description="{product:SpaceShowCaseLangResource SizeDescription}"  IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:SpaceViewModel">
         <StackPanel Orientation="Vertical" Spacing="15">
             <StackPanel Orientation="Horizontal" Spacing="10">
                 <atom:RadioButton Tag="{x:Static atom:CustomizableSizeType.Small}"
                                   IsCheckedChanged="HandleSizeTypeChanged"
-                                  IsChecked="True" Content="{gallery:SpaceShowCaseLangResource P2ContentSmall}" />
+                                  IsChecked="True" Content="{product:SpaceShowCaseLangResource P2ContentSmall}" />
                 <atom:RadioButton Tag="{x:Static atom:CustomizableSizeType.Middle}"
-                                  IsCheckedChanged="HandleSizeTypeChanged" Content="{gallery:SpaceShowCaseLangResource P2ContentMiddle}" />
+                                  IsCheckedChanged="HandleSizeTypeChanged" Content="{product:SpaceShowCaseLangResource P2ContentMiddle}" />
                 <atom:RadioButton Tag="{x:Static atom:CustomizableSizeType.Large}"
-                                  IsCheckedChanged="HandleSizeTypeChanged" Content="{gallery:SpaceShowCaseLangResource P2ContentLarge}" />
+                                  IsCheckedChanged="HandleSizeTypeChanged" Content="{product:SpaceShowCaseLangResource P2ContentLarge}" />
                 <atom:RadioButton Name="CustomSizeOption" Tag="{x:Static atom:CustomizableSizeType.Custom}"
-                                  IsCheckedChanged="HandleSizeTypeChanged" Content="{gallery:SpaceShowCaseLangResource P2ContentCustom}" />
+                                  IsCheckedChanged="HandleSizeTypeChanged" Content="{product:SpaceShowCaseLangResource P2ContentCustom}" />
             </StackPanel>
             <atom:Slider Name="CustomSizeSlider"
                          Minimum="0" Maximum="100"
@@ -167,48 +168,48 @@
                         SizeType="{Binding SizeType}"
                         ItemSpacing="{CompiledBinding CustomSpacingValue, Priority=Template}"
                         LineSpacing="{CompiledBinding CustomSpacingValue, Priority=Template}">
-                <atom:Button ButtonType="Primary" Content="{gallery:SpaceShowCaseLangResource P2ContentPrimary}" />
-                <atom:Button Content="{gallery:SpaceShowCaseLangResource P2ContentDefault}" />
-                <atom:Button ButtonType="Dashed" Content="{gallery:SpaceShowCaseLangResource P2ContentDashed}" />
-                <atom:Button ButtonType="Link" Content="{gallery:SpaceShowCaseLangResource P2ContentLink}" />
+                <atom:Button ButtonType="Primary" Content="{product:SpaceShowCaseLangResource P2ContentPrimary}" />
+                <atom:Button Content="{product:SpaceShowCaseLangResource P2ContentDefault}" />
+                <atom:Button ButtonType="Dashed" Content="{product:SpaceShowCaseLangResource P2ContentDashed}" />
+                <atom:Button ButtonType="Link" Content="{product:SpaceShowCaseLangResource P2ContentLink}" />
             </atom:Space>
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{gallery:SpaceShowCaseLangResource AlignTitle}"
-                          Description="{gallery:SpaceShowCaseLangResource AlignDescription}"
+    <gallery:ShowCaseItem Title="{product:SpaceShowCaseLangResource AlignTitle}"
+                          Description="{product:SpaceShowCaseLangResource AlignDescription}"
                           IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:SpaceViewModel">
         <StackPanel Orientation="Horizontal" Spacing="10">
             <Border Classes="align-box">
                 <atom:Space ItemsAlignment="Start" Orientation="Horizontal">
-                    <atom:TextBlock Text="{gallery:SpaceShowCaseLangResource P2TextCenter}" />
-                    <atom:Button ButtonType="Primary" Content="{gallery:SpaceShowCaseLangResource P2ContentPrimary}" />
+                    <atom:TextBlock Text="{product:SpaceShowCaseLangResource P2TextCenter}" />
+                    <atom:Button ButtonType="Primary" Content="{product:SpaceShowCaseLangResource P2ContentPrimary}" />
                     <Border Classes="align-block-item">
-                        <atom:TextBlock VerticalAlignment="Center" Text="{gallery:SpaceShowCaseLangResource P2TextBlock}" />
+                        <atom:TextBlock VerticalAlignment="Center" Text="{product:SpaceShowCaseLangResource P2TextBlock}" />
                     </Border>
                 </atom:Space>
             </Border>
 
             <Border Classes="align-box">
                 <atom:Space ItemsAlignment="Center" Orientation="Horizontal">
-                    <atom:TextBlock Text="{gallery:SpaceShowCaseLangResource P2TextCenter}" />
-                    <atom:Button ButtonType="Primary" Content="{gallery:SpaceShowCaseLangResource P2ContentPrimary}" />
+                    <atom:TextBlock Text="{product:SpaceShowCaseLangResource P2TextCenter}" />
+                    <atom:Button ButtonType="Primary" Content="{product:SpaceShowCaseLangResource P2ContentPrimary}" />
                     <Border Classes="align-block-item">
-                        <atom:TextBlock VerticalAlignment="Center" Text="{gallery:SpaceShowCaseLangResource P2TextBlock}" />
+                        <atom:TextBlock VerticalAlignment="Center" Text="{product:SpaceShowCaseLangResource P2TextBlock}" />
                     </Border>
                 </atom:Space>
             </Border>
 
             <Border Classes="align-box">
                 <atom:Space ItemsAlignment="End" Orientation="Horizontal">
-                    <atom:TextBlock Text="{gallery:SpaceShowCaseLangResource P2TextCenter}" />
-                    <atom:Button ButtonType="Primary" Content="{gallery:SpaceShowCaseLangResource P2ContentPrimary}" />
+                    <atom:TextBlock Text="{product:SpaceShowCaseLangResource P2TextCenter}" />
+                    <atom:Button ButtonType="Primary" Content="{product:SpaceShowCaseLangResource P2ContentPrimary}" />
                     <Border Classes="align-block-item">
-                        <atom:TextBlock VerticalAlignment="Center" Text="{gallery:SpaceShowCaseLangResource P2TextBlock}" />
+                        <atom:TextBlock VerticalAlignment="Center" Text="{product:SpaceShowCaseLangResource P2TextBlock}" />
                     </Border>
                 </atom:Space>
             </Border>
@@ -217,34 +218,34 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{gallery:SpaceShowCaseLangResource WrapTitle}"
-                          Description="{gallery:SpaceShowCaseLangResource WrapDescription}"
+    <gallery:ShowCaseItem Title="{product:SpaceShowCaseLangResource WrapTitle}"
+                          Description="{product:SpaceShowCaseLangResource WrapDescription}"
                           IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:SpaceViewModel">
         <atom:Space Orientation="Horizontal" ItemSpacing="8" LineSpacing="16">
-            <atom:Button Content="{gallery:SpaceShowCaseLangResource P2ContentButton}" />
-            <atom:Button Content="{gallery:SpaceShowCaseLangResource P2ContentButton}" />
-            <atom:Button Content="{gallery:SpaceShowCaseLangResource P2ContentButton}" />
-            <atom:Button Content="{gallery:SpaceShowCaseLangResource P2ContentButton}" />
-            <atom:Button Content="{gallery:SpaceShowCaseLangResource P2ContentButton}" />
-            <atom:Button Content="{gallery:SpaceShowCaseLangResource P2ContentButton}" />
-            <atom:Button Content="{gallery:SpaceShowCaseLangResource P2ContentButton}" />
-            <atom:Button Content="{gallery:SpaceShowCaseLangResource P2ContentButton}" />
-            <atom:Button Content="{gallery:SpaceShowCaseLangResource P2ContentButton}" />
-            <atom:Button Content="{gallery:SpaceShowCaseLangResource P2ContentButton}" />
-            <atom:Button Content="{gallery:SpaceShowCaseLangResource P2ContentButton}" />
-            <atom:Button Content="{gallery:SpaceShowCaseLangResource P2ContentButton}" />
-            <atom:Button Content="{gallery:SpaceShowCaseLangResource P2ContentButton}" />
-            <atom:Button Content="{gallery:SpaceShowCaseLangResource P2ContentButton}" />
-            <atom:Button Content="{gallery:SpaceShowCaseLangResource P2ContentButton}" />
+            <atom:Button Content="{product:SpaceShowCaseLangResource P2ContentButton}" />
+            <atom:Button Content="{product:SpaceShowCaseLangResource P2ContentButton}" />
+            <atom:Button Content="{product:SpaceShowCaseLangResource P2ContentButton}" />
+            <atom:Button Content="{product:SpaceShowCaseLangResource P2ContentButton}" />
+            <atom:Button Content="{product:SpaceShowCaseLangResource P2ContentButton}" />
+            <atom:Button Content="{product:SpaceShowCaseLangResource P2ContentButton}" />
+            <atom:Button Content="{product:SpaceShowCaseLangResource P2ContentButton}" />
+            <atom:Button Content="{product:SpaceShowCaseLangResource P2ContentButton}" />
+            <atom:Button Content="{product:SpaceShowCaseLangResource P2ContentButton}" />
+            <atom:Button Content="{product:SpaceShowCaseLangResource P2ContentButton}" />
+            <atom:Button Content="{product:SpaceShowCaseLangResource P2ContentButton}" />
+            <atom:Button Content="{product:SpaceShowCaseLangResource P2ContentButton}" />
+            <atom:Button Content="{product:SpaceShowCaseLangResource P2ContentButton}" />
+            <atom:Button Content="{product:SpaceShowCaseLangResource P2ContentButton}" />
+            <atom:Button Content="{product:SpaceShowCaseLangResource P2ContentButton}" />
         </atom:Space>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{gallery:SpaceShowCaseLangResource SplitTitle}"
-                          Description="{gallery:SpaceShowCaseLangResource SplitDescription}"
+    <gallery:ShowCaseItem Title="{product:SpaceShowCaseLangResource SplitTitle}"
+                          Description="{product:SpaceShowCaseLangResource SplitDescription}"
                           IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:SpaceViewModel">
@@ -254,16 +255,16 @@
                     <atom:Separator Orientation="Vertical"/>
                 </Template>
             </atom:Space.SplitTemplate>
-            <atom:HyperLinkTextBlock Text="{gallery:SpaceShowCaseLangResource P2ContentLink}" />
-            <atom:HyperLinkTextBlock Text="{gallery:SpaceShowCaseLangResource P2ContentLink}" />
-            <atom:HyperLinkTextBlock Text="{gallery:SpaceShowCaseLangResource P2ContentLink}" />
+            <atom:HyperLinkTextBlock Text="{product:SpaceShowCaseLangResource P2ContentLink}" />
+            <atom:HyperLinkTextBlock Text="{product:SpaceShowCaseLangResource P2ContentLink}" />
+            <atom:HyperLinkTextBlock Text="{product:SpaceShowCaseLangResource P2ContentLink}" />
         </atom:Space>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{gallery:SpaceShowCaseLangResource CompactFormTitle}"
-                          Description="{gallery:SpaceShowCaseLangResource CompactFormDescription}"
+    <gallery:ShowCaseItem Title="{product:SpaceShowCaseLangResource CompactFormTitle}"
+                          Description="{product:SpaceShowCaseLangResource CompactFormDescription}"
                           IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:SpaceViewModel">
@@ -276,19 +277,19 @@
 
             <atom:CompactSpace Orientation="Horizontal" HorizontalAlignment="Stretch" SizeType="Small">
                 <atom:LineEdit Text="https://atomui.net" atom:CompactSpace.ItemSize="4*"/>
-                <atom:Button ButtonType="Primary" Content="{gallery:SpaceShowCaseLangResource P2ContentSubmit}" />
+                <atom:Button ButtonType="Primary" Content="{product:SpaceShowCaseLangResource P2ContentSubmit}" />
                 <atom:CompactSpaceFiller atom:CompactSpace.ItemSize="5*"/>
             </atom:CompactSpace>
 
             <atom:CompactSpace Orientation="Horizontal" HorizontalAlignment="Stretch">
                 <atom:LineEdit Text="https://atomui.net" atom:CompactSpace.ItemSize="4*"/>
-                <atom:Button ButtonType="Primary" Content="{gallery:SpaceShowCaseLangResource P2ContentSubmit}" />
+                <atom:Button ButtonType="Primary" Content="{product:SpaceShowCaseLangResource P2ContentSubmit}" />
                 <atom:CompactSpaceFiller atom:CompactSpace.ItemSize="5*"/>
             </atom:CompactSpace>
 
             <atom:CompactSpace Orientation="Horizontal" HorizontalAlignment="Stretch">
                 <atom:LineEdit Text="git@github.com:AtomUI/AtomUI.git" atom:CompactSpace.ItemSize="4*"/>
-                <atom:Button Icon="{antdicons:AntDesignIconProvider CopyOutlined}" atom:ToolTip.Tip="{gallery:SpaceShowCaseLangResource P2ToolTipTipCopyGitUrl}"/>
+                <atom:Button Icon="{antdicons:AntDesignIconProvider CopyOutlined}" atom:ToolTip.Tip="{product:SpaceShowCaseLangResource P2ToolTipTipCopyGitUrl}"/>
                 <atom:CompactSpaceFiller atom:CompactSpace.ItemSize="5*"/>
             </atom:CompactSpace>
 
@@ -296,7 +297,7 @@
                 <atom:Select IsAllowClear="True"
                              DefaultValues="Zhejiang"
                              OptionsSource="{Binding ProvinceOptions}" />
-                <atom:LineEdit Text="{gallery:SpaceShowCaseLangResource P2TextXihuDistrictHangzhou}" atom:CompactSpace.ItemSize="4*"/>
+                <atom:LineEdit Text="{product:SpaceShowCaseLangResource P2TextXihuDistrictHangzhou}" atom:CompactSpace.ItemSize="4*"/>
                 <atom:CompactSpaceFiller atom:CompactSpace.ItemSize="4*"/>
             </atom:CompactSpace>
 
@@ -306,35 +307,35 @@
                              Mode="Multiple"
                              atom:CompactSpace.ItemSize="4*"
                              OptionsSource="{Binding ProvinceOptions}" />
-                <atom:LineEdit Text="{gallery:SpaceShowCaseLangResource P2TextXihuDistrictHangzhou}" atom:CompactSpace.ItemSize="4*"/>
+                <atom:LineEdit Text="{product:SpaceShowCaseLangResource P2TextXihuDistrictHangzhou}" atom:CompactSpace.ItemSize="4*"/>
                 <atom:CompactSpaceFiller atom:CompactSpace.ItemSize="4*"/>
             </atom:CompactSpace>
 
             <atom:CompactSpace Orientation="Horizontal" HorizontalAlignment="Stretch">
                 <atom:SearchEdit Text="0571" atom:CompactSpace.ItemSize="3*"/>
                 <atom:SearchEdit Text="26888888" atom:CompactSpace.ItemSize="5*"/>
-                <atom:SearchEdit Text="{gallery:SpaceShowCaseLangResource P2TextN1}" atom:CompactSpace.ItemSize="2*"/>
+                <atom:SearchEdit Text="{product:SpaceShowCaseLangResource P2TextN1}" atom:CompactSpace.ItemSize="2*"/>
                 <atom:CompactSpaceFiller atom:CompactSpace.ItemSize="4*"/>
             </atom:CompactSpace>
 
             <atom:CompactSpace Orientation="Horizontal" HorizontalAlignment="Stretch">
                 <atom:Select DefaultValues="Option1"
                              OptionsSource="{Binding BasicOptions}" />
-                <atom:LineEdit Text="{gallery:SpaceShowCaseLangResource P2TextInputContent}" atom:CompactSpace.ItemSize="5*"/>
+                <atom:LineEdit Text="{product:SpaceShowCaseLangResource P2TextInputContent}" atom:CompactSpace.ItemSize="5*"/>
                 <atom:NumericUpDown Value="12" atom:CompactSpace.ItemSize="80"/>
                 <atom:CompactSpaceFiller atom:CompactSpace.ItemSize="5*"/>
             </atom:CompactSpace>
 
             <atom:CompactSpace Orientation="Horizontal" HorizontalAlignment="Stretch">
-                <atom:LineEdit Text="{gallery:SpaceShowCaseLangResource P2TextInputContent}" atom:CompactSpace.ItemSize="5*"/>
+                <atom:LineEdit Text="{product:SpaceShowCaseLangResource P2TextInputContent}" atom:CompactSpace.ItemSize="5*"/>
                 <atom:DatePicker atom:CompactSpace.ItemSize="5*"/>
                 <atom:CompactSpaceFiller atom:CompactSpace.ItemSize="5*"/>
             </atom:CompactSpace>
 
             <atom:CompactSpace Orientation="Horizontal" HorizontalAlignment="Stretch">
                 <atom:RangeDatePicker atom:CompactSpace.ItemSize="7*"/>
-                <atom:LineEdit Text="{gallery:SpaceShowCaseLangResource P2TextInputContent}" atom:CompactSpace.ItemSize="3*"/>
-                <atom:Button ButtonType="Primary" Content="{gallery:SpaceShowCaseLangResource P2ContentSearch}" />
+                <atom:LineEdit Text="{product:SpaceShowCaseLangResource P2TextInputContent}" atom:CompactSpace.ItemSize="3*"/>
+                <atom:Button ButtonType="Primary" Content="{product:SpaceShowCaseLangResource P2ContentSearch}" />
                 <atom:CompactSpaceFiller atom:CompactSpace.ItemSize="5*"/>
             </atom:CompactSpace>
 
@@ -349,58 +350,58 @@
             <atom:CompactSpace Orientation="Horizontal" HorizontalAlignment="Stretch">
                 <atom:Select DefaultValues="1"
                              OptionsSource="{Binding ConditionOptions}" />
-                <atom:LineEdit atom:CompactSpace.ItemSize="100" PlaceholderText="{gallery:SpaceShowCaseLangResource P2PlaceholderTextMinimum}"/>
-                <atom:LineEdit PlaceholderText="{gallery:SpaceShowCaseLangResource P2PlaceholderTextText}" IsEnabled="False"/>
-                <atom:LineEdit atom:CompactSpace.ItemSize="100" PlaceholderText="{gallery:SpaceShowCaseLangResource P2PlaceholderTextMaximum}"/>
+                <atom:LineEdit atom:CompactSpace.ItemSize="100" PlaceholderText="{product:SpaceShowCaseLangResource P2PlaceholderTextMinimum}"/>
+                <atom:LineEdit PlaceholderText="{product:SpaceShowCaseLangResource P2PlaceholderTextText}" IsEnabled="False"/>
+                <atom:LineEdit atom:CompactSpace.ItemSize="100" PlaceholderText="{product:SpaceShowCaseLangResource P2PlaceholderTextMaximum}"/>
                 <atom:CompactSpaceFiller atom:CompactSpace.ItemSize="5*"/>
             </atom:CompactSpace>
 
             <atom:CompactSpace Orientation="Horizontal" HorizontalAlignment="Stretch">
                 <atom:Select DefaultValues="Sign Up"
                              OptionsSource="{Binding AuthActionOptions}" />
-                <atom:AutoComplete PlaceholderText="{gallery:SpaceShowCaseLangResource P2PlaceholderTextEmail}"
+                <atom:AutoComplete PlaceholderText="{product:SpaceShowCaseLangResource P2PlaceholderTextEmail}"
                                    OptionsSource="{Binding AutoCompleteTextOptions}" />
                 <atom:CompactSpaceFiller atom:CompactSpace.ItemSize="5*"/>
             </atom:CompactSpace>
 
             <atom:CompactSpace Orientation="Horizontal" HorizontalAlignment="Stretch">
-                <atom:TimePicker atom:CompactSpace.ItemSize="7*" PlaceholderText="{gallery:SpaceShowCaseLangResource P2PlaceholderTextSelectTime}"/>
+                <atom:TimePicker atom:CompactSpace.ItemSize="7*" PlaceholderText="{product:SpaceShowCaseLangResource P2PlaceholderTextSelectTime}"/>
                 <atom:Cascader atom:CompactSpace.ItemSize="7*"
-                               PlaceholderText="{gallery:SpaceShowCaseLangResource P2PlaceholderTextSelectAddress}"
+                               PlaceholderText="{product:SpaceShowCaseLangResource P2PlaceholderTextSelectAddress}"
                                OptionsSource="{Binding AddressCascaderOptions}" />
                 <atom:CompactSpaceFiller atom:CompactSpace.ItemSize="5*"/>
             </atom:CompactSpace>
 
             <atom:CompactSpace Orientation="Horizontal" HorizontalAlignment="Stretch">
-                <atom:RangeTimePicker PlaceholderText="{gallery:SpaceShowCaseLangResource P2PlaceholderTextStartTime}" SecondaryPlaceholderText="{gallery:SpaceShowCaseLangResource P2SecondaryPlaceholderTextEndTime}" />
+                <atom:RangeTimePicker PlaceholderText="{product:SpaceShowCaseLangResource P2PlaceholderTextStartTime}" SecondaryPlaceholderText="{product:SpaceShowCaseLangResource P2SecondaryPlaceholderTextEndTime}" />
                 <atom:TreeSelect atom:CompactSpace.ItemSize="7*"
                                  IsAllowClear="True"
                                  IsFilterEnabled="True"
                                  IsDefaultExpandAll="True"
-                                 PlaceholderText="{gallery:SpaceShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                                 PlaceholderText="{product:SpaceShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                                  ItemsSource="{Binding TreeSelectNodes}" />
-                <atom:Button ButtonType="Primary" Content="{gallery:SpaceShowCaseLangResource P2ContentSubmit}" />
+                <atom:Button ButtonType="Primary" Content="{product:SpaceShowCaseLangResource P2ContentSubmit}" />
                 <atom:CompactSpaceFiller atom:CompactSpace.ItemSize="5*" />
             </atom:CompactSpace>
 
             <atom:CompactSpace Orientation="Horizontal" HorizontalAlignment="Stretch">
-                <atom:LineEdit PlaceholderText="{gallery:SpaceShowCaseLangResource P2PlaceholderTextInputHere}"/>
+                <atom:LineEdit PlaceholderText="{product:SpaceShowCaseLangResource P2PlaceholderTextInputHere}"/>
                 <atom:CompactSpaceAddOn Content="$"/>
-                <atom:NumericUpDown PlaceholderText="{gallery:SpaceShowCaseLangResource P2PlaceholderTextAnotherInput}" atom:CompactSpace.ItemSize="1*"/>
-                <atom:NumericUpDown PlaceholderText="{gallery:SpaceShowCaseLangResource P2PlaceholderTextAnotherInput}" atom:CompactSpace.ItemSize="1*"/>
+                <atom:NumericUpDown PlaceholderText="{product:SpaceShowCaseLangResource P2PlaceholderTextAnotherInput}" atom:CompactSpace.ItemSize="1*"/>
+                <atom:NumericUpDown PlaceholderText="{product:SpaceShowCaseLangResource P2PlaceholderTextAnotherInput}" atom:CompactSpace.ItemSize="1*"/>
                 <atom:CompactSpaceAddOn Content="$"/>
                 <atom:CompactSpaceFiller atom:CompactSpace.ItemSize="*" />
             </atom:CompactSpace>
 
             <atom:CompactSpace Orientation="Horizontal" HorizontalAlignment="Stretch">
-                <atom:LineEdit PlaceholderText="{gallery:SpaceShowCaseLangResource P2PlaceholderTextInputHere}"/>
+                <atom:LineEdit PlaceholderText="{product:SpaceShowCaseLangResource P2PlaceholderTextInputHere}"/>
                 <atom:ColorPicker DefaultValue="#1677ff"/>
                 <atom:CompactSpaceFiller atom:CompactSpace.ItemSize="*" />
             </atom:CompactSpace>
 
             <atom:CompactSpace Orientation="Horizontal" HorizontalAlignment="Stretch">
-                <atom:Button ButtonType="Primary" Content="{gallery:SpaceShowCaseLangResource P2ContentButton}" />
-                <atom:LineEdit PlaceholderText="{gallery:SpaceShowCaseLangResource P2PlaceholderTextInputHere}"/>
+                <atom:Button ButtonType="Primary" Content="{product:SpaceShowCaseLangResource P2ContentButton}" />
+                <atom:LineEdit PlaceholderText="{product:SpaceShowCaseLangResource P2PlaceholderTextInputHere}"/>
                 <atom:CompactSpaceAddOn Content="$"/>
                 <atom:CompactSpaceFiller atom:CompactSpace.ItemSize="*" />
             </atom:CompactSpace>
@@ -409,30 +410,30 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{gallery:SpaceShowCaseLangResource CompactButtonTitle}"
-                          Description="{gallery:SpaceShowCaseLangResource CompactButtonDescription}"
+    <gallery:ShowCaseItem Title="{product:SpaceShowCaseLangResource CompactButtonTitle}"
+                          Description="{product:SpaceShowCaseLangResource CompactButtonDescription}"
                           IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:SpaceViewModel">
         <StackPanel Spacing="10">
             <atom:CompactSpace Orientation="Horizontal" HorizontalAlignment="Stretch">
-                <atom:Button Icon="{antdicons:AntDesignIconProvider LikeOutlined}" atom:ToolTip.Tip="{gallery:SpaceShowCaseLangResource P2ToolTipTipLike}"/>
-                <atom:Button Icon="{antdicons:AntDesignIconProvider CommentOutlined}" atom:ToolTip.Tip="{gallery:SpaceShowCaseLangResource P2ToolTipTipComment}"/>
-                <atom:Button Icon="{antdicons:AntDesignIconProvider StarOutlined}" atom:ToolTip.Tip="{gallery:SpaceShowCaseLangResource P2ToolTipTipStar}"/>
-                <atom:Button Icon="{antdicons:AntDesignIconProvider HeartOutlined}" atom:ToolTip.Tip="{gallery:SpaceShowCaseLangResource P2ToolTipTipHeart}"/>
-                <atom:Button Icon="{antdicons:AntDesignIconProvider ShareAltOutlined}" atom:ToolTip.Tip="{gallery:SpaceShowCaseLangResource P2ToolTipTipShare}"/>
-                <atom:Button Icon="{antdicons:AntDesignIconProvider DownloadOutlined}" atom:ToolTip.Tip="{gallery:SpaceShowCaseLangResource P2ToolTipTipDownload}"/>
+                <atom:Button Icon="{antdicons:AntDesignIconProvider LikeOutlined}" atom:ToolTip.Tip="{product:SpaceShowCaseLangResource P2ToolTipTipLike}"/>
+                <atom:Button Icon="{antdicons:AntDesignIconProvider CommentOutlined}" atom:ToolTip.Tip="{product:SpaceShowCaseLangResource P2ToolTipTipComment}"/>
+                <atom:Button Icon="{antdicons:AntDesignIconProvider StarOutlined}" atom:ToolTip.Tip="{product:SpaceShowCaseLangResource P2ToolTipTipStar}"/>
+                <atom:Button Icon="{antdicons:AntDesignIconProvider HeartOutlined}" atom:ToolTip.Tip="{product:SpaceShowCaseLangResource P2ToolTipTipHeart}"/>
+                <atom:Button Icon="{antdicons:AntDesignIconProvider ShareAltOutlined}" atom:ToolTip.Tip="{product:SpaceShowCaseLangResource P2ToolTipTipShare}"/>
+                <atom:Button Icon="{antdicons:AntDesignIconProvider DownloadOutlined}" atom:ToolTip.Tip="{product:SpaceShowCaseLangResource P2ToolTipTipDownload}"/>
                 <atom:DropdownButton TriggerType="Click"
                                      Placement="BottomEdgeAlignedRight"
                                      IsOpenIndicatorVisible="False"
                                      Icon="{antdicons:AntDesignIconProvider EllipsisOutlined}">
                     <atom:DropdownButton.DropdownFlyout>
                         <atom:MenuFlyout>
-                            <atom:MenuItem Header="{gallery:SpaceShowCaseLangResource P2HeaderReport}"
+                            <atom:MenuItem Header="{product:SpaceShowCaseLangResource P2HeaderReport}"
                                            Icon="{antdicons:AntDesignIconProvider Kind=WarningOutlined}" />
-                            <atom:MenuItem Header="{gallery:SpaceShowCaseLangResource P2HeaderMail}"
+                            <atom:MenuItem Header="{product:SpaceShowCaseLangResource P2HeaderMail}"
                                            Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}" />
-                            <atom:MenuItem Header="{gallery:SpaceShowCaseLangResource P2HeaderMobile}"
+                            <atom:MenuItem Header="{product:SpaceShowCaseLangResource P2HeaderMobile}"
                                            Icon="{antdicons:AntDesignIconProvider Kind=MobileOutlined}" />
                         </atom:MenuFlyout>
                     </atom:DropdownButton.DropdownFlyout>
@@ -440,21 +441,21 @@
             </atom:CompactSpace>
 
             <atom:CompactSpace Orientation="Horizontal" HorizontalAlignment="Stretch">
-                <atom:Button ButtonType="Primary" Content="{gallery:SpaceShowCaseLangResource P2ContentButtonN1}" />
-                <atom:Button ButtonType="Primary" Content="{gallery:SpaceShowCaseLangResource P2ContentButtonN2}" />
-                <atom:Button ButtonType="Primary" Content="{gallery:SpaceShowCaseLangResource P2ContentButtonN3}" />
-                <atom:Button ButtonType="Primary" Content="{gallery:SpaceShowCaseLangResource P2ContentButtonN4}" />
-                <atom:Button Icon="{antdicons:AntDesignIconProvider DownloadOutlined}" IsEnabled="False" atom:ToolTip.Tip="{gallery:SpaceShowCaseLangResource P2ToolTipTipTooltip}"/>
-                <atom:Button Icon="{antdicons:AntDesignIconProvider DownloadOutlined}" atom:ToolTip.Tip="{gallery:SpaceShowCaseLangResource P2ToolTipTipTooltip}"/>
+                <atom:Button ButtonType="Primary" Content="{product:SpaceShowCaseLangResource P2ContentButtonN1}" />
+                <atom:Button ButtonType="Primary" Content="{product:SpaceShowCaseLangResource P2ContentButtonN2}" />
+                <atom:Button ButtonType="Primary" Content="{product:SpaceShowCaseLangResource P2ContentButtonN3}" />
+                <atom:Button ButtonType="Primary" Content="{product:SpaceShowCaseLangResource P2ContentButtonN4}" />
+                <atom:Button Icon="{antdicons:AntDesignIconProvider DownloadOutlined}" IsEnabled="False" atom:ToolTip.Tip="{product:SpaceShowCaseLangResource P2ToolTipTipTooltip}"/>
+                <atom:Button Icon="{antdicons:AntDesignIconProvider DownloadOutlined}" atom:ToolTip.Tip="{product:SpaceShowCaseLangResource P2ToolTipTipTooltip}"/>
             </atom:CompactSpace>
 
             <atom:CompactSpace Orientation="Horizontal" HorizontalAlignment="Stretch">
-                <atom:Button ButtonType="Default" Content="{gallery:SpaceShowCaseLangResource P2ContentButtonN1}" />
-                <atom:Button ButtonType="Default" Content="{gallery:SpaceShowCaseLangResource P2ContentButtonN2}" />
-                <atom:Button ButtonType="Default" Content="{gallery:SpaceShowCaseLangResource P2ContentButtonN3}" />
-                <atom:Button Icon="{antdicons:AntDesignIconProvider DownloadOutlined}" IsEnabled="False" atom:ToolTip.Tip="{gallery:SpaceShowCaseLangResource P2ToolTipTipTooltip}"/>
-                <atom:Button Icon="{antdicons:AntDesignIconProvider DownloadOutlined}" atom:ToolTip.Tip="{gallery:SpaceShowCaseLangResource P2ToolTipTipTooltip}"/>
-                <atom:Button ButtonType="Primary" Content="{gallery:SpaceShowCaseLangResource P2ContentButtonN4}" />
+                <atom:Button ButtonType="Default" Content="{product:SpaceShowCaseLangResource P2ContentButtonN1}" />
+                <atom:Button ButtonType="Default" Content="{product:SpaceShowCaseLangResource P2ContentButtonN2}" />
+                <atom:Button ButtonType="Default" Content="{product:SpaceShowCaseLangResource P2ContentButtonN3}" />
+                <atom:Button Icon="{antdicons:AntDesignIconProvider DownloadOutlined}" IsEnabled="False" atom:ToolTip.Tip="{product:SpaceShowCaseLangResource P2ToolTipTipTooltip}"/>
+                <atom:Button Icon="{antdicons:AntDesignIconProvider DownloadOutlined}" atom:ToolTip.Tip="{product:SpaceShowCaseLangResource P2ToolTipTipTooltip}"/>
+                <atom:Button ButtonType="Primary" Content="{product:SpaceShowCaseLangResource P2ContentButtonN4}" />
                 <atom:DropdownButton TriggerType="Click"
                                      Placement="BottomEdgeAlignedRight"
                                      IsOpenIndicatorVisible="False"
@@ -462,9 +463,9 @@
                                      Icon="{antdicons:AntDesignIconProvider EllipsisOutlined}">
                     <atom:DropdownButton.DropdownFlyout>
                         <atom:MenuFlyout>
-                            <atom:MenuItem Header="{gallery:SpaceShowCaseLangResource P2HeaderN1stItem}"/>
-                            <atom:MenuItem Header="{gallery:SpaceShowCaseLangResource P2HeaderN2ndItem}"/>
-                            <atom:MenuItem Header="{gallery:SpaceShowCaseLangResource P2HeaderN3rdItem}"/>
+                            <atom:MenuItem Header="{product:SpaceShowCaseLangResource P2HeaderN1stItem}"/>
+                            <atom:MenuItem Header="{product:SpaceShowCaseLangResource P2HeaderN2ndItem}"/>
+                            <atom:MenuItem Header="{product:SpaceShowCaseLangResource P2HeaderN3rdItem}"/>
                         </atom:MenuFlyout>
                     </atom:DropdownButton.DropdownFlyout>
                 </atom:DropdownButton>
@@ -474,37 +475,37 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{gallery:SpaceShowCaseLangResource VerticalCompactTitle}"
-                          Description="{gallery:SpaceShowCaseLangResource VerticalCompactDescription}"
+    <gallery:ShowCaseItem Title="{product:SpaceShowCaseLangResource VerticalCompactTitle}"
+                          Description="{product:SpaceShowCaseLangResource VerticalCompactDescription}"
                           IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:SpaceViewModel">
         <StackPanel Spacing="10" Orientation="Horizontal">
             <atom:CompactSpace Orientation="Vertical">
-                <atom:Button ButtonType="Default" Content="{gallery:SpaceShowCaseLangResource P2ContentButtonN1}" />
-                <atom:Button ButtonType="Default" Content="{gallery:SpaceShowCaseLangResource P2ContentButtonN2}" />
-                <atom:Button ButtonType="Default" Content="{gallery:SpaceShowCaseLangResource P2ContentButtonN3}" />
+                <atom:Button ButtonType="Default" Content="{product:SpaceShowCaseLangResource P2ContentButtonN1}" />
+                <atom:Button ButtonType="Default" Content="{product:SpaceShowCaseLangResource P2ContentButtonN2}" />
+                <atom:Button ButtonType="Default" Content="{product:SpaceShowCaseLangResource P2ContentButtonN3}" />
             </atom:CompactSpace>
 
             <atom:CompactSpace Orientation="Vertical">
-                <atom:Button ButtonType="Dashed" Content="{gallery:SpaceShowCaseLangResource P2ContentButtonN1}" />
-                <atom:Button ButtonType="Dashed" Content="{gallery:SpaceShowCaseLangResource P2ContentButtonN2}" />
-                <atom:Button ButtonType="Dashed" Content="{gallery:SpaceShowCaseLangResource P2ContentButtonN3}" />
+                <atom:Button ButtonType="Dashed" Content="{product:SpaceShowCaseLangResource P2ContentButtonN1}" />
+                <atom:Button ButtonType="Dashed" Content="{product:SpaceShowCaseLangResource P2ContentButtonN2}" />
+                <atom:Button ButtonType="Dashed" Content="{product:SpaceShowCaseLangResource P2ContentButtonN3}" />
             </atom:CompactSpace>
 
             <atom:CompactSpace Orientation="Vertical">
-                <atom:Button ButtonType="Primary" Content="{gallery:SpaceShowCaseLangResource P2ContentButtonN1}" />
-                <atom:Button ButtonType="Primary" Content="{gallery:SpaceShowCaseLangResource P2ContentButtonN2}" />
-                <atom:Button ButtonType="Primary" Content="{gallery:SpaceShowCaseLangResource P2ContentButtonN3}" />
+                <atom:Button ButtonType="Primary" Content="{product:SpaceShowCaseLangResource P2ContentButtonN1}" />
+                <atom:Button ButtonType="Primary" Content="{product:SpaceShowCaseLangResource P2ContentButtonN2}" />
+                <atom:Button ButtonType="Primary" Content="{product:SpaceShowCaseLangResource P2ContentButtonN3}" />
             </atom:CompactSpace>
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
-    <gallery:ShowCaseItem Title="{gallery:SpaceShowCaseLangResource SemanticPartStyleTitle}"
-                          Description="{gallery:SpaceShowCaseLangResource SemanticPartStyleDescription}"
+    <gallery:ShowCaseItem Title="{product:SpaceShowCaseLangResource SemanticPartStyleTitle}"
+                          Description="{product:SpaceShowCaseLangResource SemanticPartStyleDescription}"
                           SourceKey="space-semantic-part"
-                          BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+                          BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
                           Span="Full"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -540,17 +541,17 @@
                             <atom:TextBlock Text="•" />
                         </Template>
                     </atom:Space.SplitTemplate>
-                    <atom:Button Content="{gallery:SpaceShowCaseLangResource P2StyledButtonN1}" />
-                    <atom:Button Content="{gallery:SpaceShowCaseLangResource P2StyledButtonN2}" />
-                    <atom:Button Content="{gallery:SpaceShowCaseLangResource P2StyledButtonN3}" />
+                    <atom:Button Content="{product:SpaceShowCaseLangResource P2StyledButtonN1}" />
+                    <atom:Button Content="{product:SpaceShowCaseLangResource P2StyledButtonN2}" />
+                    <atom:Button Content="{product:SpaceShowCaseLangResource P2StyledButtonN3}" />
                 </atom:Space>
                 <atom:Space Classes="semantic-style-demo-function"
                             Orientation="Horizontal"
                             HorizontalAlignment="Left"
                             SizeType="Large">
-                    <atom:Button Content="{gallery:SpaceShowCaseLangResource P2LargeSpaceButtonN1}" />
-                    <atom:Button Content="{gallery:SpaceShowCaseLangResource P2LargeSpaceButtonN2}" />
-                    <atom:Button Content="{gallery:SpaceShowCaseLangResource P2LargeSpaceButtonN3}" />
+                    <atom:Button Content="{product:SpaceShowCaseLangResource P2LargeSpaceButtonN1}" />
+                    <atom:Button Content="{product:SpaceShowCaseLangResource P2LargeSpaceButtonN2}" />
+                    <atom:Button Content="{product:SpaceShowCaseLangResource P2LargeSpaceButtonN3}" />
                 </atom:Space>
             </StackPanel>
         </Border>

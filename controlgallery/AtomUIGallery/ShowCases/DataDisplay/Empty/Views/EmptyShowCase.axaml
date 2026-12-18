@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.Empty.EmptyShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Empty"
              x:DataType="vm:EmptyViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -11,10 +12,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Empty"
-                    Category="{gallery:EmptyShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:EmptyShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:EmptyShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:EmptyShowCaseLangResource PageDescription}"
+                    Category="{product:EmptyShowCaseLangResource ComponentCategory}"
+                    Status="{product:EmptyShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:EmptyShowCaseLangResource PageSubtitle}"
+                    Description="{product:EmptyShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="AbstractEmpty" />
@@ -36,26 +37,26 @@
                                         Classes="semantic-preview"
                                         PresetImage="Simple"
                                         SizeType="Small"
-                                        Description="{gallery:EmptyShowCaseLangResource P2DescriptionCustomizeDescription}">
+                                        Description="{product:EmptyShowCaseLangResource P2DescriptionCustomizeDescription}">
                                 <atom:Empty.Footer>
                                     <atom:Button ButtonType="Primary"
-                                                 Content="{gallery:EmptyShowCaseLangResource P2ContentCreateNow}" />
+                                                 Content="{product:EmptyShowCaseLangResource P2ContentCreateNow}" />
                                 </atom:Empty.Footer>
                             </atom:Empty>
                         </gallery:SemanticPartPreview.PreviewContent>
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:EmptyShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:EmptyShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="image"
-                                Description="{gallery:EmptyShowCaseLangResource SemanticImageDescription}" />
+                                Description="{product:EmptyShowCaseLangResource SemanticImageDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="description"
-                                Description="{gallery:EmptyShowCaseLangResource SemanticDescriptionDescription}" />
+                                Description="{product:EmptyShowCaseLangResource SemanticDescriptionDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="footer"
-                                Description="{gallery:EmptyShowCaseLangResource SemanticFooterDescription}" />
+                                Description="{product:EmptyShowCaseLangResource SemanticFooterDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -68,8 +69,8 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
                 <gallery:ShowCaseItem
-                    Title="{gallery:EmptyShowCaseLangResource BasicTitle}"
-                    Description="{gallery:EmptyShowCaseLangResource BasicDescription}"
+                    Title="{product:EmptyShowCaseLangResource BasicTitle}"
+                    Description="{product:EmptyShowCaseLangResource BasicDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:EmptyViewModel">
@@ -79,8 +80,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:EmptyShowCaseLangResource SizeTitle}"
-                    Description="{gallery:EmptyShowCaseLangResource SizeDescription}"
+                    Title="{product:EmptyShowCaseLangResource SizeTitle}"
+                    Description="{product:EmptyShowCaseLangResource SizeDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:EmptyViewModel">
@@ -94,17 +95,17 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:EmptyShowCaseLangResource CustomizeTitle}"
-                    Description="{gallery:EmptyShowCaseLangResource CustomizeDescription}"
+                    Title="{product:EmptyShowCaseLangResource CustomizeTitle}"
+                    Description="{product:EmptyShowCaseLangResource CustomizeDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:EmptyViewModel">
                             <atom:Empty ImagePath="avares://AtomUIGallery/Assets/EmptyShowCase/empty.svg"
                                         SizeType="Large"
-                                        Description="{gallery:EmptyShowCaseLangResource P2DescriptionCustomizeDescription}">
+                                        Description="{product:EmptyShowCaseLangResource P2DescriptionCustomizeDescription}">
                                 <atom:Empty.Footer>
                                     <atom:Button ButtonType="Primary"
-                                                 Content="{gallery:EmptyShowCaseLangResource P2ContentCreateNow}" />
+                                                 Content="{product:EmptyShowCaseLangResource P2ContentCreateNow}" />
                                 </atom:Empty.Footer>
                             </atom:Empty>
                         </DataTemplate>
@@ -112,8 +113,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:EmptyShowCaseLangResource NoDescriptionTitle}"
-                    Description="{gallery:EmptyShowCaseLangResource NoDescriptionDescription}"
+                    Title="{product:EmptyShowCaseLangResource NoDescriptionTitle}"
+                    Description="{product:EmptyShowCaseLangResource NoDescriptionDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:EmptyViewModel">
@@ -123,8 +124,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:EmptyShowCaseLangResource TextOnlyTitle}"
-                    Description="{gallery:EmptyShowCaseLangResource TextOnlyDescription}"
+                    Title="{product:EmptyShowCaseLangResource TextOnlyTitle}"
+                    Description="{product:EmptyShowCaseLangResource TextOnlyDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:EmptyViewModel">
@@ -133,8 +134,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:EmptyShowCaseLangResource SemanticPartStyleTitle}"
-                                      Description="{gallery:EmptyShowCaseLangResource SemanticPartStyleDescription}"
+                <gallery:ShowCaseItem Title="{product:EmptyShowCaseLangResource SemanticPartStyleTitle}"
+                                      Description="{product:EmptyShowCaseLangResource SemanticPartStyleDescription}"
                                       SourceKey="empty-semantic-part"
                                       BadgeText="6.0.0"
                                       IsOccupyEntireRow="True"
@@ -179,24 +180,24 @@
 
                                 <atom:Empty Classes="semantic-style-demo semantic-object-styles"
                                             SizeType="Small"
-                                            Description="{gallery:EmptyShowCaseLangResource P2DescriptionObjectStyles}">
+                                            Description="{product:EmptyShowCaseLangResource P2DescriptionObjectStyles}">
                                     <atom:Empty.Image>
                                         <antdicons:InboxOutlined Width="40" Height="40"
                                                                  Foreground="{atom:SharedTokenResource ColorPrimary}" />
                                     </atom:Empty.Image>
                                     <atom:Empty.Footer>
                                         <atom:Button ButtonType="Primary"
-                                                     Content="{gallery:EmptyShowCaseLangResource P2ContentCreateNow}" />
+                                                     Content="{product:EmptyShowCaseLangResource P2ContentCreateNow}" />
                                     </atom:Empty.Footer>
                                 </atom:Empty>
 
                                 <atom:Empty Classes="semantic-style-demo semantic-function-styles"
                                             PresetImage="Simple"
                                             SizeType="Small"
-                                            Description="{gallery:EmptyShowCaseLangResource P2DescriptionFunctionStyles}">
+                                            Description="{product:EmptyShowCaseLangResource P2DescriptionFunctionStyles}">
                                     <atom:Empty.Footer>
                                         <atom:Button ButtonType="Primary"
-                                                     Content="{gallery:EmptyShowCaseLangResource P2ContentCreateNow}" />
+                                                     Content="{product:EmptyShowCaseLangResource P2ContentCreateNow}" />
                                     </atom:Empty.Footer>
                                 </atom:Empty>
                             </StackPanel>

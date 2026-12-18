@@ -1,7 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.DateViewer"
              x:Class="AtomUIGallery.ShowCases.DateViewer.DateViewerShowCase"
              x:DataType="vm:DateViewerViewModel">
@@ -9,10 +10,10 @@
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader Title="DateViewer"
-                    Category="{gallery:DateViewerShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:DateViewerShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:DateViewerShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:DateViewerShowCaseLangResource PageDescription}"
+                    Category="{product:DateViewerShowCaseLangResource ComponentCategory}"
+                    Status="{product:DateViewerShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:DateViewerShowCaseLangResource PageSubtitle}"
+                    Description="{product:DateViewerShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls" Package="AtomUI.Desktop.Controls" BaseClass="TemplatedControl" />
             </gallery:GalleryShowCaseHost.Header>
             <gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
@@ -33,13 +34,13 @@
                                              DisplayDate="{Binding SampleDate, Mode=OneWay}" IsShowWeek="True" />
                         </gallery:SemanticPartPreview.PreviewContent>
                         <gallery:SemanticPartPreview.PartDescriptions>
-                            <gallery:SemanticPartDescription Path="root" Description="{gallery:DateViewerShowCaseLangResource SemanticRootDescription}" />
-                            <gallery:SemanticPartDescription Path="header" Description="{gallery:DateViewerShowCaseLangResource SemanticHeaderDescription}" />
-                            <gallery:SemanticPartDescription Path="body" Description="{gallery:DateViewerShowCaseLangResource SemanticBodyDescription}" />
-                            <gallery:SemanticPartDescription Path="content" Description="{gallery:DateViewerShowCaseLangResource SemanticContentDescription}" />
-                            <gallery:SemanticPartDescription Path="cell" Description="{gallery:DateViewerShowCaseLangResource SemanticCellDescription}" />
-                            <gallery:SemanticPartDescription Path="cellContent" Description="{gallery:DateViewerShowCaseLangResource SemanticCellContentDescription}" />
-                            <gallery:SemanticPartDescription Path="footer" Description="{gallery:DateViewerShowCaseLangResource SemanticFooterDescription}" />
+                            <gallery:SemanticPartDescription Path="root" Description="{product:DateViewerShowCaseLangResource SemanticRootDescription}" />
+                            <gallery:SemanticPartDescription Path="header" Description="{product:DateViewerShowCaseLangResource SemanticHeaderDescription}" />
+                            <gallery:SemanticPartDescription Path="body" Description="{product:DateViewerShowCaseLangResource SemanticBodyDescription}" />
+                            <gallery:SemanticPartDescription Path="content" Description="{product:DateViewerShowCaseLangResource SemanticContentDescription}" />
+                            <gallery:SemanticPartDescription Path="cell" Description="{product:DateViewerShowCaseLangResource SemanticCellDescription}" />
+                            <gallery:SemanticPartDescription Path="cellContent" Description="{product:DateViewerShowCaseLangResource SemanticCellContentDescription}" />
+                            <gallery:SemanticPartDescription Path="footer" Description="{product:DateViewerShowCaseLangResource SemanticFooterDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -51,8 +52,8 @@
                                    DeferredLoadBatchSize="2"
                                    MaxColumns="1"
                                    ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem Title="{gallery:DateViewerShowCaseLangResource BasicTitle}"
-                                     Description="{gallery:DateViewerShowCaseLangResource BasicDescription}"
+                <gallery:ShowCaseItem Title="{product:DateViewerShowCaseLangResource BasicTitle}"
+                                     Description="{product:DateViewerShowCaseLangResource BasicDescription}"
                                      SourceKey="dateviewer-basic"
                                      IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -61,24 +62,24 @@
                                 <atom:DateViewer Name="BoundDateViewer" DisplayDate="{Binding SampleDate, Mode=OneWay}" Value="{Binding Value}" />
                                 <atom:RangeDateViewer Name="BoundRangeDateViewer" DisplayDate="{Binding SampleDate, Mode=OneWay}" Value="{Binding RangeValue}" />
                                 <TextBlock Text="{Binding RangeValueText}" />
-                                <atom:Button HorizontalAlignment="Left" Click="ClearSelection" Content="{gallery:DateViewerShowCaseLangResource Clear}" />
+                                <atom:Button HorizontalAlignment="Left" Click="ClearSelection" Content="{product:DateViewerShowCaseLangResource Clear}" />
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem Title="{gallery:DateViewerShowCaseLangResource UnitsTitle}"
-                                     Description="{gallery:DateViewerShowCaseLangResource UnitsDescription}"
+                <gallery:ShowCaseItem Title="{product:DateViewerShowCaseLangResource UnitsTitle}"
+                                     Description="{product:DateViewerShowCaseLangResource UnitsDescription}"
                                      SourceKey="dateviewer-units"
                                      IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DateViewerViewModel">
                             <StackPanel HorizontalAlignment="Left" Spacing="12">
                                 <atom:OptionButtonGroup ButtonStyle="Outline" OptionCheckedChanged="HandleSelectionUnitChanged">
-                                    <atom:OptionButton Content="{gallery:DateViewerShowCaseLangResource UnitDate}" IsChecked="True" />
-                                    <atom:OptionButton Content="{gallery:DateViewerShowCaseLangResource UnitWeek}" />
-                                    <atom:OptionButton Content="{gallery:DateViewerShowCaseLangResource UnitMonth}" />
-                                    <atom:OptionButton Content="{gallery:DateViewerShowCaseLangResource UnitQuarter}" />
-                                    <atom:OptionButton Content="{gallery:DateViewerShowCaseLangResource UnitYear}" />
+                                    <atom:OptionButton Content="{product:DateViewerShowCaseLangResource UnitDate}" IsChecked="True" />
+                                    <atom:OptionButton Content="{product:DateViewerShowCaseLangResource UnitWeek}" />
+                                    <atom:OptionButton Content="{product:DateViewerShowCaseLangResource UnitMonth}" />
+                                    <atom:OptionButton Content="{product:DateViewerShowCaseLangResource UnitQuarter}" />
+                                    <atom:OptionButton Content="{product:DateViewerShowCaseLangResource UnitYear}" />
                                 </atom:OptionButtonGroup>
                                 <atom:DateViewer DisplayDate="{Binding SampleDate, Mode=OneWay}" SelectionUnit="{Binding SelectionUnit}" IsShowWeek="True" />
                                 <atom:RangeDateViewer DisplayDate="{Binding SampleDate, Mode=OneWay}" SelectionUnit="{Binding SelectionUnit}" IsShowWeek="True" />
@@ -86,36 +87,36 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem Title="{gallery:DateViewerShowCaseLangResource BrowsingTitle}"
-                                     Description="{gallery:DateViewerShowCaseLangResource BrowsingDescription}"
+                <gallery:ShowCaseItem Title="{product:DateViewerShowCaseLangResource BrowsingTitle}"
+                                     Description="{product:DateViewerShowCaseLangResource BrowsingDescription}"
                                      SourceKey="dateviewer-browsing"
                                      IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DateViewerViewModel">
                             <StackPanel HorizontalAlignment="Left" Spacing="12">
                                 <atom:DateViewer Name="EmptyBrowsingDateViewer" DisplayDate="{Binding BrowseDate}" Value="{Binding EmptyValue}" />
-                                <atom:Button HorizontalAlignment="Left" Click="ClearBrowsingSelection" Content="{gallery:DateViewerShowCaseLangResource Clear}" />
+                                <atom:Button HorizontalAlignment="Left" Click="ClearBrowsingSelection" Content="{product:DateViewerShowCaseLangResource Clear}" />
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem Title="{gallery:DateViewerShowCaseLangResource ContentTitle}"
-                                     Description="{gallery:DateViewerShowCaseLangResource ContentDescription}"
+                <gallery:ShowCaseItem Title="{product:DateViewerShowCaseLangResource ContentTitle}"
+                                     Description="{product:DateViewerShowCaseLangResource ContentDescription}"
                                      SourceKey="dateviewer-content"
                                      IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DateViewerViewModel">
                             <StackPanel Spacing="12">
-                                <TextBlock Text="{gallery:DateViewerShowCaseLangResource Compact}" />
+                                <TextBlock Text="{product:DateViewerShowCaseLangResource Compact}" />
                                 <atom:DateViewer HorizontalAlignment="Left" DisplayDate="{Binding SampleDate, Mode=OneWay}" Presentation="Compact" />
-                                <TextBlock Text="{gallery:DateViewerShowCaseLangResource Content}" />
+                                <TextBlock Text="{product:DateViewerShowCaseLangResource Content}" />
                                 <atom:DateViewer DisplayDate="{Binding SampleDate, Mode=OneWay}" Presentation="Content" />
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem Title="{gallery:DateViewerShowCaseLangResource CellTitle}"
-                                     Description="{gallery:DateViewerShowCaseLangResource CellDescription}"
+                <gallery:ShowCaseItem Title="{product:DateViewerShowCaseLangResource CellTitle}"
+                                     Description="{product:DateViewerShowCaseLangResource CellDescription}"
                                      SourceKey="dateviewer-cell"
                                      IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -125,7 +126,7 @@
                                              MinDate="{Binding MinDate}" MaxDate="{Binding MaxDate}" DisabledDate="{Binding DisableWeekends}">
                                 <atom:DateViewer.CellTemplate>
                                     <DataTemplate x:DataType="atom:DateViewerCellContext">
-                                        <TextBlock Margin="4" FontSize="10" Text="{gallery:DateViewerShowCaseLangResource CellNote}"
+                                        <TextBlock Margin="4" FontSize="10" Text="{product:DateViewerShowCaseLangResource CellNote}"
                                                    IsVisible="{Binding !IsDisabled}" TextTrimming="CharacterEllipsis" />
                                     </DataTemplate>
                                 </atom:DateViewer.CellTemplate>
@@ -133,8 +134,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem Title="{gallery:DateViewerShowCaseLangResource FullCellTitle}"
-                                     Description="{gallery:DateViewerShowCaseLangResource FullCellDescription}"
+                <gallery:ShowCaseItem Title="{product:DateViewerShowCaseLangResource FullCellTitle}"
+                                     Description="{product:DateViewerShowCaseLangResource FullCellDescription}"
                                      SourceKey="dateviewer-fullcell"
                                      IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -146,7 +147,7 @@
                                         <StackPanel Margin="4" Spacing="3" IsHitTestVisible="False">
                                             <TextBlock Text="{Binding DisplayValue}" HorizontalAlignment="Right" />
                                             <Border Height="3" Background="{atom:SharedTokenResource ColorPrimary}" IsVisible="{Binding IsToday}" />
-                                            <TextBlock FontSize="10" Text="{gallery:DateViewerShowCaseLangResource CellNote}" IsVisible="{Binding !IsDisabled}" />
+                                            <TextBlock FontSize="10" Text="{product:DateViewerShowCaseLangResource CellNote}" IsVisible="{Binding !IsDisabled}" />
                                         </StackPanel>
                                     </DataTemplate>
                                 </atom:DateViewer.FullCellTemplate>
@@ -154,8 +155,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem Title="{gallery:DateViewerShowCaseLangResource HeaderTitle}"
-                                     Description="{gallery:DateViewerShowCaseLangResource HeaderDescription}"
+                <gallery:ShowCaseItem Title="{product:DateViewerShowCaseLangResource HeaderTitle}"
+                                     Description="{product:DateViewerShowCaseLangResource HeaderDescription}"
                                      SourceKey="dateviewer-header"
                                      IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -166,12 +167,12 @@
                                         <StackPanel Spacing="4">
                                             <TextBlock HorizontalAlignment="Center" Text="{Binding DisplayText}" />
                                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                                <atom:Button ButtonType="Text" Content="{gallery:DateViewerShowCaseLangResource Previous}" Command="{Binding NavigateCommand}">
+                                                <atom:Button ButtonType="Text" Content="{product:DateViewerShowCaseLangResource Previous}" Command="{Binding NavigateCommand}">
                                                     <atom:Button.CommandParameter><x:Int32>-1</x:Int32></atom:Button.CommandParameter>
                                                 </atom:Button>
-                                                <atom:Button ButtonType="Text" Content="{gallery:DateViewerShowCaseLangResource ChooseYear}"
+                                                <atom:Button ButtonType="Text" Content="{product:DateViewerShowCaseLangResource ChooseYear}"
                                                  Command="{Binding ChangePanelCommand}" CommandParameter="{x:Static atom:DateViewerPanelKind.Year}" />
-                                                <atom:Button ButtonType="Text" Content="{gallery:DateViewerShowCaseLangResource Next}" Command="{Binding NavigateCommand}">
+                                                <atom:Button ButtonType="Text" Content="{product:DateViewerShowCaseLangResource Next}" Command="{Binding NavigateCommand}">
                                                     <atom:Button.CommandParameter><x:Int32>1</x:Int32></atom:Button.CommandParameter>
                                                 </atom:Button>
                                             </StackPanel>
@@ -182,8 +183,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem Title="{gallery:DateViewerShowCaseLangResource SemanticTitle}"
-                                     Description="{gallery:DateViewerShowCaseLangResource SemanticDescription}"
+                <gallery:ShowCaseItem Title="{product:DateViewerShowCaseLangResource SemanticTitle}"
+                                     Description="{product:DateViewerShowCaseLangResource SemanticDescription}"
                                      SourceKey="dateviewer-semantic"
                                      IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>

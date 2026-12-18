@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.Menu.MenuShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:viewModels="clr-namespace:AtomUIGallery.ShowCases.Menu"
              x:DataType="viewModels:MenuViewModel"
              x:CompileBindings="True">
@@ -12,10 +13,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Menu"
-                    Category="{gallery:MenuShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:MenuShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:MenuShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:MenuShowCaseLangResource PageDescription}"
+                    Category="{product:MenuShowCaseLangResource ComponentCategory}"
+                    Status="{product:MenuShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:MenuShowCaseLangResource PageSubtitle}"
+                    Description="{product:MenuShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="ItemsControl" />
@@ -40,51 +41,51 @@
                                            IsPopupPinnedOpen="True"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center">
-                                    <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderFile}"
+                                    <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderFile}"
                                                    Icon="{antdicons:AntDesignIconProvider Kind=FileOutlined}">
-                                        <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderNewTextFile}"
+                                        <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderNewTextFile}"
                                                        Icon="{antdicons:AntDesignIconProvider Kind=FileAddOutlined}"
                                                        InputGesture="Ctrl+N" />
-                                        <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderNewFile}" />
+                                        <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderNewFile}" />
                                         <atom:MenuSeparator />
-                                        <atom:MenuItemGroup Header="{gallery:MenuShowCaseLangResource P2HeaderItemN1}">
-                                            <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderSave}" />
-                                            <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderSaveAs}" />
+                                        <atom:MenuItemGroup Header="{product:MenuShowCaseLangResource P2HeaderItemN1}">
+                                            <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderSave}" />
+                                            <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderSaveAs}" />
                                         </atom:MenuItemGroup>
                                     </atom:MenuItem>
-                                    <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderEdit}"
+                                    <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderEdit}"
                                                    Icon="{antdicons:AntDesignIconProvider Kind=EditOutlined}">
                                         <atom:MenuSeparator />
-                                        <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderCut}"
+                                        <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderCut}"
                                                        InputGesture="Ctrl+X" />
                                     </atom:MenuItem>
                                 </atom:Menu>
                             </gallery:SemanticPartPreview.PreviewContent>
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription Path="root"
-                                                                 Description="{gallery:MenuShowCaseLangResource SemanticRootDescription}" />
+                                                                 Description="{product:MenuShowCaseLangResource SemanticRootDescription}" />
                                 <gallery:SemanticPartDescription Path="item"
-                                                                 Description="{gallery:MenuShowCaseLangResource SemanticItemDescription}" />
+                                                                 Description="{product:MenuShowCaseLangResource SemanticItemDescription}" />
                                 <gallery:SemanticPartDescription Path="itemIcon"
-                                                                 Description="{gallery:MenuShowCaseLangResource SemanticItemIconDescription}" />
+                                                                 Description="{product:MenuShowCaseLangResource SemanticItemIconDescription}" />
                                 <gallery:SemanticPartDescription Path="itemContent"
-                                                                 Description="{gallery:MenuShowCaseLangResource SemanticItemContentDescription}" />
+                                                                 Description="{product:MenuShowCaseLangResource SemanticItemContentDescription}" />
                                 <gallery:SemanticPartDescription Path="itemTitle"
-                                                                 Description="{gallery:MenuShowCaseLangResource SemanticItemTitleDescription}" />
+                                                                 Description="{product:MenuShowCaseLangResource SemanticItemTitleDescription}" />
                                 <gallery:SemanticPartDescription Path="list"
-                                                                 Description="{gallery:MenuShowCaseLangResource SemanticListDescription}" />
+                                                                 Description="{product:MenuShowCaseLangResource SemanticListDescription}" />
                                 <gallery:SemanticPartDescription Path="subMenu.item"
-                                                                 Description="{gallery:MenuShowCaseLangResource SemanticSubMenuItemDescription}" />
+                                                                 Description="{product:MenuShowCaseLangResource SemanticSubMenuItemDescription}" />
                                 <gallery:SemanticPartDescription Path="subMenu.itemIcon"
-                                                                 Description="{gallery:MenuShowCaseLangResource SemanticSubMenuItemIconDescription}" />
+                                                                 Description="{product:MenuShowCaseLangResource SemanticSubMenuItemIconDescription}" />
                                 <gallery:SemanticPartDescription Path="subMenu.itemContent"
-                                                                 Description="{gallery:MenuShowCaseLangResource SemanticSubMenuItemContentDescription}" />
+                                                                 Description="{product:MenuShowCaseLangResource SemanticSubMenuItemContentDescription}" />
                                 <gallery:SemanticPartDescription Path="subMenu.itemTitle"
-                                                                 Description="{gallery:MenuShowCaseLangResource SemanticSubMenuItemTitleDescription}" />
+                                                                 Description="{product:MenuShowCaseLangResource SemanticSubMenuItemTitleDescription}" />
                                 <gallery:SemanticPartDescription Path="subMenu.list"
-                                                                 Description="{gallery:MenuShowCaseLangResource SemanticSubMenuListDescription}" />
+                                                                 Description="{product:MenuShowCaseLangResource SemanticSubMenuListDescription}" />
                                 <gallery:SemanticPartDescription Path="popup.root"
-                                                                 Description="{gallery:MenuShowCaseLangResource SemanticPopupRootDescription}" />
+                                                                 Description="{product:MenuShowCaseLangResource SemanticPopupRootDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
                     </StackPanel>
@@ -98,56 +99,56 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
     <gallery:ShowCaseItem
-        Title="{gallery:MenuShowCaseLangResource BasicTitle}"
-        Description="{gallery:MenuShowCaseLangResource BasicDescription}"
+        Title="{product:MenuShowCaseLangResource BasicTitle}"
+        Description="{product:MenuShowCaseLangResource BasicDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:MenuViewModel">
         <atom:Menu>
-            <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderFile}">
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderNewTextFile}" InputGesture="Ctrl+N" />
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderNewFile}" InputGesture="Ctrl+Alt+N" />
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderNewWindow}" InputGesture="Ctrl+Shift+N" />
+            <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderFile}">
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderNewTextFile}" InputGesture="Ctrl+N" />
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderNewFile}" InputGesture="Ctrl+Alt+N" />
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderNewWindow}" InputGesture="Ctrl+Shift+N" />
             </atom:MenuItem>
-            <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderEdit}">
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderUndo}" InputGesture="Ctrl+Shift+Z" />
+            <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderEdit}">
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderUndo}" InputGesture="Ctrl+Shift+Z" />
                 <atom:MenuSeparator />
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X" />
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X" />
             </atom:MenuItem>
-            <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderDisabledItem}" IsEnabled="False" />
+            <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderDisabledItem}" IsEnabled="False" />
         </atom:Menu>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:MenuShowCaseLangResource IconAndSubmenuTitle}"
-        Description="{gallery:MenuShowCaseLangResource IconAndSubmenuDescription}"
+        Title="{product:MenuShowCaseLangResource IconAndSubmenuTitle}"
+        Description="{product:MenuShowCaseLangResource IconAndSubmenuDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:MenuViewModel">
         <atom:Menu>
-            <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderFile}">
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderNewTextFile}" InputGesture="Ctrl+N" />
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderNewFile}" InputGesture="Ctrl+Alt+N" />
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderNewWindow}" InputGesture="Ctrl+Shift+N" />
+            <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderFile}">
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderNewTextFile}" InputGesture="Ctrl+N" />
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderNewFile}" InputGesture="Ctrl+Alt+N" />
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderNewWindow}" InputGesture="Ctrl+Shift+N" />
                 <atom:MenuSeparator />
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderSave}" InputGesture="Ctrl+S" />
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderSaveAs}" InputGesture="Ctrl+Shift+S" />
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderSaveAll}" InputGesture="Ctrl+K" />
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderSave}" InputGesture="Ctrl+S" />
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderSaveAs}" InputGesture="Ctrl+Shift+S" />
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderSaveAll}" InputGesture="Ctrl+K" />
                 <atom:MenuSeparator />
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderExit}" />
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderExit}" />
             </atom:MenuItem>
-            <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderEdit}">
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderUndo}" InputGesture="Ctrl+Shift+Z" />
+            <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderEdit}">
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderUndo}" InputGesture="Ctrl+Shift+Z" />
                 <atom:MenuSeparator />
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X" Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C" Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D" Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderPaste}">
-                    <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderPaste}" InputGesture="Ctrl+P"
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X" Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C" Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D" Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderPaste}">
+                    <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderPaste}" InputGesture="Ctrl+P"
                                    Icon="{antdicons:AntDesignIconProvider Kind=FileDoneOutlined}" />
-                    <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderPasteFromHistory}" InputGesture="Ctrl+Shift+V" />
+                    <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderPasteFromHistory}" InputGesture="Ctrl+Shift+V" />
                 </atom:MenuItem>
             </atom:MenuItem>
         </atom:Menu>
@@ -156,26 +157,26 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:MenuShowCaseLangResource ToggleTypeTitle}"
-        Description="{gallery:MenuShowCaseLangResource ToggleTypeDescription}"
+        Title="{product:MenuShowCaseLangResource ToggleTypeTitle}"
+        Description="{product:MenuShowCaseLangResource ToggleTypeDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:MenuViewModel">
         <atom:Menu>
-            <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderMenuA}">
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderNewTextFile}" InputGesture="Ctrl+N" ToggleType="Radio" GroupName="Group1" />
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderNewFile}" InputGesture="Ctrl+Alt+N" ToggleType="Radio" GroupName="Group1" />
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderNewWindow}" InputGesture="Ctrl+Shift+N" ToggleType="Radio"
+            <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderMenuA}">
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderNewTextFile}" InputGesture="Ctrl+N" ToggleType="Radio" GroupName="Group1" />
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderNewFile}" InputGesture="Ctrl+Alt+N" ToggleType="Radio" GroupName="Group1" />
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderNewWindow}" InputGesture="Ctrl+Shift+N" ToggleType="Radio"
                                GroupName="Group1" />
                 <atom:MenuSeparator />
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderSave}" InputGesture="Ctrl+S" ToggleType="CheckBox" />
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderSaveAs}" InputGesture="Ctrl+Shift+S" ToggleType="CheckBox"
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderSave}" InputGesture="Ctrl+S" ToggleType="CheckBox" />
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderSaveAs}" InputGesture="Ctrl+Shift+S" ToggleType="CheckBox"
                                Icon="{antdicons:AntDesignIconProvider Kind=GithubOutlined}" />
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderSaveAll}" InputGesture="Ctrl+K" ToggleType="CheckBox"
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderSaveAll}" InputGesture="Ctrl+K" ToggleType="CheckBox"
                                Icon="{antdicons:AntDesignIconProvider Kind=CheckOutlined}" />
                 <atom:MenuSeparator />
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderExit}" />
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderDisabled}" IsEnabled="False" Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderExit}" />
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderDisabled}" IsEnabled="False" Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
             </atom:MenuItem>
         </atom:Menu>
             </DataTemplate>
@@ -183,8 +184,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:MenuShowCaseLangResource ScrollableTitle}"
-        Description="{gallery:MenuShowCaseLangResource ScrollableDescription}"
+        Title="{product:MenuShowCaseLangResource ScrollableTitle}"
+        Description="{product:MenuShowCaseLangResource ScrollableDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:MenuViewModel">
@@ -192,22 +193,22 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <atom:ToggleSwitch IsChecked="{Binding IsPopupScrollEnabled}" />
                 <atom:TextBlock VerticalAlignment="Center"
-                                Text="{gallery:MenuShowCaseLangResource P2TextEnablePopupScroll}" />
+                                Text="{product:MenuShowCaseLangResource P2TextEnablePopupScroll}" />
             </StackPanel>
             <atom:Menu IsScrollEnabled="{Binding IsPopupScrollEnabled}">
-                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderMenu}">
-                    <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderMenuItem}" />
-                    <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderMenuItem}" />
-                    <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderMenuItem}" />
-                    <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderMenuItem}" />
-                    <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderMenuItem}" />
-                    <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderMenuItem}" />
-                    <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderMenuItem}" />
-                    <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderMenuItem}" />
-                    <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderMenuItem}" />
-                    <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderMenuItem}" />
-                    <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderMenuItem}" />
-                    <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderMenuItem}" />
+                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderMenu}">
+                    <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderMenuItem}" />
+                    <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderMenuItem}" />
+                    <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderMenuItem}" />
+                    <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderMenuItem}" />
+                    <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderMenuItem}" />
+                    <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderMenuItem}" />
+                    <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderMenuItem}" />
+                    <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderMenuItem}" />
+                    <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderMenuItem}" />
+                    <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderMenuItem}" />
+                    <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderMenuItem}" />
+                    <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderMenuItem}" />
                 </atom:MenuItem>
             </atom:Menu>
         </StackPanel>
@@ -216,8 +217,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:MenuShowCaseLangResource MenuItemItemsSourceTitle}"
-        Description="{gallery:MenuShowCaseLangResource MenuItemItemsSourceDescription}"
+        Title="{product:MenuShowCaseLangResource MenuItemItemsSourceTitle}"
+        Description="{product:MenuShowCaseLangResource MenuItemItemsSourceDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:MenuViewModel">
@@ -235,8 +236,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:MenuShowCaseLangResource ContextMenuTitle}"
-        Description="{gallery:MenuShowCaseLangResource ContextMenuDescription}"
+        Title="{product:MenuShowCaseLangResource ContextMenuTitle}"
+        Description="{product:MenuShowCaseLangResource ContextMenuDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.Styles>
             <Style Selector="Border#ContextMenuContainer">
@@ -252,27 +253,27 @@
         <Border Name="ContextMenuContainer">
             <Border.ContextMenu>
                 <atom:ContextMenu>
-                    <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                    <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                    Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                    <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C" Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                    <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                    <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C" Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
+                    <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                    Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
-                    <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderPaste}">
-                        <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderPaste}" InputGesture="Ctrl+P"
+                    <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderPaste}">
+                        <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderPaste}" InputGesture="Ctrl+P"
                                        Icon="{antdicons:AntDesignIconProvider Kind=FileDoneOutlined}" />
-                        <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderPasteFromHistory}" InputGesture="Ctrl+Shift+V" />
+                        <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderPasteFromHistory}" InputGesture="Ctrl+Shift+V" />
                     </atom:MenuItem>
                 </atom:ContextMenu>
             </Border.ContextMenu>
-            <atom:TextBlock Text="{gallery:MenuShowCaseLangResource P2TextRightClickToShowContextMenu}" />
+            <atom:TextBlock Text="{product:MenuShowCaseLangResource P2TextRightClickToShowContextMenu}" />
         </Border>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:MenuShowCaseLangResource ContextMenuItemsSourceTitle}"
-        Description="{gallery:MenuShowCaseLangResource ContextMenuItemsSourceDescription}"
+        Title="{product:MenuShowCaseLangResource ContextMenuItemsSourceTitle}"
+        Description="{product:MenuShowCaseLangResource ContextMenuItemsSourceDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.Styles>
             <Style Selector="Border#ItemSourcesContextMenuContainer">
@@ -296,15 +297,15 @@
                     </atom:ContextMenu.ItemTemplate>
                 </atom:ContextMenu>
             </Border.ContextMenu>
-            <atom:TextBlock Text="{gallery:MenuShowCaseLangResource P2TextRightClickToShowContextMenu}" />
+            <atom:TextBlock Text="{product:MenuShowCaseLangResource P2TextRightClickToShowContextMenu}" />
         </Border>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:MenuShowCaseLangResource MenuFlyoutTitle}"
-        Description="{gallery:MenuShowCaseLangResource MenuFlyoutDescription}"
+        Title="{product:MenuShowCaseLangResource MenuFlyoutTitle}"
+        Description="{product:MenuShowCaseLangResource MenuFlyoutDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.Styles>
             <Style Selector="Border.ContextFlyoutContainer">
@@ -318,26 +319,26 @@
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:MenuViewModel">
         <StackPanel>
-            <atom:Separator Title="{gallery:MenuShowCaseLangResource P2TitleNormal}" />
+            <atom:Separator Title="{product:MenuShowCaseLangResource P2TitleNormal}" />
             <Border Classes="ContextFlyoutContainer">
                 <Border.ContextFlyout>
                     <atom:MenuFlyout IsMotionEnabled="True">
-                        <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
+                        <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderCut}" InputGesture="Ctrl+X"
                                        Icon="{antdicons:AntDesignIconProvider Kind=ScissorOutlined}" />
-                        <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C" Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
-                        <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
+                        <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderCopy}" InputGesture="Ctrl+C" Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}" />
+                        <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderDelete}" InputGesture="Ctrl+D"
                                        Icon="{antdicons:AntDesignIconProvider Kind=DeleteOutlined}" />
-                        <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderPaste}">
-                            <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderPaste}" InputGesture="Ctrl+P"
+                        <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderPaste}">
+                            <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderPaste}" InputGesture="Ctrl+P"
                                            Icon="{antdicons:AntDesignIconProvider Kind=FileDoneOutlined}" />
-                            <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderPasteFromHistory}" InputGesture="Ctrl+Shift+V" />
+                            <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderPasteFromHistory}" InputGesture="Ctrl+Shift+V" />
                         </atom:MenuItem>
                     </atom:MenuFlyout>
                 </Border.ContextFlyout>
-                <atom:TextBlock Text="{gallery:MenuShowCaseLangResource P2TextRightClickToShowContextFlyout}" />
+                <atom:TextBlock Text="{product:MenuShowCaseLangResource P2TextRightClickToShowContextFlyout}" />
             </Border>
 
-            <atom:Separator Title="{gallery:MenuShowCaseLangResource P2TitleGeneratedByTemplate}" />
+            <atom:Separator Title="{product:MenuShowCaseLangResource P2TitleGeneratedByTemplate}" />
             <Border Classes="ContextFlyoutContainer">
                 <Border.ContextFlyout>
                     <atom:MenuFlyout IsMotionEnabled="True"
@@ -349,7 +350,7 @@
                         </atom:MenuFlyout.ItemTemplate>
                     </atom:MenuFlyout>
                 </Border.ContextFlyout>
-                <atom:TextBlock Text="{gallery:MenuShowCaseLangResource P2TextRightClickToShowContextFlyout}" />
+                <atom:TextBlock Text="{product:MenuShowCaseLangResource P2TextRightClickToShowContextFlyout}" />
             </Border>
         </StackPanel>
             </DataTemplate>
@@ -357,10 +358,10 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:MenuShowCaseLangResource SemanticPartStyleTitle}"
-        Description="{gallery:MenuShowCaseLangResource SemanticPartStyleDescription}"
+        Title="{product:MenuShowCaseLangResource SemanticPartStyleTitle}"
+        Description="{product:MenuShowCaseLangResource SemanticPartStyleDescription}"
         SourceKey="menu-semantic-part"
-        BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+        BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
         Span="Full"
         MinHeight="300"
         IsDeferredContentEnabled="True">
@@ -421,14 +422,14 @@
                                    IsMotionEnabled="False"
                                    HorizontalAlignment="Left"
                                    VerticalAlignment="Top">
-                            <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderFile}"
+                            <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderFile}"
                                            Icon="{antdicons:AntDesignIconProvider Kind=FileOutlined}">
-                                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderNewTextFile}" />
-                                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderNewFile}" />
+                                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderNewTextFile}" />
+                                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderNewFile}" />
                             </atom:MenuItem>
-                            <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderEdit}"
+                            <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderEdit}"
                                            Icon="{antdicons:AntDesignIconProvider Kind=EditOutlined}">
-                                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderCut}" />
+                                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderCut}" />
                             </atom:MenuItem>
                         </atom:Menu>
 
@@ -437,14 +438,14 @@
                                    IsMotionEnabled="False"
                                    HorizontalAlignment="Left"
                                    VerticalAlignment="Top">
-                            <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderFile}"
+                            <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderFile}"
                                            Icon="{antdicons:AntDesignIconProvider Kind=FileOutlined}">
-                                <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderNewTextFile}"
+                                <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderNewTextFile}"
                                                Icon="{antdicons:AntDesignIconProvider Kind=FileAddOutlined}" />
-                                <atom:MenuItemGroup Header="{gallery:MenuShowCaseLangResource P2HeaderItemN1}">
-                                    <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderSave}"
+                                <atom:MenuItemGroup Header="{product:MenuShowCaseLangResource P2HeaderItemN1}">
+                                    <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderSave}"
                                                    Icon="{antdicons:AntDesignIconProvider Kind=SaveOutlined}" />
-                                    <atom:MenuItem Header="{gallery:MenuShowCaseLangResource P2HeaderSaveAs}"
+                                    <atom:MenuItem Header="{product:MenuShowCaseLangResource P2HeaderSaveAs}"
                                                    Icon="{antdicons:AntDesignIconProvider Kind=SaveOutlined}" />
                                 </atom:MenuItemGroup>
                             </atom:MenuItem>

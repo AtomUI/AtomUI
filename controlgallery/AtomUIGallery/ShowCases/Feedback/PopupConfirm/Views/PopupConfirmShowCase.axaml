@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.PopupConfirm.PopupConfirmShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:viewModels="clr-namespace:AtomUIGallery.ShowCases.PopupConfirm"
              x:DataType="viewModels:PopupConfirmViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -11,10 +12,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="PopupConfirm"
-                    Category="{gallery:PopupConfirmShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:PopupConfirmShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:PopupConfirmShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:PopupConfirmShowCaseLangResource PageDescription}"
+                    Category="{product:PopupConfirmShowCaseLangResource ComponentCategory}"
+                    Status="{product:PopupConfirmShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:PopupConfirmShowCaseLangResource PageSubtitle}"
+                    Description="{product:PopupConfirmShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="FlyoutHost" />
@@ -35,34 +36,34 @@
                                                IsMotionEnabled="False"
                                                IsArrowVisible="True"
                                                Placement="Bottom"
-                                               Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                                               Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
-                                               OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
-                                               CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
+                                               Title="{product:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
+                                               Description="{product:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                                               OkText="{product:PopupConfirmShowCaseLangResource P2OkTextOk}"
+                                               CancelText="{product:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
                                 <atom:Button ButtonType="Primary"
                                              IsDanger="True"
-                                             Content="{gallery:PopupConfirmShowCaseLangResource SemanticPreviewTriggerContent}" />
+                                             Content="{product:PopupConfirmShowCaseLangResource SemanticPreviewTriggerContent}" />
                             </atom:PopupConfirm>
                         </gallery:SemanticPartPreview.PreviewContent>
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription Path="root"
-                                Description="{gallery:PopupConfirmShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:PopupConfirmShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription Path="popup.root"
-                                Description="{gallery:PopupConfirmShowCaseLangResource SemanticPopupRootDescription}" />
+                                Description="{product:PopupConfirmShowCaseLangResource SemanticPopupRootDescription}" />
                             <gallery:SemanticPartDescription Path="popup.container"
-                                Description="{gallery:PopupConfirmShowCaseLangResource SemanticPopupContainerDescription}" />
+                                Description="{product:PopupConfirmShowCaseLangResource SemanticPopupContainerDescription}" />
                             <gallery:SemanticPartDescription Path="popup.content"
-                                Description="{gallery:PopupConfirmShowCaseLangResource SemanticPopupContentDescription}" />
+                                Description="{product:PopupConfirmShowCaseLangResource SemanticPopupContentDescription}" />
                             <gallery:SemanticPartDescription Path="popup.arrow"
-                                Description="{gallery:PopupConfirmShowCaseLangResource SemanticPopupArrowDescription}" />
+                                Description="{product:PopupConfirmShowCaseLangResource SemanticPopupArrowDescription}" />
                             <gallery:SemanticPartDescription Path="popup.icon"
-                                Description="{gallery:PopupConfirmShowCaseLangResource SemanticPopupIconDescription}" />
+                                Description="{product:PopupConfirmShowCaseLangResource SemanticPopupIconDescription}" />
                             <gallery:SemanticPartDescription Path="popup.title"
-                                Description="{gallery:PopupConfirmShowCaseLangResource SemanticPopupTitleDescription}" />
+                                Description="{product:PopupConfirmShowCaseLangResource SemanticPopupTitleDescription}" />
                             <gallery:SemanticPartDescription Path="popup.description"
-                                Description="{gallery:PopupConfirmShowCaseLangResource SemanticPopupDescriptionDescription}" />
+                                Description="{product:PopupConfirmShowCaseLangResource SemanticPopupDescriptionDescription}" />
                             <gallery:SemanticPartDescription Path="popup.actions"
-                                Description="{gallery:PopupConfirmShowCaseLangResource SemanticPopupActionsDescription}" />
+                                Description="{product:PopupConfirmShowCaseLangResource SemanticPopupActionsDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -76,44 +77,44 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
     <gallery:ShowCaseItem
-        Title="{gallery:PopupConfirmShowCaseLangResource BasicUsageTitle}"
-        Description="{gallery:PopupConfirmShowCaseLangResource BasicUsageDescription}"
+        Title="{product:PopupConfirmShowCaseLangResource BasicUsageTitle}"
+        Description="{product:PopupConfirmShowCaseLangResource BasicUsageDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:PopupConfirmViewModel">
         <atom:PopupConfirm
-            Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-            Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+            Title="{product:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
+            Description="{product:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
             IsOverlayPopupEnabled="False"
-            OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
-            CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}"
+            OkText="{product:PopupConfirmShowCaseLangResource P2OkTextOk}"
+            CancelText="{product:PopupConfirmShowCaseLangResource P2CancelTextCancel}"
             Placement="Top"
             IsArrowVisible="True">
-            <atom:Button ButtonType="Default" IsDanger="True" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentDelete}" />
+            <atom:Button ButtonType="Default" IsDanger="True" Content="{product:PopupConfirmShowCaseLangResource P2ContentDelete}" />
         </atom:PopupConfirm>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:PopupConfirmShowCaseLangResource LocaleTextTitle}"
-        Description="{gallery:PopupConfirmShowCaseLangResource LocaleTextDescription}"
+        Title="{product:PopupConfirmShowCaseLangResource LocaleTextTitle}"
+        Description="{product:PopupConfirmShowCaseLangResource LocaleTextDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:PopupConfirmViewModel">
         <atom:PopupConfirm
             IsOverlayPopupEnabled="False"
-            Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-            Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}">
-            <atom:Button ButtonType="Default" IsDanger="True" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentDelete}" />
+            Title="{product:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
+            Description="{product:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}">
+            <atom:Button ButtonType="Default" IsDanger="True" Content="{product:PopupConfirmShowCaseLangResource P2ContentDelete}" />
         </atom:PopupConfirm>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:PopupConfirmShowCaseLangResource PlacementTitle}"
-        Description="{gallery:PopupConfirmShowCaseLangResource PlacementDescription}"
+        Title="{product:PopupConfirmShowCaseLangResource PlacementTitle}"
+        Description="{product:PopupConfirmShowCaseLangResource PlacementDescription}"
         IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -142,110 +143,110 @@
 
             <atom:PopupConfirm
                 Grid.Row="1" Grid.Column="0" TriggerType="Click" Placement="LeftEdgeAlignedTop"
-                Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
-                OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
-                CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
-                <atom:Button ButtonType="Default" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentLt}" />
+                Title="{product:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
+                Description="{product:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                OkText="{product:PopupConfirmShowCaseLangResource P2OkTextOk}"
+                CancelText="{product:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
+                <atom:Button ButtonType="Default" Content="{product:PopupConfirmShowCaseLangResource P2ContentLt}" />
             </atom:PopupConfirm>
 
             <atom:PopupConfirm
                 Grid.Row="2" Grid.Column="0" TriggerType="Click" Placement="Left"
-                Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
-                OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
-                CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
-                <atom:Button ButtonType="Default" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentLeft}" />
+                Title="{product:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
+                Description="{product:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                OkText="{product:PopupConfirmShowCaseLangResource P2OkTextOk}"
+                CancelText="{product:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
+                <atom:Button ButtonType="Default" Content="{product:PopupConfirmShowCaseLangResource P2ContentLeft}" />
             </atom:PopupConfirm>
 
             <atom:PopupConfirm
                 Grid.Row="3" Grid.Column="0" TriggerType="Click" Placement="LeftEdgeAlignedBottom"
-                Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
-                OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
-                CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
-                <atom:Button ButtonType="Default" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentLb}" />
+                Title="{product:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
+                Description="{product:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                OkText="{product:PopupConfirmShowCaseLangResource P2OkTextOk}"
+                CancelText="{product:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
+                <atom:Button ButtonType="Default" Content="{product:PopupConfirmShowCaseLangResource P2ContentLb}" />
             </atom:PopupConfirm>
 
             <atom:PopupConfirm
                 Grid.Row="0" Grid.Column="1" TriggerType="Click" Placement="TopEdgeAlignedLeft"
-                Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
-                OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
-                CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
-                <atom:Button ButtonType="Default" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentTl}" />
+                Title="{product:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
+                Description="{product:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                OkText="{product:PopupConfirmShowCaseLangResource P2OkTextOk}"
+                CancelText="{product:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
+                <atom:Button ButtonType="Default" Content="{product:PopupConfirmShowCaseLangResource P2ContentTl}" />
             </atom:PopupConfirm>
 
             <atom:PopupConfirm
                 Grid.Row="0" Grid.Column="2" TriggerType="Click" Placement="Top"
-                Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
-                OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
-                CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
-                <atom:Button ButtonType="Default" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentTop}" />
+                Title="{product:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
+                Description="{product:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                OkText="{product:PopupConfirmShowCaseLangResource P2OkTextOk}"
+                CancelText="{product:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
+                <atom:Button ButtonType="Default" Content="{product:PopupConfirmShowCaseLangResource P2ContentTop}" />
             </atom:PopupConfirm>
 
             <atom:PopupConfirm
                 Grid.Row="0" Grid.Column="3" TriggerType="Click" Placement="TopEdgeAlignedRight"
-                Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
-                OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
-                CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
-                <atom:Button ButtonType="Default" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentTr}" />
+                Title="{product:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
+                Description="{product:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                OkText="{product:PopupConfirmShowCaseLangResource P2OkTextOk}"
+                CancelText="{product:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
+                <atom:Button ButtonType="Default" Content="{product:PopupConfirmShowCaseLangResource P2ContentTr}" />
             </atom:PopupConfirm>
 
             <atom:PopupConfirm
                 Grid.Row="1" Grid.Column="4" TriggerType="Click" Placement="RightEdgeAlignedTop"
-                Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
-                OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
-                CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
-                <atom:Button ButtonType="Default" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentRt}" />
+                Title="{product:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
+                Description="{product:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                OkText="{product:PopupConfirmShowCaseLangResource P2OkTextOk}"
+                CancelText="{product:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
+                <atom:Button ButtonType="Default" Content="{product:PopupConfirmShowCaseLangResource P2ContentRt}" />
             </atom:PopupConfirm>
 
             <atom:PopupConfirm
                 Grid.Row="2" Grid.Column="4" TriggerType="Click" Placement="Right"
-                Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
-                OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
-                CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
-                <atom:Button ButtonType="Default" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentRight}" />
+                Title="{product:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
+                Description="{product:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                OkText="{product:PopupConfirmShowCaseLangResource P2OkTextOk}"
+                CancelText="{product:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
+                <atom:Button ButtonType="Default" Content="{product:PopupConfirmShowCaseLangResource P2ContentRight}" />
             </atom:PopupConfirm>
 
             <atom:PopupConfirm
                 Grid.Row="3" Grid.Column="4" TriggerType="Click" Placement="RightEdgeAlignedBottom"
-                Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
-                OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
-                CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
-                <atom:Button ButtonType="Default" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentRb}" />
+                Title="{product:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
+                Description="{product:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                OkText="{product:PopupConfirmShowCaseLangResource P2OkTextOk}"
+                CancelText="{product:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
+                <atom:Button ButtonType="Default" Content="{product:PopupConfirmShowCaseLangResource P2ContentRb}" />
             </atom:PopupConfirm>
 
             <atom:PopupConfirm
                 Grid.Row="4" Grid.Column="1" TriggerType="Click" Placement="BottomEdgeAlignedLeft"
-                Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
-                OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
-                CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
-                <atom:Button ButtonType="Default" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentBl}" />
+                Title="{product:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
+                Description="{product:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                OkText="{product:PopupConfirmShowCaseLangResource P2OkTextOk}"
+                CancelText="{product:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
+                <atom:Button ButtonType="Default" Content="{product:PopupConfirmShowCaseLangResource P2ContentBl}" />
             </atom:PopupConfirm>
 
             <atom:PopupConfirm
                 Grid.Row="4" Grid.Column="2" TriggerType="Click" Placement="Bottom"
-                Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
-                OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
-                CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
-                <atom:Button ButtonType="Default" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentBottom}" />
+                Title="{product:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
+                Description="{product:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                OkText="{product:PopupConfirmShowCaseLangResource P2OkTextOk}"
+                CancelText="{product:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
+                <atom:Button ButtonType="Default" Content="{product:PopupConfirmShowCaseLangResource P2ContentBottom}" />
             </atom:PopupConfirm>
 
             <atom:PopupConfirm
                 Grid.Row="4" Grid.Column="3" TriggerType="Click" Placement="BottomEdgeAlignedRight"
-                Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
-                OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
-                CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
-                <atom:Button ButtonType="Default" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentBr}" />
+                Title="{product:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
+                Description="{product:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                OkText="{product:PopupConfirmShowCaseLangResource P2OkTextOk}"
+                CancelText="{product:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
+                <atom:Button ButtonType="Default" Content="{product:PopupConfirmShowCaseLangResource P2ContentBr}" />
             </atom:PopupConfirm>
 
         </Grid>
@@ -254,29 +255,29 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:PopupConfirmShowCaseLangResource CustomizeIconTitle}"
-        Description="{gallery:PopupConfirmShowCaseLangResource CustomizeIconDescription}"
+        Title="{product:PopupConfirmShowCaseLangResource CustomizeIconTitle}"
+        Description="{product:PopupConfirmShowCaseLangResource CustomizeIconDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:PopupConfirmViewModel">
         <atom:PopupConfirm
-            Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-            Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+            Title="{product:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
+            Description="{product:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
             Icon="{antdicons:AntDesignIconProvider Kind=QuestionCircleOutlined}"
             ConfirmStatus="Error"
-            OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
-            CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
-            <atom:Button ButtonType="Default" IsDanger="True" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentDelete}" />
+            OkText="{product:PopupConfirmShowCaseLangResource P2OkTextOk}"
+            CancelText="{product:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
+            <atom:Button ButtonType="Default" IsDanger="True" Content="{product:PopupConfirmShowCaseLangResource P2ContentDelete}" />
         </atom:PopupConfirm>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:PopupConfirmShowCaseLangResource StyleClassTitle}"
-        Description="{gallery:PopupConfirmShowCaseLangResource StyleClassDescription}"
+        Title="{product:PopupConfirmShowCaseLangResource StyleClassTitle}"
+        Description="{product:PopupConfirmShowCaseLangResource StyleClassDescription}"
         SourceKey="popupconfirm-semantic-part"
-        BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+        BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:PopupConfirmViewModel">
@@ -311,11 +312,11 @@
                                IsOverlayPopupEnabled="False"
                                IsArrowVisible="False"
                                Placement="Top"
-                               Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                               Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
-                               OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
-                               CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
-                <atom:Button Content="{gallery:PopupConfirmShowCaseLangResource SemanticStyleObjectTrigger}" />
+                               Title="{product:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
+                               Description="{product:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                               OkText="{product:PopupConfirmShowCaseLangResource P2OkTextOk}"
+                               CancelText="{product:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
+                <atom:Button Content="{product:PopupConfirmShowCaseLangResource SemanticStyleObjectTrigger}" />
             </atom:PopupConfirm>
 
             <atom:PopupConfirm Classes="semantic-styles-function-demo"
@@ -323,12 +324,12 @@
                                IsOverlayPopupEnabled="False"
                                IsArrowVisible="False"
                                Placement="Top"
-                               Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                               Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
-                               OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
-                               CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
+                               Title="{product:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
+                               Description="{product:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                               OkText="{product:PopupConfirmShowCaseLangResource P2OkTextOk}"
+                               CancelText="{product:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
                 <atom:Button ButtonType="Primary"
-                             Content="{gallery:PopupConfirmShowCaseLangResource SemanticStyleFunctionTrigger}" />
+                             Content="{product:PopupConfirmShowCaseLangResource SemanticStyleFunctionTrigger}" />
             </atom:PopupConfirm>
         </StackPanel>
             </DataTemplate>

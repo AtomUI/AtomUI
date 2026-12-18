@@ -191,16 +191,16 @@ Gallery 在按钮作用域中嵌套生成的专用 Style。设置 `x:SetterTarge
 <StackPanel Spacing="24">
     <atom:DropdownButton Classes="semantic-object-style-demo"
                          IsPopupMatchButtonWidth="True"
-                         Content="{gallery:DropdownButtonShowCaseLangResource SemanticStylesObjectButton}">
+                         Content="{product:DropdownButtonShowCaseLangResource SemanticStylesObjectButton}">
         <atom:DropdownButton.DropdownFlyout>
             <atom:MenuFlyout>
-                <atom:MenuItemGroup Header="{gallery:DropdownButtonShowCaseLangResource SemanticPreviewGroupTitle}">
-                    <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticStylesItemProfile}" />
-                    <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticStylesItemSettings}"
+                <atom:MenuItemGroup Header="{product:DropdownButtonShowCaseLangResource SemanticPreviewGroupTitle}">
+                    <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource SemanticStylesItemProfile}" />
+                    <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource SemanticStylesItemSettings}"
                                    Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}" />
                 </atom:MenuItemGroup>
                 <atom:MenuSeparator />
-                <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticStylesItemLogout}"
+                <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource SemanticStylesItemLogout}"
                                Foreground="{atom:SharedTokenResource ColorError}"
                                Icon="{antdicons:AntDesignIconProvider Kind=LogoutOutlined}" />
             </atom:MenuFlyout>
@@ -232,14 +232,14 @@ Gallery 在按钮作用域中嵌套生成的专用 Style。设置 `x:SetterTarge
                          ButtonType="Primary"
                          TriggerType="Click"
                          IsPopupMatchButtonWidth="True"
-                         Content="{gallery:DropdownButtonShowCaseLangResource SemanticStylesFunctionButton}">
+                         Content="{product:DropdownButtonShowCaseLangResource SemanticStylesFunctionButton}">
         <atom:DropdownButton.DropdownFlyout>
             <atom:MenuFlyout>
-                <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticStylesItemProfile}" />
-                <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticStylesItemSettings}"
+                <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource SemanticStylesItemProfile}" />
+                <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource SemanticStylesItemSettings}"
                                Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}" />
                 <atom:MenuSeparator />
-                <atom:MenuItem Header="{gallery:DropdownButtonShowCaseLangResource SemanticStylesItemLogout}"
+                <atom:MenuItem Header="{product:DropdownButtonShowCaseLangResource SemanticStylesItemLogout}"
                                Foreground="{atom:SharedTokenResource ColorError}"
                                Icon="{antdicons:AntDesignIconProvider Kind=LogoutOutlined}" />
             </atom:MenuFlyout>

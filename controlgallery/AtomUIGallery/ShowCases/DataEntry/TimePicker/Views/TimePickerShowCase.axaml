@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.TimePicker.TimePickerShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.TimePicker"
              x:DataType="vm:TimePickerViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -11,10 +12,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="TimePicker"
-                    Category="{gallery:TimePickerShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:TimePickerShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:TimePickerShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:TimePickerShowCaseLangResource PageDescription}"
+                    Category="{product:TimePickerShowCaseLangResource ComponentCategory}"
+                    Status="{product:TimePickerShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:TimePickerShowCaseLangResource PageSubtitle}"
+                    Description="{product:TimePickerShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="InfoPickerInput" />
@@ -36,46 +37,46 @@
                                                   IsPopupPinnedOpen="True"
                                                   ClockIdentifier="HourClock12"
                                                   SelectedRange="10:09:20/12:12:20"
-                                                  PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextStartTime}"
-                                                  SecondaryPlaceholderText="{gallery:TimePickerShowCaseLangResource P2SecondaryPlaceholderTextEndTime}" />
+                                                  PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextStartTime}"
+                                                  SecondaryPlaceholderText="{product:TimePickerShowCaseLangResource P2SecondaryPlaceholderTextEndTime}" />
                         </gallery:SemanticPartPreview.PreviewContent>
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:TimePickerShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:TimePickerShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="prefix"
-                                Description="{gallery:TimePickerShowCaseLangResource SemanticPrefixDescription}" />
+                                Description="{product:TimePickerShowCaseLangResource SemanticPrefixDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="input"
-                                Description="{gallery:TimePickerShowCaseLangResource SemanticInputDescription}" />
+                                Description="{product:TimePickerShowCaseLangResource SemanticInputDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="secondaryInput"
-                                Description="{gallery:TimePickerShowCaseLangResource SemanticSecondaryInputDescription}" />
+                                Description="{product:TimePickerShowCaseLangResource SemanticSecondaryInputDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="suffix"
-                                Description="{gallery:TimePickerShowCaseLangResource SemanticSuffixDescription}" />
+                                Description="{product:TimePickerShowCaseLangResource SemanticSuffixDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="clear"
-                                Description="{gallery:TimePickerShowCaseLangResource SemanticClearDescription}" />
+                                Description="{product:TimePickerShowCaseLangResource SemanticClearDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.root"
-                                Description="{gallery:TimePickerShowCaseLangResource SemanticPopupRootDescription}" />
+                                Description="{product:TimePickerShowCaseLangResource SemanticPopupRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.container"
-                                Description="{gallery:TimePickerShowCaseLangResource SemanticPopupContainerDescription}" />
+                                Description="{product:TimePickerShowCaseLangResource SemanticPopupContainerDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.content"
-                                Description="{gallery:TimePickerShowCaseLangResource SemanticPopupContentDescription}" />
+                                Description="{product:TimePickerShowCaseLangResource SemanticPopupContentDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.column"
-                                Description="{gallery:TimePickerShowCaseLangResource SemanticPopupColumnDescription}" />
+                                Description="{product:TimePickerShowCaseLangResource SemanticPopupColumnDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.item"
-                                Description="{gallery:TimePickerShowCaseLangResource SemanticPopupItemDescription}" />
+                                Description="{product:TimePickerShowCaseLangResource SemanticPopupItemDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.footer"
-                                Description="{gallery:TimePickerShowCaseLangResource SemanticPopupFooterDescription}" />
+                                Description="{product:TimePickerShowCaseLangResource SemanticPopupFooterDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -90,19 +91,19 @@
                                    DeferredLoadViewportBuffer="0"
                                    ContentMargin="28,10,28,28">
     <gallery:ShowCaseItem
-        Title="{gallery:TimePickerShowCaseLangResource BasicTitle}"
+        Title="{product:TimePickerShowCaseLangResource BasicTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:TimePickerShowCaseLangResource BasicDescription}">
+        Description="{product:TimePickerShowCaseLangResource BasicDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TimePickerViewModel">
-        <atom:TimePicker PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}" PickerDisplayTime="00:00:00" IsShowNow="True" />
+        <atom:TimePicker PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}" PickerDisplayTime="00:00:00" IsShowNow="True" />
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TimePickerShowCaseLangResource NeedConfirmTitle}"
-        Description="{gallery:TimePickerShowCaseLangResource NeedConfirmDescription}"
+        Title="{product:TimePickerShowCaseLangResource NeedConfirmTitle}"
+        Description="{product:TimePickerShowCaseLangResource NeedConfirmDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TimePickerViewModel">
@@ -113,10 +114,10 @@
                                          Width="160"
                                          HorizontalAlignment="Left"
                                          PickerDisplayTime="00:00:00"
-                                         PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}"
+                                         PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}"
                                          SelectedTime="{Binding ConfirmRequiredSelectedTime}" />
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Text="{gallery:TimePickerShowCaseLangResource P2TextSelectedTime}"
+                            <TextBlock Text="{product:TimePickerShowCaseLangResource P2TextSelectedTime}"
                                        Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
                             <TextBlock Text="{Binding ConfirmRequiredSelectedTimeText}" />
                         </StackPanel>
@@ -127,10 +128,10 @@
                                          Width="160"
                                          HorizontalAlignment="Left"
                                          PickerDisplayTime="00:00:00"
-                                         PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}"
+                                         PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}"
                                          SelectedTime="{Binding NoConfirmSelectedTime}" />
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Text="{gallery:TimePickerShowCaseLangResource P2TextSelectedTime}"
+                            <TextBlock Text="{product:TimePickerShowCaseLangResource P2TextSelectedTime}"
                                        Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
                             <TextBlock Text="{Binding NoConfirmSelectedTimeText}" />
                         </StackPanel>
@@ -141,48 +142,48 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TimePickerShowCaseLangResource BindingTitle}"
+        Title="{product:TimePickerShowCaseLangResource BindingTitle}"
         BadgeText="v6.0.8"
         IsDeferredContentEnabled="True"
-        Description="{gallery:TimePickerShowCaseLangResource BindingDescription}">
+        Description="{product:TimePickerShowCaseLangResource BindingDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TimePickerViewModel">
         <StackPanel Orientation="Vertical" Spacing="16">
             <StackPanel Orientation="Vertical" Spacing="12">
                 <atom:TimePicker SelectedTime="{Binding BoundSelectedTime}"
-                                 PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}" />
+                                 PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <atom:TextBlock VerticalAlignment="Center"
-                                    Text="{gallery:TimePickerShowCaseLangResource P2TextSelectedTime}" />
+                                    Text="{product:TimePickerShowCaseLangResource P2TextSelectedTime}" />
                     <atom:TextBlock VerticalAlignment="Center"
                                     Text="{Binding BoundSelectedTimeText}" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <atom:Button SizeType="Small"
                                  Click="SetBoundSelectedTimeToNoon"
-                                 Content="{gallery:TimePickerShowCaseLangResource P2ContentSetNoon}" />
+                                 Content="{product:TimePickerShowCaseLangResource P2ContentSetNoon}" />
                     <atom:Button SizeType="Small"
                                  Click="ClearBoundSelectedTime"
-                                 Content="{gallery:TimePickerShowCaseLangResource P2ContentClear}" />
+                                 Content="{product:TimePickerShowCaseLangResource P2ContentClear}" />
                 </StackPanel>
             </StackPanel>
             <StackPanel Orientation="Vertical" Spacing="12">
                 <atom:RangeTimePicker SelectedRange="{Binding BoundRange}"
-                                      PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextStartTime}"
-                                      SecondaryPlaceholderText="{gallery:TimePickerShowCaseLangResource P2SecondaryPlaceholderTextEndTime}" />
+                                      PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextStartTime}"
+                                      SecondaryPlaceholderText="{product:TimePickerShowCaseLangResource P2SecondaryPlaceholderTextEndTime}" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <atom:TextBlock VerticalAlignment="Center"
-                                    Text="{gallery:TimePickerShowCaseLangResource P2TextSelectedTimeRange}" />
+                                    Text="{product:TimePickerShowCaseLangResource P2TextSelectedTimeRange}" />
                     <atom:TextBlock VerticalAlignment="Center"
                                     Text="{Binding BoundRangeSelectedTimeText}" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <atom:Button SizeType="Small"
                                  Click="SetBoundSelectedTimeRangeToWorkHours"
-                                 Content="{gallery:TimePickerShowCaseLangResource P2ContentSetWorkHours}" />
+                                 Content="{product:TimePickerShowCaseLangResource P2ContentSetWorkHours}" />
                     <atom:Button SizeType="Small"
                                  Click="ClearBoundSelectedTimeRange"
-                                 Content="{gallery:TimePickerShowCaseLangResource P2ContentClear}" />
+                                 Content="{product:TimePickerShowCaseLangResource P2ContentClear}" />
                 </StackPanel>
             </StackPanel>
         </StackPanel>
@@ -191,13 +192,13 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TimePickerShowCaseLangResource PickerDisplayTimeTitle}"
+        Title="{product:TimePickerShowCaseLangResource PickerDisplayTimeTitle}"
         BadgeText="v6.0.8"
         IsDeferredContentEnabled="True"
-        Description="{gallery:TimePickerShowCaseLangResource PickerDisplayTimeDescription}">
+        Description="{product:TimePickerShowCaseLangResource PickerDisplayTimeDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TimePickerViewModel">
-        <atom:TimePicker PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}"
+        <atom:TimePicker PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}"
                          PickerDisplayTime="14:25:30"
                          ClockIdentifier="HourClock24" />
             </DataTemplate>
@@ -205,9 +206,9 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TimePickerShowCaseLangResource HourFormatsTitle}"
+        Title="{product:TimePickerShowCaseLangResource HourFormatsTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:TimePickerShowCaseLangResource HourFormatsDescription}">
+        Description="{product:TimePickerShowCaseLangResource HourFormatsDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TimePickerViewModel">
                 <WrapPanel ItemSpacing="12" LineSpacing="8">
@@ -219,9 +220,9 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TimePickerShowCaseLangResource ThreeSizesTitle}"
+        Title="{product:TimePickerShowCaseLangResource ThreeSizesTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:TimePickerShowCaseLangResource ThreeSizesDescription}">
+        Description="{product:TimePickerShowCaseLangResource ThreeSizesDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TimePickerViewModel">
         <DockPanel Margin="0, 0, 0, 0">
@@ -236,25 +237,25 @@
                 </Style>
             </DockPanel.Styles>
             <StackPanel Orientation="Horizontal" Spacing="5" DockPanel.Dock="Top">
-                <atom:TextBlock VerticalAlignment="Center" Text="{gallery:TimePickerShowCaseLangResource P2TextExpandDirection}" />
+                <atom:TextBlock VerticalAlignment="Center" Text="{product:TimePickerShowCaseLangResource P2TextExpandDirection}" />
                 <atom:OptionButtonGroup ButtonStyle="Outline"
                                         Name="PickerSizeTypeOptionGroup"
                                         OptionCheckedChanged="HandlePickerSizeTypeOptionCheckedChanged">
-                    <atom:OptionButton Content="{gallery:TimePickerShowCaseLangResource P2ContentLarge}" />
-                    <atom:OptionButton IsChecked="True" Content="{gallery:TimePickerShowCaseLangResource P2ContentDefault}" />
-                    <atom:OptionButton Content="{gallery:TimePickerShowCaseLangResource P2ContentSmall}" />
-                    <atom:OptionButton Content="{gallery:TimePickerShowCaseLangResource P2ContentCustom}" />
+                    <atom:OptionButton Content="{product:TimePickerShowCaseLangResource P2ContentLarge}" />
+                    <atom:OptionButton IsChecked="True" Content="{product:TimePickerShowCaseLangResource P2ContentDefault}" />
+                    <atom:OptionButton Content="{product:TimePickerShowCaseLangResource P2ContentSmall}" />
+                    <atom:OptionButton Content="{product:TimePickerShowCaseLangResource P2ContentCustom}" />
                 </atom:OptionButtonGroup>
             </StackPanel>
 
             <StackPanel Orientation="Vertical" Margin="0, 20, 0, 0" Spacing="10">
                 <atom:TimePicker Classes="size-demo-picker"
-                                 PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}"
+                                 PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}"
                                  SizeType="{Binding PickerSizeType}"
                                  DefaultTime="12:08:23" />
                 <atom:RangeTimePicker Classes="size-demo-picker"
-                                      PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextStartTime}"
-                                      SecondaryPlaceholderText="{gallery:TimePickerShowCaseLangResource P2SecondaryPlaceholderTextEndTime}"
+                                      PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextStartTime}"
+                                      SecondaryPlaceholderText="{product:TimePickerShowCaseLangResource P2SecondaryPlaceholderTextEndTime}"
                                       DefaultRange="10:09:20/12:12:20"
                                       SizeType="{Binding PickerSizeType}" />
             </StackPanel>
@@ -264,13 +265,13 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TimePickerShowCaseLangResource DisabledTitle}"
+        Title="{product:TimePickerShowCaseLangResource DisabledTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:TimePickerShowCaseLangResource DisabledDescription}">
+        Description="{product:TimePickerShowCaseLangResource DisabledDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TimePickerViewModel">
         <StackPanel Orientation="Horizontal" Spacing="10">
-            <atom:TimePicker PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}" IsEnabled="False" DefaultTime="12:08:23" />
+            <atom:TimePicker PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}" IsEnabled="False" DefaultTime="12:08:23" />
             <atom:TimePicker IsReadOnly="True" DefaultTime="14:25:30" />
         </StackPanel>
             </DataTemplate>
@@ -278,13 +279,13 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TimePickerShowCaseLangResource IntervalOptionTitle}"
+        Title="{product:TimePickerShowCaseLangResource IntervalOptionTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:TimePickerShowCaseLangResource IntervalOptionDescription}">
+        Description="{product:TimePickerShowCaseLangResource IntervalOptionDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TimePickerViewModel">
         <StackPanel Orientation="Horizontal" Spacing="10">
-            <atom:TimePicker PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}"
+            <atom:TimePicker PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}"
                              DefaultTime="12:08:23"
                              MinuteIncrement="15"
                              SecondIncrement="10" />
@@ -295,16 +296,16 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TimePickerShowCaseLangResource TwelveHoursTitle}"
+        Title="{product:TimePickerShowCaseLangResource TwelveHoursTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:TimePickerShowCaseLangResource TwelveHoursDescription}">
+        Description="{product:TimePickerShowCaseLangResource TwelveHoursDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TimePickerViewModel">
         <StackPanel Orientation="Horizontal" Spacing="10">
-            <atom:TimePicker PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}"
+            <atom:TimePicker PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}"
                              DefaultTime="12:08:23"
                              ClockIdentifier="HourClock12" />
-            <atom:TimePicker PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}"
+            <atom:TimePicker PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}"
                              DefaultTime="12:08:23"
                              ClockIdentifier="HourClock24" />
         </StackPanel>
@@ -313,29 +314,29 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TimePickerShowCaseLangResource VariantsTitle}"
+        Title="{product:TimePickerShowCaseLangResource VariantsTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:TimePickerShowCaseLangResource VariantsDescription}">
+        Description="{product:TimePickerShowCaseLangResource VariantsDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TimePickerViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <StackPanel Orientation="Horizontal" Spacing="5">
-                <atom:TimePicker PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextOutline}"
+                <atom:TimePicker PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextOutline}"
                                  StyleVariant="Outlined" />
                 <atom:RangeTimePicker StyleVariant="Outlined"
-                                      PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextOutline}" />
+                                      PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextOutline}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="5">
-                <atom:TimePicker PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextFilled}"
+                <atom:TimePicker PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextFilled}"
                                  StyleVariant="Filled" />
                 <atom:RangeTimePicker StyleVariant="Filled"
-                                      PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextFilled}" />
+                                      PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextFilled}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="5">
-                <atom:TimePicker PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextBorderless}"
+                <atom:TimePicker PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextBorderless}"
                                  StyleVariant="Borderless" />
                 <atom:RangeTimePicker StyleVariant="Borderless"
-                                      PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextBorderless}" />
+                                      PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextBorderless}" />
             </StackPanel>
         </StackPanel>
             </DataTemplate>
@@ -343,39 +344,39 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TimePickerShowCaseLangResource StatusTitle}"
+        Title="{product:TimePickerShowCaseLangResource StatusTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:TimePickerShowCaseLangResource StatusDescription}">
+        Description="{product:TimePickerShowCaseLangResource StatusDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TimePickerViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <StackPanel Orientation="Horizontal" Spacing="5">
                 <atom:TimePicker Status="Default"
-                                 PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}" />
+                                 PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}" />
                 <atom:RangeTimePicker StyleVariant="Outlined"
                                       Status="Default"
-                                      PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextStartTime}"
-                                      SecondaryPlaceholderText="{gallery:TimePickerShowCaseLangResource P2SecondaryPlaceholderTextEndTime}"
+                                      PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextStartTime}"
+                                      SecondaryPlaceholderText="{product:TimePickerShowCaseLangResource P2SecondaryPlaceholderTextEndTime}"
                                       IsNeedConfirm="True"
                                       ClockIdentifier="HourClock24" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="5">
                 <atom:TimePicker Status="Warning"
-                                 PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}" />
+                                 PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}" />
                 <atom:RangeTimePicker StyleVariant="Outlined"
                                       Status="Warning"
-                                      PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextStartTime}"
-                                      SecondaryPlaceholderText="{gallery:TimePickerShowCaseLangResource P2SecondaryPlaceholderTextEndTime}"
+                                      PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextStartTime}"
+                                      SecondaryPlaceholderText="{product:TimePickerShowCaseLangResource P2SecondaryPlaceholderTextEndTime}"
                                       IsNeedConfirm="True"
                                       ClockIdentifier="HourClock24" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="5">
                 <atom:TimePicker Status="Error"
-                                 PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}" />
+                                 PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextSelectTime}" />
                 <atom:RangeTimePicker StyleVariant="Outlined"
                                       Status="Error"
-                                      PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextStartTime}"
-                                      SecondaryPlaceholderText="{gallery:TimePickerShowCaseLangResource P2SecondaryPlaceholderTextEndTime}"
+                                      PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextStartTime}"
+                                      SecondaryPlaceholderText="{product:TimePickerShowCaseLangResource P2SecondaryPlaceholderTextEndTime}"
                                       IsNeedConfirm="True"
                                       ClockIdentifier="HourClock24" />
             </StackPanel>
@@ -385,15 +386,15 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TimePickerShowCaseLangResource TimeRangePickerTitle}"
+        Title="{product:TimePickerShowCaseLangResource TimeRangePickerTitle}"
         IsDeferredContentEnabled="True"
-        Description="{gallery:TimePickerShowCaseLangResource TimeRangePickerDescription}">
+        Description="{product:TimePickerShowCaseLangResource TimeRangePickerDescription}">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TimePickerViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <atom:RangeTimePicker Status="Default"
-                                  PlaceholderText="{gallery:TimePickerShowCaseLangResource P2PlaceholderTextStartTime}"
-                                  SecondaryPlaceholderText="{gallery:TimePickerShowCaseLangResource P2SecondaryPlaceholderTextEndTime}"
+                                  PlaceholderText="{product:TimePickerShowCaseLangResource P2PlaceholderTextStartTime}"
+                                  SecondaryPlaceholderText="{product:TimePickerShowCaseLangResource P2SecondaryPlaceholderTextEndTime}"
                                   DefaultRange="10:09:20/12:12:20" />
         </StackPanel>
             </DataTemplate>
@@ -401,8 +402,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TimePickerShowCaseLangResource ScrollTitle}"
-        Description="{gallery:TimePickerShowCaseLangResource ScrollDescription}"
+        Title="{product:TimePickerShowCaseLangResource ScrollTitle}"
+        Description="{product:TimePickerShowCaseLangResource ScrollDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TimePickerViewModel">
@@ -412,8 +413,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TimePickerShowCaseLangResource LimitsTitle}"
-        Description="{gallery:TimePickerShowCaseLangResource LimitsDescription}"
+        Title="{product:TimePickerShowCaseLangResource LimitsTitle}"
+        Description="{product:TimePickerShowCaseLangResource LimitsDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TimePickerViewModel">
@@ -424,8 +425,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TimePickerShowCaseLangResource OvernightTitle}"
-        Description="{gallery:TimePickerShowCaseLangResource OvernightDescription}"
+        Title="{product:TimePickerShowCaseLangResource OvernightTitle}"
+        Description="{product:TimePickerShowCaseLangResource OvernightDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TimePickerViewModel">
@@ -435,10 +436,10 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TimePickerShowCaseLangResource SemanticPartStyleTitle}"
-        Description="{gallery:TimePickerShowCaseLangResource SemanticPartStyleDescription}"
+        Title="{product:TimePickerShowCaseLangResource SemanticPartStyleTitle}"
+        Description="{product:TimePickerShowCaseLangResource SemanticPartStyleDescription}"
         SourceKey="timepicker-semantic-part"
-        BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+        BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TimePickerViewModel">

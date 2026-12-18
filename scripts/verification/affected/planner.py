@@ -152,7 +152,8 @@ class Planner:
             if path.startswith(("src/", "controlgallery/", "tools/")):
                 mapped = self.area(path)[0] or any(matches(path, g) for r in self.policy.get("rules", []) for g in r["changes"])
                 ignored = any(matches(path, g) for g in self.policy.get("ignore", []))
-                if not mapped and not ignored:
+                # The index still lists removed files until their deletion is staged.
+                if not mapped and not ignored and self.repo.is_file(path):
                     errors.append("Unowned production input: " + path)
         test_projects = [p for p, value in self.repo.projects.items() if value["test"]]
         for project in test_projects:

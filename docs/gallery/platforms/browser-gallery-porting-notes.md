@@ -11,18 +11,21 @@ Control 包入口，在 `AppBuilder` 链上登记配置（`.UseAtomUI(BrowserGal
 ```csharp
 public static void Configure(IAtomUIBuilder builder)
 {
+    ArgumentNullException.ThrowIfNull(builder);
     builder.UseLanguages(
         GalleryLanguageDefaults.Resolve(CultureInfo.CurrentUICulture),
         [LanguageTags.EnUS, LanguageTags.ZhCN, LanguageTags.ZhTW, LanguageTags.PtBR]);
-    builder.WithInitialTheme(AntDesignThemes.DaybreakBlue);
     builder.WithDefaultFontFamily(FontFamily.Parse(
         $"{AlibabaSansFontConstants.FontFamily}, {AlibabaPuHuiTiFontConstants.FontFamily}, $Default"));
     builder.UseDesktopControls();
     builder.UseDesktopExtras();
     builder.UseDesktopColorPicker();
     builder.UseDesktopDataGrid();
-    builder.UseGalleryBase(AtomUIGalleryModule.Configure);
     builder.UseGalleryControls();
+    builder.UseAntDesign(static ant => ant.WithDefaultTheme(AntDesignThemes.DaybreakBlue));
+    builder.UsePrimeNG();
+    builder.UseShadcn();
+    builder.WithInitialDesignLanguage<AntDesignLanguage>();
 }
 ```
 
@@ -39,7 +42,7 @@ Control 注册调用。
 
 `BrowserGalleryView` 继承 `GalleryBrowserShellView`，只提供产品配置、`WorkspaceWindowViewModel` 工厂、
 `CaseNavigation` 工厂和 Browser 字体。导航分组、默认页面、路由、OverlayLayer、media breakpoint、footer 和
-ShowCase 生命周期由 `AtomUI.Toolkits.GalleryBase` 与 `AtomUIGalleryModule` 统一维护。
+ShowCase 生命周期由 `AtomUI.GalleryKit.Desktop` 与 `AtomUIGalleryModule` 统一维护。
 
 Browser 启动通过 ReactiveUI Avalonia 集成使用与 Desktop 相同的路由登记入口：
 
@@ -58,8 +61,8 @@ JavaScript 初始化器。运行时在 managed `Main` 前加载该模块，Galle
 
 Browser 不缓存、预热或手工创建 ShowCase 页面，也不维护独立页面枚举和 `switch` 工厂。
 `AtomUIGalleryModule.RegisterViews` 复用私有固定路由元数据，仅向传入 locator 登记延迟工厂；完整配置仍由
-应用的 `UseGalleryBase(AtomUIGalleryModule.Configure)` 独立构建。该复用不会保存 Browser 应用、页面实例、字体或本地化结果，
-也不会把 ReactiveUI 默认的 locator 工厂变为单例。详见 [路由登记边界](../../modules/toolkits-gallery-base/navigation-routing.md)。
+应用的 `UseGalleryControls()` 通过 `UseGalleryKit(AtomUIGalleryModule.Configure)` 构建。该复用不会保存 Browser 应用、页面实例、字体或本地化结果，
+也不会把 ReactiveUI 默认的 locator 工厂变为单例。详见 [路由登记边界](https://github.com/AtomUI/AtomUI.GalleryKit/blob/release/6.0/docs/modules/desktop/configuration-and-routing.md)。
 
 ## 3. 生成式 Control 包注册
 

@@ -2,7 +2,8 @@ using System.Reactive;
 using AtomUI;
 using AtomUI.Desktop.Controls;
 using AtomUI.Theme;
-using AtomUI.Toolkits.GalleryBase.Shell;
+using AtomUI.GalleryKit.Desktop.Configuration;
+using AtomUI.GalleryKit.Desktop.Shell;
 using AtomUIGallery.Workspace.ViewModels;
 using Avalonia;
 using Avalonia.Controls;
@@ -69,7 +70,7 @@ public partial class WorkspaceWindow : ReactiveWindow<WorkspaceWindowViewModel>
             ViewModel = ViewModel.CaseNavigation
         };
         _shellView = new GalleryShellView(
-            AtomUIGalleryModule.GetConfiguration(),
+            GalleryKitConfigurationProvider.GetRequired(),
             showCaseNavigation,
             ViewModel.Router);
         ShellHost.Children.Add(_shellView);

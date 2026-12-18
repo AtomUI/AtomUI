@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.Upload.UploadShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Upload"
              x:DataType="vm:UploadViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -11,10 +12,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Upload"
-                    Category="{gallery:UploadShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:UploadShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:UploadShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:UploadShowCaseLangResource PageDescription}"
+                    Category="{product:UploadShowCaseLangResource ComponentCategory}"
+                    Status="{product:UploadShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:UploadShowCaseLangResource PageSubtitle}"
+                    Description="{product:UploadShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="ContentControl" />
@@ -39,7 +40,7 @@
                                                 CornerRadius="8"
                                                 Padding="8">
                                             <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}"
-                                                         Content="{gallery:UploadShowCaseLangResource P2TextUpload}" />
+                                                         Content="{product:UploadShowCaseLangResource P2TextUpload}" />
                                         </Border>
                                     </atom:UploadTrigger>
                                 </atom:Upload.TriggerContent>
@@ -48,13 +49,13 @@
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:UploadShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:UploadShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="list"
-                                Description="{gallery:UploadShowCaseLangResource SemanticListDescription}" />
+                                Description="{product:UploadShowCaseLangResource SemanticListDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="item"
-                                Description="{gallery:UploadShowCaseLangResource SemanticItemDescription}" />
+                                Description="{product:UploadShowCaseLangResource SemanticItemDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -67,9 +68,9 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
                 <gallery:ShowCaseItem
-                    Title="{gallery:UploadShowCaseLangResource UploadByClickingTitle}"
+                    Title="{product:UploadShowCaseLangResource UploadByClickingTitle}"
                     IsDeferredContentEnabled="True"
-                    Description="{gallery:UploadShowCaseLangResource UploadByClickingDescription}">
+                    Description="{product:UploadShowCaseLangResource UploadByClickingDescription}">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:UploadViewModel">
                             <atom:Upload Name="BasicUpload"
@@ -78,7 +79,7 @@
                                 <atom:Upload.TriggerContent>
                                     <atom:UploadTrigger SourceKind="Files">
                                         <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}"
-                                                     Content="{gallery:UploadShowCaseLangResource P2ContentClickToUpload}" />
+                                                     Content="{product:UploadShowCaseLangResource P2ContentClickToUpload}" />
                                     </atom:UploadTrigger>
                                 </atom:Upload.TriggerContent>
                             </atom:Upload>
@@ -87,9 +88,9 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:UploadShowCaseLangResource AvatarTitle}"
+                    Title="{product:UploadShowCaseLangResource AvatarTitle}"
                     IsDeferredContentEnabled="True"
-                    Description="{gallery:UploadShowCaseLangResource AvatarDescription}">
+                    Description="{product:UploadShowCaseLangResource AvatarDescription}">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:UploadViewModel">
                             <StackPanel Orientation="Horizontal" Spacing="20">
@@ -109,7 +110,7 @@
                                                                                LoadingAnimation="Spin" />
                                                 </Panel>
                                                 <TextBlock Margin="0, 8, 0, 0"
-                                                           Text="{gallery:UploadShowCaseLangResource P2TextUpload}" />
+                                                           Text="{product:UploadShowCaseLangResource P2TextUpload}" />
                                             </StackPanel>
                                         </atom:UploadTrigger>
                                     </atom:Upload.TriggerContent>
@@ -126,7 +127,7 @@
                                             <StackPanel Orientation="Vertical">
                                                 <antdicons:PlusOutlined />
                                                 <TextBlock Margin="0, 8, 0, 0"
-                                                           Text="{gallery:UploadShowCaseLangResource P2TextUpload}" />
+                                                           Text="{product:UploadShowCaseLangResource P2TextUpload}" />
                                             </StackPanel>
                                         </atom:UploadTrigger>
                                     </atom:Upload.TriggerContent>
@@ -137,9 +138,9 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:UploadShowCaseLangResource DefaultFilesTitle}"
+                    Title="{product:UploadShowCaseLangResource DefaultFilesTitle}"
                     IsDeferredContentEnabled="True"
-                    Description="{gallery:UploadShowCaseLangResource DefaultFilesDescription}"
+                    Description="{product:UploadShowCaseLangResource DefaultFilesDescription}"
                     IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:UploadViewModel">
@@ -152,7 +153,7 @@
                                 <atom:Upload.TriggerContent>
                                     <atom:UploadTrigger SourceKind="Files">
                                         <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}"
-                                                     Content="{gallery:UploadShowCaseLangResource P2ContentClickToUpload}" />
+                                                     Content="{product:UploadShowCaseLangResource P2ContentClickToUpload}" />
                                     </atom:UploadTrigger>
                                 </atom:Upload.TriggerContent>
                             </atom:Upload>
@@ -161,9 +162,9 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:UploadShowCaseLangResource PicturesWallTitle}"
+                    Title="{product:UploadShowCaseLangResource PicturesWallTitle}"
                     IsDeferredContentEnabled="True"
-                    Description="{gallery:UploadShowCaseLangResource PicturesWallDescription}"
+                    Description="{product:UploadShowCaseLangResource PicturesWallDescription}"
                     IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:UploadViewModel">
@@ -179,7 +180,7 @@
                                         <StackPanel Orientation="Vertical">
                                             <antdicons:PlusOutlined />
                                             <TextBlock Margin="0, 8, 0, 0"
-                                                       Text="{gallery:UploadShowCaseLangResource P2TextUpload}" />
+                                                       Text="{product:UploadShowCaseLangResource P2TextUpload}" />
                                         </StackPanel>
                                     </atom:UploadTrigger>
                                 </atom:Upload.TriggerContent>
@@ -189,9 +190,9 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:UploadShowCaseLangResource PictureCircleTypeTitle}"
+                    Title="{product:UploadShowCaseLangResource PictureCircleTypeTitle}"
                     IsDeferredContentEnabled="True"
-                    Description="{gallery:UploadShowCaseLangResource PictureCircleTypeDescription}"
+                    Description="{product:UploadShowCaseLangResource PictureCircleTypeDescription}"
                     IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:UploadViewModel">
@@ -206,7 +207,7 @@
                                         <StackPanel Orientation="Vertical">
                                             <antdicons:PlusOutlined />
                                             <TextBlock Margin="0, 8, 0, 0"
-                                                       Text="{gallery:UploadShowCaseLangResource P2TextUpload}" />
+                                                       Text="{product:UploadShowCaseLangResource P2TextUpload}" />
                                         </StackPanel>
                                     </atom:UploadTrigger>
                                 </atom:Upload.TriggerContent>
@@ -216,9 +217,9 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:UploadShowCaseLangResource DragAndDropTitle}"
+                    Title="{product:UploadShowCaseLangResource DragAndDropTitle}"
                     IsDeferredContentEnabled="True"
-                    Description="{gallery:UploadShowCaseLangResource DragAndDropDescription}"
+                    Description="{product:UploadShowCaseLangResource DragAndDropDescription}"
                     IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:UploadViewModel">
@@ -237,9 +238,9 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:UploadShowCaseLangResource PicturesWithListStyleTitle}"
+                    Title="{product:UploadShowCaseLangResource PicturesWithListStyleTitle}"
                     IsDeferredContentEnabled="True"
-                    Description="{gallery:UploadShowCaseLangResource PicturesWithListStyleDescription}">
+                    Description="{product:UploadShowCaseLangResource PicturesWithListStyleDescription}">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:UploadViewModel">
                             <atom:Upload Name="PictureListUpload"
@@ -253,7 +254,7 @@
                                     <atom:UploadTrigger SourceKind="Files">
                                         <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}"
                                                      ButtonType="Primary"
-                                                     Content="{gallery:UploadShowCaseLangResource P2ContentClickToUpload}" />
+                                                     Content="{product:UploadShowCaseLangResource P2ContentClickToUpload}" />
                                     </atom:UploadTrigger>
                                 </atom:Upload.TriggerContent>
                             </atom:Upload>
@@ -262,9 +263,9 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:UploadShowCaseLangResource MaxCountTitle}"
+                    Title="{product:UploadShowCaseLangResource MaxCountTitle}"
                     IsDeferredContentEnabled="True"
-                    Description="{gallery:UploadShowCaseLangResource MaxCountDescription}">
+                    Description="{product:UploadShowCaseLangResource MaxCountDescription}">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:UploadViewModel">
                             <StackPanel Orientation="Vertical" Spacing="20">
@@ -276,7 +277,7 @@
                                     <atom:Upload.TriggerContent>
                                         <atom:UploadTrigger SourceKind="Files">
                                             <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}"
-                                                         Content="{gallery:UploadShowCaseLangResource P2ContentUploadMaxN1}" />
+                                                         Content="{product:UploadShowCaseLangResource P2ContentUploadMaxN1}" />
                                         </atom:UploadTrigger>
                                     </atom:Upload.TriggerContent>
                                 </atom:Upload>
@@ -289,7 +290,7 @@
                                     <atom:Upload.TriggerContent>
                                         <atom:UploadTrigger SourceKind="Files">
                                             <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}"
-                                                         Content="{gallery:UploadShowCaseLangResource P2ContentUploadMaxN3}" />
+                                                         Content="{product:UploadShowCaseLangResource P2ContentUploadMaxN3}" />
                                         </atom:UploadTrigger>
                                     </atom:Upload.TriggerContent>
                                 </atom:Upload>
@@ -299,9 +300,9 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:UploadShowCaseLangResource FileAndDirectoryTitle}"
+                    Title="{product:UploadShowCaseLangResource FileAndDirectoryTitle}"
                     IsDeferredContentEnabled="True"
-                    Description="{gallery:UploadShowCaseLangResource FileAndDirectoryDescription}">
+                    Description="{product:UploadShowCaseLangResource FileAndDirectoryDescription}">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:UploadViewModel">
                             <atom:Upload Name="FileAndDirectoryUpload"
@@ -311,10 +312,10 @@
                                     <StackPanel Orientation="Horizontal" Spacing="12">
                                         <atom:UploadTrigger SourceKind="Files">
                                             <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}"
-                                                         Content="{gallery:UploadShowCaseLangResource P2ContentClickToUpload}" />
+                                                         Content="{product:UploadShowCaseLangResource P2ContentClickToUpload}" />
                                         </atom:UploadTrigger>
                                         <atom:UploadTrigger SourceKind="Directories">
-                                            <atom:Button Content="{gallery:UploadShowCaseLangResource P2ContentUploadDirectory}" />
+                                            <atom:Button Content="{product:UploadShowCaseLangResource P2ContentUploadDirectory}" />
                                         </atom:UploadTrigger>
                                     </StackPanel>
                                 </atom:Upload.TriggerContent>
@@ -324,9 +325,9 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:UploadShowCaseLangResource UploadPngOnlyTitle}"
+                    Title="{product:UploadShowCaseLangResource UploadPngOnlyTitle}"
                     IsDeferredContentEnabled="True"
-                    Description="{gallery:UploadShowCaseLangResource UploadPngOnlyDescription}">
+                    Description="{product:UploadShowCaseLangResource UploadPngOnlyDescription}">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:UploadViewModel">
                             <atom:Upload Name="PngOnlyUpload"
@@ -337,7 +338,7 @@
                                 <atom:Upload.TriggerContent>
                                     <atom:UploadTrigger SourceKind="Files">
                                         <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}"
-                                                     Content="{gallery:UploadShowCaseLangResource P2ContentUploadPngOnly}" />
+                                                     Content="{product:UploadShowCaseLangResource P2ContentUploadPngOnly}" />
                                     </atom:UploadTrigger>
                                 </atom:Upload.TriggerContent>
                             </atom:Upload>
@@ -346,9 +347,9 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:UploadShowCaseLangResource ScrollableListTitle}"
+                    Title="{product:UploadShowCaseLangResource ScrollableListTitle}"
                     IsDeferredContentEnabled="True"
-                    Description="{gallery:UploadShowCaseLangResource ScrollableListDescription}"
+                    Description="{product:UploadShowCaseLangResource ScrollableListDescription}"
                     IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:UploadViewModel">
@@ -363,7 +364,7 @@
                                 <atom:Upload.TriggerContent>
                                     <atom:UploadTrigger SourceKind="Files">
                                         <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}"
-                                                     Content="{gallery:UploadShowCaseLangResource P2ContentClickToUpload}" />
+                                                     Content="{product:UploadShowCaseLangResource P2ContentClickToUpload}" />
                                     </atom:UploadTrigger>
                                 </atom:Upload.TriggerContent>
                             </atom:Upload>
@@ -372,9 +373,9 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:UploadShowCaseLangResource SuccessAutoRemoveTitle}"
+                    Title="{product:UploadShowCaseLangResource SuccessAutoRemoveTitle}"
                     IsDeferredContentEnabled="True"
-                    Description="{gallery:UploadShowCaseLangResource SuccessAutoRemoveDescription}">
+                    Description="{product:UploadShowCaseLangResource SuccessAutoRemoveDescription}">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:UploadViewModel">
                             <atom:Upload Name="SuccessAutoRemoveUpload"
@@ -384,7 +385,7 @@
                                 <atom:Upload.TriggerContent>
                                     <atom:UploadTrigger SourceKind="Files">
                                         <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}"
-                                                     Content="{gallery:UploadShowCaseLangResource P2ContentClickToUpload}" />
+                                                     Content="{product:UploadShowCaseLangResource P2ContentClickToUpload}" />
                                     </atom:UploadTrigger>
                                 </atom:Upload.TriggerContent>
                             </atom:Upload>
@@ -393,9 +394,9 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:UploadShowCaseLangResource ManualUploadTitle}"
+                    Title="{product:UploadShowCaseLangResource ManualUploadTitle}"
                     IsDeferredContentEnabled="True"
-                    Description="{gallery:UploadShowCaseLangResource ManualUploadDescription}">
+                    Description="{product:UploadShowCaseLangResource ManualUploadDescription}">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:UploadViewModel">
                             <StackPanel Orientation="Vertical" Spacing="16">
@@ -407,7 +408,7 @@
                                     <atom:Upload.TriggerContent>
                                         <atom:UploadTrigger SourceKind="Files">
                                             <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}"
-                                                         Content="{gallery:UploadShowCaseLangResource P2ContentSelectFile}" />
+                                                         Content="{product:UploadShowCaseLangResource P2ContentSelectFile}" />
                                         </atom:UploadTrigger>
                                     </atom:Upload.TriggerContent>
                                 </atom:Upload>
@@ -415,7 +416,7 @@
                                              HorizontalAlignment="Left"
                                              IsLoading="{Binding #ManualUpload.IsUploading}"
                                              IsEnabled="{Binding !#ManualUpload.IsUploading}"
-                                             Content="{gallery:UploadShowCaseLangResource P2ContentStartUpload}"
+                                             Content="{product:UploadShowCaseLangResource P2ContentStartUpload}"
                                              Tag="{Binding #ManualUpload}"
                                              Click="HandleStartUploadClick" />
                             </StackPanel>
@@ -424,9 +425,9 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:UploadShowCaseLangResource CustomItemTemplateTitle}"
+                    Title="{product:UploadShowCaseLangResource CustomItemTemplateTitle}"
                     IsDeferredContentEnabled="True"
-                    Description="{gallery:UploadShowCaseLangResource CustomItemTemplateDescription}">
+                    Description="{product:UploadShowCaseLangResource CustomItemTemplateDescription}">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:UploadViewModel">
                             <atom:Upload Name="CustomItemTemplateUpload"
@@ -436,7 +437,7 @@
                                 <atom:Upload.TriggerContent>
                                     <atom:UploadTrigger SourceKind="Files">
                                         <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}"
-                                                     Content="{gallery:UploadShowCaseLangResource P2ContentClickToUpload}" />
+                                                     Content="{product:UploadShowCaseLangResource P2ContentClickToUpload}" />
                                     </atom:UploadTrigger>
                                 </atom:Upload.TriggerContent>
                                 <atom:Upload.ItemTemplate>
@@ -454,14 +455,14 @@
                                                     <atom:Button DockPanel.Dock="Right"
                                                                  ButtonType="Link"
                                                                  SizeType="Small"
-                                                                 Content="{gallery:UploadShowCaseLangResource P2ContentRemove}"
+                                                                 Content="{product:UploadShowCaseLangResource P2ContentRemove}"
                                                                  Command="{Binding $parent[atom:Upload].RemoveCommand}"
                                                                  CommandParameter="{Binding}" />
                                                     <atom:Button DockPanel.Dock="Right"
                                                                  ButtonType="Link"
                                                                  SizeType="Small"
                                                                  IsVisible="{Binding CanUpload}"
-                                                                 Content="{gallery:UploadShowCaseLangResource P2ContentRetry}"
+                                                                 Content="{product:UploadShowCaseLangResource P2ContentRetry}"
                                                                  Command="{Binding $parent[atom:Upload].UploadCommand}"
                                                                  CommandParameter="{Binding}" />
                                                     <TextBlock DockPanel.Dock="Right"
@@ -499,9 +500,9 @@
 
                 <gallery:ShowCaseItem
                     SourceKey="upload-semantic-part"
-                    Title="{gallery:UploadShowCaseLangResource SemanticPartStyleTitle}"
-                    Description="{gallery:UploadShowCaseLangResource SemanticPartStyleDescription}"
-                    BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+                    Title="{product:UploadShowCaseLangResource SemanticPartStyleTitle}"
+                    Description="{product:UploadShowCaseLangResource SemanticPartStyleDescription}"
+                    BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
                     IsOccupyEntireRow="True"
                     MinHeight="300"
                     IsDeferredContentEnabled="True">
@@ -531,7 +532,7 @@
                                                     CornerRadius="8"
                                                     Padding="8">
                                                 <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}"
-                                                             Content="{gallery:UploadShowCaseLangResource P2TextUpload}" />
+                                                             Content="{product:UploadShowCaseLangResource P2TextUpload}" />
                                             </Border>
                                         </atom:UploadTrigger>
                                     </atom:Upload.TriggerContent>
@@ -555,7 +556,7 @@
                                                         CornerRadius="8"
                                                         Padding="8">
                                                     <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}"
-                                                                 Content="{gallery:UploadShowCaseLangResource P2TextUpload}" />
+                                                                 Content="{product:UploadShowCaseLangResource P2TextUpload}" />
                                                 </Border>
                                             </atom:UploadTrigger>
                                         </atom:Upload.TriggerContent>

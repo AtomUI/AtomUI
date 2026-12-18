@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Statistic"
              x:Class="AtomUIGallery.ShowCases.Statistic.StatisticShowCase"
              x:DataType="vm:StatisticViewModel">
@@ -11,10 +12,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Statistic"
-                    Category="{gallery:StatisticShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:StatisticShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:StatisticShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:StatisticShowCaseLangResource PageDescription}"
+                    Category="{product:StatisticShowCaseLangResource ComponentCategory}"
+                    Status="{product:StatisticShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:StatisticShowCaseLangResource PageSubtitle}"
+                    Description="{product:StatisticShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="AbstractStatistic" />
@@ -40,7 +41,7 @@
                         <gallery:SemanticPartPreview.PreviewContent>
                             <atom:Statistic Name="StatisticSemanticOwner"
                                             Classes="semantic-preview"
-                                            Header="{gallery:StatisticShowCaseLangResource P2HeaderActive}"
+                                            Header="{product:StatisticShowCaseLangResource P2HeaderActive}"
                                             Value="11.28"
                                             Precision="2"
                                             ValuePrefixAddOn="{antdicons:AntDesignIconProvider ArrowUpOutlined}"
@@ -49,25 +50,25 @@
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:StatisticShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:StatisticShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="header"
-                                Description="{gallery:StatisticShowCaseLangResource SemanticHeaderDescription}" />
+                                Description="{product:StatisticShowCaseLangResource SemanticHeaderDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="title"
-                                Description="{gallery:StatisticShowCaseLangResource SemanticTitleDescription}" />
+                                Description="{product:StatisticShowCaseLangResource SemanticTitleDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="content"
-                                Description="{gallery:StatisticShowCaseLangResource SemanticContentDescription}" />
+                                Description="{product:StatisticShowCaseLangResource SemanticContentDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="value"
-                                Description="{gallery:StatisticShowCaseLangResource SemanticValueDescription}" />
+                                Description="{product:StatisticShowCaseLangResource SemanticValueDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="prefix"
-                                Description="{gallery:StatisticShowCaseLangResource SemanticPrefixDescription}" />
+                                Description="{product:StatisticShowCaseLangResource SemanticPrefixDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="suffix"
-                                Description="{gallery:StatisticShowCaseLangResource SemanticSuffixDescription}" />
+                                Description="{product:StatisticShowCaseLangResource SemanticSuffixDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -79,38 +80,38 @@
                                    InitialDeferredLoadItemCount="4"
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem Title="{gallery:StatisticShowCaseLangResource BasicTitle}" Description="{gallery:StatisticShowCaseLangResource BasicDescription}" IsOccupyEntireRow="True"
+                <gallery:ShowCaseItem Title="{product:StatisticShowCaseLangResource BasicTitle}" Description="{product:StatisticShowCaseLangResource BasicDescription}" IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:StatisticViewModel">
                     <UniformGrid Columns="2" Rows="2">
-                        <atom:Statistic Header="{gallery:StatisticShowCaseLangResource P2HeaderActiveUsers}" Value="112893" />
+                        <atom:Statistic Header="{product:StatisticShowCaseLangResource P2HeaderActiveUsers}" Value="112893" />
                         <StackPanel Orientation="Vertical" Spacing="16">
-                            <atom:Statistic Header="{gallery:StatisticShowCaseLangResource P2HeaderAccountBalanceCny}" Value="112893" Precision="2" />
-                            <atom:Button ButtonType="Primary" Content="{gallery:StatisticShowCaseLangResource P2ContentRecharge}" />
+                            <atom:Statistic Header="{product:StatisticShowCaseLangResource P2HeaderAccountBalanceCny}" Value="112893" Precision="2" />
+                            <atom:Button ButtonType="Primary" Content="{product:StatisticShowCaseLangResource P2ContentRecharge}" />
                         </StackPanel>
-                        <atom:Statistic Header="{gallery:StatisticShowCaseLangResource P2HeaderActiveUsers}" Value="112893" IsLoading="True" />
+                        <atom:Statistic Header="{product:StatisticShowCaseLangResource P2HeaderActiveUsers}" Value="112893" IsLoading="True" />
                     </UniformGrid>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:StatisticShowCaseLangResource UnitTitle}"
-                                      Description="{gallery:StatisticShowCaseLangResource UnitDescription}"
+                <gallery:ShowCaseItem Title="{product:StatisticShowCaseLangResource UnitTitle}"
+                                      Description="{product:StatisticShowCaseLangResource UnitDescription}"
                                       IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:StatisticViewModel">
                     <UniformGrid Columns="2" Rows="1">
-                        <atom:Statistic Header="{gallery:StatisticShowCaseLangResource P2HeaderFeedback}" Value="1128" ValuePrefixAddOn="{antdicons:AntDesignIconProvider LikeOutlined}" />
-                        <atom:Statistic Header="{gallery:StatisticShowCaseLangResource P2HeaderUnmerged}" Value="93" ValueSuffixAddOn="/ 100" />
+                        <atom:Statistic Header="{product:StatisticShowCaseLangResource P2HeaderFeedback}" Value="1128" ValuePrefixAddOn="{antdicons:AntDesignIconProvider LikeOutlined}" />
+                        <atom:Statistic Header="{product:StatisticShowCaseLangResource P2HeaderUnmerged}" Value="93" ValueSuffixAddOn="/ 100" />
                     </UniformGrid>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:StatisticShowCaseLangResource InCardTitle}"
-                                      Description="{gallery:StatisticShowCaseLangResource InCardDescription}"
+                <gallery:ShowCaseItem Title="{product:StatisticShowCaseLangResource InCardTitle}"
+                                      Description="{product:StatisticShowCaseLangResource InCardDescription}"
                                       IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -118,7 +119,7 @@
                     <Border Background="{atom:SharedTokenResource ColorFillTertiary}" Padding="20, 30">
                         <UniformGrid Columns="2" Rows="1" ColumnSpacing="20">
                             <atom:Card SizeType="Large">
-                                <atom:Statistic Header="{gallery:StatisticShowCaseLangResource P2HeaderActive}"
+                                <atom:Statistic Header="{product:StatisticShowCaseLangResource P2HeaderActive}"
                                                 Value="11.28"
                                                 Precision="2"
                                                 ValuePrefixAddOn="{antdicons:AntDesignIconProvider ArrowUpOutlined}"
@@ -126,7 +127,7 @@
                                                 ContentForeground="{atom:SharedTokenResource ColorSuccessText}" />
                             </atom:Card>
                             <atom:Card SizeType="Large">
-                                <atom:Statistic Header="{gallery:StatisticShowCaseLangResource P2HeaderIdle}"
+                                <atom:Statistic Header="{product:StatisticShowCaseLangResource P2HeaderIdle}"
                                                 Value="9.3"
                                                 Precision="2"
                                                 ValuePrefixAddOn="{antdicons:AntDesignIconProvider ArrowDownOutlined}"
@@ -139,17 +140,17 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:StatisticShowCaseLangResource AnimatedNumberTitle}"
-                                      Description="{gallery:StatisticShowCaseLangResource AnimatedNumberDescription}"
+                <gallery:ShowCaseItem Title="{product:StatisticShowCaseLangResource AnimatedNumberTitle}"
+                                      Description="{product:StatisticShowCaseLangResource AnimatedNumberDescription}"
                                       IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:StatisticViewModel">
                             <UniformGrid Columns="2" Rows="1">
-                                <atom:Statistic Header="{gallery:StatisticShowCaseLangResource P2HeaderActiveUsers}">
+                                <atom:Statistic Header="{product:StatisticShowCaseLangResource P2HeaderActiveUsers}">
                                     <atom:StatisticCountUp EndValue="{Binding Values}" />
                                 </atom:Statistic>
-                                <atom:Statistic Header="{gallery:StatisticShowCaseLangResource P2HeaderAccountBalanceCny}">
+                                <atom:Statistic Header="{product:StatisticShowCaseLangResource P2HeaderAccountBalanceCny}">
                                     <atom:StatisticCountUp EndValue="{Binding Values}" Precision="2" />
                                 </atom:Statistic>
                             </UniformGrid>
@@ -157,34 +158,34 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:StatisticShowCaseLangResource TimerTitle}"
-                                      Description="{gallery:StatisticShowCaseLangResource TimerDescription}"
+                <gallery:ShowCaseItem Title="{product:StatisticShowCaseLangResource TimerTitle}"
+                                      Description="{product:StatisticShowCaseLangResource TimerDescription}"
                                       IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:StatisticViewModel">
                             <UniformGrid Columns="2" Rows="3" RowSpacing="10">
                                 <atom:TimerStatistic Value="{Binding Deadline}" />
-                                <atom:TimerStatistic Header="{gallery:StatisticShowCaseLangResource P2HeaderMilliseconds}"
+                                <atom:TimerStatistic Header="{product:StatisticShowCaseLangResource P2HeaderMilliseconds}"
                                                      Value="{Binding Deadline}"
                                                      Format="hh\:mm\:ss\.fff" />
-                                <atom:TimerStatistic Header="{gallery:StatisticShowCaseLangResource P2HeaderCountdown}"
+                                <atom:TimerStatistic Header="{product:StatisticShowCaseLangResource P2HeaderCountdown}"
                                                      Value="{Binding TenSecondsLater, Mode=OneTime}" />
-                                <atom:TimerStatistic Header="{gallery:StatisticShowCaseLangResource P2HeaderCountup}"
+                                <atom:TimerStatistic Header="{product:StatisticShowCaseLangResource P2HeaderCountup}"
                                                      Value="{Binding Before}" />
-                                <atom:TimerStatistic Header="{gallery:StatisticShowCaseLangResource P2HeaderDayLevelCountdown}"
+                                <atom:TimerStatistic Header="{product:StatisticShowCaseLangResource P2HeaderDayLevelCountdown}"
                                                      Value="{Binding Deadline}"
-                                                     Format="{gallery:StatisticShowCaseLangResource P2DayLevelFormat}" />
-                                <atom:TimerStatistic Header="{gallery:StatisticShowCaseLangResource P2HeaderDayLevelCountup}"
+                                                     Format="{product:StatisticShowCaseLangResource P2DayLevelFormat}" />
+                                <atom:TimerStatistic Header="{product:StatisticShowCaseLangResource P2HeaderDayLevelCountup}"
                                                      Value="{Binding Before}"
-                                                     Format="{gallery:StatisticShowCaseLangResource P2DayLevelFormat}" />
+                                                     Format="{product:StatisticShowCaseLangResource P2DayLevelFormat}" />
                             </UniformGrid>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:StatisticShowCaseLangResource SemanticPartStyleTitle}"
-                                      Description="{gallery:StatisticShowCaseLangResource SemanticPartStyleDescription}"
+                <gallery:ShowCaseItem Title="{product:StatisticShowCaseLangResource SemanticPartStyleTitle}"
+                                      Description="{product:StatisticShowCaseLangResource SemanticPartStyleDescription}"
                                       SourceKey="statistic-semantic-part"
                                       BadgeText="v6.1.3"
                                       IsOccupyEntireRow="True"

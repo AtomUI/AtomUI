@@ -1,7 +1,7 @@
 <atom:Window xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:workspaceviews="using:AtomUIGallery.Workspace.Views"
              xmlns:vm="using:AtomUIGallery.Workspace.ViewModels"
              x:Class="AtomUIGallery.Workspace.Views.WorkspaceWindow"
@@ -17,74 +17,74 @@
              Width="1300">
     <atom:Window.Resources>
         <atom:Menu x:Key="WorkspaceTitleBarMenu">
-            <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemSettings}">
-                <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemWindowOptions}">
-                    <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemEnableFullScreen}"
+            <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemSettings}">
+                <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemWindowOptions}">
+                    <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemEnableFullScreen}"
                                    ToggleType="CheckBox"
                                    IsChecked="True"
                                    Tag="{x:Static workspaceviews:WindowMenuItemKind.FullScreen}" />
-                    <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemEnablePin}"
+                    <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemEnablePin}"
                                    ToggleType="CheckBox"
                                    IsChecked="True"
                                    Tag="{x:Static workspaceviews:WindowMenuItemKind.Pin}" />
-                    <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemEnableMinimize}"
+                    <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemEnableMinimize}"
                                    ToggleType="CheckBox"
                                    IsChecked="True"
                                    Tag="{x:Static workspaceviews:WindowMenuItemKind.Minimize}" />
-                    <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemEnableMaximize}"
+                    <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemEnableMaximize}"
                                    ToggleType="CheckBox"
                                    IsChecked="True"
                                    Tag="{x:Static workspaceviews:WindowMenuItemKind.Maximize}" />
-                    <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemEnableMove}"
+                    <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemEnableMove}"
                                    ToggleType="CheckBox"
                                    IsChecked="True"
                                    Tag="{x:Static workspaceviews:WindowMenuItemKind.Move}" />
-                    <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemEnableResize}"
+                    <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemEnableResize}"
                                    ToggleType="CheckBox"
                                    IsChecked="True"
                                    Tag="{x:Static workspaceviews:WindowMenuItemKind.Resize}" />
                 </atom:MenuItem>
             </atom:MenuItem>
-            <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemTheme}">
-                <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemDesignLanguage}"
+            <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemTheme}">
+                <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemDesignLanguage}"
                                Tag="{x:Static workspaceviews:WindowMenuItemKind.ThemeCatalog}" />
-                <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemBrandColor}"
+                <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemBrandColor}"
                                Tag="{x:Static workspaceviews:WindowMenuItemKind.BrandColor}" />
-                <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemNeutralColor}"
+                <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemNeutralColor}"
                                Tag="{x:Static workspaceviews:WindowMenuItemKind.NeutralColor}" />
                 <atom:MenuSeparator />
-                <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemAppearance}">
-                    <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemLightMode}"
+                <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemAppearance}">
+                    <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemLightMode}"
                                    ToggleType="Radio"
                                    GroupName="ThemeAppearance"
                                    IsChecked="{Binding IsLightAppearanceMode}"
                                    Tag="{x:Static workspaceviews:WindowMenuItemKind.LightMode}" />
-                    <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemDarkMode}"
+                    <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemDarkMode}"
                                    ToggleType="Radio"
                                    GroupName="ThemeAppearance"
                                    IsChecked="{Binding IsDarkAppearanceMode}"
                                    Tag="{x:Static workspaceviews:WindowMenuItemKind.DarkMode}" />
-                    <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemFollowSystem}"
+                    <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemFollowSystem}"
                                    ToggleType="Radio"
                                    GroupName="ThemeAppearance"
                                    IsChecked="{Binding IsSystemAppearanceMode}"
                                    Tag="{x:Static workspaceviews:WindowMenuItemKind.FollowSystem}" />
                 </atom:MenuItem>
-                <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemCompactMode}"
+                <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemCompactMode}"
                                ToggleType="CheckBox"
                                Tag="{x:Static workspaceviews:WindowMenuItemKind.Compact}" />
-                <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemOtherThemes}"
+                <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemOtherThemes}"
                                Tag="{x:Static workspaceviews:WindowMenuItemKind.OtherThemes}" />
-                <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemEnableMotion}"
+                <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemEnableMotion}"
                                ToggleType="CheckBox"
                                IsChecked="True"
                                Tag="{x:Static workspaceviews:WindowMenuItemKind.Motion}" />
-                <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemEnableInteractionEffect}"
+                <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemEnableInteractionEffect}"
                                ToggleType="CheckBox"
                                IsChecked="True"
                                Tag="{x:Static workspaceviews:WindowMenuItemKind.WaveSpirit}" />
             </atom:MenuItem>
-            <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemLanguage}">
+            <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemLanguage}">
                 <atom:MenuItem Header="简体中文"
                                ToggleType="Radio"
                                IsChecked="{Binding IsZhCN}"
@@ -102,18 +102,18 @@
                                IsChecked="{Binding IsPtBR}"
                                Tag="{x:Static workspaceviews:WindowMenuItemKind.LanguagePtBR}" />
             </atom:MenuItem>
-            <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemLayoutDirection}">
-                <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemLayoutDirectionFollowLanguage}"
+            <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemLayoutDirection}">
+                <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemLayoutDirectionFollowLanguage}"
                                ToggleType="Radio"
                                GroupName="LayoutDirection"
                                IsChecked="{Binding IsLayoutDirectionFollowingLanguage, Mode=OneWay}"
                                Tag="{x:Static workspaceviews:WindowMenuItemKind.LayoutDirectionFollowLanguage}" />
-                <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemLayoutDirectionLeftToRight}"
+                <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemLayoutDirectionLeftToRight}"
                                ToggleType="Radio"
                                GroupName="LayoutDirection"
                                IsChecked="{Binding IsLayoutDirectionLeftToRight, Mode=OneWay}"
                                Tag="{x:Static workspaceviews:WindowMenuItemKind.LayoutDirectionLeftToRight}" />
-                <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemLayoutDirectionRightToLeft}"
+                <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemLayoutDirectionRightToLeft}"
                                ToggleType="Radio"
                                GroupName="LayoutDirection"
                                IsChecked="{Binding IsLayoutDirectionRightToLeft, Mode=OneWay}"

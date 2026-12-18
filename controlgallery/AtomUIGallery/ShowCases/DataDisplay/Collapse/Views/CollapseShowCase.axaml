@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.Collapse.CollapseShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Collapse"
              x:DataType="vm:CollapseViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -11,10 +12,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Collapse"
-                    Category="{gallery:CollapseShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:CollapseShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:CollapseShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:CollapseShowCaseLangResource PageDescription}"
+                    Category="{product:CollapseShowCaseLangResource ComponentCategory}"
+                    Status="{product:CollapseShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:CollapseShowCaseLangResource PageSubtitle}"
+                    Description="{product:CollapseShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="SelectingItemsControl" />
@@ -35,19 +36,19 @@
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:CollapseShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:CollapseShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="header"
-                                Description="{gallery:CollapseShowCaseLangResource SemanticHeaderDescription}" />
+                                Description="{product:CollapseShowCaseLangResource SemanticHeaderDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="icon"
-                                Description="{gallery:CollapseShowCaseLangResource SemanticIconDescription}" />
+                                Description="{product:CollapseShowCaseLangResource SemanticIconDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="title"
-                                Description="{gallery:CollapseShowCaseLangResource SemanticTitleDescription}" />
+                                Description="{product:CollapseShowCaseLangResource SemanticTitleDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="body"
-                                Description="{gallery:CollapseShowCaseLangResource SemanticBodyDescription}" />
+                                Description="{product:CollapseShowCaseLangResource SemanticBodyDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -61,20 +62,20 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
                 <gallery:ShowCaseItem
-                    Title="{gallery:CollapseShowCaseLangResource CollapseTitle}"
-                    Description="{gallery:CollapseShowCaseLangResource CollapseDescription}"
+                    Title="{product:CollapseShowCaseLangResource CollapseTitle}"
+                    Description="{product:CollapseShowCaseLangResource CollapseDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CollapseViewModel">
                     <atom:Collapse>
-                        <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}" IsSelected="True">
-                            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                        <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}" IsSelected="True">
+                            <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                         </atom:CollapseItem>
-                        <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN2}">
-                            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                        <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN2}">
+                            <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                         </atom:CollapseItem>
-                        <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN3}">
-                            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                        <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN3}">
+                            <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                         </atom:CollapseItem>
                     </atom:Collapse>
                         </DataTemplate>
@@ -82,28 +83,28 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CollapseShowCaseLangResource SizeTitle}"
-                    Description="{gallery:CollapseShowCaseLangResource SizeDescription}"
+                    Title="{product:CollapseShowCaseLangResource SizeTitle}"
+                    Description="{product:CollapseShowCaseLangResource SizeDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CollapseViewModel">
                     <StackPanel Orientation="Vertical" Spacing="20">
-                        <atom:Separator Title="{gallery:CollapseShowCaseLangResource P2TitleDefaultSize}" TitlePosition="Left" FontWeight="Bold" />
+                        <atom:Separator Title="{product:CollapseShowCaseLangResource P2TitleDefaultSize}" TitlePosition="Left" FontWeight="Bold" />
                         <atom:Collapse SizeType="Middle">
-                            <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsDefaultSizePanelHeader}">
-                                <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                            <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsDefaultSizePanelHeader}">
+                                <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                             </atom:CollapseItem>
                         </atom:Collapse>
-                        <atom:Separator Title="{gallery:CollapseShowCaseLangResource P2TitleSmallSize}" TitlePosition="Left" FontWeight="Bold" />
+                        <atom:Separator Title="{product:CollapseShowCaseLangResource P2TitleSmallSize}" TitlePosition="Left" FontWeight="Bold" />
                         <atom:Collapse SizeType="Small">
-                            <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsSmallSizePanelHeader}">
-                                <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                            <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsSmallSizePanelHeader}">
+                                <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                             </atom:CollapseItem>
                         </atom:Collapse>
-                        <atom:Separator Title="{gallery:CollapseShowCaseLangResource P2TitleLargeSize}" TitlePosition="Left" FontWeight="Bold" />
+                        <atom:Separator Title="{product:CollapseShowCaseLangResource P2TitleLargeSize}" TitlePosition="Left" FontWeight="Bold" />
                         <atom:Collapse SizeType="Large">
-                            <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsLargeSizePanelHeader}">
-                                <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                            <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsLargeSizePanelHeader}">
+                                <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                             </atom:CollapseItem>
                         </atom:Collapse>
                     </StackPanel>
@@ -112,20 +113,20 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CollapseShowCaseLangResource AccordionTitle}"
-                    Description="{gallery:CollapseShowCaseLangResource AccordionDescription}"
+                    Title="{product:CollapseShowCaseLangResource AccordionTitle}"
+                    Description="{product:CollapseShowCaseLangResource AccordionDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CollapseViewModel">
                     <atom:Collapse IsAccordion="True">
-                        <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
-                            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                        <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
+                            <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                         </atom:CollapseItem>
-                        <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN2}">
-                            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                        <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN2}">
+                            <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                         </atom:CollapseItem>
-                        <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN3}">
-                            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                        <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN3}">
+                            <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                         </atom:CollapseItem>
                     </atom:Collapse>
                         </DataTemplate>
@@ -133,20 +134,20 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CollapseShowCaseLangResource BorderlessTitle}"
-                    Description="{gallery:CollapseShowCaseLangResource BorderlessDescription}"
+                    Title="{product:CollapseShowCaseLangResource BorderlessTitle}"
+                    Description="{product:CollapseShowCaseLangResource BorderlessDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CollapseViewModel">
                     <atom:Collapse StyleVariant="Borderless">
-                        <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
-                            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                        <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
+                            <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                         </atom:CollapseItem>
-                        <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN2}">
-                            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                        <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN2}">
+                            <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                         </atom:CollapseItem>
-                        <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN3}">
-                            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                        <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN3}">
+                            <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                         </atom:CollapseItem>
                     </atom:Collapse>
                         </DataTemplate>
@@ -154,20 +155,20 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CollapseShowCaseLangResource GhostCollapseTitle}"
-                    Description="{gallery:CollapseShowCaseLangResource GhostCollapseDescription}"
+                    Title="{product:CollapseShowCaseLangResource GhostCollapseTitle}"
+                    Description="{product:CollapseShowCaseLangResource GhostCollapseDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CollapseViewModel">
                     <atom:Collapse StyleVariant="Ghost">
-                        <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
-                            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                        <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
+                            <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                         </atom:CollapseItem>
-                        <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN2}">
-                            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                        <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN2}">
+                            <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                         </atom:CollapseItem>
-                        <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN3}">
-                            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                        <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN3}">
+                            <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                         </atom:CollapseItem>
                     </atom:Collapse>
                         </DataTemplate>
@@ -175,33 +176,33 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CollapseShowCaseLangResource CustomPaddingTitle}"
-                    Description="{gallery:CollapseShowCaseLangResource CustomPaddingDescription}"
+                    Title="{product:CollapseShowCaseLangResource CustomPaddingTitle}"
+                    Description="{product:CollapseShowCaseLangResource CustomPaddingDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CollapseViewModel">
                     <StackPanel Orientation="Vertical" Spacing="20">
                         <atom:Collapse SizeType="Custom" ItemHeaderPadding="5" ItemContentPadding="5">
-                            <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
-                                <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                            <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
+                                <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                             </atom:CollapseItem>
-                            <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN2}">
-                                <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                            <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN2}">
+                                <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                             </atom:CollapseItem>
-                            <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN3}">
-                                <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                            <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN3}">
+                                <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                             </atom:CollapseItem>
                         </atom:Collapse>
 
                         <atom:Collapse ItemHeaderPadding="0" ItemContentPadding="0" StyleVariant="Ghost">
-                            <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
-                                <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                            <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
+                                <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                             </atom:CollapseItem>
-                            <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN2}">
-                                <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                            <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN2}">
+                                <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                             </atom:CollapseItem>
-                            <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN3}">
-                                <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                            <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN3}">
+                                <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                             </atom:CollapseItem>
                         </atom:Collapse>
                     </StackPanel>
@@ -210,24 +211,24 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CollapseShowCaseLangResource NestedPanelTitle}"
-                    Description="{gallery:CollapseShowCaseLangResource NestedPanelDescription}"
+                    Title="{product:CollapseShowCaseLangResource NestedPanelTitle}"
+                    Description="{product:CollapseShowCaseLangResource NestedPanelDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CollapseViewModel">
                     <atom:Collapse>
-                        <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
+                        <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
                             <atom:Collapse>
-                                <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
-                                    <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                                <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
+                                    <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                                 </atom:CollapseItem>
                             </atom:Collapse>
                         </atom:CollapseItem>
-                        <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN2}">
-                            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                        <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN2}">
+                            <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                         </atom:CollapseItem>
-                        <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN3}">
-                            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                        <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN3}">
+                            <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                         </atom:CollapseItem>
                     </atom:Collapse>
                         </DataTemplate>
@@ -235,17 +236,17 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CollapseShowCaseLangResource NoArrowTitle}"
-                    Description="{gallery:CollapseShowCaseLangResource NoArrowDescription}"
+                    Title="{product:CollapseShowCaseLangResource NoArrowTitle}"
+                    Description="{product:CollapseShowCaseLangResource NoArrowDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CollapseViewModel">
                     <atom:Collapse>
-                        <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
-                            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                        <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
+                            <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                         </atom:CollapseItem>
-                        <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN2}" IsShowExpandIcon="False">
-                            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                        <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN2}" IsShowExpandIcon="False">
+                            <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                         </atom:CollapseItem>
                     </atom:Collapse>
                         </DataTemplate>
@@ -253,33 +254,33 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CollapseShowCaseLangResource ExpandIconLocationTitle}"
-                    Description="{gallery:CollapseShowCaseLangResource ExpandIconLocationDescription}"
+                    Title="{product:CollapseShowCaseLangResource ExpandIconLocationTitle}"
+                    Description="{product:CollapseShowCaseLangResource ExpandIconLocationDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CollapseViewModel">
                     <StackPanel Orientation="Vertical" Spacing="20">
                         <atom:Collapse ExpandIconPosition="{Binding CollapseExpandIconPosition}">
-                            <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}"
+                            <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}"
                                                AddOnContent="{antdicons:AntDesignIconProvider Kind=SettingOutlined}">
-                                <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                                <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                             </atom:CollapseItem>
-                            <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN2}"
+                            <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN2}"
                                                AddOnContent="{antdicons:AntDesignIconProvider Kind=SettingOutlined}">
-                                <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                                <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                             </atom:CollapseItem>
-                            <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN3}"
+                            <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN3}"
                                                AddOnContent="{antdicons:AntDesignIconProvider Kind=SettingOutlined}">
-                                <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                                <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                             </atom:CollapseItem>
                         </atom:Collapse>
 
                         <StackPanel Orientation="Horizontal" Spacing="5">
-                            <atom:TextBlock VerticalAlignment="Center" Text="{gallery:CollapseShowCaseLangResource P2TextExpandIconPosition}" />
+                            <atom:TextBlock VerticalAlignment="Center" Text="{product:CollapseShowCaseLangResource P2TextExpandIconPosition}" />
                             <atom:OptionButtonGroup ButtonStyle="Outline"
                                                     OptionCheckedChanged="HandleExpandButtonPosOptionCheckedChanged">
-                                <atom:OptionButton IsChecked="True" Content="{gallery:CollapseShowCaseLangResource P2ContentStart}" />
-                                <atom:OptionButton Content="{gallery:CollapseShowCaseLangResource P2ContentEnd}" />
+                                <atom:OptionButton IsChecked="True" Content="{product:CollapseShowCaseLangResource P2ContentStart}" />
+                                <atom:OptionButton Content="{product:CollapseShowCaseLangResource P2ContentEnd}" />
                             </atom:OptionButtonGroup>
                         </StackPanel>
                     </StackPanel>
@@ -288,32 +289,32 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CollapseShowCaseLangResource CollapsibleTitle}"
-                    Description="{gallery:CollapseShowCaseLangResource CollapsibleDescription}"
+                    Title="{product:CollapseShowCaseLangResource CollapsibleTitle}"
+                    Description="{product:CollapseShowCaseLangResource CollapsibleDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CollapseViewModel">
                     <StackPanel Orientation="Vertical" Spacing="10">
                         <atom:Collapse>
-                            <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisPanelCanOnlyBeCollapsedByClicking}">
-                                <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                            <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisPanelCanOnlyBeCollapsedByClicking}">
+                                <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                             </atom:CollapseItem>
                         </atom:Collapse>
                         <atom:Collapse TriggerType="Icon">
-                            <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisPanelCanOnlyBeCollapsedByClicking2}">
-                                <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                            <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisPanelCanOnlyBeCollapsedByClicking2}">
+                                <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                             </atom:CollapseItem>
                         </atom:Collapse>
 
                         <atom:Collapse IsEnabled="False">
-                            <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisPanelCanTBeCollapsed}">
-                                <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                            <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisPanelCanTBeCollapsed}">
+                                <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                             </atom:CollapseItem>
                         </atom:Collapse>
 
                         <atom:Collapse IsEnabled="False">
-                            <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisPanelCanTBeCollapsed}" IsSelected="True">
-                                <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                            <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisPanelCanTBeCollapsed}" IsSelected="True">
+                                <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                             </atom:CollapseItem>
                         </atom:Collapse>
                     </StackPanel>
@@ -321,23 +322,23 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
                 <gallery:ShowCaseItem
-                    Title="{gallery:CollapseShowCaseLangResource DataTitle}"
-                    Description="{gallery:CollapseShowCaseLangResource DataDescription}"
+                    Title="{product:CollapseShowCaseLangResource DataTitle}"
+                    Description="{product:CollapseShowCaseLangResource DataDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CollapseViewModel">
                             <StackPanel Spacing="12">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <atom:Button Content="{gallery:CollapseShowCaseLangResource AddPanel}"
+                                    <atom:Button Content="{product:CollapseShowCaseLangResource AddPanel}"
                                                  Click="HandleAddPanel" />
-                                    <atom:Button Content="{gallery:CollapseShowCaseLangResource RemovePanel}"
+                                    <atom:Button Content="{product:CollapseShowCaseLangResource RemovePanel}"
                                                  Click="HandleRemovePanel" />
                                 </StackPanel>
                                 <atom:Collapse ItemsSource="{Binding Panels}">
                                     <atom:Collapse.ItemTemplate>
                                         <DataTemplate x:DataType="atom:CollapseItemData">
                                             <atom:TextBlock TextWrapping="Wrap"
-                                                            Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                                                            Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                                         </DataTemplate>
                                     </atom:Collapse.ItemTemplate>
                                 </atom:Collapse>
@@ -346,28 +347,28 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
                 <gallery:ShowCaseItem
-                    Title="{gallery:CollapseShowCaseLangResource ExtraTitle}"
-                    Description="{gallery:CollapseShowCaseLangResource ExtraDescription}"
+                    Title="{product:CollapseShowCaseLangResource ExtraTitle}"
+                    Description="{product:CollapseShowCaseLangResource ExtraDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CollapseViewModel">
                             <atom:Collapse>
-                                <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
+                                <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
                                     <atom:CollapseItem.AddOnContent>
-                                        <atom:CheckBox Content="{gallery:CollapseShowCaseLangResource Favorite}" />
+                                        <atom:CheckBox Content="{product:CollapseShowCaseLangResource Favorite}" />
                                     </atom:CollapseItem.AddOnContent>
                                     <atom:TextBlock TextWrapping="Wrap"
-                                                    Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                                                    Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                                 </atom:CollapseItem>
                             </atom:Collapse>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
                 <gallery:ShowCaseItem
-                    Title="{gallery:CollapseShowCaseLangResource SemanticPartStyleTitle}"
-                    Description="{gallery:CollapseShowCaseLangResource SemanticPartStyleDescription}"
+                    Title="{product:CollapseShowCaseLangResource SemanticPartStyleTitle}"
+                    Description="{product:CollapseShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="collapse-semantic-part"
-                    BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+                    BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -412,26 +413,26 @@
                                 </StackPanel.Styles>
 
                                 <atom:Collapse Classes="semantic-object">
-                                    <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}" IsSelected="True">
-                                        <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                                    <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}" IsSelected="True">
+                                        <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                                     </atom:CollapseItem>
-                                    <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN2}">
-                                        <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                                    <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN2}">
+                                        <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                                     </atom:CollapseItem>
-                                    <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN3}">
-                                        <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                                    <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN3}">
+                                        <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                                     </atom:CollapseItem>
                                 </atom:Collapse>
 
                                 <atom:Collapse Classes="semantic-function" SizeType="Large">
-                                    <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
-                                        <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                                    <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
+                                        <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                                     </atom:CollapseItem>
-                                    <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN2}" IsSelected="True">
-                                        <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                                    <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN2}" IsSelected="True">
+                                        <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                                     </atom:CollapseItem>
-                                    <atom:CollapseItem Header="{gallery:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN3}">
-                                        <atom:TextBlock TextWrapping="Wrap" Text="{gallery:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                                    <atom:CollapseItem Header="{product:CollapseShowCaseLangResource P2HeaderThisIsPanelHeaderN3}">
+                                        <atom:TextBlock TextWrapping="Wrap" Text="{product:CollapseShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
                                     </atom:CollapseItem>
                                 </atom:Collapse>
                             </StackPanel>

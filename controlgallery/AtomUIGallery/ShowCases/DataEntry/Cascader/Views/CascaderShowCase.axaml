@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.Cascader.CascaderShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Cascader"
              x:DataType="vm:CascaderViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -11,10 +12,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Cascader"
-                    Category="{gallery:CascaderShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:CascaderShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:CascaderShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:CascaderShowCaseLangResource PageDescription}"
+                    Category="{product:CascaderShowCaseLangResource ComponentCategory}"
+                    Status="{product:CascaderShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:CascaderShowCaseLangResource PageSubtitle}"
+                    Description="{product:CascaderShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="AbstractSelect"
@@ -37,7 +38,7 @@
                                            IsMultiple="True"
                                            SelectedOptions="{Binding SemanticPreviewSelectedOptions}"
                                            OptionsSource="{Binding SemanticPreviewOptions}"
-                                           PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}">
+                                           PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}">
                                 <atom:Cascader.OptionTemplate>
                                     <TreeDataTemplate ItemsSource="{Binding Children}"
                                                       x:DataType="atom:ICascaderOption">
@@ -49,43 +50,43 @@
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:CascaderShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:CascaderShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="prefix"
-                                Description="{gallery:CascaderShowCaseLangResource SemanticPrefixDescription}" />
+                                Description="{product:CascaderShowCaseLangResource SemanticPrefixDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="content"
-                                Description="{gallery:CascaderShowCaseLangResource SemanticContentDescription}" />
+                                Description="{product:CascaderShowCaseLangResource SemanticContentDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="placeholder"
-                                Description="{gallery:CascaderShowCaseLangResource SemanticPlaceholderDescription}" />
+                                Description="{product:CascaderShowCaseLangResource SemanticPlaceholderDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="input"
-                                Description="{gallery:CascaderShowCaseLangResource SemanticInputDescription}" />
+                                Description="{product:CascaderShowCaseLangResource SemanticInputDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="suffix"
-                                Description="{gallery:CascaderShowCaseLangResource SemanticSuffixDescription}" />
+                                Description="{product:CascaderShowCaseLangResource SemanticSuffixDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="item"
-                                Description="{gallery:CascaderShowCaseLangResource SemanticItemDescription}" />
+                                Description="{product:CascaderShowCaseLangResource SemanticItemDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="itemContent"
-                                Description="{gallery:CascaderShowCaseLangResource SemanticItemContentDescription}" />
+                                Description="{product:CascaderShowCaseLangResource SemanticItemContentDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="itemRemove"
-                                Description="{gallery:CascaderShowCaseLangResource SemanticItemRemoveDescription}" />
+                                Description="{product:CascaderShowCaseLangResource SemanticItemRemoveDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="clear"
-                                Description="{gallery:CascaderShowCaseLangResource SemanticClearDescription}" />
+                                Description="{product:CascaderShowCaseLangResource SemanticClearDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.root"
-                                Description="{gallery:CascaderShowCaseLangResource SemanticPopupRootDescription}" />
+                                Description="{product:CascaderShowCaseLangResource SemanticPopupRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.list"
-                                Description="{gallery:CascaderShowCaseLangResource SemanticPopupListDescription}" />
+                                Description="{product:CascaderShowCaseLangResource SemanticPopupListDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.listItem"
-                                Description="{gallery:CascaderShowCaseLangResource SemanticPopupListItemDescription}" />
+                                Description="{product:CascaderShowCaseLangResource SemanticPopupListItemDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -99,14 +100,14 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
                 <gallery:ShowCaseItem
-                    Title="{gallery:CascaderShowCaseLangResource BasicTitle}"
-                    Description="{gallery:CascaderShowCaseLangResource BasicDescription}"
+                    Title="{product:CascaderShowCaseLangResource BasicTitle}"
+                    Description="{product:CascaderShowCaseLangResource BasicDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CascaderViewModel">
         <atom:Cascader
             Name="BasicCascader"
-            PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+            PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
             OptionsSource="{Binding BasicCascaderViewNodes}"
             IsAllowClear="True">
             <atom:Cascader.OptionTemplate>
@@ -121,14 +122,14 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CascaderShowCaseLangResource DefaultValueTitle}"
-                    Description="{gallery:CascaderShowCaseLangResource DefaultValueDescription}"
+                    Title="{product:CascaderShowCaseLangResource DefaultValueTitle}"
+                    Description="{product:CascaderShowCaseLangResource DefaultValueDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CascaderViewModel">
         <atom:Cascader
             Name="DefaultValueCascader"
-            PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+            PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
             OptionsSource="{Binding BasicCascaderViewNodes}"
             DefaultSelectOptionPath="{Binding DefaultSelectOptionPath}"
             IsAllowClear="True">
@@ -144,8 +145,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CascaderShowCaseLangResource SelectionBindingTitle}"
-                    Description="{gallery:CascaderShowCaseLangResource SelectionBindingDescription}"
+                    Title="{product:CascaderShowCaseLangResource SelectionBindingTitle}"
+                    Description="{product:CascaderShowCaseLangResource SelectionBindingDescription}"
                     BadgeText="v6.0.8"
                     Span="Full"
                     IsDeferredContentEnabled="True">
@@ -155,10 +156,10 @@
                                 <Grid Grid.Row="0" ColumnDefinitions="320,*" ColumnSpacing="24">
                                     <StackPanel Grid.Column="0" Spacing="8">
                                         <TextBlock FontWeight="SemiBold"
-                                                   Text="{gallery:CascaderShowCaseLangResource P2TextSelectedOptionBinding}" />
+                                                   Text="{product:CascaderShowCaseLangResource P2TextSelectedOptionBinding}" />
                                         <atom:Cascader
                                             Name="SelectedOptionBindingCascader"
-                                            PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                                            PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                                             OptionsSource="{Binding BasicCascaderViewNodes}"
                                             SelectedOption="{Binding BoundSelectedCascaderOption}"
                                             IsAllowClear="True">
@@ -173,24 +174,24 @@
 
                                     <StackPanel Grid.Column="1" MinWidth="280" Spacing="10">
                                         <TextBlock FontWeight="SemiBold"
-                                                   Text="{gallery:CascaderShowCaseLangResource SelectionBindingValueTitle}" />
+                                                   Text="{product:CascaderShowCaseLangResource SelectionBindingValueTitle}" />
                                         <StackPanel Spacing="4">
-                                            <TextBlock Text="{gallery:CascaderShowCaseLangResource P2TextSelectedOptionBinding}" />
+                                            <TextBlock Text="{product:CascaderShowCaseLangResource P2TextSelectedOptionBinding}" />
                                             <atom:TextBlock Text="{Binding BoundSelectedCascaderOptionText}" />
                                         </StackPanel>
                                         <WrapPanel>
                                             <atom:Button Margin="0,0,8,8"
                                                          SizeType="Small"
                                                          Click="HandleSelectFirstBoundCascaderOptionClick"
-                                                         Content="{gallery:CascaderShowCaseLangResource SelectionBindingSelectFirst}" />
+                                                         Content="{product:CascaderShowCaseLangResource SelectionBindingSelectFirst}" />
                                             <atom:Button Margin="0,0,8,8"
                                                          SizeType="Small"
                                                          Click="HandleSelectSecondBoundCascaderOptionClick"
-                                                         Content="{gallery:CascaderShowCaseLangResource SelectionBindingSelectSecond}" />
+                                                         Content="{product:CascaderShowCaseLangResource SelectionBindingSelectSecond}" />
                                             <atom:Button Margin="0,0,8,8"
                                                          SizeType="Small"
                                                          Click="HandleClearBoundCascaderOptionSelectionClick"
-                                                         Content="{gallery:CascaderShowCaseLangResource SelectionBindingClear}" />
+                                                         Content="{product:CascaderShowCaseLangResource SelectionBindingClear}" />
                                         </WrapPanel>
                                     </StackPanel>
                                 </Grid>
@@ -198,10 +199,10 @@
                                 <Grid Grid.Row="1" ColumnDefinitions="320,*" ColumnSpacing="24">
                                     <StackPanel Grid.Column="0" Spacing="8">
                                         <TextBlock FontWeight="SemiBold"
-                                                   Text="{gallery:CascaderShowCaseLangResource P2TextSelectedOptionsBinding}" />
+                                                   Text="{product:CascaderShowCaseLangResource P2TextSelectedOptionsBinding}" />
                                         <atom:Cascader
                                             Name="SelectedOptionsBindingCascader"
-                                            PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                                            PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                                             OptionsSource="{Binding BasicCascaderViewNodes}"
                                             SelectedOptions="{Binding BoundSelectedCascaderOptions}"
                                             HorizontalAlignment="Stretch"
@@ -219,28 +220,28 @@
 
                                     <StackPanel Grid.Column="1" MinWidth="280" Spacing="10">
                                         <TextBlock FontWeight="SemiBold"
-                                                   Text="{gallery:CascaderShowCaseLangResource SelectionBindingValueTitle}" />
+                                                   Text="{product:CascaderShowCaseLangResource SelectionBindingValueTitle}" />
                                         <StackPanel Spacing="4">
-                                            <TextBlock Text="{gallery:CascaderShowCaseLangResource P2TextSelectedOptionsBinding}" />
+                                            <TextBlock Text="{product:CascaderShowCaseLangResource P2TextSelectedOptionsBinding}" />
                                             <atom:TextBlock Text="{Binding BoundSelectedCascaderOptionsText}" TextWrapping="Wrap" />
                                         </StackPanel>
                                         <WrapPanel>
                                             <atom:Button Margin="0,0,8,8"
                                                          SizeType="Small"
                                                          Click="HandleSelectFirstBoundCascaderOptionsClick"
-                                                         Content="{gallery:CascaderShowCaseLangResource SelectionBindingSelectFirst}" />
+                                                         Content="{product:CascaderShowCaseLangResource SelectionBindingSelectFirst}" />
                                             <atom:Button Margin="0,0,8,8"
                                                          SizeType="Small"
                                                          Click="HandleSelectSecondBoundCascaderOptionsClick"
-                                                         Content="{gallery:CascaderShowCaseLangResource SelectionBindingSelectSecond}" />
+                                                         Content="{product:CascaderShowCaseLangResource SelectionBindingSelectSecond}" />
                                             <atom:Button Margin="0,0,8,8"
                                                          SizeType="Small"
                                                          Click="HandleSelectBothBoundCascaderOptionsClick"
-                                                         Content="{gallery:CascaderShowCaseLangResource SelectionBindingSelectBoth}" />
+                                                         Content="{product:CascaderShowCaseLangResource SelectionBindingSelectBoth}" />
                                             <atom:Button Margin="0,0,8,8"
                                                          SizeType="Small"
                                                          Click="HandleClearBoundCascaderOptionsSelectionClick"
-                                                         Content="{gallery:CascaderShowCaseLangResource SelectionBindingClear}" />
+                                                         Content="{product:CascaderShowCaseLangResource SelectionBindingClear}" />
                                         </WrapPanel>
                                     </StackPanel>
                                 </Grid>
@@ -250,14 +251,14 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CascaderShowCaseLangResource HoverTitle}"
-                    Description="{gallery:CascaderShowCaseLangResource HoverDescription}"
+                    Title="{product:CascaderShowCaseLangResource HoverTitle}"
+                    Description="{product:CascaderShowCaseLangResource HoverDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CascaderViewModel">
         <atom:Cascader
             Name="HoverCascader"
-            PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+            PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
             OptionsSource="{Binding HoverCascaderNodes}"
             IsAllowClear="True"
             ExpandTrigger="Hover">
@@ -273,14 +274,14 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CascaderShowCaseLangResource DisabledOptionTitle}"
-                    Description="{gallery:CascaderShowCaseLangResource DisabledOptionDescription}"
+                    Title="{product:CascaderShowCaseLangResource DisabledOptionTitle}"
+                    Description="{product:CascaderShowCaseLangResource DisabledOptionDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CascaderViewModel">
         <atom:Cascader
             Name="DisabledCascader"
-            PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+            PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
             OptionsSource="{Binding DisabledCascaderNodes}"
             IsAllowClear="True">
             <atom:Cascader.OptionTemplate>
@@ -295,14 +296,14 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CascaderShowCaseLangResource ChangeOnSelectTitle}"
-                    Description="{gallery:CascaderShowCaseLangResource ChangeOnSelectDescription}"
+                    Title="{product:CascaderShowCaseLangResource ChangeOnSelectTitle}"
+                    Description="{product:CascaderShowCaseLangResource ChangeOnSelectDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CascaderViewModel">
         <atom:Cascader
             Name="SelectParentCascader"
-            PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+            PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
             OptionsSource="{Binding SelectParentCascaderNodes}"
             IsAllowClear="True"
             IsAllowSelectParent="True">
@@ -318,14 +319,14 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CascaderShowCaseLangResource SearchTitle}"
-                    Description="{gallery:CascaderShowCaseLangResource SearchDescription}"
+                    Title="{product:CascaderShowCaseLangResource SearchTitle}"
+                    Description="{product:CascaderShowCaseLangResource SearchDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CascaderViewModel">
         <atom:Cascader
             Name="SearchCascader"
-            PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+            PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
             OptionsSource="{Binding SearchCascaderNodes}"
             IsAllowClear="True"
             IsFilterEnabled="True">
@@ -341,14 +342,14 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CascaderShowCaseLangResource MultipleTitle}"
-                    Description="{gallery:CascaderShowCaseLangResource MultipleDescription}"
+                    Title="{product:CascaderShowCaseLangResource MultipleTitle}"
+                    Description="{product:CascaderShowCaseLangResource MultipleDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CascaderViewModel">
         <atom:Cascader
             Name="MultiSelectCascader"
-            PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+            PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
             OptionsSource="{Binding MultipleSelectCascaderNodes}"
             HorizontalAlignment="Stretch"
             ShowCheckedStrategy="ShowParent"
@@ -366,16 +367,16 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CascaderShowCaseLangResource ShowCheckedStrategyTitle}"
-                    Description="{gallery:CascaderShowCaseLangResource ShowCheckedStrategyDescription}"
+                    Title="{product:CascaderShowCaseLangResource ShowCheckedStrategyTitle}"
+                    Description="{product:CascaderShowCaseLangResource ShowCheckedStrategyDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CascaderViewModel">
         <StackPanel Spacing="15">
-            <atom:Separator Title="{gallery:CascaderShowCaseLangResource P2TitleShowcheckedstrategyAll}" />
+            <atom:Separator Title="{product:CascaderShowCaseLangResource P2TitleShowcheckedstrategyAll}" />
             <atom:Cascader
                 Name="CheckStrategyAllCascader"
-                PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                 OptionsSource="{Binding CheckStrategyShowAllCascaderNodes}"
                 HorizontalAlignment="Stretch"
                 ShowCheckedStrategy="All"
@@ -389,10 +390,10 @@
                     </TreeDataTemplate>
                 </atom:Cascader.OptionTemplate>
             </atom:Cascader>
-            <atom:Separator Title="{gallery:CascaderShowCaseLangResource P2TitleShowcheckedstrategyShowparent}" />
+            <atom:Separator Title="{product:CascaderShowCaseLangResource P2TitleShowcheckedstrategyShowparent}" />
             <atom:Cascader
                 Name="CheckStrategyShowParentCascader"
-                PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                 OptionsSource="{Binding CheckStrategyShowParentCascaderNodes}"
                 HorizontalAlignment="Stretch"
                 ShowCheckedStrategy="ShowParent"
@@ -412,14 +413,14 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CascaderShowCaseLangResource LoadOptionsLazilyTitle}"
-                    Description="{gallery:CascaderShowCaseLangResource LoadOptionsLazilyDescription}"
+                    Title="{product:CascaderShowCaseLangResource LoadOptionsLazilyTitle}"
+                    Description="{product:CascaderShowCaseLangResource LoadOptionsLazilyDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CascaderViewModel">
         <atom:Cascader
             Name="AsyncLoadCascader"
-            PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+            PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
             OptionsSource="{Binding AsyncLoadCascaderViewNodes}"
             DataLoader="{Binding AsyncCascaderNodeLoader}"
             IsAllowClear="True">
@@ -435,15 +436,15 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CascaderShowCaseLangResource PrefixAndSuffixTitle}"
-                    Description="{gallery:CascaderShowCaseLangResource PrefixAndSuffixDescription}"
+                    Title="{product:CascaderShowCaseLangResource PrefixAndSuffixTitle}"
+                    Description="{product:CascaderShowCaseLangResource PrefixAndSuffixDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CascaderViewModel">
         <StackPanel Spacing="10">
             <atom:Cascader
                 Name="PrefixAndSuffixCascader1"
-                PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                 OptionsSource="{Binding PrefixAndSuffixCascaderNodes}"
                 IsAllowClear="True"
                 SuffixIcon="{antdicons:AntDesignIconProvider SmileOutlined}">
@@ -457,7 +458,7 @@
 
             <atom:Cascader
                 Name="PrefixAndSuffixCascader2"
-                PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                 OptionsSource="{Binding PrefixAndSuffixCascaderNodes}"
                 IsAllowClear="True">
                 <atom:Cascader.ExpandIcon>
@@ -475,7 +476,7 @@
 
             <atom:Cascader
                 Name="PrefixAndSuffixCascader3"
-                PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                 OptionsSource="{Binding PrefixAndSuffixCascaderNodes}"
                 IsAllowClear="True">
                 <atom:Cascader.ContentLeftAddOn>
@@ -494,14 +495,14 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CascaderShowCaseLangResource VariantsTitle}"
-                    Description="{gallery:CascaderShowCaseLangResource VariantsDescription}"
+                    Title="{product:CascaderShowCaseLangResource VariantsTitle}"
+                    Description="{product:CascaderShowCaseLangResource VariantsDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CascaderViewModel">
         <StackPanel Spacing="15">
             <atom:Cascader
-                PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                 IsAllowClear="True"
                 StyleVariant="Borderless">
                 <atom:Cascader.OptionTemplate>
@@ -513,7 +514,7 @@
             </atom:Cascader>
 
             <atom:Cascader
-                PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                 IsAllowClear="True"
                 StyleVariant="Filled">
                 <atom:Cascader.OptionTemplate>
@@ -525,7 +526,7 @@
             </atom:Cascader>
 
             <atom:Cascader
-                PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                 IsAllowClear="True"
                 StyleVariant="Outlined">
                 <atom:Cascader.OptionTemplate>
@@ -537,7 +538,7 @@
             </atom:Cascader>
 
             <atom:Cascader
-                PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                 IsAllowClear="True"
                 StyleVariant="Underlined">
                 <atom:Cascader.OptionTemplate>
@@ -553,22 +554,22 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CascaderShowCaseLangResource PlacementTitle}"
-                    Description="{gallery:CascaderShowCaseLangResource PlacementDescription}"
+                    Title="{product:CascaderShowCaseLangResource PlacementTitle}"
+                    Description="{product:CascaderShowCaseLangResource PlacementDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CascaderViewModel">
         <StackPanel Orientation="Vertical" Spacing="20">
-            <atom:TextBlock VerticalAlignment="Center" Text="{gallery:CascaderShowCaseLangResource P2TextPlacement}" />
+            <atom:TextBlock VerticalAlignment="Center" Text="{product:CascaderShowCaseLangResource P2TextPlacement}" />
             <atom:OptionButtonGroup ButtonStyle="Outline" OptionCheckedChanged="HandlePlacementOptionCheckedChanged">
-                <atom:OptionButton IsChecked="True" Content="{gallery:CascaderShowCaseLangResource P2ContentTopleft}" />
-                <atom:OptionButton Content="{gallery:CascaderShowCaseLangResource P2ContentTopright}" />
-                <atom:OptionButton Content="{gallery:CascaderShowCaseLangResource P2ContentBottomleft}" />
-                <atom:OptionButton Content="{gallery:CascaderShowCaseLangResource P2ContentBottomright}" />
+                <atom:OptionButton IsChecked="True" Content="{product:CascaderShowCaseLangResource P2ContentTopleft}" />
+                <atom:OptionButton Content="{product:CascaderShowCaseLangResource P2ContentTopright}" />
+                <atom:OptionButton Content="{product:CascaderShowCaseLangResource P2ContentBottomleft}" />
+                <atom:OptionButton Content="{product:CascaderShowCaseLangResource P2ContentBottomright}" />
             </atom:OptionButtonGroup>
             <atom:Cascader
                 Name="PlacementCascader"
-                PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                 OptionsSource="{Binding PlacementCascaderNodes}"
                 IsAllowClear="True"
                 Placement="{Binding Placement}">
@@ -585,14 +586,14 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CascaderShowCaseLangResource StatusTitle}"
-                    Description="{gallery:CascaderShowCaseLangResource StatusDescription}"
+                    Title="{product:CascaderShowCaseLangResource StatusTitle}"
+                    Description="{product:CascaderShowCaseLangResource StatusDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CascaderViewModel">
         <StackPanel Spacing="15">
             <atom:Cascader
-                PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                 IsAllowClear="True"
                 Status="Error">
                 <atom:Cascader.OptionTemplate>
@@ -604,7 +605,7 @@
             </atom:Cascader>
 
             <atom:Cascader
-                PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                 IsAllowClear="True"
                 Status="Warning">
                 <atom:Cascader.OptionTemplate>
@@ -620,15 +621,15 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CascaderShowCaseLangResource SizeTitle}"
-                    Description="{gallery:CascaderShowCaseLangResource SizeDescription}"
+                    Title="{product:CascaderShowCaseLangResource SizeTitle}"
+                    Description="{product:CascaderShowCaseLangResource SizeDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CascaderViewModel">
         <StackPanel Spacing="15">
             <atom:Cascader
                 Name="SizeCascader1"
-                PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderSizeTypeLarge}"
+                PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderSizeTypeLarge}"
                 OptionsSource="{Binding SizeCascaderNodes}"
                 IsAllowClear="True"
                 SizeType="Large">
@@ -642,7 +643,7 @@
 
             <atom:Cascader
                 Name="SizeCascader2"
-                PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderSizeTypeMiddle}"
+                PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderSizeTypeMiddle}"
                 OptionsSource="{Binding SizeCascaderNodes}"
                 IsAllowClear="True"
                 SizeType="Middle">
@@ -656,7 +657,7 @@
 
             <atom:Cascader
                 Name="SizeCascader3"
-                PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderSizeTypeSmall}"
+                PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderSizeTypeSmall}"
                 OptionsSource="{Binding SizeCascaderNodes}"
                 IsAllowClear="True"
                 SizeType="Small">
@@ -670,7 +671,7 @@
 
             <atom:Cascader
                 Name="SizeCascader4"
-                PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderSizeTypeCustom}"
+                PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderSizeTypeCustom}"
                 OptionsSource="{Binding SizeCascaderNodes}"
                 IsAllowClear="True"
                 SizeType="Custom"
@@ -688,8 +689,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CascaderShowCaseLangResource BasicCascaderViewTitle}"
-                    Description="{gallery:CascaderShowCaseLangResource BasicCascaderViewDescription}"
+                    Title="{product:CascaderShowCaseLangResource BasicCascaderViewTitle}"
+                    Description="{product:CascaderShowCaseLangResource BasicCascaderViewDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CascaderViewModel">
@@ -706,8 +707,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CascaderShowCaseLangResource GenerateByTemplateTitle}"
-                    Description="{gallery:CascaderShowCaseLangResource GenerateByTemplateDescription}"
+                    Title="{product:CascaderShowCaseLangResource GenerateByTemplateTitle}"
+                    Description="{product:CascaderShowCaseLangResource GenerateByTemplateDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CascaderViewModel">
@@ -740,8 +741,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CascaderShowCaseLangResource LoadOptionsLazilyTitle}"
-                    Description="{gallery:CascaderShowCaseLangResource LoadOptionsLazilyDescription}"
+                    Title="{product:CascaderShowCaseLangResource LoadOptionsLazilyTitle}"
+                    Description="{product:CascaderShowCaseLangResource LoadOptionsLazilyDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CascaderViewModel">
@@ -761,13 +762,13 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CascaderShowCaseLangResource SearchableTitle}"
-                    Description="{gallery:CascaderShowCaseLangResource SearchableDescription}"
+                    Title="{product:CascaderShowCaseLangResource SearchableTitle}"
+                    Description="{product:CascaderShowCaseLangResource SearchableDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CascaderViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
-            <atom:SearchEdit PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderTextSearch}"
+            <atom:SearchEdit PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextSearch}"
                              IsSearchOnEnterEnabled="False"
                              SearchRequested="HandleFilterCascaderViewSearchRequested" />
             <atom:CascaderView Name="SearchCascaderView"
@@ -779,13 +780,13 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CascaderShowCaseLangResource SearchableItemsSourceTitle}"
-                    Description="{gallery:CascaderShowCaseLangResource SearchableItemsSourceDescription}"
+                    Title="{product:CascaderShowCaseLangResource SearchableItemsSourceTitle}"
+                    Description="{product:CascaderShowCaseLangResource SearchableItemsSourceDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CascaderViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
-            <atom:SearchEdit PlaceholderText="{gallery:CascaderShowCaseLangResource P2PlaceholderTextSearch}"
+            <atom:SearchEdit PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextSearch}"
                              IsSearchOnEnterEnabled="False"
                              SearchRequested="HandleFilterCascaderViewItemsSourceSearchRequested" />
             <atom:CascaderView
@@ -805,15 +806,15 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CascaderShowCaseLangResource DefaultExpandedTitle}"
-                    Description="{gallery:CascaderShowCaseLangResource DefaultExpandedDescription}"
+                    Title="{product:CascaderShowCaseLangResource DefaultExpandedTitle}"
+                    Description="{product:CascaderShowCaseLangResource DefaultExpandedDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CascaderViewModel">
         <StackPanel Spacing="10">
             <atom:CascaderView OptionsSource="{Binding DefaultExpandCascaderViewNodes}"
                                DefaultExpandedPath="{Binding DefaultExpandPath}" />
-            <atom:Separator Title="{gallery:CascaderShowCaseLangResource P2TitleByTemplate}" />
+            <atom:Separator Title="{product:CascaderShowCaseLangResource P2TitleByTemplate}" />
             <atom:CascaderView
                 Name="DefaultExpandCascaderView"
                 OptionsSource="{Binding DefaultExpandCascaderViewNodes}"
@@ -831,8 +832,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:CascaderShowCaseLangResource EmptyIndicatorTitle}"
-                    Description="{gallery:CascaderShowCaseLangResource EmptyIndicatorDescription}"
+                    Title="{product:CascaderShowCaseLangResource EmptyIndicatorTitle}"
+                    Description="{product:CascaderShowCaseLangResource EmptyIndicatorDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CascaderViewModel">
@@ -846,7 +847,7 @@
                                                                 HorizontalAlignment="Center"
                                                                 Foreground="{atom:SharedTokenResource ColorPrimary}" />
                                         <atom:TextBlock
-                                            Text="{gallery:CascaderShowCaseLangResource P2TextCustomEmptyIndicator}"
+                                            Text="{product:CascaderShowCaseLangResource P2TextCustomEmptyIndicator}"
                                             Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
                                     </StackPanel>
                                 </atom:CascaderView.EmptyIndicator>
@@ -855,10 +856,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
                 <!-- Styles for the custom semantic structure (mirrors the antd semantic structure styling example) -->
-                <gallery:ShowCaseItem Title="{gallery:CascaderShowCaseLangResource StyleClassTitle}"
-                                      Description="{gallery:CascaderShowCaseLangResource StyleClassDescription}"
+                <gallery:ShowCaseItem Title="{product:CascaderShowCaseLangResource StyleClassTitle}"
+                                      Description="{product:CascaderShowCaseLangResource StyleClassDescription}"
                                       SourceKey="cascader-semantic-part"
-                                      BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+                                      BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CascaderViewModel">

@@ -1,9 +1,9 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:gallery="https://atomui.net/oss-controls/gallery"
+                    xmlns:product="https://atomui.net/gallery"
                     xmlns:atom="https://atomui.net"
                     x:CompileBindings="True">
-    <ControlTheme x:Key="{x:Type gallery:Captcha}" TargetType="gallery:Captcha">
+    <ControlTheme x:Key="{x:Type product:Captcha}" TargetType="product:Captcha">
         <Setter Property="Template">
             <ControlTemplate>
                 <StackPanel Orientation="Horizontal" Spacing="10">
@@ -15,7 +15,7 @@
                                    Text="{TemplateBinding Value, Mode=TwoWay}"/>
                     <atom:Button SizeType="{TemplateBinding SizeType}"
                                  IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                 Content="{gallery:FormShowCaseLangResource P3GetCaptchaButtonText}"/>
+                                 Content="{product:FormShowCaseLangResource P3GetCaptchaButtonText}"/>
                 </StackPanel>
             </ControlTemplate>
         </Setter>

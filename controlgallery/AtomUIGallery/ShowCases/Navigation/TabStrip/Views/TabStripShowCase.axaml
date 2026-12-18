@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.TabStrip.TabStripShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.TabStrip"
              x:DataType="vm:TabStripViewModel"
              x:CompileBindings="True">
@@ -12,10 +13,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="TabStrip"
-                    Category="{gallery:TabStripShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:TabStripShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:TabStripShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:TabStripShowCaseLangResource PageDescription}"
+                    Category="{product:TabStripShowCaseLangResource ComponentCategory}"
+                    Status="{product:TabStripShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:TabStripShowCaseLangResource PageSubtitle}"
+                    Description="{product:TabStripShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="BaseTabStrip" />
@@ -32,18 +33,18 @@
                                                Width="420"
                                                HorizontalAlignment="Center"
                                                VerticalAlignment="Center">
-                                    <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
-                                    <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
-                                    <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN3}" />
+                                    <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
+                                    <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
+                                    <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN3}" />
                                 </atom:TabStrip>
                             </gallery:SemanticPartPreview.PreviewContent>
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:TabStripShowCaseLangResource SemanticRootDescription}" />
+                                    Description="{product:TabStripShowCaseLangResource SemanticRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="item"
-                                    Description="{gallery:TabStripShowCaseLangResource SemanticItemDescription}" />
+                                    Description="{product:TabStripShowCaseLangResource SemanticItemDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
                         <gallery:SemanticPartPreview Name="CardTabStripSemanticPreview"
@@ -55,21 +56,21 @@
                                                    IsShowAddTabButton="True"
                                                    HorizontalAlignment="Center"
                                                    VerticalAlignment="Center">
-                                    <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
-                                    <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
-                                    <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN3}" />
+                                    <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
+                                    <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
+                                    <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN3}" />
                                 </atom:CardTabStrip>
                             </gallery:SemanticPartPreview.PreviewContent>
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:TabStripShowCaseLangResource SemanticRootDescription}" />
+                                    Description="{product:TabStripShowCaseLangResource SemanticRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="add"
-                                    Description="{gallery:TabStripShowCaseLangResource SemanticAddDescription}" />
+                                    Description="{product:TabStripShowCaseLangResource SemanticAddDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="item"
-                                    Description="{gallery:TabStripShowCaseLangResource SemanticItemDescription}" />
+                                    Description="{product:TabStripShowCaseLangResource SemanticItemDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
                         <gallery:SemanticPartPreview Name="TabStripItemSemanticPreview"
@@ -83,24 +84,24 @@
                                     <atom:TabStripItem x:Name="TabStripItemSemanticOwner"
                                                        Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}"
                                                        IsAutoHideCloseButton="False"
-                                                       Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
-                                    <atom:TabStripItem IsClosable="False" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
-                                    <atom:TabStripItem IsClosable="False" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN3}" />
+                                                       Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
+                                    <atom:TabStripItem IsClosable="False" Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
+                                    <atom:TabStripItem IsClosable="False" Content="{product:TabStripShowCaseLangResource P2ContentTabN3}" />
                                 </atom:TabStrip>
                             </gallery:SemanticPartPreview.PreviewContent>
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:TabStripShowCaseLangResource SemanticRootDescription}" />
+                                    Description="{product:TabStripShowCaseLangResource SemanticRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="close"
-                                    Description="{gallery:TabStripShowCaseLangResource SemanticCloseDescription}" />
+                                    Description="{product:TabStripShowCaseLangResource SemanticCloseDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="icon"
-                                    Description="{gallery:TabStripShowCaseLangResource SemanticIconDescription}" />
+                                    Description="{product:TabStripShowCaseLangResource SemanticIconDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="label"
-                                    Description="{gallery:TabStripShowCaseLangResource SemanticLabelDescription}" />
+                                    Description="{product:TabStripShowCaseLangResource SemanticLabelDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
                     </StackPanel>
@@ -114,16 +115,16 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
     <gallery:ShowCaseItem
-        Title="{gallery:TabStripShowCaseLangResource TabStripBasicTitle}"
-        Description="{gallery:TabStripShowCaseLangResource TabStripBasicDescription}"
+        Title="{product:TabStripShowCaseLangResource TabStripBasicTitle}"
+        Description="{product:TabStripShowCaseLangResource TabStripBasicDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TabStripViewModel">
         <StackPanel Orientation="Vertical" Spacing="20">
             <atom:TabStrip>
-                <atom:TabStripItem IsClosable="True" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
-                <atom:TabStripItem IsClosable="True" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
-                <atom:TabStripItem IsClosable="True" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN3}" />
+                <atom:TabStripItem IsClosable="True" Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
+                <atom:TabStripItem IsClosable="True" Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
+                <atom:TabStripItem IsClosable="True" Content="{product:TabStripShowCaseLangResource P2ContentTabN3}" />
             </atom:TabStrip>
         </StackPanel>
             </DataTemplate>
@@ -131,8 +132,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TabStripShowCaseLangResource TabStripItemsSourceTitle}"
-        Description="{gallery:TabStripShowCaseLangResource TabStripItemsSourceDescription}"
+        Title="{product:TabStripShowCaseLangResource TabStripItemsSourceTitle}"
+        Description="{product:TabStripShowCaseLangResource TabStripItemsSourceDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TabStripViewModel">
@@ -150,8 +151,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TabStripShowCaseLangResource TabStripReorderTitle}"
-        Description="{gallery:TabStripShowCaseLangResource TabStripReorderDescription}"
+        Title="{product:TabStripShowCaseLangResource TabStripReorderTitle}"
+        Description="{product:TabStripShowCaseLangResource TabStripReorderDescription}"
         BadgeText="v6.0.8"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -161,21 +162,21 @@
                         <atom:TabStrip DockPanel.Dock="Top"
                                        IsTabReorderEnabled="True"
                                        SelectedIndex="1">
-                            <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
-                            <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
-                            <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN3}" />
-                            <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=GithubOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN4}" />
+                            <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
+                            <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
+                            <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN3}" />
+                            <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=GithubOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN4}" />
                         </atom:TabStrip>
                         <Border HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                                 Background="{atom:SharedTokenResource ColorBgElevated}">
-                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{gallery:TabStripShowCaseLangResource P2TextTabContent}" />
+                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{product:TabStripShowCaseLangResource P2TextTabContent}" />
                         </Border>
                     </DockPanel>
 
                     <atom:CardTabStrip IsTabReorderEnabled="True">
-                        <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
-                        <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
-                        <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN3}" />
+                        <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
+                        <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
+                        <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN3}" />
                     </atom:CardTabStrip>
                 </StackPanel>
             </DataTemplate>
@@ -183,39 +184,39 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TabStripShowCaseLangResource TabStripReorderPlacementTitle}"
-        Description="{gallery:TabStripShowCaseLangResource TabStripReorderPlacementDescription}"
+        Title="{product:TabStripShowCaseLangResource TabStripReorderPlacementTitle}"
+        Description="{product:TabStripShowCaseLangResource TabStripReorderPlacementDescription}"
         BadgeText="v6.0.8"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TabStripViewModel">
                 <StackPanel Orientation="Vertical" Spacing="20">
-                    <StackPanel Orientation="Horizontal" Spacing="5">
-                        <atom:TextBlock VerticalAlignment="Center" Text="{gallery:TabStripShowCaseLangResource P2TextTabPosition}" />
+                    <WrapPanel ItemSpacing="5" LineSpacing="8">
+                        <atom:TextBlock VerticalAlignment="Center" Text="{product:TabStripShowCaseLangResource P2TextTabPosition}" />
                         <atom:OptionButtonGroup ButtonStyle="Outline" Name="ReorderPlacementTabStripOptionGroup"
                                                 OptionCheckedChanged="HandleReorderPlacementOptionCheckedChanged">
-                            <atom:OptionButton IsChecked="True" Content="{gallery:TabStripShowCaseLangResource P2ContentTop}" />
-                            <atom:OptionButton Content="{gallery:TabStripShowCaseLangResource P2ContentBottom}" />
-                            <atom:OptionButton Content="{gallery:TabStripShowCaseLangResource P2ContentLeft}" />
-                            <atom:OptionButton Content="{gallery:TabStripShowCaseLangResource P2ContentRight}" />
+                            <atom:OptionButton IsChecked="True" Content="{product:TabStripShowCaseLangResource P2ContentTop}" />
+                            <atom:OptionButton Content="{product:TabStripShowCaseLangResource P2ContentBottom}" />
+                            <atom:OptionButton Content="{product:TabStripShowCaseLangResource P2ContentLeft}" />
+                            <atom:OptionButton Content="{product:TabStripShowCaseLangResource P2ContentRight}" />
                         </atom:OptionButtonGroup>
-                    </StackPanel>
+                    </WrapPanel>
 
                     <DockPanel Height="220">
                         <atom:TabStrip DockPanel.Dock="{Binding ReorderTabStripPlacement}"
                                        TabStripPlacement="{Binding ReorderTabStripPlacement}"
                                        IsTabReorderEnabled="True"
                                        SelectedIndex="1">
-                            <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
-                            <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
-                            <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN3}" />
-                            <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN4}" />
-                            <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN5}" />
-                            <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN6}" />
+                            <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
+                            <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
+                            <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN3}" />
+                            <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN4}" />
+                            <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN5}" />
+                            <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN6}" />
                         </atom:TabStrip>
                         <Border HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                                 Background="{atom:SharedTokenResource ColorBgElevated}">
-                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{gallery:TabStripShowCaseLangResource P2TextTabContent}" />
+                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{product:TabStripShowCaseLangResource P2TextTabContent}" />
                         </Border>
                     </DockPanel>
 
@@ -224,14 +225,14 @@
                                            TabStripPlacement="{Binding ReorderTabStripPlacement}"
                                            IsTabReorderEnabled="True"
                                            SelectedIndex="1">
-                            <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
-                            <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
-                            <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN3}" />
-                            <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=GithubOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN4}" />
+                            <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
+                            <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
+                            <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN3}" />
+                            <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=GithubOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN4}" />
                         </atom:CardTabStrip>
                         <Border HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                                 Background="{atom:SharedTokenResource ColorBgElevated}">
-                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{gallery:TabStripShowCaseLangResource P2TextTabContent}" />
+                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{product:TabStripShowCaseLangResource P2TextTabContent}" />
                         </Border>
                     </DockPanel>
                 </StackPanel>
@@ -240,22 +241,22 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TabStripShowCaseLangResource TabStripDisabledTitle}"
-        Description="{gallery:TabStripShowCaseLangResource TabStripDisabledDescription}"
+        Title="{product:TabStripShowCaseLangResource TabStripDisabledTitle}"
+        Description="{product:TabStripShowCaseLangResource TabStripDisabledDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TabStripViewModel">
         <StackPanel Orientation="Vertical" Spacing="20">
             <atom:CardTabStrip>
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
-                <atom:TabStripItem IsEnabled="False" IsClosable="True" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN3}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
+                <atom:TabStripItem IsEnabled="False" IsClosable="True" Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN3}" />
             </atom:CardTabStrip>
 
             <atom:TabStrip>
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
-                <atom:TabStripItem IsEnabled="False" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN3}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
+                <atom:TabStripItem IsEnabled="False" Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN3}" />
             </atom:TabStrip>
         </StackPanel>
             </DataTemplate>
@@ -263,22 +264,22 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TabStripShowCaseLangResource TabStripCenteredTitle}"
-        Description="{gallery:TabStripShowCaseLangResource TabStripCenteredDescription}"
+        Title="{product:TabStripShowCaseLangResource TabStripCenteredTitle}"
+        Description="{product:TabStripShowCaseLangResource TabStripCenteredDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TabStripViewModel">
         <StackPanel Orientation="Vertical" Spacing="20">
             <atom:TabStrip IsTabStripCentered="True">
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN3}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN3}" />
             </atom:TabStrip>
 
             <atom:CardTabStrip IsTabStripCentered="True">
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN3}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN3}" />
             </atom:CardTabStrip>
         </StackPanel>
             </DataTemplate>
@@ -286,16 +287,16 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TabStripShowCaseLangResource TabStripIconTitle}"
-        Description="{gallery:TabStripShowCaseLangResource TabStripIconDescription}"
+        Title="{product:TabStripShowCaseLangResource TabStripIconTitle}"
+        Description="{product:TabStripShowCaseLangResource TabStripIconDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TabStripViewModel">
         <StackPanel Orientation="Vertical" Spacing="20">
             <atom:TabStrip>
-                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
-                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
-                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN3}" />
+                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
+                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
+                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN3}" />
             </atom:TabStrip>
         </StackPanel>
             </DataTemplate>
@@ -303,36 +304,36 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TabStripShowCaseLangResource TabStripSlideTitle}"
-        Description="{gallery:TabStripShowCaseLangResource TabStripSlideDescription}"
+        Title="{product:TabStripShowCaseLangResource TabStripSlideTitle}"
+        Description="{product:TabStripShowCaseLangResource TabStripSlideDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TabStripViewModel">
         <StackPanel Orientation="Vertical" Spacing="20">
             <atom:TabStrip>
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN3}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN4}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN5}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN6}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN7}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN8}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN9}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN10}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN11}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN12}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN13}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN14}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN15}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN16}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN17}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN18}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN19}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN20}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN21}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN22}" />
-                <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN23}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN3}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN4}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN5}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN6}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN7}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN8}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN9}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN10}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN11}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN12}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN13}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN14}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN15}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN16}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN17}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN18}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN19}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN20}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN21}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN22}" />
+                <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN23}" />
             </atom:TabStrip>
         </StackPanel>
             </DataTemplate>
@@ -341,8 +342,8 @@
 
     <gallery:ShowCaseItem
         SourceKey="tab-strip-overflow-popup-search"
-        Title="{gallery:TabStripShowCaseLangResource TabStripOverflowPopupSearchTitle}"
-        Description="{gallery:TabStripShowCaseLangResource TabStripOverflowPopupSearchDescription}"
+        Title="{product:TabStripShowCaseLangResource TabStripOverflowPopupSearchTitle}"
+        Description="{product:TabStripShowCaseLangResource TabStripOverflowPopupSearchDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TabStripViewModel">
@@ -353,10 +354,10 @@
                                    SelectedIndex="1">
                         <atom:TabStrip.OverflowPopupTemplate>
                             <DataTemplate x:DataType="atom:TabOverflowPopupContext">
-                                <gallery:SearchableTabOverflowPopup
+                                <product:SearchableTabOverflowPopup
                                     Context="{Binding}"
-                                    SearchPlaceholder="{gallery:TabStripShowCaseLangResource P2PlaceholderSearchTabs}"
-                                    EmptyText="{gallery:TabStripShowCaseLangResource P2TextNoMatchingTabs}" />
+                                    SearchPlaceholder="{product:TabStripShowCaseLangResource P2PlaceholderSearchTabs}"
+                                    EmptyText="{product:TabStripShowCaseLangResource P2TextNoMatchingTabs}" />
                             </DataTemplate>
                         </atom:TabStrip.OverflowPopupTemplate>
                         <atom:TabStrip.ItemTemplate>
@@ -372,10 +373,10 @@
                                        SelectedIndex="1">
                         <atom:CardTabStrip.OverflowPopupTemplate>
                             <DataTemplate x:DataType="atom:TabOverflowPopupContext">
-                                <gallery:SearchableTabOverflowPopup
+                                <product:SearchableTabOverflowPopup
                                     Context="{Binding}"
-                                    SearchPlaceholder="{gallery:TabStripShowCaseLangResource P2PlaceholderSearchTabs}"
-                                    EmptyText="{gallery:TabStripShowCaseLangResource P2TextNoMatchingTabs}" />
+                                    SearchPlaceholder="{product:TabStripShowCaseLangResource P2PlaceholderSearchTabs}"
+                                    EmptyText="{product:TabStripShowCaseLangResource P2TextNoMatchingTabs}" />
                             </DataTemplate>
                         </atom:CardTabStrip.OverflowPopupTemplate>
                         <atom:CardTabStrip.ItemTemplate>
@@ -390,17 +391,17 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TabStripShowCaseLangResource TabStripCardTypeTitle}"
-        Description="{gallery:TabStripShowCaseLangResource TabStripCardTypeDescription}"
+        Title="{product:TabStripShowCaseLangResource TabStripCardTypeTitle}"
+        Description="{product:TabStripShowCaseLangResource TabStripCardTypeDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TabStripViewModel">
         <StackPanel Orientation="Vertical" Spacing="20">
             <atom:CardTabStrip>
-                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
-                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
-                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN3}" />
-                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=GithubOutlined}" IsClosable="True" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN4}" />
+                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
+                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
+                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN3}" />
+                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=GithubOutlined}" IsClosable="True" Content="{product:TabStripShowCaseLangResource P2ContentTabN4}" />
             </atom:CardTabStrip>
         </StackPanel>
             </DataTemplate>
@@ -408,24 +409,24 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TabStripShowCaseLangResource TabStripClosableTitle}"
-        Description="{gallery:TabStripShowCaseLangResource TabStripClosableDescription}"
+        Title="{product:TabStripShowCaseLangResource TabStripClosableTitle}"
+        Description="{product:TabStripShowCaseLangResource TabStripClosableDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TabStripViewModel">
         <StackPanel Orientation="Vertical" Spacing="20">
             <atom:CardTabStrip IsTabClosable="True"
                                IsTabAutoHideCloseButton="True">
-                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
-                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" IsClosable="False" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
-                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
+                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
+                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" IsClosable="False" Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
+                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
             </atom:CardTabStrip>
 
             <atom:TabStrip IsTabClosable="True"
                            IsTabAutoHideCloseButton="True">
-                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
-                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" IsClosable="False" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
-                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
+                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
+                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" IsClosable="False" Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
+                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
             </atom:TabStrip>
         </StackPanel>
             </DataTemplate>
@@ -433,45 +434,45 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TabStripShowCaseLangResource TabStripPositionTitle}"
-        Description="{gallery:TabStripShowCaseLangResource TabStripPositionDescription}"
+        Title="{product:TabStripShowCaseLangResource TabStripPositionTitle}"
+        Description="{product:TabStripShowCaseLangResource TabStripPositionDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TabStripViewModel">
         <StackPanel Orientation="Vertical" Spacing="20">
-            <StackPanel Orientation="Horizontal" Spacing="5">
-                <atom:TextBlock VerticalAlignment="Center" Text="{gallery:TabStripShowCaseLangResource P2TextTabPosition}" />
+            <WrapPanel ItemSpacing="5" LineSpacing="8">
+                <atom:TextBlock VerticalAlignment="Center" Text="{product:TabStripShowCaseLangResource P2TextTabPosition}" />
                 <atom:OptionButtonGroup ButtonStyle="Outline" Name="PositionTabStripOptionGroup"
                                         OptionCheckedChanged="HandlePlacementOptionCheckedChanged">
-                    <atom:OptionButton IsChecked="True" Content="{gallery:TabStripShowCaseLangResource P2ContentTop}" />
-                    <atom:OptionButton Content="{gallery:TabStripShowCaseLangResource P2ContentBottom}" />
-                    <atom:OptionButton Content="{gallery:TabStripShowCaseLangResource P2ContentLeft}" />
-                    <atom:OptionButton Content="{gallery:TabStripShowCaseLangResource P2ContentRight}" />
+                    <atom:OptionButton IsChecked="True" Content="{product:TabStripShowCaseLangResource P2ContentTop}" />
+                    <atom:OptionButton Content="{product:TabStripShowCaseLangResource P2ContentBottom}" />
+                    <atom:OptionButton Content="{product:TabStripShowCaseLangResource P2ContentLeft}" />
+                    <atom:OptionButton Content="{product:TabStripShowCaseLangResource P2ContentRight}" />
                 </atom:OptionButtonGroup>
-            </StackPanel>
+            </WrapPanel>
 
             <DockPanel Height="300">
                 <atom:TabStrip Name="PositionTabStrip"
                                DockPanel.Dock="{Binding PositionTabStripPlacement}"
                                TabStripPlacement="{Binding PositionTabStripPlacement}">
-                    <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
-                    <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
-                    <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN3}" />
-                    <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=GithubOutlined}" IsClosable="True" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN4}" />
-                    <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN5}" />
-                    <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN6}" />
-                    <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN7}" />
-                    <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN8}" />
-                    <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN9}" />
-                    <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN10}" />
-                    <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN11}" />
-                    <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN12}" />
-                    <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN13}" />
-                    <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN14}" />
+                    <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
+                    <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
+                    <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN3}" />
+                    <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=GithubOutlined}" IsClosable="True" Content="{product:TabStripShowCaseLangResource P2ContentTabN4}" />
+                    <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN5}" />
+                    <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN6}" />
+                    <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN7}" />
+                    <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN8}" />
+                    <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN9}" />
+                    <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN10}" />
+                    <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN11}" />
+                    <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN12}" />
+                    <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN13}" />
+                    <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN14}" />
                 </atom:TabStrip>
                 <Border HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                         Background="{atom:SharedTokenResource ColorBgElevated}">
-                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{gallery:TabStripShowCaseLangResource P2TextTabContent}" />
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{product:TabStripShowCaseLangResource P2TextTabContent}" />
                 </Border>
             </DockPanel>
         </StackPanel>
@@ -480,36 +481,36 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TabStripShowCaseLangResource TabStripCardShapePositionTitle}"
-        Description="{gallery:TabStripShowCaseLangResource TabStripCardShapePositionDescription}"
+        Title="{product:TabStripShowCaseLangResource TabStripCardShapePositionTitle}"
+        Description="{product:TabStripShowCaseLangResource TabStripCardShapePositionDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TabStripViewModel">
         <StackPanel Orientation="Vertical" Spacing="20">
-            <StackPanel Orientation="Horizontal" Spacing="5">
-                <TextBlock VerticalAlignment="Center" Text="{gallery:TabStripShowCaseLangResource P2TextTabPosition}" />
+            <WrapPanel ItemSpacing="5" LineSpacing="8">
+                <TextBlock VerticalAlignment="Center" Text="{product:TabStripShowCaseLangResource P2TextTabPosition}" />
                 <atom:OptionButtonGroup ButtonStyle="Outline" Name="PositionCardTabStripOptionGroup"
                                         OptionCheckedChanged="HandleCardPlacementOptionCheckedChanged">
-                    <atom:OptionButton IsChecked="True" Content="{gallery:TabStripShowCaseLangResource P2ContentTop}" />
-                    <atom:OptionButton Content="{gallery:TabStripShowCaseLangResource P2ContentBottom}" />
-                    <atom:OptionButton Content="{gallery:TabStripShowCaseLangResource P2ContentLeft}" />
-                    <atom:OptionButton Content="{gallery:TabStripShowCaseLangResource P2ContentRight}" />
+                    <atom:OptionButton IsChecked="True" Content="{product:TabStripShowCaseLangResource P2ContentTop}" />
+                    <atom:OptionButton Content="{product:TabStripShowCaseLangResource P2ContentBottom}" />
+                    <atom:OptionButton Content="{product:TabStripShowCaseLangResource P2ContentLeft}" />
+                    <atom:OptionButton Content="{product:TabStripShowCaseLangResource P2ContentRight}" />
                 </atom:OptionButtonGroup>
-            </StackPanel>
+            </WrapPanel>
 
             <DockPanel Height="300">
                 <atom:CardTabStrip Name="PositionCardTabStrip"
                                    DockPanel.Dock="{Binding PositionCardTabStripPlacement}"
                                    TabStripPlacement="{Binding PositionCardTabStripPlacement}"
                                    IsShowAddTabButton="True">
-                    <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
-                    <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
-                    <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN3}" />
-                    <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=GithubOutlined}" IsClosable="True" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN4}" />
+                    <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
+                    <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
+                    <atom:TabStripItem Content="{product:TabStripShowCaseLangResource P2ContentTabN3}" />
+                    <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=GithubOutlined}" IsClosable="True" Content="{product:TabStripShowCaseLangResource P2ContentTabN4}" />
                 </atom:CardTabStrip>
                 <Border HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                         Background="{atom:SharedTokenResource ColorBgElevated}">
-                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{gallery:TabStripShowCaseLangResource P2TextTabContent}" />
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{product:TabStripShowCaseLangResource P2TextTabContent}" />
                 </Border>
             </DockPanel>
         </StackPanel>
@@ -518,34 +519,34 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TabStripShowCaseLangResource TabStripSizeTitle}"
-        Description="{gallery:TabStripShowCaseLangResource TabStripSizeDescription}"
+        Title="{product:TabStripShowCaseLangResource TabStripSizeTitle}"
+        Description="{product:TabStripShowCaseLangResource TabStripSizeDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TabStripViewModel">
         <StackPanel Orientation="Vertical" Spacing="20">
-            <StackPanel Orientation="Horizontal" Spacing="5">
-                <TextBlock VerticalAlignment="Center" Text="{gallery:TabStripShowCaseLangResource P2TextTabPosition}" />
+            <WrapPanel ItemSpacing="5" LineSpacing="8">
+                <TextBlock VerticalAlignment="Center" Text="{product:TabStripShowCaseLangResource P2TextTabPosition}" />
                 <atom:OptionButtonGroup ButtonStyle="Outline" Name="SizeTypeTabStripOptionGroup"
                                         OptionCheckedChanged="HandleSizeTypeOptionCheckedChanged">
-                    <atom:OptionButton Content="{gallery:TabStripShowCaseLangResource P2ContentSmall}" />
-                    <atom:OptionButton IsChecked="True" Content="{gallery:TabStripShowCaseLangResource P2ContentMiddle}" />
-                    <atom:OptionButton Content="{gallery:TabStripShowCaseLangResource P2ContentLarge}" />
+                    <atom:OptionButton Content="{product:TabStripShowCaseLangResource P2ContentSmall}" />
+                    <atom:OptionButton IsChecked="True" Content="{product:TabStripShowCaseLangResource P2ContentMiddle}" />
+                    <atom:OptionButton Content="{product:TabStripShowCaseLangResource P2ContentLarge}" />
                 </atom:OptionButtonGroup>
-            </StackPanel>
+            </WrapPanel>
 
             <atom:TabStrip SizeType="{Binding SizeTypeTabStrip}">
-                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
-                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
-                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN3}" />
-                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=GithubOutlined}" IsClosable="True" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN4}" />
+                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
+                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
+                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN3}" />
+                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=GithubOutlined}" IsClosable="True" Content="{product:TabStripShowCaseLangResource P2ContentTabN4}" />
             </atom:TabStrip>
 
             <atom:CardTabStrip SizeType="{Binding SizeTypeTabStrip}">
-                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
-                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
-                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN3}" />
-                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=GithubOutlined}" IsClosable="True" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN4}" />
+                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
+                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
+                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN3}" />
+                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=GithubOutlined}" IsClosable="True" Content="{product:TabStripShowCaseLangResource P2ContentTabN4}" />
             </atom:CardTabStrip>
         </StackPanel>
             </DataTemplate>
@@ -553,18 +554,18 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TabStripShowCaseLangResource TabStripAddCloseTitle}"
-        Description="{gallery:TabStripShowCaseLangResource TabStripAddCloseDescription}"
+        Title="{product:TabStripShowCaseLangResource TabStripAddCloseTitle}"
+        Description="{product:TabStripShowCaseLangResource TabStripAddCloseDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TabStripViewModel">
         <StackPanel Orientation="Vertical" Spacing="20">
             <atom:CardTabStrip IsShowAddTabButton="True" Name="AddTabDemoStrip"
                                    AddTabRequest="HandleAddTabRequest">
-                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
-                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
-                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN3}" />
-                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=GithubOutlined}" IsClosable="True" Content="{gallery:TabStripShowCaseLangResource P2ContentTabN4}" />
+                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
+                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
+                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=WechatOutlined}" Content="{product:TabStripShowCaseLangResource P2ContentTabN3}" />
+                <atom:TabStripItem Icon="{antdicons:AntDesignIconProvider Kind=GithubOutlined}" IsClosable="True" Content="{product:TabStripShowCaseLangResource P2ContentTabN4}" />
             </atom:CardTabStrip>
         </StackPanel>
             </DataTemplate>
@@ -572,10 +573,10 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TabStripShowCaseLangResource SemanticPartStyleTitle}"
-        Description="{gallery:TabStripShowCaseLangResource SemanticPartStyleDescription}"
+        Title="{product:TabStripShowCaseLangResource SemanticPartStyleTitle}"
+        Description="{product:TabStripShowCaseLangResource SemanticPartStyleDescription}"
         SourceKey="tabstrip-semantic-part"
-        BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+        BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
         Span="Full"
         MinHeight="300"
         IsDeferredContentEnabled="True">
@@ -608,20 +609,20 @@
                     <atom:TabStrip Classes="semantic-style-demo">
                         <atom:TabStripItem Classes="semantic-style-demo"
                                            Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}"
-                                           Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
+                                           Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
                         <atom:TabStripItem Classes="semantic-style-demo"
                                            Icon="{antdicons:AntDesignIconProvider Kind=AndroidOutlined}"
-                                           Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
+                                           Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
                         <atom:TabStripItem Classes="semantic-style-demo"
-                                           Content="{gallery:TabStripShowCaseLangResource P2ContentTabN3}" />
+                                           Content="{product:TabStripShowCaseLangResource P2ContentTabN3}" />
                     </atom:TabStrip>
                     <atom:CardTabStrip Classes="semantic-style-demo"
                                        IsShowAddTabButton="True">
                         <atom:TabStripItem Classes="semantic-style-demo"
                                            Icon="{antdicons:AntDesignIconProvider Kind=AppleOutlined}"
-                                           Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
+                                           Content="{product:TabStripShowCaseLangResource P2ContentTabN1}" />
                         <atom:TabStripItem Classes="semantic-style-demo"
-                                           Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
+                                           Content="{product:TabStripShowCaseLangResource P2ContentTabN2}" />
                     </atom:CardTabStrip>
                 </StackPanel>
             </DataTemplate>

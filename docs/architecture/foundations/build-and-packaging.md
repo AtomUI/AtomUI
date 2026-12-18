@@ -202,7 +202,7 @@ dotnet test tests/AtomUI.Generator.Tests/AtomUI.Generator.Tests.csproj --framewo
 <CompilerGeneratedFilesOutputPath>GeneratedFiles</CompilerGeneratedFilesOutputPath>
 ```
 
-`GeneratedFiles/` 是本地编译产物，默认由 `.gitignore` 忽略；只有 GalleryBase 中被结构测试直接读取的少量快照保留跟踪。
+`GeneratedFiles/` 是本地编译产物，默认由 `.gitignore` 忽略。
 
 `AtomUI.Repository.targets` 根据 `CompilerGeneratedFilesOutputPath` 统一从 `Compile` 移除这些快照，避免第二次构建把上次
 生成结果作为普通源码再次编译。项目文件不得重复声明同一条 `Compile Remove`。源生成器通过 Analyzer 方式参与当前编译。
@@ -218,14 +218,13 @@ dotnet test tests/AtomUI.Generator.Tests/AtomUI.Generator.Tests.csproj --framewo
 - `AtomUI.Controls.Shared`
 - `AtomUI.Controls`
 - `AtomUI.Desktop.Controls`
-- `AtomUI.Toolkits.GalleryBase`
 - `AtomUI.Desktop.Controls.DataGrid`
 - `AtomUI.Desktop.Controls.ColorPicker`
 - `AtomUI.Desktop.Controls.Extras`
 - `AtomUI.Generator`
 
 DataGrid、ColorPicker 和 Extras 是独立按需包，但源码上依赖 `AtomUI.Desktop.Controls` 并访问其内部成员。
-GalleryBase 是产品中立的 Gallery 应用底座包，跟随主库版本发布，供 AtomUI 生态内的产品 Gallery、Demo 和文档应用复用。
+[GalleryKit 运行库和专用生成器](../../gallery/overview.md) 由独立仓库发布。本仓的打包清单只包含 AtomUI 自身项目。
 
 正式 NuGet 项目、Package ID 和发布分组统一声明在 `scripts/NuGetPackageProjects.ps1`。GitHub Actions 发布 workflow、
 本地 NuGet 发布脚本和产物完整性校验必须共同消费该清单，不得分别维护项目列表。新增、拆分或移除正式包时，先更新该清单，

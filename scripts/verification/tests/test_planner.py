@@ -170,7 +170,9 @@ class PlannerTests(RepositoryCase):
         self.git("add", "tools/legacy/Legacy.cs")
         self.git("commit", "-qm", "add legacy tool")
         (self.root / "tools/legacy/Legacy.cs").unlink()
-        plan = self.planner().plan(["tools/legacy/Legacy.cs"])
+        planner = self.planner()
+        self.assertNotIn("Unowned production input: tools/legacy/Legacy.cs", planner.audit()["errors"])
+        plan = planner.plan(["tools/legacy/Legacy.cs"])
         self.assertFalse(plan["gaps"])
         self.assertIn("tools/legacy/Legacy.cs", plan["ignored"])
 

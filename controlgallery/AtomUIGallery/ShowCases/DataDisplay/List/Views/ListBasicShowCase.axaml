@@ -4,24 +4,25 @@
              x:Class="AtomUIGallery.ShowCases.List.ListBasicShowCase"
              x:DataType="vm:ListViewModel"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery">
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery">
     <gallery:ShowCasePanel Name="ExamplesContent">
         <gallery:ShowCaseItem
-            Title="{gallery:ListShowCaseLangResource BasicUsageTitle}"
-            Description="{gallery:ListShowCaseLangResource BasicUsageDescription}">
+            Title="{product:ListShowCaseLangResource BasicUsageTitle}"
+            Description="{product:ListShowCaseLangResource BasicUsageDescription}">
             <atom:ListView ItemsSource="{Binding ListItems}" />
         </gallery:ShowCaseItem>
 
         <gallery:ShowCaseItem
-            Title="{gallery:ListShowCaseLangResource SelectionTitle}"
-            Description="{gallery:ListShowCaseLangResource SelectionDescription}">
+            Title="{product:ListShowCaseLangResource SelectionTitle}"
+            Description="{product:ListShowCaseLangResource SelectionDescription}">
             <StackPanel Spacing="20">
                 <StackPanel Orientation="Horizontal" Spacing="5" DockPanel.Dock="Top">
-                    <atom:TextBlock VerticalAlignment="Center" Text="{gallery:ListShowCaseLangResource P2TextSelectionMode}" />
+                    <atom:TextBlock VerticalAlignment="Center" Text="{product:ListShowCaseLangResource P2TextSelectionMode}" />
                     <atom:OptionButtonGroup ButtonStyle="Solid" OptionCheckedChanged="HandleSelectionModeOptionCheckedChanged">
-                        <atom:OptionButton IsChecked="True" Tag="{x:Static SelectionMode.Single}" Content="{gallery:ListShowCaseLangResource P2ContentSingle}" />
-                        <atom:OptionButton Tag="{x:Static SelectionMode.Multiple}" Content="{gallery:ListShowCaseLangResource P2ContentMultiple}" />
-                        <atom:OptionButton Tag="{x:Static SelectionMode.Toggle}" Content="{gallery:ListShowCaseLangResource P2ContentToggle}" />
+                        <atom:OptionButton IsChecked="True" Tag="{x:Static SelectionMode.Single}" Content="{product:ListShowCaseLangResource P2ContentSingle}" />
+                        <atom:OptionButton Tag="{x:Static SelectionMode.Multiple}" Content="{product:ListShowCaseLangResource P2ContentMultiple}" />
+                        <atom:OptionButton Tag="{x:Static SelectionMode.Toggle}" Content="{product:ListShowCaseLangResource P2ContentToggle}" />
                     </atom:OptionButtonGroup>
                 </StackPanel>
                 <atom:ListView SelectionMode="{Binding SelectionMode}"
@@ -31,8 +32,8 @@
         </gallery:ShowCaseItem>
 
         <gallery:ShowCaseItem
-            Title="{gallery:ListShowCaseLangResource GroupTitle}"
-            Description="{gallery:ListShowCaseLangResource GroupDescription}">
+            Title="{product:ListShowCaseLangResource GroupTitle}"
+            Description="{product:ListShowCaseLangResource GroupDescription}">
             <atom:ListView ItemsSource="{Binding GroupListItems}"
                            IsGroupEnabled="True"
                            IsGroupExpansionEnabled="True"
@@ -40,19 +41,19 @@
         </gallery:ShowCaseItem>
 
         <gallery:ShowCaseItem
-            Title="{gallery:ListShowCaseLangResource ItemDisabledTitle}"
-            Description="{gallery:ListShowCaseLangResource ItemDisabledDescription}">
+            Title="{product:ListShowCaseLangResource ItemDisabledTitle}"
+            Description="{product:ListShowCaseLangResource ItemDisabledDescription}">
             <atom:ListView ItemsSource="{Binding ListItemsWidthDisabled}" />
         </gallery:ShowCaseItem>
 
         <gallery:ShowCaseItem
-            Title="{gallery:ListShowCaseLangResource EmptyTitle}"
-            Description="{gallery:ListShowCaseLangResource EmptyDescription}">
+            Title="{product:ListShowCaseLangResource EmptyTitle}"
+            Description="{product:ListShowCaseLangResource EmptyDescription}">
             <StackPanel Spacing="12">
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <atom:Button Content="{gallery:ListShowCaseLangResource P2ContentAddItem}"
+                    <atom:Button Content="{product:ListShowCaseLangResource P2ContentAddItem}"
                                  Click="HandleAddEmptyItemClicked" />
-                    <atom:Button Content="{gallery:ListShowCaseLangResource P2ContentRemoveItem}"
+                    <atom:Button Content="{product:ListShowCaseLangResource P2ContentRemoveItem}"
                                  Click="HandleRemoveEmptyItemClicked" />
                 </StackPanel>
                 <atom:ListView

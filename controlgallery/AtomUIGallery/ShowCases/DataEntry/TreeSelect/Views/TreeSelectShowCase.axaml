@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.TreeSelect.TreeSelectShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.TreeSelect"
              x:DataType="vm:TreeSelectViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -11,10 +12,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="TreeSelect"
-                    Category="{gallery:TreeSelectShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:TreeSelectShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:TreeSelectShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:TreeSelectShowCaseLangResource PageDescription}"
+                    Category="{product:TreeSelectShowCaseLangResource ComponentCategory}"
+                    Status="{product:TreeSelectShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:TreeSelectShowCaseLangResource PageSubtitle}"
+                    Description="{product:TreeSelectShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="TreeSelect"
@@ -40,48 +41,48 @@
                                              ContentLeftAddOn="prefix"
                                              ItemsSource="{Binding SemanticPreviewTreeNodes}"
                                              SelectedItems="{Binding SemanticPreviewSelectedItems}"
-                                             PlaceholderText="{gallery:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" />
+                                             PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" />
                         </gallery:SemanticPartPreview.PreviewContent>
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:TreeSelectShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:TreeSelectShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="prefix"
-                                Description="{gallery:TreeSelectShowCaseLangResource SemanticPrefixDescription}" />
+                                Description="{product:TreeSelectShowCaseLangResource SemanticPrefixDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="content"
-                                Description="{gallery:TreeSelectShowCaseLangResource SemanticContentDescription}" />
+                                Description="{product:TreeSelectShowCaseLangResource SemanticContentDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="placeholder"
-                                Description="{gallery:TreeSelectShowCaseLangResource SemanticPlaceholderDescription}" />
+                                Description="{product:TreeSelectShowCaseLangResource SemanticPlaceholderDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="input"
-                                Description="{gallery:TreeSelectShowCaseLangResource SemanticInputDescription}" />
+                                Description="{product:TreeSelectShowCaseLangResource SemanticInputDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="suffix"
-                                Description="{gallery:TreeSelectShowCaseLangResource SemanticSuffixDescription}" />
+                                Description="{product:TreeSelectShowCaseLangResource SemanticSuffixDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="item"
-                                Description="{gallery:TreeSelectShowCaseLangResource SemanticItemDescription}" />
+                                Description="{product:TreeSelectShowCaseLangResource SemanticItemDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="itemContent"
-                                Description="{gallery:TreeSelectShowCaseLangResource SemanticItemContentDescription}" />
+                                Description="{product:TreeSelectShowCaseLangResource SemanticItemContentDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="itemRemove"
-                                Description="{gallery:TreeSelectShowCaseLangResource SemanticItemRemoveDescription}" />
+                                Description="{product:TreeSelectShowCaseLangResource SemanticItemRemoveDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="clear"
-                                Description="{gallery:TreeSelectShowCaseLangResource SemanticClearDescription}" />
+                                Description="{product:TreeSelectShowCaseLangResource SemanticClearDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.root"
-                                Description="{gallery:TreeSelectShowCaseLangResource SemanticPopupRootDescription}" />
+                                Description="{product:TreeSelectShowCaseLangResource SemanticPopupRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.list"
-                                Description="{gallery:TreeSelectShowCaseLangResource SemanticPopupListDescription}" />
+                                Description="{product:TreeSelectShowCaseLangResource SemanticPopupListDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.listItem"
-                                Description="{gallery:TreeSelectShowCaseLangResource SemanticPopupListItemDescription}" />
+                                Description="{product:TreeSelectShowCaseLangResource SemanticPopupListItemDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -95,8 +96,8 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
                 <gallery:ShowCaseItem
-        Title="{gallery:TreeSelectShowCaseLangResource BasicTitle}"
-        Description="{gallery:TreeSelectShowCaseLangResource BasicDescription}" IsDeferredContentEnabled="True">
+        Title="{product:TreeSelectShowCaseLangResource BasicTitle}"
+        Description="{product:TreeSelectShowCaseLangResource BasicDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TreeSelectViewModel">
         <atom:TreeSelect Name="BasicTreeSelect"
@@ -105,21 +106,21 @@
                          IsAllowClear="True"
                          IsFilterEnabled="True"
                          ItemsSource="{Binding BasicTreeNodes}"
-                         PlaceholderText="{gallery:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" />
+                         PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" />
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TreeSelectShowCaseLangResource BindingTitle}"
-        Description="{gallery:TreeSelectShowCaseLangResource BindingDescription}"
+        Title="{product:TreeSelectShowCaseLangResource BindingTitle}"
+        Description="{product:TreeSelectShowCaseLangResource BindingDescription}"
         BadgeText="v6.0.8"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TreeSelectViewModel">
         <StackPanel Orientation="Vertical" Spacing="16">
             <StackPanel Spacing="8">
-                <TextBlock Text="{gallery:TreeSelectShowCaseLangResource BindingSingleLabel}"
+                <TextBlock Text="{product:TreeSelectShowCaseLangResource BindingSingleLabel}"
                            FontWeight="SemiBold" />
                 <atom:TreeSelect Name="BindingSingleTreeSelect"
                                  HorizontalAlignment="Stretch"
@@ -128,21 +129,21 @@
                                  IsFilterEnabled="True"
                                  ItemsSource="{Binding BindingSingleTreeNodes}"
                                  SelectedItem="{Binding BoundSelectedItem}"
-                                 PlaceholderText="{gallery:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" />
+                                 PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" />
                 <WrapPanel ItemSpacing="8">
                     <atom:Button SizeType="Small"
                                  Command="{Binding SetBoundSelectedItemCommand}"
-                                 Content="{gallery:TreeSelectShowCaseLangResource BindingSetSingleButton}" />
+                                 Content="{product:TreeSelectShowCaseLangResource BindingSetSingleButton}" />
                     <atom:Button SizeType="Small"
                                  Command="{Binding ClearBoundSelectedItemCommand}"
-                                 Content="{gallery:TreeSelectShowCaseLangResource BindingClearButton}" />
+                                 Content="{product:TreeSelectShowCaseLangResource BindingClearButton}" />
                 </WrapPanel>
-                <TextBlock Text="{gallery:TreeSelectShowCaseLangResource BindingViewModelValueLabel}" />
+                <TextBlock Text="{product:TreeSelectShowCaseLangResource BindingViewModelValueLabel}" />
                 <TextBlock Text="{Binding BoundSelectedItemText}" />
             </StackPanel>
 
             <StackPanel Spacing="8">
-                <TextBlock Text="{gallery:TreeSelectShowCaseLangResource BindingMultipleLabel}"
+                <TextBlock Text="{product:TreeSelectShowCaseLangResource BindingMultipleLabel}"
                            FontWeight="SemiBold" />
                 <atom:TreeSelect Name="BindingMultipleTreeSelect"
                                  HorizontalAlignment="Stretch"
@@ -152,16 +153,16 @@
                                  IsMultiple="True"
                                  ItemsSource="{Binding BindingMultipleTreeNodes}"
                                  SelectedItems="{Binding BoundSelectedItems}"
-                                 PlaceholderText="{gallery:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" />
+                                 PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" />
                 <WrapPanel ItemSpacing="8">
                     <atom:Button SizeType="Small"
                                  Command="{Binding SetBoundSelectedItemsCommand}"
-                                 Content="{gallery:TreeSelectShowCaseLangResource BindingSetMultipleButton}" />
+                                 Content="{product:TreeSelectShowCaseLangResource BindingSetMultipleButton}" />
                     <atom:Button SizeType="Small"
                                  Command="{Binding ClearBoundSelectedItemsCommand}"
-                                 Content="{gallery:TreeSelectShowCaseLangResource BindingClearButton}" />
+                                 Content="{product:TreeSelectShowCaseLangResource BindingClearButton}" />
                 </WrapPanel>
-                <TextBlock Text="{gallery:TreeSelectShowCaseLangResource BindingViewModelValueLabel}" />
+                <TextBlock Text="{product:TreeSelectShowCaseLangResource BindingViewModelValueLabel}" />
                 <TextBlock Text="{Binding BoundSelectedItemsText}"
                            TextWrapping="Wrap" />
             </StackPanel>
@@ -171,8 +172,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TreeSelectShowCaseLangResource MultipleSelectionTitle}"
-        Description="{gallery:TreeSelectShowCaseLangResource MultipleSelectionDescription}" IsDeferredContentEnabled="True">
+        Title="{product:TreeSelectShowCaseLangResource MultipleSelectionTitle}"
+        Description="{product:TreeSelectShowCaseLangResource MultipleSelectionDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TreeSelectViewModel">
         <atom:TreeSelect Name="MultiSelectionTreeSelect"
@@ -182,14 +183,14 @@
                          IsFilterEnabled="True"
                          IsMultiple="True"
                          ItemsSource="{Binding MultiSelectionTreeNodes}"
-                         PlaceholderText="{gallery:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" />
+                         PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" />
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TreeSelectShowCaseLangResource GenerateFromTreeDataTitle}"
-        Description="{gallery:TreeSelectShowCaseLangResource GenerateFromTreeDataDescription}" IsDeferredContentEnabled="True">
+        Title="{product:TreeSelectShowCaseLangResource GenerateFromTreeDataTitle}"
+        Description="{product:TreeSelectShowCaseLangResource GenerateFromTreeDataDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TreeSelectViewModel">
         <atom:TreeSelect Name="ItemsSourceTreeSelect"
@@ -198,14 +199,14 @@
                          IsAllowClear="True"
                          IsFilterEnabled="True"
                          ItemsSource="{Binding ItemsSourceTreeNodes}"
-                         PlaceholderText="{gallery:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" />
+                         PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" />
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TreeSelectShowCaseLangResource CheckableTitle}"
-        Description="{gallery:TreeSelectShowCaseLangResource CheckableDescription}" IsDeferredContentEnabled="True">
+        Title="{product:TreeSelectShowCaseLangResource CheckableTitle}"
+        Description="{product:TreeSelectShowCaseLangResource CheckableDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TreeSelectViewModel">
         <atom:TreeSelect Name="CheckableTreeSelect"
@@ -215,15 +216,15 @@
                          IsFilterEnabled="True"
                          IsTreeCheckable="True"
                          ItemsSource="{Binding CheckableTreeNodes}"
-                         PlaceholderText="{gallery:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                         PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                          ShowCheckedStrategy="ShowParent" />
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TreeSelectShowCaseLangResource AsynchronousLoadingTitle}"
-        Description="{gallery:TreeSelectShowCaseLangResource AsynchronousLoadingDescription}" IsDeferredContentEnabled="True">
+        Title="{product:TreeSelectShowCaseLangResource AsynchronousLoadingTitle}"
+        Description="{product:TreeSelectShowCaseLangResource AsynchronousLoadingDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TreeSelectViewModel">
         <atom:TreeSelect Name="AsyncLoadTreeSelect"
@@ -231,29 +232,29 @@
                          IsAllowClear="True"
                          ItemsSource="{Binding AsyncLoadTreeNodes}"
                          DataLoader="{Binding AsyncLoadTreeNodeLoader}"
-                         PlaceholderText="{gallery:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" />
+                         PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" />
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TreeSelectShowCaseLangResource PlacementTitle}"
-        Description="{gallery:TreeSelectShowCaseLangResource PlacementDescription}" IsDeferredContentEnabled="True">
+        Title="{product:TreeSelectShowCaseLangResource PlacementTitle}"
+        Description="{product:TreeSelectShowCaseLangResource PlacementDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TreeSelectViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
-            <atom:TextBlock VerticalAlignment="Center" Text="{gallery:TreeSelectShowCaseLangResource P2TextPlacement}" />
+            <atom:TextBlock VerticalAlignment="Center" Text="{product:TreeSelectShowCaseLangResource P2TextPlacement}" />
             <atom:OptionButtonGroup ButtonStyle="Outline"
                                     Name="PlacementOptionGroup"
                                     OptionCheckedChanged="HandlePlacementOptionCheckedChanged">
-                <atom:OptionButton IsChecked="True" Content="{gallery:TreeSelectShowCaseLangResource P2ContentTopleft}" />
-                <atom:OptionButton Content="{gallery:TreeSelectShowCaseLangResource P2ContentTopright}" />
-                <atom:OptionButton Content="{gallery:TreeSelectShowCaseLangResource P2ContentBottomleft}" />
-                <atom:OptionButton Content="{gallery:TreeSelectShowCaseLangResource P2ContentBottomright}" />
+                <atom:OptionButton IsChecked="True" Content="{product:TreeSelectShowCaseLangResource P2ContentTopleft}" />
+                <atom:OptionButton Content="{product:TreeSelectShowCaseLangResource P2ContentTopright}" />
+                <atom:OptionButton Content="{product:TreeSelectShowCaseLangResource P2ContentBottomleft}" />
+                <atom:OptionButton Content="{product:TreeSelectShowCaseLangResource P2ContentBottomright}" />
             </atom:OptionButtonGroup>
             <atom:TreeSelect Name="PlacementTreeSelect"
                              IsAllowClear="True"
-                             PlaceholderText="{gallery:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                             PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              IsDefaultExpandAll="True"
                              IsFilterEnabled="True"
                              IsPopupMatchSelectWidth="False"
@@ -265,22 +266,22 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TreeSelectShowCaseLangResource ShowTreeLineTitle}"
-        Description="{gallery:TreeSelectShowCaseLangResource ShowTreeLineDescription}" IsDeferredContentEnabled="True">
+        Title="{product:TreeSelectShowCaseLangResource ShowTreeLineTitle}"
+        Description="{product:TreeSelectShowCaseLangResource ShowTreeLineDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TreeSelectViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
-            <atom:ToggleSwitch OnContent="{gallery:TreeSelectShowCaseLangResource P2OnContentShowIcon}" OffContent="{gallery:TreeSelectShowCaseLangResource P2OffContentShowIcon}" Name="ShowIconSwitch"
+            <atom:ToggleSwitch OnContent="{product:TreeSelectShowCaseLangResource P2OnContentShowIcon}" OffContent="{product:TreeSelectShowCaseLangResource P2OffContentShowIcon}" Name="ShowIconSwitch"
                                IsChecked="{Binding IsShowTreeSelectIcon, Mode=TwoWay}" />
-            <atom:ToggleSwitch OnContent="{gallery:TreeSelectShowCaseLangResource P2OnContentTreeLine}" OffContent="{gallery:TreeSelectShowCaseLangResource P2OffContentTreeLine}"
+            <atom:ToggleSwitch OnContent="{product:TreeSelectShowCaseLangResource P2OnContentTreeLine}" OffContent="{product:TreeSelectShowCaseLangResource P2OffContentTreeLine}"
                                Name="ShowTreeLineSwitch"
                                IsChecked="{Binding IsShowTreeSelectLine, Mode=TwoWay}" />
-            <atom:ToggleSwitch OnContent="{gallery:TreeSelectShowCaseLangResource P2OnContentShowLeafIcon}" OffContent="{gallery:TreeSelectShowCaseLangResource P2OffContentShowLeafIcon}" Name="ShowLeafIconSwitch"
+            <atom:ToggleSwitch OnContent="{product:TreeSelectShowCaseLangResource P2OnContentShowLeafIcon}" OffContent="{product:TreeSelectShowCaseLangResource P2OffContentShowLeafIcon}" Name="ShowLeafIconSwitch"
                                IsChecked="{Binding IsShowTreeSelectLeafIcon, Mode=TwoWay}" />
             <atom:TreeSelect Name="ShowTreeLineTreeSelect"
                              HorizontalAlignment="Stretch"
                              IsAllowClear="True"
-                             PlaceholderText="{gallery:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                             PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              ItemsSource="{Binding ShowTreeLineTreeNodes}"
                              IsShowIcon="{Binding IsShowTreeSelectIcon}"
                              IsShowLeafIcon="{Binding IsShowTreeSelectLeafIcon}"
@@ -292,8 +293,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TreeSelectShowCaseLangResource MaxCountTitle}"
-        Description="{gallery:TreeSelectShowCaseLangResource MaxCountDescription}" IsDeferredContentEnabled="True">
+        Title="{product:TreeSelectShowCaseLangResource MaxCountTitle}"
+        Description="{product:TreeSelectShowCaseLangResource MaxCountDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TreeSelectViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
@@ -303,7 +304,7 @@
                              IsMultiple="True"
                              IsAllowClear="True"
                              IsFilterEnabled="True"
-                             PlaceholderText="{gallery:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                             PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              IsShowMaxCountIndicator="True"
                              ItemsSource="{Binding MaxSelectedTreeNodes}"
                              MaxCount="3" />
@@ -314,7 +315,7 @@
                              IsTreeCheckable="True"
                              IsAllowClear="True"
                              IsFilterEnabled="True"
-                             PlaceholderText="{gallery:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                             PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              IsShowMaxCountIndicator="True"
                              ItemsSource="{Binding MaxCheckedTreeNodes}"
                              MaxCount="3" />
@@ -324,8 +325,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TreeSelectShowCaseLangResource SizeTypeTitle}"
-        Description="{gallery:TreeSelectShowCaseLangResource SizeTypeDescription}" IsDeferredContentEnabled="True">
+        Title="{product:TreeSelectShowCaseLangResource SizeTypeTitle}"
+        Description="{product:TreeSelectShowCaseLangResource SizeTypeDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TreeSelectViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
@@ -336,10 +337,10 @@
                 </Style>
             </StackPanel.Styles>
             <atom:OptionButtonGroup ButtonStyle="Outline" OptionCheckedChanged="HandleSizeTypeChanged">
-                <atom:OptionButton Tag="{x:Static atom:CustomizableSizeType.Large}" Content="{gallery:TreeSelectShowCaseLangResource P2ContentLarge}" />
-                <atom:OptionButton IsChecked="True" Tag="{x:Static atom:CustomizableSizeType.Middle}" Content="{gallery:TreeSelectShowCaseLangResource P2ContentDefault}" />
-                <atom:OptionButton Tag="{x:Static atom:CustomizableSizeType.Small}" Content="{gallery:TreeSelectShowCaseLangResource P2ContentSmall}" />
-                <atom:OptionButton Tag="{x:Static atom:CustomizableSizeType.Custom}" Content="{gallery:TreeSelectShowCaseLangResource P2ContentCustom}" />
+                <atom:OptionButton Tag="{x:Static atom:CustomizableSizeType.Large}" Content="{product:TreeSelectShowCaseLangResource P2ContentLarge}" />
+                <atom:OptionButton IsChecked="True" Tag="{x:Static atom:CustomizableSizeType.Middle}" Content="{product:TreeSelectShowCaseLangResource P2ContentDefault}" />
+                <atom:OptionButton Tag="{x:Static atom:CustomizableSizeType.Small}" Content="{product:TreeSelectShowCaseLangResource P2ContentSmall}" />
+                <atom:OptionButton Tag="{x:Static atom:CustomizableSizeType.Custom}" Content="{product:TreeSelectShowCaseLangResource P2ContentCustom}" />
             </atom:OptionButtonGroup>
             <atom:TreeSelect Classes="size-demo-tree-select"
                              Name="SizeTypeTreeSelectSingle"
@@ -349,7 +350,7 @@
                              IsDefaultExpandAll="True"
                              IsFilterEnabled="False"
                              ItemsSource="{Binding SizeTypeTreeNodes}"
-                             PlaceholderText="{gallery:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" />
+                             PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" />
             <atom:TreeSelect Classes="size-demo-tree-select"
                              Name="SizeTypeTreeSelectMultiple"
                              HorizontalAlignment="Stretch"
@@ -359,33 +360,33 @@
                              IsFilterEnabled="False"
                              IsMultiple="True"
                              ItemsSource="{Binding SizeTypeTreeNodes}"
-                             PlaceholderText="{gallery:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" />
+                             PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TreeSelectShowCaseLangResource VariantsTitle}"
-        Description="{gallery:TreeSelectShowCaseLangResource VariantsDescription}" IsDeferredContentEnabled="True">
+        Title="{product:TreeSelectShowCaseLangResource VariantsTitle}"
+        Description="{product:TreeSelectShowCaseLangResource VariantsDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TreeSelectViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <atom:TreeSelect HorizontalAlignment="Stretch"
                              IsAllowClear="True"
-                             PlaceholderText="{gallery:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                             PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              StyleVariant="Borderless" />
             <atom:TreeSelect HorizontalAlignment="Stretch"
                              IsAllowClear="True"
-                             PlaceholderText="{gallery:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                             PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              StyleVariant="Filled" />
             <atom:TreeSelect HorizontalAlignment="Stretch"
                              IsAllowClear="True"
-                             PlaceholderText="{gallery:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                             PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              StyleVariant="Outlined" />
             <atom:TreeSelect HorizontalAlignment="Stretch"
                              IsAllowClear="True"
-                             PlaceholderText="{gallery:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                             PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              StyleVariant="Underlined" />
         </StackPanel>
             </DataTemplate>
@@ -393,18 +394,18 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TreeSelectShowCaseLangResource StatusTitle}"
-        Description="{gallery:TreeSelectShowCaseLangResource StatusDescription}" IsDeferredContentEnabled="True">
+        Title="{product:TreeSelectShowCaseLangResource StatusTitle}"
+        Description="{product:TreeSelectShowCaseLangResource StatusDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TreeSelectViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <atom:TreeSelect HorizontalAlignment="Stretch"
                              IsAllowClear="True"
-                             PlaceholderText="{gallery:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                             PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              Status="Error" />
             <atom:TreeSelect HorizontalAlignment="Stretch"
                              IsAllowClear="True"
-                             PlaceholderText="{gallery:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                             PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              Status="Warning" />
         </StackPanel>
             </DataTemplate>
@@ -412,15 +413,15 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:TreeSelectShowCaseLangResource PrefixAndSuffixTitle}"
-        Description="{gallery:TreeSelectShowCaseLangResource PrefixAndSuffixDescription}" IsDeferredContentEnabled="True">
+        Title="{product:TreeSelectShowCaseLangResource PrefixAndSuffixTitle}"
+        Description="{product:TreeSelectShowCaseLangResource PrefixAndSuffixDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TreeSelectViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <atom:TreeSelect Name="SuffixIconTreeSelect"
                               HorizontalAlignment="Stretch"
                               IsAllowClear="True"
-                              PlaceholderText="{gallery:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                              PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                               IsDefaultExpandAll="True"
                               SuffixIcon="{antdicons:AntDesignIconProvider SmileOutlined}"
                               IsFilterEnabled="True"
@@ -428,9 +429,9 @@
             <atom:TreeSelect Name="ContentLeftAddTreeSelect"
                               HorizontalAlignment="Stretch"
                               IsAllowClear="True"
-                             PlaceholderText="{gallery:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                             PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              IsDefaultExpandAll="True"
-                             ContentLeftAddOn="{gallery:TreeSelectShowCaseLangResource P2AddOnPrefix}"
+                             ContentLeftAddOn="{product:TreeSelectShowCaseLangResource P2AddOnPrefix}"
                              IsFilterEnabled="True"
                              ItemsSource="{Binding ContentLeftAddTreeNodes}" />
         </StackPanel>
@@ -438,10 +439,10 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
                 <gallery:ShowCaseItem
-        Title="{gallery:TreeSelectShowCaseLangResource StyleClassTitle}"
-        Description="{gallery:TreeSelectShowCaseLangResource StyleClassDescription}"
+        Title="{product:TreeSelectShowCaseLangResource StyleClassTitle}"
+        Description="{product:TreeSelectShowCaseLangResource StyleClassDescription}"
         SourceKey="treeselect-semantic-part"
-        BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+        BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TreeSelectViewModel">

@@ -1,7 +1,7 @@
 <atom:Window xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:sc="clr-namespace:AtomUIGallery.ShowCases.Window"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
              x:Class="AtomUIGallery.ShowCases.Window.WindowPlayground"
@@ -29,8 +29,8 @@
     </atom:Window.Resources>
     <Grid ColumnDefinitions="*,320">
         <StackPanel Margin="24" Spacing="12" VerticalAlignment="Center" MaxWidth="520">
-            <atom:TextBlock Text="{gallery:WindowShowCaseLangResource PlaygroundTitle}" FontWeight="Bold" FontSize="16" />
-            <atom:TextBlock Text="{gallery:WindowShowCaseLangResource PlaygroundHint}" TextWrapping="Wrap" />
+            <atom:TextBlock Text="{product:WindowShowCaseLangResource PlaygroundTitle}" FontWeight="Bold" FontSize="16" />
+            <atom:TextBlock Text="{product:WindowShowCaseLangResource PlaygroundHint}" TextWrapping="Wrap" />
         </StackPanel>
         <Border Grid.Column="1" BorderBrush="{atom:SharedTokenResource ColorBorderSecondary}" BorderThickness="1,0,0,0"
                 Background="{atom:SharedTokenResource ColorBgContainer}">
@@ -86,7 +86,7 @@
                     </atom:Segmented>
 
                     <atom:TextBlock Text="Caption buttons" FontWeight="Bold" />
-                    <atom:TextBlock Text="{gallery:WindowShowCaseLangResource PlaygroundCaptionButtonsHint}"
+                    <atom:TextBlock Text="{product:WindowShowCaseLangResource PlaygroundCaptionButtonsHint}"
                                     TextWrapping="Wrap" Opacity="0.65" />
                     <Grid x:Name="MinimizeCaptionRow" ColumnDefinitions="*,Auto">
                         <atom:TextBlock Text="IsMinimizeCaptionButtonVisible" VerticalAlignment="Center" />

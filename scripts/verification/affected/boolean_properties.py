@@ -8,7 +8,7 @@ from comments import scan_csharp, is_generated
 
 ROOTS = ("src/AtomUI.Controls/", "src/AtomUI.Controls.Shared/", "src/AtomUI.Desktop.Controls/",
          "src/AtomUI.Desktop.Controls.ColorPicker/", "src/AtomUI.Desktop.Controls.DataGrid/",
-         "src/AtomUI.Desktop.Controls.Extras/", "src/AtomUI.Core/Controls/", "src/AtomUI.Toolkits.GalleryBase/Controls/")
+         "src/AtomUI.Desktop.Controls.Extras/", "src/AtomUI.Core/Controls/")
 BOOL = r"(?:bool|(?:(?:global::)?System\.)?Boolean)"
 VALUE = rf"(?:{BOOL}\s*\??|(?:(?:global::)?System\.)?Nullable\s*<\s*{BOOL}\s*>)"
 DECLARATION = re.compile(

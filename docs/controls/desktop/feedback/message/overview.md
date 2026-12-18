@@ -16,14 +16,16 @@ Nora 使用实色表面。三种语言共享展示、暂停与关闭行为，各
 `TopLevel`，内联管理器可在 AXAML 中直接声明。窗口或页面的所有者负责在结束使用时调用 `Dispose()`。
 
 ```csharp
-manager.Show(new Message("保存成功")
+manager.Show(new Message("保存成功", MessageType.Success));
+
+manager.Show(new Message("网络连接中断", MessageType.Warning)
 {
-    Type = MessageType.Success,
-    Expiration = TimeSpan.FromSeconds(3)
+    Expiration = TimeSpan.FromSeconds(5)
 });
 ```
 
-`Message` 构造时接收正文。通过初始化器设置类型、图标、时长和关闭回调，也可以自行实现 `IMessage`。
+`Message` 构造时只需提供正文。类型、图标、时长和关闭回调可通过可选参数或对象初始化器设置。
+同一选项以初始化器的值为准。需要携带业务数据时可继承 `Message` 或自行实现 `IMessage`。
 `IMessageManager.Show` 每次读取一次输入，创建独立卡片，可追加样式类。更改输入对象不会更新已显示的消息。
 图标是控件实例，同时显示的卡片应分别提供实例。
 
@@ -32,10 +34,21 @@ manager.Show(new Message("保存成功")
 - 默认类型为 `Information`，默认时长为 3 秒。时长小于或等于零时常驻。
 - `MessageCard.Icon` 表示自定义图标。为空时，卡片随 `MessageType` 更新内置图标。
   清除自定义图标后恢复当前类型的默认图标。加载图标使用旋转动效。
-- `Close()` 开始关闭，`IsClosing` 变为真，完成后 `IsClosed` 也变为真。两者只读。
+- 调用 `MessageCard.Close()` 或将 `IsCloseRequested` 设为 `true` 开始关闭。
+  `IsClosing` 在开始时变为真，`IsClosed` 在完成时变为真。两者只读。
   `MessageClosed` 冒泡一次。管理器移除本卡、解除订阅后调用 `OnClose`。
 - `DestroyAll()` 从最新项开始关闭调用时已有的消息。回调可以追加下一条消息。
   `Dispose()` 直接释放，不触发关闭回调。释放后的管理器忽略展示和批量关闭请求。
+
+在页面中直接声明卡片时，可用视图模型的布尔属性请求关闭。
+
+```xml
+<atom:MessageCard Message="正在保存"
+                  IsCloseRequested="{Binding IsCompleted}" />
+```
+
+`IsCloseRequested` 默认为 `false`。卡片不会回写绑定源。将请求改回 `false` 不会取消关闭或重新打开卡片。
+如需再次展示，请创建新卡片。
 
 ## 5. 视觉与主题模型
 

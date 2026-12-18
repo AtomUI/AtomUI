@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.ColorPicker.ColorPickerShowCase"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.ColorPicker"
              x:DataType="vm:ColorPickerViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -10,10 +11,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="ColorPicker"
-                    Category="{gallery:ColorPickerShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:ColorPickerShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:ColorPickerShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:ColorPickerShowCaseLangResource PageDescription}"
+                    Category="{product:ColorPickerShowCaseLangResource ComponentCategory}"
+                    Status="{product:ColorPickerShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:ColorPickerShowCaseLangResource PageSubtitle}"
+                    Description="{product:ColorPickerShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls.ColorPicker"
                     BaseClass="AbstractColorPicker" />
@@ -40,19 +41,19 @@
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:ColorPickerShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:ColorPickerShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="body"
-                                Description="{gallery:ColorPickerShowCaseLangResource SemanticBodyDescription}" />
+                                Description="{product:ColorPickerShowCaseLangResource SemanticBodyDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="content"
-                                Description="{gallery:ColorPickerShowCaseLangResource SemanticContentDescription}" />
+                                Description="{product:ColorPickerShowCaseLangResource SemanticContentDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="description"
-                                Description="{gallery:ColorPickerShowCaseLangResource SemanticDescriptionDescription}" />
+                                Description="{product:ColorPickerShowCaseLangResource SemanticDescriptionDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.root"
-                                Description="{gallery:ColorPickerShowCaseLangResource SemanticPopupRootDescription}" />
+                                Description="{product:ColorPickerShowCaseLangResource SemanticPopupRootDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -66,8 +67,8 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
     <gallery:ShowCaseItem
-        Title="{gallery:ColorPickerShowCaseLangResource BasicTitle}"
-        Description="{gallery:ColorPickerShowCaseLangResource BasicDescription}"
+        Title="{product:ColorPickerShowCaseLangResource BasicTitle}"
+        Description="{product:ColorPickerShowCaseLangResource BasicDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ColorPickerViewModel">
@@ -78,56 +79,60 @@
 
     <gallery:ShowCaseItem
         SourceKey="color-picker-slider-track-height"
+        Span="Full"
         Title="SliderTrackHeight"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ColorPickerViewModel">
-                <atom:ColorPickerView Value="#1677ff" SliderTrackHeight="6" HorizontalAlignment="Left" />
+                <atom:ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                   VerticalScrollBarVisibility="Disabled">
+                    <atom:ColorPickerView Value="#1677ff" SliderTrackHeight="6" HorizontalAlignment="Left" />
+                </atom:ScrollViewer>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ColorPickerShowCaseLangResource ValueBindingTitle}"
-        Description="{gallery:ColorPickerShowCaseLangResource ValueBindingDescription}"
+        Title="{product:ColorPickerShowCaseLangResource ValueBindingTitle}"
+        Description="{product:ColorPickerShowCaseLangResource ValueBindingDescription}"
         BadgeText="v6.0.8"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ColorPickerViewModel">
         <StackPanel Orientation="Vertical" Spacing="12">
-            <StackPanel Orientation="Horizontal" Spacing="10">
+            <WrapPanel ItemSpacing="10" LineSpacing="8">
                 <atom:ColorPicker Value="{Binding BoundColorValue}"
                                   IsTextVisible="True"
                                   IsClearEnabled="True" />
                 <atom:GradientColorPicker Value="{Binding BoundGradientValue}"
                                           IsTextVisible="True"
                                           IsClearEnabled="True" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="8">
+            </WrapPanel>
+            <WrapPanel ItemSpacing="8" LineSpacing="8">
                 <atom:TextBlock VerticalAlignment="Center"
-                                Text="{gallery:ColorPickerShowCaseLangResource P2TextColorValue}" />
+                                Text="{product:ColorPickerShowCaseLangResource P2TextColorValue}" />
                 <atom:TextBlock VerticalAlignment="Center"
                                 Text="{Binding BoundColorValueText}" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="8">
+            </WrapPanel>
+            <WrapPanel ItemSpacing="8" LineSpacing="8">
                 <atom:TextBlock VerticalAlignment="Center"
-                                Text="{gallery:ColorPickerShowCaseLangResource P2TextGradientValue}" />
+                                Text="{product:ColorPickerShowCaseLangResource P2TextGradientValue}" />
                 <atom:TextBlock VerticalAlignment="Center"
                                 Text="{Binding BoundGradientValueText}" />
-            </StackPanel>
+            </WrapPanel>
             <WrapPanel ItemSpacing="10" LineSpacing="8">
                 <atom:Button SizeType="Small"
                              Command="{Binding SetBoundColorValueCommand}"
-                             Content="{gallery:ColorPickerShowCaseLangResource P2ContentSetColor}" />
+                             Content="{product:ColorPickerShowCaseLangResource P2ContentSetColor}" />
                 <atom:Button SizeType="Small"
                              Command="{Binding SetBoundGradientValueCommand}"
-                             Content="{gallery:ColorPickerShowCaseLangResource P2ContentSetGradient}" />
+                             Content="{product:ColorPickerShowCaseLangResource P2ContentSetGradient}" />
                 <atom:Button SizeType="Small"
                              Command="{Binding ClearBoundColorValueCommand}"
-                             Content="{gallery:ColorPickerShowCaseLangResource P2ContentClearColor}" />
+                             Content="{product:ColorPickerShowCaseLangResource P2ContentClearColor}" />
                 <atom:Button SizeType="Small"
                              Command="{Binding ClearBoundGradientValueCommand}"
-                             Content="{gallery:ColorPickerShowCaseLangResource P2ContentClearGradient}" />
+                             Content="{product:ColorPickerShowCaseLangResource P2ContentClearGradient}" />
             </WrapPanel>
         </StackPanel>
             </DataTemplate>
@@ -135,8 +140,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ColorPickerShowCaseLangResource TriggerSizeTitle}"
-        Description="{gallery:ColorPickerShowCaseLangResource TriggerSizeDescription}"
+        Title="{product:ColorPickerShowCaseLangResource TriggerSizeTitle}"
+        Description="{product:ColorPickerShowCaseLangResource TriggerSizeDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ColorPickerViewModel">
@@ -145,7 +150,7 @@
                 <atom:TextBlock Width="64"
                                 VerticalAlignment="Center"
                                 Foreground="{atom:SharedTokenResource ColorTextSecondary}"
-                                Text="{gallery:ColorPickerShowCaseLangResource P2LabelSizeTypeSmall}" />
+                                Text="{product:ColorPickerShowCaseLangResource P2LabelSizeTypeSmall}" />
                 <StackPanel Orientation="Horizontal" Spacing="10">
                     <atom:ColorPicker DefaultValue="#1677ff" SizeType="Small"/>
                     <atom:ColorPicker DefaultValue="#1677ff" SizeType="Small" IsTextVisible="True"/>
@@ -156,7 +161,7 @@
                 <atom:TextBlock Width="64"
                                 VerticalAlignment="Center"
                                 Foreground="{atom:SharedTokenResource ColorTextSecondary}"
-                                Text="{gallery:ColorPickerShowCaseLangResource P2LabelSizeTypeMiddle}" />
+                                Text="{product:ColorPickerShowCaseLangResource P2LabelSizeTypeMiddle}" />
                 <StackPanel Orientation="Horizontal" Spacing="10">
                     <atom:ColorPicker DefaultValue="#1677ff" SizeType="Middle"/>
                     <atom:ColorPicker DefaultValue="#1677ff" SizeType="Middle" IsTextVisible="True"/>
@@ -167,7 +172,7 @@
                 <atom:TextBlock Width="64"
                                 VerticalAlignment="Center"
                                 Foreground="{atom:SharedTokenResource ColorTextSecondary}"
-                                Text="{gallery:ColorPickerShowCaseLangResource P2LabelSizeTypeLarge}" />
+                                Text="{product:ColorPickerShowCaseLangResource P2LabelSizeTypeLarge}" />
                 <StackPanel Orientation="Horizontal" Spacing="10">
                     <atom:ColorPicker DefaultValue="#1677ff" SizeType="Large"/>
                     <atom:ColorPicker DefaultValue="#1677ff" SizeType="Large" IsTextVisible="True"/>
@@ -178,7 +183,7 @@
                 <atom:TextBlock Width="64"
                                 VerticalAlignment="Center"
                                 Foreground="{atom:SharedTokenResource ColorTextSecondary}"
-                                Text="{gallery:ColorPickerShowCaseLangResource P2LabelSizeTypeCustom}" />
+                                Text="{product:ColorPickerShowCaseLangResource P2LabelSizeTypeCustom}" />
                 <StackPanel Orientation="Horizontal" Spacing="10">
                     <atom:ColorPicker DefaultValue="#1677ff"
                                       SizeType="Custom"
@@ -197,8 +202,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ColorPickerShowCaseLangResource LineGradientTitle}"
-        Description="{gallery:ColorPickerShowCaseLangResource LineGradientDescription}"
+        Title="{product:ColorPickerShowCaseLangResource LineGradientTitle}"
+        Description="{product:ColorPickerShowCaseLangResource LineGradientDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ColorPickerViewModel">
@@ -217,8 +222,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ColorPickerShowCaseLangResource RenderingTriggerTextTitle}"
-        Description="{gallery:ColorPickerShowCaseLangResource RenderingTriggerTextDescription}"
+        Title="{product:ColorPickerShowCaseLangResource RenderingTriggerTextTitle}"
+        Description="{product:ColorPickerShowCaseLangResource RenderingTriggerTextDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ColorPickerViewModel">
@@ -234,8 +239,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ColorPickerShowCaseLangResource DisabledTitle}"
-        Description="{gallery:ColorPickerShowCaseLangResource DisabledDescription}"
+        Title="{product:ColorPickerShowCaseLangResource DisabledTitle}"
+        Description="{product:ColorPickerShowCaseLangResource DisabledDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ColorPickerViewModel">
@@ -246,8 +251,8 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
     <gallery:ShowCaseItem
-        Title="{gallery:ColorPickerShowCaseLangResource DisabledAlphaTitle}"
-        Description="{gallery:ColorPickerShowCaseLangResource DisabledAlphaDescription}"
+        Title="{product:ColorPickerShowCaseLangResource DisabledAlphaTitle}"
+        Description="{product:ColorPickerShowCaseLangResource DisabledAlphaDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ColorPickerViewModel">
@@ -259,8 +264,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ColorPickerShowCaseLangResource ClearColorTitle}"
-        Description="{gallery:ColorPickerShowCaseLangResource ClearColorDescription}"
+        Title="{product:ColorPickerShowCaseLangResource ClearColorTitle}"
+        Description="{product:ColorPickerShowCaseLangResource ClearColorDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ColorPickerViewModel">
@@ -280,8 +285,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ColorPickerShowCaseLangResource ControlledModeTitle}"
-        Description="{gallery:ColorPickerShowCaseLangResource ControlledModeDescription}"
+        Title="{product:ColorPickerShowCaseLangResource ControlledModeTitle}"
+        Description="{product:ColorPickerShowCaseLangResource ControlledModeDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ColorPickerViewModel">
@@ -294,8 +299,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ColorPickerShowCaseLangResource NeedConfirmTitle}"
-        Description="{gallery:ColorPickerShowCaseLangResource NeedConfirmDescription}"
+        Title="{product:ColorPickerShowCaseLangResource NeedConfirmTitle}"
+        Description="{product:ColorPickerShowCaseLangResource NeedConfirmDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ColorPickerViewModel">
@@ -319,8 +324,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ColorPickerShowCaseLangResource CustomTriggerEventTitle}"
-        Description="{gallery:ColorPickerShowCaseLangResource CustomTriggerEventDescription}"
+        Title="{product:ColorPickerShowCaseLangResource CustomTriggerEventTitle}"
+        Description="{product:ColorPickerShowCaseLangResource CustomTriggerEventDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ColorPickerViewModel">
@@ -333,8 +338,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ColorPickerShowCaseLangResource ColorFormatTitle}"
-        Description="{gallery:ColorPickerShowCaseLangResource ColorFormatDescription}"
+        Title="{product:ColorPickerShowCaseLangResource ColorFormatTitle}"
+        Description="{product:ColorPickerShowCaseLangResource ColorFormatDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ColorPickerViewModel">
@@ -348,8 +353,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ColorPickerShowCaseLangResource PresetColorsTitle}"
-        Description="{gallery:ColorPickerShowCaseLangResource PresetColorsDescription}"
+        Title="{product:ColorPickerShowCaseLangResource PresetColorsTitle}"
+        Description="{product:ColorPickerShowCaseLangResource PresetColorsDescription}"
         IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -369,10 +374,10 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
                 <!-- Styles for the custom semantic structure (an exact replica of the antd style-class.tsx example) -->
-                <gallery:ShowCaseItem Title="{gallery:ColorPickerShowCaseLangResource StyleClassTitle}"
-                                      Description="{gallery:ColorPickerShowCaseLangResource StyleClassDescription}"
+                <gallery:ShowCaseItem Title="{product:ColorPickerShowCaseLangResource StyleClassTitle}"
+                                      Description="{product:ColorPickerShowCaseLangResource StyleClassDescription}"
                                       SourceKey="colorpicker-semantic-part"
-                                      BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+                                      BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ColorPickerViewModel">

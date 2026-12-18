@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.ComboBox.ComboBoxShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.ComboBox"
              x:DataType="vm:ComboBoxViewModel"
              x:CompileBindings="True">
@@ -12,10 +13,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="ComboBox"
-                    Category="{gallery:ComboBoxShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:ComboBoxShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:ComboBoxShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:ComboBoxShowCaseLangResource PageDescription}"
+                    Category="{product:ComboBoxShowCaseLangResource ComponentCategory}"
+                    Status="{product:ComboBoxShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:ComboBoxShowCaseLangResource PageSubtitle}"
+                    Description="{product:ComboBoxShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="ComboBox" />
@@ -45,7 +46,7 @@
                                            IsDropDownOpen="True"
                                            ContentLeftAddOn="prefix"
                                            ItemsSource="{Binding SemanticPreviewItems}"
-                                           PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}">
+                                           PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}">
                                 <atom:ComboBox.Styles>
                                     <Style Selector="atom|ComboBox.semantic-clear-preview">
                                         <atom:ComboBoxClearStyle x:SetterTargetType="atom:IconButton">
@@ -63,43 +64,43 @@
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:ComboBoxShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:ComboBoxShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="prefix"
-                                Description="{gallery:ComboBoxShowCaseLangResource SemanticPrefixDescription}" />
+                                Description="{product:ComboBoxShowCaseLangResource SemanticPrefixDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="frame"
-                                Description="{gallery:ComboBoxShowCaseLangResource SemanticFrameDescription}" />
+                                Description="{product:ComboBoxShowCaseLangResource SemanticFrameDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="content"
-                                Description="{gallery:ComboBoxShowCaseLangResource SemanticContentDescription}" />
+                                Description="{product:ComboBoxShowCaseLangResource SemanticContentDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="placeholder"
-                                Description="{gallery:ComboBoxShowCaseLangResource SemanticPlaceholderDescription}" />
+                                Description="{product:ComboBoxShowCaseLangResource SemanticPlaceholderDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="input"
-                                Description="{gallery:ComboBoxShowCaseLangResource SemanticInputDescription}" />
+                                Description="{product:ComboBoxShowCaseLangResource SemanticInputDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="suffix"
-                                Description="{gallery:ComboBoxShowCaseLangResource SemanticSuffixDescription}" />
+                                Description="{product:ComboBoxShowCaseLangResource SemanticSuffixDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="indicator"
-                                Description="{gallery:ComboBoxShowCaseLangResource SemanticIndicatorDescription}" />
+                                Description="{product:ComboBoxShowCaseLangResource SemanticIndicatorDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="clear"
-                                Description="{gallery:ComboBoxShowCaseLangResource SemanticClearDescription}" />
+                                Description="{product:ComboBoxShowCaseLangResource SemanticClearDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.root"
-                                Description="{gallery:ComboBoxShowCaseLangResource SemanticPopupRootDescription}" />
+                                Description="{product:ComboBoxShowCaseLangResource SemanticPopupRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.list"
-                                Description="{gallery:ComboBoxShowCaseLangResource SemanticPopupListDescription}" />
+                                Description="{product:ComboBoxShowCaseLangResource SemanticPopupListDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.listItem"
-                                Description="{gallery:ComboBoxShowCaseLangResource SemanticPopupListItemDescription}" />
+                                Description="{product:ComboBoxShowCaseLangResource SemanticPopupListItemDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="popup.empty"
-                                Description="{gallery:ComboBoxShowCaseLangResource SemanticPopupEmptyDescription}" />
+                                Description="{product:ComboBoxShowCaseLangResource SemanticPopupEmptyDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -113,65 +114,65 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
     <gallery:ShowCaseItem
-        Title="{gallery:ComboBoxShowCaseLangResource BasicTitle}"
-        Description="{gallery:ComboBoxShowCaseLangResource BasicDescription}"
+        Title="{product:ComboBoxShowCaseLangResource BasicTitle}"
+        Description="{product:ComboBoxShowCaseLangResource BasicDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ComboBoxViewModel">
-        <atom:ComboBox PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300">
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+        <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300">
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
         </atom:ComboBox>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ComboBoxShowCaseLangResource ItemsSourceTitle}"
-        Description="{gallery:ComboBoxShowCaseLangResource ItemsSourceDescription}"
+        Title="{product:ComboBoxShowCaseLangResource ItemsSourceTitle}"
+        Description="{product:ComboBoxShowCaseLangResource ItemsSourceDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ComboBoxViewModel">
         <atom:ComboBox Name="TplComboBox"
-                       PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
+                       PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
                        ItemsSource="{Binding ComboBoxItems}">
             <atom:ComboBox.ItemTemplate>
                 <DataTemplate>
@@ -184,16 +185,16 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ComboBoxShowCaseLangResource BindingTitle}"
-        Description="{gallery:ComboBoxShowCaseLangResource BindingDescription}"
+        Title="{product:ComboBoxShowCaseLangResource BindingTitle}"
+        Description="{product:ComboBoxShowCaseLangResource BindingDescription}"
         BadgeText="v6.0.8"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ComboBoxViewModel">
         <StackPanel Spacing="8" MinWidth="320">
-            <TextBlock Text="{gallery:ComboBoxShowCaseLangResource BindingSelectedItemLabel}"
+            <TextBlock Text="{product:ComboBoxShowCaseLangResource BindingSelectedItemLabel}"
                        FontWeight="SemiBold" />
-            <atom:ComboBox PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+            <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                            Width="300"
                            IsAllowClear="True"
                            ItemsSource="{Binding ComboBoxItems}"
@@ -207,12 +208,12 @@
             <WrapPanel ItemSpacing="8">
                 <atom:Button SizeType="Small"
                              Command="{Binding SetBoundSelectedItemCommand}"
-                             Content="{gallery:ComboBoxShowCaseLangResource BindingSetButton}" />
+                             Content="{product:ComboBoxShowCaseLangResource BindingSetButton}" />
                 <atom:Button SizeType="Small"
                              Command="{Binding ClearBoundSelectedItemCommand}"
-                             Content="{gallery:ComboBoxShowCaseLangResource BindingClearButton}" />
+                             Content="{product:ComboBoxShowCaseLangResource BindingClearButton}" />
             </WrapPanel>
-            <TextBlock Text="{gallery:ComboBoxShowCaseLangResource BindingViewModelValueLabel}" />
+            <TextBlock Text="{product:ComboBoxShowCaseLangResource BindingViewModelValueLabel}" />
             <TextBlock Text="{Binding BoundSelectedItemText}" />
         </StackPanel>
             </DataTemplate>
@@ -220,12 +221,12 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ComboBoxShowCaseLangResource EditableFilterTitle}"
-        Description="{gallery:ComboBoxShowCaseLangResource EditableFilterDescription}"
+        Title="{product:ComboBoxShowCaseLangResource EditableFilterTitle}"
+        Description="{product:ComboBoxShowCaseLangResource EditableFilterDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ComboBoxViewModel">
-        <atom:ComboBox PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderTextTypeToFilter}"
+        <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextTypeToFilter}"
                        Width="300"
                        IsEditable="True"
                        IsFilterEnabled="True">
@@ -240,8 +241,8 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ComboBoxShowCaseLangResource EmptyIndicatorTitle}"
-        Description="{gallery:ComboBoxShowCaseLangResource EmptyIndicatorDescription}"
+        Title="{product:ComboBoxShowCaseLangResource EmptyIndicatorTitle}"
+        Description="{product:ComboBoxShowCaseLangResource EmptyIndicatorDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ComboBoxViewModel">
@@ -256,19 +257,19 @@
                     </StackPanel.Styles>
                     <atom:ComboBox x:Name="DefaultEmptyComboBox"
                                    Width="300"
-                                   PlaceholderText="{gallery:ComboBoxShowCaseLangResource EmptyDefaultPlaceholder}" />
+                                   PlaceholderText="{product:ComboBoxShowCaseLangResource EmptyDefaultPlaceholder}" />
                     <atom:ComboBox x:Name="ContentEmptyComboBox"
                                    Width="300"
-                                   EmptyIndicator="{gallery:ComboBoxShowCaseLangResource EmptyContentText}"
-                                   PlaceholderText="{gallery:ComboBoxShowCaseLangResource EmptyContentPlaceholder}" />
+                                   EmptyIndicator="{product:ComboBoxShowCaseLangResource EmptyContentText}"
+                                   PlaceholderText="{product:ComboBoxShowCaseLangResource EmptyContentPlaceholder}" />
                     <atom:ComboBox x:Name="TemplateEmptyComboBox"
                                    Classes="empty-template-demo"
                                    Width="300"
                                    EmptyIndicatorPadding="24"
-                                   PlaceholderText="{gallery:ComboBoxShowCaseLangResource EmptyTemplatePlaceholder}">
+                                   PlaceholderText="{product:ComboBoxShowCaseLangResource EmptyTemplatePlaceholder}">
                         <atom:ComboBox.EmptyIndicatorTemplate>
                             <DataTemplate>
-                                <atom:TextBlock Text="{gallery:ComboBoxShowCaseLangResource EmptyContentText}"
+                                <atom:TextBlock Text="{product:ComboBoxShowCaseLangResource EmptyContentText}"
                                                 TextAlignment="Center"
                                                 FontStyle="Italic" />
                             </DataTemplate>
@@ -277,61 +278,61 @@
                     <atom:ComboBox x:Name="DisabledEmptyComboBox"
                                    Width="300"
                                    IsShowEmptyIndicator="False"
-                                   PlaceholderText="{gallery:ComboBoxShowCaseLangResource EmptyDisabledPlaceholder}" />
+                                   PlaceholderText="{product:ComboBoxShowCaseLangResource EmptyDisabledPlaceholder}" />
                 </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ComboBoxShowCaseLangResource DisabledTitle}"
-        Description="{gallery:ComboBoxShowCaseLangResource DisabledDescription}"
+        Title="{product:ComboBoxShowCaseLangResource DisabledTitle}"
+        Description="{product:ComboBoxShowCaseLangResource DisabledDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ComboBoxViewModel">
-        <atom:ComboBox PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300" IsEnabled="False">
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-            <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+        <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300" IsEnabled="False">
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+            <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
         </atom:ComboBox>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ComboBoxShowCaseLangResource ThreeSizesTitle}"
-        Description="{gallery:ComboBoxShowCaseLangResource ThreeSizesDescription}"
+        Title="{product:ComboBoxShowCaseLangResource ThreeSizesTitle}"
+        Description="{product:ComboBoxShowCaseLangResource ThreeSizesDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ComboBoxViewModel">
         <StackPanel Orientation="Vertical" Spacing="10" Margin="0, 0, 20, 0">
-            <atom:ComboBox SizeType="Large" PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderSizeTypeLarge}">
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+            <atom:ComboBox SizeType="Large" PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderSizeTypeLarge}">
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
             </atom:ComboBox>
-            <atom:ComboBox SizeType="Middle" PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderSizeTypeMiddle}">
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+            <atom:ComboBox SizeType="Middle" PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderSizeTypeMiddle}">
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
             </atom:ComboBox>
-            <atom:ComboBox SizeType="Small" PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderSizeTypeSmall}">
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+            <atom:ComboBox SizeType="Small" PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderSizeTypeSmall}">
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
             </atom:ComboBox>
             <atom:ComboBox SizeType="Custom"
                            Height="36"
                            FontSize="15"
-                           PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderSizeTypeCustom}">
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+                           PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderSizeTypeCustom}">
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
             </atom:ComboBox>
         </StackPanel>
             </DataTemplate>
@@ -339,38 +340,38 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ComboBoxShowCaseLangResource VariantsTitle}"
-        Description="{gallery:ComboBoxShowCaseLangResource VariantsDescription}"
+        Title="{product:ComboBoxShowCaseLangResource VariantsTitle}"
+        Description="{product:ComboBoxShowCaseLangResource VariantsDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ComboBoxViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
-            <atom:ComboBox StyleVariant="Outlined" PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300">
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+            <atom:ComboBox StyleVariant="Outlined" PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300">
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
             </atom:ComboBox>
 
-            <atom:ComboBox StyleVariant="Filled" PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300">
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+            <atom:ComboBox StyleVariant="Filled" PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300">
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
             </atom:ComboBox>
 
-            <atom:ComboBox StyleVariant="Borderless" PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300">
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+            <atom:ComboBox StyleVariant="Borderless" PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300">
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
             </atom:ComboBox>
 
-            <atom:ComboBox StyleVariant="Underlined" PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300">
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+            <atom:ComboBox StyleVariant="Underlined" PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300">
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
             </atom:ComboBox>
         </StackPanel>
             </DataTemplate>
@@ -378,36 +379,36 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ComboBoxShowCaseLangResource PrePostTabTitle}"
-        Description="{gallery:ComboBoxShowCaseLangResource PrePostTabDescription}"
+        Title="{product:ComboBoxShowCaseLangResource PrePostTabTitle}"
+        Description="{product:ComboBoxShowCaseLangResource PrePostTabDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ComboBoxViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
-            <atom:ComboBox PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
+            <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
                            LeftAddOn="http://"
                            RightAddOn=".com">
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
             </atom:ComboBox>
 
-            <atom:ComboBox PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
+            <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
                            RightAddOn="{antdicons:AntDesignIconProvider Kind=SettingOutlined}">
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
             </atom:ComboBox>
 
-            <atom:ComboBox PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
+            <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
                            LeftAddOn="http://"
                            ContentRightAddOn=".com">
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
             </atom:ComboBox>
 
         </StackPanel>
@@ -417,37 +418,37 @@
 
 
     <gallery:ShowCaseItem
-        Title="{gallery:ComboBoxShowCaseLangResource PrefixSuffixTitle}"
-        Description="{gallery:ComboBoxShowCaseLangResource PrefixSuffixDescription}"
+        Title="{product:ComboBoxShowCaseLangResource PrefixSuffixTitle}"
+        Description="{product:ComboBoxShowCaseLangResource PrefixSuffixDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ComboBoxViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
-            <atom:ComboBox PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
+            <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
                            ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=UserOutlined, FillBrush=#D7D7D7}"
                            ContentRightAddOn="{antdicons:AntDesignIconProvider Kind=InfoCircleOutlined, FillBrush=#8C8C8C}">
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
             </atom:ComboBox>
 
-            <atom:ComboBox PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
+            <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
                            ContentLeftAddOn="￥"
                            ContentRightAddOn="RMB">
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
             </atom:ComboBox>
 
-            <atom:ComboBox PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
+            <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
                            ContentLeftAddOn="￥"
                            ContentRightAddOn="RMB" IsEnabled="False">
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
             </atom:ComboBox>
 
         </StackPanel>
@@ -456,84 +457,84 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ComboBoxShowCaseLangResource StatusTitle}"
-        Description="{gallery:ComboBoxShowCaseLangResource StatusDescription}"
+        Title="{product:ComboBoxShowCaseLangResource StatusTitle}"
+        Description="{product:ComboBoxShowCaseLangResource StatusDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ComboBoxViewModel">
         <StackPanel Orientation="Vertical" Spacing="10" Margin="0, 0, 20, 0">
-            <atom:ComboBox PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
+            <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
                            Status="Error">
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
             </atom:ComboBox>
 
-            <atom:ComboBox PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
+            <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
                            Status="Warning">
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
             </atom:ComboBox>
 
-            <atom:ComboBox PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
+            <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
                            Status="Error"
                            ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}">
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
             </atom:ComboBox>
 
-            <atom:ComboBox PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
+            <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
                            Status="Warning"
                            ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}">
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
             </atom:ComboBox>
 
-            <atom:ComboBox PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
+            <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
                            Status="Error"
                            StyleVariant="Filled"
                            ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}">
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
             </atom:ComboBox>
 
-            <atom:ComboBox PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
+            <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
                            Status="Warning"
                            StyleVariant="Filled"
                            ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}">
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
             </atom:ComboBox>
 
-            <atom:ComboBox PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
+            <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
                            Status="Error"
                            StyleVariant="Borderless"
                            ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}">
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
             </atom:ComboBox>
 
-            <atom:ComboBox PlaceholderText="{gallery:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
+            <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}" Width="300"
                            Status="Warning"
                            StyleVariant="Borderless"
                            ContentLeftAddOn="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}">
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
-                <atom:ComboBoxItem Content="{gallery:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine1}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine2}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine3}" />
+                <atom:ComboBoxItem Content="{product:ComboBoxShowCaseLangResource P2ContentPoemLine4}" />
             </atom:ComboBox>
 
         </StackPanel>
@@ -542,10 +543,10 @@
     </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-        Title="{gallery:ComboBoxShowCaseLangResource StyleClassTitle}"
-        Description="{gallery:ComboBoxShowCaseLangResource StyleClassDescription}"
+        Title="{product:ComboBoxShowCaseLangResource StyleClassTitle}"
+        Description="{product:ComboBoxShowCaseLangResource StyleClassDescription}"
         SourceKey="combo-box-semantic-part"
-        BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+        BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ComboBoxViewModel">

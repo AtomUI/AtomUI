@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.Separator.SeparatorShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:atomc="https://atomui.net/common-controls"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Separator"
              x:DataType="vm:SeparatorViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -11,10 +12,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Separator"
-                    Category="{gallery:SeparatorShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:SeparatorShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:SeparatorShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:SeparatorShowCaseLangResource PageDescription}"
+                    Category="{product:SeparatorShowCaseLangResource ComponentCategory}"
+                    Status="{product:SeparatorShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:SeparatorShowCaseLangResource PageSubtitle}"
+                    Description="{product:SeparatorShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="AbstractSeparator" />
@@ -29,17 +30,17 @@
                             <StackPanel Orientation="Vertical"
                                         HorizontalAlignment="Stretch"
                                         Spacing="16">
-                                <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
+                                <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
                                 <atom:Separator />
-                                <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
+                                <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
                                 <atom:Separator x:Name="SeparatorSemanticOwner"
-                                                Title="{gallery:SeparatorShowCaseLangResource P2TitleSolid}" />
-                                <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
-                                <atom:Separator Title="{gallery:SeparatorShowCaseLangResource P2TitleDotted}"
+                                                Title="{product:SeparatorShowCaseLangResource P2TitleSolid}" />
+                                <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
+                                <atom:Separator Title="{product:SeparatorShowCaseLangResource P2TitleDotted}"
                                                 TitlePosition="Left"
                                                 Variant="Dotted" />
-                                <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
-                                <atom:Separator Title="{gallery:SeparatorShowCaseLangResource P2TitleDashed}"
+                                <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
+                                <atom:Separator Title="{product:SeparatorShowCaseLangResource P2TitleDashed}"
                                                 TitlePosition="Right"
                                                 Variant="Dashed" />
                                 <StackPanel Orientation="Horizontal" Spacing="8">
@@ -56,13 +57,13 @@
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:SeparatorShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:SeparatorShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="rail"
-                                Description="{gallery:SeparatorShowCaseLangResource SemanticRailDescription}" />
+                                Description="{product:SeparatorShowCaseLangResource SemanticRailDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="content"
-                                Description="{gallery:SeparatorShowCaseLangResource SemanticContentDescription}" />
+                                Description="{product:SeparatorShowCaseLangResource SemanticContentDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -76,128 +77,128 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
     <gallery:ShowCaseItem
-        Title="{gallery:SeparatorShowCaseLangResource HorizontalTitle}"
-        Description="{gallery:SeparatorShowCaseLangResource HorizontalDescription}"
+        Title="{product:SeparatorShowCaseLangResource HorizontalTitle}"
+        Description="{product:SeparatorShowCaseLangResource HorizontalDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:SeparatorViewModel">
         <StackPanel Orientation="Vertical">
-            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
+            <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
             <atom:Separator/>
-            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
+            <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
             <atom:Separator/>
-            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
+            <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:SeparatorShowCaseLangResource DividerWithTitleTitle}"
-        Description="{gallery:SeparatorShowCaseLangResource DividerWithTitleDescription}"
+        Title="{product:SeparatorShowCaseLangResource DividerWithTitleTitle}"
+        Description="{product:SeparatorShowCaseLangResource DividerWithTitleDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:SeparatorViewModel">
         <StackPanel Orientation="Vertical">
-            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
-            <atom:Separator Title="{gallery:SeparatorShowCaseLangResource P2TitleText}" />
-            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
-            <atom:Separator Title="{gallery:SeparatorShowCaseLangResource P2TitleLeftText}" TitlePosition="Left" FontWeight="Bold" />
-            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
-            <atom:Separator Title="{gallery:SeparatorShowCaseLangResource P2TitleRightText}" TitlePosition="Right" FontStyle="Oblique" />
-            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
-            <atom:Separator Title="{gallery:SeparatorShowCaseLangResource P2TitleLeftTextWithN0Orientationmargin}" TitlePosition="Left" FontStyle="Oblique"
+            <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
+            <atom:Separator Title="{product:SeparatorShowCaseLangResource P2TitleText}" />
+            <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
+            <atom:Separator Title="{product:SeparatorShowCaseLangResource P2TitleLeftText}" TitlePosition="Left" FontWeight="Bold" />
+            <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
+            <atom:Separator Title="{product:SeparatorShowCaseLangResource P2TitleRightText}" TitlePosition="Right" FontStyle="Oblique" />
+            <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
+            <atom:Separator Title="{product:SeparatorShowCaseLangResource P2TitleLeftTextWithN0Orientationmargin}" TitlePosition="Left" FontStyle="Oblique"
                             FontWeight="Medium" TitleEdgeDistance="0" />
-            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
+            <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
 
-            <atom:Separator Title="{gallery:SeparatorShowCaseLangResource P2TitleRightTextWithN50pxOrientationmargin}" TitlePosition="Right" TitleColor="Coral"
+            <atom:Separator Title="{product:SeparatorShowCaseLangResource P2TitleRightTextWithN50pxOrientationmargin}" TitlePosition="Right" TitleColor="Coral"
                             FontWeight="Medium"
                             TitleEdgeDistance="50" />
-            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
+            <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:SeparatorShowCaseLangResource PlainTextTitle}"
-        Description="{gallery:SeparatorShowCaseLangResource PlainTextDescription}"
+        Title="{product:SeparatorShowCaseLangResource PlainTextTitle}"
+        Description="{product:SeparatorShowCaseLangResource PlainTextDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:SeparatorViewModel">
         <StackPanel Orientation="Vertical">
-            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
-            <atom:Separator Title="{gallery:SeparatorShowCaseLangResource P2TitleText}" IsPlain="True"/>
-            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
-            <atom:Separator Title="{gallery:SeparatorShowCaseLangResource P2TitleLeftText2}" TitlePosition="Left" IsPlain="True"/>
-            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
-            <atom:Separator Title="{gallery:SeparatorShowCaseLangResource P2TitleRightText2}" TitlePosition="Right" IsPlain="True"/>
-            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
+            <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
+            <atom:Separator Title="{product:SeparatorShowCaseLangResource P2TitleText}" IsPlain="True"/>
+            <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
+            <atom:Separator Title="{product:SeparatorShowCaseLangResource P2TitleLeftText2}" TitlePosition="Left" IsPlain="True"/>
+            <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
+            <atom:Separator Title="{product:SeparatorShowCaseLangResource P2TitleRightText2}" TitlePosition="Right" IsPlain="True"/>
+            <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:SeparatorShowCaseLangResource SpacingSizeTitle}"
-        Description="{gallery:SeparatorShowCaseLangResource SpacingSizeDescription}"
+        Title="{product:SeparatorShowCaseLangResource SpacingSizeTitle}"
+        Description="{product:SeparatorShowCaseLangResource SpacingSizeDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:SeparatorViewModel">
         <StackPanel Orientation="Vertical">
-            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
+            <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
             <atom:Separator SizeType="Small"/>
-            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
+            <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
             <atom:Separator SizeType="Middle"/>
-            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
+            <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
             <atom:Separator SizeType="Large"/>
-            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
+            <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:SeparatorShowCaseLangResource VerticalTitle}"
-        Description="{gallery:SeparatorShowCaseLangResource VerticalDescription}"
+        Title="{product:SeparatorShowCaseLangResource VerticalTitle}"
+        Description="{product:SeparatorShowCaseLangResource VerticalDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:SeparatorViewModel">
         <StackPanel Orientation="Horizontal">
-            <atom:TextBlock Text="{gallery:SeparatorShowCaseLangResource P2TextItem1}" />
-            <atom:VerticalSeparator Title="{gallery:SeparatorShowCaseLangResource P2TitleRightText}" />
-            <atom:TextBlock Text="{gallery:SeparatorShowCaseLangResource P2TextItem2}" />
+            <atom:TextBlock Text="{product:SeparatorShowCaseLangResource P2TextItem1}" />
+            <atom:VerticalSeparator Title="{product:SeparatorShowCaseLangResource P2TitleRightText}" />
+            <atom:TextBlock Text="{product:SeparatorShowCaseLangResource P2TextItem2}" />
             <atom:VerticalSeparator />
-            <atom:TextBlock Text="{gallery:SeparatorShowCaseLangResource P2TextItem3}" />
+            <atom:TextBlock Text="{product:SeparatorShowCaseLangResource P2TextItem3}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:SeparatorShowCaseLangResource VariantTitle}"
-        Description="{gallery:SeparatorShowCaseLangResource VariantDescription}"
+        Title="{product:SeparatorShowCaseLangResource VariantTitle}"
+        Description="{product:SeparatorShowCaseLangResource VariantDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:SeparatorViewModel">
         <StackPanel Orientation="Vertical">
-            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
-            <atom:Separator Title="{gallery:SeparatorShowCaseLangResource P2TitleSolid}" LineColor="#7cb305"/>
-            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
-            <atom:Separator Title="{gallery:SeparatorShowCaseLangResource P2TitleDotted}" LineColor="#7cb305" Variant="Dotted"/>
-            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
-            <atom:Separator Title="{gallery:SeparatorShowCaseLangResource P2TitleDashed}" LineColor="#7cb305" Variant="Dashed"/>
-            <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
+            <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
+            <atom:Separator Title="{product:SeparatorShowCaseLangResource P2TitleSolid}" LineColor="#7cb305"/>
+            <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
+            <atom:Separator Title="{product:SeparatorShowCaseLangResource P2TitleDotted}" LineColor="#7cb305" Variant="Dotted"/>
+            <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
+            <atom:Separator Title="{product:SeparatorShowCaseLangResource P2TitleDashed}" LineColor="#7cb305" Variant="Dashed"/>
+            <atom:TextBlock TextWrapping="Wrap" Text="{product:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:SeparatorShowCaseLangResource SemanticPartStyleTitle}"
-        Description="{gallery:SeparatorShowCaseLangResource SemanticPartStyleDescription}"
+        Title="{product:SeparatorShowCaseLangResource SemanticPartStyleTitle}"
+        Description="{product:SeparatorShowCaseLangResource SemanticPartStyleDescription}"
         SourceKey="separator-semantic-part"
-        BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+        BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
         IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -234,14 +235,14 @@
                     </StackPanel.Styles>
 
                     <atom:Separator Classes="semantic-demo"
-                                    Title="{gallery:SeparatorShowCaseLangResource SemanticPartAllPartsTitle}" />
+                                    Title="{product:SeparatorShowCaseLangResource SemanticPartAllPartsTitle}" />
                     <atom:Separator Classes="semantic-demo"
-                                    Title="{gallery:SeparatorShowCaseLangResource SemanticPartTitlePlacementTitle}"
+                                    Title="{product:SeparatorShowCaseLangResource SemanticPartTitlePlacementTitle}"
                                     TitlePosition="Left" />
                     <atom:Separator Classes="semantic-demo semantic-variant"
-                                    Title="{gallery:SeparatorShowCaseLangResource SemanticPartDashedRailTitle}" />
+                                    Title="{product:SeparatorShowCaseLangResource SemanticPartDashedRailTitle}" />
                     <atom:Separator Classes="semantic-demo"
-                                    Title="{gallery:SeparatorShowCaseLangResource SemanticPartSmallSizeTitle}"
+                                    Title="{product:SeparatorShowCaseLangResource SemanticPartSmallSizeTitle}"
                                     SizeType="Small" />
                 </StackPanel>
             </DataTemplate>

@@ -4,64 +4,65 @@
              x:Class="AtomUIGallery.ShowCases.List.ListAdvancedShowCase"
              x:DataType="vm:ListViewModel"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery">
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery">
     <gallery:ShowCasePanel Name="ExamplesContent">
         <gallery:ShowCaseItem
-            Title="{gallery:ListShowCaseLangResource FilterTitle}"
-            Description="{gallery:ListShowCaseLangResource FilterDescription}">
+            Title="{product:ListShowCaseLangResource FilterTitle}"
+            Description="{product:ListShowCaseLangResource FilterDescription}">
             <atom:ListView Name="FilteredList"
                            ItemsSource="{Binding FilteredGroupListItems}"
                            IsGroupEnabled="False"
                            Filter="{atom:ValueFilterProvider Contains}"
-                           FilterValue="{gallery:ListShowCaseLangResource P2FilterValue}"/>
+                           FilterValue="{product:ListShowCaseLangResource P2FilterValue}"/>
         </gallery:ShowCaseItem>
 
         <gallery:ShowCaseItem
-            Title="{gallery:ListShowCaseLangResource OrderedTitle}"
-            Description="{gallery:ListShowCaseLangResource OrderedDescription}">
+            Title="{product:ListShowCaseLangResource OrderedTitle}"
+            Description="{product:ListShowCaseLangResource OrderedDescription}">
             <atom:ListView Name="OrderedList"
                            ItemsSource="{Binding OrderedGroupListItems}"
                            IsGroupEnabled="True" />
         </gallery:ShowCaseItem>
 
         <gallery:ShowCaseItem
-            Title="{gallery:ListShowCaseLangResource SimpleListBoxTitle}"
-            Description="{gallery:ListShowCaseLangResource SimpleListBoxDescription}">
+            Title="{product:ListShowCaseLangResource SimpleListBoxTitle}"
+            Description="{product:ListShowCaseLangResource SimpleListBoxDescription}">
             <atom:ListBox>
-                <atom:ListBoxItem Content="{gallery:ListShowCaseLangResource P2ContentRacingCarSpraysBurningFuelIntoCrowd}" />
-                <atom:ListBoxItem Content="{gallery:ListShowCaseLangResource P2ContentJapanesePrincessToWedCommoner}" />
-                <atom:ListBoxItem Content="{gallery:ListShowCaseLangResource P2ContentAustralianWalksN100kmAfterOutbackCrash}" />
-                <atom:ListBoxItem Content="{gallery:ListShowCaseLangResource P2ContentManChargedOverMissingWeddingGirl}" />
-                <atom:ListBoxItem Content="{gallery:ListShowCaseLangResource P2ContentLosAngelesBattlesHugeWildfires}" />
+                <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentRacingCarSpraysBurningFuelIntoCrowd}" />
+                <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentJapanesePrincessToWedCommoner}" />
+                <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentAustralianWalksN100kmAfterOutbackCrash}" />
+                <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentManChargedOverMissingWeddingGirl}" />
+                <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentLosAngelesBattlesHugeWildfires}" />
             </atom:ListBox>
         </gallery:ShowCaseItem>
 
         <gallery:ShowCaseItem
-            Title="{gallery:ListShowCaseLangResource SimpleListBoxItemsSourceTitle}"
-            Description="{gallery:ListShowCaseLangResource SimpleListBoxItemsSourceDescription}">
+            Title="{product:ListShowCaseLangResource SimpleListBoxItemsSourceTitle}"
+            Description="{product:ListShowCaseLangResource SimpleListBoxItemsSourceDescription}">
             <atom:ListBox ItemsSource="{Binding BasicListBoxItems}"
                           IsShowSelectedIndicator="True"/>
         </gallery:ShowCaseItem>
 
         <gallery:ShowCaseItem
-            Title="{gallery:ListShowCaseLangResource SearchableTitle}"
-            Description="{gallery:ListShowCaseLangResource SearchableDescription}">
+            Title="{product:ListShowCaseLangResource SearchableTitle}"
+            Description="{product:ListShowCaseLangResource SearchableDescription}">
             <StackPanel Orientation="Vertical" Spacing="10">
-                <atom:SearchEdit PlaceholderText="{gallery:ListShowCaseLangResource P2PlaceholderTextSearch}"
+                <atom:SearchEdit PlaceholderText="{product:ListShowCaseLangResource P2PlaceholderTextSearch}"
                                  SearchRequested="HandleFilterListBoxSearchRequested"/>
                 <atom:ListBox Name="SearchListBox">
-                    <atom:ListBoxItem Content="{gallery:ListShowCaseLangResource P2ContentRacingCarSpraysBurningFuelIntoCrowd}" />
-                    <atom:ListBoxItem Content="{gallery:ListShowCaseLangResource P2ContentJapanesePrincessToWedCommoner}" />
-                    <atom:ListBoxItem Content="{gallery:ListShowCaseLangResource P2ContentAustralianWalksN100kmAfterOutbackCrash}" />
-                    <atom:ListBoxItem Content="{gallery:ListShowCaseLangResource P2ContentManChargedOverMissingWeddingGirl}" />
-                    <atom:ListBoxItem Content="{gallery:ListShowCaseLangResource P2ContentLosAngelesBattlesHugeWildfires}" />
+                    <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentRacingCarSpraysBurningFuelIntoCrowd}" />
+                    <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentJapanesePrincessToWedCommoner}" />
+                    <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentAustralianWalksN100kmAfterOutbackCrash}" />
+                    <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentManChargedOverMissingWeddingGirl}" />
+                    <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentLosAngelesBattlesHugeWildfires}" />
                 </atom:ListBox>
             </StackPanel>
         </gallery:ShowCaseItem>
 
         <gallery:ShowCaseItem
-            Title="{gallery:ListShowCaseLangResource PaginationListTitle}"
-            Description="{gallery:ListShowCaseLangResource PaginationListDescription}">
+            Title="{product:ListShowCaseLangResource PaginationListTitle}"
+            Description="{product:ListShowCaseLangResource PaginationListDescription}">
             <atom:ListView
                 ItemsSource="{Binding PaginationListItems}"
                 PaginationVisibility="Bottom"

@@ -620,7 +620,7 @@ class RealPolicyContracts(unittest.TestCase):
             ("tests/fixtures/LanguagePackEndToEnd/Module/Localization/Welcome/en-US.xlf", "LanguagePackEndToEndTests"),
             ("tests/AtomUI.Core.Tests/Localization/Generated/en-US.xlf", "ApplicationLocalizationStartupTests"),
             ("build/Versions.props", "GalleryVersionInfoTests"),
-            (".github/workflows/release-nuget-packages.yml", "GalleryBasePackagingTests"),
+            (".github/workflows/release-nuget-packages.yml", "NuGetPackagingTests"),
             ("controlgallery/AtomUIGallery.Desktop/Program.cs", "AtomUIGalleryModuleTests"),
         ]
         for changed, expected in cases:

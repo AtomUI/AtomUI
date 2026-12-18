@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Masonry.MasonryShowCase"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Masonry"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
              x:DataType="vm:MasonryViewModel">
@@ -11,10 +12,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Masonry"
-                    Category="{gallery:MasonryShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:MasonryShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:MasonryShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:MasonryShowCaseLangResource PageDescription}"
+                    Category="{product:MasonryShowCaseLangResource ComponentCategory}"
+                    Status="{product:MasonryShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:MasonryShowCaseLangResource PageSubtitle}"
+                    Description="{product:MasonryShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="ItemsControl"
@@ -48,10 +49,10 @@
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription
                                 Path="root"
-                                Description="{gallery:MasonryShowCaseLangResource SemanticRootDescription}" />
+                                Description="{product:MasonryShowCaseLangResource SemanticRootDescription}" />
                             <gallery:SemanticPartDescription
                                 Path="item"
-                                Description="{gallery:MasonryShowCaseLangResource SemanticItemDescription}" />
+                                Description="{product:MasonryShowCaseLangResource SemanticItemDescription}" />
                         </gallery:SemanticPartPreview.PartDescriptions>
                     </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -66,8 +67,8 @@
 
                 <!-- Basic: 4-column masonry with varying-height cards, mirroring the Ant Design basic demo. -->
                 <gallery:ShowCaseItem
-                    Title="{gallery:MasonryShowCaseLangResource BasicTitle}"
-                    Description="{gallery:MasonryShowCaseLangResource BasicDescription}"
+                    Title="{product:MasonryShowCaseLangResource BasicTitle}"
+                    Description="{product:MasonryShowCaseLangResource BasicDescription}"
                     IsDeferredContentEnabled="True"
                     IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -122,8 +123,8 @@
 
                 <!-- Responsive: mirrors the Ant Design responsive demo with breakpoint columns and gutter. -->
                 <gallery:ShowCaseItem
-                    Title="{gallery:MasonryShowCaseLangResource ResponsiveTitle}"
-                    Description="{gallery:MasonryShowCaseLangResource ResponsiveDescription}"
+                    Title="{product:MasonryShowCaseLangResource ResponsiveTitle}"
+                    Description="{product:MasonryShowCaseLangResource ResponsiveDescription}"
                     IsDeferredContentEnabled="True"
                     IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -148,8 +149,8 @@
 
                 <!-- Image: mirrors the Ant Design image demo with natural image heights. -->
                 <gallery:ShowCaseItem
-                    Title="{gallery:MasonryShowCaseLangResource ImageTitle}"
-                    Description="{gallery:MasonryShowCaseLangResource ImageDescription}"
+                    Title="{product:MasonryShowCaseLangResource ImageTitle}"
+                    Description="{product:MasonryShowCaseLangResource ImageDescription}"
                     IsDeferredContentEnabled="True"
                     IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -188,8 +189,8 @@
 
                 <!-- Dynamic: mirrors the Ant Design dynamic demo and persists effective item columns. -->
                 <gallery:ShowCaseItem
-                    Title="{gallery:MasonryShowCaseLangResource DynamicTitle}"
-                    Description="{gallery:MasonryShowCaseLangResource DynamicDescription}"
+                    Title="{product:MasonryShowCaseLangResource DynamicTitle}"
+                    Description="{product:MasonryShowCaseLangResource DynamicDescription}"
                     IsDeferredContentEnabled="True"
                     IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -227,17 +228,17 @@
                                 </atom:Masonry>
                                 <atom:Button HorizontalAlignment="Stretch"
                                              Command="{CompiledBinding $parent[vm:MasonryShowCase].ViewModel.AddDynamicMasonryItemCommand}"
-                                             Content="{gallery:MasonryShowCaseLangResource DynamicAddItemLabel}" />
+                                             Content="{product:MasonryShowCaseLangResource DynamicAddItemLabel}" />
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:MasonryShowCaseLangResource SemanticPartStyleTitle}"
-                    Description="{gallery:MasonryShowCaseLangResource SemanticPartStyleDescription}"
+                    Title="{product:MasonryShowCaseLangResource SemanticPartStyleTitle}"
+                    Description="{product:MasonryShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="masonry-semantic-part"
-                    BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+                    BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -280,7 +281,7 @@
                                 </StackPanel.Styles>
 
                                 <StackPanel Spacing="12">
-                                    <atom:TextBlock Text="{gallery:MasonryShowCaseLangResource SemanticObjectStylesTitle}"
+                                    <atom:TextBlock Text="{product:MasonryShowCaseLangResource SemanticObjectStylesTitle}"
                                                     FontSize="16"
                                                     FontWeight="SemiBold" />
                                     <atom:Masonry Name="MasonrySemanticObject"
@@ -317,7 +318,7 @@
                                 </StackPanel>
 
                                 <StackPanel Spacing="12">
-                                    <atom:TextBlock Text="{gallery:MasonryShowCaseLangResource SemanticFunctionStylesTitle}"
+                                    <atom:TextBlock Text="{product:MasonryShowCaseLangResource SemanticFunctionStylesTitle}"
                                                     FontSize="16"
                                                     FontWeight="SemiBold" />
                                     <atom:Masonry Name="MasonrySemanticFunction"
@@ -352,16 +353,16 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:MasonryShowCaseLangResource StrategyTitle}"
-                    Description="{gallery:MasonryShowCaseLangResource StrategyDescription}"
+                    Title="{product:MasonryShowCaseLangResource StrategyTitle}"
+                    Description="{product:MasonryShowCaseLangResource StrategyDescription}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:MasonryViewModel">
                             <StackPanel Spacing="12">
-                                <atom:TextBlock Text="{gallery:MasonryShowCaseLangResource CardHeight}" />
+                                <atom:TextBlock Text="{product:MasonryShowCaseLangResource CardHeight}" />
                                 <atom:Slider x:Name="FirstCardHeight"
-                                             AutomationProperties.Name="{gallery:MasonryShowCaseLangResource CardHeight}"
+                                             AutomationProperties.Name="{product:MasonryShowCaseLangResource CardHeight}"
                                              Minimum="60" Maximum="160" Value="68" />
                                 <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
                                     <StackPanel Grid.Column="0" Spacing="8">
@@ -405,8 +406,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:MasonryShowCaseLangResource AdaptiveTitle}"
-                    Description="{gallery:MasonryShowCaseLangResource AdaptiveDescription}"
+                    Title="{product:MasonryShowCaseLangResource AdaptiveTitle}"
+                    Description="{product:MasonryShowCaseLangResource AdaptiveDescription}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>

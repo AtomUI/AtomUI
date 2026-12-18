@@ -62,7 +62,7 @@
 构建期由生成器检查依赖方向，违反报 `ATOMUIGEN053`：语言包引用了控件包
 （`src/AtomUI.Generator/DesignLanguages/DesignLanguageRegistrationGenerator.cs:68`）、控件包引用了语言一侧
 （`src/AtomUI.Generator/ThemeSchema/TokenSchemaDigestWriter.cs:44`）、取值包里声明了控件
-（`ControlTokenRuleAnalysis.ReportControlsInValuePackage`）。自带通用取值规则的控件包（如 GalleryBase）不受最后一条限制。
+（`ControlTokenRuleAnalysis.ReportControlsInValuePackage`）。自带通用取值规则的控件包（如 GalleryKit）不受最后一条限制。
 
 ## 4. 词汇层
 

@@ -1,4 +1,4 @@
-using AtomUI.Toolkits.GalleryBase.SourceCode;
+using AtomUI.GalleryKit.Desktop.SourceCode;
 using AtomUIGallery.Generated;
 
 namespace AtomUIGallery.SourceCode;

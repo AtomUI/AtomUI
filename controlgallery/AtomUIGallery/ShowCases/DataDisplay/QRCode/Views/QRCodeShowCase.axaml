@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.QRCode.QRCodeShowCase"
              xmlns:vm="using:AtomUIGallery.ShowCases.QRCode"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
              x:DataType="vm:QRCodeViewModel">
@@ -11,10 +12,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="QRCode"
-                    Category="{gallery:QRCodeShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:QRCodeShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:QRCodeShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:QRCodeShowCaseLangResource PageDescription}"
+                    Category="{product:QRCodeShowCaseLangResource ComponentCategory}"
+                    Status="{product:QRCodeShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:QRCodeShowCaseLangResource PageSubtitle}"
+                    Description="{product:QRCodeShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="AbstractQRCode" />
@@ -32,10 +33,10 @@
                                 <gallery:SemanticPartPreview.PartDescriptions>
                                     <gallery:SemanticPartDescription
                                         Path="root"
-                                        Description="{gallery:QRCodeShowCaseLangResource SemanticRootDescription}" />
+                                        Description="{product:QRCodeShowCaseLangResource SemanticRootDescription}" />
                                     <gallery:SemanticPartDescription
                                         Path="cover"
-                                        Description="{gallery:QRCodeShowCaseLangResource SemanticCoverDescription}" />
+                                        Description="{product:QRCodeShowCaseLangResource SemanticCoverDescription}" />
                                 </gallery:SemanticPartPreview.PartDescriptions>
                             </gallery:SemanticPartPreview>
                 </DataTemplate>
@@ -47,8 +48,8 @@
                                    InitialDeferredLoadItemCount="4"
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem Title="{gallery:QRCodeShowCaseLangResource BasicUsageTitle}"
-                                      Description="{gallery:QRCodeShowCaseLangResource BasicUsageDescription}"
+                <gallery:ShowCaseItem Title="{product:QRCodeShowCaseLangResource BasicUsageTitle}"
+                                      Description="{product:QRCodeShowCaseLangResource BasicUsageDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:QRCodeViewModel">
@@ -59,8 +60,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem Title="{gallery:QRCodeShowCaseLangResource WithIconTitle}"
-                                      Description="{gallery:QRCodeShowCaseLangResource WithIconDescription}"
+                <gallery:ShowCaseItem Title="{product:QRCodeShowCaseLangResource WithIconTitle}"
+                                      Description="{product:QRCodeShowCaseLangResource WithIconDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:QRCodeViewModel">
@@ -71,8 +72,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:QRCodeShowCaseLangResource DifferentStatusTitle}"
-                                      Description="{gallery:QRCodeShowCaseLangResource DifferentStatusDescription}"
+                <gallery:ShowCaseItem Title="{product:QRCodeShowCaseLangResource DifferentStatusTitle}"
+                                      Description="{product:QRCodeShowCaseLangResource DifferentStatusDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:QRCodeViewModel">
@@ -85,8 +86,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:QRCodeShowCaseLangResource CustomStatusRendererTitle}"
-                                      Description="{gallery:QRCodeShowCaseLangResource CustomStatusRendererDescription}"
+                <gallery:ShowCaseItem Title="{product:QRCodeShowCaseLangResource CustomStatusRendererTitle}"
+                                      Description="{product:QRCodeShowCaseLangResource CustomStatusRendererDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:QRCodeViewModel">
@@ -95,7 +96,7 @@
                                     <atom:QRCode.LoadingContent>
                                         <StackPanel Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
                                             <atom:Spin IsSpinning="True" HorizontalAlignment="Center" />
-                                            <atom:TextBlock Text="{gallery:QRCodeShowCaseLangResource P2TextLoading}" />
+                                            <atom:TextBlock Text="{product:QRCodeShowCaseLangResource P2TextLoading}" />
                                         </StackPanel>
                                     </atom:QRCode.LoadingContent>
                                 </atom:QRCode>
@@ -105,12 +106,12 @@
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"
                                                         VerticalAlignment="Center" Spacing="5">
                                                 <antdicons:CloseCircleFilled FillBrush="Red" Width="16" Height="16" />
-                                                <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{gallery:QRCodeShowCaseLangResource P2TextQRCodeExpired}" />
+                                                <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{product:QRCodeShowCaseLangResource P2TextQRCodeExpired}" />
                                             </StackPanel>
                                             <atom:Button HorizontalAlignment="Center"
                                                          Tag="{Binding #CustomExpiredCode}"
                                                          Click="HandleCustomRefresh"
-                                                         Icon="{antdicons:AntDesignIconProvider Kind=ReloadOutlined}" ButtonType="Link" Content="{gallery:QRCodeShowCaseLangResource P2ContentClickToRefresh}" />
+                                                         Icon="{antdicons:AntDesignIconProvider Kind=ReloadOutlined}" ButtonType="Link" Content="{product:QRCodeShowCaseLangResource P2ContentClickToRefresh}" />
                                         </StackPanel>
                                     </atom:QRCode.ExpiredContent>
                                 </atom:QRCode>
@@ -120,7 +121,7 @@
                                                     VerticalAlignment="Center"
                                                     Spacing="5">
                                             <antdicons:CheckCircleFilled FillBrush="Green" Width="16" Height="16" />
-                                            <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{gallery:QRCodeShowCaseLangResource P2TextScanned}" />
+                                            <atom:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{product:QRCodeShowCaseLangResource P2TextScanned}" />
                                         </StackPanel>
                                     </atom:QRCode.ScannedContent>
                                 </atom:QRCode>
@@ -128,8 +129,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem Title="{gallery:QRCodeShowCaseLangResource CustomSizeTitle}"
-                                      Description="{gallery:QRCodeShowCaseLangResource CustomSizeDescription}"
+                <gallery:ShowCaseItem Title="{product:QRCodeShowCaseLangResource CustomSizeTitle}"
+                                      Description="{product:QRCodeShowCaseLangResource CustomSizeDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:QRCodeViewModel">
@@ -137,10 +138,10 @@
                                 <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,0,0,16">
                                     <atom:Button Name="SmallerBtn"
                                                  Command="{Binding SmallerCommand}"
-                                                 Icon="{antdicons:AntDesignIconProvider Kind=MinusOutlined}" Content="{gallery:QRCodeShowCaseLangResource P2ContentSmaller}" />
+                                                 Icon="{antdicons:AntDesignIconProvider Kind=MinusOutlined}" Content="{product:QRCodeShowCaseLangResource P2ContentSmaller}" />
                                     <atom:Button Name="LargerBtn"
                                                  Command="{Binding LargerCommand}"
-                                                 Icon="{antdicons:AntDesignIconProvider Kind=PlusOutlined}" Content="{gallery:QRCodeShowCaseLangResource P2ContentLarger}" />
+                                                 Icon="{antdicons:AntDesignIconProvider Kind=PlusOutlined}" Content="{product:QRCodeShowCaseLangResource P2ContentLarger}" />
                                 </StackPanel>
                                 <atom:QRCode Value="https://atomui.net" EccLevel="H" Icon="avares://AtomUIGallery/Assets/ATOMUI-LOGO.png"
                                              Size="{Binding Size}" IconSize="{Binding IconSize}" />
@@ -148,8 +149,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem Title="{gallery:QRCodeShowCaseLangResource CustomColorTitle}"
-                                      Description="{gallery:QRCodeShowCaseLangResource CustomColorDescription}"
+                <gallery:ShowCaseItem Title="{product:QRCodeShowCaseLangResource CustomColorTitle}"
+                                      Description="{product:QRCodeShowCaseLangResource CustomColorDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:QRCodeViewModel">
@@ -163,8 +164,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem Title="{gallery:QRCodeShowCaseLangResource ErrorLevelTitle}"
-                                      Description="{gallery:QRCodeShowCaseLangResource ErrorLevelDescription}"
+                <gallery:ShowCaseItem Title="{product:QRCodeShowCaseLangResource ErrorLevelTitle}"
+                                      Description="{product:QRCodeShowCaseLangResource ErrorLevelDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:QRCodeViewModel">
@@ -178,8 +179,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem Title="{gallery:QRCodeShowCaseLangResource AdvancedUsageTitle}"
-                                      Description="{gallery:QRCodeShowCaseLangResource AdvancedUsageDescription}"
+                <gallery:ShowCaseItem Title="{product:QRCodeShowCaseLangResource AdvancedUsageTitle}"
+                                      Description="{product:QRCodeShowCaseLangResource AdvancedUsageDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:QRCodeViewModel">
@@ -189,14 +190,14 @@
                                         <atom:QRCode Value="https://atomui.net" IsBordered="False" />
                                     </atom:Flyout>
                                 </atom:FlyoutHost.Flyout>
-                                <atom:Button ButtonType="Primary" Content="{gallery:QRCodeShowCaseLangResource P2ContentHoverMe}" />
+                                <atom:Button ButtonType="Primary" Content="{product:QRCodeShowCaseLangResource P2ContentHoverMe}" />
                             </atom:FlyoutHost>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:QRCodeShowCaseLangResource SemanticPartStyleTitle}"
-                                      Description="{gallery:QRCodeShowCaseLangResource SemanticPartStyleDescription}"
+                <gallery:ShowCaseItem Title="{product:QRCodeShowCaseLangResource SemanticPartStyleTitle}"
+                                      Description="{product:QRCodeShowCaseLangResource SemanticPartStyleDescription}"
                                       SourceKey="qr-code-semantic-part"
                                       BadgeText="6.2.0"
                                       IsOccupyEntireRow="True"
@@ -230,7 +231,7 @@
                                         </atom:QRCodeCoverStyle>
                                     </Style>
                                 </StackPanel.Styles>
-                                <atom:CheckBox Name="ShowCover" Content="{gallery:QRCodeShowCaseLangResource ShowCover}" />
+                                <atom:CheckBox Name="ShowCover" Content="{product:QRCodeShowCaseLangResource ShowCover}" />
                                 <StackPanel Orientation="Horizontal" Spacing="16">
                                     <atom:QRCode Classes="semantic-style-class semantic-object-styles"
                                                  Classes.show-cover="{Binding #ShowCover.IsChecked}"

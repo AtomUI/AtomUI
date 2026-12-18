@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.BorderBeam.BorderBeamShowCase"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.BorderBeam"
              x:DataType="vm:BorderBeamViewModel">
     <UserControl.Styles>
@@ -19,10 +20,10 @@
             <gallery:GalleryStickyTabsHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="BorderBeam"
-                    Category="{gallery:BorderBeamShowCaseLangResource ComponentCategory}"
-                    IntroducedVersion="{gallery:BorderBeamShowCaseLangResource ComponentIntroducedVersion}"
-                    Subtitle="{gallery:BorderBeamShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:BorderBeamShowCaseLangResource PageDescription}"
+                    Category="{product:BorderBeamShowCaseLangResource ComponentCategory}"
+                    IntroducedVersion="{product:BorderBeamShowCaseLangResource ComponentIntroducedVersion}"
+                    Subtitle="{product:BorderBeamShowCaseLangResource PageSubtitle}"
+                    Description="{product:BorderBeamShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="ContentControl"
@@ -38,8 +39,8 @@
                                    ContentMargin="28,10,28,28">
                 <gallery:ShowCaseItem
                     SourceKey="border-beam-basic"
-                    Title="{gallery:BorderBeamShowCaseLangResource BasicTitle}"
-                    Description="{gallery:BorderBeamShowCaseLangResource BasicDescription}"
+                    Title="{product:BorderBeamShowCaseLangResource BasicTitle}"
+                    Description="{product:BorderBeamShowCaseLangResource BasicDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BorderBeamViewModel">
@@ -85,18 +86,18 @@
                 <gallery:ShowCaseItem
                     SourceKey="border-beam-show-on-hover"
                     BadgeText="v6.1.8"
-                    Title="{gallery:BorderBeamShowCaseLangResource ShowOnHoverTitle}"
-                    Description="{gallery:BorderBeamShowCaseLangResource ShowOnHoverDescription}"
+                    Title="{product:BorderBeamShowCaseLangResource ShowOnHoverTitle}"
+                    Description="{product:BorderBeamShowCaseLangResource ShowOnHoverDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BorderBeamViewModel">
                             <atom:BorderBeam Width="360"
                                              Classes="show-on-hover"
                                              HorizontalAlignment="Left">
-                                <atom:Card Header="{gallery:BorderBeamShowCaseLangResource ShowOnHoverCardTitle}"
+                                <atom:Card Header="{product:BorderBeamShowCaseLangResource ShowOnHoverCardTitle}"
                                            BorderThickness="1"
                                            CornerRadius="8">
-                                    <atom:TextBlock Text="{gallery:BorderBeamShowCaseLangResource ShowOnHoverCardDescription}"
+                                    <atom:TextBlock Text="{product:BorderBeamShowCaseLangResource ShowOnHoverCardDescription}"
                                                     TextWrapping="Wrap"
                                                     Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
                                 </atom:Card>
@@ -108,8 +109,8 @@
                 <gallery:ShowCaseItem
                     SourceKey="border-beam-multiple-beams"
                     BadgeText="v6.1.8"
-                    Title="{gallery:BorderBeamShowCaseLangResource MultipleBeamsTitle}"
-                    Description="{gallery:BorderBeamShowCaseLangResource MultipleBeamsDescription}"
+                    Title="{product:BorderBeamShowCaseLangResource MultipleBeamsTitle}"
+                    Description="{product:BorderBeamShowCaseLangResource MultipleBeamsDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BorderBeamViewModel">
@@ -119,10 +120,10 @@
                                 <atom:BorderBeam Width="360"
                                                  Count="3"
                                                  HorizontalAlignment="Left">
-                                    <atom:Card Header="{gallery:BorderBeamShowCaseLangResource MultipleBeamsCardTitle}"
+                                    <atom:Card Header="{product:BorderBeamShowCaseLangResource MultipleBeamsCardTitle}"
                                                BorderThickness="1"
                                                CornerRadius="8">
-                                        <atom:TextBlock Text="{gallery:BorderBeamShowCaseLangResource MultipleBeamsCardDescription}"
+                                        <atom:TextBlock Text="{product:BorderBeamShowCaseLangResource MultipleBeamsCardDescription}"
                                                         TextWrapping="Wrap"
                                                         Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
                                     </atom:Card>
@@ -130,10 +131,10 @@
                                 <atom:BorderBeam Width="360"
                                                  Count="2"
                                                  HorizontalAlignment="Left">
-                                    <atom:Card Header="{gallery:BorderBeamShowCaseLangResource MultipleBeamsCardTitle}"
+                                    <atom:Card Header="{product:BorderBeamShowCaseLangResource MultipleBeamsCardTitle}"
                                                BorderThickness="1"
                                                CornerRadius="8">
-                                        <atom:TextBlock Text="{gallery:BorderBeamShowCaseLangResource MultipleBeamsCardDescription}"
+                                        <atom:TextBlock Text="{product:BorderBeamShowCaseLangResource MultipleBeamsCardDescription}"
                                                         TextWrapping="Wrap"
                                                         Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
                                     </atom:Card>
@@ -146,8 +147,8 @@
                 <gallery:ShowCaseItem
                     SourceKey="border-beam-custom-container"
                     BadgeText="v6.1.8"
-                    Title="{gallery:BorderBeamShowCaseLangResource CustomContainerTitle}"
-                    Description="{gallery:BorderBeamShowCaseLangResource CustomContainerDescription}"
+                    Title="{product:BorderBeamShowCaseLangResource CustomContainerTitle}"
+                    Description="{product:BorderBeamShowCaseLangResource CustomContainerDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BorderBeamViewModel">
@@ -161,7 +162,7 @@
                                         CornerRadius="8"
                                         BorderBrush="{atom:SharedTokenResource ColorBorderSecondary}"
                                         Background="{atom:SharedTokenResource ColorBgContainer}">
-                                    <atom:TextBlock Text="{gallery:BorderBeamShowCaseLangResource CustomContainerContent}"
+                                    <atom:TextBlock Text="{product:BorderBeamShowCaseLangResource CustomContainerContent}"
                                                     TextWrapping="Wrap"
                                                     Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
                                 </Border>
@@ -172,8 +173,8 @@
 
                 <gallery:ShowCaseItem
                     SourceKey="border-beam-non-uniform-radius"
-                    Title="{gallery:BorderBeamShowCaseLangResource NonUniformRadiusTitle}"
-                    Description="{gallery:BorderBeamShowCaseLangResource NonUniformRadiusDescription}"
+                    Title="{product:BorderBeamShowCaseLangResource NonUniformRadiusTitle}"
+                    Description="{product:BorderBeamShowCaseLangResource NonUniformRadiusDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BorderBeamViewModel">
@@ -191,7 +192,7 @@
                                     <StackPanel Spacing="8">
                                         <atom:TextBlock Text="Non-uniform radius"
                                                         FontWeight="Bold" />
-                                        <atom:TextBlock Text="{gallery:BorderBeamShowCaseLangResource NonUniformRadiusCardDescription}"
+                                        <atom:TextBlock Text="{product:BorderBeamShowCaseLangResource NonUniformRadiusCardDescription}"
                                                         TextWrapping="Wrap"
                                                         Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
                                     </StackPanel>
@@ -203,8 +204,8 @@
 
                 <gallery:ShowCaseItem
                     SourceKey="border-beam-customized-color"
-                    Title="{gallery:BorderBeamShowCaseLangResource CustomizedColorTitle}"
-                    Description="{gallery:BorderBeamShowCaseLangResource CustomizedColorDescription}"
+                    Title="{product:BorderBeamShowCaseLangResource CustomizedColorTitle}"
+                    Description="{product:BorderBeamShowCaseLangResource CustomizedColorDescription}"
                     IsDeferredContentEnabled="True"
                     IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -243,7 +244,7 @@
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
-                                            <atom:TextBlock Text="{gallery:BorderBeamShowCaseLangResource CustomizedColorCardDescription}"
+                                            <atom:TextBlock Text="{product:BorderBeamShowCaseLangResource CustomizedColorCardDescription}"
                                                             TextWrapping="Wrap"
                                                             Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
                                         </StackPanel>
@@ -257,8 +258,8 @@
                 <gallery:ShowCaseItem
                     SourceKey="border-beam-duration"
                     BadgeText="v6.1.8"
-                    Title="{gallery:BorderBeamShowCaseLangResource DurationTitle}"
-                    Description="{gallery:BorderBeamShowCaseLangResource DurationDescription}"
+                    Title="{product:BorderBeamShowCaseLangResource DurationTitle}"
+                    Description="{product:BorderBeamShowCaseLangResource DurationDescription}"
                     IsDeferredContentEnabled="True"
                     IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -269,42 +270,42 @@
                                        HorizontalAlignment="Left">
                                 <atom:BorderBeam Width="220"
                                                  Duration="0:0:3">
-                                    <atom:Card Header="{gallery:BorderBeamShowCaseLangResource DurationFastCardTitle}"
+                                    <atom:Card Header="{product:BorderBeamShowCaseLangResource DurationFastCardTitle}"
                                                BorderThickness="1"
                                                CornerRadius="8">
                                         <atom:Card.Extra>
                                             <atom:Tag Text="3s"
                                                       Variant="Filled" />
                                         </atom:Card.Extra>
-                                        <atom:TextBlock Text="{gallery:BorderBeamShowCaseLangResource DurationFastCardDescription}"
+                                        <atom:TextBlock Text="{product:BorderBeamShowCaseLangResource DurationFastCardDescription}"
                                                         TextWrapping="Wrap"
                                                         Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
                                     </atom:Card>
                                 </atom:BorderBeam>
                                 <atom:BorderBeam Width="220"
                                                  Duration="0:0:6">
-                                    <atom:Card Header="{gallery:BorderBeamShowCaseLangResource DurationDefaultCardTitle}"
+                                    <atom:Card Header="{product:BorderBeamShowCaseLangResource DurationDefaultCardTitle}"
                                                BorderThickness="1"
                                                CornerRadius="8">
                                         <atom:Card.Extra>
                                             <atom:Tag Text="6s"
                                                       Variant="Filled" />
                                         </atom:Card.Extra>
-                                        <atom:TextBlock Text="{gallery:BorderBeamShowCaseLangResource DurationDefaultCardDescription}"
+                                        <atom:TextBlock Text="{product:BorderBeamShowCaseLangResource DurationDefaultCardDescription}"
                                                         TextWrapping="Wrap"
                                                         Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
                                     </atom:Card>
                                 </atom:BorderBeam>
                                 <atom:BorderBeam Width="220"
                                                  Duration="0:0:12">
-                                    <atom:Card Header="{gallery:BorderBeamShowCaseLangResource DurationSlowCardTitle}"
+                                    <atom:Card Header="{product:BorderBeamShowCaseLangResource DurationSlowCardTitle}"
                                                BorderThickness="1"
                                                CornerRadius="8">
                                         <atom:Card.Extra>
                                             <atom:Tag Text="12s"
                                                       Variant="Filled" />
                                         </atom:Card.Extra>
-                                        <atom:TextBlock Text="{gallery:BorderBeamShowCaseLangResource DurationSlowCardDescription}"
+                                        <atom:TextBlock Text="{product:BorderBeamShowCaseLangResource DurationSlowCardDescription}"
                                                         TextWrapping="Wrap"
                                                         Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
                                     </atom:Card>
@@ -317,8 +318,8 @@
                 <gallery:ShowCaseItem
                     SourceKey="border-beam-size"
                     BadgeText="v6.1.8"
-                    Title="{gallery:BorderBeamShowCaseLangResource SizeTitle}"
-                    Description="{gallery:BorderBeamShowCaseLangResource SizeDescription}"
+                    Title="{product:BorderBeamShowCaseLangResource SizeTitle}"
+                    Description="{product:BorderBeamShowCaseLangResource SizeDescription}"
                     IsDeferredContentEnabled="True"
                     IsOccupyEntireRow="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -332,7 +333,7 @@
                                 <atom:BorderBeam Grid.Row="0"
                                                  Grid.Column="0"
                                                  HorizontalAlignment="Stretch">
-                                    <atom:Card Header="{gallery:BorderBeamShowCaseLangResource SizeDefaultCardTitle}"
+                                    <atom:Card Header="{product:BorderBeamShowCaseLangResource SizeDefaultCardTitle}"
                                                BorderThickness="1"
                                                CornerRadius="8">
                                         <atom:Card.Extra>
@@ -340,7 +341,7 @@
                                                       Variant="Filled" />
                                         </atom:Card.Extra>
                                         <Grid MinHeight="112">
-                                            <atom:TextBlock Text="{gallery:BorderBeamShowCaseLangResource SizeDefaultCardDescription}"
+                                            <atom:TextBlock Text="{product:BorderBeamShowCaseLangResource SizeDefaultCardDescription}"
                                                             TextWrapping="Wrap"
                                                             VerticalAlignment="Center"
                                                             Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
@@ -351,7 +352,7 @@
                                                  Grid.Column="1"
                                                  BeamSize="56"
                                                  HorizontalAlignment="Stretch">
-                                    <atom:Card Header="{gallery:BorderBeamShowCaseLangResource SizeCompactCardTitle}"
+                                    <atom:Card Header="{product:BorderBeamShowCaseLangResource SizeCompactCardTitle}"
                                                BorderThickness="1"
                                                CornerRadius="8">
                                         <atom:Card.Extra>
@@ -359,7 +360,7 @@
                                                       Variant="Filled" />
                                         </atom:Card.Extra>
                                         <Grid MinHeight="112">
-                                            <atom:TextBlock Text="{gallery:BorderBeamShowCaseLangResource SizeCompactCardDescription}"
+                                            <atom:TextBlock Text="{product:BorderBeamShowCaseLangResource SizeCompactCardDescription}"
                                                             TextWrapping="Wrap"
                                                             VerticalAlignment="Center"
                                                             Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
@@ -371,7 +372,7 @@
                                                  Grid.ColumnSpan="2"
                                                  BeamSize="160"
                                                  HorizontalAlignment="Stretch">
-                                    <atom:Card Header="{gallery:BorderBeamShowCaseLangResource SizeExtendedCardTitle}"
+                                    <atom:Card Header="{product:BorderBeamShowCaseLangResource SizeExtendedCardTitle}"
                                                BorderThickness="1"
                                                CornerRadius="8">
                                         <atom:Card.Extra>
@@ -379,7 +380,7 @@
                                                       Variant="Filled" />
                                         </atom:Card.Extra>
                                         <Grid MinHeight="192">
-                                            <atom:TextBlock Text="{gallery:BorderBeamShowCaseLangResource SizeExtendedCardDescription}"
+                                            <atom:TextBlock Text="{product:BorderBeamShowCaseLangResource SizeExtendedCardDescription}"
                                                             TextWrapping="Wrap"
                                                             VerticalAlignment="Center"
                                                             Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
@@ -394,8 +395,8 @@
                 <gallery:ShowCaseItem
                     SourceKey="border-beam-line-width"
                     BadgeText="v6.1.8"
-                    Title="{gallery:BorderBeamShowCaseLangResource LineWidthTitle}"
-                    Description="{gallery:BorderBeamShowCaseLangResource LineWidthDescription}"
+                    Title="{product:BorderBeamShowCaseLangResource LineWidthTitle}"
+                    Description="{product:BorderBeamShowCaseLangResource LineWidthDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BorderBeamViewModel">
@@ -403,10 +404,10 @@
                                              BorderThickness="2"
                                              CornerRadius="8"
                                              HorizontalAlignment="Left">
-                                <atom:Card Header="{gallery:BorderBeamShowCaseLangResource LineWidthCardTitle}"
+                                <atom:Card Header="{product:BorderBeamShowCaseLangResource LineWidthCardTitle}"
                                            BorderThickness="2"
                                            CornerRadius="8">
-                                    <atom:TextBlock Text="{gallery:BorderBeamShowCaseLangResource LineWidthCardDescription}"
+                                    <atom:TextBlock Text="{product:BorderBeamShowCaseLangResource LineWidthCardDescription}"
                                                     TextWrapping="Wrap"
                                                     Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
                                 </atom:Card>

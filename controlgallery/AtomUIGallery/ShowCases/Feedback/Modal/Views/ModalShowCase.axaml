@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Modal.ModalShowCase"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:primitives="using:Avalonia.Controls.Primitives"
              xmlns:viewModels="clr-namespace:AtomUIGallery.ShowCases.Modal"
              x:DataType="viewModels:ModalViewModel">
@@ -25,10 +26,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Modal"
-                    Category="{gallery:ModalShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:ModalShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:ModalShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:ModalShowCaseLangResource PageDescription}"
+                    Category="{product:ModalShowCaseLangResource ComponentCategory}"
+                    Status="{product:ModalShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:ModalShowCaseLangResource PageSubtitle}"
+                    Description="{product:ModalShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="Dialog" />
@@ -63,7 +64,7 @@
                                                             VerticalAlignment="Top"
                                                             TextWrapping="Wrap"
                                                             Foreground="{atom:SharedTokenResource ColorTextSecondary}"
-                                                            Text="{gallery:ModalShowCaseLangResource SemanticStageHint}" />
+                                                            Text="{product:ModalShowCaseLangResource SemanticStageHint}" />
                                             <!-- The owner explicitly fills the stage (420x320): the Dialog theme is
                                             zero-sized by default and the resolver creates no Adorner for a
                                             zero-sized target, so the root part could not be highlighted otherwise
@@ -72,7 +73,7 @@
                                             <atom:Dialog x:Name="ModalSemanticOwner"
                                                          Width="420"
                                                          Height="320"
-                                                         Title="{gallery:ModalShowCaseLangResource P2TitleBasicModal}"
+                                                         Title="{product:ModalShowCaseLangResource P2TitleBasicModal}"
                                                          IsOpen="True"
                                                          IsPinnedOpen="True"
                                                          IsMotionEnabled="False"
@@ -86,9 +87,9 @@
                                                          HostMaxWidth="360">
                                                 <StackPanel Orientation="Vertical" Spacing="5">
                                                     <atom:TextBlock
-                                                        Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
+                                                        Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
                                                     <atom:TextBlock
-                                                        Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
+                                                        Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
                                                 </StackPanel>
                                             </atom:Dialog>
                                         </Panel>
@@ -97,23 +98,23 @@
                             </gallery:SemanticPartPreview.PreviewContent>
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription Path="root"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticRootDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticRootDescription}" />
                                 <gallery:SemanticPartDescription Path="mask"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticMaskDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticMaskDescription}" />
                                 <gallery:SemanticPartDescription Path="container"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticContainerDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticContainerDescription}" />
                                 <gallery:SemanticPartDescription Path="wrapper"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticWrapperDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticWrapperDescription}" />
                                 <gallery:SemanticPartDescription Path="header"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticHeaderDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticHeaderDescription}" />
                                 <gallery:SemanticPartDescription Path="title"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticTitleDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticTitleDescription}" />
                                 <gallery:SemanticPartDescription Path="body"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticBodyDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticBodyDescription}" />
                                 <gallery:SemanticPartDescription Path="footer"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticFooterDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticFooterDescription}" />
                                 <gallery:SemanticPartDescription Path="close"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticCloseDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticCloseDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
 
@@ -141,11 +142,11 @@
                                                             VerticalAlignment="Top"
                                                             TextWrapping="Wrap"
                                                             Foreground="{atom:SharedTokenResource ColorTextSecondary}"
-                                                            Text="{gallery:ModalShowCaseLangResource SemanticStageHint}" />
+                                                            Text="{product:ModalShowCaseLangResource SemanticStageHint}" />
                                             <atom:MessageBox x:Name="MessageBoxSemanticOwner"
                                                              Width="420"
                                                              Height="320"
-                                                             Title="{gallery:ModalShowCaseLangResource P2TitleNormal}"
+                                                             Title="{product:ModalShowCaseLangResource P2TitleNormal}"
                                                              Kind="Confirm"
                                                              IsOpen="True"
                                                              IsPinnedOpen="True"
@@ -160,9 +161,9 @@
                                                              HostMaxWidth="360">
                                                 <StackPanel Orientation="Vertical" Spacing="5">
                                                     <atom:TextBlock
-                                                        Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
+                                                        Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
                                                     <atom:TextBlock
-                                                        Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
+                                                        Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
                                                 </StackPanel>
                                             </atom:MessageBox>
                                         </Panel>
@@ -171,23 +172,23 @@
                             </gallery:SemanticPartPreview.PreviewContent>
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription Path="root"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticRootDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticRootDescription}" />
                                 <gallery:SemanticPartDescription Path="mask"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticMaskDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticMaskDescription}" />
                                 <gallery:SemanticPartDescription Path="container"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticContainerDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticContainerDescription}" />
                                 <gallery:SemanticPartDescription Path="wrapper"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticWrapperDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticWrapperDescription}" />
                                 <gallery:SemanticPartDescription Path="header"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticHeaderDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticHeaderDescription}" />
                                 <gallery:SemanticPartDescription Path="title"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticTitleDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticTitleDescription}" />
                                 <gallery:SemanticPartDescription Path="body"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticBodyDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticBodyDescription}" />
                                 <gallery:SemanticPartDescription Path="footer"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticFooterDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticFooterDescription}" />
                                 <gallery:SemanticPartDescription Path="close"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticCloseDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticCloseDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
 
@@ -221,12 +222,12 @@
                                                         VerticalAlignment="Top"
                                                         TextWrapping="Wrap"
                                                         Foreground="{atom:SharedTokenResource ColorTextSecondary}"
-                                                        Text="{gallery:ModalShowCaseLangResource SemanticWindowStageHint}" />
+                                                        Text="{product:ModalShowCaseLangResource SemanticWindowStageHint}" />
                                         <StackPanel Orientation="Horizontal" Spacing="10" Margin="24,0,24,16"
                                                     VerticalAlignment="Bottom">
                                             <atom:Button Name="WindowDialogSemanticOpenButton"
                                                          ButtonType="Primary"
-                                                         Content="{gallery:ModalShowCaseLangResource P2ContentOpenWindowDialog}" />
+                                                         Content="{product:ModalShowCaseLangResource P2ContentOpenWindowDialog}" />
                                         </StackPanel>
                                         <!-- The owner explicitly fills the stage: the Dialog theme is zero-sized by
                                         default and the resolver creates no Adorner for a zero-sized target.
@@ -234,7 +235,7 @@
                                         <atom:Dialog x:Name="WindowDialogSemanticOwner"
                                                      Width="420"
                                                      Height="200"
-                                                     Title="{gallery:ModalShowCaseLangResource P2TitleBasicModal}"
+                                                     Title="{product:ModalShowCaseLangResource P2TitleBasicModal}"
                                                      IsOpen="{Binding IsWindowDialogSemanticOpen}"
                                                      IsMotionEnabled="False"
                                                      IsModal="False"
@@ -245,9 +246,9 @@
                                                      HostHeight="220">
                                             <StackPanel Orientation="Vertical" Spacing="5">
                                                 <atom:TextBlock
-                                                    Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
+                                                    Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
                                                 <atom:TextBlock
-                                                    Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
+                                                    Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
                                             </StackPanel>
                                         </atom:Dialog>
                                     </Panel>
@@ -255,23 +256,23 @@
                             </gallery:SemanticPartPreview.PreviewContent>
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription Path="root"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticRootDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticRootDescription}" />
                                 <gallery:SemanticPartDescription Path="mask"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticMaskDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticMaskDescription}" />
                                 <gallery:SemanticPartDescription Path="container"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticContainerDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticContainerDescription}" />
                                 <gallery:SemanticPartDescription Path="wrapper"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticWrapperDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticWrapperDescription}" />
                                 <gallery:SemanticPartDescription Path="header"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticHeaderDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticHeaderDescription}" />
                                 <gallery:SemanticPartDescription Path="title"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticTitleDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticTitleDescription}" />
                                 <gallery:SemanticPartDescription Path="body"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticBodyDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticBodyDescription}" />
                                 <gallery:SemanticPartDescription Path="footer"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticFooterDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticFooterDescription}" />
                                 <gallery:SemanticPartDescription Path="close"
-                                                                 Description="{gallery:ModalShowCaseLangResource SemanticCloseDescription}" />
+                                                                 Description="{product:ModalShowCaseLangResource SemanticCloseDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
                     </StackPanel>
@@ -286,18 +287,18 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
                 <gallery:ShowCaseItem
-                    Title="{gallery:ModalShowCaseLangResource BasicTitle}"
-                    Description="{gallery:ModalShowCaseLangResource BasicDescription}"
+                    Title="{product:ModalShowCaseLangResource BasicTitle}"
+                    Description="{product:ModalShowCaseLangResource BasicDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:ModalViewModel">
-                            <StackPanel Orientation="Horizontal" Spacing="10" Loaded="HandleDialogExampleLoaded">
+                            <WrapPanel ItemSpacing="10" LineSpacing="8" Loaded="HandleDialogExampleLoaded">
                                 <Panel>
                                     <atom:Button ButtonType="Primary" Name="BasicOpenModalButton"
-                                                 Content="{gallery:ModalShowCaseLangResource P2ContentOpenModalOverlay}" />
+                                                 Content="{product:ModalShowCaseLangResource P2ContentOpenModalOverlay}" />
                                     <atom:Dialog Name="BasicDialog"
                                                  IsOpen="{Binding IsBasicModalOpened, Mode=TwoWay}"
-                                                 Title="{gallery:ModalShowCaseLangResource P2TitleBasicModal}"
+                                                 Title="{product:ModalShowCaseLangResource P2TitleBasicModal}"
                                                  IsModal="False"
                                                  IsResizable="True"
                                                  IsDragMovable="True"
@@ -309,18 +310,18 @@
                                                  HostMaxWidth="520"
                                                  HostMaxHeight="360">
                                         <StackPanel Orientation="Vertical">
-                                            <TextBlock Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
-                                            <TextBlock Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
-                                            <TextBlock Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
+                                            <TextBlock Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
+                                            <TextBlock Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
+                                            <TextBlock Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
                                         </StackPanel>
                                     </atom:Dialog>
                                 </Panel>
                                 <Panel>
                                     <atom:Button ButtonType="Primary" Name="BasicWindowOpenModalButton"
-                                                 Content="{gallery:ModalShowCaseLangResource P2ContentOpenModalWindow}" />
+                                                 Content="{product:ModalShowCaseLangResource P2ContentOpenModalWindow}" />
                                     <atom:Dialog Name="BasicWindowDialog"
                                                  IsOpen="{Binding IsBasicWindowModalOpened, Mode=TwoWay}"
-                                                 Title="{gallery:ModalShowCaseLangResource P2TitleBasicWindowModal}"
+                                                 Title="{product:ModalShowCaseLangResource P2TitleBasicWindowModal}"
                                                  IsModal="True"
                                                  IsResizable="True"
                                                  IsClosable="True"
@@ -335,30 +336,30 @@
                                                  HostMaxWidth="520"
                                                  HostMaxHeight="360">
                                         <StackPanel Orientation="Vertical">
-                                            <TextBlock Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
-                                            <TextBlock Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
-                                            <TextBlock Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
+                                            <TextBlock Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
+                                            <TextBlock Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
+                                            <TextBlock Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
                                         </StackPanel>
                                     </atom:Dialog>
                                 </Panel>
-                            </StackPanel>
+                            </WrapPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ModalShowCaseLangResource AsynchronouslyCloseTitle}"
-                    Description="{gallery:ModalShowCaseLangResource AsynchronouslyCloseDescription}"
+                    Title="{product:ModalShowCaseLangResource AsynchronouslyCloseTitle}"
+                    Description="{product:ModalShowCaseLangResource AsynchronouslyCloseDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:ModalViewModel">
                             <StackPanel Orientation="Horizontal" Spacing="10" Loaded="HandleDialogExampleLoaded">
                                 <Panel>
                                     <atom:Button ButtonType="Primary" Name="AsyncDialogOpenModalButton"
-                                                 Content="{gallery:ModalShowCaseLangResource P2ContentOpenModalWithAsyncLogic}" />
+                                                 Content="{product:ModalShowCaseLangResource P2ContentOpenModalWithAsyncLogic}" />
                                     <atom:Dialog Name="AsyncDialog"
                                                  IsOpen="{Binding IsAsyncDialogOpened, Mode=TwoWay}"
-                                                 Title="{gallery:ModalShowCaseLangResource P2TitleAsynchronouslyCloseModal}"
+                                                 Title="{product:ModalShowCaseLangResource P2TitleAsynchronouslyCloseModal}"
                                                  IsModal="True"
                                                  IsDragMovable="True"
                                                  IsResizable="False"
@@ -371,7 +372,7 @@
                                                  HostMinWidth="400">
                                         <StackPanel>
                                             <TextBlock
-                                                Text="{gallery:ModalShowCaseLangResource P2TextContentOfTheModal}" />
+                                                Text="{product:ModalShowCaseLangResource P2TextContentOfTheModal}" />
                                         </StackPanel>
                                     </atom:Dialog>
                                 </Panel>
@@ -381,8 +382,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ModalShowCaseLangResource MessageBoxKindTitle}"
-                    Description="{gallery:ModalShowCaseLangResource MessageBoxKindDescription}"
+                    Title="{product:ModalShowCaseLangResource MessageBoxKindTitle}"
+                    Description="{product:ModalShowCaseLangResource MessageBoxKindDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:ModalViewModel">
@@ -393,116 +394,116 @@
                                                        VerticalAlignment="Center"
                                                        IsCheckedChanged="HandleMessageBoxHostTypeSwitchChanged" />
                                     <TextBlock VerticalAlignment="Center"
-                                               Text="{gallery:ModalShowCaseLangResource P2TextNativeWindow}" />
+                                               Text="{product:ModalShowCaseLangResource P2TextNativeWindow}" />
                                 </StackPanel>
-                                <atom:Separator Title="{gallery:ModalShowCaseLangResource P2TitleNormal}" />
+                                <atom:Separator Title="{product:ModalShowCaseLangResource P2TitleNormal}" />
                                 <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="10">
                                     <Panel>
                                         <atom:MessageBox Name="ConfirmMsgBox"
-                                                         Title="{gallery:ModalShowCaseLangResource P2TitleDoYouWantToDeleteTheseItems}"
+                                                         Title="{product:ModalShowCaseLangResource P2TitleDoYouWantToDeleteTheseItems}"
                                                          IsOpen="{Binding IsConfirmMsgBoxOpened, Mode=TwoWay}"
                                                          Kind="Confirm"
                                                          DialogHostType="{Binding MessageBoxHostType}">
                                             <StackPanel Orientation="Vertical" Spacing="5">
                                                 <TextBlock
-                                                    Text="{gallery:ModalShowCaseLangResource P2TextSomeDescriptions}" />
+                                                    Text="{product:ModalShowCaseLangResource P2TextSomeDescriptions}" />
                                             </StackPanel>
                                         </atom:MessageBox>
                                         <atom:Button Name="ConfirmMsgBoxBtn"
-                                                     Content="{gallery:ModalShowCaseLangResource P2ContentConfirm}" />
+                                                     Content="{product:ModalShowCaseLangResource P2ContentConfirm}" />
                                     </Panel>
                                     <Panel>
                                         <atom:MessageBox Name="InformationMsgBox"
-                                                         Title="{gallery:ModalShowCaseLangResource P2TitleThisIsANotificationMessage}"
+                                                         Title="{product:ModalShowCaseLangResource P2TitleThisIsANotificationMessage}"
                                                          IsOpen="{Binding IsInformationMsgBoxOpened, Mode=TwoWay}"
                                                          Kind="Information"
                                                          DialogHostType="{Binding MessageBoxHostType}">
                                             <StackPanel Orientation="Vertical" Spacing="5">
                                                 <TextBlock
-                                                    Text="{gallery:ModalShowCaseLangResource P2TextSomeMessagesSomeMessages}" />
+                                                    Text="{product:ModalShowCaseLangResource P2TextSomeMessagesSomeMessages}" />
                                                 <TextBlock
-                                                    Text="{gallery:ModalShowCaseLangResource P2TextSomeMessagesSomeMessages}" />
+                                                    Text="{product:ModalShowCaseLangResource P2TextSomeMessagesSomeMessages}" />
                                             </StackPanel>
                                         </atom:MessageBox>
                                         <atom:Button Name="InformationMsgBoxBtn"
-                                                     Content="{gallery:ModalShowCaseLangResource P2ContentInformation}" />
+                                                     Content="{product:ModalShowCaseLangResource P2ContentInformation}" />
                                     </Panel>
                                     <Panel>
                                         <atom:MessageBox Name="SuccessMsgBox"
-                                                         Title="{gallery:ModalShowCaseLangResource P2TitleOperationSuccessful}"
+                                                         Title="{product:ModalShowCaseLangResource P2TitleOperationSuccessful}"
                                                          Kind="Success"
                                                          DialogHostType="{Binding MessageBoxHostType}"
                                                          IsOpen="{Binding IsSuccessMsgBoxOpened, Mode=TwoWay}">
                                             <StackPanel Orientation="Vertical" Spacing="5">
                                                 <TextBlock
-                                                    Text="{gallery:ModalShowCaseLangResource P2TextSomeMessagesSomeMessages}" />
+                                                    Text="{product:ModalShowCaseLangResource P2TextSomeMessagesSomeMessages}" />
                                                 <TextBlock
-                                                    Text="{gallery:ModalShowCaseLangResource P2TextSomeMessagesSomeMessages}" />
+                                                    Text="{product:ModalShowCaseLangResource P2TextSomeMessagesSomeMessages}" />
                                             </StackPanel>
                                         </atom:MessageBox>
                                         <atom:Button Name="SuccessMsgBoxBtn"
-                                                     Content="{gallery:ModalShowCaseLangResource P2ContentSuccess}" />
+                                                     Content="{product:ModalShowCaseLangResource P2ContentSuccess}" />
                                     </Panel>
                                     <Panel>
                                         <atom:MessageBox Name="ErrorMsgBox"
-                                                         Title="{gallery:ModalShowCaseLangResource P2TitleThisIsAnErrorMessage}"
+                                                         Title="{product:ModalShowCaseLangResource P2TitleThisIsAnErrorMessage}"
                                                          Kind="Error"
                                                          DialogHostType="{Binding MessageBoxHostType}"
                                                          IsOpen="{Binding IsErrorMsgBoxOpened, Mode=TwoWay}">
                                             <StackPanel Orientation="Vertical" Spacing="5">
                                                 <TextBlock
-                                                    Text="{gallery:ModalShowCaseLangResource P2TextSomeMessagesSomeMessages}" />
+                                                    Text="{product:ModalShowCaseLangResource P2TextSomeMessagesSomeMessages}" />
                                                 <TextBlock
-                                                    Text="{gallery:ModalShowCaseLangResource P2TextSomeMessagesSomeMessages}" />
+                                                    Text="{product:ModalShowCaseLangResource P2TextSomeMessagesSomeMessages}" />
                                             </StackPanel>
                                         </atom:MessageBox>
                                         <atom:Button Name="ErrorMsgBoxBtn"
-                                                     Content="{gallery:ModalShowCaseLangResource P2ContentError}" />
+                                                     Content="{product:ModalShowCaseLangResource P2ContentError}" />
                                     </Panel>
                                     <Panel>
                                         <atom:MessageBox Name="WarningMsgBox"
-                                                         Title="{gallery:ModalShowCaseLangResource P2TitleThisIsAWarningMessage}"
+                                                         Title="{product:ModalShowCaseLangResource P2TitleThisIsAWarningMessage}"
                                                          Kind="Warning"
                                                          DialogHostType="{Binding MessageBoxHostType}"
                                                          IsOpen="{Binding IsWarningMsgBoxOpened, Mode=TwoWay}">
                                             <StackPanel Orientation="Vertical" Spacing="5">
                                                 <TextBlock
-                                                    Text="{gallery:ModalShowCaseLangResource P2TextSomeMessagesSomeMessages}" />
+                                                    Text="{product:ModalShowCaseLangResource P2TextSomeMessagesSomeMessages}" />
                                                 <TextBlock
-                                                    Text="{gallery:ModalShowCaseLangResource P2TextSomeMessagesSomeMessages}" />
+                                                    Text="{product:ModalShowCaseLangResource P2TextSomeMessagesSomeMessages}" />
                                             </StackPanel>
                                         </atom:MessageBox>
                                         <atom:Button Name="WarningMsgBoxBtn"
-                                                     Content="{gallery:ModalShowCaseLangResource P2ContentWarning}" />
+                                                     Content="{product:ModalShowCaseLangResource P2ContentWarning}" />
                                     </Panel>
                                 </WrapPanel>
 
-                                <atom:Separator Title="{gallery:ModalShowCaseLangResource P2TitleStaticApi}" />
+                                <atom:Separator Title="{product:ModalShowCaseLangResource P2TitleStaticApi}" />
                                 <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="10">
                                     <atom:Button Click="HandleCreateMessageBox"
                                                  CommandParameter="{x:Static atom:MessageBoxKind.Normal}"
-                                                 Tag="{gallery:ModalShowCaseLangResource P2TitleNormal}"
-                                                 Content="{gallery:ModalShowCaseLangResource P2TitleNormal}" />
+                                                 Tag="{product:ModalShowCaseLangResource P2TitleNormal}"
+                                                 Content="{product:ModalShowCaseLangResource P2TitleNormal}" />
                                     <atom:Button Click="HandleCreateMessageBox"
                                                  CommandParameter="{x:Static atom:MessageBoxKind.Confirm}"
-                                                 Tag="{gallery:ModalShowCaseLangResource P2TitleDoYouWantToDeleteTheseItems}"
-                                                 Content="{gallery:ModalShowCaseLangResource P2ContentConfirm}" />
+                                                 Tag="{product:ModalShowCaseLangResource P2TitleDoYouWantToDeleteTheseItems}"
+                                                 Content="{product:ModalShowCaseLangResource P2ContentConfirm}" />
                                     <atom:Button Click="HandleCreateMessageBox"
                                                  CommandParameter="{x:Static atom:MessageBoxKind.Information}"
-                                                 Tag="{gallery:ModalShowCaseLangResource P2TitleThisIsANotificationMessage}"
-                                                 Content="{gallery:ModalShowCaseLangResource P2ContentInformation}" />
+                                                 Tag="{product:ModalShowCaseLangResource P2TitleThisIsANotificationMessage}"
+                                                 Content="{product:ModalShowCaseLangResource P2ContentInformation}" />
                                     <atom:Button Click="HandleCreateMessageBox"
                                                  CommandParameter="{x:Static atom:MessageBoxKind.Success}"
-                                                 Tag="{gallery:ModalShowCaseLangResource P2TitleOperationSuccessful}"
-                                                 Content="{gallery:ModalShowCaseLangResource P2ContentSuccess}" />
+                                                 Tag="{product:ModalShowCaseLangResource P2TitleOperationSuccessful}"
+                                                 Content="{product:ModalShowCaseLangResource P2ContentSuccess}" />
                                     <atom:Button Click="HandleCreateMessageBox"
                                                  CommandParameter="{x:Static atom:MessageBoxKind.Error}"
-                                                 Tag="{gallery:ModalShowCaseLangResource P2TitleThisIsAnErrorMessage}"
-                                                 Content="{gallery:ModalShowCaseLangResource P2ContentError}" />
+                                                 Tag="{product:ModalShowCaseLangResource P2TitleThisIsAnErrorMessage}"
+                                                 Content="{product:ModalShowCaseLangResource P2ContentError}" />
                                     <atom:Button Click="HandleCreateMessageBox"
                                                  CommandParameter="{x:Static atom:MessageBoxKind.Warning}"
-                                                 Tag="{gallery:ModalShowCaseLangResource P2TitleThisIsAWarningMessage}"
-                                                 Content="{gallery:ModalShowCaseLangResource P2ContentWarning}" />
+                                                 Tag="{product:ModalShowCaseLangResource P2TitleThisIsAWarningMessage}"
+                                                 Content="{product:ModalShowCaseLangResource P2ContentWarning}" />
                                 </WrapPanel>
                             </StackPanel>
                         </DataTemplate>
@@ -510,18 +511,18 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ModalShowCaseLangResource LoadingTitle}"
-                    Description="{gallery:ModalShowCaseLangResource LoadingDescription}"
+                    Title="{product:ModalShowCaseLangResource LoadingTitle}"
+                    Description="{product:ModalShowCaseLangResource LoadingDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:ModalViewModel">
                             <StackPanel Orientation="Horizontal" Spacing="10" Loaded="HandleDialogExampleLoaded">
                                 <Panel>
                                     <atom:Button ButtonType="Primary" Name="LoadingDialogOpenModalButton"
-                                                 Content="{gallery:ModalShowCaseLangResource P2ContentOpenModal}" />
+                                                 Content="{product:ModalShowCaseLangResource P2ContentOpenModal}" />
                                     <atom:Dialog Name="LoadingDialog"
                                                  IsOpen="{Binding IsLoadingMsgBoxOpened, Mode=TwoWay}"
-                                                 Title="{gallery:ModalShowCaseLangResource P2TitleLoadingModal}"
+                                                 Title="{product:ModalShowCaseLangResource P2TitleLoadingModal}"
                                                  IsModal="True"
                                                  IsLoading="True"
                                                  IsDragMovable="True"
@@ -535,9 +536,9 @@
                                                  ButtonClicked="HandleLoadingDialogButtonClicked"
                                                  HostMinWidth="400">
                                         <StackPanel>
-                                            <TextBlock Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
-                                            <TextBlock Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
-                                            <TextBlock Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
+                                            <TextBlock Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
+                                            <TextBlock Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
+                                            <TextBlock Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
                                         </StackPanel>
                                     </atom:Dialog>
                                 </Panel>
@@ -547,18 +548,18 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ModalShowCaseLangResource CustomFooterButtonsTitle}"
-                    Description="{gallery:ModalShowCaseLangResource CustomFooterButtonsDescription}"
+                    Title="{product:ModalShowCaseLangResource CustomFooterButtonsTitle}"
+                    Description="{product:ModalShowCaseLangResource CustomFooterButtonsDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:ModalViewModel">
                             <StackPanel Orientation="Horizontal" Spacing="10" Loaded="HandleDialogExampleLoaded">
                                 <Panel>
                                     <atom:Button ButtonType="Primary" Name="CustomFooterDialogOpenButton"
-                                                 Content="{gallery:ModalShowCaseLangResource P2ContentOpenModal}" />
+                                                 Content="{product:ModalShowCaseLangResource P2ContentOpenModal}" />
                                     <atom:Dialog Name="CustomFooterDialog"
                                                  IsOpen="{Binding IsCustomFooterDialogOpened, Mode=TwoWay}"
-                                                 Title="{gallery:ModalShowCaseLangResource P2TitleTitle}"
+                                                 Title="{product:ModalShowCaseLangResource P2TitleTitle}"
                                                  IsModal="True"
                                                  DialogHostType="Window"
                                                  StandardButtons="Ok, Cancel"
@@ -568,33 +569,33 @@
                                                  HostMinWidth="400">
                                         <atom:Dialog.CustomButtons>
                                             <atom:DialogButton Role="ActionRole"
-                                                               Content="{gallery:ModalShowCaseLangResource P2ContentCustomButton}" />
+                                                               Content="{product:ModalShowCaseLangResource P2ContentCustomButton}" />
                                         </atom:Dialog.CustomButtons>
                                         <StackPanel Spacing="5">
-                                            <TextBlock Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
-                                            <TextBlock Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
-                                            <TextBlock Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
-                                            <TextBlock Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
-                                            <TextBlock Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
+                                            <TextBlock Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
+                                            <TextBlock Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
+                                            <TextBlock Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
+                                            <TextBlock Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
+                                            <TextBlock Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
                                         </StackPanel>
                                     </atom:Dialog>
                                 </Panel>
 
                                 <Panel>
                                     <atom:Button ButtonType="Primary" Name="CustomFooterMsgBoxOpenButton"
-                                                 Content="{gallery:ModalShowCaseLangResource P2ContentOpenModal}" />
+                                                 Content="{product:ModalShowCaseLangResource P2ContentOpenModal}" />
                                     <atom:MessageBox Name="CustomFooterMsgBox"
                                                      IsOpen="{Binding IsCustomFooterMsgBoxOpened, Mode=TwoWay}"
-                                                     Title="{gallery:ModalShowCaseLangResource P2TitleConfirm}"
+                                                     Title="{product:ModalShowCaseLangResource P2TitleConfirm}"
                                                      IsModal="True"
                                                      Kind="Confirm"
                                                      HostMinWidth="400">
                                         <atom:MessageBox.CustomButtons>
                                             <atom:DialogButton Role="ActionRole"
-                                                               Content="{gallery:ModalShowCaseLangResource P2ContentCustomButton}" />
+                                                               Content="{product:ModalShowCaseLangResource P2ContentCustomButton}" />
                                         </atom:MessageBox.CustomButtons>
                                         <StackPanel Spacing="5">
-                                            <TextBlock Text="{gallery:ModalShowCaseLangResource P2TextBlaBla}" />
+                                            <TextBlock Text="{product:ModalShowCaseLangResource P2TextBlaBla}" />
                                         </StackPanel>
                                     </atom:MessageBox>
                                 </Panel>
@@ -604,18 +605,18 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ModalShowCaseLangResource OpenDraggableModalTitle}"
-                    Description="{gallery:ModalShowCaseLangResource OpenDraggableModalDescription}"
+                    Title="{product:ModalShowCaseLangResource OpenDraggableModalTitle}"
+                    Description="{product:ModalShowCaseLangResource OpenDraggableModalDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:ModalViewModel">
                             <StackPanel Orientation="Horizontal" Spacing="10" Loaded="HandleDialogExampleLoaded">
                                 <Panel>
                                     <atom:Button ButtonType="Primary" Name="DraggableDialogOpenButton"
-                                                 Content="{gallery:ModalShowCaseLangResource P2ContentOpenModal}" />
+                                                 Content="{product:ModalShowCaseLangResource P2ContentOpenModal}" />
                                     <atom:Dialog Name="DraggableDialog"
                                                  IsOpen="{Binding IsDraggableMsgBoxOpened, Mode=TwoWay}"
-                                                 Title="{gallery:ModalShowCaseLangResource P2TitleDraggableModal}"
+                                                 Title="{product:ModalShowCaseLangResource P2TitleDraggableModal}"
                                                  IsModal="True"
                                                  IsDragMovable="True"
                                                  StandardButtons="Ok, Cancel"
@@ -625,9 +626,9 @@
                                                  HostWidth="400">
                                         <StackPanel Spacing="10">
                                             <TextBlock TextWrapping="Wrap"
-                                                       Text="{gallery:ModalShowCaseLangResource P2TextJustDonTLearnPhysicsAtSchoolAnd}" />
+                                                       Text="{product:ModalShowCaseLangResource P2TextJustDonTLearnPhysicsAtSchoolAnd}" />
                                             <TextBlock TextWrapping="Wrap"
-                                                       Text="{gallery:ModalShowCaseLangResource P2TextDayBeforeYesterdayISawARabbitAnd}" />
+                                                       Text="{product:ModalShowCaseLangResource P2TextDayBeforeYesterdayISawARabbitAnd}" />
                                         </StackPanel>
                                     </atom:Dialog>
                                 </Panel>
@@ -637,18 +638,18 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ModalShowCaseLangResource ManualUpdateDestroyTitle}"
-                    Description="{gallery:ModalShowCaseLangResource ManualUpdateDestroyDescription}"
+                    Title="{product:ModalShowCaseLangResource ManualUpdateDestroyTitle}"
+                    Description="{product:ModalShowCaseLangResource ManualUpdateDestroyDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:ModalViewModel">
                             <StackPanel Orientation="Horizontal" Spacing="10" Loaded="HandleDialogExampleLoaded">
                                 <Panel>
                                     <atom:Button Name="DelayedCloseMsgBoxOpenButton"
-                                                 Content="{gallery:ModalShowCaseLangResource P2ContentOpenModalToCloseInN5s}" />
+                                                 Content="{product:ModalShowCaseLangResource P2ContentOpenModalToCloseInN5s}" />
                                     <atom:MessageBox Name="DelayedCloseMsgBox"
                                                      IsOpen="{Binding IsDelayedCloseMsgBoxOpened, Mode=TwoWay}"
-                                                     Title="{gallery:ModalShowCaseLangResource P2TitleThisIsANotificationMessage}"
+                                                     Title="{product:ModalShowCaseLangResource P2TitleThisIsANotificationMessage}"
                                                      IsModal="True"
                                                      IsDragMovable="False"
                                                      IsCenterOnStartup="True"
@@ -659,9 +660,9 @@
                                         <StackPanel Spacing="10">
                                             <TextBlock TextWrapping="Wrap">
                                                 <Run
-                                                    Text="{gallery:ModalShowCaseLangResource P2RunThisModalWillBeDestroyedAfter}" />
+                                                    Text="{product:ModalShowCaseLangResource P2RunThisModalWillBeDestroyedAfter}" />
                                                 <Run Text="{Binding CountdownSeconds}" />
-                                                <Run Text="{gallery:ModalShowCaseLangResource P2RunSecond}" />
+                                                <Run Text="{product:ModalShowCaseLangResource P2RunSecond}" />
                                             </TextBlock>
                                         </StackPanel>
                                     </atom:MessageBox>
@@ -672,18 +673,18 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ModalShowCaseLangResource CustomizeFooterButtonPropsTitle}"
-                    Description="{gallery:ModalShowCaseLangResource CustomizeFooterButtonPropsDescription}"
+                    Title="{product:ModalShowCaseLangResource CustomizeFooterButtonPropsTitle}"
+                    Description="{product:ModalShowCaseLangResource CustomizeFooterButtonPropsDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:ModalViewModel">
                             <StackPanel Orientation="Horizontal" Spacing="10" Loaded="HandleDialogExampleLoaded">
                                 <Panel>
                                     <atom:Button ButtonType="Primary" Name="ConfigureButtonsDialogOpenButton"
-                                                 Content="{gallery:ModalShowCaseLangResource P2ContentOpenModalWithCustomizedButtonProps}" />
+                                                 Content="{product:ModalShowCaseLangResource P2ContentOpenModalWithCustomizedButtonProps}" />
                                     <atom:Dialog Name="ConfigureButtonPropertiesDialog"
                                                  IsOpen="{Binding IsConfigureButtonsDialogOpened, Mode=TwoWay}"
-                                                 Title="{gallery:ModalShowCaseLangResource P2TitleBasicModal}"
+                                                 Title="{product:ModalShowCaseLangResource P2TitleBasicModal}"
                                                  IsModal="True"
                                                  IsDragMovable="True"
                                                  StandardButtons="Ok, Cancel"
@@ -692,9 +693,9 @@
                                                  DefaultStandardButton="Ok"
                                                  HostWidth="400">
                                         <StackPanel Orientation="Vertical">
-                                            <TextBlock Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
-                                            <TextBlock Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
-                                            <TextBlock Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
+                                            <TextBlock Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
+                                            <TextBlock Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
+                                            <TextBlock Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
                                         </StackPanel>
                                     </atom:Dialog>
                                 </Panel>
@@ -704,52 +705,52 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ModalShowCaseLangResource StaticDialogApiTitle}"
-                    Description="{gallery:ModalShowCaseLangResource StaticDialogApiDescription}"
+                    Title="{product:ModalShowCaseLangResource StaticDialogApiTitle}"
+                    Description="{product:ModalShowCaseLangResource StaticDialogApiDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:ModalViewModel">
                             <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="10">
                                 <atom:Button Name="OpenOverlayDialogAPIButton" ButtonType="Primary"
                                              Click="HandleOpenOverlayDialogButtonClick"
-                                             Content="{gallery:ModalShowCaseLangResource P2ContentOpenOverlayDialog}" />
+                                             Content="{product:ModalShowCaseLangResource P2ContentOpenOverlayDialog}" />
 
                                 <atom:Button ButtonType="Primary" Click="HandleOpenWindowDialogButtonClick"
-                                             Content="{gallery:ModalShowCaseLangResource P2ContentOpenWindowDialog}" />
+                                             Content="{product:ModalShowCaseLangResource P2ContentOpenWindowDialog}" />
 
                                 <atom:Button ButtonType="Primary" Click="HandleOpenCustomViewDialogButtonClick"
-                                             Content="{gallery:ModalShowCaseLangResource P2ContentOpenCustomviewDialog}" />
+                                             Content="{product:ModalShowCaseLangResource P2ContentOpenCustomviewDialog}" />
 
                                 <atom:Button ButtonType="Primary" Click="HandleOpenBeforeCloseDialogButtonClick"
-                                             Content="{gallery:ModalShowCaseLangResource P2ContentOpenBeforeCloseDialog}" />
+                                             Content="{product:ModalShowCaseLangResource P2ContentOpenBeforeCloseDialog}" />
                             </WrapPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:ModalShowCaseLangResource SemanticStylesTitle}"
-                                      Description="{gallery:ModalShowCaseLangResource SemanticStylesDescription}"
+                <gallery:ShowCaseItem Title="{product:ModalShowCaseLangResource SemanticStylesTitle}"
+                                      Description="{product:ModalShowCaseLangResource SemanticStylesDescription}"
                                       Height="300" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:ModalViewModel">
                             <Panel>
                                 <StackPanel Orientation="Vertical" Spacing="10" VerticalAlignment="Top">
-                                    <atom:TextBlock Text="{gallery:ModalShowCaseLangResource SemanticStylesHint}" />
+                                    <atom:TextBlock Text="{product:ModalShowCaseLangResource SemanticStylesHint}" />
                                     <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="10">
                                         <atom:Button Name="SemanticStyleDialogOpenButton"
                                                      ButtonType="Primary"
-                                                     Content="{gallery:ModalShowCaseLangResource SemanticStylesOpenStyledDialog}" />
+                                                     Content="{product:ModalShowCaseLangResource SemanticStylesOpenStyledDialog}" />
                                         <atom:Button Name="MessageBoxSemanticStyleOpenButton"
-                                                     Content="{gallery:ModalShowCaseLangResource SemanticStylesOpenStyledMessageBox}" />
+                                                     Content="{product:ModalShowCaseLangResource SemanticStylesOpenStyledMessageBox}" />
                                         <atom:Button Name="WindowDialogStyledOpenButton"
-                                                     Content="{gallery:ModalShowCaseLangResource SemanticStylesOpenStyledWindowDialog}" />
+                                                     Content="{product:ModalShowCaseLangResource SemanticStylesOpenStyledWindowDialog}" />
                                     </WrapPanel>
                                 </StackPanel>
                                 <atom:Dialog Classes="semantic-styles-demo"
                                              IsOpen="{Binding IsSemanticStyleDialogOpen}"
                                              DialogHostType="Overlay"
                                              IsMotionEnabled="False"
-                                             Title="{gallery:ModalShowCaseLangResource P2TitleBasicModal}">
+                                             Title="{product:ModalShowCaseLangResource P2TitleBasicModal}">
                                     <atom:Dialog.Styles>
                                         <!-- The dedicated semantic part styles are the only customization entry;
                                         x:SetterTargetType must be the ContractType of the part (title is the
@@ -788,7 +789,7 @@
                                             </atom:DialogCloseStyle>
                                         </Style>
                                     </atom:Dialog.Styles>
-                                    <atom:TextBlock Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
+                                    <atom:TextBlock Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
                                 </atom:Dialog>
                                 <!-- MessageBox exposes the same Semantic Parts as Dialog but uses its own
                                 MessageBox[Part]Style types. It is likewise customized only with the generated
@@ -796,7 +797,7 @@
                                 -->
                                 <atom:MessageBox Classes="messagebox-semantic-styles-demo"
                                                  IsOpen="{Binding IsMessageBoxSemanticStyleOpen}"
-                                                 Title="{gallery:ModalShowCaseLangResource P2TitleNormal}"
+                                                 Title="{product:ModalShowCaseLangResource P2TitleNormal}"
                                                  Kind="Information"
                                                  StandardButtons="Cancel,Ok"
                                                  DefaultStandardButton="Ok"
@@ -835,14 +836,14 @@
                                             </atom:MessageBoxCloseStyle>
                                         </Style>
                                     </atom:MessageBox.Styles>
-                                    <atom:TextBlock Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
+                                    <atom:TextBlock Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
                                 </atom:MessageBox>
                                 <atom:Dialog Classes="window-semantic-styles-demo"
                                              IsOpen="{Binding IsWindowDialogStyledOpen}"
                                              IsMotionEnabled="False"
                                              IsModal="False"
                                              DialogHostType="Window"
-                                             Title="{gallery:ModalShowCaseLangResource P2TitleBasicModal}"
+                                             Title="{product:ModalShowCaseLangResource P2TitleBasicModal}"
                                              StandardButtons="Cancel,Ok"
                                              HostWidth="360"
                                              HostHeight="220">
@@ -884,8 +885,8 @@
                                         </Style>
                                     </atom:Dialog.Styles>
                                     <StackPanel Orientation="Vertical" Spacing="5">
-                                        <atom:TextBlock Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
-                                        <atom:TextBlock Text="{gallery:ModalShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
+                                        <atom:TextBlock Text="{product:ModalShowCaseLangResource P2TextSomeContents}" />
                                     </StackPanel>
                                 </atom:Dialog>
                             </Panel>

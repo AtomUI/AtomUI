@@ -3,7 +3,7 @@
              x:Class="AtomUIGallery.ShowCases.Overview.OverviewPage"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Overview"
              x:DataType="vm:OverviewViewModel">
     <atom:ScrollViewer HorizontalScrollBarVisibility="Auto"
@@ -27,7 +27,7 @@
                     <StackPanel Orientation="Horizontal"
                                 Spacing="10"
                                 VerticalAlignment="Center">
-                        <atom:TextBlock Text="{gallery:OverviewPageLangResource InstallTitle}"
+                        <atom:TextBlock Text="{product:OverviewPageLangResource InstallTitle}"
                                         FontSize="20"
                                         FontWeight="Bold"
                                         VerticalAlignment="Center" />
@@ -39,11 +39,11 @@
                                   VerticalAlignment="Center" />
                     </StackPanel>
 
-                    <atom:TextBlock Text="{gallery:OverviewPageLangResource InstallDescription}"
+                    <atom:TextBlock Text="{product:OverviewPageLangResource InstallDescription}"
                                     Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
 
                     <atom:TabControl>
-                        <atom:TabItem Header="{gallery:OverviewPageLangResource DotNetCliTab}">
+                        <atom:TabItem Header="{product:OverviewPageLangResource DotNetCliTab}">
                             <atom:PixelAlignedBorder BorderBrush="{atom:SharedTokenResource ColorBorder}"
                                                      BorderThickness="1"
                                                      CornerRadius="6"
@@ -55,19 +55,19 @@
                                                     FontSize="14"
                                                     VerticalAlignment="Center">
                                         <Run Text="dotnet add package AtomUI.Desktop.Controls --version " />
-                                        <Run Text="{x:Static gallery:GalleryVersionInfo.Version}" />
+                                        <Run Text="{x:Static product:GalleryVersionInfo.Version}" />
                                     </atom:TextBlock>
                                     <atom:Button Grid.Column="1"
                                                  ButtonType="Primary"
                                                  Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}"
-                                                 Content="{gallery:OverviewPageLangResource Copy}"
+                                                 Content="{product:OverviewPageLangResource Copy}"
                                                  Tag="{Binding DotNetCliInstallCommand}"
                                                  Click="HandleCopyInstallCommandClick" />
                                 </Grid>
                             </atom:PixelAlignedBorder>
                         </atom:TabItem>
 
-                        <atom:TabItem Header="{gallery:OverviewPageLangResource PackageReferenceTab}">
+                        <atom:TabItem Header="{product:OverviewPageLangResource PackageReferenceTab}">
                             <atom:PixelAlignedBorder BorderBrush="{atom:SharedTokenResource ColorBorder}"
                                                      BorderThickness="1"
                                                      CornerRadius="6"
@@ -82,14 +82,14 @@
                                     <atom:Button Grid.Column="1"
                                                  ButtonType="Primary"
                                                  Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}"
-                                                 Content="{gallery:OverviewPageLangResource Copy}"
+                                                 Content="{product:OverviewPageLangResource Copy}"
                                                  Tag="{Binding PackageReferenceInstallCommand}"
                                                  Click="HandleCopyInstallCommandClick" />
                                 </Grid>
                             </atom:PixelAlignedBorder>
                         </atom:TabItem>
 
-                        <atom:TabItem Header="{gallery:OverviewPageLangResource PackageManagerTab}">
+                        <atom:TabItem Header="{product:OverviewPageLangResource PackageManagerTab}">
                             <atom:PixelAlignedBorder BorderBrush="{atom:SharedTokenResource ColorBorder}"
                                                      BorderThickness="1"
                                                      CornerRadius="6"
@@ -104,7 +104,7 @@
                                     <atom:Button Grid.Column="1"
                                                  ButtonType="Primary"
                                                  Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}"
-                                                 Content="{gallery:OverviewPageLangResource Copy}"
+                                                 Content="{product:OverviewPageLangResource Copy}"
                                                  Tag="{Binding PackageManagerInstallCommand}"
                                                  Click="HandleCopyInstallCommandClick" />
                                 </Grid>
@@ -119,10 +119,10 @@
                         HorizontalAlignment="Center">
                 <Grid ColumnDefinitions="*,Auto">
                     <StackPanel Spacing="4">
-                        <atom:TextBlock Text="{gallery:OverviewPageLangResource LearningLinksTitle}"
+                        <atom:TextBlock Text="{product:OverviewPageLangResource LearningLinksTitle}"
                                         FontSize="16"
                                         FontWeight="Bold" />
-                        <atom:TextBlock Text="{gallery:OverviewPageLangResource LearningLinksDescription}"
+                        <atom:TextBlock Text="{product:OverviewPageLangResource LearningLinksDescription}"
                                         Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
                     </StackPanel>
                 </Grid>
@@ -151,10 +151,10 @@
                             </Border>
                             <StackPanel Grid.Column="1"
                                         Spacing="4">
-                                <atom:TextBlock Text="{gallery:OverviewPageLangResource UserManualTitle}"
+                                <atom:TextBlock Text="{product:OverviewPageLangResource UserManualTitle}"
                                                 FontSize="15"
                                                 FontWeight="Bold" />
-                                <atom:TextBlock Text="{gallery:OverviewPageLangResource UserManualDescription}"
+                                <atom:TextBlock Text="{product:OverviewPageLangResource UserManualDescription}"
                                                 TextWrapping="Wrap"
                                                 Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
                             </StackPanel>
@@ -162,7 +162,7 @@
                                                   Grid.Row="1"
                                                   Icon="{antdicons:AntDesignIconProvider Kind=ArrowRightOutlined}"
                                                   NavigateUri="https://www.atomui.net/manual/AtomUIProgrammingBible/6.0"
-                                                  Content="{gallery:OverviewPageLangResource OpenLearningLink}" />
+                                                  Content="{product:OverviewPageLangResource OpenLearningLink}" />
                         </Grid>
                     </Border>
 
@@ -189,10 +189,10 @@
                             </Border>
                             <StackPanel Grid.Column="1"
                                         Spacing="4">
-                                <atom:TextBlock Text="{gallery:OverviewPageLangResource ApiDocsTitle}"
+                                <atom:TextBlock Text="{product:OverviewPageLangResource ApiDocsTitle}"
                                                 FontSize="15"
                                                 FontWeight="Bold" />
-                                <atom:TextBlock Text="{gallery:OverviewPageLangResource ApiDocsDescription}"
+                                <atom:TextBlock Text="{product:OverviewPageLangResource ApiDocsDescription}"
                                                 TextWrapping="Wrap"
                                                 Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
                             </StackPanel>
@@ -200,7 +200,7 @@
                                                   Grid.Row="1"
                                                   Icon="{antdicons:AntDesignIconProvider Kind=ArrowRightOutlined}"
                                                   NavigateUri="https://www.atomui.net/reference/AtomUIOSS/v6.0.1"
-                                                  Content="{gallery:OverviewPageLangResource OpenLearningLink}" />
+                                                  Content="{product:OverviewPageLangResource OpenLearningLink}" />
                         </Grid>
                     </Border>
                 </Grid>

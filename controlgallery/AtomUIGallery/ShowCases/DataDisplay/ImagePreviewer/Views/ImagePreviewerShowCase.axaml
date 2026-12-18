@@ -2,7 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.ImagePreviewer.ImagePreviewerShowCase"
              xmlns:atom="https://atomui.net"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.ImagePreviewer"
              x:DataType="vm:ImagePreviewerViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -10,10 +11,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="ImagePreviewer"
-                    Category="{gallery:ImagePreviewerShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:ImagePreviewerShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:ImagePreviewerShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:ImagePreviewerShowCaseLangResource PageDescription}"
+                    Category="{product:ImagePreviewerShowCaseLangResource ComponentCategory}"
+                    Status="{product:ImagePreviewerShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:ImagePreviewerShowCaseLangResource PageSubtitle}"
+                    Description="{product:ImagePreviewerShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="AbstractImagePreviewer"
@@ -41,28 +42,28 @@
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:ImagePreviewerShowCaseLangResource SemanticRootDescription}" />
+                                    Description="{product:ImagePreviewerShowCaseLangResource SemanticRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="image"
-                                    Description="{gallery:ImagePreviewerShowCaseLangResource SemanticImageDescription}" />
+                                    Description="{product:ImagePreviewerShowCaseLangResource SemanticImageDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="cover"
-                                    Description="{gallery:ImagePreviewerShowCaseLangResource SemanticCoverDescription}" />
+                                    Description="{product:ImagePreviewerShowCaseLangResource SemanticCoverDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="popup.root"
-                                    Description="{gallery:ImagePreviewerShowCaseLangResource SemanticPopupRootDescription}" />
+                                    Description="{product:ImagePreviewerShowCaseLangResource SemanticPopupRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="popup.mask"
-                                    Description="{gallery:ImagePreviewerShowCaseLangResource SemanticPopupMaskDescription}" />
+                                    Description="{product:ImagePreviewerShowCaseLangResource SemanticPopupMaskDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="popup.body"
-                                    Description="{gallery:ImagePreviewerShowCaseLangResource SemanticPopupBodyDescription}" />
+                                    Description="{product:ImagePreviewerShowCaseLangResource SemanticPopupBodyDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="popup.footer"
-                                    Description="{gallery:ImagePreviewerShowCaseLangResource SemanticPopupFooterDescription}" />
+                                    Description="{product:ImagePreviewerShowCaseLangResource SemanticPopupFooterDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="popup.actions"
-                                    Description="{gallery:ImagePreviewerShowCaseLangResource SemanticPopupActionsDescription}" />
+                                    Description="{product:ImagePreviewerShowCaseLangResource SemanticPopupActionsDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
 
@@ -85,28 +86,28 @@
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:ImagePreviewerShowCaseLangResource SemanticRootDescription}" />
+                                    Description="{product:ImagePreviewerShowCaseLangResource SemanticRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="image"
-                                    Description="{gallery:ImagePreviewerShowCaseLangResource SemanticImageDescription}" />
+                                    Description="{product:ImagePreviewerShowCaseLangResource SemanticImageDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="cover"
-                                    Description="{gallery:ImagePreviewerShowCaseLangResource SemanticCoverDescription}" />
+                                    Description="{product:ImagePreviewerShowCaseLangResource SemanticCoverDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="popup.root"
-                                    Description="{gallery:ImagePreviewerShowCaseLangResource SemanticPopupRootDescription}" />
+                                    Description="{product:ImagePreviewerShowCaseLangResource SemanticPopupRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="popup.mask"
-                                    Description="{gallery:ImagePreviewerShowCaseLangResource SemanticPopupMaskDescription}" />
+                                    Description="{product:ImagePreviewerShowCaseLangResource SemanticPopupMaskDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="popup.body"
-                                    Description="{gallery:ImagePreviewerShowCaseLangResource SemanticPopupBodyDescription}" />
+                                    Description="{product:ImagePreviewerShowCaseLangResource SemanticPopupBodyDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="popup.footer"
-                                    Description="{gallery:ImagePreviewerShowCaseLangResource SemanticPopupFooterDescription}" />
+                                    Description="{product:ImagePreviewerShowCaseLangResource SemanticPopupFooterDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="popup.actions"
-                                    Description="{gallery:ImagePreviewerShowCaseLangResource SemanticPopupActionsDescription}" />
+                                    Description="{product:ImagePreviewerShowCaseLangResource SemanticPopupActionsDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
                     </StackPanel>
@@ -120,15 +121,15 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
                 <gallery:ShowCaseItem
-                    Title="{gallery:ImagePreviewerShowCaseLangResource BasicUsageTitle}"
-                    Description="{gallery:ImagePreviewerShowCaseLangResource BasicUsageDescription}"
+                    Title="{product:ImagePreviewerShowCaseLangResource BasicUsageTitle}"
+                    Description="{product:ImagePreviewerShowCaseLangResource BasicUsageDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ImagePreviewerViewModel">
                             <StackPanel Spacing="12">
                                 <atom:CheckBox x:Name="WheelZoomCheckBox"
                                                IsChecked="True"
-                                               Content="{gallery:ImagePreviewerShowCaseLangResource WheelZoomEnabled}" />
+                                               Content="{product:ImagePreviewerShowCaseLangResource WheelZoomEnabled}" />
                                 <atom:ImagePreviewer Width="200"
                                                      ImageMinScale="0.1"
                                                      ImageMaxScale="8"
@@ -141,8 +142,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ImagePreviewerShowCaseLangResource RemoteImageLoadingTitle}"
-                    Description="{gallery:ImagePreviewerShowCaseLangResource RemoteImageLoadingDescription}"
+                    Title="{product:ImagePreviewerShowCaseLangResource RemoteImageLoadingTitle}"
+                    Description="{product:ImagePreviewerShowCaseLangResource RemoteImageLoadingDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ImagePreviewerViewModel">
@@ -153,8 +154,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ImagePreviewerShowCaseLangResource FaultTolerantTitle}"
-                    Description="{gallery:ImagePreviewerShowCaseLangResource FaultTolerantDescription}"
+                    Title="{product:ImagePreviewerShowCaseLangResource FaultTolerantTitle}"
+                    Description="{product:ImagePreviewerShowCaseLangResource FaultTolerantDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ImagePreviewerViewModel">
@@ -165,8 +166,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ImagePreviewerShowCaseLangResource TwentyRemoteImagesTitle}"
-                    Description="{gallery:ImagePreviewerShowCaseLangResource TwentyRemoteImagesDescription}"
+                    Title="{product:ImagePreviewerShowCaseLangResource TwentyRemoteImagesTitle}"
+                    Description="{product:ImagePreviewerShowCaseLangResource TwentyRemoteImagesDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ImagePreviewerViewModel">
@@ -178,8 +179,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ImagePreviewerShowCaseLangResource PreviewFromOneImageTitle}"
-                    Description="{gallery:ImagePreviewerShowCaseLangResource PreviewFromOneImageDescription}"
+                    Title="{product:ImagePreviewerShowCaseLangResource PreviewFromOneImageTitle}"
+                    Description="{product:ImagePreviewerShowCaseLangResource PreviewFromOneImageDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ImagePreviewerViewModel">
@@ -190,8 +191,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ImagePreviewerShowCaseLangResource CustomPreviewImageTitle}"
-                    Description="{gallery:ImagePreviewerShowCaseLangResource CustomPreviewImageDescription}"
+                    Title="{product:ImagePreviewerShowCaseLangResource CustomPreviewImageTitle}"
+                    Description="{product:ImagePreviewerShowCaseLangResource CustomPreviewImageDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ImagePreviewerViewModel">
@@ -203,8 +204,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ImagePreviewerShowCaseLangResource RapidSwitchTitle}"
-                    Description="{gallery:ImagePreviewerShowCaseLangResource RapidSwitchDescription}"
+                    Title="{product:ImagePreviewerShowCaseLangResource RapidSwitchTitle}"
+                    Description="{product:ImagePreviewerShowCaseLangResource RapidSwitchDescription}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -218,13 +219,13 @@
                                                      ImageSwitchMode="{Binding RapidSwitchMode}" />
                                 <StackPanel Orientation="Horizontal"
                                             Spacing="{atom:SharedTokenResource SpacingSM}">
-                                    <atom:ToggleSwitch OnContent="{gallery:ImagePreviewerShowCaseLangResource RapidSwitchModeWaitForLoaded}"
-                                                       OffContent="{gallery:ImagePreviewerShowCaseLangResource RapidSwitchModeImmediate}"
+                                    <atom:ToggleSwitch OnContent="{product:ImagePreviewerShowCaseLangResource RapidSwitchModeWaitForLoaded}"
+                                                       OffContent="{product:ImagePreviewerShowCaseLangResource RapidSwitchModeImmediate}"
                                                        IsChecked="{Binding RapidWaitForLoaded}" />
-                                    <atom:Button Content="{gallery:ImagePreviewerShowCaseLangResource RapidSwitchStart}"
+                                    <atom:Button Content="{product:ImagePreviewerShowCaseLangResource RapidSwitchStart}"
                                                  Command="{Binding StartRapidSwitchCommand}"
                                                  IsEnabled="{Binding !IsRapidSwitchRunning}" />
-                                    <atom:Button Content="{gallery:ImagePreviewerShowCaseLangResource RapidSwitchStop}"
+                                    <atom:Button Content="{product:ImagePreviewerShowCaseLangResource RapidSwitchStop}"
                                                  Command="{Binding StopRapidSwitchCommand}"
                                                  IsEnabled="{Binding IsRapidSwitchRunning}" />
                                 </StackPanel>
@@ -234,8 +235,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ImagePreviewerShowCaseLangResource SamePathReplacementTitle}"
-                    Description="{gallery:ImagePreviewerShowCaseLangResource SamePathReplacementDescription}"
+                    Title="{product:ImagePreviewerShowCaseLangResource SamePathReplacementTitle}"
+                    Description="{product:ImagePreviewerShowCaseLangResource SamePathReplacementDescription}"
                     IsVisible="{Binding IsFileReplacementAvailable}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -244,7 +245,7 @@
                                         HorizontalAlignment="Left">
                                 <atom:ImagePreviewer Width="200"
                                                      ItemsSource="{Binding SamePathImages}" />
-                                <atom:Button Content="{gallery:ImagePreviewerShowCaseLangResource SamePathReplacementAction}"
+                                <atom:Button Content="{product:ImagePreviewerShowCaseLangResource SamePathReplacementAction}"
                                              Command="{Binding ReplaceSamePathCommand}" />
                             </StackPanel>
                         </DataTemplate>
@@ -252,8 +253,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ImagePreviewerShowCaseLangResource MultipleImagePreviewTitle}"
-                    Description="{gallery:ImagePreviewerShowCaseLangResource MultipleImagePreviewDescription}"
+                    Title="{product:ImagePreviewerShowCaseLangResource MultipleImagePreviewTitle}"
+                    Description="{product:ImagePreviewerShowCaseLangResource MultipleImagePreviewDescription}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -266,10 +267,10 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ImagePreviewerShowCaseLangResource SemanticPartStyleTitle}"
-                    Description="{gallery:ImagePreviewerShowCaseLangResource SemanticPartStyleDescription}"
+                    Title="{product:ImagePreviewerShowCaseLangResource SemanticPartStyleTitle}"
+                    Description="{product:ImagePreviewerShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="imagepreviewer-semantic-part"
-                    BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+                    BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>

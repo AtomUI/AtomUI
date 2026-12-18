@@ -3,7 +3,8 @@
              x:Class="AtomUIGallery.ShowCases.Skeleton.SkeletonShowCase"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
-             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Skeleton"
              x:DataType="vm:SkeletonViewModel">
     <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
@@ -11,10 +12,10 @@
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Skeleton"
-                    Category="{gallery:SkeletonShowCaseLangResource ComponentCategory}"
-                    Status="{gallery:SkeletonShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{gallery:SkeletonShowCaseLangResource PageSubtitle}"
-                    Description="{gallery:SkeletonShowCaseLangResource PageDescription}"
+                    Category="{product:SkeletonShowCaseLangResource ComponentCategory}"
+                    Status="{product:SkeletonShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:SkeletonShowCaseLangResource PageSubtitle}"
+                    Description="{product:SkeletonShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="AtomUI.Controls.Commons.AbstractCompositeSkeleton" />
@@ -37,22 +38,22 @@
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:SkeletonShowCaseLangResource SemanticRootDescription}" />
+                                    Description="{product:SkeletonShowCaseLangResource SemanticRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="header"
-                                    Description="{gallery:SkeletonShowCaseLangResource SemanticHeaderDescription}" />
+                                    Description="{product:SkeletonShowCaseLangResource SemanticHeaderDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="section"
-                                    Description="{gallery:SkeletonShowCaseLangResource SemanticSectionDescription}" />
+                                    Description="{product:SkeletonShowCaseLangResource SemanticSectionDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="avatar"
-                                    Description="{gallery:SkeletonShowCaseLangResource SemanticAvatarDescription}" />
+                                    Description="{product:SkeletonShowCaseLangResource SemanticAvatarDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="title"
-                                    Description="{gallery:SkeletonShowCaseLangResource SemanticTitleDescription}" />
+                                    Description="{product:SkeletonShowCaseLangResource SemanticTitleDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="paragraph"
-                                    Description="{gallery:SkeletonShowCaseLangResource SemanticParagraphDescription}" />
+                                    Description="{product:SkeletonShowCaseLangResource SemanticParagraphDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
 
@@ -83,10 +84,10 @@
                             <gallery:SemanticPartPreview.PartDescriptions>
                                 <gallery:SemanticPartDescription
                                     Path="root"
-                                    Description="{gallery:SkeletonShowCaseLangResource SemanticElementRootDescription}" />
+                                    Description="{product:SkeletonShowCaseLangResource SemanticElementRootDescription}" />
                                 <gallery:SemanticPartDescription
                                     Path="content"
-                                    Description="{gallery:SkeletonShowCaseLangResource SemanticElementContentDescription}" />
+                                    Description="{product:SkeletonShowCaseLangResource SemanticElementContentDescription}" />
                             </gallery:SemanticPartPreview.PartDescriptions>
                         </gallery:SemanticPartPreview>
                     </StackPanel>
@@ -101,8 +102,8 @@
                                    DeferredLoadBatchSize="2"
                                    ContentMargin="28,10,28,28">
                 <gallery:ShowCaseItem
-                    Title="{gallery:SkeletonShowCaseLangResource BasicTitle}"
-                    Description="{gallery:SkeletonShowCaseLangResource BasicDescription}"
+                    Title="{product:SkeletonShowCaseLangResource BasicTitle}"
+                    Description="{product:SkeletonShowCaseLangResource BasicDescription}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -113,8 +114,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:SkeletonShowCaseLangResource ComplexCombinationTitle}"
-                    Description="{gallery:SkeletonShowCaseLangResource ComplexCombinationDescription}"
+                    Title="{product:SkeletonShowCaseLangResource ComplexCombinationTitle}"
+                    Description="{product:SkeletonShowCaseLangResource ComplexCombinationDescription}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -125,8 +126,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:SkeletonShowCaseLangResource ActiveAnimationTitle}"
-                    Description="{gallery:SkeletonShowCaseLangResource ActiveAnimationDescription}"
+                    Title="{product:SkeletonShowCaseLangResource ActiveAnimationTitle}"
+                    Description="{product:SkeletonShowCaseLangResource ActiveAnimationDescription}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -137,8 +138,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:SkeletonShowCaseLangResource ButtonAvatarInputImageNodeTitle}"
-                    Description="{gallery:SkeletonShowCaseLangResource ButtonAvatarInputImageNodeDescription}"
+                    Title="{product:SkeletonShowCaseLangResource ButtonAvatarInputImageNodeTitle}"
+                    Description="{product:SkeletonShowCaseLangResource ButtonAvatarInputImageNodeDescription}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -179,61 +180,61 @@
                                 <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="20">
                                     <StackPanel Orientation="Horizontal" Spacing="5">
                                         <atom:TextBlock VerticalAlignment="Center"
-                                                        Text="{gallery:SkeletonShowCaseLangResource P2TextActive}" />
+                                                        Text="{product:SkeletonShowCaseLangResource P2TextActive}" />
                                         <atom:ToggleSwitch VerticalAlignment="Center"
                                                            IsChecked="{Binding IsSkeletonActive, Mode=TwoWay}" />
                                     </StackPanel>
 
                                     <StackPanel Orientation="Horizontal" Spacing="5">
                                         <atom:TextBlock VerticalAlignment="Center"
-                                                        Text="{gallery:SkeletonShowCaseLangResource P2TextButtonAndInputBlock}" />
+                                                        Text="{product:SkeletonShowCaseLangResource P2TextButtonAndInputBlock}" />
                                         <atom:ToggleSwitch IsChecked="{Binding IsSkeletonBlock, Mode=TwoWay}"
                                                            VerticalAlignment="Center" />
                                     </StackPanel>
 
                                     <StackPanel Orientation="Horizontal" Spacing="5">
                                         <atom:TextBlock VerticalAlignment="Center"
-                                                        Text="{gallery:SkeletonShowCaseLangResource P2TextSize}" />
+                                                        Text="{product:SkeletonShowCaseLangResource P2TextSize}" />
                                         <atom:OptionButtonGroup ButtonStyle="Outline"
                                                                 OptionCheckedChanged="HandleSizeTypeChanged">
                                             <atom:OptionButton IsChecked="True"
-                                                               Content="{gallery:SkeletonShowCaseLangResource P2ContentDefault}" />
+                                                               Content="{product:SkeletonShowCaseLangResource P2ContentDefault}" />
                                             <atom:OptionButton
-                                                Content="{gallery:SkeletonShowCaseLangResource P2ContentLarge}" />
+                                                Content="{product:SkeletonShowCaseLangResource P2ContentLarge}" />
                                             <atom:OptionButton
-                                                Content="{gallery:SkeletonShowCaseLangResource P2ContentSmall}" />
+                                                Content="{product:SkeletonShowCaseLangResource P2ContentSmall}" />
                                         </atom:OptionButtonGroup>
                                     </StackPanel>
 
                                     <StackPanel Orientation="Horizontal" Spacing="5">
                                         <atom:TextBlock VerticalAlignment="Center"
-                                                        Text="{gallery:SkeletonShowCaseLangResource P2TextButtonShape}" />
+                                                        Text="{product:SkeletonShowCaseLangResource P2TextButtonShape}" />
                                         <atom:OptionButtonGroup ButtonStyle="Outline"
                                                                 OptionCheckedChanged="HandleButtonShapeChanged">
                                             <atom:OptionButton IsChecked="True"
-                                                               Content="{gallery:SkeletonShowCaseLangResource P2ContentSquare}" />
+                                                               Content="{product:SkeletonShowCaseLangResource P2ContentSquare}" />
                                             <atom:OptionButton
-                                                Content="{gallery:SkeletonShowCaseLangResource P2ContentRound}" />
+                                                Content="{product:SkeletonShowCaseLangResource P2ContentRound}" />
                                             <atom:OptionButton
-                                                Content="{gallery:SkeletonShowCaseLangResource P2ContentCircle}" />
+                                                Content="{product:SkeletonShowCaseLangResource P2ContentCircle}" />
                                         </atom:OptionButtonGroup>
                                     </StackPanel>
 
                                     <StackPanel Orientation="Horizontal" Spacing="5">
                                         <atom:TextBlock VerticalAlignment="Center"
-                                                        Text="{gallery:SkeletonShowCaseLangResource P2TextAvatarShape}" />
+                                                        Text="{product:SkeletonShowCaseLangResource P2TextAvatarShape}" />
                                         <atom:OptionButtonGroup ButtonStyle="Outline" SelectedIndex="1"
                                                                 OptionCheckedChanged="HandleButtonAvatarChanged">
                                             <atom:OptionButton
-                                                Content="{gallery:SkeletonShowCaseLangResource P2ContentSquare}" />
+                                                Content="{product:SkeletonShowCaseLangResource P2ContentSquare}" />
                                             <atom:OptionButton
-                                                Content="{gallery:SkeletonShowCaseLangResource P2ContentCircle}" />
+                                                Content="{product:SkeletonShowCaseLangResource P2ContentCircle}" />
                                         </atom:OptionButtonGroup>
                                     </StackPanel>
 
                                     <StackPanel Orientation="Horizontal" Spacing="5">
                                         <atom:TextBlock VerticalAlignment="Center"
-                                                        Text="{gallery:SkeletonShowCaseLangResource RowsLabel}" />
+                                                        Text="{product:SkeletonShowCaseLangResource RowsLabel}" />
                                         <atom:OptionButtonGroup Name="RowOptions" ButtonStyle="Outline"
                                                                 SelectedIndex="1"
                                                                 SelectedValueBinding="{CompiledBinding Content, DataType={x:Type atom:OptionButton}}">
@@ -244,7 +245,7 @@
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" Spacing="5">
                                         <atom:TextBlock VerticalAlignment="Center"
-                                                        Text="{gallery:SkeletonShowCaseLangResource RoundedLabel}" />
+                                                        Text="{product:SkeletonShowCaseLangResource RoundedLabel}" />
                                         <atom:ToggleSwitch Name="RoundedLines" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </WrapPanel>
@@ -254,8 +255,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:SkeletonShowCaseLangResource ContainsSubComponentTitle}"
-                    Description="{gallery:SkeletonShowCaseLangResource ContainsSubComponentDescription}"
+                    Title="{product:SkeletonShowCaseLangResource ContainsSubComponentTitle}"
+                    Description="{product:SkeletonShowCaseLangResource ContainsSubComponentDescription}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -264,24 +265,24 @@
                                 <atom:Skeleton IsLoading="{Binding SkeletonLoading}">
                                     <StackPanel Orientation="Vertical" Spacing="20">
                                         <atom:TextBlock FontWeight="Bold"
-                                                        Text="{gallery:SkeletonShowCaseLangResource P2TextAntDesignADesignLanguage}" />
+                                                        Text="{product:SkeletonShowCaseLangResource P2TextAntDesignADesignLanguage}" />
                                         <atom:TextBlock TextWrapping="Wrap"
-                                                        Text="{gallery:SkeletonShowCaseLangResource P2TextWeSupplyASeriesOfDesignPrinciplesPractical}" />
+                                                        Text="{product:SkeletonShowCaseLangResource P2TextWeSupplyASeriesOfDesignPrinciplesPractical}" />
                                     </StackPanel>
                                 </atom:Skeleton>
                                 <atom:Button
                                     IsEnabled="{Binding SkeletonLoading, Converter={x:Static BoolConverters.Not}}"
                                     Click="HandleLoadingButtonClicked"
-                                    Content="{gallery:SkeletonShowCaseLangResource P2ContentShowSkeleton}" />
+                                    Content="{product:SkeletonShowCaseLangResource P2ContentShowSkeleton}" />
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
                 <gallery:ShowCaseItem
-                    Title="{gallery:SkeletonShowCaseLangResource SemanticPartStyleTitle}"
-                    Description="{gallery:SkeletonShowCaseLangResource SemanticPartStyleDescription}"
+                    Title="{product:SkeletonShowCaseLangResource SemanticPartStyleTitle}"
+                    Description="{product:SkeletonShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="skeleton-semantic-part"
-                    BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+                    BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
                     IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>

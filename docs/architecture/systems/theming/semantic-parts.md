@@ -43,7 +43,7 @@ Semantic Part 不负责：
 9. **跨宿主一致**：默认模板、浏览器模板、Popup、Overlay 和虚拟化容器必须维持同一个公共语义契约。
 10. **事实约束设计**：依赖 Avalonia Selector、编译器或样式激活器行为的规则，必须由当前解析版本源码或可复现
    编译与运行时测试确认，并在 Avalonia 升级后重新验证。
-11. **Preview 渲染隔离**：Semantic Part Preview 的高亮是 GalleryBase 的临时覆盖层。它不得改变目标 Control 或其祖先的
+11. **Preview 渲染隔离**：Semantic Part Preview 的高亮是 GalleryKit 的临时覆盖层。它不得改变目标 Control 或其祖先的
     `ClipToBounds`、`Clip`、布局、主题或行为；高亮自身必须在目标 Bounds 外仍可完整绘制。
 12. **机制复用优先**：跨嵌套宿主部件（`CrossNestedOwners=true` + `>>` 或二次 `/template/` 路由，见 3.3.1）、弹层独立
     可视根部件（`CrossVisualRoot=true` + `popup.*` 三级键，见 9.1）、运行时容器标记（容器创建时注入 semantic class，
@@ -163,7 +163,7 @@ content:
   类型基类链对应的主题资产中校验 marker 数量满足 Cardinality 且元素类型兼容 `ContractType`；若嵌套控件经
   `StyleKeyOverride` 消费基类主题，只统计最派生主题，避免重复计数。
 - 运行时生成 Style：路由按既有步骤展开为嵌套 Avalonia selector，`>>` 展开为 `Descendant()`。
-- 运行时目标解析（GalleryBase `SemanticPartTargetResolver`）：`CrossNestedOwners=true` 的部件允许候选节点到 owner
+- 运行时目标解析（GalleryKit `SemanticPartTargetResolver`）：`CrossNestedOwners=true` 的部件允许候选节点到 owner
   的祖先链穿过其他已注册语义 owner 的视觉子树；路由中的非终端锚点类仍要求出现在候选祖先链上。
 - 内嵌控件自身的语义部件继续独立生效（如 LineEdit 的 prefix/input/clear），宿主部件与它们是层级复用关系，宿主不得
   重复声明嵌套控件已发布的同名内部子部件路径。
@@ -791,7 +791,7 @@ Semantic Part 不引入：
 Descriptor、SelectorRoute、StyleType、ContractType identity、Part 常量和注册入口全部由生成器静态产生。Route 在构建期
 直接编译为 Fluent Selector，Control 运行时不解析或遍历 route 字符串。Gallery 可以使用 public
 VisualTree API 查找已实例化 marker 进行预览，但该路径不能进入控件运行时样式逻辑。Gallery Preview 必须位于
-`AtomUI.Toolkits.GalleryBase` 或具体产品 Gallery，Control 包不得反向引用、注册或感知 Preview。
+`AtomUI.GalleryKit.Desktop` 或具体产品 Gallery，Control 包不得反向引用、注册或感知 Preview。
 
 Avalonia 升级后必须重新验证裸类型与 `:is(...)` 的匹配语义、class activator 订阅模型、`/template/` 的
 `TemplatedParent` 边界以及 `x:SetterTargetType` 的编译行为，不能把当前实现细节无条件外推到新版本。

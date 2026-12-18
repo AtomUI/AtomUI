@@ -44,6 +44,13 @@ public abstract class AbstractOverlayBadge : Control, IMotionAwareControl
         AvaloniaProperty.Register<AbstractOverlayBadge, bool>(nameof(IsBadgeVisible), true);
 
     /// <summary>
+    /// Identifies the read-only <see cref="IsEffectiveBadgeVisible" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractOverlayBadge, bool> IsEffectiveBadgeVisibleProperty =
+        AvaloniaProperty.RegisterDirect<AbstractOverlayBadge, bool>(nameof(IsEffectiveBadgeVisible),
+            owner => owner.IsEffectiveBadgeVisible);
+
+    /// <summary>
     /// Identifies the <see cref="IsMotionEnabled" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
@@ -103,6 +110,18 @@ public abstract class AbstractOverlayBadge : Control, IMotionAwareControl
     {
         get => GetValue(IsBadgeVisibleProperty);
         set => SetValue(IsBadgeVisibleProperty, value);
+    }
+
+    private bool _isEffectiveBadgeVisible;
+
+    /// <summary>
+    /// Whether the indicator should be visible given its content, target and current visual host.
+    /// This becomes false as soon as hiding starts.
+    /// </summary>
+    public bool IsEffectiveBadgeVisible
+    {
+        get => _isEffectiveBadgeVisible;
+        private set => SetAndRaise(IsEffectiveBadgeVisibleProperty, ref _isEffectiveBadgeVisible, value);
     }
 
     /// <summary>
@@ -187,6 +206,7 @@ public abstract class AbstractOverlayBadge : Control, IMotionAwareControl
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        TrackVisibility();
         // The owner has no template. Resolve motion from its scope even when the indicator lives in another tree.
         _motionBinding = this.ConfigureMotionBindingStyle();
         UpdateIndicator();
@@ -206,6 +226,9 @@ public abstract class AbstractOverlayBadge : Control, IMotionAwareControl
     /// <inheritdoc />
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        _visibility?.Dispose();
+        _visibility = null;
+        IsEffectiveBadgeVisible = false;
         LayoutUpdated -= HandleLayerLayout;
         RemoveIndicator();
         _motionBinding?.Dispose();
@@ -231,9 +254,13 @@ public abstract class AbstractOverlayBadge : Control, IMotionAwareControl
                 VisualChildren.Add(target);
             }
             InvalidateMeasure();
-            UpdateIndicator();
+            if (this.IsAttachedToVisualTree())
+            {
+                TrackVisibility();
+                UpdateIndicator();
+            }
         }
-        else if (change.Property == IsBadgeVisibleProperty || change.Property == IsVisibleProperty)
+        else if (change.Property == IsBadgeVisibleProperty)
         {
             UpdateIndicator();
         }
@@ -254,6 +281,12 @@ public abstract class AbstractOverlayBadge : Control, IMotionAwareControl
         }
     }
 
+    private void TrackVisibility()
+    {
+        _visibility?.Dispose();
+        _visibility = new AncestorVisibilityTracker(DecoratedTarget ?? this, UpdateIndicator);
+    }
+
     private protected void UpdateIndicator()
     {
         if (!this.IsAttachedToVisualTree())
@@ -261,10 +294,11 @@ public abstract class AbstractOverlayBadge : Control, IMotionAwareControl
             return;
         }
 
-        if (!IsVisible || !IsBadgeVisible || !IsContentVisible)
+        var hostVisible = IsEffectivelyVisible && DecoratedTarget is not { IsVisible: false };
+        if (!hostVisible || !IsBadgeVisible || !IsContentVisible)
         {
             LayoutUpdated -= HandleLayerLayout;
-            if (!IsVisible || !IsMotionEnabled || !IsLoaded)
+            if (!hostVisible || !IsMotionEnabled || !IsLoaded)
             {
                 RemoveIndicator();
             }
@@ -272,6 +306,7 @@ public abstract class AbstractOverlayBadge : Control, IMotionAwareControl
             {
                 current.HideIndicator(RemoveIndicator);
             }
+            IsEffectiveBadgeVisible = false;
             return;
         }
 
@@ -282,6 +317,7 @@ public abstract class AbstractOverlayBadge : Control, IMotionAwareControl
             {
                 existing.ShowIndicator();
             }
+            IsEffectiveBadgeVisible = true;
             return;
         }
 
@@ -290,6 +326,7 @@ public abstract class AbstractOverlayBadge : Control, IMotionAwareControl
             _layer = AdornerLayer.GetAdornerLayer(this);
             if (_layer is null)
             {
+                IsEffectiveBadgeVisible = false;
                 // Without an ancestor manager Avalonia searches the entire window for a fallback layer.
                 // Never repeat that search on every layout of a window without decoration support.
                 if (this.FindAncestorOfType<VisualLayerManager>() is not null)
@@ -317,8 +354,6 @@ public abstract class AbstractOverlayBadge : Control, IMotionAwareControl
         {
             AdornerLayer.SetAdornedElement(indicator, this);
             layer.Children.Add(indicator);
-            _visibility = new AncestorVisibilityTracker(this, SyncVisibility, layer.GetVisualParent());
-            SyncVisibility();
         }
         else
         {
@@ -327,6 +362,7 @@ public abstract class AbstractOverlayBadge : Control, IMotionAwareControl
         }
         UpdateColorTracking();
         indicator.ShowIndicator();
+        IsEffectiveBadgeVisible = true;
     }
 
     private protected void UpdateColorTracking()
@@ -367,11 +403,6 @@ public abstract class AbstractOverlayBadge : Control, IMotionAwareControl
         }
     }
 
-    private void SyncVisibility()
-    {
-        _indicator?.SetCurrentValue(IsVisibleProperty, IsEffectivelyVisible);
-    }
-
     private void RemoveIndicator()
     {
         if (_indicator is not { } indicator)
@@ -381,8 +412,6 @@ public abstract class AbstractOverlayBadge : Control, IMotionAwareControl
 
         _indicator = null;
         _colors?.Dispose();
-        _visibility?.Dispose();
-        _visibility = null;
         indicator.MotionSource = null;
         if (_layer is { } layer)
         {

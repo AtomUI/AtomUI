@@ -37,6 +37,11 @@ Semantic Part 表达跨版本稳定的产品职责，不等同于内部 Adorner�
 
 ## 3. API 与契约模型
 
+三类徽标都提供只读的 `IsEffectiveBadgeVisible`。它同时考虑显示请求、内容、挂载、祖先与目标可见性，
+以及当前模式需要的装饰层。退出动效开始时即为 false，快速重新显示时恢复。
+`IsBadgeVisible` 保留调用方的偏好。只有数量徽标使用 `IsZeroVisible`，临时关闭徽标不会清除这一设置。
+
+
 ### 3.1 Public owner
 
 `AbstractCountBadge`、`AbstractDotBadge`、`AbstractRibbonBadge` 是共享 API 与状态基类。数量和圆点从 `AbstractOverlayBadge` 继承目标、偏移、描边、显示开关和动效属性。桌面用户实例化 `CountBadge`、`DotBadge`、`RibbonBadge`。内部 Adorner、指示器和动效类型不是用户可实例化的公共控件，也不是 Semantic Part descriptor owner。

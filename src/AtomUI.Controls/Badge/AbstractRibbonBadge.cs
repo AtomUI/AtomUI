@@ -69,6 +69,13 @@ public abstract class AbstractRibbonBadge : Control
         AvaloniaProperty.Register<AbstractRibbonBadge, bool>(nameof(IsBadgeVisible), true);
 
     /// <summary>
+    /// Identifies the read-only <see cref="IsEffectiveBadgeVisible" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractRibbonBadge, bool> IsEffectiveBadgeVisibleProperty =
+        AvaloniaProperty.RegisterDirect<AbstractRibbonBadge, bool>(nameof(IsEffectiveBadgeVisible),
+            owner => owner.IsEffectiveBadgeVisible);
+
+    /// <summary>
     /// The control that the ribbon decorates. It becomes the badge's child, receives the whole layout slot and decides
     /// the badge's size; the ribbon is laid over it.
     /// When it is <see langword="null" />, the badge shows the ribbon alone and is sized to the ribbon.
@@ -135,8 +142,21 @@ public abstract class AbstractRibbonBadge : Control
         set => SetValue(IsBadgeVisibleProperty, value);
     }
 
+    private bool _isEffectiveBadgeVisible;
+
+    /// <summary>
+    /// Whether the indicator should be visible given its content, target and current visual host.
+    /// This becomes false as soon as hiding starts.
+    /// </summary>
+    public bool IsEffectiveBadgeVisible
+    {
+        get => _isEffectiveBadgeVisible;
+        private set => SetAndRaise(IsEffectiveBadgeVisibleProperty, ref _isEffectiveBadgeVisible, value);
+    }
+
     #endregion
 
+    private AncestorVisibilityTracker? _visibility;
     private AbstractRibbonBadgeAdorner? _ribbon;
     private InstanceSurfaceTracker? _colors;
 
@@ -165,12 +185,16 @@ public abstract class AbstractRibbonBadge : Control
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        TrackVisibility();
         UpdateRibbon();
     }
 
     /// <inheritdoc />
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        _visibility?.Dispose();
+        _visibility = null;
+        IsEffectiveBadgeVisible = false;
         RemoveRibbon();
         base.OnDetachedFromVisualTree(e);
     }
@@ -197,8 +221,13 @@ public abstract class AbstractRibbonBadge : Control
                 _ribbon.IsAdornerMode = DecoratedTarget is not null;
             }
             InvalidateMeasure();
+            if (this.IsAttachedToVisualTree())
+            {
+                TrackVisibility();
+                UpdateRibbon();
+            }
         }
-        else if (change.Property == IsBadgeVisibleProperty || change.Property == IsVisibleProperty)
+        else if (change.Property == IsBadgeVisibleProperty)
         {
             UpdateRibbon();
         }
@@ -246,11 +275,19 @@ public abstract class AbstractRibbonBadge : Control
         return finalSize;
     }
 
+    private void TrackVisibility()
+    {
+        _visibility?.Dispose();
+        _visibility = new AncestorVisibilityTracker(DecoratedTarget ?? this, UpdateRibbon);
+    }
+
     private void UpdateRibbon()
     {
-        if (!IsBadgeVisible || !IsVisible || !this.IsAttachedToVisualTree())
+        if (!IsBadgeVisible || !IsEffectivelyVisible || DecoratedTarget is { IsVisible: false } ||
+            !this.IsAttachedToVisualTree())
         {
             RemoveRibbon();
+            IsEffectiveBadgeVisible = false;
             return;
         }
         if (_ribbon is not null)
@@ -268,6 +305,7 @@ public abstract class AbstractRibbonBadge : Control
         VisualChildren.Add(_ribbon);
         UpdateColorTracking();
         InvalidateMeasure();
+        IsEffectiveBadgeVisible = true;
     }
 
     private void RemoveRibbon()

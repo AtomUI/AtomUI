@@ -213,9 +213,9 @@ Badge 没有控件专属 pointer、keyboard 或 command 状态机。输入、foc
 
 ### 8.1.1 祖先可见性跟踪
 
-`AncestorVisibilityTracker` 只在 Adorner 模式下创建，跟踪 owner 及其祖先，边界为 Adorner 层的宿主（不含宿主）。宿主及以上的隐藏由整层隐藏覆盖，
-因此可见行为与跟踪整条祖先链一致，只减少订阅数。取得装饰层后才开始跟踪，层宿主不是 owner 祖先时跟踪整条链。
-内联模式（`DecoratedTarget == null`）不创建 tracker。
+`AncestorVisibilityTracker` 在挂载时从目标开始跟踪可见性。独立模式从徽标本身开始。
+结果属性也要反映层宿主上方的显隐，因此覆盖整条视觉祖先链。更换目标重新建立跟踪，卸载时释放。
+独立显示和挂靠显示之间切换时，只在实际结果变化时通知。数量、圆点和缎带不回写可见性开关。
 
 ### 8.2 Dot 模式切换
 

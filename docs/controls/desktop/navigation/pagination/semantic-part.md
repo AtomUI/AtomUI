@@ -26,7 +26,7 @@ Ant Design 没有对应的 Semantic DOM（simple pager 的文本位于 item 内�
 | `item` | `.semantic-item` | `ContentControl` | `Multiple` | `Selector` | `false` | `Pagination`: `true`，`SimplePagination`: `false` |
 | `info`（仅 `SimplePagination`） | `.semantic-info` | `TextBlock` | `Single` | `Selector` | `false` | `false` |
 
-`root` 是控件自身，承载 `CurrentPage`、`PageSize`、`Total`、`SizeType`、`Align`、`IsShowTotalInfo`、
+`root` 是控件自身，承载 `CurrentPage`、`PageSize`、`Total`、`SizeType`、`Align`、`IsTotalInfoVisible`、
 `IsShowSizeChanger`、`IsShowQuickJumper` 等 public API、主题入口和状态归一，不声明 `.semantic-root` marker。
 
 `item` 的 marker 挂在 `PaginationNavItem`（internal 的 `ContentControl` 派生类型）实例上。`Pagination` 的
@@ -52,7 +52,7 @@ Ant Design 没有对应的 Semantic DOM（simple pager 的文本位于 item 内�
 | RuntimeCreated | `false` |
 | AtomUI 节点 | `Pagination` owner |
 | 职责 | 分页控件根语义区域，承载分页状态、布局入口和主题视觉。 |
-| 相关 API | `CurrentPage`、`PageSize`、`Total`、`SizeType`、`Align`、`IsShowTotalInfo`、`IsShowSizeChanger`、`IsShowQuickJumper` |
+| 相关 API | `CurrentPage`、`PageSize`、`Total`、`SizeType`、`Align`、`IsTotalInfoVisible`、`IsShowSizeChanger`、`IsShowQuickJumper` |
 | 相关 Token | Pagination Token + SharedToken |
 | 稳定性 | stable since 6.2.0 |
 

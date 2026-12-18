@@ -102,7 +102,7 @@
                                                  PageSize="{Binding BoundPageSize}"
                                                  IsShowSizeChanger="True"
                                                  IsShowQuickJumper="True"
-                                                 IsShowTotalInfo="True" />
+                                                 IsTotalInfoVisible="True" />
                                 <StackPanel Orientation="Horizontal" Spacing="16">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                         <atom:TextBlock VerticalAlignment="Center"
@@ -220,8 +220,8 @@
                                 <atom:Pagination Total="50" CurrentPage="1" SizeType="Small" IsShowSizeChanger="True"
                                                  IsShowQuickJumper="True" />
 
-                                <atom:Pagination Total="50" IsShowTotalInfo="True" CurrentPage="1" SizeType="Small" />
-                                <atom:Pagination Total="50" IsShowTotalInfo="True" CurrentPage="1" SizeType="Small"
+                                <atom:Pagination Total="50" IsTotalInfoVisible="True" CurrentPage="1" SizeType="Small" />
+                                <atom:Pagination Total="50" IsTotalInfoVisible="True" CurrentPage="1" SizeType="Small"
                                                  IsShowSizeChanger="True" IsShowQuickJumper="True" IsEnabled="False" />
                             </StackPanel>
                         </DataTemplate>
@@ -238,13 +238,13 @@
                         <DataTemplate x:DataType="vm:PaginationViewModel">
                             <StackPanel Orientation="Vertical" Spacing="10">
                                 <atom:Pagination Total="85" CurrentPage="1" PageSize="20" IsShowSizeChanger="True"
-                                                 IsShowTotalInfo="True" />
+                                                 IsTotalInfoVisible="True" />
                                 <atom:Pagination Total="85"
                                                  CurrentPage="1"
                                                  PageSize="20"
                                                  IsShowSizeChanger="True"
-                                                 IsShowTotalInfo="True"
-                                                 TotalInfoTemplate="${RangeStart}-${RangeEnd} of ${Total} items" />
+                                                 IsTotalInfoVisible="True"
+                                                 TotalInfoFormat="${RangeStart}-${RangeEnd} of ${Total} items" />
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>

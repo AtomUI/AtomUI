@@ -34,7 +34,7 @@ public enum PaginationAlign
 
 /// <summary>
 /// A pager that lists the pages as numbered items between a previous and a next item.
-/// <see cref="IsShowTotalInfo" />, <see cref="IsShowSizeChanger" /> and <see cref="IsShowQuickJumper" /> add a
+/// <see cref="IsTotalInfoVisible" />, <see cref="IsShowSizeChanger" /> and <see cref="IsShowQuickJumper" /> add a
 /// total text before the list, a page-size changer and a quick jumper after it.
 /// </summary>
 public partial class Pagination : AbstractPagination
@@ -68,10 +68,10 @@ public partial class Pagination : AbstractPagination
         AvaloniaProperty.Register<Pagination, bool>(nameof(IsShowQuickJumper));
     
     /// <summary>
-    /// Identifies the <see cref="IsShowTotalInfo" /> property.
+    /// Identifies the <see cref="IsTotalInfoVisible" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsShowTotalInfoProperty =
-        AvaloniaProperty.Register<Pagination, bool>(nameof(IsShowTotalInfo));
+    public static readonly StyledProperty<bool> IsTotalInfoVisibleProperty =
+        AvaloniaProperty.Register<Pagination, bool>(nameof(IsTotalInfoVisible));
 
     /// <summary>
     /// Identifies the <see cref="IsShowLessItems" /> property.
@@ -86,10 +86,10 @@ public partial class Pagination : AbstractPagination
         AvaloniaProperty.Register<Pagination, bool>(nameof(IsShowPrevNextJumpers), true);
 
     /// <summary>
-    /// Identifies the <see cref="TotalInfoTemplate" /> property.
+    /// Identifies the <see cref="TotalInfoFormat" /> property.
     /// </summary>
-    public static readonly StyledProperty<string?> TotalInfoTemplateProperty =
-        AvaloniaProperty.Register<Pagination, string?>(nameof(TotalInfoTemplate));
+    public static readonly StyledProperty<string?> TotalInfoFormatProperty =
+        AvaloniaProperty.Register<Pagination, string?>(nameof(TotalInfoFormat));
     
     /// <summary>
     /// Identifies the <see cref="PageText" /> property.
@@ -130,9 +130,8 @@ public partial class Pagination : AbstractPagination
     /// <see langword="null" /> falls back to 10, 20, 50 and 100.
     /// </summary>
     /// <remarks>
-    /// The current <see cref="AbstractPagination.PageSize" />, or <see cref="AbstractPagination.DefaultPageSize" />
-    /// while it is not positive, is listed first when the options do not contain it, and duplicate values are
-    /// dropped. Setting a list that contains a value of 0 or less throws a <see cref="System.ArgumentException" />.
+    /// A positive <see cref="AbstractPagination.PageSize" /> missing from the list is inserted first.
+    /// Duplicate values are dropped. Setting a list that contains a value of 0 or less throws a <see cref="System.ArgumentException" />.
     /// </remarks>
     public IReadOnlyList<int>? PageSizeOptions
     {
@@ -153,12 +152,12 @@ public partial class Pagination : AbstractPagination
     
     /// <summary>
     /// Shows the total text before the page items when set to <see langword="true" />. The text is built from
-    /// <see cref="TotalInfoTemplate" /> and stored in <see cref="TotalInfoText" />.
+    /// <see cref="TotalInfoFormat" /> and stored in <see cref="TotalInfoText" />.
     /// </summary>
-    public bool IsShowTotalInfo
+    public bool IsTotalInfoVisible
     {
-        get => GetValue(IsShowTotalInfoProperty);
-        set => SetValue(IsShowTotalInfoProperty, value);
+        get => GetValue(IsTotalInfoVisibleProperty);
+        set => SetValue(IsTotalInfoVisibleProperty, value);
     }
 
     /// <summary>
@@ -183,17 +182,17 @@ public partial class Pagination : AbstractPagination
     }
     
     /// <summary>
-    /// The text of the total info shown by <see cref="IsShowTotalInfo" />, with the placeholders
+    /// The text of the total info shown by <see cref="IsTotalInfoVisible" />, with the placeholders
     /// <c>${Total}</c>, <c>${RangeStart}</c> and <c>${RangeEnd}</c>.
     /// </summary>
     /// <remarks>
     /// The range is inclusive and starts at 1. The theme supplies a localized default.
     /// An explicit <see langword="null" /> clears the total text.
     /// </remarks>
-    public string? TotalInfoTemplate
+    public string? TotalInfoFormat
     {
-        get => GetValue(TotalInfoTemplateProperty);
-        set => SetValue(TotalInfoTemplateProperty, value);
+        get => GetValue(TotalInfoFormatProperty);
+        set => SetValue(TotalInfoFormatProperty, value);
     }
 
     /// <summary>
@@ -287,7 +286,7 @@ public partial class Pagination : AbstractPagination
         UpdateTotalInfo();
         if (EffectiveSizeChangerContent is PaginationSizeChangerContext context)
         {
-            context.Synchronize(EffectivePageSize, SizeType);
+            context.Synchronize(PageSize, SizeType);
         }
     }
 
@@ -314,7 +313,7 @@ public partial class Pagination : AbstractPagination
                 RefreshAutomationNames();
             }
         }
-        else if (change.Property == IsShowTotalInfoProperty || change.Property == TotalInfoTemplateProperty)
+        else if (change.Property == IsTotalInfoVisibleProperty || change.Property == TotalInfoFormatProperty)
         {
             UpdateTotalInfo();
         }
@@ -331,7 +330,7 @@ public partial class Pagination : AbstractPagination
         }
         else if (change.Property == SizeTypeProperty && EffectiveSizeChangerContent is PaginationSizeChangerContext context)
         {
-            context.Synchronize(EffectivePageSize, SizeType);
+            context.Synchronize(PageSize, SizeType);
         }
     }
 
@@ -402,9 +401,9 @@ public partial class Pagination : AbstractPagination
     private void UpdateTotalInfo()
     {
         string? text = null;
-        if (IsShowTotalInfo && TotalInfoTemplate is { } format && Total > 0)
+        if (IsTotalInfoVisible && TotalInfoFormat is { } format && PageCount > 0)
         {
-            var size = EffectivePageSize;
+            var size = PageSize;
             var end = (long)Math.Min(CurrentPage, PageCount) * size;
             text = format.Replace("${Total}", Total.ToString())
                          .Replace("${RangeStart}", (end - size + 1).ToString())
@@ -514,7 +513,7 @@ public partial class Pagination : AbstractPagination
         else if (SizeChangerTemplate is not null)
         {
             var context = new PaginationSizeChangerContext(this);
-            context.Synchronize(EffectivePageSize, SizeType);
+            context.Synchronize(PageSize, SizeType);
             EffectiveSizeChangerContent = context;
         }
         else
@@ -531,7 +530,7 @@ public partial class Pagination : AbstractPagination
         combo.SelectionChanged -= HandlePageSizeChanged;
         try
         {
-            var selected = EffectivePageSize;
+            var selected = PageSize;
             var index = 0;
             var selectedIndex = -1;
             foreach (var size in GetEffectivePageSizeOptions())
@@ -563,11 +562,11 @@ public partial class Pagination : AbstractPagination
 
     private IEnumerable<int> GetEffectivePageSizeOptions()
     {
-        var selectedPageSize = EffectivePageSize;
+        var selectedPageSize = PageSize;
         var pageSizeOptions  = PageSizeOptions ?? DefaultPageSizeOptions;
         var emittedPageSizes = new HashSet<int>();
 
-        if (!pageSizeOptions.Contains(selectedPageSize))
+        if (selectedPageSize > 0 && !pageSizeOptions.Contains(selectedPageSize))
         {
             emittedPageSizes.Add(selectedPageSize);
             yield return selectedPageSize;

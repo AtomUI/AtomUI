@@ -2,6 +2,12 @@
 
 本文档记录 Pagination 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- `PageSize` 为 0 时停用分页，`PageCount` 为 0，模板隐藏内容。恢复正数后重新计算页数和范围。
+- 统计开关和格式分别使用 `IsTotalInfoVisible`、`TotalInfoFormat`。保留只读的 `TotalInfoText`。
+- `OnPageStateChanged` 现在可以选择重写。重套模板仅更新导航显示，不主动调用状态回调。
+
 ## 2026-12-14
 
 - `CurrentPageChanged` 只在初始化后有效页码或每页条数改变时通知。依赖首次套用模板加载数据的调用方需显式加载。

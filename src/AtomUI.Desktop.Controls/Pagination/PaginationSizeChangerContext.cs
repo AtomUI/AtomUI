@@ -83,7 +83,7 @@ public sealed class PaginationSizeChangerContext : AvaloniaObject
         }
 
         if (_ownerReference.TryGetTarget(out var owner) && ReferenceEquals(owner.EffectiveSizeChangerContent, this) &&
-            owner.EffectivePageSize != pageSize)
+            owner.PageSize != pageSize)
         {
             owner.SetCurrentValue(AbstractPagination.PageSizeProperty, pageSize);
         }

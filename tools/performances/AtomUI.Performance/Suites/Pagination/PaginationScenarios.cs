@@ -31,7 +31,7 @@ internal static partial class Program
                                                bool isEnabled = true,
                                                CustomizableSizeType sizeType = CustomizableSizeType.Middle,
                                                PaginationAlign align = PaginationAlign.Start,
-                                               string? totalInfoTemplate = null)
+                                               string? totalInfoFormat = null)
     {
         var pagination = new Pagination
         {
@@ -40,15 +40,15 @@ internal static partial class Program
             PageSize          = pageSize,
             IsShowSizeChanger = showSizeChanger,
             IsShowQuickJumper = showQuickJumper,
-            IsShowTotalInfo   = showTotalInfo,
+            IsTotalInfoVisible   = showTotalInfo,
             IsEnabled         = isEnabled,
             SizeType          = sizeType,
             Align             = align
         };
 
-        if (totalInfoTemplate is not null)
+        if (totalInfoFormat is not null)
         {
-            pagination.TotalInfoTemplate = totalInfoTemplate;
+            pagination.TotalInfoFormat = totalInfoFormat;
         }
 
         return pagination;
@@ -97,7 +97,7 @@ internal static partial class Program
                 pageSize: 20,
                 showSizeChanger: true,
                 showTotalInfo: true,
-                totalInfoTemplate: "${RangeStart}-${RangeEnd} of ${Total} items")));
+                totalInfoFormat: "${RangeStart}-${RangeEnd} of ${Total} items")));
 
         panel.Children.Add(CreateVerticalPanel(
             CreateSimplePagination(),

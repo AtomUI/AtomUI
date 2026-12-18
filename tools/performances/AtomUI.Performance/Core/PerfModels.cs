@@ -558,7 +558,7 @@ internal sealed record TreeStats(
                 {
                     carouselNavButtonCount++;
                 }
-                if (visual is LayoutTransformControl { Name: "PaginationLayoutTransform" })
+                if (visual is LayoutTransformControl { Name: "PART_PaginationHost" })
                 {
                     carouselLayoutTransformCount++;
                 }

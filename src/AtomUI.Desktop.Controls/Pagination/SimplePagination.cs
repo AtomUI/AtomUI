@@ -46,7 +46,7 @@ public partial class SimplePagination : AbstractPagination
         _previousPageItem = e.NameScope.Find<PaginationNavItem>("PART_PreviousNavItem");
         _nextPageItem     = e.NameScope.Find<PaginationNavItem>("PART_NextNavItem");
         _infoIndicator    = e.NameScope.Find<TextBlock>("PART_InfoIndicator");
-        OnPageStateChanged();
+        RefreshNavigation();
     }
 
     /// <inheritdoc />
@@ -60,7 +60,9 @@ public partial class SimplePagination : AbstractPagination
     }
 
     /// <inheritdoc />
-    protected override void OnPageStateChanged()
+    protected override void OnPageStateChanged() => RefreshNavigation();
+
+    private void RefreshNavigation()
     {
         UpdateIndicator();
         _previousPageItem?.SetNavigationTarget(CurrentPage, PageCount);
@@ -71,7 +73,7 @@ public partial class SimplePagination : AbstractPagination
     {
         if (_infoIndicator is not null)
         {
-            _infoIndicator.Text = IsReadOnly ? $"{CurrentPage} / {PageCount}" : $" / {PageCount}";
+            _infoIndicator.Text = PageCount == 0 ? null : IsReadOnly ? $"{CurrentPage} / {PageCount}" : $" / {PageCount}";
         }
     }
 }

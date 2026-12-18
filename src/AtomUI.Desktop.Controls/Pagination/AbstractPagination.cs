@@ -84,8 +84,8 @@ public abstract class AbstractPagination : TemplatedControl, ICustomizableSizeTy
     
     /// <summary>
     /// Set to <see langword="true" /> to hide the pager content while <see cref="PageCount" /> is not greater
-    /// than 1. With <see langword="false" />, the content is shown whenever <see cref="Total" /> is greater
-    /// than 0; it stays hidden while <see cref="Total" /> is 0, whatever this property is.
+    /// than 1. With <see langword="false" />, a single page remains visible. Empty and disabled pagers
+    /// always hide their content.
     /// </summary>
     public bool IsHideOnSinglePage
     {
@@ -148,7 +148,7 @@ public abstract class AbstractPagination : TemplatedControl, ICustomizableSizeTy
     
     /// <summary>
     /// Number of items on a page, which together with <see cref="Total" /> determines <see cref="PageCount" />.
-    /// A value of 0 makes the page layout use <see cref="DefaultPageSize" />; negative values are rejected.
+    /// The default is 10. Zero disables paging and hides the pager. Negative values are rejected.
     /// </summary>
     public int PageSize
     {
@@ -180,7 +180,7 @@ public abstract class AbstractPagination : TemplatedControl, ICustomizableSizeTy
     
     /// <summary>
     /// Number of pages that <see cref="Total" /> is split into on the basis of <see cref="PageSize" />;
-    /// 0 while there are no items. It is updated before <see cref="CurrentPageChanged" /> is raised, and
+    /// 0 when paging is disabled or there are no items. It is updated before <see cref="CurrentPageChanged" /> is raised, and
     /// callers can only read it.
     /// </summary>
     public int PageCount => _pageCount;
@@ -310,8 +310,6 @@ public abstract class AbstractPagination : TemplatedControl, ICustomizableSizeTy
     
     #region 内部协作 API
 
-    internal int EffectivePageSize => PageSize == 0 ? DefaultPageSize : PageSize;
-
     internal void NavigateTo(int page)
     {
         if (PageCount > 0 && IsEffectivelyEnabled)
@@ -323,7 +321,7 @@ public abstract class AbstractPagination : TemplatedControl, ICustomizableSizeTy
     #endregion
 
     /// <summary>
-    /// Page size used to calculate <see cref="PageCount" /> while <see cref="PageSize" /> is 0.
+    /// Default number of items per page.
     /// </summary>
     public const int DefaultPageSize = 10;
     /// <summary>
@@ -344,7 +342,7 @@ public abstract class AbstractPagination : TemplatedControl, ICustomizableSizeTy
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        _lastNavigation = (Math.Clamp(CurrentPage, 1, Math.Max(1, PageCount)), EffectivePageSize);
+        _lastNavigation = (Math.Clamp(CurrentPage, 1, Math.Max(1, PageCount)), PageSize);
         UpdatePageState();
     }
 
@@ -364,14 +362,17 @@ public abstract class AbstractPagination : TemplatedControl, ICustomizableSizeTy
     }
 
     /// <summary>
-    /// Updates the pager presentation before listeners receive the new page and page size.
+    /// Called after the page has been clamped and the page count updated, before the change event.
+    /// Override this method to update the presentation. The default implementation does nothing.
     /// </summary>
-    protected abstract void OnPageStateChanged();
+    protected virtual void OnPageStateChanged()
+    {
+    }
 
     private void UpdatePageState()
     {
-        var size = EffectivePageSize;
-        var count = Total == 0 ? 0 : 1 + (Total - 1) / size;
+        var size = PageSize;
+        var count = size == 0 || Total == 0 ? 0 : 1 + (Total - 1) / size;
         var page = Math.Min(CurrentPage, Math.Max(1, count));
         if (page != CurrentPage && IsInitialized)
         {
@@ -391,7 +392,7 @@ public abstract class AbstractPagination : TemplatedControl, ICustomizableSizeTy
 
         // PageCount or a presentation binding may have changed the page synchronously.
         // Publish only the final pair, including when the nested update already notified its listeners.
-        var navigation = (Page: CurrentPage, Size: EffectivePageSize);
+        var navigation = (Page: CurrentPage, Size: PageSize);
         if (_lastNavigation != navigation)
         {
             _lastNavigation = navigation;

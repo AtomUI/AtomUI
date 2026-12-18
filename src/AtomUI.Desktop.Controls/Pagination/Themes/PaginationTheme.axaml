@@ -41,7 +41,7 @@
                                 IsVisible="{TemplateBinding IsEffectiveVisible}">
                         <TextBlock Name="PART_TotalInfoPresenter"
                                    VerticalAlignment="Center"
-                                   IsVisible="{TemplateBinding IsShowTotalInfo}"
+                                   IsVisible="{TemplateBinding IsTotalInfoVisible}"
                                    Text="{TemplateBinding TotalInfoText}" />
                         <atom:PaginationNav
                             Name="PART_Nav"
@@ -76,7 +76,7 @@
         
         <Setter Property="IsMotionEnabled" Value="{atom:PaginationTokenResource EnableMotion}"/>
         <Setter Property="PageText" Value="{atom:PaginationLangResource PageText}"/>
-        <Setter Property="TotalInfoTemplate" Value="{atom:PaginationLangResource TotalInfoFormat}"/>
+        <Setter Property="TotalInfoFormat" Value="{atom:PaginationLangResource TotalInfoFormat}"/>
         <Setter Property="VerticalAlignment" Value="Top"/>
         <Style Selector="^[Align=Start]">
             <Setter Property="HorizontalAlignment" Value="Left"/>

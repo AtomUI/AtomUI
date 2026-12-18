@@ -16,14 +16,14 @@ Ant Design、PrimeNG 和 Shadcn 使用相同的分页规则。页码选中态、
 | 入口 | 约定 |
 | --- | --- |
 | `Total` | 非负整数，默认 0。数据为空时隐藏分页内容。 |
-| `CurrentPage`、`PageSize` | 默认双向绑定，初值分别是 1、10。页码必须为正，每页条数为 0 时按 10 计算，负值无效。 |
-| `PageCount` | 只读页数。空数据为 0，此时 `CurrentPage` 为 1。 |
+| `CurrentPage`、`PageSize` | 默认双向绑定，初值分别是 1、10。页码必须为正，每页条数为 0 时禁用分页并隐藏内容，负值无效。 |
+| `PageCount` | 只读页数。禁用分页或空数据为 0，此时 `CurrentPage` 为 1。 |
 | `CurrentPageChanged` | 初始化完成后，有效页码或每页条数发生变化时通知一次。`PageChangedEventArgs.PageIndex` 从 1 开始，`TotalPages` 和 `PageSize` 给出同次更新的页数和有效条数。 |
 | `IsHideOnSinglePage` | 默认关闭。打开后只在至少两页时显示分页内容。 |
 | `IsShowLessItems`、`IsShowPrevNextJumpers` | 完整版默认显示常规数量的页码和跨页按钮。精简数量时跳转步长从 5 页变为 3 页。 |
-| `IsShowTotalInfo`、`IsShowSizeChanger`、`IsShowQuickJumper` | 分别显示总数、每页条数选择器、跳转框，默认均关闭。 |
+| `IsTotalInfoVisible`、`IsShowSizeChanger`、`IsShowQuickJumper` | 分别显示总数、每页条数选择器、跳转框，默认均关闭。 |
 | `PageText` | 可通过本地值、绑定、样式覆盖的页单位。用于选择器、快速跳转和页码的无障碍名称。清除覆盖后跟随语言资源。 |
-| `TotalInfoTemplate`、`TotalInfoText` | 前者是可本地化的格式字符串，后者是只读结果。隐藏、无数据或格式为 `null` 时结果为 `null`。 |
+| `TotalInfoFormat`、`TotalInfoText` | 前者是可本地化的格式字符串，后者是只读结果。隐藏、禁用分页、无数据或格式为 `null` 时结果为 `null`。 |
 | `SimplePagination.IsReadOnly` | 默认开启。只读时仍可使用前后按钮。关闭后显示当前页输入框。 |
 
 ## 4. 行为与状态模型
@@ -62,7 +62,7 @@ Ant Design、PrimeNG 和 Shadcn 使用相同的分页规则。页码选中态、
 
 ### 总数与范围
 
-`TotalInfoTemplate` 支持 `${Total}`、`${RangeStart}` 和 `${RangeEnd}`。范围是从 1 开始的闭区间。
+`TotalInfoFormat` 支持 `${Total}`、`${RangeStart}` 和 `${RangeEnd}`。范围是从 1 开始的闭区间。
 85 条记录按每页 20 条显示，第一页为 1–20，第五页为 81–85。
 
 ### 每页条数选择器

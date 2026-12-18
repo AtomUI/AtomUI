@@ -43,18 +43,35 @@ def prepare_baseline(temp, profile):
                       Lines="@(ReferencePathWithRefAssemblies->'%(FullPath)')", Overwrite="true")
     props.write(temp / "base.props", encoding="utf-8")
 
-    # The historical model used ShowProgress. The card already used IsShowProgress on both sides.
-    # Adapt only the model initializer in the temporary benchmark source.
-    relative = Path("Suites/Notification/NotificationScenarios.cs")
-    source = (ROOT / Path(PROJECT).parent / relative).read_text()
-    adapted, count = re.subn(r"\bIsShowProgress(?=\s*=\s*_isShowProgress\b)", "ShowProgress", source)
-    if count != 1:
-        raise ValueError("Review the historical Notification.IsShowProgress initializer")
-    path = temp / relative.name
-    path.write_text(adapted)
-    group = ET.SubElement(targets.getroot(), "ItemGroup", Condition=f"'$(MSBuildProjectName)' == '{BENCHMARK}'")
-    ET.SubElement(group, "Compile", Remove=relative.as_posix())
-    ET.SubElement(group, "Compile", Include=str(path), Link=relative.as_posix())
+    def link_source(project, relative, source):
+        path = temp / relative.name
+        path.write_text(source)
+        group = ET.SubElement(targets.getroot(), "ItemGroup", Condition=f"'$(MSBuildProjectName)' == '{project}'")
+        ET.SubElement(group, "Compile", Remove=relative.as_posix())
+        ET.SubElement(group, "Compile", Include=str(path), Link=relative.as_posix())
+
+    # The historical queue owns both managers. Keep the same current message
+    # visual and template, dropping only the request slot absent from its old interface.
+    relative = Path("Message/MessageCard.cs")
+    source = (ROOT / "src/AtomUI.Desktop.Controls" / relative).read_text()
+    slot = "object? IFeedbackStackItem.Request { get; set; }"
+    if source.count(slot) != 1:
+        raise ValueError("Review the historical message card queue contract")
+    link_source("AtomUI.Desktop.Controls", relative, source.replace(slot, ""))
+
+    # The historical model and card used different spellings. The state checks
+    # also compile into the shared benchmark executable, even during measurement.
+    for name in ("NotificationScenarios.cs", "NotificationStateVerification.cs"):
+        relative = Path("Suites/Notification") / name
+        source = (ROOT / Path(PROJECT).parent / relative).read_text()
+        if name == "NotificationScenarios.cs":
+            source, count = re.subn(r"\bIsProgressBarEnabled(?=\s*=\s*_isShowProgress\b)", "ShowProgress", source)
+            if count != 1:
+                raise ValueError("Review the historical Notification progress initializer")
+        adapted, count = re.subn(r"\bIsProgressBarEnabled\b", "IsShowProgress", source)
+        if not count:
+            raise ValueError(f"Review the historical NotificationCard progress references in {name}")
+        link_source(BENCHMARK, relative, adapted)
     targets.write(temp / "base.targets", encoding="utf-8")
     # The two headless hosts share their output directory. Match the verification
     # solution order on both sides: Gallery can copy its adapted Avalonia.Base,

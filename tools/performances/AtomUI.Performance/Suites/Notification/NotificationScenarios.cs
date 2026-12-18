@@ -32,7 +32,7 @@ internal static partial class Program
             Content          = "Hello, AtomUI/Avalonia!",
             NotificationType = type,
             Expiration       = isShowProgress ? TimeSpan.FromSeconds(5) : null,
-            IsShowProgress   = isShowProgress,
+            IsProgressBarEnabled   = isShowProgress,
             IsMotionEnabled  = false
         };
     }
@@ -94,7 +94,7 @@ internal static partial class Program
                 {
                     Type = i % 2 == 0 ? NotificationType.Information : NotificationType.Success,
                     Expiration = _expiration,
-                    IsShowProgress = _isShowProgress
+                    IsProgressBarEnabled = _isShowProgress
                 });
             }
         }

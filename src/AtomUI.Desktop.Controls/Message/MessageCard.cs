@@ -396,6 +396,8 @@ public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedb
         }
     }
 
+    object? IFeedbackStackItem.Request { get; set; }
+
     bool IFeedbackStackItem.IsProgressVisible => false;
 
     void IFeedbackLifetimeItem.RequestClose()

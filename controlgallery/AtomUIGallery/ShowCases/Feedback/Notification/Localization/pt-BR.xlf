@@ -31,6 +31,24 @@
         <target state="translated">Básico</target>
       </segment>
     </unit>
+    <unit id="CloseLatest">
+      <segment>
+        <source>Close latest</source>
+        <target state="translated">Fechar a mais recente</target>
+      </segment>
+    </unit>
+    <unit id="HoveredCard">
+      <segment>
+        <source>Hovered card</source>
+        <target state="translated">Cartão apontado</target>
+      </segment>
+    </unit>
+    <unit id="AllCards">
+      <segment>
+        <source>All cards</source>
+        <target state="translated">Todos</target>
+      </segment>
+    </unit>
     <unit id="ComponentCategory">
       <segment>
         <source>Feedback</source>
@@ -105,8 +123,8 @@
     </unit>
     <unit id="P2ContentDonTPauseOnHover">
       <segment>
-        <source>Don't pause on hover</source>
-        <target state="translated">Don't pause em sobreposição</target>
+        <source>No pause</source>
+        <target state="translated">Sem pausa</target>
       </segment>
     </unit>
     <unit id="P2ContentError">
@@ -135,8 +153,8 @@
     </unit>
     <unit id="P2ContentPauseOnHover">
       <segment>
-        <source>Pause on hover</source>
-        <target state="translated">Pause em sobreposição</target>
+        <source>Auto</source>
+        <target state="translated">Automático</target>
       </segment>
     </unit>
     <unit id="P2ContentShowNotification">
@@ -291,8 +309,8 @@
     </unit>
     <unit id="ProgressDescription">
       <segment>
-        <source>Show progress bar for auto-closing notification.</source>
-        <target state="translated">Mostrar progresso barra para auto-closing notificação.</target>
+        <source>Show several notifications and choose which countdowns pause on hover. Auto pauses only the hovered card in this list.</source>
+        <target state="translated">Exiba várias notificações e escolha quais contagens pausar ao passar o ponteiro. No modo automático, apenas o cartão apontado pausa nesta lista.</target>
       </segment>
     </unit>
     <unit id="ProgressTitle">

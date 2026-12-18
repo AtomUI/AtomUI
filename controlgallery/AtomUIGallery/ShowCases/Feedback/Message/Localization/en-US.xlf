@@ -26,6 +26,11 @@
         <source>Callback</source>
       </segment>
     </unit>
+    <unit id="CloseLatest">
+      <segment>
+        <source>Close latest</source>
+      </segment>
+    </unit>
     <unit id="ComponentCategory">
       <segment>
         <source>Feedback</source>

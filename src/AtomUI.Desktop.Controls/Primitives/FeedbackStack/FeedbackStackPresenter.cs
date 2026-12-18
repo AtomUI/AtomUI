@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -106,7 +107,29 @@ internal sealed class FeedbackStackPresenter : ItemsControl
 
     #region 内部协作 API
 
-    internal bool IsStackInteraction => IsStackEnabled && _pointerPosition.HasValue;
+    internal bool IsListHovered => _pointerPosition.HasValue;
+
+    internal bool IsStackInteraction => IsStackEnabled && IsListHovered;
+
+    internal IFeedbackStackItem? GetHoveredCard()
+    {
+        if (_pointerPosition is not { } position || TopLevel.GetTopLevel(this) is not { } root)
+        {
+            return null;
+        }
+        // A stationary pointer can change cards after reflow without raising a move event.
+        var hit = root.InputHitTest(root.PointToClient(position)) as Visual;
+        IFeedbackStackItem? card = null;
+        while (hit is not null && hit != this)
+        {
+            if (hit is IFeedbackStackItem item)
+            {
+                card = item;
+            }
+            hit = hit.GetVisualParent();
+        }
+        return hit == this ? card : null;
+    }
 
     internal event EventHandler? StackHoverChanged;
 
@@ -211,12 +234,12 @@ internal sealed class FeedbackStackPresenter : ItemsControl
         _pointerPosition = topLevel.PointToScreen(e.GetPosition(topLevel));
         if (!wasTracking)
         {
-            LayoutUpdated += OnLayoutUpdatedWhilePointerOver;
+            LayoutUpdated += HandleLayoutUpdatedWhilePointerOver;
             if (IsStackEnabled)
             {
                 ItemsPanelRoot?.InvalidateMeasure();
-                StackHoverChanged?.Invoke(this, EventArgs.Empty);
             }
+            StackHoverChanged?.Invoke(this, EventArgs.Empty);
         }
     }
 
@@ -228,15 +251,15 @@ internal sealed class FeedbackStackPresenter : ItemsControl
         }
 
         _pointerPosition = null;
-        LayoutUpdated -= OnLayoutUpdatedWhilePointerOver;
+        LayoutUpdated -= HandleLayoutUpdatedWhilePointerOver;
         if (IsStackEnabled)
         {
             ItemsPanelRoot?.InvalidateMeasure();
-            StackHoverChanged?.Invoke(this, EventArgs.Empty);
         }
+        StackHoverChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private void OnLayoutUpdatedWhilePointerOver(object? sender, EventArgs e)
+    private void HandleLayoutUpdatedWhilePointerOver(object? sender, EventArgs e)
     {
         RevalidatePointerPosition();
     }
@@ -248,6 +271,7 @@ internal sealed class FeedbackStackPresenter : ItemsControl
             topLevel.TranslatePoint(topLevel.PointToClient(position), this) is { } local &&
             new Rect(Bounds.Size).Contains(local))
         {
+            StackHoverChanged?.Invoke(this, EventArgs.Empty);
             return;
         }
         StopTrackingPointer();

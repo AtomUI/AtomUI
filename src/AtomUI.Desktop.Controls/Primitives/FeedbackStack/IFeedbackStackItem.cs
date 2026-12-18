@@ -8,6 +8,7 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 internal interface IFeedbackStackItem : IFeedbackLifetimeItem, IFeedbackProgressItem
 {
+    object? Request { get; set; }
     bool IsProgressVisible { get; }
     bool IsStackVisible { get; set; }
 

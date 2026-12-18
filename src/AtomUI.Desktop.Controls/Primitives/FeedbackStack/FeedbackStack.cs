@@ -16,8 +16,9 @@ internal sealed class FeedbackStack<TCard> : IDisposable where TCard : Control, 
     private readonly Func<TCard, Action?> _releaseCard;
     private FeedbackStackPresenter? _presenter;
     private FeedbackLifetimeScheduler? _scheduler;
+    private IFeedbackStackItem? _hoveredCard;
     private bool _isAttached;
-    private bool _pauseOnHover = true;
+    private FeedbackHoverPauseMode _hoverPauseMode;
 
     internal bool IsDisposed { get; private set; }
 
@@ -30,7 +31,7 @@ internal sealed class FeedbackStack<TCard> : IDisposable where TCard : Control, 
     {
         if (_presenter is not null)
         {
-            _presenter.StackHoverChanged -= OnStackHoverChanged;
+            _presenter.StackHoverChanged -= HandleStackHoverChanged;
             _presenter.ProgressVisibilityChanged -= RefreshProgress;
             _presenter.ItemsSource = null;
         }
@@ -38,7 +39,7 @@ internal sealed class FeedbackStack<TCard> : IDisposable where TCard : Control, 
         _presenter = IsDisposed ? null : presenter;
         if (_presenter is not null)
         {
-            _presenter.StackHoverChanged += OnStackHoverChanged;
+            _presenter.StackHoverChanged += HandleStackHoverChanged;
             _presenter.ProgressVisibilityChanged += RefreshProgress;
             _presenter.ItemsSource = _cards;
         }
@@ -101,58 +102,96 @@ internal sealed class FeedbackStack<TCard> : IDisposable where TCard : Control, 
         }
     }
 
-    internal void SetPauseOnHover(bool enabled)
+    private FeedbackHoverPauseMode EffectiveHoverPauseMode =>
+        _hoverPauseMode != FeedbackHoverPauseMode.Auto
+            ? _hoverPauseMode
+            : _presenter?.IsStackEnabled == true
+                ? FeedbackHoverPauseMode.AllCards
+                : FeedbackHoverPauseMode.HoveredCard;
+
+    internal void SetHoverPauseMode(FeedbackHoverPauseMode mode)
     {
-        _pauseOnHover = enabled;
+        _hoverPauseMode = mode;
         UpdatePause();
-        UpdateCardPauses();
     }
 
     internal void SetItemPaused(IFeedbackStackItem item, bool isPointerOver)
     {
-        if (_pauseOnHover && _presenter?.IsStackEnabled != true)
+        if (EffectiveHoverPauseMode == FeedbackHoverPauseMode.HoveredCard &&
+            (isPointerOver || ReferenceEquals(item, _hoveredCard)))
         {
-            _scheduler?.SetPaused(item, isPointerOver);
+            SetHoveredCard(isPointerOver ? item : null);
         }
     }
 
-    private void OnStackHoverChanged(object? sender, EventArgs e)
+    private void HandleStackHoverChanged(object? sender, EventArgs e) => UpdatePause();
+
+    private void SetHoveredCard(IFeedbackStackItem? card)
     {
-        UpdatePause();
-        UpdateCardPauses();
+        // Layout updates can be frequent. Only the previous and current hits can change their own pause.
+        if (ReferenceEquals(_hoveredCard, card))
+        {
+            return;
+        }
+        if (_hoveredCard is not null)
+        {
+            _scheduler?.SetPaused(_hoveredCard, false);
+        }
+        _hoveredCard = card;
+        if (card is not null)
+        {
+            _scheduler?.SetPaused(card, true);
+        }
     }
 
     private void UpdatePause()
-    {
-        _scheduler?.SetAllPaused(!_isAttached || (_pauseOnHover && _presenter?.IsStackInteraction == true));
-    }
-
-    private void UpdateCardPauses()
     {
         if (_scheduler is null)
         {
             return;
         }
-        var pauseCards = _pauseOnHover && _presenter is { IsStackEnabled: false };
-        foreach (var card in _cards)
+
+        var mode = EffectiveHoverPauseMode;
+        var pauseAll = !_isAttached ||
+                       (mode == FeedbackHoverPauseMode.AllCards && _presenter?.IsListHovered == true);
+        if (pauseAll)
         {
-            _scheduler.SetPaused(card, pauseCards && card.IsPointerOver);
+            _scheduler.SetAllPaused(true);
+        }
+        SetHoveredCard(mode == FeedbackHoverPauseMode.HoveredCard ? _presenter?.GetHoveredCard() : null);
+        if (!pauseAll)
+        {
+            _scheduler.SetAllPaused(false);
         }
     }
 
-    internal void Add(TCard card, TimeSpan expiration, int maxItems, WindowFeedbackHost? host)
+    internal void UpdateExpiration(TCard card, TimeSpan? expiration)
     {
+        // The manager sets Expiration before the card joins the queue.
+        if (IsDisposed || card.Request is null || card.IsClosing || card.IsClosed)
+        {
+            return;
+        }
+        if (expiration is not { } duration || duration <= TimeSpan.Zero)
+        {
+            _scheduler?.Remove(card);
+            return;
+        }
+
+        if (_scheduler is null)
+        {
+            _scheduler = new FeedbackLifetimeScheduler();
+            UpdatePause();
+        }
+        _scheduler.Register(card, duration, ReferenceEquals(card, _hoveredCard));
+    }
+
+    internal void Add(TCard card, object request, TimeSpan expiration, int maxItems, WindowFeedbackHost? host)
+    {
+        card.Request = request;
         _cards.Add(card);
         host?.Activate();
-        if (expiration > TimeSpan.Zero)
-        {
-            if (_scheduler is null)
-            {
-                _scheduler = new FeedbackLifetimeScheduler();
-                UpdatePause();
-            }
-            _scheduler.Register(card, expiration);
-        }
+        UpdateExpiration(card, expiration);
         if (maxItems > 0 && _cards.Count > maxItems)
         {
             CloseOldest(maxItems);
@@ -200,6 +239,18 @@ internal sealed class FeedbackStack<TCard> : IDisposable where TCard : Control, 
         }
     }
 
+    internal void CloseRequest(object request)
+    {
+        foreach (var card in _cards)
+        {
+            if (!card.IsClosing && !card.IsClosed && ReferenceEquals(card.Request, request))
+            {
+                Close(card);
+                return;
+            }
+        }
+    }
+
     internal void DestroyAll()
     {
         var cards = _cards.ToArray();
@@ -222,6 +273,11 @@ internal sealed class FeedbackStack<TCard> : IDisposable where TCard : Control, 
         {
             return;
         }
+        if (ReferenceEquals(card, _hoveredCard))
+        {
+            _hoveredCard = null;
+        }
+        card.Request = null;
         var callback = _releaseCard(card);
         try
         {
@@ -243,8 +299,10 @@ internal sealed class FeedbackStack<TCard> : IDisposable where TCard : Control, 
         _scheduler?.Dispose();
         _scheduler = null;
         SetPresenter(null);
+        _hoveredCard = null;
         foreach (var card in _cards)
         {
+            card.Request = null;
             _releaseCard(card);
         }
         _cards.Clear();

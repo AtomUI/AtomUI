@@ -31,6 +31,12 @@
         <target state="translated">回調</target>
       </segment>
     </unit>
+    <unit id="CloseLatest">
+      <segment>
+        <source>Close latest</source>
+        <target state="translated">關閉最近一則</target>
+      </segment>
+    </unit>
     <unit id="ComponentCategory">
       <segment>
         <source>Feedback</source>

@@ -50,10 +50,11 @@ public partial class WindowMessageManager : TemplatedControl, IMessageManager, I
         AvaloniaProperty.Register<WindowMessageManager, int>(nameof(StackThreshold), 3);
 
     /// <summary>
-    /// Identifies the <see cref="IsPauseOnHover" /> property.
+    /// Identifies the <see cref="HoverPauseMode" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsPauseOnHoverProperty =
-        AvaloniaProperty.Register<WindowMessageManager, bool>(nameof(IsPauseOnHover), true);
+    public static readonly StyledProperty<FeedbackHoverPauseMode> HoverPauseModeProperty =
+        AvaloniaProperty.Register<WindowMessageManager, FeedbackHoverPauseMode>(
+            nameof(HoverPauseMode), FeedbackHoverPauseMode.Auto);
 
     /// <summary>
     /// Identifies the <see cref="IsMotionEnabled" /> property.
@@ -105,14 +106,13 @@ public partial class WindowMessageManager : TemplatedControl, IMessageManager, I
     }
 
     /// <summary>
-    /// Pauses expiry under the pointer. With stacking enabled this includes all cards, even in the gaps
-    /// between them. Otherwise only the hovered card pauses. Changes take effect under a stationary pointer.
-    /// The default is <see langword="true" />.
+    /// Selects which countdowns pause under the pointer. The default, <see cref="FeedbackHoverPauseMode.Auto" />,
+    /// follows <see cref="IsStackEnabled" />. Changing the mode does not change stack expansion.
     /// </summary>
-    public bool IsPauseOnHover
+    public FeedbackHoverPauseMode HoverPauseMode
     {
-        get => GetValue(IsPauseOnHoverProperty);
-        set => SetValue(IsPauseOnHoverProperty, value);
+        get => GetValue(HoverPauseModeProperty);
+        set => SetValue(HoverPauseModeProperty, value);
     }
 
     /// <summary>
@@ -208,9 +208,9 @@ public partial class WindowMessageManager : TemplatedControl, IMessageManager, I
         {
             _stack.UpdateCards(this, IsMotionEnabledProperty, MessageCard.IsMotionEnabledProperty);
         }
-        else if (change.Property == IsPauseOnHoverProperty)
+        else if (change.Property == HoverPauseModeProperty)
         {
-            _stack.SetPauseOnHover(change.GetNewValue<bool>());
+            _stack.SetHoverPauseMode(change.GetNewValue<FeedbackHoverPauseMode>());
         }
     }
 
@@ -254,8 +254,15 @@ public partial class WindowMessageManager : TemplatedControl, IMessageManager, I
             }
         }
 
-        card.MessageClosed += OnMessageClosed;
-        _stack.Add(card, message.Expiration, MaxItems, _host);
+        card.MessageClosed += HandleMessageClosed;
+        _stack.Add(card, message, message.Expiration, MaxItems, _host);
+    }
+
+    /// <inheritdoc />
+    public void Close(IMessage message)
+    {
+        Dispatcher.VerifyAccess();
+        _stack.CloseRequest(message);
     }
 
     /// <summary>
@@ -279,7 +286,7 @@ public partial class WindowMessageManager : TemplatedControl, IMessageManager, I
         _host?.Dispose();
     }
 
-    private void OnMessageClosed(object? sender, RoutedEventArgs e)
+    private void HandleMessageClosed(object? sender, RoutedEventArgs e)
     {
         if (sender is MessageCard { IsClosed: true } card && ReferenceEquals(e.Source, card))
         {
@@ -289,7 +296,7 @@ public partial class WindowMessageManager : TemplatedControl, IMessageManager, I
 
     private Action? ReleaseCard(MessageCard card)
     {
-        card.MessageClosed -= OnMessageClosed;
+        card.MessageClosed -= HandleMessageClosed;
         var callback = card.OnClose;
         card.ReleaseOwner();
         return callback;

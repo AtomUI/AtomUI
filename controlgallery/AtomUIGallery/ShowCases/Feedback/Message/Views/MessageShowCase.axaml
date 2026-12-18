@@ -206,7 +206,10 @@
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:MessageViewModel">
-                            <atom:Button ButtonType="Default" Click="ShowLoadingMessage" Content="{product:MessageShowCaseLangResource P2ContentDisplayALoadingIndicator}" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <atom:Button ButtonType="Default" Click="ShowLoadingMessage" Content="{product:MessageShowCaseLangResource P2ContentDisplayALoadingIndicator}" />
+                                <atom:Button Click="HandleCloseLoadingMessage" Content="{product:MessageShowCaseLangResource CloseLatest}" />
+                            </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>

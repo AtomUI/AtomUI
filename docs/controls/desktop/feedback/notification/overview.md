@@ -13,17 +13,19 @@ PrimeNG 按预设区分状态色、描边、前缘色条和阴影。内置状态
 
 ## 3. API 与契约模型
 
-`Notification` 描述一次展示。标题和可选正文传给构造函数，其余配置在初始化时指定。
+`Notification` 描述一次展示。构造函数只要求标题，正文默认为空，类型默认为 `NotificationType.Default`。
+可直接继承 `Notification` 携带业务字段，或实现 `INotification` 的 `Title` 和 `Content`。
+接口与具体类的默认值一致，图标、操作区、操作模板和两个回调默认为空。
 `INotificationManager.Show` 在 UI 线程读取 `INotification`，将内容、回调和可选样式类交给新卡片。
 这是浅拷贝，同时展示多张卡片时应为每张卡片创建独立的视觉对象，或复用数据模板。
 
 ```csharp
-manager.Show(new Notification("上传完成", "文件已成功上传")
+var notice = new Notification("上传完成", "文件已成功上传", NotificationType.Success)
 {
-    Type = NotificationType.Success,
     Expiration = TimeSpan.FromSeconds(5),
-    IsShowProgress = true
-});
+    IsProgressBarEnabled = true
+};
+manager.Show(notice);
 ```
 
 `WindowNotificationManager` 接受窗口宿主，也可通过无参构造内联使用。默认位置为 `TopRight`，
@@ -33,13 +35,21 @@ manager.Show(new Notification("上传完成", "文件已成功上传")
 ## 4. 行为与状态模型
 
 - `Expiration` 默认 4.5 秒，非正值永久展示。管理器挂载后开始计时。倒计时不改变配置值。
-- `IsPauseOnHover` 默认为真。普通列表只暂停命中的卡片，启用堆叠时悬停整个列表或卡片间隙会暂停整组。
-  禁用暂停后，悬停仍可展开堆叠。
+- `HoverPauseMode` 默认 `Auto`，普通列表只暂停命中的卡片，启用堆叠时悬停列表或间隙会暂停整组。
+  `HoveredCard` 只暂停命中的卡片，`AllCards` 暂停整组，`None` 让计时继续。三种显式模式均不影响堆叠展开。
+- `manager.Close(notice)` 通过对象引用关闭最早展示且仍活动的一张卡片。没有匹配项时不操作。
+  同一对象多次展示时，可重复调用，已在关闭的卡片会被跳过。
 - `OnClick` 在主指针完成点击时触发，不会自动关闭。拖出、右键、子按钮操作和嵌套卡片点击不会激活外层卡片。
-- `Close()` 发起不可重复的关闭。`IsClosing` 从请求开始保持为真，`IsClosed` 在退出完成时变为真。
+- 调用 `NotificationCard.Close()` 或将 `IsCloseRequested` 设为 `true` 发起关闭。`IsClosing` 从请求开始保持为真，`IsClosed` 在退出完成时变为真。
   两者只读。`NotificationClosed` 冒泡，管理器移除对应卡片后调用一次 `OnClose`。
 - `DestroyAll()` 对调用时的卡片从新到旧发起关闭。回调中新建的项不属于该批次。
   `Dispose()` 立即释放管理器及卡片，不执行关闭回调。释放后展示和清空操作均无效。
+
+```xml
+<atom:NotificationCard Title="同步中" IsCloseRequested="{Binding IsCompleted}" />
+```
+
+`IsCloseRequested` 默认值为 `false`。卡片不回写绑定源。复位请求不会撤销关闭，也不会重开卡片。
 
 ## 5. 视觉与主题模型
 
@@ -47,7 +57,11 @@ manager.Show(new Notification("上传完成", "文件已成功上传")
 `NotificationType` 显示对应状态图标，默认类型不显示图标。长标题可换行，标题预留关闭按钮空间。
 字符串正文可选择和复制，空正文隐藏。操作区通过 `Actions` 和 `ActionsTemplate` 呈现。
 
-`IsShowProgress` 默认关闭。启用且总时长为正时，卡片底部显示剩余比例。独立创建的
+托管卡片的 `Expiration` 表示总时长。改为另一正数时从完整的新时长计时，同值赋值保留剩余量。
+暂停期间修改时长，恢复后才开始消耗。设为空、零或负数会取消自动关闭并移除进度条。
+这些变更不会写回原始通知，也不能重新激活已经开始关闭的卡片。
+
+`IsProgressBarEnabled` 默认关闭。启用且总时长为正时，卡片底部显示剩余比例。独立创建的
 `NotificationCard` 可以用于静态预览，自身不启动计时。入场和退场由当前设计语言提供，
 `EnterMotion`、`LeaveMotion` 可分别覆盖，显式空值禁用对应方向。
 

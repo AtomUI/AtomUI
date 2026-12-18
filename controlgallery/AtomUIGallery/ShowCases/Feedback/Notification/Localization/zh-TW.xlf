@@ -31,6 +31,24 @@
         <target state="translated">基礎用法</target>
       </segment>
     </unit>
+    <unit id="CloseLatest">
+      <segment>
+        <source>Close latest</source>
+        <target state="translated">關閉最近一則</target>
+      </segment>
+    </unit>
+    <unit id="HoveredCard">
+      <segment>
+        <source>Hovered card</source>
+        <target state="translated">目前卡片</target>
+      </segment>
+    </unit>
+    <unit id="AllCards">
+      <segment>
+        <source>All cards</source>
+        <target state="translated">全部卡片</target>
+      </segment>
+    </unit>
     <unit id="ComponentCategory">
       <segment>
         <source>Feedback</source>
@@ -105,8 +123,8 @@
     </unit>
     <unit id="P2ContentDonTPauseOnHover">
       <segment>
-        <source>Don't pause on hover</source>
-        <target state="translated">懸停時不暫停</target>
+        <source>No pause</source>
+        <target state="translated">不暫停</target>
       </segment>
     </unit>
     <unit id="P2ContentError">
@@ -135,8 +153,8 @@
     </unit>
     <unit id="P2ContentPauseOnHover">
       <segment>
-        <source>Pause on hover</source>
-        <target state="translated">懸停時暫停</target>
+        <source>Auto</source>
+        <target state="translated">自動</target>
       </segment>
     </unit>
     <unit id="P2ContentShowNotification">
@@ -291,8 +309,8 @@
     </unit>
     <unit id="ProgressDescription">
       <segment>
-        <source>Show progress bar for auto-closing notification.</source>
-        <target state="translated">為自動關閉的通知顯示進度條。</target>
+        <source>Show several notifications and choose which countdowns pause on hover. Auto pauses only the hovered card in this list.</source>
+        <target state="translated">連續顯示幾則通知，選擇懸停時暫停哪些倒數計時。此清單的自動模式只暫停目前卡片。</target>
       </segment>
     </unit>
     <unit id="ProgressTitle">

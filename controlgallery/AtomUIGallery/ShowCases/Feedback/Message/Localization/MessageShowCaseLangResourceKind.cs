@@ -28,6 +28,10 @@ public enum MessageShowCaseLangResourceKind
     P2ContentError,
     P2ContentDisplayALoadingIndicator,
     P2ContentOpenMessageBox,
+    /// <summary>
+    /// Label for closing the most recent request in the example.
+    /// </summary>
+    CloseLatest,
     P2ContentDestroyAll,
         P2ContentObjectStyle,
     P2ContentFunctionStyle,

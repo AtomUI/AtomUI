@@ -157,7 +157,7 @@ WindowMessageManager (root，对应上游 list)
 | RuntimeCreated | `false` |
 | AtomUI 节点 | WindowMessageManager owner（宿主层/full-screen 覆盖层；无宿主构造时为内联可放置实例） |
 | 职责 | 消息列表根元素：承载 `Position`、`MaxItems`、`IsMotionEnabled`，管理宿主层安装、消息队列、超时关闭与宿主 detach；对应上游 `list` 的定位/层级/宽度语义。 |
-| 相关 API | `Position`、`MaxItems`、`IsMotionEnabled`、`Padding`、`IsStackEnabled`、`StackThreshold`、`IsPauseOnHover`、`Show(IMessage)`、`DestroyAll()`、`Dispose()` |
+| 相关 API | `Position`、`MaxItems`、`IsMotionEnabled`、`Padding`、`IsStackEnabled`、`StackThreshold`、`HoverPauseMode`、`Show(IMessage)`、`Close(IMessage)`、`DestroyAll()`、`Dispose()` |
 | 相关 Token | `MessageTopMargin`、SharedToken（`EnableMotion`） |
 | 稳定性 | stable since 6.2.0 |
 

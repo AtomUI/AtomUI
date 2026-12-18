@@ -13,7 +13,8 @@ internal sealed class FeedbackLifetimeScheduler : IDisposable
     private readonly IFeedbackWakeup _wakeup;
     private readonly Dictionary<IFeedbackLifetimeItem, Entry> _entries = new();
     private readonly List<IFeedbackLifetimeItem> _removeItems = new();
-    private readonly List<IFeedbackLifetimeItem> _expiredItems = new();
+    private readonly List<KeyValuePair<IFeedbackLifetimeItem, Entry>> _expiredItems = new();
+    private bool _isProcessingWakeup;
     private bool _isAllPaused;
     private bool _isDisposed;
 
@@ -34,21 +35,22 @@ internal sealed class FeedbackLifetimeScheduler : IDisposable
 
     internal bool IsAllPaused => _isAllPaused;
 
-    internal void Register(IFeedbackLifetimeItem item, TimeSpan duration)
+    internal void Register(IFeedbackLifetimeItem item, TimeSpan duration, bool isPaused = false)
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
-        Remove(item);
         if (duration <= TimeSpan.Zero || item.IsClosing || item.IsClosed)
         {
+            Remove(item);
             return;
         }
 
         var now = _clock.Now;
-        _entries.Add(item, new Entry
+        _entries[item] = new Entry
         {
-            Deadline = now + duration,
+            StartedAt = now,
+            IsItemPaused = isPaused,
             Remaining = duration
-        });
+        };
         ScheduleNext(now);
     }
 
@@ -84,7 +86,7 @@ internal sealed class FeedbackLifetimeScheduler : IDisposable
             entry.IsItemPaused = false;
             if (!_isAllPaused)
             {
-                entry.Deadline = now + entry.Remaining;
+                entry.StartedAt = now;
             }
         }
 
@@ -117,7 +119,7 @@ internal sealed class FeedbackLifetimeScheduler : IDisposable
             {
                 if (!entry.IsItemPaused)
                 {
-                    entry.Deadline = now + entry.Remaining;
+                    entry.StartedAt = now;
                 }
             }
         }
@@ -136,7 +138,7 @@ internal sealed class FeedbackLifetimeScheduler : IDisposable
         {
             return entry.Remaining;
         }
-        var remaining = entry.Deadline - _clock.Now;
+        var remaining = entry.GetRemaining(_clock.Now);
         return remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero;
     }
 
@@ -170,13 +172,14 @@ internal sealed class FeedbackLifetimeScheduler : IDisposable
         _wakeup.Dispose();
     }
 
-    private void OnWakeup()
+    private void HandleWakeup()
     {
         if (_isDisposed)
         {
             return;
         }
 
+        _isProcessingWakeup = true;
         try
         {
             var now = _clock.Now;
@@ -195,15 +198,14 @@ internal sealed class FeedbackLifetimeScheduler : IDisposable
                     continue;
                 }
 
-                var remaining = entry.Deadline - now;
+                var remaining = entry.GetRemaining(now);
                 if (remaining <= TimeSpan.Zero)
                 {
                     entry.Remaining = TimeSpan.Zero;
-                    _expiredItems.Add(item);
+                    _expiredItems.Add(pair);
                     continue;
                 }
 
-                entry.Remaining = remaining;
                 if (WantsProgressUpdates(item))
                 {
                     item.UpdateRemaining(remaining);
@@ -216,11 +218,13 @@ internal sealed class FeedbackLifetimeScheduler : IDisposable
             }
             for (var i = 0; i < _expiredItems.Count; i++)
             {
-                _entries.Remove(_expiredItems[i]);
-            }
-            for (var i = 0; i < _expiredItems.Count; i++)
-            {
-                _expiredItems[i].RequestClose();
+                // A previous card's close callback can cancel or replace another card's countdown.
+                var (item, expired) = _expiredItems[i];
+                if (_entries.TryGetValue(item, out var current) && ReferenceEquals(expired, current))
+                {
+                    _entries.Remove(item);
+                    item.RequestClose();
+                }
             }
         }
         finally
@@ -228,19 +232,25 @@ internal sealed class FeedbackLifetimeScheduler : IDisposable
             // A drained queue may never wake again; release this batch immediately.
             _removeItems.Clear();
             _expiredItems.Clear();
+            _isProcessingWakeup = false;
             ScheduleNext(_clock.Now);
         }
     }
 
     private void ScheduleNext(TimeSpan now)
     {
+        // A callback may run a nested dispatcher loop. Finish the current batch before rearming the timer.
+        if (_isProcessingWakeup || _isDisposed)
+        {
+            return;
+        }
         _wakeup.Cancel();
-        if (_isDisposed || _isAllPaused || _entries.Count == 0)
+        if (_isAllPaused || _entries.Count == 0)
         {
             return;
         }
 
-        var next = TimeSpan.MaxValue;
+        TimeSpan? next = null;
         foreach (var pair in _entries)
         {
             var item = pair.Key;
@@ -250,8 +260,8 @@ internal sealed class FeedbackLifetimeScheduler : IDisposable
                 continue;
             }
 
-            var remaining = entry.Deadline - now;
-            if (remaining < next)
+            var remaining = entry.GetRemaining(now);
+            if (next is null || remaining < next)
             {
                 next = remaining;
             }
@@ -262,7 +272,7 @@ internal sealed class FeedbackLifetimeScheduler : IDisposable
             }
         }
 
-        if (next == TimeSpan.MaxValue)
+        if (next is null)
         {
             return;
         }
@@ -270,7 +280,7 @@ internal sealed class FeedbackLifetimeScheduler : IDisposable
         {
             next = MinimumWakeup;
         }
-        _wakeup.Schedule(next, OnWakeup);
+        _wakeup.Schedule(next.Value, HandleWakeup);
     }
 
     private static bool WantsProgressUpdates(IFeedbackLifetimeItem item) =>
@@ -278,13 +288,15 @@ internal sealed class FeedbackLifetimeScheduler : IDisposable
 
     private static void CaptureRemaining(Entry entry, TimeSpan now)
     {
-        var remaining = entry.Deadline - now;
+        var remaining = entry.GetRemaining(now);
         entry.Remaining = remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero;
     }
 
     private sealed class Entry
     {
-        internal TimeSpan Deadline { get; set; }
+        // Subtract elapsed time so even TimeSpan.MaxValue can be paused and resumed.
+        internal TimeSpan StartedAt { get; set; }
+        internal TimeSpan GetRemaining(TimeSpan now) => Remaining - (now - StartedAt);
         internal TimeSpan Remaining { get; set; }
         internal bool IsItemPaused { get; set; }
     }
@@ -315,7 +327,8 @@ internal sealed class DispatcherFeedbackWakeup : IFeedbackWakeup
         _callback = callback;
         _timer ??= CreateTimer();
         _timer.Stop();
-        _timer.Interval = due;
+        // DispatcherTimer accepts a signed 32-bit millisecond interval. Recheck longer lifetimes in chunks.
+        _timer.Interval = due.TotalMilliseconds > int.MaxValue ? TimeSpan.FromMilliseconds(int.MaxValue) : due;
         _timer.Start();
     }
 
@@ -336,7 +349,7 @@ internal sealed class DispatcherFeedbackWakeup : IFeedbackWakeup
         Cancel();
         if (_timer is not null)
         {
-            _timer.Tick -= OnTick;
+            _timer.Tick -= HandleTick;
             _timer = null;
         }
     }
@@ -344,11 +357,11 @@ internal sealed class DispatcherFeedbackWakeup : IFeedbackWakeup
     private DispatcherTimer CreateTimer()
     {
         var timer = new DispatcherTimer();
-        timer.Tick += OnTick;
+        timer.Tick += HandleTick;
         return timer;
     }
 
-    private void OnTick(object? sender, EventArgs e)
+    private void HandleTick(object? sender, EventArgs e)
     {
         _timer?.Stop();
         var callback = _callback;

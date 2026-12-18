@@ -59,7 +59,7 @@ namespace AtomUI.Desktop.Controls;
     ContractType = typeof(IconButton),
     Since = "6.2.0")]
 // The remaining-time bar along the bottom edge of the card. The card creates it at runtime, only while
-// IsShowProgress is set and the card has a positive duration, so it is not a template node and needs an explicit
+// IsProgressBarEnabled is set and the card has a positive duration, so it is not a template node and needs an explicit
 // SelectorRoute.
 // NotificationCardProgressStyle applies to it.
 [SemanticPart(

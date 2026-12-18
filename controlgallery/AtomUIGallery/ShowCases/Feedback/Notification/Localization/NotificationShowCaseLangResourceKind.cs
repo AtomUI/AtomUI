@@ -21,7 +21,7 @@ public enum NotificationShowCaseLangResourceKind
     StackDescription,
     StackEnabledLabel,
     StackThresholdLabel,
-        SemanticPartStyleTitle,
+    SemanticPartStyleTitle,
     SemanticPartStyleDescription,
     SemanticRootDescription,
     SemanticWrapperDescription,
@@ -54,6 +54,18 @@ public enum NotificationShowCaseLangResourceKind
     P2ContentBottomright,
     P2ContentPauseOnHover,
     P2ContentDonTPauseOnHover,
+    /// <summary>
+    /// Label for pausing the timeout of the card under the pointer.
+    /// </summary>
+    HoveredCard,
+    /// <summary>
+    /// Label for pausing the timeouts of all visible cards together.
+    /// </summary>
+    AllCards,
+    /// <summary>
+    /// Label for closing the most recent request in the example.
+    /// </summary>
+    CloseLatest,
     P2ContentDestroyAll,
     P2ContentConfirm,
     P2ContentDefaultNotification,

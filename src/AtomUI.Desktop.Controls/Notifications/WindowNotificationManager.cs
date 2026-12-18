@@ -49,10 +49,11 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
         AvaloniaProperty.Register<WindowNotificationManager, int>(nameof(StackThreshold), 3);
 
     /// <summary>
-    /// Identifies the <see cref="IsPauseOnHover" /> property.
+    /// Identifies the <see cref="HoverPauseMode" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsPauseOnHoverProperty =
-        AvaloniaProperty.Register<WindowNotificationManager, bool>(nameof(IsPauseOnHover), true);
+    public static readonly StyledProperty<FeedbackHoverPauseMode> HoverPauseModeProperty =
+        AvaloniaProperty.Register<WindowNotificationManager, FeedbackHoverPauseMode>(
+            nameof(HoverPauseMode), FeedbackHoverPauseMode.Auto);
 
     /// <summary>
     /// Identifies the <see cref="IsMotionEnabled" /> property.
@@ -105,14 +106,13 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
     }
 
     /// <summary>
-    /// Pauses expiry under the pointer. With stacking enabled this includes all cards, even in the gaps
-    /// between them. Otherwise only the hovered card pauses. Changes take effect under a stationary pointer.
-    /// The default is <see langword="true" />.
+    /// Selects which countdowns pause under the pointer. The default, <see cref="FeedbackHoverPauseMode.Auto" />,
+    /// follows <see cref="IsStackEnabled" />. Changing the mode does not change stack expansion.
     /// </summary>
-    public bool IsPauseOnHover
+    public FeedbackHoverPauseMode HoverPauseMode
     {
-        get => GetValue(IsPauseOnHoverProperty);
-        set => SetValue(IsPauseOnHoverProperty, value);
+        get => GetValue(HoverPauseModeProperty);
+        set => SetValue(HoverPauseModeProperty, value);
     }
 
     /// <summary>
@@ -145,6 +145,8 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
     #region 内部协作 API
 
     internal TimeSpan? GetRemaining(NotificationCard card) => _stack.GetRemaining(card);
+
+    internal void UpdateExpiration(NotificationCard card) => _stack.UpdateExpiration(card, card.Expiration);
 
     internal void RefreshProgress() => _stack.RefreshProgress();
 
@@ -223,9 +225,9 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
         {
             _stack.UpdateCards(this, IsMotionEnabledProperty, NotificationCard.IsMotionEnabledProperty);
         }
-        else if (change.Property == IsPauseOnHoverProperty)
+        else if (change.Property == HoverPauseModeProperty)
         {
-            _stack.SetPauseOnHover(change.GetNewValue<bool>());
+            _stack.SetHoverPauseMode(change.GetNewValue<FeedbackHoverPauseMode>());
         }
     }
 
@@ -261,7 +263,7 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
             Icon = notification.Icon,
             NotificationType = notification.Type,
             Expiration = expiration <= TimeSpan.Zero ? null : expiration,
-            IsShowProgress = notification.IsShowProgress,
+            IsProgressBarEnabled = notification.IsProgressBarEnabled,
             OnClick = notification.OnClick,
             OnClose = notification.OnClose,
             Actions = notification.Actions,
@@ -275,8 +277,15 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
             }
         }
 
-        card.NotificationClosed += OnNotificationClosed;
-        _stack.Add(card, expiration, MaxItems, _host);
+        card.NotificationClosed += HandleNotificationClosed;
+        _stack.Add(card, notification, expiration, MaxItems, _host);
+    }
+
+    /// <inheritdoc />
+    public void Close(INotification notification)
+    {
+        Dispatcher.VerifyAccess();
+        _stack.CloseRequest(notification);
     }
 
     /// <summary>
@@ -300,9 +309,9 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
         _host?.Dispose();
     }
 
-    private void OnNotificationClosed(object? sender, RoutedEventArgs e)
+    private void HandleNotificationClosed(object? sender, RoutedEventArgs e)
     {
-        if (sender is NotificationCard card && ReferenceEquals(e.Source, card))
+        if (sender is NotificationCard { IsClosed: true } card && ReferenceEquals(e.Source, card))
         {
             _stack.CompleteClose(card);
         }
@@ -310,7 +319,7 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
 
     private Action? ReleaseCard(NotificationCard card)
     {
-        card.NotificationClosed -= OnNotificationClosed;
+        card.NotificationClosed -= HandleNotificationClosed;
         var callback = card.OnClose;
         card.ReleaseOwner();
         return callback;

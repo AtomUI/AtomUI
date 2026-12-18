@@ -144,7 +144,7 @@
                                                            Content="This is a notification description."
                                                            IsMotionEnabled="False"
                                                            Expiration="0:0:4.5"
-                                                           IsShowProgress="True">
+                                                           IsProgressBarEnabled="True">
                                         <atom:NotificationCard.Actions>
                                             <StackPanel Orientation="Horizontal" Spacing="8">
                                                 <atom:Button ButtonType="Primary" SizeType="Small" Content="Confirm" />
@@ -211,7 +211,10 @@
                                   Description="{product:NotificationShowCaseLangResource DurationDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:NotificationViewModel">
-                            <atom:Button ButtonType="Primary" Click="ShowNeverCloseNotification" Content="{product:NotificationShowCaseLangResource P2ContentOpenTheNotificationBox}" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <atom:Button ButtonType="Primary" Click="ShowNeverCloseNotification" Content="{product:NotificationShowCaseLangResource P2ContentOpenTheNotificationBox}" />
+                                <atom:Button Click="HandleClosePersistentNotification" Content="{product:NotificationShowCaseLangResource CloseLatest}" />
+                            </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
@@ -326,6 +329,8 @@
                                 <atom:OptionButtonGroup Name="HoverOptionGroup" ButtonStyle="Outline">
                                     <atom:OptionButton IsChecked="True" Content="{product:NotificationShowCaseLangResource P2ContentPauseOnHover}" />
                                     <atom:OptionButton Content="{product:NotificationShowCaseLangResource P2ContentDonTPauseOnHover}" />
+                                    <atom:OptionButton Content="{product:NotificationShowCaseLangResource HoveredCard}" />
+                                    <atom:OptionButton Content="{product:NotificationShowCaseLangResource AllCards}" />
                                 </atom:OptionButtonGroup>
                                 <atom:Button ButtonType="Primary" Click="ShowProgressNotification" Content="{product:NotificationShowCaseLangResource P2ContentShowNotification}" />
                             </StackPanel>

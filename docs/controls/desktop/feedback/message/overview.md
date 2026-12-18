@@ -26,6 +26,7 @@ manager.Show(new Message("网络连接中断", MessageType.Warning)
 
 `Message` 构造时只需提供正文。类型、图标、时长和关闭回调可通过可选参数或对象初始化器设置。
 同一选项以初始化器的值为准。需要携带业务数据时可继承 `Message` 或自行实现 `IMessage`。
+实现 `IMessage` 只需提供 `Content`，类型与时长沿用 `Message` 的默认值，图标与关闭回调默认为空。
 `IMessageManager.Show` 每次读取一次输入，创建独立卡片，可追加样式类。更改输入对象不会更新已显示的消息。
 图标是控件实例，同时显示的卡片应分别提供实例。
 
@@ -37,6 +38,8 @@ manager.Show(new Message("网络连接中断", MessageType.Warning)
 - 调用 `MessageCard.Close()` 或将 `IsCloseRequested` 设为 `true` 开始关闭。
   `IsClosing` 在开始时变为真，`IsClosed` 在完成时变为真。两者只读。
   `MessageClosed` 冒泡一次。管理器移除本卡、解除订阅后调用 `OnClose`。
+- `manager.Close(message)` 通过对象引用查找最早展示且仍活动的一张卡片。同一实例多次展示时，
+  每次只关一张。跳过正在关闭的项，没有匹配项时不操作。
 - `DestroyAll()` 从最新项开始关闭调用时已有的消息。回调可以追加下一条消息。
   `Dispose()` 直接释放，不触发关闭回调。释放后的管理器忽略展示和批量关闭请求。
 
@@ -76,7 +79,8 @@ Message 与 Notification 共用[反馈栈](../../../../architecture/systems/cont
 
 `IsStackEnabled` 默认关闭。`StackThreshold` 默认为 3，最小有效值为 1。开启堆叠且活动数严格超过阈值时，
 显示最新一张卡片和至多两层背板。指针进入队列或卡片间隙时展开，离开时收拢。
-`IsPauseOnHover` 默认为真。普通模式只暂停当前卡片，堆叠模式暂停整个队列，移出后从剩余时长续计。
+`HoverPauseMode` 默认为 `Auto`。普通模式只暂停当前卡片，堆叠模式暂停整个队列，移出后从剩余时长续计。
+可用 `HoveredCard` 只暂停命中的卡片，`AllCards` 在队列或间隙内暂停整组，`None` 保持计时。堆叠展开独立生效。
 
 ## 9. 文档导航与验证策略
 

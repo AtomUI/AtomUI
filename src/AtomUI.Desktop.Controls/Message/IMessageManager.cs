@@ -18,6 +18,12 @@ public interface IMessageManager
     void Show(IMessage message, string[]? classes = null);
 
     /// <summary>
+    /// Closes the oldest active card shown with this exact message instance on the UI thread.
+    /// Does nothing if there is no match. Calls made while a card is closing skip that card.
+    /// </summary>
+    void Close(IMessage message);
+
+    /// <summary>
     /// Closes every message card of the manager. The close callback of a message runs after its card has closed.
     /// The call must happen on the UI thread.
     /// </summary>

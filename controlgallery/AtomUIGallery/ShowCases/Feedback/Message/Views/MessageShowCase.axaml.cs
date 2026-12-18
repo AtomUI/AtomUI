@@ -12,6 +12,7 @@ public partial class MessageShowCase : GalleryReactiveUserControl<MessageViewMod
     public const string LanguageId = nameof(MessageShowCase);
 
     private WindowMessageManager? _defaultMessageManager;
+    private AtomUIMessage? _loadingMessage;
     private WindowMessageManager? _stackMessageManager;
     private bool _isStackEnabled = true;
     private int _stackThreshold = 3;
@@ -25,6 +26,7 @@ public partial class MessageShowCase : GalleryReactiveUserControl<MessageViewMod
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
+        _loadingMessage = null;
         _defaultMessageManager?.Dispose();
         _defaultMessageManager = null;
         _stackMessageManager?.Dispose();
@@ -72,11 +74,21 @@ public partial class MessageShowCase : GalleryReactiveUserControl<MessageViewMod
 
     private void ShowLoadingMessage(object? sender, RoutedEventArgs e)
     {
-        ShowMessage(new AtomUIMessage(Lang(
+        _loadingMessage = new AtomUIMessage(Lang(
             MessageShowCaseLangResourceKind.P2MessageActionInProgress, "Action in progress..."))
         {
             Type = MessageType.Loading
-        });
+        };
+        ShowMessage(_loadingMessage);
+    }
+
+    private void HandleCloseLoadingMessage(object? sender, RoutedEventArgs e)
+    {
+        if (_loadingMessage is { } message)
+        {
+            _defaultMessageManager?.Close(message);
+            _loadingMessage = null;
+        }
     }
 
     private void ShowSequentialMessage(object? sender, RoutedEventArgs e)

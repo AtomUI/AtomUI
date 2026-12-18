@@ -86,8 +86,8 @@ internal static partial class Program
         {
             RefreshLayout(managed.Window);
             var card = host.GetVisualDescendants().OfType<NotificationCard>().Single();
-            Expect(card.IsShowProgress && FindVisualByName<NotificationProgressBar>(card, "ProgressBar") is not null,
-                "The manager should copy IsShowProgress from the notification to its timed card.", failures);
+            Expect(card.IsProgressBarEnabled && FindVisualByName<NotificationProgressBar>(card, "ProgressBar") is not null,
+                "The manager should copy IsProgressBarEnabled from the notification to its timed card.", failures);
         }
 
         var normalCard = CreateNotificationCard(NotificationType.Information, isShowProgress: false);
@@ -106,13 +106,13 @@ internal static partial class Program
             "NotificationCard with progress should create NotificationProgressBar.",
             failures);
 
-        progressCard.IsShowProgress = false;
+        progressCard.IsProgressBarEnabled = false;
         RefreshLayout(realized.Window);
         Expect(FindVisualByName<NotificationProgressBar>(progressCard, "ProgressBar") == null,
             "NotificationCard should remove NotificationProgressBar when progress is disabled.",
             failures);
 
-        progressCard.IsShowProgress = true;
+        progressCard.IsProgressBarEnabled = true;
         progressCard.Expiration     = TimeSpan.FromSeconds(5);
         RefreshLayout(realized.Window);
         Expect(FindVisualByName<NotificationProgressBar>(progressCard, "ProgressBar") != null,

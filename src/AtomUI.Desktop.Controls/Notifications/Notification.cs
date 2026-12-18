@@ -13,7 +13,11 @@ namespace AtomUI.Desktop.Controls;
 /// <param name="content">
 /// The message or content control. A null value omits the message.
 /// </param>
-public sealed class Notification(string title, object? content = null) : INotification
+/// <param name="type">
+/// Severity used for the surface and default icon.
+/// </param>
+public class Notification(string title, object? content = null, NotificationType type = NotificationType.Default)
+    : INotification
 {
     /// <inheritdoc />
     public string Title { get; } = title;
@@ -22,7 +26,7 @@ public sealed class Notification(string title, object? content = null) : INotifi
     public object? Content { get; } = content;
 
     /// <inheritdoc />
-    public NotificationType Type { get; init; } = NotificationType.Default;
+    public NotificationType Type { get; init; } = type;
 
     /// <inheritdoc />
     public PathIcon? Icon { get; init; }
@@ -40,7 +44,7 @@ public sealed class Notification(string title, object? content = null) : INotifi
     public TimeSpan Expiration { get; init; } = TimeSpan.FromSeconds(4.5);
 
     /// <inheritdoc />
-    public bool IsShowProgress { get; init; }
+    public bool IsProgressBarEnabled { get; init; }
 
     /// <inheritdoc />
     public Action? OnClick { get; init; }

@@ -1,7 +1,7 @@
 ﻿namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// Shows <see cref="INotification" /> instances as cards in a stack, and closes all of them at once.
+/// Shows notifications as cards and dismisses them individually or as a group on the UI thread.
 /// </summary>
 public interface INotificationManager
 {
@@ -16,9 +16,16 @@ public interface INotificationManager
     /// <param name="classes">
     /// Style classes added to the card, or <see langword="null" /> to add none.
     /// </param>
-    public void Show(INotification notification, string[]? classes = null);
+    void Show(INotification notification, string[]? classes = null);
+
+    /// <summary>
+    /// Closes the oldest active card shown with this exact notification instance on the UI thread.
+    /// Does nothing if there is no match. Calls made while a card is closing skip that card.
+    /// </summary>
+    void Close(INotification notification);
+
     /// <summary>
     /// Closes every notification that is shown, running each <see cref="INotification.OnClose" /> callback.
     /// </summary>
-    public void DestroyAll();
+    void DestroyAll();
 }

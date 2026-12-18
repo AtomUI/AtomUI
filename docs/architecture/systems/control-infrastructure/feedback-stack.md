@@ -45,7 +45,7 @@
 | 活动集合 | 创建顺序稳定的卡片；包含进入、展示和正在退出的项 | 对应 manager 的 `FeedbackStack<TCard>` |
 | public 内容对象 | 文本、类型、图标、时长和用户回调 | `IMessage` / `INotification` |
 
-共享类型均为 internal，不新增 public 基类。MessageCard 与 NotificationCard 通过显式内部接口协作，避免把两个控件的
+除公开的悬停策略枚举外，共享实现均为 internal，不新增 public 基类。MessageCard 与 NotificationCard 通过显式内部接口协作，避免把两个控件的
 public surface、模板结构或专属状态强行合并。共享层不引用 Gallery，不使用运行时反射或字符串成员发现。
 
 ```text
@@ -66,12 +66,14 @@ Show(public content)
 | --- | --- | --- | --- |
 | `IsStackEnabled` | `false` | `false` | 是否允许超过阈值后折叠；两个控件均需显式开启 Stack |
 | `StackThreshold` | `3` | `3` | 活动项数量严格大于该值时折叠；有效值最小为 `1` |
-| `IsPauseOnHover` | `true` | `true` | 是否在指针悬停时暂停自动关闭 |
+| `HoverPauseMode` | `Auto` | `Auto` | 通过 `FeedbackHoverPauseMode` 选择悬停时暂停的范围 |
 | `MaxItems` | `0` | `0` | `<= 0` 表示不限制；正数表示达到上限时关闭最旧活动项 |
 | `Position` | `TopCenter` | `TopRight` | 堆叠的宿主边和横向对齐 |
 | `IsMotionEnabled` | SharedToken `EnableMotion` | SharedToken `EnableMotion` | 是否播放卡片和堆叠状态动效 |
 
-`IMessageManager` 与 `INotificationManager` 均公开 `DestroyAll()`。它为所有活动卡片发起正常关闭并释放计时登记；
+`IMessageManager.Close(IMessage)` 与 `INotificationManager.Close(INotification)` 按请求引用匹配。
+每次关闭最早的一张活动卡片。没有匹配项时忽略请求，已经开始关闭的卡片不参与匹配。
+两个接口均公开 `DestroyAll()`。它为所有活动卡片发起正常关闭并释放计时登记；
 已经关闭的卡片不会重复回调。Message 的默认展示时长为 3 秒，Notification 为 4.5 秒；时长为零表示永久展示。
 Stack 开启、关闭、折叠或展开均不改写内容对象的时长：有限时长项继续自动关闭，零时长项不进入生命周期调度器。
 
@@ -94,10 +96,14 @@ Stack 开启、关闭、折叠或展开均不改写内容对象的时长：有�
 `StackThreshold` 立即重新投影当前集合，不重建卡片、不改变剩余时长。
 
 Stack hover 属于 presenter 的独立指针状态，不由单个卡片竞争写入，也不缓存“进入时是否已折叠”。数量、Stack 开关或
-阈值变化时都以当前 `IsPointerOver` 重新派生展开态。Stack 开启且 `IsPauseOnHover=true` 时，指针位于列表内会暂停该
-管理器全部活动卡片，即使数量尚未超过阈值；Stack 关闭时只暂停实际悬停的卡片。`IsPauseOnHover=false` 时 hover 仍可
-展开堆叠，但不影响计时。没有实际指针停留时不得因 Stack 开启或折叠状态暂停 deadline。
-指针静止时切换 `IsPauseOnHover` 或 `IsStackEnabled`，共享队列立即根据当前命中重新计算整组和单卡的暂停状态。
+阈值变化时都按当前指针命中重新派生展开态。计时策略独立于堆叠展开。
+
+- `Auto` 依据 `IsStackEnabled` 选择范围。开启时等同 `AllCards`，未超过折叠阈值时同样生效。关闭时等同 `HoveredCard`。
+- `HoveredCard` 只暂停实际命中的卡片，在间隙内继续计时。
+- `AllCards` 在列表及卡片间隙内暂停当前管理器的全部活动项，包括暂停期间新增的有限时长项。
+- `None` 不因悬停暂停，仍可在悬停时展开堆叠。
+
+指针静止时切换 `HoverPauseMode`、`IsStackEnabled` 或改变布局与集合，队列按当前命中更新暂停状态。
 切换时无需移出再进入，剩余时长按同一次展示延续。
 
 ## 5. 展开与折叠几何
@@ -183,23 +189,26 @@ RenderScaling 大于 1 时不会把局部像素错误放大。
 
 ## 6. 生命周期调度
 
-`FeedbackLifetimeScheduler` 为每个 manager 惰性创建，保存每个活动项的 deadline、remaining 和 pause state。它使用
+`FeedbackLifetimeScheduler` 为每个 manager 惰性创建，保存每个计时项的单调起点、剩余时长与暂停状态。它使用
 单调时钟，不直接递减 public `Expiration`。调度顺序：
 
-1. 新增有限时长项时记录 `deadline = now + duration`；永久项不登记 deadline。
+1. 新增有限时长项时记录起点和时长。按 `remaining - (now - startedAt)` 计算剩余量，
+   避免 `TimeSpan.MaxValue` 与当前时刻相加溢出。超出整型毫秒范围的等待分段唤醒。永久项不登记。
 2. 没有进度条刷新需求时，只安排距离最近 deadline 的单次唤醒，不执行固定频率全表扫描。
 3. Notification 需要可见进度时，以受控刷新节奏只更新可见且活动的进度项；没有这类项时回到最近 deadline 模式。
    Panel 排列完成时汇总进度可见性变化，每轮最多通知调度器一次。进度重新可见时，即使禁用了悬停暂停也要恢复刷新。
    卡片重新挂载时重建进度条，保留本次展示的原始总时长和当前剩余时长。
 4. 进入暂停状态时一次性计算并保存 remaining，取消当前唤醒；继续时从 remaining 建立新 deadline。
-5. deadline 到达后先移除本批已到期项的调度登记，再逐项请求关闭；本次唤醒结束时清空临时列表，不把卡片引用留到下次唤醒。
+5. 到期批次逐项核对登记实例，移除仍有效的登记后请求关闭。前一项的关闭回调可取消或替换后一项的登记，
+   旧登记不再发起关闭。本次唤醒结束时清空临时列表并统一安排下次唤醒。
 6. 同步关闭回调结束后读取最新单调时刻计算下次唤醒，避免把回调耗时额外叠加到后续 deadline。
 7. 项关闭或 `DestroyAll()` 时移除对应登记；manager 首次挂载前和离树时暂停唤醒。
    同轮重挂保留队列和剩余时长。离树级联结束后仍未挂载的 manager 发起正常关闭。
    `Dispose()` 清空登记、停止 timer 并解除 tick，直接释放卡片并跳过用户回调。
 
-是否登记 deadline 只由内容对象的展示时长决定，不读取 Stack 开关或折叠状态。manager 只把生命周期 detach 和实际 hover
-暂停投影为 scheduler 的全局暂停；Stack 开启、超过阈值或从 hover 展开恢复折叠都不能单独暂停有限时长项。
+展示时读取一次请求时长。托管通知卡片随后可修改 `Expiration`，不同的正值重建完整时长，
+空值或非正值取消自动关闭。生命周期暂停与悬停暂停分别生效，修改时长不会取消暂停。
+仅开启堆叠、超过阈值或从展开恢复折叠不会暂停有限时长项。
 
 调度器不拥有用户 delegate。manager 在调用 `OnClose` 前完成集合移除，并清空 delegate、卡片 owner 引用和事件订阅，
 使回调重入不会重复提交关闭。回调异常不能阻止集合与调度资源清理。

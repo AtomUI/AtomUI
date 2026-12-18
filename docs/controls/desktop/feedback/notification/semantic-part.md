@@ -247,7 +247,7 @@ WindowNotificationManager (root，对应上游 list)
 | RuntimeCreated | `true` |
 | AtomUI 节点 | `NotificationCard` 运行时创建的 `NotificationProgressBar#ProgressBar`（贴卡片底边，左右内缩 `BorderRadiusLG`） |
 | 职责 | 进度覆盖元素：展示自动关闭的剩余时间。对应上游 notice progress（absolute bottom）。 |
-| 相关 API | `IsShowProgress`、`Expiration` |
+| 相关 API | `IsProgressBarEnabled`、`Expiration` |
 | 相关 Token | `NotificationProgressHeight`、`NotificationProgressBg`、`NotificationProgressMargin` |
 | 稳定性 | stable since 6.2.0 |
 
@@ -268,8 +268,8 @@ WindowNotificationManager (root，对应上游 list)
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
 | AtomUI 节点 | WindowNotificationManager owner（宿主层/full-screen 覆盖层；无宿主构造时为内联可放置实例） |
-| 职责 | 通知列表根元素：承载 `Position`、`MaxItems`、`IsMotionEnabled`、`IsPauseOnHover`，管理宿主层安装、通知队列、超时关闭与宿主 detach；对应上游 `list` 的定位/层级/宽度与边缘内边距语义。 |
-| 相关 API | `Position`、`MaxItems`、`IsMotionEnabled`、`IsPauseOnHover`、`Padding`、`IsStackEnabled`、`StackThreshold`、`Show(INotification)`、`DestroyAll()`、`Dispose()` |
+| 职责 | 通知列表根元素：承载 `Position`、`MaxItems`、`IsMotionEnabled`、`HoverPauseMode`，管理宿主层安装、通知队列、超时关闭与宿主 detach；对应上游 `list` 的定位/层级/宽度与边缘内边距语义。 |
+| 相关 API | `Position`、`MaxItems`、`IsMotionEnabled`、`HoverPauseMode`、`Padding`、`IsStackEnabled`、`StackThreshold`、`Show(INotification)`、`Close(INotification)`、`DestroyAll()`、`Dispose()` |
 | 相关 Token | `NotificationTopMargin`、`NotificationBottomMargin`、SharedToken（`EnableMotion`） |
 | 稳定性 | stable since 6.2.0 |
 
@@ -349,8 +349,8 @@ WindowNotificationManager (root，对应上游 list)
 - `close` 承载 `IconButton#PART_CloseButton`，放在 `Grid#PART_Layout` 上并以右上角对齐，因此不占用 `wrapper` /
   `actions` 的排版空间，对齐上游 absolute top-right。适合定制位置（`Margin`）、尺寸、圆角与交互色。
 - `progress` 由 `ConfigureProgressBar` 运行时创建 `NotificationProgressBar#ProgressBar` 并注入
-  `semantic-progress` class，只在 `IsShowProgress` 为真且 `Expiration` 为正时存在；节点贴卡片底边、左右内缩
-  `BorderRadiusLG`，对齐上游 absolute bottom。`IsShowProgress` 关闭或 `Expiration` 清空时节点与 marker 一起释放。
+  `semantic-progress` class，只在 `IsProgressBarEnabled` 为真且 `Expiration` 为正时存在；节点贴卡片底边、左右内缩
+  `BorderRadiusLG`，对齐上游 absolute bottom。`IsProgressBarEnabled` 关闭或 `Expiration` 清空时节点与 marker 一起释放。
   适合定制 `Margin`、`Height`（通过 `NotificationProgressHeight`）与进度画刷。
 
 ### 2.4 WindowNotificationManager root / listContent
@@ -413,7 +413,7 @@ WindowNotificationManager (root，对应上游 list)
   实现元数据。
 - 依赖 `PART_*`、`Name` 或视觉祖先顺序。
 - 通过 Semantic Style 设置 `icon` 的 `IsVisible` 绕过 `Icon` / `NotificationType` 数据状态机。
-- 通过 Semantic Style 设置 `progress` 的存在性；该节点由 `IsShowProgress` 与 `Expiration` 数据状态决定。
+- 通过 Semantic Style 设置 `progress` 的存在性；该节点由 `IsProgressBarEnabled` 与 `Expiration` 数据状态决定。
 
 ## 4. 状态与数量语义
 
@@ -429,7 +429,7 @@ WindowNotificationManager (root，对应上游 list)
 | Stack 折叠 / 展开 | 已实例化卡片的 marker 数量保持 | 各 1 | 隐藏层仍属于卡片集合；可见性影响高亮与命中，不销毁 marker。 |
 | 自定义 `Icon` | `icon` marker 保留 | — | 自定义图标不新增节点。 |
 | `Actions` 为空 | `actions` marker 保留，节点 `IsVisible=false` | — | 提供操作后节点显示，不新增节点。 |
-| `IsShowProgress=false` 或 `Expiration` 为空或非正 | `progress` 节点与 marker 都不存在 | — | `Optional` 语义由运行时创建路径表达。 |
+| `IsProgressBarEnabled=false` 或 `Expiration` 为空或非正 | `progress` 节点与 marker 都不存在 | — | `Optional` 语义由运行时创建路径表达。 |
 | 显示进度 | `progress` 恰 1 | — | 节点贴底覆盖，不改变其它 Part 数量。 |
 | 超时自动关闭 | 关闭后随卡片移除 | 各 1 | `NotificationClosed` 后 manager 从稳定卡片集合移除卡片。 |
 | 手动 `Close()` | 同上 | 各 1 | 与超时走同一关闭动效状态流。 |

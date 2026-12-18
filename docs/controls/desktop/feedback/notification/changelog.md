@@ -2,6 +2,17 @@
 
 本文档记录 Notification 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- `Notification(title, content = null, type = NotificationType.Default)` 支持继承，其他选项使用初始化器。
+  自定义 `INotification` 只需实现标题与正文。
+- `ShowProgress` 和 `IsShowProgress` 统一改为 `IsProgressBarEnabled`。自定义接口实现须同步更名，
+  否则管理器会读取默认值 `false`。修改托管卡片的 `Expiration` 会同步自动关闭与进度。
+- 新增 `INotificationManager.Close(INotification)`，按引用关闭最早的一张活动通知。
+  卡片也支持绑定 `IsCloseRequested`。
+- `IsPauseOnHover` 改为 `HoverPauseMode`。原来的真、假分别对应 `Auto`、`None`。
+  可独立指定 `HoveredCard`、`AllCards`。超长时长分段唤醒，避免截止时间溢出。
+
 ## 2026-12-14
 
 ### 破坏性调整与迁移

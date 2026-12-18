@@ -23,6 +23,7 @@ public partial class NotificationShowCase : GalleryReactiveUserControl<Notificat
     public const string LanguageId = nameof(NotificationShowCase);
 
     private WindowNotificationManager? _basicManager;
+    private AtomUINotification? _persistentNotification;
     private WindowNotificationManager? _topLeftManager;
     private WindowNotificationManager? _topManager;
     private WindowNotificationManager? _topRightManager;
@@ -30,7 +31,7 @@ public partial class NotificationShowCase : GalleryReactiveUserControl<Notificat
     private WindowNotificationManager? _bottomManager;
     private WindowNotificationManager? _bottomRightManager;
     private WindowNotificationManager? _stackManager;
-    private bool _isPauseOnHover = true;
+    private FeedbackHoverPauseMode _hoverPauseMode;
     private bool _isStackEnabled = true;
     private int _stackThreshold = 3;
     private int _stackNotificationIndex;
@@ -43,10 +44,16 @@ public partial class NotificationShowCase : GalleryReactiveUserControl<Notificat
 
     private void HandleHoverOptionGroupCheckedChanged(object? sender, OptionCheckedEventArgs args)
     {
-        _isPauseOnHover = args.Index == 0;
+        _hoverPauseMode = args.Index switch
+        {
+            1 => FeedbackHoverPauseMode.None,
+            2 => FeedbackHoverPauseMode.HoveredCard,
+            3 => FeedbackHoverPauseMode.AllCards,
+            _ => FeedbackHoverPauseMode.Auto
+        };
         if (_basicManager is not null)
         {
-            _basicManager.IsPauseOnHover = _isPauseOnHover;
+            _basicManager.HoverPauseMode = _hoverPauseMode;
         }
     }
 
@@ -61,6 +68,7 @@ public partial class NotificationShowCase : GalleryReactiveUserControl<Notificat
         {
             _basicManager.Styles.Remove(styles);
         }
+        _persistentNotification = null;
         DisposeManager(ref _basicManager);
         DisposeManager(ref _topLeftManager);
         DisposeManager(ref _topManager);
@@ -76,7 +84,7 @@ public partial class NotificationShowCase : GalleryReactiveUserControl<Notificat
         var manager = GetManager(ref _basicManager, NotificationPosition.TopRight);
         if (manager is not null)
         {
-            manager.IsPauseOnHover = _isPauseOnHover;
+            manager.HoverPauseMode = _hoverPauseMode;
         }
         return manager;
     }
@@ -118,13 +126,23 @@ public partial class NotificationShowCase : GalleryReactiveUserControl<Notificat
 
     private void ShowNeverCloseNotification(object? sender, RoutedEventArgs e)
     {
-        GetBasicManager()?.Show(new AtomUINotification(
+        _persistentNotification = new AtomUINotification(
             Lang(NotificationShowCaseLangResourceKind.P2NotificationTitle, "Notification Title"),
             Lang(NotificationShowCaseLangResourceKind.P2NotificationNeverCloseContent,
                 "I will never close automatically. This is a purposely very very long description that has many many characters and words."))
         {
             Expiration = TimeSpan.Zero
-        });
+        };
+        GetBasicManager()?.Show(_persistentNotification);
+    }
+
+    private void HandleClosePersistentNotification(object? sender, RoutedEventArgs e)
+    {
+        if (_persistentNotification is { } notification)
+        {
+            _basicManager?.Close(notification);
+            _persistentNotification = null;
+        }
     }
 
     private void ShowSuccessNotification(object? sender, RoutedEventArgs e)
@@ -238,7 +256,7 @@ public partial class NotificationShowCase : GalleryReactiveUserControl<Notificat
                 "This is the content of the notification. This is the content of the notification. This is the content of the notification."))
         {
             Type = NotificationType.Information,
-            IsShowProgress = true
+            IsProgressBarEnabled = true
         });
     }
 

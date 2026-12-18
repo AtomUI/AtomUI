@@ -2,6 +2,13 @@
 
 本文档记录 Message 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- 自定义 `IMessage` 只需实现正文，其他属性提供与 `Message` 一致的默认值。
+- 新增 `IMessageManager.Close(IMessage)`，按引用关闭最早的一张活动消息。
+- `IsPauseOnHover` 改为 `HoverPauseMode`。原来的真、假分别对应 `Auto`、`None`。
+  可独立指定 `HoveredCard`、`AllCards`。超长时长分段唤醒，避免截止时间溢出。
+
 ## 2026-12-16
 
 - 恢复 `Message` 的可继承性和带可选参数的构造函数，保留单参数构造函数。

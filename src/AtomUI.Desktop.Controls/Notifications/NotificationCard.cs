@@ -31,6 +31,12 @@ public partial class NotificationCard : ContentControl,
     #region 公共属性定义
 
     /// <summary>
+    /// Identifies the <see cref="IsCloseRequested" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsCloseRequestedProperty =
+        AvaloniaProperty.Register<NotificationCard, bool>(nameof(IsCloseRequested));
+
+    /// <summary>
     /// Identifies the <see cref="IsClosing" /> property.
     /// </summary>
     public static readonly DirectProperty<NotificationCard, bool> IsClosingProperty =
@@ -43,10 +49,10 @@ public partial class NotificationCard : ContentControl,
         AvaloniaProperty.RegisterDirect<NotificationCard, bool>(nameof(IsClosed), o => o.IsClosed);
 
     /// <summary>
-    /// Identifies the <see cref="IsShowProgress" /> property.
+    /// Identifies the <see cref="IsProgressBarEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsShowProgressProperty =
-        AvaloniaProperty.Register<NotificationCard, bool>(nameof(IsShowProgress));
+    public static readonly StyledProperty<bool> IsProgressBarEnabledProperty =
+        AvaloniaProperty.Register<NotificationCard, bool>(nameof(IsProgressBarEnabled));
 
     /// <summary>
     /// Identifies the <see cref="NotificationType" /> property.
@@ -110,6 +116,17 @@ public partial class NotificationCard : ContentControl,
     public static readonly StyledProperty<TimeSpan?> ExpirationProperty =
         AvaloniaProperty.Register<NotificationCard, TimeSpan?>(nameof(Expiration));
 
+    /// <summary>
+    /// Set to <see langword="true" /> to request the same dismissal as <see cref="Close" />.
+    /// The default is <see langword="false" />. Resetting the request does not cancel dismissal
+    /// or reopen the card. The card never writes back to the request binding.
+    /// </summary>
+    public bool IsCloseRequested
+    {
+        get => GetValue(IsCloseRequestedProperty);
+        set => SetValue(IsCloseRequestedProperty, value);
+    }
+
     private bool _isClosing;
 
     /// <summary>
@@ -139,10 +156,10 @@ public partial class NotificationCard : ContentControl,
     /// Displays remaining time at the bottom of a card with a positive <see cref="Expiration" />.
     /// Off by default. Changing visibility does not reset the countdown.
     /// </summary>
-    public bool IsShowProgress
+    public bool IsProgressBarEnabled
     {
-        get => GetValue(IsShowProgressProperty);
-        set => SetValue(IsShowProgressProperty, value);
+        get => GetValue(IsProgressBarEnabledProperty);
+        set => SetValue(IsProgressBarEnabledProperty, value);
     }
 
     /// <summary>
@@ -233,8 +250,8 @@ public partial class NotificationCard : ContentControl,
     }
 
     /// <summary>
-    /// Total duration displayed by the progress bar. A null or nonpositive duration hides the bar.
-    /// The manager owns automatic dismissal and copies the duration from the notification when shown.
+    /// Total duration excluding pauses. A new positive value restarts a managed card's countdown,
+    /// preserving any pause. A null (default) or nonpositive value cancels dismissal and hides the bar.
     /// A standalone card has no countdown.
     /// </summary>
     public TimeSpan? Expiration
@@ -405,7 +422,7 @@ public partial class NotificationCard : ContentControl,
 
     /// <summary>
     /// Binds the template parts (layout grid, close button, frame as motion target and snapshot host), subscribes to
-    /// the close button and rebuilds the progress bar for the current <see cref="IsShowProgress" /> and
+    /// the close button and rebuilds the progress bar for the current <see cref="IsProgressBarEnabled" /> and
     /// <see cref="Expiration" />. An override must call this member.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -439,7 +456,11 @@ public partial class NotificationCard : ContentControl,
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == NotificationTypeProperty || change.Property == IconProperty)
+        if (change.Property == IsCloseRequestedProperty && change.GetNewValue<bool>())
+        {
+            Close();
+        }
+        else if (change.Property == NotificationTypeProperty || change.Property == IconProperty)
         {
             if (change.Property == NotificationTypeProperty)
             {
@@ -457,8 +478,12 @@ public partial class NotificationCard : ContentControl,
             NotificationPseudoClass.SetPosition(PseudoClasses, Position);
             UpdateMotionConfiguration();
         }
-        else if (change.Property == IsShowProgressProperty || change.Property == ExpirationProperty)
+        else if (change.Property == IsProgressBarEnabledProperty || change.Property == ExpirationProperty)
         {
+            if (change.Property == ExpirationProperty)
+            {
+                _notificationManager?.UpdateExpiration(this);
+            }
             ConfigureProgressBar();
         }
         else if (change.Property == IsMotionEnabledProperty || change.Property == OpenCloseMotionDurationProperty)
@@ -575,6 +600,8 @@ public partial class NotificationCard : ContentControl,
             }
         }
     }
+
+    object? IFeedbackStackItem.Request { get; set; }
 
     bool IFeedbackStackItem.IsProgressVisible => _progressBar is not null;
 
@@ -723,7 +750,7 @@ public partial class NotificationCard : ContentControl,
 
     private void ConfigureProgressBar()
     {
-        if (!IsShowProgress || Expiration is not { } duration || duration <= TimeSpan.Zero || IsClosing)
+        if (!IsProgressBarEnabled || Expiration is not { } duration || duration <= TimeSpan.Zero || IsClosing)
         {
             ClearProgressBar();
             return;

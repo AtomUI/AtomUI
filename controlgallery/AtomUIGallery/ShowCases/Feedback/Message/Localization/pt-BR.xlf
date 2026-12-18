@@ -31,6 +31,12 @@
         <target state="translated">Callback</target>
       </segment>
     </unit>
+    <unit id="CloseLatest">
+      <segment>
+        <source>Close latest</source>
+        <target state="translated">Fechar a mais recente</target>
+      </segment>
+    </unit>
     <unit id="ComponentCategory">
       <segment>
         <source>Feedback</source>

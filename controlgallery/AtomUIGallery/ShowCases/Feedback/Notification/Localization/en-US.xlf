@@ -26,6 +26,21 @@
         <source>Basic</source>
       </segment>
     </unit>
+    <unit id="CloseLatest">
+      <segment>
+        <source>Close latest</source>
+      </segment>
+    </unit>
+    <unit id="HoveredCard">
+      <segment>
+        <source>Hovered card</source>
+      </segment>
+    </unit>
+    <unit id="AllCards">
+      <segment>
+        <source>All cards</source>
+      </segment>
+    </unit>
     <unit id="ComponentCategory">
       <segment>
         <source>Feedback</source>
@@ -88,7 +103,7 @@
     </unit>
     <unit id="P2ContentDonTPauseOnHover">
       <segment>
-        <source>Don't pause on hover</source>
+        <source>No pause</source>
       </segment>
     </unit>
     <unit id="P2ContentError">
@@ -113,7 +128,7 @@
     </unit>
     <unit id="P2ContentPauseOnHover">
       <segment>
-        <source>Pause on hover</source>
+        <source>Auto</source>
       </segment>
     </unit>
     <unit id="P2ContentShowNotification">
@@ -243,7 +258,7 @@
     </unit>
     <unit id="ProgressDescription">
       <segment>
-        <source>Show progress bar for auto-closing notification.</source>
+        <source>Show several notifications and choose which countdowns pause on hover. Auto pauses only the hovered card in this list.</source>
       </segment>
     </unit>
     <unit id="ProgressTitle">

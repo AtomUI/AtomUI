@@ -21,41 +21,42 @@ public interface INotification
     /// <summary>
     /// Severity used for the card surface and default icon. Defaults to <see cref="NotificationType.Default" />.
     /// </summary>
-    NotificationType Type { get; }
+    NotificationType Type => NotificationType.Default;
 
     /// <summary>
     /// Custom icon. A null value uses the severity icon, if any.
     /// </summary>
-    PathIcon? Icon { get; }
+    PathIcon? Icon => null;
 
     /// <summary>
     /// Content of the action area. A null value hides the area.
     /// </summary>
-    object? Actions { get; }
+    object? Actions => null;
 
     /// <summary>
     /// Optional template for <see cref="Actions" />.
     /// </summary>
-    IDataTemplate? ActionsTemplate { get; }
+    IDataTemplate? ActionsTemplate => null;
 
     /// <summary>
-    /// Total time before automatic dismissal, excluding pauses. Nonpositive values disable automatic dismissal.
+    /// Total time before automatic dismissal, excluding pauses. Defaults to 4.5 seconds.
+    /// Nonpositive values disable automatic dismissal.
     /// </summary>
-    TimeSpan Expiration { get; }
+    TimeSpan Expiration => TimeSpan.FromSeconds(4.5);
 
     /// <summary>
     /// Shows remaining time along the bottom edge for a positive duration. Off by default.
     /// </summary>
-    bool IsShowProgress { get; }
+    bool IsProgressBarEnabled => false;
 
     /// <summary>
     /// Called on a primary tap of the card outside buttons and nested cards. The tap does not dismiss the card.
     /// </summary>
-    Action? OnClick { get; }
+    Action? OnClick => null;
 
     /// <summary>
     /// Called once after normal dismissal and removal, including expiry and eviction. Disposing the manager
     /// discards pending callbacks. Exceptions from a close callback do not interrupt the remaining dismissals.
     /// </summary>
-    Action? OnClose { get; }
+    Action? OnClose => null;
 }

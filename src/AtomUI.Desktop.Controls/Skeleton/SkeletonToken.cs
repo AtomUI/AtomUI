@@ -55,4 +55,22 @@ public sealed partial class SkeletonToken : AbstractSkeletonToken
     /// Maximum width and height of the skeleton image container.
     /// </summary>
     public partial double ImageContainerMaxSize { get; set; }
+
+    /// <summary>
+    /// Gradient at the start of a custom loading animation. The built-in shimmer uses its own color stops.
+    /// </summary>
+    [ReservedToken("Gradient keyframe for custom skeleton templates.")]
+    public partial IBrush? LoadingBackgroundStart { get; set; }
+
+    /// <summary>
+    /// Gradient at the middle of a custom loading animation. The built-in shimmer uses its own color stops.
+    /// </summary>
+    [ReservedToken("Gradient keyframe for custom skeleton templates.")]
+    public partial IBrush? LoadingBackgroundMiddle { get; set; }
+
+    /// <summary>
+    /// Gradient at the end of a custom loading animation. The built-in shimmer uses its own color stops.
+    /// </summary>
+    [ReservedToken("Gradient keyframe for custom skeleton templates.")]
+    public partial IBrush? LoadingBackgroundEnd { get; set; }
 }

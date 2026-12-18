@@ -18,7 +18,7 @@
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="{TemplateBinding CornerRadius}"
-                            atom:AbstractSkeleton.IsShimmerBlock="True" />
+                            atom:Skeleton.IsShimmerBlock="True" />
                     <ContentPresenter Name="ContentPresenter"
                                       HorizontalAlignment="Center"
                                       VerticalAlignment="Center"

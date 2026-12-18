@@ -19,7 +19,7 @@ namespace AtomUI.Controls;
 /// the <i>shimmer host</i>, runs it. Blocks are <see cref="Border" />s marked with <see cref="IsShimmerBlockProperty" />;
 /// each registers with its host. While the shimmer runs, the host hides the blocks' own backgrounds and a custom
 /// composition visual on the host's shimmer layer paints every block with one band on the render thread. Whether it
-/// runs is decided by <see cref="MotionGate" /> together with <see cref="IsActive" /> and
+/// runs is decided by <see cref="MotionGate" /> together with <see cref="IsShimmerEnabled" /> and
 /// <see cref="MotionDuration" />.
 /// </summary>
 public abstract class AbstractSkeleton : TemplatedControl
@@ -27,10 +27,10 @@ public abstract class AbstractSkeleton : TemplatedControl
     #region 公共属性定义
 
     /// <summary>
-    /// Identifies the <see cref="IsActive" /> property.
+    /// Identifies the <see cref="IsShimmerEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsActiveProperty =
-        AvaloniaProperty.Register<AbstractSkeleton, bool>(nameof(IsActive));
+    public static readonly StyledProperty<bool> IsShimmerEnabledProperty =
+        AvaloniaProperty.Register<AbstractSkeleton, bool>(nameof(IsShimmerEnabled));
 
     /// <summary>
     /// Identifies the <see cref="MotionDuration" /> property.
@@ -61,10 +61,10 @@ public abstract class AbstractSkeleton : TemplatedControl
     /// shares that host's shimmer whatever its own value. The default is false. A composite skeleton shimmers only
     /// while it is loading.
     /// </summary>
-    public bool IsActive
+    public bool IsShimmerEnabled
     {
-        get => GetValue(IsActiveProperty);
-        set => SetValue(IsActiveProperty, value);
+        get => GetValue(IsShimmerEnabledProperty);
+        set => SetValue(IsShimmerEnabledProperty, value);
     }
 
     /// <summary>
@@ -168,6 +168,7 @@ public abstract class AbstractSkeleton : TemplatedControl
         StopShimmer();
         ReleaseShimmerVisual();
         _templateShimmerLayer = null;
+        _contentLayer = null;
         _shimmerLayer = null;
         ReleaseMotionGate();
     }
@@ -175,7 +176,43 @@ public abstract class AbstractSkeleton : TemplatedControl
     /// <summary>
     /// The shimmer layer this skeleton would use now.
     /// </summary>
-    internal virtual Control ResolveShimmerLayer() => _templateShimmerLayer ?? this;
+    internal virtual Control ResolveShimmerLayer()
+    {
+        if (_templateShimmerLayer is not null)
+        {
+            return _templateShimmerLayer;
+        }
+        if (_shimmerBlocks.Count == 0)
+        {
+            return _contentLayer ?? this;
+        }
+
+        // A named content layer may be just one of several sibling blocks. Select a layer
+        // that covers all of them whenever the set changes, never on animation frames.
+        Visual common = _shimmerBlocks[0].Border;
+        if (_shimmerBlocks.Count == 1 && _contentLayer is not null &&
+            (_contentLayer == common || _contentLayer.IsVisualAncestorOf(common)))
+        {
+            return _contentLayer;
+        }
+        for (var i = 1; i < _shimmerBlocks.Count && common != this; i++)
+        {
+            common = common.FindCommonVisualAncestor(_shimmerBlocks[i].Border) ?? this;
+        }
+        return common as Control ?? this;
+    }
+
+    /// <summary>
+    /// Re-evaluates the current host's playback conditions without changing the requested
+    /// shimmer state or restarting a running shimmer. Has no effect while detached.
+    /// </summary>
+    protected void UpdateShimmerState()
+    {
+        if (this.IsAttachedToVisualTree())
+        {
+            (_isShimmerHost ? this : FindShimmerHost(this))?.UpdateShimmer();
+        }
+    }
 
     /// <summary>
     /// Re-resolves the shimmer layer; a running shimmer moves to the new layer.
@@ -226,6 +263,7 @@ public abstract class AbstractSkeleton : TemplatedControl
     private bool _geometryDirty;
     private MotionGate? _motionGate;
     private Control? _templateShimmerLayer;
+    private Control? _contentLayer;
     private Control? _shimmerLayer;
     private CompositionCustomVisual? _shimmerVisual;
     private Control? _shimmerVisualLayer;
@@ -257,14 +295,14 @@ public abstract class AbstractSkeleton : TemplatedControl
     }
 
     /// <summary>
-    /// Re-evaluates whether the shimmer runs when <see cref="IsActive" /> changes, and re-sends the scene while it
+    /// Re-evaluates whether the shimmer runs when <see cref="IsShimmerEnabled" /> changes, and re-sends the scene while it
     /// runs when the duration, the easing, the shimmer colors or the color token keys change. Overrides must call
     /// the base member.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == IsActiveProperty)
+        if (change.Property == IsShimmerEnabledProperty)
         {
             UpdateShimmer();
         }
@@ -333,8 +371,8 @@ public abstract class AbstractSkeleton : TemplatedControl
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        _templateShimmerLayer = e.NameScope.Find<Control>(ShimmerLayerPart) ??
-                                e.NameScope.Find<Control>(ContentLayerPart);
+        _templateShimmerLayer = e.NameScope.Find<Control>(ShimmerLayerPart);
+        _contentLayer         = e.NameScope.Find<Control>(ContentLayerPart);
         RefreshShimmerLayer();
     }
 
@@ -363,7 +401,7 @@ public abstract class AbstractSkeleton : TemplatedControl
     /// </summary>
     private void UpdateShimmer()
     {
-        if (!_isShimmerHost || _shimmerLayer is null || !IsActive || MotionDuration <= TimeSpan.Zero || !CanRunShimmer)
+        if (!_isShimmerHost || _shimmerBlocks.Count == 0 || _shimmerLayer is null || !IsShimmerEnabled || MotionDuration <= TimeSpan.Zero || !CanRunShimmer)
         {
             StopShimmer();
             ReleaseMotionGate();
@@ -786,6 +824,7 @@ public abstract class AbstractSkeleton : TemplatedControl
             TrackGeometry(border);
         }
         _shimmerBlocks.Add(block);
+        RefreshShimmerLayer();
         if (IsShimmerRunning && border.Bounds.Width > 0 && border.Bounds.Height > 0)
         {
             RefreshShimmerScene(false);
@@ -803,6 +842,7 @@ public abstract class AbstractSkeleton : TemplatedControl
                 break;
             }
         }
+        RefreshShimmerLayer();
         if (IsShimmerRunning)
         {
             // The old visual path may already have been severed by the time the block detaches.

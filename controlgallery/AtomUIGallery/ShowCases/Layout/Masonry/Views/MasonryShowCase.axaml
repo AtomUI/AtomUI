@@ -101,7 +101,7 @@
                                                             <Border Name="SpecialCoverSkeleton"
                                                                     Padding="16,16">
                                                                 <atom:Skeleton IsLoading="True"
-                                                                               IsActive="True"
+                                                                               IsShimmerEnabled="True"
                                                                                IsShowAvatar="False"
                                                                                IsShowTitle="True"
                                                                                ParagraphRows="3"
@@ -172,7 +172,7 @@
                                                         MinHeight="210"
                                                         Padding="16,16">
                                                     <atom:Skeleton IsLoading="True"
-                                                                   IsActive="True"
+                                                                   IsShimmerEnabled="True"
                                                                    IsShowAvatar="False"
                                                                    IsShowTitle="True"
                                                                    ParagraphRows="3"

@@ -217,9 +217,9 @@ public partial class Card : AbstractCard,
         set => SetValue(BodyPaddingProperty, value);
     }
 
-    private bool _isClipContentToCornerRadius;
+    private bool _isCornerClippingEnabled;
 
-    internal bool IsCornerClippingEnabled => _isClipContentToCornerRadius;
+    internal bool IsCornerClippingEnabled => _isCornerClippingEnabled;
 
     private CornerRadius _coverCornerRadius;
 
@@ -276,7 +276,7 @@ public partial class Card : AbstractCard,
         return new Skeleton
         {
             IsLoading           = true,
-            IsActive            = true,
+            IsShimmerEnabled            = true,
             ParagraphRows       = 4,
             IsShowTitle         = false,
             ClipToBounds        = false,
@@ -328,7 +328,7 @@ public partial class Card : AbstractCard,
             : CornerRadius;
         SetAndRaise(EffectiveCornerRadiusProperty, ref _effectiveCornerRadius, radius);
         // Derive clipping together with the actual outline. Square frames need no clip or scale subscription.
-        SetAndRaise(IsCornerClippingEnabledProperty, ref _isClipContentToCornerRadius,
+        SetAndRaise(IsCornerClippingEnabledProperty, ref _isCornerClippingEnabled,
             radius != default && (IsInnerMode || ContentType == CardContentType.Grid));
         SetAndRaise(CoverCornerRadiusProperty, ref _coverCornerRadius,
             IsHeaderVisible ? default : new CornerRadius(radius.TopLeft, radius.TopRight, 0, 0));

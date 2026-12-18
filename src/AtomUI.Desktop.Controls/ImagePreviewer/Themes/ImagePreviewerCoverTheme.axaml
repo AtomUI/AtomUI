@@ -28,7 +28,7 @@
                             <Panel HorizontalAlignment="Center"
                                    VerticalAlignment="Center">
                                 <atom:SkeletonImage Name="PART_LoadingSkeleton"
-                                                    IsActive="False"
+                                                    IsShimmerEnabled="False"
                                                     IsVisible="{TemplateBinding LoadingContent, Converter={x:Static ObjectConverters.IsNull}}" />
                                 <ContentPresenter Content="{TemplateBinding LoadingContent}"
                                                   ContentTemplate="{TemplateBinding LoadingContentTemplate}"
@@ -101,7 +101,7 @@
             <Setter Property="IsVisible" Value="True" />
         </Style>
         <Style Selector="^:loading-skeleton /template/ atom|SkeletonImage#PART_LoadingSkeleton">
-            <Setter Property="IsActive" Value="True" />
+            <Setter Property="IsShimmerEnabled" Value="True" />
         </Style>
 
         <Style Selector="^[IsCoverMaskVisible=True]:pointerover">

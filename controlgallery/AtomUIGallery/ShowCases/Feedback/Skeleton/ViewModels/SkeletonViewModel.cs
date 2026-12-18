@@ -21,15 +21,15 @@ public class SkeletonViewModel : ReactiveObject, IRoutableViewModel
     /// <inheritdoc />
     public string UrlPathSegment { get; } = ID.ToString();
 
-    private bool _isSkeletonActive;
+    private bool _isSkeletonShimmerEnabled;
 
     /// <summary>
     /// Enables the moving highlight on the standalone elements.
     /// </summary>
-    public bool IsSkeletonActive
+    public bool IsSkeletonShimmerEnabled
     {
-        get => _isSkeletonActive;
-        set => this.RaiseAndSetIfChanged(ref _isSkeletonActive, value);
+        get => _isSkeletonShimmerEnabled;
+        set => this.RaiseAndSetIfChanged(ref _isSkeletonShimmerEnabled, value);
     }
 
     private bool _isSkeletonBlock;

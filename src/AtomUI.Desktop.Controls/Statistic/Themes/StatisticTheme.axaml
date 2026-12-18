@@ -35,7 +35,7 @@
                                               ContentTemplate="{TemplateBinding HeaderTemplate}" />
                         </Border>
                         <atom:Skeleton IsLoading="{TemplateBinding IsLoading}"
-                                       IsActive="True"
+                                       IsShimmerEnabled="True"
                                        IsShowParagraph="False">
                             <StackPanel Orientation="Horizontal"
                                         Name="ContentLayout"

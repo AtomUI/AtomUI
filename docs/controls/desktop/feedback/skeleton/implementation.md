@@ -37,11 +37,15 @@
 | 部件 | 所属模板与类型 | 缺失时的行为 |
 | --- | --- | --- |
 | `PART_PlaceholderHost` | 主模板的 Panel，包含内容呈现器 | 组合占位需要此宿主，缺失时无法插入占位 |
-| `PART_ShimmerLayer` | 占位模板的两列 Grid | 查找主模板的微光层、内容层，最终回落到控件本身 |
+| `PART_ShimmerLayer` | 占位模板的两列 Grid | 显式层优先，缺失时按实际登记块选择最近的共同视觉容器 |
 | `PART_Avatar`、`PART_Title`、`PART_Paragraph` | 头像、标题和段落 | 默认模板为各区域保留语义入口，显示状态由模板绑定控制 |
 | `PART_LineLayout` | 段落模板的垂直 StackPanel | 生成行需要此容器 |
-| `PART_ContentLayer` | 标记了 `AbstractSkeleton.IsShimmerBlock` 的 Border | 未标记的视觉元素不参与微光绘制 |
+| `PART_ContentLayer` | 标记了 `Skeleton.IsShimmerBlock` 的 Border | 未标记的视觉元素不参与微光绘制 |
 | `PART_ContentLayout` | Image 和 Node 的 Panel | 默认排列背景与居中内容，微光不覆盖上层图标或内容 |
+
+自定义模板在占位 Border 上声明 `atom:Skeleton.IsShimmerBlock="True"`。语义样式另用 `Classes.semantic-content="True"`。
+单块使用包含它的内容层或该块自身，多块取最近共同视觉容器。登记、退出和更换模板时重新选择绘制层。
+要让前景持续可见，将其放在背景容器之上，或在背景与前景之间放置覆盖全部块的 `PART_ShimmerLayer`。
 
 独立行、头像、按钮和输入框直接使用公共模板的 Border。标题复用行主题，以 `IsTitle` 区分高度。
 图片与节点的宽高独立传递到实际布局，中心内容与背景层是兄弟节点。

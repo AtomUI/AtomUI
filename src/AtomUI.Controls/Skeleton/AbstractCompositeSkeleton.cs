@@ -1,3 +1,4 @@
+using System.Collections.Specialized;
 using AtomUI.Reflection;
 using Avalonia;
 using Avalonia.Controls;
@@ -115,7 +116,7 @@ public abstract class AbstractCompositeSkeleton : AbstractSkeleton
     /// <summary>
     /// Shows the placeholder built from the theme in place of <see cref="Content" /> while true, and the content
     /// itself while false. The placeholder exists only once the control is attached and its template is applied,
-    /// and it shimmers only while <see cref="AbstractSkeleton.IsActive" /> is also true.
+    /// and it shimmers only while <see cref="AbstractSkeleton.IsShimmerEnabled" /> is also true.
     /// </summary>
     public bool IsLoading
     {
@@ -172,8 +173,8 @@ public abstract class AbstractCompositeSkeleton : AbstractSkeleton
     }
 
     /// <summary>
-    /// Number of lines of the paragraph placeholder; values below 1 are rejected. The default is 2. The
-    /// <c>Skeleton</c> theme raises it to 3 while the avatar is hidden and the title is shown.
+    /// Number of paragraph lines, at least one. The default theme uses the number of supplied widths.
+    /// With no widths it shows three lines below a title without an avatar, otherwise two.
     /// </summary>
     public int ParagraphRows
     {
@@ -294,6 +295,12 @@ public abstract class AbstractCompositeSkeleton : AbstractSkeleton
 
     #region 内部协作 API
 
+    internal static readonly DirectProperty<AbstractCompositeSkeleton, int> DefaultParagraphRowsProperty =
+        AvaloniaProperty.RegisterDirect<AbstractCompositeSkeleton, int>(nameof(DefaultParagraphRows), o => o.DefaultParagraphRows);
+
+    private int _defaultParagraphRows = 3;
+    internal int DefaultParagraphRows => _defaultParagraphRows;
+
     internal const string PlaceholderHostPart = "PART_PlaceholderHost";
 
     internal static bool IsValidAvatarSize(double value) => double.IsNaN(value) || (double.IsFinite(value) && value >= 0);
@@ -335,11 +342,40 @@ public abstract class AbstractCompositeSkeleton : AbstractSkeleton
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == ParagraphLineWidthsProperty && this.IsAttachedToVisualTree())
+        {
+            ObserveWidths(change.OldValue, change.NewValue);
+        }
+        if (change.Property == ParagraphLineWidthsProperty || change.Property == IsShowAvatarProperty ||
+            change.Property == IsShowTitleProperty)
+        {
+            UpdateDefaultParagraphRows();
+        }
         if (_placeholderHost is not null &&
             (change.Property == IsLoadingProperty || change.Property == PlaceholderTemplateProperty))
         {
             ReplacePlaceholder();
         }
+    }
+
+    private void ObserveWidths(object? previous, object? current)
+    {
+        if (previous is INotifyCollectionChanged oldWidths)
+        {
+            oldWidths.CollectionChanged -= HandleWidthsChanged;
+        }
+        if (current is INotifyCollectionChanged newWidths)
+        {
+            newWidths.CollectionChanged += HandleWidthsChanged;
+        }
+    }
+
+    private void HandleWidthsChanged(object? sender, NotifyCollectionChangedEventArgs e) => UpdateDefaultParagraphRows();
+
+    private void UpdateDefaultParagraphRows()
+    {
+        var count = ParagraphLineWidths is { Count: > 0 } widths ? widths.Count : IsShowTitle && !IsShowAvatar ? 3 : 2;
+        SetAndRaise(DefaultParagraphRowsProperty, ref _defaultParagraphRows, count);
     }
 
     /// <summary>
@@ -364,6 +400,8 @@ public abstract class AbstractCompositeSkeleton : AbstractSkeleton
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        ObserveWidths(null, ParagraphLineWidths);
+        UpdateDefaultParagraphRows();
         if (ShouldHavePlaceholder())
         {
             BuildPlaceholder();
@@ -377,6 +415,7 @@ public abstract class AbstractCompositeSkeleton : AbstractSkeleton
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        ObserveWidths(ParagraphLineWidths, null);
         base.OnDetachedFromVisualTree(e);
         if (_placeholder is not null)
         {

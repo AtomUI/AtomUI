@@ -9,6 +9,7 @@
             <themes:AbstractSkeletonTheme TargetType="atom:SkeletonParagraph" />
         </ControlTheme.BasedOn>
         
+        <Setter Property="Rows" Value="{CompiledBinding $self.DefaultRows, Mode=OneWay}"/>
         <Setter Property="Template">
             <ControlTemplate>
                 <StackPanel Orientation="Vertical" Name="PART_LineLayout"/>

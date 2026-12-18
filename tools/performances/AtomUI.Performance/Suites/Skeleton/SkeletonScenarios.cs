@@ -44,7 +44,7 @@ internal static partial class Program
         return new Skeleton
         {
             IsLoading = true,
-            IsActive  = true,
+            IsShimmerEnabled  = true,
             Width     = 480
         };
     }

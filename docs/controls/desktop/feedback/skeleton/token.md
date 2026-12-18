@@ -10,6 +10,7 @@
 | 视觉职责 | Token | 实际用途 |
 | --- | --- | --- |
 | 填充与微光 | `GradientFromColor`、`GradientToColor`、`LoadingMotionDuration` | 静态底色、移动高光和单次扫过的周期 |
+| 自定义模板渐变 | `LoadingBackgroundStart`、`LoadingBackgroundMiddle`、`LoadingBackgroundEnd` | 各自独立的起点、中点和终点画刷 |
 | 标题与段落 | `TitleHeight`、`ParagraphLineHeight`、`BlockRadius`、`ParagraphLineRoundCornerRadius` | 两种行高、普通块圆角、圆头段落行的半径 |
 | 组合间距 | `AvatarMarginRight`、`ParagraphMarginTop` | 头像与文字的间距、标题下方的段落间距 |
 | 图片占位 | `ImageColor`、`ImageSize`、`ImageContainerSize`、`ImageContainerMaxSize` | 图标画刷和边长、容器默认尺寸及最大尺寸 |
@@ -21,6 +22,11 @@
 | Ant Design | 底色取 `ColorFillContent`，高光取 `ColorFill` | 1.4 秒 |
 | PrimeNG | 浅色取 Surface 200，Nora 取 Surface 300，叠加 40% 白色形成高光。深色以 6% 白色为底，Nora 为 10%，再叠加 4% 白色 | 1.2 秒 |
 | Shadcn | 底色取 `ColorFillContent`。当 `ColorFill` 与底色相同，以 20% `MutedForeground` 在底色上合成亮带，否则使用 `ColorFill` | 1.4 秒 |
+
+自定义模板可以通过 `Background="{atom:SkeletonTokenResource LoadingBackgroundMiddle}"` 引用中间画刷。
+C# 可在同一作用域设置 `scope.Resources[SkeletonTokenKey.LoadingBackgroundMiddle] = brush;`，
+调用 `scope.Resources.Remove(SkeletonTokenKey.LoadingBackgroundMiddle)` 恢复当前主题的值。
+起点和终点各有独立的键。内置微光直接使用下面的配色与周期，覆盖模板画刷不会改变内置动画。
 
 运行中的微光读取当前主题作用域中生效的颜色。显式覆盖 `GradientToColor` 时，语言规则尊重该值，
 即使它与底色相同。配置颜色时要在实际容器背景上验证透明度合成后的效果。

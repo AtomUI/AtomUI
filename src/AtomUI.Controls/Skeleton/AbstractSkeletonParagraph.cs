@@ -61,7 +61,8 @@ public abstract class AbstractSkeletonParagraph : AbstractSkeleton
     }
 
     /// <summary>
-    /// Number of lines of the paragraph; values below 1 are rejected. Changing it adds or removes trailing lines.
+    /// The default theme uses the number of supplied widths or two for an empty list.
+    /// Explicitly sets the line count; values below 1 are rejected. Changing it adds or removes trailing lines.
     /// </summary>
     public int Rows
     {
@@ -81,6 +82,12 @@ public abstract class AbstractSkeletonParagraph : AbstractSkeleton
     #endregion
 
     #region 内部协作 API
+
+    internal static readonly DirectProperty<AbstractSkeletonParagraph, int> DefaultRowsProperty =
+        AvaloniaProperty.RegisterDirect<AbstractSkeletonParagraph, int>(nameof(DefaultRows), o => o.DefaultRows);
+
+    private int _defaultRows = 2;
+    internal int DefaultRows => _defaultRows;
 
     internal const string LineLayoutPart = "PART_LineLayout";
 
@@ -114,7 +121,7 @@ public abstract class AbstractSkeletonParagraph : AbstractSkeleton
     protected abstract void ApplyLineWidth(Control line, Dimension? width);
 
     /// <summary>
-    /// Passes the state of the paragraph to a line, such as <see cref="AbstractSkeleton.IsActive" /> and <see
+    /// Passes the state of the paragraph to a line, such as <see cref="AbstractSkeleton.IsShimmerEnabled" /> and <see
     /// cref="IsRound" />. It is called for every new line and again whenever one of these properties
     /// changes. The default implementation does nothing.
     /// </summary>
@@ -127,7 +134,7 @@ public abstract class AbstractSkeletonParagraph : AbstractSkeleton
 
     /// <summary>
     /// Adjusts the number of lines when <see cref="Rows" /> changes, reapplies the widths when <see cref="LineWidths" /> or
-    /// <see cref="LastLineWidth" /> changes, and reapplies the state when <see cref="AbstractSkeleton.IsActive" />
+    /// <see cref="LastLineWidth" /> changes, and reapplies the state when <see cref="AbstractSkeleton.IsShimmerEnabled" />
     /// or <see cref="IsRound" /> changes. Nothing happens before the line panel of the template is
     /// found. Overrides must call the base member.
     /// </summary>
@@ -150,7 +157,7 @@ public abstract class AbstractSkeletonParagraph : AbstractSkeleton
         {
             UpdateLastLineWidth();
         }
-        else if (change.Property == IsActiveProperty ||
+        else if (change.Property == IsShimmerEnabledProperty ||
                  change.Property == IsRoundProperty)
         {
             UpdateLineStates();
@@ -247,6 +254,7 @@ public abstract class AbstractSkeletonParagraph : AbstractSkeleton
 
     private void UpdateLineWidths()
     {
+        SetAndRaise(DefaultRowsProperty, ref _defaultRows, LineWidths is { Count: > 0 } widths ? widths.Count : 2);
         if (_linesLayout is null)
         {
             return;

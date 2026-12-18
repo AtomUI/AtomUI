@@ -94,7 +94,7 @@ internal static partial class Program
         var paragraph = new SkeletonParagraph
         {
             Rows     = 2,
-            IsActive = false
+            IsShimmerEnabled = false
         };
         using var realized = RealizeControl(paragraph);
         var initial = GetSkeletonLines(paragraph);
@@ -106,9 +106,9 @@ internal static partial class Program
 
         paragraph.Rows = 2;
         RefreshLayout(realized.Window);
-        paragraph.IsActive = true;
+        paragraph.IsShimmerEnabled = true;
         RefreshLayout(realized.Window);
-        Expect(expanded.Count == 3 && expanded[2].GetVisualParent() is null && !expanded[2].IsActive,
+        Expect(expanded.Count == 3 && expanded[2].GetVisualParent() is null && !expanded[2].IsShimmerEnabled,
             "The removed row should detach and stop following the paragraph.", failures);
         Expect(GetInternalProperty<int>(paragraph, "ShimmerBlockCount") == 2,
             "Only the retained rows should remain registered with the shimmer host.", failures);
@@ -129,7 +129,7 @@ internal static partial class Program
             "Inactive SkeletonLine should not create a shimmer visual.",
             failures);
 
-        line.IsActive = true;
+        line.IsShimmerEnabled = true;
         RefreshLayout(realized.Window);
         Expect(GetInternalProperty<bool>(line, "IsShimmerRunning"),
             "Activating SkeletonLine should start its shimmer.",
@@ -145,7 +145,7 @@ internal static partial class Program
             failures);
 
         line.MotionDuration = TimeSpan.FromMilliseconds(1234);
-        line.IsActive       = false;
+        line.IsShimmerEnabled       = false;
         RefreshLayout(realized.Window);
         Expect(!GetInternalProperty<bool>(line, "IsShimmerRunning"),
             "Inactive SkeletonLine should stop its shimmer.",
@@ -156,7 +156,7 @@ internal static partial class Program
     {
         var skeleton = new Skeleton
         {
-            IsActive     = true,
+            IsShimmerEnabled     = true,
             IsShowAvatar = true
         };
         using var realized = RealizeControl(skeleton);

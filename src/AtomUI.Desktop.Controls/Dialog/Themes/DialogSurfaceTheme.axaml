@@ -45,7 +45,7 @@
                                         Classes.semantic-body="True"
                                         ClipToBounds="True">
                                     <atom:Skeleton IsLoading="{TemplateBinding IsLoading}"
-                                                   IsActive="True"
+                                                   IsShimmerEnabled="True"
                                                    ParagraphRows="4"
                                                    IsShowTitle="False"
                                                    ClipToBounds="False"

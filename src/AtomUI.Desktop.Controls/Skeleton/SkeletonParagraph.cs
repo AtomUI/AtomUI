@@ -39,14 +39,14 @@ public class SkeletonParagraph : AbstractSkeletonParagraph
     }
 
     /// <summary>
-    /// Copies <c>IsActive</c> and <c>IsRound</c> of the paragraph to the line. A line that is not a
+    /// Copies <c>IsShimmerEnabled</c> and <c>IsRound</c> of the paragraph to the line. A line that is not a
     /// <see cref="SkeletonLine" /> is left unchanged.
     /// </summary>
     protected override void ApplyLineState(Control line)
     {
         if (line is SkeletonLine skeletonLine)
         {
-            skeletonLine.IsActive = IsActive;
+            skeletonLine.IsShimmerEnabled = IsShimmerEnabled;
             skeletonLine.IsRound  = IsRound;
         }
     }

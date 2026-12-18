@@ -9,7 +9,7 @@
 共享逻辑位于 `AtomUI.Controls` 包。
 
 ```xml
-<atom:Skeleton IsLoading="{Binding IsLoading}" IsActive="True"
+<atom:Skeleton IsLoading="{Binding IsLoading}" IsShimmerEnabled="True"
                IsShowAvatar="True" ParagraphRows="4" TitleWidth="45%">
     <ContentPresenter Content="{Binding Profile}" />
 </atom:Skeleton>
@@ -27,12 +27,20 @@ Ant Design、PrimeNG 和 Shadcn 使用同一套属性和模板。切换风格、
 | 内容切换 | `IsLoading`、`Content`、`ContentTemplate` | 初始显示真实内容。水平和垂直内容对齐仅作用于真实内容 |
 | 头像 | `IsShowAvatar`、`AvatarSizeType`、`AvatarSize`、`AvatarShape` | 默认隐藏。组合主题选用 Large。显示标题且不显示段落时默认方形，其余默认圆形 |
 | 标题 | `IsShowTitle`、`TitleWidth` | 默认显示。隐藏头像且显示段落时宽 38%，其余默认 50% |
-| 段落 | `IsShowParagraph`、`ParagraphRows`、`ParagraphLastLineWidth`、`ParagraphLineWidths` | 默认显示。隐藏头像且显示标题时 3 行，其余默认 2 行。末行默认 61% |
+| 段落 | `IsShowParagraph`、`ParagraphRows`、`ParagraphLastLineWidth`、`ParagraphLineWidths` | 默认显示。行宽列表非空时按列表长度显示。列表为空时，隐藏头像且显示标题时 3 行，其余默认 2 行。末行默认 61% |
 | 线条 | `LineWidth`、`IsRound` | 独立行默认满宽，标题默认半宽。圆头默认关闭 |
-| 微光 | `IsActive`、`MotionDuration`、`MotionEasingCurve` | 默认静止。周期非正时停止。曲线为空时使用默认三次贝塞尔曲线 |
+| 微光 | `IsShimmerEnabled`、`MotionDuration`、`MotionEasingCurve` | 默认静止。周期非正时停止。曲线为空时使用默认三次贝塞尔曲线 |
 
 这些默认组合允许实例赋值和绑定覆盖。行数必须大于等于 1。使用 `Dimension` 指定 0 至 100 的百分比
 或有限非负 DIP 长度。百分比相对于该行实际可用宽度，绘制宽度不会超出分配区域。
+
+未指定行数时，两个示例均显示三行，打开头像也会保留第三行。若只想覆盖第一行，可指定 `Rows="3" LineWidths="80%"`。
+显式行数、绑定和应用样式按 Avalonia 优先级覆盖主题推导。清除覆盖后恢复按当前列表推导的行数。
+
+```xml
+<atom:SkeletonParagraph LineWidths="80%,160,60%" />
+<atom:Skeleton IsLoading="True" IsShowAvatar="True" ParagraphLineWidths="80%,160,60%" />
+```
 
 独立段落使用 `Rows`、`LastLineWidth`、`LineWidths`，默认 2 行且末行满宽。逐行列表按从上到下的
 顺序取值。有效条目优先，缺失或无效条目在末行使用末行宽度，在其余行使用默认宽度。多余条目留待行数增加时使用。
@@ -53,13 +61,15 @@ widths[1] = new Dimension(120);
 
 ## 4. 行为与状态模型
 
-| IsLoading | IsActive | 组合骨架的显示结果 |
+| IsLoading | IsShimmerEnabled | 组合骨架的显示结果 |
 | --- | --- | --- |
 | false | 任意 | 显示内容，不保留占位树。内容里的其他骨架可独立播放 |
 | true | false | 显示静态占位块 |
 | true | true | 满足有效可见、前台活动和正周期条件时，共享一条微光带 |
 
-独立元素只需设置 `IsActive`。占位树内的子骨架由最外层宿主统一控制，隐藏祖先或切至后台会暂停，
+派生类可调用 `protected void UpdateShimmerState()` 重评所属宿主的运行条件。该方法保持绑定值和当前进度，脱离视觉树后调用无效果。
+
+独立元素只需设置 `IsShimmerEnabled`。占位树内的子骨架由最外层宿主统一控制，隐藏祖先或切至后台会暂停，
 恢复时重新开始。全局 `EnableMotion` 不控制该持续加载反馈。自定义缓动曲线须可在渲染线程安全求值。
 
 ## 5. 视觉与主题模型

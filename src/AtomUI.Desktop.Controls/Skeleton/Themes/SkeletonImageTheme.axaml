@@ -23,7 +23,7 @@
                         BorderBrush="{TemplateBinding BorderBrush}"
                         BorderThickness="{TemplateBinding BorderThickness}"
                         CornerRadius="{TemplateBinding CornerRadius}"
-                        atom:AbstractSkeleton.IsShimmerBlock="True" />
+                        atom:Skeleton.IsShimmerBlock="True" />
                 <antdicons:PictureOutlined Name="Image"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center"

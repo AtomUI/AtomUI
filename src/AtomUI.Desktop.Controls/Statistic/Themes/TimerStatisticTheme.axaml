@@ -31,7 +31,7 @@
                                           Content="{TemplateBinding Header}"
                                           ContentTemplate="{TemplateBinding HeaderTemplate}"
                                           IsVisible="{TemplateBinding Header, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        <atom:Skeleton IsLoading="{TemplateBinding IsLoading}" IsActive="True" IsShowParagraph="False">
+                        <atom:Skeleton IsLoading="{TemplateBinding IsLoading}" IsShimmerEnabled="True" IsShowParagraph="False">
                             <StackPanel Orientation="Horizontal" Name="ContentLayout">
                                 <ContentPresenter Name="ValuePrefixAddOn"
                                                   Content="{TemplateBinding ValuePrefixAddOn}"

@@ -1,3 +1,4 @@
+using AtomUI.Controls;
 using AtomUI.Controls.Commons;
 using AtomUI.Theme;
 using Avalonia;
@@ -15,6 +16,23 @@ namespace AtomUI.Desktop.Controls;
 public partial class Skeleton : AbstractCompositeSkeleton
 {
     #region 公共属性定义
+
+    /// <summary>
+    /// Identifies a template border whose background participates in the host's shimmer.
+    /// </summary>
+    public new static readonly AttachedProperty<bool> IsShimmerBlockProperty = AbstractSkeleton.IsShimmerBlockProperty;
+
+    /// <summary>
+    /// Gets whether the border participates in the shimmer.
+    /// </summary>
+    public new static bool GetIsShimmerBlock(Avalonia.Controls.Border border) => AbstractSkeleton.GetIsShimmerBlock(border);
+
+    /// <summary>
+    /// Includes or excludes a template border from its skeleton's shimmer.
+    /// </summary>
+    public new static void SetIsShimmerBlock(Avalonia.Controls.Border border, bool value) =>
+        AbstractSkeleton.SetIsShimmerBlock(border, value);
+
 
     /// <summary>
     /// Identifies the <see cref="AvatarSizeType" /> property.

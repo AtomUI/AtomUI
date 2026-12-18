@@ -120,7 +120,7 @@
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SkeletonViewModel">
-                            <atom:Skeleton IsShowAvatar="True" ParagraphRows="4" IsLoading="True" />
+                            <atom:Skeleton IsShowAvatar="True" ParagraphLineWidths="100%,100%,100%,61%" IsLoading="True" />
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
@@ -132,7 +132,7 @@
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SkeletonViewModel">
-                            <atom:Skeleton IsActive="True" IsLoading="True" />
+                            <atom:Skeleton IsShimmerEnabled="True" IsLoading="True" />
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
@@ -146,28 +146,28 @@
                         <DataTemplate x:DataType="vm:SkeletonViewModel">
                             <StackPanel Orientation="Vertical" Spacing="20">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <atom:SkeletonButton IsActive="{Binding IsSkeletonActive}"
+                                    <atom:SkeletonButton IsShimmerEnabled="{Binding IsSkeletonShimmerEnabled}"
                                                          IsBlock="{Binding IsSkeletonBlock}"
                                                          SizeType="{Binding SkeletonButtonAndInputSizeType}"
                                                          Shape="{Binding SkeletonButtonShape}" />
-                                    <atom:SkeletonAvatar IsActive="{Binding IsSkeletonActive}"
+                                    <atom:SkeletonAvatar IsShimmerEnabled="{Binding IsSkeletonShimmerEnabled}"
                                                          SizeType="{Binding SkeletonButtonAndInputSizeType}"
                                                          Shape="{Binding SkeletonAvatarShape}" />
-                                    <atom:SkeletonInput IsActive="{Binding IsSkeletonActive}"
+                                    <atom:SkeletonInput IsShimmerEnabled="{Binding IsSkeletonShimmerEnabled}"
                                                         SizeType="{Binding SkeletonButtonAndInputSizeType}" />
                                 </StackPanel>
-                                <atom:SkeletonButton IsActive="{Binding IsSkeletonActive}"
+                                <atom:SkeletonButton IsShimmerEnabled="{Binding IsSkeletonShimmerEnabled}"
                                                      IsBlock="{Binding IsSkeletonBlock}"
                                                      SizeType="{Binding SkeletonButtonAndInputSizeType}"
                                                      Shape="{Binding SkeletonButtonShape}" />
-                                <atom:SkeletonInput IsActive="{Binding IsSkeletonActive}"
+                                <atom:SkeletonInput IsShimmerEnabled="{Binding IsSkeletonShimmerEnabled}"
                                                     IsBlock="{Binding IsSkeletonBlock}"
                                                     SizeType="{Binding SkeletonButtonAndInputSizeType}" />
 
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <atom:SkeletonImage IsActive="{Binding IsSkeletonActive}" />
-                                    <atom:SkeletonNode IsActive="{Binding IsSkeletonActive}" Width="160" />
-                                    <atom:SkeletonNode IsActive="{Binding IsSkeletonActive}">
+                                    <atom:SkeletonImage IsShimmerEnabled="{Binding IsSkeletonShimmerEnabled}" />
+                                    <atom:SkeletonNode IsShimmerEnabled="{Binding IsSkeletonShimmerEnabled}" Width="160" />
+                                    <atom:SkeletonNode IsShimmerEnabled="{Binding IsSkeletonShimmerEnabled}">
                                         <antdicons:DotChartOutlined StrokeBrush="#bfbfbf" Width="40" Height="40" />
                                     </atom:SkeletonNode>
                                 </StackPanel>
@@ -175,14 +175,14 @@
                                 <atom:SkeletonParagraph Rows="{Binding #RowOptions.SelectedValue, FallbackValue=4, TargetNullValue=4}"
                                                         LastLineWidth="65%"
                                                         IsRound="{Binding #RoundedLines.IsChecked, TargetNullValue=False}"
-                                                        IsActive="{Binding IsSkeletonActive}" />
+                                                        IsShimmerEnabled="{Binding IsSkeletonShimmerEnabled}" />
 
                                 <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="20">
                                     <StackPanel Orientation="Horizontal" Spacing="5">
                                         <atom:TextBlock VerticalAlignment="Center"
                                                         Text="{product:SkeletonShowCaseLangResource P2TextActive}" />
                                         <atom:ToggleSwitch VerticalAlignment="Center"
-                                                           IsChecked="{Binding IsSkeletonActive, Mode=TwoWay}" />
+                                                           IsChecked="{Binding IsSkeletonShimmerEnabled, Mode=TwoWay}" />
                                     </StackPanel>
 
                                     <StackPanel Orientation="Horizontal" Spacing="5">
@@ -319,7 +319,7 @@
                                                     Value="rgba(229, 243, 254, 0.5)" />
                                         </atom:SkeletonParagraphStyle>
                                     </Style>
-                                    <Style Selector="atom|Skeleton.semantic-function-demo[IsActive=True]">
+                                    <Style Selector="atom|Skeleton.semantic-function-demo[IsShimmerEnabled=True]">
                                         <Setter Property="BorderBrush"
                                                 Value="rgba(229, 243, 254, 0.3)" />
                                         <Setter Property="BorderThickness"
@@ -343,7 +343,7 @@
                                 <atom:Skeleton Grid.Column="1"
                                                Classes="semantic-function-demo"
                                                IsLoading="True"
-                                               IsActive="True"
+                                               IsShimmerEnabled="True"
                                                ParagraphRows="3" />
                             </Grid>
                         </DataTemplate>

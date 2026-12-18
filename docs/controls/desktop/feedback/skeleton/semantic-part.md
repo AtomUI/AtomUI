@@ -63,7 +63,7 @@ Skeleton 主控件公开 `root`、`header`、`section`、`avatar`、`title`、`p
 ```
 
 `SkeletonTitleStyle`、`SkeletonParagraphStyle` 以及五个元素 owner 的 `*ContentStyle` 使用同一规则。Semantic Style 只覆盖
-视觉属性和布局属性，不改变 `IsLoading`、`IsActive`、尺寸分支、内容模板或动画状态。
+视觉属性和布局属性，不改变 `IsLoading`、`IsShimmerEnabled`、尺寸分支、内容模板或动画状态。
 
 ## 3. Template 与状态边界
 

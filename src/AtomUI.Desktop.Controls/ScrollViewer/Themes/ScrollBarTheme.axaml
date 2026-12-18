@@ -8,7 +8,9 @@
         <Setter Property="IsMotionEnabled" Value="{atom:ScrollViewerTokenResource EnableMotion}" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Name="Frame" UseLayoutRounding="False">
+                <Border Name="Frame"
+                        Classes="semantic-track"
+                        UseLayoutRounding="False">
                     <Track Name="PART_Track"
                            Minimum="{TemplateBinding Minimum}"
                            Maximum="{TemplateBinding Maximum}"
@@ -18,6 +20,7 @@
                            Orientation="{TemplateBinding Orientation}">
                         <Track.Thumb>
                             <atom:ScrollBarThumb Name="PART_Thumb"
+                                                 Classes="semantic-thumb"
                                                  IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                                  IsLiteMode="{TemplateBinding IsLiteMode}"
                                                  Orientation="{TemplateBinding Orientation}" />

@@ -19,10 +19,10 @@ public class ScrollViewer : AbstractScrollViewer
             nameof(IsLiteMode));
 
     /// <summary>
-    /// Selects lite mode for the scroll bars of this scroll viewer. In lite mode the content extends under the
-    /// scroll bars, the scroll bars are transparent until the pointer is over the scroll viewer or a scroll bar is
-    /// being dragged, and each thumb is thinner and takes the normal thickness while it is hovered or pressed. In
-    /// normal mode the bars are opaque and reserve space only when <see cref="AllowAutoHide" /> is disabled.
+    /// Selects lite mode. The content extends under the bars and each thumb takes the normal thickness on hover
+    /// or press. With <see cref="AllowAutoHide" /> enabled, entering the viewer shows both bars immediately.
+    /// After the pointer leaves, the bars remain visible until both have collapsed and any thumb drag has ended.
+    /// Disabling auto-hide keeps the bars visible in both modes and reserves space only in normal mode.
     /// The default is <see langword="false" />.
     /// </summary>
     /// <remarks>

@@ -6,6 +6,7 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Controls.Commons;
 
@@ -37,6 +38,7 @@ public abstract class AbstractScrollBar : ScrollBar, IMotionAwareControl
     #endregion
 
     private TopLevel? _scaleRoot;
+    private IPointer? _thumbPointer;
     private IDisposable? _dragVisibility;
 
     static AbstractScrollBar()
@@ -44,6 +46,8 @@ public abstract class AbstractScrollBar : ScrollBar, IMotionAwareControl
         MaximumProperty.OverrideMetadata<AbstractScrollBar>(
             new StyledPropertyMetadata<double>(coerce: CoerceMaximum));
 
+        PointerPressedEvent.AddClassHandler<AbstractScrollBar>(
+            (x, e) => x.HandleThumbPointerPressed(e), RoutingStrategies.Tunnel);
         Thumb.DragStartedEvent.AddClassHandler<AbstractScrollBar>(
             (x, e) => x.NotifyThumbDragStarted(e), RoutingStrategies.Bubble);
         Thumb.DragCompletedEvent.AddClassHandler<AbstractScrollBar>(
@@ -65,7 +69,7 @@ public abstract class AbstractScrollBar : ScrollBar, IMotionAwareControl
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        ReleaseDragVisibility();
+        CancelThumbDrag();
         DetachScaleRoot();
         base.OnDetachedFromVisualTree(e);
     }
@@ -73,7 +77,7 @@ public abstract class AbstractScrollBar : ScrollBar, IMotionAwareControl
     /// <inheritdoc />
     protected override void OnTemplateChanged(AvaloniaPropertyChangedEventArgs e)
     {
-        ReleaseDragVisibility();
+        CancelThumbDrag();
         base.OnTemplateChanged(e);
     }
 
@@ -86,6 +90,22 @@ public abstract class AbstractScrollBar : ScrollBar, IMotionAwareControl
             UpdateScaleRoot();
             CoerceValue(MaximumProperty);
         }
+        else if (change.Property == IsExpandedProperty)
+        {
+            OnIsExpandedChanged(change.GetOldValue<bool>(), change.GetNewValue<bool>());
+        }
+    }
+
+    /// <summary>
+    /// Called after the native <see cref="ScrollBar.IsExpanded" /> state changes. An auto-hide policy change
+    /// that leaves the state unchanged does not trigger this callback.
+    /// </summary>
+    /// <remarks>
+    /// The native scroll bar owns both delays. Overrides may omit the base call. The notification describes
+    /// a state change and can precede the end of a theme transition.
+    /// </remarks>
+    protected virtual void OnIsExpandedChanged(bool oldValue, bool newValue)
+    {
     }
 
     /// <summary>
@@ -106,6 +126,32 @@ public abstract class AbstractScrollBar : ScrollBar, IMotionAwareControl
     /// </summary>
     protected virtual void NotifyThumbDragCompleted(VectorEventArgs e)
     {
+        _thumbPointer = null;
+        ReleaseDragVisibility();
+    }
+
+    private void HandleThumbPointerPressed(PointerPressedEventArgs e)
+    {
+        // DragStarted carries only a vector. Remember the pointer before the thumb handles the press.
+        if (e.Source is Visual source &&
+            source.FindAncestorOfType<Thumb>(includeSelf: true) is { } thumb &&
+            this.IsVisualAncestorOf(thumb))
+        {
+            _thumbPointer = e.Pointer;
+        }
+    }
+
+    private void CancelThumbDrag()
+    {
+        var pointer = _thumbPointer;
+        _thumbPointer = null;
+        if (pointer?.Captured is Visual captured && this.IsVisualAncestorOf(captured))
+        {
+            // Let the old thumb bubble DragCompleted before its template is disconnected. The native
+            // ScrollBar needs that event to end its drag and start the normal collapse delay.
+            pointer.Capture(null);
+        }
+
         ReleaseDragVisibility();
     }
 

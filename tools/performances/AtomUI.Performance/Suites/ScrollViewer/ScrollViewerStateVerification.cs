@@ -154,11 +154,27 @@ internal static partial class Program
             verticalVisibility: ScrollBarVisibility.Auto,
             isLiteMode: true,
             allowAutoHide: true);
-        using (RealizeControl(lite))
+        // Check the policy's target opacity synchronously, independent of the theme transition clock.
+        lite.IsMotionEnabled = false;
+        using (var realized = RealizeControl(lite))
         {
-            var liteBar = FindVisualByName<AtomScrollBar>(lite, "PART_VerticalScrollBar");
-            Expect(liteBar != null && MathUtils.AreClose(liteBar.Opacity, 0d, 0.001),
-                "Lite ScrollViewer should start with hidden overlay scrollbars.",
+            var horizontal = FindVisualByName<AtomScrollBar>(lite, "PART_HorizontalScrollBar");
+            var vertical = FindVisualByName<AtomScrollBar>(lite, "PART_VerticalScrollBar");
+            Expect(horizontal is { Opacity: 0 } && vertical is { Opacity: 0 },
+                "Lite ScrollViewer should start with hidden overlay scrollbars when auto-hide is enabled.",
+                failures);
+
+            lite.SetCurrentValue(AtomScrollViewer.AllowAutoHideProperty, false);
+            RefreshLayout(realized.Window);
+            Expect(horizontal is { Opacity: 1, IsExpanded: true } && vertical is { Opacity: 1, IsExpanded: true },
+                "Disabling auto-hide should keep both lite scrollbars visible and expanded.",
+                failures);
+            VerifyScrollViewport(lite, 2, failures);
+
+            lite.SetCurrentValue(AtomScrollViewer.AllowAutoHideProperty, true);
+            RefreshLayout(realized.Window);
+            Expect(horizontal is { Opacity: 0, IsExpanded: false } && vertical is { Opacity: 0, IsExpanded: false },
+                "Re-enabling auto-hide should collapse both lite scrollbars while the pointer is outside.",
                 failures);
         }
     }

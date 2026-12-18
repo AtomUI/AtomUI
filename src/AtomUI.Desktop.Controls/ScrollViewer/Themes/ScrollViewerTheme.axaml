@@ -88,7 +88,7 @@
             <Setter Property="Grid.RowSpan" Value="2" />
         </Style>
 
-        <Style Selector="^[IsLiteMode=True][IsScrollBarDragging=False]:not(:pointerover)">
+        <Style Selector="^[IsLiteMode=True][AllowAutoHide=True][IsExpanded=False][IsScrollBarDragging=False]:not(:pointerover)">
             <Setter Property="ScrollBarOpacity" Value="0" />
         </Style>
     </ControlTheme>

@@ -40,9 +40,8 @@ public abstract class AbstractScrollViewer : AvaloniaScrollViewer, IMotionAwareC
 
     /// <summary>
     /// The opacity of the scroll bars, from 0 (invisible) to 1. The themes bind the opacity of the bars to it. The
-    /// theme of the scroll viewer animates it with a transition while motion is enabled, and sets it to 1 outside
-    /// lite mode and, in lite mode, while the pointer is over the viewer or a bar is dragged, and to 0 otherwise.
-    /// This class only stores the value.
+    /// desktop theme fades lite bars out only when auto-hide is allowed, both bars have collapsed, the pointer
+    /// has left the viewer and there is no thumb drag in progress.
     /// </summary>
     internal double ScrollBarOpacity
     {

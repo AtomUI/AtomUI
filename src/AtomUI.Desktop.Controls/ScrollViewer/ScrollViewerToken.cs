@@ -13,14 +13,12 @@ public sealed partial class ScrollViewerToken : AbstractControlDesignToken
 {
     
     /// <summary>
-    /// Thickness of a scroll bar thumb in lite mode while it is not expanded. An expanded thumb uses
-    /// <see cref="NormalModeThumbThickness" />.
+    /// Thickness of a resting thumb in lite mode, including during the auto-hide delay.
     /// </summary>
     public partial double LiteModeThumbThickness { get; set; }
     
     /// <summary>
-    /// Thickness of a scroll bar thumb in normal mode, and of an expanded thumb in lite mode, for example under the
-    /// pointer or while pressed.
+    /// Thickness in normal mode and while the thumb is hovered or pressed in lite mode.
     /// </summary>
     public partial double NormalModeThumbThickness { get; set; }
     

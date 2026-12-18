@@ -1,15 +1,23 @@
-using AtomUI.Theme;
 using AtomUI.Controls.Commons;
+using AtomUI.Theme;
 using Avalonia;
+using Avalonia.Controls;
 
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// A scroll bar of the desktop <see cref="ScrollViewer" />. It carries the lite mode of that scroll viewer and
-/// forwards it to its <see cref="ScrollBarThumb" />, which draws a thinner thumb in lite mode.
+/// A standalone scroll bar or one axis of a desktop <see cref="ScrollViewer" />.
+/// The built-in template forwards lite mode to the <see cref="ScrollBarThumb" />.
 /// </summary>
 [TokenOwnerTransparent]
-public class ScrollBar : AbstractScrollBar
+// The desktop template has one of each part. The internal indicator uses a separate template with neither.
+// ScrollBarTrackStyle paints the background behind the range and both page buttons.
+[SemanticPart("track", SelectorClass = "semantic-track", SelectorRoute = "/template/ .semantic-track",
+    ContractType = typeof(Border), Cardinality = SemanticPartCardinality.Optional, Since = "6.4.0")]
+// ScrollBarThumbStyle targets the draggable thumb in either orientation.
+[SemanticPart("thumb", SelectorClass = "semantic-thumb", SelectorRoute = "/template/ .semantic-thumb",
+    ContractType = typeof(ScrollBarThumb), Cardinality = SemanticPartCardinality.Optional, Since = "6.4.0")]
+public partial class ScrollBar : AbstractScrollBar
 {
     #region 公共属性定义
     /// <summary>

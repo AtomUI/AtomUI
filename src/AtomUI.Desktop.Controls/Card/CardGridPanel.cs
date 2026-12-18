@@ -135,7 +135,7 @@ internal sealed class CardGridPanel : Grid
         {
             ColumnDefinitions.AddRange(columns);
         }
-        InvalidateMeasure();
+        InvalidateCellPlacement();
     }
 
     private void CopyRows(RowDefinitions? rows)
@@ -145,8 +145,17 @@ internal sealed class CardGridPanel : Grid
         {
             RowDefinitions.AddRange(rows);
         }
-        InvalidateMeasure();
+        InvalidateCellPlacement();
     }
+
+    // Grid caches the clamped positions and spans separately from measured sizes.
+    // A definition edit changes the cells occupied by the existing children. Route an empty
+    // replacement through Grid's protected invalidation path so it recalculates those cells
+    // without detaching containers, publishing a collection edit or rewriting bound spans.
+    private static readonly NotifyCollectionChangedEventArgs s_cellPlacementChanged = new(
+        NotifyCollectionChangedAction.Replace, Array.Empty<Control>(), Array.Empty<Control>(), 0);
+
+    private void InvalidateCellPlacement() => base.ChildrenChanged(Children, s_cellPlacementChanged);
 
     private Geometry? BuildSeparators(Rect bounds, double lineWidth)
     {

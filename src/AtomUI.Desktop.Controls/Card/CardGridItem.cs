@@ -21,6 +21,30 @@ public class CardGridItem : ContentControl
     #region 公共属性定义
 
     /// <summary>
+    /// Identifies <see cref="Row" /> and shares its value with <see cref="Grid.RowProperty" />.
+    /// </summary>
+    public static readonly StyledProperty<int> RowProperty =
+        Grid.RowProperty.AddOwner<CardGridItem>();
+
+    /// <summary>
+    /// Identifies <see cref="Column" /> and shares its value with <see cref="Grid.ColumnProperty" />.
+    /// </summary>
+    public static readonly StyledProperty<int> ColumnProperty =
+        Grid.ColumnProperty.AddOwner<CardGridItem>();
+
+    /// <summary>
+    /// Identifies <see cref="RowSpan" /> and shares its value with <see cref="Grid.RowSpanProperty" />.
+    /// </summary>
+    public static readonly StyledProperty<int> RowSpanProperty =
+        Grid.RowSpanProperty.AddOwner<CardGridItem>();
+
+    /// <summary>
+    /// Identifies <see cref="ColumnSpan" /> and shares its value with <see cref="Grid.ColumnSpanProperty" />.
+    /// </summary>
+    public static readonly StyledProperty<int> ColumnSpanProperty =
+        Grid.ColumnSpanProperty.AddOwner<CardGridItem>();
+
+    /// <summary>
     /// Identifies the <see cref="BoxShadow" /> property.
     /// </summary>
     public static readonly StyledProperty<BoxShadows> BoxShadowProperty =
@@ -37,6 +61,42 @@ public class CardGridItem : ContentControl
     /// </summary>
     public static readonly StyledProperty<SizeType> SizeTypeProperty =
         SizeTypeControlProperty.SizeTypeProperty.AddOwner<CardGridItem>();
+
+    /// <summary>
+    /// Zero-based row index. Defaults to zero.
+    /// </summary>
+    public int Row
+    {
+        get => GetValue(RowProperty);
+        set => SetValue(RowProperty, value);
+    }
+
+    /// <summary>
+    /// Zero-based column index. Defaults to zero.
+    /// </summary>
+    public int Column
+    {
+        get => GetValue(ColumnProperty);
+        set => SetValue(ColumnProperty, value);
+    }
+
+    /// <summary>
+    /// Number of rows requested by this item. Defaults to one.
+    /// </summary>
+    public int RowSpan
+    {
+        get => GetValue(RowSpanProperty);
+        set => SetValue(RowSpanProperty, value);
+    }
+
+    /// <summary>
+    /// Number of columns requested by this item. Defaults to one.
+    /// </summary>
+    public int ColumnSpan
+    {
+        get => GetValue(ColumnSpanProperty);
+        set => SetValue(ColumnSpanProperty, value);
+    }
 
     /// <summary>
     /// Resting shadow of the frame around the cell content. The theme sets it to the

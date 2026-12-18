@@ -207,12 +207,16 @@ others/null -> Default
 网格与单格的 `IsHoverable` 默认均为 `true`，两者都开启时才显示高亮。重新开启网格悬停后，单独关闭的格子仍保持关闭。
 单格的显式尺寸优先于网格默认值，清除后恢复跟随网格。父级禁用时所有格子都不可交互，重新启用父级会保留各格自己的禁用设置。
 
+各格的 `Row`、`Column` 默认从 0 开始，`RowSpan`、`ColumnSpan` 默认是 1。它们与 Grid 的同名附加属性共用一个值。
+未指定位置的格子会重叠。使用 `ItemsSource` 时，在 `CardGridItem` 的容器样式中绑定行列和跨度。
+超过剩余行列的跨度按当前可用范围显示，增加行列后会自动展开到原请求值。
+
 ```xml
 <atom:Card>
     <atom:CardGridContent ColumnDefinitions="*, *" RowDefinitions="Auto, Auto">
-        <atom:CardGridItem Grid.ColumnSpan="2" Content="Summary" />
-        <atom:CardGridItem Grid.Row="1" Content="First" />
-        <atom:CardGridItem Grid.Row="1" Grid.Column="1" IsHoverable="False" Content="Second" />
+        <atom:CardGridItem ColumnSpan="2" Content="Summary" />
+        <atom:CardGridItem Row="1" Content="First" />
+        <atom:CardGridItem Row="1" Column="1" IsHoverable="False" Content="Second" />
     </atom:CardGridContent>
 </atom:Card>
 ```

@@ -12,8 +12,6 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Metadata;
-using CompactSpaceSize = Avalonia.Controls.GridLength;
-using CompactSpaceUnitType = Avalonia.Controls.GridUnitType;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -62,13 +60,13 @@ public class CompactSpace : TemplatedControl,
     /// The attached property for the width of an item in a horizontal <see cref="CompactSpace" /> and for its
     /// height in a vertical one. Set it on an item of <see cref="Children" />. A pixel size fixes the length, a
     /// star size such as <c>2*</c> gives a weighted share of the remaining length, and
-    /// <see cref="CompactSpaceSize.Auto" /> sizes the item to its content, which is also the default. The value
+    /// <see cref="GridLength.Auto" /> sizes the item to its content, which is also the default. The value
     /// is read from the items of <see cref="Children" /> only and is not inherited.
     /// </summary>
-    public static readonly AttachedProperty<CompactSpaceSize> ItemSizeProperty =
-        AvaloniaProperty.RegisterAttached<CompactSpace, Control, CompactSpaceSize>(
+    public static readonly AttachedProperty<GridLength> ItemSizeProperty =
+        AvaloniaProperty.RegisterAttached<CompactSpace, Control, GridLength>(
             "ItemSize",
-            defaultValue: CompactSpaceSize.Auto);
+            defaultValue: GridLength.Auto);
     
     /// <summary>
     /// Direction in which the items are lined up: <c>Horizontal</c> puts them in one row, <c>Vertical</c> in one
@@ -198,7 +196,7 @@ public class CompactSpace : TemplatedControl,
     /// <param name="size">
     /// The size: sized to the content, a fixed number of pixels, or a weighted share of the remaining length.
     /// </param>
-    public static void SetItemSize(Control element, CompactSpaceSize size)
+    public static void SetItemSize(Control element, GridLength size)
     {
         element.SetValue(ItemSizeProperty, size);
     }
@@ -210,9 +208,9 @@ public class CompactSpace : TemplatedControl,
     /// The element to read from.
     /// </param>
     /// <returns>
-    /// The size set on the element, or <see cref="CompactSpaceSize.Auto" /> when none is set.
+    /// The size set on the element, or <see cref="GridLength.Auto" /> when none is set.
     /// </returns>
-    public static CompactSpaceSize GetItemSize(Control element)
+    public static GridLength GetItemSize(Control element)
     {
         return element.GetValue(ItemSizeProperty);
     }
@@ -531,7 +529,7 @@ public class CompactSpace : TemplatedControl,
             }
 
             var child = Children[i];
-            var size = child.IsVisible ? GetItemSize(child) : new CompactSpaceSize(0, CompactSpaceUnitType.Pixel);
+            var size = child.IsVisible ? GetItemSize(child) : new GridLength(0, GridUnitType.Pixel);
             SetDefinition(grid, i, size);
             if (slot is CompactSpaceItem wrapper)
             {
@@ -556,7 +554,7 @@ public class CompactSpace : TemplatedControl,
         }
     }
 
-    private void SetDefinition(Grid grid, int index, CompactSpaceSize length)
+    private void SetDefinition(Grid grid, int index, GridLength length)
     {
         if (Orientation == Orientation.Horizontal)
         {

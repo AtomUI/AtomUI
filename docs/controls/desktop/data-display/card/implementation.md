@@ -148,7 +148,9 @@ Header == null
 
 生成项由 ItemsControl 处理内容和模板。显式容器使用自身内容，允许网格提供默认模板。每格用模板优先级接收尺寸和动效，
 禁用状态遵循 Avalonia 的有效启用状态。`PrepareCardGridItem` 可以把扩展订阅加入该格持有的 `CompositeDisposable`。
-行列与跨度直接由 Grid 附加属性参与布局。
+`Row`、`Column` 和两个跨度属性通过 `AddOwner` 复用 Grid 附加属性，切换读写入口只产生一次实际变更。
+行列定义变化时，面板通知 Grid 重新计算已有子项的有效位置和跨度，保留绑定里的原始请求。
+分隔线和悬停裁剪都按本次排列后的边界计算。
 
 ### 8.5 Actions 渲染
 

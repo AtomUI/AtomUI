@@ -3,6 +3,7 @@ using System.Collections.Specialized;
 using System.Reactive;
 using AtomUI;
 using AtomUI.Controls;
+using AtomUI.Controls.Primitives;
 using AtomUI.Desktop.Controls;
 using ReactiveUI;
 
@@ -13,6 +14,11 @@ public class TreeSelectViewModel : ReactiveObject, IRoutableViewModel
     public static EntityKey ID = "TreeSelect";
 
     public IScreen HostScreen { get; }
+
+    /// <summary>
+    /// The path opened in the line example so the connector between parent and child is visible.
+    /// </summary>
+    public IList<TreeNodePath> LineTreeExpandedPaths { get; } = [new TreeNodePath("parent 1/parent 1-0")];
 
     public string? UrlPathSegment => ID.ToString();
 

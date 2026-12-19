@@ -283,6 +283,7 @@
                              IsAllowClear="True"
                              PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              ItemsSource="{Binding ShowTreeLineTreeNodes}"
+                             DefaultExpandedPaths="{Binding LineTreeExpandedPaths}"
                              IsShowIcon="{Binding IsShowTreeSelectIcon}"
                              IsShowLeafIcon="{Binding IsShowTreeSelectLeafIcon}"
                              IsShowLine="{Binding IsShowTreeSelectLine}"

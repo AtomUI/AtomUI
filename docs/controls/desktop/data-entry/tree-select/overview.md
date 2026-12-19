@@ -34,7 +34,7 @@ TreeSelect 的设计语言来自输入框、树形候选弹层和已选结果的
 | 选择模式 | 控件支持单选、多选和 checkbox 勾选。 | `IsMultiple`、`IsTreeCheckable`、`IsTreeCheckStrictly`。 |
 | 结果展示 | 单选显示节点文本，多选以 tag 展示有效选中节点。 | `SelectedItem`、`SelectedItems`、`ShowCheckedStrategy`。 |
 | 搜索过滤 | 输入过滤值后高亮、加粗、展开路径或隐藏不匹配节点。 | `IsFilterEnabled`、`FilterValue`、`Filter`、`FilterStrategy`。 |
-| 树视觉 | 控制图标、叶子图标、连线、展开指示和旋转。 | `IsShowIcon`、`IsShowLeafIcon`、`IsShowLine`、`IsShowTreeLine`。 |
+| 树视觉 | 控制图标、叶子图标、连线、展开指示和旋转。 | `IsShowIcon`、`IsShowLeafIcon`、`IsShowLine`。 |
 | 输入表面 | 继承 Select 家族的边框、尺寸、状态和 AddOn。 | `SizeType`、`StyleVariant`、`Status`、Addon。 |
 | 弹层语义 | 候选树在 popup 中打开，可匹配输入宽度。 | `IsDropDownOpen`、`PopupPlacement`、`IsPopupMatchSelectWidth`。 |
 
@@ -60,7 +60,7 @@ TreeSelect 继承 `AbstractSelect` 的输入壳体、弹层、清除、状态、
 为指定分支设置初始展开路径时，例如 `selector.DefaultExpandedPaths = [new TreeNodePath("company/team")]`，
 根节点 `company` 与子节点 `team` 依次展开。路径可以在弹层打开后到达，新增节点准备时也会匹配路径。
 `IsDefaultExpandAll=true` 优先。重复打开同一候选树保留手动收起状态。更换数据源、默认路径或模板时重新应用默认值，
-清空路径不会强制收起已展开的行。
+清空路径不会强制收起已展开的行。设置 `IsShowLine` 即可控制候选树连线。
 
 选择 API：
 
@@ -88,7 +88,7 @@ TreeSelect 继承 `AbstractSelect` 的输入壳体、弹层、清除、状态、
 | `OverflowTipDelay` | `int` | 溢出 tooltip 打开前的延迟时间，单位毫秒，默认 `1200`。 |
 | `OverflowTipPlacement` | `PlacementMode` | 溢出 tooltip 相对单选结果文本或多选 tag 的位置，默认 `TopEdgeAlignedLeft`。 |
 | `IsShowIcon` / `IsShowLeafIcon` | `bool` | 是否显示节点图标和叶子节点图标。 |
-| `IsShowLine` / `IsShowTreeLine` | `bool` | 是否显示层级连线。 |
+| `IsShowLine` | `bool` | 是否显示层级连线。 |
 | `IsSwitcherRotation` | `bool` | 展开图标是否旋转。 |
 
 稳定 template part：

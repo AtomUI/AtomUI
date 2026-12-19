@@ -91,13 +91,6 @@ public partial class TreeSelect : AbstractSelect
             nameof(IsDefaultExpandAll));
 
     /// <summary>
-    /// Identifies the <see cref="IsShowTreeLine" /> property.
-    /// </summary>
-    public static readonly StyledProperty<bool> IsShowTreeLineProperty =
-        AvaloniaProperty.Register<TreeSelect, bool>(
-            nameof(IsShowTreeLine));
-
-    /// <summary>
     /// Identifies the <see cref="IsSwitcherRotation" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsSwitcherRotationProperty =
@@ -282,17 +275,6 @@ public partial class TreeSelect : AbstractSelect
     {
         get => GetValue(IsDefaultExpandAllProperty);
         set => SetValue(IsDefaultExpandAllProperty, value);
-    }
-
-    /// <summary>
-    /// Not read by the current implementation: the value is stored and its changes are raised, but neither the
-    /// control nor its themes use it. <see cref="IsShowLine" /> is the property that is passed on to the
-    /// drop-down tree. The default is <see langword="false" />.
-    /// </summary>
-    public bool IsShowTreeLine
-    {
-        get => GetValue(IsShowTreeLineProperty);
-        set => SetValue(IsShowTreeLineProperty, value);
     }
 
     /// <summary>

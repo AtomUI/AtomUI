@@ -680,40 +680,36 @@ public partial class Upload : ContentControl,
     }
 
     /// <summary>
-    /// Uploads every file of the list that is <see cref="UploadFileStatus.Ready" /> and can be uploaded. Nothing
-    /// happens without a <see cref="UploadTransport" />.
+    /// Requests an upload for each file that is <see cref="UploadFileStatus.Ready" /> at the time of this call.
+    /// Use <see cref="UploadAsync(UploadFile, CancellationToken)" /> to retry a failed or canceled file.
     /// </summary>
     /// <param name="cancellationToken">
-    /// Cancels the uploads that this call queued.
+    /// Cancels only the outstanding uploads of this call.
     /// </param>
     /// <returns>
-    /// A task that completes when every file this call queued is succeeded, failed or canceled, or left the list.
+    /// One outcome per ready file in the original list order, including files that could not be queued.
+    /// An empty list means there were no ready files. Inspect each outcome before submitting a form.
     /// </returns>
     /// <exception cref="OperationCanceledException">
-    /// <paramref name="cancellationToken" /> canceled the uploads of this call.
+    /// <paramref name="cancellationToken" /> canceled this call.
     /// </exception>
-    public Task UploadAsync(CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<UploadAttemptResult>> UploadAsync(CancellationToken cancellationToken = default)
     {
         VerifyAccess();
         if (cancellationToken.IsCancellationRequested)
         {
-            return Task.FromCanceled(cancellationToken);
+            return Task.FromCanceled<IReadOnlyList<UploadAttemptResult>>(cancellationToken);
         }
 
-        if (UploadTransport is null || _isDetached)
-        {
-            return Task.CompletedTask;
-        }
-
-        var files = _files.Where(file => file.CanUpload && file.Status == UploadFileStatus.Ready).ToArray();
-        return EnqueueAndWaitAsync(files, cancellationToken);
+        // Queuing the first file can synchronously change the list or start a later candidate.
+        var files = _files.Where(file => file.Status == UploadFileStatus.Ready).ToArray();
+        return UploadReadyFilesAsync(files, cancellationToken);
     }
 
     /// <summary>
     /// Uploads one file of the list that is <see cref="UploadFileStatus.Ready" />, or uploads a
     /// <see cref="UploadFileStatus.Failed" /> or <see cref="UploadFileStatus.Cancelled" /> file again. The progress,
-    /// error and result of the previous attempt are cleared. Nothing happens when the file is not in the list, cannot
-    /// be uploaded, or no <see cref="UploadTransport" /> is set.
+    /// error and result of the previous attempt are cleared when the new attempt enters the queue.
     /// </summary>
     /// <param name="file">
     /// The file to upload.
@@ -722,7 +718,9 @@ public partial class Upload : ContentControl,
     /// Cancels the upload that this call queued.
     /// </param>
     /// <returns>
-    /// A task that completes when the file is succeeded, failed or canceled, or left the list.
+    /// This request's outcome, including the reason when no upload could start. A failed transfer returns
+    /// <see cref="UploadAttemptStatus.Failed" />. Canceling or removing the file after it was queued returns
+    /// <see cref="UploadAttemptStatus.Cancelled" />.
     /// </returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="file" /> is <see langword="null" />.
@@ -730,18 +728,11 @@ public partial class Upload : ContentControl,
     /// <exception cref="OperationCanceledException">
     /// <paramref name="cancellationToken" /> canceled the upload of this call.
     /// </exception>
-    public Task UploadAsync(UploadFile file, CancellationToken cancellationToken = default)
+    public Task<UploadAttemptResult> UploadAsync(UploadFile file, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(file);
         VerifyAccess();
-        if (cancellationToken.IsCancellationRequested)
-        {
-            return Task.FromCanceled(cancellationToken);
-        }
-
-        return CanStartUpload(file)
-            ? EnqueueAndWaitAsync([file], cancellationToken)
-            : Task.CompletedTask;
+        return StartUploadAsync(file, allowRetry: true, cancellationToken);
     }
 
     /// <summary>
@@ -1315,7 +1306,7 @@ public partial class Upload : ContentControl,
 
     // Queues a file of the list. The control holds the file strongly while it is in flight; a file that did not get
     // queued, or settled at once, is let go again while the control holds its files loosely.
-    private Task Enqueue(UploadFile file)
+    private Task<UploadAttemptOutcome> Enqueue(UploadFile file)
     {
         Hold(file);
         var completion = _scheduler.EnqueueAsync(file);
@@ -1458,52 +1449,48 @@ public partial class Upload : ContentControl,
 
     private void UpdateIsUploading() => IsUploading = _scheduler.HasWork;
 
-    private Task EnqueueAndWaitAsync(UploadFile[] files, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<UploadAttemptResult>> UploadReadyFilesAsync(
+        UploadFile[] files,
+        CancellationToken cancellationToken)
     {
         if (files.Length == 0)
         {
-            return Task.CompletedTask;
+            return Array.Empty<UploadAttemptResult>();
         }
 
-        var completions = new Task[files.Length];
+        var attempts = new Task<UploadAttemptResult>[files.Length];
         for (var i = 0; i < files.Length; i++)
         {
-            completions[i] = Enqueue(files[i]);
+            attempts[i] = StartUploadAsync(files[i], allowRetry: false, cancellationToken);
         }
 
-        var completion = Task.WhenAll(completions);
-        return cancellationToken.CanBeCanceled
-            ? WaitForUploadsAsync(files, completions, completion, cancellationToken)
-            : completion;
+        return Array.AsReadOnly(await Task.WhenAll(attempts).ConfigureAwait(false));
     }
 
-    // Cancels, when the token fires, only the attempts of this call that have not settled yet; a later attempt of the
-    // same file, such as a retry, belongs to another call and is left alone.
-    private async Task WaitForUploadsAsync(
-        UploadFile[] files,
-        Task[] completions,
-        Task completion,
+    private async Task<UploadAttemptResult> StartUploadAsync(
+        UploadFile file,
+        bool allowRetry,
         CancellationToken cancellationToken)
     {
-        var wasCanceled = false;
-        await using (cancellationToken.Register(() => Dispatcher.Post(() =>
-                     {
-                         for (var i = 0; i < files.Length; i++)
-                         {
-                             if (!completions[i].IsCompleted)
-                             {
-                                 wasCanceled = true;
-                                 ObserveInBackground(CancelAsync(files[i]));
-                             }
-                         }
-                     })))
+        cancellationToken.ThrowIfCancellationRequested();
+        if (GetNotStartedReason(file, allowRetry) is { } reason)
         {
-            await completion.ConfigureAwait(false);
+            return new UploadAttemptResult(file, UploadAttemptOutcome.NotStarted(reason));
         }
 
-        if (wasCanceled)
+        var completion = Enqueue(file);
+        try
         {
-            throw new OperationCanceledException(cancellationToken);
+            var outcome = await completion.WaitAsync(cancellationToken).ConfigureAwait(false);
+            return new UploadAttemptResult(file, outcome);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // A retry can already own the same file when the dispatcher runs this callback. Match the exact
+            // queue entry and leave its transport to release the slot when it exits.
+            await InvokeOnUiThreadAsync(() => ObserveInBackground(_scheduler.CancelAsync(file, completion)))
+                .ConfigureAwait(false);
+            throw;
         }
     }
 
@@ -1530,12 +1517,24 @@ public partial class Upload : ContentControl,
         _files.Clear();
     }
 
-    private bool CanStartUpload(UploadFile file) =>
-        UploadTransport is not null &&
-        !_isDetached &&
-        file.CanUpload &&
-        file.Status is UploadFileStatus.Ready or UploadFileStatus.Failed or UploadFileStatus.Cancelled &&
-        IsInList(file);
+    private bool CanStartUpload(UploadFile file) => GetNotStartedReason(file, allowRetry: true) is null;
+
+    private UploadNotStartedReason? GetNotStartedReason(UploadFile file, bool allowRetry)
+    {
+        if (!IsInList(file))
+        {
+            return UploadNotStartedReason.NotInList;
+        }
+        if (_isDetached)
+        {
+            return UploadNotStartedReason.Detached;
+        }
+        if (_scheduler.GetNotStartedReason(file) is { } reason)
+        {
+            return reason;
+        }
+        return allowRetry || file.Status == UploadFileStatus.Ready ? null : UploadNotStartedReason.InvalidStatus;
+    }
 
     private void RaisePreviewRequested(UploadFile file)
     {

@@ -407,12 +407,22 @@ public partial class UploadShowCase : GalleryReactiveUserControl<UploadViewModel
         return new UploadFileInfo(name, source, size: source.Length, contentType: contentType);
     }
 
-    private void HandleStartUploadClick(object? sender, RoutedEventArgs e)
+    private async void HandleStartUploadClick(object? sender, RoutedEventArgs e)
     {
         // The button carries the upload it starts in Tag, bound by element name in the same template.
         if (sender is Control { Tag: UploadControl upload })
         {
-            _ = upload.UploadAsync();
+            var attempts = await upload.UploadAsync();
+            // Files that never entered the queue have no status change for the regular handler to announce.
+            if (upload.IsAttachedToVisualTree() &&
+                attempts.Any(attempt => attempt.Status == UploadAttemptStatus.NotStarted))
+            {
+                GetMessageManager()?.Show(new AtomUIMessage(
+                    UploadShowCaseLanguage.Get(UploadShowCaseLangResourceKind.P2ErrorUpload, "Upload error!"))
+                {
+                    Type = MessageType.Error
+                });
+            }
         }
     }
 

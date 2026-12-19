@@ -5,6 +5,7 @@
 ## 2026-12-18
 
 - `AddFilesAsync` 返回 `Task<UploadAdmissionResult>`。`BatchCompleted` 更名为 `AdmissionCompleted`，参数类型由 `UploadBatchCompletedEventArgs` 改为 `UploadAdmissionResult`。正常完成时，调用者与事件处理器拿到同一份准入结果。准入完成不必等待传输。
+- 单文件 `UploadAsync` 返回 `Task<UploadAttemptResult>`。批量重载返回 `Task<IReadOnlyList<UploadAttemptResult>>`，按调用时的 `Ready` 文件顺序排列。检查 `Status` 和 `NotStartedReason` 再决定是否提交。失败响应读取本次 `Result`，即时重试不会覆盖原尝试的结果。
 - `IsAutoUploadEnabled` 默认启用。重新启用或稍后设置传输服务只影响后续新增文件，已有 Ready 文件仍可用 `UploadAsync()` 手动上传。
 
 ## 2026-12-14

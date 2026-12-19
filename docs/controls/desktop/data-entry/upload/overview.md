@@ -105,13 +105,24 @@ Upload 的设计语言围绕“控件拥有文件状态 + 可组合输入入口 
 | --- | --- |
 | `SelectFilesAsync` / `SelectDirectoriesAsync` | 打开系统选择器并把结果送入输入管线；目录选择只取所选目录直接包含的文件，最多枚举 10,000 项。平台没有存储提供者时什么也不做。Task 在批次处理完毕后完成，不等待上传。 |
 | `AddFilesAsync(files, ct)` | 返回 `Task<UploadAdmissionResult>`。序列只读取一次，按 `Programmatic` 批次执行准入和数量检查。结果与 `AdmissionCompleted` 传递的对象相同，完成时可能仍在上传。内容源归应用管理。 |
-| `UploadAsync()` | 排队所有 `CanUpload` 且为 `Ready` 的文件。Task 在本次调用排队的文件全部进入终态或离开列表后完成，用于“先上传再提交表单”。`cancellationToken` 取消时只取消本次调用排队且尚未结束的上传，并以 `OperationCanceledException` 结束。没有 transport 或控件已离开视觉树时立即完成。 |
-| `UploadAsync(file)` | 上传一个 `Ready` 文件，或重试 `Failed`、`Cancelled` 文件；新尝试清空上一次的进度、错误和结果。 |
+| `UploadAsync(ct)` | 返回 `Task<IReadOnlyList<UploadAttemptResult>>`。按调用时列表顺序为所有 `Ready` 文件各返回一项，其他状态的文件不参与。没有候选时返回空列表。 |
+| `UploadAsync(file, ct)` | 返回 `Task<UploadAttemptResult>`。上传指定的 `Ready` 文件，或重试 `Failed`、`Cancelled` 文件。成功排队才重置上次进度、错误和结果。 |
 | `CancelAsync(file)` | `Queued`、`Uploading` 文件立即变为 `Cancelled` 并留在列表中；Task 在 transport 调用退出后完成，不会失败。 |
 | `RemoveAsync(file)` | 文件立即离开 `Files` 并触发 `FileRemoved`；`Queued`、`Uploading` 文件同时转为 `Cancelled`（控件不再为它触发 `FileStatusChanged`）。Task 在 transport 调用退出、内容源释放后完成。不理会取消的 transport 只推迟内容源释放，不卡住列表。 |
 | `ClearAsync()` | 取消全部输入批次，移除全部文件。方法返回前列表已空，并已为每个文件触发 `FileRemoved`；Task 在被取消的批次结束、所有 transport 调用退出、所有内容源释放后完成。它是应用一次性释放控件全部资源的入口。 |
 
 对不在本控件列表中的文件、或当前状态不允许该操作的文件，上传、取消和移除方法什么也不做并立即完成。`file` 为 `null` 时抛出 `ArgumentNullException`。应用处理器（`FileRemoved`、`FileStatusChanged`、表单通知、`Files` 订阅者）抛出的异常在控件完成自身步骤之后投递到 Dispatcher 重新抛出，不会让 `RemoveAsync`、`ClearAsync`、`DefaultFiles` 或表单写入失败；`DefaultFiles` 与表单写入只在序列违反归属规则时同步抛出 `ArgumentException`。
+
+每个 `UploadAttemptResult` 只描述这一次请求。`File` 指向列表中的实际文件，它的实时状态可能已经改变。读取本次响应、错误或异常时使用 `attempt.Result`。事件处理器立即重试、文件被移除或其他文件先完成，都不会改写先前的结果。传输返回的 `Payload` 仍引用应用提供的对象。
+
+| `Status` | 可读取的结果 |
+| --- | --- |
+| `NotStarted` | `NotStartedReason` 区分不在列表、控件已离树、缺少传输服务、仍有尝试在进行、文件状态不允许和内容源已释放。 |
+| `Succeeded` | `Result` 保留此次上传的 `RemoteUrl` 和 `Payload`。 |
+| `Failed` | `Result` 保留 `ErrorKind`、`ErrorMessage` 和 `Exception`。传输失败仍可正常取得尝试结果。 |
+| `Cancelled` | 已排队或正在传输的文件因单项取消、移除或清空等原因终止。`Result` 和 `NotStartedReason` 均为空。 |
+
+调用者取消 `ct` 时，等待方收到 `OperationCanceledException`，只取消本次调用中仍未结束的尝试。同一文件后续的重试不受影响。上传任务可以在取消时完成，释放内容源仍须等待传输实际退出。
 
 ### 3.5 事件与命令
 
@@ -129,7 +140,7 @@ Upload 的设计语言围绕“控件拥有文件状态 + 可组合输入入口 
 
 | 命令 | 参数 | `CanExecute` |
 | --- | --- | --- |
-| `UploadCommand` | `UploadFile` | 文件在列表中、`CanUpload` 为真、状态为 `Ready`/`Failed`/`Cancelled`、已设置 transport、控件在视觉树中。默认模板的重试按钮绑定它。 |
+| `UploadCommand` | `UploadFile` | 文件在列表中、`CanUpload` 为真、状态为 `Ready`/`Failed`/`Cancelled`、已设置 transport、控件从未挂载或当前仍在视觉树中。默认模板的重试按钮绑定它。 |
 | `RemoveCommand` | `UploadFile` | 文件在列表中。 |
 | `PreviewCommand` | `UploadFile` | 文件在列表中。 |
 | `DownloadCommand` | `UploadFile` | 文件在列表中。 |
@@ -217,6 +228,19 @@ public sealed class UploadFile : AvaloniaObject
         UploadFileStatus status = UploadFileStatus.Succeeded, string? errorMessage = null, object? userData = null);
 }
 
+public sealed class UploadAttemptResult
+{
+    public UploadFile File { get; }
+    public UploadAttemptStatus Status { get; }
+    public UploadNotStartedReason? NotStartedReason { get; }
+    public UploadResult? Result { get; }
+}
+
+public enum UploadAttemptStatus { NotStarted, Succeeded, Failed, Cancelled }
+public enum UploadNotStartedReason
+{
+    NotInList, Detached, MissingTransport, AlreadyInProgress, InvalidStatus, MissingSource
+}
 public enum UploadFileStatus { Ready, Queued, Uploading, Succeeded, Failed, Cancelled, Rejected }
 public enum UploadErrorKind { None, Network, Server, Client, File, Unknown }
 public enum UploadFileValueMode { AllFiles, SuccessfulFiles, Results }
@@ -248,9 +272,21 @@ public enum UploadSourceKind { Files, Directories }
 ```
 
 ```csharp
-// 手动上传：先上传，再提交表单。
-await AttachmentUpload.UploadAsync(cancellationToken);
-var stored = AttachmentUpload.Files.Where(file => file.Status == UploadFileStatus.Succeeded);
+// 仅上传本次添加的文件，避免把之前的 Ready 文件一起提交。
+AttachmentUpload.IsAutoUploadEnabled = false;
+var admission = await AttachmentUpload.AddFilesAsync(files, cancellationToken);
+if (admission.RejectedItems.Count > 0 || admission.AcceptedFiles.Count == 0)
+{
+    return;
+}
+
+var attempts = await Task.WhenAll(admission.AcceptedFiles.Select(
+    file => AttachmentUpload.UploadAsync(file, cancellationToken)));
+if (attempts.Any(attempt => attempt.Status != UploadAttemptStatus.Succeeded))
+{
+    return;
+}
+var stored = attempts.Select(attempt => attempt.Result!.RemoteUrl).ToArray();
 
 // 回填：Restore 文件在 UI 线程创建。
 AttachmentUpload.DefaultFiles = saved.Select(item => UploadFile.Restore(item.Name, item.Url)).ToArray();

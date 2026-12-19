@@ -222,7 +222,7 @@ Upload (UploadTheme.axaml，PictureCard / PictureCircle 图片墙模板)
 - 条目动作：默认模板的按钮以 `$parent[atom:Upload]` 绑定 `RemoveCommand`、`UploadCommand`（重试）、`PreviewCommand`（Text 列表点击文件名，Picture 列表点击缩略图或文件名，图片墙为遮罩中的预览按钮）、`DownloadCommand`；命令执行时再次检查 `CanExecute`。
 - 键盘：Text 条目行 `Focusable`，无障碍名称为文件名；可预览时文件名链接 `Focusable`；移除按钮在 `:pointerover` 或 `:focus-within` 时显示；图片墙的动作遮罩在 `:pointerover` 或 `:focus-within` 时显示。
 - `PreviewCommand` 先触发 `PreviewRequested`；未处理时，若控件在视觉树中且有 TopLevel、文件仍在列表中且为图片、`PreviewUri` 能转换为图片源，则以单张图片打开内置预览；预览已打开时替换为新图片、重置当前索引并激活预览窗口；打开失败时立即释放预览项。
-- `UploadAsync(ct)` 的取消：令牌回调投递到 Dispatcher，只对本次调用中尚未结束的文件调用 `CancelAsync`，之后抛出 `OperationCanceledException`；同一文件之后的重试属于另一次调用，不受影响。
+- 每次请求使用 `WaitAsync(ct)` 等待所属条目的完成任务。调用者令牌取消时，回到 UI 线程并用完成任务的引用核对调度条目。仅匹配时取消该次上传，随后向调用方传播 `OperationCanceledException`。更早的请求不能取消后续重试。
 
 事件处理不通过 suppression flag、延时刷新或强制重算修正状态顺序。资源工作先于应用处理器执行：状态处理器先处理自动移除与离开期间释放，再触发 `FileStatusChanged`；移除路径先改列表并启动释放，再触发 `FileRemoved` 与表单通知。处理器异常的去向：
 
@@ -248,9 +248,10 @@ Upload (UploadTheme.axaml，PictureCard / PictureCircle 图片墙模板)
 
 ### 8.2 调度
 
-- `EnqueueAsync`：没有 transport、文件已被持有、没有内容源或状态不是 `Ready`/`Failed`/`Cancelled` 时返回已完成 Task。否则先登记条目再转为 `Queued`，然后 `Pump()`。返回的 Task 在文件进入 `Succeeded`/`Failed`/`Cancelled` 时完成，永不失败。
+- `UploadAsync(ct)` 先复制当前 `Ready` 文件序列，逐项开始并用 `Task.WhenAll` 按原顺序汇合。排队期间如果回调移动了列表或主动开始另一个候选文件，后续请求会重新核对归属、状态和传输条件。每个候选保留一个结果。
+- `EnqueueAsync` 无法入队时立即返回原因。入队成功则先登记调度条目，再转为 `Queued`，然后调用 `Pump()`。每个条目拥有独立的完成任务。调度器只保存 `UploadAttemptOutcome`，控件将它与目标文件组合为公开的 `UploadAttemptResult`。
 - `Pump()`：槽位空闲且队列非空时启动队首。启动时 transport 为空或文件没有内容源 → `Cancelled`；创建取消源失败 → `Cancelled`；文件拒绝进入 `Uploading` → 立即归还槽位；`CreateRequest` 失败 → `Failure(File)`；否则以 `Task.Run` 调用 transport。
-- 调用退出（任意线程）后把 `Finish` 投递回同步上下文：退役条目、`EndAttempt()`（执行推迟的内容源释放）、仅对仍为 `Uploading` 的交付条目应用结果、完成 Task、再次 `Pump()`。`EndAttempt` 在应用结果之前调用，结果处理器看到的文件已经没有进行中的尝试。
+- 调用退出（任意线程）后把 `Finish` 投递回同步上下文：退役条目、`EndAttempt()`（执行推迟的内容源释放）、仅对仍为 `Uploading` 的交付条目应用结果、完成 Task、再次 `Pump()`。应用结果前先将本次传输的返回值保存在局部变量中，状态通知即使同步触发重试并清空 `UploadFile.Result`，完成任务仍交付本次结果。`EndAttempt` 在应用结果之前调用，结果处理器看到的文件已经没有进行中的尝试。
 - 结果判定：正常返回取其结果；`OperationCanceledException` 且内部异常为 `TimeoutException` 记为 `Network`；其他异常（含未被调度器取消的 `OperationCanceledException`、返回 `null`）记为 `Unknown`。被调度器取消的调用处于 `Abandoned`，结果不交付。
 - 进度：进度接收器只保存最新值，并在没有待处理更新时向同步上下文投递一次；UI 线程取出每个 `Uploading` 条目的最新值写入文件。
 - `MaxConcurrency` 修改立即 `Pump()`；transport 修改只影响之后启动的调用。

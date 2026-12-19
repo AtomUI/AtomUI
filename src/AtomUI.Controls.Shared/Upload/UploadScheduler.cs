@@ -169,20 +169,16 @@ internal sealed class UploadScheduler
     /// The item to upload.
     /// </param>
     /// <returns>
-    /// A task that completes when the item reaches <see cref="UploadFileStatus.Succeeded" />,
-    /// <see cref="UploadFileStatus.Failed" /> or <see cref="UploadFileStatus.Cancelled" />. It never faults. When there is no transport, the item has no source, is not ready, failed or canceled, or still
-    /// has a transport call of an earlier attempt running, the task is already completed and the item is unchanged.
+    /// The outcome of this entry, independent of later attempts. A request that cannot be queued
+    /// completes immediately with a reason and leaves the item unchanged.
     /// </returns>
-    internal Task EnqueueAsync(IUploadWorkItem item)
+    internal Task<UploadAttemptOutcome> EnqueueAsync(IUploadWorkItem item)
     {
         Debug.Assert(_checkAccess());
         ArgumentNullException.ThrowIfNull(item);
-        if (_transport is null ||
-            _entries.ContainsKey(item) ||
-            item.Source is null ||
-            item.Status is not (UploadFileStatus.Ready or UploadFileStatus.Failed or UploadFileStatus.Cancelled))
+        if (GetNotStartedReason(item) is { } reason)
         {
-            return Task.CompletedTask;
+            return Task.FromResult(UploadAttemptOutcome.NotStarted(reason));
         }
 
         // The entry is registered before the status change, so that a status handler finds it.
@@ -196,7 +192,7 @@ internal sealed class UploadScheduler
             {
                 // The item refused to be queued.
                 RemoveQueued(entry);
-                entry.Completion.TrySetResult();
+                entry.Completion.TrySetResult(UploadAttemptOutcome.NotStarted(UploadNotStartedReason.InvalidStatus));
             }
 
             Pump();
@@ -209,6 +205,24 @@ internal sealed class UploadScheduler
         return entry.Completion.Task;
     }
 
+    internal UploadNotStartedReason? GetNotStartedReason(IUploadWorkItem item)
+    {
+        Debug.Assert(_checkAccess());
+        if (_entries.ContainsKey(item) || item.IsAttemptActive)
+        {
+            return UploadNotStartedReason.AlreadyInProgress;
+        }
+        if (item.Status is not (UploadFileStatus.Ready or UploadFileStatus.Failed or UploadFileStatus.Cancelled))
+        {
+            return UploadNotStartedReason.InvalidStatus;
+        }
+        if (item.Source is null)
+        {
+            return UploadNotStartedReason.MissingSource;
+        }
+        return _transport is null ? UploadNotStartedReason.MissingTransport : null;
+    }
+
     /// <summary>
     /// Cancels the upload of an item. A queued item moves to <see cref="UploadFileStatus.Cancelled" /> at once. An
     /// uploading item moves to <see cref="UploadFileStatus.Cancelled" /> at once and its transport call is asked to
@@ -217,14 +231,18 @@ internal sealed class UploadScheduler
     /// <param name="item">
     /// The item to cancel.
     /// </param>
+    /// <param name="attempt">
+    /// When present, only cancel the entry that produced this completion task.
+    /// </param>
     /// <returns>
     /// A task that completes when no transport call for the item is running anymore. It never faults.
     /// </returns>
-    internal Task CancelAsync(IUploadWorkItem item)
+    internal Task CancelAsync(IUploadWorkItem item, Task<UploadAttemptOutcome>? attempt = null)
     {
         Debug.Assert(_checkAccess());
         ArgumentNullException.ThrowIfNull(item);
-        if (!_entries.TryGetValue(item, out var entry))
+        if (!_entries.TryGetValue(item, out var entry) ||
+            (attempt is not null && !ReferenceEquals(entry.Completion.Task, attempt)))
         {
             return Task.CompletedTask;
         }
@@ -236,12 +254,12 @@ internal sealed class UploadScheduler
                 case EntryState.Queued:
                     RemoveQueued(entry);
                     TryApplyStatus(item, UploadFileStatus.Cancelled);
-                    entry.Completion.TrySetResult();
+                    entry.Completion.TrySetResult(UploadAttemptOutcome.Cancelled);
                     return Task.CompletedTask;
                 case EntryState.Uploading:
                     Abandon(entry);
                     TryApplyStatus(item, UploadFileStatus.Cancelled);
-                    entry.Completion.TrySetResult();
+                    entry.Completion.TrySetResult(UploadAttemptOutcome.Cancelled);
                     return entry.Exit.Task;
                 default:
                     return entry.Exit.Task;
@@ -341,7 +359,7 @@ internal sealed class UploadScheduler
                 TryApplyStatus(item, UploadFileStatus.Cancelled);
             }
 
-            entry.Completion.TrySetResult();
+            entry.Completion.TrySetResult(UploadAttemptOutcome.Cancelled);
             entry.Exit.TrySetResult();
             return;
         }
@@ -373,7 +391,7 @@ internal sealed class UploadScheduler
     {
         RemoveQueued(entry);
         TryApplyStatus(item, UploadFileStatus.Cancelled);
-        entry.Completion.TrySetResult();
+        entry.Completion.TrySetResult(UploadAttemptOutcome.Cancelled);
     }
 
     private static async Task<UploadResult> InvokeAsync(
@@ -420,7 +438,7 @@ internal sealed class UploadScheduler
             Debug.WriteLine($"Upload result could not be posted to the scheduler context: {ex.Message}");
             Interlocked.Exchange(ref entry.Cancellation, null)?.Dispose();
             entry.Sink.Close();
-            entry.Completion.TrySetResult();
+            entry.Completion.TrySetResult(UploadAttemptOutcome.Cancelled);
             entry.Exit.TrySetResult();
         }
     }
@@ -442,12 +460,15 @@ internal sealed class UploadScheduler
 
             // The scheduler cancels a call only when it abandons the entry, so a delivered call that ended in a
             // cancellation was not canceled by the scheduler.
+            UploadResult? result = null;
             if (deliver && item.Status == UploadFileStatus.Uploading)
             {
-                TryApplyResult(item, GetOutcome(call));
+                // Applying the result can synchronously trigger a retry that clears the live file.
+                result = GetOutcome(call);
+                TryApplyResult(item, result);
             }
 
-            entry.Completion.TrySetResult();
+            entry.Completion.TrySetResult(new UploadAttemptOutcome(result, null));
             entry.Exit.TrySetResult();
             Pump();
         }
@@ -667,7 +688,8 @@ internal sealed class UploadScheduler
         public ProgressSink Sink { get; }
 
         // Completes when the item reaches a terminal status.
-        public TaskCompletionSource Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource<UploadAttemptOutcome> Completion { get; } =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         // Completes when the transport call has exited and the scheduler has let go of the item.
         public TaskCompletionSource Exit { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);

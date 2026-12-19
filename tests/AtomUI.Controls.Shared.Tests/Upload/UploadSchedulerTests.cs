@@ -152,6 +152,7 @@ public class UploadSchedulerTests
 
         cancel.IsCompleted.ShouldBeTrue();
         uploadB.IsCompleted.ShouldBeTrue();
+        (await uploadB).ShouldBe(UploadAttemptOutcome.Cancelled);
         b.Status.ShouldBe(UploadFileStatus.Cancelled);
         b.History.ShouldBe([UploadFileStatus.Queued, UploadFileStatus.Cancelled]);
 
@@ -211,6 +212,7 @@ public class UploadSchedulerTests
         var retry = scheduler.EnqueueAsync(item);
 
         retry.IsCompleted.ShouldBeTrue();
+        (await retry).NotStartedReason.ShouldBe(UploadNotStartedReason.AlreadyInProgress);
         item.Status.ShouldBe(UploadFileStatus.Cancelled);
         scheduler.HasWork.ShouldBeFalse();
 
@@ -242,8 +244,10 @@ public class UploadSchedulerTests
         var resultB = UploadResult.Success(new Uri("https://second/b"));
         gateA.Succeed(resultA);
         gateB.Succeed(resultB);
-        await Task.WhenAll(uploadA, uploadB).WaitAsync(HangGuard);
+        var outcomes = await Task.WhenAll(uploadA, uploadB).WaitAsync(HangGuard);
 
+        outcomes[0].Result.ShouldBeSameAs(resultA);
+        outcomes[1].Result.ShouldBeSameAs(resultB);
         a.Result.ShouldBeSameAs(resultA);
         b.Result.ShouldBeSameAs(resultB);
         first.Calls.ShouldBe([a.Id]);
@@ -254,7 +258,7 @@ public class UploadSchedulerTests
     /// Without a transport an item is not queued and stays ready.
     /// </summary>
     [Fact]
-    public Task NoTransportLeavesItemReady() => SingleThreadContext.Run(context =>
+    public Task NoTransportLeavesItemReady() => SingleThreadContext.Run(async context =>
     {
         var scheduler = context.CreateScheduler(transport: null);
         var item      = context.CreateItem("a");
@@ -262,10 +266,10 @@ public class UploadSchedulerTests
         var upload = scheduler.EnqueueAsync(item);
 
         upload.IsCompleted.ShouldBeTrue();
+        (await upload).NotStartedReason.ShouldBe(UploadNotStartedReason.MissingTransport);
         item.Status.ShouldBe(UploadFileStatus.Ready);
         item.History.ShouldBeEmpty();
         scheduler.HasWork.ShouldBeFalse();
-        return Task.CompletedTask;
     });
 
     /// <summary>
@@ -302,8 +306,9 @@ public class UploadSchedulerTests
         var scheduler = context.CreateScheduler(new ThrowingTransport(error));
         var item      = context.CreateItem("a");
 
-        await scheduler.EnqueueAsync(item).WaitAsync(HangGuard);
+        var outcome = await scheduler.EnqueueAsync(item).WaitAsync(HangGuard);
 
+        outcome.Result.ShouldBeSameAs(item.Result);
         item.Status.ShouldBe(UploadFileStatus.Failed);
         item.Result.ShouldNotBeNull();
         item.Result.ErrorKind.ShouldBe(UploadErrorKind.Unknown);

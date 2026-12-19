@@ -79,7 +79,7 @@ public sealed class MyNodeLoader : ITreeItemNodeLoader
 }
 ```
 
-同一节点的连续展开调用复用一个在飞 Task。首次成功后 item 标记为 `AsyncLoaded`，由 Control 决定后续是否需要再次加载。
+同一节点的并发展开只调用一次 loader。首次成功后 item 标记为 `AsyncLoaded`，由 Control 决定后续是否需要再次加载。
 
 ## 处理终态
 
@@ -150,7 +150,8 @@ private async Task LoadAsync(string? query)
 
 1. 使用 `AsyncExpandLoadCoordinator<TContext, TResult>`。
 2. 节点对象默认使用 `ReferenceEqualityComparer<T>.Instance`；只有稳定业务 ID 明确构成节点身份时才使用自定义 comparer。
-3. 多个不同节点可以并发加载，同一节点复用在飞 Task。
+3. 多个不同节点可以并发加载，同一节点共享加载和时限。每个调用都能用自己的令牌退出等待。
+   最后一位等待者退出或调用 `CancelAll()` 时才主动取消共享加载。等待方得到 `Cancelled`，只有时限到期才得到 `TimedOut`。
 4. 集合和 item 状态更新回到 UI 线程。
 5. Control detach 时调用 `CancelAll()`。
 

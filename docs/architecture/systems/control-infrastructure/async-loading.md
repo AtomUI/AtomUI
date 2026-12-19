@@ -47,10 +47,11 @@
 `AsyncExpandLoadCoordinator<TContext, TResult>` 面向树和级联节点：
 
 - 通过 comparer 对同一 context 的在飞任务去重。
-- 相同 context 的调用共享 Task 和终态。
-- 不同 context 可以并发运行。
-- 每个请求独立 timeout。
-- `CancelAll()` 用于 Control detach、数据源替换或 owner 释放。
+- 相同 context 共享一次加载和一份时限。不同 context 可以并发运行。
+- 已取消的调用直接返回 `Cancelled`。单个等待者取消只结束自己的等待，最后一个等待者退出时才取消底层加载。
+- 只有加载时限到期才产生 `TimedOut`。加入已有加载不会延长时限。
+- `CancelAll()` 用于 Control detach、数据源替换或 owner 释放，结束当前等待并返回 `Cancelled`。
+  终态发布前先移除去重键，即使旧 loader 延迟退出，也可以立即重试。旧结果不会覆盖重试结果。
 
 节点默认使用引用身份，避免两个值相等但实际属于不同树位置的对象错误共享请求。
 

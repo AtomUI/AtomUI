@@ -47,6 +47,57 @@ public class AsyncExpandLoadCoordinatorTests
         outcomes.ShouldAllBe(outcome => outcome.Result == "same");
     }
 
+    /// <summary>
+    /// The first caller can leave a shared load without interrupting the remaining caller.
+    /// The last caller to leave cancels the loader even when it ignores cancellation.
+    /// </summary>
+    [Fact]
+    public async Task A_shared_loader_is_cancelled_only_when_its_last_waiter_leaves()
+    {
+        var coordinator = new AsyncExpandLoadCoordinator<string, string>();
+        using var first = new CancellationTokenSource();
+        using var second = new CancellationTokenSource();
+        var release = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var loaderToken = CancellationToken.None;
+
+        var owner = coordinator.LoadOrJoinAsync("branch", (_, token) =>
+        {
+            loaderToken = token;
+            return release.Task;
+        }, first.Token);
+        var joined = coordinator.LoadOrJoinAsync("branch", (_, _) => Task.FromResult("duplicate"), second.Token);
+
+        first.Cancel();
+        (await owner.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken)).IsCancelled.ShouldBeTrue();
+        loaderToken.IsCancellationRequested.ShouldBeFalse();
+
+        second.Cancel();
+        (await joined.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken)).IsCancelled.ShouldBeTrue();
+        loaderToken.IsCancellationRequested.ShouldBeTrue();
+        release.SetResult("late");
+    }
+
+    /// <summary>
+    /// Canceling all loads releases the key immediately. A late result cannot replace the cancellation
+    /// or become the result of a retry.
+    /// </summary>
+    [Fact]
+    public async Task CancelAll_retires_an_uncooperative_load_before_a_retry_for_the_same_key()
+    {
+        var coordinator = new AsyncExpandLoadCoordinator<string, string>();
+        var late = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var pending = coordinator.LoadOrJoinAsync("branch", (_, _) => late.Task, CancellationToken.None);
+
+        coordinator.CancelAll();
+        pending.IsCompletedSuccessfully.ShouldBeTrue();
+        (await pending).Status.ShouldBe(AsyncLoadStatus.Cancelled);
+        var retry = coordinator.LoadOrJoinAsync("branch", (_, _) => Task.FromResult("fresh"), TestContext.Current.CancellationToken);
+        late.SetResult("late");
+
+        (await retry).Result.ShouldBe("fresh");
+        (await pending).Status.ShouldBe(AsyncLoadStatus.Cancelled);
+    }
+
     [Fact]
     public async Task Cancel_reports_cancellation_instead_of_timeout()
     {

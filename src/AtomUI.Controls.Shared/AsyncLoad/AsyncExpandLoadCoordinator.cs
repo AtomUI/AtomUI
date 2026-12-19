@@ -1,5 +1,3 @@
-using System.Collections.Concurrent;
-
 namespace AtomUI.Controls.AsyncLoad;
 
 /// <summary>
@@ -22,10 +20,8 @@ public sealed class AsyncExpandLoadCoordinator<TContext, TResult>
     where TContext : notnull
     where TResult : class
 {
-    private readonly ConcurrentDictionary<
-        TContext,
-        TaskCompletionSource<AsyncLoadOutcome<TResult>>> _inFlight;
-    private readonly ConcurrentDictionary<CancellationTokenSource, byte> _activeCts = new();
+    private readonly object _gate = new();
+    private readonly Dictionary<TContext, Operation> _inFlight;
 
     public AsyncExpandLoadCoordinator() : this(null)
     {
@@ -40,10 +36,7 @@ public sealed class AsyncExpandLoadCoordinator<TContext, TResult>
     /// </param>
     public AsyncExpandLoadCoordinator(IEqualityComparer<TContext>? dedupComparer)
     {
-        _inFlight = new ConcurrentDictionary<
-            TContext,
-            TaskCompletionSource<AsyncLoadOutcome<TResult>>>(
-            dedupComparer ?? EqualityComparer<TContext>.Default);
+        _inFlight = new Dictionary<TContext, Operation>(dedupComparer);
     }
 
     /// <summary>
@@ -66,13 +59,12 @@ public sealed class AsyncExpandLoadCoordinator<TContext, TResult>
     /// <see cref="CancelAll" /> and <see cref="Timeout" /> cancel.
     /// </param>
     /// <param name="external">
-    /// A token that is linked to the token of the loader. Only the request that starts the load links its token;
-    /// the token of a request that joins the load is ignored.
+    /// Cancels only this wait. The loader is canceled when its last waiter leaves. An already canceled
+    /// request neither starts a load nor joins an existing one.
     /// </param>
     /// <returns>
-    /// A task that completes with the outcome of the load. Requests that share a load receive the same outcome.
-    /// An exception of the loader that is not a cancellation is reported as <see cref="AsyncLoadStatus.Faulted" />
-    /// and does not fault the task.
+    /// The shared outcome, or <see cref="AsyncLoadStatus.Cancelled" /> for a canceled waiter.
+    /// Loader exceptions other than cancellation are reported as <see cref="AsyncLoadStatus.Faulted" />.
     /// </returns>
     public Task<AsyncLoadOutcome<TResult>> LoadOrJoinAsync(
         TContext context,
@@ -81,103 +73,155 @@ public sealed class AsyncExpandLoadCoordinator<TContext, TResult>
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(loader);
-
-        var candidate = new TaskCompletionSource<AsyncLoadOutcome<TResult>>(
-            TaskCreationOptions.RunContinuationsAsynchronously);
-        var operation = _inFlight.GetOrAdd(context, candidate);
-        if (ReferenceEquals(operation, candidate))
+        if (external.IsCancellationRequested)
         {
-            _ = CompleteAsync(context, loader, external, candidate);
+            return Task.FromResult(AsyncLoadOutcome<TResult>.Cancel());
         }
 
-        return operation.Task;
+        Operation operation;
+        var start = false;
+        lock (_gate)
+        {
+            if (!_inFlight.TryGetValue(context, out operation!))
+            {
+                operation = new Operation(context);
+                _inFlight.Add(context, operation);
+                start = true;
+            }
+            operation.Waiters++;
+        }
+
+        var wait = external.CanBeCanceled ? WaitAsync(operation, external) : operation.Completion.Task;
+        if (start)
+        {
+            _ = RunAsync(operation, loader);
+        }
+        return wait;
     }
 
     /// <summary>
-    /// Cancels the token of the loader of every load that is still running.
+    /// Ends every current load with <see cref="AsyncLoadStatus.Cancelled" /> and signals its loader.
+    /// A later call can start a fresh load for the same item without waiting for the old loader to exit.
     /// </summary>
-    /// <remarks>
-    /// A load whose loader stops with <see cref="OperationCanceledException" /> after this call reports
-    /// <see cref="AsyncLoadStatus.TimedOut" />. It reports <see cref="AsyncLoadStatus.Cancelled" /> only when the
-    /// external token of the request that started it is canceled as well.
-    /// </remarks>
     public void CancelAll()
     {
-        foreach (var cts in _activeCts.Keys)
+        lock (_gate)
         {
-            try
+            foreach (var operation in _inFlight.Values.ToArray())
             {
-                cts.Cancel();
-            }
-            catch (ObjectDisposedException)
-            {
+                Stop(operation, AsyncLoadOutcome<TResult>.Cancel());
             }
         }
     }
 
-    private async Task<AsyncLoadOutcome<TResult>> RunAsync(
-        TContext context,
-        Func<TContext, CancellationToken, Task<TResult>> loader,
-        CancellationToken external)
+    private async Task<AsyncLoadOutcome<TResult>> WaitAsync(Operation operation, CancellationToken external)
     {
-        var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(external);
-        _activeCts.TryAdd(linkedCts, 0);
+        try
+        {
+            return await operation.Completion.Task.WaitAsync(external).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (external.IsCancellationRequested)
+        {
+            lock (_gate)
+            {
+                if (--operation.Waiters == 0)
+                {
+                    Stop(operation, AsyncLoadOutcome<TResult>.Cancel());
+                }
+            }
+            return AsyncLoadOutcome<TResult>.Cancel();
+        }
+    }
+
+    private void HandleTimeout(Operation operation)
+    {
+        lock (_gate)
+        {
+            Stop(operation, AsyncLoadOutcome<TResult>.Timeout());
+        }
+    }
+
+    // Under the gate, retire the key before publishing the outcome. CancelAsync marks the token immediately
+    // but never invokes application callbacks under this lock. The loader owns the source until it exits.
+    private void Stop(Operation operation, AsyncLoadOutcome<TResult> outcome)
+    {
+        if (operation.Completion.Task.IsCompleted)
+        {
+            return;
+        }
+
+        Retire(operation);
+        operation.Cancellation = operation.Source.CancelAsync();
+        operation.Completion.SetResult(outcome);
+    }
+
+    private void Retire(Operation operation)
+    {
+        _inFlight.Remove(operation.Context);
+        operation.Deadline?.Dispose();
+        operation.Deadline = null;
+    }
+
+    private async Task RunAsync(Operation operation, Func<TContext, CancellationToken, Task<TResult>> loader)
+    {
+        using var source = operation.Source;
+        AsyncLoadOutcome<TResult> outcome;
         try
         {
             var timeout = Timeout;
-            if (timeout > TimeSpan.Zero && timeout != System.Threading.Timeout.InfiniteTimeSpan)
+            if (timeout > TimeSpan.Zero)
             {
-                linkedCts.CancelAfter(timeout);
-            }
-
-            try
-            {
-                var result = await loader(context, linkedCts.Token).ConfigureAwait(false);
-                return AsyncLoadOutcome<TResult>.Successful(result);
-            }
-            catch (OperationCanceledException)
-            {
-                if (external.IsCancellationRequested)
+                lock (_gate)
                 {
-                    return AsyncLoadOutcome<TResult>.Cancel();
+                    source.Token.ThrowIfCancellationRequested();
+                    operation.Deadline = new Timer(_ => HandleTimeout(operation), null, timeout,
+                        System.Threading.Timeout.InfiniteTimeSpan);
                 }
-                if (linkedCts.Token.IsCancellationRequested)
-                {
-                    return AsyncLoadOutcome<TResult>.Timeout();
-                }
-                return AsyncLoadOutcome<TResult>.Cancel();
             }
-            catch (Exception ex)
-            {
-                return AsyncLoadOutcome<TResult>.Fault(ex);
-            }
+            source.Token.ThrowIfCancellationRequested();
+            var result = await loader(operation.Context, source.Token).ConfigureAwait(false);
+            outcome = result is null
+                ? AsyncLoadOutcome<TResult>.Fault(new InvalidOperationException("Loader returned null."))
+                : AsyncLoadOutcome<TResult>.Successful(result);
         }
-        finally
+        catch (OperationCanceledException)
         {
-            _activeCts.TryRemove(linkedCts, out _);
-            linkedCts.Dispose();
-        }
-    }
-
-    private async Task CompleteAsync(
-        TContext context,
-        Func<TContext, CancellationToken, Task<TResult>> loader,
-        CancellationToken external,
-        TaskCompletionSource<AsyncLoadOutcome<TResult>> completion)
-    {
-        try
-        {
-            completion.TrySetResult(await RunAsync(context, loader, external).ConfigureAwait(false));
+            outcome = AsyncLoadOutcome<TResult>.Cancel();
         }
         catch (Exception exception)
         {
-            completion.TrySetException(exception);
+            outcome = AsyncLoadOutcome<TResult>.Fault(exception);
         }
-        finally
+
+        lock (_gate)
         {
-            _inFlight.TryRemove(new KeyValuePair<
-                TContext,
-                TaskCompletionSource<AsyncLoadOutcome<TResult>>>(context, completion));
+            if (!operation.Completion.Task.IsCompleted)
+            {
+                Retire(operation);
+                operation.Completion.SetResult(outcome);
+                return;
+            }
         }
+
+        // A cancellation callback can resume the loader synchronously. Disposal must wait for every callback.
+        try
+        {
+            await operation.Cancellation.ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            System.Diagnostics.Trace.TraceError("An expansion cancellation callback failed: {0}", exception);
+        }
+    }
+
+    private sealed class Operation(TContext context)
+    {
+        internal readonly TContext Context = context;
+        internal readonly CancellationTokenSource Source = new();
+        internal readonly TaskCompletionSource<AsyncLoadOutcome<TResult>> Completion =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal Task Cancellation = Task.CompletedTask;
+        internal Timer? Deadline;
+        internal int Waiters;
     }
 }

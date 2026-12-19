@@ -229,89 +229,31 @@ public struct DataGridLength : IEquatable<DataGridLength>
     }
 
     /// <summary>
-    /// Overloaded operator, compares 2 DataGridLength's.
+    /// Compares the unit, value and both measured widths exactly. Two unmeasured widths match.
     /// </summary>
-    /// <param name="gl1">
-    /// first DataGridLength to compare.
-    /// </param>
-    /// <param name="gl2">
-    /// second DataGridLength to compare.
-    /// </param>
-    /// <returns>
-    /// true if specified DataGridLength have same value,
-    /// unit type, desired value, and display value.
-    /// </returns>
-    public static bool operator ==(DataGridLength gl1, DataGridLength gl2)
-    {
-        return (gl1.UnitType == gl2.UnitType
-                && MathUtils.AreClose(gl1.Value, gl2.Value)
-                && MathUtils.AreClose(gl1.DesiredValue, gl2.DesiredValue)
-                && MathUtils.AreClose(gl1.DisplayValue, gl2.DisplayValue));
-    }
+    public static bool operator ==(DataGridLength gl1, DataGridLength gl2) => gl1.Equals(gl2);
 
     /// <summary>
-    /// Overloaded operator, compares 2 DataGridLength's.
+    /// Returns whether the lengths differ in unit, value or measured widths.
     /// </summary>
-    /// <param name="gl1">
-    /// first DataGridLength to compare.
-    /// </param>
-    /// <param name="gl2">
-    /// second DataGridLength to compare.
-    /// </param>
-    /// <returns>
-    /// true if specified DataGridLength have either different value,
-    /// unit type, desired value, or display value.
-    /// </returns>
-    public static bool operator !=(DataGridLength gl1, DataGridLength gl2)
-    {
-        return (gl1.UnitType != gl2.UnitType
-                || !MathUtils.AreClose(gl1.Value, gl2.Value)
-                || !MathUtils.AreClose(gl1.DesiredValue, gl2.DesiredValue)
-                || !MathUtils.AreClose(gl1.DisplayValue, gl2.DisplayValue));
-    }
+    public static bool operator !=(DataGridLength gl1, DataGridLength gl2) => !gl1.Equals(gl2);
 
     /// <summary>
-    /// Compares this instance of DataGridLength with another instance.
+    /// Compares all four components. A pair of NaN values represents the same unmeasured state.
     /// </summary>
-    /// <param name="other">
-    /// DataGridLength length instance to compare.
-    /// </param>
-    /// <returns>
-    /// <see langword="true" /> if <paramref name="other" /> has the same unit type, value, desired value and
-    /// display value as this instance.
-    /// </returns>
     public bool Equals(DataGridLength other)
     {
-        return (this == other);
+        return UnitType == other.UnitType &&
+               Value.Equals(other.Value) &&
+               DesiredValue.Equals(other.DesiredValue) &&
+               DisplayValue.Equals(other.DisplayValue);
     }
 
-    /// <summary>
-    /// Compares this instance of DataGridLength with another object.
-    /// </summary>
-    /// <param name="obj">
-    /// Reference to an object for comparison.
-    /// </param>
-    /// <returns>
-    /// <see langword="true" /> if <paramref name="obj" /> is a <see cref="DataGridLength" /> that is equal to
-    /// this instance.
-    /// </returns>
-    public override bool Equals(object? obj)
-    {
-        if (obj is DataGridLength dataGridLength)
-        {
-            return this == dataGridLength;
-        }
-        return false;
-    }
+    /// <inheritdoc />
+    public override bool Equals(object? obj) => obj is DataGridLength other && Equals(other);
 
-    /// <summary>
-    /// Returns a hash code derived from the unit type, value, desired value and display value.
-    /// </summary>
-    public override int GetHashCode()
-    {
-        return ((int)_unitValue + (int)_unitType) + (int)_desiredValue + (int)_displayValue;
-    }
-
+    /// <inheritdoc />
+    public override int GetHashCode() => HashCode.Combine(UnitType, Value, DesiredValue, DisplayValue);
 }
 
 /// <summary>

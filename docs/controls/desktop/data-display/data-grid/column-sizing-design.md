@@ -6,6 +6,8 @@
 
 列宽分配负责把 `DataGridLength` 的公共语义、内容测量结果和当前有限列视口宽度收敛为每个可见列的最终显示宽度。
 
+`DataGridLength` 的值相等比较包含 `UnitType`、`Value`、`DesiredValue` 和 `DisplayValue`，哈希也使用这四项。数值采用 `double.Equals` 精确比较。两个尚未测量的同规格列宽在对应位置都是 `NaN` 时相等，测量值 `0` 则与 `NaN` 不同。布局收敛所需的容差应在布局计算处单独判断。只关心用户指定规格的缓存可以使用 `(length.UnitType, length.Value)` 作为键。
+
 该设计覆盖：
 
 - `Pixel`、`Auto`、`SizeToHeader`、`SizeToCells` 和 `Star` 五种宽度模式。

@@ -28,6 +28,7 @@ internal static class GalleryGuardProbe
                                    IReadOnlyList<string> keys,
                                    TimeSpan timeout,
                                    string directory,
+                                   bool full,
                                    bool freezeLoadingIcons,
                                    bool normalizePaletteNamespace)
     {
@@ -46,6 +47,14 @@ internal static class GalleryGuardProbe
             {
                 Program.TriggerNavigation(window, showCase);
                 var route = WaitForStableRoute(window, showCase, timeout);
+                if (full)
+                {
+                    foreach (var item in route.GetSelfAndVisualDescendants().OfType<ShowCaseItem>().ToArray())
+                    {
+                        item.MaterializeDeferredContent();
+                    }
+                    route = WaitForStableRoute(window, showCase, timeout);
+                }
                 if (normalizePaletteNamespace && string.Equals(key, "palette", StringComparison.OrdinalIgnoreCase))
                 {
                     var header = route.GetSelfAndVisualDescendants().OfType<GalleryShowCaseHeader>()
@@ -83,7 +92,7 @@ internal static class GalleryGuardProbe
             catch (Exception ex)
             {
                 failures++;
-                Console.WriteLine($"{key}: FAILED {ex.GetType().Name}: {ex.Message}");
+                Console.Error.WriteLine($"{key}: FAILED {ex}");
             }
             finally
             {

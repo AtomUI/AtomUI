@@ -141,7 +141,8 @@
                                                             Options="{Binding CheckableTagOptions}"
                                                             CheckedItems="{Binding MultipleCheckedTags, Mode=TwoWay}" />
                                 </atom:FormItem>
-                                <atom:FormItem LabelText="{product:TagShowCaseLangResource P2LabelSelectedCount}">
+                                <atom:FormItem LabelText="{product:TagShowCaseLangResource P2LabelSelectedCount}"
+                                               IsValueItem="False">
                                     <TextBlock Text="{Binding #MultipleTags.EffectiveCheckedItems.Count}" />
                                 </atom:FormItem>
                             </atom:Form>

@@ -854,7 +854,7 @@
         "rounds": 5,
         "scenarios": [
           "Empty.DefaultPreset", "Empty.Simple.Small", "Empty.Simple.Middle", "Empty.Simple.Large",
-          "Empty.ImagePath", "Empty.ImageSource", "Empty.NoDescription", "Empty.DescriptionOnly", "Empty.GalleryShape"
+          "Empty.SvgPath", "Empty.SvgMarkup", "Empty.NoDescription", "Empty.DescriptionOnly", "Empty.GalleryShape"
         ]
       }
     },
@@ -2137,7 +2137,10 @@
             "project": "AtomUI.Desktop.Controls",
             "inputs": [
               "RadioButton/Themes"
-            ]
+            ],
+            "booleanRenames": {
+              "IsInteractionEffectEnabled": "IsVisualFeedbackEnabled"
+            }
           }
         ],
         "rounds": 3,

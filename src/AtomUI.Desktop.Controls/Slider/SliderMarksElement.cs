@@ -76,15 +76,19 @@ internal sealed class SliderMarksElement : Control
 
     public override void Render(DrawingContext context)
     {
-        if (Dots.Count > 0)
+        if (Dots.Count > 0 && DotSize > 0)
         {
-            var radius = DotSize / 2;
-            var brush = DotBackground;
-            PenUtils.TryModifyOrCreate(ref _markBorderActivePen, MarkBorderActiveBrush, DotBorderThickness.Left);
-            PenUtils.TryModifyOrCreate(ref _markBorderPen, MarkBorderBrush, DotBorderThickness.Left);
+            // DotSize includes the border. DrawEllipse centers the stroke on the ellipse.
+            var outerRadius = DotSize / 2;
+            var borderWidth = Math.Clamp(DotBorderThickness.Left, 0, outerRadius);
+            var brush       = DotBackground;
+            PenUtils.TryModifyOrCreate(ref _markBorderActivePen, MarkBorderActiveBrush, borderWidth);
+            PenUtils.TryModifyOrCreate(ref _markBorderPen, MarkBorderBrush, borderWidth);
             foreach (var (center, active) in Dots)
             {
-                context.DrawEllipse(brush, active ? _markBorderActivePen : _markBorderPen, center, radius, radius);
+                var pen    = active ? _markBorderActivePen : _markBorderPen;
+                var radius = outerRadius - (pen?.Thickness ?? 0) / 2;
+                context.DrawEllipse(brush, pen, center, radius, radius);
             }
         }
 

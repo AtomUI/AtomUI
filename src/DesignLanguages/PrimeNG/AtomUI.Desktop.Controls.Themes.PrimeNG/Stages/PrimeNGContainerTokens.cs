@@ -72,8 +72,8 @@ internal static class PrimeNGTabStripTokens
 /// Collapse under the PrimeNG presets, PrimeUIX 3.1.1 <c>accordion</c>: header background
 /// <c>header.background</c> (Aura and Nora the content background, Lara surface.50 / surface.800), content background
 /// <c>content.background</c> (dark: surface.900), a header padding of 6px 16px (Lara 4px 16px; PrimeUIX
-/// <c>header.padding</c> 16, Nora 14px 16px, see the Expander), <c>content.padding</c> 0 16 16 16 in Aura (no gap
-/// under the header) and 16 in Lara and Nora, borders in <c>content.border.color</c> and corners at the <c>md</c>
+/// <c>header.padding</c> 16, Nora 14px 16px, see the Expander), a content padding of 16 on all sides,
+/// borders in <c>content.border.color</c> and corners at the <c>md</c>
 /// step of <c>border.radius</c>.
 /// </summary>
 internal static class PrimeNGCollapseTokens
@@ -97,8 +97,8 @@ internal static class PrimeNGCollapseTokens
         // than the Expander's (panel toggleable header 6px 16px, Lara 4px 16px). AtomUI gives both the Expander's padding
         // so the two collapsible headers line up (a deliberate deviation).
         token.HeaderPadding = new Thickness(16, kind == PrimeNGLanguage.Lara ? 4 : 6);
-        // accordion.content.padding 16 (Aura 0 16 16 16: no gap under the header) and the md step of border.radius.
-        token.ContentPadding = kind == PrimeNGLanguage.Aura ? new Thickness(16, 0, 16, 16) : new Thickness(16);
+        // AtomUI separates the header and body with a divider, so Aura also needs space above the content.
+        token.ContentPadding = new Thickness(16);
         token.CollapsePanelBorderRadius = effectiveGlobal.BorderRadius;
         // header.color text.muted (Nora text.color), header.active.color text.color.
         token.HeaderColor       = kind == PrimeNGLanguage.Nora ? effectiveGlobal.ColorText : effectiveGlobal.ColorTextSecondary;
@@ -111,7 +111,7 @@ internal static class PrimeNGCollapseTokens
 /// <summary>
 /// Expander under the PrimeNG presets, PrimeUIX 3.1.1 <c>panel</c> (toggleable): header background
 /// <c>header.background</c> (Lara surface.50 / surface.800, Aura and Nora the content background),
-/// <c>toggleable.header.padding</c> 6px 16px (Lara 4px 16px), <c>content.padding</c> 0 16 16 16 (Lara and Nora 16),
+/// <c>toggleable.header.padding</c> 6px 16px (Lara 4px 16px), a content padding of 16 on all sides,
 /// border <c>root.border.color</c> (content.border.color) and corners at the <c>md</c> step of <c>border.radius</c>.
 /// </summary>
 internal static class PrimeNGExpanderTokens
@@ -127,12 +127,11 @@ internal static class PrimeNGExpanderTokens
         var lara = kind == PrimeNGLanguage.Lara;
         var dark = context.Variant.Appearance == ThemeAppearance.Dark;
         // panel.toggleable: header.background (Lara surface.50 / surface.800, Aura and Nora the content background),
-        // toggleable.header.padding 6px 16px (Lara 4px 16px), content.padding 0 16 16 16 (Aura) or 16, and the md
-        // step of border.radius.
+        // toggleable.header.padding 6px 16px (Lara 4px 16px) and the md step of border.radius.
         token.HeaderBg       = lara ? context.Language.GetSurfaceColor(dark ? 800 : 50) : effectiveGlobal.ColorBgElevated;
         token.ContentBg      = effectiveGlobal.ColorBgElevated;
         token.HeaderPadding  = new Thickness(16, lara ? 4 : 6);
-        token.ContentPadding = kind == PrimeNGLanguage.Aura ? new Thickness(16, 0, 16, 16) : new Thickness(16);
+        token.ContentPadding = new Thickness(16);
         token.ExpanderBorderRadius = effectiveGlobal.BorderRadius;
         // panel.header.color text.color.
         token.HeaderColor = effectiveGlobal.ColorText;

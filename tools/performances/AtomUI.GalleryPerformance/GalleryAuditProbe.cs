@@ -141,8 +141,8 @@ internal static class GalleryAuditProbe
             return 1;
         }
 
-        // Full mode mounts every ShowCaseItem instead of only the viewport batch the Gallery normally materializes.
-        GalleryShowCaseRuntimeOptions.IsDeferredLoadingDisabled = full;
+        // Snapshots materialize the remaining items after the route has received its data context.
+        GalleryShowCaseRuntimeOptions.IsDeferredLoadingDisabled = full && string.IsNullOrWhiteSpace(snapshotDirectory);
         window.ShowInTaskbar = false;
         window.Width         = Program.WindowSize.Width;
         window.Height        = Program.WindowSize.Height;
@@ -160,7 +160,7 @@ internal static class GalleryAuditProbe
         if (!string.IsNullOrWhiteSpace(snapshotDirectory))
         {
             var snapshotResult = GalleryGuardProbe.RunSnapshots(window, keys, timeout, snapshotDirectory,
-                freezeLoadingIcons, normalizePaletteNamespace);
+                full, freezeLoadingIcons, normalizePaletteNamespace);
             window.Close();
             Dispatcher.UIThread.RunJobs();
             return snapshotResult;
@@ -189,6 +189,7 @@ internal static class GalleryAuditProbe
             if (!Program.ShowCases.TryGetValue(key, out var showCase))
             {
                 row["error"] = "unknown showcase";
+                Console.Error.WriteLine($"[{order}/{keys.Count}] {key}: unknown showcase");
                 continue;
             }
 
@@ -264,7 +265,7 @@ internal static class GalleryAuditProbe
 
         window.Close();
         Dispatcher.UIThread.RunJobs();
-        return 0;
+        return rows.Any(row => row.ContainsKey("error")) ? 2 : 0;
     }
 
     private static GalleryAuditSample Measure(WorkspaceWindow window,

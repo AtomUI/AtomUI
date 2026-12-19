@@ -110,13 +110,13 @@ public partial class TreeSelect : AbstractSelect
         AvaloniaProperty.Register<TreeSelect, bool>(nameof(IsTreeCheckStrictly), false);
 
     /// <summary>
-    /// Identifies the <see cref="TreeDefaultExpandedPaths" /> property.
+    /// Identifies the <see cref="DefaultExpandedPaths" /> property.
     /// </summary>
-    public static readonly DirectProperty<TreeSelect, IList<TreeNodePath>?> TreeDefaultExpandedPathsProperty =
+    public static readonly DirectProperty<TreeSelect, IList<TreeNodePath>?> DefaultExpandedPathsProperty =
         AvaloniaProperty.RegisterDirect<TreeSelect, IList<TreeNodePath>?>(
-            nameof(TreeDefaultExpandedPaths),
-            o => o.TreeDefaultExpandedPaths,
-            (o, v) => o.TreeDefaultExpandedPaths = v);
+            nameof(DefaultExpandedPaths),
+            o => o.DefaultExpandedPaths,
+            (o, v) => o.DefaultExpandedPaths = v);
 
     /// <summary>
     /// Identifies the <see cref="ItemsSource" /> property.
@@ -316,16 +316,16 @@ public partial class TreeSelect : AbstractSelect
         set => SetValue(IsTreeCheckStrictlyProperty, value);
     }
 
-    private IList<TreeNodePath>? _treeDefaultExpandedPaths;
+    private IList<TreeNodePath>? _defaultExpandedPaths;
 
     /// <summary>
-    /// Not read by the current implementation: the value is stored and its changes are raised, but neither the
-    /// control nor its themes use it, so setting it expands no node. The default is <see langword="null" />.
+    /// Paths to expand in the drop-down tree, including the ancestors of each matching node. The default is
+    /// <see langword="null" />. <see cref="IsDefaultExpandAll" /> takes precedence.
     /// </summary>
-    public IList<TreeNodePath>? TreeDefaultExpandedPaths
+    public IList<TreeNodePath>? DefaultExpandedPaths
     {
-        get => _treeDefaultExpandedPaths;
-        set => SetAndRaise(TreeDefaultExpandedPathsProperty, ref _treeDefaultExpandedPaths, value);
+        get => _defaultExpandedPaths;
+        set => SetAndRaise(DefaultExpandedPathsProperty, ref _defaultExpandedPaths, value);
     }
 
     /// <summary>
@@ -816,6 +816,7 @@ public partial class TreeSelect : AbstractSelect
                 bindings.Add(treeView.Bind(SelectingItemsControl.AutoScrollToSelectedItemProperty, this[!AutoScrollToSelectedItemProperty]));
                 bindings.Add(treeView.Bind(TreeView.ToggleTypeProperty, this[!TreeViewToggleTypeProperty]));
                 bindings.Add(treeView.Bind(TreeView.IsDefaultExpandAllProperty, this[!IsDefaultExpandAllProperty]));
+                bindings.Add(treeView.Bind(TreeView.DefaultExpandedPathsProperty, this[!DefaultExpandedPathsProperty]));
                 bindings.Add(treeView.Bind(TreeView.FilterValueProperty, this[!FilterValueProperty]));
                 bindings.Add(treeView.Bind(TreeView.FilterProperty, this[!FilterProperty]));
                 bindings.Add(treeView.Bind(TreeView.FilterValueSelectorProperty, this[!FilterValueSelectorProperty]));

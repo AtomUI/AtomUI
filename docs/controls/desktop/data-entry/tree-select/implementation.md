@@ -83,6 +83,11 @@ FeedbackControl
 
 `EnsurePopupContent()` 首次打开时创建 `TreeSelectTreeView`，设置当前根列表和 `TemplatedParent`，绑定宿主属性并监听选择与勾选提交，然后将树放入 `PopupFrame.Child`。普通关闭后保留这棵树。重套模板和控件卸载时，`ClearPopupContent()` 释放该代绑定和事件订阅，清除树的数据源、模板父级以及框体中的树引用。
 
+`DefaultExpandedPaths` 和 `IsDefaultExpandAll` 随候选树实例一起绑定和释放。
+`TreeSelectTreeView` 复用 TreeView 的首个匹配兄弟与路径前缀判断，分别在行套用模板和默认状态回放时处理新节点。
+弱键表按节点身份记录已应用的默认展开，重开时保留用户操作。路径集合通过弱事件跟踪；
+更换集合解除原订阅，内容改变时更新可见节点，后续生成的行在准备时继续匹配。
+
 ## 6. 交互与事件处理
 
 指针路径：

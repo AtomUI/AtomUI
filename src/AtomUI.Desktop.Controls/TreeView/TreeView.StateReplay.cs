@@ -255,14 +255,7 @@ public partial class TreeView
 
         FilterTreeNode();
 
-        if (IsDefaultExpandAll)
-        {
-            Dispatcher.Post(() => ExpandAll(false));
-        }
-        else
-        {
-            ConfigureDefaultExpandedPaths();
-        }
+        ReplayDefaultExpansion(onLoad: true);
     }
 
     private void ConfigureStateAfterItemsSourceChanged(
@@ -331,14 +324,7 @@ public partial class TreeView
             ConfigureDefaultCheckedPaths();
         }
 
-        if (IsDefaultExpandAll)
-        {
-            ExpandAll(false);
-        }
-        else
-        {
-            ConfigureDefaultExpandedPaths();
-        }
+        ReplayDefaultExpansion(onLoad: false);
     }
 
     private bool CanReuseCurrentSelection(
@@ -524,9 +510,24 @@ public partial class TreeView
         OnCheckedChanged(treeViewItem);
     }
 
-    private void ConfigureDefaultExpandedPaths()
+    /// <summary>
+    /// Applies expansion defaults after loading or after replacing the root source. Only the first case
+    /// needs to defer expanding the entire tree until the initial layout has finished.
+    /// </summary>
+    private protected virtual void ReplayDefaultExpansion(bool onLoad)
     {
-        if (DefaultExpandedPaths != null)
+        if (IsDefaultExpandAll)
+        {
+            if (onLoad)
+            {
+                Dispatcher.Post(() => ExpandAll(false));
+            }
+            else
+            {
+                ExpandAll(false);
+            }
+        }
+        else if (DefaultExpandedPaths != null)
         {
             foreach (var path in DefaultExpandedPaths)
             {

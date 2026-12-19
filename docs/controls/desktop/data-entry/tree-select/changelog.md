@@ -5,6 +5,7 @@
 
 ## 2026-12-18
 
+- `TreeDefaultExpandedPaths` 更名为 `DefaultExpandedPaths`，接入候选树的首次展开、晚到节点和重开处理。
 - `IsDropDownOpen` 默认双向绑定，取消开关时恢复绑定源。使用 `TreeSelectInputStyle` 同时定制单选和多选搜索框。普通标签与折叠数量标签共用 `MultipleItemBg` 和 `FilledMultipleItemBg`。
 
 ## 2026-12-14

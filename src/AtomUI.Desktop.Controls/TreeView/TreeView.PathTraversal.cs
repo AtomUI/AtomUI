@@ -125,29 +125,32 @@ public partial class TreeView
         return treeViewItem.Value?.ToString() == segment;
     }
 
-    internal void ApplyInitialExpansion(TreeViewItem item)
+    internal virtual void ApplyInitialExpansion(TreeViewItem item)
     {
-        if (IsLoaded || item.IsExpanded)
+        if (!IsLoaded && !item.IsExpanded && MatchesDefaultExpansion(item))
         {
-            return;
+            item.SetCurrentValue(TreeViewItem.IsExpandedProperty, true);
+        }
+    }
+
+    private protected bool MatchesDefaultExpansion(TreeViewItem item)
+    {
+        if (IsDefaultExpandAll)
+        {
+            return true;
         }
 
-        var expand = IsDefaultExpandAll;
-        if (!expand && DefaultExpandedPaths is { Count: > 0 } paths)
+        if (DefaultExpandedPaths is { Count: > 0 } paths)
         {
             foreach (var path in paths)
             {
                 if (MatchesExpandedPathPrefix(item, path))
                 {
-                    expand = true;
-                    break;
+                    return true;
                 }
             }
         }
-        if (expand)
-        {
-            item.SetCurrentValue(TreeViewItem.IsExpandedProperty, true);
-        }
+        return false;
     }
 
     private bool MatchesExpandedPathPrefix(TreeViewItem item, TreeNodePath path)

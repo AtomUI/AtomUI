@@ -54,8 +54,13 @@ TreeSelect 继承 `AbstractSelect` 的输入壳体、弹层、清除、状态、
 | `Items` | `ItemCollection` | XAML 内容子项入口，也是候选树实际数据入口。 |
 | `ItemTemplate` | `IDataTemplate?` | 树节点显示模板，默认显示 `ITreeItemNode.Header`。 |
 | `DataLoader` | `ITreeItemNodeLoader?` | 展开节点时加载子节点的数据加载边界。 |
-| `TreeDefaultExpandedPaths` | `IList<TreeNodePath>?` | 默认展开路径集合。 |
+| `DefaultExpandedPaths` | `IList<TreeNodePath>?` | 默认展开路径集合。 |
 | `IsDefaultExpandAll` | `bool` | 默认展开全部节点。 |
+
+为指定分支设置初始展开路径时，例如 `selector.DefaultExpandedPaths = [new TreeNodePath("company/team")]`，
+根节点 `company` 与子节点 `team` 依次展开。路径可以在弹层打开后到达，新增节点准备时也会匹配路径。
+`IsDefaultExpandAll=true` 优先。重复打开同一候选树保留手动收起状态。更换数据源、默认路径或模板时重新应用默认值，
+清空路径不会强制收起已展开的行。
 
 选择 API：
 

@@ -349,6 +349,8 @@ TreeView 在首帧前应用可解析的默认展开、选中和勾选状态，�
 
 `TreeNodePath` 通过路径段定位节点。路径段匹配 `TreeViewItem.ItemKey` 或 `TreeViewItem.Value`，用于默认状态回放、ItemsSource 变化后的状态恢复和选中路径定位。
 
+路径相等要求段数、顺序、各段文本完全相同。比较按序号区分大小写。`new TreeNodePath("/team//a/")` 与 `new TreeNodePath(new[] { "team", "a" })` 可互换用作字典键。路径段必须非空且不能包含 `/`。
+
 `default(EntityKey)`、`new EntityKey()`、`new EntityKey("")` 都表示空文本键。缺失键用 `EntityKey?` 的 `null` 表示。需要通过路径定位的节点应配置可用作路径段的非空键。键与字符串可双向比较，装箱后的 `Equals(object)` 只匹配同值的 `EntityKey`。
 
 ```csharp

@@ -5,11 +5,7 @@ namespace AtomUI.Controls.Primitives;
 /// A segment is never empty and never contains <c>/</c>. The path without segments is <see cref="Empty" />.
 /// </summary>
 /// <remarks>
-/// <para>
-/// Equality is the default record equality over the segment arrays, so paths that are built separately are
-/// not equal even when their segments match. Compare the segments or <see cref="ToString" /> to test for
-/// the same path.
-/// </para>
+/// Paths are equal when their segments match in order using case-sensitive ordinal comparison.
 /// </remarks>
 public sealed record TreeNodePath
 {
@@ -164,6 +160,26 @@ public sealed record TreeNodePath
         return count;
     }
     
+    /// <summary>
+    /// Compares the complete sequence of segments using ordinal string equality.
+    /// </summary>
+    public bool Equals(TreeNodePath? other)
+    {
+        return ReferenceEquals(this, other) ||
+               (other is not null && _segmentsArray.AsSpan().SequenceEqual(other._segmentsArray));
+    }
+
+    /// <inheritdoc />
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        foreach (var segment in _segmentsArray)
+        {
+            hash.Add(segment, StringComparer.Ordinal);
+        }
+        return hash.ToHashCode();
+    }
+
     /// <summary>
     /// Gets the segment at the given position; position 0 is the segment next to the root.
     /// </summary>

@@ -176,7 +176,9 @@ FlyoutHost#PART_FlyoutHost（项模板）
 
 ## 6. 生命周期与模板接入
 
-`SideNavEntryContainers` 用节点的 `Entries` 提供子项。`NavEntryBinding` 同时观察节点的 `HeaderTemplate` 与导航的 `ItemTemplate`，前者清空时回到后者。两者均为空时，标题模板中的 `ContentPresenter` 使用本地数据模板显示节点标题。弹层也把节点交给模板，保留菜单本身的标题值。
+`SideNavEntryContainers` 用节点的 `Entries` 提供子项。`NavEntryBinding` 同时观察节点的 `HeaderTemplate` 与导航的 `ItemTemplate`，前者清空时回到后者。两者均为空时，标题模板中的 `ContentPresenter` 使用本地数据模板显示节点标题。
+
+`SideNav` 和 `TopNav` 共用的弹层从 `NavFlyoutItem.Node` 取得标题模板的数据。菜单项的 `Header` 保留节点标题，容器的 `DataContext` 可以继承自父级，两者都不能代替当前节点。容器回收时清空 `Node`。弹层显式提供默认模板，确保继承自 `Control` 的节点也能显示标题。自定义模板与节点类型不匹配时，仍使用同一个默认模板。
 
 - 构造：创建所有权协调器、条目树观察者、激活与键盘导航；激活事务在构造时挂接控件的路由指针事件，随控件生命周期存在。
 - 加载：首次加载应用 `DefaultExpandedPaths`（不播放动效）；每次加载在无选择时应用 `DefaultSelectedPath`。

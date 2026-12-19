@@ -25,7 +25,7 @@
                                                       Classes.semantic-scope-header="True"
                                                       Grid.Column="0"
                                                       Icon="{TemplateBinding Icon}"
-                                                      Header="{TemplateBinding DataContext}"
+                                                      Header="{TemplateBinding Node}"
                                                       HeaderTemplate="{TemplateBinding HeaderTemplate}" />
                             <antdicons:RightOutlined Name="MenuIndicatorIcon"
                                                      Grid.Column="1"
@@ -192,6 +192,12 @@
     </ControlTheme>
 
     <ControlTheme x:Key="{x:Type atom:NavFlyoutItemHeader}" TargetType="atom:NavFlyoutItemHeader">
+        <ControlTheme.Resources>
+            <!-- An implicit template is skipped when the node itself is a Control. -->
+            <DataTemplate x:Key="NavFlyoutDefaultHeaderTemplate" DataType="atom:INavNode">
+                <atom:TextBlock Text="{Binding Header}" />
+            </DataTemplate>
+        </ControlTheme.Resources>
         <Setter Property="Template">
             <ControlTemplate TargetType="atom:NavFlyoutItemHeader">
                 <Grid>
@@ -215,11 +221,11 @@
                                       RecognizesAccessKey="True"
                                       IsHitTestVisible="False"
                                       Content="{TemplateBinding Header}"
-                                      ContentTemplate="{TemplateBinding HeaderTemplate}">
+                                      ContentTemplate="{CompiledBinding HeaderTemplate, RelativeSource={RelativeSource TemplatedParent},
+                                                       TargetNullValue={StaticResource NavFlyoutDefaultHeaderTemplate}}">
+                        <!-- A supplied template can reject the node by data type. -->
                         <ContentPresenter.DataTemplates>
-                            <DataTemplate DataType="atom:INavNode">
-                                <atom:TextBlock Text="{Binding Header}" />
-                            </DataTemplate>
+                            <StaticResource ResourceKey="NavFlyoutDefaultHeaderTemplate" />
                         </ContentPresenter.DataTemplates>
                     </ContentPresenter>
                 </Grid>

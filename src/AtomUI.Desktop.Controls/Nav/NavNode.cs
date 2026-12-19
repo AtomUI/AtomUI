@@ -176,9 +176,8 @@ public partial class NavNode : AvaloniaObject, INavNode
     private object? _header;
 
     /// <summary>
-    /// Content shown as the header of the item generated for this node. When <see cref="HeaderTemplate" /> is set,
-    /// it builds the header from this content; otherwise the item shows a <c>string</c> as a text block.
-    /// <see langword="null" /> shows no header.
+    /// The caption shown by the default item template. A custom <see cref="HeaderTemplate" /> receives
+    /// the node and can bind to this property in both the navigation and its flyouts.
     /// </summary>
     public object? Header
     {

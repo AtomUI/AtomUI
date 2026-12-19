@@ -3,6 +3,10 @@
 本文档记录 TopNav 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-19
+
+- 修复导航弹层中的自定义节点可能显示父项标题的问题。模板取值规则见 [SideNav 的弹层实现](../side-nav/implementation.md#6-生命周期与模板接入)。
+
 ## 2026-12-18
 
 - 将 `MenuHorizontalHeight` 改为 `Height`，继续表示项所在行的最小高度。控件自身的 `Height` 仍由布局决定。

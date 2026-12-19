@@ -10,10 +10,10 @@ using Avalonia.VisualTree;
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// The menu item that a <see cref="NavFlyout" /> shows for an <see cref="INavNode" />. Its <c>DataContext</c> is the
-/// node; header, header template, icon, enabled state and danger flag are read from the node while the item is in
-/// a visual tree, and the child entries of the node become its submenu. <c>:nav-selected</c> marks the selected
-/// node and <c>:selected-path</c> its ancestors, both read from the selection state of the owning navigation control.
+/// The menu item that a <see cref="NavFlyout" /> shows for an <see cref="INavNode" />. The header template receives
+/// the node, while the menu keeps the node's caption in <c>Header</c>. The child entries become its submenu.
+/// <c>:nav-selected</c> marks the selected node and <c>:selected-path</c> its ancestors, both read from the
+/// selection state of the owning navigation control.
 /// <c>:selected</c> keeps the meaning Avalonia gives it: the item highlighted by the pointer or the keyboard.
 /// </summary>
 [PseudoClasses(NavSelectedPseudoClass, SelectedPathPseudoClass)]
@@ -24,10 +24,25 @@ internal sealed class NavFlyoutItem : MenuItem
     internal static readonly StyledProperty<bool> IsDarkStyleProperty =
         NavFlyoutPresenter.IsDarkStyleProperty.AddOwner<NavFlyoutItem>();
 
+    internal static readonly DirectProperty<NavFlyoutItem, INavNode?> NodeProperty =
+        AvaloniaProperty.RegisterDirect<NavFlyoutItem, INavNode?>(nameof(Node), item => item.Node);
+
     internal bool IsDarkStyle
     {
         get => GetValue(IsDarkStyleProperty);
         set => SetValue(IsDarkStyleProperty, value);
+    }
+
+    private INavNode? _node;
+
+    /// <summary>
+    /// The entry supplied to the header template. A control implementing <see cref="INavNode" /> can leave
+    /// the container's <c>DataContext</c> inherited from its parent.
+    /// </summary>
+    internal INavNode? Node
+    {
+        get => _node;
+        private set => SetAndRaise(NodeProperty, ref _node, value);
     }
 
     #endregion
@@ -37,11 +52,6 @@ internal sealed class NavFlyoutItem : MenuItem
     internal const string NavSelectedPseudoClass = ":nav-selected";
 
     internal const string SelectedPathPseudoClass = ":selected-path";
-
-    /// <summary>
-    /// The node that the item shows, or <see langword="null" /> while the item is not prepared for a node.
-    /// </summary>
-    internal INavNode? Node { get; private set; }
 
     internal NavSelectionState? NavSelection { get; private set; }
 

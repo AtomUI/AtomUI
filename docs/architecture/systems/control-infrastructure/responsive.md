@@ -124,7 +124,9 @@ attached responsive property 必须同样提供 `AttachedProperty`、`GetXxx`、
 | 双向间距 | `ResponsiveGutter` | Row、Masonry 等水平/垂直 gutter |
 | 枚举 | 专项 wrapper | `RowAlign`、`RowJustify` 等枚举值，内部仍委托共享 resolver |
 
-标准类型要求：
+`ResponsiveInt` 与 `ResponsiveDouble` 通过 `ResponsiveValueMap` 按配置比较。标量与映射分别比较。映射只看显式断点及对应值，忽略输入顺序。`xs:0, md:2` 与 `md:2, xs:0` 相等且哈希一致，和 `md:2` 不同。比较不会先用控件默认值补齐缺失断点。
+
+使用共享求值器的标准类型要求如下。
 
 - 必须能表达 scalar 固定值和 partial breakpoint map。
 - 必须记录哪些断点由用户显式配置。

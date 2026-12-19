@@ -33,12 +33,15 @@
 | --- | --- | --- |
 | Collapse | `PART_Frame` | PixelAlignedBorder 投影根背景、边框、内边距与圆角 |
 | Collapse | `PART_ItemsPresenter` | ItemsPresenter 默认使用垂直 StackPanel |
-| CollapseItem | `PART_MainLayout`、`PART_HeaderLayout` | DockPanel 分配标题与视口，Grid 为标题保留可伸缩的中间列 |
+| CollapseItem | `PART_MainLayout`、`PART_HeaderLayout` | ExpandableContentPanel 分配标题与视口，Grid 为标题保留可伸缩的中间列 |
 | CollapseItem | `PART_HeaderDecorator` | PixelAlignedBorder 提供标题背景、内边距和焦点边界 |
 | CollapseItem | `PART_ExpandButton` | IconButton 按阅读方向定位，空图标通过模板提供默认箭头 |
 | CollapseItem | `PART_HeaderPresenter`、`PART_AddOnContentPresenter` | ContentPresenter 分别呈现标题与附加操作 |
 | CollapseItem | `PART_ContentViewport` | ContentViewport 负责自然测量、裁剪和开合进度 |
 | CollapseItem | `PART_ContentFrame`、`PART_ContentPresenter` | PixelAlignedBorder 绘制背景和顶边线，ContentPresenter 接收原始正文、模板及对齐设置 |
+
+`CollapseItem` 与 [Expander](../expander/implementation.md) 共用内部布局 `ExpandableContentPanel`。
+标题停靠在顶部。重新测量改变标题高度时，即使面板总高度固定，布局也会重新分配正文视口的起点和高度。
 
 `CollapseItem` 是透明 Token 宿主。组设置在准备容器时投影，运行期间只更新当前容器。
 标题和正文的间距分别以面板值、组值、主题值为优先顺序。显式零值仍然生效。

@@ -11,8 +11,7 @@
                 <atom:PixelAlignedBorder
                     BorderThickness="{TemplateBinding ItemBorderThickness}"
                     BorderBrush="{atom:CollapseTokenResource ColorBorder}">
-                    <DockPanel Name="PART_MainLayout"
-                               LastChildFill="True">
+                    <atom:ExpandableContentPanel Name="PART_MainLayout" LastChildFill="True">
                         <atom:PixelAlignedBorder Name="PART_HeaderDecorator"
                                                  TemplatedControl.IsTemplateFocusTarget="True"
                                                  Classes.semantic-header="True"
@@ -73,7 +72,7 @@
                                                   ContentTemplate="{TemplateBinding ContentTemplate}" />
                             </atom:PixelAlignedBorder>
                         </atom:ContentViewport>
-                    </DockPanel>
+                    </atom:ExpandableContentPanel>
                 </atom:PixelAlignedBorder>
             </ControlTemplate>
         </Setter>

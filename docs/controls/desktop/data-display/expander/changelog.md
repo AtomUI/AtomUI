@@ -3,6 +3,10 @@
 本文档记录 Expander 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-19
+
+- `PART_MainLayout` 与 `CollapseItem` 共用 `ExpandableContentPanel`，修复切换紧凑模式后正文遮住标题栏附加按钮的问题。
+
 ## 2026-12-15
 
 - API 迁移

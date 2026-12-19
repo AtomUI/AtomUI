@@ -14,8 +14,7 @@
                                          BorderThickness="{TemplateBinding BorderThickness}"
                                          BorderBrush="{TemplateBinding BorderBrush}"
                                          CornerRadius="{TemplateBinding CornerRadius}">
-                    <DockPanel Name="PART_MainLayout"
-                               LastChildFill="True">
+                    <atom:ExpandableContentPanel Name="PART_MainLayout" LastChildFill="True">
                         <LayoutTransformControl Name="PART_HeaderLayoutTransform">
                             <atom:PixelAlignedBorder Name="PART_HeaderDecorator"
                                                      TemplatedControl.IsTemplateFocusTarget="True"
@@ -66,7 +65,7 @@
                                               ContentTemplate="{TemplateBinding ContentTemplate}"
                                               Padding="{TemplateBinding ContentPadding}" />
                         </atom:ContentViewport>
-                    </DockPanel>
+                    </atom:ExpandableContentPanel>
                 </atom:PixelAlignedBorder>
             </ControlTemplate>
         </Setter>

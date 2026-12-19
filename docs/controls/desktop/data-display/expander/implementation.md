@@ -3,7 +3,8 @@
 ## 1. 实现定位
 
 默认模板把标题输入、正文呈现和可见性动效分开。展开值、方向、可取消事件和展开自动化模式由
-Avalonia 基类负责。控件增加触发范围、外观、焦点形状和模板释放逻辑。公开用法见[架构设计](overview.md)。
+Avalonia 基类负责。控件增加触发范围、外观、焦点形状和模板释放逻辑。公开用法见[架构设计](overview.md)，
+模板演进见[变更记录](changelog.md)。
 
 ## 2. 源码文件结构
 
@@ -33,7 +34,7 @@ Avalonia 基类负责。控件增加触发范围、外观、焦点形状和模�
 ```text
 Expander
 └─ PixelAlignedBorder PART_Frame
-   └─ DockPanel PART_MainLayout
+   └─ ExpandableContentPanel PART_MainLayout
       ├─ LayoutTransformControl PART_HeaderLayoutTransform
       │  └─ PixelAlignedBorder PART_HeaderDecorator
       │     └─ DockPanel PART_HeaderLayout
@@ -86,6 +87,11 @@ Expander
 RTL 下先交换左右局部方向，再由布局镜像映射到物理位置。横向标题顺时针旋转 90°，
 焦点外角按局部方向与实际框架圆角计算。分隔线厚度取 `BorderThickness.Bottom`，只随边框、
 外观和方向变化。收起时随视口隐藏，动效期间不重算厚度。
+
+内部布局 [ExpandableContentPanel](../../../../../src/AtomUI.Desktop.Controls/Primitives/ExpandableContentPanel.cs)
+沿用 `DockPanel` 的停靠规则和样式键。约束变化可能触发重新测量，同时保留上次的排列结果。
+此时面板比较测量前后标题占用的高度（上下停靠）或宽度（左右停靠）。占用变化时，面板请求重新排列，
+即使外框尺寸不变，正文视口也会贴合新的标题边缘。
 
 `InlineExpand` 与 `InlineCollapse` 在自然排版尺寸上改变可见长度与透明度。快速反向沿用当前进度，
 切换方向或关闭动效释放原布局租约。文字可用宽度由展开时的约束确定，不能随动画每帧重新排版。

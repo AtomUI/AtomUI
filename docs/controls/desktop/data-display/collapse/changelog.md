@@ -2,6 +2,10 @@
 
 本文档记录 Collapse 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-19
+
+- `CollapseItem` 与 `Expander` 共用 `ExpandableContentPanel`，修复固定高度下切换密度后正文仍按旧标题高度排列的问题。
+
 ## 2026-12-15
 
 - 删除 `IsBorderless` 和 `IsGhostStyle`。改用 `StyleVariant="Borderless"` 或 `StyleVariant="Ghost"`。

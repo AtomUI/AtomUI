@@ -23,6 +23,10 @@ public enum CaseNavigationLangResourceKind
     General_CustomizeTheme,
     General_Window,
     Layout,
+    /// <summary>
+    /// Navigation label for the adaptive layout examples.
+    /// </summary>
+    Layout_AdaptiveLayout,
     Layout_FlexPanel,
     Layout_Grid,
     Layout_Space,

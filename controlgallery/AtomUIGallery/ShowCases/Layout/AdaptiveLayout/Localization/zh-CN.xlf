@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff version="2.1" srcLang="en-US" trgLang="zh-CN" xmlns="urn:oasis:names:tc:xliff:document:2.0">
+  <file id="AtomUIGallery.Localization.AdaptiveLayoutShowCaseLangResourceKind">
+    <unit id="ComponentCategory">
+      <segment>
+        <source>Layout</source>
+        <target state="translated">布局</target>
+      </segment>
+    </unit>
+    <unit id="ComponentStatus">
+      <segment>
+        <source>Preview</source>
+        <target state="translated">预览</target>
+      </segment>
+    </unit>
+    <unit id="Details">
+      <segment>
+        <source>Details</source>
+        <target state="translated">详情</target>
+      </segment>
+    </unit>
+    <unit id="Document">
+      <segment>
+        <source>Document</source>
+        <target state="translated">文档</target>
+      </segment>
+    </unit>
+    <unit id="Help">
+      <segment>
+        <source>Help</source>
+        <target state="translated">帮助</target>
+      </segment>
+    </unit>
+    <unit id="HelpDescription">
+      <segment>
+        <source>Narrow the container below 520 DIP. Help closes but keeps its space. Widen to 532 DIP to reopen it. If help had focus, it moves to Show help.</source>
+        <target state="translated">将容器缩到 520 DIP 以下，帮助内容收起并保留占位。加宽到 532 DIP 后恢复。收起时，帮助区内的焦点会移到“显示帮助栏”。</target>
+      </segment>
+    </unit>
+    <unit id="HelpTitle">
+      <segment>
+        <source>Keep content usable</source>
+        <target state="translated">保留完整操作空间</target>
+      </segment>
+    </unit>
+    <unit id="Hint">
+      <segment>
+        <source>Your choice persists when help reopens.</source>
+        <target state="translated">重新展开帮助时会保留勾选状态。</target>
+      </segment>
+    </unit>
+    <unit id="Navigation">
+      <segment>
+        <source>Navigation</source>
+        <target state="translated">导航</target>
+      </segment>
+    </unit>
+    <unit id="PageDescription">
+      <segment>
+        <source>Each pane grows over a range of container widths. The main pane fills the remaining space.</source>
+        <target state="translated">按容器宽度分段扩展侧栏，主区占用剩余空间。</target>
+      </segment>
+    </unit>
+    <unit id="PageSubtitle">
+      <segment>
+        <source>Adaptive panes</source>
+        <target state="translated">自适应分栏</target>
+      </segment>
+    </unit>
+    <unit id="Preferences">
+      <segment>
+        <source>Preferences</source>
+        <target state="translated">偏好设置</target>
+      </segment>
+    </unit>
+    <unit id="ShowDetails">
+      <segment>
+        <source>Show details</source>
+        <target state="translated">显示详情栏</target>
+      </segment>
+    </unit>
+    <unit id="ShowHelp">
+      <segment>
+        <source>Show help</source>
+        <target state="translated">显示帮助栏</target>
+      </segment>
+    </unit>
+    <unit id="ShowHints">
+      <segment>
+        <source>Show tips</source>
+        <target state="translated">显示提示</target>
+      </segment>
+    </unit>
+    <unit id="Width">
+      <segment>
+        <source>Container width</source>
+        <target state="translated">容器宽度</target>
+      </segment>
+    </unit>
+    <unit id="WorkspaceDescription">
+      <segment>
+        <source>Drag the slider. A side pane shows an icon from 44 to 95 DIP. Select it to expand the pane. Turn off icons to keep the same space empty.</source>
+        <target state="translated">拖动滑块。侧栏宽度达到 44 DIP 时显示图标，达到 96 DIP 时显示完整内容。点击图标可展开侧栏。关闭图标后，窄栏保留原有宽度。</target>
+      </segment>
+    </unit>
+    <unit id="WorkspaceTitle">
+      <segment>
+        <source>Three panes</source>
+        <target state="translated">三栏工作区</target>
+      </segment>
+    </unit>
+    <unit id="ShowCompactIcons">
+      <segment>
+        <source>Show icons in narrow panes</source>
+        <target state="translated">窄栏显示图标</target>
+      </segment>
+    </unit>
+    <unit id="ExpandDetails">
+      <segment>
+        <source>Expand details</source>
+        <target state="translated">展开详情</target>
+      </segment>
+    </unit>
+    <unit id="ExpandNavigation">
+      <segment>
+        <source>Expand navigation</source>
+        <target state="translated">展开导航</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

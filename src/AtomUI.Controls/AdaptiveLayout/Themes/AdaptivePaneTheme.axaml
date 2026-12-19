@@ -1,0 +1,42 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:controls="using:AtomUI.Controls"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:ClassModifier="internal">
+    <ControlTheme x:Key="{x:Type controls:AdaptivePane}" TargetType="controls:AdaptivePane">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel ClipToBounds="True" IsVisible="{TemplateBinding IsContentVisible}">
+                    <Decorator ClipToBounds="True"
+                               IsEnabled="{TemplateBinding IsPrimaryActive}"
+                               IsVisible="{TemplateBinding IsPrimaryActive}">
+                        <ContentPresenter Name="PART_ContentPresenter"
+                                          Background="{TemplateBinding Background}"
+                                          BorderBrush="{TemplateBinding BorderBrush}"
+                                          BorderThickness="{TemplateBinding BorderThickness}"
+                                          CornerRadius="{TemplateBinding CornerRadius}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          Padding="{TemplateBinding Padding}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                    </Decorator>
+                    <Decorator ClipToBounds="True"
+                               IsEnabled="{TemplateBinding IsCompactActive}"
+                               IsVisible="{TemplateBinding IsCompactActive}">
+                        <ContentPresenter Name="PART_CompactContentPresenter"
+                                          Background="{TemplateBinding Background}"
+                                          BorderBrush="{TemplateBinding BorderBrush}"
+                                          BorderThickness="{TemplateBinding BorderThickness}"
+                                          CornerRadius="{TemplateBinding CornerRadius}"
+                                          Content="{TemplateBinding CompactContent}"
+                                          ContentTemplate="{TemplateBinding CompactContentTemplate}"
+                                          Padding="{TemplateBinding Padding}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                    </Decorator>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

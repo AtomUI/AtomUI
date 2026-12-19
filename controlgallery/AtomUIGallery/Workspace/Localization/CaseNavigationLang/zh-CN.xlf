@@ -427,6 +427,12 @@
         <target state="translated">布局</target>
       </segment>
     </unit>
+    <unit id="Layout_AdaptiveLayout">
+      <segment>
+        <source>AdaptiveLayout</source>
+        <target state="translated">AdaptiveLayout 自适应分栏</target>
+      </segment>
+    </unit>
     <unit id="Layout_FlexPanel">
       <segment>
         <source>FlexPanel</source>

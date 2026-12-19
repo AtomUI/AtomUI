@@ -29,6 +29,7 @@ using Avalonia.Metadata;
 [assembly: XmlnsDefinition("https://atomui.net/gallery", "AtomUIGallery.ShowCases.DropdownButton")]
 [assembly: XmlnsDefinition("https://atomui.net/gallery", "AtomUIGallery.ShowCases.Empty")]
 [assembly: XmlnsDefinition("https://atomui.net/gallery", "AtomUIGallery.ShowCases.Expander")]
+[assembly: XmlnsDefinition("https://atomui.net/gallery", "AtomUIGallery.ShowCases.AdaptiveLayout")]
 [assembly: XmlnsDefinition("https://atomui.net/gallery", "AtomUIGallery.ShowCases.FlexPanel")]
 [assembly: XmlnsDefinition("https://atomui.net/gallery", "AtomUIGallery.ShowCases.FloatButton")]
 [assembly: XmlnsDefinition("https://atomui.net/gallery", "AtomUIGallery.ShowCases.Form")]

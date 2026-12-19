@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff version="2.1" srcLang="en-US" xmlns="urn:oasis:names:tc:xliff:document:2.0">
+  <file id="AtomUIGallery.Localization.AdaptiveLayoutShowCaseLangResourceKind">
+    <unit id="ComponentCategory">
+      <segment>
+        <source>Layout</source>
+      </segment>
+    </unit>
+    <unit id="ComponentStatus">
+      <segment>
+        <source>Preview</source>
+      </segment>
+    </unit>
+    <unit id="Details">
+      <segment>
+        <source>Details</source>
+      </segment>
+    </unit>
+    <unit id="Document">
+      <segment>
+        <source>Document</source>
+      </segment>
+    </unit>
+    <unit id="Help">
+      <segment>
+        <source>Help</source>
+      </segment>
+    </unit>
+    <unit id="HelpDescription">
+      <segment>
+        <source>Narrow the container below 520 DIP. Help closes but keeps its space. Widen to 532 DIP to reopen it. If help had focus, it moves to Show help.</source>
+      </segment>
+    </unit>
+    <unit id="HelpTitle">
+      <segment>
+        <source>Keep content usable</source>
+      </segment>
+    </unit>
+    <unit id="Hint">
+      <segment>
+        <source>Your choice persists when help reopens.</source>
+      </segment>
+    </unit>
+    <unit id="Navigation">
+      <segment>
+        <source>Navigation</source>
+      </segment>
+    </unit>
+    <unit id="PageDescription">
+      <segment>
+        <source>Each pane grows over a range of container widths. The main pane fills the remaining space.</source>
+      </segment>
+    </unit>
+    <unit id="PageSubtitle">
+      <segment>
+        <source>Adaptive panes</source>
+      </segment>
+    </unit>
+    <unit id="Preferences">
+      <segment>
+        <source>Preferences</source>
+      </segment>
+    </unit>
+    <unit id="ShowDetails">
+      <segment>
+        <source>Show details</source>
+      </segment>
+    </unit>
+    <unit id="ShowHelp">
+      <segment>
+        <source>Show help</source>
+      </segment>
+    </unit>
+    <unit id="ShowHints">
+      <segment>
+        <source>Show tips</source>
+      </segment>
+    </unit>
+    <unit id="Width">
+      <segment>
+        <source>Container width</source>
+      </segment>
+    </unit>
+    <unit id="WorkspaceDescription">
+      <segment>
+        <source>Drag the slider. A side pane shows an icon from 44 to 95 DIP. Select it to expand the pane. Turn off icons to keep the same space empty.</source>
+      </segment>
+    </unit>
+    <unit id="WorkspaceTitle">
+      <segment>
+        <source>Three panes</source>
+      </segment>
+    </unit>
+    <unit id="ShowCompactIcons">
+      <segment>
+        <source>Show icons in narrow panes</source>
+      </segment>
+    </unit>
+    <unit id="ExpandDetails">
+      <segment>
+        <source>Expand details</source>
+      </segment>
+    </unit>
+    <unit id="ExpandNavigation">
+      <segment>
+        <source>Expand navigation</source>
+      </segment>
+    </unit>
+  </file>
+</xliff>

@@ -1,0 +1,173 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AtomUIGallery.ShowCases.AdaptiveLayout.AdaptiveLayoutShowCase"
+             xmlns:vm="using:AtomUIGallery.ShowCases.AdaptiveLayout"
+             xmlns:atom="https://atomui.net"
+             xmlns:antdicons="https://atomui.net/icons/antdesign"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:product="https://atomui.net/gallery"
+             x:DataType="vm:AdaptiveLayoutViewModel">
+    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+        <gallery:GalleryStickyTabsHost StickyContentPadding="28,0,28,0">
+            <gallery:GalleryStickyTabsHost.Header>
+                <gallery:GalleryShowCaseHeader
+                    Title="AdaptiveLayout"
+                    Category="{product:AdaptiveLayoutShowCaseLangResource ComponentCategory}"
+                    Status="{product:AdaptiveLayoutShowCaseLangResource ComponentStatus}"
+                    Subtitle="{product:AdaptiveLayoutShowCaseLangResource PageSubtitle}"
+                    Description="{product:AdaptiveLayoutShowCaseLangResource PageDescription}"
+                    Namespace="AtomUI.Controls"
+                    Package="AtomUI.Controls"
+                    BaseClass="Panel"
+                    MetadataValueWidth="220" />
+            </gallery:GalleryStickyTabsHost.Header>
+
+            <gallery:ShowCasePanel Name="ExamplesContent"
+                                   IsScrollEnabled="False"
+                                   IsDeferredLoadingEnabled="True"
+                                   InitialDeferredLoadItemCount="4"
+                                   DeferredLoadBatchSize="2"
+                                   ContentMargin="28,10,28,28">
+                <gallery:ShowCaseItem Title="{product:AdaptiveLayoutShowCaseLangResource WorkspaceTitle}"
+                                      Description="{product:AdaptiveLayoutShowCaseLangResource WorkspaceDescription}"
+                                      IsDeferredContentEnabled="True"
+                                      IsOccupyEntireRow="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:AdaptiveLayoutViewModel">
+                            <StackPanel Margin="20" Spacing="16">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                                    <atom:TextBlock VerticalAlignment="Center"
+                                                    Text="{product:AdaptiveLayoutShowCaseLangResource Width}" />
+                                    <atom:Slider x:Name="WorkspaceWidth" Grid.Column="1"
+                                                 Minimum="220" Maximum="760" SmallChange="1"
+                                                 Value="{Binding PreviewWidth, Mode=TwoWay}"
+                                                 AutomationProperties.Name="{product:AdaptiveLayoutShowCaseLangResource Width}" />
+                                    <atom:TextBlock Grid.Column="2" VerticalAlignment="Center"
+                                                    Text="{Binding #WorkspaceLayout.Bounds.Width, StringFormat='{}{0:0} DIP'}" />
+                                </Grid>
+                                <WrapPanel>
+                                    <atom:CheckBox x:Name="ShowDetails" IsChecked="True" Margin="0,0,20,0"
+                                                   Content="{product:AdaptiveLayoutShowCaseLangResource ShowDetails}" />
+                                    <atom:CheckBox x:Name="ShowCompactIcons" IsChecked="True"
+                                                   Content="{product:AdaptiveLayoutShowCaseLangResource ShowCompactIcons}" />
+                                </WrapPanel>
+                                <Border HorizontalAlignment="Left" MaxWidth="{Binding #WorkspaceWidth.Value}"
+                                        Background="{atom:SharedTokenResource ColorFillQuaternary}"
+                                        CornerRadius="8" ClipToBounds="True">
+                                    <atom:AdaptiveLayout x:Name="WorkspaceLayout" Height="112">
+                                        <atom:AdaptiveLayout.Styles>
+                                            <Style Selector="atom|AdaptivePane.icons">
+                                                <Setter Property="CompactRevealWidth" Value="44" />
+                                            </Style>
+                                        </atom:AdaptiveLayout.Styles>
+                                        <atom:AdaptivePane x:Name="NavigationPane" GrowthRange="480,600" RevealWidth="96"
+                                                           Classes.icons="{Binding #ShowCompactIcons.IsChecked, TargetNullValue=False}"
+                                                           FocusFallback="{Binding #ShowCompactIcons}"
+                                                           Background="{atom:SharedTokenResource ColorPrimaryBg}">
+                                            <atom:AdaptivePane.CompactContent>
+                                                <atom:Button x:Name="OpenNavigation" ButtonType="Text"
+                                                             HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                             Icon="{antdicons:AntDesignIconProvider MenuOutlined}"
+                                                             Command="{Binding ExpandNavigation}"
+                                                             AutomationProperties.Name="{product:AdaptiveLayoutShowCaseLangResource ExpandNavigation}"
+                                                             atom:ToolTip.Tip="{product:AdaptiveLayoutShowCaseLangResource ExpandNavigation}" />
+                                            </atom:AdaptivePane.CompactContent>
+                                            <StackPanel Spacing="8" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                <atom:TextBlock Text="{product:AdaptiveLayoutShowCaseLangResource Navigation}"
+                                                                FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                                <atom:TextBlock Text="{Binding #NavigationPane.Bounds.Width, StringFormat='{}{0:0} DIP'}"
+                                                                HorizontalAlignment="Center"
+                                                                Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
+                                            </StackPanel>
+                                        </atom:AdaptivePane>
+                                        <atom:AdaptivePane x:Name="DocumentPane"
+                                                           Background="{atom:SharedTokenResource ColorFillSecondary}">
+                                            <StackPanel Spacing="8" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                <atom:TextBlock Text="{product:AdaptiveLayoutShowCaseLangResource Document}"
+                                                                FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                                <atom:TextBlock Text="{Binding #DocumentPane.Bounds.Width, StringFormat='{}{0:0} DIP'}"
+                                                                HorizontalAlignment="Center"
+                                                                Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
+                                            </StackPanel>
+                                        </atom:AdaptivePane>
+                                        <atom:AdaptivePane x:Name="DetailsPane" GrowthRange="240,360" RevealWidth="96"
+                                                           Classes.icons="{Binding #ShowCompactIcons.IsChecked, TargetNullValue=False}"
+                                                           FocusFallback="{Binding #ShowCompactIcons}"
+                                                           IsVisible="{Binding #ShowDetails.IsChecked, TargetNullValue=False}"
+                                                           Background="{atom:SharedTokenResource ColorPrimaryBg}">
+                                            <atom:AdaptivePane.CompactContent>
+                                                <atom:Button x:Name="OpenDetails" ButtonType="Text"
+                                                             HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                             Icon="{antdicons:AntDesignIconProvider InfoCircleOutlined}"
+                                                             Command="{Binding ExpandDetails}"
+                                                             AutomationProperties.Name="{product:AdaptiveLayoutShowCaseLangResource ExpandDetails}"
+                                                             atom:ToolTip.Tip="{product:AdaptiveLayoutShowCaseLangResource ExpandDetails}" />
+                                            </atom:AdaptivePane.CompactContent>
+                                            <StackPanel Spacing="8" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                <atom:TextBlock Text="{product:AdaptiveLayoutShowCaseLangResource Details}"
+                                                                FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                                <atom:TextBlock Text="{Binding #DetailsPane.Bounds.Width, StringFormat='{}{0:0} DIP'}"
+                                                                HorizontalAlignment="Center"
+                                                                Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
+                                            </StackPanel>
+                                        </atom:AdaptivePane>
+                                    </atom:AdaptiveLayout>
+                                </Border>
+                            </StackPanel>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+                <gallery:ShowCaseItem Title="{product:AdaptiveLayoutShowCaseLangResource HelpTitle}"
+                                      Description="{product:AdaptiveLayoutShowCaseLangResource HelpDescription}"
+                                      IsDeferredContentEnabled="True"
+                                      IsOccupyEntireRow="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:AdaptiveLayoutViewModel">
+                            <StackPanel Margin="20" Spacing="16">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                                    <atom:TextBlock VerticalAlignment="Center"
+                                                    Text="{product:AdaptiveLayoutShowCaseLangResource Width}" />
+                                    <atom:Slider x:Name="HelpWidth" Grid.Column="1"
+                                                 Minimum="400" Maximum="680" Value="560" SmallChange="1"
+                                                 AutomationProperties.Name="{product:AdaptiveLayoutShowCaseLangResource Width}" />
+                                    <atom:TextBlock Grid.Column="2" VerticalAlignment="Center"
+                                                    Text="{Binding #HelpLayout.Bounds.Width, StringFormat='{}{0:0} DIP'}" />
+                                </Grid>
+                                <atom:CheckBox x:Name="ShowHelp" IsChecked="True"
+                                               Content="{product:AdaptiveLayoutShowCaseLangResource ShowHelp}" />
+                                <Border HorizontalAlignment="Left" MaxWidth="{Binding #HelpWidth.Value}"
+                                        Background="{atom:SharedTokenResource ColorFillQuaternary}"
+                                        CornerRadius="8" ClipToBounds="True">
+                                    <atom:AdaptiveLayout x:Name="HelpLayout" Height="112">
+                                        <atom:AdaptivePane x:Name="PreferencesPane"
+                                                           Background="{atom:SharedTokenResource ColorFillSecondary}">
+                                            <StackPanel Spacing="8" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                <atom:TextBlock Text="{product:AdaptiveLayoutShowCaseLangResource Preferences}"
+                                                                FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                                <atom:TextBlock Text="{product:AdaptiveLayoutShowCaseLangResource Hint}"
+                                                                MaxWidth="260" TextWrapping="Wrap" TextAlignment="Center"
+                                                                IsVisible="{Binding #ShowHints.IsChecked, TargetNullValue=False}"
+                                                                Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
+                                            </StackPanel>
+                                        </atom:AdaptivePane>
+                                        <atom:AdaptivePane x:Name="HelpPane" GrowthRange="360,560" RevealWidth="160" RestoreDelta="12"
+                                                           FocusFallback="{Binding #ShowHelp}"
+                                                           IsVisible="{Binding #ShowHelp.IsChecked, TargetNullValue=False}"
+                                                           Background="{atom:SharedTokenResource ColorPrimaryBg}">
+                                            <StackPanel Spacing="8" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                <atom:TextBlock Text="{product:AdaptiveLayoutShowCaseLangResource Help}"
+                                                                FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                                <atom:CheckBox x:Name="ShowHints" IsChecked="True"
+                                                               Content="{product:AdaptiveLayoutShowCaseLangResource ShowHints}" />
+                                            </StackPanel>
+                                        </atom:AdaptivePane>
+                                    </atom:AdaptiveLayout>
+                                </Border>
+                            </StackPanel>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+            </gallery:ShowCasePanel>
+        </gallery:GalleryStickyTabsHost>
+    </Grid>
+</UserControl>

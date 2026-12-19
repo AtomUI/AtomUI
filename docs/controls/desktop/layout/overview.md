@@ -4,6 +4,12 @@
 
 ## 控件文档
 
+- [AdaptiveLayout 桌面版架构设计](adaptive-layout/overview.md)
+- [AdaptiveLayout 桌面版实现原理](adaptive-layout/implementation.md)
+- [AdaptiveLayout Changelog](adaptive-layout/changelog.md)
+- [AdaptivePane 桌面版控件设计](adaptive-pane/overview.md)
+- [AdaptivePane 桌面版实现原理](adaptive-pane/implementation.md)
+- [AdaptivePane Changelog](adaptive-pane/changelog.md)
 - [FlexPanel 桌面版架构设计](flex-panel/overview.md)
 - [FlexPanel 桌面版实现原理](flex-panel/implementation.md)
 - [FlexPanel Changelog](flex-panel/changelog.md)

@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff version="2.1" srcLang="en-US" trgLang="pt-BR" xmlns="urn:oasis:names:tc:xliff:document:2.0">
+  <file id="AtomUIGallery.Localization.AdaptiveLayoutShowCaseLangResourceKind">
+    <unit id="ComponentCategory">
+      <segment>
+        <source>Layout</source>
+        <target state="translated">Layout</target>
+      </segment>
+    </unit>
+    <unit id="ComponentStatus">
+      <segment>
+        <source>Preview</source>
+        <target state="translated">Prévia</target>
+      </segment>
+    </unit>
+    <unit id="Details">
+      <segment>
+        <source>Details</source>
+        <target state="translated">Detalhes</target>
+      </segment>
+    </unit>
+    <unit id="Document">
+      <segment>
+        <source>Document</source>
+        <target state="translated">Documento</target>
+      </segment>
+    </unit>
+    <unit id="Help">
+      <segment>
+        <source>Help</source>
+        <target state="translated">Ajuda</target>
+      </segment>
+    </unit>
+    <unit id="HelpDescription">
+      <segment>
+        <source>Narrow the container below 520 DIP. Help closes but keeps its space. Widen to 532 DIP to reopen it. If help had focus, it moves to Show help.</source>
+        <target state="translated">Abaixo de 520 DIP, a ajuda fica oculta e mantém seu espaço. Ela reaparece em 532 DIP. Se o foco estava na ajuda, ele vai para Mostrar ajuda.</target>
+      </segment>
+    </unit>
+    <unit id="HelpTitle">
+      <segment>
+        <source>Keep content usable</source>
+        <target state="translated">Espaço para interação</target>
+      </segment>
+    </unit>
+    <unit id="Hint">
+      <segment>
+        <source>Your choice persists when help reopens.</source>
+        <target state="translated">Sua escolha é mantida ao reabrir a ajuda.</target>
+      </segment>
+    </unit>
+    <unit id="Navigation">
+      <segment>
+        <source>Navigation</source>
+        <target state="translated">Navegação</target>
+      </segment>
+    </unit>
+    <unit id="PageDescription">
+      <segment>
+        <source>Each pane grows over a range of container widths. The main pane fills the remaining space.</source>
+        <target state="translated">Cada painel cresce em uma faixa de larguras do contêiner. O painel principal ocupa o espaço restante.</target>
+      </segment>
+    </unit>
+    <unit id="PageSubtitle">
+      <segment>
+        <source>Adaptive panes</source>
+        <target state="translated">Painéis adaptáveis</target>
+      </segment>
+    </unit>
+    <unit id="Preferences">
+      <segment>
+        <source>Preferences</source>
+        <target state="translated">Preferências</target>
+      </segment>
+    </unit>
+    <unit id="ShowDetails">
+      <segment>
+        <source>Show details</source>
+        <target state="translated">Mostrar detalhes</target>
+      </segment>
+    </unit>
+    <unit id="ShowHelp">
+      <segment>
+        <source>Show help</source>
+        <target state="translated">Mostrar ajuda</target>
+      </segment>
+    </unit>
+    <unit id="ShowHints">
+      <segment>
+        <source>Show tips</source>
+        <target state="translated">Mostrar dicas</target>
+      </segment>
+    </unit>
+    <unit id="Width">
+      <segment>
+        <source>Container width</source>
+        <target state="translated">Largura do contêiner</target>
+      </segment>
+    </unit>
+    <unit id="WorkspaceDescription">
+      <segment>
+        <source>Drag the slider. A side pane shows an icon from 44 to 95 DIP. Select it to expand the pane. Turn off icons to keep the same space empty.</source>
+        <target state="translated">Arraste o controle. De 44 a 95 DIP, o painel lateral exibe um ícone. Selecione-o para expandir o painel. Desative os ícones para manter o mesmo espaço vazio.</target>
+      </segment>
+    </unit>
+    <unit id="WorkspaceTitle">
+      <segment>
+        <source>Three panes</source>
+        <target state="translated">Três painéis</target>
+      </segment>
+    </unit>
+    <unit id="ShowCompactIcons">
+      <segment>
+        <source>Show icons in narrow panes</source>
+        <target state="translated">Exibir ícones em painéis estreitos</target>
+      </segment>
+    </unit>
+    <unit id="ExpandDetails">
+      <segment>
+        <source>Expand details</source>
+        <target state="translated">Expandir detalhes</target>
+      </segment>
+    </unit>
+    <unit id="ExpandNavigation">
+      <segment>
+        <source>Expand navigation</source>
+        <target state="translated">Expandir navegação</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

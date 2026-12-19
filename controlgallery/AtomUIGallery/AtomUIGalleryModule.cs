@@ -30,6 +30,7 @@ using AtomUIGallery.ShowCases.Drawer;
 using AtomUIGallery.ShowCases.DropdownButton;
 using AtomUIGallery.ShowCases.Empty;
 using AtomUIGallery.ShowCases.Expander;
+using AtomUIGallery.ShowCases.AdaptiveLayout;
 using AtomUIGallery.ShowCases.FlexPanel;
 using AtomUIGallery.ShowCases.FloatButton;
 using AtomUIGallery.ShowCases.Form;
@@ -174,6 +175,7 @@ public static class AtomUIGalleryModule
                   .AddPage(WindowViewModel.ID, Nav(CaseNavigationLangResourceKind.General_Window, "Window"));
 
         components.AddGroup("Layout", Nav(CaseNavigationLangResourceKind.Layout, "Layout"), Icon(AntDesignIconKind.LayoutOutlined))
+                  .AddPage(AdaptiveLayoutViewModel.ID, Nav(CaseNavigationLangResourceKind.Layout_AdaptiveLayout, "AdaptiveLayout"))
                   .AddPage(FlexPanelViewModel.ID, Nav(CaseNavigationLangResourceKind.Layout_FlexPanel, "FlexPanel"))
                   .AddPage(GridViewModel.ID, Nav(CaseNavigationLangResourceKind.Layout_Grid, "Grid"))
                   .AddPage(SpaceViewModel.ID, Nav(CaseNavigationLangResourceKind.Layout_Space, "Space"))
@@ -292,6 +294,7 @@ public static class AtomUIGalleryModule
         routes.Map(DrawerViewModel.ID, screen => new DrawerViewModel(screen), () => new DrawerShowCase());
         routes.Map(AlertViewModel.ID, screen => new AlertViewModel(screen), () => new AlertShowCase());
         routes.Map(SpinViewModel.ID, screen => new SpinViewModel(screen), () => new SpinShowCase());
+        routes.Map(AdaptiveLayoutViewModel.ID, screen => new AdaptiveLayoutViewModel(screen), () => new AdaptiveLayoutShowCase());
         routes.Map(FlexPanelViewModel.ID, screen => new FlexPanelViewModel(screen), () => new FlexPanelShowCase());
         routes.Map(CarouselViewModel.ID, screen => new CarouselViewModel(screen), () => new CarouselShowCase());
         routes.Map(AvatarViewModel.ID, screen => new AvatarViewModel(screen), () => new AvatarShowCase());

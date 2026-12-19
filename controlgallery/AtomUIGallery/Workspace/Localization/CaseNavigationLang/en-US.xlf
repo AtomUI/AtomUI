@@ -356,6 +356,11 @@
         <source>Layout</source>
       </segment>
     </unit>
+    <unit id="Layout_AdaptiveLayout">
+      <segment>
+        <source>AdaptiveLayout</source>
+      </segment>
+    </unit>
     <unit id="Layout_FlexPanel">
       <segment>
         <source>FlexPanel</source>

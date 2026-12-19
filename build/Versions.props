@@ -2,8 +2,8 @@
     <PropertyGroup>
         <AvaloniaVersion>12.2.2</AvaloniaVersion>
         <AtomUIGalleryRuntimeVersion>10.0.14</AtomUIGalleryRuntimeVersion>
-        <AtomUIVersion>6.4.0-preview.1</AtomUIVersion>
-        <GalleryKitVersion>6.4.0-preview.1</GalleryKitVersion>
+        <AtomUIVersion>6.4.1-preview.1</AtomUIVersion>
+        <GalleryKitVersion>6.4.1-preview.1</GalleryKitVersion>
         <AtomUIFontsVersion>6.3.2</AtomUIFontsVersion>
     </PropertyGroup>
 </Project>

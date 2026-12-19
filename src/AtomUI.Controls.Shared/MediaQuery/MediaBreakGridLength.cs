@@ -4,12 +4,11 @@ namespace AtomUI.Controls;
 
 /// <summary>
 /// Holds one <see cref="GridLength" /> for each breakpoint from <see cref="ExtraSmall" /> to
-/// <see cref="ExtraExtraLarge" />.
+/// <see cref="ExtraExtraExtraLarge" />.
 /// </summary>
 /// <remarks>
-/// The values do not cascade from a smaller breakpoint to a larger one: <c>FormItem</c> reads the value of the
-/// exact breakpoint, and it uses <see cref="ExtraExtraLarge" /> for
-/// <see cref="MediaBreakPoint.ExtraExtraExtraLarge" /> as well.
+/// Each breakpoint has an independent length. An omitted <c>xxxl</c> follows <c>xxl</c>, including
+/// when a record copy changes <c>xxl</c>. Assigning <c>xxxl</c> explicitly fixes its own length.
 /// </remarks>
 public record MediaBreakGridLength
 {
@@ -38,6 +37,17 @@ public record MediaBreakGridLength
     /// </summary>
     public GridLength ExtraExtraLarge { get; init; }
 
+    private readonly GridLength? _extraExtraExtraLarge;
+
+    /// <summary>
+    /// The length for <c>xxxl</c>. Defaults to the current <see cref="ExtraExtraLarge" />.
+    /// </summary>
+    public GridLength ExtraExtraExtraLarge
+    {
+        get => _extraExtraExtraLarge ?? ExtraExtraLarge;
+        init => _extraExtraExtraLarge = value;
+    }
+
     public MediaBreakGridLength()
         : this(GridLength.Auto)
     {
@@ -60,7 +70,7 @@ public record MediaBreakGridLength
     }
 
     /// <summary>
-    /// Initializes the record with one grid length per breakpoint.
+    /// Initializes six lengths. The largest breakpoint follows <c>xxl</c>.
     /// </summary>
     /// <param name="extraSmall">
     /// The grid length for the <see cref="MediaBreakPoint.ExtraSmall" /> breakpoint.
@@ -96,16 +106,31 @@ public record MediaBreakGridLength
     }
     
     /// <summary>
+    /// Initializes the seven breakpoints with independent lengths, in ascending order.
+    /// </summary>
+    public MediaBreakGridLength(GridLength extraSmall,
+                                GridLength small,
+                                GridLength medium,
+                                GridLength large,
+                                GridLength extraLarge,
+                                GridLength extraExtraLarge,
+                                GridLength extraExtraExtraLarge)
+        : this(extraSmall, small, medium, large, extraLarge, extraExtraLarge)
+    {
+        ExtraExtraExtraLarge = extraExtraExtraLarge;
+    }
+
+    /// <summary>
     /// Parses a grid length that applies to every breakpoint, or a value for each breakpoint that the input names.
     /// </summary>
     /// <param name="input">
     /// Either a text that <see cref="GridLength.Parse(string)" /> accepts, such as <c>Auto</c> or <c>8*</c>, or
     /// comma-separated segments of the form <c>breakpoint:gridLength</c>, such as <c>xs:Auto, md:8*</c>. The
-    /// breakpoint names are <c>xs</c>, <c>sm</c>, <c>md</c>, <c>lg</c>, <c>xl</c> and <c>xxl</c>, ignoring case.
+    /// breakpoint names are <c>xs</c>, <c>sm</c>, <c>md</c>, <c>lg</c>, <c>xl</c>, <c>xxl</c> and <c>xxxl</c>, ignoring case.
     /// </param>
     /// <returns>
     /// A record with the parsed length at every breakpoint, or for the segments a record whose unnamed breakpoints
-    /// keep <see cref="GridLength.Auto" />.
+    /// keep <see cref="GridLength.Auto" /> except that an omitted <c>xxxl</c> follows <c>xxl</c>.
     /// </returns>
     /// <exception cref="FormatException">
     /// A segment has no colon, an empty breakpoint name, an empty value or an unknown breakpoint name, or a grid
@@ -113,20 +138,13 @@ public record MediaBreakGridLength
     /// </exception>
     public static MediaBreakGridLength Parse(string input)
     {
-    
-        var span         = input.AsSpan();
-        int segmentIndex = 0;
-        
-        // Try the input as one grid length for every breakpoint before reading it as per-breakpoint segments.
-        try
+        var span = input.AsSpan();
+        if (!span.Contains(':'))
         {
-            var value = GridLength.Parse(input);
-            return new MediaBreakGridLength(value);
-        }
-        catch (Exception)
-        {
+            return new MediaBreakGridLength(GridLength.Parse(input));
         }
 
+        var segmentIndex = 0;
         var result = new MediaBreakGridLength();
         while (!span.IsEmpty)
         {
@@ -134,7 +152,7 @@ public record MediaBreakGridLength
             int                commaIndex = span.IndexOf(',');
             ReadOnlySpan<char> segment    = commaIndex >= 0 ? span[..commaIndex] : span;
             
-            ProcessSegmentWithSwitch(segment, segmentIndex, ref result);
+            ParseSegment(segment, segmentIndex, ref result);
             
             span = commaIndex >= 0 ? span[(commaIndex + 1)..] : ReadOnlySpan<char>.Empty;
         }
@@ -142,7 +160,7 @@ public record MediaBreakGridLength
         return result;
     }
 
-    private static void ProcessSegmentWithSwitch(ReadOnlySpan<char> segment, int segmentIndex, ref MediaBreakGridLength result)
+    private static void ParseSegment(ReadOnlySpan<char> segment, int segmentIndex, ref MediaBreakGridLength result)
     {
         int colonIndex = segment.IndexOf(':');
         if (colonIndex < 0)
@@ -163,35 +181,21 @@ public record MediaBreakGridLength
             throw new FormatException($"The breakpoint '{breakpoint.ToString()}' at segment {segmentIndex} is null.");
         }
 
+        if (!ResponsiveBreakpoints.TryParse(breakpoint, out var key))
+        {
+            throw new FormatException($"Unknown breakpoint '{breakpoint}' at segment {segmentIndex}.");
+        }
         var value = GridLength.Parse(valueSpan.ToString());
-
-        if (breakpoint.Equals("xs", StringComparison.OrdinalIgnoreCase))
+        result = key switch
         {
-            result = result with { ExtraSmall = value };
-        }
-        else if (breakpoint.Equals("sm", StringComparison.OrdinalIgnoreCase))
-        {
-            result = result with { Small = value };
-        }
-        else if (breakpoint.Equals("md", StringComparison.OrdinalIgnoreCase))
-        {
-            result = result with { Medium = value };
-        }
-        else if (breakpoint.Equals("lg", StringComparison.OrdinalIgnoreCase))
-        {
-            result = result with { Large = value };
-        }
-        else if (breakpoint.Equals("xl", StringComparison.OrdinalIgnoreCase))
-        {
-            result = result with { ExtraLarge = value };
-        }
-        else if (breakpoint.Equals("xxl", StringComparison.OrdinalIgnoreCase))
-        {
-            result = result with { ExtraExtraLarge = value };
-        }
-        else
-        {
-            throw new FormatException($"`{segmentIndex}`: An unknown breakpoint name '{breakpoint.ToString()}', supporting breakpoints are: xs, sm, md, lg, xl, xxl");
-        }
+            MediaBreakPoint.ExtraSmall => result with { ExtraSmall = value },
+            MediaBreakPoint.Small => result with { Small = value },
+            MediaBreakPoint.Medium => result with { Medium = value },
+            MediaBreakPoint.Large => result with { Large = value },
+            MediaBreakPoint.ExtraLarge => result with { ExtraLarge = value },
+            MediaBreakPoint.ExtraExtraLarge => result with { ExtraExtraLarge = value },
+            MediaBreakPoint.ExtraExtraExtraLarge => result with { ExtraExtraExtraLarge = value },
+            _ => throw new ArgumentOutOfRangeException(nameof(key))
+        };
     }
 }

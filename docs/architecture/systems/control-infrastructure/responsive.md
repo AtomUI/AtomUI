@@ -120,11 +120,13 @@ attached responsive property 必须同样提供 `AttachedProperty`、`GetXxx`、
 |---|---|---|
 | 整数 | `ResponsiveInt` | 列数、span、order 等整数型响应式值 |
 | 浮点数 | `ResponsiveDouble` | 间距、尺寸等数值型响应式值 |
-| GridLength | `ResponsiveGridLength` | 表单、布局中按断点变化的 GridLength |
+| GridLength | `MediaBreakGridLength` | 表单按断点指定的列宽 |
 | 双向间距 | `ResponsiveGutter` | Row、Masonry 等水平/垂直 gutter |
 | 枚举 | 专项 wrapper | `RowAlign`、`RowJustify` 等枚举值，内部仍委托共享 resolver |
 
 `ResponsiveInt` 与 `ResponsiveDouble` 通过 `ResponsiveValueMap` 按配置比较。标量与映射分别比较。映射只看显式断点及对应值，忽略输入顺序。`xs:0, md:2` 与 `md:2, xs:0` 相等且哈希一致，和 `md:2` 不同。比较不会先用控件默认值补齐缺失断点。
+
+表单的 `MediaBreakGridLength` 沿用逐断点配置。标量应用到所有断点。映射中未配置的 `xs` 至 `xxl` 取 `Auto`。为兼容六断点配置，省略的 `xxxl` 使用当前 `xxl` 的值。显式设置 `xxxl` 时，即使填入 `Auto` 或 `0`，也独立于 `xxl`。表单列宽不使用数值映射的逐级回退。
 
 使用共享求值器的标准类型要求如下。
 

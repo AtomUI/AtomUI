@@ -665,7 +665,8 @@ public partial class FormItem : AbstractFormItem
         MediaBreakPoint.Medium => info.Medium,
         MediaBreakPoint.Large => info.Large,
         MediaBreakPoint.ExtraLarge => info.ExtraLarge,
-        MediaBreakPoint.ExtraExtraLarge or MediaBreakPoint.ExtraExtraExtraLarge => info.ExtraExtraLarge,
+        MediaBreakPoint.ExtraExtraLarge => info.ExtraExtraLarge,
+        MediaBreakPoint.ExtraExtraExtraLarge => info.ExtraExtraExtraLarge,
         _ => GridLength.Auto
     };
 

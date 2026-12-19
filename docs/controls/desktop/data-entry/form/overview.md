@@ -250,6 +250,17 @@ Form 属于 Data Entry 容器控件，和 LineEdit、SearchEdit、Select、TreeS
 
 水平布局下，`LabelColInfo` 和 `WrapperColInfo` 按当前 `MediaBreakPoint` 选择 GridLength，默认比例为 `1*` 和 `3*`。
 
+`MediaBreakGridLength` 可为 `xxxl` 单独指定列宽。省略 `xxxl` 时它跟随 `xxl`，即使使用 `with` 复制后修改 `ExtraExtraLarge` 也会重新取值。显式指定 `xxxl` 的 `Auto`、零或其他宽度会固定该断点。其余未写入映射的断点取 `Auto`。下面第一项继承表单的列宽，第二项自行设定两列，切换到 `xxxl` 后仍保持 `7:17`。
+
+```xml
+<atom:Form LabelColInfo="xxl:4*, xxxl:8*" WrapperColInfo="xxl:20*, xxxl:16*">
+    <atom:FormItem LabelText="账户"><atom:CheckBox Content="启用" /></atom:FormItem>
+    <atom:FormItem LabelText="备注" LabelColInfo="xxl:7*" WrapperColInfo="xxl:17*">
+        <atom:CheckBox Content="显示" />
+    </atom:FormItem>
+</atom:Form>
+```
+
 ### 8.2 Required Mark 模型
 
 `RequiredMark` 定义表单项必填或可选标记显示策略：

@@ -378,7 +378,7 @@
     </unit>
     <unit id="SelectionDescription">
       <segment>
-        <source>You can set single selection, multiple selection or no selection.</source>
+        <source>In Multiple mode, hold Ctrl (⌘ on Mac) and click to select or deselect individual items. Hold Shift and click to select a range.</source>
       </segment>
     </unit>
     <unit id="SelectionTitle">

@@ -453,8 +453,8 @@
     </unit>
     <unit id="SelectionDescription">
       <segment>
-        <source>You can set single selection, multiple selection or no selection.</source>
-        <target state="translated">可以设置单选、多选或不可选择。</target>
+        <source>In Multiple mode, hold Ctrl (⌘ on Mac) and click to select or deselect individual items. Hold Shift and click to select a range.</source>
+        <target state="translated">多选时，按住 Ctrl（Mac 上用 ⌘）点击可逐项选中或取消。按住 Shift 点击可选中连续多项。</target>
       </segment>
     </unit>
     <unit id="SelectionTitle">

@@ -622,39 +622,28 @@ internal static partial class WindowUtilsMacOS
     }
 
     /// <summary>
-    /// Moves one standard window button to the origin (<paramref name="x" />, <paramref name="y" />), in
-    /// Cocoa coordinates with the origin at the bottom left.
-    /// Does nothing when not on macOS, when the window is full screen or when the button cannot be found.
+    /// Checks the whole row after AppKit reports a frame change. The close button can stay in place
+    /// while either of the other buttons moves.
     /// </summary>
-    /// <remarks>
-    ///     Typical use, converting a Y measured from the top:
-    ///     <code>
-    ///     var superH = window.GetStandardWindowButtonSuperviewHeight();
-    ///     var frame  = window.GetStandardWindowButtonFrame(WindowUtilsInterop.NSWindowButton.CloseButton);
-    ///     if (superH is double h &amp;&amp; frame is { } f)
-    ///         window.SetStandardWindowButtonOrigin(WindowUtilsInterop.NSWindowButton.CloseButton,
-    ///             x: 12, y: h - topY - f.Height);
-    ///     </code>
-    /// </remarks>
-    public static void SetStandardWindowButtonOrigin(this Window window, WindowUtilsInterop.NSWindowButton button, double x, double y)
+    internal static bool AreStandardWindowButtonsAligned(this Window window, double x, double y, double spacing)
     {
-        if (!OperatingSystem.IsMacOS())
+        var ns = GetNSWindow(window);
+        for (var i = 0; i <= 2; i++)
         {
-            return;
-        }
-        if (window.WindowState == WindowState.FullScreen)
-        {
-            return;
-        }
-
-        var ns  = GetNSWindow(window);
-        var btn = GetButton(ns, button);
-        if (btn == IntPtr.Zero)
-        {
-            return;
+            var button = GetButton(ns, (WindowUtilsInterop.NSWindowButton)i);
+            if (button == IntPtr.Zero || !IsButtonAt(button, x + spacing * i, y))
+            {
+                return false;
+            }
         }
 
-        WindowUtilsInterop.SetFrameOrigin(btn, new WindowUtilsInterop.CGPoint(x, y));
+        return true;
+    }
+
+    private static bool IsButtonAt(IntPtr button, double x, double y)
+    {
+        var origin = WindowUtilsInterop.GetFrame(button).Origin;
+        return Math.Abs(origin.X - x) <= 0.5 && Math.Abs(origin.Y - y) <= 0.5;
     }
 
     /// <summary>
@@ -662,7 +651,7 @@ internal static partial class WindowUtilsMacOS
     /// (<paramref name="x" />, <paramref name="y" />), miniaturize at (x + spacing, y) and zoom at
     /// (x + 2 * spacing, y), in Cocoa coordinates with the origin at the bottom left.
     /// Does nothing when not on macOS, when the window is full screen or when the close button cannot be found.
-    /// A call that leaves the close button within 0.5 points of its target moves nothing at all.
+    /// Each button stays in place when both coordinates are within 0.5 points of its own target.
     /// </summary>
     /// <param name="window">
     /// The window whose standard window buttons are placed.
@@ -676,14 +665,6 @@ internal static partial class WindowUtilsMacOS
     /// <param name="spacing">
     /// The distance between the left edges of adjacent buttons. The AppKit native value is 20 points.
     /// </param>
-    /// <remarks>
-    ///     Equivalent to:
-    ///     <code>
-    ///     window.SetStandardWindowButtonOrigin(NSWindowButton.CloseButton,       x,               y);
-    ///     window.SetStandardWindowButtonOrigin(NSWindowButton.MiniaturizeButton, x +     spacing, y);
-    ///     window.SetStandardWindowButtonOrigin(NSWindowButton.ZoomButton,        x + 2 * spacing, y);
-    ///     </code>
-    /// </remarks>
     public static void SetStandardWindowButtonsLayout(this Window window, double x, double y, double spacing = 20.0)
     {
         if (!OperatingSystem.IsMacOS())
@@ -702,20 +683,23 @@ internal static partial class WindowUtilsMacOS
             return;
         }
 
-        // During a live resize the autoresizing of AppKit keeps the buttons at the same position by itself.
-        // Moving the buttons and refreshing the tracking areas at that point competes with the resize rendering
-        // path of macOS and makes the title bar and the content area flicker visibly, so a button that is already
-        // at the target position is skipped.
-        var currentFrame = WindowUtilsInterop.GetFrame(closeBtn);
-        if (Math.Abs(currentFrame.Origin.X - x) <= 0.5 &&
-            Math.Abs(currentFrame.Origin.Y - y) <= 0.5)
+        var moved = false;
+        for (var i = 0; i <= 2; i++)
         {
-            return;
+            var button = i == 0 ? closeBtn : GetButton(ns, (WindowUtilsInterop.NSWindowButton)i);
+            var targetX = x + spacing * i;
+            if (button == IntPtr.Zero || IsButtonAt(button, targetX, y))
+            {
+                continue;
+            }
+
+            WindowUtilsInterop.SetFrameOrigin(button, new WindowUtilsInterop.CGPoint(targetX, y));
+            moved = true;
         }
 
-        for (int i = 0; i <= 2; i++)
+        if (!moved)
         {
-            window.SetStandardWindowButtonOrigin((WindowUtilsInterop.NSWindowButton)i, x + spacing * i, y);
+            return;
         }
 
         // The tracking areas are refreshed only after the buttons really moved, so that hover events hit the new

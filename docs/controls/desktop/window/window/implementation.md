@@ -171,6 +171,18 @@ Window 是全屏标题栏模式、内容来源、open state 和内容区占位�
 - `PART_WindowFrame`：承载根视觉、边框、背景或尺寸基线。
 - `PART_WindowResizer`：稳定模板协作入口，重命名前必须同步主题和实现。
 
+### 5.3 macOS 普通窗口缩放
+
+`Window.OnResized` 在收到新的客户区尺寸后同步对齐 AppKit 的三个标准按钮。这个阶段早于控件树完成新一轮布局。
+`ApplyMacOsWindowConfiguration` 用同一重入保护处理同步调用和已排队的配置请求。标题、装饰、全屏切换以及录屏或共享结束后，
+原生按钮可能在窗口尺寸不变时被系统重置，这些路径继续使用原有的通知观察和延后复核。系统隐藏按钮时不改其位置。
+
+`MacStandardWindowButtons.Spacing` 和 `OffsetX` 的有效值变化会触发同一轮配置。清除本地值后重新读取主题值。
+普通窗口与显式调用 `SetStandardWindowButtonsLayout` 共用定位逻辑。窗口记录本次目标原点和间距，按实际按钮右边界更新
+`NativeChromeInsets`，收到原生通知时逐颗核对目标位置。显式调用不改写附加属性，下次窗口重新配置时仍使用属性值。
+全屏期间按钮间距由 AppKit 管理。只有系统标题条满足[融合条件](full-screen-title-bar-design.md)时才按 `OffsetX` 调整整组位置。
+采用堆叠呈现时保持系统标题条原样，退出全屏后应用最新的间距和偏移。
+
 ## 6. 交互与事件处理
 
 Window 的交互事件应从输入源收敛到控件级语义事件：

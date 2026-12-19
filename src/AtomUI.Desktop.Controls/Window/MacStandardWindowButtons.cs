@@ -1,5 +1,4 @@
 using System.Runtime.Versioning;
-using AtomUI.Native;
 using Avalonia;
 
 namespace AtomUI.Desktop.Controls;
@@ -11,23 +10,25 @@ namespace AtomUI.Desktop.Controls;
 [SupportedOSPlatform("macos")]
 public class MacStandardWindowButtons : AvaloniaObject
 {
+    #region 公共属性定义
+
     /// <summary>
-    /// The Spacing attached property: the horizontal distance in points between the left edges of adjacent standard
-    /// window buttons. Set it on the <see cref="Window" /> whose buttons are positioned; only that window reads the
-    /// value and the value is not inherited. When no value is set on the window, it uses 20, which is also what the
-    /// Window theme sets on macOS.
+    /// Horizontal distance in points between the left edges of adjacent standard buttons on the target
+    /// <see cref="Window" />. Changes apply to that window without a resize. Clearing a local value restores
+    /// the theme setting, with a fallback of 20 points. AppKit controls the spacing in full screen.
     /// </summary>
     public static readonly AttachedProperty<double> SpacingProperty =
         AvaloniaProperty.RegisterAttached<MacStandardWindowButtons, Window, double>("Spacing", 0);
     
     /// <summary>
-    /// The OffsetX attached property: the X position of the close button, in points, measured from the left edge of
-    /// the window. Set it on the <see cref="Window" /> whose buttons are positioned; only that window reads the
-    /// value and the value is not inherited. When no value is set on the window, the buttons keep their original X
-    /// position; the Window theme sets 15 on macOS.
+    /// X position of the close button in points from the left edge of the target <see cref="Window" />.
+    /// Changes move the row on that window without a resize. Clearing a local value restores the theme
+    /// setting (15 points by default). Without a setting, the row keeps its current X position.
     /// </summary>
     public static readonly AttachedProperty<double> OffsetXProperty =
         AvaloniaProperty.RegisterAttached<MacStandardWindowButtons, Window, double>("OffsetX", 0);
+
+    #endregion
     
     /// <summary>
     /// Gets the Spacing attached property value of <paramref name="window" />, or 0 when nothing sets it.
@@ -66,7 +67,8 @@ public class MacStandardWindowButtons : AvaloniaObject
     /// <summary>
     /// Positions the three standard window buttons of <paramref name="window" /> in one row. A
     /// <see langword="null" /> argument is replaced as described for each parameter. Nothing is positioned while the
-    /// window is in full screen or before the native buttons exist.
+    /// window is in full screen or the native buttons are unavailable. This call leaves the attached properties
+    /// unchanged. Use <see cref="SpacingProperty" /> and <see cref="OffsetXProperty" /> for persistent settings.
     /// </summary>
     /// <param name="window">
     /// The window whose standard window buttons are positioned.
@@ -89,11 +91,6 @@ public class MacStandardWindowButtons : AvaloniaObject
     /// </param>
     public static void SetStandardWindowButtonsLayout(Window window, double? height, double? x, double? y, double spacing = 20)
     {
-        var originPosition = window.GetStandardWindowButtonsOriginalPosition();
-        var effectX = x ?? originPosition.X;
-        var originTitleHeight = window.GetSystemTitleBarHeight();
-        var effectHeight = height ?? originTitleHeight ?? 0;
-        var effectY      = y ?? window.CalculateVerticalCenter(effectHeight) ?? originPosition.Y;
-        window.SetStandardWindowButtonsLayout(effectX, effectY, spacing);
+        window.TryApplyMacOsWindowButtonLayout(height, x, y, spacing);
     }
 }

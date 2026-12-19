@@ -1,5 +1,10 @@
 # Window Changelog
 
+## 2026-12-19
+
+- Fixed
+  - macOS 普通窗口运行时修改或清除 `MacStandardWindowButtons.Spacing` 和 `OffsetX` 后，三个原生按钮与标题栏内容会同步调整，无需改变窗口大小。单独偏移的原生按钮也能恢复到目标位置。
+
 ## 2026-12-15
 
 - 收窄窗口缩放手柄、Wayland 表面代理、输出缩放和方向相关的裁剪保留。

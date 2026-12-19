@@ -7,7 +7,6 @@ using AtomUI.Controls.Primitives;
 using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Media;
 using AtomUI.Native;
-using AtomUI.Native.MacOS;
 using AtomUI.Theme;
 using AtomUI.Utils;
 using Avalonia;
@@ -1032,6 +1031,51 @@ public partial class Window : AvaloniaWindow,
     }
     #endregion
 
+    #region 内部协作 API
+
+    /// <summary>
+    /// Applies the row requested by either the window theme or an explicit layout call so that
+    /// the resulting AppKit notifications are checked against the same positions.
+    /// </summary>
+    /// <returns>
+    /// Whether the button positions and the space reserved in the extended title bar are available.
+    /// </returns>
+    [SupportedOSPlatform("macos")]
+    internal bool TryApplyMacOsWindowButtonLayout(double? height, double? x, double? y, double spacing)
+    {
+        // AppKit owns the full-screen strip and temporarily hides the buttons during screen sharing.
+        if (WindowState == WindowState.FullScreen || !this.IsStandardWindowButtonsVisible())
+        {
+            return false;
+        }
+
+        var targetX = x ?? this.GetStandardWindowButtonsOriginalPosition().X;
+        var targetY = y ?? this.CalculateVerticalCenter(height ?? this.GetSystemTitleBarHeight() ?? 0)
+                        ?? this.GetStandardWindowButtonsOriginalPosition().Y;
+        this.SetStandardWindowButtonsLayout(targetX, targetY, spacing);
+        if (!ExtendClientAreaToDecorationsHint)
+        {
+            return false;
+        }
+
+        if (this.GetRecommendedTitleBarContentLeftMargin(spacing) is not { } titleBarOffset)
+        {
+            // The title bar can measure before AppKit creates the buttons. OnOpened must try again.
+            _macOsCachedButtonX = null;
+            _macOsCachedButtonY = null;
+            NativeChromeInsets = default;
+            return false;
+        }
+
+        _macOsCachedButtonX = targetX;
+        _macOsCachedButtonY = targetY;
+        _macOsCachedSpacing = spacing;
+        NativeChromeInsets  = new Thickness(titleBarOffset, 0, 0, 0);
+        return true;
+    }
+
+    #endregion
+
     private Thickness _visibleFrameBorderThickness;
     
     /// <summary>
@@ -1061,7 +1105,7 @@ public partial class Window : AvaloniaWindow,
     // inputs return early and so avoids repeated P/Invoke calls.
     private double? _macOsCachedTitleBarHeight;
     private double? _macOsCachedOffsetX;
-    private double? _macOsCachedSpacing;
+    private double _macOsCachedSpacing;
     private Size _macOsCachedClientSize;
     private double? _macOsCachedButtonX;
     private double? _macOsCachedButtonY;
@@ -1648,12 +1692,10 @@ public partial class Window : AvaloniaWindow,
             return;
         }
 
-        var closeFrame = this.GetStandardWindowButtonFrame(WindowUtilsInterop.NSWindowButton.CloseButton);
-        if (closeFrame is not { } frame ||
+        if (!_macOsCacheValid ||
             _macOsCachedButtonX is not { } expectedX ||
             _macOsCachedButtonY is not { } expectedY ||
-            Math.Abs(frame.X - expectedX) > 0.5 ||
-            Math.Abs(frame.Y - expectedY) > 0.5)
+            !this.AreStandardWindowButtonsAligned(expectedX, expectedY, _macOsCachedSpacing))
         {
             QueueMacOsWindowConfiguration();
         }
@@ -1667,15 +1709,7 @@ public partial class Window : AvaloniaWindow,
             return;
         }
 
-        _macOsWindowConfigurationApplying = true;
-        try
-        {
-            ConfigureMacOsWindow();
-        }
-        finally
-        {
-            _macOsWindowConfigurationApplying = false;
-        }
+        ApplyMacOsWindowConfiguration();
 
         if (IsVisible &&
             ExtendClientAreaToDecorationsHint &&
@@ -2097,6 +2131,25 @@ public partial class Window : AvaloniaWindow,
     }
     
     [SupportedOSPlatform("macos")]
+    private void ApplyMacOsWindowConfiguration()
+    {
+        if (_macOsWindowConfigurationApplying || !_isOpened || !IsVisible)
+        {
+            return;
+        }
+
+        _macOsWindowConfigurationApplying = true;
+        try
+        {
+            ConfigureMacOsWindow();
+        }
+        finally
+        {
+            _macOsWindowConfigurationApplying = false;
+        }
+    }
+
+    [SupportedOSPlatform("macos")]
     private void ConfigureMacOsWindow()
     {
         // In full screen AppKit hosts the standard buttons in its own title strip; the full-screen title bar owns
@@ -2118,14 +2171,6 @@ public partial class Window : AvaloniaWindow,
             return;
         }
 
-        // AppKit hides the standard buttons temporarily while the screen is recorded or the window is shared.
-        // While they are hidden the button positions are not written back; the restore notification runs a full
-        // layout again later, so that the sharing controls of AppKit are not overwritten.
-        if (!this.IsStandardWindowButtonsVisible())
-        {
-            return;
-        }
-
         double? titleBarHeight = null;
         if (!MathUtils.AreClose(ExtendClientAreaTitleBarHeightHint, -1))
         {
@@ -2133,64 +2178,31 @@ public partial class Window : AvaloniaWindow,
         }
 
         double? offsetX = null;
-        double? spacing = null;
         if (IsSet(MacStandardWindowButtons.OffsetXProperty))
         {
             offsetX = MacStandardWindowButtons.GetOffsetX(this);
         }
 
-        if (IsSet(MacStandardWindowButtons.SpacingProperty))
-        {
-            spacing = MacStandardWindowButtons.GetSpacing(this);
-        }
-
-        var effectSpacing = spacing ?? 20;
+        var spacing = IsSet(MacStandardWindowButtons.SpacingProperty)
+            ? MacStandardWindowButtons.GetSpacing(this)
+            : 20;
         var currentClientSize = ClientSize;
 
-        // During a live resize every input except ClientSize stays unchanged, and even when the height changes, the
-        // autoresizing of AppKit keeps the buttons at the same visual position relative to the title bar. When all
-        // four inputs equal the previous ones, the GetFrame short circuit of the underlying
-        // SetStandardWindowButtonsLayout would hit as well, so return here early and save one P/Invoke round trip.
+        // A different client size can reset the native frames even when the themed metrics are unchanged.
+        // Native notifications invalidate the cache independently for same-size changes.
         if (_macOsCacheValid &&
             Nullable.Equals(_macOsCachedTitleBarHeight, titleBarHeight) &&
             Nullable.Equals(_macOsCachedOffsetX, offsetX) &&
-            Nullable.Equals(_macOsCachedSpacing, spacing) &&
+            _macOsCachedSpacing == spacing &&
             _macOsCachedClientSize == currentClientSize)
         {
             return;
         }
 
-        MacStandardWindowButtons.SetStandardWindowButtonsLayout(this, titleBarHeight, offsetX, null, effectSpacing);
-        var offset = this.GetRecommendedTitleBarContentLeftMargin(effectSpacing);
-        if (offset is not { } titleBarOffset)
-        {
-            // The title bar can measure before the native NSWindow standard buttons exist.
-            // Do not cache that no-op pass, otherwise OnOpened may skip the first real correction.
-            NativeChromeInsets = default;
-            _macOsCacheValid = false;
-            return;
-        }
-
-        NativeChromeInsets = new Thickness(titleBarOffset, 0, 0, 0);
-
-        var closeFrame = this.GetStandardWindowButtonFrame(
-            WindowUtilsInterop.NSWindowButton.CloseButton);
-        if (closeFrame is not { } configuredCloseFrame)
-        {
-            NativeChromeInsets = default;
-            _macOsCachedButtonX = null;
-            _macOsCachedButtonY = null;
-            _macOsCacheValid = false;
-            return;
-        }
-
         _macOsCachedTitleBarHeight = titleBarHeight;
         _macOsCachedOffsetX        = offsetX;
-        _macOsCachedSpacing        = spacing;
         _macOsCachedClientSize     = currentClientSize;
-        _macOsCachedButtonX        = configuredCloseFrame.X;
-        _macOsCachedButtonY        = configuredCloseFrame.Y;
-        _macOsCacheValid           = true;
+        _macOsCacheValid           = TryApplyMacOsWindowButtonLayout(titleBarHeight, offsetX, null, spacing);
     }
 
     /// <summary>
@@ -2359,15 +2371,15 @@ public partial class Window : AvaloniaWindow,
     }
 
     /// <summary>
-    /// Calls the base member, then queues a new layout of the macOS standard window buttons, because their
-    /// target position depends on the window size.
+    /// Aligns the standard window buttons during the size change, before AppKit can present the compact frames.
+    /// A posted render-priority callback can run after the resized window is already visible.
     /// </summary>
-    protected override void OnSizeChanged(SizeChangedEventArgs e)
+    protected override void OnResized(WindowResizedEventArgs e)
     {
-        base.OnSizeChanged(e);
+        base.OnResized(e);
         if (OperatingSystem.IsMacOS())
         {
-            QueueMacOsWindowConfiguration();
+            ApplyMacOsWindowConfiguration();
         }
     }
 
@@ -2428,22 +2440,24 @@ public partial class Window : AvaloniaWindow,
         {
             _captionButtonCommand?.RaiseCanExecuteChanged();
         }
-        if (change.Property == WindowStateProperty ||
-            change.Property == ExtendClientAreaTitleBarHeightHintProperty ||
-            change.Property == TitleProperty ||
-            change.Property == WindowDecorationsProperty)
+        if (OperatingSystem.IsMacOS() &&
+            (change.Property == WindowStateProperty ||
+             change.Property == ExtendClientAreaTitleBarHeightHintProperty ||
+             change.Property == TitleProperty ||
+             change.Property == WindowDecorationsProperty ||
+             change.Property == MacStandardWindowButtons.SpacingProperty ||
+             change.Property == MacStandardWindowButtons.OffsetXProperty))
         {
-            if (OperatingSystem.IsMacOS())
+            QueueMacOsWindowConfiguration();
+            if (change.Property == TitleProperty ||
+                change.Property == WindowDecorationsProperty)
             {
-                // A change of WindowState, Title or WindowDecorations can make AppKit reset the standard button
-                // frames. Even when the layout inputs of AtomUI are unchanged, the native buttons may have moved away
-                // from their target position, so the cache must be invalidated before the layout is published again.
-                QueueMacOsWindowConfiguration();
-                if (change.Property == TitleProperty ||
-                    change.Property == WindowDecorationsProperty)
-                {
-                    QueueMacOsWindowConfiguration(forceFollowUp: true);
-                }
+                // AppKit can reset the frames again after applying a title or decoration change.
+                QueueMacOsWindowConfiguration(forceFollowUp: true);
+            }
+            if (change.Property == MacStandardWindowButtons.OffsetXProperty && WindowState == WindowState.FullScreen)
+            {
+                ConfigureFullScreenTitleStripFusion();
             }
         }
         if (change.Property == ExtendClientAreaTitleBarHeightHintProperty ||

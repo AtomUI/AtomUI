@@ -3,6 +3,11 @@
 本文档记录 TreeView 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-18
+
+- 自定义 `ITreeItemNode` 必须实现 `SetParentNode`。内置类型显式实现接口，移除会在调用时抛错的默认 `UpdateParentNode`。
+- `TreeItemNode` 改为普通类。用构造与初始化器创建独立分支，替代会共享可变子集合的 `with`。
+
 ## 2026-12-15
 
 - 切换面板时通过共享 ScrollContentPresenter 适配器使 SnapPoints 缓存失效。TreeViewFlyout 与 MenuFlyout 共用集合创建入口。

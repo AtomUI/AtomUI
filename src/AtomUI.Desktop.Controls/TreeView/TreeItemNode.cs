@@ -11,14 +11,14 @@ namespace AtomUI.Desktop.Controls;
 /// presents the node reads the values of the node once when it is prepared for the node, so a change made
 /// afterwards is not noticed until the container is prepared again; it writes its own changes of
 /// <see cref="IsChecked" />, <see cref="IsSelected" /> and <see cref="IsExpanded" /> back into the node.
-/// <see cref="BindableTreeItemNode" /> synchronizes in both directions instead. As a record, a node equals
-/// another only when all its fields are equal, which includes the mutable state such as <c>IsChecked</c>.
+/// <see cref="BindableTreeItemNode" /> synchronizes in both directions. Each node has its own identity and
+/// child collection. Changing the state of a node preserves its identity in a selection or dictionary.
 /// </summary>
-public record TreeItemNode : ITreeItemNode, ISelectTagTextProvider
+public class TreeItemNode : ITreeItemNode, ISelectTagTextProvider
 {
     /// <summary>
     /// The parent of this node, or <see langword="null" /> while the node is not in the children of another node.
-    /// It only changes through <see cref="UpdateParentNode" />, which this node calls on the nodes that are added
+    /// It only changes through <see cref="ITreeItemNode.SetParentNode" />, which this node calls on the nodes that are added
     /// to or removed from <see cref="Children" />.
     /// </summary>
     public ITreeNode<ITreeItemNode>? ParentNode { get; private set; }
@@ -105,15 +105,7 @@ public record TreeItemNode : ITreeItemNode, ISelectTagTextProvider
         _children.CollectionChanged += HandleCollectionChanged;
     }
     
-    /// <summary>
-    /// Makes <paramref name="parentNode" /> the <see cref="ParentNode" /> of this node. The <see cref="TreeView" />
-    /// calls it when it moves a node, and another node calls it when this node is added to or removed from its
-    /// children.
-    /// </summary>
-    /// <param name="parentNode">
-    /// The new parent node, or <see langword="null" /> when the node no longer has a parent.
-    /// </param>
-    public void UpdateParentNode(ITreeItemNode? parentNode)
+    void ITreeItemNode.SetParentNode(ITreeItemNode? parentNode)
     {
         ParentNode = parentNode;
     }
@@ -131,7 +123,7 @@ public record TreeItemNode : ITreeItemNode, ISelectTagTextProvider
             {
                 if (ReferenceEquals(child.ParentNode, this))
                 {
-                    child.UpdateParentNode(null);
+                    child.SetParentNode(null);
                 }
             }
         }
@@ -140,7 +132,7 @@ public record TreeItemNode : ITreeItemNode, ISelectTagTextProvider
         {
             foreach (ITreeItemNode child in added)
             {
-                child.UpdateParentNode(this);
+                child.SetParentNode(this);
             }
         }
     }

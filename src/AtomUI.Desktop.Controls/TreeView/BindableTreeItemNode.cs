@@ -286,7 +286,7 @@ public partial class BindableTreeItemNode : AvaloniaObject, ITreeItemNode, ISele
 
     /// <summary>
     /// The parent of this node, or <see langword="null" /> while the node is not in the children of another node.
-    /// It only changes through <see cref="UpdateParentNode" />, which this node calls on the nodes that are added
+    /// It only changes through <see cref="ITreeItemNode.SetParentNode" />, which this node calls on the nodes that are added
     /// to or removed from <see cref="Children" />.
     /// </summary>
     public ITreeNode<ITreeItemNode>? ParentNode { get; private set; }
@@ -303,15 +303,7 @@ public partial class BindableTreeItemNode : AvaloniaObject, ITreeItemNode, ISele
         AttachChildren(Children);
     }
 
-    /// <summary>
-    /// Makes <paramref name="parentNode" /> the <see cref="ParentNode" /> of this node. The <see cref="TreeView" />
-    /// calls it when it moves a node, and another node calls it when this node is added to or removed from its
-    /// children.
-    /// </summary>
-    /// <param name="parentNode">
-    /// The new parent node, or <see langword="null" /> when the node no longer has a parent.
-    /// </param>
-    public void UpdateParentNode(ITreeItemNode? parentNode)
+    void ITreeItemNode.SetParentNode(ITreeItemNode? parentNode)
     {
         ParentNode = parentNode;
     }
@@ -358,7 +350,7 @@ public partial class BindableTreeItemNode : AvaloniaObject, ITreeItemNode, ISele
 
     private void AttachChild(ITreeItemNode child)
     {
-        child.UpdateParentNode(this);
+        child.SetParentNode(this);
         _attachedChildren.Add(child);
     }
 
@@ -366,7 +358,7 @@ public partial class BindableTreeItemNode : AvaloniaObject, ITreeItemNode, ISele
     {
         if (ReferenceEquals(child.ParentNode, this))
         {
-            child.UpdateParentNode(null);
+            child.SetParentNode(null);
         }
 
         _attachedChildren.Remove(child);
@@ -378,7 +370,7 @@ public partial class BindableTreeItemNode : AvaloniaObject, ITreeItemNode, ISele
         {
             if (ReferenceEquals(child.ParentNode, this))
             {
-                child.UpdateParentNode(null);
+                child.SetParentNode(null);
             }
         }
 
@@ -387,6 +379,11 @@ public partial class BindableTreeItemNode : AvaloniaObject, ITreeItemNode, ISele
 
     private void HandleChildrenCollectionChanged(NotifyCollectionChangedEventArgs e)
     {
+        if (e.Action == NotifyCollectionChangedAction.Move)
+        {
+            return;
+        }
+
         if (e.OldItems != null)
         {
             for (var i = 0; i < e.OldItems.Count; i++)

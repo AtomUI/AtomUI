@@ -353,7 +353,7 @@ ItemsSource 变化时，TreeView 在 Avalonia 清理旧容器之前捕获选中�
 
 ### 7.3 勾选级联
 
-`CheckedItems` 是勾选状态的权威。`TreeView` 另持一个按引用比较的镜像集合 `_checkedItemSet`：成员判断为常数时间，`Reset` 时据此得知此前勾选的项。`TreeItemNode` 是 record，`Equals` / `GetHashCode` 依赖可变状态，镜像与计划中的字典都必须用 `ReferenceEqualityComparer`。赋值为普通 `IList`（无变更通知）时，镜像在每个入口按列表重新读取。
+`CheckedItems` 是勾选状态的权威。`TreeView` 另持一个按引用比较的镜像集合 `_checkedItemSet`：成员判断为常数时间，`Reset` 时据此得知此前勾选的项。`TreeItemNode` 使用默认引用相等，自定义实现可另行定义值相等。引用比较使同值对象在镜像和计划中保持独立。赋值为普通 `IList`（无变更通知）时，镜像在每个入口按列表重新读取。
 
 一次勾选变化（交互、代码增删、`Reset`、容器准备时并入）先生成 `CheckedStatePlan`，再统一提交：
 

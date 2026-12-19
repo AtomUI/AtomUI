@@ -85,17 +85,19 @@ TreeViewItem 节点 API：
 | `IsIndicatorEnabled` | 当前节点 checkbox / radio 是否可用。 |
 | `ItemKey` | 路径匹配和节点身份标识。 |
 
-`ITreeItemNode` 是数据驱动树的节点契约，提供 `Header`、`Icon`、`ItemKey`、`Children`、`IsEnabled`、`IsChecked`、`IsSelected`、`IsExpanded`、`IsIndicatorEnabled`、`GroupName`、`IsLeaf`、`Value` 和 parent node 更新能力。数据驱动场景下 `Children` 是节点结构的权威子集合；TreeViewItem 只投射节点状态和视觉交互，不作为结构数据源。
+`ITreeItemNode` 是数据驱动树的节点契约，提供 `Header`、`Icon`、`ItemKey`、`Children`、`IsEnabled`、`IsChecked`、`IsSelected`、`IsExpanded`、`IsIndicatorEnabled`、`GroupName`、`IsLeaf`、`Value` 和 `SetParentNode(ITreeItemNode? parentNode)`。数据驱动场景下 `Children` 是节点结构的权威子集合；TreeViewItem 只投射节点状态和视觉交互，不作为结构数据源。
 
 节点状态在容器与节点之间双向流动，适用于所有 `ITreeItemNode` 实现：容器准备时按节点数据设置 `IsChecked`、`IsSelected`、`IsExpanded` 等状态；容器上的
 `IsChecked`、`IsSelected`、`IsExpanded` 变化（指针、键盘、级联、API）通过接口 setter 写回节点。因此虚拟化面板回收并重新实现容器后，展开、选中和勾选状态从节点恢复。
 `BindableTreeItemNode` 另外把节点属性变化推送到容器；`TreeItemNode` 和没有变更通知的自定义节点只接收写回。
 
+普通节点与可绑定节点都通过 `Children` 维护只读的 `ParentNode`。自定义实现必须在 `SetParentNode` 返回前更新父引用，收到 `null` 时解除关联。该方法只记录归属，不再次增删集合。声明式 `TreeViewItem` 的逻辑父级仍由 Avalonia 管理。
+
 节点数据类型边界：
 
 | 类型 | 定位 | 绑定能力 | 兼容边界 |
 | --- | --- | --- | --- |
-| `TreeItemNode` | 轻量数据节点，适合 C# 构造、异步加载结果和普通 ItemsSource。 | 作为 binding source 使用，不承载 Avalonia binding target 语义。 | 保持 POCO / record 形态，不改造成 `AvaloniaObject`。 |
+| `TreeItemNode` | 轻量数据节点，适合 C# 构造、异步加载结果和普通 ItemsSource。 | 作为 binding source 使用，不承载 Avalonia binding target 语义。 | 普通引用类型，状态变化不改变相等性和哈希值。 |
 | 用户自定义 `ITreeItemNode` | 业务自己的树节点模型。 | 可自行实现 `INotifyPropertyChanged` 或其他业务通知机制。 | TreeView 只依赖 `ITreeItemNode` 契约，不要求继承 AtomUI 节点基类。 |
 | `BindableTreeItemNode` | 绑定型节点，适合在 XAML 中把节点属性作为 Avalonia binding target 或 `DynamicResource` target。 | 使用 Avalonia 属性系统，支持 `Header`、`Icon`、`IsChecked`、`IsSelected`、`IsExpanded` 等节点属性绑定。 | 独立于 `TreeItemNode`，不替代轻量节点；作为 owner-managed 非 Visual `AvaloniaObject` 必须遵守 scoped resource host 生命周期。 |
 
@@ -310,8 +312,8 @@ TreeView 不实现 CompactSpace、Button 家族或 Popup 菜单导航模型。
 维护 TreeView 时必须保持以下不变量：
 
 - 不擅自新增、删除、重命名或改变 TreeView / TreeViewItem / ITreeItemNode public API。
-- `TreeItemNode` 保持轻量 POCO / record 数据节点定位，不直接改造成 `AvaloniaObject`。
-- 绑定型节点能力通过独立 `BindableTreeItemNode` 承载，不能通过破坏 `TreeItemNode` record 语义、init 属性或相等性来实现。
+- `TreeItemNode` 按引用区分，同键同标题的两个实例仍可分别选中。每个实例拥有独立的子集合。
+- `BindableTreeItemNode` 承载绑定通知。`TreeItemNode` 保留初始化属性，创建独立分支时应同时创建新的子节点。
 - `DefaultSelectedPaths`、`DefaultCheckedPaths`、`DefaultExpandedPaths` 是默认状态入口，不是持续受控状态。
 - `IsDefaultExpandAll=true` 优先于 `DefaultExpandedPaths`。
 - `SelectedItem` / `SelectedItems` 的 Avalonia 选择语义不变。

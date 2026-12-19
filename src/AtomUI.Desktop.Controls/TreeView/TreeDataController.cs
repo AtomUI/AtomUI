@@ -131,7 +131,10 @@ internal sealed class TreeDataController
                 _nodeIndex.DetachNode(sourceNode);
             }
             targetCollection.Insert(targetIndex, sourceNode);
-            sourceNode.UpdateParentNode(targetParentNode);
+            if (!ReferenceEquals(sourceNode.ParentNode, targetParentNode))
+            {
+                sourceNode.SetParentNode(targetParentNode);
+            }
             if (targetCollection.Identity is not INotifyCollectionChanged)
             {
                 _nodeIndex.AttachNode(sourceNode, targetCollection.Identity);
@@ -162,7 +165,7 @@ internal sealed class TreeDataController
             }
             if (!ReferenceEquals(children[i].ParentNode, parentNode))
             {
-                children[i].UpdateParentNode(parentNode);
+                children[i].SetParentNode(parentNode);
                 if (!isCurrent() || !ReferenceEquals(collection.Identity, parentNode.Children))
                 {
                     return false;

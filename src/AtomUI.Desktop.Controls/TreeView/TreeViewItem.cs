@@ -165,7 +165,14 @@ public partial class TreeViewItem : AvaloniaTreeItem, IRadioButton, ITreeItemNod
     }
     
     IEnumerable<ITreeItemNode> ITreeNode<ITreeItemNode>.Children => GetTreeItemChildren();
-    ITreeNode<ITreeItemNode>? ITreeNode<ITreeItemNode>.ParentNode => Parent as ITreeNode<ITreeItemNode>;
+    ITreeNode<ITreeItemNode>? ITreeNode<ITreeItemNode>.ParentNode => _dataParent ?? Parent as ITreeItemNode;
+
+    void ITreeItemNode.SetParentNode(ITreeItemNode? parentNode)
+    {
+        // A row can itself be an item in a data node's Children. Avalonia alone owns the logical Parent of
+        // nested rows, so never attach a control here or retain a second reference to its logical parent.
+        _dataParent = ReferenceEquals(parentNode, Parent) ? null : parentNode;
+    }
 
     private IEnumerable<ITreeItemNode> GetTreeItemChildren()
     {
@@ -541,6 +548,7 @@ public partial class TreeViewItem : AvaloniaTreeItem, IRadioButton, ITreeItemNod
     // Plain ITreeItemNode data has no change notification, so the container writes its interactive state
     // back to it. A virtualizing panel prepares recycled containers from the node data again, which then
     // carries the latest state; BindableTreeItemNode gets the same through its two-way sync.
+    private ITreeItemNode? _dataParent;
     private ITreeItemNode? _stateWriteBackTreeItemNode;
     private bool _isApplyingNodeData;
     // In checkbox mode the owning TreeView reconciles the node's checked state with CheckedItems once the node

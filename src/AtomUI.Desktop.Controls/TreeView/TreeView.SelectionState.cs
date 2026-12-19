@@ -7,7 +7,7 @@ namespace AtomUI.Desktop.Controls;
 // SelectedItems owns the selection. Node data mirrors it: a virtualizing panel prepares containers from the
 // node data, and a node without a container cannot receive Avalonia's container marking, so a selection
 // changed while a node is not realized (keyboard ranges, code) must reach the node itself. Compared by
-// reference: TreeItemNode is a record whose equality includes its mutable state.
+// reference so that custom nodes with equal values retain independent selections.
 public partial class TreeView
 {
     private readonly HashSet<object> _selectedNodeMirror = new(ReferenceEqualityComparer.Instance);

@@ -12,9 +12,8 @@ namespace AtomUI.Desktop.Controls;
 // and projected onto the realized containers; a container prepared later takes it from the node data.
 public partial class TreeView
 {
-    // Reference-identity mirror of CheckedItems: constant-time lookups, and on a Reset the items that were
-    // checked before it. Node records compare by value and hash their mutable state, so membership must not
-    // depend on Equals/GetHashCode.
+    // A custom node can implement mutable value equality. Track the same object even when its state changes
+    // and keep its identity available for a reset, which supplies no list of removed items.
     private readonly HashSet<object> _checkedItemSet = new(ReferenceEqualityComparer.Instance);
 
     private int _checkedItemsRevision;

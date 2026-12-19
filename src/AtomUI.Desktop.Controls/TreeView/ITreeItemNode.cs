@@ -51,12 +51,11 @@ public interface ITreeItemNode : ITreeNode<ITreeItemNode>
     new bool IsEnabled { get; set; }
 
     /// <summary>
-    /// Updates the parent of this node. It is called when the <see cref="TreeView" /> moves a node and when a node
-    /// is added to or removed from the children of another node. The default implementation throws
-    /// <c>NotImplementedException</c>, so every implementation must provide the method.
+    /// Records the parent assigned by a child collection or by a tree operation. Implementations must update
+    /// <see cref="ITreeNode{TChild}.ParentNode" /> before returning, without editing either collection.
     /// </summary>
     /// <param name="parentNode">
     /// The new parent node, or <see langword="null" /> when the node no longer has a parent.
     /// </param>
-    void UpdateParentNode(ITreeItemNode? parentNode) => throw new NotImplementedException();
+    void SetParentNode(ITreeItemNode? parentNode);
 }

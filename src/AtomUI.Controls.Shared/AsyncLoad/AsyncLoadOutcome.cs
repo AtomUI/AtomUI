@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace AtomUI.Controls.AsyncLoad;
 
 /// <summary>
@@ -9,23 +11,31 @@ namespace AtomUI.Controls.AsyncLoad;
 /// </typeparam>
 public sealed class AsyncLoadOutcome<TResult> where TResult : class
 {
+    private AsyncLoadOutcome(AsyncLoadStatus status, TResult? result = null, Exception? error = null)
+    {
+        Status = status;
+        Result = result;
+        Error = error;
+    }
+
     /// <summary>
     /// Gets how the load ended. <see cref="Result" /> is set only for <see cref="AsyncLoadStatus.Success" />, and
     /// <see cref="Error" /> only for <see cref="AsyncLoadStatus.Faulted" />.
     /// </summary>
-    public AsyncLoadStatus Status { get; init; }
+    public AsyncLoadStatus Status { get; }
     /// <summary>
     /// Gets the value that the loader returned, or <see langword="null" /> when the load did not succeed.
     /// </summary>
-    public TResult? Result { get; init; }
+    public TResult? Result { get; }
     /// <summary>
     /// Gets the exception that made the load fail, or <see langword="null" /> when the load did not fail.
     /// </summary>
-    public Exception? Error { get; init; }
+    public Exception? Error { get; }
 
     /// <summary>
     /// Gets a value indicating whether the load ended with <see cref="AsyncLoadStatus.Success" />.
     /// </summary>
+    [MemberNotNullWhen(true, nameof(Result))]
     public bool IsSuccess => Status == AsyncLoadStatus.Success;
     /// <summary>
     /// Gets a value indicating whether the load exceeded its time limit.
@@ -38,6 +48,7 @@ public sealed class AsyncLoadOutcome<TResult> where TResult : class
     /// <summary>
     /// Gets a value indicating whether the loader failed, in which case <see cref="Error" /> holds the exception.
     /// </summary>
+    [MemberNotNullWhen(true, nameof(Error))]
     public bool IsFaulted => Status == AsyncLoadStatus.Faulted;
     /// <summary>
     /// Gets a value indicating whether a newer request replaced the load, so that its result is not used.
@@ -50,20 +61,23 @@ public sealed class AsyncLoadOutcome<TResult> where TResult : class
     /// <param name="result">
     /// The value that the loader returned.
     /// </param>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="result" /> is <see langword="null" />.
+    /// </exception>
     public static AsyncLoadOutcome<TResult> Successful(TResult result)
-        => new() { Status = AsyncLoadStatus.Success, Result = result };
+        => new(AsyncLoadStatus.Success, result ?? throw new ArgumentNullException(nameof(result)));
 
     /// <summary>
     /// Creates an outcome for a load that was canceled before it finished.
     /// </summary>
     public static AsyncLoadOutcome<TResult> Cancel()
-        => new() { Status = AsyncLoadStatus.Cancelled };
+        => new(AsyncLoadStatus.Cancelled);
 
     /// <summary>
     /// Creates an outcome for a load that exceeded its time limit.
     /// </summary>
     public static AsyncLoadOutcome<TResult> Timeout()
-        => new() { Status = AsyncLoadStatus.TimedOut };
+        => new(AsyncLoadStatus.TimedOut);
 
     /// <summary>
     /// Creates an outcome for a load whose loader failed.
@@ -71,12 +85,15 @@ public sealed class AsyncLoadOutcome<TResult> where TResult : class
     /// <param name="error">
     /// The exception that made the load fail.
     /// </param>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="error" /> is <see langword="null" />.
+    /// </exception>
     public static AsyncLoadOutcome<TResult> Fault(Exception error)
-        => new() { Status = AsyncLoadStatus.Faulted, Error = error };
+        => new(AsyncLoadStatus.Faulted, error: error ?? throw new ArgumentNullException(nameof(error)));
 
     /// <summary>
     /// Creates an outcome for a request that a newer request replaced before it finished.
     /// </summary>
     public static AsyncLoadOutcome<TResult> Skip()
-        => new() { Status = AsyncLoadStatus.Skipped };
+        => new(AsyncLoadStatus.Skipped);
 }

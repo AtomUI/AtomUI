@@ -27,7 +27,8 @@
 | `Skipped` | 搜索请求被更新请求覆盖，旧结果不得发布 |
 
 `AsyncLoadOutcome<TResult>` 保存 `Status`、可选 `Result` 和可选 `Error`，并提供对应状态快捷属性。
-`TResult` 为引用类型；Success 必须携带非空结果，Faulted 才携带原始异常。
+通过 `Successful(value)`、`Fault(error)`、`Cancel()`、`Timeout()` 或 `Skip()` 创建只读结果。
+`Successful` 和 `Fault` 分别要求非空的值和异常。判断 `IsSuccess` 或 `IsFaulted` 后，编译器可推断对应属性非空。
 
 ## 搜索协调器
 

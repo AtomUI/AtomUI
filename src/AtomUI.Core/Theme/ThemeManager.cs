@@ -156,6 +156,7 @@ internal partial class ThemeManager : Styles, IThemeManager, IDisposable
     private IReadOnlyDictionary<string, string>? _languageDefaultThemes;
     private ThemeRequest? _followSystemLightRequest;
     private ThemeRequest? _followSystemDarkRequest;
+    private IPlatformSettings? _systemAppearanceSettings;
     private ThemeSnapshot? _startupGlobalParent;
     private StartupPackageIndex? _startupPackageIndex;
     private StartupResourceProvider? _startupResourceProvider;
@@ -287,7 +288,7 @@ internal partial class ThemeManager : Styles, IThemeManager, IDisposable
             application.Styles.Add(_rootContextStyle);
             InitializeScopedControlThemes(application);
             _applicationInitialized = true;
-            SubscribeSystemAppearance(application);
+            UpdateSystemAppearanceSubscription();
         }
         catch (Exception initializationException)
         {
@@ -339,31 +340,32 @@ internal partial class ThemeManager : Styles, IThemeManager, IDisposable
         VerifyTransitionAccess();
         ArgumentNullException.ThrowIfNull(selection);
         var captured = CaptureSeedWriters(selection);
+        ThemeRequest request;
+        ThemeRequest? light = null;
+        ThemeRequest? dark = null;
         if (captured.FollowSystem)
         {
-            _followSystemLightRequest = CompiledThemeCatalog.Resolve(captured, ThemeAppearance.Light)
+            light = CompiledThemeCatalog.Resolve(captured, ThemeAppearance.Light)
                 .Request with { Reason = ThemeTransitionReason.FollowSystem };
-            _followSystemDarkRequest = CompiledThemeCatalog.Resolve(captured, ThemeAppearance.Dark)
+            dark = CompiledThemeCatalog.Resolve(captured, ThemeAppearance.Dark)
                 .Request with { Reason = ThemeTransitionReason.FollowSystem };
             var appearance = _application is { } application ? ResolveSystemAppearance(application) : ThemeAppearance.Light;
-            var followResult = await ApplyThemeAsync(appearance == ThemeAppearance.Dark ? _followSystemDarkRequest : _followSystemLightRequest,
-                cancellationToken);
-            if (followResult.Status is ThemeTransitionStatus.Committed or ThemeTransitionStatus.NoOp)
-            {
-                Volatile.Write(ref _currentSelection, selection);
-            }
-            return followResult;
+            request = appearance == ThemeAppearance.Dark ? dark : light;
+        }
+        else
+        {
+            request = CompiledThemeCatalog.Resolve(captured).Request;
         }
 
-        var resolved = CompiledThemeCatalog.Resolve(captured);
-        _followSystemLightRequest = null;
-        _followSystemDarkRequest = null;
-        var result = await ApplyThemeAsync(resolved.Request, cancellationToken);
-        if (result.Status is ThemeTransitionStatus.Committed or ThemeTransitionStatus.NoOp)
-        {
-            Volatile.Write(ref _currentSelection, selection);
-        }
-        return result;
+        return await ApplyThemeCoreAsync(request, new ThemeSelectionUpdate(selection, light, dark), cancellationToken);
+    }
+
+    private void CommitSelection(ThemeSelectionUpdate update)
+    {
+        _followSystemLightRequest = update.Light;
+        _followSystemDarkRequest  = update.Dark;
+        Volatile.Write(ref _currentSelection, update.Selection);
+        UpdateSystemAppearanceSubscription();
     }
 
     // Seeds written by delegates are captured as name/value pairs: the writer runs on a fresh token object and only the
@@ -423,7 +425,13 @@ internal partial class ThemeManager : Styles, IThemeManager, IDisposable
 
     public Task<ThemeTransitionResult> ApplyThemeAsync(
         ThemeRequest request,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        ApplyThemeCoreAsync(request, null, cancellationToken);
+
+    private Task<ThemeTransitionResult> ApplyThemeCoreAsync(
+        ThemeRequest request,
+        ThemeSelectionUpdate? selection,
+        CancellationToken cancellationToken)
     {
         VerifyTransitionAccess();
         ArgumentNullException.ThrowIfNull(request);
@@ -483,6 +491,20 @@ internal partial class ThemeManager : Styles, IThemeManager, IDisposable
                     }
                     _queuedTransaction = transaction;
                 }
+            }
+        }
+
+        // A caller may cancel its wait while the transaction still commits. Keep the selection with
+        // the transaction unless the matching theme is already committed, including a reentrant join.
+        if (selection is not null)
+        {
+            if (transaction is null || transaction.Phase == ThemeTransactionPhase.Publish)
+            {
+                CommitSelection(selection);
+            }
+            else
+            {
+                transaction.SelectionUpdate = selection;
             }
         }
 
@@ -870,6 +892,7 @@ internal partial class ThemeManager : Styles, IThemeManager, IDisposable
             }
             transaction.PreparedScopes = scopePreparation.Snapshots;
 
+            bool isNoOp;
             lock (_transactionGate)
             {
                 if (!IsTransactionCurrent(transaction))
@@ -877,17 +900,24 @@ internal partial class ThemeManager : Styles, IThemeManager, IDisposable
                     return CreateSupersededResult(transaction);
                 }
 
-                if (_currentSnapshotKey is ThemeSnapshotCacheKey currentKey &&
-                    currentKey.Equals(preparation.SnapshotKey))
+                isNoOp = _currentSnapshotKey is ThemeSnapshotCacheKey currentKey &&
+                         currentKey.Equals(preparation.SnapshotKey);
+            }
+
+            if (isNoOp)
+            {
+                // An unchanged snapshot can still switch between fixed and system appearance.
+                if (transaction.SelectionUpdate is { } selection)
                 {
-                    return new ThemeTransitionResult(
-                        transaction.TransitionId,
-                        ThemeTransitionStatus.NoOp,
-                        _currentTheme,
-                        preparation.Diagnostics,
-                        Array.Empty<ThemeDiagnostic>(),
-                        null);
+                    CommitSelection(selection);
                 }
+                return new ThemeTransitionResult(
+                    transaction.TransitionId,
+                    ThemeTransitionStatus.NoOp,
+                    _currentTheme,
+                    preparation.Diagnostics,
+                    Array.Empty<ThemeDiagnostic>(),
+                    null);
             }
 
             PrepareCommitPayload(transaction);
@@ -1013,6 +1043,11 @@ internal partial class ThemeManager : Styles, IThemeManager, IDisposable
         var avaloniaVariant = snapshot.Appearance == ThemeAppearance.Dark
             ? Avalonia.Styling.ThemeVariant.Dark
             : Avalonia.Styling.ThemeVariant.Light;
+
+        if (transaction.SelectionUpdate is { } update)
+        {
+            ThemePublishBoundary.Dispatch(() => CommitSelection(update), this, diagnostics, "SystemAppearance");
+        }
 
         if (transaction.CompositionHolds is { } compositionHolds)
         {
@@ -1277,10 +1312,7 @@ internal partial class ThemeManager : Styles, IThemeManager, IDisposable
         Debug.Assert(_transactionExecutionUsers == 0);
 
         var application = _application;
-        if (application?.PlatformSettings is { } settings)
-        {
-            settings.ColorValuesChanged -= HandleSystemColorValuesChanged;
-        }
+        DisposeBoundary(UpdateSystemAppearanceSubscription);
 
         foreach (var lease in _contextLeases.ToArray())
         {
@@ -2247,18 +2279,52 @@ internal partial class ThemeManager : Styles, IThemeManager, IDisposable
             : ThemeAppearance.Light;
     }
 
-    private void SubscribeSystemAppearance(Application application)
+    private void UpdateSystemAppearanceSubscription()
     {
-        if (_followSystemLightRequest is not null && application.PlatformSettings is { } settings)
+        var settings = !_disposeRequested && _followSystemLightRequest is not null
+            ? _application?.PlatformSettings
+            : null;
+        if (ReferenceEquals(settings, _systemAppearanceSettings))
+        {
+            return;
+        }
+
+        // Detach from the exact source we subscribed to, even if the application now has different settings.
+        if (_systemAppearanceSettings is not null)
+        {
+            _systemAppearanceSettings.ColorValuesChanged -= HandleSystemColorValuesChanged;
+            _systemAppearanceSettings = null;
+        }
+        if (settings is not null)
         {
             settings.ColorValuesChanged += HandleSystemColorValuesChanged;
+            _systemAppearanceSettings = settings;
         }
     }
 
-    private async void HandleSystemColorValuesChanged(object? sender, PlatformColorValues values)
+    private void HandleSystemColorValuesChanged(object? sender, PlatformColorValues values)
     {
+        if (Dispatcher.UIThread.CheckAccess())
+        {
+            _ = ApplyPlatformColorsAsync(values);
+        }
+        else
+        {
+            // The platform may have changed again by the time the UI thread runs this callback.
+            Dispatcher.UIThread.Post(() => _ = ApplyPlatformColorsAsync());
+        }
+    }
+
+    private async Task ApplyPlatformColorsAsync(PlatformColorValues? values = null)
+    {
+        if (_disposeRequested || _systemAppearanceSettings is not { } settings)
+        {
+            return;
+        }
+
         try
         {
+            values ??= settings.GetColorValues();
             await ApplySystemAppearanceAsync(
                 values.ThemeVariant == PlatformThemeVariant.Dark
                     ? ThemeAppearance.Dark

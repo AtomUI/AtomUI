@@ -65,6 +65,8 @@ internal sealed class ThemeTransactionPreparation
     }
 }
 
+internal sealed record ThemeSelectionUpdate(ThemeSelection Selection, ThemeRequest? Light, ThemeRequest? Dark);
+
 internal sealed class ThemeTransaction
 {
     private readonly TaskCompletionSource<ThemeTransitionResult> _completion =
@@ -87,6 +89,7 @@ internal sealed class ThemeTransaction
     internal long Generation { get; }
     internal ThemeRequest Request { get; }
     internal ThemeRequestCacheKey RequestKey { get; }
+    internal ThemeSelectionUpdate? SelectionUpdate { get; set; }
     internal ThemeTransactionPhase Phase { get; set; }
     internal ThemeTransactionPreparation? Preparation { get; set; }
     internal ThemeState? PreparedState { get; set; }

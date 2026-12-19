@@ -99,13 +99,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <None Include="Assets/Images/AtomUIGallery.ico">
-            <Link>AtomUIGallery.ico</Link>
-        </None>
-    </ItemGroup>
-
-    <ItemGroup>
-        <AvaloniaResource Remove="Assets/Images/AtomUIGallery.ico" />
+        <None Include="$(ApplicationIcon)" Link="%(Filename)%(Extension)" />
         <!-- Logo of the startup splash. UseSplash only stores the avares:// address; the image is loaded when the
              splash is shown. -->
         <AvaloniaResource Include="Assets/Images/AppLogo.iconset/icon_128x128@2x.png" />

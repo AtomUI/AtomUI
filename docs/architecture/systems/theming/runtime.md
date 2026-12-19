@@ -818,6 +818,8 @@ schema binding 或资源查询细节。
   transition id。
 - `ThemeTransitionResult`：一次请求的 transition id、`Committed / NoOp / Superseded / Failed` 状态、已提交
   `ThemeState`、失败 diagnostics/exception 以及独立的 `PublishDiagnostics`。
+- `IThemeManager.ResolveSelection(selection, systemAppearance)` 在 UI 线程按当前目录及默认主题预览请求。
+  启动与应用同样先捕获种子回调，后台准备、明暗解析和已提交的 `CurrentSelection` 只使用捕获值。
 - `IThemeManager.ApplyAsync(ThemeSelection)`：解析并应用最终用户的选择；`CurrentSelection` 记录最后一次应用的选择。
   语言、主题或轴不可用时抛 `ThemeSelectionException`。
 - `IThemeManager.ApplyThemeAsync(...)`：返回 `Task<ThemeTransitionResult>` 的运行时主题请求入口。

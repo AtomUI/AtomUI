@@ -334,8 +334,17 @@ internal sealed class ThemeManagerBuilder : IThemeManagerBuilder
         _languages.FirstOrDefault(language => language.Language.GetType() == type) ??
         throw new ThemeSelectionException($"Design language '{type.Name}' is not enabled.");
 
-    private ThemeSelection? ResolveInitialSelection() =>
-        _initialLanguage is { } type ? ThemeSelection.Of(GetEnabledLanguage(type).Id) : InitialSelection;
+    private ThemeSelection? ResolveInitialSelection()
+    {
+        if (_initialLanguage is { } type)
+        {
+            return ThemeSelection.Of(GetEnabledLanguage(type).Id);
+        }
+
+        // Preparation and the application commit read the same snapshot even when both need the initial request.
+        InitialSelection = InitialSelection?.CaptureSeeds(_languages);
+        return InitialSelection;
+    }
 
     private IReadOnlyDictionary<string, string>? ResolveDefaultThemes() =>
         _defaultThemes.Count == 0 ? null : _defaultThemes

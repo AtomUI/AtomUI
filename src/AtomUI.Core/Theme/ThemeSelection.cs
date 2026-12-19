@@ -1,6 +1,7 @@
 using AtomUI.Theme.Configuration;
 using AtomUI.Theme.DesignTokens;
 using AtomUI.Theme.Languages;
+using AtomUI.Theme.Schema;
 
 namespace AtomUI.Theme;
 
@@ -162,7 +163,71 @@ public sealed record ThemeSelection
         where TToken : LanguageDesignToken
     {
         ArgumentNullException.ThrowIfNull(seeds);
-        return this with { LanguageSeedWriters = [.. LanguageSeedWriters, token => seeds((TToken)token)] };
+        return this with
+        {
+            LanguageSeedWriters = [.. LanguageSeedWriters, token =>
+            {
+                if (token is not TToken typed)
+                {
+                    throw new ThemeSelectionException($"The selected language does not use {typeof(TToken).Name}.");
+                }
+                seeds(typed);
+            }]
+        };
+    }
+
+    internal bool HasSeedWriters => SeedWriters.Count != 0 || LanguageSeedWriters.Count != 0;
+
+    // Capture once before background preparation or resolving both appearances. No application callback
+    // should run on the compiler thread or be retained in the committed selection.
+    internal ThemeSelection CaptureSeeds(IReadOnlyList<DesignLanguageDescriptor> languages)
+    {
+        if (!HasSeedWriters)
+        {
+            return this;
+        }
+
+        var language = languages.FirstOrDefault(value => value.Id == Language) ??
+                       throw new ThemeSelectionException($"Design language '{Language}' is not enabled.");
+        return this with
+        {
+            Seeds = Capture(SeedWriters, Seeds, static () => new DesignToken(), GlobalTokenSchema.Tokens),
+            LanguageSeeds = Capture(LanguageSeedWriters, LanguageSeeds, language.CreateLanguageToken, language.LanguageTokens),
+            SeedWriters = Array.Empty<Action<DesignToken>>(),
+            LanguageSeedWriters = Array.Empty<Action<LanguageDesignToken>>()
+        };
+    }
+
+    private static IReadOnlyDictionary<string, string> Capture<TToken>(
+        IReadOnlyList<Action<TToken>> writers, IReadOnlyDictionary<string, string> literals,
+        Func<TToken> create, IReadOnlyList<TokenDescriptor> descriptors)
+        where TToken : AbstractDesignToken
+    {
+        if (writers.Count == 0)
+        {
+            return literals;
+        }
+
+        var baseline = create();
+        var token = create();
+        foreach (var writer in writers)
+        {
+            writer(token);
+        }
+        var values = new Dictionary<string, string>(literals, StringComparer.Ordinal);
+        foreach (var descriptor in descriptors)
+        {
+            if (descriptor.Stage != TokenStage.Seed)
+            {
+                continue;
+            }
+            var value = descriptor.Format(descriptor.GetValue(token));
+            if (!string.Equals(value, descriptor.Format(descriptor.GetValue(baseline)), StringComparison.Ordinal))
+            {
+                values[descriptor.Name] = value;
+            }
+        }
+        return values.AsReadOnly();
     }
 }
 
@@ -209,11 +274,12 @@ public static class ThemeSelectionResolver
 {
     /// <summary>
     /// Resolves <paramref name="selection" /> into the request to apply. When the selection follows the system,
-    /// <paramref name="systemAppearance" /> is the appearance to use.
+    /// <paramref name="systemAppearance" /> is the appearance to use. For a selection with seed callbacks, use
+    /// <see cref="IThemeManager.ResolveSelection" /> with the application's registered token descriptors.
     /// </summary>
     /// <exception cref="ThemeSelectionException">
     /// The selected language is not enabled, the theme is not in <paramref name="themes" /> or belongs to another
-    /// language, or the language does not declare the selected style or density.
+    /// language, the language does not declare the selected style or density, or the selection contains seed callbacks.
     /// </exception>
     public static ThemeSelectionResult Resolve(
         IReadOnlyList<DesignLanguageInfo> languages,
@@ -224,6 +290,10 @@ public static class ThemeSelectionResolver
         ArgumentNullException.ThrowIfNull(languages);
         ArgumentNullException.ThrowIfNull(themes);
         ArgumentNullException.ThrowIfNull(selection);
+        if (selection.HasSeedWriters)
+        {
+            throw new ThemeSelectionException("Use IThemeManager.ResolveSelection to resolve seed callbacks.");
+        }
 
         var language = languages.FirstOrDefault(info => string.Equals(info.Id, selection.Language, StringComparison.Ordinal)) ??
                        throw new ThemeSelectionException($"Design language '{selection.Language}' is not enabled.");

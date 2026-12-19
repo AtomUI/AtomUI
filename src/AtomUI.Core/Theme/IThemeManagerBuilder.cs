@@ -116,7 +116,8 @@ public interface IThemeManagerBuilder
 
     /// <summary>
     /// Sets the selection that the application starts with. It is resolved against the theme catalog when the theme
-    /// manager starts.
+    /// manager starts. Seed callbacks run once on the UI thread before theme preparation, including when
+    /// both the light and the dark requests are prepared.
     /// </summary>
     /// <param name="selection">
     /// A design language with, as chosen, a named theme, an appearance or following the system, a density and seeds.

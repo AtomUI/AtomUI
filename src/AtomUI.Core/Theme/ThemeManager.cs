@@ -333,13 +333,30 @@ internal partial class ThemeManager : Styles, IThemeManager, IDisposable
         return ApplyThemeAsync(request, cancellationToken);
     }
 
+    public ThemeSelectionResult ResolveSelection(ThemeSelection selection, ThemeAppearance? systemAppearance = null)
+    {
+        VerifyTransitionAccess();
+        ArgumentNullException.ThrowIfNull(selection);
+        var appearance = systemAppearance ?? (selection.FollowSystem && _application is { } application
+            ? ResolveSystemAppearance(application)
+            : ThemeAppearance.Light);
+        return CompiledThemeCatalog.Resolve(CaptureSelection(selection), appearance);
+    }
+
+    private ThemeSelection CaptureSelection(ThemeSelection selection)
+    {
+        var registry = PackageReadUpdate?.Snapshot.Registry ?? _startupRegistry ??
+                       throw new InvalidOperationException("The theme schema is not prepared.");
+        return selection.CaptureSeeds(registry.Languages);
+    }
+
     public async Task<ThemeTransitionResult> ApplyAsync(
         ThemeSelection selection,
         CancellationToken cancellationToken = default)
     {
         VerifyTransitionAccess();
         ArgumentNullException.ThrowIfNull(selection);
-        var captured = CaptureSeedWriters(selection);
+        var captured = CaptureSelection(selection);
         ThemeRequest request;
         ThemeRequest? light = null;
         ThemeRequest? dark = null;
@@ -357,7 +374,7 @@ internal partial class ThemeManager : Styles, IThemeManager, IDisposable
             request = CompiledThemeCatalog.Resolve(captured).Request;
         }
 
-        return await ApplyThemeCoreAsync(request, new ThemeSelectionUpdate(selection, light, dark), cancellationToken);
+        return await ApplyThemeCoreAsync(request, new ThemeSelectionUpdate(captured, light, dark), cancellationToken);
     }
 
     private void CommitSelection(ThemeSelectionUpdate update)
@@ -366,61 +383,6 @@ internal partial class ThemeManager : Styles, IThemeManager, IDisposable
         _followSystemDarkRequest  = update.Dark;
         Volatile.Write(ref _currentSelection, update.Selection);
         UpdateSystemAppearanceSubscription();
-    }
-
-    // Seeds written by delegates are captured as name/value pairs: the writer runs on a fresh token object and only the
-    // seeds it changed are taken.
-    private ThemeSelection CaptureSeedWriters(ThemeSelection selection)
-    {
-        if (selection.SeedWriters.Count == 0 && selection.LanguageSeedWriters.Count == 0)
-        {
-            return selection;
-        }
-
-        var registry = _startupRegistry ?? throw new InvalidOperationException("The theme schema is not prepared.");
-        var seeds = new Dictionary<string, string>(selection.Seeds, StringComparer.Ordinal);
-        if (selection.SeedWriters.Count != 0)
-        {
-            var reference = new DesignTokens.DesignToken();
-            var token = new DesignTokens.DesignToken();
-            foreach (var writer in selection.SeedWriters)
-            {
-                writer(token);
-            }
-            foreach (var descriptor in registry.GlobalTokens.Where(static token => token.Stage == TokenStage.Seed))
-            {
-                var value = descriptor.Format(descriptor.GetValue(token));
-                if (!string.Equals(value, descriptor.Format(descriptor.GetValue(reference)), StringComparison.Ordinal))
-                {
-                    seeds[descriptor.Name] = value;
-                }
-            }
-        }
-
-        var languageSeeds = new Dictionary<string, string>(selection.LanguageSeeds, StringComparer.Ordinal);
-        if (selection.LanguageSeedWriters.Count != 0)
-        {
-            if (!registry.TryGetLanguage(selection.Language, out var language))
-            {
-                throw new ThemeSelectionException($"Design language '{selection.Language}' is not enabled.");
-            }
-            var reference = language.CreateLanguageToken();
-            var token = language.CreateLanguageToken();
-            foreach (var writer in selection.LanguageSeedWriters)
-            {
-                writer(token);
-            }
-            foreach (var descriptor in language.LanguageTokens.Where(static token => token.Stage == TokenStage.Seed))
-            {
-                var value = descriptor.Format(descriptor.GetValue(token));
-                if (!string.Equals(value, descriptor.Format(descriptor.GetValue(reference)), StringComparison.Ordinal))
-                {
-                    languageSeeds[descriptor.Name] = value;
-                }
-            }
-        }
-
-        return selection with { Seeds = seeds, LanguageSeeds = languageSeeds };
     }
 
     public Task<ThemeTransitionResult> ApplyThemeAsync(

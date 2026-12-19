@@ -288,6 +288,21 @@ await themeManager.ApplyAsync(ThemeSelection
     .WithSeed("ColorPrimary", "#52C41A"));
 ```
 
+带回调的选择交给主题管理器解析。比如要预览深色背景上的字号，可以在 UI 线程调用
+
+```csharp
+var selection = ThemeSelection.Of<AntDesignLanguage>()
+    .WithSeed(token => token.FontSize = 18)
+    .FollowSystemAppearance();
+var preview = manager.ResolveSelection(selection, ThemeAppearance.Dark);
+```
+
+预览只计算请求。每次预览、启动或应用都会各自执行一次原始选择的回调。启动预编译与正式提交共享一次捕获，
+跟随系统的两种外观共用同一份值。全局与语言种子分别从默认对象开始，按登记顺序执行回调，
+最终与默认值不同的种子覆盖同名字符串。要显式指定一个恰好等于默认值的种子，可直接用字符串重载。
+`CurrentSelection` 中保存已捕获的值，重用它不会再次执行已捕获的回调。
+静态解析只接受值形式的种子，传入尚有回调的选择会抛出 `ThemeSelectionException`。
+
 `ThemeSelectionResolver.Resolve` 是纯函数，只有三条规则，没有回退搜索：(1) 语言已启用、主题属于该语言、风格与密度在语言声明的范围内，否则
 抛 `ThemeSelectionException`；(2) 主题固定的轴胜出，被忽略的轴记在 `ThemeSelectionResult.IgnoredAxes`；(3) 主题锁定的种子不被替换，记在
 `IgnoredSeeds`。`FollowSystemAppearance()` 由主题管理器按平台当前明暗解析，平台变化时重新应用。界面所需的三样只读数据是

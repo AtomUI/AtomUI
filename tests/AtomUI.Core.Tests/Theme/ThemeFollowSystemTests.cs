@@ -45,6 +45,39 @@ public class ThemeFollowSystemTests
         });
     }
 
+    /// <summary>
+    /// A seed callback runs once across preparation and startup. Previewing the original selection
+    /// captures fresh values without changing the selection already in use.
+    /// </summary>
+    [Fact]
+    public void Startup_and_both_system_appearances_share_one_seed_snapshot()
+    {
+        HeadlessTestApp.Run(() =>
+        {
+            var calls = 0;
+            var selection = ThemeSelection.Of<AntDesignLanguage>()
+                .WithSeed(token => token.FontSize = 20 + ++calls)
+                .FollowSystemAppearance();
+            var builder = new ThemeManagerBuilder().AddAntDesign();
+            builder.WithInitialTheme(selection);
+            var inputs = builder.CaptureStartupInputs();
+            var manager = builder.Build();
+            manager.InitializeApplication(Application.Current!, ThemeAppearance.Light);
+
+            var snapshot = manager.CurrentSelection!;
+            inputs.InitialSelection!.Seeds["FontSize"].ShouldBe("21");
+            var dark = manager.ResolveSelection(snapshot, ThemeAppearance.Dark);
+            dark.Request.Config!.Tokens["FontSize"].ShouldBe("21");
+            dark.Request.Config.Appearance.ShouldBe(ThemeAppearance.Dark);
+            calls.ShouldBe(1);
+
+            var preview = manager.ResolveSelection(selection);
+            preview.Request.Config!.Tokens["FontSize"].ShouldBe("22");
+            manager.CurrentSelection!.Seeds["FontSize"].ShouldBe("21");
+            calls.ShouldBe(2);
+        });
+    }
+
     [Fact]
     public async Task Rapid_System_Appearance_Changes_Commit_Only_Explicit_Matching_Variants()
     {

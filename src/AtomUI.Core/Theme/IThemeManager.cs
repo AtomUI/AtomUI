@@ -38,7 +38,8 @@ public interface IThemeManager
     /// The selection last applied through <see cref="ApplyAsync" />, or <see langword="null" />.
     /// </summary>
     /// <remarks>
-    /// At startup it is the configured initial selection. <see cref="ApplyThemeAsync" /> leaves it unchanged.
+    /// At startup it is the initial selection. Seed callbacks are stored as captured values.
+    /// <see cref="ApplyThemeAsync" /> leaves it unchanged.
     /// </remarks>
     ThemeSelection? CurrentSelection { get; }
 
@@ -46,6 +47,24 @@ public interface IThemeManager
     /// The semantic part descriptors of the registered controls, searchable by control type and by control identity.
     /// </summary>
     SemanticPartRegistry SemanticParts { get; }
+
+    /// <summary>
+    /// Previews the request for a selection, including its seed callbacks and configured default theme, without
+    /// changing the current theme or the system appearance subscription. Call this on the UI thread.
+    /// </summary>
+    /// <param name="selection">
+    /// The selection to resolve. Its callbacks run once per preview, independently of any later application.
+    /// </param>
+    /// <param name="systemAppearance">
+    /// The appearance to preview when following the system. The default uses the current platform appearance.
+    /// </param>
+    /// <returns>
+    /// The request and the axes and seeds ignored because of theme constraints.
+    /// </returns>
+    /// <exception cref="ThemeSelectionException">
+    /// The language, theme, token type or an axis value is not available.
+    /// </exception>
+    ThemeSelectionResult ResolveSelection(ThemeSelection selection, ThemeAppearance? systemAppearance = null);
 
     /// <summary>
     /// Resolves an end-user selection against the theme catalog and applies the theme it denotes.

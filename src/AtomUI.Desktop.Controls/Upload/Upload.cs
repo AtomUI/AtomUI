@@ -519,7 +519,7 @@ public partial class Upload : ContentControl,
     /// Raised on the UI thread after a batch of incoming files was processed, whatever source it came from.
     /// The arguments report the outcome of the batch, the accepted files and the rejected files.
     /// </summary>
-    public event EventHandler<UploadBatchCompletedEventArgs>? BatchCompleted;
+    public event EventHandler<UploadAdmissionResult>? AdmissionCompleted;
 
     #endregion
 
@@ -646,7 +646,7 @@ public partial class Upload : ContentControl,
     /// Runs files through the same admission, file type and count checks as files the user picked, and adds the
     /// accepted ones to the list. An accepted file is queued for upload at once while <see cref="IsAutoUploadEnabled" /> is
     /// <see langword="true" /> and a transport is set. The task completes when the batch has been processed and
-    /// <see cref="BatchCompleted" /> was raised; it does not wait for the uploads.
+    /// <see cref="AdmissionCompleted" /> was raised; it does not wait for the uploads.
     /// </summary>
     /// <param name="files">
     /// The files to add. The sequence is read once, before any file is processed. The control does not dispose their
@@ -655,6 +655,10 @@ public partial class Upload : ContentControl,
     /// <param name="cancellationToken">
     /// Stops the batch while its files are still being checked; files that were already added stay in the list.
     /// </param>
+    /// <returns>
+    /// The batch's admission result, including rejections. It is the same object passed to
+    /// <see cref="AdmissionCompleted" />. A canceled or failed batch still raises the event before the task throws.
+    /// </returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="files" /> is <see langword="null" />.
     /// </exception>
@@ -662,7 +666,9 @@ public partial class Upload : ContentControl,
     /// The batch was canceled, by <paramref name="cancellationToken" />, by <see cref="ClearAsync" /> or because the
     /// control is or became detached from the visual tree.
     /// </exception>
-    public Task AddFilesAsync(IEnumerable<UploadFileInfo> files, CancellationToken cancellationToken = default)
+    public Task<UploadAdmissionResult> AddFilesAsync(
+        IEnumerable<UploadFileInfo> files,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(files);
         VerifyAccess();
@@ -1135,9 +1141,9 @@ public partial class Upload : ContentControl,
         return rejected;
     }
 
-    internal Task RaiseBatchCompletedAsync(UploadBatchCompletedEventArgs args)
+    internal Task RaiseAdmissionCompletedAsync(UploadAdmissionResult args)
     {
-        return InvokeOnUiThreadAsync(() => BatchCompleted?.Invoke(this, args));
+        return InvokeOnUiThreadAsync(() => AdmissionCompleted?.Invoke(this, args));
     }
 
     private Task ClearCore()

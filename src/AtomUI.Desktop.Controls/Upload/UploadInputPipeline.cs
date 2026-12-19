@@ -22,7 +22,7 @@ internal sealed class UploadInputPipeline
         _owner = owner;
     }
 
-    internal Task ProcessFilesAsync(
+    internal Task<UploadAdmissionResult> ProcessFilesAsync(
         UploadSource source,
         IReadOnlyList<UploadFileInfo> files,
         CancellationToken cancellationToken = default)
@@ -203,7 +203,7 @@ internal sealed class UploadInputPipeline
         generation.Dispose();
     }
 
-    private Task TrackOperation(
+    private Task<UploadAdmissionResult> TrackOperation(
         UploadInputBatchOperation operation,
         Func<UploadInputBatchOperation, UploadInputPipelineOptions, CancellationToken, Task> process,
         CancellationToken cancellationToken,
@@ -224,7 +224,7 @@ internal sealed class UploadInputPipeline
         return ObserveOperationAsync(operationTask);
     }
 
-    private async Task ExecuteAsync(
+    private async Task<UploadAdmissionResult> ExecuteAsync(
         UploadInputBatchOperation operation,
         Func<UploadInputBatchOperation, UploadInputPipelineOptions, CancellationToken, Task> process,
         CancellationTokenSource linkedCancellation,
@@ -235,7 +235,7 @@ internal sealed class UploadInputPipeline
         Exception? terminalException = null;
         try
         {
-            // The batch never runs inside the call that started it, so BatchCompleted is raised only after the caller
+            // The batch never runs inside the call that started it, so AdmissionCompleted is raised only after the caller
             // has its task, even for a batch that starts canceled.
             await Task.Yield();
             await _arrivalGate.WaitAsync(linkedCancellation.Token).ConfigureAwait(false);
@@ -277,11 +277,11 @@ internal sealed class UploadInputPipeline
             ? processingFailureReason
             : null;
         operation.SetTerminalState(status, failureReason);
-        var eventArgs = operation.CreateCompletedEventArgs();
+        var result = operation.CreateAdmissionResult();
 
         try
         {
-            await _owner.RaiseBatchCompletedAsync(eventArgs).ConfigureAwait(false);
+            await _owner.RaiseAdmissionCompletedAsync(result).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
@@ -300,6 +300,8 @@ internal sealed class UploadInputPipeline
         {
             ExceptionDispatchInfo.Capture(terminalException).Throw();
         }
+
+        return result;
     }
 
     private Task TrackTerminalFailure(
@@ -315,11 +317,11 @@ internal sealed class UploadInputPipeline
             failureReason);
     }
 
-    private async Task ObserveOperationAsync(Task operationTask)
+    private async Task<UploadAdmissionResult> ObserveOperationAsync(Task<UploadAdmissionResult> operationTask)
     {
         try
         {
-            await operationTask.ConfigureAwait(false);
+            return await operationTask.ConfigureAwait(false);
         }
         finally
         {

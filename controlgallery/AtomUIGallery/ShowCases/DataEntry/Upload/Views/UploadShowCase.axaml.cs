@@ -14,8 +14,14 @@ using UploadControl = AtomUI.Desktop.Controls.Upload;
 
 namespace AtomUIGallery.ShowCases.Upload;
 
+/// <summary>
+/// Demonstrates file admission, manual upload and automatic transport using in-memory sample data.
+/// </summary>
 public partial class UploadShowCase : GalleryReactiveUserControl<UploadViewModel>
 {
+    /// <summary>
+    /// The localization scope for the upload examples.
+    /// </summary>
     public const string LanguageId = nameof(UploadShowCase);
 
     private static readonly Uri DemoImageUri = new("avares://AtomUIGallery/Assets/ImagePreviewerShowCase/1.png");
@@ -73,6 +79,9 @@ public partial class UploadShowCase : GalleryReactiveUserControl<UploadViewModel
         });
     }
 
+    /// <summary>
+    /// Releases the notification manager associated with the previous window.
+    /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -294,7 +303,6 @@ public partial class UploadShowCase : GalleryReactiveUserControl<UploadViewModel
             return;
         }
 
-        upload.BatchCompleted += HandlePreloadBatchCompleted;
         try
         {
             do
@@ -308,15 +316,17 @@ public partial class UploadShowCase : GalleryReactiveUserControl<UploadViewModel
 
                 try
                 {
-                    await upload.AddFilesAsync(files);
+                    var admission = await upload.AddFilesAsync(files);
+                    foreach (var file in admission.AcceptedFiles)
+                    {
+                        file.UserData = PreloadedFileMarker;
+                    }
                 }
                 catch (OperationCanceledException)
                 {
-                    // The control left the visual tree or was cleared while the files were being added.
+                    // A canceled task has no result. Retain any demo files committed before cancellation.
+                    MarkPreloadedFiles(upload, files);
                 }
-
-                // A batch canceled after it added a file raises no accepted files, so the files are marked here too.
-                MarkPreloadedFiles(upload, files);
             } while (_preloadRequests.Contains(upload));
         }
         catch (Exception exception)
@@ -329,7 +339,6 @@ public partial class UploadShowCase : GalleryReactiveUserControl<UploadViewModel
         }
         finally
         {
-            upload.BatchCompleted -= HandlePreloadBatchCompleted;
             _preloadingUploads.Remove(upload);
             _preloadRequests.Remove(upload);
         }
@@ -347,19 +356,6 @@ public partial class UploadShowCase : GalleryReactiveUserControl<UploadViewModel
             {
                 file.UserData = PreloadedFileMarker;
             }
-        }
-    }
-
-    private static void HandlePreloadBatchCompleted(object? sender, UploadBatchCompletedEventArgs e)
-    {
-        if (e.Source != UploadSource.Programmatic)
-        {
-            return;
-        }
-
-        foreach (var file in e.AcceptedFiles)
-        {
-            file.UserData = PreloadedFileMarker;
         }
     }
 
@@ -420,7 +416,7 @@ public partial class UploadShowCase : GalleryReactiveUserControl<UploadViewModel
         }
     }
 
-    private void HandlePngOnlyBatchCompleted(object? sender, UploadBatchCompletedEventArgs e)
+    private void HandlePngOnlyAdmissionCompleted(object? sender, UploadAdmissionResult e)
     {
         if (e.RejectedItems.Any(item => item.Reason == UploadRejectionReason.FileTypeNotAllowed))
         {

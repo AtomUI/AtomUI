@@ -332,7 +332,7 @@
                         <DataTemplate x:DataType="vm:UploadViewModel">
                             <atom:Upload Name="PngOnlyUpload"
                                          AllowedFileTypes="{Binding PngFileTypes}"
-                                         BatchCompleted="HandlePngOnlyBatchCompleted"
+                                         AdmissionCompleted="HandlePngOnlyAdmissionCompleted"
                                          UploadTransport="{Binding UploadTransport}"
                                          FileStatusChanged="HandleFileStatusChanged">
                                 <atom:Upload.TriggerContent>

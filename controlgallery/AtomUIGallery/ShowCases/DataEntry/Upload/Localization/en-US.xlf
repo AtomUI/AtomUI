@@ -278,7 +278,7 @@
     </unit>
     <unit id="UploadPngOnlyDescription">
       <segment>
-        <source>AllowedFileTypes filters the file picker and rejects other files from every source. A rejected file does not enter the list; BatchCompleted reports it, and this example shows a message for it.</source>
+        <source>AllowedFileTypes filters the file picker and rejects other files from every source. This example uses AdmissionCompleted to report files rejected before they enter the list.</source>
       </segment>
     </unit>
     <unit id="UploadPngOnlyTitle">

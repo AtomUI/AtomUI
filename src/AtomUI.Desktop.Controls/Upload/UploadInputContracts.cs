@@ -76,7 +76,7 @@ public enum UploadCountOverflowBehavior
 
 /// <summary>
 /// Where a batch of incoming files came from. It is reported with the batch in
-/// <see cref="UploadBatchCompletedEventArgs.Source" /> and handed to the admission policy in
+/// <see cref="UploadAdmissionResult.Source" /> and handed to the admission policy in
 /// <see cref="UploadAdmissionContext.Source" />.
 /// </summary>
 public enum UploadSource
@@ -101,7 +101,7 @@ public enum UploadSource
 
 /// <summary>
 /// How the processing of one batch of incoming files ended, as reported with
-/// <see cref="Upload.BatchCompleted" />. Rejected files alone do not make a batch fail.
+/// <see cref="Upload.AdmissionCompleted" />. Rejected files alone do not make a batch fail.
 /// </summary>
 public enum UploadBatchStatus
 {
@@ -122,7 +122,7 @@ public enum UploadBatchStatus
 
 /// <summary>
 /// Which step of a batch failed. It is reported with
-/// <see cref="UploadBatchCompletedEventArgs.FailureReason" /> only when the status is
+/// <see cref="UploadAdmissionResult.FailureReason" /> only when the status is
 /// <see cref="UploadBatchStatus.Failed" />.
 /// </summary>
 public enum UploadBatchFailureReason
@@ -341,7 +341,7 @@ public sealed class UploadAdmissionDecision
 /// <summary>
 /// One incoming file or folder that was rejected, with the reason why: it was not added to the list, or, when the
 /// admission policy kept it in the list, it was added as an <see cref="UploadFileStatus.Rejected" /> file. The
-/// rejected items of a batch are reported with <see cref="Upload.BatchCompleted" />.
+/// rejected items of a batch are reported with <see cref="Upload.AdmissionCompleted" />.
 /// </summary>
 public sealed class UploadRejectedItem
 {
@@ -384,10 +384,11 @@ public sealed class UploadRejectedItem
 }
 
 /// <summary>
-/// Carries the outcome of one processed batch of incoming files to the handlers of
-/// <see cref="Upload.BatchCompleted" />.
+/// The admission outcome of one batch of incoming files. <see cref="Upload.AddFilesAsync" /> returns
+/// the same instance that <see cref="Upload.AdmissionCompleted" /> delivers. The lists preserve batch
+/// membership while the files themselves can continue uploading or leave the control.
 /// </summary>
-public sealed class UploadBatchCompletedEventArgs : EventArgs
+public sealed class UploadAdmissionResult : EventArgs
 {
     /// <summary>
     /// Identifies the batch. The admission policy received the same value for each file of the batch.
@@ -419,7 +420,7 @@ public sealed class UploadBatchCompletedEventArgs : EventArgs
     /// </summary>
     public IReadOnlyList<UploadRejectedItem> RejectedItems { get; }
 
-    internal UploadBatchCompletedEventArgs(
+    internal UploadAdmissionResult(
         Guid batchId,
         UploadSource source,
         UploadBatchStatus status,

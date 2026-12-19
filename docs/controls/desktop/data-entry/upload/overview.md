@@ -62,12 +62,12 @@ Upload 的设计语言围绕“控件拥有文件状态 + 可组合输入入口 
 | 文件列表 | `Files`、`DefaultFiles`、`IsUploading` | `Files` 只读；`DefaultFiles` 复制替换；`IsUploading` 在任一文件处于 `Queued` 或 `Uploading` 时为 `true`，已取消、仅等待 transport 退出的调用不计入。 |
 | 上传 | `UploadTransport`、`IsAutoUploadEnabled`、`MaxConcurrentUploads`、`UploadAsync`、`CancelAsync` | transport 只影响之后开始的上传；并发数修改立即生效。 |
 | 列表维护 | `RemoveAsync`、`ClearAsync`、`SuccessAutoRemoveDelay` | 列表立即改变；返回的 Task 在 transport 调用退出、内容源释放后完成。 |
-| 输入 | `SelectFilesAsync`、`SelectDirectoriesAsync`、`AddFilesAsync`、`UploadTrigger`、`UploadDropZone` | 所有入口进入同一条输入管线，每个批次触发一次 `BatchCompleted`。 |
+| 输入 | `SelectFilesAsync`、`SelectDirectoriesAsync`、`AddFilesAsync`、`UploadTrigger`、`UploadDropZone` | 所有入口进入同一条输入管线，每个批次触发一次 `AdmissionCompleted`。 |
 | 准入 | `AllowedFileTypes`、`MaxFileSize`、`AdmissionPolicy`、`MaxCount`、`CountOverflowBehavior`、`IsMultipleEnabled` | 内置规则 → 自定义策略 → 数量规则，见 3.6。 |
 | 列表展示 | `ListType`、`IsListVisible`、`ListMaxHeight`、`ListScrollBarVisibility`、`ItemTemplate`、`ItemActions` | 列表内部滚动；条目内容可整体替换；动作可按位开关。 |
 | 触发入口 | `TriggerContent`、`TriggerContentTemplate` | 用户组合 `UploadTrigger` 或 `UploadDropZone`。 |
 | 文件动作 | `UploadCommand`、`RemoveCommand`、`PreviewCommand`、`DownloadCommand`、`PreviewRequested`、`DownloadRequested` | 命令参数为 `UploadFile`；默认模板与自定义模板绑定同一组命令。 |
-| 观察 | `FileStatusChanged`、`FileRemoved`、`BatchCompleted` | 均在 UI 线程触发；进度没有事件，绑定 `UploadFile.Progress`。 |
+| 观察 | `FileStatusChanged`、`FileRemoved`、`AdmissionCompleted` | 均在 UI 线程触发；进度没有事件，绑定 `UploadFile.Progress`。 |
 | Transport | `IUploadTransport`、`UploadRequest`、`UploadProgress`、`UploadResult`、`UploadErrorKind`、`HttpUploadTransport` | 见 3.7。 |
 | 内容源 | `UploadFileInfo`、`IUploadFileSource` | transport 通过内容源读取文件，不假定本地路径可访问。 |
 | 表单 | `FileValueMode`、`IFormItemAware` | 见 8.5。 |
@@ -99,12 +99,12 @@ Upload 的设计语言围绕“控件拥有文件状态 + 可组合输入入口 
 
 ### 3.4 方法
 
-所有方法返回 `Task`；选择、添加和上传方法接受可选的 `CancellationToken`，`CancelAsync`、`RemoveAsync` 和 `ClearAsync` 不接受。
+选择、添加和上传方法接受可选的 `CancellationToken`。`CancelAsync`、`RemoveAsync` 和 `ClearAsync` 不接受。
 
 | 方法 | 契约 |
 | --- | --- |
 | `SelectFilesAsync` / `SelectDirectoriesAsync` | 打开系统选择器并把结果送入输入管线；目录选择只取所选目录直接包含的文件，最多枚举 10,000 项。平台没有存储提供者时什么也不做。Task 在批次处理完毕后完成，不等待上传。 |
-| `AddFilesAsync` | 以 `Programmatic` 批次执行与用户输入相同的准入和数量规则。序列在处理前读取一次。Task 在 `BatchCompleted` 触发后完成，不等待上传。控件不释放应用提供的内容源，内容源的生命周期归应用。 |
+| `AddFilesAsync(files, ct)` | 返回 `Task<UploadAdmissionResult>`。序列只读取一次，按 `Programmatic` 批次执行准入和数量检查。结果与 `AdmissionCompleted` 传递的对象相同，完成时可能仍在上传。内容源归应用管理。 |
 | `UploadAsync()` | 排队所有 `CanUpload` 且为 `Ready` 的文件。Task 在本次调用排队的文件全部进入终态或离开列表后完成，用于“先上传再提交表单”。`cancellationToken` 取消时只取消本次调用排队且尚未结束的上传，并以 `OperationCanceledException` 结束。没有 transport 或控件已离开视觉树时立即完成。 |
 | `UploadAsync(file)` | 上传一个 `Ready` 文件，或重试 `Failed`、`Cancelled` 文件；新尝试清空上一次的进度、错误和结果。 |
 | `CancelAsync(file)` | `Queued`、`Uploading` 文件立即变为 `Cancelled` 并留在列表中；Task 在 transport 调用退出后完成，不会失败。 |
@@ -117,13 +117,15 @@ Upload 的设计语言围绕“控件拥有文件状态 + 可组合输入入口 
 
 | 事件 | 参数 | 时机 |
 | --- | --- | --- |
-| `BatchCompleted` | `UploadBatchCompletedEventArgs` | 每个输入批次恰好一次，批次资源释放之后；从不在启动批次的调用内同步触发。 |
+| `AdmissionCompleted` | `UploadAdmissionResult` | 每个输入批次恰好一次，批次资源释放之后；从不在启动批次的调用内同步触发。 |
 | `FileStatusChanged` | `UploadFileStatusChangedEventArgs`（`File`、`OldStatus`、`NewStatus`） | 列表中任一文件状态变化之后；文件已带有新状态及其关联值。 |
 | `FileRemoved` | `UploadFileEventArgs`（`File`） | 文件离开列表之后：移除、清空、`DefaultFiles` 或表单替换、`ReplaceExisting`、成功自动移除。 |
 | `PreviewRequested` | `UploadFileRequestEventArgs`（`File`、`Handled`） | `PreviewCommand` 执行时；未处理、文件仍在列表中、为图片且 `PreviewUri` 能作为图片源时，控件打开内置图片预览（需要控件在视觉树中）。预览已打开时改为显示新图片并把预览窗口置前。 |
 | `DownloadRequested` | `UploadFileRequestEventArgs` | `DownloadCommand` 执行时；控件没有默认下载行为。 |
 
-`UploadBatchCompletedEventArgs` 报告 `BatchId`、`Source`（`UploadSource`）、`Status`（`UploadBatchStatus`）、仅在 `Failed` 时出现的 `FailureReason`（`UploadBatchFailureReason`）、`AcceptedFiles`（`IReadOnlyList<UploadFile>`，即 `Files` 中的条目，可直接传给 `UploadAsync(file)`）和 `RejectedItems`。以 `RejectInList` 进入列表的文件只出现在 `RejectedItems` 中，同时是 `Files` 的条目。
+`UploadAdmissionResult` 报告 `BatchId`、`Source`（`UploadSource`）、`Status`（`UploadBatchStatus`）、仅在 `Failed` 时出现的 `FailureReason`（`UploadBatchFailureReason`）、`AcceptedFiles`（`IReadOnlyList<UploadFile>`，即 `Files` 中的条目，可直接传给 `UploadAsync(file)`）和 `RejectedItems`。以 `RejectInList` 进入列表的文件只出现在 `RejectedItems` 中，同时是 `Files` 的条目。两份列表均只读，记录该批次的成员。移除文件后仍可查到它曾被接受。
+
+单项拒绝并不导致整个批次失败。即使全被拒绝，批次也可能 `Completed`。批次取消或处理失败时先触发 `AdmissionCompleted`，再由等待方收到取消异常或处理异常。事件处理器抛出的异常也会传播给调用者。选择器和拖放入口继续通过该事件报告准入结果。
 
 | 命令 | 参数 | `CanExecute` |
 | --- | --- | --- |
@@ -153,7 +155,7 @@ public sealed class UploadAdmissionDecision
 ```
 
 - 策略在线程池线程上执行，每个文件调用一次，不能访问 Avalonia 控件。策略抛出与批次取消令牌匹配的 `OperationCanceledException` 时整个批次取消；其他异常只以 `AdmissionPolicyFailed` 拒绝当前文件。
-- `Reject`：文件不进入列表，在 `BatchCompleted.RejectedItems` 中以 `AdmissionRejected` 报告。
+- `Reject`：文件不进入列表，在 `AdmissionCompleted.RejectedItems` 中以 `AdmissionRejected` 报告。
 - `RejectInList`：文件以 `Rejected` 状态进入列表并以 `message` 作为 `ErrorMessage`，内容源立即释放；可以移除，不能上传。它同时在 `RejectedItems` 中报告。
 - 内置规则的拒绝一律不入列表：`FileTypeNotAllowed`、`FileTooLarge`。
 - 数量规则只计算非 `Rejected` 文件。`RejectExcess` 按候选顺序接受剩余容量内的文件；`RejectBatch` 在接受文件数超过容量时拒绝整批（`RejectInList` 文件不计入判断）；`ReplaceExisting` 在本批至少接受一个文件时移除列表中的全部文件（含 `Rejected` 文件），本批超过 `MaxCount` 的部分被拒绝。数量拒绝的原因为 `CountLimitExceeded`。

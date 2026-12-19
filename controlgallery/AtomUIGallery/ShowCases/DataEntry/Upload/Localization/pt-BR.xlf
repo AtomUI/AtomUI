@@ -333,8 +333,8 @@
     </unit>
     <unit id="UploadPngOnlyDescription">
       <segment>
-        <source>AllowedFileTypes filters the file picker and rejects other files from every source. A rejected file does not enter the list; BatchCompleted reports it, and this example shows a message for it.</source>
-        <target state="translated">AllowedFileTypes filtra o seletor de arquivos e rejeita outros arquivos de qualquer origem. Um arquivo rejeitado não entra na lista; BatchCompleted o informa, e este exemplo exibe uma mensagem.</target>
+        <source>AllowedFileTypes filters the file picker and rejects other files from every source. This example uses AdmissionCompleted to report files rejected before they enter the list.</source>
+        <target state="translated">AllowedFileTypes filtra o seletor de arquivos e rejeita outros arquivos de qualquer origem. Este exemplo usa AdmissionCompleted para exibir uma mensagem sobre os arquivos rejeitados antes de entrarem na lista.</target>
       </segment>
     </unit>
     <unit id="UploadPngOnlyTitle">

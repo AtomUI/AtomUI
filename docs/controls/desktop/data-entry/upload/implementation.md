@@ -32,13 +32,13 @@
 | 路径 | 职责 |
 | --- | --- |
 | `Upload.cs` | public API、属性注册、文件列表与只读视图、方法、事件、命令、归属校验、替换与移除、离开视觉树、Form 适配、内置预览。 |
-| `Upload.InputPipeline.cs` | 管线与控件之间的 UI 线程桥：取选项快照、提交候选文件、触发 `BatchCompleted`。 |
+| `Upload.InputPipeline.cs` | 管线与控件之间的 UI 线程桥：取选项快照、提交候选文件、触发 `AdmissionCompleted`。 |
 | `Upload.FileSelection.cs`、`IUploadStorageProviderAdapter.cs` | 文件与目录选择器；存储提供者适配层便于测试。 |
 | `Upload.AutoRemove.cs` | 成功自动移除计时。 |
 | `Upload.SemanticParts.cs` | `list` / `item` Semantic Part 声明。 |
 | `UploadCommands.cs` | internal `UploadFileCommand`：参数为 `UploadFile` 的命令。 |
 | `UploadEventArgs.cs` | `UploadFileEventArgs`、`UploadFileStatusChangedEventArgs`、`UploadFileRequestEventArgs`。 |
-| `UploadInputContracts.cs` | 输入与准入的 public 契约：`UploadSource`、`UploadBatchStatus`、`UploadBatchFailureReason`、`UploadRejectionReason`、`IUploadAdmissionPolicy`、`UploadAdmissionDecision`、`UploadRejectedItem`、`UploadBatchCompletedEventArgs` 等。 |
+| `UploadInputContracts.cs` | 输入与准入的 public 契约：`UploadSource`、`UploadBatchStatus`、`UploadBatchFailureReason`、`UploadRejectionReason`、`IUploadAdmissionPolicy`、`UploadAdmissionDecision`、`UploadRejectedItem`、`UploadAdmissionResult` 等。 |
 | `UploadInputPipeline.cs` | internal 输入管线：批次串行、取消代次、后台处理、提交。 |
 | `UploadInputBatchOperation.cs` | 单个批次对存储项和内容源租约的所有权，以及批次结果。 |
 | `UploadStorageItemEnumerator.cs`、`UploadInputCandidate.cs`、`UploadStorageFileSource.cs` | 顶层多选限制与目录展开、非 owning 候选、基于 `IStorageFile` 的租约内容源。 |
@@ -146,7 +146,7 @@ Upload (UploadTheme.axaml，PictureCard / PictureCircle 图片墙模板)
 | `UploadPictureWrapPanel` | items panel | `UploadPictureWrapPanel.cs` / `UploadListTheme.axaml` | `UploadList` | `TriggerContent`（图片墙） | internal-observable | 理解尾随入口位置；不可直接依赖。 |
 | `UploadThumbnail` | 控件 | `UploadThumbnail.cs` / `UploadThumbnailTheme.axaml` | 条目模板 | `PreviewUri`、`IsImage` | internal | 不可直接依赖。 |
 | `PART_ImagePreviewer` | 模板节点 | `UploadTheme.axaml` | `Upload` 模板 | `PreviewRequested` | template-stable | 唯一预览宿主；控件在模板替换时退订旧宿主。 |
-| `UploadInputPipeline` | internal service | `UploadInputPipeline.cs` | `Upload` | 输入方法、`BatchCompleted` | private | 统一批次、准入与租约生命周期。 |
+| `UploadInputPipeline` | internal service | `UploadInputPipeline.cs` | `Upload` | 输入方法、`AdmissionCompleted` | private | 统一批次、准入与租约生命周期。 |
 | `UploadScheduler` | internal service | `UploadScheduler.cs` | `Upload` | 上传方法、`IsUploading` | private | 不引用视觉控件。 |
 
 ### Semantic Part 映射
@@ -231,7 +231,7 @@ Upload (UploadTheme.axaml，PictureCard / PictureCircle 图片墙模板)
 | `RemoveAsync`、`ClearAsync`、`DefaultFiles`、表单写入与清空、文件状态变化、批次提交、离开视觉树 | 全部步骤完成后逐个投递到 Dispatcher 重新抛出；返回的 Task 不因处理器失败。 |
 | `Files` 的 `CollectionChanged` 订阅者 | 逐个订阅者调用，异常投递到 Dispatcher，不影响其他订阅者（如列表视图）。 |
 | 调度器内部（状态转移、`HasWorkChanged`） | 投递到调度器同步上下文重新抛出，调度器继续运行。 |
-| `BatchCompleted` 处理器 | 并入批次 Task 的异常。 |
+| `AdmissionCompleted` 处理器 | 并入批次 Task 的异常。 |
 
 ## 8. 内部算法与关键流程
 
@@ -242,7 +242,7 @@ Upload (UploadTheme.axaml，PictureCard / PictureCircle 图片墙模板)
 3. 在一次 `Task.Run` 内：存储项批次应用顶层多选限制、展开目录、读取元数据并物化为租约内容源；然后逐个文件执行准入。内容源为租约但不属于本批次、或已被本批次前一个文件认领时，以 `UnsupportedStorageItem` 拒绝，保证租约只由其 owner 释放。
 4. 准入结果：接受 → 提交候选；`RejectInList` → 立即登记拒绝项并作为带消息的候选；其他拒绝 → 登记拒绝项并释放批次拥有的内容源。
 5. `CommitAcceptedFiles` 在 UI 线程执行：读取当前非 `Rejected` 文件数，按数量规则选出提交项；先为全部提交项创建 `UploadFile`（`ImageFilePredicate` 抛异常时列表与批次都不变，批次释放全部内容源）；然后无异常地逐个移交租约、登记带源标记、对 `RejectInList` 文件 `MarkRejected`、对接受文件登记 `Accept`，并订阅；`ReplaceExisting` 且本批至少接受一个文件时先清空并退役旧文件；写入列表，触发 `FileRemoved` 与表单通知；`IsAutoUploadEnabled` 且有 transport 时把 `Ready` 文件交给调度器。数量规则拒绝的文件返回给管线，以 `CountLimitExceeded` 登记并释放。
-6. 批次 `Dispose` 释放全部未移交资源并聚合清理异常；终态优先级为失败 → 取消 → 完成；在 UI 线程触发一次 `BatchCompleted` 后释放 gate；取消批次的 Task 以 `OperationCanceledException` 结束，失败批次传播原异常或聚合异常。
+6. 批次 `Dispose` 释放全部未移交资源并聚合清理异常；终态优先级为失败 → 取消 → 完成；用不再追加的接受列表与拒绝列表创建只读视图，构造一份 `UploadAdmissionResult`。在 UI 线程触发一次 `AdmissionCompleted` 后释放 gate。正常完成的 `AddFilesAsync` 返回同一对象。取消批次的 Task 以 `OperationCanceledException` 结束，失败批次传播原异常或聚合异常。
 
 拖动协商、Drop 快照、目录遍历和平台矩阵见 [Upload 拖动上传设计](drag-drop-design.md)。
 

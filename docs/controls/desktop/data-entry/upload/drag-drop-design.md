@@ -100,7 +100,9 @@ public long? MaxFileSize { get; set; }
 public IUploadAdmissionPolicy? AdmissionPolicy { get; set; }
 public bool IsMultipleEnabled { get; set; }
 
-public event EventHandler<UploadBatchCompletedEventArgs> BatchCompleted;
+public Task<UploadAdmissionResult> AddFilesAsync(
+    IEnumerable<UploadFileInfo> files, CancellationToken cancellationToken = default);
+public event EventHandler<UploadAdmissionResult>? AdmissionCompleted;
 ```
 
 ```csharp
@@ -123,7 +125,7 @@ public enum UploadCountOverflowBehavior
 - `IsMultipleEnabled=false` 时，Drop 只处理稳定快照中的第一个顶层项目，其余项目以 `MultipleSelectionNotAllowed` 拒绝；单个目录仍可按目录策略展开多个文件。
 - `IsMultipleEnabled=true` 时，picker 和 Drop 均允许多个顶层项目。
 - `AddFilesAsync(IEnumerable<UploadFileInfo>)` 是显式程序化批量入口，不受 `IsMultipleEnabled` 限制。
-- `BatchCompleted` 在 UI 线程触发，每个批次恰好一次，并同时报告接受项、拒绝项和批次终态。
+- `AdmissionCompleted` 在 UI 线程触发，每个批次恰好一次，并同时报告接受项、拒绝项和批次终态。
 
 业务准入契约为：
 
@@ -244,7 +246,7 @@ public sealed class UploadRejectedItem
         string? message = null);
 }
 
-public sealed class UploadBatchCompletedEventArgs : EventArgs
+public sealed class UploadAdmissionResult : EventArgs
 {
     public Guid BatchId { get; }
     public UploadSource Source { get; }
@@ -253,7 +255,7 @@ public sealed class UploadBatchCompletedEventArgs : EventArgs
     public IReadOnlyList<UploadFile> AcceptedFiles { get; }
     public IReadOnlyList<UploadRejectedItem> RejectedItems { get; }
 
-    internal UploadBatchCompletedEventArgs(
+    internal UploadAdmissionResult(
         Guid batchId,
         UploadSource source,
         UploadBatchStatus status,
@@ -380,7 +382,7 @@ Drop 处理必须保持同步边界：
 
 完成第 4 步后不得访问 `DragEventArgs`、`IDataTransfer` 或延迟的文件 enumerable。Linux portal、X11 selection 和 Wayland pipe-backed 数据都必须在 routed event 有效期内完成顶层快照，异步任务只能持有独立的 `IStorageItem[]`。
 
-`TryGetFiles()` 抛出异常时不创建虚构拒绝项。DropZone 恢复 `DragState=None`、返回 `DragDropEffects.None`，并通过 `BatchCompleted` 报告 `Failed/DataSnapshotFailed`；原始异常只由被观察的内部任务记录。数据格式不匹配属于协商失败，不启动输入批次。
+`TryGetFiles()` 抛出异常时不创建虚构拒绝项。DropZone 恢复 `DragState=None`、返回 `DragDropEffects.None`，并通过 `AdmissionCompleted` 报告 `Failed/DataSnapshotFailed`；原始异常只由被观察的内部任务记录。数据格式不匹配属于协商失败，不启动输入批次。
 
 顶层多选限制按去重后的快照顺序执行。`IsMultipleEnabled=false` 时，第一个项目无论最终被接受还是因目录策略、文件类型或业务策略被拒绝，都占用唯一顶层输入位置；后续项目不展开目录、不读取元数据，登记 `MultipleSelectionNotAllowed` 后立即通过批次 owner 释放。
 
@@ -481,7 +483,7 @@ internal Task<IReadOnlyList<UploadFileInfo>> CommitAcceptedFilesAsync(
 
 ### 7.7 线程、取消和 Task 终态
 
-批次进入串行 gate 并取得 UI option snapshot 后，只建立一次显式 worker dispatch。目录枚举、元数据读取和 AdmissionPolicy 包含在同一个 worker 边界内，不为每个文件创建 `Task.Run`。数量计算、列表修改、Upload 事件和 `BatchCompleted` 只在 UI 线程执行。
+批次进入串行 gate 并取得 UI option snapshot 后，只建立一次显式 worker dispatch。目录枚举、元数据读取和 AdmissionPolicy 包含在同一个 worker 边界内，不为每个文件创建 `Task.Run`。数量计算、列表修改、Upload 事件和 `AdmissionCompleted` 只在 UI 线程执行。
 
 一个 Upload 的输入批次串行执行，批次内候选顺序稳定。公共契约不额外承诺并发调用的 FIFO 顺序；数量和 replacement 结果由实际进入 gate 的批次决定。`CancelAllAsync`（由 `ClearAsync` 和离开视觉树触发）关闭当前取消代次，取消并等待所有已跟踪批次完成终态事件和资源释放；新批次属于新的代次，并在 gate 释放后执行。控件离开视觉树期间启动的批次一开始即处于取消状态，运行到结束只为释放资源并报告 `Cancelled`。
 
@@ -493,7 +495,7 @@ internal Task<IReadOnlyList<UploadFileInfo>> CommitAcceptedFilesAsync(
 | 批次 cancellation source | 批次完成 |
 | metadata/open Stream | 当前异步操作完成或异常 |
 
-`BatchCompleted` 在清理完成后于 UI 线程恰好触发一次，并且从不在启动批次的调用内同步触发（批次先让出执行），即使批次一开始就处于取消状态，调用方也总是先拿到 Task。单项拒绝使输入 Task 正常完成；批次取消先触发 `Cancelled` 事件，再向等待方传播 `OperationCanceledException`；批次失败先触发 `Failed` 事件，再传播原始异常或包含清理异常的聚合异常。DropZone 观察 fire-and-forget Task，不能留下未观察异常。
+`AdmissionCompleted` 在清理完成后于 UI 线程恰好触发一次，并且从不在启动批次的调用内同步触发（批次先让出执行），即使批次一开始就处于取消状态，调用方也总是先拿到 Task。单项拒绝使输入 Task 正常完成；批次取消先报告 `Cancelled` 状态，再向等待方传播 `OperationCanceledException`；批次失败先报告 `Failed` 状态，再传播原始异常或包含清理异常的聚合异常。DropZone 观察 fire-and-forget Task，不能留下未观察异常。
 
 用户事件、Form 通知或 collection change 观察者抛出的异常不得成为资源释放边界。实现必须先完成调度器取消、内容源移交和 lease 释放，再向等待方传播原异常。调度器的取消、transport 替换和并发度变更都在 UI 线程上执行，不能留下已经离开队列但仍为 `Queued` 的文件。
 
@@ -517,7 +519,7 @@ internal Task<IReadOnlyList<UploadFileInfo>> CommitAcceptedFilesAsync(
 - `Upload.IsOpenFileDialogOnClick` 迁移为 `UploadDropZone.IsOpenFileDialogOnClick`。
 - `Upload.Accepts` 由 `Upload.AllowedFileTypes` 替代。
 - `UploadDefaultDropArea.FilesDropped` 和 `UploadFilesDroppedEventArgs` 不再作为第二条数据出口。
-- 输入结果统一通过 `Upload.BatchCompleted` 观察。
+- 所有入口都能通过 `Upload.AdmissionCompleted` 观察准入结果。程序化添加也可直接等待 `AddFilesAsync`，正常完成时两个入口拿到同一个对象。上传是否成功由独立的传输结果描述。
 - `Upload.IsMultipleEnabled` 统一约束 picker 与 Drop 的顶层 StorageItem 数量，不承担目录展开或最终文件容量职责。
 - `UploadTrigger`、`SelectFilesAsync`、`SelectDirectoriesAsync` 和 `AddFilesAsync` 必须进入同一输入管线。
 

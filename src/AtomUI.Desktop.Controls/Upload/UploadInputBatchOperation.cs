@@ -138,15 +138,15 @@ internal sealed class UploadInputBatchOperation : IDisposable
         FailureReason = failureReason;
     }
 
-    internal UploadBatchCompletedEventArgs CreateCompletedEventArgs()
+    internal UploadAdmissionResult CreateAdmissionResult()
     {
-        return new UploadBatchCompletedEventArgs(
+        return new UploadAdmissionResult(
             BatchId,
             Source,
             Status,
             FailureReason,
-            _acceptedFiles.ToArray(),
-            _rejectedItems.ToArray());
+            _acceptedFiles.AsReadOnly(),
+            _rejectedItems.AsReadOnly());
     }
 
     public void Dispose()

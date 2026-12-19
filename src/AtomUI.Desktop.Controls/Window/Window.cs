@@ -462,7 +462,7 @@ public partial class Window : AvaloniaWindow,
     /// <summary>
     /// Template used to present <see cref="WindowFrameLayer" />.
     /// </summary>
-    public object? WindowFrameLayerTemplate
+    public IDataTemplate? WindowFrameLayerTemplate
     {
         get => GetValue(WindowFrameLayerTemplateProperty);
         set => SetValue(WindowFrameLayerTemplateProperty, value);
@@ -493,7 +493,7 @@ public partial class Window : AvaloniaWindow,
     /// <summary>
     /// Template used to present <see cref="ContentFrameLayer" />.
     /// </summary>
-    public object? ContentFrameLayerTemplate
+    public IDataTemplate? ContentFrameLayerTemplate
     {
         get => GetValue(ContentFrameLayerTemplateProperty);
         set => SetValue(ContentFrameLayerTemplateProperty, value);
@@ -534,7 +534,7 @@ public partial class Window : AvaloniaWindow,
     /// <summary>
     /// Template used to present <see cref="TitleBarFrameLayer" />.
     /// </summary>
-    public object? TitleBarFrameLayerTemplate
+    public IDataTemplate? TitleBarFrameLayerTemplate
     {
         get => GetValue(TitleBarFrameLayerTemplateProperty);
         set => SetValue(TitleBarFrameLayerTemplateProperty, value);

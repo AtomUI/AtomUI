@@ -74,6 +74,17 @@ public readonly record struct GridColFlex
     public static GridColFlex None { get; } = new(0, 0, null);
 
     /// <summary>
+    /// Creates a fixed-width column with zero grow and shrink factors.
+    /// </summary>
+    /// <param name="pixels">
+    /// The finite, nonnegative width in pixels.
+    /// </param>
+    /// <exception cref="FormatException">
+    /// The width is negative, NaN or infinite.
+    /// </exception>
+    public static GridColFlex FromPixels(double pixels) => new(0, 0, pixels);
+
+    /// <summary>
     /// Parses the text form of a flex setting.
     /// </summary>
     /// <param name="input">
@@ -115,7 +126,7 @@ public readonly record struct GridColFlex
                 throw new FormatException($"Invalid flex basis value '{input}'.");
             }
 
-            return new GridColFlex(0, 0, basis);
+            return FromPixels(basis);
         }
 
         if (double.TryParse(trimmed, NumberStyles.Float, CultureInfo.InvariantCulture, out var grow))

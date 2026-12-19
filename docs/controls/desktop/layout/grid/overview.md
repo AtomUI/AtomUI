@@ -48,7 +48,7 @@ Grid 的公共契约由 public/protected 类型成员、Avalonia 属性、事件
 
 主要公开类型与枚举：
 
-- 类型：`Col`、`ColInfoExtension`、`GridColFlexConverter`、`GridColSizeConverter`、`GridColSpanInfoConverter`、`GridGutterConverter`、`GridRowAlignInfoConverter`、`GridRowJustifyInfoConverter`、`Row`、`RowAlignConverter`、`RowJustifyConverter`。
+- 类型：`Col`、`ColInfoExtension`、`GridColFlex`、`GridColFlexConverter`、`GridColSizeConverter`、`GridColSpanInfoConverter`、`GridGutterConverter`、`GridRowAlignInfoConverter`、`GridRowJustifyInfoConverter`、`Row`、`RowAlignConverter`、`RowJustifyConverter`。
 - 枚举：`RowAlign`、`RowJustify`。
 
 稳定 template part：
@@ -58,6 +58,13 @@ Grid 的公共契约由 public/protected 类型成员、Avalonia 属性、事件
 当前未抽取到控件专属伪类；主题主要依赖 Avalonia 标准伪类、模板绑定和内部 StyledProperty。
 
 ## 4. 行为与状态模型
+
+`Col.Flex` 的裸数字表示分配权重。固定宽度在 AXAML 中用 `Flex="120px"`，在 C# 中用 `GridColFlex.FromPixels(120)`。工厂将 `Grow`、`Shrink` 设为零，`Basis` 设为指定宽度。传入负数、`NaN` 或无穷大会抛出 `FormatException`。
+
+```csharp
+var label = new Col { Flex = GridColFlex.FromPixels(120) };
+var editor = new Col { Flex = 1 };
+```
 
 Grid 的状态流按以下路径收敛：
 

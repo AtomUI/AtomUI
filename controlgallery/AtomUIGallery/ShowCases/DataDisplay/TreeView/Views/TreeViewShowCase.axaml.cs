@@ -48,6 +48,7 @@ public partial class TreeViewShowCase : GalleryReactiveUserControl<TreeViewViewM
                     viewModel.BasicTreeViewDefaultSelectedPaths = null;
                     viewModel.BasicTreeViewDefaultCheckedPaths  = null;
                     viewModel.BasicTreeNodes                    = null;
+                    viewModel.BoundCheckedTreeNodes.Clear();
                     viewModel.BoundSelectedTreeNode             = null;
                     viewModel.BoundSelectedTreeNodes            = null;
                     viewModel.AsyncLoadTreeNodes                = null;

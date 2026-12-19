@@ -1172,6 +1172,10 @@ public partial class TreeViewItem : AvaloniaTreeItem, IRadioButton, ITreeItemNod
             {
                 treeViewItem.PrepareTreeItemNodeData(treeViewItemData, this);
             }
+            else if (item is not null and not ITreeItemNode)
+            {
+                OwnerTreeView?.ReconcilePreparedCheckedState(treeViewItem, item);
+            }
             
             if (ItemTemplate != null)
             {

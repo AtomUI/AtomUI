@@ -7,6 +7,9 @@
 
 - 自定义 `ITreeItemNode` 必须实现 `SetParentNode`。内置类型显式实现接口，移除会在调用时抛错的默认 `UpdateParentNode`。
 - `TreeItemNode` 改为普通类。用构造与初始化器创建独立分支，替代会共享可变子集合的 `with`。
+- `CheckedItems` 注册为默认双向直接属性。只读、固定长度列表在赋值时拒绝，列表替换和清空报告成员差异。
+- `CheckedSubTree(row)` 与 `UnCheckedSubTree(row)` 分别迁到 `SetSubtreeChecked(item, true)` 和 `SetSubtreeChecked(item, false)`。
+  原 `DoUnCheckedSubTree(row)` 的独立结果入口改为 `UncheckSubtreeWithoutUpdatingCheckedItems(item)`。
 
 ## 2026-12-15
 

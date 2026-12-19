@@ -123,6 +123,7 @@
                         <DataTemplate x:DataType="vm:TreeViewViewModel">
         <atom:TreeView ToggleType="CheckBox"
                        ItemsSource="{Binding BasicTreeNodes}"
+                       CheckedItems="{Binding BoundCheckedTreeNodes}"
                        DefaultExpandedPaths="{Binding BasicTreeViewDefaultExpandedPaths}"
                        DefaultSelectedPaths="{Binding BasicTreeViewDefaultSelectedPaths}"
                        DefaultCheckedPaths="{Binding BasicTreeViewDefaultCheckedPaths}">

@@ -253,14 +253,7 @@ public partial class TreeView
             return;
         }
 
-        if (viewItem.IsChecked.Value)
-        {
-            treeView.CheckedSubTree(viewItem);
-        }
-        else
-        {
-            treeView.UnCheckedSubTree(viewItem);
-        }
+        treeView.SetSubtreeChecked(viewItem, viewItem.IsChecked.Value);
     }
 
     private static void UpdateStrictCheckedState(TreeView treeView, TreeViewItem viewItem)

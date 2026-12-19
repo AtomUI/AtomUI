@@ -1,7 +1,10 @@
 using System.Collections;
 using System.Collections.Specialized;
 using AtomUI.Controls;
+using Avalonia;
+using Avalonia.Collections;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Utilities;
 
 namespace AtomUI.Desktop.Controls;
@@ -17,6 +20,9 @@ public partial class TreeView
     private readonly HashSet<object> _checkedItemSet = new(ReferenceEqualityComparer.Instance);
 
     private int _checkedItemsRevision;
+    private bool _deferCheckedListWrites;
+    private bool _isResettingCheckedItems;
+    private Dictionary<object, bool>? _deferredChecks;
 
     #region 内部协作 API
 
@@ -34,69 +40,72 @@ public partial class TreeView
 
     private bool IsCascadeCheckMode => ToggleType == ItemToggleType.CheckBox && !IsCheckStrictly;
 
-    private void ApplyCheckedSubTree(TreeViewItem viewItem)
+    /// <summary>
+    /// Checks or unchecks a node and its checkable descendants. This updates <see cref="CheckedItems" />,
+    /// the data nodes and the realized rows. Ancestors are recomputed unless <see cref="IsCheckStrictly" />
+    /// is enabled.
+    /// </summary>
+    /// <param name="item">
+    /// A data item or its <see cref="TreeViewItem" />. An <see cref="ITreeItemNode" /> can be targeted
+    /// while its row is unrealized. For other data, children come from the row or the synchronous
+    /// child binding of its <see cref="ITreeDataTemplate" />. Ancestors require a row or a parent link.
+    /// </param>
+    /// <param name="isChecked">
+    /// <see langword="true" /> to check the subtree, <see langword="false" /> to uncheck it.
+    /// </param>
+    public void SetSubtreeChecked(object item, bool isChecked)
     {
-        if (viewItem.IsEffectiveCheckable() && ResolveCheckedStateItem(viewItem) is { } item)
+        ArgumentNullException.ThrowIfNull(item);
+        var container = ResolveRealizedContainer(item);
+        if (ToggleType == ItemToggleType.None || !IsCheckableNode(item, container))
         {
-            ApplyCheckedSubTrees([item], true, viewItem);
+            return;
         }
+
+        ApplyCheckedSubTrees([ResolveSubtreeItem(item)], isChecked, container);
     }
 
-    private void ApplyUnCheckedSubTree(TreeViewItem viewItem)
+    /// <summary>
+    /// Applies the unchecked state to the data and rows without editing <see cref="CheckedItems" /> or raising
+    /// <see cref="CheckedItemsChanged" />. Use this only when the caller owns the subsequent list update.
+    /// </summary>
+    /// <param name="item">
+    /// The root data item or its <see cref="TreeViewItem" />.
+    /// </param>
+    /// <returns>
+    /// A reference-identity set of the items assigned an unchecked or indeterminate state, including affected
+    /// ancestors when checks cascade.
+    /// </returns>
+    /// <remarks>
+    /// Remove the returned items from the checked list before the next projection, or its retained entries
+    /// may restore the checked state. Use <see cref="SetSubtreeChecked" /> for normal updates.
+    /// </remarks>
+    public ISet<object> UncheckSubtreeWithoutUpdatingCheckedItems(object item)
     {
-        if (viewItem.IsEffectiveCheckable() && ResolveCheckedStateItem(viewItem) is { } item)
-        {
-            ApplyCheckedSubTrees([item], false, viewItem);
-        }
-    }
-
-    private ISet<object> CollectUnCheckedSubTreeItems(TreeViewItem treeViewItem)
-    {
-        var unCheckedItems = new HashSet<object>(ReferenceEqualityComparer.Instance);
-        if (ResolveCheckedStateItem(treeViewItem) is not { } item)
-        {
-            return unCheckedItems;
-        }
-
-        RefreshUntrackedCheckedItemSet();
-        var plan = new CheckedStatePlan(this);
-        plan.RegisterContainer(item, treeViewItem);
-        try
-        {
-            PlanUnCheckedSubTree(plan, item);
-            if (!IsCheckStrictly)
-            {
-                PlanAncestorStates(plan, [item]);
-            }
-            CommitCheckedStatePlan(plan, false);
-        }
-        finally
-        {
-            plan.RestoreExpandedStates();
-        }
-
+        ArgumentNullException.ThrowIfNull(item);
+        var plan = ApplyCheckedSubTrees([ResolveSubtreeItem(item)], false, ResolveRealizedContainer(item),
+            updateCheckedItems: false);
+        var uncheckedItems = new HashSet<object>(ReferenceEqualityComparer.Instance);
         foreach (var planItem in plan.Items)
         {
             if (plan.GetState(planItem) != true)
             {
-                unCheckedItems.Add(planItem);
+                uncheckedItems.Add(planItem);
             }
         }
-        return unCheckedItems;
+        return uncheckedItems;
     }
 
-    /// <summary>
-    /// Checks or unchecks the subtree of a node by its data, whether or not its container is realized.
-    /// </summary>
-    internal void SetSubTreeChecked(object item, bool isChecked)
+    private static object ResolveSubtreeItem(object item)
     {
-        if (ToggleType != ItemToggleType.None && IsCheckableNode(item, ResolveRealizedContainer(item)))
-        {
-            ApplyCheckedSubTrees([item], isChecked, null);
-        }
+        return item is TreeViewItem container ? ResolveCheckedStateItem(container) ?? container : item;
     }
 
-    private void ApplyCheckedSubTrees(IReadOnlyList<object> items, bool isChecked, TreeViewItem? rootContainer)
+    private CheckedStatePlan ApplyCheckedSubTrees(
+        IReadOnlyList<object> items,
+        bool isChecked,
+        TreeViewItem? rootContainer,
+        bool updateCheckedItems = true)
     {
         RefreshUntrackedCheckedItemSet();
         var plan = new CheckedStatePlan(this);
@@ -123,7 +132,8 @@ public partial class TreeView
             {
                 PlanAncestorStates(plan, items);
             }
-            CommitCheckedStatePlan(plan, true);
+            CommitCheckedStatePlan(plan, updateCheckedItems);
+            return plan;
         }
         finally
         {
@@ -314,7 +324,7 @@ public partial class TreeView
             return planned;
         }
 
-        if (_checkedItemSet.Contains(item))
+        if (_deferredChecks?.TryGetValue(item, out var pending) == true ? pending : _checkedItemSet.Contains(item))
         {
             return true;
         }
@@ -344,9 +354,19 @@ public partial class TreeView
             return node.Children;
         }
 
-        // Data without a node model only exposes its children through a realized container.
         if (container == null)
         {
+            // No row exists for a theme to bind. Read only the synchronous children of a data template
+            // against its item, and release the binding before descending into the branch.
+            if (this.FindDataTemplate(item, ItemTemplate) is ITreeDataTemplate template)
+            {
+                var source = new TemplateChildSource { DataContext = item };
+                using var binding = template.BindChildren(source, TemplateChildSource.ChildrenProperty, item);
+                if (source.GetValue(TemplateChildSource.ChildrenProperty) is { } children)
+                {
+                    return EnumerateNonNull(children).ToList();
+                }
+            }
             return [];
         }
 
@@ -358,6 +378,12 @@ public partial class TreeView
             plan.InvalidateContainers();
         }
         return EnumerateNonNull(container.Items).ToList();
+    }
+
+    private sealed class TemplateChildSource : StyledElement
+    {
+        internal static readonly StyledProperty<IEnumerable?> ChildrenProperty =
+            AvaloniaProperty.Register<TemplateChildSource, IEnumerable?>("Children");
     }
 
     private static IEnumerable<object> EnumerateNonNull(IEnumerable items)
@@ -471,15 +497,18 @@ public partial class TreeView
         }
 
         RefreshUntrackedCheckedItemSet();
-        if (_checkedItemSet.Contains(item))
+        var isChecked = _deferredChecks?.TryGetValue(item, out var pending) == true
+            ? pending
+            : _checkedItemSet.Contains(item);
+        if (isChecked || item is not ITreeItemNode)
         {
-            if (container.IsChecked != true)
+            if (container.IsChecked != isChecked)
             {
                 var wasApplyingCheckedState = IsApplyingCheckedState;
                 IsApplyingCheckedState = true;
                 try
                 {
-                    ProjectCheckedState(item, container, true);
+                    ProjectCheckedState(item, container, isChecked);
                 }
                 finally
                 {
@@ -509,16 +538,30 @@ public partial class TreeView
 
     internal void AddCheckedItemCore(object item)
     {
+        if (DeferCheckedListWrite(item, true))
+        {
+            return;
+        }
+
         var isChecked = IsCheckedItemsTracked ? _checkedItemSet.Contains(item) : IndexOfReference(CheckedItems, item) >= 0;
         if (!isChecked)
         {
             CheckedItems.Add(item);
+            if (!IsCheckedItemsTracked)
+            {
+                _checkedItemSet.Add(item);
+                NotifyCheckedItemsChanged(null, new[] { item });
+            }
         }
-        _checkedItemSet.Add(item);
     }
 
     internal void RemoveCheckedItemCore(object item)
     {
+        if (DeferCheckedListWrite(item, false))
+        {
+            return;
+        }
+
         if (!_checkedItemSet.Remove(item) && IsCheckedItemsTracked)
         {
             return;
@@ -527,6 +570,59 @@ public partial class TreeView
         if (index >= 0)
         {
             CheckedItems.RemoveAt(index);
+            if (!IsCheckedItemsTracked)
+            {
+                NotifyCheckedItemsChanged(new[] { item }, null);
+            }
+        }
+    }
+
+    // An application list such as ObservableCollection can reject a nested write during CollectionChanged.
+    // Project rows immediately but coalesce the resulting membership changes until the callback returns.
+    private bool DeferCheckedListWrite(object item, bool isChecked)
+    {
+        if (!_deferCheckedListWrites || _checkedItemSet.Contains(item) == isChecked)
+        {
+            _deferredChecks?.Remove(item);
+            return false;
+        }
+
+        if (_deferredChecks == null)
+        {
+            _deferredChecks = new Dictionary<object, bool>(ReferenceEqualityComparer.Instance);
+            Dispatcher.Post(CommitDeferredChecks);
+        }
+        _deferredChecks[item] = isChecked;
+        return true;
+    }
+
+    private void CommitDeferredChecks()
+    {
+        if (_deferredChecks is not { } updates)
+        {
+            return;
+        }
+
+        _deferredChecks = null;
+        var source = _checkedItems;
+        var revision = _itemsSourceReplayRevision;
+        using (BeginCheckedItemsSync())
+        {
+            foreach (var (item, isChecked) in updates)
+            {
+                if (!ReferenceEquals(source, _checkedItems) || revision != _itemsSourceReplayRevision)
+                {
+                    break;
+                }
+                if (isChecked)
+                {
+                    AddCheckedItemCore(item);
+                }
+                else
+                {
+                    RemoveCheckedItemCore(item);
+                }
+            }
         }
     }
 
@@ -553,6 +649,7 @@ public partial class TreeView
                 if (!ShouldPreserveRemovedTreeItem(node))
                 {
                     ForgetNodeLoad(node);
+                    _deferredChecks?.Remove(node);
                     if (_checkedItemSet.Contains(node))
                     {
                         RemoveCheckedItemCore(node);
@@ -706,6 +803,7 @@ public partial class TreeView
     /// </summary>
     private void ClearCheckedItemsOfResetRoots()
     {
+        _deferredChecks = null;
         if (CheckedItems.Count == 0 && _checkedItemSet.Count == 0)
         {
             return;
@@ -713,12 +811,45 @@ public partial class TreeView
 
         using (BeginCheckedItemsSync())
         {
+            var removed = IsCheckedItemsTracked ? null : CheckedItems.Cast<object>().ToArray();
             CheckedItems.Clear();
             _checkedItemSet.Clear();
+            if (removed != null)
+            {
+                NotifyCheckedItemsChanged(removed, null);
+            }
         }
     }
 
     private TargetWeakEventSubscriber<TreeView, NotifyCollectionChangedEventArgs>? _checkedItemsSubscriber;
+
+    private void SetCheckedItems(IList? value)
+    {
+        VerifyAccess();
+        if (value is { IsReadOnly: true } or { IsFixedSize: true })
+        {
+            throw new NotSupportedException("CheckedItems requires a mutable, variable-size collection.");
+        }
+
+        var previous = CheckedItems;
+        if (ReferenceEquals(previous, value))
+        {
+            RecordExplicitCheckedUpdateDuringReplay(true);
+            return;
+        }
+
+        RefreshUntrackedCheckedItemSet();
+        UnsubscribeFromCheckedItems();
+        var current = value ?? new AvaloniaList<object>();
+        _checkedItems = current;
+        SubscribeToCheckedItems();
+        ApplyCheckedListChange(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+        if (ReferenceEquals(_checkedItems, current))
+        {
+            RecordExplicitCheckedUpdateDuringReplay(true);
+            RaisePropertyChanged(CheckedItemsProperty, previous, current);
+        }
+    }
 
     private void SubscribeToCheckedItems()
     {
@@ -728,10 +859,6 @@ public partial class TreeView
                 tree.HandleCheckedItemsCollectionChanged(sender, args));
             WeakEvents.CollectionChanged.Subscribe(incc, _checkedItemsSubscriber);
         }
-
-        HandleCheckedItemsCollectionChanged(
-            _checkedItems,
-            new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
     }
 
     private void UnsubscribeFromCheckedItems()
@@ -743,6 +870,25 @@ public partial class TreeView
     }
 
     private void HandleCheckedItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (!ReferenceEquals(sender, _checkedItems))
+        {
+            return;
+        }
+
+        var defer = _deferCheckedListWrites;
+        try
+        {
+            _deferCheckedListWrites = !SyncingCheckedItems && sender is not AvaloniaList<object>;
+            ApplyCheckedListChange(e);
+        }
+        finally
+        {
+            _deferCheckedListWrites = defer;
+        }
+    }
+
+    private void ApplyCheckedListChange(NotifyCollectionChangedEventArgs e)
     {
         IList? added   = null;
         IList? removed = null;
@@ -780,19 +926,25 @@ public partial class TreeView
                     _checkedItemSet.UnionWith(EnumerateNonNull(_checkedItems));
                 }
 
+                var pending = _deferredChecks;
+                _deferredChecks = null;
                 if (!SyncingCheckedItems)
                 {
-                    ApplyCheckedItemsReset(previous);
-                }
-
-                if (e.NewItems?.Count > 0)
-                {
-                    added = new List<object>(CheckedItems.Count);
-                    foreach (var item in CheckedItems)
+                    // A new list may name only a parent. Report the final membership difference after the
+                    // cascade, without a transient removal and addition of every retained descendant.
+                    var resetting = _isResettingCheckedItems;
+                    _isResettingCheckedItems = true;
+                    try
                     {
-                        added.Add(item);
+                        ApplyCheckedItemsReset(previous, pending);
+                    }
+                    finally
+                    {
+                        _isResettingCheckedItems = resetting;
                     }
                 }
+                removed = previous.Where(item => !_checkedItemSet.Contains(item)).ToArray();
+                added = _checkedItemSet.Where(item => !previous.Contains(item)).ToArray();
                 break;
             case NotifyCollectionChangedAction.Replace:
                 if (e.OldItems != null)
@@ -821,6 +973,16 @@ public partial class TreeView
                 removed = e.OldItems;
                 break;
         }
+        NotifyCheckedItemsChanged(removed, added);
+    }
+
+    private void NotifyCheckedItemsChanged(IList? removed, IList? added)
+    {
+        if (_isResettingCheckedItems)
+        {
+            return;
+        }
+
         RecordExplicitCheckedUpdateDuringReplay(false);
         if (!IsItemsSourceReplayPending && (added?.Count > 0 || removed?.Count > 0))
         {
@@ -839,6 +1001,7 @@ public partial class TreeView
             {
                 continue;
             }
+            _deferredChecks?.Remove(item);
             if (isChecked)
             {
                 _checkedItemSet.Add(item);
@@ -898,7 +1061,7 @@ public partial class TreeView
 
     // CheckedItems was reset or replaced: uncheck what left it, check what came in, and in cascade mode recompute
     // the parents around both. Nodes that were never in CheckedItems keep their own data.
-    private void ApplyCheckedItemsReset(HashSet<object> previous)
+    private void ApplyCheckedItemsReset(HashSet<object> previous, Dictionary<object, bool>? pending)
     {
         var plan    = new CheckedStatePlan(this);
         var changed = new List<object>();
@@ -914,11 +1077,25 @@ public partial class TreeView
             }
 
             var isCascade = IsCascadeCheckMode;
+            if (pending != null)
+            {
+                // An earlier notification projected these nodes but had not yet changed its list.
+                foreach (var item in pending.Keys)
+                {
+                    if (!_checkedItemSet.Contains(item) && !previous.Contains(item))
+                    {
+                        plan.SetState(item, false);
+                        changed.Add(item);
+                    }
+                }
+            }
             if (_checkedItems != null)
             {
                 foreach (var item in EnumerateNonNull(_checkedItems))
                 {
-                    if (previous.Contains(item))
+                    // A replacement may list a previously checked parent without its descendants. It still
+                    // requests the whole subtree, even if its own membership did not change.
+                    if (plan.TryGetState(item, out var state) && state == true)
                     {
                         continue;
                     }

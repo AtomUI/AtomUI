@@ -30,6 +30,17 @@ public class TreeViewViewModel : ReactiveObject, IRoutableViewModel
         set => this.RaiseAndSetIfChanged(ref _basicTreeViewDefaultSelectedPaths, value);
     }
 
+    private IList _boundCheckedTreeNodes = new ObservableCollection<ITreeItemNode>();
+
+    /// <summary>
+    /// The checked nodes shared with the checkbox example through the default two-way binding.
+    /// </summary>
+    public IList BoundCheckedTreeNodes
+    {
+        get => _boundCheckedTreeNodes;
+        set => this.RaiseAndSetIfChanged(ref _boundCheckedTreeNodes, value);
+    }
+
     private IList<TreeNodePath>? _basicTreeViewDefaultCheckedPaths;
     public IList<TreeNodePath>? BasicTreeViewDefaultCheckedPaths
     {

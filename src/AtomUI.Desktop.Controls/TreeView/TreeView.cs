@@ -12,6 +12,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Templates;
+using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -234,6 +235,16 @@ public partial class TreeView : AvaloniaTreeView,
     public static readonly StyledProperty<ItemToggleType> ToggleTypeProperty =
         AvaloniaProperty.Register<TreeView, ItemToggleType>(nameof(ToggleType), ItemToggleType.None);
     
+    /// <summary>
+    /// Identifies the <see cref="CheckedItems" /> property.
+    /// </summary>
+    public static readonly DirectProperty<TreeView, IList> CheckedItemsProperty =
+        AvaloniaProperty.RegisterDirect<TreeView, IList>(
+            nameof(CheckedItems),
+            o => o.CheckedItems,
+            (o, v) => o.CheckedItems = v,
+            defaultBindingMode: BindingMode.TwoWay);
+
     /// <summary>
     /// Identifies the <see cref="DefaultCheckedPaths" /> property.
     /// </summary>
@@ -724,11 +735,17 @@ public partial class TreeView : AvaloniaTreeView,
     }
     
     /// <summary>
-    /// Gets or sets the items of the checked nodes. A read-only collection is rejected with a
-    /// <see cref="NotSupportedException" />. Changes made to the assigned collection afterwards update the check
-    /// state of the nodes. Assigning <see langword="null" /> is accepted and replaces the checked items with an
-    /// empty list.
+    /// The mutable list of checked items. The default is an empty list owned by this tree. Assigning
+    /// <see langword="null" /> installs a new empty list. Bindings are two-way by default.
     /// </summary>
+    /// <exception cref="NotSupportedException">
+    /// The supplied list is read-only or has a fixed size.
+    /// </exception>
+    /// <remarks>
+    /// Assign a list that implements <see cref="INotifyCollectionChanged" /> for external edits to take effect
+    /// immediately. To avoid a reentrant write, edits triggered by an external collection event can add
+    /// or remove related items on the next dispatcher turn. Replacing the list cancels pending writes.
+    /// </remarks>
     [AllowNull]
     public IList CheckedItems
     {
@@ -742,19 +759,7 @@ public partial class TreeView : AvaloniaTreeView,
 
             return _checkedItems;
         }
-        set
-        {
-            if (value?.IsReadOnly == true)
-            {
-                throw new NotSupportedException(
-                    "Cannot use a fixed size or read-only collection as CheckedItems.");
-            }
-
-            UnsubscribeFromCheckedItems();
-            _checkedItems = value ?? new AvaloniaList<object>();
-            SubscribeToCheckedItems();
-            RecordExplicitCheckedUpdateDuringReplay(true);
-        }
+        set => SetCheckedItems(value);
     }
 
     #endregion
@@ -1086,21 +1091,8 @@ public partial class TreeView : AvaloniaTreeView,
     }
 
     /// <summary>
-    /// Checks the node with all of its descendants, when the node can be checked. Unless
-    /// <see cref="IsCheckStrictly" /> is <see langword="true" />, the check state of its ancestors is then updated
-    /// from their children.
-    /// </summary>
-    /// <param name="viewItem">
-    /// The container of the node to check.
-    /// </param>
-    public void CheckedSubTree(TreeViewItem viewItem)
-    {
-        ApplyCheckedSubTree(viewItem);
-    }
-
-    /// <summary>
     /// Decides whether a node whose container is realized is checked when a recursive check reaches it, for example
-    /// from <see cref="CheckedSubTree" />. The base implementation always returns <see langword="true" />, so an
+    /// from <see cref="SetSubtreeChecked" />. The base implementation always returns <see langword="true" />, so an
     /// override does not need to call it.
     /// </summary>
     /// <param name="treeViewItem">
@@ -1116,7 +1108,7 @@ public partial class TreeView : AvaloniaTreeView,
     
     /// <summary>
     /// Decides whether a node whose container is realized is unchecked when a recursive uncheck reaches it, for
-    /// example from <see cref="UnCheckedSubTree" />. The base implementation always returns <see langword="true" />,
+    /// example from <see cref="SetSubtreeChecked" />. The base implementation always returns <see langword="true" />,
     /// so an override does not need to call it.
     /// </summary>
     /// <param name="treeViewItem">
@@ -1128,34 +1120,6 @@ public partial class TreeView : AvaloniaTreeView,
     protected virtual bool RecursiveUnCheckNodePredicate(TreeViewItem treeViewItem)
     {
         return true;
-    }
-
-    /// <summary>
-    /// Unchecks the node with all of its descendants, when the node can be checked. Unless
-    /// <see cref="IsCheckStrictly" /> is <see langword="true" />, the check state of its ancestors is then updated
-    /// from their children.
-    /// </summary>
-    /// <param name="viewItem">
-    /// The container of the node to uncheck.
-    /// </param>
-    public void UnCheckedSubTree(TreeViewItem viewItem)
-    {
-        ApplyUnCheckedSubTree(viewItem);
-    }
-
-    /// <summary>
-    /// Unchecks the node with all of its descendants and updates its ancestors like
-    /// <see cref="UnCheckedSubTree" /> does, and reports the result for the subtree.
-    /// </summary>
-    /// <param name="treeViewItem">
-    /// The container of the node to uncheck.
-    /// </param>
-    /// <returns>
-    /// The items of the subtree that are not checked after the update.
-    /// </returns>
-    public ISet<object> DoUnCheckedSubTree(TreeViewItem treeViewItem)
-    {
-        return CollectUnCheckedSubTreeItems(treeViewItem);
     }
 
     private void UpdatePseudoClasses()
@@ -1203,6 +1167,10 @@ public partial class TreeView : AvaloniaTreeView,
             if (item != null && item is not Visual && item is ITreeItemNode treeViewItemData)
             {
                 treeViewItem.PrepareTreeItemNodeData(treeViewItemData, this);
+            }
+            else if (item is not null and not ITreeItemNode)
+            {
+                ReconcilePreparedCheckedState(treeViewItem, item);
             }
             
             if (ItemTemplate != null)

@@ -281,7 +281,7 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
         {
             if (item != null)
             {
-                SetSubTreeChecked(item, true);
+                SetSubtreeChecked(item, true);
             }
         }
     }
@@ -296,7 +296,7 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
         {
             if (item != null)
             {
-                SetSubTreeChecked(item, false);
+                SetSubtreeChecked(item, false);
             }
         }
     }

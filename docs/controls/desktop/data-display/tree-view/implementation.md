@@ -355,9 +355,21 @@ ItemsSource 变化时，TreeView 在 Avalonia 清理旧容器之前捕获选中�
 
 `CheckedItems` 是勾选状态的权威。`TreeView` 另持一个按引用比较的镜像集合 `_checkedItemSet`：成员判断为常数时间，`Reset` 时据此得知此前勾选的项。`TreeItemNode` 使用默认引用相等，自定义实现可另行定义值相等。引用比较使同值对象在镜像和计划中保持独立。赋值为普通 `IList`（无变更通知）时，镜像在每个入口按列表重新读取。
 
+`CheckedItemsProperty` 是默认双向的直接属性。更换集合前检查可写性与长度是否可变，然后解除旧弱订阅，
+连接新列表并按对象身份恢复节点。整体赋值先完成联动再比较前后成员，避免只提供已勾选的父节点时短暂移除并重新报告其后代。
+外部集合的变更事件中，`ObservableCollection` 可能拒绝二次写入。节点和容器先投射，
+由当前事件衍生的集合写入按引用合并，在下一轮调度提交。直接的反向操作、集合重置与换源取消过期写入。
+控件自建的 `AvaloniaList<object>`、整体赋值和 `SetSubtreeChecked` 使用同步流程。
+
+`SetSubtreeChecked` 先把生成的行映射回数据项，声明式行则使用容器本身。
+`UncheckSubtreeWithoutUpdatingCheckedItems` 复用同一个状态计划，将提交参数 `updateCheckedItems` 设为 `false`。
+它返回计划中目标状态非真的节点，保留原集合和集合事件边界。
+
 一次勾选变化（交互、代码增删、`Reset`、容器准备时并入）先生成 `CheckedStatePlan`，再统一提交：
 
-- 子节点来源：`TreeViewItem` 项（声明式树）取 `Items`；`ITreeItemNode` 取 `Children`；其他数据只能经已实现容器的 `Items` 访问，必要时临时展开该容器并在结束后恢复，这是唯一需要临时展开的情况。
+- 子节点来源：`TreeViewItem` 项（声明式树）取 `Items`；`ITreeItemNode` 取 `Children`；普通数据优先经已实现容器的 `Items` 访问，必要时临时展开该容器并在结束后恢复。
+  无容器时，`TemplateChildSource` 在独立的非视觉 `StyledElement` 上以该项为数据上下文，通过 `ITreeDataTemplate.BindChildren` 读取同步子项。逐项复制后立即释放绑定，再递归到下一层。
+  这条路径无法解析依赖可视祖先或未完成异步加载的数据，也不扫描整棵树来推断缺失的父链接。
 - 父节点来源：已实现容器取逻辑父 `TreeViewItem`，否则取 `ITreeItemNode.ParentNode`。
 - 可勾选判断：已实现容器取 `IsEnabled && IsIndicatorEnabled`，否则取节点数据的同名属性。递归谓词对已实现容器调用 `RecursiveCheckNodePredicate` / `RecursiveUnCheckNodePredicate`，对未实现节点调用私有保护的 `RecursiveCheckNodeDataPredicate` / `RecursiveUnCheckNodeDataPredicate`（`TransferTreeView` 据 `MaskKeys` 屏蔽）。
 - 状态读取：计划中已有的项取计划值；否则在 `CheckedItems` 中为 true；不在时按容器或节点数据区分 null（半选）与 false。
@@ -365,9 +377,9 @@ ItemsSource 变化时，TreeView 在 Avalonia 清理旧容器之前捕获选中�
 - 父级更新：受影响节点的父级去重后按深度从深到浅各计算一次，遇到禁用父级停止向上。批量变化（`Reset`、多项增删）也只对每个父级算一次。
 - 提交：`CommitCheckedStatePlan` 在 `CheckedItemsSyncScope` 与 `IsApplyingCheckedState` 内依次更新 `CheckedItems`（经 `AddCheckedItemCore` / `RemoveCheckedItemCore` 同步镜像）、写节点 `IsChecked`、投射到已实现容器（容器按一次性构建的“项 → 已实现容器”映射查找）。`IsApplyingCheckedState` 期间容器的 `IsChecked` 变化是投射，交互处理器直接返回，不再级联；提交期间关闭 TreeView 动效。
 
-容器准备时，`PrepareTreeItemNodeData` 在 `ApplyNodeData` 之后调用 `ReconcilePreparedCheckedState`（仅 checkbox 模式）：节点在 `CheckedItems` 中则投射 true；节点数据为 true 而 `CheckedItems` 不含它时，按一次勾选并入（严格模式只加入该项）。`ApplyNodeData` 期间写入的 `IsChecked` 在 checkbox 模式下不触发交互处理器；其他模式下，尚无索引的容器同样不触发。
+普通数据行在准备时直接读取当前勾选结果，避免继承回收前的状态。对于节点模型，`PrepareTreeItemNodeData` 在 `ApplyNodeData` 之后调用 `ReconcilePreparedCheckedState`（仅 checkbox 模式）：节点在 `CheckedItems` 中则投射 true；节点数据为 true 而 `CheckedItems` 不含它时，按一次勾选并入（严格模式只加入该项）。`ApplyNodeData` 期间写入的 `IsChecked` 在 checkbox 模式下不触发交互处理器；其他模式下，尚无索引的容器同样不触发。
 
-`CheckedItems` 的外部变化：`Add` / `Remove` / `Replace` 在 checkbox 级联模式下对可勾选项执行级联计划，其他模式只投射该项（容器变化照常经交互处理器，radio 由分组管理）。`Reset`（含赋值新集合）比较镜像：离开集合的项置 false，新进入的项在级联模式下勾选其子树，再更新两者的父级；此前从未进入 `CheckedItems` 的节点保留自身数据。
+`CheckedItems` 的外部变化：`Add` / `Remove` / `Replace` 在 checkbox 级联模式下对可勾选项执行级联计划，其他模式只投射该项（容器变化照常经交互处理器，radio 由分组管理）。`Reset`（含赋值新集合）比较镜像：离开集合的项置 false，新集合中的项在级联模式下勾选其子树，再更新两者的父级；此前从未进入 `CheckedItems` 的节点保留自身数据。
 
 默认状态与运行期路径回放（`TryCheckNodePath`、`ConfigureDefaultCheckedPaths`）在目标容器已显示勾选时直接调用交互处理器，保证 `CheckedItems` 被清空后仍能恢复。
 

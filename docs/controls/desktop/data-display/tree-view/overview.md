@@ -65,6 +65,9 @@ TreeView 核心 API：
 | `IsSelectOnRightClick` | 右键节点时是否更新选择。 |
 | `ToggleType` | 节点勾选模式，支持 none、checkbox、radio。 |
 | `IsCheckStrictly` | checkbox 模式下是否关闭父子级级联。 |
+| `CheckedItems` | 默认双向绑定的可写 `IList`，各实例拥有独立的默认空集合。 |
+| `SetSubtreeChecked(item, isChecked)` | 对数据项或容器执行子树勾选，更新勾选集合和受影响的行。 |
+| `UncheckSubtreeWithoutUpdatingCheckedItems(item)` | 高级入口，取消节点状态并返回待同步的集合成员，由调用者完成后续集合更新。 |
 | `DefaultSelectedPaths` / `DefaultCheckedPaths` / `DefaultExpandedPaths` | 初始选择、勾选和展开路径入口。 |
 | `DataLoader` / `AsyncLoadTimeout` | 异步加载子节点入口和超时时间。 |
 | `Filter` / `FilterValue` / `FilterValueSelector` / `FilterStrategy` | 过滤、高亮、展开路径和隐藏未命中节点入口。 |
@@ -193,7 +196,12 @@ TreeView 的状态模型由节点状态、选择状态、勾选状态、展开�
 - `IsCheckStrictly=false` 时 checkbox 勾选会级联子树，并根据子级状态更新父级 true / false / null。
 - `IsCheckStrictly=true` 时 checkbox 只同步当前节点，不级联父子级。
 - `CheckedItems` 是勾选状态的权威集合，变化触发 `CheckedItemsChanged`。级联沿节点数据（`ITreeItemNode.Children` / `ParentNode`，声明式树为子 `TreeViewItem`）计算，不依赖容器是否已实现：结果写入 `CheckedItems` 与节点 `IsChecked`，再投射到已实现容器；之后实现的容器从节点数据取得状态。虚拟化面板下勾选一个父节点同样覆盖视口外的子节点，父级 true / null 也按全部子节点计算。
-- 代码对 `CheckedItems` 的增删等同于勾选 / 取消勾选该节点（checkbox 级联模式包括级联），对未实现节点同样生效；赋值新集合或 `Reset` 时，离开集合的节点取消勾选、新进入的节点按勾选处理。
+- 树在原集合中增删节点。只读或固定长度的集合在赋值时被拒绝，原集合及其订阅保持不变。赋 `null` 换成新的空列表。替换引用时属性通知一次，`CheckedItemsChanged` 按节点身份报告最终差异。
+- 外部需要原地编辑集合时，使用 `ObservableCollection<ITreeItemNode>` 等通知集合。外部增删时先投射行与数据状态，联动导致的二次集合写入可推迟到本次通知结束后的 UI 调度，避免重入同一集合。普通 `IList` 的外部原地修改没有变更通知。
+- 代码主动操作整棵分支时，调用 `tree.SetSubtreeChecked(department, true)` 或 `tree.SetSubtreeChecked(department, false)`。方法同步更新集合、节点与已实现的行。严格模式仍处理指定子树，但不回算祖先。普通业务数据的子项来自已生成的容器，或由 `ITreeDataTemplate` 对当前数据项同步提供。
+  依赖界面祖先的绑定和异步加载在行未生成时不能提供子项。普通数据也没有父链接，行未生成时无法向上回算。
+  对视口外节点需要完整的上下级联动时，实现 `ITreeItemNode`。
+- `tree.UncheckSubtreeWithoutUpdatingCheckedItems(department)` 专用于调用者另行管理集合的批处理。返回集合按引用包含本次被标记为未选或半选的项，可能含祖先。此调用不改 `CheckedItems`，也不发出集合变动事件。调用方须在下一次状态投射前同步列表，否则仍在列表中的项可能恢复勾选。
 - 节点数据 `IsChecked=true` 而 `CheckedItems` 尚未包含它时，容器实现（准备）时按一次勾选并入；容器回收、重新准备不改变 `CheckedItems`，只有节点真正离开数据树（移除、子集合重置或被替换）才从 `CheckedItems` 移除。
 
 展开行为：

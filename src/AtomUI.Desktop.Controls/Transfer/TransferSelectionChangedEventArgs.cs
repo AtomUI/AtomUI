@@ -10,24 +10,35 @@ public class TransferSelectionChangedEventArgs : EventArgs
     /// <summary>
     /// The checked keys belonging to the source panel.
     /// </summary>
-    public IList<EntityKey>? SourceSelectedKeys { get; }
+    public IReadOnlyList<EntityKey> SourceSelectedKeys { get; }
     /// <summary>
     /// The checked keys belonging to the target panel.
     /// </summary>
-    public IList<EntityKey>? TargetSelectedKeys { get; }
+    public IReadOnlyList<EntityKey> TargetSelectedKeys { get; }
 
     /// <summary>
     /// Initializes the event data with the final checked keys on both sides.
     /// </summary>
     /// <param name="sourceSelectedKeys">
-    /// Keys checked on the source side, including selections hidden by a filter or page.
+    /// Keys checked on the source side, including selections hidden by a filter or page. A null sequence gives an empty snapshot.
     /// </param>
     /// <param name="targetSelectedKeys">
-    /// Keys checked on the target side, including selections hidden by a filter or page.
+    /// Keys checked on the target side, including selections hidden by a filter or page. A null sequence gives an empty snapshot.
     /// </param>
-    public TransferSelectionChangedEventArgs(IList<EntityKey>? sourceSelectedKeys, IList<EntityKey>? targetSelectedKeys)
+    public TransferSelectionChangedEventArgs(IEnumerable<EntityKey>? sourceSelectedKeys, IEnumerable<EntityKey>? targetSelectedKeys)
+        : this(sourceSelectedKeys?.ToArray() ?? [], targetSelectedKeys?.ToArray() ?? [])
     {
-        SourceSelectedKeys = sourceSelectedKeys;
-        TargetSelectedKeys = targetSelectedKeys;
+    }
+
+    // The owner replaces both arrays on each selection change and never edits a published array.
+    internal static TransferSelectionChangedEventArgs FromSnapshot(EntityKey[] source, EntityKey[] target)
+    {
+        return new TransferSelectionChangedEventArgs(source, target);
+    }
+
+    private TransferSelectionChangedEventArgs(EntityKey[] sourceSelectedKeys, EntityKey[] targetSelectedKeys)
+    {
+        SourceSelectedKeys = Array.AsReadOnly(sourceSelectedKeys);
+        TargetSelectedKeys = Array.AsReadOnly(targetSelectedKeys);
     }
 }

@@ -95,8 +95,7 @@ public abstract partial class AbstractTransfer
             (!TransferKeys.Equivalent(previousSource, _sourceSelection) ||
              !TransferKeys.Equivalent(previousTarget, _targetSelection)))
         {
-            SelectionChanged?.Invoke(this, new TransferSelectionChangedEventArgs(
-                Array.AsReadOnly(_sourceSelection), Array.AsReadOnly(_targetSelection)));
+            SelectionChanged?.Invoke(this, TransferSelectionChangedEventArgs.FromSnapshot(_sourceSelection, _targetSelection));
         }
     }
 
@@ -175,7 +174,7 @@ public abstract partial class AbstractTransfer
     /// </summary>
     private protected void TrackKey(EntityKey? key, bool enabled, bool target, bool visible)
     {
-        if (!enabled || key is not { Value.Length: > 0 } id)
+        if (!enabled || key is not { } id)
         {
             return;
         }
@@ -219,7 +218,9 @@ public abstract partial class AbstractTransfer
         var viewSelection = view is ITransferTreeView ? selected : visibleSelection;
         if (view is not null && !TransferKeys.Equivalent(view.SelectedKeys, viewSelection))
         {
-            view.SelectedKeys = viewSelection.Length == 0 ? null : viewSelection;
+            // A custom tree can write to its IList. Keep the published selection snapshot private to the owner.
+            view.SelectedKeys = viewSelection.Length == 0 ? null :
+                view is ITransferTreeView ? selected.ToArray() : visibleSelection;
         }
         decorator?.SetSelectionCounts(selected.Length, visibleSelection.Length, visible.Count);
     }

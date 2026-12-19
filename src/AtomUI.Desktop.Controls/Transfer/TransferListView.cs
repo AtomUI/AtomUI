@@ -385,9 +385,9 @@ public partial class TransferListView : ListView, ITransferView
                 var selectedKeys = new List<EntityKey>(selectedItems.Count);
                 foreach (var item in selectedItems)
                 {
-                    if (item is IListItemData listItemData && listItemData.IsEnabled)
+                    if (item is IListItemData { IsEnabled: true, ItemKey: { } key })
                     {
-                        selectedKeys.Add(listItemData.ItemKey ?? default);
+                        selectedKeys.Add(key);
                     }
                 }
                 if (!TransferKeys.Equivalent(SelectedKeys, selectedKeys))

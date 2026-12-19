@@ -460,13 +460,9 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
                 var selectedKeys = new List<EntityKey>(CheckedItems.Count);
                 foreach (var item in CheckedItems)
                 {
-                    if (item is ITreeItemNode treeItemNode && treeItemNode.IsEnabled)
+                    if (item is ITreeItemNode { IsEnabled: true, ItemKey: { } key } && MaskKeys?.Contains(key) != true)
                     {
-                        var itemKey = treeItemNode.ItemKey ?? default;
-                        if (MaskKeys == null || MaskKeys?.Contains(itemKey) == false)
-                        {
-                            selectedKeys.Add(treeItemNode.ItemKey ?? default);
-                        }
+                        selectedKeys.Add(key);
                     }
                 }
                 if (!TransferKeys.Equivalent(SelectedKeys, selectedKeys))
@@ -566,8 +562,7 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
 
     private bool IsMaskedItem(object? item)
     {
-        return item is ITreeItemNode treeItemNode &&
-               MaskKeys?.Contains(treeItemNode.ItemKey ?? default) == true;
+        return item is ITreeItemNode { ItemKey: { } key } && MaskKeys?.Contains(key) == true;
     }
 
     private static void CollectCheckedItems(
@@ -578,7 +573,7 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
         foreach (var item in source)
         {
             var treeItem = (ITreeItemNode)item!;
-            if (selectedKeySet.Contains(treeItem.ItemKey ?? default))
+            if (treeItem.ItemKey is { } key && selectedKeySet.Contains(key))
             {
                 checkedItems.Add(treeItem);
             }

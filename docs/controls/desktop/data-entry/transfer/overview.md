@@ -49,7 +49,9 @@ Transfer 的公共契约由 public/protected 类型成员、Avalonia 属性、�
 
 `TargetKeys` 表示已经移动到目标面板的条目 key，是 Transfer 的提交值；`SelectedKeys` 表示当前源面板和目标面板内被选中的条目 key。两者默认 `BindingMode.TwoWay`，并支持 `INotifyCollectionChanged` 集合的原地 `Add`、`Remove`、`Replace`、`Move` 和 `Reset`。当绑定集合可写时，Transfer 交互优先原地更新已有集合，避免替换绑定源造成外部状态不同步。
 
-`SelectionChanged` 在两侧有效勾选发生变化后发布一次。`SourceSelectedKeys` 和 `TargetSelectedKeys` 都是最终勾选快照，空侧返回空列表。过滤、翻页或显示内容替换只要保留了原勾选，就不触发这个事件。
+条目缺失键时不会以空键加入选择，显式空字符串仍是有效键。
+
+`SelectionChanged` 在两侧有效勾选发生变化后发布一次。`SourceSelectedKeys` 和 `TargetSelectedKeys` 均为非空的 `IReadOnlyList<EntityKey>` 快照，空侧返回空列表。要修改勾选请更新 `SelectedKeys`。过滤、翻页或显示内容替换只要保留了原勾选，就不触发这个事件。
 
 主要公开类型与枚举：
 

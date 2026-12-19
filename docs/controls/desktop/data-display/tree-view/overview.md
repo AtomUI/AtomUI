@@ -349,6 +349,18 @@ TreeView 在首帧前应用可解析的默认展开、选中和勾选状态，�
 
 `TreeNodePath` 通过路径段定位节点。路径段匹配 `TreeViewItem.ItemKey` 或 `TreeViewItem.Value`，用于默认状态回放、ItemsSource 变化后的状态恢复和选中路径定位。
 
+`default(EntityKey)`、`new EntityKey()`、`new EntityKey("")` 都表示空文本键。缺失键用 `EntityKey?` 的 `null` 表示。需要通过路径定位的节点应配置可用作路径段的非空键。键与字符串可双向比较，装箱后的 `Equals(object)` 只匹配同值的 `EntityKey`。
+
+```csharp
+EntityKey id = "team";
+EntityKey? missing = null;
+EntityKey? empty = default(EntityKey);
+bool matches = id == "team" && "team" == id;
+bool hasEmptyKey = empty.HasValue && empty.Value == default(EntityKey);
+```
+
+来自 `string?` 的可空文本可直接赋给 `EntityKey?`。显式构造 `new EntityKey(null!)` 会抛出 `ArgumentNullException`。条件表达式使用 `enabled ? id : default(EntityKey?)`，确保缺省分支保留可空键语义。
+
 ### 8.3 勾选模型
 
 TreeView 同时支持 checkbox 和 radio。checkbox 可以按 `IsCheckStrictly` 选择级联或严格模式；radio 使用 `GroupName` 和 radio group manager 保持同组互斥。

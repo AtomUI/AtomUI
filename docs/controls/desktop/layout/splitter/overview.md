@@ -181,6 +181,22 @@ Splitter 的面板尺寸由用户面板上的附加属性描述：
 
 尺寸值使用 `Dimension` 表达，支持固定值和百分比。布局算法必须在容器尺寸变化、面板集合变化、折叠恢复和 lazy 提交时保持约束一致。
 
+`Dimension` 只接受有限数。像素允许负值，具体控件可以另设最小尺寸。百分比范围为 `0` 到 `100`，含两端。构造器对未定义单位、非有限值或越界百分比抛出 `ArgumentOutOfRangeException`。相等与哈希都按单位和精确数值计算。
+
+`Parse` 和 `TryParse` 使用固定文化格式，支持科学计数法。无单位或 `px` 后缀表示像素，`%` 表示百分比。`ToString()` 生成可往返解析的文本。旧配置中的 `em` 等其他单位需要先换算为像素。无效输入使 `TryParse` 返回 `false`，`Parse` 抛出 `FormatException`。
+
+```csharp
+var width = Dimension.Parse("1.2e2px");
+if (Dimension.TryParse("50%", out var share))
+{
+    Dimension panel = width * share; // 60px
+    Dimension nested = share * share; // 25%
+    double ratio = panel / width; // 0.5
+}
+```
+
+百分比可与两种单位相乘，两个像素尺寸相乘会抛出 `InvalidOperationException`。同单位相除返回无量纲的 `double`，混合单位需先通过 `Resolve` 换算到同一基准。尺寸除以标量仍保留单位。旧代码的 `120d / width` 如表示两个像素长度的比值，应改为 `new Dimension(120) / width`。除数为零会抛出 `DivideByZeroException`。
+
 ### 8.2 折叠模型
 
 `SplitterPanelCollapsible` 描述某个面板是否支持折叠、折叠目标尺寸和折叠图标显示策略。折叠行为由 `SplitterPanel` 根据相邻可见面板、可恢复面板和 `IsResizable` 共同决策。

@@ -22,23 +22,15 @@ public enum DimensionUnitType
 /// A length that is either a number of pixels or a percentage of a reference size supplied when it is resolved.
 /// </summary>
 /// <remarks>
-///     <para>
-///         Arithmetic and ordering operators that take two <see cref="Dimension" /> values, and also
-///         <see cref="Min" />, <see cref="Max" /> and <see cref="Clamp" />, require the same unit and throw
-///         <see cref="InvalidOperationException" /> otherwise. For different units <c>==</c> returns
-///         <see langword="false" /> and <c>!=</c> returns <see langword="true" />. A <c>double</c> operand is
-///         taken in the unit of the <see cref="Dimension" /> operand, and the result keeps that unit.
-///     </para>
-///     <para>
-///         Every result is built with <see cref="Dimension(double, DimensionUnitType)" />, so an operation on
-///         percentages throws <see cref="ArgumentException" /> when its result falls outside 0 to 100. Division and
-///         modulo throw <see cref="DivideByZeroException" /> when the divisor is zero.
-///     </para>
-///     <para>
-///         The <c>default</c> value of this struct is 0 percent, not 0 pixels, because
-///         <see cref="DimensionUnitType.Percentage" /> is the zero value of the unit. <c>new Dimension()</c> gives
-///         0 pixels.
-///     </para>
+/// <para>
+/// Addition, subtraction, ordering, remainder, ratios and range operations on two dimensions
+/// require matching units. A percentage can scale either unit. The ratio of two like dimensions
+/// is a number. A dimension divided by a number keeps its unit.
+/// </para>
+/// <para>
+/// Percentages range from 0 through 100. Pixel lengths may be negative. All dimensions are finite.
+/// The default value is zero percent, while the parameterless constructor creates zero pixels.
+/// </para>
 /// </remarks>
 public struct Dimension : IEquatable<Dimension>
 {
@@ -59,7 +51,7 @@ public struct Dimension : IEquatable<Dimension>
 
     /// <summary>
     /// The numeric amount in the unit given by <see cref="UnitType" />. A percentage is always from 0 to 100.
-    /// A pixel length can be any number, including a negative one, NaN or infinity.
+    /// A pixel length can be any finite number, including a negative one.
     /// </summary>
     public double Value => _value;
 
@@ -82,21 +74,24 @@ public struct Dimension : IEquatable<Dimension>
     /// Initializes a length of <paramref name="value" /> in the unit <paramref name="type" />.
     /// </summary>
     /// <param name="value">
-    /// The numeric amount. A percentage must be finite and from 0 to 100. A pixel length is stored as given.
+    /// The finite numeric amount. A percentage must be from 0 to 100.
     /// </param>
     /// <param name="type">
     /// The unit of the length.
     /// </param>
-    /// <exception cref="ArgumentException">
-    /// <paramref name="type" /> is <see cref="DimensionUnitType.Percentage" /> and <paramref name="value" /> is NaN,
-    /// infinite or outside 0 to 100.
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// The unit is unknown, the amount is not finite, or a percentage falls outside 0 through 100.
     /// </exception>
     public Dimension(double value, DimensionUnitType type)
     {
-        if (type == DimensionUnitType.Percentage &&
-            (double.IsNaN(value) || double.IsInfinity(value) || value < 0 || value > 100))
+        if (type is not (DimensionUnitType.Pixel or DimensionUnitType.Percentage))
         {
-            throw new ArgumentException("Invalid value for Percentage unit, value must in [0, 100]", nameof(value));
+            throw new ArgumentOutOfRangeException(nameof(type), type, "Expected pixels or a percentage.");
+        }
+        if (!IsValidValue(value, type))
+        {
+            throw new ArgumentOutOfRangeException(nameof(value), value,
+                "Lengths must be finite and percentages must be between 0 and 100.");
         }
 
         _type  = type;
@@ -112,12 +107,19 @@ public struct Dimension : IEquatable<Dimension>
     /// </param>
     public double Resolve(double referenceSize)
     {
-        return _type switch
-        {
-            DimensionUnitType.Percentage => _value * referenceSize / 100.0,
-            DimensionUnitType.Pixel => _value,
-            _ => _value
-        };
+        return IsPercentage ? ScaleByPercentage(referenceSize, _value) : _value;
+    }
+
+    private static bool IsValidValue(double value, DimensionUnitType type)
+    {
+        return double.IsFinite(value) && (type != DimensionUnitType.Percentage || value is >= 0 and <= 100);
+    }
+
+    private static double ScaleByPercentage(double value, double percentage)
+    {
+        // Divide last for tiny percentages, but avoid overflow when the intermediate product is too large.
+        var product = value * percentage;
+        return double.IsInfinity(product) ? value * (percentage / 100) : product / 100;
     }
 
     private static void ValidateSameUnit(Dimension a, Dimension b)
@@ -183,13 +185,23 @@ public struct Dimension : IEquatable<Dimension>
     }
 
     /// <summary>
-    /// Multiplies the values of <paramref name="a" /> and <paramref name="b" />. Both must share one unit, which
-    /// the result keeps.
+    /// Scales a length by a percentage, or composes two percentages. For example, half of
+    /// <c>80px</c> is <c>40px</c> and half of <c>80%</c> is <c>40%</c>.
     /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// Both operands are pixel lengths. Their product would be an area.
+    /// </exception>
     public static Dimension operator *(Dimension a, Dimension b)
     {
-        ValidateSameUnit(a, b);
-        return new Dimension(a._value * b._value, a._type);
+        if (a.IsPercentage)
+        {
+            return new Dimension(ScaleByPercentage(b.Value, a.Value), b.UnitType);
+        }
+        if (b.IsPercentage)
+        {
+            return new Dimension(ScaleByPercentage(a.Value, b.Value), a.UnitType);
+        }
+        throw new InvalidOperationException("Multiplying two pixel lengths produces an area.");
     }
 
     /// <summary>
@@ -209,18 +221,22 @@ public struct Dimension : IEquatable<Dimension>
     }
 
     /// <summary>
-    /// Divides the value of <paramref name="a" /> by that of <paramref name="b" />, which must not be zero. Both
-    /// must share one unit, which the result keeps.
+    /// Returns the unitless ratio of two lengths expressed in the same unit.
     /// </summary>
-    public static Dimension operator /(Dimension a, Dimension b)
+    /// <exception cref="InvalidOperationException">
+    /// The operands have different units.
+    /// </exception>
+    /// <exception cref="DivideByZeroException">
+    /// The divisor is zero.
+    /// </exception>
+    public static double operator /(Dimension a, Dimension b)
     {
         ValidateSameUnit(a, b);
-        if (Math.Abs(b._value) < double.Epsilon)
+        if (b._value == 0)
         {
-            throw new DivideByZeroException("Division by zero");
+            throw new DivideByZeroException();
         }
-
-        return new Dimension(a._value / b._value, a._type);
+        return a._value / b._value;
     }
 
     /// <summary>
@@ -228,25 +244,12 @@ public struct Dimension : IEquatable<Dimension>
     /// </summary>
     public static Dimension operator /(Dimension a, double b)
     {
-        if (Math.Abs(b) < double.Epsilon)
+        if (b == 0)
         {
             throw new DivideByZeroException("Division by zero");
         }
 
         return new Dimension(a._value / b, a._type);
-    }
-
-    /// <summary>
-    /// Divides <paramref name="a" /> by the value, which must not be zero, and keeps the unit.
-    /// </summary>
-    public static Dimension operator /(double a, Dimension b)
-    {
-        if (Math.Abs(b._value) < double.Epsilon)
-        {
-            throw new DivideByZeroException("Division by zero");
-        }
-
-        return new Dimension(a / b._value, b._type);
     }
 
     /// <summary>
@@ -256,7 +259,7 @@ public struct Dimension : IEquatable<Dimension>
     public static Dimension operator %(Dimension a, Dimension b)
     {
         ValidateSameUnit(a, b);
-        if (Math.Abs(b._value) < double.Epsilon)
+        if (b._value == 0)
         {
             throw new DivideByZeroException("Modulo by zero");
         }
@@ -269,7 +272,7 @@ public struct Dimension : IEquatable<Dimension>
     /// </summary>
     public static Dimension operator %(Dimension a, double b)
     {
-        if (Math.Abs(b) < double.Epsilon)
+        if (b == 0)
         {
             throw new DivideByZeroException("Modulo by zero");
         }
@@ -293,12 +296,11 @@ public struct Dimension : IEquatable<Dimension>
     #endregion
 
     /// <summary>
-    /// Returns whether both operands have the same unit and values that differ only within the small tolerance of
-    /// <c>MathUtils.AreClose</c>.
+    /// Returns whether both operands have the same unit and the same numeric value.
     /// </summary>
     public static bool operator ==(Dimension a, Dimension b)
     {
-        return (MathUtils.AreClose(a._value, b._value) && a._type == b._type);
+        return a.Equals(b);
     }
 
     /// <summary>
@@ -355,17 +357,7 @@ public struct Dimension : IEquatable<Dimension>
     /// </summary>
     public override bool Equals(object? o)
     {
-        if (o == null)
-        {
-            return false;
-        }
-
-        if (!(o is Dimension))
-        {
-            return false;
-        }
-
-        return this == (Dimension)o;
+        return o is Dimension other && Equals(other);
     }
 
     /// <summary>
@@ -373,12 +365,11 @@ public struct Dimension : IEquatable<Dimension>
     /// </summary>
     public bool Equals(Dimension gridLength)
     {
-        return this == gridLength;
+        return _type == gridLength._type && _value.Equals(gridLength._value);
     }
 
     /// <summary>
-    /// Combines the exact value and the unit. Instances that the <c>==</c> operator treats as equal can therefore
-    /// still get different hash codes.
+    /// Combines the numeric value and the unit used by equality.
     /// </summary>
     public override int GetHashCode()
     {
@@ -390,7 +381,7 @@ public struct Dimension : IEquatable<Dimension>
     /// </summary>
     public override string ToString()
     {
-        var vstr = _value.ToString(CultureInfo.InvariantCulture);
+        var vstr = _value.ToString("R", CultureInfo.InvariantCulture);
         if (IsPercentage)
         {
             return $"{vstr}%";
@@ -400,28 +391,33 @@ public struct Dimension : IEquatable<Dimension>
     }
 
     /// <summary>
-    /// Parses a length written as a decimal number with an optional unit suffix, such as <c>12</c>,
-    /// <c>12.5px</c> or <c>50%</c>.
+    /// Parses an invariant number with an optional exponent. A trailing <c>%</c> denotes a percentage.
+    /// A bare number or a number followed by <c>px</c> denotes pixels.
     /// </summary>
-    /// <param name="s">
-    /// White space around the text and between the number and the suffix is ignored. The number is an optional
-    /// sign followed by digits with an optional decimal point; exponent notation is not supported. A <c>%</c>
-    /// suffix selects a percentage; any suffix of letters, such as <c>px</c>, or none selects pixels.
-    /// </param>
     /// <exception cref="FormatException">
-    /// <paramref name="s" /> is empty or is not in this format.
-    /// </exception>
-    /// <exception cref="ArgumentException">
-    /// <paramref name="s" /> is a percentage outside 0 to 100.
+    /// The text does not describe a finite length with a supported unit and range.
     /// </exception>
     public static Dimension Parse(string s)
     {
-        if (TryParse(s.AsSpan(), out var dimension))
-        {
-            return dimension;
-        }
+        return Parse(s.AsSpan());
+    }
 
-        throw new FormatException($"Invalid width format: '{s.ToUpperInvariant()}'");
+    /// <summary>
+    /// Tries to parse a length such as <c>-12px</c>, <c>1.5e2</c> or <c>25%</c>.
+    /// Surrounding white space and space before the suffix are ignored.
+    /// </summary>
+    /// <param name="s">
+    /// The invariant text to parse.
+    /// </param>
+    /// <param name="dimension">
+    /// The parsed length on success, or the default value on failure.
+    /// </param>
+    /// <returns>
+    /// True when the text describes a finite pixel length or a percentage from 0 through 100.
+    /// </returns>
+    public static bool TryParse(string? s, out Dimension dimension)
+    {
+        return TryParse(s.AsSpan(), out dimension);
     }
 
     /// <summary>
@@ -470,96 +466,33 @@ public struct Dimension : IEquatable<Dimension>
             return dimension;
         }
 
-        throw new FormatException($"Invalid width format: '{s.ToString().ToUpperInvariant()}'");
+        throw new FormatException($"Invalid dimension '{s.ToString()}'.");
     }
 
     private static bool TryParse(ReadOnlySpan<char> s, out Dimension dimension)
     {
         dimension = default;
-        var span = s.Trim();
-        if (span.IsEmpty)
-        {
-            return false;
-        }
-
-        var index = 0;
-        if (span[index] == '+' || span[index] == '-')
-        {
-            index++;
-            if (index == span.Length)
-            {
-                return false;
-            }
-        }
-
-        var beforeDecimalDigitCount = 0;
-        while (index < span.Length && IsAsciiDigit(span[index]))
-        {
-            beforeDecimalDigitCount++;
-            index++;
-        }
-
-        if (index < span.Length && span[index] == '.')
-        {
-            index++;
-            var afterDecimalDigitStart = index;
-            while (index < span.Length && IsAsciiDigit(span[index]))
-            {
-                index++;
-            }
-
-            if (index == afterDecimalDigitStart)
-            {
-                return false;
-            }
-        }
-        else if (beforeDecimalDigitCount == 0)
-        {
-            return false;
-        }
-
-        var valueSpan = span.Slice(0, index);
-        while (index < span.Length && char.IsWhiteSpace(span[index]))
-        {
-            index++;
-        }
-
+        var number = s.Trim();
         var unit = DimensionUnitType.Pixel;
-        if (index < span.Length)
+        if (number.EndsWith("%", StringComparison.Ordinal))
         {
-            var unitStart = index;
-            while (index < span.Length && IsDimensionUnitChar(span[index]))
-            {
-                index++;
-            }
-
-            if (index != span.Length)
-            {
-                return false;
-            }
-
-            var unitSpan = span.Slice(unitStart, index - unitStart);
-            if (unitSpan.Length == 1 && unitSpan[0] == '%')
-            {
-                unit = DimensionUnitType.Percentage;
-            }
+            unit = DimensionUnitType.Percentage;
+            number = number[..^1].TrimEnd();
+        }
+        else if (number.EndsWith("px", StringComparison.OrdinalIgnoreCase))
+        {
+            number = number[..^2].TrimEnd();
         }
 
-        var value = double.Parse(valueSpan, CultureInfo.InvariantCulture);
+        if (number.IsEmpty || !char.IsAsciiDigit(number[^1]) ||
+            !double.TryParse(number, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ||
+            !IsValidValue(value, unit))
+        {
+            return false;
+        }
+
         dimension = new Dimension(value, unit);
         return true;
-    }
-
-    private static bool IsAsciiDigit(char value)
-    {
-        return value >= '0' && value <= '9';
-    }
-
-    private static bool IsDimensionUnitChar(char value)
-    {
-        return value == '%' ||
-               value is >= 'a' and <= 'z' ||
-               value is >= 'A' and <= 'Z';
     }
 
     /// <summary>

@@ -579,3 +579,25 @@ AppKit 没有独立于可见内容的输入区域，透明窗口中 alpha 大于
 - `SuspendInputBeforeShow` 在显示前置为 `YES`（此时原生句柄已存在）。
 - 释放：停止轮询、取消订阅；`PlatformImpl` 仍存在时恢复为 `!PopupRoot.IsHitTestVisible`，与 Avalonia.Native
   `SetHitTestVisible`（同样使用 `setIgnoresMouseEvents:`）保持一致。窗口已销毁时 `Invalidate()` 只停止轮询。
+
+## 6. MacOSWindowResizeHook
+
+图层绘制时机与快拖验收见 [macOS 窗口实时缩放与固定对边卡帧](../../architecture/systems/windowing/macos-live-resize.md)。
+图层锚点对照实验与逐帧数据见[窗口缩放排障案例](../../engineering/case-studies/2026-12-18-macos-window-live-resize.md)。
+
+[WindowUtils.Resize.MacOS.cs](../../../src/AtomUI.Native/MacOS/WindowUtils.Resize.MacOS.cs) 提供按 `NSWindow` 挂接、显式释放的缩放保护。
+[MacOSWindowChromeManager](../../../src/AtomUI.Desktop.Controls/Window/Chrome/MacOSWindowChromeManager.cs) 持有实例并决定何时使用。
+实现复用 AtomUI 的 Objective-C 通知观察器，每个实例只订阅目标窗口的 `NSWindowWillStartLiveResizeNotification`、
+`NSWindowDidResizeNotification` 和 `NSWindowDidEndLiveResizeNotification`。保留系统委托和 Avalonia 原有的绘制入口。
+
+1. 只检查内容视图的直接子视图。需要唯一的、以本视图为委托的 `CAMetalLayer`，且该层采用默认 `resize` 放置方式。
+   缺少所需能力、软件绘制、多个候选层或已由宿主自定义放置时不接管。系统按钮布局不依赖 Metal。
+2. 首次保护时保留原层、`contentsGravity` 和 `contentsScale`，在关闭隐式动画的 Core Animation 事务内设为
+   `bottomLeft` 与窗口的 `backingScaleFactor`。这让新旧尺寸交替时的绘制内容与原生窗口使用同一参考边，避免把原始图像缩放至新边界。
+3. 仅在原生拖动期间，收到 `NSWindowDidResizeNotification` 后对已接管的图层调用 `displayIfNeeded`。
+   此时视图已有新尺寸，Avalonia 已标记图层需要更新。让图层委托在本次窗口更新内处理待绘制内容，
+   避免拖动上边或左边时旧图像随原点移动而露出对边。绘制期间跳过嵌套的尺寸通知。
+   渲染目标尺寸、图层委托和视图层次仍由 Avalonia 管理。
+4. 原生结束通知立即恢复原值。对没有原生手势的尺寸变化，上层调用 `PrepareFrame` 和 `FinishFrame`。
+   正在进行的原生拖动不受程序缩放的清理回调打断。`CancelResize` 与 `Dispose` 也会恢复原层并释放持有的对象。
+   通知回调不得把托管异常传回 Objective-C。

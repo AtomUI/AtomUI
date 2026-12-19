@@ -1,25 +1,88 @@
+using System.Runtime.Versioning;
 using AtomUI.Media;
 using AtomUI.Native;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Threading;
 
 namespace AtomUI.Desktop.Controls;
 
 using AvaloniaWindow = Avalonia.Controls.Window;
 
+[SupportedOSPlatform("macos")]
 internal sealed class MacOSWindowChromeManager : IWindowChromeManager
 {
     private readonly Window _window;
     private bool _initialShowStatePrepared;
+    private WindowUtilsMacOS.MacOSWindowResizeHook? _resizeHook;
+    private DispatcherTimer? _restorePlacementTimer;
 
     private MacOSWindowChromeManager(Window window)
     {
         _window = window;
+        _window.Opened += HandleOpened;
+        _window.Closed += HandleClosed;
+        _window.Resized += HandleResized;
+        _window.ScalingChanged += HandleScalingChanged;
     }
 
     internal static MacOSWindowChromeManager Attach(Window window)
     {
         return new MacOSWindowChromeManager(window);
+    }
+
+    private void HandleOpened(object? sender, EventArgs e)
+    {
+        _resizeHook ??= WindowUtilsMacOS.MacOSWindowResizeHook.TryAttach(_window);
+    }
+
+    private void HandleClosed(object? sender, EventArgs e)
+    {
+        _window.Opened -= HandleOpened;
+        _window.Closed -= HandleClosed;
+        _window.Resized -= HandleResized;
+        _window.ScalingChanged -= HandleScalingChanged;
+        if (_restorePlacementTimer is not null)
+        {
+            _restorePlacementTimer.Stop();
+            _restorePlacementTimer.Tick -= HandleRestorePlacement;
+            _restorePlacementTimer = null;
+        }
+
+        _resizeHook?.Dispose();
+        _resizeHook = null;
+    }
+
+    private void HandleScalingChanged(object? sender, EventArgs e)
+    {
+        _resizeHook?.UpdateScale();
+    }
+
+    private void HandleResized(object? sender, WindowResizedEventArgs e)
+    {
+        if (!_window.IsVisible || _window.WindowState == WindowState.FullScreen ||
+            _resizeHook?.PrepareFrame() != true)
+        {
+            return;
+        }
+
+        // AX and programmatic resizes have no end notification. A render callback may precede Metal
+        // presentation. Only defer releasing the layer placement, never layout or drawing.
+        if (_restorePlacementTimer is null)
+        {
+            _restorePlacementTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+            _restorePlacementTimer.Tick += HandleRestorePlacement;
+        }
+
+        _restorePlacementTimer.Stop();
+        _restorePlacementTimer.Start();
+    }
+
+    private void HandleRestorePlacement(object? sender, EventArgs e)
+    {
+        _restorePlacementTimer?.Stop();
+        _resizeHook?.FinishFrame();
     }
 
     public bool UsesCustomResizer => false;
@@ -60,6 +123,13 @@ internal sealed class MacOSWindowChromeManager : IWindowChromeManager
 
     public void HandlePropertyChanged(AvaloniaProperty property)
     {
+        if ((property == AvaloniaWindow.WindowStateProperty && _window.WindowState == WindowState.FullScreen) ||
+            (property == AvaloniaWindow.IsVisibleProperty && !_window.IsVisible))
+        {
+            _restorePlacementTimer?.Stop();
+            _resizeHook?.CancelResize();
+        }
+
         if (property == AvaloniaWindow.WindowStateProperty ||
             property == AvaloniaWindow.CanResizeProperty ||
             property == AvaloniaWindow.WindowDecorationMarginProperty ||
@@ -72,18 +142,6 @@ internal sealed class MacOSWindowChromeManager : IWindowChromeManager
 
     public void UpdateFrameGeometry()
     {
-        if (_window.IsCsdEnabled)
-        {
-            if (OperatingSystem.IsMacOS())
-            {
-                _window.SetMacOsResizeIndicatorVisible(true);
-            }
-            return;
-        }
-
-        if (OperatingSystem.IsMacOS())
-        {
-            _window.SetMacOsResizeIndicatorVisible(false);
-        }
+        _window.SetMacOsResizeIndicatorVisible(_window.IsCsdEnabled);
     }
 }

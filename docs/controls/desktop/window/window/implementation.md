@@ -16,6 +16,7 @@
 - `src/AtomUI.Desktop.Controls/Window/Chrome/X11WindowChromeManager.cs`
 - `src/AtomUI.Desktop.Controls/Window/Chrome/WaylandWindowChromeManager.cs`
 - `src/AtomUI.Desktop.Controls/Window/Chrome/WindowsWindowChromeManager.cs`
+- `src/AtomUI.Desktop.Controls/Window/Chrome/MacOSWindowChromeManager.cs`
 - `src/AtomUI.Desktop.Controls/Window/MacStandardWindowButtons.cs`
 - `src/AtomUI.Desktop.Controls/Window/MediaBreakPointThemeBootstrapper.cs`
 - `src/AtomUI.Desktop.Controls/Window/ReactiveWindow.cs`
@@ -182,6 +183,15 @@ Window 是全屏标题栏模式、内容来源、open state 和内容区占位�
 `NativeChromeInsets`，收到原生通知时逐颗核对目标位置。显式调用不改写附加属性，下次窗口重新配置时仍使用属性值。
 全屏期间按钮间距由 AppKit 管理。只有系统标题条满足[融合条件](full-screen-title-bar-design.md)时才按 `OffsetX` 调整整组位置。
 采用堆叠呈现时保持系统标题条原样，退出全屏后应用最新的间距和偏移。
+
+`MacOSWindowChromeManager` 在窗口打开时挂接 [原生缩放 Hook](../../../../modules/native/macos.md#6-macoswindowresizehook)，
+在缩放期间保持上一帧的像素比例，并在显示器缩放比例变化时更新绘制层。原生拖动由 AppKit 的开始和结束通知界定。
+拖动期间，AppKit 通知窗口尺寸已变更时，Hook 让本窗的 Metal 图层处理待绘制的内容，防止拖动左边或上边时对边露底。
+辅助功能和程序设置尺寸可能没有这对通知。此时仅在最后一次尺寸通知后保留绘制层设置 100 毫秒，等待已提交的画面显示。
+窗口布局、按钮定位和重绘都立即执行。隐藏或进入全屏时取消临时设置，关闭时停止计时器并释放 Hook。
+
+复测时同时记录原生按钮、标题字形和正文参照物相对窗口边缘的位置。仅检查 `Bounds` 或 AX 坐标不能发现旧画面在呈现时被拉伸。
+居中标题应随可用宽度移动，字形比例应保持稳定。快速拖动左边或上边时，还要按屏幕坐标逐帧检查右边或底边。
 
 ## 6. 交互与事件处理
 
@@ -370,6 +380,7 @@ ControlTheme Setter 和 `TemplateBinding` 无法覆盖这条赋值路径。`Wind
 - 纯文档改动运行 `git diff --check` 并检查相对链接。
 - 控件 API 或行为变更按[单元测试与验收规范](../../../../engineering/development/test-value-and-lifecycle.md)完成临时验收。
 - CSD 标题栏可见性或 frame geometry 变更临时验收 effective content margin 计算、模板绑定和完整装饰契约。
+- macOS 缩放路径变更按[固定对边回归检查](../../../../architecture/systems/windowing/macos-live-resize.md#固定对边回归检查)快速拖动左边、上边和左上角，逐帧确认右边、底边无缺口，移动侧菜单保持对齐。另按[窗口缩放排障案例](../../../../engineering/case-studies/2026-12-18-macos-window-live-resize.md)核对原生按钮位置与标题、正文的字形比例。
 - 全屏标题栏变更按 [Window 全屏标题栏设计](full-screen-title-bar-design.md) 第 10 节执行：状态机与模式解析使用注入时钟的纯逻辑测试，slot 迁移与 Dock inset 使用 headless 控件测试，主题结构测试覆盖三个 Window 模板与 drawn decorations 模板，各平台实机证据独立记录。
 - Dialog/Drawer 与 popup 分层变更运行 Dialog、Drawer、Window 回归、Popup 原语与控件家族矩阵，以及 DataGrid Popup 专项测试；真实桌面交互证据按平台独立记录。
 - DataGrid 数据内核变更运行 `tests/AtomUI.Desktop.Controls.DataGrid.Tests`。受影响的 DataGrid 控件行为按场景临时验收。

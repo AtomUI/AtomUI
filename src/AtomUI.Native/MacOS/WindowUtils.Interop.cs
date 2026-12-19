@@ -159,6 +159,9 @@ internal static class WindowUtilsInterop
     public static extern void objc_msgSend_void_bool(IntPtr receiver, IntPtr selector, bool arg);
 
     [DllImport("/usr/lib/libobjc.A.dylib", EntryPoint = "objc_msgSend")]
+    public static extern void objc_msgSend_void_double(IntPtr receiver, IntPtr selector, double arg);
+
+    [DllImport("/usr/lib/libobjc.A.dylib", EntryPoint = "objc_msgSend")]
     public static extern void objc_msgSend_void_intptr(IntPtr receiver, IntPtr selector, IntPtr arg);
 
     [DllImport("/usr/lib/libobjc.A.dylib", EntryPoint = "objc_msgSend")]
@@ -253,6 +256,12 @@ internal static class WindowUtilsInterop
         sel_registerName("removeObserver:forKeyPath:");
     public static readonly IntPtr NSViewFrameDidChangeNotificationName =
         GetAppKitGlobalObject("NSViewFrameDidChangeNotification");
+    public static readonly IntPtr NSWindowWillStartLiveResizeNotificationName =
+        GetAppKitGlobalObject("NSWindowWillStartLiveResizeNotification");
+    public static readonly IntPtr NSWindowDidResizeNotificationName =
+        GetAppKitGlobalObject("NSWindowDidResizeNotification");
+    public static readonly IntPtr NSWindowDidEndLiveResizeNotificationName =
+        GetAppKitGlobalObject("NSWindowDidEndLiveResizeNotification");
     public static readonly IntPtr NSWindowDidMoveNotificationName =
         GetAppKitGlobalObject("NSWindowDidMoveNotification");
     public static readonly IntPtr NSWindowDidEnterFullScreenNotificationName =

@@ -262,7 +262,7 @@ internal static partial class WindowUtilsMacOS
             return;
         }
 
-        registration.Notify();
+        registration.Notify(notification);
     }
 
     [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -279,7 +279,7 @@ internal static partial class WindowUtilsMacOS
             return;
         }
 
-        registration.Notify();
+        registration.Notify(IntPtr.Zero);
     }
 
     /// <summary>
@@ -287,7 +287,7 @@ internal static partial class WindowUtilsMacOS
     /// </summary>
     private interface INativeNotificationTarget
     {
-        void Notify();
+        void Notify(IntPtr notification);
     }
 
     private sealed class NativeNotificationObserverRegistration : IDisposable, INativeNotificationTarget
@@ -393,7 +393,7 @@ internal static partial class WindowUtilsMacOS
             return new NativeNotificationObserverRegistration(observedObjects, callback);
         }
 
-        public void Notify()
+        public void Notify(IntPtr notification)
         {
             if (Volatile.Read(ref _disposed) != 0)
             {

@@ -85,8 +85,11 @@ src/AtomUI.Native/
 │   ├── WindowUtils.Interop.cs
 │   └── WindowUtils.Windows.cs
 ├── MacOS/
+│   ├── MacOSPopupShadowPassThrough.cs
+│   ├── WindowUtils.FullScreenChrome.MacOS.cs
 │   ├── WindowUtils.Interop.cs
-│   └── WindowUtils.MacOS.cs
+│   ├── WindowUtils.MacOS.cs
+│   └── WindowUtils.Resize.MacOS.cs
 └── Linux/
     ├── WindowUtils.Interop.cs
     ├── WindowUtils.Linux.cs
@@ -127,6 +130,7 @@ src/AtomUI.Native/
 
 - Objective-C runtime 调用 `NSWindow.ignoresMouseEvents`。
 - 查询和重排 standard window buttons。
+- [macOS 单窗缩放 Hook](macos.md#6-macoswindowresizehook) 监听 AppKit 实时缩放通知，临时保持 Metal 绘制层的像素比例，随后恢复原值。
 - x64 的 32-byte `NSRect` 返回走 `objc_msgSend_stret`，其他架构走 `objc_msgSend`。
 
 ### Linux/X11

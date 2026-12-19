@@ -98,7 +98,7 @@ internal static partial class WindowUtilsMacOS
             Refresh();
         }
 
-        public void Notify()
+        public void Notify(IntPtr notification)
         {
             try
             {

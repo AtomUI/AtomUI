@@ -169,6 +169,10 @@ Popup 持有本次宿主请求版本和局部 `Idle -> Requesting -> Pending -> 
 false→true 或显式重开在 Completing 阶段也使旧关闭失效。`Closed` 取消播放并清空表面、打开时 TopLevel、tracker 与 wheel guard。
 离场期间更换模板时，旧表面不再可用，新表面先保持隐藏，再按当前版本稳定关闭；重新打开可取消这次排队关闭。
 
+关闭动效等待播放或正在播放时，若 `IsMotionEnabled` 变为 `false`，Popup 立即停止播放，沿用上述队列完成关闭。
+移除锚点时，Avalonia 可能正在遍历继承属性的子项并更新主题资源。在这个通知中同步关闭宿主会让
+`ContextMenu` 从遍历中的集合移除 Popup。锚点脱离视觉树时仍同步释放宿主，已排队的关闭随之失效。
+
 普通关闭在 Requesting 阶段先转发 owner 的可取消 Closing，取消时保留子菜单与宿主。Completing 直到物理 Closed 才退回 Idle；同步完成通知里打开新宿主时，旧代际不得覆盖新请求。
 
 native 模板的标准 PART_ContentPresenter 将 PopupSurface.Margin 暴露为定位 Deflate。内部 Popover/Tooltip 默认动画的端点包络确实超界时，播放前分配向外取整的透明缓冲；内容约束加回缓冲后写入宿主，宽高约束更新同步换算，保持实际内容尺寸与屏幕坐标。物理关闭清空 MotionMargin。只在动作准备时做几何和必要布局，不随 tick 调整。

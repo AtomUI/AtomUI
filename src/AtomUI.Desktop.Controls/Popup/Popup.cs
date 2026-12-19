@@ -504,7 +504,9 @@ public partial class Popup : AvaloniaPopup, IMotionAwareControl
         }
         else if (change.Property == IsMotionEnabledProperty && !CanPlayMotion)
         {
-            FinishMotion();
+            // Theme resources can change while Avalonia walks the owner's inheritance children.
+            // Closing the host here can remove the popup from that very list.
+            FinishMotion(closeImmediately: false);
         }
         else if (change.Property == IsOpenProperty)
         {
@@ -661,7 +663,7 @@ public partial class Popup : AvaloniaPopup, IMotionAwareControl
         }
         if (IsPlayingCloseMotion)
         {
-            FinishMotion();
+            FinishMotion(closeImmediately: true);
         }
     }
 

@@ -2,6 +2,10 @@
 
 本文档记录 Popup 控件级 API、Theme、Token、实现结构和设计契约变化，不替代仓库根目录 `CHANGELOG.md`。
 
+## 2026-12-19
+
+- 修复右键菜单退场时移除其锚点可能引发的索引越界，包括通过菜单关闭当前页签的场景。#569
+
 ## 2026-12-18
 
 - ArrowDecoratedBox 提供只读 `ArrangedMaskBounds` 及跨坐标系的 `TryGetMaskBounds`。保留 `GetMaskBounds()` 实时查询，菜单及树形菜单支持带缩放和旋转的遮罩边界。

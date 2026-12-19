@@ -271,7 +271,7 @@ public partial class Popup
         root.SetCurrentValue(MaxHeightProperty, MaxHeight * scaleY + vertical);
     }
 
-    private void FinishMotion()
+    private void FinishMotion(bool closeImmediately)
     {
         if (_motionTarget is not { } target)
         {
@@ -288,8 +288,15 @@ public partial class Popup
         _motionTarget = target;
         if (closing && IsPlayingCloseMotion)
         {
-            CloseMotionState = PopupCloseState.Completing;
-            Close();
+            if (closeImmediately)
+            {
+                CloseMotionState = PopupCloseState.Completing;
+                Close();
+            }
+            else
+            {
+                QueueFinalClose(version, target);
+            }
         }
         _shadowHitTest?.Invalidate();
     }

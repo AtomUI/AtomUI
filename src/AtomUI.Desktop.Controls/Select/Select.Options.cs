@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Specialized;
+using AtomUI.Controls;
 using Avalonia;
 
 namespace AtomUI.Desktop.Controls;
@@ -75,7 +76,7 @@ public partial class Select
             // including when several distinct options share the same key.
             var retained = new HashSet<ISelectOption>(selected, ReferenceEqualityComparer.Instance);
             retained.IntersectWith(Options.OfType<ISelectOption>());
-            var replacements = new Dictionary<string, Queue<ISelectOption>>(StringComparer.Ordinal);
+            var replacements = new Dictionary<(EntityKey? Key, string? Content), Queue<ISelectOption>>();
             foreach (var option in selected)
             {
                 if (!retained.Contains(option) && BuildOptionIdentity(option) is { } key)
@@ -147,10 +148,14 @@ public partial class Select
         return match;
     }
 
-    private static string? BuildOptionIdentity(ISelectOption option)
+    private static (EntityKey? Key, string? Content)? BuildOptionIdentity(ISelectOption option)
     {
-        var key = option.ItemKey?.ToString();
-        return string.IsNullOrEmpty(key) ? option.Content?.ToString() : key;
+        // An explicit key, even an empty one, must not match an unkeyed option with the same text.
+        if (option.ItemKey is { } key)
+        {
+            return (key, null);
+        }
+        return option.Content?.ToString() is { } content ? (null, content) : null;
     }
 
     private IEnumerable<ISelectOption> FindDefaultOptions()

@@ -206,8 +206,9 @@ DefaultValueCompareFn(defaultValue, option)
 `OptionsSource` 变化前，控件先把当前选择转换为稳定 identity：
 
 ```text
-option.ItemKey?.ToString()
-  else option.Content?.ToString()
+有 ItemKey（包括空文本键）→ 按 EntityKey 匹配
+无 ItemKey 且有 Content → 按无键项的 Content 文本匹配
+两者都缺失 → 仅保留同一实例
 ```
 
 整体换源优先保留仍在源中的同一实例，其次按 identity 映射到新源的第一个匹配项。Tags 保留未匹配的已选动态项。没有保留下来的选择时应用默认值。映射前后实例和顺序一致时保留原选择集合。
@@ -240,7 +241,7 @@ Tags 模式下，本地查询成功、搜索文本非空且当前候选列表没
 
 删除 tag 时，如果被删除选项是动态选项，只更新 `SelectedOptions`、运行时动态选项集合和有效候选选项。不得修改用户 `OptionsSource`，也不得向 XAML 内容子项 `Options` 执行 `Add` / `Remove`。
 
-`OptionsSource` 替换或异步加载结果到达后，Select 优先保留原实例，再使用非空 `ItemKey` 或回退的 `Content` 文本按源顺序匹配。多选换源时，同键的新条目各自只供一次替换。已选动态选项在用户选项源中找到等价正式选项时应映射为正式选项，并清理对应动态选项；找不到时保留已选动态选项，保证用户已经创建的 tag 不因外部数据刷新丢失。
+`OptionsSource` 替换或异步加载结果到达后，Select 优先保留原实例，再按源顺序使用 `ItemKey` 匹配。仅在两项都没有键时回退到 `Content` 文本匹配。多选换源时，同键的新条目各自只供一次替换。已选动态选项在用户选项源中找到等价正式选项时应映射为正式选项，并清理对应动态选项；找不到时保留已选动态选项，保证用户已经创建的 tag 不因外部数据刷新丢失。
 
 ### 7.4 最大选择数
 

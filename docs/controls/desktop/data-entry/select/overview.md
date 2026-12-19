@@ -266,7 +266,7 @@ Select 属于 Data Entry 选择控件家族，与 LineEdit、NumericUpDown、Dat
 - `SelectionChanged` 必须在选择属性变化时继续触发，并包含模式、旧值和新值。
 - `OptionsSource`、`Options` 和异步加载结果表达用户选项源；Tags 模式运行时动态选项不得写入这些用户选项源。
 - 候选列表必须使用用户选项源和 Tags 运行时动态选项合成后的有效选项源。
-- `OptionsSource` 变化必须按 `ItemKey` 优先、`Content` 兜底映射已有选择；已选 Tags 动态选项在没有正式选项可映射时必须保留。
+- `OptionsSource` 变化优先按 `ItemKey` 映射已有选择，空文本也属于有效键。仅当双方均无键时回退到 `Content` 文本匹配；已选 Tags 动态选项在没有正式选项可映射时必须保留。
 - `DefaultValues` 只在当前选择为空时应用。
 - `Tags` 模式必须保持有效过滤能力，并只在该模式下创建动态选项。
 - `MaxCount` 达到上限时，未选候选项不可继续选择，已选候选项仍可取消。

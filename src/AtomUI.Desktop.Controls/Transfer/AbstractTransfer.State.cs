@@ -335,15 +335,18 @@ public abstract partial class AbstractTransfer
         if (slot is not null)
         {
             slot.SelectedKeyChanged -= HandleTransferViewSelectedKeysChanged;
-            slot.ItemsRemoved -= HandleItemRemoved;
+            if (slot is IRemovableTransferView previous && ReferenceEquals(decorator, _targetViewDecorator))
+            {
+                previous.ItemsRemoved -= HandleItemRemoved;
+            }
         }
         slot = next;
         if (next is not null)
         {
             next.SelectedKeyChanged += HandleTransferViewSelectedKeysChanged;
-            if (ReferenceEquals(decorator, _targetViewDecorator))
+            if (next is IRemovableTransferView target && ReferenceEquals(decorator, _targetViewDecorator))
             {
-                next.ItemsRemoved += HandleItemRemoved;
+                target.ItemsRemoved += HandleItemRemoved;
             }
             RequestUpdate(UpdateKind.Selection);
         }

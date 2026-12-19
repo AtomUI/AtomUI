@@ -19,7 +19,7 @@ namespace AtomUI.Desktop.Controls;
 /// <see cref="ItemsRemoved" /> without removing anything itself. The item decorator of the panel drives the view
 /// through <see cref="ITransferView" />.
 /// </summary>
-public partial class TransferListView : ListView, ITransferView
+public partial class TransferListView : ListView, IPagedTransferView, IRemovableTransferView
 {
     #region 公共属性定义
     /// <summary>
@@ -76,7 +76,7 @@ public partial class TransferListView : ListView, ITransferView
     
     /// <summary>
     /// Whether the rows are paged. The item decorator of the panel sets it through
-    /// <c>ITransferView.SetPaginationEnabled</c>. When it is <see langword="false" />, the theme hides the pagination
+    /// <see cref="IPagedTransferView.SetPagination" />. When it is <see langword="false" />, the theme hides the pagination
     /// presenters and the current page actions of <see cref="NotifySelectAction" /> cover every row.
     /// </summary>
     public bool IsPaginationEnabled
@@ -90,11 +90,6 @@ public partial class TransferListView : ListView, ITransferView
     /// template through <c>ITransferView.SetItemTemplate</c>.
     /// </summary>
     public bool IsSupportItemTemplate => true;
-    /// <summary>
-    /// Always <see langword="true" />: the item decorator forwards its pagination setting and page size to the view
-    /// through <c>ITransferView.SetPaginationEnabled</c> and <c>ITransferView.SetPageSize</c>.
-    /// </summary>
-    public bool IsSupportPagination => true;
     #endregion
 
     #region 公共事件定义
@@ -287,9 +282,10 @@ public partial class TransferListView : ListView, ITransferView
 
     #region 实现 ITransferView
 
-    void ITransferView.SetPaginationEnabled(bool enabled)
+    void IPagedTransferView.SetPagination(bool isEnabled, int pageSize)
     {
-        SetCurrentValue(IsPaginationEnabledProperty, enabled);
+        SetCurrentValue(PageSizeProperty, pageSize);
+        SetCurrentValue(IsPaginationEnabledProperty, isEnabled);
     }
 
     void ITransferView.SetItemsSource(IEnumerable? itemsSource)
@@ -323,11 +319,6 @@ public partial class TransferListView : ListView, ITransferView
         {
             SetCurrentValue(SelectionModeProperty, SelectionMode.Multiple | SelectionMode.Toggle);
         }
-    }
-
-    void ITransferView.SetPageSize(int pageSize)
-    {
-        SetCurrentValue(PageSizeProperty, pageSize);
     }
 
     #endregion

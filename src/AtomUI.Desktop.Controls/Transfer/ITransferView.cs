@@ -13,7 +13,8 @@ namespace AtomUI.Desktop.Controls;
 /// The view is the content of the item decorator of the panel, which drives it: the decorator pushes the
 /// state of the panel in through the <c>Set</c> methods and the <c>Notify</c> methods, and reads changes
 /// back through the events. <see cref="TransferListView" /> and <see cref="TransferTreeView" /> are the
-/// built-in views.
+/// built-in views. Implement <see cref="IPagedTransferView" /> to receive page settings and
+/// <see cref="IRemovableTransferView" /> to report items to remove from the target panel.
 /// </remarks>
 public interface ITransferView
 {
@@ -39,12 +40,6 @@ public interface ITransferView
     /// </summary>
     bool IsSupportItemTemplate { get; }
     /// <summary>
-    /// Whether the view pages its items. While it is <see langword="true" />, the item decorator of the panel
-    /// forwards its pagination setting and page size through <see cref="SetPaginationEnabled" /> and
-    /// <see cref="SetPageSize" />; otherwise it calls neither.
-    /// </summary>
-    bool IsSupportPagination { get; }
-    /// <summary>
     /// The panel the view belongs to. The item decorator of the panel sets it when the view is attached.
     /// The views add the item class of that panel to their items, and <see cref="NotifyTransferCompleted" />
     /// tells the receiving panel from the sending one by it. The default is
@@ -52,13 +47,6 @@ public interface ITransferView
     /// </summary>
     TransferViewType ViewType { get; set; }
   
-    /// <summary>
-    /// Raised when the user asks to take items out of the target panel, before the owning transfer removes
-    /// the reported keys from its target keys. The view removes nothing itself. The list view raises it for
-    /// a click on the remove button of a row and for <see cref="TransferSelectAction.RemoveCurrentPage" />
-    /// with the items of the current page; the tree view never raises it.
-    /// </summary>
-    event EventHandler<TransferItemsRemovedEventArgs>? ItemsRemoved;
     /// <summary>
     /// Raised after the number of items in the view changed, with the new count. The list view counts its
     /// rows over every page; the tree view counts the nodes at every depth that are not masked.
@@ -89,7 +77,7 @@ public interface ITransferView
     void DeselectAll();
     /// <summary>
     /// Tells the view that the owning transfer is about to move checked items between the panels. Both
-    /// views receive it before checked items are transferred or target items are removed through <see cref="ItemsRemoved" />.
+    /// views receive it before checked items are transferred or target items are removed through <see cref="IRemovableTransferView.ItemsRemoved" />.
     /// <see cref="NotifyTransferCompleted" /> follows once the owning transfer has changed its target keys.
     /// The list view saves its current page here.
     /// </summary>
@@ -114,7 +102,7 @@ public interface ITransferView
     /// <see cref="TransferSelectAction.SelectAll" /> and <see cref="TransferSelectAction.DeselectAll" />
     /// itself through <see cref="SelectAll" /> and <see cref="DeselectAll" />, so what is left to a view is
     /// the actions on the current page: the list view selects or toggles the rows of the current page, or
-    /// reports them through <see cref="ItemsRemoved" />. A view ignores an action it does not handle.
+    /// reports them through <see cref="IRemovableTransferView.ItemsRemoved" />. A view ignores an action it does not handle.
     /// </summary>
     void NotifySelectAction(TransferSelectAction selectAction) { }
     /// <summary>
@@ -148,19 +136,36 @@ public interface ITransferView
     /// when it has no template. The default implementation does nothing.
     /// </summary>
     public void SetItemTemplate(IDataTemplate? itemTemplate) {}
+}
+
+/// <summary>
+/// A transfer panel that can page its items. The owner supplies the complete page settings when the view
+/// is attached and whenever either setting changes.
+/// </summary>
+public interface IPagedTransferView : ITransferView
+{
     /// <summary>
-    /// Enables or disables paging of the items of the view. The item decorator of the panel calls it when
-    /// the view is attached and when the pagination setting or the page size of the transfer changes, only
-    /// while <see cref="IsSupportPagination" /> is <see langword="true" />. The default implementation does
-    /// nothing.
+    /// Applies the current page settings to this view.
     /// </summary>
-    public void SetPaginationEnabled(bool enabled) {}
+    /// <param name="isEnabled">
+    /// Whether the view should show one page at a time.
+    /// </param>
+    /// <param name="pageSize">
+    /// The number of items per page when paging is enabled.
+    /// </param>
+    void SetPagination(bool isEnabled, int pageSize);
+}
+
+/// <summary>
+/// A transfer panel that lets the user remove items from the target selection.
+/// </summary>
+public interface IRemovableTransferView : ITransferView
+{
     /// <summary>
-    /// Sets the number of items on a page. The item decorator of the panel calls it right after
-    /// <see cref="SetPaginationEnabled" />, only while <see cref="IsSupportPagination" /> is
-    /// <see langword="true" />; a view that does not page its items ignores it.
+    /// Raised when the user asks to remove items from the target panel. The owner removes their keys from
+    /// <see cref="AbstractTransfer.TargetKeys" />. A view attached to the source panel cannot remove target items.
     /// </summary>
-    void SetPageSize(int pageSize) { }
+    event EventHandler<TransferItemsRemovedEventArgs>? ItemsRemoved;
 }
 
 internal interface ITransferDecoratorProvider

@@ -49,7 +49,9 @@ Transfer 的公共契约由 public/protected 类型成员、Avalonia 属性、�
 
 `TargetKeys` 表示已经移动到目标面板的条目 key，是 Transfer 的提交值；`SelectedKeys` 表示当前源面板和目标面板内被选中的条目 key。两者默认 `BindingMode.TwoWay`，并支持 `INotifyCollectionChanged` 集合的原地 `Add`、`Remove`、`Replace`、`Move` 和 `Reset`。当绑定集合可写时，Transfer 交互优先原地更新已有集合，避免替换绑定源造成外部状态不同步。
 
-条目缺失键时不会以空键加入选择，显式空字符串仍是有效键。
+自定义面板实现 `ITransferView`。支持分页的面板额外实现 `IPagedTransferView.SetPagination(bool isEnabled, int pageSize)`，
+在挂载和配置变化时接收完整设置。允许从目标侧移除条目的面板实现 `IRemovableTransferView`，通过 `ItemsRemoved` 报告请求。
+内置列表两者都支持，树面板只实现基础视图。条目缺失键时不会以空键加入选择，显式空字符串仍是有效键。
 
 `SelectionChanged` 在两侧有效勾选发生变化后发布一次。`SourceSelectedKeys` 和 `TargetSelectedKeys` 均为非空的 `IReadOnlyList<EntityKey>` 快照，空侧返回空列表。要修改勾选请更新 `SelectedKeys`。过滤、翻页或显示内容替换只要保留了原勾选，就不触发这个事件。
 

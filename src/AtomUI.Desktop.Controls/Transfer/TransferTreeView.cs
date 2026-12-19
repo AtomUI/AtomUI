@@ -95,21 +95,9 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
     /// template through <c>ITransferView.SetItemTemplate</c>.
     /// </summary>
     public bool IsSupportItemTemplate => true;
-    /// <summary>
-    /// Always <see langword="false" />: the item decorator forwards neither a pagination setting nor a page size to
-    /// the view, and the methods that would apply them do nothing.
-    /// </summary>
-    public bool IsSupportPagination => false;
     #endregion
     
     #region 公共事件定义
-#pragma warning disable CS0067
-    /// <summary>
-    /// Never raised: the tree view has no control that removes nodes. It exists only to satisfy
-    /// <see cref="ITransferView.ItemsRemoved" />.
-    /// </summary>
-    public event EventHandler<TransferItemsRemovedEventArgs>? ItemsRemoved;
-#pragma warning restore CS0067
     /// <summary>
     /// Raised after <see cref="SelectedKeys" /> and the checked nodes have been synchronized. Also raised
     /// when the current collection raises <c>CollectionChanged</c>.

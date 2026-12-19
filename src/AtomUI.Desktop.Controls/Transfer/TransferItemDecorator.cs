@@ -483,10 +483,9 @@ internal class TransferItemDecorator : TemplatedControl,
         if (change.Property == IsPaginationEnabledProperty ||
             change.Property == PageSizeProperty)
         {
-            if (_transferView is ITransferView transferView && transferView.IsSupportPagination)
+            if (_transferView is IPagedTransferView paged)
             {
-                transferView.SetPaginationEnabled(IsPaginationEnabled);
-                transferView.SetPageSize(PageSize);
+                paged.SetPagination(IsPaginationEnabled, PageSize);
             }
         }
 
@@ -588,10 +587,9 @@ internal class TransferItemDecorator : TemplatedControl,
     private void ConfigureTransferView(ITransferView transferView, Control transferControl)
     {
         transferView.ItemCountChanged += HandleItemsCountChanged;
-        if (transferView.IsSupportPagination)
+        if (transferView is IPagedTransferView paged)
         {
-            transferView.SetPaginationEnabled(IsPaginationEnabled);
-            transferView.SetPageSize(PageSize);
+            paged.SetPagination(IsPaginationEnabled, PageSize);
         }
 
         transferView.SetItemsSource(ItemsSource);

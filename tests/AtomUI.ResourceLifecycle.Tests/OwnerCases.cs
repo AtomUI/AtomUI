@@ -149,6 +149,20 @@ internal static partial class Cases
         child.Show();
         await Program.Frame(child);
         row.Tree(child);
+        // Window decorations can be siblings of the window under its presentation root.
+        var source = child.GetPresentationSource();
+        var titleBars = source?.RootVisual?.GetSelfAndVisualDescendants().OfType<D.WindowTitleBar>()
+            .Where(bar => ReferenceEquals(bar.GetPresentationSource(), source) && bar.IsLoaded &&
+                          bar.IsEffectivelyVisible && bar.Bounds.Height > 0)
+            .ToArray() ?? [];
+        row.Check(titleBars.Length == 1, $"expected one visible title bar, found {titleBars.Length}");
+        foreach (var bar in titleBars)
+        {
+            if (!child.IsVisualAncestorOf(bar))
+            {
+                row.Track(bar);
+            }
+        }
         child.Close();
         row.Check(closed == 1 && child.TryGetPlatformHandle() == null, "window did not close");
     }

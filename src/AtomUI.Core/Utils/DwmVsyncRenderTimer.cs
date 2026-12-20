@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Runtime.Versioning;
 using AtomUI.Animations;
 using Avalonia.Rendering;
@@ -96,26 +97,34 @@ internal sealed class DwmVsyncRenderTimer : IRenderTimer, IMotionPresentationClo
                 _attached.WaitOne();
                 continue;
             }
-            var synchronized = WaitForComposition();
-            // The handler may have been cleared while the composition was awaited, so read the field again.
-            var tick = _tick;
-            if (tick is null)
-            {
-                continue;
-            }
-            _lastTickStart = Stopwatch.GetTimestamp();
-            UpdatePresentationTiming(synchronized);
-            Interlocked.Increment(ref _framesStarted);
-            Volatile.Write(ref _framesInFlight, 1);
-            try
-            {
-                FrameStarted?.Invoke();
-                tick(_clock.Elapsed);
-            }
-            finally
-            {
-                Volatile.Write(ref _framesInFlight, 0);
-            }
+            RenderFrame();
+        }
+    }
+
+    // Run can wait indefinitely. Keep both delegate snapshots in a separate stack frame so the JIT
+    // cannot keep unsubscribed animation targets alive while the render thread is idle.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private void RenderFrame()
+    {
+        var synchronized = WaitForComposition();
+        // The handler may have been cleared while the composition was awaited, so read the field again.
+        var tick = _tick;
+        if (tick is null)
+        {
+            return;
+        }
+        _lastTickStart = Stopwatch.GetTimestamp();
+        UpdatePresentationTiming(synchronized);
+        Interlocked.Increment(ref _framesStarted);
+        Volatile.Write(ref _framesInFlight, 1);
+        try
+        {
+            FrameStarted?.Invoke();
+            tick(_clock.Elapsed);
+        }
+        finally
+        {
+            Volatile.Write(ref _framesInFlight, 0);
         }
     }
 

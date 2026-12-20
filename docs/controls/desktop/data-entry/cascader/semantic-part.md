@@ -178,8 +178,8 @@ suffix 区默认前景色为 `ColorTextQuaternary`，下拉指示箭头（Select
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
 | AtomUI 节点 | `SelectHandleTheme.axaml` 中 `PART_ClearButton`（internal `InputClearIconButton`，公共契约承诺 Avalonia `Button`） |
-| 职责 | 后缀 handle 内的清除按钮，`IsAllowClear` 启用、非空选择且输入区 hover / pressed 时可见。 |
-| 相关 API | `IsAllowClear`、`Clear()` |
+| 职责 | 后缀 handle 内的清除按钮，`IsClearButtonEnabled` 启用、非空选择且输入区 hover / pressed 时可见。 |
+| 相关 API | `IsClearButtonEnabled`、`Clear()` |
 | 相关 Token | SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -323,7 +323,7 @@ suffix 区默认前景色为 `ColorTextQuaternary`，下拉指示箭头（Select
 ## 3. 数量语义
 
 `root`、`prefix`、`content`、`placeholder`、`input`、`suffix`、`clear`、`itemContent`、`itemRemove`、
-`popup.root` 均为静态模板节点，`Single`；状态变化（`IsMultiple`、`IsFilterEnabled`、`IsAllowClear`、选择
+`popup.root` 均为静态模板节点，`Single`；状态变化（`IsMultiple`、`IsFilterEnabled`、`IsClearButtonEnabled`、选择
 非空、disabled、`IsClosable`）只切换可见性或有效视觉值，不增删 marker。`item` / `popup.list` /
 `popup.listItem` 为 `Multiple`：`item` 随选中项集合在标签区创建与销毁；`popup.list` 弹层打开时根列 +
 已展开子级列同时存在，收起或 `ResetInteractionState()` 后只剩根列，过滤态下由过滤列表替代；
@@ -398,7 +398,7 @@ suffix 区默认前景色为 `ColorTextQuaternary`，下拉指示箭头（Select
   `CascaderViewFilterList` 容器创建）。
 - 生成的 `Cascader*Style` 可编译并命中目标节点。
 - 钉住弹层在打开前抑制 light-dismiss 遮罩；重开与数据源重置后弹层部件 marker 保持。
-- 状态变化（单选/多选、过滤、`IsAllowClear`、disabled）不改变 marker 身份与数量语义。
+- 状态变化（单选/多选、过滤、`IsClearButtonEnabled`、disabled）不改变 marker 身份与数量语义。
 - 默认主题不消费 `.semantic-*`，未声明用户 Semantic Style 时不增加 selector activator。
 - Gallery Semantic Parts Tab 延迟创建 Preview，弹层钉住常开并以多选预选呈现标签，13 个 Part 均可解析
   高亮。

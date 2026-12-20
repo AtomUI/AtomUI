@@ -80,7 +80,7 @@ IsStringMode=true
 
 `IsKeyboardEnabled=false` 只拦截 `Up`、`Down`、`PageUp` 和 `PageDown` 的步进行为，不改变普通文本输入、焦点和鼠标行为。
 
-清除按钮只在 `IsAllowClear=true`、`IsReadOnly=false` 且 `Text` 非空时显示。按钮和 Form 重置都清除编辑状态，即使数值已经为空。
+清除按钮只在 `IsClearButtonEnabled=true`、`IsReadOnly=false` 且 `Text` 非空时显示。按钮和 Form 重置都清除编辑状态，即使数值已经为空。
 
 `Mode=Spinner` 下左右按钮点击继续进入统一 spin 语义，不在 NumericUpDown 内直接执行 `Value += Increment` 或 `Value -= Increment`。
 

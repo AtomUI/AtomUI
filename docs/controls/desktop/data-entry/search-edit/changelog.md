@@ -2,6 +2,11 @@
 
 本文档记录 SearchEdit 控件级设计、API、主题契约、Token 和实现结构的变化。它用于维护控件设计历史，不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-20
+
+- API
+  - `IsAllowClear` 和 `IsEnableRevealButton` 分别改名为 `IsClearButtonEnabled` 和 `IsRevealButtonEnabled`，搜索按钮的触发条件不变。
+
 ## 2026-12-18
 
 - `SearchButtonText` 改为 `SearchButtonContent`，使用 `SearchButtonContentTemplate` 显示结构化内容。

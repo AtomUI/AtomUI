@@ -8,6 +8,11 @@
 - 不记录临时讨论、纯格式化或没有长期价值的实现细节。
 - 架构文档始终描述最新设计状态；历史变化记录在本文档。
 
+## 2026-12-20
+
+- API
+  - `IsAllowClear` 改名为 `IsClearButtonEnabled`，仍与 `TextBox` 共享属性注册。只读或内容为空时继续隐藏按钮。
+
 ## 2026-12-18
 
 - `NumericUpDownSuffixStyle` 只定制后缀内容。原先作用于整个尾部区域的间距、对齐等设置迁入 `NumericUpDownSuffixGroupStyle`。

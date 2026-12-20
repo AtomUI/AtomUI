@@ -179,8 +179,8 @@ Select 是唯一 Semantic owner，公开 13 个 Semantic Part（语义对齐：`
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
 | AtomUI 节点 | `SelectHandleTheme.axaml` 中 `PART_ClearButton`（internal `InputClearIconButton`，公共契约承诺 Avalonia `Button`） |
-| 职责 | 后缀 handle 内的清除按钮，`IsAllowClear` 启用、非空选择且输入区 hover / pressed 时可见。 |
-| 相关 API | `IsAllowClear`、`Clear()` |
+| 职责 | 后缀 handle 内的清除按钮，`IsClearButtonEnabled` 启用、非空选择且输入区 hover / pressed 时可见。 |
+| 相关 API | `IsClearButtonEnabled`、`Clear()` |
 | 相关 Token | SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -328,7 +328,7 @@ Select 是唯一 Semantic owner，公开 13 个 Semantic Part（语义对齐：`
 
 `root`、`prefix`、`content`、`placeholder`、`input`、`suffix`、`clear`、`itemContent`、`itemRemove`、
 `popup.root`、`popup.list` 均为静态模板节点或每弹层唯一容器，`Single`；状态变化（`Mode`、
-`IsSearchEnabled`、`IsAllowClear`、选择非空、disabled、`IsClosable`）只切换可见性或有效视觉值，不增删
+`IsSearchEnabled`、`IsClearButtonEnabled`、选择非空、disabled、`IsClosable`）只切换可见性或有效视觉值，不增删
 marker。`item` / `popup.listItem` 为 `Multiple`：`item` 随选中项集合在标签区创建与销毁；`popup.listItem`
 条目数量随选项与过滤结果变化，虚拟化回收复用容器时 marker 保持不变。
 
@@ -422,7 +422,7 @@ Style 命中 `SelectHandle` 内的 `IconPresenter`，其 `IconBrush` 已桥接 `
   容器创建）。
 - 生成的 `Select*Style` 可编译并命中目标节点。
 - 钉住弹层在打开前抑制 light-dismiss 遮罩；重开与模板重应用后弹层部件 marker 保持。
-- 状态变化（单选/多选、过滤、`IsAllowClear`、disabled）不改变 marker 身份与数量语义。
+- 状态变化（单选/多选、过滤、`IsClearButtonEnabled`、disabled）不改变 marker 身份与数量语义。
 - 默认主题不消费 `.semantic-*`，未声明用户 Semantic Style 时不增加 selector activator。
 - Gallery Semantic Parts Tab 延迟创建 Preview，弹层钉住常开并以多选预选呈现标签，13 个 Part 均可解析
   高亮。

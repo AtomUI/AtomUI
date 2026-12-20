@@ -29,7 +29,7 @@ descriptor，也不能通过继承关系自动获得其他 owner 的 owner-scope
 | RuntimeCreated | `false` |
 | AtomUI 节点 | LineEdit owner |
 | 职责 | 承载文本值、输入状态、尺寸、variant、验证状态和 owner-scoped Semantic Style 入口。 |
-| 相关 API | `Text`、`SizeType`、`StyleVariant`、`Status`、`IsEnabled`、`IsReadOnly`、`IsAllowClear`、`IsShowCount`、`Background`、`BorderBrush` |
+| 相关 API | `Text`、`SizeType`、`StyleVariant`、`Status`、`IsEnabled`、`IsReadOnly`、`IsClearButtonEnabled`、`IsShowCount`、`Background`、`BorderBrush` |
 | 相关 Token | SharedToken、`LineEditToken` |
 | 稳定性 | stable since 6.2.0 |
 
@@ -104,7 +104,7 @@ descriptor，也不能通过继承关系自动获得其他 owner 的 owner-scope
 | RuntimeCreated | `false` |
 | AtomUI 节点 | 内部后缀布局 `StackPanel` |
 | 职责 | 组织 clear、reveal、Form feedback、内部右侧内容和 count 的横向布局。 |
-| 相关 API | `InnerRightContent`、`InnerRightContentTemplate`、`IsAllowClear`、`IsEnableRevealButton`、`IsShowCount` |
+| 相关 API | `InnerRightContent`、`InnerRightContentTemplate`、`IsClearButtonEnabled`、`IsRevealButtonEnabled`、`IsShowCount` |
 | 相关 Token | `UniformlyPaddingXXS`、输入尺寸 padding |
 | 稳定性 | stable since 6.2.0 |
 
@@ -128,11 +128,11 @@ clear 与 count 仍拥有各自更窄的 Part。reveal、Form feedback 和用户
 | RuntimeCreated | `false` |
 | AtomUI 节点 | `InputClearIconButton#PART_ClearButton` |
 | 职责 | 提供清除当前文本的操作入口。 |
-| 相关 API | `IsAllowClear`、`ClearIcon`、`IsReadOnly`、`Text` |
+| 相关 API | `IsClearButtonEnabled`、`ClearIcon`、`IsReadOnly`、`Text` |
 | 相关 Token | clear 按钮主题与 SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
-`IsAllowClear=true` 时创建 `clear`，关闭功能时移除。启用期间，`IsEffectiveShowClearButton` 只切换可见性。它适合定制 `Opacity`、`Margin`、`Padding`、`Cursor` 和
+`IsClearButtonEnabled=true` 时创建 `clear`，关闭功能时移除。启用期间，`IsEffectiveShowClearButton` 只切换可见性。它适合定制 `Opacity`、`Margin`、`Padding`、`Cursor` 和
 Button 级交互属性；清除命令仍必须进入 `NotifyClearButtonClicked()` / `Clear()` 的统一行为，不通过样式替换文本状态源。
 
 ### 1.6 `count`

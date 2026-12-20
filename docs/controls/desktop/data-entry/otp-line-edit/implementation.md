@@ -70,7 +70,7 @@ OtpLineEdit
 | PART_CellsHost | ItemsControl | 根模板 | 根 | Length | template-stable | 内置布局与输入法精确定位需要此部件 |
 | 字符格 | OtpLineEditCell | 数据模板 | 列表容器 | SizeType、Status | internal-observable | 定制使用 cell 专用 Style |
 | 分隔区 | Border | 数据模板 | 列表容器 | Separator | internal-observable | 每格都存在，末格和无内容时隐藏 |
-| PART_ClearButton | IconButton | 根模板 | 根 | IsAllowClear、ClearIcon | template-stable | 可选，点击清空 |
+| PART_ClearButton | IconButton | 根模板 | 根 | IsClearButtonEnabled、ClearIcon | template-stable | 可选，点击清空 |
 | PART_FormFeedBack | ContentPresenter | 根模板 | 根 | 表单反馈 | template-stable | 可选，显示当前反馈对象 |
 
 ## 6. 生命周期与模板接入

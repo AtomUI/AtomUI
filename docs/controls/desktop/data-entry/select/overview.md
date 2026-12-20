@@ -111,7 +111,7 @@ Select 的公共 API 分布在 `AbstractSelect` 和 `Select` 两层。`AbstractS
 | `StyleVariant` | `InputControlStyleVariant` | 输入表面样式。 |
 | `Status` | `InputControlStatus` | 显式输入反馈状态；最终视觉由 `InputControlFrame.EffectiveStatus` 计算，native validation error 以 `DataValidationErrors` 为唯一真源。 |
 | `PlaceholderText` / `PlaceholderForeground` | `string?` / `IBrush?` | 空选择时的占位文本和颜色。 |
-| `IsAllowClear` / `ClearIcon` | `bool` / `PathIcon?` | 清除入口和图标。 |
+| `IsClearButtonEnabled` / `ClearIcon` | `bool` / `PathIcon?` | 清除入口和图标。 |
 | `SuffixIcon` / `SuffixLoadingIcon` | `PathIcon?` | 普通展开指示和 loading 指示。 |
 | `LeftAddOn` / `RightAddOn` | `object?` | 外部左右 AddOn。 |
 | `InnerLeftContent` / `InnerRightContent` | `object?` | 内部左右内容。 |

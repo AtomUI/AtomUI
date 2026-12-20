@@ -31,6 +31,7 @@ NuGet 包和 C# 命名空间均为 `AtomUI.Desktop.Controls`。AXAML 使用 `xml
 | `OptionsAsyncLoader` | 由加载器决定候选和排序。本地源与绑定保持独立，清除加载器后恢复本地查询 |
 | `QueryDelay`、`QueryTimeout` | 防抖默认零，作用于本地和远程查询。远程请求默认超时 10 秒，零和 Timeout.InfiniteTimeSpan 禁用超时 |
 | `IsLoading` | 只读，覆盖防抖及查询过程。搜索按钮的忙碌状态由 IsOperating 独立控制 |
+| `IsClearButtonEnabled` | 默认关闭。三种编辑器均按此开关创建或移除清除按钮，空文本和只读状态下隐藏按钮。 |
 | `MaxLength`、`IsAutoFocus` | 长度限制交给内部编辑器，默认零表示不限。自动聚焦默认关闭，加载时仅对可编辑且可见的控件生效 |
 | `MaxVisibleOptions`、`MaxDropDownHeight` | 默认按 10 行计算，行数必须为正。额外高度上限包含内边距，默认无限制 |
 | `PopupWidth`、`Placement` | 默认 `MatchInput` 跟随输入框，`Auto` 按内容在主题范围内测量，固定数值按 DIP 指定。默认向下展开，支持向上展开 |
@@ -76,7 +77,7 @@ email.Populating += (_, e) =>
 <atom:AutoComplete Width="280"
                    Value="{Binding Query}"
                    OptionsSource="{Binding Suggestions}"
-                   IsAllowClear="True"
+                   IsClearButtonEnabled="True"
                    MaxVisibleOptions="5"
                    MaxDropDownHeight="200" />
 ```

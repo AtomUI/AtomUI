@@ -3,6 +3,11 @@
 本文档记录 Cascader 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-20
+
+- API
+  - 清除按钮开关 `IsAllowClear` 改名为 `IsClearButtonEnabled`，对应的属性字段改名为 `IsClearButtonEnabledProperty`。默认值仍为 `false`。
+
 ## 2026-12-18
 
 - `IsDropDownOpen` 默认双向绑定，取消开关时恢复绑定源。使用 `CascaderInputStyle` 同时定制单选和多选搜索框。普通标签与折叠数量标签共用 `MultipleItemBg` 和 `FilledMultipleItemBg`。

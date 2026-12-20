@@ -1,5 +1,10 @@
 # LineEdit Changelog
 
+## 2026-12-20
+
+- API
+  - `TextBox`、`LineEdit`、`SearchEdit` 和 `TextArea` 的 `IsAllowClear` 改名为 `IsClearButtonEnabled`，`IsEnableRevealButton` 改名为 `IsRevealButtonEnabled`。两个开关仍默认关闭。C#、AXAML、样式选择器及对应的 `Property` 字段须同步迁移并重新编译。显密按钮仍需模板支持。
+
 ## 2026-12-18
 
 - `TextArea.Lines` 改为正整数 `PreferredLines`，默认 2。原来设置 0 的场景改用 `IsAutoSize="True"`。自动模式和显式高度均保留首选行数。

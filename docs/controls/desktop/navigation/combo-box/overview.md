@@ -49,7 +49,7 @@ ComboBox 的公共契约由 public/protected 类型成员、Avalonia 属性、�
 | 空态 | `IsShowEmptyIndicator`、`EmptyIndicator`、`EmptyIndicatorTemplate`、`EmptyIndicatorPadding` | 控制空态开关、内容、模板和内容区域内边距；显示条件见 §4.1。 |
 | 选项模板 | `DropDownItemTemplate` | 只影响下拉行，按 `ItemsSource` 的元素类型推导绑定。 |
 | 选择与集合 | `SelectedItem`、`SelectedIndex`、`SelectedValue`、`SelectedValueBinding`、`DropDownDisplayPageSize`、`Filter`、`IsFilterEnabled` | 维护选择、展开、过滤、分页、分组或集合状态。 |
-| 交互与状态 | `IsAllowClear`、`IsMotionEnabled`、`PopupHostMode`、`IsPopupPinnedOpen`、`Status`、`IsShowOverflowTip`、`OverflowTipDelay`、`OverflowTipPlacement` | 表达用户可观察状态、可用性、清除、加载、反馈和非编辑态选中内容溢出提示语义。Form 校验扩展状态进入内部 `FormStatus`，不覆盖显式 `Status`。 |
+| 交互与状态 | `IsClearButtonEnabled`、`IsMotionEnabled`、`PopupHostMode`、`IsPopupPinnedOpen`、`Status`、`IsShowOverflowTip`、`OverflowTipDelay`、`OverflowTipPlacement` | 表达用户可观察状态、可用性、清除、加载、反馈和非编辑态选中内容溢出提示语义。Form 校验扩展状态进入内部 `FormStatus`，不覆盖显式 `Status`。 |
 | 视觉与布局 | `SizeType`、`StyleVariant` | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
 | 其他稳定入口 | `LeftAddOn`、`RightAddOn` | 保留为 public surface，变更前需确认 Gallery 和用户 XAML 依赖。 |
 
@@ -121,7 +121,7 @@ ComboBox 的公共 Semantic Part 契约如下。契约字段（Selector、Contra
 
 ### 清除值
 
-`IsAllowClear` 默认 `false`。启用后，有选中项（包括值为 null 的项），或编辑态存在非空文本时，hover 或键盘焦点在控件内会显示清除按钮；禁用、无可清除值或关闭该选项时隐藏。箭头继续用于展开下拉。启用清除时预留入口空间，hover / focus 不移动 Auto Width 控件的下拉箭头。
+`IsClearButtonEnabled` 默认 `false`。启用后，有选中项（包括值为 null 的项），或编辑态存在非空文本时，hover 或键盘焦点在控件内会显示清除按钮；禁用、无可清除值或关闭该选项时隐藏。箭头继续用于展开下拉。启用清除时预留入口空间，hover / focus 不移动 Auto Width 控件的下拉箭头。
 
 清除会将 `SelectedIndex` 置为 `-1`、`SelectedItem` 置为 null，并清空 `Text`；应用对这些属性的绑定继续有效。过滤模式通过既有文本流清空 `FilterValue`，恢复候选。点击清除不切换弹层开关，已打开或钉住的弹层保持其状态；焦点回到输入区域。清除按钮支持 `ComboBoxClearStyle` 声明式定制，不改变既有部件的身份。
 

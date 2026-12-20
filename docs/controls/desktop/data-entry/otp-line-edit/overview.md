@@ -45,7 +45,7 @@ OtpLineEdit 的公共 API 以文本值、长度、输入约束、显示辅助和
 | `PlaceholderText` | 空 cell 的占位提示；多字符占位按 cell 展示策略分配。 |
 | `IsReadOnly` | 允许查看和复制当前验证码文本，但禁止编辑、删除、粘贴和清除。 |
 | `ClearIcon` | 清除按钮的图标，未指定时使用按钮的默认图标。 |
-| `IsAllowClear` | 是否显示清除入口；清除动作必须进入统一 `Clear()` 语义。 |
+| `IsClearButtonEnabled` | 是否显示清除入口；清除动作必须进入统一 `Clear()` 语义。 |
 
 输入约束 API：
 

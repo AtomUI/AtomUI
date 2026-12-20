@@ -2,6 +2,11 @@
 
 本文档记录 ComboBox 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-20
+
+- API
+  - `IsAllowClear` 改名为 `IsClearButtonEnabled`。与 `TextBox` 共享的属性字段同步更名为 `IsClearButtonEnabledProperty`，悬停和焦点条件不变。
+
 ## 2026-12-18
 
 - 新增 `SelectionCommitted`，支持分别观察用户确认和实际选择变化。配置 `SelectedValueBinding` 后表单采用有效选中键。

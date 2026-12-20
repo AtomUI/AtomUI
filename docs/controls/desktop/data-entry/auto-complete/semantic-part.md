@@ -54,16 +54,16 @@ AutoComplete 家族有三个 public owner：`AutoComplete`、`AutoCompleteSearch
 - `content`：输入内容面板，承载文本呈现器与占位符。
 - `placeholder`：输入为空时显示的占位符文本。
 - `input`：可编辑输入区域的 `TextPresenter`。
-- `clear`：后缀区域的清除按钮，`IsAllowClear` 启用且有输入时可见（`ClearIcon` 可定制）。
+- `clear`：后缀区域的清除按钮，`IsClearButtonEnabled` 启用且有输入时可见（`ClearIcon` 可定制）。
 - `popup.root`：候选弹层根 `Border`，可定制弹层边框、背景与宽度。
 - `popup.list`：弹层内候选列表容器（`CandidateList`）。
 - `popup.listItem`：单个候选条目（`CandidateListItem`），每个选项运行时创建一个实例。
 
 ## 2. 数量语义
 
-`root`、`prefix`、`content`、`placeholder`、`input`、`clear`、`popup.root`、`popup.list` 均为静态模板节点，
-`Single`；状态变化（聚焦、有值、`IsAllowClear`、Status）只切换可见性或有效视觉值，不增删 marker。`clear` 未启用
-`IsAllowClear` 时隐藏但 marker 仍存在。`popup.listItem` 为 `Multiple`：候选弹层打开时按过滤后选项数实例化，
+`root`、`prefix`、`content`、`placeholder`、`input`、`popup.root`、`popup.list` 均为 `Single`。
+`clear` 也是 `Single`。内层编辑器在 `IsClearButtonEnabled` 打开时创建按钮，关闭时移除。启用期间，空文本和只读状态仅影响可见性。
+`popup.listItem` 为 `Multiple`，候选弹层打开时按过滤后选项数实例化，
 关闭或空数据源为 0，条目回收后随复用重建，marker 保持不变。
 
 ## 3. 定制方式
@@ -134,7 +134,7 @@ Semantic Style 服从 Avalonia 原生属性优先级。
   模板在运行时实例化路径携带。
 - 生成的 `AutoComplete*Style` / `AutoCompleteSearchEdit*Style` / `AutoCompleteTextArea*Style` 可编译并跨越
   嵌套 owner 模板边界命中最低 public `ContractType`。
-- `IsAllowClear`、Status、候选开关等状态变化不改变 marker 身份与数量语义。
+- 切换 `IsClearButtonEnabled` 后验证 `clear` 节点随之创建或移除。启用期间最多有一个节点。
 - 默认主题不消费 `.semantic-*`，未声明用户 Semantic Style 时不增加 selector activator。
 - Gallery Semantic Parts Tab 延迟创建 Preview，9 个 Part 均可解析高亮。
 - descriptor、生成 Style 与 NativeAOT 路径使用编译期生成数据，不依赖运行时反射或 VisualTree 扫描。

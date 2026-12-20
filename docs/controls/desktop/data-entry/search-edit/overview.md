@@ -55,7 +55,8 @@ SearchEdit 的公共 API 由继承的 `LineEdit` 文本输入 API 和搜索专�
 | `SizeType` | 输入尺寸密度，类型为 `CustomizableSizeType`。 |
 | `StyleVariant` | 输入表面样式。 |
 | `Status` | 显式输入反馈状态；最终视觉由 `InputControlFrame.EffectiveStatus` 计算，native validation error 以 `DataValidationErrors` 为唯一真源。 |
-| `IsAllowClear` / `ClearIcon` | 搜索文本清除入口。 |
+| `IsClearButtonEnabled` / `ClearIcon` | 搜索文本清除入口。 |
+| `IsRevealButtonEnabled` | 提供切换密码明文的按钮，默认关闭。 |
 | `InnerLeftContentTemplate` / `InnerRightContentTemplate` | 输入框内部前后缀内容模板。 |
 | `LeftAddOn` / `LeftAddOnTemplate` | 输入框左侧外部附加内容。 |
 | `IsMotionEnabled` | 内部按钮和输入壳体动效开关。 |

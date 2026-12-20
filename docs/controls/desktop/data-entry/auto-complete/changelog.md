@@ -2,6 +2,11 @@
 
 本文档记录 AutoComplete 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-20
+
+- API
+  - `AutoComplete`、`AutoCompleteSearchEdit` 和 `AutoCompleteTextArea` 的 `IsAllowClear` 改名为 `IsClearButtonEnabled`，继续将开关传给内部编辑器。
+
 ## 2026-12-18
 
 - `Populating` 通过 `SetOptions` 接受候选或异步任务。读取最终候选改用 `Populated.Options`。

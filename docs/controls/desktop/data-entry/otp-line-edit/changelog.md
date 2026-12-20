@@ -2,6 +2,11 @@
 
 本文档记录 OtpLineEdit 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-20
+
+- API
+  - 清除按钮开关 `IsAllowClear` 改名为 `IsClearButtonEnabled`，对应的属性字段改名为 `IsClearButtonEnabledProperty`。默认值仍为 `false`。
+
 ## 2026-12-18
 
 - `Text` 改为默认双向、启用数据校验的 `StyledProperty`，支持条件样式。初始化统一按最终长度提交，运行时缩短长度会永久裁剪。

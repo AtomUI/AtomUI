@@ -64,7 +64,7 @@ LineEdit 的设计语言来自可编辑文本表面和输入辅助内容的组�
 | 输入密度 | 控件在表单和工具栏中的尺寸等级。 | `SizeType=Large/Middle/Small/Custom`。 |
 | 输入表面 | 边框和背景的视觉强度。 | `Outlined`、`Filled`、`Borderless`、`Underlined`。 |
 | 反馈状态 | 输入的校验和业务状态。 | `Default`、`Error`、`Warning`。 |
-| 辅助内容 | 外部附加、内部前后缀、清除、密码显示、字数统计和 Form feedback。 | AddOn、`InnerLeftContent`、`InnerRightContent`、`IsAllowClear`、`IsEnableRevealButton`、`IsShowCount`。 |
+| 辅助内容 | 外部附加、内部前后缀、清除、密码显示、字数统计和 Form feedback。 | AddOn、`InnerLeftContent`、`InnerRightContent`、`IsClearButtonEnabled`、`IsRevealButtonEnabled`、`IsShowCount`。 |
 | 专用输入 | 搜索、多行、自动高度和可拖拽调整高度。 | `SearchEdit`、`TextArea`、`IsAutoSize`、`IsResizable`。 |
 
 `Custom` 尺寸不是第四套预设 Token。它以 `Middle` 作为未显式设置时的视觉基线，并允许用户通过 `Height`、`FontSize`、`Padding` 等常规属性覆盖实际尺寸。
@@ -95,10 +95,10 @@ AtomUI 输入扩展 API：
 | --- | --- | --- |
 | `SizeType` | `TextBox`、`LineEdit`、`SearchEdit`、`TextArea` | 输入尺寸密度，类型为 `CustomizableSizeType`。 |
 | `IsCustomFontSize` | `TextBox`、`LineEdit`、`SearchEdit`、`TextArea` | 为 `true` 时不由 SizeType 样式覆盖 `FontSize`。 |
-| `IsAllowClear` | `TextBox`、`LineEdit`、`SearchEdit`、`TextArea` | 是否创建清除按钮。启用后，文本为空时仅隐藏按钮。 |
+| `IsClearButtonEnabled` | `TextBox`、`LineEdit`、`SearchEdit`、`TextArea` | 默认关闭。启用后创建清除按钮，空文本或只读时隐藏。关闭按钮不影响调用 `Clear()`。 |
 | `IsClearButtonOnlyWhenFocused` | 输入家族 | 开启后仅在焦点位于输入框内且允许清除时显示按钮。 |
 | `ClearIcon` | `TextBox`、`LineEdit`、`SearchEdit`、`TextArea` | 清除按钮图标。设为 `null` 恢复按钮默认图标。 |
-| `IsEnableRevealButton` | `TextBox`、`LineEdit`、`SearchEdit` | 是否展示密码 reveal 按钮。 |
+| `IsRevealButtonEnabled` | `TextBox`、`LineEdit`、`SearchEdit` | 默认关闭。启用后提供切换密码明文的按钮。关闭按钮保留 `RevealPassword` 的值。 |
 | `IsShowCount` | `TextBox`、`LineEdit`、`SearchEdit`、`TextArea` | 是否展示字数统计。 |
 | `IsMotionEnabled` | 全家族 | 是否启用内部按钮动效。 |
 | `StyleVariant` | `TextBox`、`LineEdit`、`SearchEdit`、`TextArea` | 输入表面样式，由 `AbstractTextInput` 统一归一并传递给 `InputControlFrame`。 |
@@ -196,14 +196,14 @@ Form reset 只清理 Form 自己写入的状态；`Status=Error` 不写入 nativ
 ```text
 TextBox / LineEdit / SearchEdit:
 IsEffectiveShowClearButton =
-  IsAllowClear
+  IsClearButtonEnabled
   && !IsReadOnly
   && !AcceptsReturn
   && !string.IsNullOrEmpty(Text)
 
 TextArea:
 IsEffectiveShowClearButton =
-  IsAllowClear
+  IsClearButtonEnabled
   && !IsReadOnly
   && !string.IsNullOrEmpty(Text)
 ```

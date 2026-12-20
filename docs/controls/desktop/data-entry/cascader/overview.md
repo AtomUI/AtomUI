@@ -105,7 +105,7 @@ Cascader 继承 `AbstractSelect` 的输入表面契约：
 | `IsShowOverflowTip` | 单选路径或多选 tag 视觉溢出时是否显示完整内容 tooltip，默认 `true`。 |
 | `OverflowTipDelay` | 溢出 tooltip 打开前的延迟时间，单位毫秒，默认 `1200`。 |
 | `OverflowTipPlacement` | 溢出 tooltip 相对单选路径或多选 tag 的位置，默认 `TopEdgeAlignedLeft`。 |
-| `IsAllowClear` / `SuffixIcon` / `SuffixLoadingIcon` | 清除、展开指示和 loading 指示入口。 |
+| `IsClearButtonEnabled` / `SuffixIcon` / `SuffixLoadingIcon` | 清除、展开指示和 loading 指示入口。 |
 | `LeftAddOn` / `RightAddOn` / `InnerLeftContent` / `InnerRightContent` | 外部和内部 AddOn 内容。 |
 | `IsDropDownOpen` / `PopupPlacement` / `PopupHostMode` / `IsPopupMatchSelectWidth` | popup 打开、定位、宿主和宽度匹配契约。 |
 | `DropDownOpening` / `DropDownOpened` / `DropDownClosing` / `DropDownClosed` | 继承自 `AbstractSelect` 的 popup 生命周期事件。 |

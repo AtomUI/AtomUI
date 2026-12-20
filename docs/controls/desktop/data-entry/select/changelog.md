@@ -3,6 +3,11 @@
 本文档记录 Select 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-20
+
+- API
+  - 清除按钮开关 `IsAllowClear` 改名为 `IsClearButtonEnabled`，对应的属性字段改名为 `IsClearButtonEnabledProperty`。默认值仍为 `false`。
+
 ## 2026-12-18
 
 - Select 通过 `OptionsProvider` 或 `Populating` 按输入查询。新增 `QueryDelay`、`QueryTimeout` 和 `Populated`。搜索开关使用 `IsSearchEnabled`，用户选中后是否清空由 `IsSearchClearedOnSelect` 决定。

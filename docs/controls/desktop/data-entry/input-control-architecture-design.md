@@ -48,7 +48,7 @@ static void SetUnit(IInputAffixes input, string unit)
 `AbstractTextInput` 是公开但不作为直接实例化入口的抽象文本输入基类，统一拥有以下能力：
 
 - `StyleVariant`、`Status`、`SizeType`、`IsMotionEnabled`。
-- `IsAllowClear`、`ClearIcon`、密码 reveal 和字数统计。
+- `IsClearButtonEnabled`、`ClearIcon`、`IsRevealButtonEnabled` 和字数统计。两个按钮开关默认关闭。是否显示明文由 `RevealPassword` 决定。
 - placeholder、Form value 读写、Form feedback 接入和 native validation 订阅。
 - `FormStatus`、CompactSpace 状态和文本 viewport 度量。
 - 清除按钮有效性、模板重应用、旧 part 解绑和通用清除行为。

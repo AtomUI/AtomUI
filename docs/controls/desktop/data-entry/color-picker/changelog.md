@@ -2,6 +2,11 @@
 
 本文档记录 ColorPicker 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-20
+
+- API
+  - `ColorPicker`、`GradientColorPicker` 及对应的面板将 `IsClearEnabled` 改名为 `IsClearButtonEnabled`。同步迁移样式、绑定和 `IsClearEnabledProperty` 字段引用。确认模式下清除仍先更新候选值。
+
 ## 2026-12-18
 
 - `ColorTextFormatter` 改为 `TextFormatter`。渐变回调接收整个渐变，负责完整文案。清除回调恢复内置逐色标格式。

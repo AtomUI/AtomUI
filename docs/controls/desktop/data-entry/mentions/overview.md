@@ -48,7 +48,7 @@ Mentions 的公共 API 由文本值、触发符、候选数据、过滤、弹层
 | `DefaultValue` | `string?` | 初始化时 `Value` 为空时写入的默认文本。 |
 | `PlaceholderText` | `string?` | 空文本状态的占位提示。 |
 | `IsReadOnly` | `bool` | 只读状态，内部文本区域不可编辑。 |
-| `IsAllowClear` / `ClearIcon` | `bool` / `PathIcon?` | 清除按钮入口和图标。 |
+| `IsClearButtonEnabled` / `ClearIcon` | `bool` / `PathIcon?` | 清除按钮入口和图标。 |
 | `IsAutoFocus` | `bool` | 控件加载后请求内部文本区域焦点。 |
 | `IsAutoSize` | `bool` | 内部 TextArea 根据内容自动调整高度。 |
 | `PreferredLines` / `MinLines` / `MaxLines` | `int` | 首选行数必须为正，默认 1。测量时受行数边界约束，自动模式保留首选值。 |

@@ -132,8 +132,8 @@ Mentions 的输入表面整体委托给内部 `MentionTextArea : TextArea`，因
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
 | AtomUI 节点 | `TextAreaTheme.axaml` 中 `InputClearIconButton`（`PART_ClearButton`，internal，公共契约承诺 Avalonia `Button`） |
-| 职责 | 输入区后缀内的清除按钮，`IsAllowClear` 启用且内容非空时可见。 |
-| 相关 API | `IsAllowClear`、`ClearIcon` |
+| 职责 | 输入区后缀内的清除按钮，`IsClearButtonEnabled` 启用且内容非空时可见。 |
+| 相关 API | `IsClearButtonEnabled`、`ClearIcon` |
 | 相关 Token | SharedToken（IconSizeXS） |
 | 稳定性 | stable since 6.2.0 |
 
@@ -212,9 +212,9 @@ Mentions 的输入表面整体委托给内部 `MentionTextArea : TextArea`，因
 
 ## 3. 数量语义
 
-`root`、`prefix`、`content`、`placeholder`、`input`、`clear`、`popup.root`、`popup.list` 均为静态模板节点或每弹层
-唯一容器，`Single`；状态变化（`IsAllowClear`、`IsReadOnly`、`IsDropDownOpen`、`IsLoading`、disabled）只切换
-可见性或有效视觉值，不增删 marker。`popup.listItem` 为 `Multiple`，条目数量随选项与过滤结果变化。
+`root`、`prefix`、`content`、`placeholder`、`input`、`popup.root`、`popup.list` 均为 `Single`。
+`clear` 也是 `Single`。内层文本框在 `IsClearButtonEnabled` 打开时创建按钮，关闭时移除。启用期间，空文本和只读状态仅影响可见性。
+`popup.listItem` 为 `Multiple`，条目数量随选项与过滤结果变化。
 
 ## 4. Selector 用法
 
@@ -284,6 +284,6 @@ presenter，直接使用 `TextElement.Foreground` 或 `Foreground` 定制文本�
 - `popup.listItem` 的 marker 在 `CandidateList.CreateContainerForItemOverride()` 容器创建路径注入。
 - 生成的 `Mentions*Style` 可编译并命中目标节点。
 - 钉住弹层在打开前抑制 light-dismiss 遮罩；重开与模板重应用后弹层部件 marker 保持。
-- 状态变化（`IsAllowClear`、`IsReadOnly`、`IsDropDownOpen`、`IsLoading`、disabled）不改变 marker 身份与数量语义。
+- 切换 `IsClearButtonEnabled` 后验证 `clear` 节点随之创建或移除。启用期间最多有一个节点。
 - 默认主题不消费 `.semantic-*`，未声明用户 Semantic Style 时不增加 selector activator。
 - descriptor、生成 Style 与 NativeAOT 路径使用编译期生成数据，不依赖运行时反射或 VisualTree 扫描。

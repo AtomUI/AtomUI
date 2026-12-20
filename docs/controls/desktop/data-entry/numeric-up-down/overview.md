@@ -29,7 +29,7 @@ NumericUpDown 的设计语言来自输入框与微调按钮的组合。
 | 输入表面 | 控件边框和背景的视觉强度。 | `Outlined`、`Filled`、`Borderless`、`Underlined`。 |
 | 反馈状态 | 输入的校验和业务状态。 | `Default`、`Error`、`Warning`。 |
 | 展示模式 | 控件以输入框或三段式拨轮呈现。 | `Mode=Input`、`Mode=Spinner`。 |
-| 辅助内容 | 输入框前后附加说明、单位、协议、图标或清除入口。 | `LeftAddOn`、`RightAddOn`、`InnerLeftContent`、`InnerRightContent`、`IsAllowClear`。 |
+| 辅助内容 | 输入框前后附加说明、单位、协议、图标或清除入口。 | `LeftAddOn`、`RightAddOn`、`InnerLeftContent`、`InnerRightContent`、`IsClearButtonEnabled`。 |
 
 步进能力是输入框语义的一部分，不是独立操作按钮组。`Input` 模式使用右侧浮动 Handle，在普通状态下提供数值增减入口；`Spinner` 模式使用左减号、中间输入、右加号的三段式结构。
 
@@ -70,7 +70,7 @@ AtomUI 输入扩展 API：
 | `IsCustomFontSize` | `bool` | 为 `true` 时内部 `TextBox` 不由 `SizeType` 字号样式覆盖 `FontSize`。 |
 | `StyleVariant` | `InputControlStyleVariant` | 输入表面样式。 |
 | `Status` | `InputControlStatus` | 显式输入反馈状态；最终视觉由 `InputControlFrame.EffectiveStatus` 计算，native validation error 以 `DataValidationErrors` 为唯一真源。 |
-| `IsAllowClear` | `bool` | 是否展示清除按钮。 |
+| `IsClearButtonEnabled` | `bool` | 是否展示清除按钮。 |
 | `ClearIcon` | `PathIcon?` | 实例图标，非空时优先使用。 |
 | `ClearIconTemplate` | `IIconTemplate?` | 未指定实例图标时为每个按钮独立创建图标。 |
 | `IsKeyboardEnabled` | `bool` | 是否允许方向键和 PageUp / PageDown 触发步进。 |
@@ -129,7 +129,7 @@ Text display
 
 ```text
 IsEffectiveShowClearButton =
-  IsAllowClear
+  IsClearButtonEnabled
   && !IsReadOnly
   && !string.IsNullOrEmpty(Text)
 ```
@@ -238,7 +238,7 @@ NumericUpDown 通过 `IFormItemAware` 暴露表单值能力。Form 集成只以 
 
 页面或应用可在资源中声明图标模板。默认主题通过动态资源读取该键。
 实例的 `ClearIcon` 优先，其为空时才调用当前 `ClearIconTemplate`。局部模板为 null 或模板构建结果为空时使用默认圆叉图标。
-调用 `editor.ClearValue(NumericUpDown.ClearIconTemplateProperty)` 恢复样式和作用域配置。显示清除按钮仍由 `IsAllowClear`、只读状态和输入内容决定。
+调用 `editor.ClearValue(NumericUpDown.ClearIconTemplateProperty)` 恢复样式和作用域配置。显示清除按钮仍由 `IsClearButtonEnabled`、只读状态和输入内容决定。
 
 ```xml
 <StackPanel xmlns="https://github.com/avaloniaui"
@@ -250,7 +250,7 @@ NumericUpDown 通过 `IFormItemAware` 暴露表单值能力。Form 集成只以 
             <icons:CloseOutlined />
         </atom:IconTemplate>
     </StackPanel.Resources>
-    <atom:NumericUpDown Value="42" IsAllowClear="True" />
+    <atom:NumericUpDown Value="42" IsClearButtonEnabled="True" />
 </StackPanel>
 ```
 

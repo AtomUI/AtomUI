@@ -61,7 +61,7 @@ CountText (immediate) + Form ValueChanged (coalesced)
 清除按钮流：
 
 ```text
-IsAllowClear / IsReadOnly / Text / AcceptsReturn
+IsClearButtonEnabled / IsReadOnly / Text / AcceptsReturn
       ↓
 IsEffectiveShowClearButton
       ↓
@@ -140,7 +140,7 @@ OverflowTip and other internal consumers
 
 清除按钮点击进入 `NotifyClearButtonClicked()`，默认调用 `Clear()`。派生控件可以重写 hook，但必须保持 `Text`、Form value 和字数统计同步。
 
-密码 reveal 通过 `RevealButton.IsChecked` 与 `RevealPassword` 双向绑定完成。`IsEnableRevealButton` 控制按钮的创建与移除，不改变 `PasswordChar` 自身语义。
+密码 reveal 通过 `RevealButton.IsChecked` 与 `RevealPassword` 双向绑定完成。`IsRevealButtonEnabled` 控制按钮的创建与移除，不改变 `PasswordChar` 自身语义。
 
 SearchEdit 搜索请求流程：
 

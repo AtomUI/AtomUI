@@ -57,6 +57,8 @@ gradientPicker.TextFormatter = static (brush, _) => string.Join(" → ", brush.G
 gradientPicker.SpectrumAxes = ColorSpectrumComponents.HueSaturation;
 ```
 
+`IsClearButtonEnabled` 控制纯色和渐变面板的清除按钮，默认关闭。宿主将开关传给弹层中的面板，独立使用面板时也可以直接设置。
+
 `ColorPicker.Value` 和 `GradientColorPicker.Value` 是用户拥有的提交值：纯色选择器使用 `Color?`，渐变选择器使用 `LinearGradientBrush?`。两个 `Value` CLR wrapper 均可公开设置，默认 `TwoWay` 绑定，并接入 Avalonia `DataValidationErrors`。Form clear 和外部绑定写入 `null` 直接清空提交值；面板清除在确认模式下先将候选值置为 `null`，确认后才清空提交值。清空提交值必须由 `Value=null` 驱动文字、色块和 Form 状态，不能只清空视觉。
 
 `AbstractColorPicker.IsNeedConfirm` 是默认值为 `false` 的布尔 Avalonia 属性，由 `ColorPicker` 和 `GradientColorPicker` 共同继承。为 `false` 时保留原有值同步与关闭事件语义；为 `true` 时仅显式确认提交，并优先于纯色选择器的 `ValueSyncStrategy`。`ValueSyncStrategy` 默认 `Immediate`，`OnCompleted` 表示关闭时提交，两者均不是取消策略；渐变选择器不因此增加 `ValueSyncStrategy`。

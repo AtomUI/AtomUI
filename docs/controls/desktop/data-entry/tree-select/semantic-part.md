@@ -179,8 +179,8 @@ ContractType=`Tag`）承转主题链完成校验。弹层三部件位于 owner �
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
 | AtomUI 节点 | 共享 `SelectHandle` 模板内的清除按钮（`SelectHandleTheme.axaml`） |
-| 职责 | 后缀 handle 内的清除按钮，启用 `IsAllowClear` 时渲染。 |
-| 相关 API | `IsAllowClear` |
+| 职责 | 后缀 handle 内的清除按钮，启用 `IsClearButtonEnabled` 时渲染。 |
+| 相关 API | `IsClearButtonEnabled` |
 | 相关 Token | SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -327,14 +327,14 @@ ContractType=`Tag`）承转主题链完成校验。弹层三部件位于 owner �
     `itemRemove` 不实例化（无标签）；`placeholder` 在选择为空时可见。
   - 多选：`input` 命中 `SelectTagAwareTextBox` 运行时创建的行内搜索框；`item` 系随选中项集合在标签区
     创建与销毁；`placeholder` 在选择为空时可见。
-  - `prefix` / `suffix` / `clear` / `popup.*` 在两种模式下行为一致；`clear` 仅在 `IsAllowClear=true`
+  - `prefix` / `suffix` / `clear` / `popup.*` 在两种模式下行为一致；`clear` 仅在 `IsClearButtonEnabled=true`
     且存在可清除选择时可见。
 
 ## 3. 数量语义
 
 `root`、`prefix`、`content`、`placeholder`、`input`、`suffix`、`clear`、`itemContent`、`itemRemove`、
 `popup.root`、`popup.list` 均为静态模板节点或每弹层唯一容器，`Single`；状态变化（`IsMultiple`、
-`IsFilterEnabled`、`IsAllowClear`、选择非空、disabled）只切换可见性或有效视觉值，不增删 marker。
+`IsFilterEnabled`、`IsClearButtonEnabled`、选择非空、disabled）只切换可见性或有效视觉值，不增删 marker。
 `item` / `popup.listItem` 为 `Multiple`：`item` 随选中项集合在标签区创建与销毁；`popup.listItem`
 条目数量随树数据与展开/过滤结果变化，任意嵌套层级统一注入 marker，容器回收复用时 marker 保持不变。
 
@@ -445,7 +445,7 @@ Setter 写在外层普通 Style 上。
 - 生成的 `TreeSelect*Style` 可编译并命中目标节点。
 - 弹层展开与嵌套层级（`IsDefaultExpandAll`）下 `popup.listItem` marker 覆盖子级容器；重开与模板重应用
   后弹层部件 marker 保持。
-- 状态变化（单选/多选、过滤、`IsAllowClear`、disabled）不改变 marker 身份与数量语义。
+- 状态变化（单选/多选、过滤、`IsClearButtonEnabled`、disabled）不改变 marker 身份与数量语义。
 - 默认主题不消费 `.semantic-*`，未声明用户 Semantic Style 时不增加 selector activator。
 - Gallery Semantic Parts Tab 延迟创建 Preview，弹层钉住常开并以多选预选呈现标签，13 个 Part 均可解析
   高亮。

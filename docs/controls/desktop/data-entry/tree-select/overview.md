@@ -73,6 +73,7 @@ TreeSelect 继承 `AbstractSelect` 的输入壳体、弹层、清除、状态、
 | `IsTreeCheckStrictly` | `bool` | 勾选时父子节点是否严格独立。 |
 | `ShowCheckedStrategy` | `TreeSelectCheckedStrategy` | 多选 tag 的展示策略，决定展示全部、父节点或叶子节点。 |
 | `MaxCount` | `int` | 继承自 `AbstractSelect` 的最大可选数量。 |
+| `IsClearButtonEnabled` | `bool` | 默认关闭。启用后，有选中项且指针悬停或按下时显示清除按钮。 |
 | `Clear()` | method | 清空 `SelectedItem` 和 `SelectedItems`。 |
 
 过滤与树视觉 API：

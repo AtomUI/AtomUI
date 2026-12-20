@@ -28,7 +28,7 @@
 | RuntimeCreated | `false` |
 | AtomUI 节点 | NumericUpDown owner |
 | 职责 | 承载数值、尺寸、variant、验证状态和 owner-scoped Semantic Style 入口。 |
-| 相关 API | `Value`、`FormatString`、`SizeType`、`StyleVariant`、`Status`、`IsEnabled`、`IsReadOnly`、`IsAllowClear`、`Increment`、`Maximum`、`Minimum` |
+| 相关 API | `Value`、`FormatString`、`SizeType`、`StyleVariant`、`Status`、`IsEnabled`、`IsReadOnly`、`IsClearButtonEnabled`、`Increment`、`Maximum`、`Minimum` |
 | 相关 Token | SharedToken、`NumericUpDownToken`、`ButtonSpinnerToken` |
 | 稳定性 | stable since 6.2.0 |
 
@@ -123,7 +123,7 @@ variant、effective status 与 CompactSpace 的状态归一仍由共享 frame �
 | RuntimeCreated | `false` |
 | AtomUI 节点 | 内部后缀布局 `StackPanel` |
 | 职责 | 组织 clear 与 `InnerRightContent` 的横向布局。 |
-| 相关 API | `InnerRightContent`、`InnerRightContentTemplate`、`IsAllowClear` |
+| 相关 API | `InnerRightContent`、`InnerRightContentTemplate`、`IsClearButtonEnabled` |
 | 相关 Token | `UniformlyPaddingXXS`、输入尺寸 padding |
 | 稳定性 | stable since 6.4.0 |
 
@@ -145,7 +145,7 @@ variant、effective status 与 CompactSpace 的状态归一仍由共享 frame �
 | RuntimeCreated | `false` |
 | AtomUI 节点 | `InputClearIconButton#PART_ClearButton`（输入段内右缘，位于内部 + / 浮动 handle 之前） |
 | 职责 | 提供清空当前数值的操作入口。 |
-| 相关 API | `IsAllowClear`、`ClearIcon`、`ClearIconTemplate`、`IsReadOnly`、`Text` |
+| 相关 API | `IsClearButtonEnabled`、`ClearIcon`、`ClearIconTemplate`、`IsReadOnly`、`Text` |
 | 相关 Token | clear 按钮主题与 SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -199,7 +199,7 @@ marker，也不改变对象身份。
 | 场景 | root | prefix | input | suffix | suffixGroup | clear | 说明 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 默认空值 | 1 | 1 | 1 | 1 | 1 | 1（隐藏） | 静态节点均已实例化。 |
-| 有值且 `IsAllowClear=true` | 1 | 1 | 1 | 1 | 1 | 1（可见） | clear 只改变可见性。 |
+| 有值且 `IsClearButtonEnabled=true` | 1 | 1 | 1 | 1 | 1 | 1（可见） | clear 只改变可见性。 |
 | `InnerLeftContent=null` | 1 | 1 | 1 | 1 | 1 | 1 | prefix presenter 保持存在。 |
 | `InnerRightContent=null` | 1 | 1 | 1 | 1 | 1 | 1 | suffix 保持存在。 |
 | `Mode` 切换 | 1 | 1 | 1 | 1 | 1 | 1 | 编辑器和前后缀保持原实例。 |

@@ -13,7 +13,8 @@ internal class SearchEditPanel : Panel
 
     static SearchEditPanel()
     {
-        AffectsArrange<SearchEditPanel>(FlowDirectionProperty);
+        AffectsMeasure<SearchEditPanel>(FlowDirectionProperty);
+        AffectsParentMeasure<SearchEditPanel>(Button.BorderThicknessProperty);
     }
 
     protected override void OnInitialized()
@@ -35,7 +36,21 @@ internal class SearchEditPanel : Panel
             }
         }
     }
-    
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        _searchButton?.Measure(availableSize);
+        var button = _searchButton?.DesiredSize ?? default;
+        _leftAddOn?.Measure(availableSize.WithWidth(Math.Max(0, availableSize.Width - button.Width)));
+        var left = _leftAddOn?.DesiredSize ?? default;
+
+        // Measuring the editor at the full panel width lets its scroll viewport extend past the clip.
+        var reservedWidth = left.Width + GetButtonReservedWidth(button.Width);
+        _contentFrame?.Measure(availableSize.WithWidth(Math.Max(0, availableSize.Width - reservedWidth)));
+        var content = _contentFrame?.DesiredSize ?? default;
+        return new Size(reservedWidth + content.Width, Math.Max(content.Height, Math.Max(button.Height, left.Height)));
+    }
+
     protected override Size ArrangeOverride(Size finalSize)
     {
         var availableWidth  = Math.Max(0, finalSize.Width);
@@ -58,20 +73,24 @@ internal class SearchEditPanel : Panel
 
         if (_contentFrame != null)
         {
-            var sharedBorderOverlap = 0.0d;
-            if (_searchButton != null)
-            {
-                sharedBorderOverlap = Math.Min(
-                    BorderUtils.BuildRenderScaleAwareThickness(_searchButton,
-                        isRtl ? _searchButton.BorderThickness.Right : _searchButton.BorderThickness.Left),
-                    rightAddOnWidth);
-            }
-
-            var contentWidth = Math.Max(0, remainingWidth - leftAddOnWidth + sharedBorderOverlap);
-            var contentStart = isRtl ? rightAddOnWidth - sharedBorderOverlap : leftAddOnWidth;
+            var buttonWidth = GetButtonReservedWidth(rightAddOnWidth);
+            var contentWidth = Math.Max(0, availableWidth - leftAddOnWidth - buttonWidth);
+            var contentStart = isRtl ? buttonWidth : leftAddOnWidth;
             _contentFrame.Arrange(new Rect(contentStart, 0, contentWidth, height));
         }
 
         return finalSize;
+    }
+
+    private double GetButtonReservedWidth(double width)
+    {
+        if (_searchButton is null)
+        {
+            return 0;
+        }
+
+        var border = _searchButton.BorderThickness;
+        var sharedEdge = FlowDirection == FlowDirection.RightToLeft ? border.Right : border.Left;
+        return Math.Max(0, width - BorderUtils.BuildRenderScaleAwareThickness(_searchButton, sharedEdge));
     }
 }

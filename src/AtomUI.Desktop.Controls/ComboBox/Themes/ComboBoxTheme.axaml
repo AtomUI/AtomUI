@@ -75,14 +75,14 @@
                                              Spacing="{atom:ComboBoxTokenResource SpacingXXS}">
                                      <Panel Classes.semantic-scope-clear="True"
                                             MinWidth="{atom:ComboBoxTokenResource IconSize}"
-                                            IsVisible="{CompiledBinding $parent[atom:ComboBox].IsClearButtonEnabled, Priority=Template}">
+                                            IsVisible="{CompiledBinding IsClearButtonEnabled, RelativeSource={RelativeSource FindAncestor, AncestorType=atom:ComboBox}, Priority=Template}">
                                          <atom:InputClearIconButton
                                              Name="PART_ClearButton"
                                              Classes.semantic-clear="True"
                                              KeyboardNavigation.TabIndex="3"
-                                             IsVisible="{CompiledBinding $parent[atom:ComboBox].IsEffectiveShowClearButton, Priority=Template}"
+                                             IsVisible="{CompiledBinding IsEffectiveShowClearButton, RelativeSource={RelativeSource FindAncestor, AncestorType=atom:ComboBox}, Priority=Template}"
                                              VerticalAlignment="Center"
-                                             IsMotionEnabled="{CompiledBinding $parent[atom:ComboBox].IsMotionEnabled}" />
+                                             IsMotionEnabled="{CompiledBinding IsMotionEnabled, RelativeSource={RelativeSource FindAncestor, AncestorType=atom:ComboBox}}" />
                                      </Panel>
                                      <atom:ComboBoxHandle
                                          Name="PART_ComboBoxHandle"

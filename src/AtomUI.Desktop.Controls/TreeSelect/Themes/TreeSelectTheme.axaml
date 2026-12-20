@@ -100,7 +100,7 @@
                                     IsEnabled="{CompiledBinding $parent[atom:TreeSelect].IsEnabled}"
                                     IsMotionEnabled="{CompiledBinding $parent[atom:TreeSelect].IsMotionEnabled}"
                                     IsLoading="{CompiledBinding $parent[atom:TreeSelect].IsLoading}"
-                                    IsClearButtonEnabled="{CompiledBinding $parent[atom:TreeSelect].IsClearButtonEnabled}"
+                                    IsClearButtonEnabled="{CompiledBinding IsClearButtonEnabled, RelativeSource={RelativeSource FindAncestor, AncestorType=atom:TreeSelect}}"
                                     IsSelectionEmpty="{CompiledBinding $parent[atom:TreeSelect].IsSelectionEmpty}"
                                     IsDropDownOpen="{CompiledBinding $parent[atom:TreeSelect].IsDropDownOpen}" />
                             </StackPanel>

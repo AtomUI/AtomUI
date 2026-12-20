@@ -41,6 +41,8 @@ All notable changes to AtomUI are documented in this file.
 - Resource lifetime
   - Release drag previews when TreeView loses capture or leaves the window. Release old content hosts when a tab or button is reused.
   - Stop idle render callbacks on Windows and release detached composition visuals when content is retained by the application.
+- Language pack template
+  - Default new projects to the template’s own `AtomUI.Generator` version. Pass `--atomUIVersion` to select another version.
 - Gallery
   - Restore the desktop taskbar title and use the shared application icon. #559 #560
   - Show adaptive layouts and explain keyboard shortcuts for multi-selection.

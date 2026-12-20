@@ -44,6 +44,17 @@ function Assert-AtomUIPackageFrameworks {
         if ([string]$metadata.id -cne $Package.PackageId -or [string]$metadata.version -cne $Version) {
             throw "Package '$PackagePath' has an unexpected nuspec identity/version."
         }
+        if ($Package.PackageId -ceq 'AtomUI.LanguagePack.Template') {
+            $config = $archive.GetEntry('content/AtomUI.LanguagePack/.template.config/template.json')
+            if ($null -eq $config) {
+                throw "Language pack template configuration is missing from '$PackagePath'."
+            }
+            $reader = [System.IO.StreamReader]::new($config.Open())
+            try { $template = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
+            if ($template.symbols.atomUIVersion.defaultValue -cne $Version) {
+                throw "The language pack template must default to AtomUI.Generator $Version."
+            }
+        }
         . (Join-Path $PSScriptRoot 'PackageBuildContract.ps1')
         Assert-AtomUIPackageBuildContract -Archive $archive -Nuspec $nuspec -Package $Package -BuildType $BuildType -Version $Version
 

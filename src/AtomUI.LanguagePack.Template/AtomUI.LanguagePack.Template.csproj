@@ -2,6 +2,7 @@
     <PropertyGroup>
         <TargetFramework>netstandard2.0</TargetFramework>
         <PackageType>Template</PackageType>
+        <_TemplateConfig>content/AtomUI.LanguagePack/.template.config/template.json</_TemplateConfig>
         <PackageId>AtomUI.LanguagePack.Template</PackageId>
         <Version>$(AtomUIVersion)</Version>
         <Title>AtomUI Static Language Pack Template</Title>
@@ -14,6 +15,18 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <None Include="content/**/*" Pack="true" PackagePath="content" />
+        <None Include="content/**/*" Exclude="$(_TemplateConfig)" Pack="true" PackagePath="content" />
     </ItemGroup>
+
+    <Target Name="AtomUIPackLanguageTemplateConfig" BeforeTargets="_GetPackageFiles">
+        <PropertyGroup>
+            <_PackedTemplateConfig>$(IntermediateOutputPath)template.json</_PackedTemplateConfig>
+            <_TemplateJson>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/$(_TemplateConfig)').Replace('__ATOMUI_PACKAGE_VERSION__', '$(PackageVersion)'))</_TemplateJson>
+        </PropertyGroup>
+        <WriteLinesToFile File="$(_PackedTemplateConfig)" Lines="$([MSBuild]::Escape($(_TemplateJson)))"
+                          Overwrite="true" WriteOnlyWhenDifferent="true" />
+        <ItemGroup>
+            <None Include="$(_PackedTemplateConfig)" Pack="true" PackagePath="$(_TemplateConfig)" />
+        </ItemGroup>
+    </Target>
 </Project>

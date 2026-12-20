@@ -91,6 +91,22 @@ The `AtomUI.Toolkits.GalleryBase` entries record the retirement of that package 
 | `AtomUI.Toolkits.GalleryBase` | `ReactiveUI.Avalonia` | `12.0.3` | — | 8 / 10 / 11 |
 | `AtomUI.Toolkits.GalleryBase` | `TextMateSharp.Grammars` | `2.0.3` | — | 8 / 10 / 11 |
 
+## Language pack template · 语言包模板
+
+The `atomUIVersion` option in `AtomUI.LanguagePack.Template` previously defaulted to `6.1.3`. The default now follows the package version. It sets the generated project’s `AtomUI.Generator` reference and the example in its README. Existing projects keep their references.
+
+`AtomUI.LanguagePack.Template` 的 `atomUIVersion` 参数原先默认为 `6.1.3`，现在跟随模板包版本。它同时决定新项目对 `AtomUI.Generator` 的引用和 README 示例中的版本。已有项目的引用保持原样。
+
+```sh
+dotnet new atomui-language-pack --name CurrentPack
+dotnet new atomui-language-pack --name PinnedPack --atomUIVersion 6.3.5
+```
+
+| Project · 项目 | Generator in 6.3.5 · 原版本 | Generator in 6.4.0-preview.1 · 本版 |
+|---|---|---|
+| `CurrentPack` | `6.1.3` | `6.4.0-preview.1` |
+| `PinnedPack` | `6.3.5` | `6.3.5` |
+
 ## Build tools · 构建工具
 
 Each assembly is listed once even when several packages embed it. Package paths come from the new archives.

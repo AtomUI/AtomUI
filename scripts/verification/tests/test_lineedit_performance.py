@@ -38,10 +38,14 @@ class LineEditComparisonTests(unittest.TestCase):
         self.assertEqual([name for name in order if name.startswith("LineEdit.")], profile["scenarios"])
         self.assertEqual([
             {"project": "AtomUI.Controls", "inputs": ["Input", "Localization/Common"],
+             "booleanRenames": {"IsAllowClear": "IsClearButtonEnabled", "IsEnableRevealButton": "IsRevealButtonEnabled"},
              "sharedFiles": ["Input/AbstractOtpInput.cs", "Input/AbstractNumericUpDown.cs"]},
             {"project": "AtomUI.Desktop.Controls", "inputs": ["Input", "Tooltip/OverflowTip.cs"],
+             "booleanRenames": {"IsAllowClear": "IsClearButtonEnabled", "IsEnableRevealButton": "IsRevealButtonEnabled"},
              "sharedFiles": ["Input/SearchEdit.cs", "Input/SearchEditDecoratedBox.cs",
-                             "Input/Themes/SearchEditDecoratedBoxTheme.axaml"],
+                             "Input/Themes/SearchEditDecoratedBoxTheme.axaml",
+                             "Input/Localization/SearchEditLangResourceKind.cs", "Input/Localization/en-US.xlf",
+                             "Input/Localization/zh-CN.xlf", "Input/Localization/zh-TW.xlf"],
              "references": ["AtomUI.Controls"]},
         ], profile["products"])
 
@@ -109,25 +113,29 @@ class LineEditComparisonTests(unittest.TestCase):
             with self.subTest(project=product["project"]), tempfile.TemporaryDirectory() as directory:
                 temp = Path(directory)
                 with patch("performance.paired.git", side_effect=[
-                    commit.encode(), tracked, b"", tracked, b"historical",
+                    commit.encode(), tracked, b"", tracked, b"IsAllowClearProperty IsEnableRevealButton IsAllowClearExtra",
                 ]):
                     baseline_imports(temp, commit, [product])
                 targets = ET.parse(temp / "base.targets")
                 self.assertEqual([editor], [item.get("Remove") for item in targets.findall(".//Compile[@Remove]")])
-                self.assertEqual(b"historical", (temp / "inputs" / root / editor).read_bytes())
+                self.assertEqual(b"IsClearButtonEnabledProperty IsRevealButtonEnabled IsAllowClearExtra",
+                                 (temp / "inputs" / root / editor).read_bytes())
 
     def test_historical_catalog_replaces_both_msbuild_inputs(self):
         controls, desktop = self.profile["products"]
         commit = self.profile["baseline"]
         source = "src/AtomUI.Controls/Localization/Common/en-US.xlf"
         added = "src/AtomUI.Controls/Localization/Common/new.xlf"
+        editor = "src/AtomUI.Controls/Input/AbstractTextInput.cs"
+        tracked = "\0".join([editor, source]).encode()
         with tempfile.TemporaryDirectory() as directory:
             temp = Path(directory)
             for ref in ("HEAD", "0" * 40):
                 with self.assertRaises(ValueError):
                     baseline_imports(temp, ref, [controls])
             with patch("performance.paired.git", side_effect=[
-                commit.encode(), source.encode(), added.encode(), source.encode(), b"historical",
+                commit.encode(), tracked, added.encode(), tracked,
+                b"IsAllowClear IsEnableRevealButton", b"historical",
             ]):
                 catalogs = baseline_imports(temp, commit, [controls])[controls["project"]]
             historical = temp / "inputs" / source

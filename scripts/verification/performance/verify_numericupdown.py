@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from performance.paired import ROOT, measure
+from performance.input_baselines import ROOT, measure
 from affected.evidence import write_json
 from affected.gallery_performance import compare_gallery, gallery_artifacts, validate_gallery
 from affected.performance import failed_scenarios
@@ -44,13 +44,17 @@ def compare_page(repo, temp, report):
     gallery = profile["gallery"]
     config, framework = profile["configuration"], profile["framework"]
     output = ROOT / ".artifacts/bin" / config
-    baseline = temp / "bin" / framework
+    baseline = temp / "old" / framework
+    candidate = temp / "new" / framework
     artifacts = gallery_artifacts(repo, profile)
     # Reuse the two products that paired.measure actually built. Both runs must load the
     # same Gallery host, example page and dependencies, including the readiness predicate.
     for name in artifacts["manifest"]:
         source = output / name
-        target = baseline / Path(name).relative_to(framework)
+        relative = Path(name).relative_to(framework)
+        (candidate / relative).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, candidate / relative)
+        target = baseline / relative
         if target.name in report["baselineProducts"]:
             if hashlib.sha256(target.read_bytes()).hexdigest() != report["baselineProducts"][target.name]:
                 raise ValueError("Historical Gallery product changed: " + name)
@@ -61,7 +65,7 @@ def compare_page(repo, temp, report):
     report["gallerySamples"] = []
     for number in range(profile["rounds"]):
         pair = {}
-        order = [("baseline", baseline), ("candidate", output / framework)]
+        order = [("baseline", baseline), ("candidate", candidate)]
         for side, directory in (order if number % 2 == 0 else reversed(order)):
             host = directory / Path(gallery["project"]).with_suffix(".dll").name
             command = ["dotnet", str(host), "--showcase", gallery["showcase"], "--timeout-ms", "30000",

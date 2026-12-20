@@ -91,6 +91,7 @@ class RealPolicyContracts(unittest.TestCase):
                          profile["scenarios"])
         self.assertEqual(["Input/AbstractNumericUpDown.cs"], profile["products"][0]["inputs"])
         self.assertEqual(["NumericUpDown"], profile["products"][1]["inputs"])
+        self.assertEqual({"IsAllowClear": "IsClearButtonEnabled"}, profile["products"][1]["booleanRenames"])
         # A focused rerun after a fast-forward sees the committed host in both HEAD and the worktree.
         for parent, expected in ((original, "performance-numericupdown"),
                                  (original + "// shared edit", "performance-gallery"), ("", "performance-gallery")):
@@ -130,7 +131,8 @@ class RealPolicyContracts(unittest.TestCase):
         profile = check["measurement"]
         self.assertEqual("compare-workload", profile["mode"])
         self.assertEqual("c5f9ed08ab05818267d242ae172802e8a2281e3b", profile["baseline"])
-        self.assertEqual([{"project": "AtomUI.Desktop.Controls", "inputs": ["AutoComplete"]}], profile["products"])
+        self.assertEqual([{"project": "AtomUI.Desktop.Controls", "inputs": ["AutoComplete"],
+                           "booleanRenames": {"IsAllowClear": "IsClearButtonEnabled"}}], profile["products"])
         self.assertEqual(("autocomplete", 3, 3), (profile["suite"], profile["rounds"], profile["count"]))
         self.assertEqual({"--verify-autocomplete-states": "AutoComplete state verification failures: 0"},
                          profile["stateChecks"])
@@ -160,7 +162,8 @@ class RealPolicyContracts(unittest.TestCase):
                 self.assertEqual(["python3", verifier], check["verifier"])
         profile = check["measurement"]
         self.assertEqual("fa517fbff09d085025635bda2ece1c6f8160bb99", profile["baseline"])
-        self.assertEqual([{"project": "AtomUI.Desktop.Controls", "inputs": ["Mentions"]}], profile["products"])
+        self.assertEqual([{"project": "AtomUI.Desktop.Controls", "inputs": ["Mentions"],
+                           "booleanRenames": {"IsAllowClear": "IsClearButtonEnabled"}}], profile["products"])
         self.assertEqual(("mentions", 3, 3), (profile["suite"], profile["rounds"], profile["count"]))
         self.assertEqual({"--verify-mentions-states": "Mentions state verification failures: 0"},
                          profile["stateChecks"])

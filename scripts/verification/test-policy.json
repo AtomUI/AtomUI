@@ -690,6 +690,7 @@
       "changes": [
         "tools/performances/AtomUI.Performance/Suites/Form/**",
         "scripts/verification/performance/verify_form.py",
+        "scripts/verification/performance/input_baselines.py",
         "scripts/verification/performance/paired.py",
         "scripts/verification/affected/performance.py"
       ],
@@ -703,7 +704,9 @@
         "control": "Form",
         "products": [
           {"project": "AtomUI.Controls", "inputs": ["Form"]},
-          {"project": "AtomUI.Desktop.Controls", "inputs": ["Form"], "references": ["AtomUI.Controls"]}
+          {"project": "AtomUI.Desktop.Controls", "inputs": ["Form"], "references": ["AtomUI.Controls"],
+           "sharedFiles": ["Form/Themes/SubmitButtonTheme.axaml", "Form/Themes/ResetButtonTheme.axaml",
+                           "Form/Themes/SubmitButtonAppearanceResources.axaml", "Form/Themes/ResetButtonAppearanceResources.axaml"]}
         ],
         "count": 6,
         "rounds": 3,
@@ -731,6 +734,7 @@
         "control": "Transfer",
         "products": [
           {"project": "AtomUI.Desktop.Controls", "inputs": ["Transfer"],
+           "booleanRenames": {"IsAllowClear": "IsClearButtonEnabled"},
            "isPrefixProperties": ["AutoScrollToSelectedItem"]}
         ],
         "count": 1,
@@ -903,6 +907,7 @@
         "tools/performances/AtomUI.Performance/Suites/Input/InputScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/Input/InputStateVerification.cs",
         "scripts/verification/performance/verify_lineedit.py",
+        "scripts/verification/performance/input_baselines.py",
         "scripts/verification/performance/paired.py",
         "scripts/verification/affected/performance.py"
       ],
@@ -917,9 +922,13 @@
         "stateControl": "Input",
         "products": [
           {"project": "AtomUI.Controls", "inputs": ["Input", "Localization/Common"],
+           "booleanRenames": {"IsAllowClear": "IsClearButtonEnabled", "IsEnableRevealButton": "IsRevealButtonEnabled"},
            "sharedFiles": ["Input/AbstractOtpInput.cs", "Input/AbstractNumericUpDown.cs"]},
           {"project": "AtomUI.Desktop.Controls", "inputs": ["Input", "Tooltip/OverflowTip.cs"],
-           "sharedFiles": ["Input/SearchEdit.cs", "Input/SearchEditDecoratedBox.cs", "Input/Themes/SearchEditDecoratedBoxTheme.axaml"],
+           "booleanRenames": {"IsAllowClear": "IsClearButtonEnabled", "IsEnableRevealButton": "IsRevealButtonEnabled"},
+           "sharedFiles": ["Input/SearchEdit.cs", "Input/SearchEditDecoratedBox.cs", "Input/Themes/SearchEditDecoratedBoxTheme.axaml",
+                             "Input/Localization/SearchEditLangResourceKind.cs", "Input/Localization/en-US.xlf",
+                             "Input/Localization/zh-CN.xlf", "Input/Localization/zh-TW.xlf"],
            "references": ["AtomUI.Controls"]}
         ],
         "count": 12,
@@ -946,6 +955,7 @@
         "tools/performances/AtomUI.Performance/Suites/AutoComplete/AutoCompleteScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/AutoComplete/AutoCompleteStateVerification.cs",
         "scripts/verification/performance/verify_autocomplete.py",
+        "scripts/verification/performance/input_baselines.py",
         "scripts/verification/performance/paired.py",
         "scripts/verification/affected/performance.py"
       ],
@@ -957,6 +967,7 @@
           "tools/performances/AtomUI.Performance/Suites/AutoComplete/AutoCompleteScenarios.cs",
           "tools/performances/AtomUI.Performance/Suites/AutoComplete/AutoCompleteStateVerification.cs",
           "scripts/verification/performance/verify_autocomplete.py",
+          "scripts/verification/performance/input_baselines.py",
           "scripts/verification/performance/paired.py",
           "scripts/verification/affected/performance.py"
         ],
@@ -968,7 +979,8 @@
         "control": "AutoComplete",
         "stateChecks": {"--verify-autocomplete-states": "AutoComplete state verification failures: 0"},
         "products": [
-          {"project": "AtomUI.Desktop.Controls", "inputs": ["AutoComplete"]}
+          {"project": "AtomUI.Desktop.Controls", "inputs": ["AutoComplete"],
+           "booleanRenames": {"IsAllowClear": "IsClearButtonEnabled"}}
         ],
         "count": 3,
         "rounds": 3,
@@ -986,6 +998,7 @@
         "tools/performances/AtomUI.Performance/Suites/Mentions/MentionsScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/Mentions/MentionsStateVerification.cs",
         "scripts/verification/performance/verify_mentions.py",
+        "scripts/verification/performance/input_baselines.py",
         "scripts/verification/performance/paired.py",
         "scripts/verification/affected/performance.py"
       ],
@@ -997,6 +1010,7 @@
           "tools/performances/AtomUI.Performance/Suites/Mentions/MentionsScenarios.cs",
           "tools/performances/AtomUI.Performance/Suites/Mentions/MentionsStateVerification.cs",
           "scripts/verification/performance/verify_mentions.py",
+          "scripts/verification/performance/input_baselines.py",
           "scripts/verification/performance/paired.py",
           "scripts/verification/affected/performance.py"
         ],
@@ -1017,7 +1031,8 @@
           "--verify-mentions-states": "Mentions state verification failures: 0"
         },
         "products": [
-          {"project": "AtomUI.Desktop.Controls", "inputs": ["Mentions"]}
+          {"project": "AtomUI.Desktop.Controls", "inputs": ["Mentions"],
+           "booleanRenames": {"IsAllowClear": "IsClearButtonEnabled"}}
         ],
         "count": 3,
         "rounds": 3,
@@ -1620,6 +1635,7 @@
         "tools/performances/AtomUI.Performance/Suites/NumericUpDown/NumericUpDownStateVerification.cs",
         "scripts/verification/performance/verify_numericupdown.py",
         "scripts/verification/affected/gallery_performance.py",
+        "scripts/verification/performance/input_baselines.py",
         "scripts/verification/performance/paired.py",
         "scripts/verification/affected/performance.py"
       ],
@@ -1639,7 +1655,10 @@
         "control": "NumericUpDown",
         "products": [
           {"project": "AtomUI.Controls", "inputs": ["Input/AbstractNumericUpDown.cs"]},
-          {"project": "AtomUI.Desktop.Controls", "inputs": ["NumericUpDown"], "references": ["AtomUI.Controls"]}
+          {"project": "AtomUI.Desktop.Controls", "inputs": ["NumericUpDown"],
+           "sharedFiles": ["NumericUpDown/NumericUpDownToken.cs", "NumericUpDown/NumericUpDown.SemanticParts.cs"],
+           "booleanRenames": {"IsAllowClear": "IsClearButtonEnabled"},
+           "references": ["AtomUI.Controls"]}
         ],
         "count": 15,
         "rounds": 3,
@@ -1875,6 +1894,7 @@
               "Upload"
             ],
             "sharedFiles": ["AutoComplete/AutoCompleteSearchEdit.cs", "Buttons/Themes/ToggleIconButtonTheme.axaml"],
+            "booleanRenames": {"IsAllowClear": "IsClearButtonEnabled"},
             "references": [
               "AtomUI.Controls.Shared",
               "AtomUI.Controls"
@@ -1904,6 +1924,7 @@
               "Themes"
             ],
             "sharedFiles": ["Themes/ColorPickerPaletteGroupTheme.axaml"],
+            "booleanRenames": {"IsClearEnabled": "IsClearButtonEnabled"},
             "references": [
               "AtomUI.Controls",
               "AtomUI.Desktop.Controls"

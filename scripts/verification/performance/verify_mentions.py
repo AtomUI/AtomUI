@@ -3,7 +3,7 @@
 import sys
 
 sys.dont_write_bytecode = True
-from paired import run
+from input_baselines import run
 
 
 if __name__ == "__main__":

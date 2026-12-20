@@ -56,7 +56,15 @@ internal static partial class Program
             Dispatcher.UIThread.RunJobs();
             Expect(mentions.IsLoading && spin.IsVisible && !list.IsVisible,
                 "A pending query must show the loading indicator in place of the list.", failures);
+            // The loader can resume on a worker before it posts the result back to the UI thread.
+            var completion = new DispatcherFrame();
+            mentions.OptionsLoaded += (_, _) => completion.Continue = false;
             request.SetResult(CreateMentionOptions());
+            if (completion.Continue)
+            {
+                using var timeout = DispatcherTimer.RunOnce(() => completion.Continue = false, TimeSpan.FromSeconds(5));
+                Dispatcher.UIThread.PushFrame(completion);
+            }
             Dispatcher.UIThread.RunJobs();
             Expect(!mentions.IsLoading && !spin.IsVisible && list.IsVisible && list.ItemCount > 0,
                 "Completing the query must restore candidates.", failures);

@@ -12,7 +12,7 @@ All notable changes to AtomUI are documented in this file.
   - Upgrade Avalonia, replace GalleryBase in custom galleries and rebuild compiled AXAML. [Packages and build](docs/releases/6.4.0-preview.1-api-changes.md#packages)
   - Regenerate token keys and resolve theme callbacks through the manager. Review dimension arithmetic and missing keys. [Themes and shared types](docs/releases/6.4.0-preview.1-api-changes.md#themes)
   - Handle file admission separately from upload attempts and specify how hidden form fields participate in validation. [Upload and validation](docs/releases/6.4.0-preview.1-api-changes.md#upload)
-  - Migrate time and date ranges, raw numeric text, affixes and color formatters. [Editors and ranges](docs/releases/6.4.0-preview.1-api-changes.md#input)
+  - Update clear and password reveal button properties, time and date ranges, raw numeric text, affixes and color formatters. [Editors and ranges](docs/releases/6.4.0-preview.1-api-changes.md#input)
   - Update async query handlers, tree parent links and selection collections. [Selection and trees](docs/releases/6.4.0-preview.1-api-changes.md#selection)
   - Update DataGrid filtering and frozen columns, list selection and page events. [Lists and grids](docs/releases/6.4.0-preview.1-api-changes.md#lists)
   - Choose popup placement independently of its host. Migrate window templates, flyouts and drawers. [Windows and popups](docs/releases/6.4.0-preview.1-api-changes.md#popups)
@@ -27,6 +27,7 @@ All notable changes to AtomUI are documented in this file.
   - Report admission and per-attempt transfer results separately. Keep the outcome of each attempt available even after a retry.
   - Preserve the confirmed endpoint when editing a partial range. Keep raw numeric input separate from the parsed value.
   - Ignore stale query results and keep the active candidate distinct from the committed selection.
+  - Keep the caret visible in long SearchEdit queries and leave space between TextBox text and trailing buttons. #571 #572
 - Lists and navigation
   - Keep checked tree nodes, parent links and selection snapshots consistent across subtree changes and reloads.
   - Synchronize DataGrid filter values with column state. Keep selections stable across ListView updates and transfer between panels.

@@ -14,7 +14,7 @@ AtomUI 的重要变更记录在此文件中。
   - 升级 Avalonia，自建 Gallery 迁移到 GalleryKit，重新编译 AXAML。[包与构建](docs/releases/6.4.0-preview.1-api-changes.zh-CN.md#packages)
   - 重新生成主题键，通过管理器解析主题回调，检查尺寸运算和缺失键。[主题与共享类型](docs/releases/6.4.0-preview.1-api-changes.zh-CN.md#themes)
   - 分开处理文件准入与上传结果，指定隐藏字段是否参与校验。[上传与校验](docs/releases/6.4.0-preview.1-api-changes.zh-CN.md#upload)
-  - 迁移日期时间范围、数字编辑原文、输入框前后缀和颜色格式化器。[编辑器与范围](docs/releases/6.4.0-preview.1-api-changes.zh-CN.md#input)
+  - 更新清除和显密按钮属性，迁移日期时间范围、数字编辑原文、输入框前后缀和颜色格式化器。[编辑器与范围](docs/releases/6.4.0-preview.1-api-changes.zh-CN.md#input)
   - 更新异步查询回调、树节点父子关系和选择集合。[选择与树](docs/releases/6.4.0-preview.1-api-changes.zh-CN.md#selection)
   - 更新 DataGrid 筛选与冻结列、列表选择和分页事件。[列表与表格](docs/releases/6.4.0-preview.1-api-changes.zh-CN.md#lists)
   - 分别配置弹层定位与宿主，迁移窗口模板、浮出层和抽屉。[窗口与弹层](docs/releases/6.4.0-preview.1-api-changes.zh-CN.md#popups)
@@ -29,6 +29,7 @@ AtomUI 的重要变更记录在此文件中。
   - 分别报告文件准入和每次上传的结果。重试后仍可取得此前尝试的结果。
   - 编辑不完整的范围时保留已确认的一端。数值输入框分别保存输入原文和解析后的数值。
   - 忽略过期查询结果，区分当前候选项与已提交选择。
+  - 在 SearchEdit 中输入长查询时保持光标可见，并在 TextBox 文本与尾部按钮之间保留间距。#571 #572
 - 列表与导航
   - 子树变动和重新加载时同步勾选节点、父子关系及选择快照。
   - 同步 DataGrid 筛选值和列状态。ListView 更新及穿梭面板间移动数据时保持选择稳定。

@@ -1307,6 +1307,14 @@ public abstract class AbstractSelect : TemplatedControl,
         DropDownClosed?.Invoke(this, eventArgs);
     }
 
+    private protected void RestoreDropDownState(bool value)
+    {
+        SetCurrentValue(IsDropDownOpenProperty, value);
+        // A pending load can be canceled while the effective value is already false. In this
+        // case there is no property change to deliver the rejected request back to the source.
+        BindingOperations.GetBindingExpressionBase(this, IsDropDownOpenProperty)?.UpdateSource();
+    }
+
     #region 实现 CompactSpace 接口
 
     void ICompactSpaceAware.NotifyPositionChange(SpaceItemPosition? position)
@@ -1499,14 +1507,6 @@ public abstract class AbstractSelect : TemplatedControl,
         {
             ConfigureMaxDropdownHeight();
         }
-    }
-
-    private protected void RestoreDropDownState(bool value)
-    {
-        SetCurrentValue(IsDropDownOpenProperty, value);
-        // A pending load can be canceled while the effective value is already false. In this
-        // case there is no property change to deliver the rejected request back to the source.
-        BindingOperations.GetBindingExpressionBase(this, IsDropDownOpenProperty)?.UpdateSource();
     }
 
     private void HandleIsDropDownOpenChanged()

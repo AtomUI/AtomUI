@@ -1146,13 +1146,6 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
     /// </returns>
     protected virtual double GetPopupWidth(double inputWidth) => PopupWidth.Resolve(inputWidth);
 
-    private void ConfigurePopupWidth(double inputWidth)
-    {
-        var width = GetPopupWidth(inputWidth);
-        PseudoClasses.Set(":auto-popup-width", double.IsNaN(width));
-        EffectivePopupWidth = width;
-    }
-
     /// <inheritdoc />
     protected override void OnGotFocus(FocusChangedEventArgs e)
     {
@@ -1382,4 +1375,11 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
     }
 
     #endregion
+
+    private void ConfigurePopupWidth(double inputWidth)
+    {
+        var width = GetPopupWidth(inputWidth);
+        PseudoClasses.Set(":auto-popup-width", double.IsNaN(width));
+        EffectivePopupWidth = width;
+    }
 }

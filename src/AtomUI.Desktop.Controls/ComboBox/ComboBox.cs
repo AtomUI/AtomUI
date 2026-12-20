@@ -555,6 +555,16 @@ public partial class ComboBox : AvaloniaComboBox,
 
     #endregion
 
+    #region 公共事件定义
+
+    /// <summary>
+    /// Raised once after the user commits a valid option, even if the same option was already selected.
+    /// Navigation, cancellation and programmatic selection do not raise this event.
+    /// </summary>
+    public event EventHandler? SelectionCommitted;
+
+    #endregion
+
     #region 内部属性定义
 
     
@@ -743,6 +753,7 @@ public partial class ComboBox : AvaloniaComboBox,
     private Popup? _popup;
     private IDisposable? _deactivationSubscription;
     private ComboBoxHandle? _comboBoxHandle;
+    private IDataTemplate? _displayMemberTemplate;
     private IconButton? _clearButton;
     private AvaloniaTextBox? _editableTextBox;
     private int _popupLifecycleCloseDepth;
@@ -753,11 +764,6 @@ public partial class ComboBox : AvaloniaComboBox,
     private bool[]? _filterMatches;
     private FilterProjection _presentedFilterProjection;
     private FilterPass _filterPass;
-    /// <summary>
-    /// Raised once after the user commits a valid option, even if the same option was already selected.
-    /// Navigation, cancellation and programmatic selection do not raise this event.
-    /// </summary>
-    public event EventHandler? SelectionCommitted;
 
     private EventHandler? _formValueChanged;
     private object? _lastFormValue;
@@ -951,28 +957,6 @@ public partial class ComboBox : AvaloniaComboBox,
         return true;
     }
 
-    private IDataTemplate? _displayMemberTemplate;
-
-    internal IDataTemplate? ResolveDropDownTemplate(object? content)
-    {
-        if (DropDownItemTemplate is { } dropDown && dropDown.Match(content))
-        {
-            return dropDown;
-        }
-        if (ItemTemplate is { } shared && shared.Match(content))
-        {
-            return shared;
-        }
-        if (DisplayMemberBinding is { } binding)
-        {
-            // The native display template is private to ItemsControl. Build the same binding once
-            // per owner so supplied and generated rows share it even after a row style is removed.
-            return _displayMemberTemplate ??= new FuncDataTemplate<object?>((_, _) =>
-                new Avalonia.Controls.TextBlock { [!Avalonia.Controls.TextBlock.TextProperty] = binding });
-        }
-        return null;
-    }
-
     /// <summary>
     /// Lets the base prepare the content and template, then projects the current filter and candidate onto the row.
     /// </summary>
@@ -1046,14 +1030,6 @@ public partial class ComboBox : AvaloniaComboBox,
         }
 
         base.ClearContainerForItemOverride(element);
-    }
-
-    internal void NotifyPanelRowRetired(ComboBoxItem row)
-    {
-        // VirtualizingPanel.Detach also bypasses ordinary scroll anchor cleanup.
-        Presenter?.FindAncestorOfType<IScrollAnchorProvider>()?.UnregisterAnchorCandidate(row);
-        ClearContainerForItemOverride(row);
-        LogicalChildren.Remove(row);
     }
 
     /// <summary>
@@ -1345,6 +1321,38 @@ public partial class ComboBox : AvaloniaComboBox,
         base.OnSizeChanged(e);
         EffectivePopupWidth = e.NewSize.Width;
     }
+
+    #region 内部协作 API
+
+    internal IDataTemplate? ResolveDropDownTemplate(object? content)
+    {
+        if (DropDownItemTemplate is { } dropDown && dropDown.Match(content))
+        {
+            return dropDown;
+        }
+        if (ItemTemplate is { } shared && shared.Match(content))
+        {
+            return shared;
+        }
+        if (DisplayMemberBinding is { } binding)
+        {
+            // The native display template is private to ItemsControl. Build the same binding once
+            // per owner so supplied and generated rows share it even after a row style is removed.
+            return _displayMemberTemplate ??= new FuncDataTemplate<object?>((_, _) =>
+                new Avalonia.Controls.TextBlock { [!Avalonia.Controls.TextBlock.TextProperty] = binding });
+        }
+        return null;
+    }
+
+    internal void NotifyPanelRowRetired(ComboBoxItem row)
+    {
+        // VirtualizingPanel.Detach also bypasses ordinary scroll anchor cleanup.
+        Presenter?.FindAncestorOfType<IScrollAnchorProvider>()?.UnregisterAnchorCandidate(row);
+        ClearContainerForItemOverride(row);
+        LogicalChildren.Remove(row);
+    }
+
+    #endregion
 
     #region 实现 FormItem 接口
     

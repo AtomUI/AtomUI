@@ -5,7 +5,7 @@
 
 ## 6.4.0-preview.1
 
-[Migration guide](6.4.0-preview.1-api-changes.md) · [迁移指南](6.4.0-preview.1-api-changes.zh-CN.md)
+[Migration guide](6.4.0-preview.1-api-changes.md) · [迁移指南](6.4.0-preview.1-api-changes.zh-CN.md) · [API details · 逐项变更](6.4.0-preview.1-api/overview.md)
 
 ## 6.3.5
 

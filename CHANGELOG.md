@@ -35,6 +35,7 @@ All notable changes to AtomUI are documented in this file.
   - Track the system appearance when enabled at runtime. #567
   - Correct the Ant Design Slider rail and handle styling, PrimeNG Aura panel spacing and the alignment of expanded content.
   - Keep tab headers aligned when side content changes and restore focus after pane dismissal.
+  - Fix a crash in TabControl and CardTabControl when a tab with its own content template shares a view model with a cached parent page. #573
 - Window and Popup
   - Keep macOS title bar buttons aligned during live resize and correct the Windows 10 top border.
   - Keep anchored overlays clear of the title bar and prevent a crash when a menu anchor is removed. #569

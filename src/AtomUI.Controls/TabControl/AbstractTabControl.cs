@@ -409,9 +409,8 @@ public abstract class AbstractTabControl : SelectingItemsControl, IMotionAwareCo
     /// selected index is used.
     /// </param>
     /// <remarks>
-    /// The subscriptions to the previously selected container are disposed first. When the resolved
-    /// template changes, <see cref="SelectedContentTemplate" /> is cleared before the new value is set,
-    /// which releases the controls built by the previous template.
+    /// The previous container is unsubscribed first. The selected item's template takes precedence over
+    /// <see cref="ContentTemplate" /> and is applied before the new content is presented.
     /// </remarks>
     protected void UpdateSelectedContent(Control? container = null)
     {
@@ -421,21 +420,27 @@ public abstract class AbstractTabControl : SelectingItemsControl, IMotionAwareCo
         container ??= SelectedIndex < 0 ? null : ContainerFromIndex(SelectedIndex);
         if (container is null)
         {
-            SelectedContent = SelectedContentTemplate = null;
+            SelectedContent = null;
+            SelectedContentTemplate = null;
             return;
         }
 
         IDataTemplate? ResolveTemplate(IDataTemplate? itemTemplate) => itemTemplate ?? ContentTemplate;
-        if (SelectedContentTemplate != ResolveTemplate(container.GetValue(ContentControl.ContentTemplateProperty)))
+        if (SelectedContentTemplate != ResolveTemplate(container.GetValue(ContentControl.ContentTemplateProperty)) &&
+            !ReferenceEquals(SelectedContent, container.GetValue(ContentControl.ContentProperty)))
         {
-            // Release controls from the previous template before changing their data context.
-            SelectedContentTemplate = null;
+            // Detach the old content before a different template can render it.
+            SelectedContent = null;
         }
 
+        // Subscribing publishes the current value synchronously. Presenting the content first would
+        // let the presenter resolve an outer page template before the tab's template is available.
         var subscriptions = new CompositeDisposable();
         _selectedItemSubscriptions = subscriptions;
-        subscriptions.Add(container.GetObservable(ContentControl.ContentProperty).Subscribe(value => SelectedContent = value));
-        subscriptions.Add(container.GetObservable(ContentControl.ContentTemplateProperty).Subscribe(value => SelectedContentTemplate = ResolveTemplate(value)));
+        subscriptions.Add(container.GetObservable(ContentControl.ContentTemplateProperty)
+            .Subscribe(value => SelectedContentTemplate = ResolveTemplate(value)));
+        subscriptions.Add(container.GetObservable(ContentControl.ContentProperty)
+            .Subscribe(value => SelectedContent = value));
     }
 
     // Desktop line tabs retain their reorder-aware transition until opt-in composition is requested.

@@ -33,18 +33,20 @@ internal static partial class Cases
 
     // Test-side inventory also includes parts which can only be obtained from their actual owner.
     internal static readonly Type[] Types = Assemblies.SelectMany(name => Assembly.Load(name).GetTypes())
-        .Where(t => typeof(Control).IsAssignableFrom(t) && !t.IsAbstract && !t.ContainsGenericParameters)
+        .Where(t => typeof(Control).IsAssignableFrom(t) && !t.IsAbstract)
         .OrderBy(t => t.FullName, StringComparer.Ordinal).ToArray();
 
     private static bool IsIcon(Type t) => t.Assembly.GetName().Name == "AtomUI.Icons.AntDesign";
 
-    private static bool Standalone(Type t) => t.IsVisible && t.GetConstructor(Type.EmptyTypes) != null &&
+    private static bool Standalone(Type t) => t.IsVisible && !t.ContainsGenericParameters &&
+        t.GetConstructor(Type.EmptyTypes) != null &&
         !typeof(TopLevel).IsAssignableFrom(t) && !typeof(Avalonia.Controls.Primitives.Popup).IsAssignableFrom(t);
 
     internal static object Paths(Type t) => new
     {
         basic = Standalone(t) ? new[] { "construct", "mount-hide-remount-replace" } : [],
         windows = Standalone(t) ? new[] { "replace-close-window" } : [],
+        themes = Standalone(t) ? new[] { "live-theme-roundtrip" } : [],
         owner = Inventory.Value.Where(s => s.Target == t).Select(s => new
         {
             path = s.Path, isolated = IsIsolated(s), group = s.Group,
@@ -60,7 +62,7 @@ internal static partial class Cases
                                       t.Name == Program.Filter || Program.Filter == "icons" && IsIcon(t) ||
                                       Program.Filter == "widgets" && !IsIcon(t));
 
-    internal static async Task Run(AtomWindow workspace)
+    internal static async Task Run(AtomWindow workspace, DesignLanguageVariant? roundTrip)
     {
         var types = SelectedTypes().ToArray();
         var host = new DemoWindow();
@@ -75,13 +77,16 @@ internal static partial class Cases
                     foreach (var batch in group.Chunk(group.Key ? 160 : 12))
                     {
                         var rows = new List<Observation>();
-                        foreach (var type in batch)
+                        if (roundTrip == null)
                         {
-                            var row = new Observation(type.FullName!, "construct", cycle);
-                            rows.Add(row);
-                            CreateOnly(type, row);
+                            foreach (var type in batch)
+                            {
+                                var row = new Observation(type.FullName!, "construct", cycle);
+                                rows.Add(row);
+                                CreateOnly(type, row);
+                            }
                         }
-                        await ShowBatch(host, batch, rows, cycle);
+                        await ShowBatch(host, batch, rows, cycle, roundTrip);
                         await Observation.Finish(host, rows);
                     }
                 }
@@ -101,7 +106,8 @@ internal static partial class Cases
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static async Task ShowBatch(DemoWindow host, Type[] types, List<Observation> rows, int cycle)
+    private static async Task ShowBatch(DemoWindow host, Type[] types, List<Observation> rows, int cycle,
+        DesignLanguageVariant? roundTrip)
     {
         Program.Write("begin", new { types = types.Select(t => t.Name), cycle });
         host.Scenario.Text = $"{Program.Variant} · {types[0].Name} … {types[^1].Name}";
@@ -110,7 +116,8 @@ internal static partial class Cases
         var controls = new List<(Control Control, Observation Row)>();
         foreach (var type in types)
         {
-            var sample = new Observation(type.FullName!, "mount-hide-remount-replace", cycle);
+            var path = roundTrip == null ? "mount-hide-remount-replace" : "live-theme-roundtrip";
+            var sample = new Observation(type.FullName!, path, cycle);
             rows.Add(sample);
             var control = (Control)Activator.CreateInstance(type)!;
             if (control is ContentControl { Content: null } content)
@@ -126,6 +133,13 @@ internal static partial class Cases
         {
             row.Check(control.IsLoaded && TopLevel.GetTopLevel(control) == host, "first attachment");
             row.Tree(control);
+        }
+        if (roundTrip is { } original)
+        {
+            await ChangeTheme(host, controls, original);
+        }
+        foreach (var (control, _) in controls)
+        {
             control.IsVisible = false;
         }
         await Program.Frame(host);

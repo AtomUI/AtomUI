@@ -28,6 +28,17 @@ class LifecycleEvidenceTests(unittest.TestCase):
     def test_control_with_matching_evidence(self):
         self.assertEqual(0, self.check()["status"])
 
+    def test_live_theme_requires_a_different_registered_variant(self):
+        self.plan["variants"] = ["A", "B"]
+        self.plan["types"][0]["paths"]["themes"] = ["roundtrip"]
+        self.rows[0][1]["mode"] = "themes"
+        self.result["path"] = "roundtrip"
+        for alternate, expected in [(None, 2), ("A", 2), ("unknown", 2), ("B", 0)]:
+            with self.subTest(alternate=alternate):
+                self.result["State"] = alternate
+                report = lifecycle.audit(self.plan, self.rows, "themes", "*", ["A"], 1)
+                self.assertEqual(expected, report["status"])
+
     def test_absent_stage_does_not_pass(self):
         for i, (stage, _) in enumerate(self.rows):
             with self.subTest(stage=stage):
@@ -57,6 +68,27 @@ class LifecycleEvidenceTests(unittest.TestCase):
         self.result["observed"] = {}
         self.assertEqual(2, self.check()["status"])
 
+    def test_pooled_lease_cannot_satisfy_a_release_assertion(self):
+        self.result["leases"] = {"Example": 8, "Outline": 24, "Unused": 0}
+        self.result["observed"] = {"Button": 1}
+        report = self.check()
+        self.assertIn("Outline", report["observed"])
+        self.assertNotIn("Unused", report["observed"])
+        self.assertEqual(2, report["status"])
+
+    def test_generic_owner_needs_a_closed_observation(self):
+        name, closed = "Window`1", "Window`1[[Model]]"
+        scenario = dict(path="cycle", isolated=False, group="reactive", participants=[], subject=closed)
+        plan = {"types": [dict(assembly="Controls", visible=True, type=name, paths=dict(startup=[], owner=[scenario]))]}
+        self.rows[0][1].update(mode="owners")
+        self.result["id"] = name
+        self.assertEqual({(name, "cycle")}, lifecycle.expected_paths(plan, "owners", "Window"))
+        self.assertNotIn(name, lifecycle.audit(plan, self.rows, "owners", "*", ["A"], 1)["observed"])
+        self.result["observed"] = {closed: 1}
+        report = lifecycle.audit(plan, self.rows, "owners", "*", ["A"], 1)
+        self.assertEqual(0, report["status"])
+        self.assertIn(name, report["observed"])
+
     def test_late_release_does_not_erase_failure(self):
         self.result.update(rounds=[1] * 4, alive={"Example": 1})
         self.rows[3][1]["passed"] = False
@@ -75,6 +107,9 @@ class LifecycleEvidenceTests(unittest.TestCase):
             dict(assembly="Controls", visible=True, type="Example", paths=dict(startup=[], owner=[scenario])),
             dict(assembly="Controls", visible=True, type="Example.Part", paths=dict(startup=[], owner=[])),
         ]}
+        with self.assertRaisesRegex(ValueError, "Example.Part"):
+            lifecycle.validate_participants(plan)
+        plan["types"][1]["visible"] = False
         lifecycle.validate_participants(plan)
         self.assertEqual({("Example", "cycle")}, lifecycle.expected_paths(plan, "owners", "Part"))
         self.rows[0][1].update(mode="owners", Filter="Part")

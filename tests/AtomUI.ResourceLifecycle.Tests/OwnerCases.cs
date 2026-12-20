@@ -66,6 +66,7 @@ internal static partial class Cases
         .Concat(TransientPaths().Select(s => s with { Group = "transient" }))
         .Concat(TreeDragPaths().Select(s => s with { Group = "tree-drag" }))
         .Concat(DragStressPaths().Select(s => s with { Group = "drag-stress" }))
+        .Concat(ReactivePaths().Select(s => s with { Group = "reactive" }))
         .Concat(ActivityPaths().Select(s => s with { Group = "activity" }))
         .Concat(PrimitivePaths().Select(s => s with { Group = "primitives" }))
         .Concat(DirectPartPaths().Select(s => s with { Group = "direct-parts" }))
@@ -77,15 +78,18 @@ internal static partial class Cases
     // Removing a live dialog can invalidate the native layout pass. Keep its evidence in a separate run.
     private static bool IsIsolated(Scenario s) => s.Target == typeof(D.Dialog) && s.Path is "open-detach" or "close-detach";
 
+    private static bool MatchesControl(Type type) =>
+        type.Name == Program.Filter || type.FullName == Program.Filter ||
+        type.IsGenericTypeDefinition && type.Name.Split('`')[0] == Program.Filter;
+
     internal static async Task RunOwners(D.Window workspace)
     {
         var selected = Inventory.Value.Where(s => Program.Filter == "*" ||
                                                Program.Filter == "regular" && !IsIsolated(s) ||
                                                Program.Filter == "isolated" && IsIsolated(s) ||
                                                Program.Filter == s.Group ||
-                                               Parts(s).Any(t => t.Name == Program.Filter || t.FullName == Program.Filter) ||
-                                               s.Target.Name == Program.Filter ||
-                                               s.Target.FullName == Program.Filter || s.Path == Program.Filter)
+                                               Parts(s).Any(MatchesControl) || MatchesControl(s.Target) ||
+                                               s.Path == Program.Filter)
             .OrderBy(s => s.Target == typeof(D.Dialog) && s.Path == "open-detach")
             .ToArray();
         if (selected.Length == 0)

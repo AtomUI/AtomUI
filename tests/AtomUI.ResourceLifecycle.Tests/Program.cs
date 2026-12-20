@@ -31,7 +31,7 @@ internal static class Program
     {
         if (args.Length == 0)
         {
-            Console.Error.WriteLine("Specify inventory, startup, controls, windows, owners, stress or self-test.");
+            Console.Error.WriteLine("Specify inventory, startup, controls, windows, themes, owners, stress or self-test.");
             return 2;
         }
 
@@ -61,7 +61,7 @@ internal static class Program
             IconBatch = batch;
         }
         Natural = args[0] == "stress";
-        if (Repeats <= 0 || args[0] is not ("controls" or "windows" or "stress" or "self-test" or "owners" or "startup"))
+        if (Repeats <= 0 || args[0] is not ("controls" or "windows" or "themes" or "stress" or "self-test" or "owners" or "startup"))
         {
             return 2;
         }
@@ -117,16 +117,7 @@ internal static class Program
             foreach (var variant in variants)
             {
                 Variant = variant.Key;
-                var manager = Application.Current!.GetThemeManager()!;
-                var request = variant.Request(manager);
-                var result = await manager.ApplyThemeAsync(request);
-                if (result.Status is not (ThemeTransitionStatus.Committed or ThemeTransitionStatus.NoOp) ||
-                    manager.CurrentTheme is not { } theme || theme.Appearance != variant.Appearance ||
-                    theme.ThemeId != request.ThemeId)
-                {
-                    throw new InvalidOperationException("Theme did not commit: " + Variant);
-                }
-                await Frame(monitor);
+                var theme = await ApplyTheme(monitor, variant);
                 Write("variant", new { Variant, theme.ThemeId, theme.Fingerprint });
                 if (mode == "owners")
                 {
@@ -138,7 +129,7 @@ internal static class Program
                 }
                 else if (mode != "self-test")
                 {
-                    await Cases.Run(monitor);
+                    await Cases.Run(monitor, mode == "themes" ? variant : null);
                 }
                 Write("end-variant", new { Variant, Count, Failures });
             }
@@ -154,6 +145,21 @@ internal static class Program
         {
             lifetime.Shutdown(s_status);
         }
+    }
+
+    internal static async Task<ThemeState> ApplyTheme(AtomWindow window, DesignLanguageVariant variant)
+    {
+        var manager = Application.Current!.GetThemeManager()!;
+        var request = variant.Request(manager);
+        var result = await manager.ApplyThemeAsync(request);
+        if (result.Status is not (ThemeTransitionStatus.Committed or ThemeTransitionStatus.NoOp) ||
+            manager.CurrentTheme is not { } theme || theme.Appearance != variant.Appearance ||
+            theme.ThemeId != request.ThemeId)
+        {
+            throw new InvalidOperationException("Theme did not commit: " + variant.Key);
+        }
+        await Frame(window);
+        return theme;
     }
 
     internal static async Task Until(Func<bool> predicate, TimeSpan? timeout = null)

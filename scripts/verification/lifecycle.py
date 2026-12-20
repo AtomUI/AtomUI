@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PROJECT = "AtomUI.ResourceLifecycle.Tests"
 PROJECT_DIR = ROOT / "tests" / PROJECT
 DEFAULT_THEME = "AntDesign.Light.Normal"
-SUITES = ("startup", "controls", "windows", "owners", "stress", "self-test")
+SUITES = ("startup", "controls", "windows", "themes", "owners", "stress", "self-test")
 
 
 def entries(lines):
@@ -47,7 +47,7 @@ def inventory(executable):
 
 
 def validate_participants(plan):
-    """Require a dedicated scenario or an explicitly checked owner for each public non-icon control."""
+    """Each public non-icon control needs a dedicated scenario, even if owned by another control."""
     types = {t["type"]: t for t in plan["types"]}
     participants, owners, scenarios = set(), set(), set()
     for name, record in types.items():
@@ -61,14 +61,15 @@ def validate_participants(plan):
             scenarios.add(identity)
             participants.update(spec["participants"])
     missing = {name for name, t in types.items() if t["visible"] and t["assembly"] != "AtomUI.Icons.AntDesign"}
-    missing -= owners | participants
+    missing -= owners
     unknown = participants - types.keys()
     if missing or unknown:
         raise ValueError(f"Review missing controls {sorted(missing)} or unknown participants {sorted(unknown)}")
 
 
 def matching(target, selected):
-    return selected in ("*", target, target.rsplit(".", 1)[-1])
+    simple = target.rsplit(".", 1)[-1]
+    return selected in ("*", target, simple, simple.partition("`")[0])
 
 
 def expected_paths(plan, mode, selected):
@@ -77,10 +78,11 @@ def expected_paths(plan, mode, selected):
         target, spec = record["type"], record["paths"]
         if mode == "startup":
             paths.update((target, name) for name in spec["startup"])
-        if mode in ("controls", "windows", "stress"):
+        if mode in ("controls", "windows", "themes", "stress"):
             icons = record["assembly"] == "AtomUI.Icons.AntDesign"
             if matching(target, selected) or selected == ("icons" if icons else "widgets"):
-                paths.update((target, name) for name in spec["windows" if mode == "windows" else "basic"])
+                key = mode if mode in ("windows", "themes") else "basic"
+                paths.update((target, name) for name in spec[key])
         if mode == "owners":
             for scenario in spec["owner"]:
                 if (matching(target, selected) or selected in (scenario["path"], scenario["group"]) or
@@ -122,10 +124,19 @@ def audit(plan, events, mode, selected, themes, repeats, executable=None):
             key = (data["Variant"], evidence["id"], evidence["path"], evidence["iteration"])
             paths[key] += 1
             coverage.update(evidence["observed"])
+            coverage.update(name for name, count in (evidence.get("leases") or {}).items() if count > 0)
+            # Inventory keys for open generics name the definition. Count a closed instance
+            # only when the scenario's declared concrete subject was actually observed.
+            if mode == "owners" and "`" in key[1]:
+                subjects = required.get((key[1], key[2]))
+                if subjects and subjects[0].startswith(key[1] + "[") and evidence["observed"].get(subjects[0], 0):
+                    coverage.add(key[1])
             if not data["passed"] or evidence["errors"] or (mode != "stress" and evidence["alive"]):
                 failures.append([key, evidence["errors"], sum(evidence["alive"].values())])
             if not evidence["observed"] or (mode != "stress" and len(evidence["rounds"]) != 4):
                 gaps.append(f"Missing measurements: {key}")
+            if mode == "themes" and (evidence.get("State") not in plan["variants"] or evidence["State"] == key[0]):
+                gaps.append(f"Missing alternate theme: {key}")
             participants = required.get((key[1], key[2]), []) if mode == "owners" else [key[1]]
             for participant in participants:
                 if evidence["observed"].get(participant, 0) < 1:
@@ -226,7 +237,7 @@ def main():
     folder = Path(tempfile.mkdtemp(prefix="atomui-lifecycle-", dir=parent))
     print(f"Private transient evidence {folder}", flush=True)
     (folder / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
-    suites = ("startup", "controls", "windows", "owners", "stress") if args.suite == "all" else [args.suite]
+    suites = [s for s in SUITES if s != "self-test"] if args.suite == "all" else [args.suite]
     reports = []
     for mode in suites:
         # An animated icon batch or a live dialog teardown can stop the native renderer.

@@ -57,7 +57,15 @@ internal static partial class Cases
         .Concat(ChangePaths().Select(s => s with { Group = "changes" }))
         .Concat(TeardownPaths().Select(s => s with { Group = "teardown" }))
         .Concat(ColumnPaths().Select(s => s with { Group = "columns" }))
+        .Concat(CommandPaths().Select(s => s with { Group = "commands" }))
+        .Concat(ReparentPaths().Select(s => s with { Group = "reparent" }))
+        .Concat(HostedPaths().Select(s => s with { Group = "hosted" }))
+        .Concat(BoundaryPaths(ReleaseOrder.SameTurn, ReleaseOrder.AfterFrame).Select(s => s with { Group = "boundaries" }))
+        .Concat(BoundaryPaths(ReleaseOrder.OwnerFirst, ReleaseOrder.Remount).Select(s => s with { Group = "owner-first" }))
         .Concat(ActivityPaths().Select(s => s with { Group = "activity" }))
+        .Concat(ReusePaths().Select(s => s with { Group = "retained-content" }))
+        .Concat(ContainerPaths().Select(s => s with { Group = "containers" }))
+        .Concat(PresentedContentPaths().Select(s => s with { Group = "presented" }))
         .ToArray());
 
     // Removing a live dialog can invalidate the native layout pass. Keep its evidence in a separate run.

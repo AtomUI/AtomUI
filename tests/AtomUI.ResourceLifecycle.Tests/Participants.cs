@@ -8,6 +8,16 @@ internal static partial class Cases
     // Select each part through a scenario that owns it. Require a weak observation before accepting the row.
     private static readonly Dictionary<(Type Target, string Path), Type[]> Participants = new()
     {
+        [(typeof(D.DataGridRowsPresenter), "grid-viewport-replace")] =
+        [
+            typeof(D.DataGridCell), typeof(D.DataGridCellsPresenter), typeof(D.DataGridColumnHeadersPresenter),
+            typeof(D.DataGridDetailsPresenter), typeof(D.DataGridGroupColumnHeadersPresenter),
+            typeof(D.DataGridRow), typeof(D.DataGridRowHeader)
+        ],
+        [(typeof(D.WindowTitleBar), "chrome-resize-reopen")] = [typeof(C.MediaBreakPointIndicator)],
+        [(typeof(D.FormItem), "field-identity-reuse")] = [typeof(D.FormActionsItem)],
+        [(typeof(D.TreeViewItem), "tree-collapse-clear")] = [typeof(D.TreeViewItemDecoration)],
+        [(typeof(D.TransferTreeView), "transfer-items-reset")] = [typeof(D.TransferTreeViewItem)],
         [(typeof(C.AdaptiveLayout), "pane-collapse-restore")] =
             [typeof(C.AdaptivePane), typeof(C.Commons.SimpleButton), typeof(D.GroupBox)],
         [(typeof(D.Alert), "close-icon-dispatch")] =

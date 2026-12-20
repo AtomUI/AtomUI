@@ -304,13 +304,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Descriptions presents related label-value pairs with optional borders, headers, extra actions, responsive columns, and vertical layouts.</source>
-        <target state="translated">Descriptions presents related rótulo-valor pairs com opcional borders, headers, extra ações, responsivo colunas, e vertical layouts.</target>
+        <target state="translated">O Descriptions reúne pares de rótulos e valores. Permite usar bordas, cabeçalhos, ações adicionais, colunas responsivas e disposição vertical.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Display grouped read-only details in a responsive layout.</source>
-        <target state="translated">Exibir grouped read-somente details em a responsivo layout.</target>
+        <target state="translated">Exiba detalhes agrupados em um layout responsivo somente para leitura.</target>
       </segment>
     </unit>
     <unit id="ResponsiveDescription">

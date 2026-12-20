@@ -124,13 +124,13 @@
     <unit id="PageDescription">
       <segment>
         <source>ProgressBar, StepsProgressBar, CircleProgress, and DashboardProgress cover linear, stepped, circular, and dashboard progress indicators with status, size, gradient, and layout options.</source>
-        <target state="translated">ProgressBar, StepsProgressBar, CircleProgress, e DashboardProgress cover linear, stepped, circular, e dashboard progresso indicators com status, tamanho, gradient, e layout opções.</target>
+        <target state="translated">ProgressBar, StepsProgressBar, CircleProgress e DashboardProgress exibem o progresso em linha, em etapas, em círculo ou em arco. Configure o status, o tamanho, o gradiente e o layout.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Visualize task completion and operation progress.</source>
-        <target state="translated">Visualize task completion e operação progresso.</target>
+        <target state="translated">Acompanhe o andamento de tarefas e operações.</target>
       </segment>
     </unit>
     <unit id="PercentPositionDescription">

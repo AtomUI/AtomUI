@@ -250,13 +250,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Expander reveals content on demand without leaving the current context. It supports multiple expansion directions, size variants, icon placement, icon-only triggers, nested panels, ghost style, and custom spacing.</source>
-        <target state="translated">Expander reveals conteúdo em demand sem leaving o atual context. Isso oferece suporte múltiplos expansion directions, tamanho variantes, ícone posicionamento, ícone-somente triggers, nested painéis, ghost estilo, e personalizado espaçamento.</target>
+        <target state="translated">O Expander revela informações na própria página. Configure a direção de expansão, o tamanho, a posição do ícone, o estilo e o espaçamento. É possível aninhar painéis e limitar a ativação ao ícone.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Show or hide a single section of supporting content.</source>
-        <target state="translated">Mostrar ou hide a single section de supporting conteúdo.</target>
+        <target state="translated">Mostre ou oculte uma seção de conteúdo complementar.</target>
       </segment>
     </unit>
     <unit id="PinPanel">

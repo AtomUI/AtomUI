@@ -88,13 +88,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Spin and SpinIndicator display activity while a region, card, or page is waiting for data, with optional tips, masks, and custom indicators.</source>
-        <target state="translated">Spin e SpinIndicator exibir activity while a region, cartão, ou página é waiting para dados, com opcional tips, masks, e personalizado indicators.</target>
+        <target state="translated">Spin e SpinIndicator sinalizam que uma região, um cartão ou uma página aguarda dados. É possível incluir mensagens, máscaras e indicadores personalizados.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Loading indicators for asynchronous content.</source>
-        <target state="translated">Carregando indicators para asynchronous conteúdo.</target>
+        <target state="translated">Indique que o conteúdo está sendo carregado.</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">

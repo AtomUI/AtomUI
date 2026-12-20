@@ -784,13 +784,13 @@
     <unit id="PageDescription">
       <segment>
         <source>DataGrid presents large tabular datasets with selection, sorting, filtering, frozen columns, row details, editing, drag sorting, and pagination.</source>
-        <target state="translated">DataGrid presents grande tabular datasets com seleção, sorting, filtering, frozen colunas, linha details, editing, arrastar sorting, e paginação.</target>
+        <target state="translated">O DataGrid exibe grandes volumes de dados e permite selecionar, ordenar, filtrar, congelar colunas, consultar detalhes de linhas, editar valores, reordenar por arraste e paginar os resultados.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Display, inspect, and edit structured data.</source>
-        <target state="translated">Exibir, inspect, e editar structured dados.</target>
+        <target state="translated">Consulte e edite dados estruturados em uma tabela.</target>
       </segment>
     </unit>
     <unit id="RemoteRangeDescription">

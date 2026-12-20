@@ -46,9 +46,9 @@
                                 Description="{product:CarouselShowCaseLangResource SemanticRoot}" />
                             <gallery:SemanticPartDescription Path="viewport"
                                 Description="{product:CarouselShowCaseLangResource SemanticViewport}" />
-                            <gallery:SemanticPartDescription Path="previous"
+                            <gallery:SemanticPartDescription Path="previousButton"
                                 Description="{product:CarouselShowCaseLangResource SemanticPrevious}" />
-                            <gallery:SemanticPartDescription Path="next"
+                            <gallery:SemanticPartDescription Path="nextButton"
                                 Description="{product:CarouselShowCaseLangResource SemanticNext}" />
                             <gallery:SemanticPartDescription Path="pagination"
                                 Description="{product:CarouselShowCaseLangResource SemanticPagination}" />

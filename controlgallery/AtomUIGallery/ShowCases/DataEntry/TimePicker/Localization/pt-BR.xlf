@@ -172,13 +172,13 @@
     <unit id="PageDescription">
       <segment>
         <source>TimePicker supports 12-hour and 24-hour clocks, size variants, disabled states, stepped minute and second options, visual variants, validation status, and range selection.</source>
-        <target state="translated">TimePicker oferece suporte 12-hora e 24-hora clocks, tamanho variantes, desativado states, stepped minuto e segundo opções, visual variantes, validation status, e intervalo seleção.</target>
+        <target state="translated">O TimePicker permite usar o formato de 12 ou 24 horas e definir incrementos de minutos e segundos. Oferece vários tamanhos e estilos, estados desativados e de validação e seleção de intervalos.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Select a time or a time range from a popup time panel.</source>
-        <target state="translated">Selecionar a hora ou a hora intervalo de a popup hora painel.</target>
+        <target state="translated">Escolha um horário ou um intervalo de horários em um painel flutuante.</target>
       </segment>
     </unit>
     <unit id="PickerDisplayTimeDescription">

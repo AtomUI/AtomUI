@@ -202,13 +202,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Message displays brief feedback at the top layer of the current window. It is useful for save results, validation feedback, async progress, and chained completion notices.</source>
-        <target state="translated">Mensagem displays brief feedback at o superior layer de o atual janela. Isso é useful para salvar resultados, validation feedback, async progresso, e chained completion notices.</target>
+        <target state="translated">O Message mostra avisos sobre a janela atual. Use-o para informar o resultado de um salvamento ou de uma validação, acompanhar uma operação assíncrona ou exibir avisos em sequência.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Global prompt messages for lightweight operation feedback.</source>
-        <target state="translated">Global prompt mensagens para leve operação feedback.</target>
+        <target state="translated">Exiba mensagens breves sobre o resultado de uma ação.</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">

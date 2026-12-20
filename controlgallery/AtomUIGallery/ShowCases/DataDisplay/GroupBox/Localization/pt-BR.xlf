@@ -118,13 +118,13 @@
     <unit id="PageDescription">
       <segment>
         <source>GroupBox wraps related content with a bordered container and a configurable header title, position, icon and typography.</source>
-        <target state="translated">GroupBox wraps related conteúdo com a bordered container e a configurable cabeçalho título, posição, ícone e typography.</target>
+        <target state="translated">O GroupBox reúne o conteúdo em um contêiner com borda. Personalize o título, a posição, o ícone e a tipografia do cabeçalho.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Group related content under a titled frame.</source>
-        <target state="translated">Grupo related conteúdo under a titled frame.</target>
+        <target state="translated">Agrupe elementos relacionados em uma moldura com título.</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">

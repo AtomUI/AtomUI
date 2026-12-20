@@ -160,13 +160,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Mentions provides trigger-based candidate popups, async option loading, custom trigger tokens, input variants, placement, status and auto-size scenarios.</source>
-        <target state="translated">Mentions provides gatilho-based candidate popups, async opção carregando, personalizado gatilho tokens, entrada variantes, posicionamento, status e auto-tamanho scenarios.</target>
+        <target state="translated">O Mentions abre uma lista de sugestões ao reconhecer um caractere configurado. Aceita carregamento assíncrono, diferentes tipos de campo, posicionamento, estados de validação e ajuste automático de tamanho.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Mention people, tags or custom entities while typing.</source>
-        <target state="translated">Mention people, tags ou personalizado entities while typing.</target>
+        <target state="translated">Mencione pessoas, etiquetas ou outras entidades ao digitar.</target>
       </segment>
     </unit>
     <unit id="PlacementDescription">

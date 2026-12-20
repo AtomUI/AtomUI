@@ -130,13 +130,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Slider supports single-value and range selection, horizontal or vertical orientation, snap-to-tick behavior, formatted tooltips, marks, included tracks, disabled states, and keyboard interaction.</source>
-        <target state="translated">Slider oferece suporte single-valor e intervalo seleção, horizontal ou vertical orientation, snap-para-tick behavior, formatted tooltips, marks, incluído tracks, desativado states, e keyboard interaction.</target>
+        <target state="translated">O Slider pode ser horizontal ou vertical e permite selecionar um ou dois valores. Aceita ajuste às marcas, dicas formatadas, destaque da faixa selecionada, estado desativado e uso pelo teclado.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Select a numeric value or range from a continuous or graduated track.</source>
-        <target state="translated">Selecionar a numeric valor ou intervalo de a continuous ou graduated track.</target>
+        <target state="translated">Escolha um valor ou um intervalo em uma escala contínua ou graduada.</target>
       </segment>
     </unit>
     <unit id="RangeValuesBindingDescription">

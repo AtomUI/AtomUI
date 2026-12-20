@@ -256,13 +256,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Collapse organizes dense information into panels. It supports accordion behavior, nested panels, borderless and ghost styles, custom spacing, icon placement, and icon-only trigger mode.</source>
-        <target state="translated">Recolhimento organizes denso informação into painéis. Isso oferece suporte accordion behavior, nested painéis, sem borda e ghost styles, personalizado espaçamento, ícone posicionamento, e ícone-somente gatilho modo.</target>
+        <target state="translated">O Collapse agrupa informações em painéis. Permite usar o modo sanfona, aninhar painéis, ocultar bordas ou fundos, ajustar o espaçamento e a posição do ícone e restringir a expansão ao clique no ícone.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Stack related content sections that can expand or collapse independently.</source>
-        <target state="translated">Stack related conteúdo sections que pode expand ou recolhimento independently.</target>
+        <target state="translated">Organize o conteúdo em seções que podem ser expandidas ou recolhidas separadamente.</target>
       </segment>
     </unit>
     <unit id="RemovePanel">

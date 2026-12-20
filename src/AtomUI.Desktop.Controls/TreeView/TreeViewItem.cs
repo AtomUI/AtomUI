@@ -700,7 +700,7 @@ public partial class TreeViewItem : AvaloniaTreeItem, IRadioButton, ITreeItemNod
     {
         base.OnAttachedToVisualTree(e);
         OwnerTreeView = this.FindAncestorOfType<TreeView>();
-        HandleExpandedChanged(true);
+        UpdateChildrenVisibility();
     }
 
     /// <summary>
@@ -834,7 +834,7 @@ public partial class TreeViewItem : AvaloniaTreeItem, IRadioButton, ITreeItemNod
         }
         else if (change.Property == IsExpandedProperty || change.Property == IsMotionEnabledProperty)
         {
-            HandleExpandedChanged();
+            UpdateChildrenVisibility(change.Property);
             if (change.Property == IsExpandedProperty && !IsExpanded)
             {
                 OwnerTreeView?.NotifyTreeViewItemCollapsed(this);
@@ -882,7 +882,7 @@ public partial class TreeViewItem : AvaloniaTreeItem, IRadioButton, ITreeItemNod
         return value;
     }
 
-    private void HandleExpandedChanged(bool forceDisabledMotion = false)
+    private void UpdateChildrenVisibility(AvaloniaProperty? changedProperty = null)
     {
         var version = ++_childrenRequestVersion;
         if (_childrenViewport is not { } viewport || OwnerTreeView is not { } owner)
@@ -899,7 +899,7 @@ public partial class TreeViewItem : AvaloniaTreeItem, IRadioButton, ITreeItemNod
         Motion.SetEnter(viewport, ComponentMotionSelection.Resolve(owner, TreeView.OpenMotionProperty, MotionSlot.InlineExpand));
         Motion.SetLeave(viewport, ComponentMotionSelection.Resolve(owner, TreeView.CloseMotionProperty, MotionSlot.InlineCollapse));
         Motion.SetDurationOverride(viewport, owner.MotionDuration > TimeSpan.Zero ? owner.MotionDuration : null);
-        var animate = IsMotionEnabled && !owner.IsExpandAllProcess && !forceDisabledMotion;
+        var animate = changedProperty != null && IsMotionEnabled && !owner.IsExpandAllProcess;
         Motion.SetIsEnabled(viewport, animate);
         Motion.SetIsVisible(viewport, IsExpanded);
         if (!animate)
@@ -907,19 +907,23 @@ public partial class TreeViewItem : AvaloniaTreeItem, IRadioButton, ITreeItemNod
             // A deferred visibility request could otherwise play after the tree restores motion.
             Motion.SnapVisibility(viewport);
         }
-        _ = CompleteExpansionAsync(version, viewport, owner, IsExpanded);
+        // Restoring an existing viewport on reattachment must preserve a collapsed ancestor.
+        if (changedProperty == IsExpandedProperty && IsExpanded)
+        {
+            _ = CompleteExpansionAsync(version, viewport, owner);
+        }
     }
 
-    private async Task CompleteExpansionAsync(long version, ContentViewport viewport, TreeView owner, bool expanded)
+    private async Task CompleteExpansionAsync(long version, ContentViewport viewport, TreeView owner)
     {
         var result = await Motion.GetVisibilityTask(viewport);
         if (version != _childrenRequestVersion || !ReferenceEquals(viewport, _childrenViewport) ||
-            !ReferenceEquals(owner, OwnerTreeView) || IsExpanded != expanded ||
+            !ReferenceEquals(owner, OwnerTreeView) || !IsExpanded ||
             !this.IsAttachedToVisualTree() || !result.IsCompleted)
         {
             return;
         }
-        if (expanded && IsAutoExpandParent && Parent is TreeViewItem parentTreeItem)
+        if (IsAutoExpandParent && Parent is TreeViewItem parentTreeItem)
         {
             parentTreeItem.SetCurrentValue(IsExpandedProperty, true);
         }
@@ -984,7 +988,7 @@ public partial class TreeViewItem : AvaloniaTreeItem, IRadioButton, ITreeItemNod
         _childrenViewport = e.NameScope.Find<ContentViewport>("PART_ChildrenViewport");
 
         ConfigureIsLeaf();
-        HandleExpandedChanged(true);
+        UpdateChildrenVisibility();
     }
 
     /// <summary>

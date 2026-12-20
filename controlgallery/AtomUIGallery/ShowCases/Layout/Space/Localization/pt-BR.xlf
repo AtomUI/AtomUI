@@ -568,13 +568,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Space provides inline and vertical spacing, item alignment, split rendering, and compact input/button groups for dense tool surfaces.</source>
-        <target state="translated">Space provides embutido e vertical espaçamento, item alignment, split rendering, e compacto entrada/botão groups para denso tool surfaces.</target>
+        <target state="translated">O Space distribui os itens na horizontal ou na vertical, ajusta o alinhamento e permite inserir separadores. Também agrupa campos e botões em barras de ferramentas compactas.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Arrange components with consistent spacing or compact grouping.</source>
-        <target state="translated">Arrange components com consistent espaçamento ou compacto grouping.</target>
+        <target state="translated">Organize componentes com espaçamento uniforme ou em grupos compactos.</target>
       </segment>
     </unit>
     <unit id="ScenarioAlign">

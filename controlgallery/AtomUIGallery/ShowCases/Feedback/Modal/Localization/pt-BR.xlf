@@ -370,13 +370,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Modal displays a dialog above the current page or window. It is useful for confirmations, async operations, message boxes, and custom dialog content.</source>
-        <target state="translated">Modal displays a diálogo above o atual página ou janela. Isso é useful para confirmations, async operações, mensagem boxes, e personalizado diálogo conteúdo.</target>
+        <target state="translated">O Modal aparece sobre a página ou a janela atual. Use-o para confirmações, operações assíncronas, caixas de mensagem ou diálogos com conteúdo personalizado.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Modal dialogs for focused decisions and blocking workflows.</source>
-        <target state="translated">Modal dialogs para focused decisions e blocking workflows.</target>
+        <target state="translated">Abra um diálogo que exija uma decisão antes de continuar.</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">

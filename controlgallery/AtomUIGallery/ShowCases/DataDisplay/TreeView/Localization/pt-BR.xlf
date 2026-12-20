@@ -484,13 +484,13 @@
     <unit id="PageDescription">
       <segment>
         <source>TreeView organizes nested data into expandable nodes and supports templated data sources, checkbox selection, filtering, custom switcher icons, context menus, and lazy child loading.</source>
-        <target state="translated">TreeView organizes nested dados into expandable nodes e oferece suporte templated dados sources, checkbox seleção, filtering, personalizado switcher ícones, context menus, e lazy child carregando.</target>
+        <target state="translated">O TreeView organiza dados em nós expansíveis. Aceita modelos, caixas de seleção, filtros, ícones de expansão personalizados, menus de contexto e carregamento assíncrono dos nós filhos sob demanda.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Display hierarchical data with selectable, checkable, searchable, draggable, and async-loaded nodes.</source>
-        <target state="translated">Exibir hierarchical dados com selectable, checkable, searchable, draggable, e async-loaded nodes.</target>
+        <target state="translated">Navegue por dados hierárquicos, selecione, marque, pesquise e arraste nós.</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">

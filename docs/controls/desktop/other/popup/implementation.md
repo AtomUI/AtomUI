@@ -117,6 +117,8 @@ AtomUI `Popup.Placement` 保存调用方的方向，宿主读取 Avalonia 基类
 `Flyout.RequestedPlacement` 是可空的独立配置。设置时使用增强策略，清空时恢复继承的 `Placement`
 和原生策略。ContextMenu 将菜单方向直接传给 `Popup.Placement`。
 
+Overlay 沿主轴分别给锚点两侧留出间距，再用扩展后的锚点决定是否翻转。间距包含 `MarginToAnchor`、箭头补偿和对应侧的目标留白。定位器翻转时会保留原始偏移，若把留白也计入固定偏移，刚好容不下间距时，弹层会翻到对侧并压住锚点。
+
 AtomUI 定位统一计算锚点、重力、偏移、阴影、箭头居中和翻转。`AnchorAndGravity` 使用调用方的
 `PlacementAnchor` 与 `PlacementGravity`。带箭头时，沿主轴的间距为 `MarginToAnchor + max(底边宽度 / 2 - 箭头布局深度, 0)`，
 各项均以 DIP 计。直角三角形的深度恰为底边宽度的一半，圆弧缩短箭头时由第二项补足。原生弹窗从该间距中扣除

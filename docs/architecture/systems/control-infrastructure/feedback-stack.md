@@ -228,6 +228,10 @@ RenderScaling 大于 1 时不会把局部像素错误放大。
 路径；也禁止用递增 `ZIndex`、静态序号、timer 或 Dispatcher 延迟表达激活顺序。`Move` 不改变 visual/logical parent，
 不重新应用模板，不取得新的资源，也不创建需要释放的订阅。
 
+`WindowFeedbackLayer` 从最近激活的 manager 开始安排位置，按每组内容的实测宽高检查交集。最近激活的组保留锚点。
+若两个组重叠，较早的组整体向窗口内部移动，顶部组向下、底部组向上，组间留出与展开卡片相同的间距。
+窗口变宽或其他组关闭后，下一次布局恢复可用的原位。若安全区放不下所有组，优先保持安全区和激活顺序，仍可能局部重叠。
+
 `VisualLayerManager` 不可用时，原生 `AdornerLayer` fallback 遵守同一直接子项移动规则。无宿主构造或传入 `null` 的 inline
 manager 由应用视觉树负责层级，`Show` 不得越权重排其外部容器。尚未安装到 host layer 时激活请求不产生副作用；首次安装
 仍按既有逻辑加入层末尾，之后每次可见 `Show` 均重新收敛顺序。

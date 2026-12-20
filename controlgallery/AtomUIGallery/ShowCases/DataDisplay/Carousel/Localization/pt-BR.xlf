@@ -106,13 +106,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Carousel cycles through images, cards, or promotion panels. It supports autoplay, pagination positions, fade transitions, navigation arrows, infinite scrolling, progress indicators, and swipe gestures.</source>
-        <target state="translated">Carousel cycles through imagens, cartões, ou promotion painéis. Isso oferece suporte autoplay, paginação positions, fade transitions, navegação arrows, infinite scrolling, progresso indicators, e swipe gestures.</target>
+        <target state="translated">O Carousel alterna imagens, cartões ou anúncios. Permite reprodução automática, posicionamento da paginação, transições suaves, setas de navegação, rolagem contínua, indicadores de progresso e gestos de deslizar.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Display a rotating set of content panels in a limited space.</source>
-        <target state="translated">Exibir a rotating definir de conteúdo painéis em a limited space.</target>
+        <target state="translated">Alterne entre vários painéis de conteúdo no mesmo espaço.</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">

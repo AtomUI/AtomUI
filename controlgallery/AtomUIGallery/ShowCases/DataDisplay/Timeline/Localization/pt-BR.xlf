@@ -196,13 +196,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Timeline is used to organize milestones, progress updates and historical events with optional labels, custom indicators and pending nodes.</source>
-        <target state="translated">Timeline é usado para organize milestones, progresso updates e historical events com opcional rótulos, personalizado indicators e pending nodes.</target>
+        <target state="translated">A Timeline organiza marcos, atualizações de progresso e eventos passados. Pode incluir rótulos, indicadores personalizados e etapas pendentes.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Display a sequence of events in chronological order.</source>
-        <target state="translated">Exibir a sequence de events em chronological ordem.</target>
+        <target state="translated">Apresente eventos em ordem cronológica.</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">

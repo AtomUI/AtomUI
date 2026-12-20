@@ -118,13 +118,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Pagination divides large data sets into predictable pages. It supports alignment, page size selection, quick jump input, total information, mini size, and simple read-only or editable modes.</source>
-        <target state="translated">Paginação divides grande dados define into predictable pages. Isso oferece suporte alignment, página tamanho seleção, quick jump entrada, total informação, mini tamanho, e simples read-somente ou editable modes.</target>
+        <target state="translated">O Pagination divide os dados em páginas e permite ajustar o alinhamento e a quantidade de itens por página, mostrar o total e saltar para uma página específica. Há versões compactas e modos simples de leitura ou edição.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Navigate long lists with page numbers, sizes, totals, and quick jumps.</source>
-        <target state="translated">Navigate longo listas com página numbers, tamanhos, totals, e quick jumps.</target>
+        <target state="translated">Percorra listas extensas por número de página ou vá direto ao trecho desejado.</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">

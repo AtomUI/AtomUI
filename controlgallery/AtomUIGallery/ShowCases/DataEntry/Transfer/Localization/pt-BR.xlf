@@ -214,13 +214,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Transfer presents candidate items on the left and selected items on the right. It supports one-way movement, filtering, pagination, custom item templates, and tree-backed source data.</source>
-        <target state="translated">Transfer presents candidate itens em o esquerda e selecionado itens em o direita. Isso oferece suporte um-way movement, filtering, paginação, personalizado item templates, e árvore-backed source dados.</target>
+        <target state="translated">O Transfer mostra os itens disponíveis à esquerda e os selecionados à direita. Permite restringir o sentido da transferência, filtrar e paginar itens, personalizar modelos e usar uma árvore como fonte de dados.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Move items between two collections with optional search, paging, and tree views.</source>
-        <target state="translated">Move itens between dois collections com opcional pesquisa, paging, e árvore visualizações.</target>
+        <target state="translated">Mova itens entre duas listas com pesquisa, paginação ou visualização em árvore.</target>
       </segment>
     </unit>
     <unit id="PaginationDescription">

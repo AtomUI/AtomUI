@@ -27,7 +27,30 @@ internal sealed class FeedbackStackPanel : Panel
 
     #endregion
 
-    private const double ExpandedGap = 16;
+    #region 内部协作 API
+
+    internal const double ExpandedGap = 16;
+
+    internal static double ResolveX(NotificationPosition position, FlowDirection direction, double remainingWidth)
+    {
+        var isRtl = direction == FlowDirection.RightToLeft;
+        return position switch
+        {
+            NotificationPosition.TopRight or NotificationPosition.BottomRight => isRtl ? 0 : remainingWidth,
+            NotificationPosition.TopCenter or NotificationPosition.BottomCenter => remainingWidth / 2,
+            _ => isRtl ? remainingWidth : 0
+        };
+    }
+
+    internal static bool IsBottomPosition(NotificationPosition position)
+    {
+        return position is NotificationPosition.BottomLeft or
+            NotificationPosition.BottomCenter or
+            NotificationPosition.BottomRight;
+    }
+
+    #endregion
+
     private const double CollapsedOffset = 8;
     private const double CollapsedClipOverflow = 48;
     private static readonly ITransform FullTransform = BuildTransform(1, 0);
@@ -236,7 +259,8 @@ internal sealed class FeedbackStackPanel : Panel
         var offset = isBottom ? -projection.EdgeOffset : projection.EdgeOffset;
         var anchor = isBottom ? finalSize.Height - size.Height : 0;
         var transform = ResolveTransform(projection.Scale, motion ? offset : 0, projection);
-        child.Arrange(new Rect(ResolveX(finalSize.Width, size.Width),
+        var x = ResolveX(_owner?.Position ?? NotificationPosition.TopCenter, FlowDirection, finalSize.Width - size.Width);
+        child.Arrange(new Rect(x,
             motion ? anchor : anchor + offset, size.Width, size.Height));
         SetTransform(child, transform, isBottom);
         if (child.ZIndex != projection.ZIndex)
@@ -465,25 +489,6 @@ internal sealed class FeedbackStackPanel : Panel
         builder.AppendScale(scale, scale);
         builder.AppendTranslate(0, translateY);
         return builder.Build();
-    }
-
-    private double ResolveX(double finalWidth, double childWidth)
-    {
-        var isRtl = FlowDirection == FlowDirection.RightToLeft;
-        var remainingWidth = finalWidth - childWidth;
-        return _owner?.Position switch
-        {
-            NotificationPosition.TopRight or NotificationPosition.BottomRight => isRtl ? 0 : remainingWidth,
-            NotificationPosition.TopCenter or NotificationPosition.BottomCenter => remainingWidth / 2,
-            _ => isRtl ? remainingWidth : 0
-        };
-    }
-
-    private static bool IsBottomPosition(NotificationPosition position)
-    {
-        return position is NotificationPosition.BottomLeft or
-            NotificationPosition.BottomCenter or
-            NotificationPosition.BottomRight;
     }
 
     private sealed class CachedProjection

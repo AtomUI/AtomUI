@@ -196,13 +196,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Calendar presents a month date grid or a year month grid with valid range, disabled dates, cell customization, and selection events.</source>
-        <target state="translated">Calendário presents a mês dados grid ou a ano mês grid com valid intervalo, desativado dates, cell customization, e seleção events.</target>
+        <target state="translated">O Calendar mostra os dias de um mês ou os meses de um ano. Defina o intervalo válido, desative datas, personalize células e acompanhe eventos de seleção.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Organize business content by date in a desktop calendar panel.</source>
-        <target state="translated">Organize business conteúdo por dados em a desktop calendário painel.</target>
+        <target state="translated">Organize informações por data em um calendário.</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">

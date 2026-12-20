@@ -70,13 +70,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Splash draws the startup surface shown before the main window appears: brand logo, loading indicator or determinate progress, and status copy. Enable it with UseSplash on the AtomUIBuilder.</source>
-        <target state="translated">Splash desenha a superfície de inicialização mostrada antes de a janela principal aparecer: logotipo, indicador de carregamento ou progresso determinado, e texto de status. Habilite com UseSplash no AtomUIBuilder.</target>
+        <target state="translated">O Splash exibe o logotipo, uma mensagem de status e um indicador de atividade ou uma barra de progresso. Para ativá-lo, chame UseSplash no AtomUIBuilder.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Present desktop startup progress before the main workspace is ready.</source>
-        <target state="translated">Apresente o progresso de inicialização da área de trabalho antes que o espaço de trabalho principal esteja pronto.</target>
+        <target state="translated">Mostre o progresso da inicialização antes de abrir a janela principal.</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">

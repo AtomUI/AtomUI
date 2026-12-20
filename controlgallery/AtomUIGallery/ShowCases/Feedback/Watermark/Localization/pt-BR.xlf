@@ -86,13 +86,13 @@ Happy Funcionando</target>
     <unit id="PageDescription">
       <segment>
         <source>Watermark attaches repeated text or image glyphs to a target area, helping identify ownership or prevent unauthorized reuse.</source>
-        <target state="translated">Watermark attaches repeated texto ou imagem glyphs para a target area, helping identify ownership ou prevent unauthorized reuse.</target>
+        <target state="translated">O Watermark repete um texto ou uma imagem sobre a área escolhida para identificar o proprietário ou desencorajar o uso não autorizado.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Text or image watermarks for protected content.</source>
-        <target state="translated">Text or image watermarks for protected content.</target>
+        <target state="translated">Aplique uma marca-d’água de texto ou imagem ao conteúdo.</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">

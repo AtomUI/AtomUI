@@ -262,13 +262,13 @@
     <unit id="PageDescription">
       <segment>
         <source>RadioButton covers individual selections, grouped choices, data-driven options, option-button styles, icons, disabled states and size variants.</source>
-        <target state="translated">RadioButton covers individual selections, grouped choices, dados-driven opções, opção-botão styles, ícones, desativado states e tamanho variantes.</target>
+        <target state="translated">O RadioButton permite escolhas individuais ou em grupos, com opções geradas a partir de dados, estilos de botão, ícones, estados desativados e tamanhos diferentes.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Choose one option from a set of mutually exclusive choices.</source>
-        <target state="translated">Escolher um opção de a definir de mutually exclusive choices.</target>
+        <target state="translated">Escolha uma única opção de um conjunto.</target>
       </segment>
     </unit>
     <unit id="RadioGroupDescription">

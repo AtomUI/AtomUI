@@ -160,13 +160,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Segmented presents a small set of related options with single selection, horizontal or vertical orientation, optional icons, shape variants, responsive expansion and token-based sizing.</source>
-        <target state="translated">Segmented presents a pequeno definir de related opções com single seleção, horizontal ou vertical orientation, opcional ícones, forma variantes, responsivo expansion e token-based sizing.</target>
+        <target state="translated">O Segmented apresenta opções relacionadas em uma faixa horizontal ou vertical. Permite usar ícones, variar o formato, adaptar o layout ao espaço disponível e definir o tamanho com tokens.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Group mutually exclusive options into a compact segmented selector.</source>
-        <target state="translated">Grupo mutually exclusive opções into a compacto segmented selector.</target>
+        <target state="translated">Escolha uma opção em um seletor compacto dividido em segmentos.</target>
       </segment>
     </unit>
     <unit id="RoundShapeDescription">

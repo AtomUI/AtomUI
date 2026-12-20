@@ -262,13 +262,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Card presents information in a contained surface. It supports headers, extra actions, cover media, metadata, grid sections, tabs, loading placeholders, hover feedback, and borderless presentation.</source>
-        <target state="translated">Cartão presents informação em a contained surface. Isso oferece suporte headers, extra ações, cover media, metadata, grid sections, guias, carregando placeholders, sobreposição feedback, e sem borda presentation.</target>
+        <target state="translated">O Card aceita cabeçalho, ações adicionais, capa, metadados, grade, abas e espaços reservados durante o carregamento. Também permite destacar o cartão ao passar o ponteiro ou ocultar a borda.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Group related content and actions in a compact container.</source>
-        <target state="translated">Grupo related conteúdo e ações em a compacto container.</target>
+        <target state="translated">Reúna informações e ações relacionadas em um cartão.</target>
       </segment>
     </unit>
     <unit id="ScenarioAdvanced">

@@ -424,13 +424,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Grid provides row gutters, alignment, offsets, ordering, and breakpoint-specific column sizing for application layouts.</source>
-        <target state="translated">Grid provides linha gutters, alignment, offsets, ordering, e breakpoint-specific coluna sizing para application layouts.</target>
+        <target state="translated">O Grid permite definir espaçamento, alinhamento, deslocamento e ordem dos elementos, além da largura das colunas em cada ponto de interrupção.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Build responsive 24-column layouts with rows and columns.</source>
-        <target state="translated">Build responsivo 24-coluna layouts com linhas e colunas.</target>
+        <target state="translated">Crie layouts responsivos com linhas e uma grade de 24 colunas.</target>
       </segment>
     </unit>
     <unit id="PushPullDescription">

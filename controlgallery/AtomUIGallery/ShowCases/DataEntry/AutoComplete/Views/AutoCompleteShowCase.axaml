@@ -25,6 +25,7 @@
                 <DataTemplate x:DataType="vm:AutoCompleteViewModel">
                     <gallery:SemanticPartPreview Name="AutoCompleteSemanticPreview"
                                                  Title="AutoComplete"
+                                                 PreviewContentAlignment="Top"
                                                  SemanticOwner="{Binding #AutoCompleteSemanticOwner}"
                                                  SemanticOwnerType="{x:Type atom:AutoComplete}">
                         <gallery:SemanticPartPreview.PreviewContent>

@@ -76,13 +76,13 @@
     <unit id="PageDescription">
       <segment>
         <source>ButtonSpinner combines an input-like content area with increment and decrement handles, and supports add-ons, prefixes, suffixes, statuses, sizes, and visual variants.</source>
-        <target state="translated">ButtonSpinner combines an entrada-like conteúdo area com increment e decrement handles, e oferece suporte adicionar-ons, prefixes, suffixes, statuses, tamanhos, e visual variantes.</target>
+        <target state="translated">O ButtonSpinner reúne uma área de conteúdo e botões para aumentar ou diminuir o valor. Aceita elementos adicionais, prefixos, sufixos, indicadores de status e variações de tamanho e estilo.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>A compact spinner input with button handles.</source>
-        <target state="translated">A compacto spinner entrada com botão handles.</target>
+        <target state="translated">Ajuste um valor com dois botões em um campo compacto.</target>
       </segment>
     </unit>
     <unit id="PrePostTabDescription">

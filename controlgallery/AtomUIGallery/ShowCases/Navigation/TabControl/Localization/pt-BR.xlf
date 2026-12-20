@@ -364,13 +364,13 @@
     <unit id="PageDescription">
       <segment>
         <source>TabControl and CardTabControl provide document-style navigation, item-template tabs, closable tabs, flexible placement, and optional tab bar actions.</source>
-        <target state="translated">TabControl e CardTabControl fornecer document-estilo navegação, item-template guias, closable guias, flexible posicionamento, e opcional guia barra ações.</target>
+        <target state="translated">TabControl e CardTabControl permitem alternar entre documentos, personalizar os modelos das abas, fechar abas, posicionar a barra e incluir ações adicionais.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Organize related content into switchable tab panes.</source>
-        <target state="translated">Organize related conteúdo into switchable guia panes.</target>
+        <target state="translated">Organize conteúdos relacionados em abas.</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">

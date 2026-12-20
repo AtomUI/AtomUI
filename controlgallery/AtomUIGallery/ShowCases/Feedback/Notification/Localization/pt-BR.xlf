@@ -286,13 +286,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Notification displays rich feedback cards near the edge of the window. It supports semantic types, custom icons, placement, manual duration, hover pause, and auto-close progress.</source>
-        <target state="translated">Notificação displays rich feedback cartões near o edge de o janela. Isso oferece suporte semantic types, personalizado ícones, posicionamento, manual duration, sobreposição pause, e auto-fechar progresso.</target>
+        <target state="translated">O Notification exibe cartões junto à borda da janela. Configure o tipo de aviso, o ícone, a posição e a duração. Também é possível pausar o fechamento ao passar o ponteiro e mostrar o tempo restante.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Desktop notifications for longer feedback and non-blocking updates.</source>
-        <target state="translated">Desktop notificações para longer feedback e non-blocking updates.</target>
+        <target state="translated">Apresente atualizações detalhadas sem interromper a tarefa atual.</target>
       </segment>
     </unit>
     <unit id="PlacementDescription">

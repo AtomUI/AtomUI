@@ -202,13 +202,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Customize Theme demonstrates how ThemeConfigProvider overrides Global Tokens, applies preset algorithms, configures Control Tokens, and nests theme contexts without changing the global application theme.</source>
-        <target state="translated">Personalizar Tema demonstrates how ThemeConfigProvider overrides Global Tokens, applies predefinido algorithms, configures Controle Tokens, e nests tema contexts sem changing o global application tema.</target>
+        <target state="translated">Os exemplos mostram como usar o ThemeConfigProvider para substituir tokens globais, aplicar algoritmos predefinidos, configurar tokens de controle e aninhar temas locais sem alterar o tema global do aplicativo.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Customize AtomUI themes with Global Tokens, algorithms, Control Tokens, and nested local theme scopes.</source>
-        <target state="translated">Personalizar AtomUI temas com Global Tokens, algorithms, Controle Tokens, e nested local tema scopes.</target>
+        <target state="translated">Personalize temas com tokens globais, algoritmos, tokens de controle e escopos locais aninhados.</target>
       </segment>
     </unit>
     <unit id="PresetAlgorithmsDescription">

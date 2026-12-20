@@ -28,13 +28,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Palette presents the preset primary color scales used by AtomUI theme algorithms. Use the tabs to compare the light and dark palettes generated from the same semantic color set.</source>
-        <target state="translated">Paleta presents o predefinido primário cor scales usado por AtomUI tema algorithms. Usar o guias para compare o light e dark palettes generated de o mesmo semantic cor definir.</target>
+        <target state="translated">A página Palette mostra as escalas de cores usadas pelos algoritmos de tema do AtomUI. Alterne entre as abas para comparar as paletas clara e escura geradas a partir das mesmas cores semânticas.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Preview AtomUI preset color palettes in light and dark algorithms.</source>
-        <target state="translated">Preview AtomUI predefinido cor palettes em light e dark algorithms.</target>
+        <target state="translated">Compare as paletas predefinidas do AtomUI nos temas claro e escuro.</target>
       </segment>
     </unit>
   </file>

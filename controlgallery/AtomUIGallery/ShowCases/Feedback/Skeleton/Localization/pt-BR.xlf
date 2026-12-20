@@ -160,13 +160,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Skeleton provides lightweight visual placeholders before content is available, covering text, avatar, image, input, button, and custom node states.</source>
-        <target state="translated">Skeleton provides leve visual placeholders antes conteúdo é disponível, covering texto, avatar, imagem, entrada, botão, e personalizado nó states.</target>
+        <target state="translated">O Skeleton antecipa o formato de textos, avatares, imagens, campos, botões e elementos personalizados até que os dados estejam disponíveis.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Placeholder blocks for loading content.</source>
-        <target state="translated">Placeholder blocks para carregando conteúdo.</target>
+        <target state="translated">Reserve o espaço do conteúdo enquanto ele é carregado.</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">

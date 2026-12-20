@@ -124,13 +124,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Separator creates visual rhythm between related sections, supports optional title text, plain text styling, vertical rules, line variants, and density sizes.</source>
-        <target state="translated">Separator creates visual rhythm between related sections, oferece suporte opcional título texto, plain texto styling, vertical rules, linha variantes, e density tamanhos.</target>
+        <target state="translated">O Separator delimita seções relacionadas. É possível inserir um título, usar texto simples e ajustar a orientação, o estilo da linha e o espaçamento.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Separate content sections with horizontal or vertical rules.</source>
-        <target state="translated">Separate conteúdo sections com horizontal ou vertical rules.</target>
+        <target state="translated">Separe seções com linhas horizontais ou verticais.</target>
       </segment>
     </unit>
     <unit id="PlainTextDescription">

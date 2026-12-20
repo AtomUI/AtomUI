@@ -1006,15 +1006,16 @@ public abstract class AbstractSelect : TemplatedControl,
 
     /// <summary>
     /// Handles the event that reports a closed popup: it releases the subscriptions of the open state,
-    /// writes the closed state back into <see cref="IsDropDownOpen" /> and raises
+    /// writes the closed state back into <see cref="IsDropDownOpen" /> unless pinned, and raises
     /// <see cref="DropDownClosed" />. An override must call the base member to keep this behavior.
     /// </summary>
     protected virtual void PopupClosed(object? sender, EventArgs e)
     {
         SubscriptionsOnOpen.Clear();
         PopupHasOpened = false;
-        // Light dismiss closes the popup without a request from this control.
-        if (IsDropDownOpen)
+        // A pinned popup can lose its host while the open request is still valid. Writing false
+        // would immediately reopen it against the departing anchor.
+        if (IsDropDownOpen && !IsPopupPinnedOpen)
         {
             SetCurrentValue(IsDropDownOpenProperty, false);
         }
@@ -1029,6 +1030,8 @@ public abstract class AbstractSelect : TemplatedControl,
     /// </summary>
     protected virtual void PopupOpened(object? sender, EventArgs e)
     {
+        // The popup can restore a pinned host itself when its target becomes visible again.
+        PopupHasOpened = true;
         SubscriptionsOnOpen.Clear();
         this.GetObservable(IsVisibleProperty).Subscribe(IsVisibleChanged).DisposeWith(SubscriptionsOnOpen);
         this.SubscribeAncestorIsVisible(IsVisibleChanged, SubscriptionsOnOpen);
@@ -1236,8 +1239,8 @@ public abstract class AbstractSelect : TemplatedControl,
     }
 
     /// <summary>
-    /// Raises <see cref="DropDownClosed" />. It is called by <see cref="PopupClosed" /> after the closed
-    /// state was written back; an override must call the base member for the event to be raised.
+    /// Raises <see cref="DropDownClosed" /> when the popup host closes, including while a pinned request is
+    /// suspended. An override must call the base member for the event to be raised.
     /// </summary>
     protected virtual void NotifyPopupClosed()
     {

@@ -394,13 +394,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Steps display a sequence of tasks, progress, navigation states, and optional step content for workflows that need clear stage awareness.</source>
-        <target state="translated">Etapas exibir a sequence de tasks, progresso, navegação states, e opcional etapa conteúdo para workflows que need limpar stage awareness.</target>
+        <target state="translated">O Steps mostra a sequência das etapas, o progresso e o estado da navegação. Cada etapa pode incluir conteúdo próprio.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Guide users through ordered tasks and process states.</source>
-        <target state="translated">Guide usuários through ordered tasks e process states.</target>
+        <target state="translated">Oriente o usuário pelas etapas de uma tarefa.</target>
       </segment>
     </unit>
     <unit id="PanelStepsDescription">

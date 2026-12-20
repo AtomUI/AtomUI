@@ -100,13 +100,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Avatar provides compact identity visuals for users, teams, and objects. It supports circle and square shapes, explicit sizes, automatic text scaling, and grouped overflow display.</source>
-        <target state="translated">Avatar provides compacto identity visuals para usuários, teams, e objects. Isso oferece suporte círculo e quadrado shapes, explicit tamanhos, automatic texto scaling, e grouped overflow exibir.</target>
+        <target state="translated">O Avatar representa usuários, equipes e objetos em formato circular ou quadrado. É possível definir o tamanho, ajustar o texto automaticamente e limitar quantos avatares aparecem em um grupo.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Represent people or entities with image, icon, or text avatars.</source>
-        <target state="translated">Represent people ou entities com imagem, ícone, ou texto avatars.</target>
+        <target state="translated">Identifique pessoas ou objetos com fotos, ícones ou texto.</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">

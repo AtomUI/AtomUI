@@ -136,13 +136,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Statistic presents important numbers with optional units, icons, loading states, animated values and timer-based countdown or countup displays.</source>
-        <target state="translated">Statistic presents important numbers com opcional units, ícones, carregando states, animated values e timer-based countdown ou countup displays.</target>
+        <target state="translated">O Statistic exibe valores com unidades e ícones opcionais, estados de carregamento e animações. Também permite usar um temporizador para contar o tempo decorrido ou restante.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Display numeric facts, metrics and countdown values with clear visual emphasis.</source>
-        <target state="translated">Exibir numeric facts, metrics e countdown values com limpar visual emphasis.</target>
+        <target state="translated">Destaque números, métricas e contagens regressivas.</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">

@@ -47,6 +47,8 @@ Ant Design、PrimeNG 的 Aura、Lara、Nora 和 Shadcn 的 Vega、Nova、Maia、
 
 `TextFormatter` 是可绑定的实例属性。纯色回调接收 `Color`，渐变回调接收整支 `LinearGradientBrush`，第二个参数都是当前 `ColorFormat`。渐变回调返回完整文字，选择器不再添加分隔符或高亮单个色标。设为 `null` 恢复内置格式和色标高亮。
 
+`GradientColorPicker` 挂载期间，直接修改 `Value` 的色标颜色、位置，增删色标或替换 `GradientStops` 都会同步更新预览和文字。外部修改已提交的渐变时，已打开的编辑面板会按最新值重建草稿。卸载后选择器解除订阅，重新挂载时读取当前值。
+
 ```csharp
 picker.IsTextVisible = true;
 picker.TextFormatter = static (color, _) => color.ToString();

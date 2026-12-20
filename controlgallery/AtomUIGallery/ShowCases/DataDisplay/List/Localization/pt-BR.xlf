@@ -388,13 +388,13 @@
     <unit id="PageDescription">
       <segment>
         <source>List presents repeated information in a compact vertical format. It supports ListView scenarios such as grouping, selection indicators, empty state, filtering, ordering, and pagination, plus simple ListBox usage.</source>
-        <target state="translated">Lista presents repeated informação em a compacto vertical format. Isso oferece suporte ListView scenarios such as grouping, seleção indicators, vazio estado, filtering, ordering, e paginação, plus simples ListBox uso.</target>
+        <target state="translated">O List apresenta os itens em uma lista vertical compacta. Os exemplos de ListView incluem indicadores de seleção, estado vazio, grupos, filtros, ordenação e paginação. Há também um exemplo simples de ListBox.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Display a collection of related items with selection, grouping, sorting, filtering, and paging.</source>
-        <target state="translated">Exibir a collection de related itens com seleção, grouping, sorting, filtering, e paging.</target>
+        <target state="translated">Exiba itens relacionados com seleção, agrupamento, ordenação, filtros e paginação.</target>
       </segment>
     </unit>
     <unit id="PaginationListDescription">

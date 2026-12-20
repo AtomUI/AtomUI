@@ -274,13 +274,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Alert displays important status information and optional actions without interrupting the current workflow.</source>
-        <target state="translated">Alerta displays important status informação e opcional ações sem interrupting o atual workflow.</target>
+        <target state="translated">O Alert informa o estado de uma operação e pode oferecer ações sem interromper a tarefa em andamento.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Prominent contextual feedback message.</source>
-        <target state="translated">Prominent contextual feedback mensagem.</target>
+        <target state="translated">Destaque uma mensagem importante no contexto da página.</target>
       </segment>
     </unit>
     <unit id="RestoreAlerts">

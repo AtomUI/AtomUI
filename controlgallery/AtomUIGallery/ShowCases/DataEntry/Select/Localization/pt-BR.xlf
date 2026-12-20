@@ -424,13 +424,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Select lets users choose values from option lists with filtering, grouping, async loading, custom rendering, and multiple selection behaviors.</source>
-        <target state="translated">Selecionar lets usuários escolher values de opção listas com filtering, grouping, async carregando, personalizado rendering, e múltiplos seleção behaviors.</target>
+        <target state="translated">O Select oferece listas de opções com filtros, agrupamento, carregamento assíncrono, apresentação personalizada e diferentes modos de seleção múltipla.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Single, multiple, searchable, and tag-based option selection.</source>
-        <target state="translated">Single, múltiplos, searchable, e tag-based opção seleção.</target>
+        <target state="translated">Escolha uma ou várias opções, pesquise ou crie etiquetas.</target>
       </segment>
     </unit>
     <unit id="PrefixAndSuffixDescription">

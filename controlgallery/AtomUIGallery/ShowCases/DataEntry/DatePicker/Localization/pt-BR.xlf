@@ -334,13 +334,13 @@
     <unit id="PageDescription">
       <segment>
         <source>DatePicker supports single and range selection, confirmation flows, time selection, disabled states, size variants, validation status, visual variants, and custom popup placement.</source>
-        <target state="translated">DatePicker oferece suporte single e intervalo seleção, confirmation flows, hora seleção, desativado states, tamanho variantes, validation status, visual variantes, e personalizado popup posicionamento.</target>
+        <target state="translated">O DatePicker permite selecionar uma data ou um intervalo, confirmar a escolha, incluir horários e desativar opções. É possível configurar o tamanho, o estado de validação, o estilo e a posição do painel.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Select dates, ranges, and optional times from calendar panels.</source>
-        <target state="translated">Selecionar dates, ranges, e opcional times de calendário painéis.</target>
+        <target state="translated">Selecione datas, intervalos e horários em um calendário.</target>
       </segment>
     </unit>
     <unit id="PickerDisplayDateDescription">

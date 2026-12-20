@@ -532,6 +532,19 @@ internal static class PopupUtils
         placement.Gravity = gravity;
         placement.Offset  = new Point(hOffset, vOffset);
 
+        var arrowPosition = CalculateArrowPosition(requestedPlacement, anchor, gravity);
+        if (isUseOverlayHost && arrowPosition is { } overlayEdge)
+        {
+            // The positioner keeps offsets unchanged when it flips. Include the gap on both
+            // candidate edges so even a flip caused by the gap itself clears the anchor.
+            var direction = AbstractArrowDecoratedBox.GetDirection(overlayEdge);
+            var gap = marginToAnchor + GetArrowBodyOffset(direction, arrowIndicatorLayoutBounds);
+            var insets = direction is Direction.Top or Direction.Bottom
+                ? new Thickness(0, gap + placementTargetGap.Top, 0, gap + placementTargetGap.Bottom)
+                : new Thickness(gap + placementTargetGap.Left, 0, gap + placementTargetGap.Right, 0);
+            placement.AnchorRectangle = placement.AnchorRectangle.Inflate(insets);
+        }
+
         var (flipX, flipY, slideX) = isUseOverlayHost
             ? CalculateOverlayAdjustment(placement)
             : CalculatePopupRootAdjustment(placement);
@@ -552,9 +565,8 @@ internal static class PopupUtils
                 vOffset += growsUp ? shadowThickness.Bottom : -shadowThickness.Top;
             }
         }
-        else if (requestedPlacement != PlacementMode.Center)
+        else if (requestedPlacement != PlacementMode.Center && (!isUseOverlayHost || arrowPosition is null))
         {
-            var arrowPosition = CalculateArrowPosition(requestedPlacement, anchor, gravity);
             Direction? direction = null;
             if (arrowPosition is { } edge)
             {

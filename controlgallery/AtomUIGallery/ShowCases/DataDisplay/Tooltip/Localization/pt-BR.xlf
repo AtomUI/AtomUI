@@ -256,13 +256,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Tooltip provides concise helper text, placement control, arrow behavior and preset or custom colors for lightweight contextual guidance.</source>
-        <target state="translated">Tooltip provides concise helper texto, posicionamento controle, arrow behavior e predefinido ou personalizado cores para leve contextual guidance.</target>
+        <target state="translated">O Tooltip exibe um texto de ajuda curto. Ajuste a posição, o comportamento da seta e as cores, que podem ser predefinidas ou personalizadas.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Display contextual hints when users hover or focus an element.</source>
-        <target state="translated">Exibir contextual hints quando usuários sobreposição ou focus an element.</target>
+        <target state="translated">Mostre uma dica quando o elemento receber foco ou o ponteiro passar sobre ele.</target>
       </segment>
     </unit>
     <unit id="PlacementDescription">

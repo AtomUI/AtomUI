@@ -154,13 +154,13 @@
     <unit id="PageDescription">
       <segment>
         <source>DropdownButton combines a button trigger with a MenuFlyout, supporting hover or click triggers, arrow indicators, placement options, button variants, and forwarded menu item click events.</source>
-        <target state="translated">DropdownButton combines a botão gatilho com a MenuFlyout, supporting sobreposição ou clique triggers, arrow indicators, posicionamento opções, botão variantes, e forwarded menu item clique events.</target>
+        <target state="translated">O DropdownButton combina um botão com um MenuFlyout. Abra o menu com um clique ou ao passar o ponteiro, ajuste a seta, a posição e o estilo do botão e receba os eventos de clique nos itens do menu.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>A button that opens contextual menu actions.</source>
-        <target state="translated">A botão que opens contextual menu ações.</target>
+        <target state="translated">Abra um menu de ações a partir de um botão.</target>
       </segment>
     </unit>
     <unit id="PlacementDescription">

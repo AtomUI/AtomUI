@@ -172,13 +172,13 @@
     <unit id="PageDescription">
       <segment>
         <source>FloatButton provides quick access to important actions, grouped menus, badges, and back-to-top behavior while keeping controls anchored to the active content area.</source>
-        <target state="translated">FloatButton provides quick access para important ações, grouped menus, badges, e voltar-para-superior behavior while keeping controles anchored para o active conteúdo area.</target>
+        <target state="translated">O FloatButton fixa ações na área de conteúdo ativa. Permite agrupar menus, exibir indicadores e oferecer um botão para voltar ao topo.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Floating actions that stay available inside a scrollable region.</source>
-        <target state="translated">Floating ações que stay disponível inside a scrollable region.</target>
+        <target state="translated">Mantenha ações acessíveis enquanto o conteúdo rola.</target>
       </segment>
     </unit>
     <unit id="PlacementDescription">

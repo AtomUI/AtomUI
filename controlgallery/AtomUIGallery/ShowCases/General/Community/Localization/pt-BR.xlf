@@ -10,67 +10,67 @@
     <unit id="HomePage">
       <segment>
         <source>Home Page</source>
-        <target state="translated">Inicial Página</target>
+        <target state="translated">Página inicial</target>
       </segment>
     </unit>
     <unit id="IncubationDescription">
       <segment>
         <source>Supported by TLAIC, AtomUI OSS continues to advance cross-platform desktop software, open-source community operations, and the developer ecosystem.</source>
-        <target state="translated">Supported por TLAIC, AtomUI OSS continues para advance cross-platform desktop software, abrir-source comunidade operações, e o developer ecosystem.</target>
+        <target state="translated">Com o apoio da TLAIC, o AtomUI OSS continua a desenvolver software multiplataforma para desktop, fortalecer a comunidade de código aberto e ampliar o ecossistema de desenvolvedores.</target>
       </segment>
     </unit>
     <unit id="IncubationEyebrow">
       <segment>
         <source>INCUBATION SUPPORT</source>
-        <target state="translated">INCUBATION SUPORTE</target>
+        <target state="translated">APOIO À INCUBAÇÃO</target>
       </segment>
     </unit>
     <unit id="IncubationPointEcosystem">
       <segment>
         <source>Ecosystem building</source>
-        <target state="translated">Ecosystem building</target>
+        <target state="translated">Desenvolvimento do ecossistema</target>
       </segment>
     </unit>
     <unit id="IncubationPointLicense">
       <segment>
         <source>Open licensing</source>
-        <target state="translated">Abrir licensing</target>
+        <target state="translated">Licenciamento aberto</target>
       </segment>
     </unit>
     <unit id="IncubationPointOpenSource">
       <segment>
         <source>Open-source incubation</source>
-        <target state="translated">Abrir-source incubation</target>
+        <target state="translated">Incubação de projetos de código aberto</target>
       </segment>
     </unit>
     <unit id="IncubationTitle">
       <segment>
         <source>AtomUI OSS joins the TLAIC open-source incubation program</source>
-        <target state="translated">AtomUI OSS joins o TLAIC abrir-source incubation program</target>
+        <target state="translated">AtomUI OSS entra no programa de incubação de projetos de código aberto da TLAIC</target>
       </segment>
     </unit>
     <unit id="MissionLabel">
       <segment>
         <source>Mission:</source>
-        <target state="translated">Mission:</target>
+        <target state="translated">Missão</target>
       </segment>
     </unit>
     <unit id="MissionText">
       <segment>
         <source>Make digital world builders more efficient</source>
-        <target state="translated">Make digital world builders mais efficient</target>
+        <target state="translated">Aumentar a eficiência de quem constrói o mundo digital</target>
       </segment>
     </unit>
     <unit id="QQGroup">
       <segment>
         <source>QQ Group</source>
-        <target state="translated">QQ Grupo</target>
+        <target state="translated">Grupo do QQ</target>
       </segment>
     </unit>
     <unit id="QQGroupDescription">
       <segment>
         <source>Join the QQ group</source>
-        <target state="translated">Join o QQ grupo</target>
+        <target state="translated">Participe do grupo no QQ</target>
       </segment>
     </unit>
     <unit id="TelegramGroup">
@@ -82,43 +82,43 @@
     <unit id="TelegramGroupDescription">
       <segment>
         <source>Join the Telegram group</source>
-        <target state="translated">Join o Telegram grupo</target>
+        <target state="translated">Participe do grupo no Telegram</target>
       </segment>
     </unit>
     <unit id="VisionLabel">
       <segment>
         <source>Vision:</source>
-        <target state="translated">Vision:</target>
+        <target state="translated">Visão</target>
       </segment>
     </unit>
     <unit id="VisionText">
       <segment>
         <source>To become a world-class provider of productivity software</source>
-        <target state="translated">To become a world-class provider of productivity software</target>
+        <target state="translated">Ser uma referência mundial em software de produtividade</target>
       </segment>
     </unit>
     <unit id="WeChatGroup">
       <segment>
         <source>WeChat Group</source>
-        <target state="translated">WeChat Grupo</target>
+        <target state="translated">Grupo do WeChat</target>
       </segment>
     </unit>
     <unit id="WeChatGroupDescription">
       <segment>
         <source>Join the WeChat group</source>
-        <target state="translated">Join o WeChat grupo</target>
+        <target state="translated">Participe do grupo no WeChat</target>
       </segment>
     </unit>
     <unit id="WeChatOfficial">
       <segment>
         <source>WeChat Press</source>
-        <target state="translated">WeChat Press</target>
+        <target state="translated">Canal oficial no WeChat</target>
       </segment>
     </unit>
     <unit id="WeChatOfficialDescription">
       <segment>
         <source>Follow release updates</source>
-        <target state="translated">Follow release updates</target>
+        <target state="translated">Acompanhe os lançamentos</target>
       </segment>
     </unit>
   </file>

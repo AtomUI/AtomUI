@@ -26,6 +26,8 @@
                 <DataTemplate x:DataType="vm:DropdownButtonViewModel">
                     <gallery:SemanticPartPreview Name="DropdownButtonSemanticPreview"
                                                  Title="DropdownButton"
+                                                 PreviewStageMinHeight="420"
+                                                 PreviewContentAlignment="Top"
                                                  Loaded="HandleSemanticPreviewLoaded"
                                                  Unloaded="HandleSemanticPreviewUnloaded"
                                                  SemanticOwner="{Binding #DropdownButtonSemanticOwner}"

@@ -154,13 +154,13 @@
     <unit id="PageDescription">
       <segment>
         <source>InfoFlyout anchors a custom floating panel to a target control, with configurable trigger modes, placement and arrow behavior.</source>
-        <target state="translated">InfoFlyout anchors a personalizado floating painel para a target controle, com configurable gatilho modes, posicionamento e arrow behavior.</target>
+        <target state="translated">O InfoFlyout vincula um painel personalizado a um controle. Configure como o painel é aberto, onde aparece e como a seta é exibida.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Display rich contextual content in a floating layer.</source>
-        <target state="translated">Exibir rich contextual conteúdo em a floating layer.</target>
+        <target state="translated">Exiba informações contextuais em um painel flutuante.</target>
       </segment>
     </unit>
     <unit id="PlacementDescription">

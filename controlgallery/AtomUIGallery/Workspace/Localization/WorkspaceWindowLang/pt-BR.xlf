@@ -28,7 +28,7 @@
     <unit id="MenuItemAppearance">
       <segment>
         <source>Appearance</source>
-        <target state="translated">Appearance</target>
+        <target state="translated">Aparência</target>
       </segment>
     </unit>
     <unit id="MenuItemBrandColor">
@@ -52,13 +52,13 @@
     <unit id="MenuItemNeutralColor">
       <segment>
         <source>Neutral Color</source>
-        <target state="translated">Cor Neutra</target>
+        <target state="translated">Cor neutra</target>
       </segment>
     </unit>
     <unit id="MenuItemNeutralColorReset">
       <segment>
         <source>Reset Neutral Color</source>
-        <target state="translated">Redefinir Cor Neutra</target>
+        <target state="translated">Redefinir cor neutra</target>
       </segment>
     </unit>
     <unit id="MenuItemNeutralColorFixedHint">
@@ -82,13 +82,13 @@
     <unit id="MenuItemCompactMode">
       <segment>
         <source>Compact Mode</source>
-        <target state="translated">Compacto Modo</target>
+        <target state="translated">Modo compacto</target>
       </segment>
     </unit>
     <unit id="MenuItemDarkMode">
       <segment>
         <source>Dark Mode</source>
-        <target state="translated">Dark Modo</target>
+        <target state="translated">Modo escuro</target>
       </segment>
     </unit>
     <unit id="MenuItemDesignLanguage">
@@ -100,43 +100,43 @@
     <unit id="MenuItemEnableFullScreen">
       <segment>
         <source>Enable FullScreen</source>
-        <target state="translated">Ativar FullScreen</target>
+        <target state="translated">Permitir tela cheia</target>
       </segment>
     </unit>
     <unit id="MenuItemEnableMaximize">
       <segment>
         <source>Enable Maximize</source>
-        <target state="translated">Ativar Maximize</target>
+        <target state="translated">Permitir maximizar</target>
       </segment>
     </unit>
     <unit id="MenuItemEnableMinimize">
       <segment>
         <source>Enable Minimize</source>
-        <target state="translated">Ativar Minimize</target>
+        <target state="translated">Permitir minimizar</target>
       </segment>
     </unit>
     <unit id="MenuItemEnableMotion">
       <segment>
         <source>Enable Motion</source>
-        <target state="translated">Ativar Motion</target>
+        <target state="translated">Ativar animações</target>
       </segment>
     </unit>
     <unit id="MenuItemEnableMove">
       <segment>
         <source>Enable Move</source>
-        <target state="translated">Ativar Move</target>
+        <target state="translated">Permitir mover a janela</target>
       </segment>
     </unit>
     <unit id="MenuItemEnablePin">
       <segment>
         <source>Enable Pin</source>
-        <target state="translated">Ativar Pin</target>
+        <target state="translated">Permitir fixar a janela</target>
       </segment>
     </unit>
     <unit id="MenuItemEnableResize">
       <segment>
         <source>Enable Resize</source>
-        <target state="translated">Ativar Resize</target>
+        <target state="translated">Permitir redimensionar</target>
       </segment>
     </unit>
     <unit id="MenuItemEnableInteractionEffect">
@@ -148,19 +148,19 @@
     <unit id="MenuItemFollowSystem">
       <segment>
         <source>Follow System</source>
-        <target state="translated">Follow System</target>
+        <target state="translated">Seguir o sistema</target>
       </segment>
     </unit>
     <unit id="MenuItemLanguage">
       <segment>
         <source>Language</source>
-        <target state="translated">Language</target>
+        <target state="translated">Idioma</target>
       </segment>
     </unit>
     <unit id="MenuItemLightMode">
       <segment>
         <source>Light Mode</source>
-        <target state="translated">Light Modo</target>
+        <target state="translated">Modo claro</target>
       </segment>
     </unit>
     <unit id="MenuItemOtherThemes">
@@ -184,13 +184,13 @@
     <unit id="MenuItemThemeSettings">
       <segment>
         <source>Theme Settings</source>
-        <target state="translated">Tema Settings</target>
+        <target state="translated">Configurações do tema</target>
       </segment>
     </unit>
     <unit id="MenuItemWindowOptions">
       <segment>
         <source>Window Options</source>
-        <target state="translated">Janela Opções</target>
+        <target state="translated">Opções da janela</target>
       </segment>
     </unit>
     <unit id="WindowTitle">

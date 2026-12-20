@@ -1,8 +1,10 @@
+using System.Collections.Specialized;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -136,6 +138,7 @@ public partial class GradientColorPicker : AbstractColorPicker
     private GradientColorPickerView? Editor => PickerPresenter as GradientColorPickerView;
     private WrapPanel? _textPanel;
     private int? _latestActivatedStopIndex;
+    private LinearGradientBrush? _observedGradient;
 
     static GradientColorPicker()
     {
@@ -153,11 +156,31 @@ public partial class GradientColorPicker : AbstractColorPicker
     }
 
     /// <inheritdoc />
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        ObserveGradient(Value);
+        GenerateValueText();
+        GenerateColorBlockBackground();
+    }
+
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        ObserveGradient(null);
+    }
+
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         if (change.Property == ValueProperty)
         {
+            if (this.IsAttachedToVisualTree())
+            {
+                ObserveGradient(Value);
+            }
             if (Editor is { IsEditing: true } view && (IsNeedConfirm || view.DraftValue != Value))
             {
                 ResetDraft();
@@ -335,6 +358,89 @@ public partial class GradientColorPicker : AbstractColorPicker
         SetCurrentValue(ValueProperty, null);
     }
     #endregion
+
+    // A gradient can outlive the picker. Its stops publish their own changes without replacing Value.
+    private void ObserveGradient(LinearGradientBrush? gradient)
+    {
+        if (ReferenceEquals(_observedGradient, gradient))
+        {
+            return;
+        }
+        if (_observedGradient != null)
+        {
+            _observedGradient.PropertyChanged -= HandleGradientChanged;
+            UnsubscribeStops(_observedGradient.GradientStops);
+        }
+        _observedGradient = gradient;
+        if (gradient != null)
+        {
+            gradient.PropertyChanged += HandleGradientChanged;
+            SubscribeStops(gradient.GradientStops);
+        }
+    }
+
+    private void SubscribeStops(GradientStops stops)
+    {
+        stops.CollectionChanged += HandleStopsChanged;
+        foreach (var stop in stops)
+        {
+            stop.PropertyChanged += HandleStopChanged;
+        }
+    }
+
+    private void UnsubscribeStops(GradientStops stops)
+    {
+        stops.CollectionChanged -= HandleStopsChanged;
+        foreach (var stop in stops)
+        {
+            stop.PropertyChanged -= HandleStopChanged;
+        }
+    }
+
+    private void HandleGradientChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
+    {
+        if (change.Property == GradientBrush.GradientStopsProperty)
+        {
+            UnsubscribeStops(change.GetOldValue<GradientStops>());
+            SubscribeStops(change.GetNewValue<GradientStops>());
+        }
+        GenerateColorBlockBackground();
+        RefreshGradientContent();
+    }
+
+    private void HandleStopsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.OldItems != null)
+        {
+            foreach (GradientStop stop in e.OldItems)
+            {
+                stop.PropertyChanged -= HandleStopChanged;
+            }
+        }
+        if (e.NewItems != null)
+        {
+            foreach (GradientStop stop in e.NewItems)
+            {
+                stop.PropertyChanged += HandleStopChanged;
+            }
+        }
+        RefreshGradientContent();
+    }
+
+    private void HandleStopChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        RefreshGradientContent();
+    }
+
+    private void RefreshGradientContent()
+    {
+        if (Editor is { IsEditing: true } view)
+        {
+            view.ResetDraft(Value, ActivatedStopIndex);
+        }
+        GenerateValueText();
+        NotifyFormValueChanged();
+    }
 
     private void HandleViewChanged(object? sender, GradientColorChangedEventArgs args)
     {

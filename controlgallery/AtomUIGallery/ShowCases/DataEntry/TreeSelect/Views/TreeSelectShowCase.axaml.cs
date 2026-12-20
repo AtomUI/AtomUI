@@ -22,8 +22,6 @@ public partial class TreeSelectShowCase : GalleryReactiveUserControl<TreeSelectV
                 RefreshLocalizedTreeNodes(viewModel);
                 viewModel.AsyncLoadTreeNodeLoader = new LocalizedTreeSelectItemDataLoader();
                 viewModel.Placement = SelectPopupPlacement.TopEdgeAlignedLeft;
-                InitializeSemanticPreviewTreeNodes(viewModel);
-                InitializeStyleClassTreeNodes(viewModel);
 
                 var languageManager = Application.Current is { } application
                     ? global::AtomUI.ApplicationExtensions.GetLanguageManager(application)
@@ -103,6 +101,8 @@ public partial class TreeSelectShowCase : GalleryReactiveUserControl<TreeSelectV
         InitMaxSelectedTreeNodes(viewModel);
         InitMaxCheckedTreeNodes(viewModel);
         InitSizeTypeTreeNodes(viewModel);
+        InitializeSemanticPreviewTreeNodes(viewModel);
+        InitializeStyleClassTreeNodes(viewModel);
     }
 
     private static string Lang(TreeSelectShowCaseLangResourceKind resourceKind, string fallback)
@@ -265,6 +265,8 @@ public partial class TreeSelectShowCase : GalleryReactiveUserControl<TreeSelectV
 
     private void InitializeSemanticPreviewTreeNodes(TreeSelectViewModel viewModel)
     {
+        var initializeSelection = viewModel.SemanticPreviewTreeNodes is null;
+        var selectedItems = viewModel.SemanticPreviewSelectedItems;
         var leaf1 = new TreeItemNode()
         {
             Header = Lang(TreeSelectShowCaseLangResourceKind.P2HeaderLeaf1, "Leaf 1"),
@@ -275,21 +277,22 @@ public partial class TreeSelectShowCase : GalleryReactiveUserControl<TreeSelectV
             Header = Lang(TreeSelectShowCaseLangResourceKind.P2HeaderLeaf2, "Leaf 2"),
             Value  = "leaf2",
         };
-        viewModel.SemanticPreviewTreeNodes =
-        [
-            new TreeItemNode()
-            {
-                Header = Lang(TreeSelectShowCaseLangResourceKind.P2HeaderParent10, "Parent 1-0"),
-                Value  = "parent 1-0",
-                Children = [leaf1, leaf2],
-            },
-            new TreeItemNode()
-            {
-                Header = Lang(TreeSelectShowCaseLangResourceKind.P2HeaderNode2, "Node 2"),
-                Value  = "node-2",
-            }
-        ];
-        viewModel.SemanticPreviewSelectedItems = [leaf1];
+        var parent = new TreeItemNode
+        {
+            Header = Lang(TreeSelectShowCaseLangResourceKind.P2HeaderParent10, "Parent 1-0"),
+            Value = "parent 1-0",
+            Children = [leaf1, leaf2]
+        };
+        var second = new TreeItemNode
+        {
+            Header = Lang(TreeSelectShowCaseLangResourceKind.P2HeaderNode2, "Node 2"),
+            Value = "node-2"
+        };
+        ITreeItemNode[] nodes = [parent, leaf1, leaf2, second];
+        viewModel.SemanticPreviewTreeNodes = [parent, second];
+        viewModel.SemanticPreviewSelectedItems = initializeSelection
+            ? [leaf1]
+            : selectedItems?.Select(item => nodes.Single(node => Equals(node.Value, item.Value))).ToList();
     }
 
     private void InitializeStyleClassTreeNodes(TreeSelectViewModel viewModel)

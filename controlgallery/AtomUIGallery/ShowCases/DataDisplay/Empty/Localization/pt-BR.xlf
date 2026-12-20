@@ -76,13 +76,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Use Empty to communicate that a container has no result, no configured content, or an optional recovery action.</source>
-        <target state="translated">Usar Vazio para communicate que a container has não resultado, não configured conteúdo, ou an opcional recovery ação.</target>
+        <target state="translated">Use o Empty quando uma consulta não retornar resultados ou o contêiner ainda não tiver conteúdo. Se necessário, ofereça uma ação para resolver a situação.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Empty state placeholder for no data or unavailable content.</source>
-        <target state="translated">Vazio estado placeholder para não dados ou unavailable conteúdo.</target>
+        <target state="translated">Indique que não há dados ou que o conteúdo está indisponível.</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">

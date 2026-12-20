@@ -4,7 +4,7 @@
     <unit id="ApiDocsDescription">
       <segment>
         <source>Look up AtomUI OSS types, members, and versioned API details.</source>
-        <target state="translated">Look up AtomUI OSS types, members, e versioned API details.</target>
+        <target state="translated">Consulte os tipos, os membros e os detalhes da API do AtomUI OSS por versão.</target>
       </segment>
     </unit>
     <unit id="ApiDocsTitle">
@@ -16,7 +16,7 @@
     <unit id="Copy">
       <segment>
         <source>Copy</source>
-        <target state="translated">Copy</target>
+        <target state="translated">Copiar</target>
       </segment>
     </unit>
     <unit id="DotNetCliTab">
@@ -28,25 +28,25 @@
     <unit id="InstallDescription">
       <segment>
         <source>Add the desktop controls package to an Avalonia application.</source>
-        <target state="translated">Adicionar o desktop controles pacote para an Avalonia application.</target>
+        <target state="translated">Adicione o pacote de controles para desktop a um aplicativo Avalonia.</target>
       </segment>
     </unit>
     <unit id="InstallTitle">
       <segment>
         <source>Install AtomUI</source>
-        <target state="translated">Install AtomUI</target>
+        <target state="translated">Instalar o AtomUI</target>
       </segment>
     </unit>
     <unit id="LearningLinksDescription">
       <segment>
         <source>After installing the package, continue with the manual or the API reference.</source>
-        <target state="translated">Depois installing o pacote, continue com o manual ou o API reference.</target>
+        <target state="translated">Após instalar o pacote, consulte o manual ou a referência da API.</target>
       </segment>
     </unit>
     <unit id="LearningLinksTitle">
       <segment>
         <source>Keep learning</source>
-        <target state="translated">Keep learning</target>
+        <target state="translated">Saiba mais</target>
       </segment>
     </unit>
     <unit id="OpenLearningLink">
@@ -58,7 +58,7 @@
     <unit id="PackageManagerTab">
       <segment>
         <source>Package Manager</source>
-        <target state="translated">Pacote Manager</target>
+        <target state="translated">Gerenciador de pacotes</target>
       </segment>
     </unit>
     <unit id="PackageReferenceTab">
@@ -70,13 +70,13 @@
     <unit id="UserManualDescription">
       <segment>
         <source>Learn the project concepts, getting started flow, and practical development guidance.</source>
-        <target state="translated">Learn o project concepts, getting started flow, e practical development guidance.</target>
+        <target state="translated">Conheça os conceitos do projeto, os primeiros passos e as orientações práticas para o desenvolvimento.</target>
       </segment>
     </unit>
     <unit id="UserManualTitle">
       <segment>
         <source>User Manual</source>
-        <target state="translated">Usuário Manual</target>
+        <target state="translated">Manual do usuário</target>
       </segment>
     </unit>
   </file>

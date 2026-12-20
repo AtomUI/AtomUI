@@ -244,13 +244,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Tour combines step targets, masks, placement, indicators, and custom actions to build lightweight product guidance without leaving the current page.</source>
-        <target state="translated">Tour combines etapa targets, masks, posicionamento, indicators, e personalizado ações para build leve product guidance sem leaving o atual página.</target>
+        <target state="translated">O Tour destaca o alvo de cada etapa e permite configurar máscaras, posições, indicadores e ações personalizadas sem sair da página atual.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Guide users through important workflows with contextual overlays.</source>
-        <target state="translated">Guide usuários through important workflows com contextual overlays.</target>
+        <target state="translated">Oriente o usuário em tarefas importantes com instruções sobre a própria tela.</target>
       </segment>
     </unit>
     <unit id="PlacementDescription">

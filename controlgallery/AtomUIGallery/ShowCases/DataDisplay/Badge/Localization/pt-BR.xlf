@@ -274,13 +274,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Badge draws attention to notifications, counts, status dots, and ribbon labels without interrupting the user's workflow.</source>
-        <target state="translated">Badge draws attention para notificações, counts, status dots, e ribbon rótulos sem interrupting o usuário's workflow.</target>
+        <target state="translated">O Badge chama a atenção para notificações com contadores, pontos de status ou faixas, sem interromper a atividade do usuário.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Highlight counts, statuses, and contextual labels near related content.</source>
-        <target state="translated">Highlight counts, statuses, e contextual rótulos near related conteúdo.</target>
+        <target state="translated">Destaque quantidades, estados e rótulos junto ao conteúdo.</target>
       </segment>
     </unit>
     <unit id="RedBadgeDescription">

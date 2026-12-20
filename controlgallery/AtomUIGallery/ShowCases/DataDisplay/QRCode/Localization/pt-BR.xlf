@@ -148,13 +148,13 @@
     <unit id="PageDescription">
       <segment>
         <source>QRCode encodes text or URLs into a QR image, with configurable size, color, icon, error correction and status content.</source>
-        <target state="translated">QRCode encodes texto ou URLs into a QR imagem, com configurable tamanho, cor, ícone, erro correction e status conteúdo.</target>
+        <target state="translated">O QRCode converte texto ou URLs em uma imagem de código QR. Configure o tamanho, a cor, o ícone, o nível de correção de erros e o conteúdo exibido em cada estado.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Render scannable QR codes with status overlays and optional branding.</source>
-        <target state="translated">Renderizar scannable QR codes com status overlays e opcional branding.</target>
+        <target state="translated">Gere códigos QR com indicadores de status e um ícone opcional.</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">

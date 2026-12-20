@@ -26,6 +26,7 @@
                 <DataTemplate x:DataType="vm:TreeSelectViewModel">
                     <gallery:SemanticPartPreview Name="TreeSelectSemanticPreview"
                                                  Title="TreeSelect"
+                                                 PreviewContentAlignment="Top"
                                                  SemanticOwner="{Binding #TreeSelectSemanticOwner}"
                                                  SemanticOwnerType="{x:Type atom:TreeSelect}">
                         <gallery:SemanticPartPreview.PreviewContent>
@@ -38,7 +39,7 @@
                                              IsMultiple="True"
                                              IsFilterEnabled="True"
                                              IsDefaultExpandAll="True"
-                                             InnerLeftContent="prefix"
+                                             InnerLeftContent="{product:TreeSelectShowCaseLangResource P2AddOnPrefix}"
                                              ItemsSource="{Binding SemanticPreviewTreeNodes}"
                                              SelectedItems="{Binding SemanticPreviewSelectedItems}"
                                              PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" />

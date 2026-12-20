@@ -244,43 +244,43 @@
     <unit id="P2HeaderLeaf1">
       <segment>
         <source>Leaf 1</source>
-        <target state="translated">Leaf 1</target>
+        <target state="translated">Folha 1</target>
       </segment>
     </unit>
     <unit id="P2HeaderLeaf11">
       <segment>
         <source>Leaf 11</source>
-        <target state="translated">Leaf 11</target>
+        <target state="translated">Folha 11</target>
       </segment>
     </unit>
     <unit id="P2HeaderLeaf2">
       <segment>
         <source>Leaf 2</source>
-        <target state="translated">Leaf 2</target>
+        <target state="translated">Folha 2</target>
       </segment>
     </unit>
     <unit id="P2HeaderLeaf3">
       <segment>
         <source>Leaf 3</source>
-        <target state="translated">Leaf 3</target>
+        <target state="translated">Folha 3</target>
       </segment>
     </unit>
     <unit id="P2HeaderLeaf4">
       <segment>
         <source>Leaf 4</source>
-        <target state="translated">Leaf 4</target>
+        <target state="translated">Folha 4</target>
       </segment>
     </unit>
     <unit id="P2HeaderLeaf5">
       <segment>
         <source>Leaf 5</source>
-        <target state="translated">Leaf 5</target>
+        <target state="translated">Folha 5</target>
       </segment>
     </unit>
     <unit id="P2HeaderLeaf6">
       <segment>
         <source>Leaf 6</source>
-        <target state="translated">Leaf 6</target>
+        <target state="translated">Folha 6</target>
       </segment>
     </unit>
     <unit id="P2HeaderMyLeaf">
@@ -388,13 +388,13 @@
     <unit id="PageDescription">
       <segment>
         <source>TreeSelect combines an input selector with tree navigation, making it suitable for hierarchical categories, organization nodes, permissions, and other nested option sets.</source>
-        <target state="translated">TreeSelect combines an entrada selector com árvore navegação, making isso suitable para hierarchical categories, organization nodes, permissions, e outro nested opção define.</target>
+        <target state="translated">O TreeSelect combina um campo de seleção com a navegação em árvore. Use-o para escolher categorias, unidades organizacionais, permissões ou outras opções organizadas em níveis.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Select values from hierarchical data in a compact input.</source>
-        <target state="translated">Selecionar values de hierarchical dados em a compacto entrada.</target>
+        <target state="translated">Escolha valores de uma hierarquia em um campo compacto.</target>
       </segment>
     </unit>
     <unit id="PlacementDescription">

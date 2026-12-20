@@ -388,13 +388,13 @@
     <unit id="PageDescription">
       <segment>
         <source>LineEdit covers standard inputs, add-ons, clear actions, password reveal, prefixes and suffixes, validation status, SearchEdit, and TextArea scenarios.</source>
-        <target state="translated">LineEdit covers padrão entradas, adicionar-ons, limpar ações, password reveal, prefixes e suffixes, validation status, SearchEdit, e TextArea scenarios.</target>
+        <target state="translated">O LineEdit permite adicionar elementos ao campo, limpar o texto, revelar a senha e exibir prefixos, sufixos e estados de validação. Os exemplos incluem SearchEdit e TextArea.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Capture single-line text, search input, passwords, and multi-line text.</source>
-        <target state="translated">Capture single-linha texto, pesquisa entrada, passwords, e multi-linha texto.</target>
+        <target state="translated">Insira texto, pesquise, digite senhas ou edite várias linhas.</target>
       </segment>
     </unit>
     <unit id="PasswordBoxDescription">

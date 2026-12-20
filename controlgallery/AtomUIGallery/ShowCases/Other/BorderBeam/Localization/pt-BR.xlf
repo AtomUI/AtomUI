@@ -178,13 +178,13 @@
     <unit id="PageDescription">
       <segment>
         <source>BorderBeam wraps a content control and renders a non-interactive beam on its border. It is decorative, stays active independently of the global motion setting by default, and can use a solid color or gradient stops.</source>
-        <target state="translated">BorderBeam wraps a conteúdo controle e renders a non-interactive beam em its borda. Isso é decorative, stays active independently de o global motion configuração por padrão, e pode usar a solid cor ou gradient stops.</target>
+        <target state="translated">O BorderBeam envolve o conteúdo com um efeito decorativo que não recebe interações. O feixe pode usar uma cor sólida ou um gradiente e, por padrão, permanece ativo mesmo quando as animações globais estão desativadas.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Draw an animated highlight along a container boundary.</source>
-        <target state="translated">Draw an animated highlight along a container boundary.</target>
+        <target state="translated">Anime um feixe de luz ao longo da borda de um contêiner.</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">

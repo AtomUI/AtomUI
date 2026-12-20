@@ -196,13 +196,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Upload supports composable file and directory triggers, drag-and-drop areas, observable Files state, picture lists, max-count constraints, success cleanup, and file type filtering.</source>
-        <target state="translated">Envio oferece suporte composable arquivo e directory triggers, arrastar-e-drop areas, observable Arquivos estado, picture listas, max-count constraints, sucesso cleanup, e arquivo tipo filtering.</target>
+        <target state="translated">O Upload permite selecionar arquivos ou pastas, arrastar e soltar itens, observar a coleção Files, exibir imagens, limitar a quantidade de arquivos, filtrar por tipo e limpar a lista após o envio.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Select, validate, preview, and upload files with list and picture presentations.</source>
-        <target state="translated">Selecionar, validate, preview, e envio arquivos com lista e picture presentations.</target>
+        <target state="translated">Selecione, valide, visualize e envie arquivos em uma lista ou galeria de imagens.</target>
       </segment>
     </unit>
     <unit id="PictureCircleTypeDescription">

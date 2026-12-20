@@ -130,13 +130,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Use the primary button for the main action and the secondary button for related actions. Choose a button type, size and menu trigger.</source>
-        <target state="translated">Use o botão principal para a ação mais frequente e o secundário para ações relacionadas. Escolha o tipo, o tamanho e como abrir o menu.</target>
+        <target state="translated">Use o botão principal para executar a ação mais comum e o botão secundário para abrir as demais opções. Escolha o tipo, o tamanho e a forma de abrir o menu.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>A primary action with an attached flyout menu.</source>
-        <target state="translated">A primário ação com an attached flyout menu.</target>
+        <target state="translated">Combine uma ação principal com um menu de ações relacionadas.</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">

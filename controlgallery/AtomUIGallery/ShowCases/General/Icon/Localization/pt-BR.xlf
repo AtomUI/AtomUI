@@ -46,13 +46,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Icon provides the Ant Design icon set for AtomUI controls and applications. Use the tabs to switch between outlined, filled, and two-tone icon themes, then search within the selected gallery.</source>
-        <target state="translated">Ícone provides o Ant Design ícone definir para AtomUI controles e applications. Usar o guias para alternância between contornado, preenchido, e dois-tone ícone temas, then pesquisa within o selecionado gallery.</target>
+        <target state="translated">O Icon disponibiliza ícones para controles e aplicativos. Use as abas para alternar entre ícones com contorno, preenchidos e de dois tons e pesquise dentro da coleção selecionada.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Browse AtomUI Ant Design icons by theme style.</source>
-        <target state="translated">Browse AtomUI Ant Design ícones por tema estilo.</target>
+        <target state="translated">Explore os ícones do Ant Design disponíveis no AtomUI.</target>
       </segment>
     </unit>
   </file>

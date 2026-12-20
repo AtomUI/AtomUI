@@ -184,13 +184,13 @@
     <unit id="PageDescription">
       <segment>
         <source>ComboBox combines input-style layout with dropdown selection, supporting item templates, add-ons, prefixes, suffixes, validation status, and size variants.</source>
-        <target state="translated">ComboBox combines entrada-estilo layout com dropdown seleção, supporting item templates, adicionar-ons, prefixes, suffixes, validation status, e tamanho variantes.</target>
+        <target state="translated">O ComboBox combina um campo com uma lista suspensa. Aceita modelos de item, elementos adicionais, prefixos, sufixos, estados de validação e vários tamanhos.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>A selection input for choosing from a compact popup list.</source>
-        <target state="translated">A seleção entrada para choosing de a compacto popup lista.</target>
+        <target state="translated">Escolha uma opção em uma lista suspensa compacta.</target>
       </segment>
     </unit>
     <unit id="PrePostTabDescription">

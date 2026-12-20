@@ -358,13 +358,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Tag displays short labels in preset, status or custom colors with four visual variants.</source>
-        <target state="translated">Tag exibe rótulos curtos em cores predefinidas, de estado ou personalizadas, com quatro variantes visuais.</target>
+        <target state="translated">O Tag exibe rótulos curtos em quatro estilos visuais, com cores predefinidas, associadas ao status ou personalizadas.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Label, categorize and mark status with compact colored chips.</source>
-        <target state="translated">Rótulo, categorize e mark status com compacto colored chips.</target>
+        <target state="translated">Use etiquetas coloridas para identificar, classificar e indicar o status de itens.</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">

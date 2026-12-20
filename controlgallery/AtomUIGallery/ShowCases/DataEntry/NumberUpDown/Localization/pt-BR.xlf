@@ -166,13 +166,13 @@
     <unit id="PageDescription">
       <segment>
         <source>NumberUpDown combines numeric input, precision string mode, min/max constraints, decimal steps, input variants, add-ons, clear affordances and validation status.</source>
-        <target state="translated">NumberUpDown combines numeric entrada, precision string modo, min/max constraints, decimal etapas, entrada variantes, adicionar-ons, limpar affordances e validation status.</target>
+        <target state="translated">O NumberUpDown permite preservar a precisão por meio de texto, definir limites e incrementos decimais, variar o estilo do campo, adicionar elementos, limpar o valor e exibir o estado de validação.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Enter and adjust numeric values with keyboard, wheel and step controls.</source>
-        <target state="translated">Enter e adjust numeric values com keyboard, wheel e etapa controles.</target>
+        <target state="translated">Digite ou ajuste números com o teclado, a roda do mouse ou os botões de incremento.</target>
       </segment>
     </unit>
     <unit id="PrePostTabDescription">

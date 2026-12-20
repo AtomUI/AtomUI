@@ -1444,13 +1444,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Form coordinates fields, validation rules, submit/reset actions, and reusable form item controls for structured data entry workflows.</source>
-        <target state="translated">Formulário coordinates campos, validation rules, enviar/redefinir ações, e reusable formulário item controles para structured dados entrada workflows.</target>
+        <target state="translated">O Form coordena os campos, as regras de validação e as ações de envio e redefinição com controles de formulário reutilizáveis.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>High-performance data entry with validation, layout, and form item coordination.</source>
-        <target state="translated">High-performance dados entrada com validation, layout, e formulário item coordination.</target>
+        <target state="translated">Organize e valide a entrada de dados em formulários.</target>
       </segment>
     </unit>
     <unit id="RegistrationDescription">

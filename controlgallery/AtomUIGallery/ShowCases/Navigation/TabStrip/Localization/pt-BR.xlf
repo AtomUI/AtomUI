@@ -238,13 +238,13 @@
     <unit id="PageDescription">
       <segment>
         <source>TabStrip and CardTabStrip provide lightweight tab navigation for custom content hosts, including item-template tabs, closable tabs, placement control, and add-tab actions.</source>
-        <target state="translated">Faixa de guias e CardTabStrip fornecer leve guia navegação para personalizado conteúdo hosts, incluindo item-template guias, closable guias, posicionamento controle, e adicionar-guia ações.</target>
+        <target state="translated">TabStrip e CardTabStrip permitem usar abas com contêineres de conteúdo personalizados. É possível definir modelos, escolher a posição da barra e adicionar ou fechar abas.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Render tab headers independently from selected content.</source>
-        <target state="translated">Renderizar guia headers independently de selecionado conteúdo.</target>
+        <target state="translated">Exiba os cabeçalhos das abas separadamente do conteúdo selecionado.</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">

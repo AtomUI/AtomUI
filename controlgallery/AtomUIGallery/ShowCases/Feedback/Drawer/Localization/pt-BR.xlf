@@ -358,7 +358,7 @@
     <unit id="PageDescription">
       <segment>
         <source>Drawer opens from the edge of the window or a local container, keeping users in the current workflow while exposing secondary actions, forms, or details.</source>
-        <target state="translated">Gaveta opens de o edge de o janela ou a local container, keeping usuários em o atual workflow while exposing secundário ações, formulários, ou details.</target>
+        <target state="translated">O Drawer se abre a partir da borda da janela ou de um contêiner local. Ele dá acesso a ações secundárias, formulários e detalhes sem tirar o usuário da tarefa atual.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">

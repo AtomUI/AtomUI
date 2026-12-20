@@ -562,13 +562,13 @@
     <unit id="PageDescription">
       <segment>
         <source>FlexPanel provides direction, wrapping, alignment, spacing, and per-item flex sizing for responsive layouts.</source>
-        <target state="translated">FlexPanel provides direção, wrapping, alignment, espaçamento, e per-item flex sizing para responsivo layouts.</target>
+        <target state="translated">O FlexPanel oferece opções de direção, quebra de linha, alinhamento e espaçamento. Cada item pode ter um tamanho flexível para se adaptar ao espaço disponível.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Arrange children with CSS Flexbox-style layout rules.</source>
-        <target state="translated">Arrange children com CSS Flexbox-estilo layout rules.</target>
+        <target state="translated">Organize os elementos com regras semelhantes às do CSS Flexbox.</target>
       </segment>
     </unit>
     <unit id="PlaygroundDescription">

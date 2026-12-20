@@ -4,7 +4,7 @@
     <unit id="CollapseNavigation">
       <segment>
         <source>Collapse navigation</source>
-        <target state="translated">Recolhimento navegação</target>
+        <target state="translated">Recolher navegação</target>
       </segment>
     </unit>
     <unit id="Community">
@@ -280,7 +280,7 @@
     <unit id="ExpandNavigation">
       <segment>
         <source>Expand navigation</source>
-        <target state="translated">Expand navegação</target>
+        <target state="translated">Expandir navegação</target>
       </segment>
     </unit>
     <unit id="Feedback">
@@ -400,7 +400,7 @@
     <unit id="General_TextBlock">
       <segment>
         <source>TextBlock</source>
-        <target state="translated">TextBlock Texto</target>
+        <target state="translated">TextBlock</target>
       </segment>
     </unit>
     <unit id="General_Separator">

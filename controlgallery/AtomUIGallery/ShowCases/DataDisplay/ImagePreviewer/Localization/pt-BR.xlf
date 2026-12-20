@@ -82,13 +82,13 @@
     <unit id="PageDescription">
       <segment>
         <source>ImagePreviewer displays an image cover that opens a preview surface. It supports fallback images, cover indexes, image groups, scaling limits, and dialog lifecycle events.</source>
-        <target state="translated">ImagePreviewer displays an imagem cover que opens a preview surface. Isso oferece suporte fallback imagens, cover indexes, imagem groups, scaling limits, e diálogo lifecycle events.</target>
+        <target state="translated">O ImagePreviewer abre a visualização ao selecionar a capa. Aceita imagens alternativas, índice da capa, grupos de imagens, limites de zoom e eventos do ciclo de vida do diálogo.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Preview single or multiple images in an overlay with zooming, moving, and switching controls.</source>
-        <target state="translated">Preview single ou múltiplos imagens em an overlay com zooming, moving, e switching controles.</target>
+        <target state="translated">Visualize uma ou mais imagens, ajuste o zoom e mova a imagem na tela.</target>
       </segment>
     </unit>
     <unit id="PreviewFromOneImageDescription">

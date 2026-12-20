@@ -172,13 +172,13 @@
     <unit id="PageDescription">
       <segment>
         <source>ColorPicker supports solid and gradient values, trigger sizing, alpha control, text rendering, value synchronization, hover or click triggers, and preset palettes.</source>
-        <target state="translated">ColorPicker oferece suporte solid e gradient values, gatilho sizing, alpha controle, texto rendering, valor synchronization, sobreposição ou clique triggers, e predefinido palettes.</target>
+        <target state="translated">O ColorPicker permite ajustar a transparência, exibir texto, sincronizar valores e usar paletas predefinidas. Configure o tamanho do seletor e abra o painel com um clique ou ao passar o ponteiro.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Pick solid colors or gradients from a compact trigger.</source>
-        <target state="translated">Pick solid cores ou gradients de a compacto gatilho.</target>
+        <target state="translated">Escolha cores sólidas ou gradientes em um seletor compacto.</target>
       </segment>
     </unit>
     <unit id="PresetColorsDescription">

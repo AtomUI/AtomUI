@@ -130,13 +130,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Breadcrumb helps users understand where they are and move back through parent levels. It supports icons, custom separators, route context, URI navigation, and item templates.</source>
-        <target state="translated">Trilha helps usuários understand where they são e move voltar through pai levels. Isso oferece suporte ícones, personalizado separators, route context, URI navegação, e item templates.</target>
+        <target state="translated">O Breadcrumb permite voltar aos níveis anteriores. Aceita ícones, separadores personalizados, contexto de rota, navegação por URI e modelos de item.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Show the current page location in a navigation hierarchy.</source>
-        <target state="translated">Mostrar o atual página location em a navegação hierarchy.</target>
+        <target state="translated">Mostre a posição da página atual na hierarquia de navegação.</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">

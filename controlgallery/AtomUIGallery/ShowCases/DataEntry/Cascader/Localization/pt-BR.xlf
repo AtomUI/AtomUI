@@ -454,13 +454,13 @@
     <unit id="PageDescription">
       <segment>
         <source>Cascader combines an input selector with linked option columns, while CascaderView exposes the column browser directly for embedded selection workflows.</source>
-        <target state="translated">Cascader combines an entrada selector com linked opção colunas, while CascaderView exposes o coluna browser directly para embedded seleção workflows.</target>
+        <target state="translated">O Cascader combina um campo de seleção com colunas de opções vinculadas. Use o CascaderView para exibir as colunas diretamente na página.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
         <source>Hierarchical selection and cascaded option browsing.</source>
-        <target state="translated">Hierarchical seleção e cascaded opção browsing.</target>
+        <target state="translated">Navegue por opções em cascata e selecione um valor na hierarquia.</target>
       </segment>
     </unit>
     <unit id="PlacementDescription">

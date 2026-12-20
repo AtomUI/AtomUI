@@ -50,7 +50,7 @@ Flyout、FlyoutHost、菜单、下拉按钮及选择器通过 `PopupHostMode` �
 | `PopupRootShadow` | `BoxShadows` | native `PopupRoot` 路径的 frame shadow。 |
 | `OverlayHostShadow` | `BoxShadows` | `OverlayPopupHost` 路径的 frame shadow。 |
 | `Placement` | `PlacementMode` | 默认 `Bottom`，表示调用方设置的方向或定位方式。发生翻转后仍保留配置值。 |
-| `PlacementStrategy` | `PopupPlacementStrategy` | 默认 `Enhanced`，计算锚点间距、阴影、箭头和翻转。`Native` 由 Avalonia 定位。 |
+| `PlacementStrategy` | `PopupPlacementStrategy` | 默认 `Enhanced`，计算锚点间距、阴影、箭头和翻转。`Native` 使用 Avalonia 定位语义，保留原始偏移，不报告翻转。 |
 | `MarginToAnchor` | `double` | 内容 frame 与 anchor 之间的逻辑像素间距。 |
 | `IsPointAtCenter` | `bool` | 箭头型内容是否按目标中心修正定位。 |
 | `CustomPlacementCallback` | `CustomPlacementCallback?` | AtomUI 完成 placement 后的扩展回调。 |
@@ -70,6 +70,9 @@ gravity、overlay 选择和焦点行为。AtomUI 不复制这些契约。
 
 打开期间可切换策略或通过绑定更新方向。`PlacementStrategy` 和宿主选择互相独立，在覆盖层和独立弹窗上
 均可使用增强或原生定位。需要 Avalonia 原生定位时指定 `PlacementStrategy="Native"`。
+
+窗口自绘标题栏会遮挡覆盖层。两种策略下，锚定控件的弹层都会按标题栏下方的可用空间判断能否放下，
+并遵循 `PlacementConstraintAdjustment` 指定的翻转和滑移规则。显式 `Custom` 定位由调用方自行处理边界。
 
 打开期间可以替换 `Child`。新内容接管现有宿主和滚轮事件，旧内容脱离视觉树，替换本身不触发
 `Closed` 或 `Opened`。常驻打开模式下移除内容会结束本次会话。

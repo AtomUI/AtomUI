@@ -155,38 +155,48 @@ internal static class PopupUtils
     }
 
     /// <summary>
-    /// Determines on which axes a popup hosted in an overlay (<c>OverlayPopupHost</c>) finally flips for the given
-    /// custom placement. The adjustment order follows Avalonia's <c>OverlayPopupHost</c> with
-    /// <c>ManagedPopupPositioner.Calculate</c>. The available area excludes the AtomUI CSD shadow and SafeAreaPadding.
+    /// Calculates the overlay adjustment against the visible client area. Pointer placement needs a
+    /// prediction before it can sign its offsets, so only the final pass may rewrite the placement.
     /// </summary>
-    /// <param name="placement">
-    /// The custom placement to check.
-    /// </param>
-    /// <returns>
-    /// The flips and signed horizontal slide in DIPs, or no adjustment before the host is ready.
-    /// </returns>
-    private static (bool flipX, bool flipY, double slideX) CalculateOverlayAdjustment(CustomPopupPlacement placement)
+    internal static (bool flipX, bool flipY, double slideX) CalculateOverlayAdjustment(
+        CustomPopupPlacement placement,
+        bool applyFrameConstraint)
     {
-        var target = placement.Target;
-        if (placement.PopupSize.Width <= 0 || placement.PopupSize.Height <= 0)
+        var popupSize = placement.PopupSize.Deflate(placement.Deflate);
+        if (popupSize.Width <= 0 || popupSize.Height <= 0 ||
+            TopLevel.GetTopLevel(placement.Target) is not { } topLevel)
         {
             return default;
         }
 
-        var topLevel = TopLevel.GetTopLevel(target);
-        if (topLevel == null)
+        var frame = GetOverlayFrameInsets(topLevel);
+        var padding = topLevel.InsetsManager?.SafeAreaPadding ?? default;
+        var bounds = new Rect(topLevel.ClientSize).Deflate(frame).Deflate(padding);
+        if (bounds.Width <= 0 || bounds.Height <= 0)
         {
             return default;
         }
 
-        var bounds = GetOverlayPopupPositioningBounds(topLevel);
-
-        return CalculateAdjustment(
-            placement,
+        var (geometry, flipX, flipY, slideX) = CalculateConstrainedGeometry(
             placement.AnchorRectangle,
-            bounds,
-            placement.PopupSize.Deflate(placement.Deflate),
-            placement.Offset);
+            popupSize,
+            placement.Anchor,
+            placement.Gravity,
+            placement.ConstraintAdjustment,
+            placement.Offset,
+            bounds);
+
+        if (applyFrameConstraint && frame != default)
+        {
+            // OverlayPopupHost constrains against the whole CSD surface. Supply the resolved content
+            // rectangle so it only restores the child margin and cannot flip back under the title bar.
+            placement.AnchorRectangle      = new Rect(geometry.Position, popupSize);
+            placement.Anchor               = PopupAnchor.None;
+            placement.Gravity              = PopupGravity.None;
+            placement.ConstraintAdjustment = PopupPositionerConstraintAdjustment.None;
+            placement.Offset               = default;
+        }
+        return (flipX, flipY, slideX);
     }
 
     private static (bool flipX, bool flipY, double slideX) CalculateAdjustment(
@@ -313,7 +323,7 @@ internal static class PopupUtils
 
             if (!FitsInBounds(resized, PopupAnchor.Bottom))
             {
-                resized = resized.WithHeight(bounds.Height - resized.Y);
+                resized = resized.WithHeight(bounds.Bottom - resized.Y);
             }
 
             if (IsValid(resized))
@@ -325,83 +335,23 @@ internal static class PopupUtils
         return (geo, flipX, flipY, geo.X - alignedX);
     }
 
-    private static Rect GetOverlayPopupPositioningBounds(TopLevel topLevel)
+    private static Thickness GetOverlayFrameInsets(TopLevel topLevel)
     {
-        var bounds = new Rect(default, topLevel.ClientSize);
-        if (topLevel is Window
-            {
-                IsCsdEnabled: true,
-                WindowState: WindowState.Normal
-            } window && HasPositiveInset(window.FrameShadowThickness))
+        if (topLevel is not Window { IsCsdEnabled: true } window)
         {
-            bounds = bounds.Deflate(window.FrameShadowThickness);
+            return default;
         }
 
-        var padding = topLevel.InsetsManager?.SafeAreaPadding ?? default;
-        if (padding != default)
+        var shadow = window.WindowState == WindowState.Normal ? window.FrameShadowThickness : default;
+        if (!window.IsDrawnChromeOverlayVisible || !window.IsTitleBarVisible)
         {
-            bounds = bounds.Deflate(padding);
+            return shadow;
         }
 
-        return bounds;
-    }
-
-    private static bool TryConstrainOverlayPopupToVisibleFrame(
-        CustomPopupPlacement placement,
-        out bool flipX,
-        out bool flipY,
-        out double slideX)
-    {
-        flipX = false;
-        flipY = false;
-        slideX = 0;
-
-        var topLevel = TopLevel.GetTopLevel(placement.Target);
-        if (topLevel is not Window
-            {
-                IsCsdEnabled: true,
-                WindowState: WindowState.Normal
-            } window || !HasPositiveInset(window.FrameShadowThickness))
-        {
-            return false;
-        }
-
-        var bounds = GetOverlayPopupPositioningBounds(topLevel);
-        if (bounds.Width <= 0 || bounds.Height <= 0)
-        {
-            return false;
-        }
-
-        var popupSize = placement.PopupSize.Deflate(placement.Deflate);
-        var (geometry, horizontalFlipped, verticalFlipped, translation) = CalculateConstrainedGeometry(
-            placement.AnchorRectangle,
-            popupSize,
-            placement.Anchor,
-            placement.Gravity,
-            placement.ConstraintAdjustment,
-            placement.Offset,
-            bounds);
-
-        // OverlayPopupHost positions against the full CSD surface. Convert the result into an
-        // unconstrained, RTL-invariant placement of the deflated content rectangle.
-        // Avalonia inflates that rectangle by the child margin after positioning.
-        placement.AnchorRectangle      = new Rect(geometry.Position, popupSize);
-        placement.Anchor               = PopupAnchor.None;
-        placement.Gravity              = PopupGravity.None;
-        placement.ConstraintAdjustment = PopupPositionerConstraintAdjustment.None;
-        placement.Offset               = default;
-        flipX                           = horizontalFlipped;
-        flipY                           = verticalFlipped;
-        slideX                          = translation;
-        return true;
-    }
-
-    private static bool HasPositiveInset(Thickness thickness)
-    {
-        return thickness.Left > 0 ||
-               thickness.Top > 0 ||
-               thickness.Right > 0 ||
-               thickness.Bottom > 0;
+        // The drawn title bar sits above the popup layer even on a shadowless or maximized window.
+        // The content margin and shadow are both measured from the outer edge of the client area.
+        var top = Math.Max(shadow.Top, window.EffectiveContentFrameMargin.Top);
+        return new Thickness(shadow.Left, top, shadow.Right, shadow.Bottom);
     }
 
     internal static Point CalculatePointAtCenterDelta(Control anchorTarget,
@@ -543,10 +493,11 @@ internal static class PopupUtils
                 ? new Thickness(0, gap + placementTargetGap.Top, 0, gap + placementTargetGap.Bottom)
                 : new Thickness(gap + placementTargetGap.Left, 0, gap + placementTargetGap.Right, 0);
             placement.AnchorRectangle = placement.AnchorRectangle.Inflate(insets);
+            return CalculateOverlayAdjustment(placement, applyFrameConstraint: true);
         }
 
         var (flipX, flipY, slideX) = isUseOverlayHost
-            ? CalculateOverlayAdjustment(placement)
+            ? CalculateOverlayAdjustment(placement, applyFrameConstraint: false)
             : CalculatePopupRootAdjustment(placement);
         if (requestedPlacement == PlacementMode.Pointer)
         {
@@ -565,7 +516,7 @@ internal static class PopupUtils
                 vOffset += growsUp ? shadowThickness.Bottom : -shadowThickness.Top;
             }
         }
-        else if (requestedPlacement != PlacementMode.Center && (!isUseOverlayHost || arrowPosition is null))
+        else if (requestedPlacement != PlacementMode.Center)
         {
             Direction? direction = null;
             if (arrowPosition is { } edge)
@@ -626,17 +577,9 @@ internal static class PopupUtils
         }
 
         placement.Offset = new Point(hOffset, vOffset);
-        if (isUseOverlayHost && TryConstrainOverlayPopupToVisibleFrame(
-                placement,
-                out var constrainedFlipX,
-                out var constrainedFlipY,
-                out var constrainedSlideX))
-        {
-            flipX = constrainedFlipX;
-            flipY = constrainedFlipY;
-            slideX = constrainedSlideX;
-        }
-        return (flipX, flipY, slideX);
+        return isUseOverlayHost
+            ? CalculateOverlayAdjustment(placement, applyFrameConstraint: true)
+            : (flipX, flipY, slideX);
     }
 
     /// <summary>

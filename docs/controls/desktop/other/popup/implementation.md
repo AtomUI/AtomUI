@@ -111,8 +111,14 @@ overlay host 使用 `IsOverlayMode=true`，不把 native shadow buffer 加入 la
 
 AtomUI `Popup.Placement` 保存调用方的方向，宿主读取 Avalonia 基类注册的定位属性。增强策略将宿主模式
 约束为 `Custom`，通过属性元数据选择内部回调，保留调用方的方向绑定和原生回调。切换方向时若宿主
-模式不变，Popup 主动重新定位。原生策略和显式 `Placement="Custom"` 使用调用方的原生回调，并清零
-翻转与水平滑移结果。
+模式不变，Popup 主动重新定位。原生策略和显式 `Placement="Custom"` 均清零翻转与水平滑移结果。
+显式 `Custom` 始终使用调用方的原生回调。
+
+自绘窗口的标题栏位于弹层之上，覆盖层本身仍占满客户区。顶部可用边界取可见标题栏对应的
+`EffectiveContentFrameMargin.Top` 和窗口阴影上沿的较大值，两者都从客户区原点量起。隐藏标题栏后不再
+预留其高度。普通窗口保留四边阴影约束，再扣除系统安全区。无阴影和最大化窗口也要避开标题栏。
+对于原生策略，只有实际使用自绘窗口覆盖层的锚点定位才在打开期间补充这项边界约束。保留原始偏移、
+锚点和重力语义，不施加增强定位的箭头间距。关闭后恢复原生定位和调用方的回调。
 
 `Flyout.RequestedPlacement` 是可空的独立配置。设置时使用增强策略，清空时恢复继承的 `Placement`
 和原生策略。ContextMenu 将菜单方向直接传给 `Popup.Placement`。

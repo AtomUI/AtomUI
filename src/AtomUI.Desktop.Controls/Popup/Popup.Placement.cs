@@ -18,7 +18,14 @@ public partial class Popup
     private bool IsEnhancedPlacementEnabled =>
         PlacementStrategy == PopupPlacementStrategy.Enhanced && Placement != PlacementMode.Custom;
 
-    private PlacementMode HostPlacement => IsEnhancedPlacementEnabled ? PlacementMode.Custom : Placement;
+    private bool IsNativeOverlayPlacementEnabled =>
+        PlacementStrategy == PopupPlacementStrategy.Native && _hasRaisedOpened && IsUsingOverlayLayer &&
+        _openTopLevel is Window { IsCsdEnabled: true } &&
+        (Placement is PlacementMode.AnchorAndGravity or PlacementMode.Center ||
+         PopupUtils.IsCanonicalAnchorPlacementMode(Placement));
+
+    private PlacementMode HostPlacement =>
+        IsEnhancedPlacementEnabled || IsNativeOverlayPlacementEnabled ? PlacementMode.Custom : Placement;
 
     private void UpdateHostPlacement()
     {
@@ -27,7 +34,7 @@ public partial class Popup
         var previousCallback = CustomPopupPlacementCallback;
         CoerceValue(CustomPopupPlacementCallbackProperty);
         CoerceValue(Avalonia.Controls.Primitives.Popup.PlacementProperty);
-        // Enhanced directions share the same host mode. Restoring a caller's Custom callback
+        // Internally positioned directions share the same host mode. Restoring a caller's Custom callback
         // already requests a position update through its own property change.
         if (_hasRaisedOpened && previous == base.Placement &&
             (Placement != PlacementMode.Custom || previousCallback == CustomPopupPlacementCallback))
@@ -39,6 +46,26 @@ public partial class Popup
             HorizontalSlide = 0;
             IsHorizontalFlipped = false;
             IsVerticalFlipped = false;
+        }
+    }
+
+    private void HandleNativeOverlayPlacement(CustomPopupPlacement placement)
+    {
+        // Keep native offsets and constraints. Only the CSD frame is missing from Avalonia's overlay bounds.
+        var (anchor, gravity) = Placement switch
+        {
+            PlacementMode.AnchorAndGravity => (PlacementAnchor, PlacementGravity),
+            PlacementMode.Center => (PopupAnchor.None, PopupGravity.None),
+            _ => PlacementGeometry.GetAnchorAndGravity(Placement)
+        };
+        var mirror = (_popupHost?.FlowDirection ?? FlowDirection) == FlowDirection.RightToLeft;
+        placement.Anchor = mirror ? PlacementGeometry.FlipX(anchor) : anchor;
+        placement.Gravity = mirror ? PlacementGeometry.FlipX(gravity) : gravity;
+        PopupUtils.CalculateOverlayAdjustment(placement, applyFrameConstraint: true);
+        if (mirror)
+        {
+            placement.Anchor = PlacementGeometry.FlipX(placement.Anchor);
+            placement.Gravity = PlacementGeometry.FlipX(placement.Gravity);
         }
     }
 

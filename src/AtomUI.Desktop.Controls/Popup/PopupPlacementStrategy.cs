@@ -11,7 +11,8 @@ public enum PopupPlacementStrategy
     Enhanced,
 
     /// <summary>
-    /// Uses Avalonia placement directly.
+    /// Uses Avalonia placement without AtomUI anchor gaps or flip reporting. Anchored overlays
+    /// respect the visible frame of a window with client-side decorations.
     /// </summary>
     Native
 }

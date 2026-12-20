@@ -464,8 +464,12 @@ public partial class Popup : AvaloniaPopup, IMotionAwareControl
         AvaloniaPopup.PlacementProperty.OverrideMetadata<Popup>(new StyledPropertyMetadata<PlacementMode>(
             coerce: static (owner, _) => ((Popup)owner).HostPlacement));
         CustomPopupPlacementCallbackProperty.OverrideMetadata<Popup>(new StyledPropertyMetadata<CustomPopupPlacementCallback?>(
-            coerce: static (owner, value) => owner is Popup { IsEnhancedPlacementEnabled: true } popup
-                ? popup.HandleCustomPlacement : value));
+            coerce: static (owner, value) => owner switch
+            {
+                Popup { IsEnhancedPlacementEnabled: true } popup => popup.HandleCustomPlacement,
+                Popup { IsNativeOverlayPlacementEnabled: true } popup => popup.HandleNativeOverlayPlacement,
+                _ => value
+            }));
         // The base class attaches the new logical child before we transfer the host content.
         ChildProperty.Changed.AddClassHandler<Popup>(static (popup, change) => popup.HandleChildChanged(change));
         IsOpenProperty.OverrideMetadata<Popup>(
@@ -540,7 +544,8 @@ public partial class Popup : AvaloniaPopup, IMotionAwareControl
                  change.Property == CustomPlacementCallbackProperty ||
                  (change.Property == PlacementGravityProperty && Placement == PlacementMode.AnchorAndGravity))
         {
-            if (_hasRaisedOpened && IsEnhancedPlacementEnabled)
+            if (_hasRaisedOpened && (IsEnhancedPlacementEnabled ||
+                                    (change.Property == PlacementGravityProperty && IsNativeOverlayPlacementEnabled)))
             {
                 this.HandlePositionChange();
             }
@@ -858,6 +863,11 @@ public partial class Popup : AvaloniaPopup, IMotionAwareControl
         AttachWheelGuard();
         UpdatePlacementTransformTracker();
         AttachPopupHost();
+        // Avalonia resolves the actual host at open time, including fallback from a popup window.
+        if (IsNativeOverlayPlacementEnabled)
+        {
+            UpdateHostPlacement();
+        }
         StartOpenMotion();
         AttachShadowHitTest();
     }
@@ -868,7 +878,12 @@ public partial class Popup : AvaloniaPopup, IMotionAwareControl
         ReleaseDecorationAnchor();
         DetachShadowHitTest();
         DetachPopupHost();
+        var restoreNativePlacement = IsNativeOverlayPlacementEnabled;
         _hasRaisedOpened = false;
+        if (restoreNativePlacement)
+        {
+            UpdateHostPlacement();
+        }
         _isOpenMotionActive = false;
         _activeDefaultOrigin = null;
         var lightDismiss = _lightDismissRegistration;

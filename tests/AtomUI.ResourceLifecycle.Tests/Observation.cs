@@ -10,6 +10,7 @@ internal sealed class Observation(string id, string path, int iteration)
 {
     internal string? State { get; set; }
     private readonly List<(string Type, WeakReference Instance)> _targets = [];
+    private Dictionary<string, int>? _leases;
     private readonly List<string> _errors = [];
     private readonly List<int> _remaining = [];
     private static object? s_root;
@@ -21,6 +22,14 @@ internal sealed class Observation(string id, string path, int iteration)
     internal void Track(object target)
     {
         _targets.Add((target.GetType().FullName!, new WeakReference(target)));
+    }
+
+    // Count pooled leases separately. A pool may legitimately retain a returned instance.
+    internal void RecordLease(Control control)
+    {
+        var type = control.GetType().FullName!;
+        _leases ??= [];
+        _leases[type] = _leases.GetValueOrDefault(type) + 1;
     }
 
     internal void Require(Type type) =>
@@ -122,7 +131,10 @@ internal sealed class Observation(string id, string path, int iteration)
                             .ToDictionary(g => g.Key, g => g.Count());
         Check(_targets.Count > 0, "not exercised");
         var passed = _errors.Count == 0 && (Program.Natural || alive.Count == 0);
-        Program.Record(passed, new { id, path, iteration, State, observed, alive, rounds = _remaining, errors = _errors });
+        Program.Record(passed, new
+        {
+            id, path, iteration, State, observed, leases = _leases, alive, rounds = _remaining, errors = _errors
+        });
         GC.KeepAlive(_publishers);
     }
 

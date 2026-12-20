@@ -576,10 +576,11 @@ public partial class TreeView
         _dropTargetInfo = null;
         DragIndicatorRenderInfo = null;
 
-        // The tree may already be detached. Release the preview through its actual owner,
-        // rather than rediscovering an adorner layer through the tree's former visual root.
+        // The tree may already be detached. Avalonia needs the preview's current layer
+        // to unsubscribe from the adorned window before removing the preview.
         if (preview?.GetVisualParent() is Panel layer)
         {
+            AdornerLayer.SetAdornedElement(preview, null);
             layer.Children.Remove(preview);
         }
         if (dragOverItem is not null)

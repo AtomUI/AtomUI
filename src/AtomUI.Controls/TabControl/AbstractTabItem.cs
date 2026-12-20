@@ -4,7 +4,9 @@ using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Mixins;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Controls;
 
@@ -61,6 +63,21 @@ public abstract class AbstractTabItem : HeaderedContentControl, ISelectable
     {
         get => _tabStripPlacement;
         internal set => SetAndRaise(TabStripPlacementProperty, ref _tabStripPlacement, value);
+    }
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        // A detached tab control no longer observes its selected item. Retire the old
+        // projection if the caller replaces the content before the next attachment.
+        if (change.Property == ContentProperty && change.OldValue is Control child &&
+            child.GetVisualParent() is ContentPresenter { TemplatedParent: AbstractTabControl tabs } &&
+            !tabs.IsAttachedToVisualTree() && tabs.SelectedIndex >= 0 && ReferenceEquals(tabs.SelectedContent, child) &&
+            tabs.ContainerFromIndex(tabs.SelectedIndex) == this)
+        {
+            tabs.SelectedContent = Content;
+        }
     }
 
     /// <summary>

@@ -107,7 +107,7 @@ Window 的视觉模型由控件模板、ControlTheme、SharedToken 和必要的�
 | 主题文件 | 职责 |
 | --- | --- |
 | `FullScreenTitleBarHostTheme.axaml` | 定义全屏标题栏宿主的表面、内容 presenter、覆盖模式阴影和进出动效；不包含标题、Logo 或 caption button 的第二份模板。 |
-| `WindowDrawnDecorationsTheme.axaml` | 定义 Avalonia drawn decorations overlay 下的标题栏、caption buttons、shadow、visible frame 裁剪结构，以及 Windows 10 的 1px 顶边 frame 补偿；该 overlay 不承载 Dialog、Drawer 或其他业务 presentation，也不提供 drawn decorations 的全屏 popover 内容。 |
+| `WindowDrawnDecorationsTheme.axaml` | 定义 Avalonia drawn decorations overlay 下的标题栏、caption buttons、shadow、visible frame 裁剪结构，并在 Windows 10 上按原生边框厚度补绘顶边。该 overlay 不承载 Dialog、Drawer 或其他业务 presentation，也不提供 drawn decorations 的全屏 popover 内容。 |
 | `WindowResizerTheme.axaml` | 定义 managed resize grip 的八向命中区域。 |
 | `WindowTheme.axaml` | 定义普通 Window 模板、标题栏、内容 frame、visual layer、overlay host、全屏标题栏宿主和 managed resizer。 |
 

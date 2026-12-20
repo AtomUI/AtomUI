@@ -251,8 +251,9 @@ Avalonia 12 在 `WindowDecorations.Full` + `ExtendClientAreaToDecorationsHint=tr
 | 项 | 约束 |
 | --- | --- |
 | 触发条件 | `ShouldDrawLegacyWindowsFrameBorder`：`OsType=Windows`、`IsCsdEnabled=true`、`ExtendClientAreaToDecorationsHint=true`、`WindowDecorations=Full`、`WindowState=Normal`、`OsVersion.Major>=10` 且 `Build<22000`。Win11、Linux、macOS、最大化、全屏、`BorderOnly`/`None` 和非扩展客户区均不启用。 |
-| 视觉位置 | `WindowDrawnDecorationsTheme.axaml` Overlay 中两个 1 物理像素高的 `Border`，位于标题栏 presenter 之后（最上层），横跨整个客户区宽度，`IsHitTestVisible=false`。 |
-| 厚度 | `Window.LegacyWindowsFrameBorderThickness = 1 / RenderScaling`，随 `ScalingChanged` 刷新；150% 缩放下为 0.667 DIP，渲染为 1 个物理像素，与 DWM 左右边框一致。 |
+| 视觉位置 | `WindowDrawnDecorationsTheme.axaml` Overlay 中的激活态和非激活态 `Border` 位于标题栏 presenter 之后，横跨整个客户区宽度，`IsHitTestVisible=false`。 |
+| 厚度 | 两个 `Border` 的高度绑定 `Window.VisibleFrameBorderThickness.Top`。窗口打开、缩放或状态变化时，`WindowsWindowChromeManager` 刷新边框尺寸。 |
+| 原生测量 | Windows 10 扩展客户区覆盖顶边，DWM 可见窗口与客户区的高度差为底边厚度，宽度差为左右两边之和。高度差为正且宽度差为它的两倍时，将高度差除以 `RenderScaling` 转为 DIP。测量失败或两组尺寸不一致时，回退到系统边框指标。 |
 | 颜色 | `WindowToken.FrameBorderActive` / `FrameBorderInactive`（带 alpha 的深灰）。值复现 DWM 阴影纹理在顶边的合成结果：白底激活态约 `#707070`、非激活态约 `#AAAAAA`；使用 alpha 而不是固定实色，保证深色标题栏下仍按同一方式合成。 |
 | 状态 | 激活态读取 `Window.IsActive`；非激活态使用 `BoolConverters.Not`。 |
 | 输入 | 只补画视觉，不改变 DWM 的左右下边框、resize hit-test、标题栏拖拽或 caption button 交互。 |

@@ -702,11 +702,6 @@ public partial class Window : AvaloniaWindow,
             nameof(IsLegacyWindowsFrameBorderVisible),
             o => o.IsLegacyWindowsFrameBorderVisible);
 
-    internal static readonly DirectProperty<Window, double> LegacyWindowsFrameBorderThicknessProperty =
-        AvaloniaProperty.RegisterDirect<Window, double>(
-            nameof(LegacyWindowsFrameBorderThickness),
-            o => o.LegacyWindowsFrameBorderThickness);
-
     internal static readonly DirectProperty<Window, object?> EffectiveLogoProperty =
         AvaloniaProperty.RegisterDirect<Window, object?>(
             nameof(EffectiveLogo),
@@ -853,7 +848,7 @@ public partial class Window : AvaloniaWindow,
     private bool _isLegacyWindowsFrameBorderVisible;
 
     /// <summary>
-    /// Whether the top edge of the client area needs a drawn 1px border under Windows 10 client-side
+    /// Whether the top edge of the client area needs a drawn border under Windows 10 client-side
     /// decorations: Avalonia extends the client area to the very top of the window there, which hides the
     /// top border of the DWM. On Windows 11 the visible DWM border covers it, so nothing is drawn.
     /// </summary>
@@ -863,21 +858,6 @@ public partial class Window : AvaloniaWindow,
         private set => SetAndRaise(
             IsLegacyWindowsFrameBorderVisibleProperty,
             ref _isLegacyWindowsFrameBorderVisible,
-            value);
-    }
-
-    private double _legacyWindowsFrameBorderThickness = 1;
-
-    /// <summary>
-    /// Thickness of the drawn top border in DIPs. The native DWM border is one physical pixel, so the value
-    /// is converted by the render scaling to keep it at one pixel on high-DPI displays.
-    /// </summary>
-    internal double LegacyWindowsFrameBorderThickness
-    {
-        get => _legacyWindowsFrameBorderThickness;
-        private set => SetAndRaise(
-            LegacyWindowsFrameBorderThicknessProperty,
-            ref _legacyWindowsFrameBorderThickness,
             value);
     }
 
@@ -1132,7 +1112,6 @@ public partial class Window : AvaloniaWindow,
         _captionButtonCommand = new WindowCaptionButtonCommand(this);
         ConfigureCsdStatus();
         UpdateLegacyWindowsFrameBorderVisibility();
-        ScalingChanged += HandleWindowScalingChanged;
         _platformChromeManager = WindowChromeManager.Attach(this);
         UpdateCaptionButtonCapabilities();
         // Before the first layout: Wayland would otherwise lay out and render at scale 1 until the compositor
@@ -1824,18 +1803,6 @@ public partial class Window : AvaloniaWindow,
             ExtendClientAreaToDecorationsHint,
             WindowDecorations,
             WindowState);
-        UpdateLegacyWindowsFrameBorderThickness();
-    }
-
-    private void UpdateLegacyWindowsFrameBorderThickness()
-    {
-        var scaling = RenderScaling;
-        LegacyWindowsFrameBorderThickness = 1 / (double.IsFinite(scaling) && scaling > 0 ? scaling : 1);
-    }
-
-    private void HandleWindowScalingChanged(object? sender, EventArgs e)
-    {
-        UpdateLegacyWindowsFrameBorderThickness();
     }
 
     private void EnsureWindowsCsdMinimumHeight(double measuredTitleBarHeight = 0)
@@ -2242,7 +2209,6 @@ public partial class Window : AvaloniaWindow,
     protected override void OnClosed(EventArgs e)
     {
         _isOpened = false;
-        ScalingChanged -= HandleWindowScalingChanged;
         _transparencyFallbackBorder = null;
         StopMacOsWindowButtonObserver();
         if (_titleBar != null)

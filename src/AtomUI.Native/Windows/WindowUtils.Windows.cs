@@ -62,8 +62,8 @@ internal static class WindowUtilsWindows
 
     /// <summary>
     /// Gets the visible native frame border in device-independent units.
-    /// Windows 11 exposes the actual DWM border thickness; older systems use
-    /// the DPI-aware system border metrics as a compatible fallback.
+    /// Windows 11 exposes the thickness directly. Windows 10 extended windows expose
+    /// the visible sides and bottom through the DWM frame bounds.
     /// </summary>
     public static Thickness GetVisibleFrameBorderThicknessWindows(
         IntPtr handle,
@@ -86,6 +86,24 @@ internal static class WindowUtilsWindows
         {
             var visibleBorder = visibleBorderPixels / scaling;
             return new Thickness(visibleBorder);
+        }
+
+        // On Windows 10 SM_CXBORDER and SM_CYBORDER can stay at one pixel even when
+        // DWM draws two. The extended client reaches the top, leaving two sides and
+        // one bottom edge. Ignore inconsistent bounds during a window transition.
+        if (WindowsLegacyFrameMarginHook.IsLegacyWindows10() &&
+            WindowUtilsInterop.DwmGetWindowRectAttribute(
+                handle,
+                WindowUtilsInterop.DWMWA_EXTENDED_FRAME_BOUNDS,
+                out var frame,
+                System.Runtime.InteropServices.Marshal.SizeOf<WindowUtilsInterop.RECT>()) == WindowUtilsInterop.S_OK &&
+            WindowUtilsInterop.GetClientRect(handle, out var client))
+        {
+            var bottomPixels = frame.Height - client.Height;
+            if (bottomPixels > 0 && frame.Width - client.Width == 2 * bottomPixels)
+            {
+                return new Thickness(bottomPixels / scaling);
+            }
         }
 
         var dpi = GetWindowDpi(handle);

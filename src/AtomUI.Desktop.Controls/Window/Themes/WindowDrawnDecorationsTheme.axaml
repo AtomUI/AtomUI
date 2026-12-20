@@ -76,12 +76,10 @@
                                     </ContentPresenter>
                                 </Border>
                             </Panel>
-                            <!-- With the extended client area on Windows 10 the DWM top border is covered by the client
-                            area, so a 1px top border in the same color is drawn here; Windows 11 and the other
-                            platforms draw it through DWM or the window manager and do not enable this layer.
-                            -->
+                            <!-- On Windows 10 the extended client covers the DWM top edge.
+                                 Match the visible native frame at the current monitor DPI. -->
                             <Border Name="PART_LegacyFrameTopBorderActive"
-                                    Height="{Binding $parent[atom:Window].LegacyWindowsFrameBorderThickness}"
+                                    Height="{Binding $parent[atom:Window].VisibleFrameBorderThickness.Top}"
                                     VerticalAlignment="Top"
                                     IsHitTestVisible="False"
                                     Background="{atom:WindowTokenResource FrameBorderActive}">
@@ -93,7 +91,7 @@
                                 </Border.IsVisible>
                             </Border>
                             <Border Name="PART_LegacyFrameTopBorderInactive"
-                                    Height="{Binding $parent[atom:Window].LegacyWindowsFrameBorderThickness}"
+                                    Height="{Binding $parent[atom:Window].VisibleFrameBorderThickness.Top}"
                                     VerticalAlignment="Top"
                                     IsHitTestVisible="False"
                                     Background="{atom:WindowTokenResource FrameBorderInactive}">

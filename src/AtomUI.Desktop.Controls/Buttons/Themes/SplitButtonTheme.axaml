@@ -24,7 +24,6 @@
                     <atom:Button Name="PART_PrimaryButton"
                                  Classes.semantic-primary="True"
                                  IsEnabled="{TemplateBinding IsPrimaryActionEnabled}"
-                                 Content="{TemplateBinding Content}"
                                  ContentTemplate="{TemplateBinding ContentTemplate}"
                                  HorizontalAlignment="Stretch"
                                  VerticalAlignment="Stretch"
@@ -74,6 +73,10 @@
         <Setter Property="UseInsetSeparator" Value="{atom:SplitButtonTokenResource InsetSeparator}" />
         <Setter Property="CornerRadius" Value="{atom:SplitButtonTokenResource BorderRadius}" />
 
+        <!-- Forward content after Avalonia assigns the template parents so the caller's controls stay independent. -->
+        <Style Selector="^ /template/ atom|Button#PART_PrimaryButton">
+            <Setter Property="Content" Value="{TemplateBinding Content}" />
+        </Style>
         <Style Selector="^[SizeType=Custom] /template/ atom|Button">
             <Setter Property="Padding" Value="{CompiledBinding $parent[atom:SplitButton].Padding}" />
             <Setter Property="FontSize" Value="{CompiledBinding $parent[atom:SplitButton].FontSize}" />

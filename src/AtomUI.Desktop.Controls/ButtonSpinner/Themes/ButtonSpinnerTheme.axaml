@@ -47,7 +47,6 @@
                     IsTabStop="False"
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Stretch"
-                    Content="{TemplateBinding Content}"
                     ContentTemplate="{TemplateBinding ContentTemplate}"
                     CompactSpaceItemPosition="{TemplateBinding CompactSpaceItemPosition}"
                     CompactSpaceOrientation="{TemplateBinding CompactSpaceOrientation}"
@@ -77,6 +76,10 @@
         <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadius}" />
         <Setter Property="AddOnIconSize" Value="{atom:OwnerTokenResource IconSize}" />
         <Setter Property="Padding" Value="{atom:OwnerTokenResource InputPadding}" />
+        <!-- Forward content after Avalonia assigns the template parents so the caller's controls stay independent. -->
+        <Style Selector="^ /template/ atom|ButtonSpinnerDecoratedBox#PART_DecoratedBox">
+            <Setter Property="Content" Value="{TemplateBinding Content}" />
+        </Style>
         <Style Selector="^[SizeType=Large]">
             <Setter Property="Padding" Value="{atom:OwnerTokenResource InputPaddingLG}" />
             <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusLG}" />

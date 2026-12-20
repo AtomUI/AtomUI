@@ -94,6 +94,8 @@ Owner 必须：
 
 ## 生命周期验证
 
+回收观测、重入、反向保活及常驻场景准入按[资源生命周期与泄漏测试规范](resource-lifecycle-testing.md)执行。
+
 每个使用 `[GenerateScopedResourceHost]` 的对象至少覆盖：
 
 - DynamicResource 不 root 已移除对象：WeakReference + GC，并模拟真实 DynamicResource anchor。

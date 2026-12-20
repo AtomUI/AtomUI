@@ -30,6 +30,19 @@ class PermanentTestValueAuditTests(unittest.TestCase):
         self.assertTrue(errors, f"Expected {path} to be rejected")
         self.assertTrue(any(category in error for error in errors), errors)
 
+    def test_lifecycle_suite_accepts_native_scenarios_and_rejects_run_artifacts(self):
+        root = "tests/AtomUI.ResourceLifecycle.Tests/"
+        self.assertEqual([], self.audit(root + "Controls/Slider.cs", "class SliderLifecycle {}"))
+        for name in ("demo.png", "heap.dmp", "samples.jsonl", "actual.snapshot", "results.trx", "timeline.nettrace"):
+            with self.subTest(name=name):
+                self.assert_rejected("lifecycle-asset", root + name)
+        self.assert_rejected("lifecycle-asset", root + "demo.axaml", 'Source="data:image/png;base64,AA=="')
+        self.assert_rejected("lifecycle-asset", root + "demo.cs", "AppBuilder.Configure<App>().UseHeadless(options)")
+        self.assert_rejected("lifecycle-asset", root + "demo.csproj",
+                             '<ProjectReference Include="../../controlgallery/AtomUIGallery/AtomUIGallery.csproj" />')
+        self.assert_rejected("lifecycle-asset", root + "demo.csproj",
+                             '<PackageReference Include="AtomUI.GalleryKit.Desktop" />')
+
     def test_rejects_gallery_example_snapshot_artifacts(self):
         self.assert_rejected(
             "gallery-copy-snapshot",

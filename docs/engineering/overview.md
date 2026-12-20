@@ -18,6 +18,7 @@
 ## Development
 
 - [单元测试与验收规范](development/test-value-and-lifecycle.md)规定内核单测准入、控件临时验收、存量清理和交付要求。
+- [资源生命周期与泄漏测试规范](development/resource-lifecycle-testing.md)规定常驻控件 Demo 的准入、泄漏检测、跨主题与 Gallery 验收及证据要求。
 - [AOT 编程规范](development/aot-programming-guidelines.md)
 - [编译期诊断规范](development/compiler-diagnostics-guidelines.md)
 - [代码风格规范](development/code-style-guidelines.md)

@@ -1,9 +1,28 @@
 """Permanent-test admission checks for known low-value test shapes."""
 import re
+from pathlib import PurePosixPath
 
 
 _GALLERY_SHOWCASE_ROOT = "tests/AtomUIGallery.Tests/ShowCases/"
 _TEMPORARY_SEGMENT = "/Temporary/"
+LIFECYCLE_ROOT = "tests/AtomUI.ResourceLifecycle.Tests/"
+
+
+def audit_lifecycle_asset(path, read_source):
+    """Check both the staged blob and the working copy with the same scope."""
+    suffix = PurePosixPath(path).suffix.lower()
+    if suffix not in {".cs", ".csproj", ".axaml", ".md"}:
+        return _violation("lifecycle-asset", path, "keep runtime evidence outside the repository")
+    source = read_source()
+    if re.search(r"data:image/|<svg\b|!\[[^\]]*\]\(", source, re.I):
+        return _violation("lifecycle-asset", path, "do not embed visual evidence")
+    if suffix != ".md" and re.search(r"Avalonia\.Headless|\.UseHeadless\s*\(", source):
+        return _violation("lifecycle-asset", path, "exercise native AtomUI windows")
+    if suffix == ".csproj" and re.search(
+            r"<(?:ProjectReference|PackageReference|Reference|Compile)\b[^>]*(?:controlgallery[\\/]|AtomUIGallery|AtomUI\.GalleryKit)",
+            source, re.I):
+        return _violation("lifecycle-asset", path, "keep per-control demos independent of Gallery")
+    return None
 
 
 def _violation(category, path, detail):
@@ -23,6 +42,12 @@ def audit_low_value_permanent_tests(repository):
                 not path.startswith("tests/") or
                 _TEMPORARY_SEGMENT in path):
             continue
+
+        if path.startswith(LIFECYCLE_ROOT):
+            error = audit_lifecycle_asset(path, lambda: repository.text(path))
+            if error:
+                errors.append(error)
+                continue
 
         if (path.startswith(_GALLERY_SHOWCASE_ROOT) and
                 path.endswith("Examples.snapshot")):

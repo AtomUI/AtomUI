@@ -84,6 +84,7 @@ Read the relevant document before touching the corresponding area:
 - Localization target architecture: [docs/architecture/systems/localization/overview.md](docs/architecture/systems/localization/overview.md)
 - AI collaboration and bug-fix discipline: [docs/engineering/contributing/agent-guidelines.md](docs/engineering/contributing/agent-guidelines.md)
 - Core unit tests, temporary control validation, and mandatory feature/bug-fix acceptance in the [unit testing and acceptance standard](docs/engineering/development/test-value-and-lifecycle.md).
+- Long-lived per-control leak scenarios, resource ownership and release evidence in the [resource lifecycle testing standard](docs/engineering/development/resource-lifecycle-testing.md).
 - Reference project source lookup: [docs/engineering/contributing/reference-project-source-guidelines.md](docs/engineering/contributing/reference-project-source-guidelines.md)
 - Branch and worktree management (hard constraint): [docs/engineering/contributing/branch-and-worktree-guidelines.md](docs/engineering/contributing/branch-and-worktree-guidelines.md)
 - AOT and trimming architecture: [docs/architecture/foundations/aot-and-trimming.md](docs/architecture/foundations/aot-and-trimming.md)
@@ -115,7 +116,7 @@ Detailed AI collaboration rules live in [docs/engineering/contributing/agent-gui
 - Keep changes scoped to the user request and the ownership boundary.
 - When the user asks to reference another project's source, follow the local-first lookup order in [Reference Project Source Lookup](docs/engineering/contributing/reference-project-source-guidelines.md) before using GitHub or relying on memory.
 - Prefer root-cause fixes over trigger-point patches.
-- Follow the [unit testing and acceptance standard](docs/engineering/development/test-value-and-lifecycle.md) for every feature and bug fix. Reserve permanent unit tests for framework core contracts. Validate concrete controls with temporary tests and remove them after acceptance. Record before/after evidence, test disposition, cleanup and final module verification.
+- Follow the [unit testing and acceptance standard](docs/engineering/development/test-value-and-lifecycle.md) for every feature and bug fix. Reserve permanent unit tests for framework core contracts. Remove temporary control tests after acceptance. Keep qualifying lifecycle demos and release assertions in the dedicated resource lifecycle suite. Record before/after evidence, test disposition, cleanup and final module verification.
 - For hover, pointer, hit-testing, wheel, scrolling, clipping, or overlay bugs, preserve the original UX contract and follow the [UI input and scrolling bug discipline](docs/engineering/contributing/agent-guidelines.md#ui-输入与滚动-bug).
 - Treat AOT compatibility as a first-class design constraint for new features and bug fixes.
 - Follow the code style rule that C# control-flow bodies must always use `{}`; even a single-line body may not omit braces.

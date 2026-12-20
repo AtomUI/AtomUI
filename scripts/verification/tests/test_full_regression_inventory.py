@@ -4,13 +4,17 @@ import os
 import subprocess
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
 class FullRegressionInventoryTests(unittest.TestCase):
     def test_project_inventory_follows_integration_mode(self):
         root = Path(__file__).resolve().parents[3]
-        projects = {project.parent.name for project in (root / "tests").glob("*/*.csproj")}
+        projects = {
+            project.parent.name for project in (root / "tests").glob("*/*.csproj")
+            if ET.parse(project).findtext(".//IsTestProject", "").strip().lower() != "false"
+        }
         unit_projects = {name for name in projects if name.endswith(".Tests")}
         integration_projects = {name for name in projects if name.endswith("IntegrationTests")}
         with tempfile.TemporaryDirectory() as directory:

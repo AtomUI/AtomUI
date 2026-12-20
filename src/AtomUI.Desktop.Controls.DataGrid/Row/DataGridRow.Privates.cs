@@ -761,10 +761,7 @@ public partial class DataGridRow
         _owningGridBindings = null;
         foreach (DataGridCell cell in Cells)
         {
-            if (cell.Content is Control element)
-            {
-                cell.OwningColumn?.ReleaseElement(element);
-            }
+            cell.ReleaseColumnElement();
         }
     }
 

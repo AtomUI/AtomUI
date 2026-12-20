@@ -1,0 +1,11 @@
+<atom:Window xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:atom="https://atomui.net"
+             x:Class="AtomUI.ResourceLifecycle.Tests.DemoWindow"
+             Width="1170" Height="800"
+             Title="AtomUI · Resource lifecycle">
+    <DockPanel Margin="12">
+        <atom:TextBlock Name="Scenario" DockPanel.Dock="Top" Margin="4" FontSize="18" />
+        <UniformGrid Name="Samples" />
+    </DockPanel>
+</atom:Window>

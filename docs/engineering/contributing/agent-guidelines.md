@@ -26,7 +26,8 @@
 删除。最终评审、合并、发布或交付分支不得残留临时测试及其专用 helper、fixture 和资源。
 
 常驻单元测试限于符合准入条件的内核契约。具体控件的行为、交互、模板和视觉用例在当次验收后清理。
-去留判定和交付记录按上述规范执行。
+长期维护的控件资源 Demo 与释放断言属于独立专项，按[资源生命周期与泄漏测试规范](../development/resource-lifecycle-testing.md)准入。
+普通复现 Demo 和一次性取证仍按临时规则执行。
 
 ## Bug 修复
 
@@ -132,6 +133,7 @@ Gallery 改动时注意：
 ## 资源与生命周期
 
 涉及 `DynamicResource`、非 Visual `AvaloniaObject`、template part、event handler、binding、subscription、cache 时，必须能说明释放或失效位置。
+按[资源生命周期与泄漏测试规范](../development/resource-lifecycle-testing.md)分别验证按时释放、旧对象可回收及重用后的正常工作。
 
 典型检查：
 

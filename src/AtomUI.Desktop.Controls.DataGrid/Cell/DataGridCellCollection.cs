@@ -43,6 +43,7 @@ internal class DataGridCellCollection
     {
         DataGridCell dataGridCell = _cells[cellIndex];
         _cells.RemoveAt(cellIndex);
+        dataGridCell.ReleaseColumnElement();
         dataGridCell.ReleaseOwningRowBinding();
         dataGridCell.OwningRow = null;
         CellRemoved?.Invoke(this, new DataGridCellEventArgs(dataGridCell));

@@ -3,6 +3,7 @@ using AtomUI.Icons.AntDesign;
 using Avalonia;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
+using Avalonia.Rendering.Composition;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Controls.Commons;
@@ -168,6 +169,16 @@ public abstract class AbstractBackTopFloatButton : AbstractFloatButton
             target.ScrollChanged -= HandleScrollChanged;
         }
         CancelScrollAnimation();
+
+        // A retained scroll target can keep its former composition siblings alive if their
+        // parent also detaches before the next render. Unlink only this removed button while
+        // both composition visuals are still available. A whole-subtree detach keeps its parent.
+        if (this.GetVisualParent() is null && e.AttachmentPoint is { } previousParent &&
+            ElementComposition.GetElementVisual(previousParent) is CompositionContainerVisual container &&
+            ElementComposition.GetElementVisual(this) is { } visual)
+        {
+            container.Children.Remove(visual);
+        }
     }
 
     /// <summary>

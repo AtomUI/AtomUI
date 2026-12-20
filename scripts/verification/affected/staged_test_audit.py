@@ -4,6 +4,7 @@ import subprocess
 from pathlib import PurePosixPath
 
 from .repository import csharp_comments, test_classes
+from .test_value_audit import LIFECYCLE_ROOT, audit_lifecycle_asset
 
 
 # Keep rejecting additions to the retired permanent rendering suite.
@@ -64,6 +65,11 @@ def audit_staged_tests(root):
         snapshot = (rendering or control) and suffix in {".baseline", ".snapshot"}
         baseline_image = suffix in _IMAGE_SUFFIXES and (rendering or bool(directories & _BASELINE_DIRS))
 
+        if path.startswith(LIFECYCLE_ROOT):
+            error = audit_lifecycle_asset(path, lambda: git("cat-file", "blob", f":{path}"))
+            if error:
+                errors.append(error)
+                continue
         if "temporary" in directories:
             errors.append(f"{path}: remove temporary test files before committing")
         elif snapshot or baseline_image:

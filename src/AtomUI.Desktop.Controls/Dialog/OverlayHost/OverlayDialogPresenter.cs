@@ -136,6 +136,7 @@ internal sealed class OverlayDialogPresenter : ContentControl,
     private readonly MatrixTransform _surfacePositionTransform = new();
     private readonly CompositeDisposable _bindings = new();
     private DialogOverlayLayer? _dialogLayer;
+    private Control? _resourceOwner;
     private Window? _ownerWindow;
     private IDisposable? _drawnChromeOverlaySuppression;
     private bool _ownerIsWayland;
@@ -220,8 +221,9 @@ internal sealed class OverlayDialogPresenter : ContentControl,
             return;
         }
 
-        ((ISetInheritanceParent)this).SetParent(
-            ((ILogical)_dialog).IsAttachedToLogicalTree ? _dialog : _placementTarget);
+        var hasDialogScope = ((ILogical)_dialog).IsAttachedToLogicalTree;
+        _resourceOwner = hasDialogScope ? _dialog : _placementTarget;
+        ((ISetInheritanceParent)this).SetParent(_resourceOwner);
         _dialogLayer = DialogOverlayLayer.GetOrCreate(_placementTarget, _dialog.OverlayScope);
         // With an explicit OverlayScope the host has no window frame contract: the owning Window is not resolved,
         // so the presenter takes no part in the inset within the window frame and does not request drawn chrome
@@ -241,11 +243,12 @@ internal sealed class OverlayDialogPresenter : ContentControl,
         // proceeds the same way. When the owner is not attached, the layer keeps ownership: the owner scoped styles
         // cannot be active then anyway, and this also leaves the Parent semantics of the presenter unchanged.
         // The condition is the same as for the inheritance parent set above.
-        if (((ILogical)_dialog).IsAttachedToLogicalTree)
+        if (hasDialogScope)
         {
             ((ISetLogicalParent)this).SetParent(_dialog);
         }
 
+        _resourceOwner.DetachedFromVisualTree += HandleResourceOwnerDetached;
         _dialogLayer.Add(this);
         _dialog.NotifyCrossRootsChanged();
         AttachOwnerGeometryBindings();
@@ -603,6 +606,13 @@ internal sealed class OverlayDialogPresenter : ContentControl,
         }
     }
 
+    private void HandleResourceOwnerDetached(object? sender, VisualTreeAttachmentEventArgs e)
+    {
+        // The layer can outlive its resource owner. Stop layout immediately even if the session
+        // is already awaiting its exit motion and cannot accept another close request.
+        RemoveFromDialogLayer();
+    }
+
     private void RemoveFromDialogLayer()
     {
         ReleaseDrawnChromeOverlaySuppression();
@@ -611,6 +621,11 @@ internal sealed class OverlayDialogPresenter : ContentControl,
             return;
         }
 
+        if (_resourceOwner is { } owner)
+        {
+            owner.DetachedFromVisualTree -= HandleResourceOwnerDetached;
+            _resourceOwner = null;
+        }
         dialogLayer.Remove(this);
         _dialogLayer = null;
         // Clear only the owner logical parent that this presenter set up itself, so that the ownership established

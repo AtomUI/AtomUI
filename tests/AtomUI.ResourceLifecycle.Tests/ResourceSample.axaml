@@ -1,0 +1,11 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:atom="https://atomui.net"
+             x:Class="AtomUI.ResourceLifecycle.Tests.ResourceSample">
+    <DockPanel>
+        <atom:TopNav x:Name="First" DockPanel.Dock="Top">
+            <atom:NavNode Header="{DynamicResource SampleTitle}" ItemKey="first" />
+        </atom:TopNav>
+        <atom:SideNav x:Name="Second" />
+    </DockPanel>
+</UserControl>

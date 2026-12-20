@@ -1,3 +1,4 @@
+using AtomUI.Animations;
 using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Animation.Easings;
@@ -477,11 +478,7 @@ public abstract class AbstractMarqueeLabel : TextBlock
             }
             if (ElementComposition.GetElementVisual(text) is { } visual)
             {
-                // A hidden ancestor can defer the tree update. Queue a direct value on the compositor
-                // to cancel both an installed and a pending animation. The client value is already zero,
-                // so change it first to make the zero assignment part of the batch.
-                visual.Translation = new Vector3D(1, 0, 0);
-                visual.Translation = default;
+                CompositionAnimationReset.RestoreTranslation(visual, default);
             }
             VisualChildren.Remove(text);
             InvalidateVisual();

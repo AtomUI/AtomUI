@@ -3,6 +3,7 @@
 using System.Diagnostics;
 using System.Reactive.Disposables;
 using System.Runtime.InteropServices;
+using AtomUI.Animations;
 using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Animation.Easings;
@@ -460,7 +461,6 @@ public abstract class Icon : PathIcon, ICustomHitTest
             return;
         }
 
-        visual.StopAnimation(ROTATION_PROPERTY);
         UpdateLoadingAnimationCenterPoint(visual);
 
         Easing easing = LoadingAnimation == IconAnimation.Pulse
@@ -486,11 +486,9 @@ public abstract class Icon : PathIcon, ICustomHitTest
             return;
         }
 
-        var visual = ElementComposition.GetElementVisual(this);
-        visual?.StopAnimation(ROTATION_PROPERTY);
-        if (visual is not null)
+        if (ElementComposition.GetElementVisual(this) is { } visual)
         {
-            visual.RotationAngle = 0;
+            CompositionAnimationReset.ResetRotation(visual);
         }
         IsLoadingAnimationRunning = false;
     }

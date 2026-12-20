@@ -274,6 +274,15 @@ public class DataGridCell : ContentControl
         _owningRowBinding = null;
     }
 
+    // Generated content can subscribe directly to the grid and outlive the cell's row binding.
+    internal void ReleaseColumnElement()
+    {
+        if (Content is Control element)
+        {
+            OwningColumn?.ReleaseElement(element);
+        }
+    }
+
     internal void UpdatePseudoClasses()
     {
         if (OwningGrid == null || OwningColumn == null || OwningRow == null || !OwningRow.IsVisible ||

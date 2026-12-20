@@ -267,6 +267,12 @@
       "tests": []
     },
     {
+      "id": "resource-lifecycle",
+      "roots": ["tests/AtomUI.ResourceLifecycle.Tests"],
+      "depth": 0,
+      "tests": []
+    },
+    {
       "id": "startup-performance",
       "roots": [
         "tools/performances/AtomUI.StartupPerformance"
@@ -584,6 +590,7 @@
     "scripts/verification/tests/**",
     "scripts/verification/browser-gallery/**",
     "scripts/verification/test.py",
+    "scripts/verification/lifecycle.py",
     "scripts/verification/test-policy.json",
     ".github/workflows/verify-affected.yml"
   ],

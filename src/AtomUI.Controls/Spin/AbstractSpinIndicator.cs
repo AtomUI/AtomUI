@@ -1,4 +1,5 @@
 ﻿using System.Collections.Specialized;
+using AtomUI.Animations;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
@@ -373,15 +374,17 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
         _builtInRotation = null;
         if (ElementComposition.GetElementVisual(target) is { } visual)
         {
-            visual.StopAnimation(nameof(CompositionVisual.RotationAngle));
-            visual.RotationAngle = 0;
+            CompositionAnimationReset.ResetRotation(visual);
         }
 
         if (target is SpinIndicatorDotPanel panel)
         {
             foreach (var dot in panel.Children)
             {
-                ElementComposition.GetElementVisual(dot)?.StopAnimation(nameof(CompositionVisual.Opacity));
+                if (ElementComposition.GetElementVisual(dot) is { } dotVisual)
+                {
+                    CompositionAnimationReset.RestoreOpacity(dotVisual, dotVisual.Opacity);
+                }
             }
         }
     }

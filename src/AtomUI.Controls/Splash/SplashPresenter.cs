@@ -1,3 +1,4 @@
+using AtomUI.Animations;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Rendering.Composition;
@@ -84,8 +85,7 @@ internal sealed class SplashPresenter : ISplashPresenter
             window.Topmost = true;
             if (ElementComposition.GetElementVisual(window) is { } visual)
             {
-                visual.StopAnimation("Opacity");
-                visual.Opacity = 1;
+                CompositionAnimationReset.RestoreOpacity(visual, 1);
             }
             if (!window.IsVisible)
             {

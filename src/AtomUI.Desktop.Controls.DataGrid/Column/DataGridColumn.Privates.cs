@@ -367,7 +367,7 @@ public abstract partial class DataGridColumn : IDataGridColumnGroupItemInternal
     }
 
     /// <summary>
-    /// Pairs with GenerateElement: called when the cell's row is discarded for good, releasing the element's bindings to the grid.
+    /// Releases the generated element's grid bindings when its column or row is discarded.
     /// </summary>
     internal virtual void ReleaseElement(Control element)
     {

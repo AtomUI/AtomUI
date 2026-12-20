@@ -1,3 +1,4 @@
+using AtomUI.Animations;
 using AtomUI.Controls.Commons;
 using AtomUI.Theme.Resources;
 using Avalonia;
@@ -296,10 +297,8 @@ internal sealed class TabSelectionIndicator(SelectingItemsControl owner)
         {
             return;
         }
-        visual.StopAnimation(ScaleChannel);
-        visual.StopAnimation(TranslationChannel);
-        visual.Scale = _originalScale;
-        visual.Translation = _originalTranslation;
+        CompositionAnimationReset.RestoreScale(visual, _originalScale);
+        CompositionAnimationReset.RestoreTranslation(visual, _originalTranslation);
         _animatedVisual = null;
     }
 

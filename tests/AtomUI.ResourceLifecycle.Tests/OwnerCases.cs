@@ -57,6 +57,7 @@ internal static partial class Cases
         .Concat(ChangePaths().Select(s => s with { Group = "changes" }))
         .Concat(TeardownPaths().Select(s => s with { Group = "teardown" }))
         .Concat(ColumnPaths().Select(s => s with { Group = "columns" }))
+        .Concat(ActivityPaths().Select(s => s with { Group = "activity" }))
         .ToArray());
 
     // Removing a live dialog can invalidate the native layout pass. Keep its evidence in a separate run.
@@ -135,6 +136,18 @@ internal static partial class Cases
         {
             throw new InvalidOperationException("Sample missed its native owner.");
         }
+    }
+
+    private static async Task ActivateHost(DemoWindow host)
+    {
+        // On macOS the previous window can still be resigning key status after Show returns.
+        // Wait for activation before opening a light-dismiss popup or transferring focus.
+        if (!host.IsActive)
+        {
+            host.Activate();
+        }
+        await Program.Until(() => host.IsActive, TimeSpan.FromSeconds(3));
+        await Program.Frame(host);
     }
 
     private static async Task WindowCycle(DemoWindow host, Observation row)

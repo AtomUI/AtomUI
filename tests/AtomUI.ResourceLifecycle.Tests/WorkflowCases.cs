@@ -1,5 +1,7 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using AtomUI.Controls;
+using AtomUI.Controls.Commons;
 using AtomUI.Controls.Data;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -16,7 +18,9 @@ internal static partial class Cases
         yield return new(typeof(D.Form), "field-errors-submit-reset", Form);
         yield return new(typeof(D.ListTransfer), "transfer-keys-replace", (host, row) => TransferSelection(host, row, false));
         yield return new(typeof(D.TreeTransfer), "tree-transfer-keys-replace", (host, row) => TransferSelection(host, row, true));
-        yield return new(typeof(D.Carousel), "autoplay-detach-restart", Carousel);
+        yield return new(typeof(D.Carousel), "autoplay-detach-restart", (host, row) => Carousel(host, row, null));
+        yield return new(typeof(D.Carousel), "autoplay-pause-source-restart",
+            (host, row) => Carousel(host, row, new MotionSource()));
         yield return new(typeof(D.Steps), "steps-reorder-current", Steps);
         yield return new(typeof(D.Timeline), "timeline-reverse-reset", Timeline);
         yield return new(typeof(D.Splitter), "collapse-reorient-replace", Splitter);
@@ -97,7 +101,7 @@ internal static partial class Cases
         row.Keep(source);
     }
 
-    private static async Task Carousel(DemoWindow host, Observation row)
+    private static async Task Carousel(DemoWindow host, Observation row, MotionSource? source)
     {
         var carousel = new D.Carousel
         {
@@ -106,16 +110,65 @@ internal static partial class Cases
             Items = { new D.CarouselPage { Content = "First" }, new D.CarouselPage { Content = "Second" },
                       new D.CarouselPage { Content = "Third" } }
         };
+        if (source is not null)
+        {
+            MotionActivity.SetSource(carousel, source);
+            row.Keep(source);
+        }
+
+        async Task WaitForAdvance(int initial)
+        {
+            // A native deactivation can occur even after the timer starts. Keep the full
+            // foreground deadline across pauses, with a separate bound for regaining focus.
+            var elapsed = Stopwatch.StartNew();
+            var pauses = 0;
+            try
+            {
+                while (carousel.SelectedIndex == initial)
+                {
+                    if (source is null && !MotionActivity.Application.IsActive)
+                    {
+                        elapsed.Stop();
+                        pauses++;
+                        host.Activate();
+                        await Program.Until(() => MotionActivity.Application.IsActive, TimeSpan.FromSeconds(3));
+                        elapsed.Start();
+                    }
+                    if (elapsed.Elapsed >= TimeSpan.FromSeconds(3))
+                    {
+                        throw new TimeoutException("Carousel did not advance in three seconds of activity.");
+                    }
+                    await Task.Delay(10);
+                }
+            }
+            finally
+            {
+                var active = source?.IsActive ?? MotionActivity.Application.IsActive;
+                row.State += $" {initial}->{carousel.SelectedIndex} active={active} pauses={pauses}";
+            }
+        }
+
         await Mount(host, carousel);
-        await Program.Until(() => carousel.SelectedIndex > 0, TimeSpan.FromSeconds(3));
         row.Tree(carousel);
+        await WaitForAdvance(0);
+        if (source is not null)
+        {
+            source.Toggle();
+            await Program.Frame(host);
+            var paused = carousel.SelectedIndex;
+            await Task.Delay(450);
+            row.Check(carousel.SelectedIndex == paused, "autoplay while inactive");
+            source.Toggle();
+            await WaitForAdvance(paused);
+        }
         host.Samples.Children.Clear();
         await Program.Frame(host);
         var stopped = carousel.SelectedIndex;
         await Task.Delay(600);
         row.Check(carousel.SelectedIndex == stopped, "autoplay while detached");
+        row.Check(source is null || source.Subscribers == 0, "detached motion source still subscribed");
         await Mount(host, carousel);
-        await Program.Until(() => carousel.SelectedIndex != stopped, TimeSpan.FromSeconds(3));
+        await WaitForAdvance(stopped);
         carousel.IsAutoPlay = false;
         carousel.Next();
         await Program.Frame(host);

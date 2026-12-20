@@ -94,20 +94,32 @@ internal static partial class Cases
     {
         var confirm = new D.PopupConfirm { Title = "Remove?", Content = new D.Button { Content = "Remove" } };
         await Mount(host, confirm);
-        var count = 0;
-        confirm.ShowFlyout(true);
-        await Task.Delay(250);
-        await Program.Frame(host);
-        row.Tree(confirm);
-        foreach (var root in PopupTrees(confirm))
+        await ActivateHost(host);
+        var deactivated = false;
+        void HandleDeactivated(object? sender, EventArgs args) => deactivated = true;
+        host.Deactivated += HandleDeactivated;
+        try
         {
-            count++;
-            row.Tree(root);
+            confirm.ShowFlyout(true);
+            await Program.Until(() => confirm.Flyout?.IsOpen == true, TimeSpan.FromSeconds(3));
+            await Program.Frame(host);
+            row.Tree(confirm);
+            foreach (var root in PopupTrees(confirm))
+            {
+                row.Tree(root);
+            }
+            await Task.Delay(250);
+            row.Check(confirm.Flyout?.IsOpen == true, "confirmation closed before dismissal");
         }
-        row.Check(count > 0 || confirm.Flyout?.IsOpen == true, "confirmation not opened");
-        confirm.HideFlyout(true);
+        finally
+        {
+            row.State = $"open={confirm.Flyout?.IsOpen} deactivated={deactivated}";
+            host.Deactivated -= HandleDeactivated;
+            confirm.HideFlyout(true);
+        }
         await Task.Delay(350);
         row.Check(confirm.Flyout?.IsOpen != true, "confirmation stayed open");
+        row.State += $" closed={confirm.Flyout?.IsOpen != true}";
     }
 
     private sealed record DataRow(int Id, string Label);

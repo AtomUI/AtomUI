@@ -29,6 +29,7 @@ public static class ApplicationStartup
             return;
         }
         GridMeasureCacheCompatibility.EnsureInitialized();
+        BorderReflectionExtensions.EnsureUnloadHandler();
         new StartupRun(application, configuration).Run();
     }
 
@@ -50,6 +51,7 @@ public static class ApplicationStartup
                 $"AtomUI is already initialized for Application '{application.GetType().FullName}'.");
         }
         GridMeasureCacheCompatibility.EnsureInitialized();
+        BorderReflectionExtensions.EnsureUnloadHandler();
         var builder = new AtomUIBuilder(application.GetType());
         configure(builder);
         var process = new StartupProcess();

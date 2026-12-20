@@ -11,7 +11,7 @@
                                           Classes.semantic-scope-input="True"
                                           IsAutoSize="{TemplateBinding IsAutoSize}"
                                           IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                          IsAllowClear="{TemplateBinding IsAllowClear}"
+                                          IsClearButtonEnabled="{TemplateBinding IsClearButtonEnabled}"
                                           StyleVariant="{TemplateBinding StyleVariant}"
                                           Status="{TemplateBinding Status}"
                                           FormStatus="{TemplateBinding FormStatus}"

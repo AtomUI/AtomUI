@@ -86,7 +86,7 @@
                                            IsVisible="{TemplateBinding IsFilterEnabled}"
                                            PlaceholderText="{TemplateBinding FilterPlaceholderText}"
                                            Tag="{TemplateBinding ViewType}"
-                                           IsAllowClear="True">
+                                           IsClearButtonEnabled="True">
                                 <atom:LineEdit.InnerLeftContent>
                                     <antdicons:SearchOutlined
                                         StrokeBrush="{CompiledBinding $parent[atom:TransferItemDecorator].FilterIconBrush}" />

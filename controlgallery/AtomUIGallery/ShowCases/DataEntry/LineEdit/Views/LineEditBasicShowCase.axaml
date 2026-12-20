@@ -63,8 +63,8 @@
             Title="{product:LineEditShowCaseLangResource WithClearIconTitle}"
             Description="{product:LineEditShowCaseLangResource WithClearIconDescription}">
             <StackPanel Orientation="Vertical" Spacing="10">
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputWithClearIcon}" IsAllowClear="True" />
-                <atom:TextArea PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextTextareaWithClearIcon}" IsAllowClear="True" />
+                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputWithClearIcon}" IsClearButtonEnabled="True" />
+                <atom:TextArea PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextTextareaWithClearIcon}" IsClearButtonEnabled="True" />
             </StackPanel>
         </gallery:ShowCaseItem>
 
@@ -77,14 +77,14 @@
                                RevealPassword="False"
                                PasswordChar="•"
                                HorizontalAlignment="Left"
-                               IsEnableRevealButton="True" />
+                               IsRevealButtonEnabled="True" />
                 <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputPassword}"
                                Width="400"
                                RevealPassword="False"
                                HorizontalAlignment="Left"
                                PasswordChar="•"
-                               IsEnableRevealButton="True"
-                               IsAllowClear="True" />
+                               IsRevealButtonEnabled="True"
+                               IsClearButtonEnabled="True" />
             </StackPanel>
         </gallery:ShowCaseItem>
 

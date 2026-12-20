@@ -212,7 +212,7 @@ internal static partial class Program
         Expect(FindVisualByName<Avalonia.Controls.TextBlock>(textBox, "TextCountIndicator") == null,
             "TextBox default should not create TextCountIndicator.", failures);
 
-        textBox.SetCurrentValue(AtomTextBox.IsAllowClearProperty, true);
+        textBox.SetCurrentValue(AtomTextBox.IsClearButtonEnabledProperty, true);
         RefreshLayout(realized.Window);
         var clearButton = FindVisualByName<InputClearIconButton>(textBox, "PART_ClearButton");
         Expect(clearButton != null, "TextBox should create PART_ClearButton when clear is visible.", failures);
@@ -238,7 +238,7 @@ internal static partial class Program
         Expect(clearButton is { IsVisible: true } &&
                ReferenceEquals(clearButton, FindVisualByName<InputClearIconButton>(textBox, "PART_ClearButton")),
             "Typing again should reuse the same clear button.", failures);
-        textBox.SetCurrentValue(AtomTextBox.IsAllowClearProperty, false);
+        textBox.SetCurrentValue(AtomTextBox.IsClearButtonEnabledProperty, false);
         RefreshLayout(realized.Window);
         Expect(FindVisualByName<InputClearIconButton>(textBox, "PART_ClearButton") == null,
             "Disabling clear should remove PART_ClearButton.", failures);
@@ -246,7 +246,7 @@ internal static partial class Program
             "Removed TextBox clear button should not keep a visual parent.", failures);
 
         textBox.SetCurrentValue(Avalonia.Controls.TextBox.PasswordCharProperty, '*');
-        textBox.SetCurrentValue(AtomTextBox.IsEnableRevealButtonProperty, true);
+        textBox.SetCurrentValue(AtomTextBox.IsRevealButtonEnabledProperty, true);
         RefreshLayout(realized.Window);
         var revealButton = FindVisualByName<RevealButton>(textBox, "PART_RevealButton");
         Expect(revealButton != null, "TextBox should create PART_RevealButton when reveal is enabled.", failures);
@@ -258,7 +258,7 @@ internal static partial class Program
         RefreshLayout(realized.Window);
         Expect(!textBox.RevealPassword,
             "TextBox RevealButton IsChecked should sync back to RevealPassword.", failures);
-        textBox.SetCurrentValue(AtomTextBox.IsEnableRevealButtonProperty, false);
+        textBox.SetCurrentValue(AtomTextBox.IsRevealButtonEnabledProperty, false);
         RefreshLayout(realized.Window);
         Expect(FindVisualByName<RevealButton>(textBox, "PART_RevealButton") == null,
             "TextBox should remove PART_RevealButton when reveal is disabled.", failures);
@@ -354,7 +354,7 @@ internal static partial class Program
             "Removed TextArea count indicator should not keep a visual parent.", failures);
 
         textArea.SetCurrentValue(Avalonia.Controls.TextBox.TextProperty, "clear");
-        textArea.SetCurrentValue(TextArea.IsAllowClearProperty, true);
+        textArea.SetCurrentValue(TextArea.IsClearButtonEnabledProperty, true);
         RefreshLayout(realized.Window);
         var clearButton = FindVisualByName<InputClearIconButton>(textArea, "PART_ClearButton");
         Expect(clearButton?.Icon is CloseCircleFilled,
@@ -396,7 +396,7 @@ internal static partial class Program
         Expect(leftPresenter?.Content == null,
             "SearchEdit static left addon presenter should clear Content after clearing LeftAddOn.", failures);
 
-        searchEdit.SetCurrentValue(AtomTextBox.IsAllowClearProperty, true);
+        searchEdit.SetCurrentValue(AtomTextBox.IsClearButtonEnabledProperty, true);
         RefreshLayout(realized.Window);
         var contentRightPresenter = FindVisualByName<ContentPresenter>(searchEdit, "PART_ContentRightAddOn");
         Expect(contentRightPresenter != null,
@@ -415,7 +415,7 @@ internal static partial class Program
         RefreshLayout(realized.Window);
         Expect(clearButton?.Icon is CloseCircleFilled,
             "SearchEdit clear button should restore the default clear icon after ClearIcon is cleared.", failures);
-        searchEdit.SetCurrentValue(AtomTextBox.IsAllowClearProperty, false);
+        searchEdit.SetCurrentValue(AtomTextBox.IsClearButtonEnabledProperty, false);
         RefreshLayout(realized.Window);
         Expect(FindVisualByName<InputClearIconButton>(searchEdit, "PART_ClearButton") == null,
             "SearchEdit should remove clear button after clear accessory is disabled.", failures);

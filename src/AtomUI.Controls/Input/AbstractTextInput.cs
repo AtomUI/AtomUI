@@ -31,16 +31,16 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
         InputControlStatusProperty.StatusProperty.AddOwner<AbstractTextInput>();
 
     /// <summary>
-    /// Identifies the <see cref="IsAllowClear" /> property.
+    /// Identifies the <see cref="IsClearButtonEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsAllowClearProperty =
-        AvaloniaProperty.Register<AbstractTextInput, bool>(nameof(IsAllowClear));
+    public static readonly StyledProperty<bool> IsClearButtonEnabledProperty =
+        AvaloniaProperty.Register<AbstractTextInput, bool>(nameof(IsClearButtonEnabled));
 
     /// <summary>
-    /// Identifies the <see cref="IsEnableRevealButton" /> property.
+    /// Identifies the <see cref="IsRevealButtonEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsEnableRevealButtonProperty =
-        AvaloniaProperty.Register<AbstractTextInput, bool>(nameof(IsEnableRevealButton));
+    public static readonly StyledProperty<bool> IsRevealButtonEnabledProperty =
+        AvaloniaProperty.Register<AbstractTextInput, bool>(nameof(IsRevealButtonEnabled));
 
     /// <summary>
     /// Identifies the <see cref="IsShowCount" /> property.
@@ -106,24 +106,26 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
     }
 
     /// <summary>
-    /// <see langword="true" /> lets a clear button appear in the input. The button is visible only while the text can
-    /// be cleared (<see cref="CanClearText" />) and, with <see cref="IsClearButtonOnlyWhenFocused" /> set, only while
-    /// the input has keyboard focus. Clicking it calls <see cref="Clear" /> and raises <see cref="Cleared" />.
+    /// <see langword="true" /> lets a clear button appear in the input. The default is <see langword="false" />.
+    /// The button is visible only while <see cref="CanClearText" /> is true and any focus requirement set by
+    /// <see cref="IsClearButtonOnlyWhenFocused" /> is satisfied. Clicking it calls <see cref="Clear" /> and
+    /// raises <see cref="Cleared" />. Disabling the button leaves <see cref="Clear" /> available.
     /// </summary>
-    public bool IsAllowClear
+    public bool IsClearButtonEnabled
     {
-        get => GetValue(IsAllowClearProperty);
-        set => SetValue(IsAllowClearProperty, value);
+        get => GetValue(IsClearButtonEnabledProperty);
+        set => SetValue(IsClearButtonEnabledProperty, value);
     }
 
     /// <summary>
     /// <see langword="true" /> shows the reveal button of the theme, which toggles <c>RevealPassword</c> with its
-    /// checked state. Themes without a reveal button ignore the value.
+    /// checked state. The default is <see langword="false" />. Removing the button leaves <c>RevealPassword</c>
+    /// unchanged. Themes without a reveal button ignore the value.
     /// </summary>
-    public bool IsEnableRevealButton
+    public bool IsRevealButtonEnabled
     {
-        get => GetValue(IsEnableRevealButtonProperty);
-        set => SetValue(IsEnableRevealButtonProperty, value);
+        get => GetValue(IsRevealButtonEnabledProperty);
+        set => SetValue(IsRevealButtonEnabledProperty, value);
     }
 
     /// <summary>
@@ -137,7 +139,7 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
     }
 
     /// <summary>
-    /// Icon of the clear button. While <see cref="IsAllowClear" /> is <see langword="true" />, a
+    /// Icon of the clear button. While <see cref="IsClearButtonEnabled" /> is <see langword="true" />, a
     /// <see langword="null" /> value lets the button supply its own default icon.
     /// </summary>
     public PathIcon? ClearIcon
@@ -459,7 +461,7 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
     /// <summary>
     /// Whether the text can be cleared in the current state: the input is not read-only, the text is not empty and,
     /// for multi-line input, <see cref="AllowsClearForMultilineInput" /> is <see langword="true" />. Together with
-    /// <see cref="IsAllowClear" /> and <see cref="IsClearButtonOnlyWhenFocused" /> it decides whether the clear
+    /// <see cref="IsClearButtonEnabled" /> and <see cref="IsClearButtonOnlyWhenFocused" /> it decides whether the clear
     /// button is visible.
     /// </summary>
     protected virtual bool CanClearText =>
@@ -485,7 +487,7 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
             QueueFormNotification();
         }
         else if (property == AcceptsReturnProperty || property == IsReadOnlyProperty ||
-                 property == IsAllowClearProperty || property == IsClearButtonOnlyWhenFocusedProperty ||
+                 property == IsClearButtonEnabledProperty || property == IsClearButtonOnlyWhenFocusedProperty ||
                  property == IsKeyboardFocusWithinProperty)
         {
             ConfigureEffectiveShowClearButton();
@@ -721,7 +723,7 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
 
     private void ConfigureEffectiveShowClearButton()
     {
-        IsEffectiveShowClearButton = IsAllowClear && CanClearText &&
+        IsEffectiveShowClearButton = IsClearButtonEnabled && CanClearText &&
                                      (!IsClearButtonOnlyWhenFocused || IsKeyboardFocusWithin);
     }
 

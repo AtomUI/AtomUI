@@ -34,7 +34,7 @@ namespace AtomUI.Desktop.Controls;
     SelectorClass = "semantic-suffix-group",
     ContractType = typeof(StackPanel),
     Since = "6.4.0")]
-// The clear button inside the suffix group. It is visible only while IsAllowClear is true, the control
+// The clear button inside the suffix group. It is visible only while IsClearButtonEnabled is true, the control
 // is not read-only and Text is not empty. Clicking it sets Value to null; focus returns to the text box.
 // NumericUpDownClearStyle applies to the button.
 [SemanticPart(

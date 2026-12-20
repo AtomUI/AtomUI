@@ -27,7 +27,7 @@ internal static partial class Program
             new PerfScenario("Mentions.AllowClear.Closed", _ => new Mentions
             {
                 Width         = 300,
-                IsAllowClear  = true,
+                IsClearButtonEnabled = true,
                 OptionsSource = CreateMentionOptions()
             }),
             new PerfScenario("Mentions.AutoSize.Closed", _ => new Mentions
@@ -143,13 +143,13 @@ internal static partial class Program
         panel.Children.Add(new Mentions
         {
             Width         = 300,
-            IsAllowClear  = true,
+            IsClearButtonEnabled = true,
             OptionsSource = options
         });
         panel.Children.Add(new Mentions
         {
             Width         = 300,
-            IsAllowClear  = true,
+            IsClearButtonEnabled = true,
             PreferredLines         = 3,
             OptionsSource = options
         });

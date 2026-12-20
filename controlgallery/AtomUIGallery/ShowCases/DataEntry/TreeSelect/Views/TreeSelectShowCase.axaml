@@ -32,7 +32,7 @@
                         <gallery:SemanticPartPreview.PreviewContent>
                             <atom:TreeSelect x:Name="TreeSelectSemanticOwner"
                                              Width="420"
-                                             IsAllowClear="True"
+                                             IsClearButtonEnabled="True"
                                              IsMotionEnabled="False"
                                              IsDropDownOpen="True"
                                              IsPopupPinnedOpen="True"
@@ -104,7 +104,7 @@
         <atom:TreeSelect Name="BasicTreeSelect"
                          HorizontalAlignment="Stretch"
                          IsDefaultExpandAll="True"
-                         IsAllowClear="True"
+                         IsClearButtonEnabled="True"
                          IsFilterEnabled="True"
                          ItemsSource="{Binding BasicTreeNodes}"
                          PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" />
@@ -126,7 +126,7 @@
                 <atom:TreeSelect Name="BindingSingleTreeSelect"
                                  HorizontalAlignment="Stretch"
                                  IsDefaultExpandAll="True"
-                                 IsAllowClear="True"
+                                 IsClearButtonEnabled="True"
                                  IsFilterEnabled="True"
                                  ItemsSource="{Binding BindingSingleTreeNodes}"
                                  SelectedItem="{Binding BoundSelectedItem}"
@@ -149,7 +149,7 @@
                 <atom:TreeSelect Name="BindingMultipleTreeSelect"
                                  HorizontalAlignment="Stretch"
                                  IsDefaultExpandAll="True"
-                                 IsAllowClear="True"
+                                 IsClearButtonEnabled="True"
                                  IsFilterEnabled="True"
                                  IsMultiple="True"
                                  ItemsSource="{Binding BindingMultipleTreeNodes}"
@@ -180,7 +180,7 @@
         <atom:TreeSelect Name="MultiSelectionTreeSelect"
                          HorizontalAlignment="Stretch"
                          IsDefaultExpandAll="True"
-                         IsAllowClear="True"
+                         IsClearButtonEnabled="True"
                          IsFilterEnabled="True"
                          IsMultiple="True"
                          ItemsSource="{Binding MultiSelectionTreeNodes}"
@@ -197,7 +197,7 @@
         <atom:TreeSelect Name="ItemsSourceTreeSelect"
                          HorizontalAlignment="Stretch"
                          IsDefaultExpandAll="True"
-                         IsAllowClear="True"
+                         IsClearButtonEnabled="True"
                          IsFilterEnabled="True"
                          ItemsSource="{Binding ItemsSourceTreeNodes}"
                          PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" />
@@ -213,7 +213,7 @@
         <atom:TreeSelect Name="CheckableTreeSelect"
                          HorizontalAlignment="Stretch"
                          IsDefaultExpandAll="True"
-                         IsAllowClear="True"
+                         IsClearButtonEnabled="True"
                          IsFilterEnabled="True"
                          IsTreeCheckable="True"
                          ItemsSource="{Binding CheckableTreeNodes}"
@@ -230,7 +230,7 @@
             <DataTemplate x:DataType="vm:TreeSelectViewModel">
         <atom:TreeSelect Name="AsyncLoadTreeSelect"
                          HorizontalAlignment="Stretch"
-                         IsAllowClear="True"
+                         IsClearButtonEnabled="True"
                          ItemsSource="{Binding AsyncLoadTreeNodes}"
                          DataLoader="{Binding AsyncLoadTreeNodeLoader}"
                          PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" />
@@ -254,7 +254,7 @@
                 <atom:OptionButton Content="{product:TreeSelectShowCaseLangResource P2ContentBottomright}" />
             </atom:OptionButtonGroup>
             <atom:TreeSelect Name="PlacementTreeSelect"
-                             IsAllowClear="True"
+                             IsClearButtonEnabled="True"
                              PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              IsDefaultExpandAll="True"
                              IsFilterEnabled="True"
@@ -281,7 +281,7 @@
                                IsChecked="{Binding IsShowTreeSelectLeafIcon, Mode=TwoWay}" />
             <atom:TreeSelect Name="ShowTreeLineTreeSelect"
                              HorizontalAlignment="Stretch"
-                             IsAllowClear="True"
+                             IsClearButtonEnabled="True"
                              PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              ItemsSource="{Binding ShowTreeLineTreeNodes}"
                              DefaultExpandedPaths="{Binding LineTreeExpandedPaths}"
@@ -304,7 +304,7 @@
                              HorizontalAlignment="Stretch"
                              IsDefaultExpandAll="True"
                              IsMultiple="True"
-                             IsAllowClear="True"
+                             IsClearButtonEnabled="True"
                              IsFilterEnabled="True"
                              PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              IsShowMaxCountIndicator="True"
@@ -315,7 +315,7 @@
                              IsDefaultExpandAll="True"
                              IsMultiple="True"
                              IsTreeCheckable="True"
-                             IsAllowClear="True"
+                             IsClearButtonEnabled="True"
                              IsFilterEnabled="True"
                              PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              IsShowMaxCountIndicator="True"
@@ -348,7 +348,7 @@
                              Name="SizeTypeTreeSelectSingle"
                              Width="220"
                              SizeType="{Binding TreeSelectSizeType}"
-                             IsAllowClear="True"
+                             IsClearButtonEnabled="True"
                              IsDefaultExpandAll="True"
                              IsFilterEnabled="False"
                              ItemsSource="{Binding SizeTypeTreeNodes}"
@@ -357,7 +357,7 @@
                              Name="SizeTypeTreeSelectMultiple"
                              HorizontalAlignment="Stretch"
                              SizeType="{Binding TreeSelectSizeType}"
-                             IsAllowClear="True"
+                             IsClearButtonEnabled="True"
                              IsDefaultExpandAll="True"
                              IsFilterEnabled="False"
                              IsMultiple="True"
@@ -375,19 +375,19 @@
             <DataTemplate x:DataType="vm:TreeSelectViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <atom:TreeSelect HorizontalAlignment="Stretch"
-                             IsAllowClear="True"
+                             IsClearButtonEnabled="True"
                              PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              StyleVariant="Borderless" />
             <atom:TreeSelect HorizontalAlignment="Stretch"
-                             IsAllowClear="True"
+                             IsClearButtonEnabled="True"
                              PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              StyleVariant="Filled" />
             <atom:TreeSelect HorizontalAlignment="Stretch"
-                             IsAllowClear="True"
+                             IsClearButtonEnabled="True"
                              PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              StyleVariant="Outlined" />
             <atom:TreeSelect HorizontalAlignment="Stretch"
-                             IsAllowClear="True"
+                             IsClearButtonEnabled="True"
                              PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              StyleVariant="Underlined" />
         </StackPanel>
@@ -402,11 +402,11 @@
             <DataTemplate x:DataType="vm:TreeSelectViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <atom:TreeSelect HorizontalAlignment="Stretch"
-                             IsAllowClear="True"
+                             IsClearButtonEnabled="True"
                              PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              Status="Error" />
             <atom:TreeSelect HorizontalAlignment="Stretch"
-                             IsAllowClear="True"
+                             IsClearButtonEnabled="True"
                              PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              Status="Warning" />
         </StackPanel>
@@ -422,7 +422,7 @@
         <StackPanel Orientation="Vertical" Spacing="10">
             <atom:TreeSelect Name="SuffixIconTreeSelect"
                               HorizontalAlignment="Stretch"
-                              IsAllowClear="True"
+                              IsClearButtonEnabled="True"
                               PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                               IsDefaultExpandAll="True"
                               SuffixIcon="{antdicons:AntDesignIconProvider SmileOutlined}"
@@ -430,7 +430,7 @@
                               ItemsSource="{Binding ContentLeftAddTreeNodes}" />
             <atom:TreeSelect Name="ContentLeftAddTreeSelect"
                               HorizontalAlignment="Stretch"
-                              IsAllowClear="True"
+                              IsClearButtonEnabled="True"
                              PlaceholderText="{product:TreeSelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              IsDefaultExpandAll="True"
                              InnerLeftContent="{product:TreeSelectShowCaseLangResource P2AddOnPrefix}"
@@ -487,7 +487,7 @@
                              Name="ObjectStylesTreeSelect"
                              IsFilterEnabled="True"
                              Width="300"
-                             IsAllowClear="True"
+                             IsClearButtonEnabled="True"
                              IsDefaultExpandAll="True"
                              InnerLeftContent="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
                              ItemsSource="{Binding StyleClassTreeNodes}"
@@ -497,7 +497,7 @@
                              IsFilterEnabled="True"
                              IsMultiple="True"
                              Width="300"
-                             IsAllowClear="True"
+                             IsClearButtonEnabled="True"
                              IsDefaultExpandAll="True"
                              StyleVariant="Filled"
                              InnerLeftContent="{antdicons:AntDesignIconProvider Kind=MehOutlined}"

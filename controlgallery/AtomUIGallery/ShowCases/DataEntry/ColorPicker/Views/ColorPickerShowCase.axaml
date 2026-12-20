@@ -103,10 +103,10 @@
             <WrapPanel ItemSpacing="10" LineSpacing="8">
                 <atom:ColorPicker Value="{Binding BoundColorValue}"
                                   IsTextVisible="True"
-                                  IsClearEnabled="True" />
+                                  IsClearButtonEnabled="True" />
                 <atom:GradientColorPicker Value="{Binding BoundGradientValue}"
                                           IsTextVisible="True"
-                                          IsClearEnabled="True" />
+                                          IsClearButtonEnabled="True" />
             </WrapPanel>
             <WrapPanel ItemSpacing="8" LineSpacing="8">
                 <atom:TextBlock VerticalAlignment="Center"
@@ -228,7 +228,7 @@
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ColorPickerViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
-            <atom:ColorPicker DefaultValue="#1677ff" IsTextVisible="True" IsClearEnabled="True"/>
+            <atom:ColorPicker DefaultValue="#1677ff" IsTextVisible="True" IsClearButtonEnabled="True"/>
             <atom:ColorPicker Name="CustomRenderText"
                               DefaultValue="#1677ff"
                               IsTextVisible="True"
@@ -274,8 +274,8 @@
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ColorPickerViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
-            <atom:ColorPicker DefaultValue="#1677ff" IsTextVisible="True" IsClearEnabled="True"/>
-            <atom:GradientColorPicker IsTextVisible="True" IsClearEnabled="True">
+            <atom:ColorPicker DefaultValue="#1677ff" IsTextVisible="True" IsClearButtonEnabled="True"/>
+            <atom:GradientColorPicker IsTextVisible="True" IsClearButtonEnabled="True">
                 <atom:GradientColorPicker.DefaultValue>
                     <LinearGradientBrush>
                         <GradientStop Color="#108ee9" Offset="0"/>
@@ -311,14 +311,14 @@
                 <StackPanel Spacing="12">
                     <StackPanel Orientation="Horizontal" Spacing="12">
                         <atom:ColorPicker IsNeedConfirm="True"
-                                          IsClearEnabled="True"
+                                          IsClearButtonEnabled="True"
                                           IsTextVisible="True"
                                           Value="{Binding BoundColorValue, Mode=TwoWay}" />
                         <TextBlock Text="{Binding BoundColorValueText}" VerticalAlignment="Center" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="12">
                         <atom:GradientColorPicker IsNeedConfirm="True"
-                                                  IsClearEnabled="True"
+                                                  IsClearButtonEnabled="True"
                                                   Value="{Binding BoundGradientValue, Mode=TwoWay}" />
                         <TextBlock Text="{Binding BoundGradientValueText}" VerticalAlignment="Center" />
                     </StackPanel>

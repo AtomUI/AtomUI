@@ -75,7 +75,7 @@
                                              Spacing="{atom:ComboBoxTokenResource SpacingXXS}">
                                      <Panel Classes.semantic-scope-clear="True"
                                             MinWidth="{atom:ComboBoxTokenResource IconSize}"
-                                            IsVisible="{CompiledBinding $parent[atom:ComboBox].IsAllowClear, Priority=Template}">
+                                            IsVisible="{CompiledBinding $parent[atom:ComboBox].IsClearButtonEnabled, Priority=Template}">
                                          <atom:InputClearIconButton
                                              Name="PART_ClearButton"
                                              Classes.semantic-clear="True"
@@ -205,7 +205,7 @@
         <Setter Property="OptionFontSize" Value="{atom:ComboBoxTokenResource FontSize}" />
         <Setter Property="PlaceholderForeground" Value="{atom:ComboBoxTokenResource ColorTextPlaceholder}" />
 
-        <Style Selector="^[IsAllowClear=True][IsClearAvailable=True]:not(:disabled)">
+        <Style Selector="^[IsClearButtonEnabled=True][IsClearAvailable=True]:not(:disabled)">
             <Style Selector="^:pointerover, ^:focus-within">
                 <Setter Property="IsEffectiveShowClearButton" Value="True" />
             </Style>

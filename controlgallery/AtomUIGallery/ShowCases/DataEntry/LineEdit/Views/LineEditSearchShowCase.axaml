@@ -35,13 +35,13 @@
                                  HorizontalAlignment="Stretch"
                                  SearchButtonStyle="Primary"
                                  SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
-                                 IsAllowClear="True" />
+                                 IsClearButtonEnabled="True" />
                 <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}"
                                  HorizontalAlignment="Stretch"
                                  SearchButtonStyle="Primary"
                                  SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextText}"
                                  InnerRightContent="{antdicons:AntDesignIconProvider Kind=AudioOutlined, StrokeBrush=#1677ff, Width=16, Height=16}"
-                                 IsAllowClear="True"
+                                 IsClearButtonEnabled="True"
                                  SizeType="Large" />
                 <atom:Separator Title="{product:LineEditShowCaseLangResource P2TitleFilled}" />
                 <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
@@ -89,13 +89,13 @@
                                  HorizontalAlignment="Left"
                                  SearchButtonStyle="Primary"
                                  SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
-                                 IsAllowClear="True" IsEnabled="False" />
+                                 IsClearButtonEnabled="True" IsEnabled="False" />
                 <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}"
                                  Width="400"
                                  HorizontalAlignment="Left"
                                  SearchButtonStyle="Primary"
                                  SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextText}"
-                                 IsAllowClear="True"
+                                 IsClearButtonEnabled="True"
                                  SizeType="Large" IsEnabled="False">
                     <atom:SearchEdit.InnerRightContent>
                         <antdicons:AudioOutlined Width="16" Height="16" Name="AudioOutlined">

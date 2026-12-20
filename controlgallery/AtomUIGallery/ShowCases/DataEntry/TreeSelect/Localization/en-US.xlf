@@ -373,7 +373,7 @@
     </unit>
     <unit id="SemanticClearDescription">
       <segment>
-        <source>Clear button in the suffix handle, rendered when IsAllowClear is enabled.</source>
+        <source>Set IsClearButtonEnabled to true to show the clear button when hovering over or pressing a nonempty selection.</source>
       </segment>
     </unit>
     <unit id="SemanticContentDescription">

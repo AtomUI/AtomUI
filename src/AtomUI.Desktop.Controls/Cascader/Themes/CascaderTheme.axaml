@@ -99,7 +99,7 @@
                                     IsEnabled="{CompiledBinding $parent[atom:Cascader].IsEnabled}"
                                     IsMotionEnabled="{CompiledBinding $parent[atom:Cascader].IsMotionEnabled}"
                                     IsLoading="{CompiledBinding $parent[atom:Cascader].IsLoading}"
-                                    IsAllowClear="{CompiledBinding $parent[atom:Cascader].IsAllowClear}"
+                                    IsClearButtonEnabled="{CompiledBinding $parent[atom:Cascader].IsClearButtonEnabled}"
                                     IsSelectionEmpty="{CompiledBinding $parent[atom:Cascader].IsSelectionEmpty}"
                                     IsInputHover="{CompiledBinding $parent[atom:HierarchicalSelectDecoratedBox].IsInnerBoxHover}"
                                     IsInputPressed="{CompiledBinding $parent[atom:HierarchicalSelectDecoratedBox].IsInnerBoxPressed}"

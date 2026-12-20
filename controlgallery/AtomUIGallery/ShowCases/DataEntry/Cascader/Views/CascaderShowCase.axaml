@@ -31,7 +31,7 @@
                         <gallery:SemanticPartPreview.PreviewContent>
                             <atom:Cascader x:Name="CascaderSemanticOwner"
                                            Width="420"
-                                           IsAllowClear="True"
+                                           IsClearButtonEnabled="True"
                                            IsMotionEnabled="False"
                                            IsDropDownOpen="True"
                                            IsPopupPinnedOpen="True"
@@ -109,7 +109,7 @@
             Name="BasicCascader"
             PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
             OptionsSource="{Binding BasicCascaderViewNodes}"
-            IsAllowClear="True">
+            IsClearButtonEnabled="True">
             <atom:Cascader.OptionTemplate>
                 <TreeDataTemplate ItemsSource="{Binding Children}"
                                   x:DataType="atom:ICascaderOption">
@@ -132,7 +132,7 @@
             PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
             OptionsSource="{Binding BasicCascaderViewNodes}"
             DefaultSelectOptionPath="{Binding DefaultSelectOptionPath}"
-            IsAllowClear="True">
+            IsClearButtonEnabled="True">
             <atom:Cascader.OptionTemplate>
                 <TreeDataTemplate ItemsSource="{Binding Children}"
                                   x:DataType="atom:ICascaderOption">
@@ -162,7 +162,7 @@
                                             PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                                             OptionsSource="{Binding BasicCascaderViewNodes}"
                                             SelectedOption="{Binding BoundSelectedCascaderOption}"
-                                            IsAllowClear="True">
+                                            IsClearButtonEnabled="True">
                                             <atom:Cascader.OptionTemplate>
                                                 <TreeDataTemplate ItemsSource="{Binding Children}"
                                                                   x:DataType="atom:ICascaderOption">
@@ -207,7 +207,7 @@
                                             SelectedOptions="{Binding BoundSelectedCascaderOptions}"
                                             HorizontalAlignment="Stretch"
                                             ShowCheckedStrategy="All"
-                                            IsAllowClear="True"
+                                            IsClearButtonEnabled="True"
                                             IsMultiple="True">
                                             <atom:Cascader.OptionTemplate>
                                                 <TreeDataTemplate ItemsSource="{Binding Children}"
@@ -260,7 +260,7 @@
             Name="HoverCascader"
             PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
             OptionsSource="{Binding HoverCascaderNodes}"
-            IsAllowClear="True"
+            IsClearButtonEnabled="True"
             ExpandTrigger="Hover">
             <atom:Cascader.OptionTemplate>
                 <TreeDataTemplate ItemsSource="{Binding Children}"
@@ -283,7 +283,7 @@
             Name="DisabledCascader"
             PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
             OptionsSource="{Binding DisabledCascaderNodes}"
-            IsAllowClear="True">
+            IsClearButtonEnabled="True">
             <atom:Cascader.OptionTemplate>
                 <TreeDataTemplate ItemsSource="{Binding Children}"
                                   x:DataType="atom:ICascaderOption">
@@ -305,7 +305,7 @@
             Name="SelectParentCascader"
             PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
             OptionsSource="{Binding SelectParentCascaderNodes}"
-            IsAllowClear="True"
+            IsClearButtonEnabled="True"
             IsAllowSelectParent="True">
             <atom:Cascader.OptionTemplate>
                 <TreeDataTemplate ItemsSource="{Binding Children}"
@@ -328,7 +328,7 @@
             Name="SearchCascader"
             PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
             OptionsSource="{Binding SearchCascaderNodes}"
-            IsAllowClear="True"
+            IsClearButtonEnabled="True"
             IsFilterEnabled="True">
             <atom:Cascader.OptionTemplate>
                 <TreeDataTemplate ItemsSource="{Binding Children}"
@@ -353,7 +353,7 @@
             OptionsSource="{Binding MultipleSelectCascaderNodes}"
             HorizontalAlignment="Stretch"
             ShowCheckedStrategy="ShowParent"
-            IsAllowClear="True"
+            IsClearButtonEnabled="True"
             IsMultiple="True">
             <atom:Cascader.OptionTemplate>
                 <TreeDataTemplate ItemsSource="{Binding Children}"
@@ -380,7 +380,7 @@
                 OptionsSource="{Binding CheckStrategyShowAllCascaderNodes}"
                 HorizontalAlignment="Stretch"
                 ShowCheckedStrategy="All"
-                IsAllowClear="True"
+                IsClearButtonEnabled="True"
                 IsResponsiveTagMode="True"
                 IsMultiple="True">
                 <atom:Cascader.OptionTemplate>
@@ -397,7 +397,7 @@
                 OptionsSource="{Binding CheckStrategyShowParentCascaderNodes}"
                 HorizontalAlignment="Stretch"
                 ShowCheckedStrategy="ShowParent"
-                IsAllowClear="True"
+                IsClearButtonEnabled="True"
                 IsResponsiveTagMode="True"
                 IsMultiple="True">
                 <atom:Cascader.OptionTemplate>
@@ -423,7 +423,7 @@
             PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
             OptionsSource="{Binding AsyncLoadCascaderViewNodes}"
             DataLoader="{Binding AsyncCascaderNodeLoader}"
-            IsAllowClear="True">
+            IsClearButtonEnabled="True">
             <atom:Cascader.OptionTemplate>
                 <TreeDataTemplate ItemsSource="{Binding Children}"
                                   x:DataType="atom:ICascaderOption">
@@ -446,7 +446,7 @@
                 Name="PrefixAndSuffixCascader1"
                 PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                 OptionsSource="{Binding PrefixAndSuffixCascaderNodes}"
-                IsAllowClear="True"
+                IsClearButtonEnabled="True"
                 SuffixIcon="{antdicons:AntDesignIconProvider SmileOutlined}">
                 <atom:Cascader.OptionTemplate>
                     <TreeDataTemplate ItemsSource="{Binding Children}"
@@ -460,7 +460,7 @@
                 Name="PrefixAndSuffixCascader2"
                 PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                 OptionsSource="{Binding PrefixAndSuffixCascaderNodes}"
-                IsAllowClear="True">
+                IsClearButtonEnabled="True">
                 <atom:Cascader.ExpandIcon>
                     <atom:IconTemplate>
                         <antdicons:SmileOutlined />
@@ -478,7 +478,7 @@
                 Name="PrefixAndSuffixCascader3"
                 PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                 OptionsSource="{Binding PrefixAndSuffixCascaderNodes}"
-                IsAllowClear="True">
+                IsClearButtonEnabled="True">
                 <atom:Cascader.InnerLeftContent>
                     <antdicons:SmileOutlined />
                 </atom:Cascader.InnerLeftContent>
@@ -503,7 +503,7 @@
         <StackPanel Spacing="15">
             <atom:Cascader
                 PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
-                IsAllowClear="True"
+                IsClearButtonEnabled="True"
                 StyleVariant="Borderless">
                 <atom:Cascader.OptionTemplate>
                     <TreeDataTemplate ItemsSource="{Binding Children}"
@@ -515,7 +515,7 @@
 
             <atom:Cascader
                 PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
-                IsAllowClear="True"
+                IsClearButtonEnabled="True"
                 StyleVariant="Filled">
                 <atom:Cascader.OptionTemplate>
                     <TreeDataTemplate ItemsSource="{Binding Children}"
@@ -527,7 +527,7 @@
 
             <atom:Cascader
                 PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
-                IsAllowClear="True"
+                IsClearButtonEnabled="True"
                 StyleVariant="Outlined">
                 <atom:Cascader.OptionTemplate>
                     <TreeDataTemplate ItemsSource="{Binding Children}"
@@ -539,7 +539,7 @@
 
             <atom:Cascader
                 PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
-                IsAllowClear="True"
+                IsClearButtonEnabled="True"
                 StyleVariant="Underlined">
                 <atom:Cascader.OptionTemplate>
                     <TreeDataTemplate ItemsSource="{Binding Children}"
@@ -571,7 +571,7 @@
                 Name="PlacementCascader"
                 PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                 OptionsSource="{Binding PlacementCascaderNodes}"
-                IsAllowClear="True"
+                IsClearButtonEnabled="True"
                 Placement="{Binding Placement}">
                 <atom:Cascader.OptionTemplate>
                     <TreeDataTemplate ItemsSource="{Binding Children}"
@@ -594,7 +594,7 @@
         <StackPanel Spacing="15">
             <atom:Cascader
                 PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
-                IsAllowClear="True"
+                IsClearButtonEnabled="True"
                 Status="Error">
                 <atom:Cascader.OptionTemplate>
                     <TreeDataTemplate ItemsSource="{Binding Children}"
@@ -606,7 +606,7 @@
 
             <atom:Cascader
                 PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderTextPleaseSelect}"
-                IsAllowClear="True"
+                IsClearButtonEnabled="True"
                 Status="Warning">
                 <atom:Cascader.OptionTemplate>
                     <TreeDataTemplate ItemsSource="{Binding Children}"
@@ -631,7 +631,7 @@
                 Name="SizeCascader1"
                 PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderSizeTypeLarge}"
                 OptionsSource="{Binding SizeCascaderNodes}"
-                IsAllowClear="True"
+                IsClearButtonEnabled="True"
                 SizeType="Large">
                 <atom:Cascader.OptionTemplate>
                     <TreeDataTemplate ItemsSource="{Binding Children}"
@@ -645,7 +645,7 @@
                 Name="SizeCascader2"
                 PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderSizeTypeMiddle}"
                 OptionsSource="{Binding SizeCascaderNodes}"
-                IsAllowClear="True"
+                IsClearButtonEnabled="True"
                 SizeType="Middle">
                 <atom:Cascader.OptionTemplate>
                     <TreeDataTemplate ItemsSource="{Binding Children}"
@@ -659,7 +659,7 @@
                 Name="SizeCascader3"
                 PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderSizeTypeSmall}"
                 OptionsSource="{Binding SizeCascaderNodes}"
-                IsAllowClear="True"
+                IsClearButtonEnabled="True"
                 SizeType="Small">
                 <atom:Cascader.OptionTemplate>
                     <TreeDataTemplate ItemsSource="{Binding Children}"
@@ -673,7 +673,7 @@
                 Name="SizeCascader4"
                 PlaceholderText="{product:CascaderShowCaseLangResource P2PlaceholderSizeTypeCustom}"
                 OptionsSource="{Binding SizeCascaderNodes}"
-                IsAllowClear="True"
+                IsClearButtonEnabled="True"
                 SizeType="Custom"
                 Height="36">
                 <atom:Cascader.OptionTemplate>
@@ -901,7 +901,7 @@
                                                Name="ObjectStylesCascader"
                                                IsFilterEnabled="True"
                                                Width="260"
-                                               IsAllowClear="True"
+                                               IsClearButtonEnabled="True"
                                                InnerLeftContent="prefix"
                                                OptionsSource="{Binding StyleClassOptions}"
                                                PlaceholderText="object styles" />
@@ -910,7 +910,7 @@
                                                IsFilterEnabled="True"
                                                IsMultiple="True"
                                                Width="260"
-                                               IsAllowClear="True"
+                                               IsClearButtonEnabled="True"
                                                StyleVariant="Filled"
                                                InnerLeftContent="prefix"
                                                OptionsSource="{Binding StyleClassOptions}"

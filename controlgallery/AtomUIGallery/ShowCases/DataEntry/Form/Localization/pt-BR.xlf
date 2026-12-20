@@ -1317,8 +1317,8 @@
     </unit>
     <unit id="P2PlaceholderTextWithAllowclear">
       <segment>
-        <source>with allowClear</source>
-        <target state="translated">com allowClear</target>
+        <source>With a clear button</source>
+        <target state="translated">Com botão de limpar</target>
       </segment>
     </unit>
     <unit id="P2PlaceholderTextWithInputPassword">
@@ -1329,8 +1329,8 @@
     </unit>
     <unit id="P2PlaceholderTextWithInputPasswordAndAllowclear">
       <segment>
-        <source>with input password and allowClear</source>
-        <target state="translated">com entrada password e allowClear</target>
+        <source>Password with a clear button</source>
+        <target state="translated">Senha com botão de limpar</target>
       </segment>
     </unit>
     <unit id="P2SecondaryPlaceholderTextEndDate">

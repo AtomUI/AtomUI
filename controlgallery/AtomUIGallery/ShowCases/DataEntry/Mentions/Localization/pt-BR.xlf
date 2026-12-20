@@ -189,8 +189,8 @@
     </unit>
     <unit id="SemanticClearDescription">
       <segment>
-        <source>Clear button in the input suffix, rendered when IsAllowClear is enabled.</source>
-        <target state="translated">Botão de limpar no sufixo da entrada, renderizado quando IsAllowClear está habilitado.</target>
+        <source>Set IsClearButtonEnabled to true to add a clear button to the input.</source>
+        <target state="translated">Defina IsClearButtonEnabled como true para adicionar um botão de limpar ao campo.</target>
       </segment>
     </unit>
     <unit id="SemanticContentDescription">

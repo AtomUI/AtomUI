@@ -28,7 +28,7 @@ internal static partial class Program
                     var options = CreateSelectOptions();
                     return new Select
                     {
-                        IsAllowClear  = true,
+                        IsClearButtonEnabled = true,
                         OptionsSource = options,
                         SelectedOption = options[0]
                     };

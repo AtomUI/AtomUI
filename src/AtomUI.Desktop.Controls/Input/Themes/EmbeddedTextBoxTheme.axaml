@@ -15,8 +15,8 @@
     <Setter Property="Padding" Value="0" />
     <Setter Property="SizeType" Value="Custom" />
     <Setter Property="IsCustomFontSize" Value="True" />
-    <Setter Property="IsAllowClear" Value="False" />
-    <Setter Property="IsEnableRevealButton" Value="False" />
+    <Setter Property="IsClearButtonEnabled" Value="False" />
+    <Setter Property="IsRevealButtonEnabled" Value="False" />
 
     <!-- Embedded hosts (spinner middle segment, picker filters) can stretch the text box
          beyond its natural line height; the inner frame must follow so the text stays

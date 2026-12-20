@@ -317,7 +317,7 @@ internal static partial class Program
             "SelectHandle loading state should show LoadingIcon in the shared presenter.", failures);
 
         handle.SetCurrentValue(SelectHandle.IsLoadingProperty, false);
-        handle.SetCurrentValue(SelectHandle.IsAllowClearProperty, true);
+        handle.SetCurrentValue(SelectHandle.IsClearButtonEnabledProperty, true);
         handle.SetCurrentValue(SelectHandle.IsSelectionEmptyProperty, false);
         handle.SetCurrentValue(SelectHandle.IsInputHoverProperty, true);
         RefreshLayout(realized.Window);

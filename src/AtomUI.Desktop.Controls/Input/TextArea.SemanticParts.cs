@@ -12,7 +12,7 @@ namespace AtomUI.Desktop.Controls;
     ContractType = typeof(TextPresenter),
     Since = "6.2.0")]
 // The clear button in the trailing accessory area of the text area. The accessory panel creates it from
-// its template only while IsAllowClear is set, and it is visible only while the text can be cleared.
+// its template only while IsClearButtonEnabled is set, and it is visible only while the text can be cleared.
 // TextAreaClearStyle applies to the button.
 [SemanticPart(
     "clear",

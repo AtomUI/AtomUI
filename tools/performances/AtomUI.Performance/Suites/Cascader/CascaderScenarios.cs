@@ -16,7 +16,7 @@ internal static partial class Program
             }),
             new PerfScenario("Cascader.AllowClear.Closed", _ => new Cascader
             {
-                IsAllowClear  = true,
+                IsClearButtonEnabled = true,
                 OptionsSource = CreateCascaderOptions()
             }),
             new PerfScenario("Cascader.DefaultPath.Closed", _ => new Cascader

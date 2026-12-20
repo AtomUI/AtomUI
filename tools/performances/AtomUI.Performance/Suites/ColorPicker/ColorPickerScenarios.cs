@@ -21,7 +21,7 @@ internal static partial class Program
             new PerfScenario("ColorPicker.Text", _ => CreateColorPicker(isTextVisible: true)),
             new PerfScenario("ColorPicker.Small.Text", _ => CreateColorPicker(sizeType: CustomizableSizeType.Small, isTextVisible: true)),
             new PerfScenario("ColorPicker.Large.Text", _ => CreateColorPicker(sizeType: CustomizableSizeType.Large, isTextVisible: true)),
-            new PerfScenario("ColorPicker.Clear.Text", _ => CreateColorPicker(isTextVisible: true, isClearEnabled: true)),
+            new PerfScenario("ColorPicker.Clear.Text", _ => CreateColorPicker(isTextVisible: true, isClearButtonEnabled: true)),
             new PerfScenario("ColorPicker.Format.Rgba", _ => CreateColorPicker(isTextVisible: true, format: ColorFormat.Rgba)),
             new PerfScenario("ColorPicker.Format.Hsva", _ => CreateColorPicker(isTextVisible: true, format: ColorFormat.Hsva)),
             new PerfScenario("ColorPicker.Disabled", _ => CreateColorPicker(isTextVisible: true, isEnabled: false)),
@@ -29,7 +29,7 @@ internal static partial class Program
             new PerfScenario("ColorPickerView.NoAlpha", _ => CreateColorPickerView(isAlphaEnabled: false)),
             new PerfScenario("GradientColorPickerView.Default", _ => CreateGradientColorPickerView()),
             new PerfScenario("GradientColorPicker.Text", _ => CreateGradientColorPicker(isTextVisible: true)),
-            new PerfScenario("GradientColorPicker.Clear.Text", _ => CreateGradientColorPicker(isTextVisible: true, isClearEnabled: true)),
+            new PerfScenario("GradientColorPicker.Clear.Text", _ => CreateGradientColorPicker(isTextVisible: true, isClearButtonEnabled: true)),
             new PerfScenario("ColorPicker.GalleryShape", _ => CreateColorPickerGalleryShape())
         ];
     }
@@ -39,14 +39,14 @@ internal static partial class Program
         return new AtomColorPicker
         {
             IsTextVisible = isTextVisible,
-            IsClearEnabled = true
+            IsClearButtonEnabled = true
         };
     }
 
     private static AtomColorPicker CreateColorPicker(
         CustomizableSizeType sizeType = CustomizableSizeType.Middle,
         bool isTextVisible = false,
-        bool isClearEnabled = false,
+        bool isClearButtonEnabled = false,
         bool isEnabled = true,
         ColorFormat format = ColorFormat.Hex,
         ColorPickerValueSyncMode valueSyncStrategy = ColorPickerValueSyncMode.Immediate)
@@ -56,7 +56,7 @@ internal static partial class Program
             DefaultValue      = ColorPickerDefaultColor,
             SizeType          = sizeType,
             IsTextVisible     = isTextVisible,
-            IsClearEnabled    = isClearEnabled,
+            IsClearButtonEnabled = isClearButtonEnabled,
             IsEnabled         = isEnabled,
             Format            = format,
             ValueSyncStrategy = valueSyncStrategy
@@ -65,14 +65,14 @@ internal static partial class Program
 
     private static AtomGradientColorPicker CreateGradientColorPicker(
         bool isTextVisible = false,
-        bool isClearEnabled = false,
+        bool isClearButtonEnabled = false,
         bool isPaletteGroupEnabled = false)
     {
         return new AtomGradientColorPicker
         {
             DefaultValue          = CreateColorPickerGradient(),
             IsTextVisible         = isTextVisible,
-            IsClearEnabled        = isClearEnabled,
+            IsClearButtonEnabled = isClearButtonEnabled,
             IsPaletteGroupEnabled = isPaletteGroupEnabled
         };
     }
@@ -126,15 +126,15 @@ internal static partial class Program
                 CreateColorPicker(sizeType: CustomizableSizeType.Large, isTextVisible: true))));
         root.Children.Add(CreateColorPickerVerticalPanel(CreateGradientColorPicker(isTextVisible: true)));
         root.Children.Add(CreateColorPickerVerticalPanel(
-            CreateColorPicker(isTextVisible: true, isClearEnabled: true),
+            CreateColorPicker(isTextVisible: true, isClearButtonEnabled: true),
             CreateColorPicker(isTextVisible: true)));
         root.Children.Add(CreateColorPickerVerticalPanel(
             CreateColorPicker(isTextVisible: true, isEnabled: false)));
         root.Children.Add(CreateColorPickerVerticalPanel(
             CreateColorPicker()));
         root.Children.Add(CreateColorPickerVerticalPanel(
-            CreateColorPicker(isTextVisible: true, isClearEnabled: true),
-            CreateGradientColorPicker(isTextVisible: true, isClearEnabled: true)));
+            CreateColorPicker(isTextVisible: true, isClearButtonEnabled: true),
+            CreateGradientColorPicker(isTextVisible: true, isClearButtonEnabled: true)));
         root.Children.Add(CreateColorPickerRow(
             CreateColorPicker(),
             CreateColorPicker(valueSyncStrategy: ColorPickerValueSyncMode.OnCompleted)));

@@ -31,7 +31,7 @@
                         <gallery:SemanticPartPreview.PreviewContent>
                             <atom:AutoComplete x:Name="AutoCompleteSemanticOwner"
                                                Width="320"
-                                               IsAllowClear="True"
+                                               IsClearButtonEnabled="True"
                                                IsMotionEnabled="False"
                                                MinQueryLength="0"
                                                IsDropDownOpen="True"
@@ -311,7 +311,7 @@
                                 <atom:AutoComplete Width="200"
                                                    Name="CustomClearIconAutoComplete"
                                                    OptionsAsyncLoader="{Binding BasicOptionsAsyncLoader}"
-                                                   IsAllowClear="True"
+                                                   IsClearButtonEnabled="True"
                                                    PlaceholderText="{product:AutoCompleteShowCaseLangResource P2PlaceholderTextCustomizedClearIcon}"
                                                    ClearIcon="{antdicons:AntDesignIconProvider CloseSquareFilled}" />
                             </StackPanel>
@@ -357,13 +357,13 @@
                                 <atom:AutoComplete Classes="semantic-styles-demo"
                                                    Name="ObjectStylesAutoComplete"
                                                    Width="200"
-                                                   IsAllowClear="True"
+                                                   IsClearButtonEnabled="True"
                                                    OptionsSource="{Binding StyleClassOptions}"
                                                    PlaceholderText="object styles" />
                                 <atom:AutoComplete Classes="semantic-styles-demo semantic-styles-filled-demo"
                                                    Name="FunctionStylesAutoComplete"
                                                    Width="200"
-                                                   IsAllowClear="True"
+                                                   IsClearButtonEnabled="True"
                                                    StyleVariant="Filled"
                                                    OptionsSource="{Binding StyleClassOptions}"
                                                    PlaceholderText="function styles" />

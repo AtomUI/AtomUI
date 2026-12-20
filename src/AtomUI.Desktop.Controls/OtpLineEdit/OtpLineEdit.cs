@@ -42,10 +42,10 @@ public partial class OtpLineEdit : AbstractOtpInput,
         AvaloniaProperty.Register<OtpLineEdit, string?>(nameof(PlaceholderText));
 
     /// <summary>
-    /// Identifies the <see cref="IsAllowClear" /> property.
+    /// Identifies the <see cref="IsClearButtonEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsAllowClearProperty =
-        AvaloniaProperty.Register<OtpLineEdit, bool>(nameof(IsAllowClear));
+    public static readonly StyledProperty<bool> IsClearButtonEnabledProperty =
+        AvaloniaProperty.Register<OtpLineEdit, bool>(nameof(IsClearButtonEnabled));
 
     /// <summary>
     /// Identifies the <see cref="ClearIcon" /> property.
@@ -121,10 +121,10 @@ public partial class OtpLineEdit : AbstractOtpInput,
     /// empty. The button stays hidden while <see cref="IsReadOnly" /> is <see langword="true" />. Clicking it calls
     /// <see cref="Clear" />.
     /// </summary>
-    public bool IsAllowClear
+    public bool IsClearButtonEnabled
     {
-        get => GetValue(IsAllowClearProperty);
-        set => SetValue(IsAllowClearProperty, value);
+        get => GetValue(IsClearButtonEnabledProperty);
+        set => SetValue(IsClearButtonEnabledProperty, value);
     }
 
     /// <summary>
@@ -386,9 +386,9 @@ public partial class OtpLineEdit : AbstractOtpInput,
             EffectiveCellGap = AreCellsJoined ? 0 : CellGap;
         }
 
-        if (property == TextProperty || property == IsAllowClearProperty || property == IsReadOnlyProperty)
+        if (property == TextProperty || property == IsClearButtonEnabledProperty || property == IsReadOnlyProperty)
         {
-            IsEffectiveShowClearButton = IsAllowClear && !IsReadOnly && !string.IsNullOrEmpty(Text);
+            IsEffectiveShowClearButton = IsClearButtonEnabled && !IsReadOnly && !string.IsNullOrEmpty(Text);
         }
         if (property == FormFeedbackProperty)
         {

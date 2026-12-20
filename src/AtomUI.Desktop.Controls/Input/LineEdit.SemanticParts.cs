@@ -29,7 +29,7 @@ namespace AtomUI.Desktop.Controls;
     ContractType = typeof(StackPanel),
     Since = "6.2.0")]
 // The clear button inside the trailing accessory panel. The panel creates it from its template only
-// while IsAllowClear is set, and it is visible only while the text can be cleared.
+// while IsClearButtonEnabled is set, and it is visible only while the text can be cleared.
 // LineEditClearStyle applies to the button.
 [SemanticPart(
     "clear",

@@ -18,13 +18,13 @@ internal static partial class Program
             new PerfScenario("AutoComplete.AllowClear.Closed", _ => new AutoComplete
             {
                 Width         = 240,
-                IsAllowClear  = true,
+                IsClearButtonEnabled = true,
                 OptionsSource = CreateAutoCompleteOptions()
             }),
             new PerfScenario("AutoComplete.ContainsFilter.Closed", _ => new AutoComplete
             {
                 Width         = 260,
-                IsAllowClear  = true,
+                IsClearButtonEnabled = true,
                 Filter        = ValueFilterFactory.BuildFilter(ValueFilterMode.Contains),
                 OptionsSource = CreateAutoCompleteOptions()
             }),
@@ -38,7 +38,7 @@ internal static partial class Program
             {
                 Width         = 300,
                 PreferredLines         = 5,
-                IsAllowClear  = true,
+                IsClearButtonEnabled = true,
                 OptionsSource = CreateAutoCompleteOptions()
             }),
             new PerfScenario("AutoComplete.AsyncDebounce.Closed", _ => new AutoComplete

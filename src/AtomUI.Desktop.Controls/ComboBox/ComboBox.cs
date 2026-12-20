@@ -125,10 +125,10 @@ public partial class ComboBox : AvaloniaComboBox,
         InputControlStatusProperty.StatusProperty.AddOwner<ComboBox>();
 
     /// <summary>
-    /// Identifies the <see cref="IsAllowClear" /> property.
+    /// Identifies the <see cref="IsClearButtonEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsAllowClearProperty =
-        TextBox.IsAllowClearProperty.AddOwner<ComboBox>();
+    public static readonly StyledProperty<bool> IsClearButtonEnabledProperty =
+        TextBox.IsClearButtonEnabledProperty.AddOwner<ComboBox>();
     
     /// <summary>
     /// Identifies the <see cref="OptionFontSize" /> property.
@@ -379,10 +379,10 @@ public partial class ComboBox : AvaloniaComboBox,
     /// control is enabled, and the pointer is over the control or the focus is within it. Clicking it
     /// clears the typed text and the selection.
     /// </summary>
-    public bool IsAllowClear
+    public bool IsClearButtonEnabled
     {
-        get => GetValue(IsAllowClearProperty);
-        set => SetValue(IsAllowClearProperty, value);
+        get => GetValue(IsClearButtonEnabledProperty);
+        set => SetValue(IsClearButtonEnabledProperty, value);
     }
     
     /// <summary>
@@ -1571,7 +1571,7 @@ public partial class ComboBox : AvaloniaComboBox,
     private void HandleClearButtonClicked(object? sender, RoutedEventArgs e)
     {
         e.Handled = true;
-        if (!IsAllowClear || !IsEffectivelyEnabled || !IsClearAvailable)
+        if (!IsClearButtonEnabled || !IsEffectivelyEnabled || !IsClearAvailable)
         {
             return;
         }

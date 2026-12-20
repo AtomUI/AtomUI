@@ -40,7 +40,7 @@
                                                Text="atomui"
                                                InnerLeftContent="https://"
                                                InnerRightContent=".com"
-                                               IsAllowClear="True"
+                                               IsClearButtonEnabled="True"
                                                IsShowCount="True"
                                                MaxLength="20" />
                             </gallery:SemanticPartPreview.PreviewContent>
@@ -78,9 +78,9 @@
                                                Text="AtomUI!Password42"
                                                PasswordChar="•"
                                                RevealPassword="False"
-                                               IsEnableRevealButton="True"
+                                               IsRevealButtonEnabled="True"
                                                InnerLeftContent="{antdicons:AntDesignIconProvider Kind=UserOutlined}"
-                                               IsAllowClear="True"
+                                               IsClearButtonEnabled="True"
                                                IsShowCount="True"
                                                MaxLength="20" />
                             </gallery:SemanticPartPreview.PreviewContent>
@@ -114,7 +114,7 @@
                                 <atom:TextArea x:Name="TextAreaSemanticOwner"
                                                Text="Hello, AtomUI"
                                                PreferredLines="3"
-                                               IsAllowClear="True"
+                                               IsClearButtonEnabled="True"
                                                IsShowCount="True"
                                                MaxLength="100" />
                             </gallery:SemanticPartPreview.PreviewContent>
@@ -142,7 +142,7 @@
                                 <atom:SearchEdit x:Name="SearchEditSemanticOwner"
                                                  Text="Hello, AtomUI"
                                                  InnerLeftContent="{antdicons:AntDesignIconProvider Kind=UserOutlined}"
-                                                 IsAllowClear="True"
+                                                 IsClearButtonEnabled="True"
                                                  SearchButtonStyle="Primary"
                                                  SearchButtonContent="Searching..."
                                                  IsOperating="True" />
@@ -225,12 +225,12 @@
                     <atom:TextBox PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextTextBox}" />
                     <atom:TextBox PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputWithClearIcon}"
                                   Text="{product:LineEditShowCaseLangResource P2TextMysite}"
-                                  IsAllowClear="True" />
+                                  IsClearButtonEnabled="True" />
                     <atom:TextBox PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputPassword}"
                                   RevealPassword="False"
                                   PasswordChar="•"
-                                  IsEnableRevealButton="True"
-                                  IsAllowClear="True" />
+                                  IsRevealButtonEnabled="True"
+                                  IsClearButtonEnabled="True" />
                 </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -305,8 +305,8 @@
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:LineEditViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
-            <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputWithClearIcon}" IsAllowClear="True" />
-            <atom:TextArea PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextTextareaWithClearIcon}" IsAllowClear="True" />
+            <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputWithClearIcon}" IsClearButtonEnabled="True" />
+            <atom:TextArea PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextTextareaWithClearIcon}" IsClearButtonEnabled="True" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -322,12 +322,12 @@
             <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputPassword}"
                            RevealPassword="False"
                            PasswordChar="•"
-                           IsEnableRevealButton="True" />
+                           IsRevealButtonEnabled="True" />
             <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputPassword}"
                            RevealPassword="False"
                            PasswordChar="•"
-                           IsEnableRevealButton="True"
-                           IsAllowClear="True" />
+                           IsRevealButtonEnabled="True"
+                           IsClearButtonEnabled="True" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -624,13 +624,13 @@
                              HorizontalAlignment="Stretch"
                              SearchButtonStyle="Primary"
                              SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
-                             IsAllowClear="True" />
+                             IsClearButtonEnabled="True" />
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}"
                              HorizontalAlignment="Stretch"
                              SearchButtonStyle="Primary"
                              SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextText}"
                              InnerRightContent="{antdicons:AntDesignIconProvider Kind=AudioOutlined, StrokeBrush=#1677ff, Width=16, Height=16}"
-                             IsAllowClear="True"
+                             IsClearButtonEnabled="True"
                              SizeType="Large" />
             <atom:Separator Title="{product:LineEditShowCaseLangResource P2TitleFilled}" />
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" HorizontalAlignment="Stretch"
@@ -709,11 +709,11 @@
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}"
                              SearchButtonStyle="Primary"
                              SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}"
-                             IsAllowClear="True" IsEnabled="False" />
+                             IsClearButtonEnabled="True" IsEnabled="False" />
             <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}"
                              SearchButtonStyle="Primary"
                              SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextText}"
-                             IsAllowClear="True"
+                             IsClearButtonEnabled="True"
                              SizeType="Large" IsEnabled="False">
                 <atom:SearchEdit.InnerRightContent>
                     <antdicons:AudioOutlined Width="16" Height="16" Name="AudioOutlined">
@@ -891,7 +891,7 @@
                         Text="Password"
                         RevealPassword="False"
                         PasswordChar="•"
-                        IsEnableRevealButton="True"
+                        IsRevealButtonEnabled="True"
                         SizeType="Middle" />
 
                     <atom:OtpLineEdit Classes="style-class-otp" Text="2468" Length="6">

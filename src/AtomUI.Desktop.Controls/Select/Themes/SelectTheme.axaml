@@ -106,7 +106,7 @@
                                     IsEnabled="{CompiledBinding $parent[atom:Select].IsEnabled}"
                                     IsMotionEnabled="{CompiledBinding $parent[atom:Select].IsMotionEnabled}"
                                     IsLoading="{CompiledBinding $parent[atom:Select].IsLoading}"
-                                    IsAllowClear="{CompiledBinding $parent[atom:Select].IsAllowClear}"
+                                    IsClearButtonEnabled="{CompiledBinding $parent[atom:Select].IsClearButtonEnabled}"
                                     IsSelectionEmpty="{CompiledBinding $parent[atom:Select].IsSelectionEmpty}"
                                     IsInputHover="{CompiledBinding $parent[atom:SelectAddOnDecoratedBox].IsInnerBoxHover}"
                                     IsInputPressed="{CompiledBinding $parent[atom:SelectAddOnDecoratedBox].IsInnerBoxPressed}"

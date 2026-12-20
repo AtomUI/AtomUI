@@ -40,7 +40,7 @@
                                            IsMotionEnabled="False"
                                            IsEditable="True"
                                            IsFilterEnabled="True"
-                                           IsAllowClear="True"
+                                           IsClearButtonEnabled="True"
                                            Classes="semantic-clear-preview"
                                            IsPopupPinnedOpen="True"
                                            IsDropDownOpen="True"
@@ -196,7 +196,7 @@
                        FontWeight="SemiBold" />
             <atom:ComboBox PlaceholderText="{product:ComboBoxShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                            Width="300"
-                           IsAllowClear="True"
+                           IsClearButtonEnabled="True"
                            ItemsSource="{Binding ComboBoxItems}"
                            SelectedItem="{Binding BoundSelectedItem}">
                 <atom:ComboBox.ItemTemplate>
@@ -228,7 +228,7 @@
             <DataTemplate x:DataType="vm:ComboBoxViewModel">
                 <StackPanel Spacing="8" Width="300">
                     <atom:ComboBox x:Name="City" ItemsSource="{Binding Cities}"
-                                   SelectedIndex="0" IsAllowClear="True"
+                                   SelectedIndex="0" IsClearButtonEnabled="True"
                                    DisplayMemberBinding="{CompiledBinding Name, DataType={x:Type vm:ComboBoxCity}}"
                                    SelectedValueBinding="{CompiledBinding Code, DataType={x:Type vm:ComboBoxCity}}"
                                    SelectionCommitted="HandleCitySelectionCommitted">

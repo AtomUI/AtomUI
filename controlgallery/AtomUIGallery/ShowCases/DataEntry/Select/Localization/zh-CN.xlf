@@ -507,8 +507,8 @@
     </unit>
     <unit id="SemanticClearDescription">
       <segment>
-        <source>Clear button in the suffix handle, rendered when IsAllowClear is enabled.</source>
-        <target state="translated">后缀 handle 内的清除按钮，启用 IsAllowClear 时渲染。</target>
+        <source>Set IsClearButtonEnabled to true to show the clear button when hovering over or pressing a nonempty selection.</source>
+        <target state="translated">将 IsClearButtonEnabled 设为 true 后，有选中项时悬停或按下输入框即可看到清除按钮。</target>
       </segment>
     </unit>
     <unit id="SemanticContentDescription">

@@ -32,7 +32,7 @@
                                 <atom:NumericUpDown x:Name="NumberUpDownSemanticOwner"
                                                     Width="320"
                                                     Value="10"
-                                                    IsAllowClear="True"
+                                                    IsClearButtonEnabled="True"
                                                     InnerLeftContent="$"
                                                     InnerRightContent="kg" />
                             </gallery:SemanticPartPreview.PreviewContent>
@@ -69,7 +69,7 @@
                                                     Minimum="1"
                                                     Maximum="100"
                                                     Value="10"
-                                                    IsAllowClear="True"
+                                                    IsClearButtonEnabled="True"
                                                     InnerLeftContent="$"
                                                     InnerRightContent="kg" />
                             </gallery:SemanticPartPreview.PreviewContent>
@@ -351,8 +351,8 @@
                     <atom:NumericUpDown PlaceholderText="{product:NumberUpDownShowCaseLangResource P2PlaceholderTextInputWithClearIcon}"
                                         Width="400"
                                         HorizontalAlignment="Left"
-                                        IsAllowClear="True" />
-                    <atom:NumericUpDown Width="400" Value="42" IsAllowClear="True">
+                                        IsClearButtonEnabled="True" />
+                    <atom:NumericUpDown Width="400" Value="42" IsClearButtonEnabled="True">
                         <atom:NumericUpDown.ClearIconTemplate>
                             <atom:IconTemplate>
                                 <antdicons:CloseOutlined />
@@ -465,7 +465,7 @@
                                         Value="12.5"
                                         Minimum="0"
                                         Increment="0.5"
-                                        IsAllowClear="True"
+                                        IsClearButtonEnabled="True"
                                         InnerRightContent="kg" />
                 </StackPanel>
             </DataTemplate>

@@ -145,10 +145,10 @@ public abstract class AbstractColorPicker : AvaloniaButton,
         AvaloniaProperty.Register<AbstractColorPicker, bool>(nameof(IsTextVisible));
 
     /// <summary>
-    /// Identifies the <see cref="IsClearEnabled" /> property.
+    /// Identifies the <see cref="IsClearButtonEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsClearEnabledProperty =
-        AbstractColorPickerView.IsClearEnabledProperty.AddOwner<AbstractColorPicker>();
+    public static readonly StyledProperty<bool> IsClearButtonEnabledProperty =
+        AbstractColorPickerView.IsClearButtonEnabledProperty.AddOwner<AbstractColorPicker>();
 
     /// <summary>
     /// Identifies the <see cref="SizeType" /> property.
@@ -384,13 +384,13 @@ public abstract class AbstractColorPicker : AvaloniaButton,
     }
 
     /// <summary>
-    /// Shows the clear control in the popup, which empties the value of the picker as soon as it is used. The
-    /// default is <see langword="false" />.
+    /// Shows the clear button in the popup. The default is <see langword="false" />. When
+    /// <see cref="IsNeedConfirm" /> is enabled, clearing changes the draft until the user confirms.
     /// </summary>
-    public bool IsClearEnabled
+    public bool IsClearButtonEnabled
     {
-        get => GetValue(IsClearEnabledProperty);
-        set => SetValue(IsClearEnabledProperty, value);
+        get => GetValue(IsClearButtonEnabledProperty);
+        set => SetValue(IsClearButtonEnabledProperty, value);
     }
 
     /// <summary>
@@ -987,7 +987,7 @@ public abstract class AbstractColorPicker : AvaloniaButton,
             {
                 // The lazily created content has its own template root. These bindings live with the cached view.
                 view[!AbstractColorPickerView.HostIsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
-                view[!AbstractColorPickerView.IsClearEnabledProperty] = this[!IsClearEnabledProperty];
+                view[!AbstractColorPickerView.IsClearButtonEnabledProperty] = this[!IsClearButtonEnabledProperty];
                 view[!AbstractColorPickerView.SpectrumAxesProperty] = this[!SpectrumAxesProperty];
                 view[!AbstractColorPickerView.FormatProperty] = this[!FormatProperty];
                 view[!AbstractColorPickerView.IsAlphaEnabledProperty] = this[!IsAlphaEnabledProperty];

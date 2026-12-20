@@ -20,8 +20,8 @@ internal class SelectHandle : TemplatedControl
     public static readonly StyledProperty<bool> IsFilterEnabledProperty =
         AvaloniaProperty.Register<SelectHandle, bool>(nameof(IsFilterEnabled));
 
-    public static readonly StyledProperty<bool> IsAllowClearProperty =
-        AvaloniaProperty.Register<SelectHandle, bool>(nameof(IsAllowClear));
+    public static readonly StyledProperty<bool> IsClearButtonEnabledProperty =
+        AvaloniaProperty.Register<SelectHandle, bool>(nameof(IsClearButtonEnabled));
 
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<SelectHandle>();
@@ -70,10 +70,10 @@ internal class SelectHandle : TemplatedControl
         set => SetValue(IsFilterEnabledProperty, value);
     }
 
-    public bool IsAllowClear
+    public bool IsClearButtonEnabled
     {
-        get => GetValue(IsAllowClearProperty);
-        set => SetValue(IsAllowClearProperty, value);
+        get => GetValue(IsClearButtonEnabledProperty);
+        set => SetValue(IsClearButtonEnabledProperty, value);
     }
 
     public bool IsMotionEnabled

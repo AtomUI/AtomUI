@@ -1317,7 +1317,7 @@
     </unit>
     <unit id="P2PlaceholderTextWithAllowclear">
       <segment>
-        <source>with allowClear</source>
+        <source>With a clear button</source>
         <target state="translated">带清除按钮</target>
       </segment>
     </unit>
@@ -1329,7 +1329,7 @@
     </unit>
     <unit id="P2PlaceholderTextWithInputPasswordAndAllowclear">
       <segment>
-        <source>with input password and allowClear</source>
+        <source>Password with a clear button</source>
         <target state="translated">带清除按钮的密码输入框</target>
       </segment>
     </unit>

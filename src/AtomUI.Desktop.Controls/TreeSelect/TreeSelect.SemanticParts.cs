@@ -50,7 +50,7 @@ namespace AtomUI.Desktop.Controls;
     Since = "6.2.0")]
 // The clear button in the select handle at the right end of the input, beside the drop-down indicator. The
 // handle's template creates it hidden, and the handle decides when it is shown; this control passes
-// IsAllowClear and IsSelectionEmpty to the handle. TreeSelectClearStyle applies to the button.
+// IsClearButtonEnabled and IsSelectionEmpty to the handle. TreeSelectClearStyle applies to the button.
 [SemanticPart(
     "clear",
     SelectorClass = "semantic-clear",

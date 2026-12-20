@@ -47,10 +47,10 @@ public abstract class AbstractSelect : TemplatedControl,
     public static readonly StyledProperty<AbstractMotion?> CloseMotionProperty =
         Popup.CloseMotionProperty.AddOwner<AbstractSelect>();
     /// <summary>
-    /// Identifies the <see cref="IsAllowClear" /> property.
+    /// Identifies the <see cref="IsClearButtonEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsAllowClearProperty =
-        AvaloniaProperty.Register<AbstractSelect, bool>(nameof(IsAllowClear));
+    public static readonly StyledProperty<bool> IsClearButtonEnabledProperty =
+        AvaloniaProperty.Register<AbstractSelect, bool>(nameof(IsClearButtonEnabled));
 
     /// <summary>
     /// Identifies the <see cref="IsDropDownOpen" /> property.
@@ -304,10 +304,10 @@ public abstract class AbstractSelect : TemplatedControl,
     /// Shows a clear button in the suffix handle when <see langword="true" /> and the selection is not empty.
     /// While the pointer hovers or presses the input, the button takes the place of the open indicator.
     /// </summary>
-    public bool IsAllowClear
+    public bool IsClearButtonEnabled
     {
-        get => GetValue(IsAllowClearProperty);
-        set => SetValue(IsAllowClearProperty, value);
+        get => GetValue(IsClearButtonEnabledProperty);
+        set => SetValue(IsClearButtonEnabledProperty, value);
     }
 
     /// <summary>

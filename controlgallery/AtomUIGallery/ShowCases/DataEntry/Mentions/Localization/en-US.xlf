@@ -158,7 +158,7 @@
     </unit>
     <unit id="SemanticClearDescription">
       <segment>
-        <source>Clear button in the input suffix, rendered when IsAllowClear is enabled.</source>
+        <source>Set IsClearButtonEnabled to true to add a clear button to the input.</source>
       </segment>
     </unit>
     <unit id="SemanticContentDescription">

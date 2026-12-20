@@ -152,7 +152,7 @@ internal static partial class Cases
 
     private static async Task RevealPassword(DemoWindow host, Observation row)
     {
-        var input = new D.LineEdit { PasswordChar = '*', Text = "sample", IsEnableRevealButton = true };
+        var input = new D.LineEdit { PasswordChar = '*', Text = "sample", IsRevealButtonEnabled = true };
         await Mount(host, input);
         await ActivateHost(host);
         input.Focus();
@@ -161,7 +161,7 @@ internal static partial class Cases
         row.Tree(input);
         row.Check(input.IsFocused && input.RevealPassword, "reveal mode");
         input.RevealPassword = false;
-        input.IsEnableRevealButton = false;
+        input.IsRevealButtonEnabled = false;
         input.Text = "";
         await Program.Frame(host);
         row.Check(!input.RevealPassword && input.Text == "", "input reset");

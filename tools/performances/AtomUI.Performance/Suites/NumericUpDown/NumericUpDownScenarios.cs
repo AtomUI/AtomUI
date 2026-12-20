@@ -13,8 +13,8 @@ internal static partial class Program
         return
         [
             new PerfScenario("NumericUpDown.Default", _ => CreateNumericUpDown()),
-            new PerfScenario("NumericUpDown.AllowClear.Empty", _ => CreateNumericUpDown(isAllowClear: true)),
-            new PerfScenario("NumericUpDown.AllowClear.Value", _ => CreateNumericUpDown(value: 12, isAllowClear: true)),
+            new PerfScenario("NumericUpDown.AllowClear.Empty", _ => CreateNumericUpDown(isClearButtonEnabled: true)),
+            new PerfScenario("NumericUpDown.AllowClear.Value", _ => CreateNumericUpDown(value: 12, isClearButtonEnabled: true)),
             new PerfScenario("NumericUpDown.StringMode", _ => CreateNumericUpDown(isStringMode: true, stringValue: "0.123456789012345678901234")),
             new PerfScenario("NumericUpDown.KeyboardDisabled", _ => CreateNumericUpDown(value: 1.2m, increment: 0.1m, isKeyboardEnabled: false)),
             new PerfScenario("NumericUpDown.SizeLarge", _ => CreateNumericUpDown(sizeType: CustomizableSizeType.Large)),
@@ -45,7 +45,7 @@ internal static partial class Program
         InputControlStyleVariant styleVariant = InputControlStyleVariant.Outlined,
         InputControlStatus status = InputControlStatus.Default,
         bool isEnabled = true,
-        bool isAllowClear = false,
+        bool isClearButtonEnabled = false,
         bool isStringMode = false,
         string? stringValue = null,
         bool isKeyboardEnabled = true,
@@ -63,7 +63,7 @@ internal static partial class Program
             StyleVariant      = styleVariant,
             Status            = status,
             IsEnabled         = isEnabled,
-            IsAllowClear      = isAllowClear,
+            IsClearButtonEnabled = isClearButtonEnabled,
             IsStringMode      = isStringMode,
             StringValue       = stringValue,
             IsKeyboardEnabled = isKeyboardEnabled,
@@ -107,7 +107,7 @@ internal static partial class Program
         panel.Children.Add(CreateNumericUpDown(rightAddOn: new SettingOutlined(), width: 400));
         panel.Children.Add(CreateNumericUpDown(leftAddOn: "http://", innerRightContent: ".com", width: 400));
 
-        panel.Children.Add(CreateNumericUpDown(value: null, isAllowClear: true, width: 400));
+        panel.Children.Add(CreateNumericUpDown(value: null, isClearButtonEnabled: true, width: 400));
 
         panel.Children.Add(CreateNumericUpDown(innerLeftContent: new UserOutlined(), innerRightContent: new InfoCircleOutlined(), width: 400));
         panel.Children.Add(CreateNumericUpDown(innerLeftContent: "￥", innerRightContent: "RMB", width: 400));

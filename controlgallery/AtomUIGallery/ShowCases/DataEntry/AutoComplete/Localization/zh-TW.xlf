@@ -219,8 +219,8 @@
     </unit>
     <unit id="SemanticClearDescription">
       <segment>
-        <source>Clear button in the suffix area, rendered when IsAllowClear is enabled.</source>
-        <target state="translated">後綴區域的清除按鈕，啟用 IsAllowClear 時渲染。</target>
+        <source>Set IsClearButtonEnabled to true to add a clear button to the input.</source>
+        <target state="translated">將 IsClearButtonEnabled 設為 true 可為輸入框加入清除按鈕。</target>
       </segment>
     </unit>
     <unit id="SemanticContentDescription">

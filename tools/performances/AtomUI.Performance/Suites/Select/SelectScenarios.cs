@@ -15,7 +15,7 @@ internal static partial class Program
             }),
             new PerfScenario("Select.Single.AllowClear.Empty", _ => new Select
             {
-                IsAllowClear = true,
+                IsClearButtonEnabled = true,
                 OptionsSource = CreateSelectOptions()
             }),
             new PerfScenario("Select.Single.AllowClear.Selected", _ =>
@@ -23,7 +23,7 @@ internal static partial class Program
                 var options = CreateSelectOptions();
                 return new Select
                 {
-                    IsAllowClear  = true,
+                    IsClearButtonEnabled = true,
                     OptionsSource = options,
                     SelectedOption = options[0]
                 };

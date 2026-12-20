@@ -23,8 +23,8 @@ internal class ColorPickerInput : TemplatedControl
             Colors.White.ToHsv());
 #pragma warning restore ATOMUIGEN044
 
-    public static readonly StyledProperty<bool> IsClearEnabledProperty =
-        AbstractColorPickerView.IsClearEnabledProperty.AddOwner<ColorPickerInput>();
+    public static readonly StyledProperty<bool> IsClearButtonEnabledProperty =
+        AbstractColorPickerView.IsClearButtonEnabledProperty.AddOwner<ColorPickerInput>();
 
     public static readonly StyledProperty<bool> IsAlphaVisibleProperty =
         AbstractColorPickerView.IsAlphaVisibleProperty.AddOwner<ColorPickerInput>();
@@ -47,10 +47,10 @@ internal class ColorPickerInput : TemplatedControl
         set => SetValue(ColorValueProperty, value);
     }
 
-    public bool IsClearEnabled
+    public bool IsClearButtonEnabled
     {
-        get => GetValue(IsClearEnabledProperty);
-        set => SetValue(IsClearEnabledProperty, value);
+        get => GetValue(IsClearButtonEnabledProperty);
+        set => SetValue(IsClearButtonEnabledProperty, value);
     }
 
     public bool IsAlphaVisible

@@ -59,7 +59,7 @@
                             <atom:ColorBlock Name="PART_ClearColor"
                                              HorizontalAlignment="Right"
                                              IsEmptyColorMode="True"
-                                             IsVisible="{TemplateBinding IsClearEnabled}" />
+                                             IsVisible="{TemplateBinding IsClearButtonEnabled}" />
                             <StackPanel Orientation="Vertical" Name="ColorPickerContainer" ClipToBounds="False">
                                 <atom:ColorSpectrum
                                     Name="ColorSpectrum"
@@ -104,7 +104,7 @@
                                                        Format="{TemplateBinding Format, Mode=TwoWay}"
                                                        IsFormatEnabled="{TemplateBinding IsFormatEnabled, Mode=TwoWay}"
                                                        IsAlphaVisible="{TemplateBinding IsAlphaEffectiveVisible}"
-                                                       IsClearEnabled="{TemplateBinding IsClearEnabled}" />
+                                                       IsClearButtonEnabled="{TemplateBinding IsClearButtonEnabled}" />
                             </StackPanel>
                             <StackPanel Name="PART_ConfirmationFooter"
                                         Orientation="Horizontal"

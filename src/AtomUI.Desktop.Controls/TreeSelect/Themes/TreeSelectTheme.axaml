@@ -100,7 +100,7 @@
                                     IsEnabled="{CompiledBinding $parent[atom:TreeSelect].IsEnabled}"
                                     IsMotionEnabled="{CompiledBinding $parent[atom:TreeSelect].IsMotionEnabled}"
                                     IsLoading="{CompiledBinding $parent[atom:TreeSelect].IsLoading}"
-                                    IsAllowClear="{CompiledBinding $parent[atom:TreeSelect].IsAllowClear}"
+                                    IsClearButtonEnabled="{CompiledBinding $parent[atom:TreeSelect].IsClearButtonEnabled}"
                                     IsSelectionEmpty="{CompiledBinding $parent[atom:TreeSelect].IsSelectionEmpty}"
                                     IsDropDownOpen="{CompiledBinding $parent[atom:TreeSelect].IsDropDownOpen}" />
                             </StackPanel>

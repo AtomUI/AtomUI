@@ -294,7 +294,7 @@
             </atom:CompactSpace>
 
             <atom:CompactSpace Orientation="Horizontal" HorizontalAlignment="Stretch">
-                <atom:Select IsAllowClear="True"
+                <atom:Select IsClearButtonEnabled="True"
                              DefaultValues="Zhejiang"
                              OptionsSource="{Binding ProvinceOptions}" />
                 <atom:LineEdit Text="{product:SpaceShowCaseLangResource P2TextXihuDistrictHangzhou}" atom:CompactSpace.ItemSize="4*"/>
@@ -302,7 +302,7 @@
             </atom:CompactSpace>
 
             <atom:CompactSpace Orientation="Horizontal" HorizontalAlignment="Stretch">
-                <atom:Select IsAllowClear="True"
+                <atom:Select IsClearButtonEnabled="True"
                              DefaultValues="Zhejiang"
                              Mode="Multiple"
                              atom:CompactSpace.ItemSize="4*"
@@ -375,7 +375,7 @@
             <atom:CompactSpace Orientation="Horizontal" HorizontalAlignment="Stretch">
                 <atom:RangeTimePicker PlaceholderText="{product:SpaceShowCaseLangResource P2PlaceholderTextStartTime}" SecondaryPlaceholderText="{product:SpaceShowCaseLangResource P2SecondaryPlaceholderTextEndTime}" />
                 <atom:TreeSelect atom:CompactSpace.ItemSize="7*"
-                                 IsAllowClear="True"
+                                 IsClearButtonEnabled="True"
                                  IsFilterEnabled="True"
                                  IsDefaultExpandAll="True"
                                  PlaceholderText="{product:SpaceShowCaseLangResource P2PlaceholderTextPleaseSelect}"

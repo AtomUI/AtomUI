@@ -32,7 +32,7 @@
                         <gallery:SemanticPartPreview.PreviewContent>
                             <atom:Select x:Name="SelectSemanticOwner"
                                          Width="420"
-                                         IsAllowClear="True"
+                                         IsClearButtonEnabled="True"
                                          IsMotionEnabled="False"
                                          IsDropDownOpen="True"
                                          IsPopupPinnedOpen="True"
@@ -118,13 +118,13 @@
                          OptionsSource="{Binding SingleLucyOptions}"
                          OptionsLoader="{Binding SelectOptionsAsyncLoader}" />
 
-            <atom:Select Mode="Single" PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" IsAllowClear="True" Width="120"
+            <atom:Select Mode="Single" PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextPleaseSelect}" IsClearButtonEnabled="True" Width="120"
                          OptionsSource="{Binding SingleLucyOptions}" />
 
             <atom:Select Name="DefaultSelectedSelect"
                          Mode="Single"
                          PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
-                         IsAllowClear="True"
+                         IsClearButtonEnabled="True"
                          Width="120"
                          OptionsSource="{Binding BasicSelectedOptions}"
                          SelectedOption="{Binding DefaultSelectedOption}" />
@@ -148,7 +148,7 @@
                            FontWeight="SemiBold" />
                 <atom:Select Mode="Single"
                              PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
-                             IsAllowClear="True"
+                             IsClearButtonEnabled="True"
                              Width="220"
                              OptionsSource="{Binding BasicSelectedOptions}"
                              SelectedOption="{Binding BoundSelectedOption}" />
@@ -169,7 +169,7 @@
                            FontWeight="SemiBold" />
                 <atom:Select Mode="Multiple"
                              PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextSelectAPerson}"
-                             IsAllowClear="True"
+                             IsClearButtonEnabled="True"
                              IsSearchEnabled="True"
                              Width="300"
                              OptionsSource="{Binding BasicSelectedOptions}"
@@ -254,7 +254,7 @@
                          IsSearchClearedOnSelect="False"
                          Mode="Multiple"
                          PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextSelectAPerson}"
-                         IsAllowClear="True"
+                         IsClearButtonEnabled="True"
                          HorizontalAlignment="Stretch"
                          IsSearchEnabled="True"
                          DefaultValues="a10, c12"
@@ -262,7 +262,7 @@
             <atom:Select Name="MultiSelect2"
                          Mode="Multiple"
                          PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextSelectAPerson}"
-                         IsAllowClear="True"
+                         IsClearButtonEnabled="True"
                          HorizontalAlignment="Stretch"
                          DefaultValues="a10, c12"
                          IsEnabled="False"
@@ -302,7 +302,7 @@
         <atom:Select Mode="Multiple" PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                      IsSearchEnabled="True"
                      HorizontalAlignment="Stretch"
-                     IsAllowClear="True"
+                     IsClearButtonEnabled="True"
                      OptionsSource="{Binding CustomCountryOptions}">
             <atom:Select.OptionTemplate>
                 <DataTemplate x:DataType="views:CustomOption">
@@ -444,7 +444,7 @@
                          Name="SizeSelect2"
                          SizeType="{Binding SelectSizeType}"
                          PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextSelectAPerson}"
-                         IsAllowClear="True"
+                         IsClearButtonEnabled="True"
                          HorizontalAlignment="Stretch"
                          IsSearchEnabled="False"
                          DefaultValues="a10, c12"
@@ -645,7 +645,7 @@
                          IsSearchEnabled="True"
                          Mode="Single"
                          Width="300"
-                         IsAllowClear="True"
+                         IsClearButtonEnabled="True"
                          InnerLeftContent="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
                          OptionsSource="{Binding StyleClassOptions}"
                          PlaceholderText="Object" />
@@ -654,7 +654,7 @@
                          IsSearchEnabled="True"
                          Mode="Multiple"
                          Width="300"
-                         IsAllowClear="True"
+                         IsClearButtonEnabled="True"
                          StyleVariant="Filled"
                          InnerLeftContent="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
                          OptionsSource="{Binding StyleClassOptions}"

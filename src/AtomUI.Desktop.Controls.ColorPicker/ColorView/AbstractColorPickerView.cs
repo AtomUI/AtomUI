@@ -44,10 +44,10 @@ public abstract class AbstractColorPickerView : TemplatedControl, IMotionAwareCo
         AvaloniaProperty.Register<AbstractColorPickerView, bool>(nameof(IsFormatEnabled), true);
 
     /// <summary>
-    /// Identifies the <see cref="IsClearEnabled" /> property.
+    /// Identifies the <see cref="IsClearButtonEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsClearEnabledProperty =
-        AvaloniaProperty.Register<AbstractColorPickerView, bool>(nameof(IsClearEnabled));
+    public static readonly StyledProperty<bool> IsClearButtonEnabledProperty =
+        AvaloniaProperty.Register<AbstractColorPickerView, bool>(nameof(IsClearButtonEnabled));
 
     /// <summary>
     /// Identifies the <see cref="IsAlphaEnabled" /> property.
@@ -185,16 +185,16 @@ public abstract class AbstractColorPickerView : TemplatedControl, IMotionAwareCo
     }
 
     /// <summary>
-    /// Whether the clear block is shown. A clear request from it makes the color fully transparent and raises
+    /// Whether the panel shows its clear button. Activating the button raises
     /// <see cref="ColorValueCleared" />. The default is <see langword="false" />.
     /// </summary>
     /// <remarks>
     /// The value is also passed on to the color input in the template.
     /// </remarks>
-    public bool IsClearEnabled
+    public bool IsClearButtonEnabled
     {
-        get => GetValue(IsClearEnabledProperty);
-        set => SetValue(IsClearEnabledProperty, value);
+        get => GetValue(IsClearButtonEnabledProperty);
+        set => SetValue(IsClearButtonEnabledProperty, value);
     }
 
     /// <summary>

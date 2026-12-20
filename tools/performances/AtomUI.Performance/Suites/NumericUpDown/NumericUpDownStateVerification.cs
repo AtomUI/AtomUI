@@ -46,7 +46,7 @@ internal static partial class Program
         Expect(innerRightPresenter is { IsVisible: false },
             "The empty right presenter should start hidden.", failures);
 
-        input.SetCurrentValue(NumericUpDown.IsAllowClearProperty, true);
+        input.SetCurrentValue(NumericUpDown.IsClearButtonEnabledProperty, true);
         RefreshLayout(realized.Window);
         Expect(clearButton?.IsEffectivelyVisible == true,
             "Enabling clear with a value should reveal the existing button.", failures);

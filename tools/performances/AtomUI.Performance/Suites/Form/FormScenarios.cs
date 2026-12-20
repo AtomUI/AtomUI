@@ -110,7 +110,7 @@ internal static partial class Program
             {
                 RevealPassword       = false,
                 PasswordChar         = '*',
-                IsEnableRevealButton = true
+                IsRevealButtonEnabled = true
             }
         });
         form.Items.Add(new FormItem
@@ -256,7 +256,7 @@ internal static partial class Program
         var select = new Select
         {
             HorizontalAlignment = HorizontalAlignment.Stretch,
-            IsAllowClear        = true,
+            IsClearButtonEnabled = true,
             OptionsSource       =
             [
                 new SelectOption { Header = "Apple", Content = "apple" },

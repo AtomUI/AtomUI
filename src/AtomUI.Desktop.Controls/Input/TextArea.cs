@@ -186,7 +186,7 @@ public partial class TextArea : AbstractTextInput, IInputAffixes
     /// Always <see langword="true" />, so the base class also offers the clear button for this multi-line input.
     /// </summary>
     /// <remarks>
-    /// The button still appears only while <c>IsAllowClear</c> is set and the text can be cleared.
+    /// The button still appears only while <c>IsClearButtonEnabled</c> is set and the text can be cleared.
     /// </remarks>
     protected override bool AllowsClearForMultilineInput => true;
 

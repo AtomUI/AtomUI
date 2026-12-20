@@ -53,8 +53,8 @@ internal sealed class InputAccessoryPanel : StackPanel
 
     private void OnInputPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
-        if (_input is { } input && (e.Property == AbstractTextInput.IsAllowClearProperty ||
-                                     e.Property == AbstractTextInput.IsEnableRevealButtonProperty ||
+        if (_input is { } input && (e.Property == AbstractTextInput.IsClearButtonEnabledProperty ||
+                                     e.Property == AbstractTextInput.IsRevealButtonEnabledProperty ||
                                      e.Property == AbstractTextInput.FormFeedbackProperty ||
                                      e.Property == AbstractTextInput.IsShowCountProperty))
         {
@@ -64,18 +64,18 @@ internal sealed class InputAccessoryPanel : StackPanel
 
     private void SyncAccessories(AbstractTextInput input)
     {
-        if (!input.IsAllowClear && _clearButton is Button previous)
+        if (!input.IsClearButtonEnabled && _clearButton is Button previous)
         {
             input.UnsetClearButton(previous);
         }
 
         var index = 0;
-        UpdatePart(ref _clearButton, input.IsAllowClear, ClearButtonTemplate, input, ref index);
+        UpdatePart(ref _clearButton, input.IsClearButtonEnabled, ClearButtonTemplate, input, ref index);
         if (_clearButton is Button button)
         {
             input.SetClearButton(button);
         }
-        UpdatePart(ref _revealButton, input.IsEnableRevealButton, RevealButtonTemplate, input, ref index);
+        UpdatePart(ref _revealButton, input.IsRevealButtonEnabled, RevealButtonTemplate, input, ref index);
         UpdatePart(ref _feedback, input.FormFeedback is not null, FeedbackTemplate, input, ref index);
         index = Children.Count;
         UpdatePart(ref _count, input.IsShowCount, CountTemplate, input, ref index);

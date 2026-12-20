@@ -11,8 +11,8 @@ internal static partial class Program
         return
         [
             new PerfScenario("LineEdit.Default", _ => CreateLineEdit()),
-            new PerfScenario("LineEdit.AllowClear", _ => CreateLineEdit(text: "clear text", isAllowClear: true)),
-            new PerfScenario("LineEdit.Reveal", _ => CreateLineEdit(text: "secret", isEnableRevealButton: true, passwordChar: '*')),
+            new PerfScenario("LineEdit.AllowClear", _ => CreateLineEdit(text: "clear text", isClearButtonEnabled: true)),
+            new PerfScenario("LineEdit.Reveal", _ => CreateLineEdit(text: "secret", isRevealButtonEnabled: true, passwordChar: '*')),
             new PerfScenario("LineEdit.Count", _ => CreateLineEdit(text: "count text", isShowCount: true, maxLength: 100)),
             new PerfScenario("LineEdit.InnerRight", _ => CreateLineEdit(innerRightContent: new Avalonia.Controls.TextBlock { Text = "kg" })),
             new PerfScenario("LineEdit.FormFeedback", _ => CreateLineEdit(formFeedback: new FormValidateFeedback
@@ -65,8 +65,8 @@ internal static partial class Program
 
     private static LineEdit CreateLineEdit(
         string? text = null,
-        bool isAllowClear = false,
-        bool isEnableRevealButton = false,
+        bool isClearButtonEnabled = false,
+        bool isRevealButtonEnabled = false,
         bool isShowCount = false,
         int maxLength = 0,
         char passwordChar = '\0',
@@ -79,8 +79,8 @@ internal static partial class Program
         {
             Width                = 260,
             Text                 = text,
-            IsAllowClear         = isAllowClear,
-            IsEnableRevealButton = isEnableRevealButton,
+            IsClearButtonEnabled = isClearButtonEnabled,
+            IsRevealButtonEnabled = isRevealButtonEnabled,
             IsShowCount          = isShowCount,
             PasswordChar         = passwordChar,
             InnerRightContent    = innerRightContent,
@@ -107,7 +107,7 @@ internal static partial class Program
         {
             Orientation = orientation
         };
-        compactSpace.Children.Add(CreateLineEdit(text: "first", isAllowClear: true));
+        compactSpace.Children.Add(CreateLineEdit(text: "first", isClearButtonEnabled: true));
         compactSpace.Children.Add(CreateLineEdit(text: "middle"));
         compactSpace.Children.Add(CreateLineEdit(text: "last", isShowCount: true, maxLength: 50));
         return compactSpace;

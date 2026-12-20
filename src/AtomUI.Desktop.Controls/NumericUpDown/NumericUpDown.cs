@@ -105,10 +105,10 @@ public partial class NumericUpDown : AbstractNumericUpDown,
         InputControlStyleVariantProperty.StyleVariantProperty.AddOwner<NumericUpDown>();
 
     /// <summary>
-    /// Identifies the <see cref="IsAllowClear" /> property.
+    /// Identifies the <see cref="IsClearButtonEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsAllowClearProperty =
-        TextBox.IsAllowClearProperty.AddOwner<NumericUpDown>();
+    public static readonly StyledProperty<bool> IsClearButtonEnabledProperty =
+        TextBox.IsClearButtonEnabledProperty.AddOwner<NumericUpDown>();
 
     /// <summary>
     /// Identifies the <see cref="IsMotionEnabled" /> property.
@@ -239,10 +239,10 @@ public partial class NumericUpDown : AbstractNumericUpDown,
     /// read-only and its text is not empty; clicking it sets the value to <see langword="null" /> and moves focus
     /// back to the text box.
     /// </summary>
-    public bool IsAllowClear
+    public bool IsClearButtonEnabled
     {
-        get => GetValue(IsAllowClearProperty);
-        set => SetValue(IsAllowClearProperty, value);
+        get => GetValue(IsClearButtonEnabledProperty);
+        set => SetValue(IsClearButtonEnabledProperty, value);
     }
 
     /// <summary>
@@ -398,9 +398,9 @@ public partial class NumericUpDown : AbstractNumericUpDown,
     {
         base.OnPropertyChanged(change);
         if (change.Property == IsReadOnlyProperty || change.Property == TextProperty ||
-            change.Property == IsAllowClearProperty)
+            change.Property == IsClearButtonEnabledProperty)
         {
-            IsEffectiveShowClearButton = IsAllowClear && !IsReadOnly && !string.IsNullOrEmpty(Text);
+            IsEffectiveShowClearButton = IsClearButtonEnabled && !IsReadOnly && !string.IsNullOrEmpty(Text);
         }
     }
 

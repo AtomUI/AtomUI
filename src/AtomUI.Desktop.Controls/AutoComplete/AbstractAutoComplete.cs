@@ -133,10 +133,10 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
             defaultBindingMode: BindingMode.TwoWay, enableDataValidation: true);
 
     /// <summary>
-    /// Identifies the <see cref="IsAllowClear" /> property.
+    /// Identifies the <see cref="IsClearButtonEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsAllowClearProperty =
-        AvaloniaProperty.Register<AbstractAutoComplete, bool>(nameof(IsAllowClear));
+    public static readonly StyledProperty<bool> IsClearButtonEnabledProperty =
+        AvaloniaProperty.Register<AbstractAutoComplete, bool>(nameof(IsClearButtonEnabled));
 
     /// <summary>
     /// Identifies the <see cref="IsAutoFocus" /> property.
@@ -346,7 +346,7 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
 
     /// <summary>
     /// Icon shown on the clear button in the suffix area of the input. The button is rendered only while
-    /// <see cref="IsAllowClear" /> is <see langword="true" />.
+    /// <see cref="IsClearButtonEnabled" /> is <see langword="true" />.
     /// </summary>
     public PathIcon? ClearIcon
     {
@@ -437,10 +437,10 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
     /// <summary>
     /// Shows a clear button in the suffix area of the input. The value is handed to the input area of the template.
     /// </summary>
-    public bool IsAllowClear
+    public bool IsClearButtonEnabled
     {
-        get => GetValue(IsAllowClearProperty);
-        set => SetValue(IsAllowClearProperty, value);
+        get => GetValue(IsClearButtonEnabledProperty);
+        set => SetValue(IsClearButtonEnabledProperty, value);
     }
 
     /// <summary>

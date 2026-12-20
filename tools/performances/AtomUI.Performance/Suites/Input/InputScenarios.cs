@@ -13,14 +13,14 @@ internal static partial class Program
         return
         [
             new PerfScenario("TextBox.Default", _ => CreateTextBox()),
-            new PerfScenario("TextBox.AllowClear.Empty", _ => CreateTextBox(isAllowClear: true)),
-            new PerfScenario("TextBox.AllowClear.Text", _ => CreateTextBox(text: "clear text", isAllowClear: true)),
-            new PerfScenario("TextBox.Reveal", _ => CreateTextBox(text: "secret", isEnableRevealButton: true, passwordChar: '*')),
+            new PerfScenario("TextBox.AllowClear.Empty", _ => CreateTextBox(isClearButtonEnabled: true)),
+            new PerfScenario("TextBox.AllowClear.Text", _ => CreateTextBox(text: "clear text", isClearButtonEnabled: true)),
+            new PerfScenario("TextBox.Reveal", _ => CreateTextBox(text: "secret", isRevealButtonEnabled: true, passwordChar: '*')),
             new PerfScenario("TextBox.Count", _ => CreateTextBox(text: "count text", isShowCount: true, maxLength: 100)),
             new PerfScenario("TextBox.InnerRight", _ => CreateTextBox(innerRightContent: new Avalonia.Controls.TextBlock { Text = "kg" })),
             new PerfScenario("LineEdit.Default", _ => CreateInputLineEdit()),
-            new PerfScenario("LineEdit.AllowClear", _ => CreateInputLineEdit(text: "clear text", isAllowClear: true)),
-            new PerfScenario("LineEdit.Reveal", _ => CreateInputLineEdit(text: "secret", isEnableRevealButton: true, passwordChar: '*')),
+            new PerfScenario("LineEdit.AllowClear", _ => CreateInputLineEdit(text: "clear text", isClearButtonEnabled: true)),
+            new PerfScenario("LineEdit.Reveal", _ => CreateInputLineEdit(text: "secret", isRevealButtonEnabled: true, passwordChar: '*')),
             new PerfScenario("LineEdit.Count", _ => CreateInputLineEdit(text: "count text", isShowCount: true, maxLength: 100)),
             new PerfScenario("LineEdit.InnerLeftRight", _ => CreateInputLineEdit(
                 innerLeftContent: new UserOutlined(),
@@ -32,7 +32,7 @@ internal static partial class Program
             new PerfScenario("SearchEdit.TextButton", _ => CreateSearchEdit(searchButtonText: "Search")),
             new PerfScenario("SearchEdit.Primary", _ => CreateSearchEdit(searchButtonText: "Search", searchButtonStyle: SearchButtonType.Primary)),
             new PerfScenario("SearchEdit.Loading", _ => CreateSearchEdit(searchButtonStyle: SearchButtonType.Primary, isOperating: true)),
-            new PerfScenario("SearchEdit.AllowClear", _ => CreateSearchEdit(text: "search", isAllowClear: true)),
+            new PerfScenario("SearchEdit.AllowClear", _ => CreateSearchEdit(text: "search", isClearButtonEnabled: true)),
             new PerfScenario("SearchEdit.InnerRight", _ => CreateSearchEdit(innerRightContent: new AudioOutlined { Width = 16, Height = 16 })),
             new PerfScenario("SearchEdit.LeftAddOn", _ => CreateSearchEdit(leftAddOn: new Avalonia.Controls.TextBlock { Text = "https://" })),
             new PerfScenario("TextArea.Default", _ => CreateTextArea()),
@@ -40,7 +40,7 @@ internal static partial class Program
             new PerfScenario("TextArea.AutoSize", _ => CreateTextArea(isAutoSize: true, minLines: 3, maxLines: 6)),
             new PerfScenario("TextArea.Count", _ => CreateTextArea(text: "count text", isShowCount: true, maxLength: 100)),
             new PerfScenario("TextArea.Resizable", _ => CreateTextArea(isResizable: true)),
-            new PerfScenario("TextArea.AllowClear", _ => CreateTextArea(text: "clear text", isAllowClear: true)),
+            new PerfScenario("TextArea.AllowClear", _ => CreateTextArea(text: "clear text", isClearButtonEnabled: true)),
             new PerfScenario("TextArea.Status", _ => CreateTextArea(isShowCount: true, maxLength: 100, status: InputControlStatus.Error)),
             new PerfScenario("Input.GalleryShape", _ => CreateInputGalleryShape())
         ];
@@ -48,8 +48,8 @@ internal static partial class Program
 
     private static AtomUI.Desktop.Controls.TextBox CreateTextBox(
         string? text = null,
-        bool isAllowClear = false,
-        bool isEnableRevealButton = false,
+        bool isClearButtonEnabled = false,
+        bool isRevealButtonEnabled = false,
         bool isShowCount = false,
         int maxLength = 0,
         char passwordChar = '\0',
@@ -59,8 +59,8 @@ internal static partial class Program
         {
             Width                = 260,
             Text                 = text,
-            IsAllowClear         = isAllowClear,
-            IsEnableRevealButton = isEnableRevealButton,
+            IsClearButtonEnabled = isClearButtonEnabled,
+            IsRevealButtonEnabled = isRevealButtonEnabled,
             IsShowCount          = isShowCount,
             PasswordChar         = passwordChar,
             InnerRightContent    = innerRightContent
@@ -76,8 +76,8 @@ internal static partial class Program
 
     private static LineEdit CreateInputLineEdit(
         string? text = null,
-        bool isAllowClear = false,
-        bool isEnableRevealButton = false,
+        bool isClearButtonEnabled = false,
+        bool isRevealButtonEnabled = false,
         bool isShowCount = false,
         int maxLength = 0,
         char passwordChar = '\0',
@@ -90,8 +90,8 @@ internal static partial class Program
         {
             Width                = 260,
             Text                 = text,
-            IsAllowClear         = isAllowClear,
-            IsEnableRevealButton = isEnableRevealButton,
+            IsClearButtonEnabled = isClearButtonEnabled,
+            IsRevealButtonEnabled = isRevealButtonEnabled,
             IsShowCount          = isShowCount,
             PasswordChar         = passwordChar,
             InnerLeftContent     = innerLeftContent,
@@ -110,7 +110,7 @@ internal static partial class Program
 
     private static SearchEdit CreateSearchEdit(
         string? text = null,
-        bool isAllowClear = false,
+        bool isClearButtonEnabled = false,
         SearchButtonType searchButtonStyle = SearchButtonType.Default,
         string? searchButtonText = null,
         bool isOperating = false,
@@ -121,7 +121,7 @@ internal static partial class Program
         {
             Width             = 260,
             Text              = text,
-            IsAllowClear      = isAllowClear,
+            IsClearButtonEnabled = isClearButtonEnabled,
             SearchButtonStyle = searchButtonStyle,
             SearchButtonContent  = searchButtonText,
             IsOperating       = isOperating,
@@ -139,7 +139,7 @@ internal static partial class Program
         bool isShowCount = false,
         int maxLength = 0,
         bool isResizable = false,
-        bool isAllowClear = false,
+        bool isClearButtonEnabled = false,
         InputControlStatus status = InputControlStatus.Default)
     {
         var textArea = new TextArea
@@ -152,7 +152,7 @@ internal static partial class Program
             MaxLines     = maxLines,
             IsShowCount  = isShowCount,
             IsResizable  = isResizable,
-            IsAllowClear = isAllowClear,
+            IsClearButtonEnabled = isClearButtonEnabled,
             Status       = status
         };
 
@@ -176,8 +176,8 @@ internal static partial class Program
         {
             panel.Children.Add(CreateInputLineEdit(
                 text: i % 4 == 0 ? "mysite" : null,
-                isAllowClear: i % 13 == 0,
-                isEnableRevealButton: i % 17 == 0,
+                isClearButtonEnabled: i % 13 == 0,
+                isRevealButtonEnabled: i % 17 == 0,
                 isShowCount: i % 19 == 0,
                 maxLength: 100,
                 passwordChar: i % 17 == 0 ? '*' : '\0',
@@ -191,7 +191,7 @@ internal static partial class Program
         {
             panel.Children.Add(CreateSearchEdit(
                 text: i % 5 == 0 ? "search" : null,
-                isAllowClear: i % 9 == 0,
+                isClearButtonEnabled: i % 9 == 0,
                 searchButtonStyle: i % 3 == 0 ? SearchButtonType.Primary : SearchButtonType.Default,
                 searchButtonText: i % 2 == 0 ? "Search" : null,
                 isOperating: i % 11 == 0,
@@ -210,7 +210,7 @@ internal static partial class Program
                 isShowCount: i % 2 == 0,
                 maxLength: 100,
                 isResizable: i % 3 == 0,
-                isAllowClear: i % 7 == 0,
+                isClearButtonEnabled: i % 7 == 0,
                 status: i % 5 == 0 ? InputControlStatus.Error : InputControlStatus.Default));
         }
 

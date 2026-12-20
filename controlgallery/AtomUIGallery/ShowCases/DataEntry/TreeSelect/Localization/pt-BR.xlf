@@ -447,8 +447,8 @@
     </unit>
     <unit id="SemanticClearDescription">
       <segment>
-        <source>Clear button in the suffix handle, rendered when IsAllowClear is enabled.</source>
-        <target state="translated">Botão de limpeza dentro do handle de sufixo, renderizado quando IsAllowClear está habilitado.</target>
+        <source>Set IsClearButtonEnabled to true to show the clear button when hovering over or pressing a nonempty selection.</source>
+        <target state="translated">Defina IsClearButtonEnabled como true para mostrar o botão de limpar ao passar o ponteiro sobre o campo ou pressioná-lo quando houver uma seleção.</target>
       </segment>
     </unit>
     <unit id="SemanticContentDescription">

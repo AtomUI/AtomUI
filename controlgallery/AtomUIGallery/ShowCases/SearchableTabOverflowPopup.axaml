@@ -45,7 +45,7 @@
                 <atom:LineEdit x:Name="PART_SearchInput"
                                Text="{Binding Query, ElementName=Root, Mode=TwoWay}"
                                PlaceholderText="{Binding SearchPlaceholder, ElementName=Root}"
-                               IsAllowClear="True">
+                               IsClearButtonEnabled="True">
                     <atom:LineEdit.InnerLeftContent>
                         <antdicons:SearchOutlined />
                     </atom:LineEdit.InnerLeftContent>

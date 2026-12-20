@@ -59,10 +59,10 @@ public partial class Mentions : TemplatedControl,
             enableDataValidation: true);
     
     /// <summary>
-    /// Identifies the <see cref="IsAllowClear" /> property.
+    /// Identifies the <see cref="IsClearButtonEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsAllowClearProperty =
-        AvaloniaProperty.Register<Mentions, bool>(nameof(IsAllowClear));
+    public static readonly StyledProperty<bool> IsClearButtonEnabledProperty =
+        AvaloniaProperty.Register<Mentions, bool>(nameof(IsClearButtonEnabled));
     
     /// <summary>
     /// Identifies the <see cref="IsAutoFocus" /> property.
@@ -285,8 +285,8 @@ public partial class Mentions : TemplatedControl,
         CustomizableSizeTypeControlProperty.SizeTypeProperty.AddOwner<Mentions>();
     
     /// <summary>
-    /// Icon of the clear button that <see cref="IsAllowClear" /> shows. When it is <see langword="null" /> when
-    /// the control initializes, the control uses a <c>CloseCircleFilled</c> icon.
+    /// Icon for the button enabled by <see cref="IsClearButtonEnabled" />. When the control initializes with
+    /// a <see langword="null" /> icon, it uses <c>CloseCircleFilled</c>.
     /// </summary>
     public PathIcon? ClearIcon
     {
@@ -309,10 +309,10 @@ public partial class Mentions : TemplatedControl,
     /// Shows a clear button in the suffix of the input frame while <see langword="true" />. The value is passed
     /// to the inner text area.
     /// </summary>
-    public bool IsAllowClear
+    public bool IsClearButtonEnabled
     {
-        get => GetValue(IsAllowClearProperty);
-        set => SetValue(IsAllowClearProperty, value);
+        get => GetValue(IsClearButtonEnabledProperty);
+        set => SetValue(IsClearButtonEnabledProperty, value);
     }
     
     /// <summary>

@@ -130,7 +130,7 @@
                 </atom:FormItem.Validators>
                 <atom:LineEdit RevealPassword="False"
                                PasswordChar="•"
-                               IsEnableRevealButton="True" />
+                               IsRevealButtonEnabled="True" />
             </atom:FormItem>
             <atom:FormItem FieldName="remember">
                 <atom:CheckBox Content="{product:FormShowCaseLangResource P2ContentRememberMe}" />
@@ -175,7 +175,7 @@
                         <atom:FormNotNullValidator Message="{product:FormShowCaseLangResource P2MessagePleaseEnterGender}" />
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
-                <atom:Select IsAllowClear="True"
+                <atom:Select IsClearButtonEnabled="True"
                              PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextSelectAOptionAndChangeInputTextAbove}"
                              HorizontalAlignment="Stretch"
                              OptionsSource="{Binding GenderOptions}" />
@@ -1147,7 +1147,7 @@
                         <atom:FormAssertValidator Result="Error"/>
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
-                <atom:Select IsAllowClear="True"
+                <atom:Select IsClearButtonEnabled="True"
                              PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextIMSelect}"
                              DefaultValues="1"
                              HorizontalAlignment="Stretch"
@@ -1163,7 +1163,7 @@
                         <atom:FormAssertValidator Result="Warning"/>
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
-                <atom:Cascader IsAllowClear="True"
+                <atom:Cascader IsClearButtonEnabled="True"
                                PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextIMSelect}"
                                HorizontalAlignment="Stretch"
                                IsPopupMatchSelectWidth="False"
@@ -1179,7 +1179,7 @@
                         <atom:FormAssertValidator Result="Warning"/>
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
-                <atom:TreeSelect IsAllowClear="True"
+                <atom:TreeSelect IsClearButtonEnabled="True"
                                  PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextIMTreeselect}"
                                  HorizontalAlignment="Stretch"
                                  IsPopupMatchSelectWidth="False"
@@ -1194,7 +1194,7 @@
                         <atom:FormAssertValidator Result="Success"/>
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
-                <atom:NumericUpDown IsAllowClear="True" HorizontalAlignment="Stretch"/>
+                <atom:NumericUpDown IsClearButtonEnabled="True" HorizontalAlignment="Stretch"/>
             </atom:FormItem>
 
             <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextSuccess}"
@@ -1205,7 +1205,7 @@
                         <atom:FormAssertValidator Result="Success"/>
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
-                <atom:LineEdit IsAllowClear="True" PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextWithAllowclear}"/>
+                <atom:LineEdit IsClearButtonEnabled="True" PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextWithAllowclear}"/>
             </atom:FormItem>
 
             <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextWarning}"
@@ -1218,7 +1218,7 @@
                 </atom:FormItem.Validators>
                 <atom:LineEdit RevealPassword="False"
                                PasswordChar="•"
-                               IsEnableRevealButton="True"
+                               IsRevealButtonEnabled="True"
                                PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextWithInputPassword}"/>
             </atom:FormItem>
 
@@ -1232,8 +1232,8 @@
                 </atom:FormItem.Validators>
                 <atom:LineEdit RevealPassword="False"
                                PasswordChar="•"
-                               IsAllowClear="True"
-                               IsEnableRevealButton="True"
+                               IsClearButtonEnabled="True"
+                               IsRevealButtonEnabled="True"
                                PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextWithInputPasswordAndAllowclear}"/>
             </atom:FormItem>
 
@@ -1258,7 +1258,7 @@
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
                 <atom:TextArea IsShowCount="True"
-                               IsAllowClear="True"/>
+                               IsClearButtonEnabled="True"/>
             </atom:FormItem>
 
             <atom:FormActionsItem>
@@ -1452,7 +1452,7 @@
                 </atom:FormItem.Validators>
                 <atom:LineEdit RevealPassword="False"
                                PasswordChar="•"
-                               IsEnableRevealButton="True" />
+                               IsRevealButtonEnabled="True" />
             </atom:FormItem>
             <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextConfirmPassword}"
                            FieldName="confirm"
@@ -1465,7 +1465,7 @@
                 </atom:FormItem.Validators>
                 <atom:LineEdit RevealPassword="False"
                                PasswordChar="•"
-                               IsEnableRevealButton="True" />
+                               IsRevealButtonEnabled="True" />
             </atom:FormItem>
             <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextNickname}"
                            FieldName="nickname"
@@ -1488,7 +1488,7 @@
                     </atom:FormValidatorProvider>
                 </atom:FormItem.Validators>
                 <atom:Cascader HorizontalAlignment="Stretch"
-                               IsAllowClear="True"
+                               IsClearButtonEnabled="True"
                                OptionsSource="{Binding PresetCascaderOptions}" />
             </atom:FormItem>
 
@@ -1654,7 +1654,7 @@
                 <atom:Select PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextPleaseSelectFavouriteColors}"
                              HorizontalAlignment="Stretch"
                              Mode="Multiple"
-                             IsAllowClear="True"
+                             IsClearButtonEnabled="True"
                              OptionsSource="{Binding ColorOptions}" />
             </atom:FormItem>
 

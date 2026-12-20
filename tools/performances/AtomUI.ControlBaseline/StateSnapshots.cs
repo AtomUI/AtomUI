@@ -30,9 +30,11 @@ internal static class StateSnapshots
     // Boolean properties that change appearance; each is rendered once set to the opposite of its default.
     private static readonly HashSet<string> VisualBoolProperties = new(StringComparer.Ordinal)
     {
-        "IsDanger", "IsGhost", "IsLoading", "IsChecked", "IsBordered", "IsReadOnly", "IsAllowClear", "IsShowIcon",
+        "IsDanger", "IsGhost", "IsLoading", "IsChecked", "IsBordered", "IsReadOnly", "IsShowIcon",
+        nameof(AtomUI.Desktop.Controls.Rate.IsAllowClear), nameof(AtomUI.Desktop.Controls.TextBox.IsClearButtonEnabled),
         "IsClosable", "IsPlain", "IsBlock", "IsDashed", "IsSelected", "IsExpanded", "IsActive", "IsShowTime",
-        "IsMultiple", "IsShowLine", "IsCheckable", "IsIndeterminate", "IsGhostStyle", "IsEnableRevealButton"
+        "IsMultiple", "IsShowLine", "IsCheckable", "IsIndeterminate", "IsGhostStyle",
+        nameof(AtomUI.Desktop.Controls.TextBox.IsRevealButtonEnabled)
     };
 
     private static readonly string[] PseudoClasses =

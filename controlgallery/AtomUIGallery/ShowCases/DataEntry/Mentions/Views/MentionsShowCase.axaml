@@ -30,7 +30,7 @@
                         <gallery:SemanticPartPreview.PreviewContent>
                             <atom:Mentions x:Name="MentionsSemanticOwner"
                                            Width="420"
-                                           IsAllowClear="True"
+                                           IsClearButtonEnabled="True"
                                            IsMotionEnabled="False"
                                            IsDropDownOpen="True"
                                            IsPopupPinnedOpen="True"
@@ -102,7 +102,7 @@
         <StackPanel Orientation="Vertical" Spacing="12">
             <atom:Mentions HorizontalAlignment="Stretch"
                            OptionsSource="{Binding BasicMentionOptions}"
-                           IsAllowClear="True"
+                           IsClearButtonEnabled="True"
                            Value="{Binding BoundValue}" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <atom:TextBlock VerticalAlignment="Center"
@@ -286,11 +286,11 @@
             <atom:Mentions Name="ClearableMentions1"
                            HorizontalAlignment="Stretch"
                            OptionsSource="{Binding BasicMentionOptions}"
-                           IsAllowClear="True"/>
+                           IsClearButtonEnabled="True"/>
             <atom:Mentions HorizontalAlignment="Stretch"
                            Name="ClearableMentions2"
                            OptionsSource="{Binding BasicMentionOptions}"
-                           IsAllowClear="True"
+                           IsClearButtonEnabled="True"
                            PreferredLines="3"/>
         </StackPanel>
             </DataTemplate>
@@ -333,14 +333,14 @@
             <atom:Mentions Classes="semantic-styles-demo"
                            Name="ObjectStylesMentions"
                            Width="300"
-                           IsAllowClear="True"
+                           IsClearButtonEnabled="True"
                            InnerLeftContent="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
                            OptionsSource="{Binding StyleClassOptions}"
                            PlaceholderText="Object" />
             <atom:Mentions Classes="semantic-styles-demo semantic-styles-filled-demo"
                            Name="FunctionStylesMentions"
                            Width="300"
-                           IsAllowClear="True"
+                           IsClearButtonEnabled="True"
                            StyleVariant="Filled"
                            InnerLeftContent="{antdicons:AntDesignIconProvider Kind=MehOutlined}"
                            OptionsSource="{Binding StyleClassOptions}"
@@ -349,7 +349,7 @@
                            Name="MultilineStylesMentions"
                            Width="300"
                            PreferredLines="3"
-                           IsAllowClear="True"
+                           IsClearButtonEnabled="True"
                            OptionsSource="{Binding StyleClassOptions}"
                            PlaceholderText="Multiline" />
         </StackPanel>

@@ -6,7 +6,7 @@ using Avalonia.Controls.Presenters;
 namespace AtomUI.Desktop.Controls;
 
 // The clear button at the right end of the field, just before the dropdown arrow. It is visible only while
-// IsAllowClear and IsClearAvailable are true, the control is enabled, and the pointer is over the control or
+// IsClearButtonEnabled and IsClearAvailable are true, the control is enabled, and the pointer is over the control or
 // focus is within it. ComboBoxClearStyle applies to the button.
 [SemanticPart(
     "clear",

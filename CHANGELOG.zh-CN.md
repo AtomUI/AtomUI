@@ -6,6 +6,46 @@ AtomUI 的重要变更记录在此文件中。
 
 英文版本见 [CHANGELOG.md](CHANGELOG.md)。
 
+## 6.4.0-preview.1
+
+`2026-12-20`
+
+- Breaking Changes
+  - 升级 Avalonia，自建 Gallery 迁移到 GalleryKit，重新编译 AXAML。[包与构建](docs/releases/6.4.0-preview.1-api-changes.zh-CN.md#packages)
+  - 重新生成主题键，通过管理器解析主题回调，检查尺寸运算和缺失键。[主题与共享类型](docs/releases/6.4.0-preview.1-api-changes.zh-CN.md#themes)
+  - 分开处理文件准入与上传结果，指定隐藏字段是否参与校验。[上传与校验](docs/releases/6.4.0-preview.1-api-changes.zh-CN.md#upload)
+  - 迁移日期时间范围、数字编辑原文、输入框前后缀和颜色格式化器。[编辑器与范围](docs/releases/6.4.0-preview.1-api-changes.zh-CN.md#input)
+  - 更新异步查询回调、树节点父子关系和选择集合。[选择与树](docs/releases/6.4.0-preview.1-api-changes.zh-CN.md#selection)
+  - 更新 DataGrid 筛选与冻结列、列表选择和分页事件。[列表与表格](docs/releases/6.4.0-preview.1-api-changes.zh-CN.md#lists)
+  - 分别配置弹层定位与宿主，迁移窗口模板、浮出层和抽屉。[窗口与弹层](docs/releases/6.4.0-preview.1-api-changes.zh-CN.md#popups)
+  - 区分对话框动作与结果，更新消息和漫游引导的生命周期。[对话框与反馈](docs/releases/6.4.0-preview.1-api-changes.zh-CN.md#feedback)
+  - 更新按钮模板、指针交互、滑块提交时机与进度样式。[按钮与指示器](docs/releases/6.4.0-preview.1-api-changes.zh-CN.md#buttons)
+  - 迁移栅格尺寸、面板外框、标签页标题和导航模板。[布局与导航](docs/releases/6.4.0-preview.1-api-changes.zh-CN.md#layout)
+  - 核对文本高亮、图片状态、计时方式和自定义展示模板。[内容与动画](docs/releases/6.4.0-preview.1-api-changes.zh-CN.md#display)
+- AdaptiveLayout
+  - 按宿主宽度分配各面板空间。面板折叠时可切换到紧凑内容，并指定焦点回退目标。
+  - 分别设置显示阈值与恢复余量，减少断点附近反复切换。
+- 上传与数据输入
+  - 分别报告文件准入和每次上传的结果。重试后仍可取得此前尝试的结果。
+  - 编辑不完整的范围时保留已确认的一端。数值输入框分别保存输入原文和解析后的数值。
+  - 忽略过期查询结果，区分当前候选项与已提交选择。
+- 列表与导航
+  - 子树变动和重新加载时同步勾选节点、父子关系及选择快照。
+  - 同步 DataGrid 筛选值和列状态。ListView 更新及穿梭面板间移动数据时保持选择稳定。
+- 主题与控件
+  - 修复运行时开启跟随系统外观后主题未同步的问题。#567
+  - 修正 Ant Design 滑块的轨道和手柄样式、PrimeNG Aura 面板间距及展开内容的对齐。
+  - 侧边内容变化时保持页签标题对齐，关闭面板后恢复焦点。
+- 窗口与弹层
+  - macOS 实时调整窗口大小时保持标题栏按钮对齐，修正 Windows 10 顶部边框。
+  - 避免锚定弹层遮挡标题栏，修复移除菜单锚点时的崩溃。#569
+- 资源生命周期
+  - TreeView 丢失指针捕获或离开窗口时释放拖动预览。复用页签和按钮内容时释放旧宿主。
+  - Windows 空闲时停止渲染回调。应用保留内容时，释放已离树的合成节点。
+- Gallery
+  - 恢复桌面任务栏标题并使用共享应用图标。#559 #560
+  - 增加自适应布局示例和多选快捷键说明。
+
 ## 6.3.5
 
 `2026-12-12`

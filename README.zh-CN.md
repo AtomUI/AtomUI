@@ -3,7 +3,7 @@
 <div align="center">
 
 [![AntDesign](https://img.shields.io/badge/AntDesign%20-6.0-1677ff?style=flat-square&logo=antdesign)](https://ant-design.antgroup.com/components/overview-cn)
-[![AtomUI](https://img.shields.io/badge/AtomUI-6.3.5-1677ff?style=flat-square)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
+[![AtomUI](https://img.shields.io/badge/AtomUI-6.4.0--preview.1-1677ff?style=flat-square)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
 [![NuGet Download](https://img.shields.io/nuget/dt/AtomUI.Desktop.Controls?style=flat-square&logo=nuget&label=downloads)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
 [![][github-license-shield]][github-license-link]
 
@@ -78,9 +78,9 @@ net8-only 包兼容桥接面向 .NET 10 及以后，net8 裁剪与 NativeAOT 后
 
 #### 最新版本说明
 
-AtomUI 6.3.5 由 Upload 管理文件列表，修复分组翻页、行回收与异步换源后的选择问题。
-升级前请核对上传、集合视图、树控件、表单和文本编辑的破坏性变更。
-[迁移指南](docs/releases/6.3.5-api-changes.zh-CN.md) · [更新日志](./CHANGELOG.zh-CN.md#635)
+AtomUI 6.4.0-preview.1 新增按容器宽度分配空间的 AdaptiveLayout。Upload 分别报告文件准入和每次上传的结果。
+从 6.3.5 升级时，请先迁移主题键、控件属性及事件处理代码，统一包版本后重新编译应用和 AXAML。
+[迁移指南](docs/releases/6.4.0-preview.1-api-changes.zh-CN.md) · [更新日志](./CHANGELOG.zh-CN.md#640-preview1)
 
 #### 感谢通明湖中心孵化 AtomUI OSS
 
@@ -136,7 +136,7 @@ DataGrid、ColorPicker 和 Extras 按需添加。
 | AtomUI.Generator                    | 面向自定义控件、Token 与本地化开发的源代码生成器   |
 
 ```bash
-dotnet add package AtomUI.Desktop.Controls.Themes.AntDesign --version 6.3.5
+dotnet add package AtomUI.Desktop.Controls.Themes.AntDesign --version 6.4.0-preview.1
 ```
 
 您也可以在 IDE 的 NuGet 包管理器中安装。以 Rider 为例，可以依次点击：
@@ -163,7 +163,7 @@ NuGet -> 软件包
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="AtomUI.Desktop.Controls.Themes.AntDesign" Version="6.3.5"/>
+        <PackageReference Include="AtomUI.Desktop.Controls.Themes.AntDesign" Version="6.4.0-preview.1"/>
         <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.1"/>
         <PackageReference Include="AtomUI.Fonts.AlibabaSans" Version="6.3.2"/>
     </ItemGroup>

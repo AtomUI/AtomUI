@@ -4,6 +4,46 @@ All notable changes to AtomUI are documented in this file.
 
 `AtomUI` follows Semantic Versioning 2.0.0.
 
+## 6.4.0-preview.1
+
+`2026-12-20`
+
+- Breaking Changes
+  - Upgrade Avalonia, replace GalleryBase in custom galleries and rebuild compiled AXAML. [Packages and build](docs/releases/6.4.0-preview.1-api-changes.md#packages)
+  - Regenerate token keys and resolve theme callbacks through the manager. Review dimension arithmetic and missing keys. [Themes and shared types](docs/releases/6.4.0-preview.1-api-changes.md#themes)
+  - Handle file admission separately from upload attempts and specify how hidden form fields participate in validation. [Upload and validation](docs/releases/6.4.0-preview.1-api-changes.md#upload)
+  - Migrate time and date ranges, raw numeric text, affixes and color formatters. [Editors and ranges](docs/releases/6.4.0-preview.1-api-changes.md#input)
+  - Update async query handlers, tree parent links and selection collections. [Selection and trees](docs/releases/6.4.0-preview.1-api-changes.md#selection)
+  - Update DataGrid filtering and frozen columns, list selection and page events. [Lists and grids](docs/releases/6.4.0-preview.1-api-changes.md#lists)
+  - Choose popup placement independently of its host. Migrate window templates, flyouts and drawers. [Windows and popups](docs/releases/6.4.0-preview.1-api-changes.md#popups)
+  - Separate dialog actions from results and update message and tour lifetimes. [Dialogs and feedback](docs/releases/6.4.0-preview.1-api-changes.md#feedback)
+  - Update button templates, pointer interactions, slider commits and progress styles. [Buttons and indicators](docs/releases/6.4.0-preview.1-api-changes.md#buttons)
+  - Migrate grid sizing, framed panels, tab headers and navigation templates. [Layout and navigation](docs/releases/6.4.0-preview.1-api-changes.md#layout)
+  - Review text highlights, image state, timing and custom presentation templates. [Content and motion](docs/releases/6.4.0-preview.1-api-changes.md#display)
+- AdaptiveLayout
+  - Allocate space between panes using the host width. Configure compact content and a focus fallback when a pane collapses.
+  - Set separate reveal and restore thresholds to keep panes from flickering near a breakpoint.
+- Upload and data entry
+  - Report admission and per-attempt transfer results separately. Keep the outcome of each attempt available even after a retry.
+  - Preserve the confirmed endpoint when editing a partial range. Keep raw numeric input separate from the parsed value.
+  - Ignore stale query results and keep the active candidate distinct from the committed selection.
+- Lists and navigation
+  - Keep checked tree nodes, parent links and selection snapshots consistent across subtree changes and reloads.
+  - Synchronize DataGrid filter values with column state. Keep selections stable across ListView updates and transfer between panels.
+- Themes and controls
+  - Track the system appearance when enabled at runtime. #567
+  - Correct the Ant Design Slider rail and handle styling, PrimeNG Aura panel spacing and the alignment of expanded content.
+  - Keep tab headers aligned when side content changes and restore focus after pane dismissal.
+- Window and Popup
+  - Keep macOS title bar buttons aligned during live resize and correct the Windows 10 top border.
+  - Keep anchored overlays clear of the title bar and prevent a crash when a menu anchor is removed. #569
+- Resource lifetime
+  - Release drag previews when TreeView loses capture or leaves the window. Release old content hosts when a tab or button is reused.
+  - Stop idle render callbacks on Windows and release detached composition visuals when content is retained by the application.
+- Gallery
+  - Restore the desktop taskbar title and use the shared application icon. #559 #560
+  - Show adaptive layouts and explain keyboard shortcuts for multi-selection.
+
 ## 6.3.5
 
 `2026-12-12`

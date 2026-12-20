@@ -17,12 +17,20 @@ internal static partial class Program
     public static int Main(string[] args)
     {
         var options = PerfOptions.Parse(args);
-        if (options.FixedListViewFrames)
+        if (options.FixedListViewFrames && options.Suite != "listview")
         {
-            if (options.Suite != "listview")
-            {
-                throw new ArgumentException("Fixed ListView frames require --suite listview");
-            }
+            throw new ArgumentException("Fixed ListView frames require --suite listview");
+        }
+        if (options.FixedInputFrames && options.Suite is not ("addon" or "input" or "icon" or "colorpicker" or "cascader" or "select"))
+        {
+            throw new ArgumentException("Fixed input frames require an input accessory suite.");
+        }
+        if (options.InputScenario != null && !options.FixedInputFrames)
+        {
+            throw new ArgumentException("An isolated input scenario requires --input-fixed-frames.");
+        }
+        if (options.FixedListViewFrames || options.FixedInputFrames)
+        {
             _listViewClock = new ListViewFrameClock();
             Avalonia.Threading.Dispatcher.InitializeUIThreadDispatcher(_listViewClock);
         }
@@ -128,7 +136,7 @@ internal static partial class Program
             }
             if (options.VerifyAccessories)
             {
-                Console.WriteLine("--verify-accessories is currently disabled (Avalonia 12 accessory architecture rewrite pending).");
+                verified &= RunAccessoryLifecycleVerification();
             }
             if (options.VerifyEffectiveBrushes)
             {
@@ -439,6 +447,11 @@ internal static partial class Program
         }
 
         var scenarios = CreateScenarios(options.Suite);
+        if (options.InputScenario is { } name)
+        {
+            scenarios = [scenarios.Single(scenario => scenario.Name == name)];
+        }
+
         foreach (var scenario in scenarios)
         {
             RunWarmup(scenario, Math.Min(5, options.Count));
@@ -477,7 +490,7 @@ internal static partial class Program
         writer.WriteNumber("version", 1);
         writer.WriteString("suite", options.Suite);
         writer.WriteString("runtime", Environment.Version.ToString());
-        if (options.FixedListViewFrames)
+        if (_listViewClock is not null)
         {
             writer.WriteString("frameProtocol", ListViewFrameClock.Protocol);
         }

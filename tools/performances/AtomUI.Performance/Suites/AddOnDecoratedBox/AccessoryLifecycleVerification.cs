@@ -1,11 +1,10 @@
 using AtomUI.Controls;
 using AtomUI.Desktop.Controls;
-using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using AtomTextBox = AtomUI.Desktop.Controls.TextBox;
+using Window = Avalonia.Controls.Window;
 
 namespace AtomUI.Performance;
 
@@ -14,221 +13,164 @@ internal static partial class Program
     private static bool RunAccessoryLifecycleVerification()
     {
         var failures = new List<string>();
-        VerifyLineEditAccessoryLifecycle(failures);
-        VerifyTextAreaAccessoryLifecycle(failures);
-        VerifySearchEditAccessoryLifecycle(failures);
-
-        if (failures.Count == 0)
-        {
-            Console.WriteLine("Accessory lifecycle verification passed.");
-            return true;
-        }
-
-        Console.Error.WriteLine("Accessory lifecycle verification failed:");
+        VerifyInputAccessories(new LineEdit(), failures);
+        VerifyInputAccessories(new SearchEdit(), failures);
+        VerifyInputAccessories(new TextArea(), failures);
+        VerifySelectionAccessories(new Select(), failures);
+        VerifySelectionAccessories(new TreeSelect(), failures);
+        VerifySelectionAccessories(new Cascader(), failures);
+        VerifySelectionAccessories(new ComboBox(), failures);
         foreach (var failure in failures)
         {
-            Console.Error.WriteLine($"- {failure}");
+            Console.Error.WriteLine(failure);
         }
-        return false;
+
+        if (failures.Count != 0)
+        {
+            return false;
+        }
+
+        Console.WriteLine("Accessory lifecycle verification passed.");
+        return true;
     }
 
-    private static void VerifyLineEditAccessoryLifecycle(ICollection<string> failures)
+    private static void VerifySelectionAccessories(Avalonia.Controls.Control control, ICollection<string> failures)
     {
-        var lineEdit = CreateLineEdit(text: "abc");
-        using var realized = RealizeControl(lineEdit);
-        var decoratedBox = GetAddOnDecoratedBox(lineEdit, failures, "LineEdit");
-        if (decoratedBox == null)
+        using var realized = RealizeControl(control);
+        var window = realized.Window;
+        var root = window.Content;
+        Check(false);
+        Check(true);
+        window.Content = null;
+        RefreshLayout(window);
+        window.Content = root;
+        Check(true);
+        Check(false);
+
+        void Check(bool enabled)
         {
-            return;
+            if (control is AbstractSelect select)
+            {
+                select.IsClearButtonEnabled = enabled;
+                RefreshLayout(window);
+                var handle = FindVisualByName<SelectHandle>(select, "PART_SelectHandle");
+                Expect(handle?.IsClearButtonEnabled == enabled,
+                    $"{select.GetType().Name} did not forward the clear setting ({enabled}).", failures);
+            }
+            else if (control is ComboBox combo)
+            {
+                combo.IsClearButtonEnabled = enabled;
+                RefreshLayout(window);
+                var button = FindVisualByName<InputClearIconButton>(combo, "PART_ClearButton");
+                Expect(button?.GetVisualParent() is Avalonia.Controls.Panel panel && panel.IsVisible == enabled,
+                    $"ComboBox did not update the clear button slot ({enabled}).", failures);
+            }
         }
-
-        Expect(decoratedBox.InnerRightContent == null, "LineEdit default should not materialize InnerRightContent.", failures);
-
-        lineEdit.SetCurrentValue(AtomTextBox.IsAllowClearProperty, true);
-        RefreshLayout(realized.Window);
-        var clearHost = ExpectHost(decoratedBox, failures, "LineEdit clear");
-        var clearButton = clearHost?.Children.OfType<InputClearIconButton>().SingleOrDefault();
-        Expect(clearButton != null, "LineEdit clear should create InputClearIconButton.", failures);
-        clearButton?.RaiseEvent(new RoutedEventArgs(Avalonia.Controls.Button.ClickEvent, clearButton));
-        RefreshLayout(realized.Window);
-        Expect(string.IsNullOrEmpty(lineEdit.Text), "LineEdit clear button should clear Text.", failures);
-        Expect(decoratedBox.InnerRightContent == null, "LineEdit clear host should be removed after text is cleared.", failures);
-        Expect(clearHost?.Children.Count == 0, "LineEdit clear host should clear children after detach.", failures);
-        Expect(clearHost?.GetVisualParent() == null, "LineEdit detached clear host should leave the visual tree.", failures);
-        lineEdit.SetCurrentValue(AtomTextBox.IsAllowClearProperty, false);
-        RefreshLayout(realized.Window);
-
-        lineEdit.SetCurrentValue(Avalonia.Controls.TextBox.TextProperty, "secret");
-        lineEdit.SetCurrentValue(Avalonia.Controls.TextBox.PasswordCharProperty, '*');
-        lineEdit.SetCurrentValue(AtomTextBox.IsEnableRevealButtonProperty, true);
-        RefreshLayout(realized.Window);
-        var revealHost = ExpectHost(decoratedBox, failures, "LineEdit reveal");
-        var revealButton = revealHost?.Children.OfType<RevealButton>().SingleOrDefault();
-        Expect(revealButton != null, "LineEdit reveal should create RevealButton.", failures);
-        lineEdit.SetCurrentValue(Avalonia.Controls.TextBox.RevealPasswordProperty, true);
-        RefreshLayout(realized.Window);
-        Expect(revealButton?.IsChecked == true, "LineEdit RevealPassword should sync to RevealButton.", failures);
-        revealButton?.SetCurrentValue(ToggleButton.IsCheckedProperty, false);
-        RefreshLayout(realized.Window);
-        Expect(!lineEdit.RevealPassword, "RevealButton should sync IsChecked back to LineEdit.RevealPassword.", failures);
-        lineEdit.SetCurrentValue(AtomTextBox.IsEnableRevealButtonProperty, false);
-        RefreshLayout(realized.Window);
-        Expect(decoratedBox.InnerRightContent == null, "LineEdit reveal host should be removed after disabling reveal.", failures);
-        Expect(revealHost?.Children.Count == 0, "LineEdit reveal host should clear children after detach.", failures);
-
-        lineEdit.SetCurrentValue(Avalonia.Controls.TextBox.TextProperty, "abc");
-        lineEdit.SetCurrentValue(Avalonia.Controls.TextBox.MaxLengthProperty, 10);
-        lineEdit.SetCurrentValue(AtomTextBox.IsShowCountProperty, true);
-        RefreshLayout(realized.Window);
-        var countHost = ExpectHost(decoratedBox, failures, "LineEdit count");
-        var countText = countHost?.Children.OfType<Avalonia.Controls.TextBlock>()
-                                 .SingleOrDefault(textBlock => textBlock.Name == "TextCountIndicator");
-        Expect(countText?.Text == "3 / 10", $"LineEdit count text should be '3 / 10', actual '{countText?.Text}'.", failures);
-        lineEdit.SetCurrentValue(AtomTextBox.IsShowCountProperty, false);
-        RefreshLayout(realized.Window);
-        Expect(decoratedBox.InnerRightContent == null, "LineEdit count host should be removed after hiding count.", failures);
-        Expect(countHost?.Children.Count == 0, "LineEdit count host should clear children after detach.", failures);
-
-        var innerRightContent = new Avalonia.Controls.TextBlock { Text = "kg" };
-        lineEdit.SetCurrentValue(Avalonia.Controls.TextBox.InnerRightContentProperty, innerRightContent);
-        RefreshLayout(realized.Window);
-        var innerRightHost = ExpectHost(decoratedBox, failures, "LineEdit inner right");
-        var innerRightPresenter = innerRightHost?.Children.OfType<ContentPresenter>()
-                                               .SingleOrDefault(presenter => presenter.Name == "InnerRightContentPresenter");
-        Expect(ReferenceEquals(innerRightPresenter?.Content, innerRightContent), "LineEdit inner right presenter should hold InnerRightContent.", failures);
-        lineEdit.SetCurrentValue(Avalonia.Controls.TextBox.InnerRightContentProperty, null);
-        RefreshLayout(realized.Window);
-        Expect(decoratedBox.InnerRightContent == null, "LineEdit inner right host should be removed after clearing content.", failures);
-        Expect(innerRightHost?.Children.Count == 0, "LineEdit inner right host should clear children after detach.", failures);
-        Expect(innerRightPresenter?.Content == null, "LineEdit inner right presenter should clear Content after detach.", failures);
-
-        var feedback = new FormValidateFeedback
-        {
-            ErrorFeedback = new Avalonia.Controls.TextBlock { Text = "!" }
-        };
-        lineEdit.FormFeedback = feedback;
-        feedback.SetCurrentValue(FormValidateFeedback.ValidateStatusProperty, FormValidateStatus.Error);
-        RefreshLayout(realized.Window);
-        var feedbackHost = ExpectHost(decoratedBox, failures, "LineEdit form feedback");
-        var feedbackPresenter = feedbackHost?.Children.OfType<ContentPresenter>()
-                                           .SingleOrDefault(presenter => presenter.Name == "FormFeedBack");
-        Expect(ReferenceEquals(feedbackPresenter?.Content, feedback), "LineEdit form feedback presenter should hold FormFeedback.", failures);
-        feedback.SetCurrentValue(FormValidateFeedback.ValidateStatusProperty, FormValidateStatus.Default);
-        RefreshLayout(realized.Window);
-        Expect(decoratedBox.InnerRightContent == null, "LineEdit form feedback host should be removed when feedback status returns to default.", failures);
-        Expect(feedbackHost?.Children.Count == 0, "LineEdit feedback host should clear children after detach.", failures);
-        Expect(feedbackPresenter?.Content == null, "LineEdit feedback presenter should clear Content after detach.", failures);
     }
 
-    private static void VerifyTextAreaAccessoryLifecycle(ICollection<string> failures)
+    private static void VerifyInputAccessories(AtomUI.Controls.AbstractTextInput input, ICollection<string> failures)
     {
-        var textArea = new TextArea
+        var name = input.GetType().Name;
+        input.Width = 260;
+        input.Text = "abc";
+        using var realized = RealizeControl(input);
+        var window = realized.Window;
+        Expect(FindVisualByName<InputClearIconButton>(input, "PART_ClearButton") == null,
+            $"{name} should start without a clear button.", failures);
+
+        input.IsClearButtonEnabled = true;
+        RefreshLayout(window);
+        var button = FindVisualByName<InputClearIconButton>(input, "PART_ClearButton");
+        Expect(button is { IsVisible: true } && ReferenceEquals(button.TemplatedParent, input),
+            $"{name} should attach its clear button.", failures);
+        button?.RaiseEvent(new RoutedEventArgs(Avalonia.Controls.Button.ClickEvent, button));
+        RefreshLayout(window);
+        Expect(string.IsNullOrEmpty(input.Text) && button is { IsVisible: false },
+            $"{name} should hide the clear button after clearing.", failures);
+
+        input.Text = "abc";
+        RefreshLayout(window);
+        Expect(button is { IsVisible: true } && ReferenceEquals(button,
+            FindVisualByName<InputClearIconButton>(input, "PART_ClearButton")),
+            $"{name} should reuse the button after typing.", failures);
+
+        var contentRoot = window.Content;
+        window.Content = null;
+        RefreshLayout(window);
+        Expect(button?.TemplatedParent == null, $"{name} retained the template owner after detach.", failures);
+        window.Content = contentRoot;
+        RefreshLayout(window);
+        var attached = FindVisualByName<InputClearIconButton>(input, "PART_ClearButton");
+        Expect(attached != null && ReferenceEquals(attached.TemplatedParent, input),
+            $"{name} failed to restore the template owner.", failures);
+        attached?.RaiseEvent(new RoutedEventArgs(Avalonia.Controls.Button.ClickEvent, attached));
+        RefreshLayout(window);
+        Expect(string.IsNullOrEmpty(input.Text), $"{name} lost its click handler on reattach.", failures);
+        input.IsClearButtonEnabled = false;
+        RefreshLayout(window);
+        Expect(attached?.GetVisualParent() == null && attached?.TemplatedParent == null &&
+               FindVisualByName<InputClearIconButton>(input, "PART_ClearButton") == null,
+            $"{name} should release the disabled clear button.", failures);
+
+        var content = new Avalonia.Controls.TextBlock { Text = "kg" };
+        input.InnerRightContent = content;
+        RefreshLayout(window);
+        var presenter = FindVisualByName<ContentPresenter>(input,
+            input is TextArea ? "PART_InnerRightContentPresenter" : "InnerRightContentPresenter");
+        Expect(ReferenceEquals(presenter?.Content, content), $"{name} lost its suffix.", failures);
+        input.InnerRightContent = null;
+        RefreshLayout(window);
+        Expect(presenter?.Content == null && content.GetVisualParent() == null,
+            $"{name} retained the previous suffix.", failures);
+
+        var feedback = new FormValidateFeedback { ValidateStatus = FormValidateStatus.Error };
+        var owner = (IFormItemFeedbackAware)input;
+        owner.SetFeedbackControl(feedback);
+        RefreshLayout(window);
+        var status = FindVisualByName<ContentPresenter>(input, input is TextArea ? "PART_FormFeedBack" : "FormFeedBack");
+        Expect(status is { IsVisible: true } && ReferenceEquals(status.Content, feedback),
+            $"{name} should show the current feedback.", failures);
+        feedback.ValidateStatus = FormValidateStatus.Default;
+        RefreshLayout(window);
+        Expect(status is { IsVisible: false }, $"{name} should hide reset feedback.", failures);
+        owner.SetFeedbackControl(null);
+        RefreshLayout(window);
+        Expect(status?.GetVisualParent() == null && status?.TemplatedParent == null,
+            $"{name} retained the removed feedback presenter.", failures);
+
+        if (input is LineEdit editor)
         {
-            Text  = "abc",
-            Width = 260
-        };
-        using var realized = RealizeControl(textArea);
-        var decoratedBox = GetAddOnDecoratedBox(textArea, failures, "TextArea");
-        if (decoratedBox == null)
-        {
-            return;
+            VerifyPasswordAccessories(editor, window, failures);
         }
-
-        Expect(decoratedBox.InnerRightContent == null, "TextArea default should not materialize InnerRightContent.", failures);
-
-        textArea.SetCurrentValue(TextArea.IsAllowClearProperty, true);
-        RefreshLayout(realized.Window);
-        var clearHost = ExpectTextAreaHost(decoratedBox, failures, "TextArea clear");
-        var clearButton = clearHost?.Children.OfType<InputClearIconButton>().SingleOrDefault();
-        Expect(clearButton != null, "TextArea clear should create InputClearIconButton.", failures);
-        clearButton?.RaiseEvent(new RoutedEventArgs(Avalonia.Controls.Button.ClickEvent, clearButton));
-        RefreshLayout(realized.Window);
-        Expect(string.IsNullOrEmpty(textArea.Text), "TextArea clear button should clear Text.", failures);
-        Expect(decoratedBox.InnerRightContent == null, "TextArea clear host should be removed after text is cleared.", failures);
-        Expect(clearHost?.Children.Count == 0, "TextArea clear host should clear children after detach.", failures);
-        Expect(clearHost?.GetVisualParent() == null, "TextArea detached clear host should leave the visual tree.", failures);
-
-        var innerRightContent = new Avalonia.Controls.TextBlock { Text = "rows" };
-        textArea.SetCurrentValue(Avalonia.Controls.TextBox.InnerRightContentProperty, innerRightContent);
-        RefreshLayout(realized.Window);
-        var innerRightHost = ExpectTextAreaHost(decoratedBox, failures, "TextArea inner right");
-        var innerRightPresenter = innerRightHost?.Children.OfType<ContentPresenter>()
-                                               .SingleOrDefault(presenter => presenter.Name == "PART_InnerRightContentPresenter");
-        Expect(ReferenceEquals(innerRightPresenter?.Content, innerRightContent), "TextArea inner right presenter should hold InnerRightContent.", failures);
-        textArea.SetCurrentValue(Avalonia.Controls.TextBox.InnerRightContentProperty, null);
-        RefreshLayout(realized.Window);
-        Expect(decoratedBox.InnerRightContent == null, "TextArea inner right host should be removed after clearing content.", failures);
-        Expect(innerRightHost?.Children.Count == 0, "TextArea inner right host should clear children after detach.", failures);
-        Expect(innerRightPresenter?.Content == null, "TextArea inner right presenter should clear Content after detach.", failures);
     }
 
-    private static void VerifySearchEditAccessoryLifecycle(ICollection<string> failures)
+    private static void VerifyPasswordAccessories(LineEdit input, Window window, ICollection<string> failures)
     {
-        var searchEdit = new SearchEdit
-        {
-            Text        = "search",
-            Width       = 260,
-            IsShowCount = true,
-            MaxLength   = 30
-        };
-        using var realized = RealizeControl(searchEdit);
-        var decoratedBox = GetAddOnDecoratedBox(searchEdit, failures, "SearchEdit");
-        if (decoratedBox == null)
-        {
-            return;
-        }
+        var name = input.GetType().Name;
+        input.Text = "abc";
+        input.MaxLength = 10;
+        input.IsShowCount = true;
+        RefreshLayout(window);
+        var count = FindVisualByName<Avalonia.Controls.TextBlock>(input, "TextCountIndicator");
+        Expect(count?.Text == "3 / 10", $"{name} should count the entered text.", failures);
+        input.IsShowCount = false;
+        RefreshLayout(window);
+        Expect(count?.GetVisualParent() == null && count?.TemplatedParent == null,
+            $"{name} retained the count indicator.", failures);
 
-        Expect(decoratedBox.InnerRightContent == null, "SearchEdit count should not materialize LineEdit count accessory.", failures);
-
-        searchEdit.SetCurrentValue(AtomTextBox.IsAllowClearProperty, true);
-        RefreshLayout(realized.Window);
-        var clearHost = ExpectHost(decoratedBox, failures, "SearchEdit clear");
-        Expect(clearHost?.Children.OfType<InputClearIconButton>().SingleOrDefault() != null,
-            "SearchEdit clear should still create InputClearIconButton.", failures);
-
-        searchEdit.SetCurrentValue(AtomTextBox.IsAllowClearProperty, false);
-        RefreshLayout(realized.Window);
-        Expect(decoratedBox.InnerRightContent == null, "SearchEdit clear host should be removed after disabling clear.", failures);
-        Expect(clearHost?.Children.Count == 0, "SearchEdit clear host should clear children after detach.", failures);
-    }
-
-    private static AddOnDecoratedBox? GetAddOnDecoratedBox(Control root, ICollection<string> failures, string label)
-    {
-        var decoratedBoxes = root.GetSelfAndVisualDescendants()
-                                 .OfType<AddOnDecoratedBox>()
-                                 .ToList();
-        if (decoratedBoxes.Count != 1)
-        {
-            failures.Add($"{label} should have exactly one AddOnDecoratedBox, actual {decoratedBoxes.Count}.");
-            return null;
-        }
-
-        return decoratedBoxes[0];
-    }
-
-    private static LineEditAccessoryHost? ExpectHost(AddOnDecoratedBox decoratedBox,
-                                                     ICollection<string> failures,
-                                                     string label)
-    {
-        if (decoratedBox.InnerRightContent is LineEditAccessoryHost host)
-        {
-            return host;
-        }
-
-        failures.Add($"{label} should materialize LineEditAccessoryHost.");
-        return null;
-    }
-
-    private static TextAreaAccessoryHost? ExpectTextAreaHost(AddOnDecoratedBox decoratedBox,
-                                                             ICollection<string> failures,
-                                                             string label)
-    {
-        if (decoratedBox.InnerRightContent is TextAreaAccessoryHost host)
-        {
-            return host;
-        }
-
-        failures.Add($"{label} should materialize TextAreaAccessoryHost.");
-        return null;
+        input.PasswordChar = '*';
+        input.IsRevealButtonEnabled = true;
+        RefreshLayout(window);
+        var reveal = FindVisualByName<RevealButton>(input, "PART_RevealButton");
+        input.RevealPassword = true;
+        RefreshLayout(window);
+        Expect(reveal?.IsChecked == true, $"{name} did not update the reveal button.", failures);
+        reveal?.SetCurrentValue(ToggleButton.IsCheckedProperty, false);
+        RefreshLayout(window);
+        Expect(!input.RevealPassword, $"{name} did not update the password state.", failures);
+        input.IsRevealButtonEnabled = false;
+        RefreshLayout(window);
+        Expect(reveal?.GetVisualParent() == null && reveal?.TemplatedParent == null,
+            $"{name} retained the reveal button.", failures);
     }
 }

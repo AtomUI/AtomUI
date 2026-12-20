@@ -1,4 +1,5 @@
 """Explainable ownership + source consumer expansion + mandatory policy rules."""
+import hashlib
 import re
 from collections import defaultdict, deque
 from pathlib import Path
@@ -25,7 +26,13 @@ def scoped_host_changes(repo, rules, changes, base, scope):
             return [repo.old_text(path, revision).replace("\r\n", "\n") for path in paths]
 
         before = contents(profile["baseline"])
-        after = contents(host["revision"])
+        if "sha256" in host:
+            # A pending host change has no commit yet. Pin every complete file, including project inputs.
+            after = [repo.text(path) for path in paths]
+            if [hashlib.sha256(text.encode()).hexdigest() for text in after] != host["sha256"]:
+                continue
+        else:
+            after = contents(host["revision"])
         if not all(before) or not all(after) or before == after:
             continue
         if [repo.text(path) for path in paths] != after:

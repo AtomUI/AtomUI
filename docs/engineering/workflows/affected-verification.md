@@ -254,6 +254,31 @@ python3 scripts/verification/test.py run --scope iterate --path tools/performanc
 扩展范围时须同时登记相应的固定基线、产品输入、场景及判定规则，不能只把新文件加入现有覆盖清单。
 修改共用的配对构建或比较逻辑会同时触发日期、Mentions、菜单、图标、Gallery、对话框、消息、通知、控件属性对照和五个分配专项，需要逐一取得匹配的回执。
 
+### 清除按钮与显密按钮性能对照
+
+`performance-input-accessories` 覆盖状态快照、AddOnDecoratedBox 的生命周期与场景、Cascader 和 ColorPicker 场景、
+Select 的场景与交互，共 7 个文件。共享宿主只有在项目文件、入口和选项的完整内容均匹配登记的变更，
+且同时核验附件生命周期时才归入本项。其他共享宿主改动仍需单独登记。
+
+```bash
+python3 scripts/verification/test.py check --id performance-input-accessories -- python3 scripts/verification/performance/verify_input_accessories.py
+```
+
+使用改名前的 `8d799e097cf6a1627441b179ed24e8411d9b1000` 和当前候选，分别在临时目录运行相同的 Debug/net10.0 测量宿主。
+旧侧仅在宿主中转换属性引用，统一快照标题，保留 Rate 的独立语义。两侧都要通过状态检查、15 种控件的逐图哈希比对，
+以及 Select 空值和已选可清除两种状态的每轮各 100 次更新。状态不符、额外布局失效或期望尺寸改变均失败。只保留数据和哈希。
+
+按 AB、BA、AB、BA、AB 测量 addon、cascader、colorpicker、select、input、icon 共 102 项，每项每侧每轮 12 份。
+ColorPicker 的 16 项分别启动独立进程预热和测量，避免前一项的延迟工作影响下一项。
+`--input-fixed-frames` 固定两个渲染批次，核对每项的布局次数、面板尺寸与视觉节点数。按 `compare-workload` 保留原始差额，
+逐项核对五对差值和两侧中位绝对偏差。单凭工作量一致不能判断分配是否退化。
+
+`input_baselines.py` 也负责 AutoComplete、Mentions、Form、LineEdit 和 NumericUpDown 五个独立专项。
+保持各自的固定提交、场景和判定规则。旧属性、事件和模板契约只在临时编译副本中适配，未命中映射即停止。
+Form 的旧隐藏开关取反，提交和重置按钮共用当前主题资源。LineEdit 共用当前 SearchEdit 语言文件。
+NumericUpDown 共用当前 Token 和语义部件声明，旧侧保留原有的图标创建时机与两套微调按钮布局。
+共享适配器改动需要重新执行上述五项及本项。
+
 ### DropdownButton 性能对照
 
 `performance-dropdownbutton` 使用 `883785c8b` 的触发器、两份模板、相关 Button 属性和 Flyout 实现。

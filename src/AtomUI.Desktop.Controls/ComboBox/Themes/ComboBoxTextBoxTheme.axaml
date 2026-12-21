@@ -35,6 +35,7 @@
                     </atom:TextBlock>
                     <TextPresenter
                         Name="PART_TextPresenter"
+                        MinWidth="{x:Static atom:InputLayoutValues.MinimumCaretWidth}"
                         HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                         VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                         CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"

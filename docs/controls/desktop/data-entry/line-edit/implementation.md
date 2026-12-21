@@ -199,6 +199,10 @@ Pointer released→ NotifyResizeCompleted()
 
 ### 7.6 文本 viewport 宽度
 
+`LineEdit` 和 `SearchEdit` 的原生 `PART_TextPresenter` 使用 `InputLayoutValues.MinimumCaretWidth`（4 DIP）作为最小宽度。
+在按内容定宽、无占位文字的宿主中，删空后滚动视口仍为插入光标保留空间。这个下限只作用于呈现器，
+不增加文本两侧的外边距。窄文本获得额外空间时，起点随 `TextAlignment` 调整。`TextBox` 和 `TextArea` 继续使用各自的水平留白。
+
 开启 `OverflowTip` 时订阅视口变化，关闭或更换模板时解除订阅。密码模式禁止从 `Text` 自动生成提示。文本是否在输入表面内可见，必须以 scroll viewer 的 viewport 为起点，不能使用会随文本内容扩展的 `TextPresenter.Bounds.Width`，也不能由消费方使用 `GetVisualDescendants()` 查找 `PART_TextPresenter`。
 
 当前模板的有效宽度按以下语义计算：

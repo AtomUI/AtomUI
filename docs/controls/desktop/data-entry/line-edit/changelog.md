@@ -1,5 +1,10 @@
 # LineEdit Changelog
 
+## 2026-12-21
+
+- Fixed
+  - 修复按内容定宽时删空文本导致视口缩到零宽、光标消失的问题（[#574](https://github.com/AtomUI/AtomUI/issues/574)）。
+
 ## 2026-12-20
 
 - API

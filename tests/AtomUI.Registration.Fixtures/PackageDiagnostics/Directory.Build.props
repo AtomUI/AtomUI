@@ -1,0 +1,15 @@
+<Project>
+    <PropertyGroup>
+        <TargetFramework>$(FixtureFramework)</TargetFramework>
+        <LangVersion>latest</LangVersion>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <AssemblyName>Fixture.$(MSBuildProjectName)</AssemblyName>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(MSBuildProjectName)' != 'Host'">
+        <PackageReference Include="AtomUI.Generator" Version="[$(AtomUIVersion)]" PrivateAssets="all" />
+        <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="[5.6.0]" PrivateAssets="all" />
+        <AdditionalFiles Include="$(MSBuildThisFileDirectory)PublicAPI.Shipped.txt" />
+    </ItemGroup>
+</Project>

@@ -74,6 +74,10 @@ public class TokenResourceKeyGeneratorTests
                          .Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
                          .ShouldBeEmpty();
 
+        var extension = outputCompilation.GetTypeByMetadataName("Demo.DesignTokens.ButtonTokenResourceExtension")!;
+        var getKey = extension.GetMembers("GetResourceKey").OfType<IMethodSymbol>().Single();
+        getKey.ReturnNullableAnnotation.ShouldBe(NullableAnnotation.NotAnnotated);
+
         var tokenResources = GetGeneratedSource(outputCompilation, "TokenResourceConst.g.cs");
         tokenResources.ShouldContain("using AtomUI.Theme.Resources;");
         tokenResources.ShouldContain("public enum ButtonTokenKey");

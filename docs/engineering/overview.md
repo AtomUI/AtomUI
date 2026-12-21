@@ -43,6 +43,8 @@
 ## Workflows
 
 - [按改动影响选择验证](workflows/affected-verification.md)
+- [版本发布准备规范](workflows/release-preparation.md)规定破坏性变更审计、迁移说明、授权、推送和重试流程。
+- [NuGet 发布质量门禁规范](workflows/release-quality-gates.md)规定候选包的应检范围、独立消费者、部署矩阵、证据和放行条件。
 - [Gallery NativeAOT Release Workflow](workflows/gallery-aot-release-workflow.md)
 
 ## Case Studies

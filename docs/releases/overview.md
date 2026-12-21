@@ -5,6 +5,8 @@
 
 ## 6.4.0-preview.1
 
+[API Breaks · 机器清单](6.4.0-preview.1-api-breaks.json) 覆盖 `6.3.5 → 6.4.0-preview.1`。清单由历史发布包回放生成，原发布标签不含该文件。
+
 [Migration guide](6.4.0-preview.1-api-changes.md) · [迁移指南](6.4.0-preview.1-api-changes.zh-CN.md) · [API details · 逐项变更](6.4.0-preview.1-api/overview.md)
 
 ## 6.3.5

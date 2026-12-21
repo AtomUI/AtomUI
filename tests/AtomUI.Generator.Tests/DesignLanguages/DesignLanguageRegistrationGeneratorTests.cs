@@ -83,6 +83,13 @@ public class DesignLanguageRegistrationGeneratorTests
 
         diagnostics.ShouldBeEmpty();
         Errors(output).ShouldBeEmpty();
+        foreach (var name in new[] { "DesignLanguageRegistration", "GeneratedDesignLanguageRegistration" })
+        {
+            var type = output.GetTypeByMetadataName("AtomUI.Generated.AcmeShadcn." + name)!;
+            var register = type.GetMembers("Register").OfType<IMethodSymbol>().Single();
+            register.Parameters.Single().NullableAnnotation.ShouldBe(NullableAnnotation.NotAnnotated);
+        }
+
         var registration = GetGeneratedSource(output, LanguageRegistrationFile);
         registration.ShouldContain("namespace AtomUI.Generated.AcmeShadcn;");
         registration.ShouldContain("public static class DesignLanguageRegistration");

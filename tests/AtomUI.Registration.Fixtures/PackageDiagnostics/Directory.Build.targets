@@ -1,0 +1,12 @@
+<Project>
+    <Target Name="VerifyPublicApiInputs" BeforeTargets="CoreCompile" Condition="'$(MSBuildProjectName)' != 'Host'">
+        <ItemGroup>
+            <_PublicApiAnalyzer Include="@(Analyzer)" Condition="'%(Filename)' == 'Microsoft.CodeAnalysis.PublicApiAnalyzers'" />
+            <_Generator Include="@(Analyzer)" Condition="'%(Filename)' == 'AtomUI.Generator'" />
+        </ItemGroup>
+        <Error Condition="'@(_PublicApiAnalyzer)' == '' or '@(_Generator)' == '' or '$(SkipAnalyzers)' == 'true' or '$(RunAnalyzers)' == 'false' or '$(RunAnalyzersDuringBuild)' == 'false'"
+               Text="The package generator and public API analyzer must both run." />
+        <WriteLinesToFile File="$(BaseIntermediateOutputPath)api-inputs.txt" Overwrite="true"
+                          Lines="@(_PublicApiAnalyzer);@(_Generator);@(AdditionalFiles->'%(FullPath)')" />
+    </Target>
+</Project>

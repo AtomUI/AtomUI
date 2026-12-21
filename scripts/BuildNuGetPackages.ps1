@@ -4,6 +4,7 @@ param(
     [string]$BuildType = "Release",
     [string]$PackageOutputDir = "",
     [string]$PackageValidationBaselineVersion = "",
+    [switch]$VerifyApiBreaks,
     [string]$NativeCompilerSourceRoot = "",
     [string]$VersionOverride = ""
 )
@@ -72,13 +73,23 @@ foreach ($project in $AtomUIReleasePackageProjects) {
     Invoke-AtomUIDotNet -Arguments (@("build", $project) + $buildArguments + $validationArgumentsByProject[$project])
 }
 
+$failedPacks = @()
 foreach ($project in $AtomUIReleasePackageProjects) {
-    Invoke-AtomUIDotNet -Arguments (@(
-        "pack",
-        $project,
-        "--no-build",
-        "--output", $PackageOutputDir
-    ) + $buildArguments + $validationArgumentsByProject[$project])
+    try {
+        Invoke-AtomUIDotNet -Arguments (@(
+            "pack",
+            $project,
+            "--no-build",
+            "--output", $PackageOutputDir
+        ) + $buildArguments + $validationArgumentsByProject[$project])
+    }
+    catch {
+        $failedPacks += $project
+        Write-Warning $_.Exception.Message
+    }
+}
+if ($failedPacks.Count) {
+    throw "Packing or strict API validation failed: $($failedPacks -join ', ')"
 }
 
 [xml]$versionProps = Get-Content -LiteralPath (Join-Path $repositoryRoot "build/Versions.props")
@@ -125,5 +136,16 @@ if (-not [string]::IsNullOrWhiteSpace($PackageValidationBaselineVersion)) {
         -BaselineVersion $PackageValidationBaselineVersion
     if ($LASTEXITCODE -ne 0) {
         throw "Package layout verification failed against $PackageValidationBaselineVersion."
+    }
+}
+
+if ($VerifyApiBreaks) {
+    if ($BuildType -ne 'Release' -or $VersionOverride) {
+        throw 'API breaks must be verified against the release version and Release assets.'
+    }
+    $python = if ($IsWindows) { 'python' } else { 'python3' }
+    & $python "$PSScriptRoot/verification/api-breaks/release.py" --packages $PackageOutputDir --stage
+    if ($LASTEXITCODE -ne 0) {
+        throw "API breaks verification failed for $version."
     }
 }

@@ -1,0 +1,4 @@
+AtomUI.Generated.FixtureLanguage.DesignLanguageRegistration
+AtomUI.Generated.FixtureLanguage.GeneratedDesignLanguageRegistration
+static AtomUI.Generated.FixtureLanguage.DesignLanguageRegistration.Register(AtomUI.Theme.IThemeManagerBuilder! builder) -> void
+static AtomUI.Generated.FixtureLanguage.GeneratedDesignLanguageRegistration.Register(AtomUI.Theme.IThemeManagerBuilder! builder) -> void

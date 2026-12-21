@@ -1,0 +1,3 @@
+AtomUI.Generated.FixtureValues.GeneratedControlTokenRuleRegistration
+static AtomUI.Generated.FixtureValues.GeneratedControlTokenRuleRegistration.Package.get -> AtomUI.Theme.Languages.ControlValuePackage!
+static AtomUI.Generated.FixtureValues.GeneratedControlTokenRuleRegistration.Register(AtomUI.Theme.IThemeManagerBuilder! builder) -> void

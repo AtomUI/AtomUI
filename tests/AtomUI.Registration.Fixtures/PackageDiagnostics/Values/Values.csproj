@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <ItemGroup>
+        <ProjectReference Include="../Controls/Controls.csproj" />
+        <PackageReference Include="AtomUI.DesignLanguages.AntDesign" Version="[$(AtomUIVersion)]" />
+        <AdditionalFiles Include="TypeMap/PublicAPI.Unshipped.txt" Condition="'$(TargetFramework)' != 'net8.0'" />
+    </ItemGroup>
+</Project>

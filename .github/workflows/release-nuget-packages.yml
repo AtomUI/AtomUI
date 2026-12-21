@@ -16,7 +16,7 @@ on:
                - Release
                - Debug
          PackageValidationBaselineVersion:
-            description: 'Released version to validate packages against (e.g. 6.1.8). Empty skips validation.'
+            description: 'Optional strict compatibility baseline. Release builds always verify API breaks.'
             type: string
             required: false
             default: ''
@@ -40,6 +40,7 @@ jobs:
       outputs:
          artifact_id: ${{ steps.upload.outputs.artifact-id }}
          manifest_sha256: ${{ steps.manifest.outputs.sha256 }}
+         source_commit: ${{ steps.manifest.outputs.commit }}
       steps:
          -  name: Validate source and build configuration for publication
             if: ${{ inputs.PublishToNuget }}
@@ -61,6 +62,7 @@ jobs:
             uses: actions/checkout@v6
             with:
                ref: ${{ inputs.PublishToNuget && github.sha || inputs.TargetRef }}
+               fetch-depth: 0
                persist-credentials: false
          - name: Setup .NET 10 and 11
            uses: actions/setup-dotnet@v5
@@ -98,7 +100,21 @@ jobs:
                ./scripts/BuildNuGetPackages.ps1 `
                   -BuildType $env:BUILD_TYPE `
                   -PackageOutputDir $env:BASE_OUTPUT_DIR `
-                  -PackageValidationBaselineVersion $env:BASELINE_VERSION
+                  -PackageValidationBaselineVersion $env:BASELINE_VERSION `
+                  -VerifyApiBreaks:($env:BUILD_TYPE -eq 'Release')
+         -  name: Retain API comparison evidence
+            if: ${{ always() && inputs.BuildType == 'Release' }}
+            uses: actions/upload-artifact@v7
+            with:
+               name: API-Breaks-${{ github.run_attempt }}
+               path: |
+                  .artifacts/api-breaks/*/*.log
+                  .artifacts/api-breaks/*/facts.jsonl
+                  .artifacts/api-breaks/*/coverage.jsonl
+                  .artifacts/api-breaks/*/comparison.json
+                  .artifacts/api-breaks/*/receipt.json
+               include-hidden-files: true
+               if-no-files-found: warn
          -  name: Validate packages with local NuGet feed
             shell: pwsh
             run: |
@@ -117,6 +133,8 @@ jobs:
          -  name: Create release artifact manifest
             id: manifest
             shell: pwsh
+            env:
+               BUILD_TYPE: ${{ inputs.BuildType }}
             run: |
                . ./scripts/NuGetPackageProjects.ps1
                [xml]$versions = Get-Content -LiteralPath "./build/Versions.props"
@@ -136,15 +154,26 @@ jobs:
                      }
                   }
                )
+               $apiBreaks = if ($env:BUILD_TYPE -eq "Release") {
+                  $fileName = "$version-api-breaks.json"
+                  $file = Join-Path $env:BASE_OUTPUT_DIR $fileName
+                  $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
+                  if ($hash -cne (Get-FileHash -LiteralPath "./docs/releases/$fileName" -Algorithm SHA256).Hash) {
+                     throw "API breaks differ from the checked-out release."
+                  }
+                  [ordered]@{ fileName = $fileName; sha256 = $hash }
+               }
                $manifestPath = Join-Path $env:BASE_OUTPUT_DIR "release-manifest.json"
                [ordered]@{
                   commit = $commit
                   version = $version
                   buildAttempt = [int]$env:GITHUB_RUN_ATTEMPT
                   packages = $packages
+                  apiBreaks = $apiBreaks
                } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $manifestPath -Encoding utf8
                $manifestHash = (Get-FileHash -LiteralPath $manifestPath -Algorithm SHA256).Hash
                "sha256=$manifestHash" >> $env:GITHUB_OUTPUT
+               "commit=$commit" >> $env:GITHUB_OUTPUT
                Write-Host "Recorded $($packages.Count) packages for $version from commit $commit."
          -  name: Upload NuGet artifacts
             id: upload
@@ -154,12 +183,55 @@ jobs:
                path: |
                   ${{ env.BASE_OUTPUT_DIR }}/*.nupkg
                   ${{ env.BASE_OUTPUT_DIR }}/release-manifest.json
+                  ${{ env.BASE_OUTPUT_DIR }}/*-api-breaks.json
+               if-no-files-found: error
+
+   VerifyPackageDiagnostics:
+      name: Verify generated APIs, trimming and NativeAOT
+      needs: BuildAtomUINuget
+      if: ${{ inputs.BuildType == 'Release' }}
+      runs-on: macos-latest
+      steps:
+         -  name: Checkout the package source
+            uses: actions/checkout@v6
+            with:
+               ref: ${{ needs.BuildAtomUINuget.outputs.source_commit }}
+               persist-credentials: false
+         -  name: Install consumer runtimes and SDK
+            uses: actions/setup-dotnet@v5
+            with:
+               dotnet-version: |
+                  8.0.x
+                  10.0.x
+                  11.0.x
+         -  name: Download the candidate packages
+            uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+            with:
+               artifact-ids: ${{ needs.BuildAtomUINuget.outputs.artifact_id }}
+               path: ${{ env.BASE_OUTPUT_DIR }}
+         -  name: Check the release package consumers
+            env:
+               MANIFEST_SHA256: ${{ needs.BuildAtomUINuget.outputs.manifest_sha256 }}
+            run: |
+               export LIBRARY_PATH="/opt/homebrew/lib:/opt/homebrew/opt/openssl@3/lib:${LIBRARY_PATH:-}"
+               python3 tests/AtomUI.Registration.Fixtures/verify_package_diagnostics.py \
+                  --packages "$BASE_OUTPUT_DIR" --manifest-sha256 "$MANIFEST_SHA256" \
+                  --output "$RUNNER_TEMP/package-diagnostics"
+         -  name: Retain package consumer evidence
+            if: ${{ always() }}
+            uses: actions/upload-artifact@v7
+            with:
+               name: PackageDiagnostics-${{ github.run_attempt }}
+               path: |
+                  ${{ runner.temp }}/package-diagnostics/*.log
+                  ${{ runner.temp }}/package-diagnostics/results.json
+                  ${{ runner.temp }}/package-diagnostics/*/*/obj/api-inputs.txt
                if-no-files-found: error
 
    PublishAtomUINuget:
       name: Publish AtomUI NuGet packages
-      needs: BuildAtomUINuget
-      if: ${{ inputs.PublishToNuget }}
+      needs: [BuildAtomUINuget, VerifyPackageDiagnostics]
+      if: ${{ inputs.PublishToNuget && needs.VerifyPackageDiagnostics.result == 'success' }}
       runs-on: windows-latest
       environment: production
       permissions:
@@ -214,6 +286,13 @@ jobs:
                $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
                if ($manifest.commit -cne $env:GITHUB_SHA -or -not $manifest.version -or -not $manifest.packages) {
                   throw "The release artifact must contain the complete package manifest for the workflow commit."
+               }
+               $breaksFile = "$($manifest.version)-api-breaks.json"
+               $breaksPath = Join-Path $env:BASE_OUTPUT_DIR $breaksFile
+               if ($manifest.apiBreaks.fileName -cne $breaksFile -or
+                   -not $manifest.apiBreaks.sha256 -or
+                   (Get-FileHash -LiteralPath $breaksPath -Algorithm SHA256).Hash -cne $manifest.apiBreaks.sha256) {
+                  throw "API breaks missing or different from the verified build."
                }
                $expectedNames = @($manifest.packages.fileName)
                $actualNames = @(Get-ChildItem -LiteralPath $env:BASE_OUTPUT_DIR -File -Filter "*.nupkg" | Select-Object -ExpandProperty Name)

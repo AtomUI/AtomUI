@@ -587,6 +587,7 @@
   ],
   "tooling": [
     "scripts/run-full-regression.sh",
+    "scripts/verification/api-breaks/**",
     "scripts/verification/affected/**",
     "scripts/verification/performance/**",
     "scripts/verification/tests/**",
@@ -640,6 +641,7 @@
         "build/**",
         "scripts/BuildNuGetPackages.ps1",
         "scripts/NuGetPackageProjects.ps1",
+        "scripts/verification/api-breaks/**",
         "scripts/verification/PackageBaseline.ps1",
         "scripts/verification/verify-package-layout*",
         "scripts/verification/package-layout-allowlist.json",

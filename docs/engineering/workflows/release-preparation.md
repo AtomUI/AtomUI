@@ -1,7 +1,8 @@
 # AtomUI 版本发布准备规范
 
-本文档定义 AtomUI 版本发布的破坏性变更审计、发布就绪门禁、NuGet 可信发布流程和发布后缺陷处理策略。
-`version-release` skill 负责执行流程，本文档是它的规则来源。
+本文档定义 AtomUI 版本发布的破坏性变更审计、发布准备、NuGet 可信发布流程和发布后缺陷处理策略。
+候选包的验收范围和放行条件由 [NuGet 发布质量门禁规范](release-quality-gates.md)统一规定。
+使用 `project-version-release` 技能时，须按两份规范核对本次发布的实际证据。
 
 ## 适用范围
 
@@ -58,18 +59,21 @@
 
 ## 机械化门禁
 
-手工审计会被遗漏；发布流程必须叠加两道可执行门禁，覆盖不同表面。
+发布流程保留兼容性与包布局校验，另用清单核对每个迁移决定和对应的发布证据。
 
 | 门禁 | 实现 | 覆盖表面 | 是否受 `!` 标记影响 |
 | --- | --- | --- | --- |
 | 包 API 校验 | `EnablePackageValidation` + `PackageValidationBaselineVersion`（`build/PackageValidation.props`，ApiCompat IL 级比对上一版） | `lib/` 公共 API、跨 TFM 一致性 | 否 |
 | 包布局校验 | `scripts/verification/verify-package-layout.ps1` | `tools/`、`buildTransitive/`、`build/`、`lib/` TFM 集合 | 否 |
+| API Breaks 清单 | [release.py](../../../scripts/verification/api-breaks/release.py) | 已审核的比较基线、逐包事实、迁移规则、双语锚点和客户文件 | 否 |
 
-两者都在 `scripts/BuildNuGetPackages.ps1` 的 `-PackageValidationBaselineVersion` 下运行；发布 workflow 通过同名输入传入上一版本号。
+发布工作流的 Release 构建始终启用 `-VerifyApiBreaks`，包括只构建不推送的运行。它对审核文件中的每个基线运行包比较和布局校验。
+额外传入 `-PackageValidationBaselineVersion` 表示声明向后兼容，严格校验仍须通过。不得用清单绕过兼容性失败。
+日常 Debug 构建和独立本地打包不要求存在待发布的清单。
 
 ### 关键性质
 
-- **两道门禁都不依赖提交的 `!` 标记**，观测的是产物事实，因此能拦住"漏打 `!`"的情况。6.1.9 的
+- **各项门禁都不依赖提交的 `!` 标记**，观测的是产物事实，因此能拦住"漏打 `!`"的情况。6.1.9 的
   `tools/netstandard2.0 → tools/net10.0` 属于包布局门禁的覆盖范围；ApiCompat 看不到它（它只比对 `lib/` 程序集）。
 - 基线包由发布脚本对每个发布包项目的 build 步骤隐式 restore 拉取（该 build 带 Release 配置与校验属性），随后
   `pack --no-build` 复用同一 restore。不要在脚本中另加独立 `dotnet restore`：不带 Release 配置的 restore 会用
@@ -88,20 +92,28 @@
   `reason`。条目必须被当前比对实际命中，否则门禁失败，防止清单腐化。
 - 两类确认都必须同时补 `docs/releases/<version>-api-changes.md` 迁移说明。
 
+### 发布 API Breaks 清单
+
+1. 按[操作说明](../../../scripts/verification/api-breaks/README.md)准备基线和候选包。核对前一版标签的提交与包清单，保留退出的包。稳定版和预览版基线分别审核。
+2. 按事实审核根因、行为和迁移路径。每个客户规则 ID 对应双语指南中的一个同名锚点。每条 CP 诊断在每个框架下须有唯一的旧声明规则或列明签名及理由的 AXAML 生成方法排除项。禁止用整包或类型匹配替代缺失成员。包级规则只处理补充事实。仅显式、同签名、等价的属性和字段改名可自动应用。
+3. 在发布提交前生成并纳入 `docs/releases/<版本>-api-breaks.json`。无已知破坏时保留已比较的空规则集，不为未比较的版本补空记录。新包的首次发布仍遵循 [PackageBaseline.ps1](../../../scripts/verification/PackageBaseline.ps1)。
+4. 用 `-VerifyApiBreaks` 回放。比对 `coverage.jsonl` 逐项归属、`comparison.json` 原始诊断集合摘要以及 `receipt.json` 规则与事实摘要。审核摘要、候选包或锚点有差异时先检查证据，禁止直接覆盖审核摘要放行。
+
 ## 迁移文档门禁
 
 - 审计发现任意破坏性变更时，**必须**创建 `docs/releases/<version>-api-changes.md` 与
   `docs/releases/<version>-api-changes.zh-CN.md`，写入 `docs/releases/overview.md`，并在 changelog 的
   `Breaking Changes` 组链接该文件。
 - `Breaking Changes` 组中每一条都必须对应迁移文档中的一个章节。无法对应时，要么补章节，要么记录用户确认的豁免理由。
-- 审计未发现破坏性变更时不创建这些文件。
+- 审计未发现破坏性变更时不创建双语迁移指南，仍生成已核对的机器清单。
 
 ## 发版全量范围
 
 发版使用 `scripts/run-full-regression.sh` 的默认项目集，不运行 `AtomUI.Localization.IntegrationTests`。
 只有用户明确要求该项目或 `--with-integration` 时才加入；发行范围涉及本地化、Generator、语言包或 `build/`
 不构成自动追加理由。汇报时注明默认排除的范围，不将其视为发版缺口，也不因此补跑。
-包 API、包布局、真实打包及按影响需要的平台验证仍保留。
+全量回归属于 G1。每次 NuGet 发布还须执行[独立消费者验证](release-quality-gates.md#consumers)和
+[部署矩阵](release-quality-gates.md#deployment)，再按改动追加适用的平台专项。
 
 ## 发布就绪清单
 
@@ -110,8 +122,10 @@
 - [ ] 中英文 README 四处版本一致，Release Notes 段落已按本版本重写
 - [ ] 中英文 CHANGELOG 同版本、同日期、同信息量，`Breaking Changes` 组在最前
 - [ ] 破坏性变更的迁移文档与 `overview.md` 链接齐备
+- [ ] API Breaks 清单已生成，发布候选包重算结果与提交中的清单逐字节一致
 - [ ] 对照上一版本完成包 API 和包布局校验。按「有意破坏的处理」记录 API 破坏与基线策略，以及获准的包布局例外。
 - [ ] 默认项目集的全量回归通过（仅按用户明确要求额外包含端到端集成测试）
+- [ ] 按[放行判定](release-quality-gates.md#decision)核对 G1–G6 汇总，全部必检项通过，回执与待推送的产物清单一致
 - [ ] `git diff --check` 干净
 
 ## NuGet 可信发布
@@ -128,10 +142,12 @@ NuGet 包到 nuget.org 的入口。推包使用 GitHub OIDC 换取临时 NuGet �
    其他值应在构建前报错。
 3. 构建 Job 调用 [BuildNuGetPackages.ps1](../../../scripts/BuildNuGetPackages.ps1)，按
    [正式包清单](../../../scripts/NuGetPackageProjects.ps1) 打包。包校验和本地 feed 验证通过后，上传本次运行的
-   `.nupkg` 与产物清单。清单记录源码提交、包 ID、版本及每个包文件的 SHA-256。正式发布仍须满足本文的发布就绪门禁。
-4. 推送使用独立 Job，绑定 GitHub 的 `production` 环境，且仅此 Job 获得 `id-token: write`。该 Job 按构建 Job 给出的 ID 下载本次运行的
+   `.nupkg`、API Breaks 文件和产物清单。清单记录源码提交、包 ID、版本、包文件与 API Breaks 文件的 SHA-256。比较日志和审核依据独立保存。正式发布仍须满足本文的发布就绪门禁。
+4. Release 演练和正式推送均须核验同一批候选包的[六道质量门禁](release-quality-gates.md#gates)。
+   推送任务须依赖验收汇总成功。工作流尚未接入的检查按[接入验收要求](release-quality-gates.md#adoption)列为缺口。
+5. 推送使用独立 Job，绑定 GitHub 的 `production` 环境，且仅此 Job 获得 `id-token: write`。该 Job 按构建 Job 给出的 ID 下载本次运行的
    artifact，并复核提交、包清单、文件哈希及目标版本状态，通过后才申请凭据。
-5. 固定到官方发布版本的完整提交 SHA 来调用 `NuGet/login`。以 `chinware` 换取一小时有效的临时 API Key，
+6. 固定到官方发布版本的完整提交 SHA 来调用 `NuGet/login`。以 `chinware` 换取一小时有效的临时 API Key，
    将 `NUGET_API_KEY` 输出作为推包步骤的环境变量传入 `dotnet nuget push`，目标源为
    `https://api.nuget.org/v3/index.json`。凭据仅用于该步骤，换钥失败或任一推包命令失败时结束推送 Job。
    详见 [NuGet Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing)。

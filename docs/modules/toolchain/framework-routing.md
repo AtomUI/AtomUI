@@ -12,7 +12,13 @@
 | 其他框架或版本 | 有注册需求时诊断 `ATOMUIREG006` | 明确拒绝，不生成或执行兼容回退 |
 
 普通非裁剪执行仍使用完整注册路径；这是正常运行模式，不是裁剪失败后的恢复手段。
-框架分类不改变 Debug 只构建 net10、Release 构建 net8/net10 的产品矩阵。
+产品库 Debug 构建 net10.0，Release 构建 net8.0、net10.0 和 net11.0。
+
+发布时，[注册目标](../../../build/AtomUI.Registration.targets)必须在工具链收集裁剪开关前写入
+`AtomUI.Registration.Trimmed` 和 `AtomUI.Registration.NativeValueRules`。旧版在 `PrepareForILLink`
+收集，.NET 11 的 ILLink 和 NativeAOT 提前到 `_PrepareTrimConfiguration`。同一个 MSBuild 目标挂接两个时机，
+按实际工具链执行一次。验收时运行产物，核对普通构建的 `ControlRegistrationRuntime.IsTrimmed` 为
+`false`、完整裁剪及 NativeAOT 为 `true`，同时检查主题资源和注册行为。
 
 SDK 入口使用解析后的框架身份和版本，正确处理 `net10.0-windows` 等平台后缀；不按短名称前缀猜测版本。
 生成器读取 `TargetFramework`、`TargetFrameworkIdentifier` 和 `TargetFrameworkVersion`，检查声明是否一致。

@@ -10,9 +10,8 @@ internal static class GlobalClockReflection
 
     private const string MediaContextClockName = "Avalonia.Media.MediaContext+MediaContextClock";
 
-    // IGlobalClock is internal; Animation instances resolve it from the locator the same way.
-    // The constant assembly-qualified name keeps the lookup analyzable by the trimmer.
-    [DynamicDependency(DynamicallyAccessedMemberTypes.Interfaces, "Avalonia.Animation.IGlobalClock", "Avalonia.Base")]
+    // The locator needs only the internal service type. The trimmer can resolve its constant name
+    // without retaining interface metadata, which the .NET 8 native compiler cannot bind here.
     private static readonly Lazy<Type> GlobalClockType = new(() =>
         Type.GetType("Avalonia.Animation.IGlobalClock, Avalonia.Base")
         ?? throw new TypeLoadException("Avalonia.Animation.IGlobalClock was not found."));

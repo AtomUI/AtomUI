@@ -1,0 +1,16 @@
+<Project>
+    <!-- Feed the exact release artifact to the SDK, including its per-framework reference resolution. -->
+    <Target Name="CompareAtomUIPackage" DependsOnTargets="SetAtomUIValidationInputs;RunPackageValidation">
+        <Error Condition="!Exists('$(_ApiCompatValidatePackageSemaphoreFile)')"
+               Text="The SDK did not validate $(AtomUICandidatePackage)." />
+    </Target>
+    <Target Name="SetAtomUIValidationInputs">
+        <ItemGroup>
+            <NuGetPackOutput Include="$(AtomUICandidatePackage)" />
+            <NuGetPackInput Include="$(AtomUICandidatePackage)" />
+        </ItemGroup>
+        <PropertyGroup>
+            <_ApiCompatValidatePackageSemaphoreFile>$(AtomUIComparisonStamp)</_ApiCompatValidatePackageSemaphoreFile>
+        </PropertyGroup>
+    </Target>
+</Project>

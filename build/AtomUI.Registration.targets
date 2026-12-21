@@ -48,10 +48,10 @@
         </PropertyGroup>
     </Target>
 
-    <!-- Reached only when ILLink is about to run. Desktop/NativeAOT reach it only on an actual link/AOT publish;
-         Apple Mono SDKs link on every build, so for Mono hosts the switch also requires the backend to be engaged.
-         Otherwise the ordinary full collector is retained. -->
-    <Target Name="AtomUISetRegistrationPublishMode" BeforeTargets="PrepareForILLink" DependsOnTargets="AtomUIResolveMonoTypeMapBackend"
+    <!-- .NET 11 snapshots feature switches in _PrepareTrimConfiguration for both ILLink and NativeAOT.
+         Older toolchains collect them in PrepareForILLink. Mono hosts also require an active backend. -->
+    <Target Name="AtomUISetRegistrationPublishMode" BeforeTargets="_PrepareTrimConfiguration;PrepareForILLink"
+            DependsOnTargets="AtomUIResolveMonoTypeMapBackend"
             Condition="'$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe'">
         <!-- Mono hosts validate the actual ILLink inside the backend link task instead. -->
         <AtomUI.Build.Tasks.ValidateRegistrationToolchainTask Condition="'$(_AtomUINet8ManagedRegistration)' != 'true' and '$(_AtomUINative8Registration)' != 'true' and '$(_AtomUIMonoTypeMapPlatform)' == ''" TaskAssembly="$(AtomUIBuildTasksAssembly)" DotNetPath="$(DOTNET_HOST_PATH)"
@@ -69,7 +69,7 @@
         </ItemGroup>
     </Target>
 
-    <!-- AtomUISetRegistrationPublishMode (before PrepareForILLink) has already resolved the Mono backend decision. -->
+    <!-- AtomUISetRegistrationPublishMode has already resolved the Mono backend decision. -->
     <Target Name="AtomUIPrepareTypeMapBackend" AfterTargets="PrepareForILLink" BeforeTargets="_RunILLink"
             Condition="'$(_AtomUIMonoTypeMapBackend)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe')">
         <Error Condition="'$(_AtomUIMonoTypeMapPlatform)' == 'browser' and ('$(_AtomUIRegistrationFrameworkFamily)' != 'OfficialTypeMap' or '$(_AtomUIRegistrationTargetPlatform)' != 'browser' or '$(TrimMode)' != 'full' or '$(RunILLink)' == 'false')" Code="ATOMUIREG006" Text="AtomUI Browser TypeMap requires net10.0-browser or later with actual full ILLink processing." />

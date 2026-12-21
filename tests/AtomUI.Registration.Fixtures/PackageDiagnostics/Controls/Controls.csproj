@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <ItemGroup>
+        <PackageReference Include="AtomUI.Core" Version="[$(AtomUIVersion)]" />
+        <AdditionalFiles Include="Themes/ProbeTheme.axaml" />
+    </ItemGroup>
+</Project>

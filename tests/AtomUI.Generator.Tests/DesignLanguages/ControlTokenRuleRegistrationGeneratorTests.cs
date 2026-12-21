@@ -177,6 +177,10 @@ public class ControlTokenRuleRegistrationGeneratorTests
         diagnostics.Where(static d => d.Severity == DiagnosticSeverity.Error).ShouldAllBe(d => d.Id == "ATOMUIGEN053");
         // The Create<> constraints require IControlToken: the emitted calls bind against the same-run identity halves.
         Errors(package).ShouldBeEmpty();
+        var type = package.GetTypeByMetadataName("AtomUI.Generated.AcmeControls.GeneratedControlTokenRuleRegistration")!;
+        var register = type.GetMembers("Register").OfType<IMethodSymbol>().Single();
+        register.Parameters.Single().NullableAnnotation.ShouldBe(NullableAnnotation.NotAnnotated);
+
         var registration = GetGeneratedSource(package, TokenRuleRegistrationFile);
         registration.ShouldContain("namespace AtomUI.Generated.AcmeControls;");
         CountOf(registration, "public static class GeneratedControlTokenRuleRegistration").ShouldBe(1);

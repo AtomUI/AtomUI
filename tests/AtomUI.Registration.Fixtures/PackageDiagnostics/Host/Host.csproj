@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <AssemblyName>AtomUI.Registration.Fixtures</AssemblyName>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="../Language/Language.csproj" />
+        <ProjectReference Include="../Values/Values.csproj" />
+        <PackageReference Include="AtomUI.Desktop.Controls.Themes.AntDesign" Version="[$(AtomUIVersion)]" />
+        <PackageReference Include="Avalonia.Headless" Version="[$(AvaloniaVersion)]" />
+    </ItemGroup>
+</Project>

@@ -1,0 +1,259 @@
+"""Generate or verify the reviewed API breaks for the packages produced by BuildNuGetPackages."""
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import urllib.request
+import xml.etree.ElementTree as ET
+import zipfile
+from collections import defaultdict
+from pathlib import Path
+
+from compare import HERE, ROOT, compare
+from diagnostics import Declarations, coverage
+from contract import check_symbols, destination, digest, encode, read, require, unique, validate, version
+
+DOCS = ROOT / "docs/releases"
+TOOL = HERE / "bin/Release/net11.0/Symbols.dll"
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT).decode().strip()
+
+
+def projects(source):
+    entries = re.findall(r'PackageId\s*=\s*"([^"]+)";\s*ProjectPath\s*=\s*"([^"]+)"', source)
+    require(entries and len(entries) == len(re.findall(r'\bPackageId\s*=\s*"', source)),
+            "Unrecognized NuGetPackageProjects.ps1 entry")
+    return unique(entries)
+
+
+def baseline_files(ids, base, local, folder):
+    cache = Path(os.getenv("NUGET_PACKAGES", Path.home() / ".nuget/packages"))
+    folder.mkdir()
+    result = {}
+    for package in ids:
+        name = f"{package}.{base}.nupkg"
+        path = folder / name
+        cached = cache / package.lower() / base / name.lower()
+        if local or cached.exists():
+            shutil.copyfile(local / name if local else cached, path)
+        else:
+            url = f"https://api.nuget.org/v3-flatcontainer/{package.lower()}/{base}/{name.lower()}"
+            with urllib.request.urlopen(url, timeout=120) as response, path.open("wb") as output:
+                shutil.copyfileobj(response, output)
+        result[package] = path
+    return result
+
+
+def inventory(files, expected, commit):
+    frameworks, contracts = {}, set()
+    for package, path in files.items():
+        with zipfile.ZipFile(path) as archive:
+            spec, = [name for name in archive.namelist() if name.endswith(".nuspec") and "/" not in name]
+            meta = ET.fromstring(archive.read(spec)).find("{*}metadata")
+            repo = meta.find("{*}repository")
+            require(meta.findtext("{*}id") == package and meta.findtext("{*}version") == expected,
+                    f"Package identity mismatch: {path}")
+            if repo is not None and repo.get("commit"):
+                require(repo.get("commit") == commit, f"Repository commit mismatch: {path}")
+            entries = [item for item in archive.namelist() if not item.endswith("/")]
+            require(len(entries) == len(set(entries)), f"Duplicate ZIP entry: {path}")
+            frameworks[package] = {item.split("/")[1] for item in entries if item.startswith(("lib/", "ref/"))}
+            contracts.add((package, "package", package))
+            for item in entries:
+                if item.startswith(("lib/", "ref/", "tools/", "build/", "buildTransitive/", "analyzers/")):
+                    contracts.add((package, "asset", item))
+            for group in meta.findall(".//{*}group") + meta.findall("{*}dependencies"):
+                for dep in group.findall("{*}dependency"):
+                    value = dep.get("version", "")
+                    if dep.get("id") in files:
+                        value = value.replace(expected, "$release")
+                    contracts.add((package, "dependency", group.get("targetFramework", ""), dep.get("id"), value))
+    return frameworks, contracts
+
+
+def surface(files, folder, name, relevant, resolver):
+    source, output = folder / (name + ".json"), folder / (name + ".jsonl")
+    source.write_bytes(encode({key: str(value) for key, value in files.items()}))
+    with output.open("wb") as stream:
+        subprocess.run(["dotnet", TOOL, "surface", source], stdout=stream, check=True)
+    index, declarations = {}, set()
+    with output.open(encoding="utf-8") as stream:
+        for package, tfm, assembly, symbol, signature, owner, displays in map(json.loads, stream):
+            resolver.register(name == "after", package, tfm, symbol, owner, displays)
+            require(symbol, f"Unidentified declaration in {package}")
+            declarations.add((package, "declaration", symbol, tfm, assembly, signature))
+            if symbol in relevant:
+                index.setdefault(symbol, {}).setdefault(tfm, []).append((package, assembly, signature))
+    require(declarations, f"No public API found in {name}")
+    return index, declarations
+
+
+def source_changes(commit, project_paths):
+    # Include implementations and AXAML. A changed default or resource can leave every signature intact.
+    roots = {str(Path(p).parent.as_posix()): package for package, p in project_paths.items()}
+    paths = git("diff", "--no-renames", "--name-only", commit, "--", "src", "build").splitlines()
+    for name in paths:
+        if name == "build/Versions.props":
+            continue
+        package = next((roots[p.as_posix()] for p in Path(name).parents if p.as_posix() in roots), "build")
+        file = ROOT / name
+        fingerprint = digest(file.read_bytes().replace(b"\r\n", b"\n")) if file.exists() else "removed"
+        yield package, "source", name, fingerprint
+
+
+def assign(rules, routes, facts, exclusions=None):
+    """CP facts require exact old symbols. Package routes only classify supplementary evidence."""
+    symbols, packages = defaultdict(list), {}
+    for key, rule in rules.items():
+        if "package" in rule:
+            packages[rule["package"]] = key
+        for symbol in rule.get("rename", rule.get("review", {})):
+            symbols[symbol].append((key, rule.get("tfms")))
+    excluded = {}
+    for key, entry in (exclusions or {}).items():
+        require(isinstance(entry, dict) and set(entry) == {"reason", "symbols"} and
+                entry["reason"].strip() and entry["symbols"], f"Invalid exclusion: {key}")
+        for symbol in entry["symbols"]:
+            require(symbol.startswith("M:CompiledAvaloniaXaml.!AvaloniaResources.") and
+                    symbol not in symbols and symbol not in excluded, f"Invalid excluded declaration: {symbol}")
+            excluded[symbol] = key
+    used = set()
+    for fact in facts:
+        package, kind, value, *rest = fact
+        key = None
+        if kind in ("CP", "declaration"):
+            tfm = rest[0]
+            symbol = rest[2] if kind == "CP" else value
+            matches = [name for name, scope in symbols.get(symbol, []) if not scope or tfm in scope]
+            require(len(matches) <= 1, f"Conflicting rules: {symbol}/{tfm}")
+            if matches:
+                key = matches[0]
+            elif kind == "CP" and symbol in excluded:
+                used.add(symbol)
+                key = excluded[symbol]
+            if kind == "CP":
+                require(key, f"Unassigned diagnostic {package}/{tfm} {rest[1]}: {symbol}")
+        if key is None:
+            key = routes.get(f"{package}/{kind}", packages.get(package, routes.get(package)))
+            require(key not in (exclusions or {}), f"Cannot exclude supplementary evidence: {fact[:2]}")
+        yield key, fact
+    require(used == excluded.keys(), f"Unused exclusions: {excluded.keys() - used}")
+
+
+def audit(review, facts, folder, rows=None):
+    rules = review["rules"]
+    groups = defaultdict(list)
+    decisions = []
+    with (folder / "facts.jsonl").open("w", encoding="utf-8") as stream:
+        for key, fact in assign(rules, review.get("routes", {}), sorted(facts), review.get("excluded")):
+            if fact[1] == "CP":
+                decisions.append((key, fact))
+            groups[key or "?"].append(fact)
+            stream.write(json.dumps([key, *fact], ensure_ascii=False) + "\n")
+    require(not groups.get("?"), f"Unassigned facts: {sorted({row[:2] for row in groups.get('?', [])})}")
+    comparison = coverage(rows or (), decisions, folder)
+    (folder / "comparison.json").write_bytes(encode(comparison))
+    if rows is not None or "comparison" in review:
+        require(comparison == review.get("comparison"), f"Unreviewed diagnostic inventory: {comparison}")
+    exclusions = review.get("excluded", {})
+    require(not rules.keys() & exclusions.keys(),
+            "Every exclusion needs a separate decision and reason")
+    require(groups.keys() <= (rules.keys() | exclusions.keys()) and exclusions.keys() <= groups.keys(),
+            "Unknown audit decision or unused exclusion")
+    receipt = {k: digest(encode([rules.get(k, exclusions.get(k)), groups.get(k, [])]))
+               for k in sorted(groups.keys() | rules.keys())}
+    (folder / "receipt.json").write_bytes(encode(receipt))
+    actual = review.get("reviewed", {})
+    changed = [key for key in receipt.keys() | actual.keys() if receipt.get(key) != actual.get(key)]
+    require(not changed, f"Review required: {sorted(changed)}. See {folder}/facts.jsonl and receipt.json")
+
+
+def check_guides(target, keys):
+    if not keys:
+        return
+    for language in ("", ".zh-CN"):
+        text = (DOCS / f"{target}-api-changes{language}.md").read_text(encoding="utf-8")
+        for key in keys:
+            require(text.count(f'<a id="{key}"></a>') == 1, f"Expected one {language or 'en'} anchor: {key}")
+
+
+def run(args):
+    target = ET.parse(ROOT / "build/Versions.props").findtext(".//AtomUIVersion")
+    version(target)
+    review = read(HERE / "reviews" / f"{target}.json")
+    document = {"schema": 1, "target": target, "baselines": {v: data["rules"] for v, data in review.items()}}
+    validate(document, target)
+    check_guides(target, {key for rules in document["baselines"].values() for key in rules})
+    current = projects((ROOT / "scripts/NuGetPackageProjects.ps1").read_text(encoding="utf-8"))
+    new = {key: args.packages / f"{key}.{target}.nupkg" for key in current}
+    require(set(args.packages.glob("*.nupkg")) == set(new.values()), "Incorrect candidate package set")
+    _, assets = inventory(new, target, git("rev-parse", "HEAD"))
+    subprocess.run(["dotnet", "build", HERE / "Symbols.csproj", "-c", "Release", "--disable-build-servers",
+                    "-v:q"], cwd=ROOT, check=True)
+    failures = []
+    for base, data in review.items():
+        logs = Path(tempfile.mkdtemp(prefix=f"{base}-", dir=args.evidence))
+        print(f"Evidence: {logs}", flush=True)
+        try:
+            tag = git("rev-parse", "--verify", f"refs/tags/v{base}^{{commit}}")
+            require(tag == data["commit"], f"Unexpected baseline commit for {base}")
+            previous = projects(git("show", f"{tag}:scripts/NuGetPackageProjects.ps1"))
+            old = baseline_files(previous, base, args.baseline_dir, logs / "baseline")
+            frameworks, old_assets = inventory(old, base, tag)
+            rows = compare(current, old, new, base, logs)
+            print(f"{len(rows)} CP, {len(set(row[:3] for row in rows))} grouped", flush=True)
+            subprocess.run(["pwsh", "-NoProfile", "-File", HERE.parent / "verify-package-layout.ps1",
+                            "-PackageDirectory", args.packages, "-BaselineDirectory", logs / "baseline",
+                            "-BaselineVersion", base], cwd=ROOT, check=True)
+            names = set()
+            for rule in data["rules"].values():
+                for symbol in rule.get("rename", rule.get("review", {})):
+                    names.update((symbol, destination(rule, symbol)))
+            for entry in data.get("excluded", {}).values():
+                names.update(entry["symbols"])
+            resolver = Declarations(rows, data.get("nullableDisplays", []))
+            before, left = surface(old, logs, "before", names, resolver)
+            after, right = surface(new, logs, "after", names, resolver)
+            facts = list(resolver.resolve(rows))
+            for package, _, _, tfm, code, symbol, _ in facts:
+                declarations = before.get(symbol, {}).get(tfm, [])
+                require(len(declarations) == 1 and declarations[0][0] == package,
+                        f"Unassigned or ambiguous old symbol {package}/{tfm} {code}: {symbol}")
+            check_symbols(data["rules"], before, after, frameworks)
+            facts.extend(source_changes(tag, previous | current))
+            for a, b, action in ((left | old_assets, right | assets, "-"), (right | assets, left | old_assets, "+")):
+                facts.extend((*item, action) for item in a - b)
+            audit(data, facts, logs, rows)
+        except (ValueError, OSError, subprocess.CalledProcessError) as error:
+            failures.append(f"{base}: {error}")
+    require(not failures, "\n".join(failures))
+    path = DOCS / f"{target}-api-breaks.json"
+    if args.generate:
+        path.write_bytes(encode(document))
+    require(path.read_bytes() == encode(document), f"Stale API breaks: {path}")
+    if args.stage:
+        shutil.copyfile(path, args.packages / path.name)
+    print(f"Verified {path.name} SHA256 {digest(path.read_bytes())}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--packages", required=True, type=Path)
+    parser.add_argument("--baseline-dir", type=Path)
+    parser.add_argument("--evidence", type=Path, default=ROOT / ".artifacts/api-breaks")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--generate", action="store_true")
+    mode.add_argument("--stage", action="store_true")
+    args = parser.parse_args()
+    args.packages = args.packages.resolve()
+    args.evidence = args.evidence.resolve()
+    args.evidence.mkdir(parents=True, exist_ok=True)
+    try:
+        run(args)
+    except (ValueError, TypeError, KeyError, OSError, subprocess.CalledProcessError) as error:
+        parser.exit(1, f"Cannot verify API breaks: {error}\n")

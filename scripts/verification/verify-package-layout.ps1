@@ -271,7 +271,9 @@ else {
         $packageCount++
         $identity = Get-PackageIdentity -Path $package.FullName
         $releasePackage = $AtomUIReleasePackages | Where-Object PackageId -eq $identity.Id
-        if ($null -ne $releasePackage -and
+        $hasBaseline = $BaselineDirectory -and (Test-Path -LiteralPath (
+            Join-Path $BaselineDirectory "$($identity.Id).$BaselineVersion.nupkg") -PathType Leaf)
+        if (-not $hasBaseline -and $null -ne $releasePackage -and
             -not (Get-AtomUIPackageValidationBaselineVersion -Package $releasePackage -BaselineVersion $BaselineVersion)) {
             continue
         }

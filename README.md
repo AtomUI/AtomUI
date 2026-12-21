@@ -9,7 +9,7 @@
 [![NuGet Download](https://img.shields.io/nuget/dt/AtomUI.Desktop.Controls?style=flat-square&logo=nuget&label=downloads)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
 [![][github-license-shield]][github-license-link]
 
-[Changelog](./CHANGELOG.md) · [Report Bug][github-issues-link] · [Request Feature][github-issues-link]
+[Changelog](./CHANGELOG.md) · [Report Bug][github-bug-report-link] · [Request Feature][github-feature-request-link]
 
 </div>
 
@@ -37,7 +37,9 @@
 
 [github-issues-shield]: https://img.shields.io/github/issues/AtomUI/AtomUI?color=ff80eb&labelColor=black&style=flat-square
 
-[github-issues-link]: https://github.com/AtomUI/AtomUI/issues
+[github-bug-report-link]: https://github.com/AtomUI/AtomUI/issues/new?template=bug_report.yml
+
+[github-feature-request-link]: https://github.com/AtomUI/AtomUI/issues/new?template=feature_request.yml
 
 [github-license-shield]: https://img.shields.io/badge/license-LGPL--3.0-white?labelColor=black&style=flat-square
 

@@ -1,0 +1,82 @@
+name: Bug report / 缺陷报告
+description: Report unexpected behavior in AtomUI. / 反馈 AtomUI 中的异常行为。
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Search existing issues / 搜索已有 Issue](https://github.com/AtomUI/AtomUI/issues?q=is%3Aissue)
+
+        You can write in English or Chinese. / 中英文均可。
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: Actual behavior and impact / 实际表现与影响
+      description: |
+        Which control, Gallery example or package is affected? What happened and how did it affect your work?
+        请指出涉及的控件、Gallery 示例或包，描述实际表现和受影响的操作。
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / 复现步骤
+      description: |
+        Start with the relevant settings and data, then list your actions in order.
+        请先说明初始配置和数据，再按顺序列出操作步骤。
+      placeholder: |
+        1. Open the DatePicker example in Gallery. / 打开 Gallery 的 DatePicker 示例。
+        2. Select a date. / 选择一个日期。
+        3. Reopen the picker and press Esc. / 再次打开选择器，按 Esc。
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-expected
+    attributes:
+      label: Expected behavior / 期望行为
+      description: |
+        After those steps, what should change and what should stay the same?
+        完成上述操作后，哪些状态应该变化，哪些应该保持不变？
+    validations:
+      required: true
+
+  - type: input
+    id: atomui-version
+    attributes:
+      label: AtomUI version / AtomUI 版本
+      description: NuGet package version, Gallery version or commit SHA. / 填写 NuGet 包版本、Gallery 版本或源码提交号。
+      placeholder: "6.3.5"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Avalonia and .NET versions / Avalonia 和 .NET 版本
+      placeholder: "Avalonia 12.2.2, .NET 10.0"
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Affected platforms / 受影响的平台
+      multiple: true
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - WebAssembly
+        - Android
+        - iOS
+        - Other / 其他
+
+  - type: textarea
+    id: additional-info
+    attributes:
+      label: Reproduction and additional context / 复现示例与补充信息
+      description: |
+        Share a minimal project, AXAML or C# snippet, screenshot, recording or log. Remove sensitive data first.
+        可附最小复现项目、AXAML 或 C# 片段、截图、录屏或日志。请先移除敏感信息。

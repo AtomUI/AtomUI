@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and discussions / 使用咨询与讨论
+    url: https://github.com/AtomUI/AtomUI/discussions/new
+    about: Ask how to use AtomUI or discuss an idea. / 咨询 AtomUI 用法或讨论初步想法。
+  - name: AtomUI community / AtomUI 社区
+    url: https://github.com/AtomUI/AtomUI#community
+    about: Join us on Telegram, WhatsApp, WeChat or QQ. / 加入 Telegram、WhatsApp、微信或 QQ 群交流。

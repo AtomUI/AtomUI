@@ -1,0 +1,47 @@
+name: Feature request / 功能建议
+description: Suggest a new feature or an improvement to AtomUI. / 建议新增功能或改进现有功能。
+title: "[Feature Request] "
+labels: ["feature request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Search existing issues / 搜索已有 Issue](https://github.com/AtomUI/AtomUI/issues?q=is%3Aissue)
+
+        You can write in English or Chinese. / 中英文均可。
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Use case and problem / 使用场景与问题
+      description: |
+        What are you trying to do? Where do the current controls or APIs fall short?
+        你想完成什么操作？现有控件或 API 在这个场景下有什么不足？
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed behavior / 期望的功能
+      description: |
+        Describe the change you want and how someone would use it.
+        请描述希望新增或改进的功能，以及用户会如何使用它。
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered / 考虑过的替代方案
+      description: |
+        What have you tried or considered, and what limitations remain?
+        尝试或考虑过哪些做法？还有什么限制？
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context / 补充信息
+      description: |
+        Share a mockup, screenshot, sample code or a link to a similar feature.
+        可附设计稿、截图、示例代码或类似功能的参考链接。

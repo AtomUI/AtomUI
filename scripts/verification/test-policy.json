@@ -575,6 +575,8 @@
     ".github/copilot-instructions.md",
     ".github/ISSUE_TEMPLATE/**",
     ".github/PULL_REQUEST_TEMPLATE*",
+    "CONTRIBUTING.md",
+    "CONTRIBUTING.zh-CN.md",
     "README*",
     "CHANGELOG*",
     "LICENSE*",

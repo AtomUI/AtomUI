@@ -330,7 +330,8 @@ Avalonia 是一个跨平台的 .NET UI 框架，使用 XAML 语言设计界面�
 
 ### 🤝 贡献
 
-欢迎各界人士贡献各种资源，如果您对贡献代码感兴趣，请随意查看我们的 GitHub [问题页面][github-issues-link]，让我们见识一下您的实力。
+欢迎反馈和修复缺陷、开发新控件、完善文档或补充 Gallery 示例。
+您可以浏览[待解决的 Issue][github-issues-link]，也可以从[贡献指南](CONTRIBUTING.zh-CN.md)了解如何运行 Gallery、验证改动和提交 PR。
 
 [![][pr-welcome-shield]][pr-welcome-link]
 

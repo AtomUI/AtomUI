@@ -352,8 +352,9 @@ license terms or purchase a commercial license. For commercial licensing, contac
 
 ### 🤝 Contributing
 
-Contributions of all types are more than welcome, if you are interested in contributing code, feel free to check out our
-GitHub [Issues][github-issues-link] to get stuck in to show us what you’re made of.
+We welcome bug reports, fixes, new controls, documentation and Gallery examples.
+Browse [open issues][github-issues-link] or read the [contributing guide](CONTRIBUTING.md)
+to set up the Gallery, verify a change and open a pull request.
 
 [![][pr-welcome-shield]][pr-welcome-link]
 

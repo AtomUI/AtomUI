@@ -1,8 +1,8 @@
 <!--
 Write in English or Chinese. Remove sections and checklist items that don't apply.
 中英文均可。请删除不适用的章节和检查项。
-Testing guidelines / 测试与验收规范
-https://github.com/AtomUI/AtomUI/blob/HEAD/docs/engineering/development/test-value-and-lifecycle.md
+Contributing guide https://github.com/AtomUI/AtomUI/blob/HEAD/CONTRIBUTING.md
+贡献指南 https://github.com/AtomUI/AtomUI/blob/HEAD/CONTRIBUTING.zh-CN.md
 -->
 
 ## Summary / 变更概述
@@ -37,7 +37,11 @@ Explain any non-obvious choices, risks or areas that need a closer review.
 
 ## Checklist / 自查清单
 
-<!-- If you keep new tests, explain which contract they protect and why. / 如保留新增测试，请说明验证的契约和保留理由。 -->
+<!--
+If you keep new tests, explain which contract they protect and why. / 如保留新增测试，请说明验证的契约和保留理由。
+Testing guidelines / 测试与验收规范
+https://github.com/AtomUI/AtomUI/blob/HEAD/docs/engineering/development/test-value-and-lifecycle.md
+-->
 
 - [ ] Verified the affected modules and recorded the results. / 已验证受影响的模块并记录结果。
 - [ ] Removed temporary tests and artifacts. / 已清理临时测试和验证产物。

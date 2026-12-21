@@ -105,6 +105,9 @@ Disabled 状态通过模板传递到 `SearchEditDecoratedBox` 和 `Button#PART_R
 
 ### 7.1 SearchEditPanel 布局
 
+内容框内的 `PART_TextPresenter` 沿用 [LineEdit 的文本视口宽度规则](../line-edit/implementation.md#76-文本-viewport-宽度)。
+按内容定宽时，搜索按钮独立占宽，光标所需的最小空间由文本呈现器保留。
+
 `SearchEditPanel.ArrangeOverride()` 使用最终尺寸安排三个区域：
 
 1. 左侧 AddOn 使用自身 `DesiredSize.Width`，高度为 `finalSize.Height`。

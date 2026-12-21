@@ -128,6 +128,7 @@
                                 <TextPresenter
                                     Name="PART_TextPresenter"
                                     Classes.semantic-input="True"
+                                    MinWidth="{x:Static atom:InputLayoutValues.MinimumCaretWidth}"
                                     HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                     VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                     CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"

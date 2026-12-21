@@ -121,6 +121,10 @@ Items / 过滤条件变化
 | 内容、模板、内边距变化 | 更新默认或自定义内容与测量，保持候选及选择状态。 |
 | 卸载与容器回收 | 撤销容器的过滤约束并清理旧引用；重新挂载及打开时根据当前数据恢复呈现。 |
 
+可编辑模式下，`PART_EditableTextBox` 的内部 `PART_TextPresenter` 与
+[LineEdit](../../data-entry/line-edit/implementation.md#76-文本-viewport-宽度) 共用 `InputLayoutValues.MinimumCaretWidth`（4 DIP）。
+按内容定宽、无选中项和占位文字时，删空仍能显示插入光标。非编辑模式下编辑框隐藏，最小宽度不参与选中内容的测量。
+
 稳定 template part 接入点：
 
 - `PART_ComboBoxHandle`：稳定模板协作入口，重命名前必须同步主题和实现。

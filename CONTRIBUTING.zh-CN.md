@@ -9,6 +9,7 @@
 | 想做的事 | 第一步 |
 | --- | --- |
 | 咨询控件用法 | 在 [Discussions 讨论区](https://github.com/AtomUI/AtomUI/discussions)提问，尽量附上一小段相关的 AXAML。 |
+| 报告疑似安全漏洞 | 请按[安全策略](SECURITY.zh-CN.md)私下联系维护者，避免在公开的 Issue 或 PR 中披露细节。 |
 | 反馈缺陷或版本回归 | 先[搜索所有 Issue](https://github.com/AtomUI/AtomUI/issues?q=is%3Aissue)，包括已关闭的记录。已有相同问题时可补充复现信息，否则请[提交缺陷报告](https://github.com/AtomUI/AtomUI/issues/new?template=bug_report.yml)。 |
 | 提出功能建议 | 在[功能建议](https://github.com/AtomUI/AtomUI/issues/new?template=feature_request.yml)中描述使用场景、目前的替代方案和期望行为。 |
 | 改进文档 | 从[文档总览](docs/overview.md)找到对应页面。修正错别字等小问题可以直接修改并提交 PR。 |

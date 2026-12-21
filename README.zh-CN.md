@@ -7,7 +7,7 @@
 [![NuGet Download](https://img.shields.io/nuget/dt/AtomUI.Desktop.Controls?style=flat-square&logo=nuget&label=downloads)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
 [![][github-license-shield]][github-license-link]
 
-[更新日志](./CHANGELOG.zh-CN.md) · [提交 Bug][github-bug-report-link] · [提交需求][github-feature-request-link]
+[更新日志](./CHANGELOG.zh-CN.md) · [提交 Bug][github-bug-report-link] · [提交需求][github-feature-request-link] · [报告安全漏洞](SECURITY.zh-CN.md)
 
 </div>
 
@@ -332,6 +332,7 @@ Avalonia 是一个跨平台的 .NET UI 框架，使用 XAML 语言设计界面�
 
 欢迎反馈和修复缺陷、开发新控件、完善文档或补充 Gallery 示例。
 您可以浏览[待解决的 Issue][github-issues-link]，也可以从[贡献指南](CONTRIBUTING.zh-CN.md)了解如何运行 Gallery、验证改动和提交 PR。
+参与项目讨论时，请遵守[行为准则](CODE_OF_CONDUCT.zh-CN.md)。
 
 [![][pr-welcome-shield]][pr-welcome-link]
 

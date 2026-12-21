@@ -1,129 +1,57 @@
-﻿
-# Contributor Covenant Code of Conduct
+﻿# AtomUI Code of Conduct
 
-## Our Pledge
+English · [简体中文](CODE_OF_CONDUCT.zh-CN.md)
 
-We as members, contributors, and leaders pledge to make participation in our
-community a harassment-free experience for everyone, regardless of age, body
-size, visible or invisible disability, ethnicity, sex characteristics, gender
-identity and expression, level of experience, education, socio-economic status,
-nationality, personal appearance, race, religion, or sexual identity
-and orientation.
+**Keep discussions focused on AtomUI and its technical development.** Everyone may ask questions, report bugs,
+propose designs and review code. Evaluate a contribution on its technical merits, regardless of who submitted it.
 
-We pledge to act and interact in ways that contribute to an open, welcoming,
-diverse, inclusive, and healthy community.
+## Technical discussion
 
-## Our Standards
+- Explain the problem, the environment and what you observed. Share a minimal example or test result when possible.
+- When you disagree, identify the behavior, design choice or trade-off at issue. Ask for clarification or suggest a way
+  to compare the alternatives. Give the author a chance to respond.
+- Make review comments specific enough to act on and re-check. For example, “When Esc closes the popup, does keyboard
+  focus return to the button that opened it?”
+- Correct mistakes when you find them and acknowledge useful feedback.
 
-Examples of behavior that contributes to a positive environment for our
-community include:
+## Unacceptable conduct
 
-* Demonstrating empathy and kindness toward other people
-* Being respectful of differing opinions, viewpoints, and experiences
-* Giving and gracefully accepting constructive feedback
-* Accepting responsibility and apologizing to those affected by our mistakes,
-  and learning from the experience
-* Focusing on what is best not just for us as individuals, but for the
-  overall community
+- **Discrimination in any form.** Do not insult, exclude or treat people unfairly because of their identity,
+  background, language, disability, experience or any other personal characteristic.
+- **Political advocacy or agitation.** Keep political debates and campaigning out of project spaces.
+  The same rule applies to every viewpoint.
+- Personal attacks, threats, harassment, hate speech, incitement to violence, deliberate disruption or retaliation
+  against someone who reports a concern.
+- Sexualized comments or imagery, unwelcome advances, or sharing another person's private information without consent.
 
-Examples of unacceptable behavior include:
+## Where this applies
 
-* The use of sexualized language or imagery, and sexual attention or
-  advances of any kind
-* Trolling, insulting or derogatory comments, and personal or political attacks
-* Public or private harassment
-* Publishing others' private information, such as a physical or email
-  address, without their explicit permission
-* Other conduct which could reasonably be considered inappropriate in a
-  professional setting
+These rules apply to AtomUI issues, pull requests, reviews, discussions, community groups and project events.
+They also apply to project-related private messages and to anyone officially representing AtomUI.
 
-## Enforcement Responsibilities
+## Report a concern
 
-Community leaders are responsible for clarifying and enforcing our standards of
-acceptable behavior and will take appropriate and fair corrective action in
-response to any behavior that they deem inappropriate, threatening, offensive,
-or harmful.
+Contact the maintainers privately at [team@chinware.com](mailto:team@chinware.com).
+Include the time, location, relevant links and a brief description of what happened.
+Share only the information needed to review the incident. Avoid posting personal details in public.
 
-Community leaders have the right and responsibility to remove, edit, or reject
-comments, commits, code, wiki edits, issues, and other contributions that are
-not aligned to this Code of Conduct, and will communicate reasons for moderation
-decisions when appropriate.
+For a software vulnerability, follow the [security policy](SECURITY.md).
 
-## Scope
+## How reports are handled
 
-This Code of Conduct applies within all community spaces, and also applies when
-an individual is officially representing the community in public spaces.
-Examples of representing our community include using an official e-mail address,
-posting via an official social media account, or acting as an appointed
-representative at an online or offline event.
+Maintainers review reports promptly and fairly, protect the reporter's privacy and assess the specific conduct,
+its impact and whether it has happened before. They may edit or remove content, close a discussion or reject a
+contribution that violates these rules. They explain moderation decisions to those involved when appropriate.
 
-## Enforcement
+Depending on the severity and frequency of the conduct, maintainers may take the following actions.
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement at
-team@chinware.com.
-All complaints will be reviewed and investigated promptly and fairly.
-
-All community leaders are obligated to respect the privacy and security of the
-reporter of any incident.
-
-## Enforcement Guidelines
-
-Community leaders will follow these Community Impact Guidelines in determining
-the consequences for any action they deem in violation of this Code of Conduct:
-
-### 1. Correction
-
-**Community Impact**: Use of inappropriate language or other behavior deemed
-unprofessional or unwelcome in the community.
-
-**Consequence**: A private, written warning from community leaders, providing
-clarity around the nature of the violation and an explanation of why the
-behavior was inappropriate. A public apology may be requested.
-
-### 2. Warning
-
-**Community Impact**: A violation through a single incident or series
-of actions.
-
-**Consequence**: A warning with consequences for continued behavior. No
-interaction with the people involved, including unsolicited interaction with
-those enforcing the Code of Conduct, for a specified period of time. This
-includes avoiding interactions in community spaces as well as external channels
-like social media. Violating these terms may lead to a temporary or
-permanent ban.
-
-### 3. Temporary Ban
-
-**Community Impact**: A serious violation of community standards, including
-sustained inappropriate behavior.
-
-**Consequence**: A temporary ban from any sort of interaction or public
-communication with the community for a specified period of time. No public or
-private interaction with the people involved, including unsolicited interaction
-with those enforcing the Code of Conduct, is allowed during this period.
-Violating these terms may lead to a permanent ban.
-
-### 4. Permanent Ban
-
-**Community Impact**: Demonstrating a pattern of violation of community
-standards, including sustained inappropriate behavior,  harassment of an
-individual, or aggression toward or disparagement of classes of individuals.
-
-**Consequence**: A permanent ban from any sort of public interaction within
-the community.
+1. **Correction.** Explain the problem privately and ask the person to correct it.
+2. **Warning.** Specify what must stop, any limits on contact and the consequences of further violations.
+3. **Temporary suspension.** Restrict participation for a stated period. During that time, do not contact the
+   people involved about the incident, publicly or privately.
+4. **Permanent ban.** End participation in the community for severe or repeated violations.
 
 ## Attribution
 
-This Code of Conduct is adapted from the [Contributor Covenant][homepage],
-version 2.0, available at
-https://www.contributor-covenant.org/version/2/0/code_of_conduct.html.
-
-Community Impact Guidelines were inspired by [Mozilla's code of conduct
-enforcement ladder](https://github.com/mozilla/diversity).
-
-[homepage]: https://www.contributor-covenant.org
-
-For answers to common questions about this code of conduct, see the FAQ at
-https://www.contributor-covenant.org/faq. Translations are available at
-https://www.contributor-covenant.org/translations.
+Adapted from the [Contributor Covenant 2.0](https://www.contributor-covenant.org/version/2/0/code_of_conduct.html).
+The enforcement steps draw on [Mozilla's enforcement ladder](https://github.com/mozilla/diversity).

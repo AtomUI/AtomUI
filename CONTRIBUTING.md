@@ -10,6 +10,7 @@ Issues and pull requests are welcome in English or Chinese.
 | What you want to do | First step |
 | --- | --- |
 | Ask how to use a control | Ask in [Discussions](https://github.com/AtomUI/AtomUI/discussions). A short AXAML snippet often helps. |
+| Report a suspected vulnerability | Follow the [security policy](SECURITY.md) to contact maintainers privately. Keep details out of public issues and PRs. |
 | Report a bug or regression | [Search open and closed issues](https://github.com/AtomUI/AtomUI/issues?q=is%3Aissue). Add evidence to a matching issue or [file a bug report](https://github.com/AtomUI/AtomUI/issues/new?template=bug_report.yml). |
 | Suggest a feature | [Describe your use case](https://github.com/AtomUI/AtomUI/issues/new?template=feature_request.yml), the current workaround and the behavior you want. |
 | Improve the docs | Start with the [documentation index](docs/overview.md). For a small correction, you can edit the page and open a PR directly. |

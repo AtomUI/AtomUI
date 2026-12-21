@@ -9,7 +9,7 @@
 [![NuGet Download](https://img.shields.io/nuget/dt/AtomUI.Desktop.Controls?style=flat-square&logo=nuget&label=downloads)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
 [![][github-license-shield]][github-license-link]
 
-[Changelog](./CHANGELOG.md) · [Report Bug][github-bug-report-link] · [Request Feature][github-feature-request-link]
+[Changelog](./CHANGELOG.md) · [Report Bug][github-bug-report-link] · [Request Feature][github-feature-request-link] · [Report a Vulnerability](SECURITY.md)
 
 </div>
 
@@ -355,6 +355,7 @@ license terms or purchase a commercial license. For commercial licensing, contac
 We welcome bug reports, fixes, new controls, documentation and Gallery examples.
 Browse [open issues][github-issues-link] or read the [contributing guide](CONTRIBUTING.md)
 to set up the Gallery, verify a change and open a pull request.
+Please follow the [Code of Conduct](CODE_OF_CONDUCT.md) in project discussions.
 
 [![][pr-welcome-shield]][pr-welcome-link]
 

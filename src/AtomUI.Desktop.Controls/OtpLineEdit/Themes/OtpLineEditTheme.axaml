@@ -8,6 +8,7 @@
             <ControlTemplate>
                 <Panel Name="PART_RootPanel">
                     <StackPanel Orientation="Horizontal"
+                                atom:CustomizableSizeLayoutHelper.ArrangeSizeType="{TemplateBinding SizeType}"
                                 VerticalAlignment="Center"
                                 Spacing="{atom:OtpLineEditTokenResource UniformlyPaddingXXS}">
                         <ItemsControl

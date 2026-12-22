@@ -2,6 +2,11 @@
 
 本文档记录 TimePicker 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-22
+
+- Fixed
+  - 修复时间输入及范围输入在紧凑高度下的文字偏移与附加内容越界。
+
 ## 2026-12-18
 
 - 范围支持独立绑定和重置端点。整段仍用 `SelectedRange`、`DefaultRange`、`Clear()` 和 `Reset()`，单端使用 `ClearEndpoint`、`ResetEndpoint`。

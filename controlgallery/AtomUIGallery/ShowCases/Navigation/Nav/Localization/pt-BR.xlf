@@ -45,8 +45,8 @@
     </unit>
     <unit id="InlineCollapsedMenuDescription">
       <segment>
-        <source>Collapsing turns the SideNav into an icon rail: the navigation narrows itself to the InlineCollapsedWidth token with the collapse motion of the design language, so the example only toggles IsCollapsed.</source>
-        <target state="translated">Ao recolher, o SideNav vira uma barra de ícones: a navegação se estreita até a largura do token InlineCollapsedWidth com o movimento de recolher da linguagem de design, e o exemplo só alterna IsCollapsed.</target>
+        <source>When IsCollapsed is on, SideNav animates to an icon rail with the width set by InlineCollapsedWidth. This example sets PopupMinWidth to 240. Submenus can grow wider to fit longer titles.</source>
+        <target state="translated">Ao ativar IsCollapsed, o SideNav se recolhe com a animação do tema e exibe uma barra de ícones com a largura definida por InlineCollapsedWidth. Neste exemplo, PopupMinWidth define a largura mínima dos submenus em 240. Títulos longos podem ampliar o submenu.</target>
       </segment>
     </unit>
     <unit id="InlineCollapsedMenuTitle">

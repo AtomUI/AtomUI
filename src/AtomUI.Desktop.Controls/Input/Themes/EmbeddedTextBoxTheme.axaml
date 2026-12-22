@@ -13,6 +13,16 @@
     <Setter Property="BorderBrush" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Padding" Value="0" />
+    <Setter Property="LineHeight">
+        <MultiBinding Converter="{x:Static atom:ConstrainedSizeConverter.LineHeight}" x:CompileBindings="True">
+            <atom:OwnerTokenResource Kind="FontHeight" />
+            <Binding Path="$parent[atom:AddOnDecoratedBox].SizeType" />
+            <Binding Path="$parent[atom:AddOnDecoratedBox].CustomControlHeight" />
+            <Binding Path="$parent[atom:AddOnDecoratedBox].MaxHeight" />
+            <Binding Path="$parent[atom:AddOnDecoratedBox].Padding" />
+            <Binding Path="$parent[atom:AddOnDecoratedBox].InnerBoxBorderThickness" />
+        </MultiBinding>
+    </Setter>
     <Setter Property="SizeType" Value="Custom" />
     <Setter Property="IsCustomFontSize" Value="True" />
     <Setter Property="IsClearButtonEnabled" Value="False" />

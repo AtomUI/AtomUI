@@ -1,210 +1,183 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl FontFamily="Helvetica Neue, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Overview.OverviewPage"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
              xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Overview"
              x:DataType="vm:OverviewViewModel">
-    <atom:ScrollViewer HorizontalScrollBarVisibility="Auto"
-                       VerticalScrollBarVisibility="Auto"
-                       AllowAutoHide="False">
-        <StackPanel MinWidth="800"
-                    MaxWidth="980"
-                    Margin="32"
-                    Spacing="24"
-                    HorizontalAlignment="Center">
-            <Image Source="/Assets/atomui-oss-release-banner.png"
-                   Stretch="Uniform"
-                   HorizontalAlignment="Center"
-                   MaxWidth="820" />
-
-            <Border Background="{atom:SharedTokenResource ColorBgContainer}"
-                    BoxShadow="{atom:SharedTokenResource BoxShadowsTertiary}"
-                    CornerRadius="6"
-                    Padding="20">
-                <StackPanel Spacing="16">
-                    <StackPanel Orientation="Horizontal"
-                                Spacing="10"
-                                VerticalAlignment="Center">
-                        <atom:TextBlock Text="{product:OverviewPageLangResource InstallTitle}"
-                                        FontSize="20"
-                                        FontWeight="Bold"
-                                        VerticalAlignment="Center" />
-                        <atom:Tag Text=".NET 8.0"
-                                  TagColor="blue"
-                                  VerticalAlignment="Center" />
-                        <atom:Tag Text=".NET 10"
-                                  TagColor="blue"
-                                  VerticalAlignment="Center" />
-                    </StackPanel>
-
-                    <atom:TextBlock Text="{product:OverviewPageLangResource InstallDescription}"
-                                    Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
-
-                    <atom:TabControl>
-                        <atom:TabItem Header="{product:OverviewPageLangResource DotNetCliTab}">
-                            <atom:PixelAlignedBorder BorderBrush="{atom:SharedTokenResource ColorBorder}"
-                                                     BorderThickness="1"
-                                                     CornerRadius="6"
-                                                     Padding="14"
-                                                     Margin="0,10,0,0">
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <atom:TextBlock FontFamily="Consolas"
-                                                    FlowDirection="LeftToRight"
-                                                    FontSize="14"
-                                                    VerticalAlignment="Center">
-                                        <Run Text="dotnet add package AtomUI.Desktop.Controls --version " />
-                                        <Run Text="{x:Static product:GalleryVersionInfo.Version}" />
-                                    </atom:TextBlock>
-                                    <atom:Button Grid.Column="1"
-                                                 ButtonType="Primary"
-                                                 Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}"
-                                                 Content="{product:OverviewPageLangResource Copy}"
-                                                 Tag="{Binding DotNetCliInstallCommand}"
-                                                 Click="HandleCopyInstallCommandClick" />
-                                </Grid>
-                            </atom:PixelAlignedBorder>
-                        </atom:TabItem>
-
-                        <atom:TabItem Header="{product:OverviewPageLangResource PackageReferenceTab}">
-                            <atom:PixelAlignedBorder BorderBrush="{atom:SharedTokenResource ColorBorder}"
-                                                     BorderThickness="1"
-                                                     CornerRadius="6"
-                                                     Padding="14"
-                                                     Margin="0,10,0,0">
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <atom:TextBlock Text="{Binding PackageReferenceInstallCommand}"
-                                                    FlowDirection="LeftToRight"
-                                                    FontFamily="Consolas"
-                                                    FontSize="14"
-                                                    VerticalAlignment="Center" />
-                                    <atom:Button Grid.Column="1"
-                                                 ButtonType="Primary"
-                                                 Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}"
-                                                 Content="{product:OverviewPageLangResource Copy}"
-                                                 Tag="{Binding PackageReferenceInstallCommand}"
-                                                 Click="HandleCopyInstallCommandClick" />
-                                </Grid>
-                            </atom:PixelAlignedBorder>
-                        </atom:TabItem>
-
-                        <atom:TabItem Header="{product:OverviewPageLangResource PackageManagerTab}">
-                            <atom:PixelAlignedBorder BorderBrush="{atom:SharedTokenResource ColorBorder}"
-                                                     BorderThickness="1"
-                                                     CornerRadius="6"
-                                                     Padding="14"
-                                                     Margin="0,10,0,0">
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <atom:TextBlock Text="{Binding PackageManagerInstallCommand}"
-                                                    FlowDirection="LeftToRight"
-                                                    FontFamily="Consolas"
-                                                    FontSize="14"
-                                                    VerticalAlignment="Center" />
-                                    <atom:Button Grid.Column="1"
-                                                 ButtonType="Primary"
-                                                 Icon="{antdicons:AntDesignIconProvider Kind=CopyOutlined}"
-                                                 Content="{product:OverviewPageLangResource Copy}"
-                                                 Tag="{Binding PackageManagerInstallCommand}"
-                                                 Click="HandleCopyInstallCommandClick" />
-                                </Grid>
-                            </atom:PixelAlignedBorder>
-                        </atom:TabItem>
-                    </atom:TabControl>
-                </StackPanel>
-            </Border>
-
-            <StackPanel Width="820"
-                        Spacing="12"
-                        HorizontalAlignment="Center">
-                <Grid ColumnDefinitions="*,Auto">
-                    <StackPanel Spacing="4">
-                        <atom:TextBlock Text="{product:OverviewPageLangResource LearningLinksTitle}"
-                                        FontSize="16"
-                                        FontWeight="Bold" />
-                        <atom:TextBlock Text="{product:OverviewPageLangResource LearningLinksDescription}"
-                                        Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
-                    </StackPanel>
-                </Grid>
-
-                <Grid ColumnDefinitions="*,*"
-                      ColumnSpacing="14">
-                    <Border Background="{atom:SharedTokenResource ColorBgContainer}"
-                            BoxShadow="{atom:SharedTokenResource BoxShadowsTertiary}"
-                            CornerRadius="6"
-                            Padding="16">
-                        <Grid ColumnDefinitions="Auto,*"
-                              RowDefinitions="Auto,Auto"
-                              ColumnSpacing="14"
-                              RowSpacing="10">
-                            <Border Grid.RowSpan="2"
-                                    Width="44"
-                                    Height="44"
-                                    CornerRadius="6"
-                                    Background="{atom:SharedTokenResource ColorPrimaryBg}">
-                                <atom:IconPresenter Icon="{antdicons:AntDesignIconProvider Kind=ReadOutlined}"
-                                                    IconBrush="{atom:SharedTokenResource ColorPrimary}"
-                                                    Width="22"
-                                                    Height="22"
-                                                    HorizontalAlignment="Center"
-                                                    VerticalAlignment="Center" />
-                            </Border>
-                            <StackPanel Grid.Column="1"
-                                        Spacing="4">
-                                <atom:TextBlock Text="{product:OverviewPageLangResource UserManualTitle}"
-                                                FontSize="15"
-                                                FontWeight="Bold" />
-                                <atom:TextBlock Text="{product:OverviewPageLangResource UserManualDescription}"
-                                                TextWrapping="Wrap"
-                                                Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
-                            </StackPanel>
-                            <atom:HyperLinkButton Grid.Column="1"
-                                                  Grid.Row="1"
-                                                  Icon="{antdicons:AntDesignIconProvider Kind=ArrowRightOutlined}"
-                                                  NavigateUri="https://www.atomui.net/manual/AtomUIProgrammingBible/6.0"
-                                                  Content="{product:OverviewPageLangResource OpenLearningLink}" />
-                        </Grid>
+    <UserControl.Styles>
+        <Style Selector="TextBlock.section">
+            <Setter Property="Foreground" Value="{DynamicResource GuideInk}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="LineHeight" Value="25" />
+            <Setter Property="LetterSpacing" Value="-0.25" />
+        </Style>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="Margin" Value="0,6,0,13" />
+            <Setter Property="Foreground" Value="{DynamicResource GuideSub}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="LineHeight" Value="21" />
+        </Style>
+        <Style Selector="WrapPanel.install">
+            <Setter Property="Margin" Value="0,26,0,0" />
+        </Style>
+        <Style Selector="gallery|GalleryPageFrame:compact WrapPanel.install">
+            <Setter Property="Margin" Value="0,18,0,0" />
+        </Style>
+        <Style Selector="gallery|GalleryPageFrame:compact TextBlock.hint">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="LineHeight" Value="19" />
+        </Style>
+        <Style Selector="gallery|GalleryPageFrame:compact gallery|GalleryTilePanel">
+            <Setter Property="Columns" Value="1" />
+        </Style>
+        <Style Selector="RadioButton.method">
+            <Setter Property="Height" Value="39" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource GuideSub}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="0,0,0,2" Background="Transparent" Padding="1,0">
+                        <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center" />
                     </Border>
-
-                    <Border Grid.Column="1"
-                            Background="{atom:SharedTokenResource ColorBgContainer}"
-                            BoxShadow="{atom:SharedTokenResource BoxShadowsTertiary}"
-                            CornerRadius="6"
-                            Padding="16">
-                        <Grid ColumnDefinitions="Auto,*"
-                              RowDefinitions="Auto,Auto"
-                              ColumnSpacing="14"
-                              RowSpacing="10">
-                            <Border Grid.RowSpan="2"
-                                    Width="44"
-                                    Height="44"
-                                    CornerRadius="6"
-                                    Background="{atom:SharedTokenResource ColorInfoBg}">
-                                <atom:IconPresenter Icon="{antdicons:AntDesignIconProvider Kind=ApiOutlined}"
-                                                    IconBrush="{atom:SharedTokenResource ColorInfo}"
-                                                    Width="22"
-                                                    Height="22"
-                                                    HorizontalAlignment="Center"
-                                                    VerticalAlignment="Center" />
-                            </Border>
-                            <StackPanel Grid.Column="1"
-                                        Spacing="4">
-                                <atom:TextBlock Text="{product:OverviewPageLangResource ApiDocsTitle}"
-                                                FontSize="15"
-                                                FontWeight="Bold" />
-                                <atom:TextBlock Text="{product:OverviewPageLangResource ApiDocsDescription}"
-                                                TextWrapping="Wrap"
-                                                Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
-                            </StackPanel>
-                            <atom:HyperLinkButton Grid.Column="1"
-                                                  Grid.Row="1"
-                                                  Icon="{antdicons:AntDesignIconProvider Kind=ArrowRightOutlined}"
-                                                  NavigateUri="https://www.atomui.net/reference/AtomUIOSS/v6.0.1"
-                                                  Content="{product:OverviewPageLangResource OpenLearningLink}" />
-                        </Grid>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="RadioButton.method:checked">
+            <Setter Property="Foreground" Value="{DynamicResource GuideAccent}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GuideAccent}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="RadioButton.method:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource GuideAccent}" />
+        </Style>
+        <Style Selector="atom|HyperLinkButton.study">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="Height" Value="NaN" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GuideEdge}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{DynamicResource GuidePaper}" Padding="16"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="13">
+                        <ContentPresenter Content="{TemplateBinding Content}" />
                     </Border>
-                </Grid>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="atom|HyperLinkButton.study:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource GuideAccent}" />
+        </Style>
+    </UserControl.Styles>
+    <atom:ScrollViewer Background="{DynamicResource GuidePaper}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" IsLiteMode="True">
+        <gallery:GalleryPageFrame>
+            <StackPanel>
+                <v:GuideHeader Heading="{product:CaseNavigationLangResource Overview}" Margin="0,1,0,18" />
+                <gallery:GalleryOverviewPanel>
+                    <Border CornerRadius="16" ClipToBounds="True" VerticalAlignment="Center">
+                        <Image Source="/Assets/Gallery/release.webp" Stretch="Uniform"
+                               AutomationProperties.Name="{product:CaseNavigationLangResource BannerDescription}" />
+                    </Border>
+                    <gallery:GalleryShortcut Foreground="{DynamicResource GuideInk}" Content="{product:CaseNavigationLangResource Components}"
+                                             Description="{product:CaseNavigationLangResource ExploreComponents}"
+                                             Click="HandleCatalogClick">
+                        <gallery:GalleryShortcut.Icon>
+                            <Border Width="34" Height="34" CornerRadius="8" Background="#FDEBEC">
+                                <v:GalleryGlyph Data="{StaticResource Gallery.layout-grid}" Width="17" Height="17" Foreground="#DF3639" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </gallery:GalleryShortcut.Icon>
+                    </gallery:GalleryShortcut>
+                    <gallery:GalleryShortcut Foreground="{DynamicResource GuideInk}" Content="{product:CaseNavigationLangResource TrySample}"
+                                             Description="{product:CaseNavigationLangResource ExploreSample}"
+                                             Click="HandleSampleClick">
+                        <gallery:GalleryShortcut.Icon>
+                            <Border Width="34" Height="34" CornerRadius="8" Background="#EAF0FF">
+                                <v:GalleryGlyph Data="{StaticResource Gallery.square-code}" Width="17" Height="17" Foreground="#4762D4" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </gallery:GalleryShortcut.Icon>
+                    </gallery:GalleryShortcut>
+                    <gallery:GalleryShortcut Foreground="{DynamicResource GuideInk}" Content="{product:CaseNavigationLangResource Community}"
+                                             Description="{product:CaseNavigationLangResource ExploreCommunity}"
+                                             Click="HandleCommunityClick">
+                        <gallery:GalleryShortcut.Icon>
+                            <Border Width="34" Height="34" CornerRadius="8" Background="#E4F6F2">
+                                <v:GalleryGlyph Data="{StaticResource Gallery.users}" Width="17" Height="17" Foreground="#078673" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </gallery:GalleryShortcut.Icon>
+                    </gallery:GalleryShortcut>
+                </gallery:GalleryOverviewPanel>
+                <WrapPanel ItemSpacing="8" LineSpacing="6" Classes="install">
+                    <TextBlock Classes="section" Margin="0,0,5,0" Text="{product:OverviewPageLangResource InstallTitle}" />
+                    <Border Background="#ECF2FF" Padding="7,0" CornerRadius="5" Height="21" VerticalAlignment="Center">
+                        <TextBlock Text=".NET 8.0" Foreground="#315BC1" FontSize="11" VerticalAlignment="Center" />
+                    </Border>
+                    <Border Background="#F1EEFF" Padding="7,0" CornerRadius="5" Height="21" VerticalAlignment="Center">
+                        <TextBlock Text=".NET 10" Foreground="#6848C6" FontSize="11" VerticalAlignment="Center" />
+                    </Border>
+                </WrapPanel>
+                <TextBlock Classes="hint" Text="{product:OverviewPageLangResource InstallDescription}" />
+                <Border CornerRadius="13" BorderThickness="1" ClipToBounds="True" BorderBrush="{DynamicResource GuideEdge}">
+                    <StackPanel>
+                        <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource GuideEdge}">
+                            <WrapPanel ItemSpacing="17" Margin="16,0">
+                                <RadioButton Classes="method" Name="DotNetCli" GroupName="Installation" IsChecked="True"
+                                             Content="{product:OverviewPageLangResource DotNetCliTab}" />
+                                <RadioButton Classes="method" Name="PackageReference" GroupName="Installation"
+                                             Content="{product:OverviewPageLangResource PackageReferenceTab}" />
+                                <RadioButton Classes="method" Name="PackageManager" GroupName="Installation"
+                                             Content="{product:OverviewPageLangResource PackageManagerTab}" />
+                            </WrapPanel>
+                        </Border>
+                        <gallery:GalleryInstallCommand Text="{Binding DotNetCliInstallCommand}" FlowDirection="LeftToRight"
+                                                       Background="{DynamicResource GuideCode}" CopyLabel="{product:OverviewPageLangResource Copy}"
+                                                       IsVisible="{Binding #DotNetCli.IsChecked}" />
+                        <gallery:GalleryInstallCommand Text="{Binding PackageReferenceInstallCommand}" FlowDirection="LeftToRight"
+                                                       Background="{DynamicResource GuideCode}" CopyLabel="{product:OverviewPageLangResource Copy}"
+                                                       IsVisible="{Binding #PackageReference.IsChecked}" />
+                        <gallery:GalleryInstallCommand Text="{Binding PackageManagerInstallCommand}" FlowDirection="LeftToRight"
+                                                       Background="{DynamicResource GuideCode}" CopyLabel="{product:OverviewPageLangResource Copy}"
+                                                       IsVisible="{Binding #PackageManager.IsChecked}" />
+                    </StackPanel>
+                </Border>
+                <TextBlock Classes="section" Text="{product:OverviewPageLangResource LearningLinksTitle}" Margin="0,24,0,0" />
+                <TextBlock Classes="hint" Text="{product:OverviewPageLangResource LearningLinksDescription}" />
+                <gallery:GalleryTilePanel>
+                    <atom:HyperLinkButton Classes="study" NavigateUri="https://www.atomui.net/manual/AtomUIProgrammingBible/6.0"
+                                          AutomationProperties.Name="{product:OverviewPageLangResource UserManualTitle}"
+                                          atom:ToolTip.Tip="{product:OverviewPageLangResource OpenLearningLink}">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                            <v:GalleryGlyph Data="{StaticResource Gallery.book-open}" Width="19" Height="19" Foreground="{DynamicResource GuideAccent}" VerticalAlignment="Top" />
+                            <StackPanel Grid.Column="1" Spacing="6">
+                                <TextBlock Text="{product:OverviewPageLangResource UserManualTitle}" FontSize="14" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource GuideInk}" LineHeight="20" />
+                                <TextBlock Text="{product:OverviewPageLangResource UserManualDescription}" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource GuideSub}" FontSize="12" LineHeight="19" />
+                            </StackPanel>
+                            <v:GalleryGlyph Data="{StaticResource Gallery.arrow-up-right}" Width="16" Height="16" Foreground="{DynamicResource GuideMuted}" Grid.Column="2" VerticalAlignment="Top" />
+                        </Grid>
+                    </atom:HyperLinkButton>
+                    <atom:HyperLinkButton Classes="study" NavigateUri="https://www.atomui.net/reference/AtomUIOSS/v6.0.1"
+                                          AutomationProperties.Name="{product:OverviewPageLangResource ApiDocsTitle}"
+                                          atom:ToolTip.Tip="{product:OverviewPageLangResource OpenLearningLink}">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                            <v:GalleryGlyph Data="{StaticResource Gallery.code-xml}" Width="19" Height="19" Foreground="{DynamicResource GuideAccent}" VerticalAlignment="Top" />
+                            <StackPanel Grid.Column="1" Spacing="6">
+                                <TextBlock Text="{product:OverviewPageLangResource ApiDocsTitle}" FontSize="14" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource GuideInk}" LineHeight="20" />
+                                <TextBlock Text="{product:OverviewPageLangResource ApiDocsDescription}" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource GuideSub}" FontSize="12" LineHeight="19" />
+                            </StackPanel>
+                            <v:GalleryGlyph Data="{StaticResource Gallery.arrow-up-right}" Width="16" Height="16" Foreground="{DynamicResource GuideMuted}" Grid.Column="2" VerticalAlignment="Top" />
+                        </Grid>
+                    </atom:HyperLinkButton>
+                </gallery:GalleryTilePanel>
             </StackPanel>
-        </StackPanel>
+        </gallery:GalleryPageFrame>
     </atom:ScrollViewer>
 </UserControl>

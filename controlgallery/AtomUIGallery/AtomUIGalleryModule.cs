@@ -14,6 +14,7 @@ using AtomUIGallery.ShowCases.Button;
 using AtomUIGallery.ShowCases.ButtonSpinner;
 using AtomUIGallery.ShowCases.Calendar;
 using AtomUIGallery.ShowCases.Card;
+using AtomUIGallery.ShowCases.Catalog;
 using AtomUIGallery.ShowCases.Carousel;
 using AtomUIGallery.ShowCases.Cascader;
 using AtomUIGallery.ShowCases.CheckBox;
@@ -108,7 +109,9 @@ public static class AtomUIGalleryModule
     public static void Configure(GalleryKitOptions options)
     {
         ConfigureBranding(options.Branding);
+        options.Shell.MinDesktopWindowSize = new Avalonia.Size(520, 420);
         ConfigureNavigation(options.Navigation);
+        ConfigureCatalog(options.Catalog);
         foreach (var route in RouteDescriptors.Value)
         {
             options.Routes.Map(route);
@@ -141,10 +144,11 @@ public static class AtomUIGalleryModule
     {
         branding.AppName     = "AtomUI Gallery";
         branding.Logo        = "avares://AtomUIGallery/Assets/atomui-oss.svg";
+        branding.CompactLogo = "avares://AtomUIGallery/Assets/ATOMUI-LOGO.svg";
         branding.VersionText = GalleryVersionInfo.DisplayVersion;
         branding.Links.Add(new GalleryLink("Website", "https://www.atomui.net", Icon(AntDesignIconKind.GlobalOutlined)));
         branding.Links.Add(new GalleryLink("Gitee", "https://gitee.com/chinware/AtomUI", Icon(AntDesignIconKind.GiteeOutlined)));
-        branding.Links.Add(new GalleryLink("GitHub", "https://github.com/chinware/atomui", Icon(AntDesignIconKind.GithubOutlined)));
+        branding.Links.Add(new GalleryLink("GitHub", "https://github.com/AtomUI/AtomUI", Icon(AntDesignIconKind.GithubOutlined)));
     }
 
     private static void ConfigureSourceCodeDisplay(GallerySourceCodeDisplayOptions sourceCodeDisplay)
@@ -156,14 +160,12 @@ public static class AtomUIGalleryModule
     private static void ConfigureNavigation(GalleryNavigationBuilder navigation)
     {
         navigation.DefaultRoute = OverviewViewModel.ID;
-        navigation.DefaultOpenKeys.Add("Components");
 
-        navigation.AddPage(OverviewViewModel.ID, Nav(CaseNavigationLangResourceKind.Overview, "Overview"), Icon(AntDesignIconKind.HomeOutlined));
-        navigation.AddPage(CommunityViewModel.ID, Nav(CaseNavigationLangResourceKind.Community, "Community"), Icon(AntDesignIconKind.TeamOutlined));
+        navigation.AddPage(OverviewViewModel.ID, Nav(CaseNavigationLangResourceKind.Overview, "Overview"), Workspace.Views.GalleryGlyph.Create("house"));
+        navigation.AddPage(CatalogViewModel.ID, Nav(CaseNavigationLangResourceKind.Components, "Components"), Workspace.Views.GalleryGlyph.Create("layout-grid"));
+        navigation.AddPage(CommunityViewModel.ID, Nav(CaseNavigationLangResourceKind.Community, "Community"), Workspace.Views.GalleryGlyph.Create("users"));
 
-        var components = navigation.AddGroup("Components", Nav(CaseNavigationLangResourceKind.Components, "Components"), Icon(AntDesignIconKind.AppstoreOutlined));
-
-        components.AddGroup("General", Nav(CaseNavigationLangResourceKind.General, "General"), Icon(AntDesignIconKind.ControlOutlined))
+        navigation.AddGroup("General", Nav(CaseNavigationLangResourceKind.General, "General"), Workspace.Views.GalleryGlyph.Create("box"))
                   .AddPage(PaletteViewModel.ID, Nav(CaseNavigationLangResourceKind.General_Palette, "Palette"))
                   .AddPage(IconViewModel.ID, Nav(CaseNavigationLangResourceKind.General_Icons, "Icons"))
                   .AddPage(ButtonViewModel.ID, Nav(CaseNavigationLangResourceKind.General_Button, "Button"))
@@ -174,7 +176,7 @@ public static class AtomUIGalleryModule
                   .AddPage(CustomizeThemeViewModel.ID, Nav(CaseNavigationLangResourceKind.General_CustomizeTheme, "CustomizeTheme"))
                   .AddPage(WindowViewModel.ID, Nav(CaseNavigationLangResourceKind.General_Window, "Window"));
 
-        components.AddGroup("Layout", Nav(CaseNavigationLangResourceKind.Layout, "Layout"), Icon(AntDesignIconKind.LayoutOutlined))
+        navigation.AddGroup("Layout", Nav(CaseNavigationLangResourceKind.Layout, "Layout"), Workspace.Views.GalleryGlyph.Create("panels-top-left"))
                   .AddPage(AdaptiveLayoutViewModel.ID, Nav(CaseNavigationLangResourceKind.Layout_AdaptiveLayout, "AdaptiveLayout"))
                   .AddPage(FlexPanelViewModel.ID, Nav(CaseNavigationLangResourceKind.Layout_FlexPanel, "FlexPanel"))
                   .AddPage(GridViewModel.ID, Nav(CaseNavigationLangResourceKind.Layout_Grid, "Grid"))
@@ -182,7 +184,7 @@ public static class AtomUIGalleryModule
                   .AddPage(SplitterViewModel.ID, Nav(CaseNavigationLangResourceKind.Layout_Splitter, "Splitter"))
                   .AddPage(MasonryViewModel.ID, Nav(CaseNavigationLangResourceKind.Layout_Masonry, "Masonry"));
 
-        components.AddGroup("Navigation", Nav(CaseNavigationLangResourceKind.Navigation, "Navigation"), Icon(AntDesignIconKind.MenuOutlined))
+        navigation.AddGroup("Navigation", Nav(CaseNavigationLangResourceKind.Navigation, "Navigation"), Workspace.Views.GalleryGlyph.Create("compass"))
                   .AddPage(BreadcrumbViewModel.ID, Nav(CaseNavigationLangResourceKind.Navigation_Breadcrumb, "Breadcrumb"))
                   .AddPage(ButtonSpinnerViewModel.ID, Nav(CaseNavigationLangResourceKind.Navigation_ButtonSpinner, "ButtonSpinner"))
                   .AddPage(ComboBoxViewModel.ID, Nav(CaseNavigationLangResourceKind.Navigation_ComboBox, "ComboBox"))
@@ -194,7 +196,7 @@ public static class AtomUIGalleryModule
                   .AddPage(TabControlViewModel.ID, Nav(CaseNavigationLangResourceKind.Navigation_TabControl, "TabControl"))
                   .AddPage(TabStripViewModel.ID, Nav(CaseNavigationLangResourceKind.Navigation_TabStrip, "TabStrip"));
 
-        components.AddGroup("DataEntry", Nav(CaseNavigationLangResourceKind.DataEntry, "Data Entry"), Icon(AntDesignIconKind.FormOutlined))
+        navigation.AddGroup("DataEntry", Nav(CaseNavigationLangResourceKind.DataEntry, "Data Entry"), Workspace.Views.GalleryGlyph.Create("text-cursor-input"))
                   .AddPage(AutoCompleteViewModel.ID, Nav(CaseNavigationLangResourceKind.DataEntry_AutoComplete, "AutoComplete"))
                   .AddPage(CascaderViewModel.ID, Nav(CaseNavigationLangResourceKind.DataEntry_Cascader, "Cascader"))
                   .AddPage(CheckBoxViewModel.ID, Nav(CaseNavigationLangResourceKind.DataEntry_CheckBox, "CheckBox"))
@@ -214,7 +216,7 @@ public static class AtomUIGalleryModule
                   .AddPage(TransferViewModel.ID, Nav(CaseNavigationLangResourceKind.DataEntry_Transfer, "Transfer"))
                   .AddPage(UploadViewModel.ID, Nav(CaseNavigationLangResourceKind.DataEntry_Upload, "Upload"));
 
-        components.AddGroup("DataDisplay", Nav(CaseNavigationLangResourceKind.DataDisplay, "Data Display"), Icon(AntDesignIconKind.DatabaseOutlined))
+        navigation.AddGroup("DataDisplay", Nav(CaseNavigationLangResourceKind.DataDisplay, "Data Display"), Workspace.Views.GalleryGlyph.Create("chart-no-axes-combined"))
                   .AddPage(AvatarViewModel.ID, Nav(CaseNavigationLangResourceKind.DataDisplay_Avatar, "Avatar"))
                   .AddPage(BadgeViewModel.ID, Nav(CaseNavigationLangResourceKind.DataDisplay_Badge, "Badge"))
                   .AddPage(CalendarViewModel.ID, Nav(CaseNavigationLangResourceKind.DataDisplay_Calendar, "Calendar"))
@@ -239,7 +241,7 @@ public static class AtomUIGalleryModule
                   .AddPage(TooltipViewModel.ID, Nav(CaseNavigationLangResourceKind.DataDisplay_Tooltip, "Tooltip"))
                   .AddPage(TourViewModel.ID, Nav(CaseNavigationLangResourceKind.DataDisplay_Tour, "Tour"));
 
-        components.AddGroup("Feedback", Nav(CaseNavigationLangResourceKind.Feedback, "Feedback"), Icon(AntDesignIconKind.BellOutlined))
+        navigation.AddGroup("Feedback", Nav(CaseNavigationLangResourceKind.Feedback, "Feedback"), Workspace.Views.GalleryGlyph.Create("message-square-text"))
                   .AddPage(AlertViewModel.ID, Nav(CaseNavigationLangResourceKind.Feedback_Alert, "Alert"))
                   .AddPage(DrawerViewModel.ID, Nav(CaseNavigationLangResourceKind.Feedback_Drawer, "Drawer"))
                   .AddPage(MessageViewModel.ID, Nav(CaseNavigationLangResourceKind.Feedback_Message, "Message"))
@@ -252,10 +254,116 @@ public static class AtomUIGalleryModule
                   .AddPage(SpinViewModel.ID, Nav(CaseNavigationLangResourceKind.Feedback_Spin, "Spin"))
                   .AddPage(WatermarkViewModel.ID, Nav(CaseNavigationLangResourceKind.Feedback_Watermark, "Watermark"));
 
-        components.AddGroup("Other", Nav(CaseNavigationLangResourceKind.Other, "Other"), Icon(AntDesignIconKind.BlockOutlined))
+        navigation.AddGroup("Other", Nav(CaseNavigationLangResourceKind.Other, "Other"), Workspace.Views.GalleryGlyph.Create("shapes"))
                   .AddPage(BorderBeamViewModel.ID, Nav(CaseNavigationLangResourceKind.Other_BorderBeam, "BorderBeam"))
                   .AddPage(TextEffectsViewModel.ID, Nav(CaseNavigationLangResourceKind.Other_TextEffects, "Text Effects"))
                   .AddPage(SplashViewModel.ID, Nav(CaseNavigationLangResourceKind.Other_Splash, "Splash"));
+    }
+
+    private static void ConfigureCatalog(GalleryCatalogOptions catalog)
+    {
+        catalog.CategoryPageKey = CatalogViewModel.ID;
+        catalog.Describe(PaletteViewModel.ID, "Palette", ["调色板", "調色板", "Paleta"]);
+        catalog.Describe(IconViewModel.ID, "Icons", ["图标", "圖標", "Ícones"]);
+        catalog.Describe(ButtonViewModel.ID, "Button", ["按钮", "按鈕", "Botão"],
+                         CatalogPage.CreateImage, featuredOrder: 0);
+        catalog.Describe(FloatButtonViewModel.ID, "FloatButton", ["悬浮按钮", "懸浮按鈕"]);
+        catalog.Describe(SplitButtonViewModel.ID, "SplitButton", ["分割按钮", "分割按鈕"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(SeparatorViewModel.ID, "Separator", ["分割线", "分割線"]);
+        catalog.Describe(TextBlockViewModel.ID, "TextBlock", ["文本", "文字"]);
+        catalog.Describe(CustomizeThemeViewModel.ID, "CustomizeTheme", ["主题", "主題"]);
+        catalog.Describe(WindowViewModel.ID, "Window", ["窗口", "視窗", "Janela"]);
+        catalog.Describe(AdaptiveLayoutViewModel.ID, "AdaptiveLayout", ["自适应分栏", "自適應分欄"]);
+        catalog.Describe(FlexPanelViewModel.ID, "FlexPanel", ["弹性布局", "彈性佈局"]);
+        catalog.Describe(GridViewModel.ID, "Grid", ["栅格布局", "柵格佈局"]);
+        catalog.Describe(SpaceViewModel.ID, "Space", ["间距", "間距"]);
+        catalog.Describe(SplitterViewModel.ID, "Splitter", ["分隔面板"]);
+        catalog.Describe(MasonryViewModel.ID, "Masonry", ["瀑布流"]);
+        catalog.Describe(BreadcrumbViewModel.ID, "Breadcrumb", ["面包屑", "麵包屑", "Trilha"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(ButtonSpinnerViewModel.ID, "ButtonSpinner", ["选项按钮", "選項按鈕"]);
+        catalog.Describe(ComboBoxViewModel.ID, "ComboBox", ["组合框", "組合框"]);
+        catalog.Describe(DropdownButtonViewModel.ID, "DropdownButton", ["下拉菜单", "下拉菜單"]);
+        catalog.Describe(MenuViewModel.ID, "Menu", ["菜单", "菜單"]);
+        catalog.Describe(PaginationViewModel.ID, "Pagination", ["分页", "分頁", "Paginação"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(NavViewModel.ID, "SideNav / TopNav", ["导航", "導航"]);
+        catalog.Describe(StepsViewModel.ID, "Steps", ["步骤条", "步驟條", "Etapas"],
+                         CatalogPage.CreateImage, featuredOrder: 8);
+        catalog.Describe(TabControlViewModel.ID, "TabControl", ["标签页", "標籤頁"]);
+        catalog.Describe(TabStripViewModel.ID, "TabStrip", ["标签栏", "標籤欄", "Faixa de guias"]);
+        catalog.Describe(AutoCompleteViewModel.ID, "AutoComplete", ["自动完成", "自動完成"]);
+        catalog.Describe(CascaderViewModel.ID, "Cascader", ["级联选择", "級聯選擇"]);
+        catalog.Describe(CheckBoxViewModel.ID, "CheckBox", ["多选框", "多選框"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(ColorPickerViewModel.ID, "ColorPicker", ["颜色选择器", "顏色選擇器"],
+                         CatalogPage.CreateImage, featuredOrder: 3);
+        catalog.Describe(DatePickerViewModel.ID, "DatePicker", ["日期选择器", "日期選擇器"],
+                         CatalogPage.CreateImage, featuredOrder: 2);
+        catalog.Describe(TimePickerViewModel.ID, "TimePicker", ["时间选择器", "時間選擇器"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(FormViewModel.ID, "Form", ["表单", "表單", "Formulário"]);
+        catalog.Describe(LineEditViewModel.ID, "LineEdit", ["输入框", "輸入框"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(MentionsViewModel.ID, "Mentions", ["提及"]);
+        catalog.Describe(NumberUpDownViewModel.ID, "NumberUpDown", ["数字输入框", "數字輸入框"]);
+        catalog.Describe(RadioButtonViewModel.ID, "RadioButton", ["单选框", "單選框"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(RateViewModel.ID, "Rate", ["评分", "評分", "Avaliação"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(SelectViewModel.ID, "Select", ["选择器", "選擇器", "Selecionar"]);
+        catalog.Describe(SliderViewModel.ID, "Slider", ["滑动输入条", "滑動輸入條"],
+                         CatalogPage.CreateImage, featuredOrder: 6);
+        catalog.Describe(ToggleSwitchViewModel.ID, "ToggleSwitch", ["开关", "開關"],
+                         CatalogPage.CreateImage, featuredOrder: 4);
+        catalog.Describe(TreeSelectViewModel.ID, "TreeSelect", ["树选择", "樹選擇"]);
+        catalog.Describe(TransferViewModel.ID, "Transfer", ["穿梭框"]);
+        catalog.Describe(UploadViewModel.ID, "Upload", ["上传", "上傳", "Enviar arquivo"]);
+        catalog.Describe(AvatarViewModel.ID, "Avatar", ["头像", "頭像"],
+                         CatalogPage.CreateImage, featuredOrder: 7);
+        catalog.Describe(BadgeViewModel.ID, "Badge", ["徽标数", "徽標數"]);
+        catalog.Describe(CalendarViewModel.ID, "Calendar", ["日历", "日曆", "Calendário"]);
+        catalog.Describe(CardViewModel.ID, "Card", ["卡片", "Cartão"]);
+        catalog.Describe(CarouselViewModel.ID, "Carousel", ["走马灯", "走馬燈"]);
+        catalog.Describe(CollapseViewModel.ID, "Collapse", ["折叠面板", "折疊面板", "Recolhimento"]);
+        catalog.Describe(DescriptionsViewModel.ID, "Descriptions", ["描述列表"]);
+        catalog.Describe(DataGridViewModel.ID, "DataGrid", ["数据表格", "數據表格"],
+                         CatalogPage.CreateImage, featuredOrder: 1);
+        catalog.Describe(DateViewerViewModel.ID, "DateViewer", ["日期面板", "Painel de datas"]);
+        catalog.Describe(ExpanderViewModel.ID, "Expander", ["展开面板", "展開面板"]);
+        catalog.Describe(EmptyViewModel.ID, "Empty", ["空状态", "空狀態", "Vazio"]);
+        catalog.Describe(ImagePreviewerViewModel.ID, "ImagePreviewer", ["图片预览", "圖片預覽"]);
+        catalog.Describe(GroupBoxViewModel.ID, "GroupBox", ["分组盒", "分組盒"]);
+        catalog.Describe(InfoFlyoutViewModel.ID, "InfoFlyout", ["信息提示"]);
+        catalog.Describe(ListViewModel.ID, "List", ["列表", "Lista"]);
+        catalog.Describe(QRCodeViewModel.ID, "QRCode", ["二维码", "二維碼"]);
+        catalog.Describe(SegmentedViewModel.ID, "Segmented", ["分段控制器"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(StatisticViewModel.ID, "Statistic", ["统计数值", "統計數值"]);
+        catalog.Describe(TagViewModel.ID, "Tag", ["标签", "標籤"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(TimelineViewModel.ID, "Timeline", ["时间轴", "時間軸"]);
+        catalog.Describe(TreeViewViewModel.ID, "TreeView", ["树形控件", "樹形控件"]);
+        catalog.Describe(TooltipViewModel.ID, "Tooltip", ["文字提示"]);
+        catalog.Describe(TourViewModel.ID, "Tour", ["漫游式引导", "漫遊式引導"]);
+        catalog.Describe(AlertViewModel.ID, "Alert", ["警告提示", "Alerta"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(DrawerViewModel.ID, "Drawer", ["抽屉", "抽屜", "Gaveta"]);
+        catalog.Describe(MessageViewModel.ID, "Message", ["全局提示", "Mensagem"]);
+        catalog.Describe(ModalViewModel.ID, "Modal", ["对话框", "對話框"],
+                         CatalogPage.CreateImage, featuredOrder: 5);
+        catalog.Describe(NotificationViewModel.ID, "Notification", ["通知提醒框", "Notificação"]);
+        catalog.Describe(PopupConfirmViewModel.ID, "PopupConfirm", ["气泡确认框", "氣泡確認框"]);
+        catalog.Describe(ProgressBarViewModel.ID, "ProgressBar", ["进度条", "進度條"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(ResultViewModel.ID, "Result", ["结果", "結果", "Resultado"]);
+        catalog.Describe(SkeletonViewModel.ID, "Skeleton", ["骨架屏"]);
+        catalog.Describe(SpinViewModel.ID, "Spin", ["加载提示", "加載提示"]);
+        catalog.Describe(WatermarkViewModel.ID, "Watermark", ["水印"]);
+        catalog.Describe(BorderBeamViewModel.ID, "BorderBeam", ["流光边框", "流光邊框"]);
+        catalog.Describe(TextEffectsViewModel.ID, "Text Effects", ["文本效果", "文字效果", "Efeitos de texto"]);
+        catalog.Describe(SplashViewModel.ID, "Splash", ["启动页", "啟動頁"]);
     }
 
     private static GalleryLocalizedText<CaseNavigationLangResourceKind> Nav(CaseNavigationLangResourceKind kind,
@@ -272,6 +380,7 @@ public static class AtomUIGalleryModule
     private static void ConfigureRoutes(GalleryRouteRegistry routes)
     {
         routes.Map(OverviewViewModel.ID, screen => new OverviewViewModel(screen), () => new OverviewPage());
+        routes.Map(CatalogViewModel.ID, screen => new CatalogViewModel(screen), () => new CatalogPage());
         routes.Map(CommunityViewModel.ID, screen => new CommunityViewModel(screen), () => new CommunityPage());
         routes.Map(PaletteViewModel.ID, screen => new PaletteViewModel(screen), () => new PaletteShowCase());
         routes.Map(IconViewModel.ID, screen => new IconViewModel(screen), () => new IconShowCase());

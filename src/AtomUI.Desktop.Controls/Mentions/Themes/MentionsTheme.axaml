@@ -4,6 +4,23 @@
     xmlns:atom="https://atomui.net"
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atom:Mentions}" TargetType="atom:Mentions">
+        <Setter Property="Padding">
+            <MultiBinding Converter="{x:Static atom:DefaultPaddingConverter.TextArea}" x:CompileBindings="True">
+                <atom:MentionsTokenResource Kind="InputPadding" />
+                <Binding Path="$self.Height" />
+                <atom:MentionsTokenResource Kind="FontHeight" />
+                <atom:MentionsTokenResource Kind="BorderThickness" />
+                <Binding Path="$self.MaxHeight" />
+                <Binding Path="$self.SizeType" />
+            </MultiBinding>
+        </Setter>
+        <Setter Property="FontSize" Value="{atom:MentionsTokenResource FontSize}" />
+        <Style Selector="^[SizeType=Large]">
+            <Setter Property="FontSize" Value="{atom:MentionsTokenResource FontSizeLG}" />
+        </Style>
+        <Style Selector="^[SizeType=Small]">
+            <Setter Property="FontSize" Value="{atom:MentionsTokenResource FontSizeSM}" />
+        </Style>
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel>
@@ -27,6 +44,11 @@
                                           Text="{TemplateBinding Value, Mode=TwoWay}"
                                           IsReadOnly="{TemplateBinding IsReadOnly}"
                                           ClearIcon="{TemplateBinding ClearIcon}"
+                                          Padding="{TemplateBinding Padding}"
+                                          FontSize="{TemplateBinding FontSize}"
+                                          IsCustomFontSize="True"
+                                          Height="{TemplateBinding Height}"
+                                          MaxHeight="{TemplateBinding MaxHeight}"
                                           SizeType="{TemplateBinding SizeType}"
                                           Focusable="{TemplateBinding IsReadOnly, Converter={x:Static BoolConverters.Not}}"
                                           FormFeedback="{TemplateBinding FormFeedback}"/>

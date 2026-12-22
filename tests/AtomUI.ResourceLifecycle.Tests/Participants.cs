@@ -151,6 +151,8 @@ internal static partial class Cases
             [typeof(D.StepsItem)],
         [(typeof(D.TabControl), "source-mutate-reset-replace")] =
             [typeof(D.TabItem)],
+        [(typeof(D.TabMenuItem), "tab-menu-replace-reopen-detach")] =
+            [typeof(D.CardTabControl), typeof(D.ContextMenu), typeof(D.MenuItem)],
         [(typeof(D.TabStrip), "tab-strip-selection")] =
             [typeof(D.TabStripItem)],
         [(typeof(C.TextReveal), "animated-text-replay-interrupt")] =

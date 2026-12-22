@@ -25,7 +25,13 @@
                                           Content="{TemplateBinding Content}"
                                           TextTrimming="CharacterEllipsis"
                                           IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                          ContentTemplate="{TemplateBinding ContentTemplate}" />
+                                          ContentTemplate="{TemplateBinding ContentTemplate}">
+                            <ContentPresenter.Styles>
+                                <Style Selector="ContentPresenter#Content > TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                </Style>
+                            </ContentPresenter.Styles>
+                        </ContentPresenter>
                     </DockPanel>
                 </atom:SegmentedFrame>
             </ControlTemplate>
@@ -36,8 +42,18 @@
         <Setter Property="IsMotionEnabled" Value="{CompiledBinding $parent[atom:Segmented].IsMotionEnabled}" />
         <!-- The hover surface follows the same size and shape as the selection indicator. -->
         <Setter Property="CornerRadius" Value="{CompiledBinding $parent[atom:Segmented].IndicatorCornerRadius}" />
-        <Setter Property="FontSize" Value="{atom:SegmentedTokenResource FontSize}" />
-        <Setter Property="MinHeight" Value="{atom:SegmentedTokenResource ItemMinHeight}" />
+        <Style Selector="^[SizeType=Small], ^[SizeType=Middle]">
+            <Setter Property="FontSize" Value="{atom:SegmentedTokenResource FontSize}" />
+        </Style>
+        <Setter Property="MinHeight">
+            <MultiBinding Converter="{x:Static atom:ConstrainedSizeConverter.Instance}" x:CompileBindings="True">
+                <atom:SegmentedTokenResource Kind="ItemMinHeight" />
+                <Binding Path="$parent[atom:Segmented].SizeType" />
+                <Binding Path="$parent[atom:Segmented].Height" />
+                <Binding Path="$parent[atom:Segmented].MaxHeight" />
+                <Binding Path="$parent[atom:Segmented].Padding" />
+            </MultiBinding>
+        </Setter>
         <Setter Property="Padding" Value="{atom:SegmentedTokenResource SegmentedItemPadding}" />
 
         <Setter Property="Foreground" Value="{atom:SegmentedTokenResource ItemColor}" />

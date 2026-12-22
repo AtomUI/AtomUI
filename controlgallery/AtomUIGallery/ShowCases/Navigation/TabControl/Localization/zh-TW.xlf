@@ -643,5 +643,23 @@
         <target state="translated">滑動</target>
       </segment>
     </unit>
+    <unit id="ContextMenuDescription">
+      <segment>
+        <source>Right-click a tab to duplicate it or close a group of tabs. README.md stays open.</source>
+        <target state="translated">在分頁上按右鍵可複製該頁或批次關閉。README.md 一律保留。</target>
+      </segment>
+    </unit>
+    <unit id="ContextMenuTitle">
+      <segment>
+        <source>Tab context menu</source>
+        <target state="translated">分頁快顯功能表</target>
+      </segment>
+    </unit>
+    <unit id="DuplicateTab">
+      <segment>
+        <source>Duplicate Tab</source>
+        <target state="translated">複製分頁</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

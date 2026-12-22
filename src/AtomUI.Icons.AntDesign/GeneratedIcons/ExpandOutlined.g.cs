@@ -1,6 +1,7 @@
 // This code is auto generated. Do not modify.
 // Copyright (c) Qinware Technologies Co., Ltd. 2019-2025. All rights reserved.
 // Copyright (c) Ant Design Authors 2025 https://github.com/ant-design/ant-design
+#nullable enable
 
 using Avalonia;
 using System;

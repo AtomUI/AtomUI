@@ -11,6 +11,16 @@
         </ControlTheme.Resources>
         <!-- Focus is shown by the input frame (border + outline shadow), not a separate adorner. -->
         <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="Padding">
+            <MultiBinding Converter="{x:Static atom:DefaultPaddingConverter.Input}" x:CompileBindings="True">
+                <atom:SearchEditTokenResource Kind="InputPadding" />
+                <Binding Path="$self.Height" />
+                <atom:SearchEditTokenResource Kind="FontHeight" />
+                <atom:SearchEditTokenResource Kind="BorderThickness" />
+                <Binding Path="$self.MaxHeight" />
+                <Binding Path="$self.SizeType" />
+            </MultiBinding>
+        </Setter>
         <Setter Property="Template">
             <ControlTemplate>
                 <atom:SearchEditDecoratedBox
@@ -19,6 +29,7 @@
                     LeftAddOn="{TemplateBinding LeftAddOn}"
                     LeftAddOnTemplate="{TemplateBinding LeftAddOnTemplate}"
                     StyleVariant="{TemplateBinding StyleVariant}"
+                    Padding="{TemplateBinding Padding}"
                     SizeType="{TemplateBinding SizeType}"
                     Status="{TemplateBinding Status}"
                     FormStatus="{TemplateBinding FormStatus}"

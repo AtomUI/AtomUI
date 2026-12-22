@@ -239,5 +239,90 @@
         <source>Right to left (RTL)</source>
       </segment>
     </unit>
+    <unit id="Preferences">
+      <segment>
+        <source>Appearance</source>
+      </segment>
+    </unit>
+    <unit id="DisplayMode">
+      <segment>
+        <source>Appearance</source>
+      </segment>
+    </unit>
+    <unit id="Light">
+      <segment>
+        <source>Light</source>
+      </segment>
+    </unit>
+    <unit id="Dark">
+      <segment>
+        <source>Dark</source>
+      </segment>
+    </unit>
+    <unit id="Accent">
+      <segment>
+        <source>Component color</source>
+      </segment>
+    </unit>
+    <unit id="Interface">
+      <segment>
+        <source>Language</source>
+      </segment>
+    </unit>
+    <unit id="Done">
+      <segment>
+        <source>Done</source>
+      </segment>
+    </unit>
+    <unit id="MoreSettings">
+      <segment>
+        <source>Advanced settings</source>
+      </segment>
+    </unit>
+    <unit id="FullScreen">
+      <segment>
+        <source>Full screen</source>
+      </segment>
+    </unit>
+    <unit id="Pin">
+      <segment>
+        <source>Pin</source>
+      </segment>
+    </unit>
+    <unit id="Minimize">
+      <segment>
+        <source>Minimize</source>
+      </segment>
+    </unit>
+    <unit id="Maximize">
+      <segment>
+        <source>Maximize</source>
+      </segment>
+    </unit>
+    <unit id="Move">
+      <segment>
+        <source>Allow moving</source>
+      </segment>
+    </unit>
+    <unit id="Resize">
+      <segment>
+        <source>Allow resizing</source>
+      </segment>
+    </unit>
+    <unit id="RenderedControl">
+      <segment>
+        <source>AtomUI default theme · Rendered control</source>
+      </segment>
+    </unit>
+    <unit id="ViewExample">
+      <segment>
+        <source>View example</source>
+      </segment>
+    </unit>
+    <unit id="ClosePanel">
+      <segment>
+        <source>Close</source>
+      </segment>
+    </unit>
   </file>
 </xliff>

@@ -17,15 +17,22 @@
             Title="{product:ListShowCaseLangResource SelectionTitle}"
             Description="{product:ListShowCaseLangResource SelectionDescription}">
             <StackPanel Spacing="20">
-                <StackPanel Orientation="Horizontal" Spacing="5" DockPanel.Dock="Top">
+                <WrapPanel ItemSpacing="5" LineSpacing="8">
                     <atom:TextBlock VerticalAlignment="Center" Text="{product:ListShowCaseLangResource P2TextSelectionMode}" />
                     <atom:OptionButtonGroup ButtonStyle="Solid" OptionChecked="HandleSelectionModeOptionChecked">
                         <atom:OptionButton IsChecked="True" Tag="{x:Static SelectionMode.Single}" Content="{product:ListShowCaseLangResource P2ContentSingle}" />
-                        <atom:OptionButton Tag="{x:Static SelectionMode.Multiple}" Content="{product:ListShowCaseLangResource P2ContentMultiple}" />
+                        <atom:OptionButton Name="MultipleOption" Tag="{x:Static SelectionMode.Multiple}" Content="{product:ListShowCaseLangResource P2ContentMultiple}" />
                         <atom:OptionButton Tag="{x:Static SelectionMode.Toggle}" Content="{product:ListShowCaseLangResource P2ContentToggle}" />
                     </atom:OptionButtonGroup>
-                </StackPanel>
-                <atom:ListView SelectionMode="{Binding SelectionMode}"
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
+                                IsVisible="{Binding #MultipleOption.IsChecked, TargetNullValue=False}">
+                        <atom:TextBlock VerticalAlignment="Center" Text="{product:ListShowCaseLangResource ClickMultiSelect}" />
+                        <atom:ToggleSwitch VerticalAlignment="Center"
+                                           AutomationProperties.Name="{product:ListShowCaseLangResource ClickMultiSelect}"
+                                           IsChecked="{Binding IsClickMultiSelectEnabled, Mode=TwoWay}" />
+                    </StackPanel>
+                </WrapPanel>
+                <atom:ListView SelectionMode="{Binding EffectiveSelectionMode}"
                                ItemsSource="{Binding SelectionListItems}"
                                IsShowSelectedIndicator="True" />
             </StackPanel>

@@ -6,7 +6,15 @@
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atom:SimplePagination}" TargetType="atom:SimplePagination">
         <Setter Property="ClipToBounds" Value="False" />
-        <Setter Property="ItemSize" Value="{atom:SimplePaginationTokenResource ItemSize}" />
+        <Setter Property="ItemSize">
+            <MultiBinding Converter="{x:Static atom:ConstrainedSizeConverter.Instance}" x:CompileBindings="True">
+                <atom:SimplePaginationTokenResource Kind="ItemSize" />
+                <Binding Path="$self.SizeType" />
+                <Binding Path="$self.Height" />
+                <Binding Path="$self.MaxHeight" />
+                <Binding Path="$self.Padding" />
+            </MultiBinding>
+        </Setter>
         <Setter Property="ItemColor" Value="{atom:SimplePaginationTokenResource ItemColor}" />
         <Setter Property="ItemHoverColor" Value="{atom:SimplePaginationTokenResource ItemHoverColor}" />
         <Setter Property="ItemHoverBg" Value="{atom:SimplePaginationTokenResource ItemHoverBg}" />
@@ -35,6 +43,7 @@
                                    StrokeDashArray="{TemplateBinding BorderDashArray}"
                                    StrokeDaskOffset="{TemplateBinding BorderDashOffset}">
                     <StackPanel Name="PART_RootLayoutPart"
+                                atom:CustomizableSizeLayoutHelper.ArrangeSizeType="{TemplateBinding SizeType}"
                                 VerticalAlignment="Center"
                                 Orientation="Horizontal"
                                 IsVisible="{TemplateBinding IsEffectiveVisible}">

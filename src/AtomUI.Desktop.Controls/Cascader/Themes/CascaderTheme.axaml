@@ -25,6 +25,7 @@
             <Setter Property="atom:SelectTag.MultipleSelectionPrefixIndent" Value="{atom:CascaderTokenResource MultiModePrefixIndentSM}" />
             <Setter Property="atom:SelectTag.SingleSelectionPadding" Value="{atom:CascaderTokenResource SingleModePaddingSM}" />
         </Style>
+        <Setter Property="FontSize" Value="{atom:CascaderTokenResource FontSize}" />
         <Style Selector="^[SizeType=Large]">
             <Setter Property="atom:SelectTag.TagHeight" Value="{atom:CascaderTokenResource MultipleItemHeightLG}" />
             <Setter Property="atom:SelectTag.MultipleSelectionPadding" Value="{atom:CascaderTokenResource MultiModePaddingLG}" />
@@ -38,6 +39,21 @@
         <Setter Property="FocusAdorner" Value="{x:Null}" />
         <!-- The focus outline shadow is drawn outside the input frame and must not be clipped by the host. -->
         <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Padding">
+            <MultiBinding Converter="{x:Static atom:DefaultPaddingConverter.Input}" x:CompileBindings="True">
+                <atom:CascaderTokenResource Kind="InputPadding" />
+                <Binding Path="$self.Height" />
+                <atom:CascaderTokenResource Kind="FontHeight" />
+                <atom:CascaderTokenResource Kind="BorderThickness" />
+                <Binding Path="$self.MaxHeight" />
+                <Binding Path="$self.SizeType" />
+                <Binding Path="$self.IsMultiple" />
+                <Binding Path="$self.IsSelectionEmpty" />
+                <Binding Path="$self.(atom:SelectTag.SingleSelectionPadding)" />
+                <Binding Path="$self.(atom:SelectTag.MultipleSelectionPadding)" />
+                <Binding Path="$self.(atom:SelectTag.TagHeight)" />
+            </MultiBinding>
+        </Setter>
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel>
@@ -46,6 +62,7 @@
                         Classes.semantic-scope-input="True"
                         IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                         StyleVariant="{TemplateBinding StyleVariant}"
+                        Padding="{TemplateBinding Padding}"
                         SizeType="{TemplateBinding SizeType}"
                         Status="{TemplateBinding Status}"
                         FormStatus="{TemplateBinding FormStatus}"
@@ -57,6 +74,7 @@
                         IsEnabled="{TemplateBinding IsEnabled}"
                         IsMultiple="{TemplateBinding IsMultiple}"
                         CustomControlHeight="{TemplateBinding Height}"
+                        MaxHeight="{TemplateBinding MaxHeight}"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch"
                         IsSelectionEmpty="{TemplateBinding IsSelectionEmpty}"
@@ -153,7 +171,7 @@
                                                         MaxTagCount="{TemplateBinding MaxTagCount}"
                                                         IsResponsiveTagMode="{TemplateBinding IsResponsiveTagMode}"
                                                         CustomControlHeight="{TemplateBinding Height}"
-                                                        ContentFramePadding="{CompiledBinding $parent[atom:HierarchicalSelectDecoratedBox].ContentFramePadding}"
+                                                        ContentFramePadding="{CompiledBinding $parent[atom:HierarchicalSelectDecoratedBox].Padding}"
                                                         ContentMinHeight="{CompiledBinding $parent[atom:HierarchicalSelectDecoratedBox].ContentMinHeight}"
                                                         InputBorderThickness="{CompiledBinding $parent[atom:HierarchicalSelectDecoratedBox].InnerBoxBorderThickness}"
                                                         IsVisible="False"
@@ -227,9 +245,6 @@
 
         <Style Selector="^[SizeType=Large]">
             <Setter Property="FontSize" Value="{atom:CascaderTokenResource FontSizeLG}" />
-        </Style>
-        <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-            <Setter Property="FontSize" Value="{atom:CascaderTokenResource FontSize}" />
         </Style>
         <Style Selector="^[SizeType=Small]">
             <Setter Property="FontSize" Value="{atom:CascaderTokenResource InputFontSizeSM}" />

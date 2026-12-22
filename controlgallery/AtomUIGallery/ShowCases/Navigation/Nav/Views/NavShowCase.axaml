@@ -475,6 +475,7 @@
                     HorizontalAlignment="Left">
             <atom:SideNav IsDarkStyle="True"
                           IsCollapsed="{Binding !IsInlineCollapsedPaneOpen}"
+                          PopupMinWidth="240"
                           DefaultExpandedPaths="{Binding InlineCollapsedOpenPaths}"
                           DefaultSelectedPath="{Binding InlineCollapsedSelectedPath}">
                 <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN1}"

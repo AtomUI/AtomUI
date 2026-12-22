@@ -5,6 +5,20 @@
               xmlns:themes="using:AtomUI.Desktop.Controls.Themes"
               x:Class="AtomUI.Desktop.Controls.Themes.DataGridTheme"
 >
+    <Setter Property="atom:DataGridContentPadding.Row">
+        <MultiBinding Converter="{x:Static atom:DefaultPaddingConverter.Table}" x:CompileBindings="True">
+            <atom:DataGridTokenResource Kind="TablePaddingMiddle" />
+            <Binding Path="$self.RowHeight" />
+            <atom:DataGridTokenResource Kind="FontHeight" />
+        </MultiBinding>
+    </Setter>
+    <Setter Property="atom:DataGridContentPadding.Header">
+        <MultiBinding Converter="{x:Static atom:DefaultPaddingConverter.Table}" x:CompileBindings="True">
+            <atom:DataGridTokenResource Kind="TablePaddingMiddle" />
+            <Binding Path="$self.ColumnHeaderHeight" />
+            <atom:DataGridTokenResource Kind="FontHeight" />
+        </MultiBinding>
+    </Setter>
     <Setter Property="Template">
         <ControlTemplate TargetType="atom:DataGrid">
             <atom:PixelAlignedBorder Name="Frame"
@@ -139,6 +153,9 @@
                                         <!-- Cell templates supply their own logical content. Scope the link
                                              treatment to the body so it also reaches runtime-created cells. -->
                                         <atom:DataGridRowsPresenter.Styles>
+                                            <Style Selector="atom|DataGridCell[SizeType=Custom] > :is(TextBlock)#CellTextBlock">
+                                                <Setter Property="VerticalAlignment" Value="Center" />
+                                            </Style>
                                             <Style Selector="atom|DataGridCell:selected atom|HyperLinkTextBlock:not(:disabled)">
                                                 <Setter Property="Foreground" Value="{atom:DataGridTokenResource RowSelectedLinkColor}" />
                                                 <Style Selector="^:pointerover">
@@ -288,6 +305,21 @@
                     Value="{atom:DataGridTokenResource PaddingXL}" />
         </Style>
 
+        <Style Selector="^ /template/ ContentPresenter#Title">
+            <Setter Property="Padding"
+                    Value="{atom:DataGridTokenResource TablePaddingMiddle}" />
+            <Setter Property="FontSize"
+                    Value="{atom:DataGridTokenResource TableFontSizeMiddle}" />
+        </Style>
+        <Style Selector="^ /template/ ContentPresenter#Footer">
+            <Setter Property="Padding"
+                    Value="{atom:DataGridTokenResource TablePaddingMiddle}" />
+            <Setter Property="FontSize"
+                    Value="{atom:DataGridTokenResource TableFontSizeMiddle}" />
+        </Style>
+        <Style Selector="^ /template/ atom|Pagination">
+            <Setter Property="Margin" Value="{atom:DataGridTokenResource PaginationMargin}" />
+        </Style>
         <Style Selector="^[SizeType=Large]">
             <Style Selector="^ /template/ ContentPresenter#Title">
                 <Setter Property="Padding" Value="{atom:DataGridTokenResource TablePadding}" />
@@ -298,23 +330,6 @@
                 <Setter Property="FontSize" Value="{atom:DataGridTokenResource TableFontSize}" />
             </Style>
 
-            <Style Selector="^ /template/ atom|Pagination">
-                <Setter Property="Margin" Value="{atom:DataGridTokenResource PaginationMargin}" />
-            </Style>
-        </Style>
-        <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-            <Style Selector="^ /template/ ContentPresenter#Title">
-                <Setter Property="Padding"
-                        Value="{atom:DataGridTokenResource TablePaddingMiddle}" />
-                <Setter Property="FontSize"
-                        Value="{atom:DataGridTokenResource TableFontSizeMiddle}" />
-            </Style>
-            <Style Selector="^ /template/ ContentPresenter#Footer">
-                <Setter Property="Padding"
-                        Value="{atom:DataGridTokenResource TablePaddingMiddle}" />
-                <Setter Property="FontSize"
-                        Value="{atom:DataGridTokenResource TableFontSizeMiddle}" />
-            </Style>
             <Style Selector="^ /template/ atom|Pagination">
                 <Setter Property="Margin" Value="{atom:DataGridTokenResource PaginationMargin}" />
             </Style>

@@ -237,6 +237,12 @@ public partial class TextArea : AbstractTextInput, IInputAffixes
         }
 
         var height = lines > 0 ? CalculateScrollViewerHeight(lines) : 0;
+        if (height > 0 && SizeType == CustomizableSizeType.Custom && double.IsFinite(availableSize.Height))
+        {
+            // Preferred lines must not push a constrained viewport outside its frame.
+            var viewport = availableSize.Deflate(Padding).Deflate(_textAreaDecoratedBox!.InnerBoxBorderThickness);
+            height = Math.Min(height, viewport.Height);
+        }
         if (layout.MinHeight != height)
         {
             layout.SetCurrentValue(MinHeightProperty, height);

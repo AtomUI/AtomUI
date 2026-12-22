@@ -3,9 +3,93 @@ namespace AtomUIGallery.Localization;
 [LanguageCatalog]
 public enum CaseNavigationLangResourceKind
 {
+    /// <summary>
+    /// Page language.
+    /// </summary>
+    PageLanguage,
+    /// <summary>
+    /// Theme settings.
+    /// </summary>
+    ThemeSettings,
+    /// <summary>
+    /// Search components.
+    /// </summary>
+    SearchComponents,
+    /// <summary>
+    /// Interface language.
+    /// </summary>
+    InterfaceLanguage,
+    /// <summary>
+    /// Layout direction.
+    /// </summary>
+    Direction,
+    /// <summary>
+    /// Featured.
+    /// </summary>
+    Featured,
+    /// <summary>
+    /// All components.
+    /// </summary>
+    AllComponents,
+    /// <summary>
+    /// Quick start.
+    /// </summary>
+    QuickStart,
+    /// <summary>
+    /// Grid view.
+    /// </summary>
+    GridView,
+    /// <summary>
+    /// List view.
+    /// </summary>
+    ListView,
+    /// <summary>
+    /// View preview.
+    /// </summary>
+    ZoomPreview,
+    /// <summary>
+    /// Explore desktop demos for Avalonia.
+    /// </summary>
+    ExploreGallery,
+    /// <summary>
+    /// View all demos.
+    /// </summary>
+    ViewAll,
     Overview,
     Community,
     Components,
+    /// <summary>
+    /// Browse desktop components by category.
+    /// </summary>
+    ExploreComponents,
+    /// <summary>
+    /// Try a sample.
+    /// </summary>
+    TrySample,
+    /// <summary>
+    /// Try a button and inspect its AXAML.
+    /// </summary>
+    ExploreSample,
+    /// <summary>
+    /// Get updates and meet developers.
+    /// </summary>
+    ExploreCommunity,
+    /// <summary>
+    /// Join the community.
+    /// </summary>
+    Channels,
+    /// <summary>
+    /// Report an issue.
+    /// </summary>
+    ReportIssue,
+    /// <summary>
+    /// Installation.
+    /// </summary>
+    Installation,
+    /// <summary>
+    /// AtomUI OSS, an enhancement and extension library for Avalonia.
+    /// </summary>
+    BannerDescription,
     CollapseNavigation,
     ExpandNavigation,
     General,

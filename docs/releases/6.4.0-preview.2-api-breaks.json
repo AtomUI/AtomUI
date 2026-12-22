@@ -1,0 +1,42 @@
+{
+  "baselines": {
+    "6.4.0-preview.1": {
+      "deployment": {
+        "package": "AtomUI.Core",
+        "verify": [
+          "publishedRegistration"
+        ]
+      },
+      "generated-api": {
+        "package": "AtomUI.Generator",
+        "verify": [
+          "nullableSignatures"
+        ]
+      },
+      "icons": {
+        "package": "AtomUI.Icons.AntDesign",
+        "verify": [
+          "catalogNullability"
+        ]
+      },
+      "layout": {
+        "review": {
+          "M:AtomUI.Desktop.Controls.Window.OnResized(Avalonia.Controls.WindowResizedEventArgs)": null,
+          "T:AtomUI.Desktop.Controls.ComboBox": "T:AtomUI.Desktop.Controls.ComboBox",
+          "T:AtomUI.Desktop.Controls.DataGrid": "T:AtomUI.Desktop.Controls.DataGrid"
+        },
+        "verify": [
+          "compactLayout"
+        ]
+      },
+      "tabs": {
+        "package": "AtomUI.Desktop.Controls",
+        "verify": [
+          "closePermissions"
+        ]
+      }
+    }
+  },
+  "schema": 1,
+  "target": "6.4.0-preview.2"
+}

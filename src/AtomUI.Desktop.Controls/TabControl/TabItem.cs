@@ -342,6 +342,11 @@ public partial class TabItem : AbstractTabItem, ISelectable
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if ((change.Property == IsClosableProperty || change.Property == IsEffectivelyEnabledProperty) &&
+            Parent is ITabMenuHost host)
+        {
+            host.ActiveTabMenu?.NotifyTabAvailabilityChanged();
+        }
         if (this.IsAttachedToLogicalTree())
         {
             if (change.Property == ShapeProperty)

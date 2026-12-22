@@ -643,5 +643,23 @@
         <target state="translated">Slide</target>
       </segment>
     </unit>
+    <unit id="ContextMenuDescription">
+      <segment>
+        <source>Right-click a tab to duplicate it or close a group of tabs. README.md stays open.</source>
+        <target state="translated">Clique com o botão direito para duplicar uma aba ou fechar várias. README.md permanece aberto.</target>
+      </segment>
+    </unit>
+    <unit id="ContextMenuTitle">
+      <segment>
+        <source>Tab context menu</source>
+        <target state="translated">Menu de contexto das abas</target>
+      </segment>
+    </unit>
+    <unit id="DuplicateTab">
+      <segment>
+        <source>Duplicate Tab</source>
+        <target state="translated">Duplicar aba</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

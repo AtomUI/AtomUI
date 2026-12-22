@@ -15,7 +15,8 @@ internal partial class MenuPopupScrollHost
     public static void SetPopupContentPadding(StyledElement element, Thickness value) => element.SetValue(PopupContentPaddingProperty, value);
 
     public static readonly AttachedProperty<double> PopupMinWidthProperty =
-        AvaloniaProperty.RegisterAttached<MenuPopupScrollHost, StyledElement, double>("PopupMinWidth", inherits: true);
+        AvaloniaProperty.RegisterAttached<MenuPopupScrollHost, StyledElement, double>("PopupMinWidth", inherits: true,
+            validate: static width => double.IsFinite(width) && width >= 0);
 
     public static double GetPopupMinWidth(StyledElement element) => element.GetValue(PopupMinWidthProperty);
     public static void SetPopupMinWidth(StyledElement element, double value) => element.SetValue(PopupMinWidthProperty, value);

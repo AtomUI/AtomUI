@@ -20,6 +20,7 @@ python3 scripts/verification/lifecycle.py windows --select icons
 python3 scripts/verification/lifecycle.py windows --select icons --icon-batch 40
 python3 scripts/verification/lifecycle.py themes --select widgets --variant '*'
 python3 scripts/verification/lifecycle.py owners --select ReactiveWindow
+python3 scripts/verification/lifecycle.py owners --select full-screen-title-bar-remount
 python3 scripts/verification/lifecycle.py owners --select tree-drag --variant '*'
 python3 scripts/verification/lifecycle.py owners --select drag-stress
 python3 scripts/verification/lifecycle.py owners --select motion-source-swap-detach
@@ -94,7 +95,7 @@ python3 scripts/verification/lifecycle.py all --variant '*'
 
 | 分组 | 维护入口与示例 |
 | --- | --- |
-| `owners` | [窗口和弹层](OwnerCases.cs)以及[上传](UploadCases.cs)。打开、关闭、重开、打开中移除、取消、重试、流归还。 |
+| `owners` | [窗口和弹层](OwnerCases.cs)以及[上传](UploadCases.cs)。打开、关闭、重开、打开中移除、取消、重试、流归还。全屏标题栏重套模板时保活窗口和应用控件，检查旧宿主与呈现器回收。关闭后保活应用控件，检查新宿主与窗口回收。 |
 | `interactions` | [指针和集合](InteractionCases.cs)。Slider 使用真实窗口内的路由指针事件与捕获，覆盖提交、禁用、捕获丢失和离树。未注入操作系统级硬件输入。 |
 | `resources` | [资源、动画和虚拟化](ResourceCases.cs)及[异步操作](AsyncCases.cs)。保活旧源、发出迟到结果，断言旧回调不再写入。 |
 | `workflows` | [复合流程](WorkflowCases.cs)。校验、提交、重置、换目标、同轮离树、跨帧离树和纯 Avalonia 对照。 |

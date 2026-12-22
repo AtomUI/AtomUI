@@ -13,20 +13,18 @@
                 <Style Selector="^[IsSelectionEmpty=False]">
                     <Setter Property="ContentFramePadding"
                             Value="{CompiledBinding $self.(atom:SelectTag.MultipleSelectionPadding)}" />
-                    <Setter Property="CompactContentFramePadding"
-                            Value="{CompiledBinding $self.(atom:SelectTag.CompactMultipleSelectionPadding)}" />
                     <Setter Property="ContentMinHeight"
                             Value="{CompiledBinding $self.(atom:SelectTag.TagHeight)}" />
-                    <Style Selector="^ /template/ atom|AddOnDecoratedBoxContentFrame#PART_ContentFrame">
+                    <Style Selector="^:not(^[SizeType=Custom]) /template/ atom|AddOnDecoratedBoxContentFrame#PART_ContentFrame">
                         <Setter Property="Padding"
-                                Value="{Binding (atom:AddOnDecoratedBox).EffectiveContentFramePadding, RelativeSource={RelativeSource TemplatedParent}}" />
+                                Value="{Binding (atom:AddOnDecoratedBox).ContentFramePadding, RelativeSource={RelativeSource TemplatedParent}}" />
                     </Style>
                     <Style Selector="^ /template/ atom|AddOnContentPresenter#PART_ContentLeftAddOn">
                         <Setter Property="Margin"
                                 Value="{CompiledBinding $self.(atom:SelectTag.MultipleSelectionPrefixIndent)}" />
                     </Style>
                 </Style>
-                <Style Selector="^[IsSelectionEmpty=True] /template/ atom|AddOnDecoratedBoxContentFrame#PART_ContentFrame">
+                <Style Selector="^[IsSelectionEmpty=True]:not(^[SizeType=Custom]) /template/ atom|AddOnDecoratedBoxContentFrame#PART_ContentFrame">
                     <Setter Property="Padding"
                             Value="{CompiledBinding $self.(atom:SelectTag.SingleSelectionPadding)}" />
                 </Style>

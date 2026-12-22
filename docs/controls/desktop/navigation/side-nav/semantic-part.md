@@ -252,8 +252,8 @@ Part 名称沿用上游 Menu inline 形态的键路径：一级 `item`、`itemIc
 | RuntimeCreated | `true` |
 | AtomUI 节点 | 弹层第一层的 `ArrowDecoratedBox` 与级联子菜单的 `Border#PopupFrame` |
 | 职责 | 折叠时导航弹层的框体 |
-| 相关 API | `IsCollapsed`、`IsPopupPinnedOpen` |
-| 相关 Token | `MenuPopupBg`、`MenuPopupShadows`、`MenuPopupContentPadding` |
+| 相关 API | `IsCollapsed`、`PopupMinWidth`、`IsPopupPinnedOpen` |
+| 相关 Token | `MenuPopupBg`、`MenuPopupShadows`、`MenuPopupContentPadding`、`MenuPopupMinWidth` |
 | 生成 Style | `SideNavPopupRootStyle` |
 | 稳定性 | stable since 6.3.4 |
 
@@ -311,7 +311,7 @@ Part 名称沿用上游 Menu inline 形态的键路径：一级 `item`、`itemIc
 
 - Part 只描述稳定的视觉职责，不替代 StyledProperty、伪类、事件或 Token；颜色与尺寸优先通过 Token 或控件属性定制。
 - 改变 `item` / `subMenu.item` 的高度、外边距或内边距会影响缩进、子项背景块和图标栏居中；调整后需要在展开、折叠与弹层三种呈现下检查测量。
-- `popup.root` 的定制会作用于弹层第一层与所有级联子菜单。
+- `popup.root` 的定制会作用于弹层第一层与所有级联子菜单。统一设置宽度下限时使用 `SideNav.PopupMinWidth`。若 `SideNavPopupRootStyle` 直接设置了框体的 `MinWidth`，该 Setter 优先于主题中读取 `PopupMinWidth` 的绑定。
 - 应用把 `MenuFlyout` 等普通菜单放进 `SideNav` 的逻辑子树（例如自定义 `Header` 模板中）时，`item` 等 `>>` route 会命中其中带 `.semantic-item` 的菜单项；这类内容需要自己的作用域。
 - 替换 `SideNav` 相关 ControlTheme 的实现方负责保留 marker 与 route 跳点；不保留时对应 Part 失效。
 

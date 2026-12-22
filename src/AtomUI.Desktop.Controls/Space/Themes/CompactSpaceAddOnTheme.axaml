@@ -27,7 +27,14 @@
         <Setter Property="FontSize" Value="{atom:CompactSpaceAddOnTokenResource FontSize}" />
         <Setter Property="CornerRadius" Value="{atom:CompactSpaceAddOnTokenResource BorderRadius}" />
         <Setter Property="Padding" Value="{atom:CompactSpaceAddOnTokenResource AddOnPadding}" />
-        <Setter Property="MinHeight" Value="{atom:CompactSpaceAddOnTokenResource ControlHeight}" />
+        <Setter Property="MinHeight">
+            <MultiBinding Converter="{x:Static atom:ConstrainedSizeConverter.Instance}" x:CompileBindings="True">
+                <atom:CompactSpaceAddOnTokenResource Kind="ControlHeight" />
+                <Binding Path="$self.SizeType" />
+                <Binding Path="$self.Height" />
+                <Binding Path="$self.MaxHeight" />
+            </MultiBinding>
+        </Setter>
 
         <Style Selector="^[SizeType=Large]">
             <Setter Property="FontSize"

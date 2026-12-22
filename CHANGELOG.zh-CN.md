@@ -6,6 +6,31 @@ AtomUI 的重要变更记录在此文件中。
 
 英文版本见 [CHANGELOG.md](CHANGELOG.md)。
 
+## 6.4.0-preview.2
+
+`2026-12-22`
+
+- Breaking Changes
+  - TabControl 和 TabStrip 现在遵守数据项显式设置的关闭权限。要跟随宿主，请省略 `TabItemData.IsClosable`。[页签权限](docs/releases/6.4.0-preview.2-api-changes.zh-CN.md#tabs)
+  - 重新生成控件库、设计语言库和规则包，复核资源键和注册方法的可空 API 基线。[生成的 API](docs/releases/6.4.0-preview.2-api-changes.zh-CN.md#generated-api)
+  - 复核 Ant Design 图标和图标目录生成签名的可空标注、重写成员及 API 基线。[图标](docs/releases/6.4.0-preview.2-api-changes.zh-CN.md#icons)
+- 页签与导航
+  - 通过 `IsTabContextMenuEnabled` 启用本地化的页签菜单，或提供自定义 `TabContextMenu`。可在 `TabContextMenuOpening` 中调整本次菜单，通过 `IsSelectOnRightClick` 启用右键选中。
+  - 支持关闭其他、全部、目标之前或之后的页签。批量操作遵守每个页签的关闭权限和取消结果。
+  - 通过 `SideNav.PopupMinWidth` 设置折叠菜单和级联子菜单的最小宽度，默认值由主题提供。
+- 输入与布局
+  - 修复按内容定宽的输入框和可编辑 ComboBox 清空后光标消失的问题。#574
+  - 非编辑态 ComboBox 再次点击主体可收起下拉框，失去指针捕获或移出主体后释放会取消点击。#575
+  - 修复紧凑高度下输入框、选择器、日期时间控件和表单行的文字裁切及附加项错位。菜单、分页、分段控件、列表和 DataGrid 表头及单元格遵守自定义高度。[布局复核](docs/releases/6.4.0-preview.2-api-changes.zh-CN.md#layout) #577
+- Window
+  - 修复 macOS 上窗口所在显示器刷新率低于主屏时拖动缩放卡顿的问题。
+  - 更换窗口模板或关闭窗口时，释放全屏标题栏中的自定义内容，允许应用继续复用。
+- 构建与部署
+  - 修复 .NET 8 NativeAOT 使用动画时钟时的 IL2037，修正 .NET 11 裁剪和 NativeAOT 的注册模式。[重新发布应用](docs/releases/6.4.0-preview.2-api-changes.zh-CN.md#deployment)
+  - 在 Visual Studio 中切换 Debug 与 Release 配置时保持依赖还原图一致。
+- Gallery 源码
+  - 新增带预览的组件目录、独立的指南语言选择及页签菜单、紧凑布局示例。本次仅发布 NuGet 包。
+
 ## 6.4.0-preview.1
 
 `2026-12-20`

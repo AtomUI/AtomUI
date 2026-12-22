@@ -2,6 +2,11 @@
 
 本文档记录 TabStrip 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-21
+
+- 增加[页签上下文菜单](../tab-control/context-menu-design.md)、右键选择选项、打开事件和批量关闭方法，普通与卡片样式共用。
+- 修正数据源生成的页签丢失显式关闭权限的问题。未指定权限的 TabItemData 继续跟随宿主。
+
 ## 2026-12-18
 
 - `TabStripAlignment` 取代整组居中开关，支持 `Start`、`Center` 和 `End`。两侧附加内容不随页签移动。`IsSelectedItemCentered` 仍独立控制选中项的滚动位置。

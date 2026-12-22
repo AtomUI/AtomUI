@@ -3,6 +3,11 @@
 本文档记录 Segmented 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-22
+
+- Fixed
+  - 修复紧凑高度下分段项最小高度和文本布局导致的偏移。
+
 ## 2026-12-14
 
 - **破坏性变更**。移除只读 `EffectiveSelectedThumbBg`、`EffectiveSelectedThumbBoxShadows` 及其属性注册字段。

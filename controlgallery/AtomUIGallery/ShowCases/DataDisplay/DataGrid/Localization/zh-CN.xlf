@@ -1011,8 +1011,8 @@
     </unit>
     <unit id="SizeDescription">
       <segment>
-        <source>There are two compacted table sizes: middle and small. The small size is used in Modals only.</source>
-        <target state="translated">表格提供 middle 和 small 两种紧凑尺寸，其中 small 尺寸仅用于模态框中。</target>
+        <source>Compare the three preset sizes with a custom table whose header and rows each have a height of 24.</source>
+        <target state="translated">对比三种预设尺寸与自定义表格。自定义示例的表头和数据行高度均为 24。</target>
       </segment>
     </unit>
     <unit id="SizeTitle">

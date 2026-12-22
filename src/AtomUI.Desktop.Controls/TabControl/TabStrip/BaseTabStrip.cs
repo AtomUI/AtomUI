@@ -23,7 +23,8 @@ namespace AtomUI.Desktop.Controls;
 public abstract class BaseTabStrip : AbstractTabStrip,
                                      ISizeTypeAware,
                                      IMotionAwareControl,
-                                     ITabOverflowOwner
+                                     ITabOverflowOwner,
+                                     ITabMenuHost
 {
     #region 公共属性定义
 
@@ -106,6 +107,24 @@ public abstract class BaseTabStrip : AbstractTabStrip,
     /// </summary>
     public static readonly StyledProperty<IDataTemplate?> OverflowPopupTemplateProperty =
         BaseTabControl.OverflowPopupTemplateProperty.AddOwner<BaseTabStrip>();
+
+    /// <summary>
+    /// Identifies the <see cref="IsTabContextMenuEnabled" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsTabContextMenuEnabledProperty =
+        BaseTabControl.IsTabContextMenuEnabledProperty.AddOwner<BaseTabStrip>();
+
+    /// <summary>
+    /// Identifies the <see cref="IsSelectOnRightClick" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsSelectOnRightClickProperty =
+        BaseTabControl.IsSelectOnRightClickProperty.AddOwner<BaseTabStrip>();
+
+    /// <summary>
+    /// Identifies the <see cref="TabContextMenu" /> property.
+    /// </summary>
+    public static readonly StyledProperty<TabContextMenu?> TabContextMenuProperty =
+        BaseTabControl.TabContextMenuProperty.AddOwner<BaseTabStrip>();
 
     /// <summary>
     /// Identifies the <see cref="IsTabClosable" /> property.
@@ -274,9 +293,35 @@ public abstract class BaseTabStrip : AbstractTabStrip,
     }
 
     /// <summary>
-    /// When <see langword="true" />, every tab of the strip is closable and shows its close button;
-    /// clicking the button calls <see cref="CloseTab" />. The strip writes the value onto each tab at
-    /// template priority, so a value set on the tab itself wins. The default is <see langword="false" />.
+    /// Shows the standard menu on tab headers when no custom tab menu is supplied. The default is false.
+    /// </summary>
+    public bool IsTabContextMenuEnabled
+    {
+        get => GetValue(IsTabContextMenuEnabledProperty);
+        set => SetValue(IsTabContextMenuEnabledProperty, value);
+    }
+
+    /// <summary>
+    /// Selects the target of a pointer request before opening the tab menu. The default keeps the selection.
+    /// </summary>
+    public bool IsSelectOnRightClick
+    {
+        get => GetValue(IsSelectOnRightClickProperty);
+        set => SetValue(IsSelectOnRightClickProperty, value);
+    }
+
+    /// <summary>
+    /// The menu declared for this host. A non-null value enables it independently of IsTabContextMenuEnabled.
+    /// </summary>
+    public TabContextMenu? TabContextMenu
+    {
+        get => GetValue(TabContextMenuProperty);
+        set => SetValue(TabContextMenuProperty, value);
+    }
+
+    /// <summary>
+    /// Allows tabs to be closed by default, including through the close button. The default is false.
+    /// An explicit value on the tab or its data item takes precedence.
     /// </summary>
     public bool IsTabClosable
     {
@@ -299,6 +344,12 @@ public abstract class BaseTabStrip : AbstractTabStrip,
     #endregion
 
     #region 公共事件定义
+
+    /// <summary>
+    /// Raised after the tab menu entries have been expanded. Modify the list for this request or set
+    /// <c>Cancel</c> to prevent the menu from opening.
+    /// </summary>
+    public event EventHandler<TabContextMenuOpeningEventArgs>? TabContextMenuOpening;
 
     /// <summary>
     /// Identifies the <see cref="Closing" /> routed event.
@@ -419,6 +470,8 @@ public abstract class BaseTabStrip : AbstractTabStrip,
 
     static BaseTabStrip()
     {
+        ContextRequestedEvent.AddClassHandler<BaseTabStrip>(static (owner, e) =>
+            owner.HandleTabContextRequested(e), RoutingStrategies.Bubble);
         ItemsPanelProperty.OverrideDefaultValue<BaseTabStrip>(DefaultPanel);
         AutoScrollToSelectedItemProperty.OverrideDefaultValue<BaseTabStrip>(false);
         AffectsRender<BaseTabStrip>(TabStripPlacementProperty, BorderBrushProperty, BorderThicknessProperty, UseLayoutRoundingProperty);
@@ -492,6 +545,42 @@ public abstract class BaseTabStrip : AbstractTabStrip,
     }
 
     /// <summary>
+    /// Closes enabled, closable tabs except the specified tab. Canceling one close keeps that tab.
+    /// </summary>
+    /// <returns>
+    /// The number removed, or zero when the operation is unavailable.
+    /// </returns>
+    public int CloseOtherTabs(TabStripItem tabStripItem) =>
+        TabCloseOperations.Execute(this, tabStripItem, TabMenuAction.CloseOthers);
+
+    /// <summary>
+    /// Closes enabled, closable tabs in this control. Canceling one close keeps that tab.
+    /// </summary>
+    /// <returns>
+    /// The number removed, or zero when the operation is unavailable.
+    /// </returns>
+    public int CloseAllTabs() =>
+        TabCloseOperations.Execute(this, null, TabMenuAction.CloseAll);
+
+    /// <summary>
+    /// Closes enabled, closable tabs before the specified tab in collection order. Canceling one close keeps that tab.
+    /// </summary>
+    /// <returns>
+    /// The number removed, or zero when the operation is unavailable.
+    /// </returns>
+    public int CloseTabsBefore(TabStripItem tabStripItem) =>
+        TabCloseOperations.Execute(this, tabStripItem, TabMenuAction.CloseBefore);
+
+    /// <summary>
+    /// Closes enabled, closable tabs after the specified tab in collection order. Canceling one close keeps that tab.
+    /// </summary>
+    /// <returns>
+    /// The number removed, or zero when the operation is unavailable.
+    /// </returns>
+    public int CloseTabsAfter(TabStripItem tabStripItem) =>
+        TabCloseOperations.Execute(this, tabStripItem, TabMenuAction.CloseAfter);
+
+    /// <summary>
     /// Prepares the tab from its data. An item template receives the original item, while
     /// the default label uses the header supplied by the data. Explicit tabs keep their content.
     /// </summary>
@@ -524,10 +613,6 @@ public abstract class BaseTabStrip : AbstractTabStrip,
                 {
                     tabStripItem.SetCurrentValue(TabStripItem.IsEnabledProperty, tabItemData.IsEnabled);
                 }
-                if (!tabStripItem.IsSet(TabStripItem.IsClosableProperty))
-                {
-                    tabStripItem.SetCurrentValue(TabStripItem.IsClosableProperty, tabItemData.IsClosable);
-                }
                 if (!tabStripItem.IsSet(TabStripItem.IsAutoHideCloseButtonProperty))
                 {
                     tabStripItem.SetCurrentValue(TabStripItem.IsAutoHideCloseButtonProperty, tabItemData.IsAutoHideCloseButton);
@@ -536,7 +621,7 @@ public abstract class BaseTabStrip : AbstractTabStrip,
         }
 
         PrepareTabStripItem(tabStripItem, item, index);
-        ConfigureTabStripItem(tabStripItem);
+        ConfigureTabStripItem(tabStripItem, item);
         tabStripItem.IsIconSlotReserved = _reserveIconSlot;
     }
 
@@ -623,7 +708,7 @@ public abstract class BaseTabStrip : AbstractTabStrip,
                 {
                     if ((ContainerFromIndex(i) ?? Items[i]) is TabStripItem tabStripItem)
                     {
-                        ConfigureTabStripItem(tabStripItem);
+                        ConfigureTabStripItem(tabStripItem, ItemsView[i]);
                     }
                 }
             }
@@ -737,6 +822,17 @@ public abstract class BaseTabStrip : AbstractTabStrip,
                base.ShouldTriggerSelection(selectable, eventArgs);
     }
 
+    #region 实现 ITabMenuHost 接口
+
+    TabMenuSession? ITabMenuHost.ActiveTabMenu { get; set; }
+
+    void ITabMenuHost.NotifyTabContextMenuOpening(TabContextMenuOpeningEventArgs args) =>
+        TabContextMenuOpening?.Invoke(this, args);
+
+    bool ITabMenuHost.TryCloseTab(Control container) => container is TabStripItem tab && CloseTab(tab);
+
+    #endregion
+
     #region 实现 ITabOverflowOwner 接口
 
     int ITabOverflowOwner.OverflowItemCount => ItemCount;
@@ -831,9 +927,21 @@ public abstract class BaseTabStrip : AbstractTabStrip,
         _headerScrollViewer = null;
     }
 
-    private void ConfigureTabStripItem(TabStripItem tabItem)
+    private void HandleTabContextRequested(ContextRequestedEventArgs e)
     {
-        tabItem.SetValue(TabStripItem.IsClosableProperty, IsTabClosable, BindingPriority.Template);
+        if ((!IsTabContextMenuEnabled && TabContextMenu is null) || e.Handled ||
+            GetContainerFromEventSource(e.Source) is not TabStripItem target)
+        {
+            return;
+        }
+
+        TabMenuSession.Request(this, target, e);
+    }
+
+    private void ConfigureTabStripItem(TabStripItem tabItem, object? item)
+    {
+        tabItem.SetValue(TabStripItem.IsClosableProperty,
+            TabCloseOperations.ResolveIsClosable(item, IsTabClosable), BindingPriority.Template);
         tabItem.SetValue(TabStripItem.IsAutoHideCloseButtonProperty, IsTabAutoHideCloseButton, BindingPriority.Template);
     }
 

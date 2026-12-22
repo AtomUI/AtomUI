@@ -196,6 +196,26 @@
             <Setter Property="IconBrush" Value="{atom:FormTokenResource ColorIcon}" />
         </Style>
 
+        <Style Selector="^ /template/ Panel#PART_LabelLayout">
+            <Setter Property="MinHeight">
+                <MultiBinding Converter="{x:Static atom:ConstrainedSizeConverter.Instance}" x:CompileBindings="True">
+                    <atom:FormTokenResource Kind="ControlHeight" />
+                    <Binding Path="$parent[atom:FormItem].SizeType" />
+                    <Binding Path="$parent[atom:FormItem].Height" />
+                    <Binding Path="$parent[atom:FormItem].MaxHeight" />
+                </MultiBinding>
+            </Setter>
+        </Style>
+        <Style Selector="^ /template/ Decorator#ItemDeleteButtonLayout">
+            <Setter Property="Height">
+                <MultiBinding Converter="{x:Static atom:ConstrainedSizeConverter.Instance}" x:CompileBindings="True">
+                    <atom:FormTokenResource Kind="ControlHeight" />
+                    <Binding Path="$parent[atom:FormItem].SizeType" />
+                    <Binding Path="$parent[atom:FormItem].Height" />
+                    <Binding Path="$parent[atom:FormItem].MaxHeight" />
+                </MultiBinding>
+            </Setter>
+        </Style>
         <Style Selector="^[SizeType=Large]">
             <Style Selector="^ /template/ Panel#PART_LabelLayout">
                 <Setter Property="MinHeight"
@@ -204,16 +224,6 @@
             <Style Selector="^ /template/ Decorator#ItemDeleteButtonLayout">
                 <Setter Property="Height"
                         Value="{atom:FormTokenResource ControlHeightLG}" />
-            </Style>
-        </Style>
-        <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-            <Style Selector="^ /template/ Panel#PART_LabelLayout">
-                <Setter Property="MinHeight"
-                        Value="{atom:FormTokenResource ControlHeight}" />
-            </Style>
-            <Style Selector="^ /template/ Decorator#ItemDeleteButtonLayout">
-                <Setter Property="Height"
-                        Value="{atom:FormTokenResource ControlHeight}" />
             </Style>
         </Style>
         <Style Selector="^[SizeType=Small]">

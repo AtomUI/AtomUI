@@ -11,8 +11,16 @@
     <Setter Property="Template">
         <ControlTemplate TargetType="atom:AddOnDecoratedBox">
             <DockPanel Name="RootLayout" LastChildFill="True">
+                <DockPanel.Styles>
+                    <!-- A fixed icon button in an add-on can be shorter than a standalone button. -->
+                    <Style Selector="atom|AddOnContentPresenter#PART_LeftAddOnPresenter > atom|Button:icononly:not(atom|Button[Height=NaN]),
+                                     atom|AddOnContentPresenter#PART_RightAddOnPresenter > atom|Button:icononly:not(atom|Button[Height=NaN])">
+                        <Setter Property="MinHeight" Value="0" />
+                    </Style>
+                </DockPanel.Styles>
                 <atom:PixelAlignedBorder
                     Name="{x:Static atom:AddOnDecoratedBoxThemeConstants.LeftAddOnPart}"
+                    Padding="{TemplateBinding Padding}"
                     VerticalAlignment="Stretch"
                     Focusable="False"
                     DockPanel.Dock="Left"
@@ -30,6 +38,7 @@
                 </atom:PixelAlignedBorder>
                 <atom:PixelAlignedBorder
                     Name="{x:Static atom:AddOnDecoratedBoxThemeConstants.RightAddOnPart}"
+                    Padding="{TemplateBinding Padding}"
                     VerticalAlignment="Stretch"
                     DockPanel.Dock="Right"
                     Focusable="False"
@@ -48,6 +57,7 @@
 
                 <atom:AddOnDecoratedBoxContentFrame
                         Name="{x:Static atom:AddOnDecoratedBoxThemeConstants.ContentFramePart}"
+                        Padding="{TemplateBinding Padding}"
                         Classes.semantic-frame="True"
                         BorderThickness="{TemplateBinding InnerBoxBorderThickness}"
                         CornerRadius="{TemplateBinding InnerBoxCornerRadius}"
@@ -151,30 +161,24 @@
             <Setter Property="DrawOnlyBottomBorder" Value="True" />
         </Style>
 
-        <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_LeftAddOn">
-            <Setter Property="Padding" Value="{atom:OwnerTokenResource InputPadding}" />
-        </Style>
-        <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_RightAddOn">
-            <Setter Property="Padding" Value="{atom:OwnerTokenResource InputPadding}" />
-        </Style>
-        <Style Selector="^ /template/ atom|AddOnDecoratedBoxContentFrame#PART_ContentFrame">
-            <Setter Property="Padding" Value="{atom:OwnerTokenResource InputPadding}" />
-        </Style>
         <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="LineHeight" Value="{atom:OwnerTokenResource FontHeight}" />
+            <Setter Property="LineHeight">
+                <MultiBinding Converter="{x:Static atom:ConstrainedSizeConverter.LineHeight}" x:CompileBindings="True">
+                    <atom:OwnerTokenResource Kind="FontHeight" />
+                    <Binding Path="$parent[atom:AddOnDecoratedBox].SizeType" />
+                    <Binding Path="$parent[atom:AddOnDecoratedBox].CustomControlHeight" />
+                    <Binding Path="$parent[atom:AddOnDecoratedBox].MaxHeight" />
+                    <Binding Path="$parent[atom:AddOnDecoratedBox].Padding" />
+                    <Binding Path="$parent[atom:AddOnDecoratedBox].InnerBoxBorderThickness" />
+                </MultiBinding>
+            </Setter>
+        </Style>
+        <Style Selector="^[SizeType=Middle] /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="MinHeight" Value="{atom:OwnerTokenResource FontHeight}" />
         </Style>
 
         <Style Selector="^[SizeType=Large]">
-            <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_LeftAddOn">
-                <Setter Property="Padding" Value="{atom:OwnerTokenResource InputPaddingLG}" />
-            </Style>
-            <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_RightAddOn">
-                <Setter Property="Padding" Value="{atom:OwnerTokenResource InputPaddingLG}" />
-            </Style>
-            <Style Selector="^ /template/ atom|AddOnDecoratedBoxContentFrame#PART_ContentFrame">
-                <Setter Property="Padding" Value="{atom:OwnerTokenResource InputPaddingLG}" />
-            </Style>
+            <Setter Property="Padding" Value="{atom:OwnerTokenResource InputPaddingLG}" />
             <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
                 <Setter Property="LineHeight" Value="{atom:OwnerTokenResource FontHeightLG}" />
                 <Setter Property="MinHeight" Value="{atom:OwnerTokenResource FontHeightLG}" />
@@ -182,17 +186,7 @@
         </Style>
 
         <Style Selector="^[SizeType=Small]">
-            <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_LeftAddOn">
-                <Setter Property="Padding" Value="{atom:OwnerTokenResource InputPaddingSM}" />
-            </Style>
-            <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_RightAddOn">
-                <Setter Property="Padding" Value="{atom:OwnerTokenResource InputPaddingSM}" />
-            </Style>
-            <Style Selector="^ /template/ atom|AddOnDecoratedBoxContentFrame#PART_ContentFrame">
-                <Setter Property="Padding" Value="{atom:OwnerTokenResource InputPaddingSM}" />
-            </Style>
-            <!-- Small fields keep the FontHeight line, as NumericUpDown, ComboBox and Select do: InputPaddingSM is
-                 derived for it, so every Small field is ControlHeightSM tall (antd: 14px text on a 22px line in 24px). -->
+            <Setter Property="Padding" Value="{atom:OwnerTokenResource InputPaddingSM}" />
             <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
                 <Setter Property="LineHeight" Value="{atom:OwnerTokenResource FontHeight}" />
                 <Setter Property="MinHeight" Value="{atom:OwnerTokenResource FontHeight}" />

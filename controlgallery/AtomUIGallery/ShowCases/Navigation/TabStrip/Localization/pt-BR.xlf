@@ -493,5 +493,17 @@
         <target state="translated">Slide</target>
       </segment>
     </unit>
+    <unit id="ContextMenuDescription">
+      <segment>
+        <source>Right-click a tab. The first strip uses the standard menu. The second selects the tab and offers only two actions.</source>
+        <target state="translated">Clique com o botão direito em uma aba. A primeira barra usa o menu padrão. A segunda seleciona a aba e oferece duas ações.</target>
+      </segment>
+    </unit>
+    <unit id="ContextMenuTitle">
+      <segment>
+        <source>Tab context menu</source>
+        <target state="translated">Menu de contexto das abas</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

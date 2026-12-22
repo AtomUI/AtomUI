@@ -23,6 +23,9 @@
         <Style Selector="^[SizeType=Small]">
             <Setter Property="ItemPadding" Value="{atom:ListViewTokenResource ItemPaddingSM}" />
         </Style>
+        <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadius}" />
+        <Setter Property="EmptyIndicatorPadding" Value="{atom:OwnerTokenResource Padding}" />
+
         <Style Selector="^[SizeType=Large]">
             <Setter Property="ItemPadding" Value="{atom:ListViewTokenResource ItemPaddingLG}" />
         </Style>
@@ -112,11 +115,6 @@
         <Style Selector="^[SizeType=Large]">
             <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusLG}" />
             <Setter Property="EmptyIndicatorPadding" Value="{atom:OwnerTokenResource PaddingXL}" />
-        </Style>
-
-        <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-            <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadius}" />
-            <Setter Property="EmptyIndicatorPadding" Value="{atom:OwnerTokenResource Padding}" />
         </Style>
 
         <Style Selector="^[SizeType=Small]">

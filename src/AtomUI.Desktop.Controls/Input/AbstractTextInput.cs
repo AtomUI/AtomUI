@@ -43,8 +43,8 @@ public abstract class AbstractTextInput : SharedTextInput,
     /// <see cref="CustomizableSizeType.Large" />, <see cref="CustomizableSizeType.Middle" /> and
     /// <see cref="CustomizableSizeType.Small" /> make the theme take the content padding, the line height, the
     /// corner radius and the font size from the Tokens of that size.
-    /// <see cref="CustomizableSizeType.Custom" /> sets no padding, so the control keeps the padding set on it, and
-    /// uses the middle line height, corner radius and font size.
+    /// <see cref="CustomizableSizeType.Custom" /> lets the caller set the padding and font size.
+    /// At a fixed height the input can reduce its default vertical padding to leave room for the text.
     /// </summary>
     public CustomizableSizeType SizeType
     {

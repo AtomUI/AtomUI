@@ -4,8 +4,8 @@
 唯一源码工程是 `src/AtomUI.Toolchain/AtomUI.Toolchain.csproj`；构建产物服务于开发、发布和打包，不进入应用运行时依赖。
 
 该模块解决的是构建工具的职责和交付分散问题。它把普通编译所需的 worker 与发布时才需要的引擎适配区分开，
-在一个工程中管理源码和构建入口，同时保留真实依赖分析所需的版本隔离。产品库 Debug 仅 net10.0、Release 同时
-包含 net8.0/net10.0 的规则由[构建与打包架构](../../architecture/foundations/build-and-packaging.md)拥有。
+在一个工程中管理源码和构建入口，同时保留真实依赖分析所需的版本隔离。产品库的还原框架和各配置的输出范围见
+[构建与打包架构](../../architecture/foundations/build-and-packaging.md#target-framework-与工具链)。
 
 ## 模块边界
 

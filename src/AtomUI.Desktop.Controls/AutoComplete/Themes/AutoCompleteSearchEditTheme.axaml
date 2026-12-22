@@ -13,6 +13,23 @@
             <Setter Property="MaxWidth" Value="{atom:AutoCompleteSearchEditTokenResource MaxPopupWidth}" />
         </Style>
         
+        <Setter Property="Padding">
+            <MultiBinding Converter="{x:Static atom:DefaultPaddingConverter.Input}" x:CompileBindings="True">
+                <atom:AutoCompleteSearchEditTokenResource Kind="InputPadding" />
+                <Binding Path="$self.Height" />
+                <atom:AutoCompleteSearchEditTokenResource Kind="FontHeight" />
+                <atom:AutoCompleteSearchEditTokenResource Kind="BorderThickness" />
+                <Binding Path="$self.MaxHeight" />
+                <Binding Path="$self.SizeType" />
+            </MultiBinding>
+        </Setter>
+        <Setter Property="FontSize" Value="{atom:AutoCompleteSearchEditTokenResource FontSize}" />
+        <Style Selector="^[SizeType=Large]">
+            <Setter Property="FontSize" Value="{atom:AutoCompleteSearchEditTokenResource FontSizeLG}" />
+        </Style>
+        <Style Selector="^[SizeType=Small]">
+            <Setter Property="FontSize" Value="{atom:SearchEditTokenResource InputFontSizeSM}" />
+        </Style>
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel>
@@ -30,6 +47,10 @@
                                                     InnerLeftContentTemplate="{TemplateBinding InnerLeftContentTemplate}"
                                                     InnerRightContent="{TemplateBinding InnerRightContent}"
                                                     InnerRightContentTemplate="{TemplateBinding InnerRightContentTemplate}"
+                                                    Padding="{TemplateBinding Padding}"
+                                                    FontSize="{TemplateBinding FontSize}"
+                                                    IsCustomFontSize="True"
+                                                  VerticalAlignment="Stretch"
                                                     SizeType="{TemplateBinding SizeType}"
                                                     PlaceholderText="{TemplateBinding PlaceholderText}"
                                                     PlaceholderForeground="{TemplateBinding PlaceholderForeground}"

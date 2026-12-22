@@ -105,6 +105,13 @@ Public API / ItemsSource / Command / Event
 - `TabStripPlacement` 变化是纯布局变化，必须保留当前 `SelectedItem` / `SelectedIndex` 语义，不得为了更新方向重建 item containers；否则直接作为 `TabStripItem` 的容器会把旧 `IsSelected` 容器状态反向写回 owner selection。
 - 默认 Line TabStrip 垂直 spacing 和垂直 item padding 只由默认 `TabStrip` theme 消费，Card theme 继续使用 `CardGutter` 与 `VerticalItemPadding`；不要通过全局修改 Card token 或 Card theme 来修正 Line 布局。
 
+### 页签头请求与批量关闭
+
+`BaseTabStrip` 从 ContextRequested 的源元素解析所属 `TabStripItem`。共享菜单会话管理目标、应用声明
+与临时命令的挂接，生命周期由宿主控制。集合操作与菜单呈现相互独立。关闭按钮、溢出项和上下文菜单
+均以容器生效的 IsClosable 为准，最终经过同一 CloseTab。数据项明确指定的关闭权限在容器准备和
+宿主默认值变化时均优先保留。详见[页签上下文菜单设计](../tab-control/context-menu-design.md)。
+
 ## 5. 组合结构模型
 
 ### 控件角色图

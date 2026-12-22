@@ -13,6 +13,23 @@
             <Setter Property="MaxWidth" Value="{atom:AutoCompleteTokenResource MaxPopupWidth}" />
         </Style>
 
+        <Setter Property="Padding">
+            <MultiBinding Converter="{x:Static atom:DefaultPaddingConverter.Input}" x:CompileBindings="True">
+                <atom:AutoCompleteTokenResource Kind="InputPadding" />
+                <Binding Path="$self.Height" />
+                <atom:AutoCompleteTokenResource Kind="FontHeight" />
+                <atom:AutoCompleteTokenResource Kind="BorderThickness" />
+                <Binding Path="$self.MaxHeight" />
+                <Binding Path="$self.SizeType" />
+            </MultiBinding>
+        </Setter>
+        <Setter Property="FontSize" Value="{atom:AutoCompleteTokenResource FontSize}" />
+        <Style Selector="^[SizeType=Large]">
+            <Setter Property="FontSize" Value="{atom:AutoCompleteTokenResource FontSizeLG}" />
+        </Style>
+        <Style Selector="^[SizeType=Small]">
+            <Setter Property="FontSize" Value="{atom:LineEditTokenResource InputFontSizeSM}" />
+        </Style>
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel>
@@ -21,6 +38,10 @@
                                                   IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                                   IsClearButtonEnabled="{TemplateBinding IsClearButtonEnabled}"
                                                   StyleVariant="{TemplateBinding StyleVariant}"
+                                                  Padding="{TemplateBinding Padding}"
+                                                  FontSize="{TemplateBinding FontSize}"
+                                                  IsCustomFontSize="True"
+                                                  VerticalAlignment="Stretch"
                                                   SizeType="{TemplateBinding SizeType}"
                                                   Status="{TemplateBinding Status}"
                                                   FormStatus="{TemplateBinding FormStatus}"

@@ -60,6 +60,7 @@ Light 与 Dark 不是简单反色。Dark 样式有独立的根背景、子项背
 | `Header` / `HeaderTemplate` | `object?` / `IDataTemplate?` | 条目区上方的固定内容，为 `null` 时不占位。 |
 | `Footer` / `FooterTemplate` | `object?` / `IDataTemplate?` | 条目区下方的固定内容，为 `null` 时不占位；折叠时隐藏。 |
 | `ItemSpacing` | `double` | 顶层项之间、每个展开节点与分组内各项之间的间距；未设置时取 `VerticalItemsPanelSpacing` Token。该属性向子容器继承。 |
+| `PopupMinWidth` | `double` | 折叠时首层弹出菜单和各级子菜单的最小宽度，单位为 DIP。接受非负有限值，默认取 `NavFlyoutPresenterToken.MenuPopupMinWidth`。 |
 | `IsPopupPinnedOpen` | `bool` | 折叠时让一个顶层项的弹层保持打开，供 Gallery 语义预览检查弹层部件（第 6 节）。 |
 | `IsNodeExpanded(INavNode)` | method | 返回节点是否展开，与容器是否存在无关。 |
 | `SetNodeExpanded(INavNode, bool)` | method | 展开或收起节点；状态在容器不存在时也保留，后创建的容器读取它。`IsAccordion` 为真时展开顶层节点会收起其他顶层节点。 |
@@ -196,9 +197,12 @@ Light 与 Dark 不是简单反色。Dark 样式有独立的根背景、子项背
 <Border Width="256" HorizontalAlignment="Left">
     <atom:SideNav ItemsSource="{Binding Entries}"
                   SelectedItem="{Binding Current}"
+                  PopupMinWidth="240"
                   IsCollapsed="{Binding IsSidebarCollapsed}" />
 </Border>
 ```
+
+示例中的弹出菜单至少宽 240 DIP，长标题仍可撑宽菜单。`PopupMinWidth` 不改变图标栏和展开侧栏的宽度。如果自定义标题用 `Grid` 分两列排列文字和标签，可设置 `ColumnSpacing="8"` 保留列间距。
 
 需要让出内容区宽度的外壳（如 antd 的 `Layout.Sider`）自己拥有并动画侧栏窗格宽度，折叠宽度读取 `InlineCollapsedWidth`；Gallery 外壳 `GalleryShellView` 以这种方式拥有侧栏宽度（见 [Shell 与平台集成](https://github.com/AtomUI/AtomUI.GalleryKit/blob/release/6.0/docs/modules/desktop/shell-and-platform.md)）。
 

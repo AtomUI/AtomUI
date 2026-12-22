@@ -57,7 +57,14 @@
         <Setter Property="BorderBrush" Value="{atom:MenuTokenResource ColorBorder}" />
         <Setter Property="PopupHostMode" Value="Overlay" />
         
-        <Setter Property="MinHeight" Value="{atom:MenuTokenResource ControlHeight}" />
+        <Setter Property="MinHeight">
+            <MultiBinding Converter="{x:Static atom:ConstrainedSizeConverter.Instance}" x:CompileBindings="True">
+                <atom:MenuTokenResource Kind="ControlHeight" />
+                <Binding Path="$self.SizeType" />
+                <Binding Path="$self.Height" />
+                <Binding Path="$self.MaxHeight" />
+            </MultiBinding>
+        </Setter>
         <Setter Property="CornerRadius" Value="{atom:MenuTokenResource BorderRadius}" />
 
         <Style Selector="^[SizeType=Large]">

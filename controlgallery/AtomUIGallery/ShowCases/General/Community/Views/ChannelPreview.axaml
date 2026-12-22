@@ -1,0 +1,30 @@
+<g:GalleryOverlay xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:atom="https://atomui.net" xmlns:product="https://atomui.net/gallery"
+                  xmlns:g="https://atomui.net/gallery-kit/desktop" xmlns:v="using:AtomUIGallery.Workspace.Views"
+                  x:Class="AtomUIGallery.ShowCases.Community.ChannelPreview" FontSize="13" Foreground="{DynamicResource GuideInk}"
+                  FontFamily="Helvetica Neue, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif">
+    <g:GalleryOverlay.Styles>
+        <StyleInclude Source="avares://AtomUIGallery/Workspace/Views/GalleryDialogStyles.axaml" />
+    </g:GalleryOverlay.Styles>
+    <Grid>
+        <Border Background="#46101423" PointerPressed="HandleBackdrop" />
+        <Border Classes="dialog" Width="410">
+            <atom:ScrollViewer IsLiteMode="True" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <Grid ColumnDefinitions="*,Auto" Height="31">
+                        <TextBlock Name="DialogTitle" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <Button Classes="icon" Grid.Column="1" Name="CloseAction" Click="HandleDismiss"
+                                AutomationProperties.Name="{product:WorkspaceWindowLangResource ClosePanel}">
+                            <v:GalleryGlyph Data="M5 5L19 19M19 5L5 19" />
+                        </Button>
+                    </Grid>
+                    <Border Width="328" Height="328" CornerRadius="9" Padding="13" Background="White" Margin="0,4,0,0">
+                        <Image Name="ChannelImage" Stretch="Uniform" />
+                    </Border>
+                    <TextBlock Name="Description" FontSize="13" LineHeight="23" Foreground="{DynamicResource GuideSub}"
+                               TextAlignment="Center" TextWrapping="Wrap" Margin="0,12,0,20" />
+                </StackPanel>
+            </atom:ScrollViewer>
+        </Border>
+    </Grid>
+</g:GalleryOverlay>

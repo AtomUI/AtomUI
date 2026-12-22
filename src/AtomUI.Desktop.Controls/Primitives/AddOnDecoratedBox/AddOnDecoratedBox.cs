@@ -141,16 +141,8 @@ internal class AddOnDecoratedBox : InputControlFrame
     internal static readonly StyledProperty<Thickness> ContentFramePaddingProperty =
         AvaloniaProperty.Register<AddOnDecoratedBox, Thickness>(nameof(ContentFramePadding));
 
-    internal static readonly StyledProperty<Thickness> CompactContentFramePaddingProperty =
-        AvaloniaProperty.Register<AddOnDecoratedBox, Thickness>(nameof(CompactContentFramePadding));
-
     internal static readonly StyledProperty<double> ContentMinHeightProperty =
         AvaloniaProperty.Register<AddOnDecoratedBox, double>(nameof(ContentMinHeight), double.NaN);
-
-    internal static readonly DirectProperty<AddOnDecoratedBox, Thickness> EffectiveContentFramePaddingProperty =
-        AvaloniaProperty.RegisterDirect<AddOnDecoratedBox, Thickness>(
-            nameof(EffectiveContentFramePadding),
-            o => o.EffectiveContentFramePadding);
 
     internal AddOnStatusPalette StatusPalette
     {
@@ -218,24 +210,10 @@ internal class AddOnDecoratedBox : InputControlFrame
         set => SetValue(ContentFramePaddingProperty, value);
     }
 
-    internal Thickness CompactContentFramePadding
-    {
-        get => GetValue(CompactContentFramePaddingProperty);
-        set => SetValue(CompactContentFramePaddingProperty, value);
-    }
-
     internal double ContentMinHeight
     {
         get => GetValue(ContentMinHeightProperty);
         set => SetValue(ContentMinHeightProperty, value);
-    }
-
-    private Thickness _effectiveContentFramePadding;
-
-    internal Thickness EffectiveContentFramePadding
-    {
-        get => _effectiveContentFramePadding;
-        private set => SetAndRaise(EffectiveContentFramePaddingProperty, ref _effectiveContentFramePadding, value);
     }
 
     #endregion
@@ -274,8 +252,7 @@ internal class AddOnDecoratedBox : InputControlFrame
             InnerLeftContentProperty,
             InnerLeftContentTemplateProperty,
             InnerRightContentProperty,
-            InnerRightContentTemplateProperty,
-            EffectiveContentFramePaddingProperty);
+            InnerRightContentTemplateProperty);
     }
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -311,13 +288,6 @@ internal class AddOnDecoratedBox : InputControlFrame
             property == CompactSpaceOrientationProperty)
         {
             UpdateCornerRadii();
-        }
-
-        if (property == SizeTypeProperty || property == CustomControlHeightProperty ||
-            property == ContentFramePaddingProperty || property == CompactContentFramePaddingProperty ||
-            property == ContentMinHeightProperty || property == InnerBoxBorderThicknessProperty)
-        {
-            ConfigureEffectiveContentFramePadding();
         }
 
         if (property == StatusPaletteProperty && this.IsAttachedToVisualTree())
@@ -381,29 +351,6 @@ internal class AddOnDecoratedBox : InputControlFrame
             AddOnStatusIconBrush = icon as IBrush;
         }
         ApplyStatusColors();
-    }
-
-    private void ConfigureEffectiveContentFramePadding()
-    {
-        var effectivePadding = ContentFramePadding;
-        if (CustomizableSizeLayoutHelper.ShouldUseCompactVerticalPadding(
-                SizeType,
-                CustomControlHeight,
-                ContentFramePadding,
-                InnerBoxBorderThickness,
-                ContentMinHeight))
-        {
-            effectivePadding = new Thickness(
-                ContentFramePadding.Left,
-                CompactContentFramePadding.Top,
-                ContentFramePadding.Right,
-                CompactContentFramePadding.Bottom);
-        }
-
-        if (EffectiveContentFramePadding != effectivePadding)
-        {
-            EffectiveContentFramePadding = effectivePadding;
-        }
     }
 
     private void ApplyStatusColors()

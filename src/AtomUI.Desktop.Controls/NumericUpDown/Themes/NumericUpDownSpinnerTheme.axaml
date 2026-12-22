@@ -19,6 +19,7 @@
         <!-- The base ButtonSpinner theme keeps Tab out of its parts (TabNavigation=None). Here the content is the
              number input, which must be the keyboard stop (Ant Design InputNumber); the frame and the step buttons
              are not stops, Up / Down step the value from the input. -->
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
         <Setter Property="KeyboardNavigation.TabNavigation" Value="Continue" />
         <Setter Property="HandleBg" Value="{atom:NumericUpDownTokenResource HandleBg}" />
         <Setter Property="FilledHandleBg" Value="{atom:NumericUpDownTokenResource FilledHandleBg}" />
@@ -35,6 +36,7 @@
                 <ControlTemplate TargetType="atom:NumericUpDownSpinner">
                     <atom:ButtonSpinnerDecoratedBox
                         Name="PART_DecoratedBox"
+                        VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
                         Classes.semantic-scope-frame="True"
                         IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                         LeftAddOn="{TemplateBinding LeftAddOn}"
@@ -50,6 +52,7 @@
                         HostBorderBrush="{TemplateBinding BorderBrush}"
                         DataValidationErrors.Errors="{TemplateBinding DataValidationErrors.Errors}"
                         IsButtonSpinnerVisible="False"
+                        Padding="{TemplateBinding Padding}"
                         ContentPadding="{Binding Source={StaticResource NumericUpDownSpinnerContentPadding}, Priority=LocalValue}"
                         Focusable="True"
                         IsTabStop="False"
@@ -98,6 +101,7 @@
                                     VerticalAlignment="Stretch" />
                             </atom:PixelAlignedBorder>
                             <ContentPresenter
+                                Padding="{TemplateBinding Padding}"
                                 Content="{TemplateBinding Content}"
                                 ContentTemplate="{TemplateBinding ContentTemplate}" />
                         </DockPanel>

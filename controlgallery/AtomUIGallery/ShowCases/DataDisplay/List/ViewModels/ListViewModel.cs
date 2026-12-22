@@ -86,13 +86,42 @@ public class ListViewModel : ReactiveObject, IRoutableViewModel
     }
 
     private SelectionMode _selectionMode;
+    private bool _isClickMultiSelectEnabled;
     private string? _searchFilterValue;
 
+    /// <summary>
+    /// The mode selected in the example's option group.
+    /// </summary>
     public SelectionMode SelectionMode
     {
         get => _selectionMode;
-        set => this.RaiseAndSetIfChanged(ref _selectionMode, value);
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _selectionMode, value);
+            this.RaisePropertyChanged(nameof(EffectiveSelectionMode));
+        }
     }
+
+    /// <summary>
+    /// When enabled, a plain click toggles one item in Multiple mode.
+    /// </summary>
+    public bool IsClickMultiSelectEnabled
+    {
+        get => _isClickMultiSelectEnabled;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _isClickMultiSelectEnabled, value);
+            this.RaisePropertyChanged(nameof(EffectiveSelectionMode));
+        }
+    }
+
+    /// <summary>
+    /// Applies the click preference only when the example allows multiple selections.
+    /// </summary>
+    public SelectionMode EffectiveSelectionMode =>
+        SelectionMode == SelectionMode.Multiple && IsClickMultiSelectEnabled
+            ? SelectionMode.Multiple | SelectionMode.Toggle
+            : SelectionMode;
 
     public string? SearchFilterValue
     {

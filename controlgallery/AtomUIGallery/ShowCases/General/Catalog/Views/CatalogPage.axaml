@@ -1,0 +1,296 @@
+<UserControl FontFamily="Helvetica Neue, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:atom="https://atomui.net" xmlns:product="https://atomui.net/gallery"
+             xmlns:g="https://atomui.net/gallery-kit/desktop" xmlns:v="using:AtomUIGallery.Workspace.Views"
+             xmlns:local="using:AtomUIGallery.ShowCases.Catalog" x:Class="AtomUIGallery.ShowCases.Catalog.CatalogPage">
+    <UserControl.Styles>
+        <Style Selector="Button.action">
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource GuideSub}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}" BorderThickness="{TemplateBinding BorderThickness}"
+                            BorderBrush="{TemplateBinding BorderBrush}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Setter Property="Padding" Value="5,3" />
+        </Style>
+        <Style Selector="Button.action.chosen">
+            <Setter Property="Foreground" Value="{DynamicResource GuideInk}" />
+            <Setter Property="Background" Value="{DynamicResource GuidePaper}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GuideEdge}" />
+        </Style>
+        <Style Selector="Button.action:pointerover">
+            <Setter Property="Background" Value="{DynamicResource GuideHover}" />
+            <Setter Property="Foreground" Value="{DynamicResource GuideInk}" />
+        </Style>
+        <Style Selector="Button.hero">
+            <Setter Property="Height" Value="33" />
+            <Setter Property="Padding" Value="11,0" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{DynamicResource CatalogActionText}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CatalogActionEdge}" />
+            <Setter Property="Background" Value="{DynamicResource CatalogActionSurface}" />
+        </Style>
+        <Style Selector="Button.hero.primary">
+            <Setter Property="Background" Value="{DynamicResource CatalogActionPrimary}" />
+            <Setter Property="Foreground" Value="{DynamicResource CatalogActionPrimaryText}" />
+        </Style>
+        <Style Selector="Button.hero:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource GuideAccent}" />
+        </Style>
+        <Style Selector="Border.tile">
+            <Setter Property="BorderBrush" Value="{DynamicResource GuideEdge}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="13" />
+            <Setter Property="BoxShadow" Value="0 3 7 0 #0614233A, 0 1 2 0 #0614233A" />
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="Background" Value="{DynamicResource GuidePaper}" />
+        </Style>
+        <Style Selector="Border.tile:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource GuideAccent}" />
+        </Style>
+        <Style Selector="Button.destination">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="Transparent" />
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="g|GalleryTilePanel">
+            <Setter Property="Spacing" Value="16" />
+        </Style>
+        <Style Selector="g|GalleryPageFrame:wide g|GalleryTilePanel">
+            <Setter Property="Columns" Value="4" />
+        </Style>
+        <Style Selector="g|GalleryPageFrame:medium g|GalleryTilePanel">
+            <Setter Property="Columns" Value="3" />
+        </Style>
+        <Style Selector="Grid#Heading">
+            <Setter Property="Margin" Value="0,24,0,15" />
+        </Style>
+        <Style Selector="Grid#Heading.category">
+            <Setter Property="Margin" Value="0,5,0,15" />
+        </Style>
+        <Style Selector="Border.art v|GalleryGlyph">
+            <Setter Property="Foreground" Value="{DynamicResource GuideSub}" />
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+        </Style>
+        <Style Selector="Border.art">
+            <Setter Property="CornerRadius" Value="12,12,0,0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="MinWidth" Value="222" />
+            <Setter Property="MinHeight" Value="128" />
+            <Setter Property="Padding" Value="0,8" />
+        </Style>
+        <Style Selector="g|GalleryPageFrame:narrow g|GalleryTilePanel, ItemsControl.list g|GalleryTilePanel">
+            <Setter Property="Columns" Value="1" />
+            <Setter Property="Spacing" Value="12" />
+        </Style>
+        <Style Selector="g|GalleryPageFrame:narrow Border.art, ItemsControl.list Border.art">
+            <Setter Property="CornerRadius" Value="12,0,0,12" />
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+            <Setter Property="Width" Value="320" />
+        </Style>
+        <Style Selector="Grid.caption">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Margin" Value="15,0" />
+        </Style>
+        <Style Selector="Grid.caption.inspect">
+            <Setter Property="Margin" Value="15,0,40,0" />
+        </Style>
+        <Style Selector="g|GalleryPageFrame:narrow Grid.caption, ItemsControl.list Grid.caption">
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Grid.Row" Value="0" />
+        </Style>
+        <Style Selector="Button.inspect">
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="Margin" Value="9" />
+        </Style>
+        <Style Selector="g|GalleryPageFrame:narrow WrapPanel.labels">
+            <Setter Property="Orientation" Value="Vertical" />
+            <Setter Property="ItemSpacing" Value="3" />
+        </Style>
+        <Style Selector="g|GalleryPageFrame:narrow Button.inspect">
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="ItemsControl.list g|GalleryTilePanel">
+            <Setter Property="Spacing" Value="0" />
+        </Style>
+        <Style Selector="ItemsControl.list Border.tile">
+            <Setter Property="MinHeight" Value="64" />
+            <Setter Property="Padding" Value="4,8" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="BoxShadow" Value="none" />
+        </Style>
+        <Style Selector="Border.art Image">
+            <Setter Property="Stretch" Value="None" />
+        </Style>
+        <Style Selector="ItemsControl.list Border.art">
+            <Setter Property="MinHeight" Value="47" />
+            <Setter Property="CornerRadius" Value="7" />
+        </Style>
+        <Style Selector="ItemsControl.list Grid.caption">
+            <Setter Property="Margin" Value="6,0,40,0" />
+        </Style>
+        <Style Selector="ItemsControl.list Button.inspect">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="6,0" />
+        </Style>
+        <Style Selector="Image#Layers">
+            <Setter Property="Margin" Value="0,0,-15,0" />
+        </Style>
+        <Style Selector="g|GalleryPageFrame:wide Image#Layers">
+            <Setter Property="Margin" Value="0,0,-23,0" />
+        </Style>
+        <Style Selector="g|GalleryPageFrame:medium Image#Layers">
+            <Setter Property="Margin" Value="0,0,-17,0" />
+        </Style>
+        <Style Selector="g|GalleryPageFrame:compact Image#Layers">
+            <Setter Property="Margin" Value="17,0,-38,0" />
+        </Style>
+        <Style Selector="TextBlock#HeroTitle">
+            <Setter Property="FontSize" Value="40" />
+            <Setter Property="LineHeight" Value="47" />
+            <Setter Property="LetterSpacing" Value="-1.50" />
+        </Style>
+        <Style Selector="g|GalleryPageFrame:medium TextBlock#HeroTitle">
+            <Setter Property="FontSize" Value="38" />
+            <Setter Property="LetterSpacing" Value="-1.69" />
+            <Setter Property="LineHeight" Value="44" />
+        </Style>
+        <Style Selector="g|GalleryPageFrame:not(:wide):not(:medium) TextBlock#HeroTitle">
+            <Setter Property="FontSize" Value="33" />
+            <Setter Property="LetterSpacing" Value="-1.45" />
+            <Setter Property="LineHeight" Value="38" />
+        </Style>
+        <Style Selector="g|GalleryPageFrame:compact TextBlock#HeroTitle">
+            <Setter Property="FontSize" Value="27" />
+            <Setter Property="LetterSpacing" Value="-1.25" />
+            <Setter Property="LineHeight" Value="31" />
+        </Style>
+        <Style Selector="TextBlock#HeroDescription">
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="g|GalleryPageFrame:compact TextBlock#HeroDescription">
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+    </UserControl.Styles>
+    <Grid>
+        <atom:ScrollViewer Background="{DynamicResource GuidePaper}" Name="PageScroll" IsLiteMode="True" HorizontalScrollBarVisibility="Disabled">
+            <g:GalleryPageFrame>
+                <StackPanel>
+                    <Border Name="Hero" Height="181" CornerRadius="16" ClipToBounds="True" Background="{DynamicResource CatalogBanner}">
+                        <Grid ColumnDefinitions="4.35*,40*,55.65*">
+                            <Border Grid.ColumnSpan="3">
+                                <Border.Background>
+                                    <RadialGradientBrush Center="85%,120%" GradientOrigin="85%,120%" RadiusX="120%" RadiusY="170%">
+                                        <GradientStop Offset="0" Color="{DynamicResource CatalogGlow}" />
+                                        <GradientStop Offset="0.68" Color="{DynamicResource CatalogGlowClear}" />
+                                    </RadialGradientBrush>
+                                </Border.Background>
+                            </Border>
+                            <Border Grid.ColumnSpan="3" CornerRadius="16" BorderBrush="#09A44422" BorderThickness="1" />
+                            <Image Name="Layers" Grid.Column="2" Source="/Assets/Gallery/layers.png" Stretch="Uniform" Height="181"
+                                   FlowDirection="LeftToRight" />
+                            <StackPanel Grid.Column="1" Grid.ColumnSpan="2" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                        TextElement.Foreground="{DynamicResource CatalogTitle}">
+                                <TextBlock Name="HeroTitle" Text="AtomUI Gallery" FontWeight="SemiBold" FontFamily="Helvetica Neue, Segoe UI, sans-serif" />
+                                <TextBlock Name="HeroDescription" Margin="0,9,0,0" Opacity="0.76" LineHeight="20" />
+                                <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,21,0,0">
+                                    <Button Classes="action hero primary" Click="HandleStart">
+                                        <StackPanel Orientation="Horizontal" Spacing="7">
+                                            <TextBlock Text="{product:CaseNavigationLangResource QuickStart}" />
+                                            <v:GalleryGlyph Data="{StaticResource Gallery.arrow-right}" Width="14" Height="14" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Classes="action hero" Click="HandleThemes">
+                                        <StackPanel Orientation="Horizontal" Spacing="7">
+                                            <v:GalleryGlyph Data="{StaticResource Gallery.palette}" Width="14" Height="14" VerticalAlignment="Center" />
+                                            <TextBlock Text="{product:CaseNavigationLangResource ThemeSettings}" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Grid Name="Heading" ColumnDefinitions="*,Auto,Auto,Auto" Height="31">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <TextBlock Name="SectionTitle" Foreground="{DynamicResource GuideInk}" VerticalAlignment="Center"
+                                       FontSize="18" FontWeight="SemiBold" />
+                            <TextBlock Name="SectionCount" Foreground="{DynamicResource GuideSub}" VerticalAlignment="Center" FontSize="13" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Name="ScopeAction" Classes="action" Click="HandleScope">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Name="OtherScope" />
+                                <v:GalleryGlyph Data="{StaticResource Gallery.arrow-right}" Width="14" Height="14" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Border Name="ScopeDivider" Grid.Column="2" Width="1" Height="16" Margin="8,0,12,0" Background="{DynamicResource GuideEdge}" />
+                        <Border Grid.Column="3" Padding="2" CornerRadius="7" BorderBrush="{DynamicResource GuideEdge}"
+                                BorderThickness="1" Background="{DynamicResource GuideCode}">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Classes="action" Name="GridAction" Width="30" Click="HandleMode"
+                                        AutomationProperties.Name="{product:CaseNavigationLangResource GridView}">
+                                    <v:GalleryGlyph Data="{StaticResource Gallery.layout-grid}" />
+                                </Button>
+                                <Button Classes="action" Name="ListAction" Width="30" Click="HandleMode"
+                                        AutomationProperties.Name="{product:CaseNavigationLangResource ListView}">
+                                    <v:GalleryGlyph Data="{StaticResource Gallery.list}" />
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                    <ItemsControl Name="Cards">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <g:GalleryTilePanel IsAutoFitEnabled="True" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="local:CatalogTile">
+                                <Border Classes="tile">
+                                    <Grid>
+                                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="*,Auto" IsHitTestVisible="False">
+                                            <Border Classes="art" Background="{CompiledBinding Wash}" ClipToBounds="True">
+                                                <ContentPresenter Content="{CompiledBinding Preview}" HorizontalContentAlignment="Center"
+                                                                  VerticalContentAlignment="Center" />
+                                            </Border>
+                                            <Grid Classes="caption" Classes.inspect="{CompiledBinding Entry.IsPreviewAvailable}" MinHeight="46.8" UseLayoutRounding="False">
+                                                <WrapPanel Classes="labels" VerticalAlignment="Center" HorizontalAlignment="Left" ItemSpacing="7">
+                                                    <TextBlock Text="{CompiledBinding Entry.TechnicalName}" TextWrapping="Wrap" FontWeight="Medium"
+                                                               Foreground="{DynamicResource GuideInk}" FontSize="14" />
+                                                    <TextBlock Text="{CompiledBinding Caption}" TextWrapping="Wrap" Foreground="{DynamicResource GuideSub}"
+                                                               FontSize="12" VerticalAlignment="Center" />
+                                                </WrapPanel>
+                                            </Grid>
+                                        </Grid>
+                                        <Button Classes="destination" Click="HandleNavigate" AutomationProperties.Name="{CompiledBinding Entry.DisplayName}" />
+                                        <Button Classes="action inspect" Click="HandlePreview" IsVisible="{CompiledBinding Entry.IsPreviewAvailable}"
+                                                HorizontalAlignment="Right" Width="28" Height="28"
+                                                AutomationProperties.Name="{product:CaseNavigationLangResource ZoomPreview}">
+                                            <v:GalleryGlyph Data="{StaticResource Gallery.maximize-2}" Width="14" Height="14"
+                                                            Foreground="{DynamicResource GuideMuted}" />
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Name="AllLink" Classes="action" Foreground="{DynamicResource GuideAccent}" Click="HandleScope"
+                            HorizontalAlignment="Center" Height="33" Margin="0,23,0,0" />
+                </StackPanel>
+            </g:GalleryPageFrame>
+        </atom:ScrollViewer>
+    </Grid>
+</UserControl>

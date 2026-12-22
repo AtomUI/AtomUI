@@ -139,6 +139,12 @@ public partial class SideNav : ItemsControl, IMotionAwareControl, INavActivation
         AvaloniaProperty.Register<SideNav, bool>(nameof(IsCollapsedTooltipEnabled), true);
 
     /// <summary>
+    /// Identifies the <see cref="PopupMinWidth" /> property.
+    /// </summary>
+    public static readonly StyledProperty<double> PopupMinWidthProperty =
+        MenuPopupScrollHost.PopupMinWidthProperty.AddOwner<SideNav>();
+
+    /// <summary>
     /// Identifies the <see cref="IsPopupPinnedOpen" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsPopupPinnedOpenProperty =
@@ -345,6 +351,17 @@ public partial class SideNav : ItemsControl, IMotionAwareControl, INavActivation
     {
         get => GetValue(IsCollapsedTooltipEnabledProperty);
         set => SetValue(IsCollapsedTooltipEnabledProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the minimum width of the popups and cascading submenus shown when <see cref="IsCollapsed" />
+    /// is set. The value must be finite and non-negative. The theme supplies the default from
+    /// <see cref="NavFlyoutPresenterToken.MenuPopupMinWidth" />. Wider content can expand the popup.
+    /// </summary>
+    public double PopupMinWidth
+    {
+        get => GetValue(PopupMinWidthProperty);
+        set => SetValue(PopupMinWidthProperty, value);
     }
 
     /// <summary>

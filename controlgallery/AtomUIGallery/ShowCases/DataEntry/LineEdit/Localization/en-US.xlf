@@ -63,7 +63,7 @@
     </unit>
     <unit id="InputSizesDescription">
       <segment>
-        <source>There are three sizes of an Input box: large (40px), default (32px) and small (24px).</source>
+        <source>Choose a large, default or small input. The custom example uses a height of 22 with a 20 × 20 icon button.</source>
       </segment>
     </unit>
     <unit id="InputSizesTitle">

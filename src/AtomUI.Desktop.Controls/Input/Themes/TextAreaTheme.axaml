@@ -14,6 +14,16 @@
     <Setter Property="FocusAdorner" Value="{x:Null}" />
     <!-- The focus outline shadow is drawn outside the input frame and must not be clipped by the host. -->
     <Setter Property="ClipToBounds" Value="False" />
+    <Setter Property="Padding">
+        <MultiBinding Converter="{x:Static atom:DefaultPaddingConverter.TextArea}" x:CompileBindings="True">
+            <atom:OwnerTokenResource Kind="InputPadding" />
+            <Binding Path="$self.Height" />
+            <atom:OwnerTokenResource Kind="FontHeight" />
+            <atom:OwnerTokenResource Kind="BorderThickness" />
+            <Binding Path="$self.MaxHeight" />
+            <Binding Path="$self.SizeType" />
+        </MultiBinding>
+    </Setter>
     <Setter Property="Template">
         <ControlTemplate TargetType="atom:TextArea">
             <atom:InputAccessoryDockPanel LastChildFill="True"
@@ -34,6 +44,7 @@
                         Name="{x:Static atom:AddOnDecoratedBox.AddOnDecoratedBoxPart}"
                         Classes.semantic-scope-input-frame="True"
                         StyleVariant="{TemplateBinding StyleVariant}"
+                        Padding="{TemplateBinding Padding}"
                         SizeType="{TemplateBinding SizeType}"
                         Status="{TemplateBinding Status}"
                         FormStatus="{TemplateBinding FormStatus}"
@@ -176,7 +187,16 @@
                 Value="{atom:OwnerTokenResource ColorWarningText}" />
     </Style>
 
-    <Setter Property="LineHeight" Value="{atom:OwnerTokenResource FontHeight}" />
+    <Setter Property="LineHeight">
+        <MultiBinding Converter="{x:Static atom:ConstrainedSizeConverter.LineHeight}" x:CompileBindings="True">
+            <atom:OwnerTokenResource Kind="FontHeight" />
+            <Binding Path="$self.SizeType" />
+            <Binding Path="$self.Height" />
+            <Binding Path="$self.MaxHeight" />
+            <Binding Path="$self.Padding" />
+            <atom:OwnerTokenResource Kind="BorderThickness" />
+        </MultiBinding>
+    </Setter>
     <Style Selector="^[SizeType=Large]">
         <Setter Property="LineHeight" Value="{atom:OwnerTokenResource FontHeightLG}" />
     </Style>
@@ -201,9 +221,13 @@
     </Style>
 
     <Style Selector="^ /template/ TextPresenter#PART_TextPresenter">
-        <!-- layout: gutter that keeps the caret off the frame padding at both text ends -->
-        <Setter Property="Margin"
-                Value="2 0 2 0" />
+        <Setter Property="Margin">
+            <MultiBinding Converter="{x:Static atom:ConstrainedSizeConverter.CaretMargin}" x:CompileBindings="True">
+                <Binding Path="$parent[atom:TextArea].SizeType" />
+                <Binding Path="$parent[atom:TextArea].Height" />
+                <Binding Path="$parent[atom:TextArea].MaxHeight" />
+            </MultiBinding>
+        </Setter>
     </Style>
 
     <Style

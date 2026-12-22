@@ -61,10 +61,4 @@
         <AssemblyMetadata Include="AvaloniaVersion" Value="$(AvaloniaVersion)" />
         <AssemblyMetadata Include="AtomUIVersion" Value="$(AtomUIVersion)" />
     </ItemGroup>
-
-    <ItemGroup>
-        <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="AvaloniaUI.DiagnosticsSupport"/>
-    </ItemGroup>
-
-
 </Project>

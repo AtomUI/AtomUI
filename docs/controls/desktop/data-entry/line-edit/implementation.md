@@ -241,6 +241,16 @@ suffix 维持固定 StackPanel，clear/count 通过直接子级 route 收窄命�
 所有 marker 都是静态 class。默认主题不得使用 `.semantic-*` selector 消费它们；用户添加生成 Style 时才创建对应 selector
 activator。descriptor、Style 类型和 route 都由编译期 generator 产生，不在运行时反射类型、扫描程序集或遍历 VisualTree。
 
+### 7.8 自定义高度与内边距
+
+`LineEdit` 和 `SearchEdit` 把主题内边距放在输入宿主上，由模板传给外框。
+`DefaultPaddingConverter` 在 `Custom` 且高度受限时按可用内容高度收缩默认上下内边距，保留水平值。
+实例或样式的 `Padding` 整体替换这个默认值。清除后重新使用主题计算结果。
+
+`TextArea` 在可用高度有限时限制首选行数产生的视口最小高度。多行内容按首行开始排版。
+低高度输入的附加按钮仍由调用方选择按钮外观。需要图标融入附加区时可用 `ButtonType="Text"`。
+例如高度 22、字号 12、内边距 `4,0` 的输入框可容纳高度 20 的附加按钮。
+
 ## 8. 资源、性能与 AOT 边界
 
 LineEdit 家族不依赖运行时反射发现模板结构。固定 control-to-template 状态通过稳定 part、`TemplateBinding` 和 typed ancestor binding 表达；运行时协作通过接口和显式 owner 引用完成。

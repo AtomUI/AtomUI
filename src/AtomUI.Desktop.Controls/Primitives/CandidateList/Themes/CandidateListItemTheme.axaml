@@ -25,17 +25,28 @@
         <Setter Property="CornerRadius" Value="{CompiledBinding $parent[atom:CandidateList].ItemCornerRadius}" />
         <Setter Property="Foreground" Value="{CompiledBinding $parent[atom:CandidateList].ItemColor}" />
         <Setter Property="Background" Value="{atom:OwnerTokenResource ColorTransparent}" />
+        <!-- The host's option height (AutoComplete OptionHeight, Mentions ControlHeight). -->
+        <Setter Property="MinHeight">
+            <MultiBinding Converter="{x:Static atom:ConstrainedSizeConverter.Instance}" x:CompileBindings="True">
+                <Binding Path="$parent[atom:CandidateList].ItemMinHeight" />
+                <Binding Path="$self.SizeType" />
+                <Binding Path="$self.Height" />
+                <Binding Path="$self.MaxHeight" />
+            </MultiBinding>
+        </Setter>
+        <Setter Property="CandidatePadding" Value="{atom:OwnerTokenResource PaddingSM}" />
+        <Setter Property="Padding" Value="{CompiledBinding $self.CandidatePadding, Converter={StaticResource CandidateHorizontalPadding}}" />
         <Style Selector="^[SizeType=Large]">
+            <Setter Property="MinHeight" Value="{atom:OwnerTokenResource ControlHeightLG}" />
             <Setter Property="CandidatePadding" Value="{atom:OwnerTokenResource Padding}" />
             <Setter Property="Padding" Value="{CompiledBinding $self.CandidatePadding, Converter={StaticResource CandidateHorizontalPadding}}" />
         </Style>
-        <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-            <!-- The host's option height (AutoComplete OptionHeight, Mentions ControlHeight). -->
+        <Style Selector="^[SizeType=Middle]">
             <Setter Property="MinHeight" Value="{CompiledBinding $parent[atom:CandidateList].ItemMinHeight}" />
-            <Setter Property="CandidatePadding" Value="{atom:OwnerTokenResource PaddingSM}" />
             <Setter Property="Padding" Value="{CompiledBinding $self.CandidatePadding, Converter={StaticResource CandidateHorizontalPadding}}" />
         </Style>
         <Style Selector="^[SizeType=Small]">
+            <Setter Property="MinHeight" Value="{atom:OwnerTokenResource ControlHeightSM}" />
             <Setter Property="CandidatePadding" Value="{atom:OwnerTokenResource PaddingXS}" />
             <Setter Property="Padding" Value="{CompiledBinding $self.CandidatePadding, Converter={StaticResource CandidateHorizontalPadding}}" />
         </Style>

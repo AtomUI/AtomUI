@@ -64,7 +64,14 @@
 
         <Style Selector="^:is(atom|OtpLineEditCell)">
             <Setter Property="Width" Value="{atom:OtpLineEditTokenResource CellWidth}" />
-            <Setter Property="Height" Value="{atom:OtpLineEditTokenResource ControlHeight}" />
+            <Setter Property="Height">
+                <MultiBinding Converter="{x:Static atom:ConstrainedSizeConverter.Instance}" x:CompileBindings="True">
+                    <atom:OtpLineEditTokenResource Kind="ControlHeight" />
+                    <Binding Path="$parent[atom:OtpLineEdit].SizeType" />
+                    <Binding Path="$parent[atom:OtpLineEdit].Height" />
+                    <Binding Path="$parent[atom:OtpLineEdit].MaxHeight" />
+                </MultiBinding>
+            </Setter>
             <Setter Property="Padding" Value="0" />
             <Setter Property="CornerRadius" Value="{atom:OtpLineEditTokenResource BorderRadius}" />
             <Setter Property="Cursor" Value="Arrow" />

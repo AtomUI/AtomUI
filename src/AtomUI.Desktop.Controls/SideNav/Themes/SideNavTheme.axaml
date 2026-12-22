@@ -56,6 +56,7 @@
             </ItemsPanelTemplate>
         </Setter>
         <Setter Property="ItemSpacing" Value="{atom:SideNavTokenResource VerticalItemsPanelSpacing}" />
+        <Setter Property="PopupMinWidth" Value="{atom:NavFlyoutPresenterTokenResource MenuPopupMinWidth}" />
         <Setter Property="FocusAdorner" Value="{x:Null}" />
         <Setter Property="IsMotionEnabled" Value="{atom:SideNavTokenResource EnableMotion}" />
         <!-- The motions of the design language: the width of the rail, and the child items of a node. -->

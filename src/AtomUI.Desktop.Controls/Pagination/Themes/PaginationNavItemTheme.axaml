@@ -20,7 +20,9 @@
         </Setter>
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="CornerRadius" Value="{CompiledBinding $self.ItemBorderRadius}" />
-        <Setter Property="FontSize" Value="{atom:OwnerTokenResource FontSize}" />
+        <Style Selector="^[SizeType=Small], ^[SizeType=Middle], ^[SizeType=Large]">
+            <Setter Property="FontSize" Value="{atom:OwnerTokenResource FontSize}" />
+        </Style>
         <Setter Property="Padding"
                 Value="{CompiledBinding $self.ItemPaddingInline}" />
         <Setter Property="BorderBrush" Value="{atom:OwnerTokenResource ColorTransparent}" />

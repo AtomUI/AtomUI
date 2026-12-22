@@ -75,8 +75,8 @@
     </unit>
     <unit id="InputSizesDescription">
       <segment>
-        <source>There are three sizes of an Input box: large (40px), default (32px) and small (24px).</source>
-        <target state="translated">輸入框有三種尺寸：大號（40px）、默認（32px）和小號（24px）。</target>
+        <source>Choose a large, default or small input. The custom example uses a height of 22 with a 20 × 20 icon button.</source>
+        <target state="translated">可選擇大號、預設或小號輸入框。自訂範例將高度設為 22，右側放置 20 × 20 的圖示按鈕。</target>
       </segment>
     </unit>
     <unit id="InputSizesTitle">

@@ -108,5 +108,9 @@ public enum ListShowCaseLangResourceKind
     /// <summary>
     /// Explains how Enter and Escape affect the candidate and the selection.
     /// </summary>
-    CandidateNavigationDescription
+    CandidateNavigationDescription,
+    /// <summary>
+    /// Label for selecting multiple items without a modifier key.
+    /// </summary>
+    ClickMultiSelect
 }

@@ -2,6 +2,11 @@
 
 本文档记录 DatePicker 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-22
+
+- Fixed
+  - 修复自定义高度下日期输入和范围输入内边距、文字及附加内容位置不一致的问题。
+
 ## 2026-12-18
 
 - `DateViewerRange` 改名为 `DateTimeRange`。范围新增 `SelectedRange` 和 `DefaultRange`，与独立端点、Form 和重置同步。默认值绑定不参与选择验证。

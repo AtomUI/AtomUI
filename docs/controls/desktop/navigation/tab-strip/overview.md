@@ -48,16 +48,18 @@ TabStrip 的公共契约由 public/protected 类型成员、Avalonia 属性、�
 | 内容与数据 | `CloseIcon`、`HeaderEndEdgePadding`、`HeaderEndExtraContent`、`HeaderEndExtraContentTemplate`、`HeaderStartEdgePadding`、`HeaderStartExtraContent`、`HeaderStartExtraContentTemplate`、`Icon`、`OverflowPopupTemplate` | 定义控件展示内容、输入数据、模板或业务对象入口；`OverflowPopupTemplate` 的 data item 固定为 `TabOverflowPopupContext`。 |
 | 选择与集合 | `IsTabReorderEnabled`、`TabActivationTrigger`、`SelectedIndex`、`SelectedItem`、`ItemsSource` | 维护页签选择触发时机、集合顺序和拖动排序状态。 |
 | 交互与状态 | `IsAutoHideCloseButton`、`IsClosable`、`IsMotionEnabled`、`IsShowAddTabButton`、`IsTabAutoHideCloseButton`、`IsTabClosable` | 表达用户可观察状态、可用性、清除、加载或反馈语义。 |
+| 页签上下文菜单 | `IsTabContextMenuEnabled`、`IsSelectOnRightClick`、`TabContextMenu` | 配置默认菜单、右键选择和应用自定义条目。 |
 | 视觉与布局 | `SizeType`、`TabStripAlignment`、`TabStripPlacement` | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
 
 线型标签的 `IndicatorMode` 默认 `Full`，按整个标签项对齐。`Content` 跟随标题内容，`Fixed` 使用 `IndicatorFixedLength`（默认 30）并在标题处居中。`IsIndicatorLengthAnimated` 与 `IsSelectedItemCentered` 默认关闭，分别控制合成层长度过渡和选中标签居中滚动。
 
-稳定事件包括 `AddTabRequest`、`Closed`、`Closing`、`TabReordering`、`TabReordered`。事件触发顺序属于兼容契约，不能因内部状态重排而改变。
+稳定事件包括 `AddTabRequest`、`Closed`、`Closing`、`TabReordering`、`TabReordered`、`TabContextMenuOpening`。事件触发顺序属于兼容契约，不能因内部状态重排而改变。
 
 主要公开类型与枚举：
 
 - 控件与数据类型：`BaseTabStrip`、`CardTabStrip`、`TabStrip`、`TabStripClosedEventArgs`、`TabStripClosingEventArgs`、`TabStripItem`、`TabOverflowPopupContext`、`TabOverflowItem`。
-- 枚举：`TabActivationTrigger`、`TabSharp`。
+- 页签菜单由 `TabContextMenu`、`TabDefaultMenuItems` 和 `TabMenuItem` 声明，打开时提供 `TabContextMenuOpeningEventArgs` 和 `TabContextMenuContext`。
+- 枚举：`TabActivationTrigger`、`TabSharp`、`TabMenuAction`。
 - `TabScrollViewer`、`ITabOverflowOwner`、默认 overflow menu 及其 item container 均为 internal 实现，不属于用户 API。
 
 稳定 template part：
@@ -76,6 +78,13 @@ TabStrip 的公共契约由 public/protected 类型成员、Avalonia 属性、�
 - 在 `TabStrip` 或 `CardTabStrip` 上设置 `SizeType`，标题字号、内边距和图标槽采用同一档位。独立的 `TabStripItem` 默认使用 `Middle`，标题字号资源缺失时沿用 Avalonia 默认字号。
 - `CloseIcon` 为空时，可关闭页签显示默认图标。属性保持空值，绑定后续仍可提供自定义图标。关闭按钮只响应所属模板的操作。
 - 更多按钮打开菜单并保有焦点时，按 Escape 关闭弹层。在默认菜单中，按 ↓ 或 ↑ 分别进入首个或末个可用项。
+
+### 页签上下文菜单
+
+`IsTabContextMenuEnabled` 和 `IsSelectOnRightClick` 默认均为 false。显式 `TabContextMenu` 可组合
+`TabDefaultMenuItems`、`TabMenuItem` 与业务菜单项。打开事件可按目标调整当次列表。
+`CloseOtherTabs`、`CloseTabsBefore` 和 `CloseTabsAfter` 接收目标 `TabStripItem`，`CloseAllTabs` 作用于
+整个宿主。批量操作返回成功关闭的数量。详见[页签上下文菜单设计](../tab-control/context-menu-design.md)。
 
 ## 4. 行为与状态模型
 

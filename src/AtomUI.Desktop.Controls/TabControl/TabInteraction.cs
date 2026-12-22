@@ -110,7 +110,7 @@ internal sealed class TabInteraction
         args.Pointer.Capture(tab);
     }
 
-    private static bool IsPointerFromEmbeddedButton(Control tabItem, Visual? source)
+    internal static bool IsPointerFromEmbeddedButton(Control tabItem, Visual? source)
     {
         for (var current = source; current is not null && current != tabItem; current = current.GetVisualParent())
         {

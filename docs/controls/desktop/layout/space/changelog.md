@@ -2,6 +2,11 @@
 
 本文档记录 Space 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-22
+
+- Fixed
+  - 修复紧凑组合附加项无法缩小到主题最小高度以下的问题。
+
 ## 2026-12-13
 
 - **破坏性 API 调整**。`CompactSpace.ItemSizeProperty`、`GetItemSize` 和 `SetItemSize` 统一使用

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff version="2.1" srcLang="en-US" trgLang="pt-BR" xmlns="urn:oasis:names:tc:xliff:document:2.0">
+  <file id="AtomUI.Desktop.Controls.Localization.TabMenuLangResourceKind">
+    <unit id="Close">
+      <segment>
+        <source>Close Tab</source>
+        <target state="final">Fechar aba</target>
+      </segment>
+    </unit>
+    <unit id="CloseAbove">
+      <segment>
+        <source>Close Tabs Above</source>
+        <target state="final">Fechar abas acima</target>
+      </segment>
+    </unit>
+    <unit id="CloseAll">
+      <segment>
+        <source>Close All Tabs</source>
+        <target state="final">Fechar todas as abas</target>
+      </segment>
+    </unit>
+    <unit id="CloseBelow">
+      <segment>
+        <source>Close Tabs Below</source>
+        <target state="final">Fechar abas abaixo</target>
+      </segment>
+    </unit>
+    <unit id="CloseLeft">
+      <segment>
+        <source>Close Tabs to the Left</source>
+        <target state="final">Fechar abas à esquerda</target>
+      </segment>
+    </unit>
+    <unit id="CloseOthers">
+      <segment>
+        <source>Close Other Tabs</source>
+        <target state="final">Fechar outras abas</target>
+      </segment>
+    </unit>
+    <unit id="CloseRight">
+      <segment>
+        <source>Close Tabs to the Right</source>
+        <target state="final">Fechar abas à direita</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

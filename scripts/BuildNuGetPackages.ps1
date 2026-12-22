@@ -51,8 +51,8 @@ if (-not [string]::IsNullOrWhiteSpace($VersionOverride)) {
 # ApiCompat compares the C# public API (build/PackageValidation.props) and verify-package-layout.ps1
 # compares the consumer-visible package layout. The baseline packages are fetched by the build step
 # below, whose implicit restore carries the validation property; packing then reuses that restore
-# because it runs with --no-build. Do not add a separate `dotnet restore` here: a restore without
-# the Release configuration would overwrite the assets file with the Debug target frameworks.
+# because it runs with --no-build. A separate restore without the validation property would
+# drop the baseline package from the assets file.
 $validationArgumentsByProject = @{}
 foreach ($package in $AtomUIReleasePackages) {
     $baselineVersion = Get-AtomUIPackageValidationBaselineVersion -Package $package `

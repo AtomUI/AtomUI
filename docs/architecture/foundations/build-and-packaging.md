@@ -97,8 +97,21 @@ Browser 后端继续消费同一份已生成 TypeMap 和官方标记结果，无
 
 ## Target Framework 与工具链
 
-产品库在 Debug 下只构建 `net10.0`，Release 下同时构建 `net8.0` 和 `net10.0`；配置由
-`ProjectDefaults.props` 统一管理。Browser 宿主仍使用 `net10.0-browser`，Generator 与语言包保留
+产品库的 `TargetFrameworks` 由 [ProjectDefaults.props](../../../build/ProjectDefaults.props) 按 SDK 能力声明。
+SDK 10 声明 `net10.0` 和 `net8.0`，SDK 11 及以上再声明 `net11.0`。同一 SDK 下，Visual Studio
+项目评估、项目引用协商和 NuGet 还原在 Debug 与 Release 看到相同的框架集合。两种配置共用
+`.artifacts/<项目名>/obj/project.assets.json`，切换配置时不能依赖 IDE 重新还原来补齐框架。
+
+[AtomUI.Repository.targets](../../../build/AtomUI.Repository.targets) 只在默认产品库的外层构建中选择输出。
+Debug 只编译和打包 `net10.0`，打包时同时排除其余框架的依赖组。Release 构建当前 SDK 支持的全部声明框架。
+显式指定的框架和独立工具项目沿用各自的目标。开发工具由 Gallery 宿主按 Debug 条件引用，避免共享库的还原结果
+将诊断依赖带入 Release。改变 SDK、运行时标识、包校验或发布属性后，仍须按实际参数还原。
+
+验证配置切换时，先用 `dotnet restore AtomUI.slnx` 还原默认配置，再执行
+`dotnet build AtomUI.slnx -c Release --no-restore`。反向验证使用 `dotnet restore AtomUI.slnx -p:Configuration=Release`
+后执行 `dotnet build AtomUI.slnx -c Debug --no-restore`。核对每个产品的输出框架以及包内 DLL 和依赖组的一致性。
+
+Browser 宿主仍使用 `net10.0-browser`，Generator 与语言包保留
 `netstandard2.0` 工具/资源目标，构建 worker 和 TypeMap 后端仍使用 .NET 10。
 
 .NET 10 保留现有 TypeMap 注册与裁剪路径。.NET 8 不具备官方 TypeMap API，生成器从同一套单项 factory
@@ -167,7 +180,8 @@ scripts/run-full-regression.sh --with-integration
   每个 TFM 的引用后，把同一组 Avalonia implementation DLL 追加到现有 `PackageValidationReferencePath`。发布日志中若
   出现 `Could not resolve reference`，表示 API 校验引用图不完整，不能按普通 warning 忽略。
 - **产品框架验收**：`BuildNuGetPackages.ps1` 独立读取实际 nupkg 的 `lib/` DLL 路径。Release 产品库必须同时包含
-  `net8.0` 和 `net10.0`，Debug 必须只包含 `net10.0`；生成器、语言包和模板包保留自己的目标，不套用产品库规则。
+  `net8.0`、`net10.0` 和 `net11.0`，因此正式打包需要 SDK 11 或更高版本。Debug 必须只包含 `net10.0`。
+  生成器、语言包和模板包保留自己的目标，不套用产品库规则。
   包角色来自唯一发布清单；检查 DLL 的真实 TargetFrameworkAttribute、程序集身份/版本及 nuspec 依赖组，不能只看目录名。
   此检查不依赖上一版基线，避免上一版已经错误时继续漏检。
 - **构建资产验收**：`PackageBuildContract.ps1` 核对 SDK 生成的依赖、文件清单与内容 hash，并检查包内本地 Import

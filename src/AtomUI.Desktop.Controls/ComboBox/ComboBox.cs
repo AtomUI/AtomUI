@@ -750,12 +750,15 @@ public partial class ComboBox : AvaloniaComboBox,
     private Thickness? _themedPopupPadding;
     private bool _updatingPopupLayout;
 
+    private IControlTemplate? _appliedTemplate;
+    private INameScope? _templateParts;
     private Popup? _popup;
     private IDisposable? _deactivationSubscription;
     private ComboBoxHandle? _comboBoxHandle;
     private IDataTemplate? _displayMemberTemplate;
     private IconButton? _clearButton;
     private AvaloniaTextBox? _editableTextBox;
+    private int? _bodyPressPointerId;
     private int _popupLifecycleCloseDepth;
     private string? _editableTextBeforeUserEditKeyDown;
     private IDisposable? _feedbackStatusSubscription;
@@ -829,56 +832,33 @@ public partial class ComboBox : AvaloniaComboBox,
     }
 
     /// <summary>
-    /// Releases the retired parts even when the replacement template is null.
+    /// Disconnects the input parts immediately, including when the template is cleared.
     /// </summary>
     protected override void OnTemplateChanged(AvaloniaPropertyChangedEventArgs change)
     {
         ReleaseTemplateParts();
         base.OnTemplateChanged(change);
+
+        // Restoring the same template before layout reuses its root without another OnApplyTemplate.
+        if (_templateParts is not null && ReferenceEquals(Template, _appliedTemplate))
+        {
+            ConnectTemplateParts(_templateParts);
+        }
     }
-    
+
     /// <summary>
-    /// Resolves the template parts and connects them: the frame, the editable text box, the drop-down popup
-    /// (open and close handlers), the arrow handle and the clear button. Handlers and subscriptions
-    /// of the previous template are released first. When <c>IsDropDownOpen</c> is already
-    /// <see langword="true" />, the popup is opened here, after the base method has run.
+    /// Connects the input parts after the base control has registered its popup handlers.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        ReleaseTemplateParts();
-        _popup = e.NameScope.Get<Popup>("PART_Popup");
-        // Bracket Avalonia's close handler so only its focus request can be cancelled.
-        _popup.Closed += HandlePopupClosedBeforeBase;
+        // This handler must precede Avalonia's focus request for the lifetime of the template root.
+        e.NameScope.Get<Popup>("PART_Popup").Closed += HandlePopupClosedBeforeBase;
         base.OnApplyTemplate(e);
 
-        _popup.Opened += HandlePopupOpened;
-        _popup.Closed += HandlePopupClosed;
-        _popup.OverlayInputPassThroughElement = e.NameScope.Find<AddOnDecoratedBox>(AddOnDecoratedBox.AddOnDecoratedBoxPart);
-        _editableTextBox = e.NameScope.Find<AvaloniaTextBox>("PART_EditableTextBox");
-        _comboBoxHandle = e.NameScope.Find<ComboBoxHandle>("PART_ComboBoxHandle");
-
-        if (_comboBoxHandle != null)
-        {
-            _comboBoxHandle.HandleClick += HandleOpenPopupClicked;
-        }
-
-        _clearButton = e.NameScope.Find<IconButton>("PART_ClearButton");
-        if (_clearButton is not null)
-        {
-            _clearButton.Click += HandleClearButtonClicked;
-        }
-
-        UpdateClearAvailability();
-
-        UpdatePseudoClasses();
-        ConfigureMaxDropdownHeight();
-        RefreshStaleFilteredItemVisibility();
-
-        // The template must apply the pin before the first open creates the light-dismiss layer.
-        if (IsDropDownOpen)
-        {
-            OpenPopup();
-        }
+        _appliedTemplate = Template;
+        _templateParts = e.NameScope;
+        VisualChildren.CollectionChanged += HandleTemplateRemoved;
+        ConnectTemplateParts(e.NameScope);
     }
 
     /// <summary>
@@ -914,6 +894,7 @@ public partial class ComboBox : AvaloniaComboBox,
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        CancelBodyPress();
         _popupLifecycleCloseDepth++;
         try
         {
@@ -1057,6 +1038,12 @@ public partial class ComboBox : AvaloniaComboBox,
         try
         {
             base.OnPropertyChanged(change);
+
+            if (change.Property == IsDropDownOpenProperty ||
+                (change.Property == IsEffectivelyEnabledProperty && !IsEffectivelyEnabled))
+            {
+                CancelBodyPress();
+            }
 
             // SelectingItemsControl raises SelectedItem before it projects SelectedValue. Wait for
             // the projection, or SelectionChanged if the projected key did not change.
@@ -1246,13 +1233,15 @@ public partial class ComboBox : AvaloniaComboBox,
     }
     
     /// <summary>
-    /// Sets the <c>:pressed</c> pseudo-class, which <see cref="OnPointerReleased" /> reads to toggle the
-    /// drop-down. It is set only while the drop-down is closed.
+    /// Starts a primary press on the input frame. The base handler would close an open drop-down
+    /// on press, before the user can cancel the click by dragging away.
     /// </summary>
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
-        if (!IsDropDownOpen)
+        if (!e.Handled && IsEffectivelyEnabled && _bodyPressPointerId is null && e.Pointer.IsPrimary &&
+            e.Properties.PointerUpdateKind == PointerUpdateKind.LeftButtonPressed && IsBodyHit(e.Source as Visual))
         {
+            _bodyPressPointerId = e.Pointer.Id;
             PseudoClasses.Set(StdPseudoClass.Pressed, true);
         }
     }
@@ -1272,9 +1261,8 @@ public partial class ComboBox : AvaloniaComboBox,
     }
     
     /// <summary>
-    /// Raises the context request for a right click on the control itself, toggles the drop-down for a
-    /// release inside the control but outside the popup, and clears the <c>:pressed</c> pseudo-class at
-    /// the end. The base method is not called.
+    /// Toggles the drop-down when the same pointer completes a click on the input frame.
+    /// Right clicks on the control retain their context request.
     /// </summary>
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
@@ -1286,20 +1274,32 @@ public partial class ComboBox : AvaloniaComboBox,
             RaiseEvent(args);
             e.Handled = args.Handled;
         }
-        if (!e.Handled && e.Source is Visual source)
+
+        if (_bodyPressPointerId != e.Pointer.Id)
         {
-            // Check if the click is inside the popup
-            if (_popup?.IsInsidePopup(source) != true && PseudoClasses.Contains(StdPseudoClass.Pressed))
-            {
-                var shouldOpen = !IsDropDownOpen;
-                SetCurrentValue(IsDropDownOpenProperty, shouldOpen);
-                if (shouldOpen)
-                {
-                    FocusEditableTextBox(NavigationMethod.Pointer);
-                }
-            }
+            return;
         }
-        PseudoClasses.Set(StdPseudoClass.Pressed, false);
+
+        CancelBodyPress();
+        // Implicit capture keeps Source on the pressed element even after the pointer leaves it.
+        if (!e.Handled && e.InitialPressMouseButton == MouseButton.Left &&
+            TopLevel.GetTopLevel(this) is { } root && IsBodyHit(root.InputHitTest(e.GetPosition(root)) as Visual))
+        {
+            e.Handled = true;
+            ToggleDropDownFromPointer();
+        }
+    }
+
+    /// <summary>
+    /// Lets the base handler clear the pressed state only when the active pointer loses capture.
+    /// </summary>
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        if (_bodyPressPointerId is null || _bodyPressPointerId == e.Pointer.Id)
+        {
+            _bodyPressPointerId = null;
+            base.OnPointerCaptureLost(e);
+        }
     }
 
     /// <summary>
@@ -1469,8 +1469,46 @@ public partial class ComboBox : AvaloniaComboBox,
     }
     #endregion
 
-    private void HandleOpenPopupClicked(object? sender, EventArgs e)
+    private void HandleIndicatorClicked(object? sender, EventArgs e)
     {
+        ToggleDropDownFromPointer();
+    }
+
+    private bool IsBodyHit(Visual? hit)
+    {
+        for (var current = hit; current is not null && current != this; current = current.GetVisualParent())
+        {
+            if (current is AddOnDecoratedBoxContentFrame { TemplatedParent: AddOnDecoratedBox owner })
+            {
+                return owner == _popup?.OverlayInputPassThroughElement;
+            }
+
+            if (current == _editableTextBox || current == _clearButton || current == _comboBoxHandle ||
+                current is AddOnContentPresenter)
+            {
+                return false;
+            }
+        }
+
+        return false;
+    }
+
+    private void CancelBodyPress()
+    {
+        if (_bodyPressPointerId is not null)
+        {
+            _bodyPressPointerId = null;
+            PseudoClasses.Set(StdPseudoClass.Pressed, false);
+        }
+    }
+
+    private void ToggleDropDownFromPointer()
+    {
+        if (!IsEffectivelyEnabled || IsPopupPinnedOpen)
+        {
+            return;
+        }
+
         var shouldOpen = !IsDropDownOpen;
         SetCurrentValue(IsDropDownOpenProperty, shouldOpen);
         if (shouldOpen)
@@ -1539,8 +1577,55 @@ public partial class ComboBox : AvaloniaComboBox,
         }
     }
 
+    private void HandleTemplateRemoved(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.Action != NotifyCollectionChangedAction.Remove || _templateParts is null)
+        {
+            return;
+        }
+
+        VisualChildren.CollectionChanged -= HandleTemplateRemoved;
+        _templateParts.Get<Popup>("PART_Popup").Closed -= HandlePopupClosedBeforeBase;
+        _templateParts = null;
+        _appliedTemplate = null;
+    }
+
+    private void ConnectTemplateParts(INameScope parts)
+    {
+        _popup = parts.Get<Popup>("PART_Popup");
+        _popup.Opened += HandlePopupOpened;
+        _popup.Closed += HandlePopupClosed;
+        _popup.OverlayInputPassThroughElement = parts.Find<AddOnDecoratedBox>(AddOnDecoratedBox.AddOnDecoratedBoxPart);
+        _editableTextBox = parts.Find<AvaloniaTextBox>("PART_EditableTextBox");
+        _comboBoxHandle = parts.Find<ComboBoxHandle>("PART_ComboBoxHandle");
+
+        if (_comboBoxHandle != null)
+        {
+            _comboBoxHandle.HandleClick += HandleIndicatorClicked;
+        }
+
+        _clearButton = parts.Find<IconButton>("PART_ClearButton");
+        if (_clearButton is not null)
+        {
+            _clearButton.Click += HandleClearButtonClicked;
+        }
+
+        UpdateClearAvailability();
+
+        UpdatePseudoClasses();
+        ConfigureMaxDropdownHeight();
+        RefreshStaleFilteredItemVisibility();
+
+        // The template must apply the pin before the first open creates the light-dismiss layer.
+        if (IsDropDownOpen)
+        {
+            OpenPopup();
+        }
+    }
+
     private void ReleaseTemplateParts()
     {
+        CancelBodyPress();
         ClearCandidateItemSelection();
         if (_popup is { } popup)
         {
@@ -1549,7 +1634,6 @@ public partial class ComboBox : AvaloniaComboBox,
             popup.Closed -= HandlePopupClosed;
             popup.OverlayInputPassThroughElement = null;
             popup.CloseForLifecycle();
-            popup.Closed -= HandlePopupClosedBeforeBase;
             _suppressBasePopupClosedFocusSteal = false;
         }
 
@@ -1557,7 +1641,7 @@ public partial class ComboBox : AvaloniaComboBox,
         _editableTextBeforeUserEditKeyDown = null;
         if (_comboBoxHandle is not null)
         {
-            _comboBoxHandle.HandleClick -= HandleOpenPopupClicked;
+            _comboBoxHandle.HandleClick -= HandleIndicatorClicked;
             _comboBoxHandle = null;
         }
 

@@ -575,6 +575,33 @@
             </gallery:ShowCaseItem>
 
             <gallery:ShowCaseItem
+                Title="{product:TabControlShowCaseLangResource ContextMenuTitle}"
+                Description="{product:TabControlShowCaseLangResource ContextMenuDescription}"
+                IsDeferredContentEnabled="True">
+                <gallery:ShowCaseItem.DeferredContentTemplate>
+                    <DataTemplate x:DataType="vm:TabControlViewModel">
+                        <atom:CardTabControl ItemsSource="{Binding MenuDocuments}"
+                                             IsTabClosable="True"
+                                             IsTabAutoHideCloseButton="True">
+                            <atom:CardTabControl.TabContextMenu>
+                                <atom:TabContextMenu>
+                                    <atom:MenuItem Header="{product:TabControlShowCaseLangResource DuplicateTab}"
+                                                   Command="{Binding DuplicateTabCommand}" />
+                                    <atom:MenuSeparator />
+                                    <atom:TabDefaultMenuItems />
+                                </atom:TabContextMenu>
+                            </atom:CardTabControl.TabContextMenu>
+                            <atom:CardTabControl.ContentTemplate>
+                                <DataTemplate x:DataType="atom:TabItemData">
+                                    <atom:TextBlock Text="{Binding Header}" />
+                                </DataTemplate>
+                            </atom:CardTabControl.ContentTemplate>
+                        </atom:CardTabControl>
+                    </DataTemplate>
+                </gallery:ShowCaseItem.DeferredContentTemplate>
+            </gallery:ShowCaseItem>
+
+            <gallery:ShowCaseItem
                 Title="{product:TabControlShowCaseLangResource TabControlAddCloseTitle}"
                 Description="{product:TabControlShowCaseLangResource TabControlAddCloseDescription}"
                 IsDeferredContentEnabled="True">

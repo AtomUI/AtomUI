@@ -8,6 +8,7 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <atom:PixelAlignedBorder Name="{x:Static atom:DataGridColumnGroupHeaderThemeConstants.FramePart}"
+                                         Padding="{TemplateBinding Padding}"
                                          BorderThickness="{TemplateBinding BorderThickness}"
                                          Background="{TemplateBinding Background}">
                     <ContentPresenter
@@ -32,22 +33,18 @@
             <Setter Property="BorderBrush" Value="{atom:DataGridTokenResource TableBorderColor}"/>
         </Style>
 
+        <Setter Property="Padding" Value="{CompiledBinding $self.(atom:DataGridContentPadding.Header)}" />
+        <Setter Property="FontSize" Value="{atom:DataGridTokenResource TableFontSizeMiddle}" />
         <Style Selector="^[SizeType=Large]">
-            <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_Frame">
-                <Setter Property="Padding" Value="{atom:DataGridTokenResource TablePadding}"/>
-            </Style>
+            <Setter Property="Padding" Value="{atom:DataGridTokenResource TablePadding}" />
             <Setter Property="FontSize" Value="{atom:DataGridTokenResource TableFontSize}"/>
         </Style>
-        <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-            <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_Frame">
-                <Setter Property="Padding" Value="{atom:DataGridTokenResource TablePaddingMiddle}"/>
-            </Style>
+        <Style Selector="^[SizeType=Middle]">
+            <Setter Property="Padding" Value="{atom:DataGridTokenResource TablePaddingMiddle}" />
             <Setter Property="FontSize" Value="{atom:DataGridTokenResource TableFontSizeMiddle}"/>
         </Style>
         <Style Selector="^[SizeType=Small]">
-            <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_Frame">
-                <Setter Property="Padding" Value="{atom:DataGridTokenResource TablePaddingSmall}"/>
-            </Style>
+            <Setter Property="Padding" Value="{atom:DataGridTokenResource TablePaddingSmall}" />
             <Setter Property="FontSize" Value="{atom:DataGridTokenResource TableFontSizeSmall}"/>
         </Style>
 

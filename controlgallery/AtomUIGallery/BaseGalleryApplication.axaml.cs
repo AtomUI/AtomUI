@@ -7,6 +7,7 @@ public abstract partial class BaseGalleryApplication : Application
 {
     public BaseGalleryApplication()
     {
+        Avalonia.Markup.Xaml.AvaloniaXamlLoader.Load(this);
     }
 
     protected WorkspaceWindow CreateWorkspaceWindow()

@@ -47,7 +47,6 @@
         <PackageReference Include="AtomUI.GalleryKit.Desktop" />
         <PackageReference Include="AtomUI.GalleryKit.Desktop.Generator" PrivateAssets="all" />
         <PackageReference Include="Avalonia" />
-        <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="AvaloniaUI.DiagnosticsSupport"/>
     </ItemGroup>
 
     <Target Name="PrepareGallerySourceCodeDisplayAdditionalFiles"
@@ -73,4 +72,18 @@
         </ItemGroup>
     </Target>
 
+    <!-- Materialize the two document locales at build time. The application localizer follows the shell. -->
+    <Target Name="CompileGalleryGuideText" BeforeTargets="CoreCompile">
+        <ItemGroup>
+            <_GuideSource Include="ShowCases/General/Overview/Localization/*.xlf" Scope="Overview" />
+            <_GuideSource Include="ShowCases/General/Community/Localization/*.xlf" Scope="Community" />
+            <_GuideSource Include="Workspace/Localization/CaseNavigationLang/*.xlf" Scope="Navigation" />
+        </ItemGroup>
+        <MakeDir Directories="$(IntermediateOutputPath)Guide" />
+        <XslTransformation XmlInputPaths="%(_GuideSource.Identity)" XslInputPath="Workspace/Views/GuideLanguage.xslt"
+                           OutputPaths="$(IntermediateOutputPath)Guide/%(_GuideSource.Scope).%(_GuideSource.Filename).g.cs" />
+        <ItemGroup>
+            <Compile Include="@(_GuideSource->'$(IntermediateOutputPath)Guide/%(Scope).%(Filename).g.cs')" />
+        </ItemGroup>
+    </Target>
 </Project>

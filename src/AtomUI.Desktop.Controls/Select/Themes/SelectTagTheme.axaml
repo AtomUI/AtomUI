@@ -27,21 +27,12 @@
                 <Setter Property="IsClosable" Value="False" />
             </Style>
 
-            <Style Selector="^[SizeType=Large]">
-                <Setter Property="Height" Value="{CompiledBinding $self.(atom:SelectTag.TagHeight)}" />
-            </Style>
-
-            <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-                <Setter Property="Height" Value="{CompiledBinding $self.(atom:SelectTag.TagHeight)}" />
-            </Style>
-
-            <Style Selector="^[SizeType=Custom][HasCustomTagHeight=True]">
-                <Setter Property="Height"
-                        Value="{Binding CustomTagHeight, RelativeSource={RelativeSource Self}}" />
-            </Style>
-
-            <Style Selector="^[SizeType=Small]">
-                <Setter Property="Height" Value="{CompiledBinding $self.(atom:SelectTag.TagHeight)}" />
+            <Setter Property="Height" Value="{CompiledBinding $self.(atom:SelectTag.TagHeight)}" />
+            <Style Selector="^[HasCustomTagHeight=True]">
+                <Setter Property="Height" Value="{CompiledBinding $self.CustomTagHeight}" />
+                <Style Selector="^ /template/ atom|TextBlock#TagTextLabel">
+                    <Setter Property="LineHeight" Value="NaN" />
+                </Style>
             </Style>
 
         </Style>

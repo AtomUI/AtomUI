@@ -12,8 +12,14 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <atom:SearchEditPanel Name="RootLayout" ClipToBounds="False">
+                    <atom:SearchEditPanel.Styles>
+                        <Style Selector="atom|AddOnContentPresenter#PART_LeftAddOnPresenter > atom|Button:icononly:not(atom|Button[Height=NaN])">
+                            <Setter Property="MinHeight" Value="0" />
+                        </Style>
+                    </atom:SearchEditPanel.Styles>
                     <atom:PixelAlignedBorder
                         Name="{x:Static atom:AddOnDecoratedBoxThemeConstants.LeftAddOnPart}"
+                        Padding="{TemplateBinding Padding}"
                         VerticalAlignment="Stretch"
                         Focusable="False"
                         BackgroundSizing="InnerBorderEdge"
@@ -48,6 +54,7 @@
                     </atom:Button>
 
                     <atom:AddOnDecoratedBoxContentFrame Name="{x:Static atom:AddOnDecoratedBoxThemeConstants.ContentFramePart}"
+                                                        Padding="{TemplateBinding Padding}"
                                                         BorderThickness="{TemplateBinding InnerBoxBorderThickness}"
                                                         CornerRadius="{TemplateBinding InnerBoxCornerRadius}"
                                                         BorderBrush="{TemplateBinding BorderBrush}"

@@ -95,6 +95,7 @@ public class AntDesignGenerator : DefaultIconPackageGenerator
         sourceText.AppendLine("// This code is auto generated. Do not modify.");
         sourceText.AppendLine("// Copyright (c) Qinware Technologies Co., Ltd. 2019-2025. All rights reserved.");
         sourceText.AppendLine("// Copyright (c) Ant Design Authors 2025 https://github.com/ant-design/ant-design");
+        sourceText.AppendLine("#nullable enable");
         sourceText.AppendLine("");
         sourceText.AppendLine("using Avalonia;");
         sourceText.AppendLine("using System;");

@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using AtomUI.Controls;
 using AtomUI.Desktop.Controls.Primitives;
 using AtomUI.Theme;
@@ -17,6 +18,7 @@ internal static partial class Cases
     private static IEnumerable<Scenario> OwnerPaths()
     {
         yield return new(typeof(D.Window), "show-hide-reopen-close", WindowCycle);
+        yield return new(typeof(D.Window), "full-screen-title-bar-remount", FullScreenTitleBarRemount);
         yield return new(typeof(Watermark), "shared-glyph-replace-clear", WatermarkCycle);
         yield return new(typeof(D.Slider), "range-handles-marks-replace", SliderCycle);
         yield return new(typeof(D.NavFlyoutPresenter), "topnav-keyboard-flyout", NavCycle);
@@ -196,6 +198,79 @@ internal static partial class Cases
         }
         child.Close();
         row.Check(closed == 1 && child.TryGetPlatformHandle() == null, "window did not close");
+    }
+
+    private static async Task FullScreenTitleBarRemount(DemoWindow host, Observation row)
+    {
+        var content = new TextBlock { Text = "Full screen" };
+        row.Keep(content);
+        var window = new D.Window
+        {
+            Width = 640,
+            Height = 420,
+            FullScreenTitleBar = content,
+            FullScreenTitleBarMode = D.FullScreenTitleBarMode.Pinned
+        };
+        try
+        {
+            // An owned window cannot enter native full screen on macOS.
+            window.Show();
+            await Program.Frame(window);
+            var normalSize = window.ClientSize;
+            window.WindowState = WindowState.FullScreen;
+            await Program.Until(() => window.WindowState == WindowState.FullScreen &&
+                                      window.ClientSize != normalSize && content.IsLoaded);
+            if (OperatingSystem.IsMacOS())
+            {
+                // AppKit reports the new size before its Space transition ends. Closing during that transition
+                // can restart Avalonia rendering after Closed, independently of the title bar.
+                await Task.Delay(TimeSpan.FromSeconds(1));
+            }
+            await Program.Frame(window);
+            var retired = new Observation(typeof(D.Window).FullName!, "retired-host", 0);
+            RemountFullScreenTitleBar(window, content, retired);
+            await Program.Frame(window);
+            if (!Program.Natural)
+            {
+                await Observation.Collect(window, [retired]);
+                row.Check(retired.Survivors() == 0, "retired title bar host survived on the live window");
+            }
+            TrackFullScreenTitleBar(window, content, row);
+        }
+        finally
+        {
+            row.Track(window);
+            window.Close();
+        }
+        row.Check(content.Parent is null && content.GetVisualParent() is null, "closed window retained title bar content");
+        await Program.Frame(host);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void RemountFullScreenTitleBar(D.Window window, Control content, Observation row)
+    {
+        TrackFullScreenTitleBar(window, content, row);
+        var template = window.Template;
+        window.Template = null;
+        window.ApplyTemplate();
+        if (content.Parent is not null || content.GetVisualParent() is not null)
+        {
+            throw new InvalidOperationException("Retired title bar host still owns the application's control.");
+        }
+        window.Template = template;
+        window.ApplyTemplate();
+    }
+
+    private static void TrackFullScreenTitleBar(D.Window window, Control content, Observation row)
+    {
+        row.Check(content.TemplatedParent is null, "window claimed application content as a template part");
+        if (content.Parent is not ContentControl { Name: "PART_FullScreenTitleBarHost", Presenter: { } presenter } bar ||
+            !ReferenceEquals(content.GetVisualParent(), presenter) || TopLevel.GetTopLevel(content) != window)
+        {
+            throw new InvalidOperationException("Full-screen content did not reach its current presenter.");
+        }
+        row.Track(bar);
+        row.Track(presenter);
     }
 
     private static async Task WatermarkCycle(DemoWindow host, Observation row)

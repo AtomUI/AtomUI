@@ -41,7 +41,7 @@ OtpLineEditTheme / OtpLineEditCellTheme
 cell width + cell gap
 ```
 
-`SizeType=Large/Middle/Small` 选择对应 cell 宽度 Token；字号由 OtpLineEdit 有效 Global Token 的输入字号分支提供。`SizeType=Custom` 使用基础 `CellWidth`、`ControlHeight` 以及继承的字号。根的 `Width` 和 `Height` 约束整组布局。
+`SizeType=Large/Middle/Small` 选择对应字符格宽度和高度 Token。`Custom` 使用基础 `CellWidth` 和继承字号，字符格高度以 `ControlHeight` 为默认值，并受整组的 `Height` 和 `MaxHeight` 限制。
 
 mask 字符使用与 cell 文本相同的字体和字号，不定义独立 mask Token。placeholder 使用输入家族占位文本颜色，不定义独立 placeholder Token。
 

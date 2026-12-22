@@ -35,7 +35,7 @@
         <Setter Property="ItemHeight" Value="{atom:NavFlyoutPresenterTokenResource ItemHeight}" />
 
         <Style Selector="^ /template/ atom|ArrowDecoratedBox#PART_ArrowDecorator">
-            <Setter Property="MinWidth" Value="{atom:NavFlyoutPresenterTokenResource MenuPopupMinWidth}" />
+            <Setter Property="MinWidth" Value="{TemplateBinding atom:MenuPopupScrollHost.PopupMinWidth}" />
             <Setter Property="MaxWidth" Value="{atom:NavFlyoutPresenterTokenResource MenuPopupMaxWidth}" />
             <Setter Property="MaxHeight" Value="{atom:NavFlyoutPresenterTokenResource MenuPopupMaxHeight}" />
         </Style>

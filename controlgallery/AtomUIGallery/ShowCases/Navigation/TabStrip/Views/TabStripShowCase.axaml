@@ -558,6 +558,34 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
+        Title="{product:TabStripShowCaseLangResource ContextMenuTitle}"
+        Description="{product:TabStripShowCaseLangResource ContextMenuDescription}"
+        IsDeferredContentEnabled="True">
+        <gallery:ShowCaseItem.DeferredContentTemplate>
+            <DataTemplate x:DataType="vm:TabStripViewModel">
+                <StackPanel Spacing="20">
+                    <atom:TabStrip IsTabClosable="True" IsTabContextMenuEnabled="True">
+                        <atom:TabStripItem Content="README.md" IsClosable="False" />
+                        <atom:TabStripItem Content="App.axaml" />
+                        <atom:TabStripItem Content="Program.cs" />
+                    </atom:TabStrip>
+                    <atom:CardTabStrip IsTabClosable="True" IsSelectOnRightClick="True">
+                        <atom:CardTabStrip.TabContextMenu>
+                            <atom:TabContextMenu>
+                                <atom:TabMenuItem Action="Close" />
+                                <atom:TabMenuItem Action="CloseOthers" />
+                            </atom:TabContextMenu>
+                        </atom:CardTabStrip.TabContextMenu>
+                        <atom:TabStripItem Content="README.md" IsClosable="False" />
+                        <atom:TabStripItem Content="App.axaml" />
+                        <atom:TabStripItem Content="Program.cs" />
+                    </atom:CardTabStrip>
+                </StackPanel>
+            </DataTemplate>
+        </gallery:ShowCaseItem.DeferredContentTemplate>
+    </gallery:ShowCaseItem>
+
+    <gallery:ShowCaseItem
         Title="{product:TabStripShowCaseLangResource TabStripAddCloseTitle}"
         Description="{product:TabStripShowCaseLangResource TabStripAddCloseDescription}"
         IsDeferredContentEnabled="True">

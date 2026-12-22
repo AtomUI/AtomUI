@@ -272,5 +272,107 @@
         <target state="translated">从右到左（RTL）</target>
       </segment>
     </unit>
+    <unit id="Preferences">
+      <segment>
+        <source>Appearance</source>
+        <target state="translated">外观设置</target>
+      </segment>
+    </unit>
+    <unit id="DisplayMode">
+      <segment>
+        <source>Appearance</source>
+        <target state="translated">显示模式</target>
+      </segment>
+    </unit>
+    <unit id="Light">
+      <segment>
+        <source>Light</source>
+        <target state="translated">浅色</target>
+      </segment>
+    </unit>
+    <unit id="Dark">
+      <segment>
+        <source>Dark</source>
+        <target state="translated">深色</target>
+      </segment>
+    </unit>
+    <unit id="Accent">
+      <segment>
+        <source>Component color</source>
+        <target state="translated">组件主色</target>
+      </segment>
+    </unit>
+    <unit id="Interface">
+      <segment>
+        <source>Language</source>
+        <target state="translated">界面语言</target>
+      </segment>
+    </unit>
+    <unit id="Done">
+      <segment>
+        <source>Done</source>
+        <target state="translated">完成</target>
+      </segment>
+    </unit>
+    <unit id="MoreSettings">
+      <segment>
+        <source>Advanced settings</source>
+        <target state="translated">高级设置</target>
+      </segment>
+    </unit>
+    <unit id="FullScreen">
+      <segment>
+        <source>Full screen</source>
+        <target state="translated">全屏</target>
+      </segment>
+    </unit>
+    <unit id="Pin">
+      <segment>
+        <source>Pin</source>
+        <target state="translated">置顶</target>
+      </segment>
+    </unit>
+    <unit id="Minimize">
+      <segment>
+        <source>Minimize</source>
+        <target state="translated">最小化</target>
+      </segment>
+    </unit>
+    <unit id="Maximize">
+      <segment>
+        <source>Maximize</source>
+        <target state="translated">最大化</target>
+      </segment>
+    </unit>
+    <unit id="Move">
+      <segment>
+        <source>Allow moving</source>
+        <target state="translated">允许移动</target>
+      </segment>
+    </unit>
+    <unit id="Resize">
+      <segment>
+        <source>Allow resizing</source>
+        <target state="translated">允许调整大小</target>
+      </segment>
+    </unit>
+    <unit id="RenderedControl">
+      <segment>
+        <source>AtomUI default theme · Rendered control</source>
+        <target state="translated">AtomUI 默认主题 · 实际渲染</target>
+      </segment>
+    </unit>
+    <unit id="ViewExample">
+      <segment>
+        <source>View example</source>
+        <target state="translated">查看示例</target>
+      </segment>
+    </unit>
+    <unit id="ClosePanel">
+      <segment>
+        <source>Close</source>
+        <target state="translated">关闭</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

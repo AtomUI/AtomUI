@@ -21,6 +21,7 @@
 - `src/AtomUI.Desktop.Controls/ComboBox/ComboBoxVirtualizingStackPanel.cs` 在离场期间保持滚动位置。
 - `src/AtomUI.Desktop.Controls/ComboBox/ComboBoxTextBox.cs`
 - `src/AtomUI.Desktop.Controls/ComboBox/ComboBoxToken.cs`
+- `src/AtomUI.Desktop.Controls/Primitives/AddOnDecoratedBox/Themes/AddOnDecoratedBoxTheme.axaml` 定义输入框主体和内外附加区域的边界。
 - `src/AtomUI.Desktop.Controls/Tooltip/OverflowTip.cs`
 - `src/AtomUI.Desktop.Controls/ComboBox/Themes/ComboBoxHandleTheme.axaml`
 - `src/AtomUI.Desktop.Controls/ComboBox/Themes/ComboBoxItemTheme.axaml`
@@ -36,9 +37,9 @@
 
 ## 3. 核心类职责
 
-- `ComboBox`：模板协作类型，承载内容展示、宿主或视觉边界。
-- `ComboBoxHandle`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ComboBoxItem`：集合项、节点或容器类型，承载单项状态和模板协作。
+- `ComboBox` 管理 `IsDropDownOpen`、输入焦点、候选和选择提交。模板中的 `Popup` 负责宿主、遮罩和动效。
+- `ComboBoxHandle` 订阅箭头按钮的 `Click` 并转发 `HandleClick`，模板更换时解除旧按钮的订阅。
+- `ComboBoxItem` 处理候选行上的指针输入，由所属 `ComboBox` 判断选择是否生效。
 - `ComboBoxToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
 
 核心协作规则：
@@ -50,21 +51,13 @@
 
 ## 4. 状态与数据流
 
-ComboBox 的状态流遵循下面路径：
-
-```text
-Public API / ItemsSource / Command / Event
-  -> 控件实例状态
-  -> internal state / effective state / pseudo-class
-  -> template part property / AXAML selector
-  -> renderer / popup / adorner / Gallery observable behavior
-```
-
-源码中的状态入口按以下语义维护：
+主体点击、箭头点击和键盘操作都应通过 `IsDropDownOpen` 表达开合意图。属性变化驱动 `PART_Popup`，
+外部点击导致的实际关闭通过 `Popup.Closed` 回写。离场动效期间，`IsDropDownOpen` 可能已经为 `false`，弹层宿主
+仍然可见。此时再次点击应按 `IsDropDownOpen` 判断开合方向。
 
 - 内容与数据：`InnerLeftContent`、`InnerLeftContentTemplate`、`InnerRightContent`、`InnerRightContentTemplate`、`FilterValue`、`FilterValueSelector`、`LeftAddOnTemplate`、`OptionFontSize`、`RightAddOnTemplate`。
 - 选择与集合：`SelectedItem`、`SelectedIndex`、`DropDownDisplayPageSize`、`Filter`、`IsFilterEnabled`。
-- 交互与状态：`IsClearButtonEnabled`、`IsMotionEnabled`、`PopupHostMode`、`Status`、`FormStatus`、`IsShowOverflowTip`、`OverflowTipDelay`、`OverflowTipPlacement`。
+- 交互与状态：`IsDropDownOpen`、`IsPopupPinnedOpen`、`IsEditable`、`IsClearButtonEnabled`、`IsMotionEnabled`、`PopupHostMode`、`Status`、`FormStatus`、`IsShowOverflowTip`、`OverflowTipDelay`、`OverflowTipPlacement`。
 - 视觉与布局：`SizeType`、`StyleVariant`。
 - 其他稳定入口：`LeftAddOn`、`RightAddOn`。
 
@@ -98,46 +91,67 @@ Items / 过滤条件变化
 
 `ComboBoxItem` 对 `IsVisible` 做条件强制，应用的可见性绑定和样式保留在原来的优先级。回收生成行和移除显式项都要清理过滤、候选和指针按下状态。选项准备时才以 Style 优先级跟随组合框的行高、字号和动效。生成行使用基类提供的原始内容。直接行继续使用原实例，回收键为 null，重用时重新准备。行的 `EffectiveContentTemplate` 只读输出独立于本地或样式提供的 `ContentTemplate`，可随下拉模板、显示成员绑定、单项内容及样式变化重新匹配。显式项在弹层关闭时也会获得主题，把这些绑定放进主题会提前订阅全部逻辑子项。行在回收或脱离所属组合框时释放订阅。
 
-## 5. 生命周期与模板接入
+## 5. 组合结构模型
 
-生命周期规则：
+### 控件角色图
 
-- 构造阶段只注册必要状态，不依赖 template part。
-- `ComboBox` 订阅当前弹层的打开与关闭、箭头和清除按钮的点击。模板变更时释放这些订阅，清除输入穿透目标。编辑框自行跟踪预编辑状态，主题根据文本和预编辑内容决定占位文字的显隐。
-- 模板应用末尾必须在抑制遮罩之后补开弹层（`IsDropDownOpen` 已为 true 时），否则弹层不会出现——模板不再有 `IsOpen` 绑定。
-- 控件卸载、弹层关闭、窗口关闭、集合替换或 container recycle 时释放事件订阅和资源宿主。
-- `FormFeedback.ValidateStatus` 属于外部对象订阅，在 logical detach 时释放，并在 logical attach 时按当前 feedback 状态重新建立。
-- DynamicResource、TokenResourceBinder 或 C# binding 必须有明确 owner 和释放点。
-- Browser 和 Desktop 宿主下的主题加载顺序不得影响 public API 语义。
+下图沿默认模板展开与指针命中有关的分支。`AddOnDecoratedBox` 将前后缀和内容分别投影到共享输入框内，
+外侧附加内容位于 `PART_ContentFrame` 之外。`PART_Popup` 的内容由弹层宿主呈现。
 
-空态刷新与生命周期的关系：
+```text
+ComboBox
+  Panel
+    AddOnDecoratedBox#PART_AddOnDecoratedBox
+      DockPanel#RootLayout
+        PixelAlignedBorder#PART_LeftAddOn
+          AddOnContentPresenter#PART_LeftAddOnPresenter
+        PixelAlignedBorder#PART_RightAddOn
+          AddOnContentPresenter#PART_RightAddOnPresenter
+        AddOnDecoratedBoxContentFrame#PART_ContentFrame
+          AdaptiveSpacingDockPanel#ContentLayout
+            AddOnContentPresenter#PART_ContentLeftAddOn
+              AddOnContentPresenter#PART_ContentLeftAddOnPresenter
+            AddOnContentPresenter#PART_ContentRightAddOn
+              StackPanel
+                AddOnContentPresenter#PART_ContentRightAddOnPresenter
+                ContentPresenter#PART_FormFeedBack
+                StackPanel
+                  Panel
+                    InputClearIconButton#PART_ClearButton
+                  ComboBoxHandle#PART_ComboBoxHandle
+                    IconButton#PART_OpenIndicatorButton
+            ContentPresenter#PART_ContentPresenter
+              Panel
+                TextBlock#PlaceholderText
+                ContentPresenter#SelectedContentPresenter
+                ComboBoxTextBox#PART_EditableTextBox
+                  ScrollViewer#ScrollViewer
+                    Panel
+                      TextBlock#Placeholder
+                      TextPresenter#PART_TextPresenter
+    Popup#PART_Popup
+      Border#PopupFrame
+        Panel
+          ScrollViewer
+            ItemsPresenter#PART_ItemsPresenter
+          Border#PART_EmptyIndicator
+```
 
-| 入口 | 空态职责 |
-| --- | --- |
-| 初始化、模板应用 | 从当前数据和过滤条件计算有效状态；新模板不能依赖旧部件实例。 |
-| 集合或过滤条件变化 | 刷新候选可见性后统一判空，并清理失效 active candidate。 |
-| 弹层打开、`Popup.Opened` | 使用当前候选状态呈现，首次打开与重新打开保持一致。 |
-| 空态开关变化 | 重算有效空态显隐，不修改候选过滤结果或提交选择。 |
-| 内容、模板、内边距变化 | 更新默认或自定义内容与测量，保持候选及选择状态。 |
-| 卸载与容器回收 | 撤销容器的过滤约束并清理旧引用；重新挂载及打开时根据当前数据恢复呈现。 |
+### 协作节点
 
 可编辑模式下，`PART_EditableTextBox` 的内部 `PART_TextPresenter` 与
 [LineEdit](../../data-entry/line-edit/implementation.md#76-文本-viewport-宽度) 共用 `InputLayoutValues.MinimumCaretWidth`（4 DIP）。
 按内容定宽、无选中项和占位文字时，删空仍能显示插入光标。非编辑模式下编辑框隐藏，最小宽度不参与选中内容的测量。
 
-稳定 template part 接入点：
+| 节点 | 类型 | 来源 | 生命周期 owner | 影响的 public API | 稳定性 | 使用边界 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `PART_ContentFrame` | `AddOnDecoratedBoxContentFrame` | 共享输入框模板 | `AddOnDecoratedBox` | `IsDropDownOpen` | template-stable | 判定主体范围时还要区分内部操作按钮和编辑框。 |
+| `PART_OpenIndicatorButton` | `IconButton` | 箭头模板 | `ComboBoxHandle` | `IsDropDownOpen` | template-stable | 由按钮识别点击，外层组合框只处理一次请求。 |
+| `PART_EditableTextBox` | `ComboBoxTextBox` | 组合框模板 | `ComboBox` | `IsEditable`、`Text` | template-stable | 文本呈现区和编辑态占位文字均归编辑框处理。 |
+| `PART_ClearButton` | `InputClearIconButton` | 组合框模板 | `ComboBox` | `IsClearButtonEnabled` | template-stable | 只请求清除，保留弹层状态。 |
+| `PART_Popup` | `Popup` | 组合框模板 | `ComboBox` | `IsDropDownOpen`、`IsPopupPinnedOpen` | template-stable | 管理弹层宿主及外部点击关闭，内部输入独立于主体。 |
 
-- `PART_ComboBoxHandle`：稳定模板协作入口，重命名前必须同步主题和实现。
-- `PART_ContentRightAddOnPresenter`：展示用户内容、文本、图标或模板化数据。
-- `PART_EditableTextBox`：承载文本输入、过滤、显示或编辑入口。
-- `PART_EmptyIndicator`：承载默认与自定义空态，保持外层 `Border` 和 `semantic-popup-empty` marker。
-- `PART_FormFeedBack`：稳定模板协作入口，重命名前必须同步主题和实现。
-- `PART_ItemsPresenter`：展示用户内容、文本、图标或模板化数据。
-- `PART_OpenIndicatorButton`：承载用户触发入口、导航或关闭动作。
-- `PART_Popup`：承载弹层宿主、打开关闭或候选内容。
-- `PART_TextPresenter`：展示用户内容、文本、图标或模板化数据。
-
-## 5.1 Semantic Part 节点 ownership 与 marker 映射
+### 5.1 Semantic Part 节点 ownership 与 marker 映射
 
 公共契约见 [ComboBox Semantic Part 契约](semantic-part.md)。本节记录 marker 的物理归属、路由依据与生命周期不变量。
 
@@ -223,18 +237,57 @@ marker 归属表：
 **语义选择器入口**（可用 `.semantic-frame` 的专用 Style 精确命中帧节点，并覆盖状态无关的边框宽度、圆角、背景等）。
 两者都作用于同一个帧节点。契约边界见 [ComboBox Semantic Part 契约](semantic-part.md) §5。
 
-## 6. 交互与事件处理
+## 6. 生命周期与模板接入
 
-ComboBox 的交互事件应从输入源收敛到控件级语义事件：
+- 构造阶段只注册必要状态，不依赖 template part。
+- 模板属性变化时，`ComboBox` 立即取消主体按压，断开弹层开合通知、箭头和清除按钮的点击处理，清除输入穿透目标并关闭旧弹层。
+  若布局前恢复同一模板，Avalonia 会复用模板根节点，跳过 `OnApplyTemplate`。此时通过仍有效的名称作用域重新连接部件。
+  在基类关闭处理之前执行的焦点保护回调跟随模板根节点，以保持回调顺序。根节点移除时解除该回调和子节点监听，释放模板与名称作用域引用。
+- 编辑框自行跟踪预编辑状态，主题根据文本和预编辑内容决定占位文字的显隐。
+- 模板应用末尾必须在抑制遮罩之后补开弹层（`IsDropDownOpen` 已为 true 时），否则弹层不会出现——模板不再有 `IsOpen` 绑定。
+- 控件卸载、弹层关闭、窗口关闭、集合替换或 container recycle 时释放事件订阅和资源宿主。
+- `FormFeedback.ValidateStatus` 属于外部对象订阅，在 logical detach 时释放，并在 logical attach 时按当前 feedback 状态重新建立。
+- DynamicResource、TokenResourceBinder 或 C# binding 必须有明确 owner 和释放点。
+- Browser 和 Desktop 宿主下的主题加载顺序不得影响 public API 语义。
 
-- Pointer、keyboard、focus 和 command 事件不应绕过 Avalonia 基础控件语义。
-- 弹层、窗口或 overlay 类路径必须稳定处理打开、关闭、取消、重复打开和宿主失活。
-- 集合类路径必须稳定处理 container prepare、clear、过滤、分组和虚拟化回收。
-- 输入类路径必须保持 Form、validation、clear、placeholder 和键盘行为一致。
+空态刷新与生命周期的关系：
+
+| 入口 | 空态职责 |
+| --- | --- |
+| 初始化、模板应用 | 从当前数据和过滤条件计算有效状态；新模板不能依赖旧部件实例。 |
+| 集合或过滤条件变化 | 刷新候选可见性后统一判空，并清理失效 active candidate。 |
+| 弹层打开、`Popup.Opened` | 使用当前候选状态呈现，首次打开与重新打开保持一致。 |
+| 空态开关变化 | 重算有效空态显隐，不修改候选过滤结果或提交选择。 |
+| 内容、模板、内边距变化 | 更新默认或自定义内容与测量，保持候选及选择状态。 |
+| 卸载与容器回收 | 撤销容器的过滤约束并清理旧引用；重新挂载及打开时根据当前数据恢复呈现。 |
+
+## 7. 交互与事件处理
+
+### 表单状态与值通知
+
 - `FormStatus` 由 `IFormItemAware.NotifyValidateStatus` 写入并绑定到 `AddOnDecoratedBox`；它不能覆盖 `Status`，也不能绕过 `DataValidationErrors` 另建 native error。`AddOnDecoratedBox` 通过共享 `EffectiveStatus` 负责 warning/error 视觉投影。
 - 有映射时，Avalonia 在 `SelectedItem` 变化之后更新 `SelectedValue`。表单等到映射完成再按有效值去重发布，原生选择事件补齐键未发生变化的路径。`SelectionBoxItem` 只负责展示。表单设置和清空使用 `SetCurrentValue`，保留调用方绑定。
 
-当前没有抽取到控件专属 public 事件；交互语义主要通过继承事件、命令、属性变化和 Gallery 可观察行为体现。
+### 主体按压与下拉开合
+
+按[主体与箭头的开合规则](overview.md#42-主体与箭头的开合规则)，组合框上的 `:pressed` 只表示一次尚未结束的主体按压，
+与 `IsDropDownOpen` 相互独立。箭头按钮维护自身的 `:pressed`，并通过 `Click` 通知组合框。
+
+`PART_Popup.OverlayInputPassThroughElement` 指向 `PART_AddOnDecoratedBox`，使弹层展开后输入框仍能接收指针事件。
+该穿透范围包括编辑框和按钮，比主体的可点击区域大。应保留这项配置，让组合框处理框内操作，让弹层处理外部点击。
+
+1. **按下时识别主体**。仅接受控件启用时尚未处理的鼠标主键按压或触摸操作。按当前模板的 `PART_ContentFrame` 和命中节点的
+   视觉祖先判定主体，排除弹层子树、编辑框、清除按钮、箭头按钮及独立交互的附加内容。主体在展开和收起时使用相同的
+   判定，通过后才设置 `:pressed`。
+2. **释放时复核命中**。指针捕获可能使事件源仍指向按下节点，应按释放坐标检查实际命中，不能只看 `Source`。
+   同一指针在主体内完成有效点击时，先清除 `:pressed`，再请求切换。拖到按钮上释放时，主体和按钮都不执行操作。
+3. **取消未完成的点击**。失去指针捕获、控件禁用或脱离、模板更换，以及按压期间 `IsDropDownOpen` 被其他操作改变时，均应清除
+   未完成的主体按压。取消后的释放不再切换。例如按住主体时按 Escape 收起列表，松手后列表应保持关闭。
+
+主体的有效释放与 `ComboBoxHandle.HandleClick` 应共用同一开合入口。箭头按钮已经处理的事件不能再触发主体开合。
+钉住时跳过普通关闭请求。其余情况下通过 `SetCurrentValue` 更新 `IsDropDownOpen`，保留绑定，由属性变化路径
+协调候选清理和弹层开合。仅在打开时按现有规则定位编辑焦点。开合动作不调用候选提交逻辑，`SelectionCommitted`
+只由有效的用户选择确认触发。
 
 ### 清除状态与模板接线
 
@@ -256,13 +309,13 @@ Small 规格的选中内容与占位符使用相同的纵向 margin，清除切�
 
 这一边界不锁定固定高度、不复制视觉树，也不改变通用 Popup 的动画定义。限高、滚动条、viewport/extent/offset 与当前行可见性在正常选中离场过程中保持。
 
-## 7. 内部算法与关键流程
+## 8. 内部算法与关键流程
 
 默认最大高度为 `DropDownDisplayPageSize × ItemHeight + PopupContentPadding.Top + PopupContentPadding.Bottom`。控件计算候选值，主题 Setter 提供默认值。应用的绑定或本地上限不会被模板重建、密度切换或行数变化覆盖。
 
 输入、候选与选择各自负责一种状态。编辑框保留插入点，方向键和指针更新候选，Enter 直接提交候选索引。指针走 Avalonia 选择入口。两者共享选中回填及离场边界，过滤期间由组合框接管编辑焦点，避免基类全选输入内容。
 
-## 8. 资源、性能与 AOT 边界
+## 9. 资源、性能与 AOT 边界
 
 资源和 AOT 约束：
 
@@ -280,7 +333,7 @@ Small 规格的选中内容与占位符使用相同的纵向 margin，清除切�
 
 空态使用静态属性注册和 ControlTheme 绑定；内容 presenter 复用 Avalonia 的模板呈现能力。该模型不增加计时器、远程任务、全局订阅、反射扫描或 C# 动态创建的模板视觉。内边距的 SharedToken 绑定归主题资源系统所有，模板替换时随旧模板释放。
 
-## 9. 维护不变量
+## 10. 维护不变量
 
 维护 ComboBox 时不得破坏：
 
@@ -299,7 +352,15 @@ ComboBox 实例拥有 OpenMotion/CloseMotion 的有效值，组件主题提供 S
 固定模板关系优先用声明式绑定；运行时可替换目标的绑定随会话退役，配置对象与静态默认工厂不捕获控件。
 具体数据流、坐标转换、默认准备与释放边界遵守[共享弹层接入契约](../../../../architecture/systems/motion/popup-motion.md)；模板更换后旧 Popup/Surface 必须可回收，本文不另设方向算法或播放状态机。
 
-## 10. 测试与验证
+### 状态动效初始化
+
+`ComboBoxItem` 在构造阶段建立共享初始化会话，初始候选及选中背景直接建立；加载后恢复过渡，回收清理前复位。弹层打开、焦点和后续候选变化仍遵循各自的正常动效语义。
+共享目标与生命周期契约见 [状态动效初始化架构](../../../../architecture/systems/control-infrastructure/transition-initialization.md)。
+
+组件默认由主题按样式实例创建独立定义，并直接设置 OpenMotion/CloseMotion；实际 Popup 在播放前消费值类型几何，
+不向配置 owner 回传默认定义，不以条件默认值压过应用普通 Style。定义及创建模板不反向持有控件，释放约束见共享弹层契约。
+
+## 11. 测试与验证
 
 推荐验证：
 
@@ -314,15 +375,23 @@ ComboBox 实例拥有 OpenMotion/CloseMotion 的有效值，组件主题提供 S
   模板内 Popup，13 个部件的 marker 全部在场并被断言；钉住状态下还断言**不存在可见的 light-dismiss 遮罩层**，并覆盖
   卡片真实悬停高亮（触发侧 `root` / `frame` / `indicator` 与弹层侧 `popup.root` / `popup.list` / `popup.listItem`）。
   遮罩层若残留会吞掉卡片悬停，使预览高亮整体失效——抑制时机契约见 [语义契约 §6.1](semantic-part.md)。
-- 钉住遮罩或弹层开合变更临时验收打开、关闭和钉住的 Overlay 路径。
 - DataGrid 数据内核变更运行 `tests/AtomUI.Desktop.Controls.DataGrid.Tests`。受影响的 DataGrid 控件行为按场景临时验收。
 - Gallery 示例或源码片段变更临时验收对应页面。
 - AOT、生成器或动态数据路径变更按 Gallery NativeAOT 发布流程验证。
 
-## 状态动效初始化
+### 指针交互验收
 
-`ComboBoxItem` 在构造阶段建立共享初始化会话，初始候选及选中背景直接建立；加载后恢复过渡，回收清理前复位。弹层打开、焦点和后续候选变化仍遵循各自的正常动效语义。
-共享目标与生命周期契约见 [状态动效初始化架构](../../../../architecture/systems/control-infrastructure/transition-initialization.md)。
+使用实际模板和坐标输入，分别记录按下与释放时的命中节点、`:pressed`、`IsDropDownOpen` 的变化次数和动效结束后的
+`Popup.IsOpen`。仅设置展开属性无法验证点击路径。
 
-组件默认由主题按样式实例创建独立定义，并直接设置 OpenMotion/CloseMotion；实际 Popup 在播放前消费值类型几何，
-不向配置 owner 回传默认定义，不以条件默认值压过应用普通 Style。定义及创建模板不反向持有控件，释放约束见共享弹层契约。
+| 场景 | 验收条件 |
+| --- | --- |
+| 主体左、中、右侧空白，占位文字，已选内容，箭头 | 在同一位置连续点击两次，先展开再收起。每次只切换一次，选中值不变，无 `SelectionCommitted`。 |
+| 右键、拖出主体释放、跨到箭头释放、失去捕获 | 不触发主体切换，按压状态清除。右键仍可请求上下文菜单。 |
+| 按住期间按 Escape、绑定改变展开状态、禁用、重套模板或脱离 | 松手不撤销外部操作，旧按压不影响下一次点击。 |
+| 清空模板后恢复原模板 | 分别在布局前和模板根节点移除后恢复。复用与新建的部件每次只响应一次，已移除的部件无法再改变组合框。 |
+| 编辑和过滤、清除、附加按钮、候选行、滚动条和空态 | 按[区域约定](overview.md#42-主体与箭头的开合规则)分别检查焦点、文本、选择和展开状态，确认候选提交不重复。 |
+| 普通外部点击和钉住 | 普通外部点击关闭弹层。钉住时点击主体、箭头或外部均保持展开。 |
+
+用鼠标和触摸分别验证开合与取消，覆盖启用和禁用动效、快速重开、默认 Overlay 宿主及支持原生弹窗的平台。
+请求 `PopupHostMode.Native` 时应核实实际宿主，回退到 Overlay 的结果只计入 Overlay 验证。

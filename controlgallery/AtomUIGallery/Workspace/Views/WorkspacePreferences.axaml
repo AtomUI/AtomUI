@@ -1,0 +1,119 @@
+<g:GalleryOverlay xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:atom="https://atomui.net" xmlns:product="https://atomui.net/gallery"
+                  xmlns:g="https://atomui.net/gallery-kit/desktop" xmlns:v="using:AtomUIGallery.Workspace.Views"
+                  x:Class="AtomUIGallery.Workspace.Views.WorkspacePreferences" FontSize="13" Foreground="{DynamicResource GuideInk}"
+                  FontFamily="Helvetica Neue, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif">
+    <g:GalleryOverlay.Styles>
+        <StyleInclude Source="avares://AtomUIGallery/Workspace/Views/GalleryDialogStyles.axaml" />
+        <Style Selector="Button.color">
+            <Setter Property="Width" Value="37" />
+            <Setter Property="Height" Value="37" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="2" CornerRadius="19" Padding="2">
+                        <Ellipse Fill="{TemplateBinding Background}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.color.chosen, Button.color:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource GuideInk}" />
+        </Style>
+        <Style Selector="Grid#Commands">
+            <Setter Property="Margin" Value="0,27,0,0" />
+        </Style>
+        <Style Selector="Grid#Commands.window">
+            <Setter Property="Margin" Value="0,11,0,0" />
+        </Style>
+    </g:GalleryOverlay.Styles>
+    <Grid>
+        <Border Background="#46101423" PointerPressed="HandleBackdrop" />
+        <Border Classes="dialog" Width="410">
+            <atom:ScrollViewer IsLiteMode="True" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <Grid ColumnDefinitions="*,Auto" Height="31">
+                        <TextBlock Name="DialogTitle" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <Button Classes="icon" Grid.Column="1" Name="CloseAction" Click="HandleDismiss"
+                                AutomationProperties.Name="{product:WorkspaceWindowLangResource ClosePanel}">
+                            <v:GalleryGlyph Data="M5 5L19 19M19 5L5 19" />
+                        </Button>
+                    </Grid>
+                    <StackPanel Name="WindowOptions" Margin="0,7,0,0" x:DataType="v:WorkspaceWindow">
+                        <Grid Name="RowFullScreen" ColumnDefinitions="*,Auto" Height="34">
+                            <TextBlock Text="{product:WorkspaceWindowLangResource FullScreen}" VerticalAlignment="Center" />
+                            <atom:ToggleSwitch Grid.Column="1" SizeType="Small" VerticalAlignment="Center"
+                                               AutomationProperties.Name="{product:WorkspaceWindowLangResource FullScreen}" IsChecked="{CompiledBinding IsFullScreenCaptionButtonVisible, Mode=TwoWay}" />
+                        </Grid>
+                        <Grid Name="RowPin" ColumnDefinitions="*,Auto" Height="34">
+                            <TextBlock Text="{product:WorkspaceWindowLangResource Pin}" VerticalAlignment="Center" />
+                            <atom:ToggleSwitch Grid.Column="1" SizeType="Small" VerticalAlignment="Center"
+                                               AutomationProperties.Name="{product:WorkspaceWindowLangResource Pin}" IsChecked="{CompiledBinding IsPinCaptionButtonVisible, Mode=TwoWay}" />
+                        </Grid>
+                        <Grid Name="RowMinimize" ColumnDefinitions="*,Auto" Height="34">
+                            <TextBlock Text="{product:WorkspaceWindowLangResource Minimize}" VerticalAlignment="Center" />
+                            <atom:ToggleSwitch Grid.Column="1" SizeType="Small" VerticalAlignment="Center"
+                                               AutomationProperties.Name="{product:WorkspaceWindowLangResource Minimize}" IsChecked="{CompiledBinding IsMinimizeCaptionButtonVisible, Mode=TwoWay}" />
+                        </Grid>
+                        <Grid Name="RowMaximize" ColumnDefinitions="*,Auto" Height="34">
+                            <TextBlock Text="{product:WorkspaceWindowLangResource Maximize}" VerticalAlignment="Center" />
+                            <atom:ToggleSwitch Grid.Column="1" SizeType="Small" VerticalAlignment="Center"
+                                               AutomationProperties.Name="{product:WorkspaceWindowLangResource Maximize}" IsChecked="{CompiledBinding IsMaximizeCaptionButtonVisible, Mode=TwoWay}" />
+                        </Grid>
+                        <Grid Name="RowMove" ColumnDefinitions="*,Auto" Height="34">
+                            <TextBlock Text="{product:WorkspaceWindowLangResource Move}" VerticalAlignment="Center" />
+                            <atom:ToggleSwitch Grid.Column="1" SizeType="Small" VerticalAlignment="Center"
+                                               AutomationProperties.Name="{product:WorkspaceWindowLangResource Move}" IsChecked="{CompiledBinding IsMoveEnabled, Mode=TwoWay}" />
+                        </Grid>
+                        <Grid Name="RowResize" ColumnDefinitions="*,Auto" Height="34">
+                            <TextBlock Text="{product:WorkspaceWindowLangResource Resize}" VerticalAlignment="Center" />
+                            <atom:ToggleSwitch Grid.Column="1" SizeType="Small" VerticalAlignment="Center"
+                                               AutomationProperties.Name="{product:WorkspaceWindowLangResource Resize}" IsChecked="{CompiledBinding CanResize, Mode=TwoWay}" />
+                        </Grid>
+                    </StackPanel>
+                    <StackPanel Name="AppearanceOptions">
+                        <TextBlock Classes="label" Text="{product:WorkspaceWindowLangResource DisplayMode}" />
+                        <Border Classes="choices">
+                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                <Button Name="Light" Content="{product:WorkspaceWindowLangResource Light}" Click="HandleOption" />
+                                <Button Name="Dark" Content="{product:WorkspaceWindowLangResource Dark}" Click="HandleOption" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Classes="label" Text="{product:WorkspaceWindowLangResource MenuItemDesignLanguage}" />
+                        <Border Classes="choices">
+                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                <Button Name="AntDesign" Content="Ant Design" Click="HandleOption" />
+                                <Button Name="PrimeNG" Content="PrimeNG" Click="HandleOption" />
+                                <Button Name="Shadcn" Content="shadcn" Click="HandleOption" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Classes="label" Text="{product:WorkspaceWindowLangResource Accent}" />
+                        <StackPanel Name="Colors" Orientation="Horizontal" Spacing="8">
+                            <Button Classes="color" Background="#236AFF" Tag="#236AFF" AutomationProperties.Name="#236AFF" Click="HandleColor" />
+                            <Button Classes="color" Background="#7361E9" Tag="#7361E9" AutomationProperties.Name="#7361E9" Click="HandleColor" />
+                            <Button Classes="color" Background="#E43D65" Tag="#E43D65" AutomationProperties.Name="#E43D65" Click="HandleColor" />
+                            <Button Classes="color" Background="#F37C2D" Tag="#F37C2D" AutomationProperties.Name="#F37C2D" Click="HandleColor" />
+                            <Button Classes="color" Background="#15AA89" Tag="#15AA89" AutomationProperties.Name="#15AA89" Click="HandleColor" />
+                            <Button Classes="color" Background="#1586AD" Tag="#1586AD" AutomationProperties.Name="#1586AD" Click="HandleColor" />
+                        </StackPanel>
+                        <TextBlock Classes="label" Text="{product:WorkspaceWindowLangResource Interface}" />
+                        <Border Classes="choices">
+                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                <Button Name="Chinese" Content="简体中文" Click="HandleOption" />
+                                <Button Name="English" Content="English" Click="HandleOption" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <Grid Name="Commands" ColumnDefinitions="*,Auto">
+                        <Button Name="Advanced" Classes="icon" HorizontalAlignment="Left" Click="HandleAdvanced"
+                                AutomationProperties.Name="{product:WorkspaceWindowLangResource MoreSettings}"
+                                atom:ToolTip.Tip="{product:WorkspaceWindowLangResource MoreSettings}">
+                            <v:GalleryGlyph Data="{StaticResource Gallery.ellipsis}" />
+                        </Button>
+                        <Button Classes="done" Grid.Column="1" Name="Done" Padding="12,0" Height="33" Foreground="White"
+                                Content="{product:WorkspaceWindowLangResource Done}" Click="HandleDismiss" Background="{DynamicResource GuideAccent}" />
+                    </Grid>
+                </StackPanel>
+            </atom:ScrollViewer>
+        </Border>
+    </Grid>
+</g:GalleryOverlay>

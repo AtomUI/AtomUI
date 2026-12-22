@@ -41,7 +41,7 @@ Cascader 的设计语言来自输入框、路径选择和多列层级弹层的�
 | 搜索过滤 | 输入过滤值后展示完整路径结果。 | `Filter`、`FilterValue`、`HighlightMode`。 |
 | 输入表面 | 继承输入家族的尺寸、variant、status、Addon、清除和 Form feedback。 | `SizeType`、`StyleVariant`、`Status`、Addon、`SelectHandle`。 |
 
-`SizeType=Custom` 不是 Cascader 的第四套专属 Token。主题层把 `Custom` 归入 `Middle` 默认字体和 padding 分支；用户显式设置高度等尺寸属性时由 Avalonia 属性优先级决定最终布局。
+`SizeType=Custom` 使用基础字号和当前选择模式的默认内边距。设置 `Height` 或 `MaxHeight` 后，主题按可用高度收缩默认上下内边距。实例或样式指定的 `Padding`（包括零值）直接传给输入外框。
 
 ## 3. API 与契约模型
 

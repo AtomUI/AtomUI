@@ -2,6 +2,11 @@
 
 本文档记录 RadioButton 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-22
+
+- Fixed
+  - 修复内容区域未使用控件有效内边距的问题。
+
 ## 2026-12-18
 
 - 选项进入选中状态时，`OptionButtonGroup` 冒泡事件改名为 `OptionChecked`。处理器使用 `OptionCheckedEventArgs.Option` 和 `Index`，清空仍观察 `SelectionChanged`。

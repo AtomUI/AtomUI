@@ -5,7 +5,15 @@
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atom:Pagination}" TargetType="atom:Pagination">
         <Setter Property="ClipToBounds" Value="False" />
-        <Setter Property="ItemSize" Value="{atom:PaginationTokenResource ItemSize}" />
+        <Setter Property="ItemSize">
+            <MultiBinding Converter="{x:Static atom:ConstrainedSizeConverter.Instance}" x:CompileBindings="True">
+                <atom:PaginationTokenResource Kind="ItemSize" />
+                <Binding Path="$self.SizeType" />
+                <Binding Path="$self.Height" />
+                <Binding Path="$self.MaxHeight" />
+                <Binding Path="$self.Padding" />
+            </MultiBinding>
+        </Setter>
         <Setter Property="ItemColor" Value="{atom:PaginationTokenResource ItemColor}" />
         <Setter Property="ItemHoverColor" Value="{atom:PaginationTokenResource ItemHoverColor}" />
         <Setter Property="ItemHoverBg" Value="{atom:PaginationTokenResource ItemHoverBg}" />
@@ -37,6 +45,7 @@
                                   StrokeDashArray="{TemplateBinding BorderDashArray}"
                                   StrokeDaskOffset="{TemplateBinding BorderDashOffset}">
                     <StackPanel Name="PART_RootLayout"
+                                atom:CustomizableSizeLayoutHelper.ArrangeSizeType="{TemplateBinding SizeType}"
                                 Orientation="Horizontal"
                                 IsVisible="{TemplateBinding IsEffectiveVisible}">
                         <TextBlock Name="PART_TotalInfoPresenter"

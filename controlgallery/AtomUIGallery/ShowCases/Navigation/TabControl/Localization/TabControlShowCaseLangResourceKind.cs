@@ -3,6 +3,18 @@ namespace AtomUIGallery.Localization;
 [LanguageCatalog]
 public enum TabControlShowCaseLangResourceKind
 {
+    /// <summary>
+    /// Title of the tab context menu example.
+    /// </summary>
+    ContextMenuTitle,
+    /// <summary>
+    /// Explains the actions available on a tab header.
+    /// </summary>
+    ContextMenuDescription,
+    /// <summary>
+    /// Caption of the command that duplicates the requested tab.
+    /// </summary>
+    DuplicateTab,
     TabControlBasicTitle,
     TabControlBasicDescription,
     TabControlItemsSourceTitle,

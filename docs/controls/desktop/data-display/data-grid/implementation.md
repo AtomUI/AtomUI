@@ -335,6 +335,13 @@ DataGrid (DataGridTheme.axaml)
 | DraggingOverIndicator | internal control | `DataGridTheme.axaml` | row reorder session | IsUserRowReorderingEnabled | template-stable | 只绘制反馈，不提交数据。 |
 | Filter Flyout / Popup | internal overlay chain | filter themes/C# | current header/indicator/flyout | column filter options、pinned state | internal-observable | relay Query intent，replacement 对称释放。 |
 
+### 5.3 自定义行高与表头高度
+
+`DataGridContentPadding.Row` 与 `Header` 分别根据 `RowHeight` 和 `ColumnHeaderHeight` 计算默认内边距。
+表格将结果作为可继承的附加属性提供给单元格，回收行无需逐个订阅表格尺寸。
+自定义行高的普通文本列在正文可用区内居中，模板列仍由列模板决定布局。
+表头和正文的专用样式可以分别指定 `Padding`。验证时应同时检查分组表头、行头、正文以及标题与页脚。
+
 ## 6. 生命周期与模板接入
 
 ### 6.1 控件生命周期

@@ -173,6 +173,7 @@ FlyoutHost#PART_FlyoutHost（项模板）
 - 弹层项的按住视觉来自 Avalonia `MenuItem` 的 `:pressed`；hover 与 active 填充只作用于普通 `MenuItem` 主题也绘制的状态，打开时不预先高亮第一项。
 - 弹层第一层由 `FlyoutHost` 定位：`SideNav` 在右侧（`RightEdgeAlignedTop`，间距 `SpacingXS`），`TopNav` 在下方（`Bottom`，间距 `TopLevelItemPopupMarginToAnchor`，且最小宽度不小于该项宽度）。打开与关闭动效为 `NavigationMenuOpen` / `NavigationMenuClose`：`TopNav` 的第一层向下滑入，其余层级（含 `SideNav` 弹层与所有级联子菜单）按 placement 与 RTL 原点规则缩放。
 - 弹层 Token 由 `NavFlyoutPresenterToken` 提供（[Token 设计第 7 节](token.md#7-navflyoutpresentertoken)）。
+- `SideNav.PopupMinWidth` 通过 `AddOwner` 复用可继承的 `MenuPopupScrollHost.PopupMinWidth`。`SideNav` 与 `TopNav` 的主题分别从 `MenuPopupMinWidth` 取默认值。首层的 `ArrowDecoratedBox` 和各级 `Border#PopupFrame` 通过 `TemplateBinding` 读取模板宿主继承的宽度，打开期间也会随之重新测量。`TopNav` 的首层 presenter 仍单独以锚点项宽度为下限。
 
 ## 6. 生命周期与模板接入
 

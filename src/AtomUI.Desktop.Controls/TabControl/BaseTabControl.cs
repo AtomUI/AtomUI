@@ -26,7 +26,7 @@ namespace AtomUI.Desktop.Controls;
 /// <remarks>
 /// One tab stays selected as long as there are items, and every item is presented by a <see cref="TabItem" />.
 /// </remarks>
-public class BaseTabControl : AbstractTabControl, IMotionAwareControl, ITabOverflowOwner
+public class BaseTabControl : AbstractTabControl, IMotionAwareControl, ITabOverflowOwner, ITabMenuHost
 {
     #region 公共属性定义
 
@@ -163,6 +163,24 @@ public class BaseTabControl : AbstractTabControl, IMotionAwareControl, ITabOverf
     /// </summary>
     public new static readonly StyledProperty<IDataTemplate?> HeaderEndExtraContentTemplateProperty =
         AbstractTabControl.HeaderEndExtraContentTemplateProperty.AddOwner<BaseTabControl>();
+
+    /// <summary>
+    /// Identifies the <see cref="IsTabContextMenuEnabled" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsTabContextMenuEnabledProperty =
+        AvaloniaProperty.Register<BaseTabControl, bool>(nameof(IsTabContextMenuEnabled));
+
+    /// <summary>
+    /// Identifies the <see cref="IsSelectOnRightClick" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsSelectOnRightClickProperty =
+        AvaloniaProperty.Register<BaseTabControl, bool>(nameof(IsSelectOnRightClick));
+
+    /// <summary>
+    /// Identifies the <see cref="TabContextMenu" /> property.
+    /// </summary>
+    public static readonly StyledProperty<TabContextMenu?> TabContextMenuProperty =
+        AvaloniaProperty.Register<BaseTabControl, TabContextMenu?>(nameof(TabContextMenu));
 
     /// <summary>
     /// Identifies the <see cref="IsTabClosable" /> property.
@@ -439,14 +457,36 @@ public class BaseTabControl : AbstractTabControl, IMotionAwareControl, ITabOverf
     }
 
     /// <summary>
-    /// Writes <see cref="TabItem.IsClosable" /> onto every tab, so that each tab shows a close button whose click
-    /// calls <see cref="CloseTab" />. The default is <see langword="false" />.
+    /// Shows the standard menu on tab headers when no custom tab menu is supplied. The default is false.
     /// </summary>
-    /// <remarks>
-    /// The value is written at template priority, so a value set on the tab or supplied by an
-    /// <see cref="ITabItemData" /> item wins. It is written when a tab is prepared and whenever this property
-    /// changes.
-    /// </remarks>
+    public bool IsTabContextMenuEnabled
+    {
+        get => GetValue(IsTabContextMenuEnabledProperty);
+        set => SetValue(IsTabContextMenuEnabledProperty, value);
+    }
+
+    /// <summary>
+    /// Selects the target of a pointer request before opening the tab menu. The default keeps the selection.
+    /// </summary>
+    public bool IsSelectOnRightClick
+    {
+        get => GetValue(IsSelectOnRightClickProperty);
+        set => SetValue(IsSelectOnRightClickProperty, value);
+    }
+
+    /// <summary>
+    /// The menu declared for this host. A non-null value enables it independently of IsTabContextMenuEnabled.
+    /// </summary>
+    public TabContextMenu? TabContextMenu
+    {
+        get => GetValue(TabContextMenuProperty);
+        set => SetValue(TabContextMenuProperty, value);
+    }
+
+    /// <summary>
+    /// Allows tabs to be closed by default, including through the close button. The default is false.
+    /// An explicit value on the tab or its data item takes precedence.
+    /// </summary>
     public bool IsTabClosable
     {
         get => GetValue(IsTabClosableProperty);
@@ -482,6 +522,12 @@ public class BaseTabControl : AbstractTabControl, IMotionAwareControl, ITabOverf
     #endregion
 
     #region 公共事件定义
+
+    /// <summary>
+    /// Raised after the tab menu entries have been expanded. Modify the list for this request or set
+    /// <c>Cancel</c> to prevent the menu from opening.
+    /// </summary>
+    public event EventHandler<TabContextMenuOpeningEventArgs>? TabContextMenuOpening;
 
     /// <summary>
     /// Identifies the <see cref="Closing" /> routed event.
@@ -638,6 +684,8 @@ public class BaseTabControl : AbstractTabControl, IMotionAwareControl, ITabOverf
 
     static BaseTabControl()
     {
+        ContextRequestedEvent.AddClassHandler<BaseTabControl>(static (owner, e) =>
+            owner.HandleTabContextRequested(e), RoutingStrategies.Bubble);
         SelectionModeProperty.OverrideDefaultValue<BaseTabControl>(SelectionMode.AlwaysSelected);
         AutoScrollToSelectedItemProperty.OverrideDefaultValue<BaseTabControl>(false);
         ItemsPanelProperty.OverrideDefaultValue<BaseTabControl>(DefaultPanel);
@@ -725,6 +773,42 @@ public class BaseTabControl : AbstractTabControl, IMotionAwareControl, ITabOverf
 
         return true;
     }
+
+    /// <summary>
+    /// Closes enabled, closable tabs except the specified tab. Canceling one close keeps that tab.
+    /// </summary>
+    /// <returns>
+    /// The number removed, or zero when the operation is unavailable.
+    /// </returns>
+    public int CloseOtherTabs(TabItem tabItem) =>
+        TabCloseOperations.Execute(this, tabItem, TabMenuAction.CloseOthers);
+
+    /// <summary>
+    /// Closes enabled, closable tabs in this control. Canceling one close keeps that tab.
+    /// </summary>
+    /// <returns>
+    /// The number removed, or zero when the operation is unavailable.
+    /// </returns>
+    public int CloseAllTabs() =>
+        TabCloseOperations.Execute(this, null, TabMenuAction.CloseAll);
+
+    /// <summary>
+    /// Closes enabled, closable tabs before the specified tab in collection order. Canceling one close keeps that tab.
+    /// </summary>
+    /// <returns>
+    /// The number removed, or zero when the operation is unavailable.
+    /// </returns>
+    public int CloseTabsBefore(TabItem tabItem) =>
+        TabCloseOperations.Execute(this, tabItem, TabMenuAction.CloseBefore);
+
+    /// <summary>
+    /// Closes enabled, closable tabs after the specified tab in collection order. Canceling one close keeps that tab.
+    /// </summary>
+    /// <returns>
+    /// The number removed, or zero when the operation is unavailable.
+    /// </returns>
+    public int CloseTabsAfter(TabItem tabItem) =>
+        TabCloseOperations.Execute(this, tabItem, TabMenuAction.CloseAfter);
 
     /// <summary>
     /// Resolves the template parts when the template is applied: the items presenter, the tab scroll viewer,
@@ -922,10 +1006,6 @@ public class BaseTabControl : AbstractTabControl, IMotionAwareControl, ITabOverf
                 {
                     tabItem.SetCurrentValue(TabItem.IsEnabledProperty, tabItemData.IsEnabled);
                 }
-                if (!tabItem.IsSet(TabItem.IsClosableProperty))
-                {
-                    tabItem.SetCurrentValue(TabItem.IsClosableProperty, tabItemData.IsClosable);
-                }
                 if (!tabItem.IsSet(TabItem.IsAutoHideCloseButtonProperty))
                 {
                     tabItem.SetCurrentValue(TabItem.IsAutoHideCloseButtonProperty, tabItemData.IsAutoHideCloseButton);
@@ -934,7 +1014,7 @@ public class BaseTabControl : AbstractTabControl, IMotionAwareControl, ITabOverf
         }
 
         PrepareTabItem(tabItem, item, index);
-        ConfigureTabItem(tabItem);
+        ConfigureTabItem(tabItem, item);
         tabItem.IsIconSlotReserved = _reserveIconSlot;
         if (index == SelectedIndex)
         {
@@ -1035,7 +1115,7 @@ public class BaseTabControl : AbstractTabControl, IMotionAwareControl, ITabOverf
                 {
                     if ((ContainerFromIndex(i) ?? Items[i]) is TabItem tabItem)
                     {
-                        ConfigureTabItem(tabItem);
+                        ConfigureTabItem(tabItem, ItemsView[i]);
                     }
                 }
             }
@@ -1069,6 +1149,17 @@ public class BaseTabControl : AbstractTabControl, IMotionAwareControl, ITabOverf
             context.DrawLine(GetTabStripBorderPen(borderThickness), _tabStripBorderStartPoint, _tabStripBorderEndPoint);
         }
     }
+
+    #region 实现 ITabMenuHost 接口
+
+    TabMenuSession? ITabMenuHost.ActiveTabMenu { get; set; }
+
+    void ITabMenuHost.NotifyTabContextMenuOpening(TabContextMenuOpeningEventArgs args) =>
+        TabContextMenuOpening?.Invoke(this, args);
+
+    bool ITabMenuHost.TryCloseTab(Control container) => container is TabItem tab && CloseTab(tab);
+
+    #endregion
 
     #region 实现 ITabOverflowOwner 接口
 
@@ -1269,9 +1360,21 @@ public class BaseTabControl : AbstractTabControl, IMotionAwareControl, ITabOverf
         return _tabStripBorderPen!;
     }
 
-    private void ConfigureTabItem(TabItem tabItem)
+    private void HandleTabContextRequested(ContextRequestedEventArgs e)
     {
-        tabItem.SetValue(TabItem.IsClosableProperty, IsTabClosable, BindingPriority.Template);
+        if ((!IsTabContextMenuEnabled && TabContextMenu is null) || e.Handled ||
+            GetContainerFromEventSource(e.Source) is not TabItem target)
+        {
+            return;
+        }
+
+        TabMenuSession.Request(this, target, e);
+    }
+
+    private void ConfigureTabItem(TabItem tabItem, object? item)
+    {
+        tabItem.SetValue(TabItem.IsClosableProperty,
+            TabCloseOperations.ResolveIsClosable(item, IsTabClosable), BindingPriority.Template);
         tabItem.SetValue(TabItem.IsAutoHideCloseButtonProperty, IsTabAutoHideCloseButton, BindingPriority.Template);
     }
 

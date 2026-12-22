@@ -136,7 +136,7 @@ IsEffectiveShowClearButton =
 
 `Mode` 只改变展示结构，不改变 `Value`、`Text`、`Minimum`、`Maximum`、`Increment`、`AllowSpin`、`ShowButtonSpinner`、键盘、滚轮、Form 或 string mode 的数值语义。
 
-`SizeType=Custom` 进入自定义尺寸路径。用户未显式设置 `Height`、`FontSize`、`Padding` 等尺寸属性时，主题层应以 `Middle` 作为默认视觉基线；用户显式接管 `FontSize` 时，应通过 `IsCustomFontSize=true` 防止内部 `TextBox` 的 `SizeType` 字号样式覆盖用户设置。
+`SizeType=Custom` 允许通过属性或样式指定 `Height`、`MaxHeight`、`FontSize` 和 `Padding`。内部编辑器跟随宿主字号。
 
 ## 5. 视觉与主题模型
 
@@ -205,7 +205,7 @@ NumericUpDown 属于 Data Entry 控件，与 LineEdit、TextBox、TextArea、Sel
 
 ### 8.1 Custom SizeType 模型
 
-`CustomizableSizeType.Custom` 表示用户接管 NumericUpDown 的尺寸属性。主题层仍把 `Custom` 归入 `Middle` 的 line height、corner radius 和 font size 默认分支；用户显式设置 `Height`、`FontSize`、`Padding` 等属性时，由 Avalonia 属性优先级和 `IsCustomFontSize` 控制最终效果。
+`CustomizableSizeType.Custom` 下，输入框按高度上限收缩默认上下内边距。步进模式将按钮区和编辑区放入同一外框，主题最小高度不超过可用高度。
 
 `SizeType` 传给 `ButtonSpinner`，内部 `EmbeddedTextBox` 固定使用 `Custom`，从宿主接收字号与字体。
 

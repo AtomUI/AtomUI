@@ -1,5 +1,7 @@
 using System.Diagnostics;
+using AtomUI.Controls;
 using AtomUI.Controls.Primitives;
+using AtomUI.Reflection;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
@@ -26,12 +28,16 @@ internal sealed class WindowChromeLayer : Panel
 {
     private readonly VisualLayerManager _surfaceHost;
 
-    internal WindowChromeLayer()
+    internal WindowChromeLayer(Window owner)
     {
         HorizontalAlignment = HorizontalAlignment.Stretch;
         VerticalAlignment   = VerticalAlignment.Stretch;
         _surfaceHost        = LayerLadder.CreateSurfaceHost();
         Children.Add(_surfaceHost);
+
+        // Avalonia stops its template teardown walk at a child without a templated parent. Include both
+        // containers before moving the host so its bindings release the content before the next template builds.
+        TemplatedControlUtils.ApplyTemplatedParent(this, owner);
     }
 
     /// <summary>
@@ -74,6 +80,12 @@ internal sealed class WindowChromeLayer : Panel
     /// </summary>
     internal void Release()
     {
+        var host = HostedTitleBar;
         _surfaceHost.Child = null;
+        // Closing a window can release the layer without reapplying its template.
+        if (host?.TemplatedParent is not null)
+        {
+            host.SetTemplatedParent(null);
+        }
     }
 }

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff version="2.1" srcLang="en-US" trgLang="zh-TW" xmlns="urn:oasis:names:tc:xliff:document:2.0">
+  <file id="AtomUI.Desktop.Controls.Localization.TabMenuLangResourceKind">
+    <unit id="Close">
+      <segment>
+        <source>Close Tab</source>
+        <target state="translated">關閉目前分頁</target>
+      </segment>
+    </unit>
+    <unit id="CloseAbove">
+      <segment>
+        <source>Close Tabs Above</source>
+        <target state="translated">關閉上方分頁</target>
+      </segment>
+    </unit>
+    <unit id="CloseAll">
+      <segment>
+        <source>Close All Tabs</source>
+        <target state="translated">關閉所有分頁</target>
+      </segment>
+    </unit>
+    <unit id="CloseBelow">
+      <segment>
+        <source>Close Tabs Below</source>
+        <target state="translated">關閉下方分頁</target>
+      </segment>
+    </unit>
+    <unit id="CloseLeft">
+      <segment>
+        <source>Close Tabs to the Left</source>
+        <target state="translated">關閉左側分頁</target>
+      </segment>
+    </unit>
+    <unit id="CloseOthers">
+      <segment>
+        <source>Close Other Tabs</source>
+        <target state="translated">關閉其他分頁</target>
+      </segment>
+    </unit>
+    <unit id="CloseRight">
+      <segment>
+        <source>Close Tabs to the Right</source>
+        <target state="translated">關閉右側分頁</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

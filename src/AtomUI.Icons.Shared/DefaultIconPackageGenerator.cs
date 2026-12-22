@@ -248,6 +248,7 @@ public abstract class DefaultIconPackageGenerator : AbstractIconPackageGenerator
         var chunkCount = (IconFiles.Count + iconCatalogChunkSize - 1) / iconCatalogChunkSize;
         var sourceText = new StringBuilder();
         sourceText.AppendLine("// This code is auto generated. Do not modify.");
+        sourceText.AppendLine("#nullable enable");
         sourceText.AppendLine("using System;");
         sourceText.AppendLine("using System.Collections;");
         sourceText.AppendLine("using System.Collections.Generic;");

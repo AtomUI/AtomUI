@@ -13,6 +13,12 @@
         <target state="translated">Uso básico</target>
       </segment>
     </unit>
+    <unit id="ClickMultiSelect">
+      <segment>
+        <source>Click to multi-select</source>
+        <target state="translated">Seleção com um clique</target>
+      </segment>
+    </unit>
     <unit id="ComponentCategory">
       <segment>
         <source>Data Display</source>
@@ -453,8 +459,8 @@
     </unit>
     <unit id="SelectionDescription">
       <segment>
-        <source>In Multiple mode, hold Ctrl (⌘ on Mac) and click to select or deselect individual items. Hold Shift and click to select a range.</source>
-        <target state="translated">No modo Múltiplos, segure Ctrl (⌘ no Mac) e clique para selecionar ou desmarcar itens individualmente. Segure Shift e clique para selecionar um intervalo.</target>
+        <source>In Multiple mode, turn on “Click to multi-select” or hold Ctrl (⌘ on Mac) to select or deselect individual items. Shift-click to select a range.</source>
+        <target state="translated">No modo Múltiplos, ative “Seleção com um clique” ou segure Ctrl (⌘ no Mac) para selecionar ou desmarcar itens individualmente. Segure Shift e clique para selecionar um intervalo.</target>
       </segment>
     </unit>
     <unit id="SelectionTitle">

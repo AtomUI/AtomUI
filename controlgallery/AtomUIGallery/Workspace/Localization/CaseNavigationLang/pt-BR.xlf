@@ -16,7 +16,7 @@
     <unit id="Components">
       <segment>
         <source>Components</source>
-        <target state="translated">Components</target>
+        <target state="translated">Componentes</target>
       </segment>
     </unit>
     <unit id="DataDisplay">
@@ -557,6 +557,132 @@
       <segment>
         <source>Overview</source>
         <target state="translated">Visão geral</target>
+      </segment>
+    </unit>
+    <unit id="ExploreComponents">
+      <segment>
+        <source>Browse COUNT desktop components</source>
+        <target state="translated">Explore COUNT componentes</target>
+      </segment>
+    </unit>
+    <unit id="TrySample">
+      <segment>
+        <source>Try a sample</source>
+        <target state="translated">Ver exemplo</target>
+      </segment>
+    </unit>
+    <unit id="ExploreSample">
+      <segment>
+        <source>Try a button and inspect its AXAML</source>
+        <target state="translated">Teste um botão e veja o AXAML</target>
+      </segment>
+    </unit>
+    <unit id="ExploreCommunity">
+      <segment>
+        <source>Get updates and meet developers</source>
+        <target state="translated">Confira novidades e participe</target>
+      </segment>
+    </unit>
+    <unit id="Channels">
+      <segment>
+        <source>Join the community</source>
+        <target state="translated">Participe da comunidade</target>
+      </segment>
+    </unit>
+    <unit id="ReportIssue">
+      <segment>
+        <source>Report an issue</source>
+        <target state="translated">Relatar um problema</target>
+      </segment>
+    </unit>
+    <unit id="Installation">
+      <segment>
+        <source>Installation</source>
+        <target state="translated">Instalação</target>
+      </segment>
+    </unit>
+    <unit id="BannerDescription">
+      <segment>
+        <source>AtomUI OSS, an enhancement and extension library for Avalonia</source>
+        <target state="translated">AtomUI OSS, uma biblioteca de extensões para Avalonia</target>
+      </segment>
+    </unit>
+    <unit id="PageLanguage">
+      <segment>
+        <source>Page language</source>
+        <target state="translated">Idioma da página</target>
+      </segment>
+    </unit>
+    <unit id="ThemeSettings">
+      <segment>
+        <source>Theme settings</source>
+        <target state="translated">Configurações de tema</target>
+      </segment>
+    </unit>
+    <unit id="SearchComponents">
+      <segment>
+        <source>Search components</source>
+        <target state="translated">Pesquisar componentes</target>
+      </segment>
+    </unit>
+    <unit id="InterfaceLanguage">
+      <segment>
+        <source>Interface language</source>
+        <target state="translated">Idioma da interface</target>
+      </segment>
+    </unit>
+    <unit id="Direction">
+      <segment>
+        <source>Layout direction</source>
+        <target state="translated">Direção do layout</target>
+      </segment>
+    </unit>
+    <unit id="Featured">
+      <segment>
+        <source>Featured</source>
+        <target state="translated">Destaques</target>
+      </segment>
+    </unit>
+    <unit id="AllComponents">
+      <segment>
+        <source>All components</source>
+        <target state="translated">Todos os componentes</target>
+      </segment>
+    </unit>
+    <unit id="QuickStart">
+      <segment>
+        <source>Quick start</source>
+        <target state="translated">Início rápido</target>
+      </segment>
+    </unit>
+    <unit id="GridView">
+      <segment>
+        <source>Grid view</source>
+        <target state="translated">Grade</target>
+      </segment>
+    </unit>
+    <unit id="ListView">
+      <segment>
+        <source>List view</source>
+        <target state="translated">Lista</target>
+      </segment>
+    </unit>
+    <unit id="ZoomPreview">
+      <segment>
+        <source>View actual-size preview</source>
+        <target state="translated">Ver prévia em tamanho real</target>
+      </segment>
+    </unit>
+    <unit id="ExploreGallery">
+      <segment>
+        <source>Explore COUNT desktop demos for Avalonia</source>
+        <target state="translated">Explore COUNT exemplos para Avalonia</target>
+      </segment>
+    </unit>
+    <unit id="ViewAll">
+      <segment>
+        <source>View all COUNT demos</source>
+        <target state="translated">Ver todos os COUNT exemplos</target>
       </segment>
     </unit>
   </file>

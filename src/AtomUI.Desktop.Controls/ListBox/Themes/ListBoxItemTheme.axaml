@@ -104,7 +104,14 @@
             <Setter Property="IconBrush" Value="{CompiledBinding $self.((atom:ListBoxItem)TemplatedParent).ItemSelectedIndicatorColor}" />
         </Style>
 
-        <Setter Property="MinHeight" Value="{atom:OwnerTokenResource ControlHeight}" />
+        <Setter Property="MinHeight">
+            <MultiBinding Converter="{x:Static atom:ConstrainedSizeConverter.Instance}" x:CompileBindings="True">
+                <atom:OwnerTokenResource Kind="ControlHeight" />
+                <Binding Path="$self.SizeType" />
+                <Binding Path="$self.Height" />
+                <Binding Path="$self.MaxHeight" />
+            </MultiBinding>
+        </Setter>
         <Setter Property="Padding" Value="{atom:ListBoxTokenResource ItemPadding}" />
 
         <Style Selector="^[SizeType=Large]">

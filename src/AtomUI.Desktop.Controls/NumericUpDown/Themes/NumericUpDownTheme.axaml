@@ -13,6 +13,15 @@
                     <themes:EmbeddedTextBoxTheme TargetType="{x:Type atom:EmbeddedTextBox}" />
                 </ControlTheme.BasedOn>
                 <Setter Property="Foreground" Value="{atom:OwnerTokenResource ColorText}" />
+                <Style Selector="^ /template/ TextPresenter#PART_TextPresenter">
+                    <Setter Property="Margin">
+                        <MultiBinding Converter="{x:Static atom:ConstrainedSizeConverter.CaretMargin}" x:CompileBindings="True">
+                            <Binding Path="$parent[atom:NumericUpDown].SizeType" />
+                            <Binding Path="$parent[atom:NumericUpDown].Height" />
+                            <Binding Path="$parent[atom:NumericUpDown].MaxHeight" />
+                        </MultiBinding>
+                    </Setter>
+                </Style>
                 <Style Selector="^:disabled">
                     <Setter Property="Foreground" Value="{atom:OwnerTokenResource ColorTextDisabled}" />
                 </Style>
@@ -69,6 +78,16 @@
         <Setter Property="ClearIconTemplate" Value="{DynamicResource AtomUI.NumericUpDown.ClearIconTemplate}" />
         <Setter Property="FocusAdorner" Value="{x:Null}" />
         <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Padding">
+            <MultiBinding Converter="{x:Static atom:DefaultPaddingConverter.Input}" x:CompileBindings="True">
+                <atom:NumericUpDownTokenResource Kind="InputPadding" />
+                <Binding Path="$self.Height" />
+                <atom:NumericUpDownTokenResource Kind="FontHeight" />
+                <atom:NumericUpDownTokenResource Kind="BorderThickness" />
+                <Binding Path="$self.MaxHeight" />
+                <Binding Path="$self.SizeType" />
+            </MultiBinding>
+        </Setter>
         <Setter Property="Template">
             <ControlTemplate>
                 <atom:NumericUpDownSpinner
@@ -78,6 +97,7 @@
                     IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                     IsSpinEnabled="{TemplateBinding AllowSpin}"
                     IsEnabled="{TemplateBinding IsEnabled}"
+                    Padding="{TemplateBinding Padding}"
                     SizeType="{TemplateBinding SizeType}"
                     StyleVariant="{TemplateBinding StyleVariant}"
                     Status="{TemplateBinding Status}"
@@ -167,9 +187,34 @@
             </ControlTemplate>
         </Setter>
 
+        <Style Selector="^[SizeType=Custom] /template/ atom|EmbeddedTextBox#PART_TextBox">
+            <Setter Property="LineHeight">
+                <MultiBinding Converter="{x:Static atom:ConstrainedSizeConverter.LineHeight}" x:CompileBindings="True">
+                    <atom:NumericUpDownTokenResource Kind="FontHeight" />
+                    <Binding Path="$parent[atom:NumericUpDown].SizeType" />
+                    <Binding Path="$parent[atom:NumericUpDown].Height" />
+                    <Binding Path="$parent[atom:NumericUpDown].MaxHeight" />
+                    <Binding Path="$parent[atom:NumericUpDown].Padding" />
+                    <atom:NumericUpDownTokenResource Kind="BorderThickness" />
+                </MultiBinding>
+            </Setter>
+        </Style>
+
         <Style Selector="^[Mode=Spinner][ShowButtonSpinner=True]">
+            <Setter Property="Padding" Value="0" />
+            <Style Selector="^:not(^[SizeType=Small]):not(^[SizeType=Large])">
+                <Setter Property="MinHeight">
+                    <MultiBinding Converter="{x:Static atom:ConstrainedSizeConverter.Instance}" x:CompileBindings="True">
+                        <atom:NumericUpDownTokenResource Kind="ControlHeight" />
+                        <Binding Path="$self.SizeType" />
+                        <Binding Path="$self.Height" />
+                        <Binding Path="$self.MaxHeight" />
+                    </MultiBinding>
+                </Setter>
+            </Style>
             <Setter Property="TextAlignment" Value="Center" />
             <Style Selector="^ /template/ atom|NumericUpDownSpinner#PART_Spinner">
+                <Setter Property="Padding" Value="{Binding (atom:NumericUpDown).Padding, RelativeSource={RelativeSource TemplatedParent}}" />
                 <Setter Property="IsButtonSpinnerFloatable" Value="False" />
             </Style>
             <Style Selector="^ /template/ atom|AddOnContentPresenter#PART_InnerLeftContentPresenter">

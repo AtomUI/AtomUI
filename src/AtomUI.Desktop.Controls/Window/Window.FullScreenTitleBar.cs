@@ -72,14 +72,18 @@ public partial class Window
 
     private void AttachFullScreenTitleBarHost(FullScreenTitleBarHost? host)
     {
-        _fullScreenTitleBarHostSubscriptions?.Dispose();
-        _fullScreenTitleBarHostSubscriptions = null;
-        _fullScreenTitleBarHost              = host;
+        if (ReferenceEquals(_fullScreenTitleBarHost, host))
+        {
+            return;
+        }
+
+        DetachFullScreenTitleBarHost();
         if (host is null)
         {
             return;
         }
 
+        _fullScreenTitleBarHost = host;
         host.DismissRequested += HandleFullScreenTitleBarDismissRequested;
         var subscriptions = new CompositeDisposable
         {
@@ -93,6 +97,25 @@ public partial class Window
                                   _fullScreenTitleBarRevealController?.SetHold(
                                       FullScreenTitleBarHolds.Focus,
                                       isFocusWithin)));
+        subscriptions.Add(host.GetObservable(TemplatedParentProperty).Subscribe(parent =>
+        {
+            if (parent is null && ReferenceEquals(_fullScreenTitleBarHost, host))
+            {
+                DetachFullScreenTitleBarHost();
+            }
+        }));
+    }
+
+    private void DetachFullScreenTitleBarHost()
+    {
+        _fullScreenTitleBarHostSubscriptions?.Dispose();
+        _fullScreenTitleBarHostSubscriptions = null;
+        _fullScreenTitleBarHost              = null;
+
+        // Publishing the control while Avalonia builds the next template would assign the window as
+        // its templated parent. UpdateTitleBarSlots restores the projection after template application.
+        FullScreenSlotContent         = null;
+        FullScreenSlotContentTemplate = null;
     }
 
     /// <summary>
@@ -115,7 +138,7 @@ public partial class Window
         }
 
         // WindowChromeLayerTheme projects the manager's Padding (OffScreenMargin) onto the layer's Margin.
-        var layer = new WindowChromeLayer();
+        var layer = new WindowChromeLayer(this);
         LayerLadder.AddLayer(visualLayerManager, layer, LayerLadder.WindowChrome);
         layer.Host(host);
         _windowChromeLayer = layer;
@@ -138,7 +161,7 @@ public partial class Window
         _fullScreenTitleBarRevealController?.Dispose();
         _fullScreenTitleBarRevealController = null;
         ReleaseFullScreenNativeChrome();
-        AttachFullScreenTitleBarHost(null);
+        DetachFullScreenTitleBarHost();
         ReleaseWindowChromeLayer();
     }
 

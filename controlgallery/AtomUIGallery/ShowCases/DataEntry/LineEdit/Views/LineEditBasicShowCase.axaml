@@ -24,6 +24,13 @@
                                InnerLeftContent="{antdicons:AntDesignIconProvider Kind=UserOutlined}" />
                 <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextSmall}" SizeType="Small"
                                InnerLeftContent="{antdicons:AntDesignIconProvider Kind=UserOutlined}" />
+                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextCustom}"
+                               SizeType="Custom" Height="22" Padding="4,0" FontSize="12">
+                    <atom:LineEdit.RightAddOn>
+                        <atom:Button ButtonType="Text" SizeType="Custom" Width="20" Height="20" Padding="0"
+                                     Icon="{antdicons:AntDesignIconProvider Kind=SaveOutlined}" IconWidth="14" IconHeight="14" />
+                    </atom:LineEdit.RightAddOn>
+                </atom:LineEdit>
             </StackPanel>
         </gallery:ShowCaseItem>
 

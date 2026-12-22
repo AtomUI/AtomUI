@@ -411,5 +411,15 @@
         <source>Slide</source>
       </segment>
     </unit>
+    <unit id="ContextMenuDescription">
+      <segment>
+        <source>Right-click a tab. The first strip uses the standard menu. The second selects the tab and offers only two actions.</source>
+      </segment>
+    </unit>
+    <unit id="ContextMenuTitle">
+      <segment>
+        <source>Tab context menu</source>
+      </segment>
+    </unit>
   </file>
 </xliff>

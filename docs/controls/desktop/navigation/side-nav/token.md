@@ -125,14 +125,15 @@ Token 不承载 `SelectedItem`、展开、`IsCollapsed`、键盘 active、按住
 
 ## 7. NavFlyoutPresenterToken
 
-`NavFlyoutPresenterToken`（scope `NavFlyoutPresenter`，源码 `src/AtomUI.Desktop.Controls/Nav/Flyout/NavFlyoutPresenterToken.cs`）是导航弹层的 Token，由 `SideNav` 折叠弹层与 `TopNav` 弹层共用。它的 owner 是 public 的 `NavFlyoutPresenter`：生成器要求控件 Token 与同名 public 控件配对。三套设计语言通过 `Nav/NavFlyoutPresenterTokenRule.cs` 填充。读取它的主题：`NavFlyoutPresenterTheme.axaml`、`NavFlyoutItemTheme.axaml`，以及 `SideNavItemTheme.axaml` / `TopNavItemTheme.axaml` 中 `FlyoutHost` 的阴影与锚点间距设置。
+`NavFlyoutPresenterToken`（scope `NavFlyoutPresenter`，源码 `src/AtomUI.Desktop.Controls/Nav/Flyout/NavFlyoutPresenterToken.cs`）是导航弹层的 Token，由 `SideNav` 折叠弹层与 `TopNav` 弹层共用。它的 owner 是 public 的 `NavFlyoutPresenter`：生成器要求控件 Token 与同名 public 控件配对。三套设计语言通过 `Nav/NavFlyoutPresenterTokenRule.cs` 填充。导航主题读取弹层最小宽度，顶层项主题读取 `FlyoutHost` 的阴影与锚点间距，弹层与菜单项主题读取其余外观和布局值。
 
 | 分类 | Token | 语义 |
 | --- | --- | --- |
 | 弹层框体 | `MenuPopupBg` / `DarkMenuPopupBg` | 弹层背景。 |
 | | `MenuPopupShadows` | 弹层阴影。 |
 | | `MenuPopupContentPadding` | 弹层内边距。 |
-| | `MenuPopupMinWidth` / `MenuPopupMaxWidth` / `MenuPopupMaxHeight` | 弹层尺寸范围；超出最大高度时滚动。 |
+| | `MenuPopupMinWidth` | 弹层默认最小宽度。AntDesign 和 Shadcn 为 160 DIP，PrimeNG 为 200 DIP。`SideNav.PopupMinWidth` 可对单个侧栏覆盖此值。 |
+| | `MenuPopupMaxWidth` / `MenuPopupMaxHeight` | 弹层最大宽度和高度，超出最大高度时滚动。 |
 | | `TopLevelItemPopupMarginToAnchor` | `TopNav` 顶层项与其下方弹层的间距。 |
 | 项几何 | `ItemHeight`、`ItemContentMargin`、`ItemContentPadding`、`ItemMargin`、`ItemIconSize`、`MenuArrowSize` | 弹层项的高度、边距、图标与箭头。 |
 | | `SubMenuItemBorderRadius` | 弹层项圆角。 |

@@ -552,7 +552,7 @@ public class ContextMenu : AvaloniaContextMenu,
         Open(_pinnedOpenOwner);
     }
 
-    private void CloseForLifecycle()
+    internal void CloseForLifecycle()
     {
         MenuContainer.CloseForLifecycle(this);
         _popup?.CloseForLifecycle();

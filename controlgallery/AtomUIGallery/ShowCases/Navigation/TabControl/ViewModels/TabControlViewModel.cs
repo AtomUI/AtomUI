@@ -1,3 +1,4 @@
+using System.Reactive;
 using AtomUI;
 using AtomUI.Controls;
 using AtomUI.Desktop.Controls;
@@ -51,9 +52,34 @@ public class TabControlViewModel : ReactiveObject, IRoutableViewModel
 
     public AvaloniaList<MyTabItemData> OverflowTabItems { get; } = [];
 
+    /// <summary>
+    /// Documents in the menu example. The first tab stays open after a batch close.
+    /// </summary>
+    public AvaloniaList<TabItemData> MenuDocuments { get; } =
+    [
+        new() { Header = "README.md", IsClosable = false },
+        new() { Header = "App.axaml" },
+        new() { Header = "Program.cs" }
+    ];
+
+    /// <summary>
+    /// Inserts a copy beside the tab that requested the menu, even when another tab is selected.
+    /// </summary>
+    public ReactiveCommand<TabItemData, Unit> DuplicateTabCommand { get; }
+
+    private int _copyNumber;
+
     public TabControlViewModel(IScreen screen)
     {
         HostScreen = screen;
+        DuplicateTabCommand = ReactiveCommand.Create<TabItemData>(document =>
+        {
+            var index = MenuDocuments.IndexOf(document);
+            if (index >= 0)
+            {
+                MenuDocuments.Insert(index + 1, new TabItemData { Header = $"{document.Header} ({++_copyNumber})" });
+            }
+        });
         for (var index = 0; index < 30; index++)
         {
             OverflowTabItems.Add(new MyTabItemData

@@ -165,7 +165,7 @@
             <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource MenuPopupBg}" />
             <Setter Property="CornerRadius" Value="{atom:PopupTokenResource PopupCornerRadius}" />
             <Setter Property="Padding" Value="{atom:NavFlyoutPresenterTokenResource MenuPopupContentPadding}" />
-            <Setter Property="MinWidth" Value="{atom:NavFlyoutPresenterTokenResource MenuPopupMinWidth}" />
+            <Setter Property="MinWidth" Value="{TemplateBinding atom:MenuPopupScrollHost.PopupMinWidth}" />
             <Setter Property="MaxWidth" Value="{atom:NavFlyoutPresenterTokenResource MenuPopupMaxWidth}" />
             <Setter Property="MaxHeight" Value="{atom:NavFlyoutPresenterTokenResource MenuPopupMaxHeight}" />
         </Style>

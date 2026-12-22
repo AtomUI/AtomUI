@@ -4,6 +4,75 @@ namespace AtomUIGallery.Localization;
 public enum WorkspaceWindowLangResourceKind
 {
     WindowTitle,
+    /// <summary>
+    /// Appearance.
+    /// </summary>
+    Preferences,
+    /// <summary>
+    /// Appearance.
+    /// </summary>
+    DisplayMode,
+    /// <summary>
+    /// Light.
+    /// </summary>
+    Light,
+    /// <summary>
+    /// Dark.
+    /// </summary>
+    Dark,
+    /// <summary>
+    /// Component color.
+    /// </summary>
+    Accent,
+    /// <summary>
+    /// Language.
+    /// </summary>
+    Interface,
+    /// <summary>
+    /// Done.
+    /// </summary>
+    Done,
+    /// <summary>
+    /// Advanced settings.
+    /// </summary>
+    MoreSettings,
+    /// <summary>
+    /// Full screen.
+    /// </summary>
+    FullScreen,
+    /// <summary>
+    /// Pin.
+    /// </summary>
+    Pin,
+    /// <summary>
+    /// Minimize.
+    /// </summary>
+    Minimize,
+    /// <summary>
+    /// Maximize.
+    /// </summary>
+    Maximize,
+    /// <summary>
+    /// Allow moving.
+    /// </summary>
+    Move,
+    /// <summary>
+    /// Allow resizing.
+    /// </summary>
+    Resize,
+    /// <summary>
+    /// AtomUI default theme · Rendered control.
+    /// </summary>
+    RenderedControl,
+    /// <summary>
+    /// View example.
+    /// </summary>
+    ViewExample,
+    /// <summary>
+    /// Close.
+    /// </summary>
+    ClosePanel,
+
     MenuItemSettings,
     MenuItemTheme,
     MenuItemThemeSettings,

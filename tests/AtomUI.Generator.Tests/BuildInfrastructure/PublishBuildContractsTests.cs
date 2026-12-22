@@ -22,6 +22,36 @@ public sealed class PublishBuildContractsTests
         ("-L/usr/local/opt/openssl@3/lib", "/usr/local/opt/openssl@3/lib/libssl.dylib")
     ];
 
+    /// <summary>
+    /// Checks that Visual Studio can reuse the full restore graph when Debug builds dispatch only one framework.
+    /// </summary>
+    [Fact]
+    public async Task Product_frameworks_stay_stable_when_switching_between_debug_and_release()
+    {
+        using var fixture = new EvaluationFixture();
+        var project = Path.Combine(RepositoryRoot(), "src/AtomUI.Native/AtomUI.Native.csproj");
+        foreach (var configuration in new[] { "Debug", "Release" })
+        {
+            // Query reference metadata after dispatch to catch changes to the cached framework list.
+            // Each inner build reports its identity without compiling or restoring the project.
+            var result = await fixture.Evaluate(project, $"-p:Configuration={configuration}",
+                "-p:BuildingInsideVisualStudio=true", "-t:Build;GetTargetFrameworks",
+                "-p:InnerTargets=GetTargetFrameworksWithPlatformForSingleTargetFramework",
+                "-getProperty:TargetFrameworks,NETCoreSdkVersion", "-getItem:InnerOutput",
+                "-getTargetResult:GetTargetFrameworks");
+            string[] frameworks = Version.Parse(Property(result, "NETCoreSdkVersion")).Major >= 11
+                ? ["net10.0", "net8.0", "net11.0"]
+                : ["net10.0", "net8.0"];
+            Property(result, "TargetFrameworks").Split(';').ShouldBe(frameworks);
+            var reference = result.GetProperty("TargetResults").GetProperty("GetTargetFrameworks")
+                                  .GetProperty("Items").EnumerateArray().Single();
+            reference.GetProperty("TargetFrameworks").GetString().ShouldBe(Property(result, "TargetFrameworks"));
+            var dispatched = result.GetProperty("Items").GetProperty("InnerOutput").EnumerateArray()
+                                   .Select(item => item.GetProperty("Identity").GetString());
+            dispatched.ShouldBe(configuration == "Debug" ? ["net10.0"] : frameworks, ignoreOrder: true);
+        }
+    }
+
     [Theory]
     [InlineData("AtomUI.Probe", "net10.0", "Library", false, false, true)]
     [InlineData("AtomUI.Probe", "net10.0-browser", "Library", false, false, true)]

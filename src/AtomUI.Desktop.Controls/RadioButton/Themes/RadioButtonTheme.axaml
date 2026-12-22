@@ -5,11 +5,12 @@
     xmlns:atomc="https://atomui.net/common-controls"
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atom:RadioButton}" TargetType="atom:RadioButton">
+        <!-- layout: centre the indicator on the text line with a one-DIP gutter. -->
+        <Setter Property="Padding" Value="0,1,0,1" />
         <Setter Property="Template">
             <ControlTemplate>
-                <!-- layout -->
                 <atom:PixelAlignedBorder Name="Frame"
-                                         Padding="0, 1, 0, 1"
+                                         Padding="{TemplateBinding Padding}"
                                          Background="{TemplateBinding Background}"
                                          BorderBrush="{TemplateBinding BorderBrush}"
                                          BorderThickness="{TemplateBinding BorderThickness}"

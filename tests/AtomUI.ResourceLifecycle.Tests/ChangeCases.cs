@@ -20,6 +20,7 @@ internal static partial class Cases
         yield return new(typeof(D.SideNav), "group-divider-switch", (host, row) => MoveNavigation(host, row, false));
         yield return new(typeof(D.TabControl), "reject-then-close-active", CloseTab);
         yield return new(typeof(D.TabControl), "overflow-mutate-reopen", OverflowMenu);
+        yield return new(typeof(D.TabMenuItem), "tab-menu-replace-reopen-detach", TabMenu);
         yield return new(typeof(D.Window), "cancel-close-reenter", CloseWindow);
         yield return new(typeof(D.LineEdit), "password-reveal-detach", RevealPassword);
         yield return new(typeof(D.Descriptions), "bordered-replace", Bordered);
@@ -420,6 +421,47 @@ internal static partial class Cases
         }
         grid.ItemsSource = null;
         row.Keep(item);
+    }
+
+    private static async Task TabMenu(DemoWindow host, Observation row)
+    {
+        var action = new D.TabMenuItem { Action = D.TabMenuAction.CloseOthers };
+        var custom = new D.MenuItem { Header = "Save" };
+        var source = new ObservableCollection<string> { "First", "Second" };
+        var tabs = new D.CardTabControl
+        {
+            ItemsSource = source,
+            IsTabClosable = true,
+            TabContextMenu = new D.TabContextMenu { Items = { custom, action } }
+        };
+        await Mount(host, tabs);
+        row.Tree(tabs);
+        row.Keep(source);
+        for (var pass = 0; pass < 2; pass++)
+        {
+            var target = tabs.ContainerFromIndex(pass)!;
+            target.RaiseEvent(new ContextRequestedEventArgs());
+            await Program.Until(() => action.IsLoaded, TimeSpan.FromSeconds(3));
+            var menu = (D.ContextMenu)action.Parent!;
+            row.Tree(menu);
+            var command = action.Command!;
+            row.Check(menu.IsOpen && command.CanExecute(action.CommandParameter) &&
+                      ReferenceEquals(custom.CommandParameter, tabs.Items[pass]), "wrong tab menu target");
+            // A consumer may retain the old action. It must release the host and stay inert on reuse.
+            row.Keep(command);
+            if (pass == 0)
+            {
+                tabs.ItemsSource = new ObservableCollection<string> { "Third", "Fourth" };
+            }
+            else
+            {
+                host.Samples.Children.Remove(tabs);
+            }
+            await Program.Frame(host);
+            row.Check(!menu.IsOpen && action.Parent == null && action.Command == null &&
+                      custom.CommandParameter == null && !command.CanExecute(D.TabMenuAction.CloseOthers),
+                "retired tab menu retained its command or parameter");
+        }
     }
 
     private static async Task OverflowMenu(DemoWindow host, Observation row)

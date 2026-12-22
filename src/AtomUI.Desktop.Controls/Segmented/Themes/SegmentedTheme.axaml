@@ -33,6 +33,7 @@
         <Setter Property="ItemsPanel">
             <ItemsPanelTemplate>
                 <atomc:SegmentedStackPanel
+                    atom:CustomizableSizeLayoutHelper.ArrangeSizeType="{CompiledBinding $parent[atom:Segmented].SizeType}"
                     Orientation="{CompiledBinding $parent[atom:Segmented].Orientation}"
                     IsExpanding="{CompiledBinding $parent[atom:Segmented].IsExpanding}" />
             </ItemsPanelTemplate>

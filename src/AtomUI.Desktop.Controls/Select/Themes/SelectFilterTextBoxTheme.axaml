@@ -16,14 +16,15 @@
 
         <!-- EmbeddedTextBoxTheme makes the filter IsCustomFontSize: its font is the host's FontSize (template- or
              code-bound by Select, Cascader and TreeSelect), which follows the host's size presets. -->
-        <Style Selector="^ /template/ :is(TextPresenter)#PART_TextPresenter">
-            <!-- layout -->
-            <Setter Property="Margin" Value="2 0 2 0" />
-        </Style>
-
-        <Style Selector="^ /template/ atom|TextBlock#Placeholder">
-            <!-- layout -->
-            <Setter Property="Margin" Value="2 0 2 0" />
+        <Style Selector="^ /template/ :is(TextPresenter)#PART_TextPresenter,
+                         ^ /template/ atom|TextBlock#Placeholder">
+            <Setter Property="Margin">
+                <MultiBinding Converter="{x:Static atom:ConstrainedSizeConverter.CaretMargin}" x:CompileBindings="True">
+                    <Binding Path="$parent[atom:AddOnDecoratedBox].SizeType" />
+                    <Binding Path="$parent[atom:AddOnDecoratedBox].CustomControlHeight" />
+                    <Binding Path="$parent[atom:AddOnDecoratedBox].MaxHeight" />
+                </MultiBinding>
+            </Setter>
         </Style>
 
         <Style Selector="^[Focusable=False][IsReadOnly=True]">

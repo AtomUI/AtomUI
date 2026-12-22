@@ -35,6 +35,8 @@ public sealed class OfficialPtBrLanguagePackTests
                 "ImagePreviewer/pt-BR.xlf",
                 "Pagination/pt-BR.xlf",
                 "QRCode/pt-BR.xlf",
+                "SearchEdit/pt-BR.xlf",
+                "TabControl/pt-BR.xlf",
                 "TimePicker/pt-BR.xlf",
                 "Tour/pt-BR.xlf",
                 "Transfer/pt-BR.xlf",
@@ -465,20 +467,18 @@ public sealed class OfficialPtBrLanguagePackTests
 
             var sourceProjectPath = Path.Combine(repositoryRoot, package.SourceProjectPath);
             var sourceDirectory = Path.GetDirectoryName(sourceProjectPath).ShouldNotBeNull();
+            var packageDirectory = Path.GetDirectoryName(Path.Combine(repositoryRoot, package.ProjectPath)).ShouldNotBeNull();
+            // The package path can outlive the source folder. Match the stable XLIFF catalog identity.
             var sourceFiles = Directory.EnumerateFiles(
                                            sourceDirectory,
                                            "en-US.xlf",
                                            SearchOption.AllDirectories)
-                                       .ToDictionary(
-                                           path => GetLanguagePackagePath(sourceDirectory, path),
-                                           StringComparer.Ordinal);
+                                       .ToDictionary(ReadCatalogId, StringComparer.Ordinal);
             foreach (var languagePath in package.LanguagePaths)
             {
-                var sourcePackagePath = languagePath.Substring(
-                                            0,
-                                            languagePath.Length - "pt-BR.xlf".Length) +
-                                        "en-US.xlf";
-                var sourcePath = sourceFiles[sourcePackagePath];
+                var translation = Path.Combine(packageDirectory, "Localization", languagePath);
+                var sourcePath = sourceFiles[ReadCatalogId(translation)];
+                var sourcePackagePath = GetLanguagePackagePath(sourceDirectory, sourcePath);
                 yield return new XElement(
                     "AtomUILanguage",
                     new XAttribute("Include", sourcePath),
@@ -491,6 +491,12 @@ public sealed class OfficialPtBrLanguagePackTests
                         "Localization/" + sourcePackagePath));
             }
         }
+    }
+
+    private static string ReadCatalogId(string path)
+    {
+        var file = XDocument.Load(path).Root.ShouldNotBeNull().Elements().ShouldHaveSingleItem();
+        return ((string?)file.Attribute("id")).ShouldNotBeNull();
     }
 
     private static string GetLanguagePackagePath(string projectDirectory, string sourcePath)

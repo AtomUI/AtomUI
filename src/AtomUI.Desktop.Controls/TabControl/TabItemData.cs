@@ -60,9 +60,18 @@ public class TabItemData : ITabItemData
     /// </summary>
     public bool IsEnabled { get; init; } = true;
     /// <summary>
-    /// Whether the tab shows a close button. The default is <see langword="false" />.
+    /// Whether the tab can be closed. When omitted, the getter returns <see langword="false" /> and the
+    /// tab inherits the host's default. An explicit <see langword="false" /> protects the tab from closing.
     /// </summary>
-    public bool IsClosable { get; init; }
+    public bool IsClosable
+    {
+        get => _isClosable ?? false;
+        init => _isClosable = value;
+    }
+
+    private readonly bool? _isClosable;
+    internal bool IsClosableSet => _isClosable.HasValue;
+
     /// <summary>
     /// Whether the close button of a closable tab stays transparent until the pointer is over the tab. It has no
     /// effect while <see cref="IsClosable" /> is <see langword="false" />. The default is

@@ -72,18 +72,18 @@
                     Value="{TemplateBinding SelectedIndicatorMargin}" />
         </Style>
 
-        <Style Selector="^[SizeType=Large], ^[SizeType=Middle], ^[SizeType=Small], ^[SizeType=Custom]">
-            <Setter Property="Padding" Value="{CompiledBinding $self.(themes:ListViewItemTheme.ItemPadding)}" />
-        </Style>
-
+        <Setter Property="Padding" Value="{CompiledBinding $self.(themes:ListViewItemTheme.ItemPadding)}" />
+        <Setter Property="MinHeight">
+            <MultiBinding Converter="{x:Static atom:ConstrainedSizeConverter.Instance}" x:CompileBindings="True">
+                <atom:OwnerTokenResource Kind="ControlHeight" />
+                <Binding Path="$self.SizeType" />
+                <Binding Path="$self.Height" />
+                <Binding Path="$self.MaxHeight" />
+            </MultiBinding>
+        </Setter>
         <Style Selector="^[SizeType=Large]">
             <Setter Property="MinHeight" Value="{atom:OwnerTokenResource ControlHeightLG}" />
         </Style>
-
-        <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-            <Setter Property="MinHeight" Value="{atom:OwnerTokenResource ControlHeight}" />
-        </Style>
-
         <Style Selector="^[SizeType=Small]">
             <Setter Property="MinHeight" Value="{atom:OwnerTokenResource ControlHeightSM}" />
         </Style>
@@ -99,18 +99,10 @@
             <Setter Property="Foreground" Value="{CompiledBinding $parent[atom:ListView].GroupHeaderColor}" />
             <Setter Property="Background" Value="{CompiledBinding $self.ItemBgColor}" />
 
+            <Setter Property="FontSize" Value="{atom:OwnerTokenResource FontSizeSM}" />
             <Style Selector="^[SizeType=Large]">
                 <Setter Property="FontSize" Value="{atom:OwnerTokenResource FontSize}" />
             </Style>
-
-            <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-                <Setter Property="FontSize" Value="{atom:OwnerTokenResource FontSizeSM}" />
-            </Style>
-
-            <Style Selector="^[SizeType=Small]">
-                <Setter Property="FontSize" Value="{atom:OwnerTokenResource FontSizeSM}" />
-            </Style>
-
         </Style>
     </Style>
 

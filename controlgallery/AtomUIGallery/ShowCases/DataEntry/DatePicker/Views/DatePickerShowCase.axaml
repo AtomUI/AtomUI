@@ -368,12 +368,14 @@
         <DockPanel Margin="0, 0, 0, 0">
             <DockPanel.Styles>
                 <Style Selector="atom|DatePicker.size-demo-picker[SizeType=Custom]">
-                    <Setter Property="Height" Value="38" />
-                    <Setter Property="FontSize" Value="15" />
+                    <Setter Property="Height" Value="24" />
+                    <Setter Property="Padding" Value="4,0" />
+                    <Setter Property="FontSize" Value="12" />
                 </Style>
                 <Style Selector="atom|RangeDatePicker.size-demo-picker[SizeType=Custom]">
-                    <Setter Property="Height" Value="38" />
-                    <Setter Property="FontSize" Value="15" />
+                    <Setter Property="Height" Value="24" />
+                    <Setter Property="Padding" Value="4,0" />
+                    <Setter Property="FontSize" Value="12" />
                 </Style>
             </DockPanel.Styles>
             <StackPanel Orientation="Horizontal" Spacing="5" DockPanel.Dock="Top">

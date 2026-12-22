@@ -1,13 +1,18 @@
-using System.Reactive;
 using AtomUI;
 using AtomUI.Desktop.Controls;
-using AtomUI.Theme;
 using AtomUI.GalleryKit.Desktop.Configuration;
+using AtomUI.GalleryKit.Desktop.Localization;
 using AtomUI.GalleryKit.Desktop.Shell;
 using AtomUIGallery.Workspace.ViewModels;
+using AtomUIGallery.ShowCases.Community;
+using AtomUIGallery.ShowCases.Catalog;
+using AtomUIGallery.ShowCases.Overview;
+using Avalonia.Threading;
+using AtomUI.Localization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
 using DesktopMenu = AtomUI.Desktop.Controls.Menu;
 using MenuItem = AtomUI.Desktop.Controls.MenuItem;
 
@@ -15,12 +20,6 @@ namespace AtomUIGallery.Workspace.Views;
 
 internal enum WindowMenuItemKind
 {
-    FullScreen,
-    Pin,
-    Minimize,
-    Maximize,
-    Move,
-    Resize,
     ThemeCatalog,
     BrandColor,
     NeutralColor,
@@ -45,8 +44,11 @@ public partial class WorkspaceWindow : ReactiveWindow<WorkspaceWindowViewModel>
     public const string LanguageId = nameof(WorkspaceWindow);
     private const string TitleBarMenuResourceKey = "WorkspaceTitleBarMenu";
     private GalleryShellView? _shellView;
+    private GalleryNavigationView? _navigation;
+    private GalleryWindowTitleBar? _galleryTitleBar;
+    private string? _compactTitle;
     private bool _closed;
-    private GalleryThemeMenu? _themeMenu;
+    private ILanguageManager? _languages;
 
     public WorkspaceWindow()
     {
@@ -63,17 +65,123 @@ public partial class WorkspaceWindow : ReactiveWindow<WorkspaceWindowViewModel>
         {
             return;
         }
-        ConfigureThemeMenu();
-        var showCaseNavigation = new CaseNavigation
+        var showCaseNavigation = new GalleryNavigationView(
+            GalleryKitConfigurationProvider.GetRequired(), ViewModel.CaseNavigation)
         {
-            Name      = "ShowCaseNavigation",
-            ViewModel = ViewModel.CaseNavigation
+            Name   = "ShowCaseNavigation",
+            Footer = Resources["GallerySettingsButton"]
         };
+        _navigation = showCaseNavigation;
         _shellView = new GalleryShellView(
             GalleryKitConfigurationProvider.GetRequired(),
             showCaseNavigation,
             ViewModel.Router);
+        if (_galleryTitleBar is not null)
+        {
+            _galleryTitleBar.NavigationToggle = _shellView.NavigationToggle;
+        }
         ShellHost.Children.Add(_shellView);
+        ViewModel.CaseNavigation.PropertyChanged += HandleRouteChanged;
+        UpdateWindowTitle();
+    }
+
+    private void HandleRouteChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(ViewModel.CaseNavigation.CurrentRoute) or nameof(ViewModel.CaseNavigation.CurrentCategory))
+        {
+            UpdateWindowTitle();
+        }
+    }
+
+    private void UpdateWindowTitle()
+    {
+        var configuration = GalleryKitConfigurationProvider.GetRequired();
+        var appName       = configuration.Branding.AppName;
+        var page          = ViewModel?.CaseNavigation.CurrentRoute is { } key
+            ? configuration.Catalog.Find(key)
+            : null;
+        var group = ViewModel?.CaseNavigation.CurrentCategory?.Header;
+        var name = group is IGalleryLocalizedText label ? label.Resolve()?.ToString() :
+            group?.ToString() ?? (page?.Category is null ? page?.DisplayName : page.TechnicalName);
+        _compactTitle = string.IsNullOrWhiteSpace(name) || (group is null && page?.Key == CatalogViewModel.ID)
+            ? null
+            : name;
+        Title = _compactTitle is null ? appName : $"{_compactTitle} — {appName}";
+        if (_galleryTitleBar is not null)
+        {
+            _galleryTitleBar.CompactTitle = _compactTitle;
+        }
+    }
+
+    private void HandleLanguageChanged(object? sender, LanguageChangedEventArgs args)
+    {
+        UpdateWindowTitle();
+        UpdateMenuLabels();
+    }
+
+    private void HandleAbout(object? sender, RoutedEventArgs e)
+    {
+        ViewModel?.CaseNavigation.NavigateToCommand.Execute(CommunityViewModel.ID).Subscribe();
+    }
+
+    private void HandleOverview(object? sender, RoutedEventArgs e)
+    {
+        ViewModel?.CaseNavigation.NavigateToCommand.Execute(OverviewViewModel.ID).Subscribe();
+    }
+
+    private void HandleOpenSettings(object? sender, RoutedEventArgs e)
+    {
+        Dispatcher.UIThread.Post(() => WindowTools.OpenSettings());
+    }
+
+    private void HandleSearch(object? sender, RoutedEventArgs e)
+    {
+        Dispatcher.UIThread.Post(() => _navigation?.FocusSearch());
+    }
+
+    private void HandleInterfaceLanguage(object? sender, RoutedEventArgs e)
+    {
+        _languages?.ChangeLanguage(_languages.Current.CurrentLanguage == LanguageTags.EnUS
+            ? LanguageTags.ZhCN : LanguageTags.EnUS);
+    }
+
+    private void HandleDirection(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is not null)
+        {
+            ViewModel.LayoutDirectionMode = FlowDirection == Avalonia.Media.FlowDirection.LeftToRight
+                ? FlowDirectionMode.RightToLeft : FlowDirectionMode.LeftToRight;
+            UpdateMenuLabels();
+        }
+    }
+
+    private void UpdateMenuLabels()
+    {
+        if (_galleryTitleBar?.Menu is not DesktopMenu menu ||
+            menu.Items.OfType<MenuItem>().FirstOrDefault() is not { } root)
+        {
+            return;
+        }
+        foreach (var grid in root.Items.OfType<MenuItem>().Select(item => item.Header).OfType<Grid>())
+        {
+            foreach (var text in grid.GetLogicalDescendants().OfType<Avalonia.Controls.TextBlock>())
+            {
+                switch (text.Name)
+                {
+                    case "MenuShortcut":
+                        text.Text = OperatingSystem.IsMacOS() ? "⌘ K" : "Ctrl K";
+                        break;
+                    case "MenuLanguage":
+                        var tag = _languages?.Current.CurrentLanguage;
+                        text.Text = tag == LanguageTags.ZhCN ? "简体中文" : tag == LanguageTags.ZhTW ? "繁體中文" :
+                            tag == LanguageTags.PtBR ? "Português" : "English";
+                        break;
+                    case "MenuDirection":
+                        text.Text = ViewModel?.IsLayoutDirectionRightToLeft == true ? "RTL" : "LTR";
+                        break;
+                }
+            }
+        }
     }
 
     protected override WindowTitleBar? NotifyCreateTitleBar(WindowTitleBar? oldTitleBar)
@@ -90,14 +198,24 @@ public partial class WorkspaceWindow : ReactiveWindow<WorkspaceWindowViewModel>
         if (titleBar is GalleryWindowTitleBar galleryTitleBar &&
             Resources.TryGetValue(TitleBarMenuResourceKey, out var titleBarMenu))
         {
+            _galleryTitleBar = galleryTitleBar;
+            galleryTitleBar.CompactTitle = _compactTitle;
+            galleryTitleBar.NavigationToggle = _shellView?.NavigationToggle;
             galleryTitleBar.Menu = titleBarMenu as Control;
+            UpdateMenuLabels();
         }
     }
 
     protected override void OnLoaded(RoutedEventArgs e)
     {
         base.OnLoaded(e);
-        AddHandler(MenuItem.ClickEvent, HandleMenuItemClick);
+        _languages = GalleryLocalization.GetLanguageManager();
+        if (_languages is not null)
+        {
+            _languages.LanguageChanged += HandleLanguageChanged;
+        }
+        UpdateWindowTitle();
+        UpdateMenuLabels();
     }
 
     protected override void OnClosed(EventArgs e)
@@ -113,11 +231,23 @@ public partial class WorkspaceWindow : ReactiveWindow<WorkspaceWindowViewModel>
             return;
         }
         _closed = true;
-        RemoveHandler(MenuItem.ClickEvent, HandleMenuItemClick);
-        _themeMenu?.Dispose();
-        _themeMenu = null;
+        if (_languages is not null)
+        {
+            _languages.LanguageChanged -= HandleLanguageChanged;
+            _languages = null;
+        }
+        if (ViewModel is not null)
+        {
+            ViewModel.CaseNavigation.PropertyChanged -= HandleRouteChanged;
+        }
+        if (_galleryTitleBar is not null)
+        {
+            _galleryTitleBar.NavigationToggle = null;
+            _galleryTitleBar = null;
+        }
         _shellView?.Dispose();
         _shellView = null;
+        _navigation = null;
         ViewModel?.Dispose();
     }
 
@@ -127,148 +257,16 @@ public partial class WorkspaceWindow : ReactiveWindow<WorkspaceWindowViewModel>
         base.OnDetachedFromVisualTree(e);
     }
 
-    private void ConfigureThemeMenu()
+    private void HandleWindowOptions(object? sender, RoutedEventArgs e)
     {
-        if (ViewModel is null ||
-            !Resources.TryGetValue(TitleBarMenuResourceKey, out var menuResource) ||
-            menuResource is not DesktopMenu menu)
-        {
-            return;
-        }
-
-        var themeItems = menu.Items
-                             .OfType<MenuItem>()
-                             .SelectMany(static item => item.Items.OfType<MenuItem>())
-                             .Where(static item => item.Tag is WindowMenuItemKind.ThemeCatalog or
-                                 WindowMenuItemKind.BrandColor or
-                                 WindowMenuItemKind.NeutralColor or
-                                 WindowMenuItemKind.OtherThemes)
-                             .ToDictionary(static item => (WindowMenuItemKind)item.Tag!);
-        if (!themeItems.TryGetValue(WindowMenuItemKind.ThemeCatalog, out var designLanguageItem) ||
-            !themeItems.TryGetValue(WindowMenuItemKind.BrandColor, out var brandColorItem) ||
-            !themeItems.TryGetValue(WindowMenuItemKind.NeutralColor, out var neutralColorItem) ||
-            !themeItems.TryGetValue(WindowMenuItemKind.OtherThemes, out var otherThemesItem))
-        {
-            return;
-        }
-
-        _themeMenu = new GalleryThemeMenu(ViewModel, designLanguageItem, brandColorItem, neutralColorItem, otherThemesItem);
+        Dispatcher.UIThread.Post(() => OpenPreferences(true));
     }
 
-    private void HandleMenuItemClick(object? sender, RoutedEventArgs e)
+    internal void OpenPreferences(bool windowOptions)
     {
-        if (ViewModel is null)
+        if (ViewModel is not null && !_closed)
         {
-            return;
+            WorkspacePreferences.Show(this, WindowTools, ViewModel, windowOptions);
         }
-
-        if (e.Source is MenuItem menuItem && menuItem.Tag is WindowMenuItemKind kind)
-        {
-            if (menuItem.ToggleType == MenuItemToggleType.None)
-            {
-                return;
-            }
-
-            switch (kind)
-            {
-                case WindowMenuItemKind.FullScreen:
-                    IsFullScreenCaptionButtonVisible = menuItem.IsChecked;
-                    break;
-                case WindowMenuItemKind.Pin:
-                    IsPinCaptionButtonVisible = menuItem.IsChecked;
-                    break;
-                case WindowMenuItemKind.Minimize:
-                    IsMinimizeCaptionButtonVisible = menuItem.IsChecked;
-                    break;
-                case WindowMenuItemKind.Maximize:
-                    IsMaximizeCaptionButtonVisible = menuItem.IsChecked;
-                    break;
-                case WindowMenuItemKind.Move:
-                    IsMoveEnabled = menuItem.IsChecked;
-                    break;
-                case WindowMenuItemKind.Resize:
-                    CanResize = menuItem.IsChecked;
-                    break;
-                case WindowMenuItemKind.LightMode:
-                    ViewModel.SetAppearanceModeCommand.Execute(ThemePreference.Light)
-                             .Subscribe();
-                    break;
-                case WindowMenuItemKind.DarkMode:
-                    ViewModel.SetAppearanceModeCommand.Execute(ThemePreference.Dark)
-                             .Subscribe();
-                    break;
-                case WindowMenuItemKind.FollowSystem:
-                    ViewModel.SetAppearanceModeCommand.Execute(ThemePreference.System)
-                             .Subscribe();
-                    break;
-                case WindowMenuItemKind.Compact:
-                    ViewModel.ToggleCompactModeCommand.Execute(menuItem.IsChecked)
-                             .Subscribe();
-                    break;
-                case WindowMenuItemKind.Motion:
-                    if (!menuItem.IsChecked &&
-                        FindSiblingMenuItem(menuItem, WindowMenuItemKind.WaveSpirit) is { } waveSpiritMenuItem)
-                    {
-                        waveSpiritMenuItem.IsChecked = false;
-                    }
-                    ViewModel.ToggleMotionCommand.Execute(menuItem.IsChecked)
-                             .Subscribe();
-                    break;
-                case WindowMenuItemKind.WaveSpirit:
-                    if (menuItem.IsChecked &&
-                        FindSiblingMenuItem(menuItem, WindowMenuItemKind.Motion) is { } motionMenuItem)
-                    {
-                        motionMenuItem.IsChecked = true;
-                    }
-                    ViewModel.ToggleWaveSpiritCommand.Execute(menuItem.IsChecked)
-                             .Subscribe();
-                    break;
-                case WindowMenuItemKind.LayoutDirectionFollowLanguage:
-                    ViewModel.LayoutDirectionMode = FlowDirectionMode.FollowLanguage;
-                    break;
-                case WindowMenuItemKind.LayoutDirectionLeftToRight:
-                    ViewModel.LayoutDirectionMode = FlowDirectionMode.LeftToRight;
-                    break;
-                case WindowMenuItemKind.LayoutDirectionRightToLeft:
-                    ViewModel.LayoutDirectionMode = FlowDirectionMode.RightToLeft;
-                    break;
-                case WindowMenuItemKind.LanguageZhCN:
-                    ViewModel.SwitchToZhCNCommand.Execute(Unit.Default)
-                             .Subscribe();
-                    break;
-                case WindowMenuItemKind.LanguageZhTW:
-                    ViewModel.SwitchToZhTWCommand.Execute(Unit.Default)
-                             .Subscribe();
-                    break;
-                case WindowMenuItemKind.LanguageEnUS:
-                    ViewModel.SwitchToEnUSCommand.Execute(Unit.Default)
-                             .Subscribe();
-                    break;
-                case WindowMenuItemKind.LanguagePtBR:
-                    ViewModel.SwitchToPtBRCommand.Execute(Unit.Default)
-                             .Subscribe();
-                    break;
-            }
-        }
-    }
-
-    private static MenuItem? FindSiblingMenuItem(MenuItem menuItem, WindowMenuItemKind kind)
-    {
-        if (menuItem.Parent is not MenuItem parent)
-        {
-            return null;
-        }
-
-        foreach (var item in parent.Items)
-        {
-            if (item is MenuItem sibling &&
-                sibling.Tag is WindowMenuItemKind siblingKind &&
-                siblingKind == kind)
-            {
-                return sibling;
-            }
-        }
-
-        return null;
     }
 }

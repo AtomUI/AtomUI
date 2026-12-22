@@ -36,6 +36,7 @@
         <!-- The keyboard focus is drawn by the navigation itself, on the active item or on the control. -->
         <Setter Property="FocusAdorner" Value="{x:Null}" />
         <Setter Property="IsMotionEnabled" Value="{atom:TopNavTokenResource EnableMotion}" />
+        <Setter Property="atom:MenuPopupScrollHost.PopupMinWidth" Value="{atom:NavFlyoutPresenterTokenResource MenuPopupMinWidth}" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="VerticalAlignment" Value="Top" />
         <Setter Property="Background" Value="{atom:TopNavTokenResource ItemBg}" />

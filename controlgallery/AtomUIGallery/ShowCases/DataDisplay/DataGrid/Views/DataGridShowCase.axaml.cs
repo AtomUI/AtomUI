@@ -73,6 +73,7 @@ public partial class DataGridShowCase : GalleryReactiveUserControl<DataGridViewM
             case "LargeSizeDataGrid":
             case "MiddleSizeDataGrid":
             case "SmallSizeDataGrid":
+            case "CustomSizeDataGrid":
             case "CustomHeaderAndFooterDataGrid":
             case "ResetFilterAndSortGrid":
             case "HideColumnDataGrid":

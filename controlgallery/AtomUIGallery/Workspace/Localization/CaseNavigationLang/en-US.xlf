@@ -466,5 +466,110 @@
         <source>Overview</source>
       </segment>
     </unit>
+    <unit id="ExploreComponents">
+      <segment>
+        <source>Browse COUNT desktop components</source>
+      </segment>
+    </unit>
+    <unit id="TrySample">
+      <segment>
+        <source>Try a sample</source>
+      </segment>
+    </unit>
+    <unit id="ExploreSample">
+      <segment>
+        <source>Try a button and inspect its AXAML</source>
+      </segment>
+    </unit>
+    <unit id="ExploreCommunity">
+      <segment>
+        <source>Get updates and meet developers</source>
+      </segment>
+    </unit>
+    <unit id="Channels">
+      <segment>
+        <source>Join the community</source>
+      </segment>
+    </unit>
+    <unit id="ReportIssue">
+      <segment>
+        <source>Report an issue</source>
+      </segment>
+    </unit>
+    <unit id="Installation">
+      <segment>
+        <source>Installation</source>
+      </segment>
+    </unit>
+    <unit id="BannerDescription">
+      <segment>
+        <source>AtomUI OSS, an enhancement and extension library for Avalonia</source>
+      </segment>
+    </unit>
+    <unit id="PageLanguage">
+      <segment>
+        <source>Page language</source>
+      </segment>
+    </unit>
+    <unit id="ThemeSettings">
+      <segment>
+        <source>Theme settings</source>
+      </segment>
+    </unit>
+    <unit id="SearchComponents">
+      <segment>
+        <source>Search components</source>
+      </segment>
+    </unit>
+    <unit id="InterfaceLanguage">
+      <segment>
+        <source>Interface language</source>
+      </segment>
+    </unit>
+    <unit id="Direction">
+      <segment>
+        <source>Layout direction</source>
+      </segment>
+    </unit>
+    <unit id="Featured">
+      <segment>
+        <source>Featured</source>
+      </segment>
+    </unit>
+    <unit id="AllComponents">
+      <segment>
+        <source>All components</source>
+      </segment>
+    </unit>
+    <unit id="QuickStart">
+      <segment>
+        <source>Quick start</source>
+      </segment>
+    </unit>
+    <unit id="GridView">
+      <segment>
+        <source>Grid view</source>
+      </segment>
+    </unit>
+    <unit id="ListView">
+      <segment>
+        <source>List view</source>
+      </segment>
+    </unit>
+    <unit id="ZoomPreview">
+      <segment>
+        <source>View actual-size preview</source>
+      </segment>
+    </unit>
+    <unit id="ExploreGallery">
+      <segment>
+        <source>Explore COUNT desktop demos for Avalonia</source>
+      </segment>
+    </unit>
+    <unit id="ViewAll">
+      <segment>
+        <source>View all COUNT demos</source>
+      </segment>
+    </unit>
   </file>
 </xliff>

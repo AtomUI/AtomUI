@@ -5,6 +5,8 @@ namespace AtomUIGallery.Workspace.ViewModels;
 
 public class WorkspaceWindowViewModel : GalleryWorkspaceViewModel
 {
+    internal int? GuideLanguageIndex { get; set; }
+
     public CaseNavigationViewModel CaseNavigation => (CaseNavigationViewModel)Navigation;
 
     public WorkspaceWindowViewModel()

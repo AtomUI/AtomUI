@@ -3,6 +3,11 @@
 本文档记录 Form 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-22
+
+- Fixed
+  - 修复自定义表单项高度小于主题高度时，标签占位把输入框向下推的问题。
+
 ## 2026-12-18
 
 - `FormAssertValidator.Result` 直接指定 `Error`、`Warning` 或 `Success`，默认值为 `Error`。原先的 `IsAssertResult="True"` 改为 `Result="Success"`，失败警告改为 `Result="Warning"`。`IsWarningOnly` 由 `AbstractFormValidator` 提供，已移出 `IFormValidator`。

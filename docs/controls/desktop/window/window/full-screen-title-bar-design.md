@@ -281,6 +281,10 @@ Window
 - 宿主位于 `PART_ContentCacheHost` 之外，覆盖层内容缓存不包含全屏标题栏表面。
 - `WindowChromeLayer` 铺满 `VisualLayerManager`；迁移前后宿主在窗口坐标中的位置保持一致（全屏状态下表面顶端的窗口坐标 Y 值不变）。宿主原先作为 `VisualLayerManager` 的 Child 被 `Padding`（`OffScreenMargin`）内缩，而注入层按整个 `VisualLayerManager` 排列，所以 `WindowChromeLayerTheme.axaml` 把父 `VisualLayerManager` 的 `Padding` 投影为 chrome 层的 `Margin`，由 ControlTheme 还原同一个内缩矩形。`WindowVisualLayerClip` 是 `PART_VisualLayerManager` 的祖先，chrome 层仍在它的裁剪之内；`FrameShadowThickness` 只作用于内容的 `WindowContentClip`，宿主在模板中本就不在其内，迁移不需要还原它。
 
+装饰层和内部的 `VisualLayerManager` 在接收标题栏宿主之前就归属当前 Window 模板。Avalonia 清理旧模板时会跳过没有 `TemplatedParent` 的子树。保持这条链完整，旧宿主才能在新模板构建前解除 `TemplateBinding`，同时释放自定义控件的逻辑父级和视觉父级。
+
+旧宿主失去模板归属时，Window 解除订阅并清空内部全屏插槽。新模板应用完成后才重新填入内容，避免 Avalonia 在构建模板时把应用控件也登记为窗口模板部件。关闭窗口时即使没有重建模板，装饰层仍会解除宿主的模板归属。两条路径都保留应用设置的 `FullScreenTitleBar` 和 `FullScreenTitleBarTemplate`。
+
 ### 6.2 Title-bar slot
 
 | Slot | 位置 | 持有默认标题栏的条件 |
@@ -449,7 +453,7 @@ Window 把 Dock inset 发布为内容区顶部占位：CSD 模板中并入 `Effe
 | 退出全屏 | 平台 chrome manager 停止发布、恢复 title-strip fusion 隐藏的系统视图并释放其平台观察者；停止状态机并取消计时器；释放显式 hold；默认标题栏迁回 Normal slot；Dock inset 归零；open state 强制为 `false`。 |
 | 模式或内容来源变化 | 重新解析 effective mode，按需迁移 slot 并重置状态机。 |
 | CSD 状态变化 | 模板随之切换，按模板重套用处理；全屏期间发生时 Normal slot 改由新模板确定，默认标题栏仍留在 FullScreen slot。 |
-| 模板重套用 | 释放旧宿主的订阅；取得新宿主后回放 effective mode、slot 内容、open state 与 Dock inset。 |
+| 模板重套用 | 旧模板先交还标题栏内容。新宿主接收同一控件实例，重新应用模式、打开状态和 Dock inset。旧宿主解除订阅并可独立回收。 |
 | Popup 关闭 | 释放其 hold lease；lease 释放幂等。 |
 | Window 关闭 | 停止状态机，释放计时器、全部 hold lease 与宿主引用。 |
 

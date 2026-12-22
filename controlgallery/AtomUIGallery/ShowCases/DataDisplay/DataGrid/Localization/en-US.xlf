@@ -843,7 +843,7 @@
     </unit>
     <unit id="SizeDescription">
       <segment>
-        <source>There are two compacted table sizes: middle and small. The small size is used in Modals only.</source>
+        <source>Compare the three preset sizes with a custom table whose header and rows each have a height of 24.</source>
       </segment>
     </unit>
     <unit id="SizeTitle">

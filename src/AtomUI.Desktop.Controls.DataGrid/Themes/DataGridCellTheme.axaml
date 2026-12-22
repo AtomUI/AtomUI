@@ -47,11 +47,13 @@
             <Setter Property="Fill" Value="{atom:DataGridTokenResource TableBorderColor}"/>
         </Style>
 
+        <Setter Property="Padding" Value="{CompiledBinding $self.(atom:DataGridContentPadding.Row)}" />
+        <Setter Property="FontSize" Value="{atom:DataGridTokenResource TableFontSizeMiddle}" />
         <Style Selector="^[SizeType=Large]">
             <Setter Property="Padding" Value="{atom:DataGridTokenResource TablePadding}"/>
             <Setter Property="FontSize" Value="{atom:DataGridTokenResource TableFontSize}"/>
         </Style>
-        <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
+        <Style Selector="^[SizeType=Middle]">
             <Setter Property="Padding" Value="{atom:DataGridTokenResource TablePaddingMiddle}"/>
             <Setter Property="FontSize" Value="{atom:DataGridTokenResource TableFontSizeMiddle}"/>
         </Style>

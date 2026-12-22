@@ -1,4 +1,33 @@
 <Project>
+    <PropertyGroup Condition="'$(IsCrossTargetingBuild)' == 'true' and '$(Configuration)' != 'Release' and
+                              '$(TargetFrameworks)' == '$(_AtomUIDefaultProductFrameworks)'">
+        <_AtomUIUseDevelopmentFramework>true</_AtomUIUseDevelopmentFramework>
+    </PropertyGroup>
+
+    <!-- Cache the full project-reference metadata before narrowing the SDK's dispatch list.
+         MSBuild can request GetTargetFrameworks after Build in the same project instance. -->
+    <Target Name="AtomUISelectDevelopmentBuild"
+            BeforeTargets="DispatchToInnerBuilds;Clean"
+            DependsOnTargets="GetTargetFrameworks"
+            Condition="'$(_AtomUIUseDevelopmentFramework)' == 'true'">
+        <ItemGroup>
+            <_InnerBuildProjects Remove="@(_InnerBuildProjects)"
+                                 Condition="'%(_InnerBuildProjects.AdditionalProperties)' != 'TargetFramework=$(AtomUIDevelopTargetFramework)'" />
+        </ItemGroup>
+        <Error Condition="'@(_InnerBuildProjects)' == ''"
+               Text="No inner build found for the development framework $(AtomUIDevelopTargetFramework)." />
+    </Target>
+
+    <!-- Pack reads dependencies from the full assets file even when only one DLL is packed. -->
+    <Target Name="AtomUISelectDevelopmentPackageFramework"
+            BeforeTargets="_WalkEachTargetPerFramework"
+            Condition="'$(_AtomUIUseDevelopmentFramework)' == 'true'">
+        <ItemGroup>
+            <_FrameworksWithSuppressedDependencies Include="@(_TargetFrameworks)" Exclude="$(AtomUIDevelopTargetFramework)" />
+            <_TargetFrameworks Remove="@(_FrameworksWithSuppressedDependencies)" />
+        </ItemGroup>
+    </Target>
+
     <PropertyGroup>
         <EnableTrimAnalyzer
             Condition="'$(EnableTrimAnalyzer)' == '' and

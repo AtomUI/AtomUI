@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:product="https://atomui.net/gallery" xmlns:v="using:AtomUIGallery.Workspace.Views" xmlns:atom="https://atomui.net"
+             x:Class="AtomUIGallery.Workspace.Views.GuideHeader">
+    <Grid ColumnDefinitions="*,Auto" Height="36">
+        <TextBlock Text="{Binding Heading, RelativeSource={RelativeSource AncestorType=v:GuideHeader}}"
+                   FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource GuideInk}" VerticalAlignment="Center" />
+        <Grid Grid.Column="1" VerticalAlignment="Center">
+            <atom:ComboBox Name="Languages" Width="164" Height="31" FontSize="12"
+                           Foreground="{DynamicResource GuideSub}" BorderBrush="{DynamicResource GuideEdge}"
+                           AutomationProperties.Name="{product:CaseNavigationLangResource PageLanguage}">
+                <atom:ComboBox.InnerLeftContent>
+                    <v:GalleryGlyph Data="{StaticResource Gallery.languages}" Foreground="{DynamicResource GuideSub}" />
+                </atom:ComboBox.InnerLeftContent>
+            </atom:ComboBox>
+        </Grid>
+    </Grid>
+</UserControl>

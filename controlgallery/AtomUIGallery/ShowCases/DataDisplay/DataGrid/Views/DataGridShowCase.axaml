@@ -317,6 +317,19 @@
                                              FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
                 </atom:DataGrid.Columns>
             </atom:DataGrid>
+
+            <atom:DataGrid x:Name="CustomSizeDataGrid" SizeType="Custom"
+                           RowHeight="24" ColumnHeaderHeight="24"
+                           x:DataType="vm:DataGridBaseInfo"
+                           AttachedToVisualTree="HandleExampleDataGridAttached">
+                <atom:DataGrid.Columns>
+                    <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderName}"
+                                             FieldId="{x:Static vm:DataGridShowCaseFields.Name}" Binding="{Binding Name}" />
+                    <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderAge}" FieldId="{x:Static vm:DataGridShowCaseFields.Age}" Binding="{Binding Age}" />
+                    <atom:DataGridTextColumn Header="{product:DataGridShowCaseLangResource P2HeaderAddress}"
+                                             FieldId="{x:Static vm:DataGridShowCaseFields.Address}" Binding="{Binding Address}" />
+                </atom:DataGrid.Columns>
+            </atom:DataGrid>
         </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>

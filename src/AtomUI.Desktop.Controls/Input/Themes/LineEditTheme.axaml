@@ -10,6 +10,16 @@
         </ControlTheme.Resources>
         <!-- Focus is shown by the input frame (border + outline shadow), not a separate adorner. -->
         <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="Padding">
+            <MultiBinding Converter="{x:Static atom:DefaultPaddingConverter.Input}" x:CompileBindings="True">
+                <atom:LineEditTokenResource Kind="InputPadding" />
+                <Binding Path="$self.Height" />
+                <atom:LineEditTokenResource Kind="FontHeight" />
+                <atom:LineEditTokenResource Kind="BorderThickness" />
+                <Binding Path="$self.MaxHeight" />
+                <Binding Path="$self.SizeType" />
+            </MultiBinding>
+        </Setter>
         <Setter Property="Template">
             <ControlTemplate>
                 <atom:AddOnDecoratedBox
@@ -22,6 +32,7 @@
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Stretch"
                     StyleVariant="{TemplateBinding StyleVariant}"
+                    Padding="{TemplateBinding Padding}"
                     SizeType="{TemplateBinding SizeType}"
                     Status="{TemplateBinding Status}"
                     FormStatus="{TemplateBinding FormStatus}"

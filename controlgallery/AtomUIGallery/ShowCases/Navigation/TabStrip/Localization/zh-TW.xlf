@@ -493,5 +493,17 @@
         <target state="translated">滑動</target>
       </segment>
     </unit>
+    <unit id="ContextMenuDescription">
+      <segment>
+        <source>Right-click a tab. The first strip uses the standard menu. The second selects the tab and offers only two actions.</source>
+        <target state="translated">在分頁上按右鍵。第一組使用預設功能表，第二組同時選取目標，只顯示兩個操作。</target>
+      </segment>
+    </unit>
+    <unit id="ContextMenuTitle">
+      <segment>
+        <source>Tab context menu</source>
+        <target state="translated">分頁快顯功能表</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

@@ -228,10 +228,33 @@ jobs:
                   ${{ runner.temp }}/package-diagnostics/*/*/obj/api-inputs.txt
                if-no-files-found: error
 
+   VerifyReleaseGates:
+      name: Check G1-G6 for the release artifact
+      needs: [BuildAtomUINuget, VerifyPackageDiagnostics]
+      if: ${{ always() && inputs.BuildType == 'Release' }}
+      runs-on: ubuntu-latest
+      timeout-minutes: 50
+      permissions:
+         contents: read
+         statuses: read
+      steps:
+         -  uses: actions/checkout@v6
+            with:
+               persist-credentials: false
+         -  name: Verify the release operator's commit statuses
+            env:
+               GH_TOKEN: ${{ github.token }}
+               BUILD_RESULT: ${{ needs.BuildAtomUINuget.result }}
+               DIAGNOSTICS_RESULT: ${{ needs.VerifyPackageDiagnostics.result }}
+               SOURCE_COMMIT: ${{ needs.BuildAtomUINuget.outputs.source_commit }}
+               ARTIFACT_ID: ${{ needs.BuildAtomUINuget.outputs.artifact_id }}
+               MANIFEST_SHA256: ${{ needs.BuildAtomUINuget.outputs.manifest_sha256 }}
+            run: python3 scripts/verification/release_status.py
+
    PublishAtomUINuget:
       name: Publish AtomUI NuGet packages
-      needs: [BuildAtomUINuget, VerifyPackageDiagnostics]
-      if: ${{ inputs.PublishToNuget && needs.VerifyPackageDiagnostics.result == 'success' }}
+      needs: [BuildAtomUINuget, VerifyPackageDiagnostics, VerifyReleaseGates]
+      if: ${{ inputs.PublishToNuget && needs.VerifyReleaseGates.result == 'success' }}
       runs-on: windows-latest
       environment: production
       permissions:

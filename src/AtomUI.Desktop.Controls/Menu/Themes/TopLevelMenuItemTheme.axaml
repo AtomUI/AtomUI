@@ -103,8 +103,25 @@
 
             <Setter Property="CornerRadius"
                     Value="{atom:MenuTokenResource TopLevelItemBorderRadius}" />
-            <Setter Property="MinHeight" Value="{atom:MenuItemTokenResource ControlHeight}" />
-            <Setter Property="Padding" Value="{atom:MenuTokenResource TopLevelItemPadding}" />
+            <Setter Property="MinHeight">
+                <MultiBinding Converter="{x:Static atom:ConstrainedSizeConverter.Instance}" x:CompileBindings="True">
+                    <atom:MenuItemTokenResource Kind="ControlHeight" />
+                    <Binding Path="$parent[atom:Menu].SizeType" />
+                    <Binding Path="$parent[atom:Menu].Height" />
+                    <Binding Path="$parent[atom:Menu].MaxHeight" />
+                    <Binding Path="$parent[atom:Menu].Padding" />
+                </MultiBinding>
+            </Setter>
+            <Setter Property="Padding">
+                <MultiBinding Converter="{x:Static atom:DefaultPaddingConverter.Input}" x:CompileBindings="True">
+                    <atom:MenuTokenResource Kind="TopLevelItemPadding" />
+                    <Binding Path="$parent[atom:Menu].Height" />
+                    <atom:MenuTokenResource Kind="TopLevelItemLineHeight" />
+                    <Binding Path="$parent[atom:Menu].Padding" />
+                    <Binding Path="$parent[atom:Menu].MaxHeight" />
+                    <Binding Path="$parent[atom:Menu].SizeType" />
+                </MultiBinding>
+            </Setter>
             <Setter Property="FontSize" Value="{atom:MenuTokenResource TopLevelItemFontSize}" />
             <Style Selector="^ /template/ ContentPresenter#HeaderPresenter">
                 <Setter Property="LineHeight"

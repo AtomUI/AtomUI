@@ -45,8 +45,8 @@
     </unit>
     <unit id="InlineCollapsedMenuDescription">
       <segment>
-        <source>Collapsing turns the SideNav into an icon rail: the navigation narrows itself to the InlineCollapsedWidth token with the collapse motion of the design language, so the example only toggles IsCollapsed.</source>
-        <target state="translated">收起時 SideNav 變為圖示欄：導航以設計語言的收起動效把自身收窄到 InlineCollapsedWidth Token，範例只切換 IsCollapsed。</target>
+        <source>When IsCollapsed is on, SideNav animates to an icon rail with the width set by InlineCollapsedWidth. This example sets PopupMinWidth to 240. Submenus can grow wider to fit longer titles.</source>
+        <target state="translated">切換 IsCollapsed 時，SideNav 會依目前佈景主題的動畫收合為圖示欄，寬度由 InlineCollapsedWidth 決定。此範例將 PopupMinWidth 設為 240，子選單可隨較長的標題加寬。</target>
       </segment>
     </unit>
     <unit id="InlineCollapsedMenuTitle">

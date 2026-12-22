@@ -11,6 +11,16 @@
     <Setter Property="FocusAdorner" Value="{x:Null}" />
     <!-- The focus outline shadow is drawn outside the input frame and must not be clipped by the host. -->
     <Setter Property="ClipToBounds" Value="False" />
+    <Setter Property="Padding">
+        <MultiBinding Converter="{x:Static atom:DefaultPaddingConverter.Input}" x:CompileBindings="True">
+            <atom:OwnerTokenResource Kind="InputPadding" />
+            <Binding Path="$self.Height" />
+            <atom:OwnerTokenResource Kind="FontHeight" />
+            <atom:OwnerTokenResource Kind="BorderThickness" />
+            <Binding Path="$self.MaxHeight" />
+            <Binding Path="$self.SizeType" />
+        </MultiBinding>
+    </Setter>
     <Setter Property="Template">
         <ControlTemplate TargetType="atom:InfoPickerInput">
             <Panel>
@@ -18,6 +28,7 @@
                      for pointer hits on its padding; it is a local tab group ordered by TabIndex because the clear button
                      precedes the inputs in the frame's visual tree. -->
                 <atom:AddOnDecoratedBox
+                    atom:CustomizableSizeLayoutHelper.ArrangeSizeType="{TemplateBinding SizeType}"
                     Name="{x:Static atom:AddOnDecoratedBox.AddOnDecoratedBoxPart}"
                     Focusable="True"
                     IsTabStop="False"
@@ -26,6 +37,9 @@
                     IsInputFocusWithin="{TemplateBinding IsPickerOpen}"
                     MinWidth="{TemplateBinding MinWidth}"
                     StyleVariant="{TemplateBinding StyleVariant}"
+                    Padding="{TemplateBinding Padding}"
+                    CustomControlHeight="{TemplateBinding Height}"
+                    MaxHeight="{TemplateBinding MaxHeight}"
                     SizeType="{TemplateBinding SizeType}"
                     Status="{TemplateBinding Status}"
                     FormStatus="{TemplateBinding FormStatus}"

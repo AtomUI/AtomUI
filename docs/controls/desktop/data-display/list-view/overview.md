@@ -183,6 +183,8 @@ ListView 的状态模型由数据视图状态、选择状态、分页状态、�
 选择行为：
 
 - `SelectionAccess=None` 清空选择并暂停 `AlwaysSelected`。重新启用时按当前模式决定是否选中首个可选条目。
+- `SelectionMode="Multiple"` 时，单击会替换当前选区。按住 Ctrl（macOS 上用 ⌘）单击可逐项添加或取消选择。
+- `SelectionMode="Multiple, Toggle"` 时，直接单击即可添加或取消该项，其他已选项保持不变。单独设置 `Toggle` 时，最多只能选中一项。
 - `Selection.Select(i)` 和写入 `SelectedIndex` 都明确选中源索引 `i`，重复执行保持选中。`SelectionMode.Toggle` 控制用户手势。代码切换选中状态使用 `Selection.Toggle(i)`，取消选择使用 `Selection.Deselect(i)`。
 - 多选切回单选时保留活动项。若活动项已取消，保留源索引最小的已选项。单选时 `SelectAll()` 选择逻辑首个可选项，`SelectRange` 只选择有效区间的可用终点。
 - 数据源中的每一次出现拥有独立 internal EntryId；item 引用、`Equals`、`GetHashCode` 和显示值不参与源条目标识与选择映射。

@@ -1011,8 +1011,8 @@
     </unit>
     <unit id="SizeDescription">
       <segment>
-        <source>There are two compacted table sizes: middle and small. The small size is used in Modals only.</source>
-        <target state="translated">Há são dois compacted tabela tamanhos: centro e pequeno. O pequeno tamanho é usado em Modals somente.</target>
+        <source>Compare the three preset sizes with a custom table whose header and rows each have a height of 24.</source>
+        <target state="translated">Compare os três tamanhos predefinidos com uma tabela personalizada em que o cabeçalho e as linhas têm altura de 24.</target>
       </segment>
     </unit>
     <unit id="SizeTitle">

@@ -141,7 +141,7 @@ Token 变更要求：
 - 不把实例状态、交互状态、Form 状态、搜索运行状态或文本内容状态迁移为 Token。
 - 不在 TextBoxToken、LineEditToken 或 TextAreaToken 中复制 InputControlFrame 的边框、背景、圆角、focus shadow、error/warning、disabled 或 motion 状态 Token。
 - 不在 TextAreaToken 中表达自动高度、当前行数或 resize 当前拖拽高度。
-- `SizeType=Custom` 不新增专属字号 Token；它默认复用 Middle 分支，由用户显式属性完成自定义。
+- `SizeType=Custom` 使用基础字号，允许通过属性或样式覆盖。仅主题默认的上下内边距会随高度约束收缩。
 - 任何 Token scope 调整都必须同步其主题资源、generator 注册、控件文档和相关组合控件文档。
 
 ## 6. 承诺面裁决

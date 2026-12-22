@@ -13,6 +13,12 @@
         <target state="translated">基礎用法</target>
       </segment>
     </unit>
+    <unit id="ClickMultiSelect">
+      <segment>
+        <source>Click to multi-select</source>
+        <target state="translated">按一下即可多選</target>
+      </segment>
+    </unit>
     <unit id="ComponentCategory">
       <segment>
         <source>Data Display</source>
@@ -453,8 +459,8 @@
     </unit>
     <unit id="SelectionDescription">
       <segment>
-        <source>In Multiple mode, hold Ctrl (⌘ on Mac) and click to select or deselect individual items. Hold Shift and click to select a range.</source>
-        <target state="translated">多選時，按住 Ctrl（Mac 上用 ⌘）並按一下項目，可逐項選取或取消。按住 Shift 並按一下可選取連續多個項目。</target>
+        <source>In Multiple mode, turn on “Click to multi-select” or hold Ctrl (⌘ on Mac) to select or deselect individual items. Shift-click to select a range.</source>
+        <target state="translated">多選時，按住 Ctrl（Mac 上用 ⌘）逐項選取。開啟「按一下即可多選」後，直接點選即可選取，再按一下可取消。按住 Shift 並點選可選取連續多項。</target>
       </segment>
     </unit>
     <unit id="SelectionTitle">

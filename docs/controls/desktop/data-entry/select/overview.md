@@ -38,7 +38,7 @@ Select 的设计语言来自输入框、已选结果和候选弹层的组合。
 | 弹层语义 | 候选列表按 placement 打开，并可匹配控件宽度。 | `IsDropDownOpen`、`Placement`、`IsPopupMatchSelectWidth`。 |
 | 异步加载 | 打开控件时按上下文加载候选数据。 | `OptionsLoader`、`OptionsAsyncLoadContext`、`IsLoading`。 |
 
-`Custom` 尺寸不是 Select 的第四套专属 Token。主题层把 `SizeType=Custom` 归入 `Middle` 的默认字体和 padding 分支；用户显式设置尺寸属性时由 Avalonia 属性优先级决定最终布局。
+`SizeType=Custom` 使用基础字号和当前选择模式的默认内边距。设置 `Height` 或 `MaxHeight` 后，主题按可用高度收缩默认上下内边距。实例或样式指定的 `Padding`（包括零值）直接传给输入外框。
 
 ## 3. API 与契约模型
 
@@ -349,7 +349,7 @@ Tags 在本次查询成功且没有匹配项时提供新标签。打开时 `IsAu
 
 ### 8.5 Custom SizeType 模型
 
-`SizeType=Custom` 共享 `Middle` 字体和 padding 默认分支。该语义必须同时传递给 `SelectAddOnDecoratedBox`、`SelectFilterTextBox`、`SelectResultOptionsBox` 和 `SelectTag`，保证单选、多选和 Tags 模式尺寸基线一致。
+`SelectAddOnDecoratedBox` 使用宿主的有效内边距。`SelectFilterTextBox` 继承宿主字号，多选和 Tags 模式下的 `SelectTag` 按内容区域限制高度。清除显式内边距后，主题根据选择模式和选中状态重新计算默认值。
 
 ## 9. 文档导航与验证策略
 

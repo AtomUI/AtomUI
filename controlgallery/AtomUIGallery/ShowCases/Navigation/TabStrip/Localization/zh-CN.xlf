@@ -493,5 +493,17 @@
         <target state="translated">滑动</target>
       </segment>
     </unit>
+    <unit id="ContextMenuDescription">
+      <segment>
+        <source>Right-click a tab. The first strip uses the standard menu. The second selects the tab and offers only two actions.</source>
+        <target state="translated">右键点击页签。第一组使用默认菜单，第二组同时选中目标，只显示两项操作。</target>
+      </segment>
+    </unit>
+    <unit id="ContextMenuTitle">
+      <segment>
+        <source>Tab context menu</source>
+        <target state="translated">页签右键菜单</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

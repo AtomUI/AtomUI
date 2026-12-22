@@ -3,129 +3,167 @@
              xmlns:atom="https://atomui.net"
              xmlns:product="https://atomui.net/gallery"
              xmlns:workspaceviews="using:AtomUIGallery.Workspace.Views"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
              xmlns:vm="using:AtomUIGallery.Workspace.ViewModels"
              x:Class="AtomUIGallery.Workspace.Views.WorkspaceWindow"
              x:DataType="vm:WorkspaceWindowViewModel"
              Icon="/Assets/AtomUIGallery.ico"
              Title="{product:WorkspaceWindowLangResource WindowTitle}"
-             IsTitleVisible="False"
+             LogoVisibility="Never"
+             IsTitleVisible="True"
              IsPinCaptionButtonVisible="True"
              IsFullScreenCaptionButtonVisible="True"
              WindowState="Normal"
              WindowStartupLocation="CenterScreen"
-             Height="900"
+             Height="718"
              MinWidth="520"
-             Width="1300">
+             MinHeight="420"
+             Width="1242">
+    <atom:Window.Styles>
+        <Style Selector="atom|MenuItem.window-actions /template/ atom|Popup#PART_Popup">
+            <Setter Property="HorizontalOffset" Value="-2.5" />
+            <Setter Property="MarginToAnchor" Value="3" />
+        </Style>
+        <Style Selector="Grid.gallery-modal">
+            <Setter Property="Effect">
+                <BlurEffect Radius="8" />
+            </Setter>
+        </Style>
+        <Style Selector="gallery|GalleryNavigationView, gallery|GalleryWindowTitleBar">
+            <Setter Property="FontFamily" Value="Helvetica Neue, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" />
+        </Style>
+        <Style Selector="gallery|GalleryNavigationView">
+            <Setter Property="OverlayWidth" Value="222" />
+            <Setter Property="OverlayBrush" Value="#40171921" />
+            <Setter Property="Background" Value="{DynamicResource GallerySidebar}" />
+            <Setter Property="Foreground" Value="{DynamicResource GuideSub}" />
+            <Setter Property="SelectionBrush" Value="{DynamicResource GalleryAccent}" />
+            <Setter Property="SelectionBackground" Value="{DynamicResource GalleryAccentFill}" />
+        </Style>
+        <Style Selector="gallery|GalleryNavigationView:compact Button.settings /template/ TextBlock#SettingsLabel">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Button.settings:pointerover /template/ Border">
+            <Setter Property="Background" Value="{DynamicResource GuideHover}" />
+        </Style>
+    </atom:Window.Styles>
     <atom:Window.Resources>
-        <atom:Menu x:Key="WorkspaceTitleBarMenu">
-            <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemSettings}">
-                <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemWindowOptions}">
-                    <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemEnableFullScreen}"
-                                   ToggleType="CheckBox"
-                                   IsChecked="True"
-                                   Tag="{x:Static workspaceviews:WindowMenuItemKind.FullScreen}" />
-                    <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemEnablePin}"
-                                   ToggleType="CheckBox"
-                                   IsChecked="True"
-                                   Tag="{x:Static workspaceviews:WindowMenuItemKind.Pin}" />
-                    <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemEnableMinimize}"
-                                   ToggleType="CheckBox"
-                                   IsChecked="True"
-                                   Tag="{x:Static workspaceviews:WindowMenuItemKind.Minimize}" />
-                    <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemEnableMaximize}"
-                                   ToggleType="CheckBox"
-                                   IsChecked="True"
-                                   Tag="{x:Static workspaceviews:WindowMenuItemKind.Maximize}" />
-                    <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemEnableMove}"
-                                   ToggleType="CheckBox"
-                                   IsChecked="True"
-                                   Tag="{x:Static workspaceviews:WindowMenuItemKind.Move}" />
-                    <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemEnableResize}"
-                                   ToggleType="CheckBox"
-                                   IsChecked="True"
-                                   Tag="{x:Static workspaceviews:WindowMenuItemKind.Resize}" />
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Default">
+                    <SolidColorBrush x:Key="GallerySidebar">#F8F9FA</SolidColorBrush>
+                    <SolidColorBrush x:Key="GalleryAccent">#DF3639</SolidColorBrush>
+                    <SolidColorBrush x:Key="GalleryAccentFill">#FCEDEE</SolidColorBrush>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="GallerySidebar">#141417</SolidColorBrush>
+                    <SolidColorBrush x:Key="GalleryAccent">#FF7474</SolidColorBrush>
+                    <SolidColorBrush x:Key="GalleryAccentFill">#2E2124</SolidColorBrush>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+            <atom:Menu x:Key="WorkspaceTitleBarMenu" PopupHostMode="Overlay">
+                <atom:MenuItem Classes="window-actions" AutomationProperties.Name="{product:WorkspaceWindowLangResource MenuItemSettings}"
+                               atom:ToolTip.Tip="{product:WorkspaceWindowLangResource MenuItemSettings}">
+                    <atom:MenuItem.Header>
+                        <workspaceviews:GalleryGlyph Data="{StaticResource Gallery.ellipsis}" Foreground="{DynamicResource GuideSub}" />
+                    </atom:MenuItem.Header>
+                    <atom:MenuItem Click="HandleSearch" MinWidth="210" Height="37" Margin="0,2,0,0">
+                        <atom:MenuItem.Header>
+                            <Grid ColumnDefinitions="Auto,*,Auto" Width="188" ColumnSpacing="10" Margin="-10,0,-14,0">
+                                <workspaceviews:GalleryGlyph Data="{StaticResource Gallery.search}" Foreground="{DynamicResource GuideSub}" />
+                                <TextBlock Grid.Column="1" FontSize="13" Foreground="{DynamicResource GuideInk}" VerticalAlignment="Center"
+                                           Text="{product:CaseNavigationLangResource SearchComponents}" />
+                                <Border Grid.Column="2" Background="{DynamicResource CatalogPanel}" CornerRadius="4" Padding="6,1.5"
+                                        BorderThickness="1" BorderBrush="{DynamicResource GuideEdge}" VerticalAlignment="Center">
+                                    <TextBlock Name="MenuShortcut" FontSize="11" Foreground="{DynamicResource GuideSub}" />
+                                </Border>
+                            </Grid>
+                        </atom:MenuItem.Header>
+                    </atom:MenuItem>
+                    <atom:MenuItem Click="HandleWindowOptions" MinWidth="210" Height="36">
+                        <atom:MenuItem.Header>
+                            <Grid ColumnDefinitions="Auto,*,Auto" Width="188" ColumnSpacing="10" Margin="-10,0,-14,0">
+                                <workspaceviews:GalleryGlyph Data="{StaticResource Gallery.panels-top-left}" Foreground="{DynamicResource GuideSub}" />
+                                <TextBlock Grid.Column="1" FontSize="13" Foreground="{DynamicResource GuideInk}" VerticalAlignment="Center"
+                                           Text="{product:WorkspaceWindowLangResource MenuItemWindowOptions}" />
+                                <workspaceviews:GalleryGlyph Grid.Column="2" Data="M9 6l6 6-6 6" Foreground="{DynamicResource GuideSub}" />
+                            </Grid>
+                        </atom:MenuItem.Header>
+                    </atom:MenuItem>
+                    <atom:MenuItem Click="HandleOpenSettings" MinWidth="210" Height="36">
+                        <atom:MenuItem.Header>
+                            <Grid ColumnDefinitions="Auto,*,Auto" Width="188" ColumnSpacing="10" Margin="-10,0,-14,0">
+                                <workspaceviews:GalleryGlyph Data="{StaticResource Gallery.palette}" Foreground="{DynamicResource GuideSub}" />
+                                <TextBlock Grid.Column="1" FontSize="13" Foreground="{DynamicResource GuideInk}" VerticalAlignment="Center"
+                                           Text="{product:CaseNavigationLangResource ThemeSettings}" />
+                                <workspaceviews:GalleryGlyph Grid.Column="2" Data="M9 6l6 6-6 6" Foreground="{DynamicResource GuideSub}" />
+                            </Grid>
+                        </atom:MenuItem.Header>
+                    </atom:MenuItem>
+                    <atom:MenuItem Click="HandleInterfaceLanguage" MinWidth="210" Height="36">
+                        <atom:MenuItem.Header>
+                            <Grid ColumnDefinitions="Auto,*,Auto" Width="188" ColumnSpacing="10" Margin="-10,0,-14,0">
+                                <workspaceviews:GalleryGlyph Data="{StaticResource Gallery.languages}" Foreground="{DynamicResource GuideSub}" />
+                                <TextBlock Grid.Column="1" FontSize="13" Foreground="{DynamicResource GuideInk}" VerticalAlignment="Center"
+                                           Text="{product:CaseNavigationLangResource InterfaceLanguage}" />
+                                <TextBlock Grid.Column="2" Name="MenuLanguage" FontSize="12" Foreground="{DynamicResource GuideSub}" />
+                            </Grid>
+                        </atom:MenuItem.Header>
+                    </atom:MenuItem>
+                    <atom:MenuItem Click="HandleDirection" MinWidth="210" Height="36">
+                        <atom:MenuItem.Header>
+                            <Grid ColumnDefinitions="Auto,*,Auto" Width="188" ColumnSpacing="10" Margin="-10,0,-14,0">
+                                <workspaceviews:GalleryGlyph Data="{StaticResource Gallery.arrow-left-right}" Foreground="{DynamicResource GuideSub}" />
+                                <TextBlock Grid.Column="1" FontSize="13" Foreground="{DynamicResource GuideInk}" VerticalAlignment="Center"
+                                           Text="{product:CaseNavigationLangResource Direction}" />
+                                <TextBlock Grid.Column="2" Name="MenuDirection" FontSize="12" Foreground="{DynamicResource GuideSub}" />
+                            </Grid>
+                        </atom:MenuItem.Header>
+                    </atom:MenuItem>
+                    <atom:MenuSeparator Margin="8,2" />
+                    <atom:MenuItem Click="HandleOverview" MinWidth="210" Height="36">
+                        <atom:MenuItem.Header>
+                            <Grid ColumnDefinitions="Auto,*,Auto" Width="188" ColumnSpacing="10" Margin="-10,0,-14,0">
+                                <workspaceviews:GalleryGlyph Data="{StaticResource Gallery.house}" Foreground="{DynamicResource GuideSub}" />
+                                <TextBlock Grid.Column="1" FontSize="13" Foreground="{DynamicResource GuideInk}" VerticalAlignment="Center"
+                                           Text="{product:CaseNavigationLangResource Overview}" />
+                            </Grid>
+                        </atom:MenuItem.Header>
+                    </atom:MenuItem>
+                    <atom:MenuItem Click="HandleAbout" MinWidth="210" Height="36" Margin="0,0,0,3">
+                        <atom:MenuItem.Header>
+                            <Grid ColumnDefinitions="Auto,*,Auto" Width="188" ColumnSpacing="10" Margin="-10,0,-14,0">
+                                <workspaceviews:GalleryGlyph Data="{StaticResource Gallery.users}" Foreground="{DynamicResource GuideSub}" />
+                                <TextBlock Grid.Column="1" FontSize="13" Foreground="{DynamicResource GuideInk}" VerticalAlignment="Center"
+                                           Text="{product:CaseNavigationLangResource Community}" />
+                            </Grid>
+                        </atom:MenuItem.Header>
+                    </atom:MenuItem>
                 </atom:MenuItem>
-            </atom:MenuItem>
-            <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemTheme}">
-                <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemDesignLanguage}"
-                               Tag="{x:Static workspaceviews:WindowMenuItemKind.ThemeCatalog}" />
-                <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemBrandColor}"
-                               Tag="{x:Static workspaceviews:WindowMenuItemKind.BrandColor}" />
-                <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemNeutralColor}"
-                               Tag="{x:Static workspaceviews:WindowMenuItemKind.NeutralColor}" />
-                <atom:MenuSeparator />
-                <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemAppearance}">
-                    <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemLightMode}"
-                                   ToggleType="Radio"
-                                   GroupName="ThemeAppearance"
-                                   IsChecked="{Binding IsLightAppearanceMode}"
-                                   Tag="{x:Static workspaceviews:WindowMenuItemKind.LightMode}" />
-                    <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemDarkMode}"
-                                   ToggleType="Radio"
-                                   GroupName="ThemeAppearance"
-                                   IsChecked="{Binding IsDarkAppearanceMode}"
-                                   Tag="{x:Static workspaceviews:WindowMenuItemKind.DarkMode}" />
-                    <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemFollowSystem}"
-                                   ToggleType="Radio"
-                                   GroupName="ThemeAppearance"
-                                   IsChecked="{Binding IsSystemAppearanceMode}"
-                                   Tag="{x:Static workspaceviews:WindowMenuItemKind.FollowSystem}" />
-                </atom:MenuItem>
-                <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemCompactMode}"
-                               ToggleType="CheckBox"
-                               Tag="{x:Static workspaceviews:WindowMenuItemKind.Compact}" />
-                <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemOtherThemes}"
-                               Tag="{x:Static workspaceviews:WindowMenuItemKind.OtherThemes}" />
-                <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemEnableMotion}"
-                               ToggleType="CheckBox"
-                               IsChecked="True"
-                               Tag="{x:Static workspaceviews:WindowMenuItemKind.Motion}" />
-                <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemEnableInteractionEffect}"
-                               ToggleType="CheckBox"
-                               IsChecked="True"
-                               Tag="{x:Static workspaceviews:WindowMenuItemKind.WaveSpirit}" />
-            </atom:MenuItem>
-            <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemLanguage}">
-                <atom:MenuItem Header="简体中文"
-                               ToggleType="Radio"
-                               IsChecked="{Binding IsZhCN}"
-                               Tag="{x:Static workspaceviews:WindowMenuItemKind.LanguageZhCN}" />
-                <atom:MenuItem Header="繁體中文"
-                               ToggleType="Radio"
-                               IsChecked="{Binding IsZhTW}"
-                               Tag="{x:Static workspaceviews:WindowMenuItemKind.LanguageZhTW}" />
-                <atom:MenuItem Header="English"
-                               ToggleType="Radio"
-                               IsChecked="{Binding IsEnUS}"
-                               Tag="{x:Static workspaceviews:WindowMenuItemKind.LanguageEnUS}" />
-                <atom:MenuItem Header="Português (Brasil)"
-                               ToggleType="Radio"
-                               IsChecked="{Binding IsPtBR}"
-                               Tag="{x:Static workspaceviews:WindowMenuItemKind.LanguagePtBR}" />
-            </atom:MenuItem>
-            <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemLayoutDirection}">
-                <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemLayoutDirectionFollowLanguage}"
-                               ToggleType="Radio"
-                               GroupName="LayoutDirection"
-                               IsChecked="{Binding IsLayoutDirectionFollowingLanguage, Mode=OneWay}"
-                               Tag="{x:Static workspaceviews:WindowMenuItemKind.LayoutDirectionFollowLanguage}" />
-                <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemLayoutDirectionLeftToRight}"
-                               ToggleType="Radio"
-                               GroupName="LayoutDirection"
-                               IsChecked="{Binding IsLayoutDirectionLeftToRight, Mode=OneWay}"
-                               Tag="{x:Static workspaceviews:WindowMenuItemKind.LayoutDirectionLeftToRight}" />
-                <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemLayoutDirectionRightToLeft}"
-                               ToggleType="Radio"
-                               GroupName="LayoutDirection"
-                               IsChecked="{Binding IsLayoutDirectionRightToLeft, Mode=OneWay}"
-                               Tag="{x:Static workspaceviews:WindowMenuItemKind.LayoutDirectionRightToLeft}" />
-            </atom:MenuItem>
-        </atom:Menu>
+            </atom:Menu>
+            <Button x:Key="GallerySettingsButton" Classes="settings" HorizontalAlignment="Stretch"
+                    Height="60" Click="HandleOpenSettings" Foreground="{DynamicResource GuideSub}"
+                    AutomationProperties.Name="{product:WorkspaceWindowLangResource MenuItemSettings}">
+                <Button.Template>
+                    <ControlTemplate>
+                        <Border Background="Transparent" CornerRadius="7" Margin="11,0">
+                            <StackPanel Orientation="Horizontal" Margin="13,0,0,0" Spacing="10" VerticalAlignment="Center">
+                                <workspaceviews:GalleryGlyph Data="{StaticResource Gallery.sliders-horizontal}" />
+                                <TextBlock Name="SettingsLabel" FontSize="13" Margin="0,0,0,17" Text="{product:WorkspaceWindowLangResource MenuItemSettings}" />
+                            </StackPanel>
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </ResourceDictionary>
     </atom:Window.Resources>
+    <atom:Window.RightAddOn>
+        <workspaceviews:WorkspaceAppearanceMenu Name="WindowTools" />
+    </atom:Window.RightAddOn>
     <Grid RowDefinitions="Auto,*">
         <Border Name="TitleBarBottomSeparator"
                 Height="1"
-                Background="{atom:SharedTokenResource ColorBorderSecondary}"
+                Background="{DynamicResource GuideEdge}"
                 IsHitTestVisible="False" />
         <Grid Name="ShellHost" Grid.Row="1" />
     </Grid>

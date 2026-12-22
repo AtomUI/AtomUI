@@ -1,0 +1,59 @@
+{
+  "6.4.0-preview.1": {
+    "commit": "30eb16d1bfcbda37ad285b98356d87fb1c86ced3",
+    "comparison": {
+      "count": 0,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "reviewed": {
+      "deployment": "220e9de14b39d47b5026af5422d6a3a261d10eae88b634cffedf0fdc3e48099a",
+      "generated-api": "7c793d4aec9d8426dbd305c749d27ed511564cf018a69b4adf99f84e5787460d",
+      "icons": "ace225cdf0a0d738caa5c774ea6d57ec2e490f1f15d0d86af00d69d6f8fb2692",
+      "layout": "6ca91dfb318f423c67507bd5c55ad1cfe47238b4b86a61a290421a18ae5e3880",
+      "tabs": "664d91e4e9cae9541a28b956453f3f6f1c5acc5e34fac23432869be421d17daf"
+    },
+    "routes": {
+      "AtomUI.Desktop.Controls.DataGrid": "layout",
+      "AtomUI.Desktop.Controls.I18n.PtBR": "tabs",
+      "AtomUI.Icons.Shared": "icons",
+      "AtomUI.Native": "deployment",
+      "build": "deployment"
+    },
+    "rules": {
+      "deployment": {
+        "package": "AtomUI.Core",
+        "verify": [
+          "publishedRegistration"
+        ]
+      },
+      "generated-api": {
+        "package": "AtomUI.Generator",
+        "verify": [
+          "nullableSignatures"
+        ]
+      },
+      "icons": {
+        "package": "AtomUI.Icons.AntDesign",
+        "verify": [
+          "catalogNullability"
+        ]
+      },
+      "layout": {
+        "review": {
+          "M:AtomUI.Desktop.Controls.Window.OnResized(Avalonia.Controls.WindowResizedEventArgs)": null,
+          "T:AtomUI.Desktop.Controls.ComboBox": "T:AtomUI.Desktop.Controls.ComboBox",
+          "T:AtomUI.Desktop.Controls.DataGrid": "T:AtomUI.Desktop.Controls.DataGrid"
+        },
+        "verify": [
+          "compactLayout"
+        ]
+      },
+      "tabs": {
+        "package": "AtomUI.Desktop.Controls",
+        "verify": [
+          "closePermissions"
+        ]
+      }
+    }
+  }
+}

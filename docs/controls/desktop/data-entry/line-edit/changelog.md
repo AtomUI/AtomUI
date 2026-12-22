@@ -1,5 +1,10 @@
 # LineEdit Changelog
 
+## 2026-12-22
+
+- Fixed
+  - 修复低高度下文字偏移、附加按钮越界和切换尺寸后内容位置未更新的问题（[#577](https://github.com/AtomUI/AtomUI/issues/577)）。多行输入也遵守显式高度上限。
+
 ## 2026-12-21
 
 - Fixed

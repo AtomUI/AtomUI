@@ -16,7 +16,7 @@
     <unit id="Components">
       <segment>
         <source>Components</source>
-        <target state="translated">組件</target>
+        <target state="translated">元件圖鑑</target>
       </segment>
     </unit>
     <unit id="DataDisplay">
@@ -28,43 +28,43 @@
     <unit id="DataDisplay_Avatar">
       <segment>
         <source>Avatar</source>
-        <target state="translated">Avatar 頭像</target>
+        <target state="translated">頭像</target>
       </segment>
     </unit>
     <unit id="DataDisplay_Badge">
       <segment>
         <source>Badge</source>
-        <target state="translated">Badge 徽標數</target>
+        <target state="translated">徽標數</target>
       </segment>
     </unit>
     <unit id="DataDisplay_Calendar">
       <segment>
         <source>Calendar</source>
-        <target state="translated">Calendar 日曆</target>
+        <target state="translated">日曆</target>
       </segment>
     </unit>
     <unit id="DataDisplay_Card">
       <segment>
         <source>Card</source>
-        <target state="translated">Card 卡片</target>
+        <target state="translated">卡片</target>
       </segment>
     </unit>
     <unit id="DataDisplay_Carousel">
       <segment>
         <source>Carousel</source>
-        <target state="translated">Carousel 走馬燈</target>
+        <target state="translated">走馬燈</target>
       </segment>
     </unit>
     <unit id="DataDisplay_Collapse">
       <segment>
         <source>Collapse</source>
-        <target state="translated">Collapse 折疊面板</target>
+        <target state="translated">折疊面板</target>
       </segment>
     </unit>
     <unit id="DataDisplay_DataGrid">
       <segment>
         <source>DataGrid</source>
-        <target state="translated">DataGrid 數據表格</target>
+        <target state="translated">數據表格</target>
       </segment>
     </unit>
     <unit id="DataDisplay_DateViewer">
@@ -76,91 +76,91 @@
     <unit id="DataDisplay_Descriptions">
       <segment>
         <source>Descriptions</source>
-        <target state="translated">Descriptions 描述列表</target>
+        <target state="translated">描述列表</target>
       </segment>
     </unit>
     <unit id="DataDisplay_Empty">
       <segment>
         <source>Empty</source>
-        <target state="translated">Empty 空狀態</target>
+        <target state="translated">空狀態</target>
       </segment>
     </unit>
     <unit id="DataDisplay_Expander">
       <segment>
         <source>Expander</source>
-        <target state="translated">Expander 展開面板</target>
+        <target state="translated">展開面板</target>
       </segment>
     </unit>
     <unit id="DataDisplay_GroupBox">
       <segment>
         <source>GroupBox</source>
-        <target state="translated">GroupBox 分組盒</target>
+        <target state="translated">分組盒</target>
       </segment>
     </unit>
     <unit id="DataDisplay_ImagePreviewer">
       <segment>
         <source>ImagePreviewer</source>
-        <target state="translated">ImagePreviewer 圖片預覽</target>
+        <target state="translated">圖片預覽</target>
       </segment>
     </unit>
     <unit id="DataDisplay_InfoFlyout">
       <segment>
         <source>InfoFlyout</source>
-        <target state="translated">InfoFlyout 信息提示</target>
+        <target state="translated">信息提示</target>
       </segment>
     </unit>
     <unit id="DataDisplay_List">
       <segment>
         <source>List</source>
-        <target state="translated">List 列表</target>
+        <target state="translated">列表</target>
       </segment>
     </unit>
     <unit id="DataDisplay_QRCode">
       <segment>
         <source>QRCode</source>
-        <target state="translated">QRCode 二維碼</target>
+        <target state="translated">二維碼</target>
       </segment>
     </unit>
     <unit id="DataDisplay_Segmented">
       <segment>
         <source>Segmented</source>
-        <target state="translated">Segmented 分段控制器</target>
+        <target state="translated">分段控制器</target>
       </segment>
     </unit>
     <unit id="DataDisplay_Statistic">
       <segment>
         <source>Statistic</source>
-        <target state="translated">Statistic 統計數值</target>
+        <target state="translated">統計數值</target>
       </segment>
     </unit>
     <unit id="DataDisplay_Tag">
       <segment>
         <source>Tag</source>
-        <target state="translated">Tag 標籤</target>
+        <target state="translated">標籤</target>
       </segment>
     </unit>
     <unit id="DataDisplay_Timeline">
       <segment>
         <source>Timeline</source>
-        <target state="translated">Timeline 時間軸</target>
+        <target state="translated">時間軸</target>
       </segment>
     </unit>
     <unit id="DataDisplay_Tooltip">
       <segment>
         <source>Tooltip</source>
-        <target state="translated">Tooltip 文字提示</target>
+        <target state="translated">文字提示</target>
       </segment>
     </unit>
     <unit id="DataDisplay_Tour">
       <segment>
         <source>Tour</source>
-        <target state="translated">Tour 漫遊式引導</target>
+        <target state="translated">漫遊式引導</target>
       </segment>
     </unit>
     <unit id="DataDisplay_TreeView">
       <segment>
         <source>TreeView</source>
-        <target state="translated">TreeView 樹形控件</target>
+        <target state="translated">樹形控件</target>
       </segment>
     </unit>
     <unit id="DataEntry">
@@ -172,109 +172,109 @@
     <unit id="DataEntry_AutoComplete">
       <segment>
         <source>AutoComplete</source>
-        <target state="translated">AutoComplete 自動完成</target>
+        <target state="translated">自動完成</target>
       </segment>
     </unit>
     <unit id="DataEntry_Cascader">
       <segment>
         <source>Cascader</source>
-        <target state="translated">Cascader 級聯選擇</target>
+        <target state="translated">級聯選擇</target>
       </segment>
     </unit>
     <unit id="DataEntry_CheckBox">
       <segment>
         <source>CheckBox</source>
-        <target state="translated">CheckBox 多選框</target>
+        <target state="translated">多選框</target>
       </segment>
     </unit>
     <unit id="DataEntry_ColorPicker">
       <segment>
         <source>ColorPicker</source>
-        <target state="translated">ColorPicker 顏色選擇器</target>
+        <target state="translated">顏色選擇器</target>
       </segment>
     </unit>
     <unit id="DataEntry_DatePicker">
       <segment>
         <source>DatePicker</source>
-        <target state="translated">DatePicker 日期選擇器</target>
+        <target state="translated">日期選擇器</target>
       </segment>
     </unit>
     <unit id="DataEntry_Form">
       <segment>
         <source>Form</source>
-        <target state="translated">Form 表單</target>
+        <target state="translated">表單</target>
       </segment>
     </unit>
     <unit id="DataEntry_LineEdit">
       <segment>
         <source>LineEdit</source>
-        <target state="translated">LineEdit 輸入框</target>
+        <target state="translated">輸入框</target>
       </segment>
     </unit>
     <unit id="DataEntry_Mentions">
       <segment>
         <source>Mentions</source>
-        <target state="translated">Mentions 提及</target>
+        <target state="translated">提及</target>
       </segment>
     </unit>
     <unit id="DataEntry_NumberUpDown">
       <segment>
         <source>NumberUpDown</source>
-        <target state="translated">NumberUpDown 數字輸入框</target>
+        <target state="translated">數字輸入框</target>
       </segment>
     </unit>
     <unit id="DataEntry_RadioButton">
       <segment>
         <source>RadioButton</source>
-        <target state="translated">RadioButton 單選框</target>
+        <target state="translated">單選框</target>
       </segment>
     </unit>
     <unit id="DataEntry_Rate">
       <segment>
         <source>Rate</source>
-        <target state="translated">Rate 評分</target>
+        <target state="translated">評分</target>
       </segment>
     </unit>
     <unit id="DataEntry_Select">
       <segment>
         <source>Select</source>
-        <target state="translated">Select 選擇器</target>
+        <target state="translated">選擇器</target>
       </segment>
     </unit>
     <unit id="DataEntry_Slider">
       <segment>
         <source>Slider</source>
-        <target state="translated">Slider 滑動輸入條</target>
+        <target state="translated">滑動輸入條</target>
       </segment>
     </unit>
     <unit id="DataEntry_TimePicker">
       <segment>
         <source>TimePicker</source>
-        <target state="translated">TimePicker 時間選擇器</target>
+        <target state="translated">時間選擇器</target>
       </segment>
     </unit>
     <unit id="DataEntry_ToggleSwitch">
       <segment>
         <source>ToggleSwitch</source>
-        <target state="translated">ToggleSwitch 開關</target>
+        <target state="translated">開關</target>
       </segment>
     </unit>
     <unit id="DataEntry_Transfer">
       <segment>
         <source>Transfer</source>
-        <target state="translated">Transfer 穿梭框</target>
+        <target state="translated">穿梭框</target>
       </segment>
     </unit>
     <unit id="DataEntry_TreeSelect">
       <segment>
         <source>TreeSelect</source>
-        <target state="translated">TreeSelect 樹選擇</target>
+        <target state="translated">樹選擇</target>
       </segment>
     </unit>
     <unit id="DataEntry_Upload">
       <segment>
         <source>Upload</source>
-        <target state="translated">Upload 上傳</target>
+        <target state="translated">上傳</target>
       </segment>
     </unit>
     <unit id="ExpandNavigation">
@@ -292,67 +292,67 @@
     <unit id="Feedback_Alert">
       <segment>
         <source>Alert</source>
-        <target state="translated">Alert 警告提示</target>
+        <target state="translated">警告提示</target>
       </segment>
     </unit>
     <unit id="Feedback_Drawer">
       <segment>
         <source>Drawer</source>
-        <target state="translated">Drawer 抽屜</target>
+        <target state="translated">抽屜</target>
       </segment>
     </unit>
     <unit id="Feedback_Message">
       <segment>
         <source>Message</source>
-        <target state="translated">Message 全局提示</target>
+        <target state="translated">全局提示</target>
       </segment>
     </unit>
     <unit id="Feedback_Modal">
       <segment>
         <source>Modal</source>
-        <target state="translated">Modal 對話框</target>
+        <target state="translated">對話框</target>
       </segment>
     </unit>
     <unit id="Feedback_Notification">
       <segment>
         <source>Notification</source>
-        <target state="translated">Notification 通知提醒框</target>
+        <target state="translated">通知提醒框</target>
       </segment>
     </unit>
     <unit id="Feedback_PopupConfirm">
       <segment>
         <source>PopupConfirm</source>
-        <target state="translated">PopupConfirm 氣泡確認框</target>
+        <target state="translated">氣泡確認框</target>
       </segment>
     </unit>
     <unit id="Feedback_ProgressBar">
       <segment>
         <source>ProgressBar</source>
-        <target state="translated">ProgressBar 進度條</target>
+        <target state="translated">進度條</target>
       </segment>
     </unit>
     <unit id="Feedback_Result">
       <segment>
         <source>Result</source>
-        <target state="translated">Result 結果</target>
+        <target state="translated">結果</target>
       </segment>
     </unit>
     <unit id="Feedback_Skeleton">
       <segment>
         <source>Skeleton</source>
-        <target state="translated">Skeleton 骨架屏</target>
+        <target state="translated">骨架屏</target>
       </segment>
     </unit>
     <unit id="Feedback_Spin">
       <segment>
         <source>Spin</source>
-        <target state="translated">Spin 加載提示</target>
+        <target state="translated">加載提示</target>
       </segment>
     </unit>
     <unit id="Feedback_Watermark">
       <segment>
         <source>Watermark</source>
-        <target state="translated">Watermark 水印</target>
+        <target state="translated">水印</target>
       </segment>
     </unit>
     <unit id="General">
@@ -370,25 +370,25 @@
     <unit id="General_Button">
       <segment>
         <source>Button</source>
-        <target state="translated">Button 按鈕</target>
+        <target state="translated">按鈕</target>
       </segment>
     </unit>
     <unit id="General_CustomizeTheme">
       <segment>
         <source>CustomizeTheme</source>
-        <target state="translated">CustomizeTheme 主題</target>
+        <target state="translated">主題</target>
       </segment>
     </unit>
     <unit id="General_FloatButton">
       <segment>
         <source>FloatButton</source>
-        <target state="translated">FloatButton 懸浮按鈕</target>
+        <target state="translated">懸浮按鈕</target>
       </segment>
     </unit>
     <unit id="General_Icons">
       <segment>
         <source>Icons</source>
-        <target state="translated">Icons 圖標</target>
+        <target state="translated">圖標</target>
       </segment>
     </unit>
     <unit id="General_Palette">
@@ -400,25 +400,25 @@
     <unit id="General_TextBlock">
       <segment>
         <source>TextBlock</source>
-        <target state="translated">TextBlock 文字</target>
+        <target state="translated">文字</target>
       </segment>
     </unit>
     <unit id="General_Separator">
       <segment>
         <source>Separator</source>
-        <target state="translated">Separator 分割線</target>
+        <target state="translated">分割線</target>
       </segment>
     </unit>
     <unit id="General_SplitButton">
       <segment>
         <source>SplitButton</source>
-        <target state="translated">SplitButton 分割按鈕</target>
+        <target state="translated">分割按鈕</target>
       </segment>
     </unit>
     <unit id="General_Window">
       <segment>
         <source>Window</source>
-        <target state="translated">Window 視窗</target>
+        <target state="translated">視窗</target>
       </segment>
     </unit>
     <unit id="Layout">
@@ -430,37 +430,37 @@
     <unit id="Layout_AdaptiveLayout">
       <segment>
         <source>AdaptiveLayout</source>
-        <target state="translated">AdaptiveLayout 自適應分欄</target>
+        <target state="translated">自適應分欄</target>
       </segment>
     </unit>
     <unit id="Layout_FlexPanel">
       <segment>
         <source>FlexPanel</source>
-        <target state="translated">FlexPanel 彈性佈局</target>
+        <target state="translated">彈性佈局</target>
       </segment>
     </unit>
     <unit id="Layout_Grid">
       <segment>
         <source>Grid</source>
-        <target state="translated">Grid 柵格佈局</target>
+        <target state="translated">柵格佈局</target>
       </segment>
     </unit>
     <unit id="Layout_Masonry">
       <segment>
         <source>Masonry</source>
-        <target state="translated">Masonry 瀑布流</target>
+        <target state="translated">瀑布流</target>
       </segment>
     </unit>
     <unit id="Layout_Space">
       <segment>
         <source>Space</source>
-        <target state="translated">Space 間距</target>
+        <target state="translated">間距</target>
       </segment>
     </unit>
     <unit id="Layout_Splitter">
       <segment>
         <source>Splitter</source>
-        <target state="translated">Splitter 分隔面板</target>
+        <target state="translated">分隔面板</target>
       </segment>
     </unit>
     <unit id="Navigation">
@@ -472,61 +472,61 @@
     <unit id="Navigation_Breadcrumb">
       <segment>
         <source>Breadcrumb</source>
-        <target state="translated">Breadcrumb 麵包屑</target>
+        <target state="translated">麵包屑</target>
       </segment>
     </unit>
     <unit id="Navigation_ButtonSpinner">
       <segment>
         <source>ButtonSpinner</source>
-        <target state="translated">ButtonSpinner 選項按鈕</target>
+        <target state="translated">選項按鈕</target>
       </segment>
     </unit>
     <unit id="Navigation_ComboBox">
       <segment>
         <source>ComboBox</source>
-        <target state="translated">ComboBox 組合框</target>
+        <target state="translated">組合框</target>
       </segment>
     </unit>
     <unit id="Navigation_DropdownButton">
       <segment>
         <source>DropdownButton</source>
-        <target state="translated">DropdownButton 下拉菜單</target>
+        <target state="translated">下拉菜單</target>
       </segment>
     </unit>
     <unit id="Navigation_Menu">
       <segment>
         <source>Menu</source>
-        <target state="translated">Menu 菜單</target>
+        <target state="translated">菜單</target>
       </segment>
     </unit>
     <unit id="Navigation_Nav">
       <segment>
         <source>SideNav / TopNav</source>
-        <target state="translated">SideNav / TopNav 導航</target>
+        <target state="translated">導航</target>
       </segment>
     </unit>
     <unit id="Navigation_Pagination">
       <segment>
         <source>Pagination</source>
-        <target state="translated">Pagination 分頁</target>
+        <target state="translated">分頁</target>
       </segment>
     </unit>
     <unit id="Navigation_Steps">
       <segment>
         <source>Steps</source>
-        <target state="translated">Steps 步驟條</target>
+        <target state="translated">步驟條</target>
       </segment>
     </unit>
     <unit id="Navigation_TabControl">
       <segment>
         <source>TabControl</source>
-        <target state="translated">TabControl 標籤頁</target>
+        <target state="translated">標籤頁</target>
       </segment>
     </unit>
     <unit id="Navigation_TabStrip">
       <segment>
         <source>TabStrip</source>
-        <target state="translated">TabStrip 標籤欄</target>
+        <target state="translated">標籤欄</target>
       </segment>
     </unit>
     <unit id="Other">
@@ -538,7 +538,7 @@
     <unit id="Other_BorderBeam">
       <segment>
         <source>BorderBeam</source>
-        <target state="translated">BorderBeam 流光邊框</target>
+        <target state="translated">流光邊框</target>
       </segment>
     </unit>
     <unit id="Other_TextEffects">
@@ -550,13 +550,139 @@
     <unit id="Other_Splash">
       <segment>
         <source>Splash</source>
-        <target state="translated">Splash 啟動頁</target>
+        <target state="translated">啟動頁</target>
       </segment>
     </unit>
     <unit id="Overview">
       <segment>
         <source>Overview</source>
         <target state="translated">概覽</target>
+      </segment>
+    </unit>
+    <unit id="ExploreComponents">
+      <segment>
+        <source>Browse COUNT desktop components</source>
+        <target state="translated">按分類瀏覽 COUNT 個桌面元件</target>
+      </segment>
+    </unit>
+    <unit id="TrySample">
+      <segment>
+        <source>Try a sample</source>
+        <target state="translated">使用範例</target>
+      </segment>
+    </unit>
+    <unit id="ExploreSample">
+      <segment>
+        <source>Try a button and inspect its AXAML</source>
+        <target state="translated">體驗按鈕互動，檢視 AXAML 原始碼</target>
+      </segment>
+    </unit>
+    <unit id="ExploreCommunity">
+      <segment>
+        <source>Get updates and meet developers</source>
+        <target state="translated">查看專案動態，加入開發者社群</target>
+      </segment>
+    </unit>
+    <unit id="Channels">
+      <segment>
+        <source>Join the community</source>
+        <target state="translated">交流與動態</target>
+      </segment>
+    </unit>
+    <unit id="ReportIssue">
+      <segment>
+        <source>Report an issue</source>
+        <target state="translated">問題回饋</target>
+      </segment>
+    </unit>
+    <unit id="Installation">
+      <segment>
+        <source>Installation</source>
+        <target state="translated">下載與安裝</target>
+      </segment>
+    </unit>
+    <unit id="BannerDescription">
+      <segment>
+        <source>AtomUI OSS, an enhancement and extension library for Avalonia</source>
+        <target state="translated">AtomUI OSS，適用於 Avalonia 的增強與擴充程式庫</target>
+      </segment>
+    </unit>
+    <unit id="PageLanguage">
+      <segment>
+        <source>Page language</source>
+        <target state="translated">頁面語言</target>
+      </segment>
+    </unit>
+    <unit id="ThemeSettings">
+      <segment>
+        <source>Theme settings</source>
+        <target state="translated">佈景主題設定</target>
+      </segment>
+    </unit>
+    <unit id="SearchComponents">
+      <segment>
+        <source>Search components</source>
+        <target state="translated">搜尋元件</target>
+      </segment>
+    </unit>
+    <unit id="InterfaceLanguage">
+      <segment>
+        <source>Interface language</source>
+        <target state="translated">介面語言</target>
+      </segment>
+    </unit>
+    <unit id="Direction">
+      <segment>
+        <source>Layout direction</source>
+        <target state="translated">配置方向</target>
+      </segment>
+    </unit>
+    <unit id="Featured">
+      <segment>
+        <source>Featured</source>
+        <target state="translated">精選元件</target>
+      </segment>
+    </unit>
+    <unit id="AllComponents">
+      <segment>
+        <source>All components</source>
+        <target state="translated">全部元件</target>
+      </segment>
+    </unit>
+    <unit id="QuickStart">
+      <segment>
+        <source>Quick start</source>
+        <target state="translated">快速開始</target>
+      </segment>
+    </unit>
+    <unit id="GridView">
+      <segment>
+        <source>Grid view</source>
+        <target state="translated">網格檢視</target>
+      </segment>
+    </unit>
+    <unit id="ListView">
+      <segment>
+        <source>List view</source>
+        <target state="translated">清單檢視</target>
+      </segment>
+    </unit>
+    <unit id="ZoomPreview">
+      <segment>
+        <source>View actual-size preview</source>
+        <target state="translated">查看原尺寸預覽</target>
+      </segment>
+    </unit>
+    <unit id="ExploreGallery">
+      <segment>
+        <source>Explore COUNT desktop demos for Avalonia</source>
+        <target state="translated">探索適用於 Avalonia 的 COUNT 個桌面示範頁</target>
+      </segment>
+    </unit>
+    <unit id="ViewAll">
+      <segment>
+        <source>View all COUNT demos</source>
+        <target state="translated">檢視全部 COUNT 個示範頁</target>
       </segment>
     </unit>
   </file>

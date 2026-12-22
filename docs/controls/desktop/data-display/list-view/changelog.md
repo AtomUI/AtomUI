@@ -3,6 +3,11 @@
 本文档记录 ListView 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-22
+
+- Fixed
+  - 修复自定义行高被预设最小高度撑开的问题，保留行专用样式的内边距。
+
 ## 2026-12-18
 
 - 增加 `Selection.Toggle(i)`。用 `SelectionAccess` 决定用户、程序和绑定的选择权限。`IsInitialScrollEnabled` 与 `IsFocusWrapEnabled` 分别控制首次定位和键盘焦点循环。

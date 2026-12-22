@@ -75,8 +75,8 @@
     </unit>
     <unit id="InputSizesDescription">
       <segment>
-        <source>There are three sizes of an Input box: large (40px), default (32px) and small (24px).</source>
-        <target state="translated">Há são três tamanhos de an Entrada caixa: grande (40px), padrão (32px) e pequeno (24px).</target>
+        <source>Choose a large, default or small input. The custom example uses a height of 22 with a 20 × 20 icon button.</source>
+        <target state="translated">Escolha o tamanho grande, padrão ou pequeno. O exemplo personalizado usa altura de 22 e um botão com ícone de 20 × 20.</target>
       </segment>
     </unit>
     <unit id="InputSizesTitle">

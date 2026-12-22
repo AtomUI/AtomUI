@@ -38,7 +38,7 @@ TreeSelect 的设计语言来自输入框、树形候选弹层和已选结果的
 | 输入表面 | 继承 Select 家族的边框、尺寸、状态和 AddOn。 | `SizeType`、`StyleVariant`、`Status`、Addon。 |
 | 弹层语义 | 候选树在 popup 中打开，可匹配输入宽度。 | `IsDropDownOpen`、`PopupPlacement`、`IsPopupMatchSelectWidth`。 |
 
-`SizeType=Custom` 不是 TreeSelect 的第四套专属 Token。主题层把 `Custom` 归入 `Middle` 的默认字体和 padding 分支；用户显式设置高度等尺寸属性时由 Avalonia 属性优先级决定最终布局。
+`SizeType=Custom` 使用基础字号和当前选择模式的默认内边距。设置 `Height` 或 `MaxHeight` 后，主题按可用高度收缩默认上下内边距。实例或样式指定的 `Padding`（包括零值）直接传给输入外框。
 
 ## 3. API 与契约模型
 

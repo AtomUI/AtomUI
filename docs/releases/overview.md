@@ -3,6 +3,12 @@
 本目录按版本维护公共 API 变化和迁移示例。正式发布摘要继续由仓库根目录的 `CHANGELOG.md` 与
 `CHANGELOG.zh-CN.md` 维护。
 
+## 6.4.0-preview.2
+
+[Migration guide](6.4.0-preview.2-api-changes.md) · [迁移指南](6.4.0-preview.2-api-changes.zh-CN.md) · [API Breaks · 机器清单](6.4.0-preview.2-api-breaks.json)
+
+从 `6.3.5` 升级时先应用 `6.4.0-preview.1` 的迁移规则，再应用本版规则。
+
 ## 6.4.0-preview.1
 
 [API Breaks · 机器清单](6.4.0-preview.1-api-breaks.json) 覆盖 `6.3.5 → 6.4.0-preview.1`。清单由历史发布包回放生成，原发布标签不含该文件。

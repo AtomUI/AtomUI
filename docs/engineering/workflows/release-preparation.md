@@ -76,8 +76,8 @@
 - **各项门禁都不依赖提交的 `!` 标记**，观测的是产物事实，因此能拦住"漏打 `!`"的情况。6.1.9 的
   `tools/netstandard2.0 → tools/net10.0` 属于包布局门禁的覆盖范围；ApiCompat 看不到它（它只比对 `lib/` 程序集）。
 - 基线包由发布脚本对每个发布包项目的 build 步骤隐式 restore 拉取（该 build 带 Release 配置与校验属性），随后
-  `pack --no-build` 复用同一 restore。不要在脚本中另加独立 `dotnet restore`：不带 Release 配置的 restore 会用
-  Debug 目标框架覆盖 assets 文件，导致 `pack` 报 `NETSDK1005`。前置构建工具不是产品发布包，不施加产品 API 基线属性；TypeMap 目标工具清单与迁移状态见
+  `pack --no-build` 复用同一 restore。产品库的默认目标框架集合跨配置保持一致，但额外执行未带校验属性的
+  `dotnet restore` 会丢失基线包信息。前置构建工具不施加产品 API 基线属性。TypeMap 目标工具清单与迁移状态见
   [构建与打包](../../architecture/foundations/build-and-packaging.md)。
 - AtomUI 开启 `AvaloniaAccessUnstablePrivateApis` 后，`build/PackageValidation.props` 必须在 SDK 完成每个 TFM 的
   `PackageValidationReferencePath` 收集后追加 Avalonia 真实拆分程序集。任何 `Could not resolve reference` 都说明
@@ -144,7 +144,8 @@ NuGet 包到 nuget.org 的入口。推包使用 GitHub OIDC 换取临时 NuGet �
    [正式包清单](../../../scripts/NuGetPackageProjects.ps1) 打包。包校验和本地 feed 验证通过后，上传本次运行的
    `.nupkg`、API Breaks 文件和产物清单。清单记录源码提交、包 ID、版本、包文件与 API Breaks 文件的 SHA-256。比较日志和审核依据独立保存。正式发布仍须满足本文的发布就绪门禁。
 4. Release 演练和正式推送均须核验同一批候选包的[六道质量门禁](release-quality-gates.md#gates)。
-   推送任务须依赖验收汇总成功。工作流尚未接入的检查按[接入验收要求](release-quality-gates.md#adoption)列为缺口。
+   推送任务依赖 `VerifyReleaseGates` 成功。发起人按[状态回执](release-quality-gates.md#receipts)核实并登记六项结果。
+   未完成的检查按[接入验收要求](release-quality-gates.md#adoption)列为缺口。
 5. 推送使用独立 Job，绑定 GitHub 的 `production` 环境，且仅此 Job 获得 `id-token: write`。该 Job 按构建 Job 给出的 ID 下载本次运行的
    artifact，并复核提交、包清单、文件哈希及目标版本状态，通过后才申请凭据。
 6. 固定到官方发布版本的完整提交 SHA 来调用 `NuGet/login`。以 `chinware` 换取一小时有效的临时 API Key，

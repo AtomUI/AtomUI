@@ -19,6 +19,16 @@
         <Setter Property="HandleActiveBg" Value="{atom:ButtonSpinnerTokenResource HandleActiveBg}" />
         <Setter Property="HandleIconSize" Value="{atom:ButtonSpinnerTokenResource HandleIconSize}" />
         <Setter Property="HandlePressedColor" Value="{atom:ButtonSpinnerTokenResource HandlePressedColor}" />
+        <Setter Property="Padding">
+            <MultiBinding Converter="{x:Static atom:DefaultPaddingConverter.Input}" x:CompileBindings="True">
+                <atom:OwnerTokenResource Kind="InputPadding" />
+                <Binding Path="$self.Height" />
+                <atom:OwnerTokenResource Kind="FontHeight" />
+                <atom:OwnerTokenResource Kind="BorderThickness" />
+                <Binding Path="$self.MaxHeight" />
+                <Binding Path="$self.SizeType" />
+            </MultiBinding>
+        </Setter>
         <Setter Property="Template">
             <ControlTemplate>
                 <atom:ButtonSpinnerDecoratedBox
@@ -35,6 +45,10 @@
                     InnerRightContent="{TemplateBinding InnerRightContent}"
                     InnerRightContentTemplate="{TemplateBinding InnerRightContentTemplate}"
                     StyleVariant="{TemplateBinding StyleVariant}"
+                    Padding="{TemplateBinding Padding}"
+                    CustomControlHeight="{TemplateBinding Height}"
+                    MaxHeight="{TemplateBinding MaxHeight}"
+                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
                     SizeType="{TemplateBinding SizeType}"
                     Status="{TemplateBinding Status}"
                     FormStatus="{TemplateBinding FormStatus}"
@@ -67,6 +81,7 @@
         
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="KeyboardNavigation.TabNavigation" Value="None" />
         <Setter Property="DefaultIncreaseName" Value="{atom:ButtonSpinnerLangResource Increase}" />
         <Setter Property="DefaultDecreaseName" Value="{atom:ButtonSpinnerLangResource Decrease}" />
@@ -75,7 +90,6 @@
         <Setter Property="IsMotionEnabled" Value="{atom:OwnerTokenResource EnableMotion}" />
         <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadius}" />
         <Setter Property="AddOnIconSize" Value="{atom:OwnerTokenResource IconSize}" />
-        <Setter Property="Padding" Value="{atom:OwnerTokenResource InputPadding}" />
         <!-- Forward content after Avalonia assigns the template parents so the caller's controls stay independent. -->
         <Style Selector="^ /template/ atom|ButtonSpinnerDecoratedBox#PART_DecoratedBox">
             <Setter Property="Content" Value="{TemplateBinding Content}" />

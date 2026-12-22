@@ -1,15 +1,19 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl FontFamily="Helvetica Neue, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Community.CommunityPage"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
              xmlns:product="https://atomui.net/gallery"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:views="clr-namespace:AtomUIGallery.ShowCases.Community">
     <UserControl.Styles>
         <Style Selector="Svg#AtomInnovationLogo">
+            <Setter Property="MaxWidth" Value="188" />
             <Setter Property="Path" Value="/Assets/atom-innovation-logo.svg" />
         </Style>
         <Style Selector="Svg#TLAICIncubationLogo">
+            <Setter Property="Width" Value="156" />
             <Setter Property="Path" Value="/Assets/TLAIC.svg" />
         </Style>
         <Style Selector="views|CommunityPage[IsDarkThemeMode=True]">
@@ -20,249 +24,210 @@
                 <Setter Property="Path" Value="/Assets/TLAIC-white.svg" />
             </Style>
         </Style>
+        <Style Selector="Grid.feature">
+            <Setter Property="ColumnSpacing" Value="22" />
+        </Style>
+        <Style Selector="Border.feature">
+            <Setter Property="Padding" Value="22,20" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="13" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GuideEdge}" />
+        </Style>
+        <Style Selector="TextBlock.title">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="LineHeight" Value="25" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource GuideInk}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.line">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="LineHeight" Value="21" />
+            <Setter Property="Foreground" Value="{DynamicResource GuideSub}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.line.label">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource GuideInk}" />
+        </Style>
+        <Style Selector="atom|HyperLinkButton.site">
+            <Setter Property="Height" Value="29" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource GuideInk}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GuideEdge}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{DynamicResource GuidePaper}" CornerRadius="6" Padding="10,0"
+                            BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}">
+                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                            <ContentPresenter Content="{TemplateBinding Content}" />
+                            <v:GalleryGlyph Data="{StaticResource Gallery.arrow-up-right}" Width="13" Height="13"
+                                            Foreground="{DynamicResource GuideSub}" />
+                        </StackPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="atom|HyperLinkButton.site:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource GuideAccent}" />
+        </Style>
+        <Style Selector="gallery|GalleryTilePanel">
+            <Setter Property="Columns" Value="4" />
+        </Style>
+        <Style Selector="gallery|GalleryPageFrame:medium TextBlock.incubation">
+            <Setter Property="LetterSpacing" Value="0.25" />
+        </Style>
+        <Style Selector="gallery|GalleryPageFrame:medium Svg#TLAICIncubationLogo">
+            <Setter Property="Width" Value="142" />
+        </Style>
+        <Style Selector="gallery|GalleryPageFrame:not(:medium):not(:wide) Svg#TLAICIncubationLogo">
+            <Setter Property="Width" Value="125" />
+        </Style>
+        <Style Selector="gallery|GalleryPageFrame:compact">
+            <Style Selector="^ Svg#TLAICIncubationLogo">
+                <Setter Property="Width" Value="103" />
+            </Style>
+            <Style Selector="^ gallery|GalleryTilePanel">
+                <Setter Property="Columns" Value="2" />
+            </Style>
+            <Style Selector="^ Border.feature">
+                <Setter Property="Padding" Value="16" />
+            </Style>
+            <Style Selector="^ Grid.feature">
+                <Setter Property="ColumnSpacing" Value="13" />
+            </Style>
+            <Style Selector="^ TextBlock.line">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="LineHeight" Value="19" />
+            </Style>
+            <Style Selector="^ Svg#AtomInnovationLogo">
+                <Setter Property="MaxWidth" Value="100" />
+            </Style>
+        </Style>
     </UserControl.Styles>
-
-    <atom:ScrollViewer HorizontalScrollBarVisibility="Auto"
-                       VerticalScrollBarVisibility="Auto"
-                       AllowAutoHide="False">
-        <StackPanel MinWidth="800"
-                    Width="820"
-                    Margin="32"
-                    Spacing="18"
-                    HorizontalAlignment="Center">
-            <Border Background="{atom:SharedTokenResource ColorBgContainer}"
-                    BoxShadow="{atom:SharedTokenResource BoxShadowsTertiary}"
-                    CornerRadius="8"
-                    Padding="20">
-                <Grid ColumnDefinitions="Auto,*"
-                      ColumnSpacing="24">
-                    <StackPanel Width="230"
-                                VerticalAlignment="Center">
-                        <Svg Name="AtomInnovationLogo"
-                             FlowDirection="LeftToRight"
-                             Width="220"
-                             HorizontalAlignment="Left" />
-                    </StackPanel>
-
-                    <StackPanel Grid.Column="1"
-                                Spacing="14"
-                                VerticalAlignment="Center">
-                        <atom:TextBlock Text="{product:CommunityPageLangResource AboutAtomUI}"
-                                        FontSize="20"
-                                        FontWeight="Bold" />
-
-                        <StackPanel Spacing="8">
-                            <Border Background="{atom:SharedTokenResource ColorPrimaryBg}"
-                                    CornerRadius="6"
-                                    Padding="12,10">
-                                <Grid ColumnDefinitions="Auto,*"
-                                      ColumnSpacing="10">
-                                    <atom:TextBlock Text="{product:CommunityPageLangResource VisionLabel}"
-                                                    Foreground="{atom:SharedTokenResource ColorPrimary}"
-                                                    FontWeight="Bold" />
-                                    <atom:TextBlock Grid.Column="1"
-                                                    Text="{product:CommunityPageLangResource VisionText}"
-                                                    TextWrapping="Wrap"
-                                                    Foreground="{atom:SharedTokenResource ColorText}" />
-                                </Grid>
-                            </Border>
-
-                            <Border Background="{atom:SharedTokenResource ColorFillQuaternary}"
-                                    CornerRadius="6"
-                                    Padding="12,10">
-                                <Grid ColumnDefinitions="Auto,*"
-                                      ColumnSpacing="10">
-                                    <atom:TextBlock Text="{product:CommunityPageLangResource MissionLabel}"
-                                                    Foreground="{atom:SharedTokenResource ColorText}"
-                                                    FontWeight="Bold" />
-                                    <atom:TextBlock Grid.Column="1"
-                                                    Text="{product:CommunityPageLangResource MissionText}"
-                                                    TextWrapping="Wrap"
-                                                    Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
-                                </Grid>
-                            </Border>
+    <atom:ScrollViewer Background="{DynamicResource GuidePaper}" Name="CommunityScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" IsLiteMode="True">
+        <gallery:GalleryPageFrame>
+            <StackPanel Name="CommunityContent">
+                <v:GuideHeader Heading="{product:CaseNavigationLangResource Community}" Margin="0,1,0,18" />
+                <Border Classes="feature">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,40%">
+                            <GradientStop Color="#00DF3639" Offset="0" />
+                            <GradientStop Color="#0FDF3639" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Grid Classes="feature" ColumnDefinitions="3*,*">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Classes="title" Text="{product:CommunityPageLangResource AboutAtomUI}" />
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4" Margin="0,6,0,0">
+                                <TextBlock Classes="line label" Text="{product:CommunityPageLangResource VisionLabel}" />
+                                <TextBlock Grid.Column="1" Classes="line" Text="{product:CommunityPageLangResource VisionText}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4" Margin="0,6,0,0">
+                                <TextBlock Classes="line label" Text="{product:CommunityPageLangResource MissionLabel}" />
+                                <TextBlock Grid.Column="1" Classes="line" Text="{product:CommunityPageLangResource MissionText}" />
+                            </Grid>
+                            <WrapPanel ItemSpacing="9" LineSpacing="6" Margin="0,14,0,0">
+                                <atom:HyperLinkButton Classes="site" NavigateUri="https://www.atomui.net"
+                                                      Content="{product:CommunityPageLangResource HomePage}" />
+                                <atom:HyperLinkButton Classes="site" NavigateUri="https://gitee.com/chinware/atomui" Content="Gitee" />
+                                <atom:HyperLinkButton Classes="site" NavigateUri="https://github.com/AtomUI/AtomUI" Content="GitHub" />
+                            </WrapPanel>
                         </StackPanel>
-
-                        <StackPanel Spacing="6"
-                                    Orientation="Horizontal">
-                            <atom:HyperLinkButton Icon="{antdicons:AntDesignIconProvider Kind=GlobalOutlined}"
-                                                  IconWidth="18"
-                                                  IconHeight="18"
-                                                  NavigateUri="https://www.atomui.net"
-                                                  Content="{product:CommunityPageLangResource HomePage}" />
-                            <atom:HyperLinkButton Icon="{antdicons:AntDesignIconProvider Kind=GiteeOutlined}"
-                                                  IconWidth="18"
-                                                  IconHeight="18"
-                                                  NavigateUri="https://gitee.com/chinware/atomui"
-                                                  Content="Gitee" />
-                            <atom:HyperLinkButton Icon="{antdicons:AntDesignIconProvider Kind=GithubOutlined}"
-                                                  IconWidth="18"
-                                                  IconHeight="18"
-                                                  NavigateUri="https://github.com/chinware/atomui"
-                                                  Content="Github" />
+                        <Svg Grid.Column="1" Name="AtomInnovationLogo" Height="56" Stretch="Uniform"
+                             AutomationProperties.Name="{product:CommunityPageLangResource AboutAtomUI}"
+                             FlowDirection="LeftToRight" VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+                <Border Classes="feature" Margin="0,16,0,0">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,45%">
+                            <GradientStop Color="#176197FF" Offset="0" />
+                            <GradientStop Color="#006197FF" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Grid Classes="feature" ColumnDefinitions="Auto,*">
+                        <Svg Name="TLAICIncubationLogo" FlowDirection="LeftToRight" Height="78"
+                             AutomationProperties.Name="{product:CommunityPageLangResource IncubationTitle}"
+                             Stretch="Uniform" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{product:CommunityPageLangResource IncubationEyebrow}" FontSize="10" LineHeight="15"
+                                       LetterSpacing="1.25" Foreground="#3869C9" FontWeight="SemiBold" />
+                            <TextBlock Text="{product:CommunityPageLangResource IncubationTitle}" FontSize="16" LineHeight="22"
+                                       Margin="0,6,0,0" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource GuideInk}" />
+                            <TextBlock Classes="incubation" Text="{product:CommunityPageLangResource IncubationDescription}" Margin="0,6,0,0"
+                                       TextWrapping="Wrap" Foreground="{DynamicResource GuideSub}" FontSize="12" LineHeight="19.5" />
+                            <WrapPanel ItemSpacing="20" LineSpacing="6" Margin="0,14,0,0">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="01" FontFamily="Menlo, Consolas, monospace" FontSize="11"
+                                               LineHeight="18" Foreground="#3869C9" />
+                                    <TextBlock Text="{product:CommunityPageLangResource IncubationPointOpenSource}"
+                                               FontSize="12" LineHeight="18" Foreground="{DynamicResource GuideInk}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="02" FontFamily="Menlo, Consolas, monospace" FontSize="11"
+                                               LineHeight="18" Foreground="#3869C9" />
+                                    <TextBlock Text="{product:CommunityPageLangResource IncubationPointEcosystem}"
+                                               FontSize="12" LineHeight="18" Foreground="{DynamicResource GuideInk}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="03" FontFamily="Menlo, Consolas, monospace" FontSize="11"
+                                               LineHeight="18" Foreground="#3869C9" />
+                                    <TextBlock Text="{product:CommunityPageLangResource IncubationPointLicense}"
+                                               FontSize="12" LineHeight="18" Foreground="{DynamicResource GuideInk}" />
+                                </StackPanel>
+                            </WrapPanel>
                         </StackPanel>
-                    </StackPanel>
+                    </Grid>
+                </Border>
+                <TextBlock Classes="title" Text="{product:CaseNavigationLangResource Channels}" Margin="0,24,0,12" />
+                <gallery:GalleryTilePanel>
+                    <gallery:GalleryResourcePreview ZoomRequested="HandleChannelZoom" BorderBrush="{DynamicResource GuideEdge}"
+                                                    Title="{product:CommunityPageLangResource WeChatOfficial}"
+                                                    Description="{product:CommunityPageLangResource WeChatOfficialDescription}">
+                        <Border Width="340" Height="340" Padding="13.6" Background="White" CornerRadius="8">
+                            <Image Source="/Assets/qinware-wechatpress.png" Stretch="Uniform" />
+                        </Border>
+                    </gallery:GalleryResourcePreview>
+                    <gallery:GalleryResourcePreview ZoomRequested="HandleChannelZoom" BorderBrush="{DynamicResource GuideEdge}"
+                                                    Title="{product:CommunityPageLangResource TelegramGroup}"
+                                                    Description="{product:CommunityPageLangResource TelegramGroupDescription}">
+                        <Border Width="340" Height="340" Padding="13.6" Background="White" CornerRadius="8">
+                            <Image Source="/Assets/atomui-telegram.png" Stretch="Uniform" />
+                        </Border>
+                    </gallery:GalleryResourcePreview>
+                    <gallery:GalleryResourcePreview ZoomRequested="HandleChannelZoom" BorderBrush="{DynamicResource GuideEdge}"
+                                                    Title="{product:CommunityPageLangResource WeChatGroup}"
+                                                    Description="{product:CommunityPageLangResource WeChatGroupDescription}">
+                        <Border Width="340" Height="340" Padding="13.6" Background="White" CornerRadius="8">
+                            <Image Source="/Assets/atomui-wechat.png" Stretch="Uniform" />
+                        </Border>
+                    </gallery:GalleryResourcePreview>
+                    <gallery:GalleryResourcePreview ZoomRequested="HandleChannelZoom" BorderBrush="{DynamicResource GuideEdge}"
+                                                    Title="{product:CommunityPageLangResource QQGroup}"
+                                                    Description="{product:CommunityPageLangResource QQGroupDescription}">
+                        <Border Width="340" Height="340" Padding="13.6" Background="White" CornerRadius="8">
+                            <Image Source="/Assets/atomui-qq.png" Stretch="Uniform" />
+                        </Border>
+                    </gallery:GalleryResourcePreview>
+                </gallery:GalleryTilePanel>
+                <Grid ColumnDefinitions="*,Auto" Margin="0,16,0,0" MinHeight="31">
+                    <atom:HyperLinkButton HorizontalAlignment="Left" FontSize="12" Padding="0" Foreground="{DynamicResource GuideSub}"
+                                          NavigateUri="https://github.com/AtomUI/AtomUI/issues">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="{product:CaseNavigationLangResource ReportIssue}" />
+                            <v:GalleryGlyph Data="{StaticResource Gallery.arrow-up-right}" Width="12" Height="12" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </atom:HyperLinkButton>
+                    <atom:Button Grid.Column="1" ButtonType="Text" Click="HandleInstallationClick" Foreground="{DynamicResource GuideAccent}"
+                                 Padding="0" FontSize="12">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="{product:CaseNavigationLangResource Installation}" />
+                            <v:GalleryGlyph Data="{StaticResource Gallery.arrow-right}" Width="14" Height="14" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </atom:Button>
                 </Grid>
-            </Border>
-
-            <Border Background="{atom:SharedTokenResource ColorBgContainer}"
-                    BoxShadow="{atom:SharedTokenResource BoxShadowsTertiary}"
-                    CornerRadius="8"
-                    Padding="24">
-                <Grid MinHeight="188"
-                      ColumnDefinitions="220,*"
-                      ColumnSpacing="32">
-                    <Svg Name="TLAICIncubationLogo"
-                         FlowDirection="LeftToRight"
-                         Width="210"
-                         VerticalAlignment="Center"
-                         HorizontalAlignment="Left" />
-
-                    <StackPanel Grid.Column="1"
-                                Spacing="16"
-                                VerticalAlignment="Center">
-                        <StackPanel Spacing="6">
-                            <atom:TextBlock Text="{product:CommunityPageLangResource IncubationEyebrow}"
-                                            FontSize="12"
-                                            FontWeight="Bold"
-                                            Foreground="{atom:SharedTokenResource ColorPrimary}" />
-                            <atom:TextBlock Text="{product:CommunityPageLangResource IncubationTitle}"
-                                            FontSize="24"
-                                            FontWeight="Bold"
-                                            LineHeight="30"
-                                            TextWrapping="Wrap"
-                                            Foreground="{atom:SharedTokenResource ColorText}" />
-                            <atom:TextBlock Text="{product:CommunityPageLangResource IncubationDescription}"
-                                            FontSize="14"
-                                            LineHeight="22"
-                                            TextWrapping="Wrap"
-                                            Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
-                        </StackPanel>
-
-                        <Grid ColumnDefinitions="*,*,*"
-                              ColumnSpacing="16">
-                            <StackPanel Spacing="4">
-                                <Border Height="1"
-                                        Background="{atom:SharedTokenResource ColorPrimaryBorder}" />
-                                <atom:TextBlock Text="01"
-                                                FontSize="12"
-                                                FontWeight="Bold"
-                                                Foreground="{atom:SharedTokenResource ColorPrimary}" />
-                                <atom:TextBlock Text="{product:CommunityPageLangResource IncubationPointOpenSource}"
-                                                FontSize="15"
-                                                FontWeight="Bold"
-                                                TextWrapping="Wrap"
-                                                Foreground="{atom:SharedTokenResource ColorText}" />
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="1"
-                                        Spacing="4">
-                                <Border Height="1"
-                                        Background="{atom:SharedTokenResource ColorPrimaryBorder}" />
-                                <atom:TextBlock Text="02"
-                                                FontSize="12"
-                                                FontWeight="Bold"
-                                                Foreground="{atom:SharedTokenResource ColorPrimary}" />
-                                <atom:TextBlock Text="{product:CommunityPageLangResource IncubationPointEcosystem}"
-                                                FontSize="15"
-                                                FontWeight="Bold"
-                                                TextWrapping="Wrap"
-                                                Foreground="{atom:SharedTokenResource ColorText}" />
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="2"
-                                        Spacing="4">
-                                <Border Height="1"
-                                        Background="{atom:SharedTokenResource ColorPrimaryBorder}" />
-                                <atom:TextBlock Text="03"
-                                                FontSize="12"
-                                                FontWeight="Bold"
-                                                Foreground="{atom:SharedTokenResource ColorPrimary}" />
-                                <atom:TextBlock Text="{product:CommunityPageLangResource IncubationPointLicense}"
-                                                FontSize="15"
-                                                FontWeight="Bold"
-                                                TextWrapping="Wrap"
-                                                Foreground="{atom:SharedTokenResource ColorText}" />
-                            </StackPanel>
-                        </Grid>
-                    </StackPanel>
-                </Grid>
-            </Border>
-
-            <Grid ColumnDefinitions="*,*,*,*"
-                  ColumnSpacing="12"
-                  Margin="0,6,0,0">
-                <Border Background="{atom:SharedTokenResource ColorBgContainer}"
-                        BoxShadow="{atom:SharedTokenResource BoxShadowsTertiary}"
-                        CornerRadius="8"
-                        Padding="16">
-                    <StackPanel Spacing="10">
-                        <atom:TextBlock Text="{product:CommunityPageLangResource WeChatOfficial}"
-                                        FontSize="16"
-                                        FontWeight="Bold"
-                                        HorizontalAlignment="Center"
-                                        TextAlignment="Center"
-                                        TextWrapping="Wrap" />
-                        <Image Source="/Assets/qinware-wechatpress.png"
-                               HorizontalAlignment="Center"
-                               Width="144" />
-                    </StackPanel>
-                </Border>
-
-                <Border Grid.Column="1"
-                        Background="{atom:SharedTokenResource ColorBgContainer}"
-                        BoxShadow="{atom:SharedTokenResource BoxShadowsTertiary}"
-                        CornerRadius="8"
-                        Padding="16">
-                    <StackPanel Spacing="10">
-                        <atom:TextBlock Text="{product:CommunityPageLangResource TelegramGroup}"
-                                        FontSize="16"
-                                        FontWeight="Bold"
-                                        HorizontalAlignment="Center"
-                                        TextAlignment="Center"
-                                        TextWrapping="Wrap" />
-                        <Image Source="/Assets/atomui-telegram.png"
-                               HorizontalAlignment="Center"
-                               Width="144" />
-                    </StackPanel>
-                </Border>
-
-                <Border Grid.Column="2"
-                        Background="{atom:SharedTokenResource ColorBgContainer}"
-                        BoxShadow="{atom:SharedTokenResource BoxShadowsTertiary}"
-                        CornerRadius="8"
-                        Padding="16">
-                    <StackPanel Spacing="10">
-                        <atom:TextBlock Text="{product:CommunityPageLangResource WeChatGroup}"
-                                        FontSize="16"
-                                        FontWeight="Bold"
-                                        HorizontalAlignment="Center"
-                                        TextAlignment="Center"
-                                        TextWrapping="Wrap" />
-                        <Image Source="/Assets/atomui-wechat.png"
-                               HorizontalAlignment="Center"
-                               Width="144" />
-                    </StackPanel>
-                </Border>
-
-                <Border Grid.Column="3"
-                        Background="{atom:SharedTokenResource ColorBgContainer}"
-                        BoxShadow="{atom:SharedTokenResource BoxShadowsTertiary}"
-                        CornerRadius="8"
-                        Padding="16">
-                    <StackPanel Spacing="10">
-                        <atom:TextBlock Text="{product:CommunityPageLangResource QQGroup}"
-                                        FontSize="16"
-                                        FontWeight="Bold"
-                                        HorizontalAlignment="Center"
-                                        TextAlignment="Center"
-                                        TextWrapping="Wrap" />
-                        <Image Source="/Assets/atomui-qq.png"
-                               HorizontalAlignment="Center"
-                               Width="144" />
-                    </StackPanel>
-                </Border>
-            </Grid>
-        </StackPanel>
+            </StackPanel>
+        </gallery:GalleryPageFrame>
     </atom:ScrollViewer>
 </UserControl>

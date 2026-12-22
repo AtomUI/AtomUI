@@ -2,6 +2,11 @@
 
 本文档记录 Menu 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-22
+
+- Fixed
+  - 修复自定义菜单栏高度低于主题高度时顶层菜单项撑开外框的问题。
+
 ## 2026-12-18
 
 - `MenuItemData.Children` 改为自有只读引用。将 `Children = [item]` 改为 `Children = { item }`，外部列表逐项加入，跨父级移动使用 `MoveTo`。

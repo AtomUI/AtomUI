@@ -1,0 +1,71 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:views="using:AtomUIGallery.Workspace.Views">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://AtomUIGallery/Workspace/Views/GalleryGlyphs.axaml" />
+    </ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Default">
+            <SolidColorBrush x:Key="CatalogActionText">#382927</SolidColorBrush>
+            <SolidColorBrush x:Key="CatalogActionEdge">#241A1416</SolidColorBrush>
+            <SolidColorBrush x:Key="CatalogActionSurface">#59FFFFFF</SolidColorBrush>
+            <SolidColorBrush x:Key="CatalogActionPrimary">#242125</SolidColorBrush>
+            <SolidColorBrush x:Key="CatalogActionPrimaryText">White</SolidColorBrush>
+            <SolidColorBrush x:Key="CatalogTitle">#231D21</SolidColorBrush>
+            <Color x:Key="CatalogGlow">#70FFB698</Color>
+            <Color x:Key="CatalogGlowClear">#00FFB698</Color>
+            <LinearGradientBrush x:Key="CatalogBanner" StartPoint="0%,0%" EndPoint="100%,40%">
+                <GradientStop Offset="0.12" Color="#FFF7F4" />
+                <GradientStop Offset="0.58" Color="#FFEDE7" />
+                <GradientStop Offset="1" Color="#FFE1D9" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="GuideInk">#17191F</SolidColorBrush>
+            <SolidColorBrush x:Key="GuideSub">#646974</SolidColorBrush>
+            <SolidColorBrush x:Key="GuideMuted">#787F8B</SolidColorBrush>
+            <SolidColorBrush x:Key="GuideEdge">#E7E8EB</SolidColorBrush>
+            <SolidColorBrush x:Key="GuidePaper">White</SolidColorBrush>
+            <SolidColorBrush x:Key="GuideCode">#FAFBFC</SolidColorBrush>
+            <SolidColorBrush x:Key="CatalogPanel">#F8F9FA</SolidColorBrush>
+            <SolidColorBrush x:Key="GuideAccent">#DF3639</SolidColorBrush>
+            <SolidColorBrush x:Key="GuideHover">#ECEEF2</SolidColorBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="CatalogActionText">#FFF4EE</SolidColorBrush>
+            <SolidColorBrush x:Key="CatalogActionEdge">#36FFFFFF</SolidColorBrush>
+            <SolidColorBrush x:Key="CatalogActionSurface">#17EEEEEE</SolidColorBrush>
+            <SolidColorBrush x:Key="CatalogActionPrimary">#FFF4EE</SolidColorBrush>
+            <SolidColorBrush x:Key="CatalogActionPrimaryText">#302226</SolidColorBrush>
+            <SolidColorBrush x:Key="CatalogTitle">#FFF5EC</SolidColorBrush>
+            <Color x:Key="CatalogGlow">#60A13D27</Color>
+            <Color x:Key="CatalogGlowClear">#00A13D27</Color>
+            <LinearGradientBrush x:Key="CatalogBanner" StartPoint="0%,0%" EndPoint="100%,40%">
+                <GradientStop Offset="0.12" Color="#292224" />
+                <GradientStop Offset="0.58" Color="#3A2425" />
+                <GradientStop Offset="1" Color="#512A28" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="GuideInk">#F3F3F5</SolidColorBrush>
+            <SolidColorBrush x:Key="GuideSub">#A6A8B1</SolidColorBrush>
+            <SolidColorBrush x:Key="GuideMuted">#989DA8</SolidColorBrush>
+            <SolidColorBrush x:Key="GuideEdge">#323339</SolidColorBrush>
+            <SolidColorBrush x:Key="GuidePaper">#19191C</SolidColorBrush>
+            <SolidColorBrush x:Key="GuideCode">#22252B</SolidColorBrush>
+            <SolidColorBrush x:Key="CatalogPanel">#141417</SolidColorBrush>
+            <SolidColorBrush x:Key="GuideAccent">#FF7474</SolidColorBrush>
+            <SolidColorBrush x:Key="GuideHover">#333640</SolidColorBrush>
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+    <ControlTheme x:Key="{x:Type views:GalleryGlyph}" TargetType="views:GalleryGlyph">
+        <Setter Property="Width" Value="16" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Viewbox>
+                    <Canvas Width="24" Height="24">
+                        <Path Data="{TemplateBinding Data}" Stroke="{TemplateBinding Foreground}"
+                              StrokeThickness="1.75" StrokeLineCap="Round" StrokeJoin="Round" />
+                    </Canvas>
+                </Viewbox>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

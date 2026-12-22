@@ -1,3 +1,8 @@
+using AtomUI.GalleryKit.Desktop.Shell;
+using AtomUI.GalleryKit.Desktop.Controls;
+using Avalonia.Controls;
+using AtomUIGallery.ShowCases.Overview;
+using Avalonia.Interactivity;
 using System.Reactive.Disposables;
 using AtomUI;
 using AtomUI.Theme;
@@ -35,6 +40,23 @@ public partial class CommunityPage : GalleryReactiveUserControl<CommunityViewMod
             }
         });
         InitializeComponent();
+    }
+
+    private void HandleChannelZoom(object? sender, ShowCaseZoomRequestedEventArgs e)
+    {
+        if (e.Item is GalleryResourcePreview { Content: Border { Child: Image { Source: { } source } } })
+        {
+            e.Handled = true;
+            new ChannelPreview().Show(this, source, e.Title, e.Description);
+        }
+    }
+
+    private void HandleInstallationClick(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel?.HostScreen is GalleryWorkspaceViewModel workspace)
+        {
+            workspace.Navigation.NavigateToCommand.Execute(OverviewViewModel.ID).Subscribe();
+        }
     }
 
     private void SyncThemeMode(ThemeState? state)

@@ -26,7 +26,7 @@
                             <ContentPresenter Name="PART_TitleBar"
                                               VerticalAlignment="Top"
                                               WindowDecorationProperties.ElementRole="TitleBar"
-                                              Background="{Binding #PART_WindowFrame.Background}"
+                                              Background="Transparent"
                                               Content="{Binding $parent[atom:Window].TitleBarFrameLayer}"
                                               ContentTemplate="{Binding $parent[atom:Window].TitleBarFrameLayerTemplate}"
                                               Opacity="{Binding $parent[atom:Window].TitleBarFrameLayerOpacity}"
@@ -115,7 +115,7 @@
         <Setter Property="DefaultFrameThickness" Value="1" />
 
         <Style Selector="^/template/ Border#PART_WindowFrame">
-            <Setter Property="Background" Value="{atom:WindowTokenResource DefaultBackground}" />
+            <Setter Property="Background" Value="{CompiledBinding $parent[atom:Window].Background}" />
         </Style>
 
         <Style Selector="^:has-shadow /template/ Border#PART_WindowFrame">

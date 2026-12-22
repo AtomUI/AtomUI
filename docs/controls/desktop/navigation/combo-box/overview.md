@@ -49,7 +49,8 @@ ComboBox 的公共契约由 public/protected 类型成员、Avalonia 属性、�
 | 空态 | `IsShowEmptyIndicator`、`EmptyIndicator`、`EmptyIndicatorTemplate`、`EmptyIndicatorPadding` | 控制空态开关、内容、模板和内容区域内边距；显示条件见 §4.1。 |
 | 选项模板 | `DropDownItemTemplate` | 只影响下拉行，按 `ItemsSource` 的元素类型推导绑定。 |
 | 选择与集合 | `SelectedItem`、`SelectedIndex`、`SelectedValue`、`SelectedValueBinding`、`DropDownDisplayPageSize`、`Filter`、`IsFilterEnabled` | 维护选择、展开、过滤、分页、分组或集合状态。 |
-| 交互与状态 | `IsClearButtonEnabled`、`IsMotionEnabled`、`PopupHostMode`、`IsPopupPinnedOpen`、`Status`、`IsShowOverflowTip`、`OverflowTipDelay`、`OverflowTipPlacement` | 表达用户可观察状态、可用性、清除、加载、反馈和非编辑态选中内容溢出提示语义。Form 校验扩展状态进入内部 `FormStatus`，不覆盖显式 `Status`。 |
+| 下拉与编辑 | `IsDropDownOpen`、`IsEditable`、`IsPopupPinnedOpen`、`PopupHostMode` | 分别控制展开状态、文本编辑、钉住和弹层宿主。指针操作遵循[主体与箭头的开合规则](#42-主体与箭头的开合规则)。 |
+| 交互与状态 | `IsClearButtonEnabled`、`IsMotionEnabled`、`Status`、`IsShowOverflowTip`、`OverflowTipDelay`、`OverflowTipPlacement` | 控制清除入口、动效、状态反馈和非编辑态选中内容的溢出提示。Form 校验扩展状态进入内部 `FormStatus`，不覆盖显式 `Status`。 |
 | 视觉与布局 | `SizeType`、`StyleVariant` | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
 | 其他稳定入口 | `LeftAddOn`、`RightAddOn` | 保留为 public surface，变更前需确认 Gallery 和用户 XAML 依赖。 |
 
@@ -68,13 +69,13 @@ ComboBox 的公共契约由 public/protected 类型成员、Avalonia 属性、�
 | --- | --- | --- |
 | `PART_ClearButton` | `InputClearIconButton` | 清空文本和选择，焦点返回输入目标。 |
 | `PART_ContentLeftAddOnPresenter` | `AddOnContentPresenter` | 显示输入框内的前缀。 |
-| `PART_ComboBoxHandle` | `ComboBoxHandle` | 稳定模板协作入口，重命名前必须同步主题和实现。 |
+| `PART_ComboBoxHandle` | `ComboBoxHandle` | 将箭头按钮的点击转交给组合框。 |
 | `PART_ContentRightAddOnPresenter` | `AddOnContentPresenter` | 展示用户内容、文本、图标或模板化数据。 |
 | `PART_EditableTextBox` | `ComboBoxTextBox` | 承载文本输入、过滤、显示或编辑入口。 |
 | `PART_EmptyIndicator` | `Border` | 承载默认或自定义空态，保持 `popup.empty` 的语义节点身份。 |
 | `PART_FormFeedBack` | `ContentPresenter` | 稳定模板协作入口，重命名前必须同步主题和实现。 |
 | `PART_ItemsPresenter` | `ItemsPresenter` | 展示用户内容、文本、图标或模板化数据。 |
-| `PART_OpenIndicatorButton` | `IconButton` | 承载用户触发入口、导航或关闭动作。 |
+| `PART_OpenIndicatorButton` | `IconButton` | 在箭头区域触发展开或收起。 |
 | `PART_Popup` | `Popup` | 承载弹层宿主、打开关闭或候选内容。 |
 | `PART_TextPresenter` | `TextPresenter` | 展示用户内容、文本、图标或模板化数据。 |
 
@@ -121,7 +122,7 @@ ComboBox 的公共 Semantic Part 契约如下。契约字段（Selector、Contra
 
 ### 清除值
 
-`IsClearButtonEnabled` 默认 `false`。启用后，有选中项（包括值为 null 的项），或编辑态存在非空文本时，hover 或键盘焦点在控件内会显示清除按钮；禁用、无可清除值或关闭该选项时隐藏。箭头继续用于展开下拉。启用清除时预留入口空间，hover / focus 不移动 Auto Width 控件的下拉箭头。
+`IsClearButtonEnabled` 默认 `false`。启用后，有选中项（包括值为 null 的项），或编辑态存在非空文本时，hover 或键盘焦点在控件内会显示清除按钮；禁用、无可清除值或关闭该选项时隐藏。箭头仍可展开或收起下拉列表。启用清除时预留入口空间，hover / focus 不移动 Auto Width 控件的下拉箭头。
 
 清除会将 `SelectedIndex` 置为 `-1`、`SelectedItem` 置为 null，并清空 `Text`；应用对这些属性的绑定继续有效。过滤模式通过既有文本流清空 `FilterValue`，恢复候选。点击清除不切换弹层开关，已打开或钉住的弹层保持其状态；焦点回到输入区域。清除按钮支持 `ComboBoxClearStyle` 声明式定制，不改变既有部件的身份。
 
@@ -180,6 +181,24 @@ Public API / inherited command / item source / user input
 
 远程请求和加载状态由业务层负责；空集合统一按空数据处理，不在 ComboBox 中增加请求或加载状态机。
 
+### 4.2 主体与箭头的开合规则
+
+非编辑态下，展开和收起列表应使用相同的点击区域。主体包括输入框内的空白、占位文字和选中内容。
+主体和箭头都在有效点击完成时切换一次 `IsDropDownOpen`。单纯展开或收起应保留选中值和编辑文本，不触发
+`SelectionCommitted`。
+
+| 操作区域 | 交互约定 |
+| --- | --- |
+| 主体 | 鼠标主键在主体内按下并在主体内释放，或在主体内轻触，关闭时展开，展开时收起。 |
+| 箭头 | 在编辑态和非编辑态均可独立切换列表。一次箭头点击只生效一次。 |
+| 可编辑文本框 | 点击定位光标，拖动选择文本。编辑、过滤和输入法操作由文本框处理，点击本身不切换列表。 |
+| 清除按钮、可交互的前后缀和附加内容 | 清除按钮按[清除值](#清除值)处理。其他子控件执行自己的操作，组合框不追加开合动作。 |
+| 弹层内部 | 有效候选按选择规则提交。滚动条、空态和列表空白处的操作不触发主体开合。 |
+| 控件与弹层之外 | 由弹层处理外部点击关闭。钉住时遵循[钉住打开契约](../../other/popup/popup-pinned-open-design.md)。 |
+
+从主体按下后拖到外部或箭头上释放，应取消这次点击。按压期间若程序、绑定或键盘已经改变展开状态，松手时应保留
+新的状态。右键保留上下文菜单语义。禁用时不响应开合操作，钉住时点击主体或箭头均保持展开。
+
 ## 5. 视觉与主题模型
 
 ComboBox 的视觉模型由控件模板、ControlTheme、SharedToken 和必要的控件 Token 共同构成。
@@ -210,9 +229,9 @@ ComboBox 与同分类控件共享尺寸、状态、Token、Gallery 展示和验�
 
 主要协作类型：
 
-- `ComboBox`：模板协作类型，承载内容展示、宿主或视觉边界。
-- `ComboBoxHandle`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ComboBoxItem`：集合项、节点或容器类型，承载单项状态和模板协作。
+- `ComboBox` 管理展开、编辑、候选和选择状态。
+- `ComboBoxHandle` 转发箭头点击，由 `ComboBox` 决定是否切换列表。
+- `ComboBoxItem` 呈现单个候选项，向 `ComboBox` 提交选择请求。
 - `ComboBoxToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
 
 集成关系：
@@ -306,6 +325,7 @@ ComboBox 的视觉选项通过 public API 归一为 theme variables、伪类或�
 | 文档改动 | 运行 `git diff --check`，检查相对链接存在。 |
 | Public API | 覆盖属性默认值、事件触发、命令和继承语义。 |
 | 状态模型 | 覆盖 open/close、collection/filter、input/value、motion、visual option、disabled、hover、pressed、focus 以及控件特有状态。 |
+| 指针开合 | 按 [§4.2](#42-主体与箭头的开合规则) 验证同一区域连续点击、跨区域取消和子控件独立操作，详见[指针交互验收](implementation.md#指针交互验收)。 |
 | 空态 | 覆盖 §4.1 状态矩阵、集合增删与替换、过滤清空、空态 API 运行时变更，以及模板重应用与弹层重开。 |
 | AXAML/Theme | 检查 template part、伪类、资源 key、Light/Dark 主题和 Browser 主题。 |
 | Semantic Part | 检查 descriptor 声明与 `semantic-part.md` 一致、静态 marker 与运行时 marker 就位、生成专用 Style 恰好命中目标节点，并确认不存在 code-behind 属性回退。 |

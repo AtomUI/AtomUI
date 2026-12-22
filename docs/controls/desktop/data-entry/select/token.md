@@ -77,7 +77,7 @@ PrimeNG 取 `FontSizeSM`；它定义在 `AbstractSelectInputToken`，Cascader �
 
 `MultiModePadding*` 的左值服务于标签区域（较小的起点），`MultiModePrefixIndent*` 作为 `PART_ContentLeftAddOn`（prefix）的额外左 Margin，使多选 / Tags 模式下有选中项时 prefix 的左内缩与单选模式一致（对齐 Ant Design：selector 小左内缩 + prefix 自身 margin 补偿）。两者之和等于对应尺寸的单选水平内边距。
 
-`SizeType=Custom` 在主题中与 `Middle` 共享 `SingleModePadding` 和 `MultiModePadding` 分支。它不是独立 Token 组。
+`SizeType=Custom` 使用基础 Token。未设置 `Padding` 时，主题依据选择模式、选中状态及可用高度计算内边距。显式值覆盖该默认计算。
 
 `SelectAffixPadding`（antd `selectAffixPadding`）当前没有消费者：prefix 由 `MultiModePrefixIndent*` 对齐，suffix 位于输入帧
 padding 内，标为 `[ReservedToken]`，见 §7。

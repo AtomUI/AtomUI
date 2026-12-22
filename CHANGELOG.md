@@ -4,6 +4,31 @@ All notable changes to AtomUI are documented in this file.
 
 `AtomUI` follows Semantic Versioning 2.0.0.
 
+## 6.4.0-preview.2
+
+`2026-12-22`
+
+- Breaking Changes
+  - TabControl and TabStrip now honor an explicit close permission on a data item. Omit `TabItemData.IsClosable` to follow the host. [Tab permissions](docs/releases/6.4.0-preview.2-api-changes.md#tabs)
+  - Regenerate control, language and rule libraries. Review nullable API baselines for resource keys and registration methods. [Generated APIs](docs/releases/6.4.0-preview.2-api-changes.md#generated-api)
+  - Review nullable overrides and API baselines for generated Ant Design icons and the icon catalog. [Icons](docs/releases/6.4.0-preview.2-api-changes.md#icons)
+- Tabs and navigation
+  - Enable localized header menus with `IsTabContextMenuEnabled` or supply a `TabContextMenu`. Customize each request through `TabContextMenuOpening` and opt into selection with `IsSelectOnRightClick`.
+  - Close other tabs, all tabs or tabs before or after the target. Bulk actions respect per-tab cancellation and close permissions.
+  - Set `SideNav.PopupMinWidth` for collapsed menus and their submenus. The theme supplies the default.
+- Input and layout
+  - Keep the caret visible after clearing an auto-sized input or editable ComboBox. #574
+  - Let a second click on the body of a non-editable ComboBox close the dropdown. Cancel the click on pointer capture loss or release outside the body. #575
+  - Fix clipped text and misaligned add-ons in compact editors, selectors, pickers and form rows. Honor custom heights in menus, pagination, segmented controls, lists and DataGrid headers and cells. [Layout checks](docs/releases/6.4.0-preview.2-api-changes.md#layout) #577
+- Window
+  - Keep live resizing responsive on macOS displays with a lower refresh rate than the main display.
+  - Release custom full-screen title bar content when replacing the window template or closing the window.
+- Build and deployment
+  - Fix IL2037 when using the animation clock in .NET 8 NativeAOT and select the correct registration mode for .NET 11 trimming and NativeAOT. [Republish applications](docs/releases/6.4.0-preview.2-api-changes.md#deployment)
+  - Keep the restore graph stable when switching between Debug and Release in Visual Studio.
+- Gallery source
+  - Add a component catalog with previews, separate guide language selection and examples for tab menus and compact layouts. This release ships NuGet packages only.
+
 ## 6.4.0-preview.1
 
 `2026-12-20`

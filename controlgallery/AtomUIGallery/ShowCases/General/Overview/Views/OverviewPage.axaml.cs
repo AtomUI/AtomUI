@@ -1,7 +1,10 @@
-using Avalonia.Controls;
-using Avalonia.Input.Platform;
+using System.Reactive.Linq;
+using AtomUI.Controls;
+using AtomUI.GalleryKit.Desktop.Shell;
+using AtomUIGallery.ShowCases.Button;
+using AtomUIGallery.ShowCases.Catalog;
+using AtomUIGallery.ShowCases.Community;
 using Avalonia.Interactivity;
-using Avalonia.VisualTree;
 
 namespace AtomUIGallery.ShowCases.Overview;
 
@@ -14,17 +17,26 @@ public partial class OverviewPage : GalleryReactiveUserControl<OverviewViewModel
         InitializeComponent();
     }
 
-    private async void HandleCopyInstallCommandClick(object? sender, RoutedEventArgs e)
+    private void HandleCatalogClick(object? sender, RoutedEventArgs e)
     {
-        if (sender is not Avalonia.Controls.Button { Tag: string command } || string.IsNullOrWhiteSpace(command))
-        {
-            return;
-        }
+        OpenPage(CatalogViewModel.ID);
+    }
 
-        var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
-        if (clipboard is not null && this.IsAttachedToVisualTree())
+    private void HandleSampleClick(object? sender, RoutedEventArgs e)
+    {
+        OpenPage(ButtonViewModel.ID);
+    }
+
+    private void HandleCommunityClick(object? sender, RoutedEventArgs e)
+    {
+        OpenPage(CommunityViewModel.ID);
+    }
+
+    private void OpenPage(EntityKey route)
+    {
+        if (ViewModel?.HostScreen is GalleryWorkspaceViewModel workspace)
         {
-            await clipboard.SetTextAsync(command);
+            workspace.Navigation.NavigateToCommand.Execute(route).Subscribe();
         }
     }
 }

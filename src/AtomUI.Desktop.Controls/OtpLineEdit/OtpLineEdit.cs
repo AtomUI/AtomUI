@@ -183,7 +183,8 @@ public partial class OtpLineEdit : AbstractOtpInput,
 
     /// <summary>
     /// Size preset for the character cells. With <c>Custom</c>, cells inherit the font size and use
-    /// the base width and height tokens. An explicit <see cref="CellWidth" /> overrides the width in every size.
+    /// the base width and height tokens, with the height capped by the available input height.
+    /// An explicit <see cref="CellWidth" /> overrides the width in every size.
     /// </summary>
     public CustomizableSizeType SizeType
     {

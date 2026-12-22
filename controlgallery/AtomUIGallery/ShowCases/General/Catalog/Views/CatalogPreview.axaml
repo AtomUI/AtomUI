@@ -1,0 +1,55 @@
+<g:GalleryOverlay xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:atom="https://atomui.net" xmlns:product="https://atomui.net/gallery"
+                  xmlns:g="https://atomui.net/gallery-kit/desktop" xmlns:v="using:AtomUIGallery.Workspace.Views"
+                  x:Class="AtomUIGallery.ShowCases.Catalog.CatalogPreview" FontSize="13" Foreground="{DynamicResource GuideInk}"
+                  FontFamily="Helvetica Neue, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif">
+    <g:GalleryOverlay.Styles>
+        <StyleInclude Source="avares://AtomUIGallery/Workspace/Views/GalleryDialogStyles.axaml" />
+    </g:GalleryOverlay.Styles>
+    <Grid>
+        <Border Background="#46101423" PointerPressed="HandleBackdrop" />
+        <Border Classes="dialog" Width="474">
+            <atom:ScrollViewer IsLiteMode="True" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <Grid ColumnDefinitions="*,Auto" Height="31">
+                        <TextBlock Name="DialogTitle" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <Button Classes="icon" Grid.Column="1" Name="CloseAction" Click="HandleDismiss"
+                                AutomationProperties.Name="{product:WorkspaceWindowLangResource ClosePanel}">
+                            <v:GalleryGlyph Data="M5 5L19 19M19 5L5 19" />
+                        </Button>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,15">
+                        <Border Classes="choices">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Name="Ant" Content="Ant Design" Click="HandleVariant" />
+                                <Button Name="Prime" Content="PrimeNG" Click="HandleVariant" />
+                                <Button Name="Shad" Content="shadcn" Click="HandleVariant" />
+                            </StackPanel>
+                        </Border>
+                        <Button Name="Mode" Grid.Column="1" Classes="icon" Click="HandleVariant"
+                                AutomationProperties.Name="{product:WorkspaceWindowLangResource MenuItemAppearance}">
+                            <Grid>
+                                <v:GalleryGlyph Name="Moon" Data="{StaticResource Gallery.moon}" />
+                                <v:GalleryGlyph Name="Sun" Data="{StaticResource Gallery.sun}" />
+                            </Grid>
+                        </Button>
+                    </Grid>
+                    <Border Name="PreviewSurface" MinHeight="202" BorderBrush="#30808080" BorderThickness="1"
+                            CornerRadius="10" ClipToBounds="True">
+                        <Image Name="PreviewImage" Stretch="None" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,17,0,0">
+                        <TextBlock Text="{product:WorkspaceWindowLangResource RenderedControl}" TextWrapping="Wrap"
+                                   VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource GuideSub}" />
+                        <Button Grid.Column="1" Name="Visit" Height="30" Foreground="{DynamicResource GuideAccent}" Click="HandleVisit">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="{product:WorkspaceWindowLangResource ViewExample}" />
+                                <v:GalleryGlyph Data="{StaticResource Gallery.arrow-right}" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </atom:ScrollViewer>
+        </Border>
+    </Grid>
+</g:GalleryOverlay>

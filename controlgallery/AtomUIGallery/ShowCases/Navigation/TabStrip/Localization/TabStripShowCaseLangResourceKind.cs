@@ -3,6 +3,14 @@ namespace AtomUIGallery.Localization;
 [LanguageCatalog]
 public enum TabStripShowCaseLangResourceKind
 {
+    /// <summary>
+    /// Title of the tab context menu example.
+    /// </summary>
+    ContextMenuTitle,
+    /// <summary>
+    /// Explains the actions available on a tab header.
+    /// </summary>
+    ContextMenuDescription,
     TabStripBasicTitle,
     TabStripBasicDescription,
     TabStripItemsSourceTitle,

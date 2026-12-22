@@ -141,19 +141,17 @@
             <Setter Property="Background" Value="{atom:DataGridTokenResource TableExpandedRowBg}" />
         </Style>
 
+        <Style Selector="^ /template/ Border#DetailsPresenterFrame">
+            <Setter Property="Padding"
+                    Value="{atom:DataGridTokenResource TablePaddingMiddle}" />
+            <Setter Property="TextElement.FontSize"
+                    Value="{atom:DataGridTokenResource TableFontSizeMiddle}" />
+        </Style>
         <Style Selector="^[SizeType=Large]">
             <Style Selector="^ /template/ Border#DetailsPresenterFrame">
                 <Setter Property="Padding" Value="{atom:DataGridTokenResource TablePadding}" />
                 <Setter Property="TextElement.FontSize"
                         Value="{atom:DataGridTokenResource TableFontSize}" />
-            </Style>
-        </Style>
-        <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-            <Style Selector="^ /template/ Border#DetailsPresenterFrame">
-                <Setter Property="Padding"
-                        Value="{atom:DataGridTokenResource TablePaddingMiddle}" />
-                <Setter Property="TextElement.FontSize"
-                        Value="{atom:DataGridTokenResource TableFontSizeMiddle}" />
             </Style>
         </Style>
         <Style Selector="^[SizeType=Small]">

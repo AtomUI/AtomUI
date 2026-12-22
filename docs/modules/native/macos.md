@@ -594,10 +594,12 @@ AppKit 没有独立于可见内容的输入区域，透明窗口中 alpha 大于
    缺少所需能力、软件绘制、多个候选层或已由宿主自定义放置时不接管。系统按钮布局不依赖 Metal。
 2. 首次保护时保留原层、`contentsGravity` 和 `contentsScale`，在关闭隐式动画的 Core Animation 事务内设为
    `bottomLeft` 与窗口的 `backingScaleFactor`。这让新旧尺寸交替时的绘制内容与原生窗口使用同一参考边，避免把原始图像缩放至新边界。
-3. 仅在原生拖动期间，收到 `NSWindowDidResizeNotification` 后对已接管的图层调用 `displayIfNeeded`。
-   此时视图已有新尺寸，Avalonia 已标记图层需要更新。让图层委托在本次窗口更新内处理待绘制内容，
-   避免拖动上边或左边时旧图像随原点移动而露出对边。绘制期间跳过嵌套的尺寸通知。
-   渲染目标尺寸、图层委托和视图层次仍由 Avalonia 管理。
-4. 原生结束通知立即恢复原值。对没有原生手势的尺寸变化，上层调用 `PrepareFrame` 和 `FinishFrame`。
+3. 原生拖动开始时，由窗口管理器提供的回调为已取得的 Metal 层申请一次调度会话。
+   `NSWindowDidResizeNotification` 同步标准按钮并记录尺寸变化，按钮同步仍覆盖软件绘制。
+   有尺寸变化时沿用 Avalonia 已安排的显示。距上次尺寸变化满两次刷新、距上次补发满一次刷新时，
+   合并后的 UI 回调才通过 `setNeedsDisplay` 请求更新。刷新间隔取窗口所在屏的 `maximumFramesPerSecond`，
+   在拖动开始和每次尺寸变化时更新。共享时钟比尺寸变化更密，也可能比窗口所在屏更快。
+   尺寸通知中禁止同步发起绘制。渲染目标尺寸、图层委托和视图层次仍由 Avalonia 管理。
+4. 原生结束通知先释放调度会话，再恢复图层原值。对没有原生手势的尺寸变化，上层调用 `PrepareFrame` 和 `FinishFrame`。
    正在进行的原生拖动不受程序缩放的清理回调打断。`CancelResize` 与 `Dispose` 也会恢复原层并释放持有的对象。
    通知回调不得把托管异常传回 Objective-C。

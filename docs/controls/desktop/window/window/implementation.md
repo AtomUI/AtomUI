@@ -174,19 +174,26 @@ Window 是全屏标题栏模式、内容来源、open state 和内容区占位�
 
 ### 5.3 macOS 普通窗口缩放
 
-`Window.OnResized` 在收到新的客户区尺寸后同步对齐 AppKit 的三个标准按钮。这个阶段早于控件树完成新一轮布局。
-`ApplyMacOsWindowConfiguration` 用同一重入保护处理同步调用和已排队的配置请求。标题、装饰、全屏切换以及录屏或共享结束后，
-原生按钮可能在窗口尺寸不变时被系统重置，这些路径继续使用原有的通知观察和延后复核。系统隐藏按钮时不改其位置。
+普通扩展标题栏以实际高度更新 `ExtendClientAreaTitleBarHeightHint`。Avalonia 12.2.2 的
+[macOS 实现](https://github.com/AvaloniaUI/Avalonia/blob/12.2.2/native/Avalonia.Native/src/OSX/AutoFitContentView.mm#L71-L114)
+用该值布局标题栏材质和下划线。AtomUI 在高度变化时按实际按钮高度计算垂直中心。标题栏高度从 40 变为 41 DIP 时，
+中心须从 20 移至 20.5 DIP，在 2× 屏上相差一个像素。
+
+AppKit 可以在客户区尺寸变化之后再次排列按钮，例如应用切换系统标题时。窗口观察三个按钮的原生变化并合并失效标记。
+平台属性写入返回后、原生尺寸通知绘制前，`FlushMacOsWindowButtonLayout` 只处理已失效的布局。缺少原生缩放 Hook 时由
+`HandleResized` 处理尺寸变化。独立发生的原生变化由合并的 Render 回调处理。窗口隐藏、全屏或关闭时停止观察。
 
 `MacStandardWindowButtons.Spacing` 和 `OffsetX` 的有效值变化会触发同一轮配置。清除本地值后重新读取主题值。
-普通窗口与显式调用 `SetStandardWindowButtonsLayout` 共用定位逻辑。窗口记录本次目标原点和间距，按实际按钮右边界更新
-`NativeChromeInsets`，收到原生通知时逐颗核对目标位置。显式调用不改写附加属性，下次窗口重新配置时仍使用属性值。
+普通窗口与显式调用 `SetStandardWindowButtonsLayout` 共用定位逻辑和重入保护。窗口逐颗核对目标位置，按实际按钮右边界更新
+`NativeChromeInsets`。系统隐藏按钮时跳过定位。显式调用不改写附加属性，下次窗口重新配置时仍使用属性值。
 全屏期间按钮间距由 AppKit 管理。只有系统标题条满足[融合条件](full-screen-title-bar-design.md)时才按 `OffsetX` 调整整组位置。
 采用堆叠呈现时保持系统标题条原样，退出全屏后应用最新的间距和偏移。
 
 `MacOSWindowChromeManager` 在窗口打开时挂接 [原生缩放 Hook](../../../../modules/native/macos.md#6-macoswindowresizehook)，
 在缩放期间保持上一帧的像素比例，并在显示器缩放比例变化时更新绘制层。原生拖动由 AppKit 的开始和结束通知界定。
-拖动期间，AppKit 通知窗口尺寸已变更时，Hook 让本窗的 Metal 图层处理待绘制的内容，防止拖动左边或上边时对边露底。
+拖动期间，窗口管理器为已识别的 Metal 绘制层申请调度会话。所有方向共用 AppKit 的显示时机。
+尺寸通知同步按钮，已有的图层失效由 AppKit 合并。鼠标按住不动时，合成器仍可请求更新。
+松手或取消后恢复常规后台调度。
 辅助功能和程序设置尺寸可能没有这对通知。此时仅在最后一次尺寸通知后保留绘制层设置 100 毫秒，等待已提交的画面显示。
 窗口布局、按钮定位和重绘都立即执行。隐藏或进入全屏时取消临时设置，关闭时停止计时器并释放 Hook。
 

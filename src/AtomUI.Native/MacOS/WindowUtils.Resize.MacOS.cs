@@ -8,7 +8,7 @@ namespace AtomUI.Native;
 internal static partial class WindowUtilsMacOS
 {
     /// <summary>
-    /// Keeps the last Metal drawable at its original pixel size while the window changes size.
+    /// Synchronizes the native title bar before display and preserves the Metal drawable's pixel size during resize.
     /// The window chrome manager owns this hook and disposes it on the AppKit thread.
     /// </summary>
     [SupportedOSPlatform("macos")]
@@ -17,7 +17,7 @@ internal static partial class WindowUtilsMacOS
         private static readonly IntPtr NameSelector = sel_registerName("name");
         private static readonly IntPtr IsEqualSelector = sel_registerName("isEqual:");
         private static readonly IntPtr DelegateSelector = sel_registerName("delegate");
-        private static readonly IntPtr DisplayIfNeededSelector = sel_registerName("displayIfNeeded");
+        private static readonly IntPtr SetNeedsDisplaySelector = sel_registerName("setNeedsDisplay");
         private static readonly IntPtr BackingScaleFactorSelector = sel_registerName("backingScaleFactor");
         private static readonly IntPtr ContentsGravitySelector = sel_registerName("contentsGravity");
         private static readonly IntPtr ContentsScaleSelector = sel_registerName("contentsScale");
@@ -32,28 +32,44 @@ internal static partial class WindowUtilsMacOS
         // old image and native title strip move together when a height change precedes presentation.
         private static readonly IntPtr BottomLeft = CreateRetainedNSString("bottomLeft");
         private static readonly IntPtr Resize = CreateRetainedNSString("resize");
+        private static readonly IntPtr ScreenSelector = sel_registerName("screen");
+        private static readonly IntPtr MaximumFramesPerSecondSelector = sel_registerName("maximumFramesPerSecond");
+        private static readonly IntPtr RespondsToSelectorSelector = sel_registerName("respondsToSelector:");
+        private static readonly TimeSpan DefaultFrameInterval = TimeSpan.FromSeconds(1.0 / 60);
+
+        // On a 120 Hz display consecutive size changes in a drag are usually more than one refresh apart.
+        // The pointer counts as resting only after this many refreshes without a change.
+        private const int RestingFrames = 2;
 
         private readonly IntPtr _window;
         private readonly IntPtr _center;
+        private readonly Action _beforeDisplay;
+        private readonly Func<Action, IDisposable?> _beginLiveResize;
         private IntPtr _observer;
         private IntPtr _layer;
         private IntPtr _originalGravity;
         private double _originalScale;
+        private IDisposable? _resizeSession;
         private bool _isLiveResize;
-        private bool _isDisplaying;
+        private TimeSpan _frameInterval = DefaultFrameInterval;
+        private long _lastResizeTimestamp;
+        private long _lastIdleDisplayTimestamp;
 
-        private MacOSWindowResizeHook(IntPtr window, IntPtr center, IntPtr observer)
+        private MacOSWindowResizeHook(IntPtr window, IntPtr center, IntPtr observer, Action beforeDisplay,
+                                      Func<Action, IDisposable?> beginLiveResize)
         {
             _window = window;
             _center = center;
             _observer = observer;
+            _beforeDisplay = beforeDisplay;
+            _beginLiveResize = beginLiveResize;
         }
 
-        internal static MacOSWindowResizeHook? TryAttach(Window window)
+        internal static MacOSWindowResizeHook? TryAttach(Window window, Action beforeDisplay,
+                                                         Func<Action, IDisposable?> beginLiveResize)
         {
             if (window.TryGetPlatformHandle() is not { HandleDescriptor: "NSWindow" } handle ||
-                handle.Handle == IntPtr.Zero || Transaction == IntPtr.Zero || MetalLayer == IntPtr.Zero ||
-                Resize == IntPtr.Zero || BottomLeft == IntPtr.Zero ||
+                handle.Handle == IntPtr.Zero ||
                 NSWindowWillStartLiveResizeNotificationName == IntPtr.Zero ||
                 NSWindowDidResizeNotificationName == IntPtr.Zero ||
                 NSWindowDidEndLiveResizeNotificationName == IntPtr.Zero)
@@ -74,7 +90,7 @@ internal static partial class WindowUtilsMacOS
                 return null;
             }
 
-            var hook = new MacOSWindowResizeHook(handle.Handle, center, observer);
+            var hook = new MacOSWindowResizeHook(handle.Handle, center, observer, beforeDisplay, beginLiveResize);
             if (!NativeNotificationObservers.TryAdd(observer, hook))
             {
                 objc_msgSend_void(observer, ReleaseSelector);
@@ -113,12 +129,26 @@ internal static partial class WindowUtilsMacOS
                 var name = objc_msgSend_intptr(notification, NameSelector);
                 if (objc_msgSend_bool_intptr(name, IsEqualSelector, NSWindowDidResizeNotificationName))
                 {
-                    DisplayPendingFrame();
+                    // AppKit has finished tiling its chrome. Synchronize it even on non-Metal windows.
+                    _beforeDisplay();
+                    if (_isLiveResize)
+                    {
+                        // The size change invalidated the layer, and the frame may now be on another display.
+                        _lastResizeTimestamp = Stopwatch.GetTimestamp();
+                        UpdateFrameInterval();
+                    }
                 }
                 else if (objc_msgSend_bool_intptr(name, IsEqualSelector, NSWindowWillStartLiveResizeNotificationName))
                 {
                     _isLiveResize = true;
+                    _lastResizeTimestamp = Stopwatch.GetTimestamp();
+                    _lastIdleDisplayTimestamp = 0;
+                    UpdateFrameInterval();
                     PrepareFrame();
+                    if (_layer != IntPtr.Zero)
+                    {
+                        _resizeSession ??= _beginLiveResize(RequestDisplay);
+                    }
                 }
                 else if (objc_msgSend_bool_intptr(name, IsEqualSelector, NSWindowDidEndLiveResizeNotificationName))
                 {
@@ -132,30 +162,44 @@ internal static partial class WindowUtilsMacOS
             }
         }
 
-        private void DisplayPendingFrame()
+        private void RequestDisplay()
         {
-            if (!_isLiveResize || _layer == IntPtr.Zero || _isDisplaying)
+            if (!_isLiveResize || _layer == IntPtr.Zero)
             {
                 return;
             }
 
-            // Avalonia invalidates the Metal layer before reporting the new view size. Let its delegate
-            // draw in the same AppKit transaction so moving the origin cannot expose the old drawable's edge.
-            _isDisplaying = true;
-            try
+            // Each size change already invalidates the layer, so this pass only keeps animations running
+            // while the pointer rests. The session clock ticks more often than AppKit applies size changes and
+            // may follow a faster display than this window's. Each request paints synchronously. Once these
+            // paints delay the next size change, more ticks see none, the main thread stops waiting for
+            // events, AppKit receives no drags, and the resize stalls for seconds.
+            var now = Stopwatch.GetTimestamp();
+            if (Stopwatch.GetElapsedTime(_lastResizeTimestamp, now) < _frameInterval * RestingFrames ||
+                Stopwatch.GetElapsedTime(_lastIdleDisplayTimestamp, now) < _frameInterval)
             {
-                objc_msgSend_void(_layer, DisplayIfNeededSelector);
+                return;
             }
-            finally
-            {
-                _isDisplaying = false;
-            }
+
+            _lastIdleDisplayTimestamp = now;
+            objc_msgSend_void(_layer, SetNeedsDisplaySelector);
+        }
+
+        private void UpdateFrameInterval()
+        {
+            var screen = objc_msgSend_intptr(_window, ScreenSelector);
+            var rate = screen != IntPtr.Zero &&
+                       objc_msgSend_bool_intptr(screen, RespondsToSelectorSelector, MaximumFramesPerSecondSelector)
+                ? (long)objc_msgSend_intptr(screen, MaximumFramesPerSecondSelector)
+                : 0;
+            _frameInterval = rate > 0 ? TimeSpan.FromSeconds(1.0 / rate) : DefaultFrameInterval;
         }
 
         // A programmatic resize has no AppKit end notification. Its caller must finish the frame.
         internal bool PrepareFrame()
         {
-            if (_observer == IntPtr.Zero)
+            if (_observer == IntPtr.Zero || Transaction == IntPtr.Zero || MetalLayer == IntPtr.Zero ||
+                Resize == IntPtr.Zero || BottomLeft == IntPtr.Zero)
             {
                 return false;
             }
@@ -199,6 +243,8 @@ internal static partial class WindowUtilsMacOS
         internal void CancelResize()
         {
             _isLiveResize = false;
+            _resizeSession?.Dispose();
+            _resizeSession = null;
             Restore();
         }
 

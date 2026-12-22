@@ -4,7 +4,7 @@
 反向缩小时，固定侧的图钉、图标等也应留在原位，不能先被裁掉再跳回来。
 同时，移动侧的原生按钮和固定菜单要跟随窗口，文字保持原有比例。
 
-本文说明普通 AtomUI 窗口在 macOS Metal 路径上的处理方式。修复位于窗口层，Gallery 和使用同一窗口基类的应用
+本文说明普通 AtomUI 窗口在 macOS Metal 路径上的处理方式。窗口层与共享合成器协同调度，Gallery 和使用同一窗口基类的应用
 无需自行刷新。Windows 上相似的缺口涉及合成后端，见 [Windows 实时缩放与窗口装饰](windows-live-resize.md)。
 
 ## 为什么左边和上边最容易暴露问题
@@ -23,23 +23,48 @@
 | 左上角 | 右边界和下边界 | 两条边是否同时完整，菜单与窗口左上角的距离是否稳定 |
 | 右边、下边 | 左上角 `(x, y)` | 按钮圆心、固定菜单和字形比例是否稳定 |
 
-## 在窗口更新中处理待绘制的内容
+## 实时缩放期间的更新顺序
 
-Avalonia 12.2.2 的 `AvnView.mm` 在 `setFrameSize:` 中先更新渲染目标，再报告新客户区尺寸。
-`metal.mm` 的 `resize:withScale:` 只调用 `setNeedsDisplay`，实际绘制表面的尺寸到 `BeginDrawing` 才更新。
-因此，视图已经变大时，Metal 层仍可能显示上一张较小的图像。
+Avalonia 12.2.2 的 `AvnView.setFrameSize:` 先通知渲染目标失效，再进入托管的 `WindowBase.HandleResized`。
+后者更新客户区、发送 `Resized` 并执行布局。AppKit 随后调用 `AvnView.updateLayer`，由
+`MediaContext.ImmediateRenderRequested` 同步提交共享合成器。普通后台时钟也能唤醒这个合成器。
+
+原先的窗口钩子在左上角移动时还会调用 `displayIfNeeded`。这让尺寸通知直接进入同步绘制。
+快速往返时，[Metal 后端](https://github.com/AvaloniaUI/Avalonia/blob/12.2.2/native/Avalonia.Native/src/OSX/metal.mm#L243-L296)
+可能在主线程申请下一张可绘制表面时等待约一秒。仅去掉这次调用，后台更新仍可能让上一尺寸的画面与新窗口同时出现。
+因此，整个原生拖动期间由 AppKit 安排显示，所有方向使用同一规则。
 
 | 时机 | 责任与约束 |
 | --- | --- |
-| 窗口打开 | [MacOSWindowChromeManager](../../../../src/AtomUI.Desktop.Controls/Window/Chrome/MacOSWindowChromeManager.cs) 为本窗挂接缩放 Hook。 |
-| 开始原生拖动 | Hook 保存本窗绘制层的原始设置，临时用 `bottomLeft` 和本窗的屏幕比例保持旧画面的像素大小。 |
-| 客户区尺寸变化 | [Window.OnResized](../../../../src/AtomUI.Desktop.Controls/Window/Window.cs) 在基类处理后同步校正原生按钮。布局和响应式内容继续更新。 |
-| AppKit 发出 `NSWindowDidResizeNotification` | [MacOSWindowResizeHook.DisplayPendingFrame](../../../../src/AtomUI.Native/MacOS/WindowUtils.Resize.MacOS.cs) 在当前窗口更新中调用该层的 `displayIfNeeded`，由 Avalonia 原有委托处理已请求的重绘。仅在原生拖动中、已取得本窗图层且未重入时执行。 |
-| 松手或取消 | 原生结束通知立即恢复图层设置。隐藏、进入全屏和关闭也要归还图层。 |
-| 程序或辅助功能调整尺寸 | 没有原生拖动通知时，100 毫秒计时器只负责恢复临时设置。新手势开始后，旧计时器不得中断保护。 |
+| 窗口打开 | [MacOSWindowChromeManager](../../../../src/AtomUI.Desktop.Controls/Window/Chrome/MacOSWindowChromeManager.cs) 订阅本窗原生通知。 |
+| 原生拖动开始 | [MacOSWindowResizeHook](../../../../src/AtomUI.Native/MacOS/WindowUtils.Resize.MacOS.cs) 保留本窗唯一 Metal 层的放置方式，临时使用 `bottomLeft` 和本窗的屏幕比例。取得该层后才申请调度权。 |
+| 布局和标题更新 | [Window](../../../../src/AtomUI.Desktop.Controls/Window/Window.cs) 记录标准按钮的位置失效。平台属性写入后及 `NSWindowDidResizeNotification` 到达时同步按钮。应用内的短标题留在模板中，避免触发系统重排。 |
+| 尺寸变化 | Avalonia 已标记图层待更新。尺寸通知只记录这一事实，交给 AppKit 合并请求。 |
+| 指针按住但尺寸不变 | 连续两次刷新没有尺寸变化，才视为指针停住。之后时钟经 UI 线程调用 `setNeedsDisplay`，每次刷新至多一次，让拖动窗口和共享合成器中的其他窗口继续播放动效。刷新间隔按窗口当前所在屏计算。 |
+| 松手、取消、隐藏、全屏或关闭 | 结束本次调度，恢复图层原值。已排队的旧回调不能访问释放的图层或覆盖新手势。 |
+| 程序或辅助功能调整 | 不改变时钟。100 毫秒计时器只负责恢复临时放置方式。 |
 
-图层归属、跳过条件及释放方式见 [macOS 原生缩放 Hook](../../../modules/native/macos.md#6-macoswindowresizehook)。
-升级 Avalonia 时应重新核对上述通知和绘制顺序。AtomUI 不直接设置 `drawableSize`、替换图层委托或等待 GPU。
+### 共享时钟的边界
+
+[MacOSLiveResizeTimer](../../../../src/AtomUI.Core/Utils/MacOSLiveResizeTimer.cs) 通过已有的
+`RenderLoopReflection` 在首次符合条件的拖动开始时包装 `ThreadProxyRenderTimer`，沿用原时钟和渲染线程。
+合成器共享同一时钟，只有当前拖动会话接收更新请求，最多排队一个 UI 回调。结束后时钟直接转发原回调。
+不支持的计时器或无法访问的内部字段保留 Avalonia 的调度方式。升级时需复核代理结构及同步提交的调用顺序。
+
+**补发节奏要跟随窗口所在屏，不能跟随时钟。** 共享时钟并不跟随拖动窗口所在的屏幕。
+双屏实测中，窗口位于 60 Hz 外屏时，时钟仍约每秒触发 120 次。正常拖动时，相邻两次尺寸变化的中位间隔约 12 ms，比触发间隔长。
+早先只检查上次触发后有无尺寸变化，拖动中途也会补发同步绘制。每次补发都推迟下一次尺寸变化，没有等到变化的触发随之增多。
+补发达到每秒约 118 次，即该屏刷新率的两倍后，主线程不再进入等待。窗口服务器的事件滞留约 0.9 至 1.3 秒，AppKit 收不到拖动事件，窗口停止跟手。
+现在按单调时钟判断：距上次尺寸变化满两次刷新才补发，两次补发至少间隔一次刷新。
+刷新间隔取窗口所在屏的 `maximumFramesPerSecond`，在拖动开始和每次尺寸变化时更新。
+120 Hz 屏的一次刷新只有 8.3 ms，八成以上的相邻尺寸变化间隔比它长，只等一次刷新仍会在拖动中途补发。
+数据见[双屏快速缩放记录](../../../developments/progress/2026-12-21-macos-gallery-multi-display-resize.md#8-根因与修复)。
+
+排查卡住时，同步采集 `Resized`、测量与排列耗时、`LayoutUpdated`、导航模式以及原生通知间隔。
+对同一尺寸检查测量轮数、布局是否收敛和停止拖动后是否持续失效。按时间戳定位长停顿与布局的先后关系。
+同步调窗耗时和原生通知间隔都不能代替显示帧率。
+通知长时间中断时，还要确认 AppKit 是否收到了拖动事件，以及主线程是否进入过运行循环等待。
+前者可在 `nextEventMatchingMask:untilDate:inMode:dequeue:` 返回处记录事件类型和时间戳，后者可用运行循环观察器记录。
 
 **像素比例和显示时机要分别保证。** 让旧图像拉伸填满窗口会改变字形比例。
 把图像改为贴住右侧或底部能遮住对边缺口，却会让移动侧菜单脱离原生按钮。

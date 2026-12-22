@@ -1,6 +1,7 @@
 using System.Runtime.Versioning;
 using AtomUI.Media;
 using AtomUI.Native;
+using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -34,7 +35,8 @@ internal sealed class MacOSWindowChromeManager : IWindowChromeManager
 
     private void HandleOpened(object? sender, EventArgs e)
     {
-        _resizeHook ??= WindowUtilsMacOS.MacOSWindowResizeHook.TryAttach(_window);
+        _resizeHook ??= WindowUtilsMacOS.MacOSWindowResizeHook.TryAttach(
+            _window, _window.FlushMacOsWindowButtonLayout, MacOSLiveResizeTimer.Begin);
     }
 
     private void HandleClosed(object? sender, EventArgs e)
@@ -61,8 +63,13 @@ internal sealed class MacOSWindowChromeManager : IWindowChromeManager
 
     private void HandleResized(object? sender, WindowResizedEventArgs e)
     {
+        if (_resizeHook is null)
+        {
+            _window.FlushMacOsWindowButtonLayout();
+            return;
+        }
         if (!_window.IsVisible || _window.WindowState == WindowState.FullScreen ||
-            _resizeHook?.PrepareFrame() != true)
+            !_resizeHook.PrepareFrame())
         {
             return;
         }
@@ -123,6 +130,8 @@ internal sealed class MacOSWindowChromeManager : IWindowChromeManager
 
     public void HandlePropertyChanged(AvaloniaProperty property)
     {
+        // Avalonia has finished forwarding the value to AppKit, including changes made during layout.
+        _window.FlushMacOsWindowButtonLayout();
         if ((property == AvaloniaWindow.WindowStateProperty && _window.WindowState == WindowState.FullScreen) ||
             (property == AvaloniaWindow.IsVisibleProperty && !_window.IsVisible))
         {

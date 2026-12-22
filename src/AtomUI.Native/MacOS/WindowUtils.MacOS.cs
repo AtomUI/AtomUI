@@ -621,29 +621,11 @@ internal static partial class WindowUtilsMacOS
         return WindowUtilsInterop.GetFrame(super).Size.Height;
     }
 
-    /// <summary>
-    /// Checks the whole row after AppKit reports a frame change. The close button can stay in place
-    /// while either of the other buttons moves.
-    /// </summary>
-    internal static bool AreStandardWindowButtonsAligned(this Window window, double x, double y, double spacing)
-    {
-        var ns = GetNSWindow(window);
-        for (var i = 0; i <= 2; i++)
-        {
-            var button = GetButton(ns, (WindowUtilsInterop.NSWindowButton)i);
-            if (button == IntPtr.Zero || !IsButtonAt(button, x + spacing * i, y))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
     private static bool IsButtonAt(IntPtr button, double x, double y)
     {
         var origin = WindowUtilsInterop.GetFrame(button).Origin;
-        return Math.Abs(origin.X - x) <= 0.5 && Math.Abs(origin.Y - y) <= 0.5;
+        // A one-point change in title bar height moves the center by a full pixel on a 2x display.
+        return Math.Abs(origin.X - x) < 0.5 && Math.Abs(origin.Y - y) < 0.5;
     }
 
     /// <summary>
@@ -651,7 +633,7 @@ internal static partial class WindowUtilsMacOS
     /// (<paramref name="x" />, <paramref name="y" />), miniaturize at (x + spacing, y) and zoom at
     /// (x + 2 * spacing, y), in Cocoa coordinates with the origin at the bottom left.
     /// Does nothing when not on macOS, when the window is full screen or when the close button cannot be found.
-    /// Each button stays in place when both coordinates are within 0.5 points of its own target.
+    /// Each button stays in place when both coordinates differ from its target by less than half a point.
     /// </summary>
     /// <param name="window">
     /// The window whose standard window buttons are placed.

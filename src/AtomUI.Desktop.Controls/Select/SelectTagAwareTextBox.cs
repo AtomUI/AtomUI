@@ -195,6 +195,7 @@ internal class SelectTagAwareTextBox : TemplatedControl
 
         if (change.Property == SizeTypeProperty ||
             change.Property == CustomControlHeightProperty ||
+            change.Property == MaxHeightProperty ||
             change.Property == ContentFramePaddingProperty ||
             change.Property == ContentMinHeightProperty ||
             change.Property == InputBorderThicknessProperty)
@@ -312,6 +313,7 @@ internal class SelectTagAwareTextBox : TemplatedControl
         if (CustomizableSizeLayoutHelper.TryCalculateCustomContentHeight(
                 SizeType,
                 CustomControlHeight,
+                MaxHeight,
                 ContentFramePadding,
                 InputBorderThickness,
                 ContentMinHeight,

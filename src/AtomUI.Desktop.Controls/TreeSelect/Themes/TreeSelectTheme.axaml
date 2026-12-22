@@ -162,6 +162,7 @@
                                                         MaxTagCount="{TemplateBinding MaxTagCount}"
                                                         IsResponsiveTagMode="{TemplateBinding IsResponsiveTagMode}"
                                                         CustomControlHeight="{TemplateBinding Height}"
+                                                        MaxHeight="{TemplateBinding MaxHeight}"
                                                         ContentFramePadding="{CompiledBinding $parent[atom:HierarchicalSelectDecoratedBox].Padding}"
                                                         ContentMinHeight="{CompiledBinding $parent[atom:HierarchicalSelectDecoratedBox].ContentMinHeight}"
                                                         InputBorderThickness="{CompiledBinding $parent[atom:HierarchicalSelectDecoratedBox].InnerBoxBorderThickness}"

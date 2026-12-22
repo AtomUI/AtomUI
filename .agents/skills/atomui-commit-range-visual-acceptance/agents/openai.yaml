@@ -1,0 +1,4 @@
+interface:
+  display_name: "AtomUI Commit Range Visual Acceptance"
+  short_description: "Verify AtomUI changes between commits on real desktops"
+  default_prompt: "Use $atomui-commit-range-visual-acceptance to compare the two AtomUI commits, run the applicable desktop checks, and report regressions with root-cause remedies."

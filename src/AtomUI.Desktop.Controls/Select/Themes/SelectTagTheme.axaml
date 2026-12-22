@@ -31,7 +31,16 @@
             <Style Selector="^[HasCustomTagHeight=True]">
                 <Setter Property="Height" Value="{CompiledBinding $self.CustomTagHeight}" />
                 <Style Selector="^ /template/ atom|TextBlock#TagTextLabel">
-                    <Setter Property="LineHeight" Value="NaN" />
+                    <Setter Property="LineHeight">
+                        <MultiBinding Converter="{x:Static atom:ConstrainedSizeConverter.LineHeight}" x:CompileBindings="True">
+                            <atom:TagTokenResource Kind="TagLineHeight" />
+                            <Binding Path="$parent[atom:SelectTag].SizeType" />
+                            <Binding Path="$parent[atom:SelectTag].CustomTagHeight" />
+                            <Binding Path="$self.MaxHeight" />
+                            <Binding Path="$parent[atom:SelectTag].Padding" />
+                            <Binding Path="$self.Padding" />
+                        </MultiBinding>
+                    </Setter>
                 </Style>
             </Style>
 

@@ -73,8 +73,8 @@
                             </DockPanel>
                         </Panel>
 
-                        <StackPanel Name="PART_ContentLayout"
-                                    Orientation="Vertical">
+                        <Grid Name="PART_ContentLayout"
+                              RowDefinitions="*,Auto,Auto">
                             <Border MinHeight="{Binding #PART_LabelLayout.Bounds.Height}"
                                     Name="ContentFrame">
                                 <ContentPresenter Name="ContentPresenter"
@@ -83,6 +83,7 @@
                                                   VerticalAlignment="Center" />
                             </Border>
                             <StackPanel Name="ExtraInfoLayout"
+                                        Grid.Row="1"
                                         MinHeight="{atom:FormTokenResource FormItemSpacing}"
                                         Classes.semantic-help="True"
                                         Orientation="Vertical">
@@ -92,11 +93,12 @@
                                            IsVisible="{TemplateBinding Help, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             </StackPanel>
                             <ContentPresenter Name="ExtraPresenter"
+                                              Grid.Row="2"
                                               Classes.semantic-extra="True"
                                               Content="{TemplateBinding Extra}"
                                               ContentTemplate="{TemplateBinding ExtraTemplate}"
                                               IsVisible="{TemplateBinding Extra, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        </StackPanel>
+                        </Grid>
                     </Grid>
                 </DockPanel>
             </ControlTemplate>

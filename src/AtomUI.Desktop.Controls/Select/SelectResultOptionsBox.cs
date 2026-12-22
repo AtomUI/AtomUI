@@ -237,6 +237,7 @@ internal class SelectResultOptionsBox : TemplatedControl
 
         if (change.Property == SizeTypeProperty ||
             change.Property == CustomControlHeightProperty ||
+            change.Property == MaxHeightProperty ||
             change.Property == ContentFramePaddingProperty ||
             change.Property == ContentMinHeightProperty ||
             change.Property == InputBorderThicknessProperty)
@@ -370,6 +371,7 @@ internal class SelectResultOptionsBox : TemplatedControl
         if (CustomizableSizeLayoutHelper.TryCalculateCustomContentHeight(
                 SizeType,
                 CustomControlHeight,
+                MaxHeight,
                 ContentFramePadding,
                 InputBorderThickness,
                 ContentMinHeight,

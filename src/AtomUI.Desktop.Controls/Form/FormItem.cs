@@ -409,6 +409,7 @@ public partial class FormItem : AbstractFormItem
         if (change.Property == LayoutProperty ||
             change.Property == LabelColInfoProperty ||
             change.Property == WrapperColInfoProperty ||
+            change.Property == LabelTextProperty ||
             change.Property == IsLabelVisibleProperty)
         {
             ConfigureLayout();
@@ -620,7 +621,8 @@ public partial class FormItem : AbstractFormItem
 
         var columns = _bodyLayout.ColumnDefinitions;
         var rows = _bodyLayout.RowDefinitions;
-        if (IsLabelVisible && Layout == FormItemLayout.Horizontal)
+        var hasLabel = IsLabelVisible && LabelText is not null;
+        if (hasLabel && Layout == FormItemLayout.Horizontal)
         {
             var breakpoint = _mediaOwner?.MediaBreakPoint ?? MediaBreakPoint.Large;
             var label = LabelColInfo is { } labelInfo ? GetGridLengthForMediaBreak(breakpoint, labelInfo) : GridLength.Star;
@@ -641,7 +643,7 @@ public partial class FormItem : AbstractFormItem
             return;
         }
 
-        var contentRow = IsLabelVisible ? 1 : 0;
+        var contentRow = hasLabel ? 1 : 0;
         if (columns.Count == 1 && rows.Count == contentRow + 1)
         {
             return;
@@ -649,11 +651,11 @@ public partial class FormItem : AbstractFormItem
         columns.Clear();
         rows.Clear();
         columns.Add(new ColumnDefinition(GridLength.Star));
-        rows.Add(new RowDefinition(GridLength.Auto));
         if (contentRow == 1)
         {
             rows.Add(new RowDefinition(GridLength.Auto));
         }
+        rows.Add(new RowDefinition(hasLabel ? GridLength.Auto : GridLength.Star));
         Grid.SetRow(_contentLayout, contentRow);
         Grid.SetColumn(_contentLayout, 0);
     }

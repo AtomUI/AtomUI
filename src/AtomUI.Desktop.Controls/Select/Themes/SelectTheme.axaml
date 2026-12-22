@@ -172,6 +172,7 @@
                                 MaxTagPlaceholder="{TemplateBinding MaxTagPlaceholder}"
                                 IsResponsiveTagMode="{TemplateBinding IsResponsiveTagMode}"
                                 CustomControlHeight="{TemplateBinding Height}"
+                                MaxHeight="{TemplateBinding MaxHeight}"
                                 ContentFramePadding="{CompiledBinding $parent[atom:SelectAddOnDecoratedBox].Padding}"
                                 ContentMinHeight="{CompiledBinding $parent[atom:SelectAddOnDecoratedBox].ContentMinHeight}"
                                 InputBorderThickness="{CompiledBinding $parent[atom:SelectAddOnDecoratedBox].InnerBoxBorderThickness}"

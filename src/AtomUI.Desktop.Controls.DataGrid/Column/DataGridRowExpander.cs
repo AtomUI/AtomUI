@@ -66,6 +66,8 @@ internal class DataGridRowExpander : ToggleButton
 
     private static readonly Func<bool, bool?> s_detailsVisibleToIsChecked = ConvertDetailsVisibleToIsChecked;
 
+    internal DataGrid? PageOwner { get; set; }
+
     private DataGridRow? _owningRow;
 
     private Rectangle? _horizontalIndicator;
@@ -142,6 +144,11 @@ internal class DataGridRowExpander : ToggleButton
 
     protected override void Toggle()
     {
+        if (PageOwner is { } grid)
+        {
+            grid.SetPageDetailsExpanded(grid.IsPageDetailsExpanded != true);
+            return;
+        }
         base.Toggle();
         if (_owningRow != null)
         {

@@ -946,7 +946,7 @@ public partial class DataGrid
         SparseHeightDeltaIndex heightIndex,
         bool preserveViewportAnchor)
     {
-        if (RowDetailsVisibilityMode == DataGridRowDetailsVisibilityMode.Visible ||
+        if (_pageDetailsDefault.HasValue || RowDetailsVisibilityMode == DataGridRowDetailsVisibilityMode.Visible ||
             !double.IsFinite(RowDetailsHeightEstimate) ||
             RowDetailsHeightEstimate <= 0)
         {
@@ -1042,7 +1042,7 @@ public partial class DataGrid
         var baseHeight = useDefaultRowHeightEstimate && double.IsNaN(RowHeight)
             ? DefaultRowHeight
             : GetRangeBaseRowHeight();
-        if (RowDetailsVisibilityMode != DataGridRowDetailsVisibilityMode.Visible ||
+        if ((_pageDetailsDefault != true && RowDetailsVisibilityMode != DataGridRowDetailsVisibilityMode.Visible) ||
             !double.IsFinite(RowDetailsHeightEstimate) ||
             RowDetailsHeightEstimate <= 0)
         {

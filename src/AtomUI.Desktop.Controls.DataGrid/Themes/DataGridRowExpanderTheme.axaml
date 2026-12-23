@@ -83,6 +83,12 @@
             <Setter Property="Width" Value="9"/>
         </Style>
 
+        <Style Selector="^:indeterminate">
+            <Setter Property="IndicatorFill" Value="{atom:OwnerTokenResource ColorPrimary}" />
+            <Style Selector="^ /template/ Rectangle#PART_VerticalIndicator">
+                <Setter Property="Opacity" Value="0" />
+            </Style>
+        </Style>
         <Style Selector="^[IsChecked=True]">
             <!-- layout: fixed plus/minus glyph length; stroke width follows LineWidth. -->
         <Style Selector="^ /template/ Rectangle#PART_VerticalIndicator">

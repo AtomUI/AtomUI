@@ -55,7 +55,9 @@ public partial class DataGrid
         UnwireRangeSource(_source);
         _rangeGeneration = null;
         _rangeCoordinator?.CancelAndClear();
+        ResetPageDetails();
         _rangeDetailsVisibility.Clear();
+        UpdatePageDetailsState();
         _rangeMeasuredDetailsHeights.Clear();
         _rangeDetailsSlotHints.Clear();
         _pendingRangeNavigation = null;
@@ -362,7 +364,12 @@ public partial class DataGrid
     {
         var previousSnapshot = _rangePresentationIndex?.Snapshot;
         var committingGeneration = _rangeGeneration;
+        if (previousSnapshot?.DataGeneration != snapshot.DataGeneration)
+        {
+            ResetPageDetails();
+        }
         CommitRangePresentation(snapshot, committingGeneration?.ViewportAnchor);
+        UpdatePageDetailsState();
         if (ReferenceEquals(_rangeGeneration, committingGeneration) && committingGeneration is not null)
         {
             // An anchor belongs to the atomic generation transition only. Reapplying it to

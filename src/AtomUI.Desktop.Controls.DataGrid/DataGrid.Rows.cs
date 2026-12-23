@@ -1981,7 +1981,7 @@ public partial class DataGrid
         if (IsRangePresentationActive)
         {
             var storedRangeMeasurement = false;
-            if (slot.HasValue &&
+            if (!_pageDetailsDefault.HasValue && slot.HasValue &&
                 TryGetCommittedRangeEntry(slot.Value, out var entry) &&
                 entry.Kind == DataGridSourceEntryKind.Data &&
                 GetRowDetailsVisibility(entry.RowKey))
@@ -2075,18 +2075,22 @@ public partial class DataGrid
         NotifyLoadingRowDetails(new DataGridRowDetailsEventArgs(row, detailsElement));
     }
 
-    internal void NotifyRowDetailsVisibilityPropertyChanged(int rowIndex, bool isVisible)
+    internal void NotifyRowDetailsVisibilityPropertyChanged(DataGridRow row, bool isVisible)
     {
-        var slot = GetCommittedRangeSlot(rowIndex);
+        var slot = GetCommittedRangeSlot(row.Index);
         if (slot >= 0 && TryGetCommittedRangeEntry(slot, out var entry))
         {
-            NotifyRowDetailsVisibilityPropertyChanged(entry.RowKey, isVisible);
-            if (isVisible && _rangePresentationIndex is { } presentation)
+            RecordRowDetailsVisibility(entry.RowKey, isVisible);
+            if (isVisible && !_pageDetailsDefault.HasValue && _rangePresentationIndex is { } presentation)
             {
                 _rangeDetailsSlotHints[entry.RowKey] =
                     (presentation.Snapshot.DataGeneration, slot);
             }
         }
+
+        // A page subscriber can immediately reverse this change. Finish the row before publishing the summary.
+        row.SetDetailsVisibilityInternal(isVisible, raiseNotification: true, animate: true);
+        UpdatePageDetailsState();
     }
 
     internal void NotifyRowDetailsVisibilityPropertyChanged(
@@ -2098,7 +2102,7 @@ public partial class DataGrid
         {
             throw new ArgumentOutOfRangeException(nameof(ungroupedWindowSlotHint));
         }
-        NotifyRowDetailsVisibilityPropertyChanged(rowKey, isVisible);
+        RecordRowDetailsVisibility(rowKey, isVisible);
         if (isVisible)
         {
             // A zero generation is an initialization hint. It is only consumed by
@@ -2106,16 +2110,37 @@ public partial class DataGrid
             // generation-bound display slot before later viewport changes.
             _rangeDetailsSlotHints[rowKey] = (0, ungroupedWindowSlotHint);
         }
+        UpdatePageDetailsState();
     }
 
     internal void NotifyRowDetailsVisibilityPropertyChanged(DataGridRowKey rowKey, bool isVisible)
+    {
+        RecordRowDetailsVisibility(rowKey, isVisible);
+        UpdatePageDetailsState();
+    }
+
+    private void RecordRowDetailsVisibility(DataGridRowKey rowKey, bool isVisible)
     {
         if (!rowKey.IsValid)
         {
             throw new ArgumentException("The row key must be valid.", nameof(rowKey));
         }
 
-        _rangeDetailsVisibility[rowKey] = isVisible;
+        if (_pageDetailsDefault is { } expanded)
+        {
+            if (isVisible == expanded)
+            {
+                _pageDetailsExceptions.Remove(rowKey);
+            }
+            else
+            {
+                _pageDetailsExceptions.Add(rowKey);
+            }
+        }
+        else
+        {
+            _rangeDetailsVisibility[rowKey] = isVisible;
+        }
         if (!isVisible)
         {
             _rangeMeasuredDetailsHeights.Remove(rowKey);
@@ -2140,6 +2165,11 @@ public partial class DataGrid
         if (!rowKey.IsValid)
         {
             throw new ArgumentException("The row key must be valid.", nameof(rowKey));
+        }
+        if (_pageDetailsDefault.HasValue)
+        {
+            return _rangePresentationIndex?.FindSlot(rowKey) is { } index &&
+                   TryGetCommittedRangeEntry(index, out var row) && IsPageDetailVisible(rowKey, row.Item);
         }
         if (_rangeDetailsVisibility.TryGetValue(rowKey, out var explicitVisibility))
         {
@@ -2171,6 +2201,10 @@ public partial class DataGrid
         if (slot < 0 || !TryGetCommittedRangeEntry(slot, out var entry))
         {
             return false;
+        }
+        if (_pageDetailsDefault.HasValue)
+        {
+            return entry.Kind == DataGridSourceEntryKind.Data && IsPageDetailVisible(entry.RowKey, entry.Item);
         }
         if (_rangeDetailsVisibility.TryGetValue(entry.RowKey, out var explicitVisibility))
         {
@@ -2253,12 +2287,20 @@ public partial class DataGrid
     
     private void HandleRowDetailsTemplateChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        // Update the RowDetails templates if necessary
+        if (_pageDetailsDefault.HasValue)
+        {
+            RebaseRangeHeightIndex(discardMeasuredDataHeights: true);
+        }
         if (_rowsPresenter != null)
         {
             foreach (DataGridRow row in GetAllRows())
             {
-                if (GetRowDetailsVisibility(row.Index))
+                var visible = GetRowDetailsVisibility(row.Index);
+                if (_pageDetailsDefault.HasValue && row.Index >= 0 && row.IsDetailsVisible != visible)
+                {
+                    row.SetDetailsVisibilityInternal(visible, raiseNotification: true, animate: false);
+                }
+                else if (visible)
                 {
                     // DetailsPreferredHeight is initialized when the DetailsElement's size changes.
                     row.ApplyDetailsTemplate(initializeDetailsPreferredHeight: false);
@@ -2266,6 +2308,7 @@ public partial class DataGrid
             }
         }
 
+        UpdatePageDetailsState();
         UpdateRowDetailsHeightEstimate();
         InvalidateMeasure();
     }
@@ -2289,7 +2332,9 @@ public partial class DataGrid
 
     private void UpdateRowDetailsVisibilityMode(DataGridRowDetailsVisibilityMode newDetailsMode)
     {
+        ResetPageDetails();
         _rangeDetailsVisibility.Clear();
+        UpdatePageDetailsState();
         _rangeMeasuredDetailsHeights.Clear();
         _rangeDetailsSlotHints.Clear();
         RebaseRangeHeightIndex(discardMeasuredDataHeights: true);

@@ -504,8 +504,7 @@ public partial class DataGridRow
             }
 
             var newValue = (bool)(change.NewValue ?? false);
-            OwningGrid.NotifyRowDetailsVisibilityPropertyChanged(Index, newValue);
-            SetDetailsVisibilityInternal(newValue, raiseNotification: true, animate: true);
+            OwningGrid.NotifyRowDetailsVisibilityPropertyChanged(this, newValue);
         }
     }
 

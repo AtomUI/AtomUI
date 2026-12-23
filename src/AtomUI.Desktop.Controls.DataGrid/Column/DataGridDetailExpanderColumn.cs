@@ -1,5 +1,6 @@
 using System.Collections.Specialized;
 using System.Diagnostics;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Interactivity;
@@ -13,6 +14,22 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 public sealed class DataGridDetailExpanderColumn : DataGridColumn
 {
+    /// <summary>
+    /// Identifies the <see cref="IsPageToggleVisible" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsPageToggleVisibleProperty =
+        AvaloniaProperty.Register<DataGridDetailExpanderColumn, bool>(nameof(IsPageToggleVisible));
+
+    /// <summary>
+    /// Whether the header offers a toggle for all row details on the current page. Defaults to false.
+    /// </summary>
+    public bool IsPageToggleVisible
+    {
+        get => GetValue(IsPageToggleVisibleProperty);
+        set => SetValue(IsPageToggleVisibleProperty, value);
+    }
+
+    private DataGridRowExpander? _pageToggle;
     private DataGrid? _owningGrid;
     
     public DataGridDetailExpanderColumn()
@@ -63,11 +80,48 @@ public sealed class DataGridDetailExpanderColumn : DataGridColumn
     internal override DataGridColumnHeader CreateHeader()
     { 
         DataGridColumnHeader headerCell = base.CreateHeader();
-        headerCell.IsEnabled              = false;
         headerCell.IndicatorLayoutVisible = false;
+        ConfigurePageToggle(headerCell);
         return headerCell;
     }
     
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsPageToggleVisibleProperty && HasHeaderCell)
+        {
+            ConfigurePageToggle(HeaderCell);
+        }
+    }
+
+    private void ConfigurePageToggle(DataGridColumnHeader header)
+    {
+        header.IsEnabled = IsPageToggleVisible;
+        if (IsPageToggleVisible && OwningGrid is { } grid)
+        {
+            _pageToggle = new DataGridRowExpander { PageOwner = grid, IsChecked = grid.IsPageDetailsExpanded };
+            header.ContentTemplate = null;
+            header.Content = _pageToggle;
+        }
+        else if (_pageToggle != null)
+        {
+            _pageToggle.PageOwner = null;
+            _pageToggle = null;
+            // The column creates its header outside the template. Restore both original bindings.
+            header[!DataGridColumnHeader.ContentProperty] = this[!HeaderProperty];
+            header[!DataGridColumnHeader.ContentTemplateProperty] = this[!HeaderTemplateProperty];
+        }
+    }
+
+    private void HandlePageDetailsChanged(object? sender, EventArgs e)
+    {
+        if (_pageToggle != null)
+        {
+            _pageToggle.IsChecked = _owningGrid?.IsPageDetailsExpanded;
+        }
+    }
+
     private void ConfigureOwningGrid()
     {
         if (OwningGrid != null)
@@ -77,6 +131,11 @@ public sealed class DataGridDetailExpanderColumn : DataGridColumn
                 _owningGrid                           =  OwningGrid;
                 _owningGrid.Columns.CollectionChanged += HandleColumnsCollectionChanged;
                 _owningGrid.LoadingRow                += HandleLoadingRow;
+                _owningGrid.PageDetailsChanged        += HandlePageDetailsChanged;
+                if (HasHeaderCell)
+                {
+                    ConfigurePageToggle(HeaderCell);
+                }
                 _owningGrid.UnloadingRow              += HandleUnLoadingRow;
             }
         }
@@ -99,6 +158,12 @@ public sealed class DataGridDetailExpanderColumn : DataGridColumn
 
         _owningGrid.Columns.CollectionChanged -= HandleColumnsCollectionChanged;
         _owningGrid.LoadingRow                -= HandleLoadingRow;
+        _owningGrid.PageDetailsChanged        -= HandlePageDetailsChanged;
+        if (_pageToggle != null)
+        {
+            _pageToggle.PageOwner = null;
+            _pageToggle = null;
+        }
         _owningGrid.UnloadingRow              -= HandleUnLoadingRow;
         _owningGrid                           =  null;
     }

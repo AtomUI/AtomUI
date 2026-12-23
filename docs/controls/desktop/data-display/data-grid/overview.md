@@ -529,3 +529,9 @@ DataGrid 的视觉选项通过 public API 归一为 theme variables、伪类或�
 ## 行定位
 
 `grid.ScrollIntoView(item, column, DataGridScrollAlignment.Center)` 定位缓存内的行；`await grid.ScrollIntoViewAsync(key, column, DataGridScrollAlignment.Top, 10)` 允许通过键查找。`Top`、`Center`、`Bottom` 分别按行区域顶部、居中、底部对齐。偏移为有限 DIP 值，正值使行下移，负值使行上移。靠近首尾时按实际滚动范围收敛。传 `null` 列可仅指定行。不传对齐参数时保留原有的滚动方式。查找期间若目标列被移除、替换或隐藏，返回 `false`，不会改为滚动到同一位置的其他列。异步结果表示请求已接受，布局在后续视口提交后稳定。
+
+## 当前页明细
+
+手动模式 `RowDetailsVisibilityMode="Collapsed"` 配置 `RowDetailsTemplate` 后，在 `DataGridDetailExpanderColumn` 上开启 `IsPageToggleVisible`。用表头开关或 `SetPageDetailsExpanded(true)` 展开当前页，传 `false` 收起。跳过不匹配模板的行和组头。未分页时当前结果集视为一页，未显示的行按需创建明细。
+
+`IsPageDetailsExpanded` 取 `true`、`false` 或表示部分展开的 `null`。`PageDetailsChanged` 仅在汇总状态改变时触发。批量选择后可逐行操作。新一页或新查询不继承上次批量设置。

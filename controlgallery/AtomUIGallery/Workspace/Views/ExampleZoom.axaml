@@ -1,0 +1,111 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:atom="https://atomui.net" xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+                    xmlns:v="using:AtomUIGallery.Workspace.Views">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Default">
+            <LinearGradientBrush x:Key="ZoomCanvas" StartPoint="0%,0%" EndPoint="100%,70%">
+                <GradientStop Color="#EEF4FF" Offset="0" />
+                <GradientStop Color="#F9FBFF" Offset="0.48" />
+                <GradientStop Color="#F1F1FF" Offset="1" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="ZoomEdge">#DEE5F3</SolidColorBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <LinearGradientBrush x:Key="ZoomCanvas" StartPoint="0%,0%" EndPoint="100%,70%">
+                <GradientStop Color="#1C273C" Offset="0" />
+                <GradientStop Color="#1B1F28" Offset="0.48" />
+                <GradientStop Color="#252339" Offset="1" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="ZoomEdge">#343B4B</SolidColorBrush>
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+    <DrawingBrush x:Key="ZoomDots" TileMode="Tile" DestinationRect="0,0,20,20" Stretch="None">
+        <DrawingBrush.Drawing>
+            <GeometryDrawing Brush="#668198C1">
+                <GeometryDrawing.Geometry>
+                    <EllipseGeometry Rect="0,0,1.6,1.6" />
+                </GeometryDrawing.Geometry>
+            </GeometryDrawing>
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
+
+    <ControlTheme x:Key="ZoomExit" TargetType="atom:IconButton" BasedOn="{StaticResource GalleryHoverButton}">
+        <Setter Property="Height" Value="36" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}" CornerRadius="8" BorderThickness="1"
+                        BorderBrush="{DynamicResource GuideEdge}" Padding="12,0,8,0">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <v:GalleryGlyph Data="M3 10h7V3 M10 10 3 3 M21 14h-7v7 M14 14l7 7" />
+                        <TextBlock Text="{gallery:GalleryReadingLangResource CloseZoom}"
+                                   FontWeight="Medium" FontSize="13" VerticalAlignment="Center" />
+                        <Border Background="{DynamicResource CatalogPanel}" CornerRadius="4" Padding="5,2"
+                                BorderBrush="{DynamicResource GuideEdge}" BorderThickness="1">
+                            <TextBlock Text="Esc" FontSize="11" Foreground="{DynamicResource GuideMuted}" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pressed">
+            <Setter Property="Background" Value="{DynamicResource GuideHover}" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="ExampleZoom" TargetType="gallery:ShowCaseZoomOverlay"
+                  BasedOn="{StaticResource {x:Type gallery:ShowCaseZoomOverlay}}">
+        <Setter Property="IsMotionEnabled" Value="{atom:SharedTokenResource EnableMotion}" />
+        <Setter Property="Template">
+            <ControlTemplate x:DataType="gallery:ShowCaseZoomOverlay">
+                <Border Name="PART_RootBorder" Background="{DynamicResource GuidePaper}" ClipToBounds="True" Padding="24">
+                    <Grid Name="Layout" RowDefinitions="Auto,*" RowSpacing="22"
+                          Classes.stretch="{CompiledBinding #PART_StagePanel.ZoomContentLayout, Converter={x:Static ObjectConverters.Equal},
+                                            ConverterParameter={x:Static gallery:ShowCaseZoomContentLayout.Stretch}}">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="16"
+                              TextElement.FontFamily="Helvetica Neue, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif">
+                            <TextBlock Text="{TemplateBinding Title}" Foreground="{DynamicResource GuideInk}"
+                                       FontSize="26" FontWeight="Bold" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <atom:IconButton Name="PART_CloseButton" Grid.Column="1" Theme="{StaticResource ZoomExit}"
+                                             Classes.motion="{TemplateBinding IsMotionEnabled}"
+                                             AutomationProperties.Name="{gallery:GalleryReadingLangResource CloseZoom}" />
+                            <atom:ScrollViewer Grid.Row="1" Grid.ColumnSpan="2" Margin="0,5,0,0" MaxHeight="105"
+                                               HorizontalScrollBarVisibility="Disabled"
+                                               IsVisible="{TemplateBinding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                <TextBlock Name="PART_DescriptionText" Text="{TemplateBinding Description}" FontSize="14"
+                                           LineHeight="21" Foreground="{DynamicResource GuideSub}" TextWrapping="Wrap" />
+                            </atom:ScrollViewer>
+                        </Grid>
+                        <Border Name="PART_CardBorder" Grid.Row="1" Background="{DynamicResource ZoomCanvas}"
+                                BorderBrush="{DynamicResource ZoomEdge}" BorderThickness="1" CornerRadius="18" ClipToBounds="True">
+                            <Grid Name="PART_StageRoot">
+                                <Border IsHitTestVisible="False" MinHeight="416" Background="{StaticResource ZoomDots}">
+                                    <Border.OpacityMask>
+                                        <RadialGradientBrush RadiusX="62%" RadiusY="85%">
+                                            <GradientStop Color="Transparent" Offset="0.26" />
+                                            <GradientStop Color="Black" Offset="1" />
+                                        </RadialGradientBrush>
+                                    </Border.OpacityMask>
+                                </Border>
+                                <atom:ScrollViewer Name="Viewport" HorizontalScrollBarVisibility="Disabled" Padding="20">
+                                    <!-- GalleryKit keeps the staged control logically attached to its original example. -->
+                                    <gallery:ShowCaseZoomStagePanel Name="PART_StagePanel"
+                                        ZoomContentLayout="{CompiledBinding ((Control)StageContent).((gallery:ShowCaseItem)Parent).ZoomContentLayout,
+                                                            RelativeSource={RelativeSource TemplatedParent}}" />
+                                </atom:ScrollViewer>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^ /template/ Grid#Layout:not(.stretch)">
+            <Setter Property="MaxWidth" Value="1048" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="^ /template/ Grid#Layout.stretch atom|ScrollViewer#Viewport">
+            <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

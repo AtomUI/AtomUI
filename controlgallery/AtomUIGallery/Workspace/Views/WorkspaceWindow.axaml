@@ -21,6 +21,9 @@
              MinHeight="420"
              Width="1242">
     <atom:Window.Styles>
+        <Style Selector="gallery|ShowCaseZoomOverlay">
+            <Setter Property="Theme" Value="{DynamicResource ExampleZoom}" />
+        </Style>
         <Style Selector="atom|MenuItem.window-actions">
             <Setter Property="Foreground" Value="{DynamicResource GuideSub}" />
             <Style Selector="^:pointerover, ^[IsSubMenuOpen=True]">
@@ -92,6 +95,9 @@
     </atom:Window.Styles>
     <atom:Window.Resources>
         <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://AtomUIGallery/Workspace/Views/ExampleZoom.axaml" />
+            </ResourceDictionary.MergedDictionaries>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Default">
                     <SolidColorBrush x:Key="GallerySidebar">#F8F9FA</SolidColorBrush>

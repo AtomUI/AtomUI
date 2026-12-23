@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff version="2.1" srcLang="en-US" trgLang="zh-TW" xmlns="urn:oasis:names:tc:xliff:document:2.0">
+  <file id="AtomUIGallery.Localization.TextEffectsShowCaseLangResourceKind">
+    <unit id="ChangeStatus">
+      <segment>
+        <source>Change status</source>
+        <target state="translated">切換狀態</target>
+      </segment>
+    </unit>
+    <unit id="Generating">
+      <segment>
+        <source>Generating summary</source>
+        <target state="translated">正在產生摘要</target>
+      </segment>
+    </unit>
+    <unit id="MorphDescription">
+      <segment>
+        <source>Switch between draft, review and published states to see the label change.</source>
+        <target state="translated">切換草稿、待審核和已發佈狀態，觀察標籤文字的變化。</target>
+      </segment>
+    </unit>
+    <unit id="MorphTitle">
+      <segment>
+        <source>Text transition</source>
+        <target state="translated">文字過渡</target>
+      </segment>
+    </unit>
+    <unit id="Motion">
+      <segment>
+        <source>Allow motion</source>
+        <target state="translated">啟用動效</target>
+      </segment>
+    </unit>
+    <unit id="PageDescription">
+      <segment>
+        <source>Reveal headings, animate label changes and highlight work in progress.</source>
+        <target state="translated">讓標題逐段顯現，在狀態變化時過渡文字，用流光表示工作正在進行。</target>
+      </segment>
+    </unit>
+    <unit id="Replay">
+      <segment>
+        <source>Replay</source>
+        <target state="translated">重播</target>
+      </segment>
+    </unit>
+    <unit id="RevealDescription">
+      <segment>
+        <source>Replay both titles to compare line breaks at two widths.</source>
+        <target state="translated">重播兩段標題，比較不同寬度下的換行效果。</target>
+      </segment>
+    </unit>
+    <unit id="RevealTitle">
+      <segment>
+        <source>Text reveal</source>
+        <target state="translated">文字顯現</target>
+      </segment>
+    </unit>
+    <unit id="ScrollHint">
+      <segment>
+        <source>Scroll to reveal the section title.</source>
+        <target state="translated">向下捲動查看標題。</target>
+      </segment>
+    </unit>
+    <unit id="ShimmerDescription">
+      <segment>
+        <source>Start the task and toggle motion to compare the busy and static labels.</source>
+        <target state="translated">勾選工作進行中，開關動效，比較流光與靜態文字。</target>
+      </segment>
+    </unit>
+    <unit id="ShimmerTitle">
+      <segment>
+        <source>Text shimmer</source>
+        <target state="translated">文字流光</target>
+      </segment>
+    </unit>
+    <unit id="ViewportDescription">
+      <segment>
+        <source>Scroll within the preview to reveal the heading each time it enters view.</source>
+        <target state="translated">在預覽區內捲動，標題每次進入視窗時都會重新顯現。</target>
+      </segment>
+    </unit>
+    <unit id="ViewportTitle">
+      <segment>
+        <source>Reveal on scroll</source>
+        <target state="translated">捲動顯現</target>
+      </segment>
+    </unit>
+    <unit id="Working">
+      <segment>
+        <source>Working</source>
+        <target state="translated">工作進行中</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

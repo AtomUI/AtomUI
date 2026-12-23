@@ -1,3 +1,5 @@
+using AtomUI.Controls;
+using Avalonia.Controls;
 using Avalonia.Interactivity;
 
 namespace AtomUIGallery.ShowCases.TextEffects;
@@ -15,19 +17,27 @@ public partial class TextEffectsShowCase : GalleryReactiveUserControl<TextEffect
         InitializeComponent();
     }
 
-    private void ReplayReveal(object? sender, RoutedEventArgs e)
+    private void HandleReplayReveal(object? sender, RoutedEventArgs e)
     {
-        NarrowTitle.Replay();
-        WideTitle.Replay();
+        if (sender is Control { Parent: StackPanel panel })
+        {
+            foreach (var title in panel.Children.OfType<TextReveal>())
+            {
+                title.Replay();
+            }
+        }
     }
 
-    private void ChangeLabel(object? sender, RoutedEventArgs e)
+    private void HandleChangeLabel(object? sender, RoutedEventArgs e)
     {
-        StatusLabel.Text = StatusLabel.Text switch
+        if (sender is Control { Parent: WrapPanel panel } && panel.Children.OfType<TextMorph>().FirstOrDefault() is { } label)
         {
-            "Draft" => "Ready for review",
-            "Ready for review" => "已发布",
-            _ => "Draft"
-        };
+            label.Text = label.Text switch
+            {
+                "Draft" => "Ready for review",
+                "Ready for review" => "已发布",
+                _ => "Draft"
+            };
+        }
     }
 }

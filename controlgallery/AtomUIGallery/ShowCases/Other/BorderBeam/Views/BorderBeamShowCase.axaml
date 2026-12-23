@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.BorderBeam.BorderBeamShowCase"
              xmlns:atom="https://atomui.net"
@@ -15,14 +16,14 @@
         </Style>
     </UserControl.Styles>
 
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryStickyTabsHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryStickyTabsHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="BorderBeam"
                     Category="{product:BorderBeamShowCaseLangResource ComponentCategory}"
                     IntroducedVersion="{product:BorderBeamShowCaseLangResource ComponentIntroducedVersion}"
-                    Subtitle="{product:BorderBeamShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource Other_BorderBeam}"
                     Description="{product:BorderBeamShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -30,14 +31,17 @@
                     MetadataValueWidth="220" />
             </gallery:GalleryStickyTabsHost.Header>
 
-
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem
+            <gallery:GalleryStickyTabsHost.StickyContent>
+                <atom:TabStrip SelectedIndex="0">
+                    <atom:TabStripItem Content="{gallery:SemanticPartPreviewLangResource ExamplesTabLabel}" />
+                </atom:TabStrip>
+            </gallery:GalleryStickyTabsHost.StickyContent>
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full"
                     SourceKey="border-beam-basic"
                     Title="{product:BorderBeamShowCaseLangResource BasicTitle}"
                     Description="{product:BorderBeamShowCaseLangResource BasicDescription}"
@@ -83,7 +87,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="394"
                     SourceKey="border-beam-show-on-hover"
                     BadgeText="v6.1.8"
                     Title="{product:BorderBeamShowCaseLangResource ShowOnHoverTitle}"
@@ -106,7 +110,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="border-beam-multiple-beams"
                     BadgeText="v6.1.8"
                     Title="{product:BorderBeamShowCaseLangResource MultipleBeamsTitle}"
@@ -144,7 +148,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="border-beam-custom-container"
                     BadgeText="v6.1.8"
                     Title="{product:BorderBeamShowCaseLangResource CustomContainerTitle}"
@@ -169,7 +173,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="border-beam-non-uniform-radius"
                     Title="{product:BorderBeamShowCaseLangResource NonUniformRadiusTitle}"
                     Description="{product:BorderBeamShowCaseLangResource NonUniformRadiusDescription}"
@@ -198,12 +202,11 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="border-beam-customized-color"
                     Title="{product:BorderBeamShowCaseLangResource CustomizedColorTitle}"
                     Description="{product:BorderBeamShowCaseLangResource CustomizedColorDescription}"
-                    IsDeferredContentEnabled="True"
-                    IsOccupyEntireRow="True">
+                    IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BorderBeamViewModel">
                             <StackPanel MaxWidth="480"
@@ -251,13 +254,12 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="border-beam-duration"
                     BadgeText="v6.1.8"
                     Title="{product:BorderBeamShowCaseLangResource DurationTitle}"
                     Description="{product:BorderBeamShowCaseLangResource DurationDescription}"
-                    IsDeferredContentEnabled="True"
-                    IsOccupyEntireRow="True">
+                    IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BorderBeamViewModel">
                             <WrapPanel MaxWidth="480"
@@ -311,13 +313,12 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="border-beam-size"
                     BadgeText="v6.1.8"
                     Title="{product:BorderBeamShowCaseLangResource SizeTitle}"
                     Description="{product:BorderBeamShowCaseLangResource SizeDescription}"
-                    IsDeferredContentEnabled="True"
-                    IsOccupyEntireRow="True">
+                    IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BorderBeamViewModel">
                             <Grid MaxWidth="960"
@@ -388,7 +389,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="394"
                     SourceKey="border-beam-line-width"
                     BadgeText="v6.1.8"
                     Title="{product:BorderBeamShowCaseLangResource LineWidthTitle}"
@@ -410,7 +411,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryStickyTabsHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

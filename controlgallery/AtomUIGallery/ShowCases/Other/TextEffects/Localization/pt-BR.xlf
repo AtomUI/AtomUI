@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff version="2.1" srcLang="en-US" trgLang="pt-BR" xmlns="urn:oasis:names:tc:xliff:document:2.0">
+  <file id="AtomUIGallery.Localization.TextEffectsShowCaseLangResourceKind">
+    <unit id="ChangeStatus">
+      <segment>
+        <source>Change status</source>
+        <target state="translated">Alterar estado</target>
+      </segment>
+    </unit>
+    <unit id="Generating">
+      <segment>
+        <source>Generating summary</source>
+        <target state="translated">Gerando resumo</target>
+      </segment>
+    </unit>
+    <unit id="MorphDescription">
+      <segment>
+        <source>Switch between draft, review and published states to see the label change.</source>
+        <target state="translated">Alterne entre rascunho, revisão e publicação para ver a transição.</target>
+      </segment>
+    </unit>
+    <unit id="MorphTitle">
+      <segment>
+        <source>Text transition</source>
+        <target state="translated">Transição de texto</target>
+      </segment>
+    </unit>
+    <unit id="Motion">
+      <segment>
+        <source>Allow motion</source>
+        <target state="translated">Ativar animação</target>
+      </segment>
+    </unit>
+    <unit id="PageDescription">
+      <segment>
+        <source>Reveal headings, animate label changes and highlight work in progress.</source>
+        <target state="translated">Revele títulos, anime mudanças de texto e destaque tarefas em andamento.</target>
+      </segment>
+    </unit>
+    <unit id="Replay">
+      <segment>
+        <source>Replay</source>
+        <target state="translated">Repetir</target>
+      </segment>
+    </unit>
+    <unit id="RevealDescription">
+      <segment>
+        <source>Replay both titles to compare line breaks at two widths.</source>
+        <target state="translated">Repita os títulos para comparar as quebras de linha em duas larguras.</target>
+      </segment>
+    </unit>
+    <unit id="RevealTitle">
+      <segment>
+        <source>Text reveal</source>
+        <target state="translated">Revelar texto</target>
+      </segment>
+    </unit>
+    <unit id="ScrollHint">
+      <segment>
+        <source>Scroll to reveal the section title.</source>
+        <target state="translated">Role para revelar o título.</target>
+      </segment>
+    </unit>
+    <unit id="ShimmerDescription">
+      <segment>
+        <source>Start the task and toggle motion to compare the busy and static labels.</source>
+        <target state="translated">Inicie a tarefa e alterne a animação para comparar o brilho com o texto estático.</target>
+      </segment>
+    </unit>
+    <unit id="ShimmerTitle">
+      <segment>
+        <source>Text shimmer</source>
+        <target state="translated">Brilho no texto</target>
+      </segment>
+    </unit>
+    <unit id="ViewportDescription">
+      <segment>
+        <source>Scroll within the preview to reveal the heading each time it enters view.</source>
+        <target state="translated">Role a prévia para revelar o título sempre que ele entrar em cena.</target>
+      </segment>
+    </unit>
+    <unit id="ViewportTitle">
+      <segment>
+        <source>Reveal on scroll</source>
+        <target state="translated">Revelar ao rolar</target>
+      </segment>
+    </unit>
+    <unit id="Working">
+      <segment>
+        <source>Working</source>
+        <target state="translated">Em andamento</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

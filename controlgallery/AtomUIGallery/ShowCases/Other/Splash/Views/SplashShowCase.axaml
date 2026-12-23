@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Splash.SplashShowCase"
              xmlns:atom="https://atomui.net"
@@ -6,7 +7,7 @@
              xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Splash"
              x:DataType="vm:SplashViewModel">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryStickyTabsHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryStickyTabsHost.Header>
                 <gallery:GalleryShowCaseHeader
@@ -15,7 +16,7 @@
                     Status="{product:SplashShowCaseLangResource ComponentStatusPreview}"
                     StatusTagColor="processing"
                     IntroducedVersion="{product:SplashShowCaseLangResource ComponentIntroducedVersion}"
-                    Subtitle="{product:SplashShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource Other_Splash}"
                     Description="{product:SplashShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Controls"
                     Package="AtomUI.Controls"
@@ -23,12 +24,16 @@
                     MetadataValueWidth="240" />
             </gallery:GalleryStickyTabsHost.Header>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
+            <gallery:GalleryStickyTabsHost.StickyContent>
+                <atom:TabStrip SelectedIndex="0">
+                    <atom:TabStripItem Content="{gallery:SemanticPartPreviewLangResource ExamplesTabLabel}" />
+                </atom:TabStrip>
+            </gallery:GalleryStickyTabsHost.StickyContent>
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="1" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
                 <gallery:ShowCasePanel.Resources>
                     <ResourceDictionary>
                         <!-- The default Splash theme is not a package theme asset (SplashWindow loads it directly
@@ -40,7 +45,7 @@
                     </ResourceDictionary>
                 </gallery:ShowCasePanel.Resources>
 
-                <gallery:ShowCaseItem Title="{product:SplashShowCaseLangResource BasicTitle}"
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full" Title="{product:SplashShowCaseLangResource BasicTitle}"
                                       Description="{product:SplashShowCaseLangResource BasicDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -53,7 +58,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:SplashShowCaseLangResource DeterminateTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:SplashShowCaseLangResource DeterminateTitle}"
                                       Description="{product:SplashShowCaseLangResource DeterminateDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -67,7 +72,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:SplashShowCaseLangResource ErrorTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:SplashShowCaseLangResource ErrorTitle}"
                                       Description="{product:SplashShowCaseLangResource ErrorDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -79,7 +84,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryStickyTabsHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

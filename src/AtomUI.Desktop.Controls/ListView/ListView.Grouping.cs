@@ -22,6 +22,10 @@ public partial class ListView
             return;
         }
 
+        if (ReferenceEquals(_stickyHost?.Child, header))
+        {
+            ScrollToGroupCore(key.Key, key);
+        }
         if (!collapsed.Add(key))
         {
             collapsed.Remove(key);

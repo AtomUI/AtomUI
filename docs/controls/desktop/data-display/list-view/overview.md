@@ -390,3 +390,9 @@ ListView 的差异：
 | 虚拟化 | 覆盖 container prepare / clear、上下滚动后 disabled、group item 和 selected 状态不串扰。 |
 | 键盘 | 默认主题与默认虚拟化面板下覆盖 Tab 停靠、越过视口、Home / End、禁用项与组标题跳过、回收后焦点保留、多选提交策略和焦点描边。 |
 | 文档 | 运行 `git diff --check`，确认链接存在且只记录最新设计状态。 |
+
+## 吸顶与定位
+
+开启 `IsGroupEnabled` 后可设 `IsGroupHeaderSticky="True"`，沿纵向滚动时当前组头停在顶部，下一组将其推出。`ScrollToGroup(key)` 使用当前页中的实际分组键，命中后将组头移至可用范围内最靠上的位置，不改变选择。未挂载、筛选或翻页后目标不可见时返回 `false`。
+
+同一页有多个同名组时，`ScrollToGroup(key)` 定位第一个可见匹配项。操作吸顶组头时按完整分组路径定位，避免滚动到其他父组下的同名子组。

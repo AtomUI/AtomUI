@@ -292,6 +292,7 @@ public partial class ListView
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        ConfigureStickyHeader();
         RequestInitialScroll();
     }
 
@@ -772,6 +773,7 @@ public partial class ListView
             _initialScroll = null;
         }
         _textSearchTerm = string.Empty;
+        ConfigureStickyHeader(detach: true);
         base.OnDetachedFromVisualTree(e);
     }
 

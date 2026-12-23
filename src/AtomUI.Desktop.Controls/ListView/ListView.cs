@@ -830,6 +830,16 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == TemplateProperty && change.OldValue is not null)
+        {
+            ConfigureStickyHeader(detach: true);
+            _groupScroll = null;
+            _stickyHost = null;
+        }
+        if (change.Property == IsGroupHeaderStickyProperty || change.Property == IsGroupEnabledProperty)
+        {
+            ConfigureStickyHeader();
+        }
         if (change.Property == ItemsSourceProperty ||
             change.Property == IsFilteringProperty ||
             change.Property == IsShowEmptyIndicatorProperty ||
@@ -1173,6 +1183,7 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         }
 
         next.Focus(NavigationMethod.Directional, e.KeyModifiers);
+        RevealFocusedRow(next);
         return true;
     }
 
@@ -1230,6 +1241,9 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
+        _groupScroll = e.NameScope.Find<ScrollViewer>(Themes.ListViewThemeConstants.ScrollViewerPart);
+        _stickyHost = e.NameScope.Find<Border>("PART_StickyHost");
+        ConfigureStickyHeader();
         _initialScroll?.Abort();
         _initialScroll = null;
         RequestInitialScroll();

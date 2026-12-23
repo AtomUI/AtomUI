@@ -57,7 +57,7 @@
                                CustomIndicatorTemplate="{TemplateBinding CustomOperatingIndicatorTemplate}"
                                HorizontalAlignment="Stretch"
                                VerticalAlignment="Stretch">
-                        <Panel>
+                        <Panel ClipToBounds="{TemplateBinding IsGroupHeaderSticky}">
                             <atom:ScrollViewer Name="{x:Static atom:ListViewThemeConstants.ScrollViewerPart}"
                                                IsLiteMode="{TemplateBinding atom:ScrollViewer.IsLiteMode}"
                                                IsVisible="{TemplateBinding IsEffectiveEmptyVisible, Converter={x:Static BoolConverters.Not}}"
@@ -70,6 +70,17 @@
                                 <ItemsPresenter Name="ItemsPresenter"
                                                 ItemsPanel="{TemplateBinding ItemsPanel}" />
                             </atom:ScrollViewer>
+                            <Border Name="PART_StickyHost" KeyboardNavigation.TabNavigation="None" VerticalAlignment="Top"
+                                    Background="{atom:OwnerTokenResource ColorBgContainer}"
+                                    IsVisible="False">
+                                <Border.RenderTransform>
+                                    <TranslateTransform />
+                                </Border.RenderTransform>
+                                <atom:GroupHeaderItem ContentTemplate="{TemplateBinding GroupItemTemplate}"
+                                                      SizeType="{TemplateBinding SizeType}"
+                                                      IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                                                      Focusable="False" />
+                            </Border>
                             <ContentPresenter
                                 Name="EmptyIndicator"
                                 HorizontalContentAlignment="Center"

@@ -482,3 +482,7 @@ git diff --check
 ## 配色与对比度
 
 主题把选中底色发布在 `ItemSelectedBgColor` 并投射到 `ItemSelectedBg`。选中文字（`LabelOnFill`）与勾标（`IndicatorOnFill`）经 `ContrastAwareForegroundBinding.OnInstanceFill` 绑定，只为应用设置的 `ItemSelectedBg` 求值，主题配好的前景不被改写。悬停底色发布在 `ItemHoverBgColor` 并投射到 `ItemHoverBg`，悬停文字（`LabelOnFill`）只为应用设置的 `ItemHoverBg` 求值。[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)
+
+## 吸顶组头
+
+默认模板在滚动区域内叠加独立组头，复用 GroupItemTemplate。按可见投影缓存组头位置，集合变化失效。布局只检查已实现行，二分查找组头。顶推距离按下一组与当前头实测高度计算。吸顶头复用原折叠动作，键盘仍走原始行，向上移动时给组头留出空间。关闭或卸载后解除订阅。替换或清空模板时还会释放旧的组头和滚动视口引用。

@@ -1694,7 +1694,21 @@ public partial class DataGrid : TemplatedControl,
     /// <param name="column">
     /// a column from the DataGrid's columns collection
     /// </param>
-    public void ScrollIntoView(object? item, DataGridColumn? column)
+    public void ScrollIntoView(object? item, DataGridColumn? column) =>
+        ScrollIntoViewCore(item, column, null, 0);
+
+    /// <summary>
+    /// Scrolls a cached row to the requested vertical alignment, optionally revealing a column.
+    /// A positive offset moves the row down in device-independent units, within the scroll range.
+    /// </summary>
+    public void ScrollIntoView(object item, DataGridColumn? column, DataGridScrollAlignment alignment, double offset = 0)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        ValidateRowAlignment(alignment, offset);
+        ScrollIntoViewCore(item, column, alignment, offset);
+    }
+
+    private void ScrollIntoViewCore(object? item, DataGridColumn? column, DataGridScrollAlignment? alignment, double offset)
     {
         if ((column == null && (item == null || FirstDisplayedNonFillerColumnIndex == -1))
             || (column != null && column.OwningGrid != this))
@@ -1724,7 +1738,7 @@ public partial class DataGrid : TemplatedControl,
             ScrollSlotIntoView(
                 columnIndex, slot,
                 forCurrentCellChange: true,
-                forceHorizontalScroll: true);
+                forceHorizontalScroll: true, alignment, offset);
         }
     }
 

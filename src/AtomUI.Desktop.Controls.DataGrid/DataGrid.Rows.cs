@@ -301,7 +301,8 @@ public partial class DataGrid
         return GetCommittedRangeRowIndex(slot);
     }
 
-    internal bool ScrollSlotIntoView(int slot, bool scrolledHorizontally)
+    internal bool ScrollSlotIntoView(int slot, bool scrolledHorizontally,
+                                     DataGridScrollAlignment? alignment = null, double offset = 0)
     {
         Debug.Assert(!IsSlotOutOfBounds(slot));
 
@@ -324,7 +325,9 @@ public partial class DataGrid
 
         if (IsRangePresentationActive)
         {
-            return ScrollRangeSlotIntoView(slot);
+            return alignment.HasValue
+                ? AlignRangeRow(slot, alignment.Value, offset)
+                : ScrollRangeSlotIntoView(slot);
         }
 
         if (DisplayData.FirstScrollingSlot < slot &&
@@ -430,6 +433,45 @@ public partial class DataGrid
         InvalidateRowsMeasure(false /*invalidateIndividualRows*/);
 
         return true;
+    }
+
+    private static void ValidateRowAlignment(DataGridScrollAlignment alignment, double offset)
+    {
+        if (!Enum.IsDefined(alignment))
+        {
+            throw new ArgumentOutOfRangeException(nameof(alignment));
+        }
+        if (!double.IsFinite(offset))
+        {
+            throw new ArgumentOutOfRangeException(nameof(offset));
+        }
+    }
+
+    private bool AlignRangeRow(int slot, DataGridScrollAlignment alignment, double offset)
+    {
+        var target = GetAlignedRowOffset(slot, alignment, offset);
+        _pendingRowAlignment = null;
+        if (QueueRangeScrollOffset(target, Math.Sign(target - _rangeDesiredOffset)))
+        {
+            _pendingRowAlignment = (slot, alignment, offset);
+        }
+        return true;
+    }
+
+    private double GetAlignedRowOffset(int slot, DataGridScrollAlignment alignment, double offset)
+    {
+        var start = GetRangeOffset(slot);
+        var top = SparseHeightDeltaIndex.SafeAdd(start, GetSlotLeadingSpacing(slot));
+        var bottom = SparseHeightDeltaIndex.SafeAdd(start, GetRangeHeight(slot));
+        var height = _rowsPresenter is { Bounds.Height: > 0 } presenter ? presenter.Bounds.Height : CellsEstimatedHeight;
+        var space = height - (bottom - top);
+        var y = alignment switch
+        {
+            DataGridScrollAlignment.Center => space / 2,
+            DataGridScrollAlignment.Bottom => space,
+            _ => 0
+        };
+        return top - y - offset;
     }
 
     // Under range presentation a scroll intent must be committed through QueueRangeScrollOffset, so that the

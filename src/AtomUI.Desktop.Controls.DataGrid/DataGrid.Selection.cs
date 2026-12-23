@@ -34,7 +34,24 @@ public partial class DataGrid
     public ValueTask<bool> ScrollIntoViewAsync(
         DataGridRowKey rowKey,
         DataGridColumn? column = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        ScrollIntoViewCoreAsync(rowKey, column, null, 0, cancellationToken);
+
+    /// <summary>
+    /// Locates a row by key and requests its vertical alignment within the current range viewport.
+    /// A positive offset moves the row down in device-independent units. The result indicates acceptance
+    /// of the request, which may complete before the row is measured.
+    /// </summary>
+    public ValueTask<bool> ScrollIntoViewAsync(DataGridRowKey rowKey, DataGridColumn? column,
+        DataGridScrollAlignment alignment, double offset, CancellationToken cancellationToken = default)
+    {
+        ValidateRowAlignment(alignment, offset);
+        cancellationToken.ThrowIfCancellationRequested();
+        return ScrollIntoViewCoreAsync(rowKey, column, alignment, offset, cancellationToken);
+    }
+
+    private ValueTask<bool> ScrollIntoViewCoreAsync(DataGridRowKey rowKey, DataGridColumn? column,
+        DataGridScrollAlignment? alignment, double offset, CancellationToken cancellationToken)
     {
         if (!rowKey.IsValid)
         {
@@ -60,7 +77,7 @@ public partial class DataGrid
                 presentation.Snapshot.Query,
                 presentation.Snapshot.Snapshot,
                 slot,
-                column?.Index ?? -1));
+                column, alignment, offset));
         }
         if (source is not IDataGridKeyLookupSource lookup ||
             _rangeGeneration is not { } generation)
@@ -78,7 +95,8 @@ public partial class DataGrid
             source,
             lookup,
             request,
-            column?.Index ?? -1,
+            column is null ? null : new WeakReference<DataGridColumn>(column),
+            alignment, offset,
             generation.CancellationToken,
             cancellationToken));
     }
@@ -89,7 +107,9 @@ public partial class DataGrid
         IDataGridSource source,
         IDataGridKeyLookupSource lookup,
         DataGridKeyLookupRequest request,
-        int columnIndex,
+        WeakReference<DataGridColumn>? columnReference,
+        DataGridScrollAlignment? alignment,
+        double offset,
         CancellationToken generationCancellationToken,
         CancellationToken cancellationToken)
     {
@@ -98,29 +118,22 @@ public partial class DataGrid
             cancellationToken);
         var result = await lookup.LookupAsync(request, linkedCancellation.Token)
                                  .ConfigureAwait(false);
-        if (result is null || !ownerReference.TryGetTarget(out var owner))
+        if (result is null)
         {
             return false;
         }
-        if (Dispatcher.UIThread.CheckAccess())
+
+        return Dispatcher.UIThread.CheckAccess() ? ApplyLookup() : await Dispatcher.UIThread.InvokeAsync(ApplyLookup);
+
+        bool ApplyLookup()
         {
-            return owner.ApplyRangeBringIntoView(
-                intent,
-                source,
-                request.Query,
-                request.Snapshot,
-                result.Value.DisplayIndex,
-                columnIndex);
+            // Keep neither the grid nor a removed column alive while a remote lookup is pending.
+            DataGridColumn? column = null;
+            return (columnReference is null || columnReference.TryGetTarget(out column)) &&
+                   ownerReference.TryGetTarget(out var owner) &&
+                   owner.ApplyRangeBringIntoView(intent, source, request.Query, request.Snapshot,
+                       result.Value.DisplayIndex, column, alignment, offset);
         }
-        return await Dispatcher.UIThread.InvokeAsync(() =>
-            ownerReference.TryGetTarget(out var currentOwner) &&
-            currentOwner.ApplyRangeBringIntoView(
-                intent,
-                source,
-                request.Query,
-                request.Snapshot,
-                result.Value.DisplayIndex,
-                columnIndex));
     }
 
     private bool ApplyRangeBringIntoView(
@@ -129,7 +142,9 @@ public partial class DataGrid
         DataGridQuery query,
         DataGridSnapshotId snapshot,
         int slot,
-        int columnIndex)
+        DataGridColumn? column,
+        DataGridScrollAlignment? alignment,
+        double offset)
     {
         if (intent != _rangeBringIntoViewIntent ||
             !ReferenceEquals(ItemsSource, source) ||
@@ -141,9 +156,16 @@ public partial class DataGrid
         {
             return false;
         }
-        if (columnIndex >= 0 && !ScrollColumnIntoView(columnIndex))
+        if (column is not null &&
+            (!ReferenceEquals(column.OwningGrid, this) || !column.IsVisible ||
+             (uint)column.Index >= (uint)ColumnsItemsInternal.Count ||
+             !ReferenceEquals(ColumnsItemsInternal[column.Index], column) || !ScrollColumnIntoView(column.Index)))
         {
             return false;
+        }
+        if (alignment.HasValue)
+        {
+            return (EditingRow == null || CommitEdit()) && AlignRangeRow(slot, alignment.Value, offset);
         }
         RequestRangeViewport(
             slot,

@@ -1052,6 +1052,8 @@ public partial class DataGrid
     private void HandleRowHeightChanged(AvaloniaPropertyChangedEventArgs change)
     {
         InvalidateRowHeightEstimate();
+        // Navigation can request an offscreen row before the next viewport commit rebuilds its estimates.
+        RebaseRangeHeightIndex(discardMeasuredDataHeights: true);
         // Re-measure all the rows due to the Height change
         InvalidateRowsMeasure(invalidateIndividualElements: true);
         // DataGrid needs to update the layout information and the ScrollBars

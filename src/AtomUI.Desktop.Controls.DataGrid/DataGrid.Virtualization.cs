@@ -14,6 +14,7 @@ public partial class DataGrid
     private bool _rangeViewportDispatchPending;
     private bool _committingRangePresentation;
     private int _rangeViewportCommitCount;
+    private (int Slot, DataGridScrollAlignment Alignment, double Offset)? _pendingRowAlignment;
     private int _rangeMeasurementScrollDirection;
     private double _rangeMeasurementScrollTarget;
 
@@ -76,6 +77,7 @@ public partial class DataGrid
         }
         var legalFirstSlot = Math.Min(firstVisibleSlot, totalEntryCount - 1);
         var legalVisibleCount = Math.Min(visibleCount, totalEntryCount - legalFirstSlot);
+        _pendingRowAlignment = null;
         _rangeDesiredOffset = GetRangeOffset(legalFirstSlot);
         _rangeMeasurementScrollDirection = scrollDirection;
         _rangeMeasurementScrollTarget = _rangeDesiredOffset;
@@ -104,6 +106,7 @@ public partial class DataGrid
 
     private void RequestRangeScrollOffset(double legalOffset, int scrollDirection)
     {
+        _pendingRowAlignment = null;
         _rangeDesiredOffset = legalOffset;
         _rangeMeasurementScrollDirection = scrollDirection;
         _rangeMeasurementScrollTarget = legalOffset;
@@ -185,6 +188,7 @@ public partial class DataGrid
     // of data, the old target is meaningless, and keeping it would push the offset into an unloaded area.
     private void ClearRangeScrollIntent()
     {
+        _pendingRowAlignment = null;
         _rangeMeasurementScrollDirection = 0;
         _rangeMeasurementScrollTarget = 0;
     }
@@ -246,8 +250,19 @@ public partial class DataGrid
         BeginViewportRangeLoad(viewport.Value);
     }
 
+    private double ResolveAlignedRangeOffset(double fallback)
+    {
+        // The first estimate can miss by several row borders. Resolve once against the measured window.
+        var alignment = _pendingRowAlignment;
+        _pendingRowAlignment = null;
+        return alignment is { } request && request.Slot < SlotCount
+            ? GetAlignedRowOffset(request.Slot, request.Alignment, request.Offset)
+            : fallback;
+    }
+
     private void ApplyRangeOffsetWithinCommittedViewport()
     {
+        _pendingRowAlignment = null;
         ReconcileCommittedRangeOffset(_rangeDesiredOffset);
         ComputeScrollBarsLayout();
         InvalidateRowsMeasure(invalidateIndividualElements: false);
@@ -591,7 +606,7 @@ public partial class DataGrid
             // offset means, so the offset is applied once more against the final heights.
             ReconcileCommittedRangeOffset(viewportAnchor.HasValue
                 ? nextIndex.RestoreAnchor(viewportAnchor.Value)
-                : _rangeDesiredOffset);
+                : ResolveAlignedRangeOffset(_rangeDesiredOffset));
             DisplayData.NumTotallyDisplayedScrollingElements =
                 CalculateTotallyVisibleRangeElementCount(staged);
         }
@@ -718,7 +733,7 @@ public partial class DataGrid
         {
             targetOffset += nextIndex.RestoreAnchor(contentAnchor.Value) - offsetBeforeInsertion;
         }
-        ReconcileCommittedRangeOffset(targetOffset);
+        ReconcileCommittedRangeOffset(viewportAnchor.HasValue ? targetOffset : ResolveAlignedRangeOffset(targetOffset));
 
         DisplayData.NumTotallyDisplayedScrollingElements =
             CalculateTotallyVisibleRangeElementCount(

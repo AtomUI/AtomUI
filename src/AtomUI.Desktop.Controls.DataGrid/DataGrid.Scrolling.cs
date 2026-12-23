@@ -221,7 +221,8 @@ public partial class DataGrid
         }
     }
 
-    internal bool ScrollSlotIntoView(int columnIndex, int slot, bool forCurrentCellChange, bool forceHorizontalScroll)
+    internal bool ScrollSlotIntoView(int columnIndex, int slot, bool forCurrentCellChange, bool forceHorizontalScroll,
+                                     DataGridScrollAlignment? alignment = null, double offset = 0)
     {
         Debug.Assert(columnIndex >= 0 && columnIndex < ColumnsItemsInternal.Count);
         Debug.Assert(DisplayData.FirstDisplayedScrollingCol >= -1 &&
@@ -252,7 +253,7 @@ public partial class DataGrid
         }
 
         //scroll vertically
-        if (!ScrollSlotIntoView(slot, scrolledHorizontally: !MathUtils.AreClose(oldHorizontalOffset, HorizontalOffset)))
+        if (!ScrollSlotIntoView(slot, scrolledHorizontally: !MathUtils.AreClose(oldHorizontalOffset, HorizontalOffset), alignment, offset))
         {
             return false;
         }

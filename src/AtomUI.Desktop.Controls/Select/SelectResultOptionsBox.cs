@@ -197,6 +197,8 @@ internal class SelectResultOptionsBox : TemplatedControl
         }
     }
 
+    internal bool IsSearchInput(object source) => ReferenceEquals(_searchTextBox, source);
+
     internal void ClearSearchInput() => _searchTextBox?.Clear();
 
     internal void SetSearchInputText(string? text)

@@ -3,6 +3,11 @@
 本文档记录 Select 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-23
+
+- 批量输入仅处理当前选择器自己的搜索框，选项模板里的独立编辑器不触发选中。
+- 新增 `TokenSeparators`、`TokenParser` 和 `TokensRejected`，支持筛选框批量选择和创建标签。
+
 ## 2026-12-22
 
 - Fixed

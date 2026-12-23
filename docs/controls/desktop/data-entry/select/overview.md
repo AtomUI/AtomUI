@@ -370,3 +370,9 @@ Tags 在本次查询成功且没有匹配项时提供新标签。打开时 `IsAu
 | AXAML / Template | 稳定 template part、`:dropdownopen`、AddOnDecoratedBox selector、PopupFrame 和懒创建候选列表。 |
 | Token | 多选标签、候选项、popup padding、输入 padding 和 `Custom` 尺寸默认分支。 |
 | Gallery / Docs | Select API 摘要、Token 语义、ShowCase 示例和本目录文档链接。 |
+
+## 批量输入
+
+`Mode="Multiple"` 配合 `IsSearchEnabled="True"`，或使用 `Mode="Tags"`。`TokenSeparators` 取分隔字符组成的字符串，默认关闭。在 C# 中可设为 `",;\t\r\n"`。命中分隔符时整段输入一次提交，去除首尾空白、空项和重复项。`TokenParser` 优先于分隔符，接收未裁剪的原文，返回分项集合或 `null` 以继续普通筛选。带引号的 CSV 应由解析器处理。
+
+默认按筛选字段精确匹配，设置 `DefaultValueCompareFn` 后按自定义规则匹配。Multiple 只选当前可用项，Tags 为缺失项创建标签。禁用、无匹配或超出 `MaxCount` 的文本通过 `TokensRejected` 一次返回。实际选择有变动时只发出一次 `SelectionChanged`。

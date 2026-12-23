@@ -523,6 +523,7 @@ public partial class Select : AbstractSelect
             enableDataValidation: true));
         SelectHandle.ClearRequestedEvent.AddClassHandler<Select>((select, args) => select.ClearValue());
         OptionsSourceProperty.Changed.AddClassHandler<Select>((select, e) => select.HandleOptionsSourcePropertyChanged(e));
+        SelectFilterTextBox.PastingFromClipboardEvent.AddClassHandler<Select>((select, e) => select.HandleTokenPaste(e));
         SelectFilterTextBox.TextChangedEvent.AddClassHandler<Select>((select, e) => select.HandleSearchInputTextChanged(e));
         SelectTag.ClosedEvent.AddClassHandler<Select>((select, args) => select.HandleTagCloseRequest(args));
         SelectResultOptionsBox.KeyDownEvent.AddClassHandler<Select>(
@@ -721,6 +722,11 @@ public partial class Select : AbstractSelect
             {
                 RefreshQuery();
             }
+        }
+        if (change.Property == ModeProperty || change.Property == IsDropDownOpenProperty ||
+            change.Property == TokenParserProperty || change.Property == TokenSeparatorsProperty)
+        {
+            ++_pasteVersion;
         }
         if (change.Property == IsDropDownOpenProperty)
         {
@@ -1411,9 +1417,19 @@ public partial class Select : AbstractSelect
     private void HandleSearchInputTextChanged(TextChangedEventArgs e)
     {
         if (_candidateList is null || !IsDropDownOpen || !IsEffectiveFilterEnabled ||
-            e.Source is not AbstractTextInput { IsComposing: false } textInput ||
-            _syncingSingleFilterInputText || (Mode == SelectMode.Single) != ReferenceEquals(textInput, _singleFilterInput))
+            e.Source is not SelectFilterTextBox { IsComposing: false } textInput || _syncingSingleFilterInputText ||
+            (Mode == SelectMode.Single
+                ? !ReferenceEquals(textInput, _singleFilterInput)
+                : _selectedOptionsBox?.IsSearchInput(textInput) != true))
         {
+            return;
+        }
+
+        ++_pasteVersion;
+        if (Mode != SelectMode.Single && textInput.Text is { Length: > 0 } text &&
+            !string.Equals(text, FilterValue?.ToString(), StringComparison.Ordinal) && TryCommitTokens(text))
+        {
+            e.Handled = true;
             return;
         }
 

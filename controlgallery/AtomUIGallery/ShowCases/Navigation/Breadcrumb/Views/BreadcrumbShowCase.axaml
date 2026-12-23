@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Breadcrumb.BreadcrumbShowCase"
              xmlns:atom="https://atomui.net"
@@ -18,14 +19,14 @@
         </Style>
     </UserControl.Styles>
 
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Breadcrumb"
                     Category="{product:BreadcrumbShowCaseLangResource ComponentCategory}"
                     Status="{product:BreadcrumbShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:BreadcrumbShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource Navigation_Breadcrumb}"
                     Description="{product:BreadcrumbShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -65,16 +66,14 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="1" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full"
                     Title="{product:BreadcrumbShowCaseLangResource BasicUsageTitle}"
                     Description="{product:BreadcrumbShowCaseLangResource BasicUsageDescription}"
-                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BreadcrumbViewModel">
@@ -90,10 +89,9 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:BreadcrumbShowCaseLangResource WithIconTitle}"
                     Description="{product:BreadcrumbShowCaseLangResource WithIconDescription}"
-                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BreadcrumbViewModel">
@@ -109,10 +107,9 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:BreadcrumbShowCaseLangResource WithParamsTitle}"
                     Description="{product:BreadcrumbShowCaseLangResource WithParamsDescription}"
-                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BreadcrumbViewModel">
@@ -126,10 +123,9 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:BreadcrumbShowCaseLangResource ConfiguringSeparatorTitle}"
                     Description="{product:BreadcrumbShowCaseLangResource ConfiguringSeparatorDescription}"
-                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BreadcrumbViewModel">
@@ -145,10 +141,9 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:BreadcrumbShowCaseLangResource ConfiguringSeparatorIndependentlyTitle}"
                     Description="{product:BreadcrumbShowCaseLangResource ConfiguringSeparatorIndependentlyDescription}"
-                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BreadcrumbViewModel">
@@ -164,10 +159,9 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:BreadcrumbShowCaseLangResource GenerateByTemplateTitle}"
                     Description="{product:BreadcrumbShowCaseLangResource GenerateByTemplateDescription}"
-                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BreadcrumbViewModel">
@@ -203,12 +197,11 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="breadcrumb-semantic-part"
                     BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
                     Title="{product:BreadcrumbShowCaseLangResource SemanticPartStyleTitle}"
                     Description="{product:BreadcrumbShowCaseLangResource SemanticPartStyleDescription}"
-                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BreadcrumbViewModel">
@@ -259,7 +252,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

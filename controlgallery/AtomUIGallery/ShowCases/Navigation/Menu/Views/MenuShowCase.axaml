@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Menu.MenuShowCase"
              xmlns:atom="https://atomui.net"
@@ -8,14 +9,14 @@
              xmlns:viewModels="clr-namespace:AtomUIGallery.ShowCases.Menu"
              x:DataType="viewModels:MenuViewModel"
              x:CompileBindings="True">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Menu"
                     Category="{product:MenuShowCaseLangResource ComponentCategory}"
                     Status="{product:MenuShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:MenuShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource Navigation_Menu}"
                     Description="{product:MenuShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -92,13 +93,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-    <gallery:ShowCaseItem
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full"
         Title="{product:MenuShowCaseLangResource BasicTitle}"
         Description="{product:MenuShowCaseLangResource BasicDescription}"
         IsDeferredContentEnabled="True">
@@ -121,7 +121,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:MenuShowCaseLangResource IconAndSubmenuTitle}"
         Description="{product:MenuShowCaseLangResource IconAndSubmenuDescription}"
         IsDeferredContentEnabled="True">
@@ -156,7 +156,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:MenuShowCaseLangResource ToggleTypeTitle}"
         Description="{product:MenuShowCaseLangResource ToggleTypeDescription}"
         IsDeferredContentEnabled="True">
@@ -183,7 +183,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:MenuShowCaseLangResource ScrollableTitle}"
         Description="{product:MenuShowCaseLangResource ScrollableDescription}"
         IsDeferredContentEnabled="True">
@@ -221,7 +221,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:MenuShowCaseLangResource MenuItemItemsSourceTitle}"
         Description="{product:MenuShowCaseLangResource MenuItemItemsSourceDescription}"
         IsDeferredContentEnabled="True">
@@ -240,7 +240,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:MenuShowCaseLangResource ContextMenuTitle}"
         Description="{product:MenuShowCaseLangResource ContextMenuDescription}"
         IsDeferredContentEnabled="True">
@@ -276,7 +276,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:MenuShowCaseLangResource ContextMenuItemsSourceTitle}"
         Description="{product:MenuShowCaseLangResource ContextMenuItemsSourceDescription}"
         IsDeferredContentEnabled="True">
@@ -308,7 +308,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:MenuShowCaseLangResource MenuFlyoutTitle}"
         Description="{product:MenuShowCaseLangResource MenuFlyoutDescription}"
         IsDeferredContentEnabled="True">
@@ -368,12 +368,11 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:MenuShowCaseLangResource SemanticPartStyleTitle}"
         Description="{product:MenuShowCaseLangResource SemanticPartStyleDescription}"
         SourceKey="menu-semantic-part"
         BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
-        Span="Full"
         MinHeight="300"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -466,7 +465,8 @@
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

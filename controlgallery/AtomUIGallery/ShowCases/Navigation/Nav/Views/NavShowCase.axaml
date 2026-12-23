@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Nav.NavShowCase"
              xmlns:atom="https://atomui.net"
@@ -8,14 +9,14 @@
              xmlns:viewModels="clr-namespace:AtomUIGallery.ShowCases.Nav"
              x:DataType="viewModels:NavViewModel"
              x:CompileBindings="True">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="SideNav / TopNav"
                     Category="{product:NavShowCaseLangResource ComponentCategory}"
                     Status="{product:NavShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:NavShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource Navigation_Nav}"
                     Description="{product:NavShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -229,13 +230,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-    <gallery:ShowCaseItem
+            <v:ExampleReader MinPreviewWidth="760">
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+    <gallery:ShowCaseItem Classes="lead" Span="Full"
         Title="{product:NavShowCaseLangResource InlineMenuTitle}"
         Description="{product:NavShowCaseLangResource InlineMenuDescription}"
         IsDeferredContentEnabled="True">
@@ -264,7 +264,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:NavShowCaseLangResource AccordionMenuTitle}"
         Description="{product:NavShowCaseLangResource AccordionMenuDescription}"
         SourceKey="side-nav-accordion"
@@ -300,7 +300,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:NavShowCaseLangResource SwitchStyleTitle}"
         Description="{product:NavShowCaseLangResource SwitchStyleDescription}"
         IsDeferredContentEnabled="True">
@@ -336,7 +336,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:NavShowCaseLangResource DefaultOpenedPathsTitle}"
         Description="{product:NavShowCaseLangResource DefaultOpenedPathsDescription}"
         IsDeferredContentEnabled="True">
@@ -368,7 +368,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:NavShowCaseLangResource SideNavItemsSourceTitle}"
         Description="{product:NavShowCaseLangResource SideNavItemsSourceDescription}"
         IsDeferredContentEnabled="True">
@@ -383,7 +383,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:NavShowCaseLangResource SideNavItemTemplateTitle}"
         Description="{product:NavShowCaseLangResource SideNavItemTemplateDescription}"
         IsDeferredContentEnabled="True">
@@ -401,7 +401,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:NavShowCaseLangResource NavNodeCommandTitle}"
         Description="{product:NavShowCaseLangResource NavNodeCommandDescription}"
         BadgeText="v6.1.0"
@@ -458,7 +458,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:NavShowCaseLangResource InlineCollapsedMenuTitle}"
         Description="{product:NavShowCaseLangResource InlineCollapsedMenuDescription}"
         BadgeText="v6.0.6"
@@ -509,7 +509,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:NavShowCaseLangResource SideNavCompositionTitle}"
         Description="{product:NavShowCaseLangResource SideNavCompositionDescription}"
         IsDeferredContentEnabled="True">
@@ -579,7 +579,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:NavShowCaseLangResource SideNavSemanticPartStyleTitle}"
         Description="{product:NavShowCaseLangResource SideNavSemanticPartStyleDescription}"
         SourceKey="side-nav-semantic-part"
@@ -638,84 +638,88 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:NavShowCaseLangResource TopNavigationTitle}"
         Description="{product:NavShowCaseLangResource TopNavigationDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:NavViewModel">
         <StackPanel>
-            <atom:TopNav>
-                <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationOne}" Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}" />
-                <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationTwo}" Icon="{antdicons:AntDesignIconProvider Kind=AppstoreOutlined}"
-                                  IsEnabled="False" />
-                <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationThreeSubmenu}"
-                                  Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}">
-                    <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderItemN1}">
-                        <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN1}" />
-                        <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN2}" />
-                    </atom:NavNode>
+            <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <atom:TopNav>
+                    <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationOne}" Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}" />
+                    <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationTwo}" Icon="{antdicons:AntDesignIconProvider Kind=AppstoreOutlined}"
+                                      IsEnabled="False" />
+                    <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationThreeSubmenu}"
+                                      Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}">
+                        <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderItemN1}">
+                            <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN1}" />
+                            <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN2}" />
+                        </atom:NavNode>
 
-                    <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderItemN2}">
-                        <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN3}" />
-                        <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN4}" />
+                        <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderItemN2}">
+                            <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN3}" />
+                            <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN4}" />
+                        </atom:NavNode>
                     </atom:NavNode>
-                </atom:NavNode>
-                <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationFour}" />
-            </atom:TopNav>
+                    <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationFour}" />
+                </atom:TopNav>
+            </atom:ScrollViewer>
             <atom:Separator />
-            <atom:TopNav IsDarkStyle="True">
-                <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationOne}" Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}" />
-                <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationTwo}" Icon="{antdicons:AntDesignIconProvider Kind=AppstoreOutlined}"
-                                  IsEnabled="False" />
-                <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationThreeSubmenu}"
-                                  Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}">
-                    <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderItemN1}">
-                        <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN1}" />
-                        <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN2}" />
-                    </atom:NavNode>
+            <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <atom:TopNav IsDarkStyle="True">
+                    <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationOne}" Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}" />
+                    <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationTwo}" Icon="{antdicons:AntDesignIconProvider Kind=AppstoreOutlined}"
+                                      IsEnabled="False" />
+                    <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationThreeSubmenu}"
+                                      Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}">
+                        <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderItemN1}">
+                            <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN1}" />
+                            <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN2}" />
+                        </atom:NavNode>
 
-                    <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderItemN2}">
-                        <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN3}" />
-                        <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN4}" />
+                        <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderItemN2}">
+                            <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN3}" />
+                            <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN4}" />
+                        </atom:NavNode>
                     </atom:NavNode>
-                </atom:NavNode>
-                <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationFour}" />
-            </atom:TopNav>
+                    <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationFour}" />
+                </atom:TopNav>
+            </atom:ScrollViewer>
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:NavShowCaseLangResource TopNavDefaultSelectedTitle}"
         Description="{product:NavShowCaseLangResource TopNavDefaultSelectedDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:NavViewModel">
         <StackPanel Spacing="12">
-            <atom:TopNav DefaultSelectedPath="{Binding TopNavDefaultSelectedPath}"
-                         SelectedItem="{Binding TopNavSelectedNode, Mode=TwoWay}">
-                <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationOne}"
-                              Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}"
-                              ItemKey="1" />
-                <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationThreeSubmenu}"
-                              Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}"
-                              ItemKey="3">
-                    <atom:NavGroup Header="{product:NavShowCaseLangResource P2HeaderItemN1}">
-                        <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN1}" ItemKey="Option1" />
-                        <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN2}" ItemKey="Option2" />
-                    </atom:NavGroup>
-                    <atom:NavGroup Header="{product:NavShowCaseLangResource P2HeaderItemN2}">
-                        <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN3}" ItemKey="Option3" />
-                        <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN4}" ItemKey="Option4" />
-                    </atom:NavGroup>
-                </atom:NavNode>
-                <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationFour}"
-                              ItemKey="4" />
-            </atom:TopNav>
+            <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <atom:TopNav DefaultSelectedPath="{Binding TopNavDefaultSelectedPath}"
+                             SelectedItem="{Binding TopNavSelectedNode, Mode=TwoWay}">
+                    <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationOne}"
+                                  Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}"
+                                  ItemKey="1" />
+                    <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationThreeSubmenu}"
+                                  Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}"
+                                  ItemKey="3">
+                        <atom:NavGroup Header="{product:NavShowCaseLangResource P2HeaderItemN1}">
+                            <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN1}" ItemKey="Option1" />
+                            <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN2}" ItemKey="Option2" />
+                        </atom:NavGroup>
+                        <atom:NavGroup Header="{product:NavShowCaseLangResource P2HeaderItemN2}">
+                            <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN3}" ItemKey="Option3" />
+                            <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN4}" ItemKey="Option4" />
+                        </atom:NavGroup>
+                    </atom:NavNode>
+                    <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationFour}"
+                                  ItemKey="4" />
+                </atom:TopNav>
+            </atom:ScrollViewer>
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <atom:TextBlock Text="{product:NavShowCaseLangResource P2TextSelectedItem}" />
                 <atom:TextBlock Text="{Binding TopNavSelectedHeader}" FontWeight="SemiBold" />
@@ -725,16 +729,17 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:NavShowCaseLangResource TopNavItemsSourceTitle}"
         Description="{product:NavShowCaseLangResource TopNavItemsSourceDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:NavViewModel">
                 <StackPanel Spacing="12">
-                    <atom:TopNav ItemsSource="{Binding TopNavNodes}"
-                                 SelectedItem="{Binding TopNavDefaultSelectedNode}" />
+                    <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <atom:TopNav ItemsSource="{Binding TopNavNodes}"
+                                     SelectedItem="{Binding TopNavDefaultSelectedNode}" />
+                    </atom:ScrollViewer>
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <atom:ToggleSwitch IsChecked="{Binding IncludeFourthOption, Mode=TwoWay}"
                                            AutomationProperties.Name="{product:NavShowCaseLangResource IncludeFourthOption}" />
@@ -746,34 +751,35 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:NavShowCaseLangResource TopNavCommandTitle}"
         Description="{product:NavShowCaseLangResource TopNavCommandDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:NavViewModel">
         <StackPanel Spacing="12">
-            <atom:TopNav ItemClick="HandleTopNavItemClick">
-                <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationOne}"
-                              Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}"
-                              Command="{Binding TopNavNavigateCommand}"
-                              CommandParameter="navigation-one" />
-                <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationThreeSubmenu}"
-                              Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}">
-                    <atom:NavGroup Header="{product:NavShowCaseLangResource P2HeaderItemN1}">
-                        <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN1}"
-                                      Command="{Binding TopNavNavigateCommand}"
-                                      CommandParameter="option-1" />
-                        <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN2}"
-                                      Command="{Binding TopNavNavigateCommand}"
-                                      CommandParameter="option-2" />
-                    </atom:NavGroup>
-                </atom:NavNode>
-                <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationFour}"
-                              Command="{Binding TopNavNavigateCommand}"
-                              CommandParameter="navigation-four" />
-            </atom:TopNav>
+            <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <atom:TopNav ItemClick="HandleTopNavItemClick">
+                    <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationOne}"
+                                  Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}"
+                                  Command="{Binding TopNavNavigateCommand}"
+                                  CommandParameter="navigation-one" />
+                    <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationThreeSubmenu}"
+                                  Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}">
+                        <atom:NavGroup Header="{product:NavShowCaseLangResource P2HeaderItemN1}">
+                            <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN1}"
+                                          Command="{Binding TopNavNavigateCommand}"
+                                          CommandParameter="option-1" />
+                            <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderOptionN2}"
+                                          Command="{Binding TopNavNavigateCommand}"
+                                          CommandParameter="option-2" />
+                        </atom:NavGroup>
+                    </atom:NavNode>
+                    <atom:NavNode Header="{product:NavShowCaseLangResource P2HeaderNavigationFour}"
+                                  Command="{Binding TopNavNavigateCommand}"
+                                  CommandParameter="navigation-four" />
+                </atom:TopNav>
+            </atom:ScrollViewer>
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <atom:TextBlock Text="{product:NavShowCaseLangResource P2TextLastCommandKey}" />
                 <atom:TextBlock Text="{Binding TopNavLastCommandKey}" FontWeight="SemiBold" />
@@ -787,10 +793,9 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:NavShowCaseLangResource TopNavGroupDividerTitle}"
         Description="{product:NavShowCaseLangResource TopNavGroupDividerDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:NavViewModel">
@@ -820,12 +825,11 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:NavShowCaseLangResource TopNavSemanticPartStyleTitle}"
         Description="{product:NavShowCaseLangResource TopNavSemanticPartStyleDescription}"
         SourceKey="top-nav-semantic-part"
         BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
-        IsOccupyEntireRow="True"
         MinHeight="300"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -857,34 +861,37 @@
                         </Style>
                     </StackPanel.Styles>
                     <!-- The first-level and popup frame styles; the flyout opens on hover. -->
-                    <atom:TopNav Classes="semantic-style-demo"
-                                 HorizontalAlignment="Left"
-                                 VerticalAlignment="Top">
-                        <atom:NavNode ItemKey="sub-menu"
-                                          Header="{product:NavShowCaseLangResource P2HeaderNavigationOne}"
-                                          Icon="{antdicons:AntDesignIconProvider Kind=AppstoreOutlined}">
-                            <atom:NavGroup Header="{product:NavShowCaseLangResource P2HeaderItemN1}">
-                                <atom:NavNode ItemKey="option-1"
-                                                  Header="{product:NavShowCaseLangResource P2HeaderOptionN1}"
-                                                  Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}" />
-                                <atom:NavNode ItemKey="option-2"
-                                                  Header="{product:NavShowCaseLangResource P2HeaderOptionN2}" />
+                    <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <atom:TopNav Classes="semantic-style-demo"
+                                     HorizontalAlignment="Left"
+                                     VerticalAlignment="Top">
+                            <atom:NavNode ItemKey="sub-menu"
+                                              Header="{product:NavShowCaseLangResource P2HeaderNavigationOne}"
+                                              Icon="{antdicons:AntDesignIconProvider Kind=AppstoreOutlined}">
+                                <atom:NavGroup Header="{product:NavShowCaseLangResource P2HeaderItemN1}">
+                                    <atom:NavNode ItemKey="option-1"
+                                                      Header="{product:NavShowCaseLangResource P2HeaderOptionN1}"
+                                                      Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}" />
+                                    <atom:NavNode ItemKey="option-2"
+                                                      Header="{product:NavShowCaseLangResource P2HeaderOptionN2}" />
+                                </atom:NavGroup>
+                            </atom:NavNode>
+                            <atom:NavNode ItemKey="nav-two"
+                                              Header="{product:NavShowCaseLangResource P2HeaderNavigationTwo}" />
+                            <atom:NavGroup Header="{product:NavShowCaseLangResource P2HeaderNavigationThree}">
+                                <atom:NavNode ItemKey="option-3"
+                                                  Header="{product:NavShowCaseLangResource P2HeaderOptionN3}" />
+                                <atom:NavNode ItemKey="option-4"
+                                                  Header="{product:NavShowCaseLangResource P2HeaderOptionN4}" />
                             </atom:NavGroup>
-                        </atom:NavNode>
-                        <atom:NavNode ItemKey="nav-two"
-                                          Header="{product:NavShowCaseLangResource P2HeaderNavigationTwo}" />
-                        <atom:NavGroup Header="{product:NavShowCaseLangResource P2HeaderNavigationThree}">
-                            <atom:NavNode ItemKey="option-3"
-                                              Header="{product:NavShowCaseLangResource P2HeaderOptionN3}" />
-                            <atom:NavNode ItemKey="option-4"
-                                              Header="{product:NavShowCaseLangResource P2HeaderOptionN4}" />
-                        </atom:NavGroup>
-                    </atom:TopNav>
+                        </atom:TopNav>
+                    </atom:ScrollViewer>
                 </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

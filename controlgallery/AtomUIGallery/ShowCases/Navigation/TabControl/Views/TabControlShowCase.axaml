@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.TabControl.TabControlShowCase"
              xmlns:atom="https://atomui.net"
@@ -10,14 +11,14 @@
              xmlns:vm="using:AtomUIGallery.ShowCases.TabControl"
              x:DataType="vm:TabControlViewModel"
              x:CompileBindings="True">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="TabControl"
                     Category="{product:TabControlShowCaseLangResource ComponentCategory}"
                     Status="{product:TabControlShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:TabControlShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource Navigation_TabControl}"
                     Description="{product:TabControlShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -122,13 +123,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-            <gallery:ShowCaseItem
+            <v:ExampleReader MinPreviewWidth="760">
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+            <gallery:ShowCaseItem Classes="lead" Span="Full"
                 Title="{product:TabControlShowCaseLangResource TabControlBasicTitle}"
                 Description="{product:TabControlShowCaseLangResource TabControlBasicDescription}"
                 IsDeferredContentEnabled="True">
@@ -145,7 +145,7 @@
                 </gallery:ShowCaseItem.DeferredContentTemplate>
             </gallery:ShowCaseItem>
 
-            <gallery:ShowCaseItem
+            <gallery:ShowCaseItem MinColumnWidth="360"
                 Title="{product:TabControlShowCaseLangResource TabControlItemsSourceTitle}"
                 Description="{product:TabControlShowCaseLangResource TabControlItemsSourceDescription}"
                 IsDeferredContentEnabled="True">
@@ -166,7 +166,7 @@
                 </gallery:ShowCaseItem.DeferredContentTemplate>
             </gallery:ShowCaseItem>
 
-            <gallery:ShowCaseItem
+            <gallery:ShowCaseItem Span="Full"
                 Title="{product:TabControlShowCaseLangResource TabControlReorderTitle}"
                 Description="{product:TabControlShowCaseLangResource TabControlReorderDescription}"
                 BadgeText="v6.0.8"
@@ -192,7 +192,7 @@
                 </gallery:ShowCaseItem.DeferredContentTemplate>
             </gallery:ShowCaseItem>
 
-            <gallery:ShowCaseItem
+            <gallery:ShowCaseItem Span="Full"
                 Title="{product:TabControlShowCaseLangResource TabControlReorderPlacementTitle}"
                 Description="{product:TabControlShowCaseLangResource TabControlReorderPlacementDescription}"
                 BadgeText="v6.0.8"
@@ -237,7 +237,7 @@
                 </gallery:ShowCaseItem.DeferredContentTemplate>
             </gallery:ShowCaseItem>
 
-            <gallery:ShowCaseItem
+            <gallery:ShowCaseItem MinColumnWidth="360"
                 Title="{product:TabControlShowCaseLangResource TabControlDisabledTitle}"
                 Description="{product:TabControlShowCaseLangResource TabControlDisabledDescription}"
                 IsDeferredContentEnabled="True">
@@ -260,7 +260,7 @@
                 </gallery:ShowCaseItem.DeferredContentTemplate>
             </gallery:ShowCaseItem>
 
-            <gallery:ShowCaseItem
+            <gallery:ShowCaseItem Span="Full"
                 Title="{product:TabControlShowCaseLangResource TabControlAlignmentTitle}"
                 Description="{product:TabControlShowCaseLangResource TabControlAlignmentDescription}"
                 IsDeferredContentEnabled="True">
@@ -288,7 +288,7 @@
                 </gallery:ShowCaseItem.DeferredContentTemplate>
             </gallery:ShowCaseItem>
 
-            <gallery:ShowCaseItem
+            <gallery:ShowCaseItem MinColumnWidth="360"
                 Title="{product:TabControlShowCaseLangResource TabControlIconTitle}"
                 Description="{product:TabControlShowCaseLangResource TabControlIconDescription}"
                 IsDeferredContentEnabled="True">
@@ -306,7 +306,7 @@
                 </gallery:ShowCaseItem.DeferredContentTemplate>
             </gallery:ShowCaseItem>
 
-            <gallery:ShowCaseItem
+            <gallery:ShowCaseItem Span="Full"
                 Title="{product:TabControlShowCaseLangResource TabControlSlideTitle}"
                 Description="{product:TabControlShowCaseLangResource TabControlSlideDescription}"
                 IsDeferredContentEnabled="True">
@@ -363,7 +363,7 @@
                 </gallery:ShowCaseItem.DeferredContentTemplate>
             </gallery:ShowCaseItem>
 
-            <gallery:ShowCaseItem
+            <gallery:ShowCaseItem Span="Full"
                 SourceKey="tab-control-overflow-popup-search"
                 Title="{product:TabControlShowCaseLangResource TabControlOverflowPopupSearchTitle}"
                 Description="{product:TabControlShowCaseLangResource TabControlOverflowPopupSearchDescription}"
@@ -413,7 +413,7 @@
                 </gallery:ShowCaseItem.DeferredContentTemplate>
             </gallery:ShowCaseItem>
 
-            <gallery:ShowCaseItem
+            <gallery:ShowCaseItem MinColumnWidth="360"
                 Title="{product:TabControlShowCaseLangResource TabControlCardTypeTitle}"
                 Description="{product:TabControlShowCaseLangResource TabControlCardTypeDescription}"
                 IsDeferredContentEnabled="True">
@@ -432,7 +432,7 @@
                 </gallery:ShowCaseItem.DeferredContentTemplate>
             </gallery:ShowCaseItem>
 
-            <gallery:ShowCaseItem
+            <gallery:ShowCaseItem MinColumnWidth="360"
                 Title="{product:TabControlShowCaseLangResource TabControlClosableTitle}"
                 Description="{product:TabControlShowCaseLangResource TabControlClosableDescription}"
                 IsDeferredContentEnabled="True">
@@ -461,7 +461,7 @@
                 </gallery:ShowCaseItem.DeferredContentTemplate>
             </gallery:ShowCaseItem>
 
-            <gallery:ShowCaseItem
+            <gallery:ShowCaseItem Span="Full"
                 Title="{product:TabControlShowCaseLangResource TabControlPositionTitle}"
                 Description="{product:TabControlShowCaseLangResource TabControlPositionDescription}"
                 IsDeferredContentEnabled="True">
@@ -497,7 +497,7 @@
                 </gallery:ShowCaseItem.DeferredContentTemplate>
             </gallery:ShowCaseItem>
 
-            <gallery:ShowCaseItem
+            <gallery:ShowCaseItem Span="Full"
                 Title="{product:TabControlShowCaseLangResource TabControlCardShapePositionTitle}"
                 Description="{product:TabControlShowCaseLangResource TabControlCardShapePositionDescription}"
                 IsDeferredContentEnabled="True">
@@ -538,7 +538,7 @@
                 </gallery:ShowCaseItem.DeferredContentTemplate>
             </gallery:ShowCaseItem>
 
-            <gallery:ShowCaseItem
+            <gallery:ShowCaseItem MinColumnWidth="360"
                 Title="{product:TabControlShowCaseLangResource TabControlSizeTitle}"
                 Description="{product:TabControlShowCaseLangResource TabControlSizeDescription}"
                 IsDeferredContentEnabled="True">
@@ -574,7 +574,7 @@
                 </gallery:ShowCaseItem.DeferredContentTemplate>
             </gallery:ShowCaseItem>
 
-            <gallery:ShowCaseItem
+            <gallery:ShowCaseItem Span="Full"
                 Title="{product:TabControlShowCaseLangResource ContextMenuTitle}"
                 Description="{product:TabControlShowCaseLangResource ContextMenuDescription}"
                 IsDeferredContentEnabled="True">
@@ -601,7 +601,7 @@
                 </gallery:ShowCaseItem.DeferredContentTemplate>
             </gallery:ShowCaseItem>
 
-            <gallery:ShowCaseItem
+            <gallery:ShowCaseItem Span="Full"
                 Title="{product:TabControlShowCaseLangResource TabControlAddCloseTitle}"
                 Description="{product:TabControlShowCaseLangResource TabControlAddCloseDescription}"
                 IsDeferredContentEnabled="True">
@@ -618,10 +618,9 @@
                 </gallery:ShowCaseItem.DeferredContentTemplate>
             </gallery:ShowCaseItem>
 
-            <gallery:ShowCaseItem
+            <gallery:ShowCaseItem Span="Full"
                 Title="{product:TabControlShowCaseLangResource TabControlExtraContentTitle}"
                 Description="{product:TabControlShowCaseLangResource TabControlExtraContentDescription}"
-                IsOccupyEntireRow="True"
                 IsDeferredContentEnabled="True">
                 <gallery:ShowCaseItem.DeferredContentTemplate>
                     <DataTemplate x:DataType="vm:TabControlViewModel">
@@ -643,12 +642,11 @@
                 </gallery:ShowCaseItem.DeferredContentTemplate>
             </gallery:ShowCaseItem>
 
-            <gallery:ShowCaseItem
+            <gallery:ShowCaseItem Span="Full"
                 Title="{product:TabControlShowCaseLangResource SemanticPartStyleTitle}"
                 Description="{product:TabControlShowCaseLangResource SemanticPartStyleDescription}"
                 SourceKey="tabcontrol-semantic-part"
                 BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
-                Span="Full"
                 MinHeight="300"
                 IsDeferredContentEnabled="True">
                 <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -714,9 +712,8 @@
                     </DataTemplate>
                 </gallery:ShowCaseItem.DeferredContentTemplate>
             </gallery:ShowCaseItem>
-
-
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

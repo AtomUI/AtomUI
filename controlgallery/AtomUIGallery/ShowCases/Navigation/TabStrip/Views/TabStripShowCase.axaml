@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.TabStrip.TabStripShowCase"
              xmlns:atom="https://atomui.net"
@@ -8,14 +9,14 @@
              xmlns:vm="using:AtomUIGallery.ShowCases.TabStrip"
              x:DataType="vm:TabStripViewModel"
              x:CompileBindings="True">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="TabStrip"
                     Category="{product:TabStripShowCaseLangResource ComponentCategory}"
                     Status="{product:TabStripShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:TabStripShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource Navigation_TabStrip}"
                     Description="{product:TabStripShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -108,13 +109,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-    <gallery:ShowCaseItem
+            <v:ExampleReader MinPreviewWidth="760">
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+    <gallery:ShowCaseItem Classes="lead" Span="Full"
         Title="{product:TabStripShowCaseLangResource TabStripBasicTitle}"
         Description="{product:TabStripShowCaseLangResource TabStripBasicDescription}"
         IsDeferredContentEnabled="True">
@@ -131,7 +131,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:TabStripShowCaseLangResource TabStripItemsSourceTitle}"
         Description="{product:TabStripShowCaseLangResource TabStripItemsSourceDescription}"
         IsDeferredContentEnabled="True">
@@ -150,7 +150,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TabStripShowCaseLangResource TabStripReorderTitle}"
         Description="{product:TabStripShowCaseLangResource TabStripReorderDescription}"
         BadgeText="v6.0.8"
@@ -183,7 +183,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TabStripShowCaseLangResource TabStripReorderPlacementTitle}"
         Description="{product:TabStripShowCaseLangResource TabStripReorderPlacementDescription}"
         BadgeText="v6.0.8"
@@ -240,7 +240,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:TabStripShowCaseLangResource TabStripDisabledTitle}"
         Description="{product:TabStripShowCaseLangResource TabStripDisabledDescription}"
         IsDeferredContentEnabled="True">
@@ -263,7 +263,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TabStripShowCaseLangResource TabStripAlignmentTitle}"
         Description="{product:TabStripShowCaseLangResource TabStripAlignmentDescription}"
         IsDeferredContentEnabled="True">
@@ -290,7 +290,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:TabStripShowCaseLangResource TabStripIconTitle}"
         Description="{product:TabStripShowCaseLangResource TabStripIconDescription}"
         IsDeferredContentEnabled="True">
@@ -307,7 +307,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TabStripShowCaseLangResource TabStripSlideTitle}"
         Description="{product:TabStripShowCaseLangResource TabStripSlideDescription}"
         IsDeferredContentEnabled="True">
@@ -344,7 +344,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         SourceKey="tab-strip-overflow-popup-search"
         Title="{product:TabStripShowCaseLangResource TabStripOverflowPopupSearchTitle}"
         Description="{product:TabStripShowCaseLangResource TabStripOverflowPopupSearchDescription}"
@@ -394,7 +394,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:TabStripShowCaseLangResource TabStripCardTypeTitle}"
         Description="{product:TabStripShowCaseLangResource TabStripCardTypeDescription}"
         IsDeferredContentEnabled="True">
@@ -412,7 +412,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:TabStripShowCaseLangResource TabStripClosableTitle}"
         Description="{product:TabStripShowCaseLangResource TabStripClosableDescription}"
         IsDeferredContentEnabled="True">
@@ -437,7 +437,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TabStripShowCaseLangResource TabStripPositionTitle}"
         Description="{product:TabStripShowCaseLangResource TabStripPositionDescription}"
         IsDeferredContentEnabled="True">
@@ -484,7 +484,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TabStripShowCaseLangResource TabStripCardShapePositionTitle}"
         Description="{product:TabStripShowCaseLangResource TabStripCardShapePositionDescription}"
         IsDeferredContentEnabled="True">
@@ -522,7 +522,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:TabStripShowCaseLangResource TabStripSizeTitle}"
         Description="{product:TabStripShowCaseLangResource TabStripSizeDescription}"
         IsDeferredContentEnabled="True">
@@ -557,7 +557,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TabStripShowCaseLangResource ContextMenuTitle}"
         Description="{product:TabStripShowCaseLangResource ContextMenuDescription}"
         IsDeferredContentEnabled="True">
@@ -585,7 +585,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TabStripShowCaseLangResource TabStripAddCloseTitle}"
         Description="{product:TabStripShowCaseLangResource TabStripAddCloseDescription}"
         IsDeferredContentEnabled="True">
@@ -604,12 +604,11 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TabStripShowCaseLangResource SemanticPartStyleTitle}"
         Description="{product:TabStripShowCaseLangResource SemanticPartStyleDescription}"
         SourceKey="tabstrip-semantic-part"
         BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
-        Span="Full"
         MinHeight="300"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -660,8 +659,8 @@
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
-
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

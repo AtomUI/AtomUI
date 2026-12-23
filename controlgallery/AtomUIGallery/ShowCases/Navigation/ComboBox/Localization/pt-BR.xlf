@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.ComboBoxShowCaseLangResourceKind">
     <unit id="BasicDescription">
       <segment>
-        <source>Basic button spinner.</source>
-        <target state="translated">Básico botão spinner.</target>
+        <source>Select a line of poetry from the drop-down list.</source>
+        <target state="translated">Selecione um verso na lista suspensa.</target>
       </segment>
     </unit>
     <unit id="BasicTitle">

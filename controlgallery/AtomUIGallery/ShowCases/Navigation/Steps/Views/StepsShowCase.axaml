@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Steps.StepsShowCase"
              xmlns:atom="https://atomui.net"
@@ -9,14 +10,14 @@
              x:DataType="vm:StepsViewModel"
              x:CompileBindings="True"
              x:Name="StepsInteractiveShowCaseName">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Steps"
                     Category="{product:StepsShowCaseLangResource ComponentCategory}"
                     Status="{product:StepsShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:StepsShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource Navigation_Steps}"
                     Description="{product:StepsShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -81,17 +82,15 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem
+            <v:ExampleReader MinPreviewWidth="760">
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="1" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem Classes="lead" Span="Full"
                     SourceKey="steps-basic"
                     Title="{product:StepsShowCaseLangResource BasicTitle}"
                     Description="{product:StepsShowCaseLangResource BasicDescription}"
-                    IsOccupyEntireRow="True"
                     MinHeight="200"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -105,11 +104,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="steps-small"
                     Title="{product:StepsShowCaseLangResource MiniVersionTitle}"
                     Description="{product:StepsShowCaseLangResource MiniVersionDescription}"
-                    IsOccupyEntireRow="True"
                     MinHeight="200"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -123,11 +121,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="steps-icon"
                     Title="{product:StepsShowCaseLangResource WithIconTitle}"
                     Description="{product:StepsShowCaseLangResource WithIconDescription}"
-                    IsOccupyEntireRow="True"
                     MinHeight="200"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -143,12 +140,11 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="steps-controlled"
                     Title="{product:StepsShowCaseLangResource SwitchStepTitle}"
                     Description="{product:StepsShowCaseLangResource SwitchStepDescription}"
                     BadgeText="v6.0.8"
-                    IsOccupyEntireRow="True"
                     MinHeight="200"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -188,11 +184,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="steps-vertical"
                     Title="{product:StepsShowCaseLangResource VerticalTitle}"
                     Description="{product:StepsShowCaseLangResource VerticalDescription}"
-                    IsOccupyEntireRow="True"
                     MinHeight="200"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -206,11 +201,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="steps-vertical-small"
                     Title="{product:StepsShowCaseLangResource VerticalMiniVersionTitle}"
                     Description="{product:StepsShowCaseLangResource VerticalMiniVersionDescription}"
-                    IsOccupyEntireRow="True"
                     MinHeight="200"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -224,11 +218,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="steps-error"
                     Title="{product:StepsShowCaseLangResource ErrorStatusTitle}"
                     Description="{product:StepsShowCaseLangResource ErrorStatusDescription}"
-                    IsOccupyEntireRow="True"
                     MinHeight="200"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -242,11 +235,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="steps-dot"
                     Title="{product:StepsShowCaseLangResource DotStyleTitle}"
                     Description="{product:StepsShowCaseLangResource DotStyleDescription}"
-                    IsOccupyEntireRow="True"
                     MinHeight="200"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -268,11 +260,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="steps-dot-vertical"
                     Title="{product:StepsShowCaseLangResource DotStyleVerticalTitle}"
                     Description="{product:StepsShowCaseLangResource DotStyleVerticalDescription}"
-                    IsOccupyEntireRow="True"
                     MinHeight="200"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -300,11 +291,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="steps-clickable"
                     Title="{product:StepsShowCaseLangResource ClickableTitle}"
                     Description="{product:StepsShowCaseLangResource ClickableDescription}"
-                    IsOccupyEntireRow="True"
                     MinHeight="200"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -340,11 +330,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="steps-navigation"
                     Title="{product:StepsShowCaseLangResource NavigationStepsTitle}"
                     Description="{product:StepsShowCaseLangResource NavigationStepsDescription}"
-                    IsOccupyEntireRow="True"
                     MinHeight="200"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -388,11 +377,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="steps-panel"
                     Title="{product:StepsShowCaseLangResource PanelStepsTitle}"
                     Description="{product:StepsShowCaseLangResource PanelStepsDescription}"
-                    IsOccupyEntireRow="True"
                     MinHeight="200"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -413,11 +401,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="steps-progress"
                     Title="{product:StepsShowCaseLangResource StepsWithProgressTitle}"
                     Description="{product:StepsShowCaseLangResource StepsWithProgressDescription}"
-                    IsOccupyEntireRow="True"
                     MinHeight="200"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -439,11 +426,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="steps-title-placement"
                     Title="{product:StepsShowCaseLangResource TitlePlacementTitle}"
                     Description="{product:StepsShowCaseLangResource TitlePlacementDescription}"
-                    IsOccupyEntireRow="True"
                     MinHeight="200"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -471,11 +457,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="steps-inline"
                     Title="{product:StepsShowCaseLangResource InlineStepsTitle}"
                     Description="{product:StepsShowCaseLangResource InlineStepsDescription}"
-                    IsOccupyEntireRow="True"
                     MinHeight="200"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -539,11 +524,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="steps-inline-style-combination"
                     Title="{product:StepsShowCaseLangResource InlineStyleCombinationTitle}"
                     Description="{product:StepsShowCaseLangResource InlineStyleCombinationDescription}"
-                    IsOccupyEntireRow="True"
                     MinHeight="200"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -578,12 +562,11 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="steps-semantic-part"
                     Title="{product:StepsShowCaseLangResource SemanticPartStyleTitle}"
                     Description="{product:StepsShowCaseLangResource SemanticPartStyleDescription}"
                     BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
-                    IsOccupyEntireRow="True"
                     MinHeight="300"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -623,7 +606,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Pagination.PaginationShowCase"
              xmlns:vm="using:AtomUIGallery.ShowCases.Pagination"
@@ -6,14 +7,14 @@
              xmlns:gallery="https://atomui.net/gallery-kit/desktop"
              xmlns:product="https://atomui.net/gallery"
              x:DataType="vm:PaginationViewModel">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Pagination"
                     Category="{product:PaginationShowCaseLangResource ComponentCategory}"
                     Status="{product:PaginationShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:PaginationShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource Navigation_Pagination}"
                     Description="{product:PaginationShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -68,16 +69,14 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem
+            <v:ExampleReader MinPreviewWidth="760">
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="1" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full"
                     Title="{product:PaginationShowCaseLangResource BasicTitle}"
                     Description="{product:PaginationShowCaseLangResource BasicDescription}"
-                    IsOccupyEntireRow="True"
                     MinHeight="200"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -87,22 +86,23 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:PaginationShowCaseLangResource BindingTitle}"
                     Description="{product:PaginationShowCaseLangResource BindingDescription}"
                     BadgeText="v6.0.8"
-                    IsOccupyEntireRow="True"
                     MinHeight="260"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:PaginationViewModel">
                             <StackPanel Orientation="Vertical" Spacing="12">
-                                <atom:Pagination Total="120"
-                                                 CurrentPage="{Binding BoundCurrentPage}"
-                                                 PageSize="{Binding BoundPageSize}"
-                                                 IsShowSizeChanger="True"
-                                                 IsShowQuickJumper="True"
-                                                 IsTotalInfoVisible="True" />
+                                <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                    <atom:Pagination Total="120"
+                                                     CurrentPage="{Binding BoundCurrentPage}"
+                                                     PageSize="{Binding BoundPageSize}"
+                                                     IsShowSizeChanger="True"
+                                                     IsShowQuickJumper="True"
+                                                     IsTotalInfoVisible="True" />
+                                </atom:ScrollViewer>
                                 <StackPanel Orientation="Horizontal" Spacing="16">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                         <atom:TextBlock VerticalAlignment="Center"
@@ -130,10 +130,9 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:PaginationShowCaseLangResource AlignTitle}"
                     Description="{product:PaginationShowCaseLangResource AlignDescription}"
-                    IsOccupyEntireRow="True"
                     MinHeight="300"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -147,113 +146,127 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:PaginationShowCaseLangResource MoreTitle}"
                     Description="{product:PaginationShowCaseLangResource MoreDescription}"
-                    IsOccupyEntireRow="True"
                     MinHeight="300"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:PaginationViewModel">
-                            <atom:Pagination Total="500" CurrentPage="6" IsShowSizeChanger="True" />
+                            <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <atom:Pagination Total="500" CurrentPage="6" IsShowSizeChanger="True" />
+                            </atom:ScrollViewer>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="pagination-custom-size-changer"
                     Title="{product:PaginationShowCaseLangResource CustomComponentTitle}"
                     Description="{product:PaginationShowCaseLangResource CustomComponentDescription}"
                     BadgeText="v6.2.1"
-                    IsOccupyEntireRow="True"
                     MinHeight="300"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:PaginationViewModel">
-                            <atom:Pagination Total="500"
-                                             CurrentPage="3"
-                                             IsShowSizeChanger="True">
-                                <atom:Pagination.SizeChangerTemplate>
-                                    <DataTemplate x:DataType="atom:PaginationSizeChangerContext">
-                                        <atom:NumericUpDown Width="100"
-                                                            Minimum="1"
-                                                            Increment="1"
-                                                            FormatString="0"
-                                                            AutomationProperties.Name="{product:PaginationShowCaseLangResource CustomComponentAutomationName}"
-                                                            SizeType="{Binding SizeType}"
-                                                            Value="{Binding PageSize, Mode=TwoWay}" />
-                                    </DataTemplate>
-                                </atom:Pagination.SizeChangerTemplate>
-                            </atom:Pagination>
+                            <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <atom:Pagination Total="500"
+                                                 CurrentPage="3"
+                                                 IsShowSizeChanger="True">
+                                    <atom:Pagination.SizeChangerTemplate>
+                                        <DataTemplate x:DataType="atom:PaginationSizeChangerContext">
+                                            <atom:NumericUpDown Width="100"
+                                                                Minimum="1"
+                                                                Increment="1"
+                                                                FormatString="0"
+                                                                AutomationProperties.Name="{product:PaginationShowCaseLangResource CustomComponentAutomationName}"
+                                                                SizeType="{Binding SizeType}"
+                                                                Value="{Binding PageSize, Mode=TwoWay}" />
+                                        </DataTemplate>
+                                    </atom:Pagination.SizeChangerTemplate>
+                                </atom:Pagination>
+                            </atom:ScrollViewer>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:PaginationShowCaseLangResource MoreTitle}"
                     Description="{product:PaginationShowCaseLangResource MoreDescription}"
-                    IsOccupyEntireRow="True"
                     MinHeight="300"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:PaginationViewModel">
                             <StackPanel Orientation="Vertical" Spacing="10">
-                                <atom:Pagination Total="500" CurrentPage="3" IsShowSizeChanger="True"
-                                                 IsShowQuickJumper="True" />
-                                <atom:Pagination Total="500" CurrentPage="3" IsShowSizeChanger="True" IsEnabled="False"
-                                                 IsShowQuickJumper="True" />
+                                <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                    <atom:Pagination Total="500" CurrentPage="3" IsShowSizeChanger="True"
+                                                     IsShowQuickJumper="True" />
+                                </atom:ScrollViewer>
+                                <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                    <atom:Pagination Total="500" CurrentPage="3" IsShowSizeChanger="True" IsEnabled="False"
+                                                     IsShowQuickJumper="True" />
+                                </atom:ScrollViewer>
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:PaginationShowCaseLangResource MiniSizeTitle}"
                     Description="{product:PaginationShowCaseLangResource MiniSizeDescription}"
-                    IsOccupyEntireRow="True"
                     MinHeight="300"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:PaginationViewModel">
                             <StackPanel Orientation="Vertical" Spacing="10">
-                                <atom:Pagination Total="50" CurrentPage="1" SizeType="Small" />
-                                <atom:Pagination Total="50" CurrentPage="1" SizeType="Small" IsShowSizeChanger="True"
-                                                 IsShowQuickJumper="True" />
+                                <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                    <atom:Pagination Total="50" CurrentPage="1" SizeType="Small" />
+                                </atom:ScrollViewer>
+                                <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                    <atom:Pagination Total="50" CurrentPage="1" SizeType="Small" IsShowSizeChanger="True"
+                                                     IsShowQuickJumper="True" />
+                                </atom:ScrollViewer>
 
-                                <atom:Pagination Total="50" IsTotalInfoVisible="True" CurrentPage="1" SizeType="Small" />
-                                <atom:Pagination Total="50" IsTotalInfoVisible="True" CurrentPage="1" SizeType="Small"
-                                                 IsShowSizeChanger="True" IsShowQuickJumper="True" IsEnabled="False" />
+                                <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                    <atom:Pagination Total="50" IsTotalInfoVisible="True" CurrentPage="1" SizeType="Small" />
+                                </atom:ScrollViewer>
+                                <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                    <atom:Pagination Total="50" IsTotalInfoVisible="True" CurrentPage="1" SizeType="Small"
+                                                     IsShowSizeChanger="True" IsShowQuickJumper="True" IsEnabled="False" />
+                                </atom:ScrollViewer>
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:PaginationShowCaseLangResource TotalNumberTitle}"
                     Description="{product:PaginationShowCaseLangResource TotalNumberDescription}"
-                    IsOccupyEntireRow="True"
                     MinHeight="300"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:PaginationViewModel">
                             <StackPanel Orientation="Vertical" Spacing="10">
-                                <atom:Pagination Total="85" CurrentPage="1" PageSize="20" IsShowSizeChanger="True"
-                                                 IsTotalInfoVisible="True" />
-                                <atom:Pagination Total="85"
-                                                 CurrentPage="1"
-                                                 PageSize="20"
-                                                 IsShowSizeChanger="True"
-                                                 IsTotalInfoVisible="True"
-                                                 TotalInfoFormat="${RangeStart}-${RangeEnd} of ${Total} items" />
+                                <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                    <atom:Pagination Total="85" CurrentPage="1" PageSize="20" IsShowSizeChanger="True"
+                                                     IsTotalInfoVisible="True" />
+                                </atom:ScrollViewer>
+                                <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                    <atom:Pagination Total="85"
+                                                     CurrentPage="1"
+                                                     PageSize="20"
+                                                     IsShowSizeChanger="True"
+                                                     IsTotalInfoVisible="True"
+                                                     TotalInfoFormat="${RangeStart}-${RangeEnd} of ${Total} items" />
+                                </atom:ScrollViewer>
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:PaginationShowCaseLangResource SimpleModeTitle}"
                     Description="{product:PaginationShowCaseLangResource SimpleModeDescription}"
-                    IsOccupyEntireRow="False"
                     MinHeight="300"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -272,12 +285,11 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:PaginationShowCaseLangResource SemanticPartStyleTitle}"
                     Description="{product:PaginationShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="pagination-semantic-part"
                     BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
-                    Span="Full"
                     MinHeight="300"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -306,22 +318,27 @@
                                         </atom:PaginationItemStyle>
                                     </Style>
                                 </StackPanel.Styles>
-                                <atom:Pagination Classes="semantic-style-demo-root semantic-style-demo-object"
-                                                 Total="500"
-                                                 CurrentPage="1"
-                                                 IsShowSizeChanger="True"
-                                                 HorizontalAlignment="Stretch" />
-                                <atom:Pagination Classes="semantic-style-demo-root"
-                                                 Total="500"
-                                                 CurrentPage="1"
-                                                 IsShowSizeChanger="True"
-                                                 SizeType="Small"
-                                                 HorizontalAlignment="Stretch" />
+                                <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                    <atom:Pagination Classes="semantic-style-demo-root semantic-style-demo-object"
+                                                     Total="500"
+                                                     CurrentPage="1"
+                                                     IsShowSizeChanger="True"
+                                                     HorizontalAlignment="Stretch" />
+                                </atom:ScrollViewer>
+                                <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                    <atom:Pagination Classes="semantic-style-demo-root"
+                                                     Total="500"
+                                                     CurrentPage="1"
+                                                     IsShowSizeChanger="True"
+                                                     SizeType="Small"
+                                                     HorizontalAlignment="Stretch" />
+                                </atom:ScrollViewer>
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

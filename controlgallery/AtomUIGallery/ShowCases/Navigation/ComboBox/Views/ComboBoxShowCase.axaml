@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.ComboBox.ComboBoxShowCase"
              xmlns:atom="https://atomui.net"
@@ -8,14 +9,14 @@
              xmlns:vm="using:AtomUIGallery.ShowCases.ComboBox"
              x:DataType="vm:ComboBoxViewModel"
              x:CompileBindings="True">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="ComboBox"
                     Category="{product:ComboBoxShowCaseLangResource ComponentCategory}"
                     Status="{product:ComboBoxShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:ComboBoxShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource Navigation_ComboBox}"
                     Description="{product:ComboBoxShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -106,14 +107,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-    <gallery:ShowCaseItem
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full"
         Title="{product:ComboBoxShowCaseLangResource BasicTitle}"
         Description="{product:ComboBoxShowCaseLangResource BasicDescription}"
         IsDeferredContentEnabled="True">
@@ -165,7 +164,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
         Title="{product:ComboBoxShowCaseLangResource ItemsSourceTitle}"
         Description="{product:ComboBoxShowCaseLangResource ItemsSourceDescription}"
         IsDeferredContentEnabled="True">
@@ -184,7 +183,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
         Title="{product:ComboBoxShowCaseLangResource BindingTitle}"
         Description="{product:ComboBoxShowCaseLangResource BindingDescription}"
         BadgeText="v6.0.8"
@@ -220,7 +219,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:ComboBoxShowCaseLangResource CityTitle}"
         Description="{product:ComboBoxShowCaseLangResource CityDescription}"
         IsDeferredContentEnabled="True">
@@ -252,7 +251,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
         Title="{product:ComboBoxShowCaseLangResource EditableFilterTitle}"
         Description="{product:ComboBoxShowCaseLangResource EditableFilterDescription}"
         IsDeferredContentEnabled="True">
@@ -272,7 +271,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
         Title="{product:ComboBoxShowCaseLangResource EmptyIndicatorTitle}"
         Description="{product:ComboBoxShowCaseLangResource EmptyIndicatorDescription}"
         IsDeferredContentEnabled="True">
@@ -316,7 +315,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
         Title="{product:ComboBoxShowCaseLangResource DisabledTitle}"
         Description="{product:ComboBoxShowCaseLangResource DisabledDescription}"
         IsDeferredContentEnabled="True">
@@ -332,7 +331,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:ComboBoxShowCaseLangResource ThreeSizesTitle}"
         Description="{product:ComboBoxShowCaseLangResource ThreeSizesDescription}"
         IsDeferredContentEnabled="True">
@@ -371,7 +370,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
         Title="{product:ComboBoxShowCaseLangResource VariantsTitle}"
         Description="{product:ComboBoxShowCaseLangResource VariantsDescription}"
         IsDeferredContentEnabled="True">
@@ -410,7 +409,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:ComboBoxShowCaseLangResource PrePostTabTitle}"
         Description="{product:ComboBoxShowCaseLangResource PrePostTabDescription}"
         IsDeferredContentEnabled="True">
@@ -449,7 +448,7 @@
     </gallery:ShowCaseItem>
 
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:ComboBoxShowCaseLangResource PrefixSuffixTitle}"
         Description="{product:ComboBoxShowCaseLangResource PrefixSuffixDescription}"
         IsDeferredContentEnabled="True">
@@ -488,7 +487,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
         Title="{product:ComboBoxShowCaseLangResource StatusTitle}"
         Description="{product:ComboBoxShowCaseLangResource StatusDescription}"
         IsDeferredContentEnabled="True">
@@ -574,7 +573,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
         Title="{product:ComboBoxShowCaseLangResource StyleClassTitle}"
         Description="{product:ComboBoxShowCaseLangResource StyleClassDescription}"
         SourceKey="combo-box-semantic-part"
@@ -657,7 +656,8 @@
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

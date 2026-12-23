@@ -20,7 +20,7 @@ public partial class DataGrid
     /// The column of the cell to bring into view, or <see langword="null" /> to scroll for the row only.
     /// </param>
     /// <param name="cancellationToken">
-    /// Passed to the key lookup of a row that is not loaded yet.
+    /// Cancels the pending key lookup and prevents a late result from scrolling the grid.
     /// </param>
     /// <returns>
     /// <see langword="true" /> when a viewport containing the row was requested.
@@ -46,7 +46,6 @@ public partial class DataGrid
         DataGridScrollAlignment alignment, double offset, CancellationToken cancellationToken = default)
     {
         ValidateRowAlignment(alignment, offset);
-        cancellationToken.ThrowIfCancellationRequested();
         return ScrollIntoViewCoreAsync(rowKey, column, alignment, offset, cancellationToken);
     }
 
@@ -61,6 +60,7 @@ public partial class DataGrid
         {
             throw new ArgumentException("The column must belong to this DataGrid.", nameof(column));
         }
+        cancellationToken.ThrowIfCancellationRequested();
         if (!IsRangePresentationActive ||
             ItemsSource is not { } source ||
             _rangePresentationIndex is not { } presentation)
@@ -118,6 +118,7 @@ public partial class DataGrid
             cancellationToken);
         var result = await lookup.LookupAsync(request, linkedCancellation.Token)
                                  .ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
         if (result is null)
         {
             return false;
@@ -127,6 +128,8 @@ public partial class DataGrid
 
         bool ApplyLookup()
         {
+            // Cancellation may have raced the dispatcher after the source completed.
+            cancellationToken.ThrowIfCancellationRequested();
             // Keep neither the grid nor a removed column alive while a remote lookup is pending.
             DataGridColumn? column = null;
             return (columnReference is null || columnReference.TryGetTarget(out column)) &&

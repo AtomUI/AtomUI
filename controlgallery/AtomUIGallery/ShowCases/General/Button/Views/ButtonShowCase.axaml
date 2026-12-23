@@ -106,6 +106,10 @@
             <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_StickyContentHost">
                 <Setter Property="BackgroundSizing" Value="OuterBorderEdge" />
             </Style>
+            <!-- Constrain the reading column inside the full-width scroll viewport. -->
+            <Style Selector="^ /template/ gallery|GalleryStickyTabsPanel#PART_StickyPanel">
+                <Setter Property="MaxWidth" Value="1048" />
+            </Style>
         </Style>
         <Style Selector="atom|Button.example-tool">
             <Setter Property="SizeType" Value="Custom" />
@@ -248,7 +252,7 @@
                 </Style>
             </ContainerQuery>
         </Grid.Styles>
-        <gallery:GalleryShowCaseHost Name="PageHost" StickyContentPadding="28,0" MaxWidth="1056">
+        <gallery:GalleryShowCaseHost Name="PageHost" StickyContentPadding="28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Theme="{StaticResource ButtonPageHeading}" Title="Button"

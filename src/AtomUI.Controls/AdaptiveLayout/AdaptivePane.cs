@@ -191,7 +191,6 @@ public sealed partial class AdaptivePane : ContentControl
     private bool _measureCompact;
     private ContentPresenter? _compactPresenter;
     private bool _measureContent;
-    private double _measuredWidth = double.NaN;
 
     static AdaptivePane()
     {
@@ -218,7 +217,7 @@ public sealed partial class AdaptivePane : ContentControl
     internal bool ChangesPresenter(AdaptivePaneState state) =>
         IsContentVisible && UsesCompactPresenter(state) != IsCompactActive;
 
-    internal void MeasureSlot(Size available, bool measureContent, AdaptivePaneState state, bool arranging = false)
+    internal void MeasureSlot(Size available, bool measureContent, AdaptivePaneState state)
     {
         var compact = UsesCompactPresenter(state);
         if (_measureContent != measureContent || _measureCompact != compact)
@@ -228,13 +227,7 @@ public sealed partial class AdaptivePane : ContentControl
             InvalidateMeasure();
         }
 
-        // Preserve the original height constraint of an Auto row. Re-measuring with its
-        // desired height on every arrange would make it alternate between two constraints.
-        if (!arranging || !IsMeasureValid || available.Width != _measuredWidth)
-        {
-            Measure(available);
-            _measuredWidth = available.Width;
-        }
+        Measure(available);
     }
 
     internal void CommitPresentation(AdaptivePaneState state, bool isOpen)

@@ -17,6 +17,7 @@ namespace AtomUI.Controls;
 public sealed class AdaptiveLayout : Panel
 {
     private Configuration? _configuration;
+    private double _heightConstraint;
 
     internal void InvalidateConfiguration()
     {
@@ -41,6 +42,7 @@ public sealed class AdaptiveLayout : Panel
     /// <inheritdoc />
     protected override Size MeasureOverride(Size availableSize)
     {
+        _heightConstraint = availableSize.Height;
         if (Children.Count == 0)
         {
             return default;
@@ -112,7 +114,9 @@ public sealed class AdaptiveLayout : Panel
             var isOpen = hasArea && slot.IsOpen;
             pane.CommitPresentation(state, isOpen);
             pane.IsClosing = false;
-            pane.MeasureSlot(new Size(slot.Width, finalSize.Height), isOpen, state, arranging: true);
+            // Opening a presenter invalidates its measure. Keep the parent's height constraint
+            // so deferred content can still grow beyond the first arranged height in a scroll viewer.
+            pane.MeasureSlot(new Size(slot.Width, _heightConstraint), isOpen, state);
             pane.Arrange(new Rect(slot.Offset, 0, slot.Width, finalSize.Height));
         }
 

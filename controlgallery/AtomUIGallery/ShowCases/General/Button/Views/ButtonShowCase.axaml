@@ -5,90 +5,18 @@
              xmlns:antdicons="https://atomui.net/icons/antdesign"
              xmlns:gallery="https://atomui.net/gallery-kit/desktop"
              xmlns:product="https://atomui.net/gallery"
-             xmlns:tokens="clr-namespace:AtomUI.Desktop.Controls.DesignTokens;assembly=AtomUI.Desktop.Controls"
-             xmlns:nav="using:AtomUI.GalleryKit.Desktop.Navigation"
              xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:viewModels="clr-namespace:AtomUIGallery.ShowCases.Button"
              x:DataType="viewModels:ButtonViewModel">
     <UserControl.Resources>
         <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceInclude Source="avares://AtomUIGallery/Workspace/Views/ExampleThemes.axaml" />
-            </ResourceDictionary.MergedDictionaries>
-            <ControlTheme x:Key="ButtonPageHeading" TargetType="gallery:GalleryShowCaseHeader">
-                <Setter Property="Template">
-                    <ControlTemplate>
-                        <StackPanel Margin="28,14,28,10" Spacing="8" Container.Name="Head" Container.Sizing="Width">
-                            <StackPanel.Styles>
-                                <ContainerQuery Name="Head" Query="max-width: 504">
-                                    <Style Selector="TextBlock#PackageName">
-                                        <Setter Property="IsVisible" Value="False" />
-                                    </Style>
-                                </ContainerQuery>
-                                <Style Selector="TextBlock#LocalizedName[Text=Button]">
-                                    <Setter Property="IsVisible" Value="False" />
-                                </Style>
-                            </StackPanel.Styles>
-                            <Grid ColumnDefinitions="*,Auto,Auto">
-                                <StackPanel Orientation="Horizontal" Spacing="4" Margin="-7,0,0,0">
-                                    <atom:Button ButtonType="Text" Classes="example-tool" Click="HandleCatalogClick"
-                                                 Content="{product:CaseNavigationLangResource Components}" />
-                                    <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource GuideMuted}" Text="›" />
-                                    <atom:Button ButtonType="Text" Classes="example-tool" Click="HandleCategoryClick"
-                                                 Content="{TemplateBinding Category}" />
-                                </StackPanel>
-                                <atom:Button Name="Details" Grid.Column="1" Classes="example-tool" ButtonType="Text"
-                                             AutomationProperties.Name="{TemplateBinding Package}">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <v:GalleryGlyph Data="{StaticResource Gallery.box}" Width="14" Height="14" />
-                                        <TextBlock Name="PackageName" Text="{TemplateBinding Package}" />
-                                    </StackPanel>
-                                    <atom:Button.Flyout>
-                                        <atom:Flyout PopupHostMode="Overlay" Placement="BottomEdgeAlignedRight">
-                                            <Grid Margin="8,5" ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="18"
-                                                  DataContext="{Binding #PageHost.Header}" x:DataType="gallery:GalleryShowCaseHeader">
-                                                <TextBlock Text="{gallery:GalleryShowCaseHeaderLangResource NamespaceLabel}" />
-                                                <TextBlock Grid.Row="1" Text="{gallery:GalleryShowCaseHeaderLangResource PackageLabel}" />
-                                                <TextBlock Grid.Row="2" Text="{gallery:GalleryShowCaseHeaderLangResource BaseClassLabel}" />
-                                                <SelectableTextBlock Grid.Column="1" Text="{Binding Namespace}" />
-                                                <SelectableTextBlock Grid.Column="1" Grid.Row="1" Text="{Binding Package}" />
-                                                <SelectableTextBlock Grid.Column="1" Grid.Row="2" Text="{Binding BaseClass}" />
-                                            </Grid>
-                                        </atom:Flyout>
-                                    </atom:Button.Flyout>
-                                </atom:Button>
-                                <atom:Button Grid.Column="2" Width="30" ButtonType="Text" Classes="example-tool"
-                                             Click="HandleSettingsClick" atom:ToolTip.Tip="{product:CaseNavigationLangResource ThemeSettings}">
-                                    <v:GalleryGlyph Data="{StaticResource Gallery.palette}" />
-                                </atom:Button>
-                            </Grid>
-                            <StackPanel Orientation="Horizontal" Spacing="11">
-                                <TextBlock Name="PageHeading" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource GuideInk}"
-                                           Text="{TemplateBinding Title}" />
-                                <TextBlock Name="LocalizedName" FontSize="16" FontWeight="Medium" Foreground="{DynamicResource GuideSub}"
-                                           VerticalAlignment="Center" Text="{TemplateBinding Subtitle}" />
-                                <Border Name="Status" CornerRadius="5" VerticalAlignment="Center" Background="{DynamicResource StatusTint}" Padding="7,3">
-                                    <StackPanel Orientation="Horizontal" Spacing="5">
-                                        <Ellipse Width="6" Height="6" Fill="{DynamicResource StatusInk}" />
-                                        <TextBlock FontSize="11" Foreground="{DynamicResource StatusInk}" Text="{TemplateBinding Status}" />
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-                            <TextBlock Foreground="{DynamicResource GuideSub}" TextWrapping="Wrap" FontSize="13"
-                                       LineHeight="21" Text="{TemplateBinding Description}" />
-                        </StackPanel>
-                    </ControlTemplate>
-                </Setter>
-            </ControlTheme>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="{x:Static tokens:TabStripTokenKey.InkBarColor}">#FF7474</SolidColorBrush>
                     <ControlTheme x:Key="GhostDemoBackdropTheme" TargetType="Border">
                         <Setter Property="Background" Value="{atom:SharedTokenResource ColorFillAlter}" />
                     </ControlTheme>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Default">
-                    <SolidColorBrush x:Key="{x:Static tokens:TabStripTokenKey.InkBarColor}">#DF3639</SolidColorBrush>
                     <ControlTheme x:Key="GhostDemoBackdropTheme" TargetType="Border">
                         <Setter Property="Background" Value="#797F8B" />
                     </ControlTheme>
@@ -96,166 +24,11 @@
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
-    <UserControl.Styles>
-        <Style Selector="gallery|GalleryStickyTabsHost">
-            <!-- Keep the live toolbar in the page scope while pinned so the reader bindings stay attached. -->
-            <Setter Property="IsStickyMirrorEnabled" Value="False" />
-            <Setter Property="StickyBackground" Value="{DynamicResource GuidePaper}" />
-            <Setter Property="StickyBorderBrush" Value="{x:Null}" />
-            <!-- Cover scrolling cards up to the outer edge while the tab strip draws the only divider. -->
-            <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_StickyContentHost">
-                <Setter Property="BackgroundSizing" Value="OuterBorderEdge" />
-            </Style>
-            <!-- Constrain the reading column inside the full-width scroll viewport. -->
-            <Style Selector="^ /template/ gallery|GalleryStickyTabsPanel#PART_StickyPanel">
-                <Setter Property="MaxWidth" Value="1048" />
-            </Style>
-        </Style>
-        <Style Selector="atom|Button.example-tool">
-            <Setter Property="SizeType" Value="Custom" />
-            <Setter Property="ContentPadding" Value="7,0" />
-            <Setter Property="Height" Value="30" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="Foreground" Value="{DynamicResource GuideSub}" />
-            <Style Selector="^:pointerover">
-                <Setter Property="Foreground" Value="{DynamicResource GuideInk}" />
-            </Style>
-        </Style>
-        <Style Selector="atom|TabStrip">
-            <Setter Property="HeaderStartEdgePadding" Value="0" />
-            <Setter Property="HeaderEndEdgePadding" Value="0" />
-            <Setter Property="HeaderEndExtraContent">
-                <Template>
-                    <StackPanel Name="ModeSwitch" Orientation="Horizontal" Spacing="8" DataContext="{Binding #Reader}"
-                                x:DataType="v:ExampleReader" VerticalAlignment="Center">
-                        <atom:Button Name="Directory" ButtonType="Text" Classes="example-tool"
-                                     AutomationProperties.Name="{gallery:GalleryReadingLangResource Index}" IsVisible="{Binding IsMenuVisible}">
-                            <StackPanel Orientation="Horizontal" Spacing="5">
-                                <v:GalleryGlyph Data="{StaticResource Gallery.list}" Width="14" Height="14" />
-                                <TextBlock Name="IndexTitle" Text="{gallery:GalleryReadingLangResource Index}" />
-                                <v:GalleryGlyph Data="{StaticResource Gallery.chevron-down}" Width="13" Height="13" />
-                            </StackPanel>
-                            <atom:Button.Flyout>
-                                <atom:Flyout PopupHostMode="Overlay" Placement="BottomEdgeAlignedRight">
-                                    <atom:ListBox Width="214" MaxHeight="340" ItemsSource="{Binding Links}"
-                                                  SelectedIndex="{Binding SelectedIndex, Mode=OneWay}" Background="Transparent"
-                                                  BorderThickness="0" Padding="0" ItemContainerTheme="{StaticResource ExampleMenuRow}"
-                                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                                        <atom:ListBox.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <StackPanel />
-                                            </ItemsPanelTemplate>
-                                        </atom:ListBox.ItemsPanel>
-                                        <atom:ListBox.ItemTemplate>
-                                            <DataTemplate x:DataType="v:ExampleLink">
-                                                <atom:Button ButtonType="Text" HorizontalAlignment="Stretch"
-                                                             Foreground="{Binding $parent[atom:ListBoxItem].Foreground}"
-                                                             HorizontalContentAlignment="Stretch" Click="HandleJumpClick"
-                                                             Content="{Binding}" ContentTemplate="{StaticResource ExampleIndexLabel}" />
-                                            </DataTemplate>
-                                        </atom:ListBox.ItemTemplate>
-                                    </atom:ListBox>
-                                </atom:Flyout>
-                            </atom:Button.Flyout>
-                        </atom:Button>
-                        <Border Background="{DynamicResource CatalogPanel}" BorderBrush="{DynamicResource GuideEdge}"
-                                BorderThickness="1" CornerRadius="8" Padding="2" VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal" Spacing="2">
-                                <atom:RadioButton Name="Browse" Theme="{StaticResource ExampleSwitch}" GroupName="ExampleMode"
-                                                  IsChecked="{Binding !IsReadingMode, Mode=OneWay}" Command="{Binding Browse}"
-                                                  atom:ToolTip.Tip="{gallery:GalleryReadingLangResource Browse}"
-                                                  AutomationProperties.Name="{gallery:GalleryReadingLangResource Browse}">
-                                    <v:GalleryGlyph Data="{StaticResource Gallery.layout-grid}" Width="14" Height="14" />
-                                </atom:RadioButton>
-                                <atom:RadioButton Name="FocusMode" Theme="{StaticResource ExampleSwitch}" GroupName="ExampleMode"
-                                                  IsChecked="{Binding IsReadingMode, Mode=OneWay}" Command="{Binding FocusExample}"
-                                                  atom:ToolTip.Tip="{gallery:GalleryReadingLangResource Focus}"
-                                                  AutomationProperties.Name="{gallery:GalleryReadingLangResource Focus}">
-                                    <v:GalleryGlyph Data="{StaticResource Gallery.panel-right-open}" Width="14" Height="14" />
-                                </atom:RadioButton>
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
-                </Template>
-            </Setter>
-        </Style>
-        <Style Selector="atom|TabStripItem">
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="Foreground" Value="{DynamicResource GuideSub}" />
-            <Style Selector="^:selected, ^:pointerover">
-                <Setter Property="Foreground" Value="{DynamicResource GuideAccent}" />
-            </Style>
-            <Style Selector="^:nth-child(1)">
-                <Setter Property="ContentTemplate">
-                    <DataTemplate x:DataType="x:String">
-                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                            <v:GalleryGlyph Data="{StaticResource Gallery.square-code}" Width="15" Height="15" />
-                            <TextBlock Text="{Binding}" VerticalAlignment="Center" FontWeight="SemiBold" />
-                            <Border Background="{DynamicResource ExampleTint}" CornerRadius="8" Padding="6,1">
-                                <TextBlock FontSize="11" Text="{Binding #Reader.Links.Length}" Foreground="{DynamicResource GuideAccent}" />
-                            </Border>
-                        </StackPanel>
-                    </DataTemplate>
-                </Setter>
-            </Style>
-            <Style Selector="^:nth-child(2)">
-                <Setter Property="ContentTemplate">
-                    <DataTemplate x:DataType="x:String">
-                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                            <v:GalleryGlyph Data="{StaticResource Gallery.scan-line}" Width="15" Height="15" />
-                            <TextBlock Text="{Binding}" VerticalAlignment="Center" FontWeight="SemiBold" />
-                        </StackPanel>
-                    </DataTemplate>
-                </Setter>
-            </Style>
-        </Style>
-        <Style Selector="atom|TabStrip[SelectedIndex=1] StackPanel#ModeSwitch">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <Style Selector="gallery|ShowCaseItem">
-            <Setter Property="Theme" Value="{StaticResource ExampleCard}" />
-        </Style>
-        <Style Selector="v|ExampleReader[IsReadingMode=True] gallery|ShowCaseItem:not(.current)">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <Style Selector="v|ExampleReader[IsReadingMode=False] gallery|ShowCaseItem:not(.lead) /template/ TextBlock#CodeLabel">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <Style Selector="gallery|ShowCaseItem.lead /template/ Border#Caption, v|ExampleReader[IsReadingMode=True] gallery|ShowCaseItem /template/ Border#Caption">
-            <Setter Property="Grid.Row" Value="2" />
-            <Setter Property="BorderThickness" Value="0,1,0,0" />
-            <Setter Property="Padding" Value="16,13,12,13" />
-        </Style>
-        <Style Selector="gallery|ShowCaseItem.lead /template/ Border#Preview, v|ExampleReader[IsReadingMode=True] gallery|ShowCaseItem /template/ Border#Preview">
-            <Setter Property="MinHeight" Value="170" />
-            <Setter Property="CornerRadius" Value="12,12,0,0" />
-            <Setter Property="Background" Value="{DynamicResource ExampleWash}" />
-        </Style>
-        <Style Selector="v|ExampleReader[IsReadingMode=False] gallery|ShowCaseItem.lead /template/ Grid#More">
-            <Setter Property="IsVisible" Value="True" />
-        </Style>
-        <Style Selector="gallery|ShowCasePanel[MaxColumns=1] gallery|ShowCaseItem /template/ TextBlock#Columns">
-            <Setter Property="Text" Value="{product:CaseNavigationLangResource TwoColumns}" />
-        </Style>
-    </UserControl.Styles>
-    <Grid Container.Name="PageWidth" Container.Sizing="Width" Background="{DynamicResource GuidePaper}" TextElement.FontFamily="Helvetica Neue, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif">
-        <Grid.Styles>
-            <ContainerQuery Name="PageWidth" Query="max-width: 719">
-                <Style Selector="atom|Button#ColumnSwitch">
-                    <Setter Property="IsVisible" Value="False" />
-                </Style>
-            </ContainerQuery>
-            <ContainerQuery Name="PageWidth" Query="max-width: 600">
-                <Style Selector="TextBlock#IndexTitle">
-                    <Setter Property="IsVisible" Value="False" />
-                </Style>
-            </ContainerQuery>
-        </Grid.Styles>
-        <gallery:GalleryShowCaseHost Name="PageHost" StickyContentPadding="28,0">
+    <v:ExamplePage Classes="examples">
+        <gallery:GalleryShowCaseHost StickyContentPadding="28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
-                    Theme="{StaticResource ButtonPageHeading}" Title="Button"
+                    Title="Button"
                     Category="{product:ButtonShowCaseLangResource ComponentCategory}"
                     Status="{product:ButtonShowCaseLangResource ComponentStatusStable}"
                     Subtitle="{product:CaseNavigationLangResource General_Button}"
@@ -289,8 +62,7 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <StackPanel Margin="28,17,28,30" Spacing="22">
-                <v:ExampleReader Name="Reader" Theme="{StaticResource ExampleLayout}">
+            <v:ExampleReader>
                     <gallery:ShowCasePanel Name="ExamplesContent"
                                            LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
                                            IsScrollEnabled="False"
@@ -881,25 +653,7 @@
                             </gallery:ShowCaseItem.DeferredContentTemplate>
                         </gallery:ShowCaseItem>
                     </gallery:ShowCasePanel>
-                </v:ExampleReader>
-                <WrapPanel Name="Related" ItemSpacing="6" LineSpacing="4">
-                    <TextBlock FontSize="13" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,8,0"
-                               Text="{product:CaseNavigationLangResource RelatedExamples}" Foreground="{DynamicResource GuideInk}" />
-                    <ItemsControl Name="RelatedLinks">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel ItemSpacing="6" LineSpacing="4" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="nav:GalleryCatalogEntry">
-                                <atom:Button Classes="example-tool" ButtonType="Text" Click="HandleRelatedClick"
-                                             Content="{Binding TechnicalName}" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </WrapPanel>
-            </StackPanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

@@ -25,24 +25,10 @@ internal partial class SelectTag : Tag
     internal static readonly StyledProperty<double> CustomTagHeightProperty =
         AvaloniaProperty.Register<SelectTag, double>(nameof(CustomTagHeight), double.NaN);
 
-    internal static readonly DirectProperty<SelectTag, bool> HasCustomTagHeightProperty =
-        AvaloniaProperty.RegisterDirect<SelectTag, bool>(
-            nameof(HasCustomTagHeight),
-            o => o.HasCustomTagHeight,
-            (o, v) => o.HasCustomTagHeight = v);
-
     internal double CustomTagHeight
     {
         get => GetValue(CustomTagHeightProperty);
         set => SetValue(CustomTagHeightProperty, value);
-    }
-
-    private bool _hasCustomTagHeight;
-
-    internal bool HasCustomTagHeight
-    {
-        get => _hasCustomTagHeight;
-        set => SetAndRaise(HasCustomTagHeightProperty, ref _hasCustomTagHeight, value);
     }
     #endregion
 
@@ -59,7 +45,7 @@ internal partial class SelectTag : Tag
 
     static SelectTag()
     {
-        AffectsMeasure<SelectTag>(CustomTagHeightProperty, HasCustomTagHeightProperty);
+        AffectsMeasure<SelectTag>(CustomTagHeightProperty, TagHeightProperty);
     }
 
     // SelectTagTheme draws the chip text with the owner's ColorText, not the standalone tag's text tokens.
@@ -67,13 +53,18 @@ internal partial class SelectTag : Tag
         AtomUI.Theme.Resources.OwnerTokenBinding.GetResourceKey(AtomUI.Theme.ThemeScope.GetTokenOwner(this),
             AtomUI.Theme.Resources.SharedTokenKey.ColorText);
 
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    protected override Size MeasureOverride(Size availableSize)
     {
-        base.OnPropertyChanged(change);
-        if (change.Property == CustomTagHeightProperty)
+        // The frame rounds its border and padding separately. Its remaining slot can be
+        // smaller than the nominal tag height, which a fixed Height would force past the clip.
+        var height = double.IsFinite(CustomTagHeight) ? CustomTagHeight : GetTagHeight(this);
+        if (!double.IsFinite(height) || height < 0)
         {
-            HasCustomTagHeight = IsUsableCustomHeight(CustomTagHeight);
+            return base.MeasureOverride(availableSize);
         }
+
+        height = Math.Min(height, availableSize.Height);
+        return base.MeasureOverride(availableSize.WithHeight(height)).WithHeight(height);
     }
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -83,13 +74,6 @@ internal partial class SelectTag : Tag
         {
             CloseButton.IsPassthroughMouseEvent = true;
         }
-    }
-
-    private static bool IsUsableCustomHeight(double height)
-    {
-        return !double.IsNaN(height) &&
-               !double.IsInfinity(height) &&
-               height > 0;
     }
 }
 

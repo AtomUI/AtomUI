@@ -27,23 +27,17 @@
                 <Setter Property="IsClosable" Value="False" />
             </Style>
 
-            <Setter Property="Height" Value="{CompiledBinding $self.(atom:SelectTag.TagHeight)}" />
-            <Style Selector="^[HasCustomTagHeight=True]">
-                <Setter Property="Height" Value="{CompiledBinding $self.CustomTagHeight}" />
-                <Style Selector="^ /template/ atom|TextBlock#TagTextLabel">
-                    <Setter Property="LineHeight">
-                        <MultiBinding Converter="{x:Static atom:ConstrainedSizeConverter.LineHeight}" x:CompileBindings="True">
-                            <atom:TagTokenResource Kind="TagLineHeight" />
-                            <Binding Path="$parent[atom:SelectTag].SizeType" />
-                            <Binding Path="$parent[atom:SelectTag].CustomTagHeight" />
-                            <Binding Path="$self.MaxHeight" />
-                            <Binding Path="$parent[atom:SelectTag].Padding" />
-                            <Binding Path="$self.Padding" />
-                        </MultiBinding>
-                    </Setter>
-                </Style>
+            <!-- The outer padding belongs to the tag. Only visible siblings need an inline gap. -->
+            <Style Selector="^ /template/ DockPanel#TagContent">
+                <Setter Property="HorizontalSpacing"
+                        Value="{CompiledBinding $parent[atom:SelectTag].TagTextPaddingInline.Right}" />
             </Style>
-
+            <Style Selector="^ /template/ atom|TextBlock#TagTextLabel">
+                <Setter Property="atom:TagTextBlock.IsInkCentered" Value="True" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="VerticalAlignment" Value="Stretch" />
+                <Setter Property="LineHeight" Value="NaN" />
+            </Style>
         </Style>
 
     </ControlTheme>

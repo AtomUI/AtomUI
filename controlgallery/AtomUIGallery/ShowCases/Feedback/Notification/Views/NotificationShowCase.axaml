@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Notification.NotificationShowCase"
              xmlns:atom="https://atomui.net"
@@ -98,14 +99,14 @@
             </Style>
         </Styles>
     </UserControl.Resources>
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Notification"
                     Category="{product:NotificationShowCaseLangResource ComponentCategory}"
                     Status="{product:NotificationShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:NotificationShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource Feedback_Notification}"
                     Description="{product:NotificationShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -193,13 +194,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem Title="{product:NotificationShowCaseLangResource BasicTitle}" Description="{product:NotificationShowCaseLangResource BasicDescription}" IsDeferredContentEnabled="True">
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full" Title="{product:NotificationShowCaseLangResource BasicTitle}" Description="{product:NotificationShowCaseLangResource BasicDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:NotificationViewModel">
                             <atom:Button ButtonType="Primary" Click="ShowSimpleNotification" Content="{product:NotificationShowCaseLangResource P2ContentShowNotification}" />
@@ -207,7 +207,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:NotificationShowCaseLangResource DurationTitle}"
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Title="{product:NotificationShowCaseLangResource DurationTitle}"
                                   Description="{product:NotificationShowCaseLangResource DurationDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:NotificationViewModel">
@@ -219,7 +219,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:NotificationShowCaseLangResource WithIconTitle}"
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Title="{product:NotificationShowCaseLangResource WithIconTitle}"
                                   Description="{product:NotificationShowCaseLangResource WithIconDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:NotificationViewModel">
@@ -233,7 +233,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:NotificationShowCaseLangResource PlacementTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:NotificationShowCaseLangResource PlacementTitle}"
                                   Description="{product:NotificationShowCaseLangResource PlacementDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:NotificationViewModel">
@@ -257,7 +257,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:NotificationShowCaseLangResource StackTitle}"
                     Description="{product:NotificationShowCaseLangResource StackDescription}"
                     BadgeText="v6.1.9"
@@ -312,7 +312,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:NotificationShowCaseLangResource CustomizedIconTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:NotificationShowCaseLangResource CustomizedIconTitle}"
                                   Description="{product:NotificationShowCaseLangResource CustomizedIconDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:NotificationViewModel">
@@ -321,7 +321,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:NotificationShowCaseLangResource ProgressTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:NotificationShowCaseLangResource ProgressTitle}"
                                   Description="{product:NotificationShowCaseLangResource ProgressDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:NotificationViewModel">
@@ -339,7 +339,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:NotificationShowCaseLangResource ActionsTitle}"
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Title="{product:NotificationShowCaseLangResource ActionsTitle}"
                                   Description="{product:NotificationShowCaseLangResource ActionsDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:NotificationViewModel">
@@ -348,7 +348,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:NotificationShowCaseLangResource SemanticPartStyleTitle}"
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Title="{product:NotificationShowCaseLangResource SemanticPartStyleTitle}"
                                   Description="{product:NotificationShowCaseLangResource SemanticPartStyleDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:NotificationViewModel">
@@ -359,7 +359,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Modal.ModalShowCase"
              xmlns:atom="https://atomui.net"
@@ -21,14 +22,14 @@
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Modal"
                     Category="{product:ModalShowCaseLangResource ComponentCategory}"
                     Status="{product:ModalShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:ModalShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource Feedback_Modal}"
                     Description="{product:ModalShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -279,14 +280,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full"
                     Title="{product:ModalShowCaseLangResource BasicTitle}"
                     Description="{product:ModalShowCaseLangResource BasicDescription}"
                     IsDeferredContentEnabled="True">
@@ -381,7 +380,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ModalShowCaseLangResource MessageBoxKindTitle}"
                     Description="{product:ModalShowCaseLangResource MessageBoxKindDescription}"
                     IsDeferredContentEnabled="True">
@@ -549,7 +548,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ModalShowCaseLangResource CustomFooterButtonsTitle}"
                     Description="{product:ModalShowCaseLangResource CustomFooterButtonsDescription}"
                     IsDeferredContentEnabled="True">
@@ -640,7 +639,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ModalShowCaseLangResource ManualUpdateDestroyTitle}"
                     Description="{product:ModalShowCaseLangResource ManualUpdateDestroyDescription}"
                     IsDeferredContentEnabled="True">
@@ -707,7 +706,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ModalShowCaseLangResource StaticDialogApiTitle}"
                     Description="{product:ModalShowCaseLangResource StaticDialogApiDescription}"
                     IsDeferredContentEnabled="True">
@@ -731,7 +730,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:ModalShowCaseLangResource SemanticStylesTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:ModalShowCaseLangResource SemanticStylesTitle}"
                                       Description="{product:ModalShowCaseLangResource SemanticStylesDescription}"
                                       Height="300" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -896,8 +895,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

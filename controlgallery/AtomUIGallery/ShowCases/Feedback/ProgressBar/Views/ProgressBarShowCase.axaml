@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.ProgressBar.ProgressBarShowCase"
              xmlns:vm="using:AtomUIGallery.ShowCases.ProgressBar"
@@ -27,14 +28,14 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="ProgressBar"
                     Category="{product:ProgressBarShowCaseLangResource ComponentCategory}"
                     Status="{product:ProgressBarShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:ProgressBarShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource Feedback_ProgressBar}"
                     Description="{product:ProgressBarShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -184,13 +185,11 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
                 <gallery:ShowCasePanel.Styles>
                     <Style Selector="atom|CircleProgress">
                         <Setter Property="Margin" Value="5" />
@@ -202,7 +201,7 @@
                         <Setter Property="Margin" Value="5" />
                     </Style>
                 </gallery:ShowCasePanel.Styles>
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Classes="lead" Span="Full"
         Title="{product:ProgressBarShowCaseLangResource ProgressBarTitle}"
         Description="{product:ProgressBarShowCaseLangResource ProgressBarDescription}"
         IsDeferredContentEnabled="True">
@@ -263,7 +262,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:ProgressBarShowCaseLangResource MiniSizeTitle}"
         Description="{product:ProgressBarShowCaseLangResource MiniSizeDescription}"
         IsDeferredContentEnabled="True">
@@ -297,7 +296,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:ProgressBarShowCaseLangResource DynamicTitle}"
         Description="{product:ProgressBarShowCaseLangResource DynamicDescription}"
         IsDeferredContentEnabled="True">
@@ -316,7 +315,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:ProgressBarShowCaseLangResource CustomTextFormatTitle}"
         Description="{product:ProgressBarShowCaseLangResource CustomTextFormatDescription}"
         IsDeferredContentEnabled="True">
@@ -350,7 +349,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:ProgressBarShowCaseLangResource SuccessSegmentTitle}"
         Description="{product:ProgressBarShowCaseLangResource SuccessSegmentDescription}"
         IsDeferredContentEnabled="True">
@@ -369,7 +368,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:ProgressBarShowCaseLangResource StrokeLinecapTitle}"
         Description="{product:ProgressBarShowCaseLangResource StrokeLinecapDescription}"
         IsDeferredContentEnabled="True">
@@ -387,7 +386,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:ProgressBarShowCaseLangResource CustomLineGradientTitle}"
         Description="{product:ProgressBarShowCaseLangResource CustomLineGradientDescription}"
         IsDeferredContentEnabled="True">
@@ -420,7 +419,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:ProgressBarShowCaseLangResource StepsTitle}"
         Description="{product:ProgressBarShowCaseLangResource StepsDescription}"
         IsDeferredContentEnabled="True">
@@ -439,7 +438,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:ProgressBarShowCaseLangResource CircularStepsTitle}"
         Description="{product:ProgressBarShowCaseLangResource CircularStepsDescription}"
         IsDeferredContentEnabled="True">
@@ -474,7 +473,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:ProgressBarShowCaseLangResource ProgressSizesTitle}"
         Description="{product:ProgressBarShowCaseLangResource ProgressSizesDescription}"
         IsDeferredContentEnabled="True">
@@ -517,7 +516,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:ProgressBarShowCaseLangResource PercentPositionTitle}"
         Description="{product:ProgressBarShowCaseLangResource PercentPositionDescription}"
         IsDeferredContentEnabled="True">
@@ -548,7 +547,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:ProgressBarShowCaseLangResource StepsPercentPositionTitle}"
         Description="{product:ProgressBarShowCaseLangResource StepsPercentPositionDescription}"
         IsDeferredContentEnabled="True">
@@ -572,7 +571,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:ProgressBarShowCaseLangResource VerticalLinearTitle}"
         Description="{product:ProgressBarShowCaseLangResource VerticalLinearDescription}"
         IsDeferredContentEnabled="True">
@@ -603,7 +602,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:ProgressBarShowCaseLangResource VerticalStepsTitle}"
         Description="{product:ProgressBarShowCaseLangResource VerticalStepsDescription}"
         IsDeferredContentEnabled="True">
@@ -627,7 +626,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ProgressBarShowCaseLangResource CustomRangeTitle}"
                     Description="{product:ProgressBarShowCaseLangResource CustomRangeDescription}"
                     IsDeferredContentEnabled="True">
@@ -648,7 +647,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:ProgressBarShowCaseLangResource ToggleDisabledStatusTitle}"
         Description="{product:ProgressBarShowCaseLangResource ToggleDisabledStatusDescription}"
         IsDeferredContentEnabled="True">
@@ -697,12 +696,11 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ProgressBarShowCaseLangResource SemanticPartStyleTitle}"
                     Description="{product:ProgressBarShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="progress-bar-semantic-part"
                     BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
-                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ProgressBarViewModel">
@@ -777,7 +775,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

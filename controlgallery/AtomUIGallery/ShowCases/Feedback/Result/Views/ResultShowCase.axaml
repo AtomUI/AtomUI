@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Result.ResultShowCase"
              xmlns:atom="https://atomui.net"
@@ -25,14 +26,14 @@
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Result"
                     Category="{product:ResultShowCaseLangResource ComponentCategory}"
                     Status="{product:ResultShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:ResultShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource Feedback_Result}"
                     Description="{product:ResultShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -79,16 +80,14 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="1" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem Classes="lead" Span="Full"
                     Title="{product:ResultShowCaseLangResource SuccessTitle}"
                     Description="{product:ResultShowCaseLangResource SuccessDescription}"
-                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ResultViewModel">
@@ -106,10 +105,9 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ResultShowCaseLangResource InfoTitle}"
                     Description="{product:ResultShowCaseLangResource InfoDescription}"
-                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ResultViewModel">
@@ -123,10 +121,9 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ResultShowCaseLangResource WarningTitle}"
                     Description="{product:ResultShowCaseLangResource WarningDescription}"
-                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ResultViewModel">
@@ -140,10 +137,9 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ResultShowCaseLangResource ForbiddenTitle}"
                     Description="{product:ResultShowCaseLangResource ForbiddenDescription}"
-                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ResultViewModel">
@@ -158,10 +154,9 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ResultShowCaseLangResource NotFoundTitle}"
                     Description="{product:ResultShowCaseLangResource NotFoundDescription}"
-                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ResultViewModel">
@@ -176,10 +171,9 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ResultShowCaseLangResource ServerErrorTitle}"
                     Description="{product:ResultShowCaseLangResource ServerErrorDescription}"
-                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ResultViewModel">
@@ -194,10 +188,9 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ResultShowCaseLangResource ErrorTitle}"
                     Description="{product:ResultShowCaseLangResource ErrorDescription}"
-                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ResultViewModel">
@@ -205,35 +198,34 @@
                                          Header="{product:ResultShowCaseLangResource P2HeaderSubmissionFailed}"
                                          SubHeader="{product:ResultShowCaseLangResource P2SubHeaderSubmissionFailed}">
                                 <atom:Result.Extra>
-                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <WrapPanel ItemSpacing="10" LineSpacing="10">
                                         <atom:Button ButtonType="Primary" Content="{product:ResultShowCaseLangResource P2ContentGoConsole}" />
                                         <atom:Button Content="{product:ResultShowCaseLangResource P2ContentBuyAgain}" />
-                                    </StackPanel>
+                                    </WrapPanel>
                                 </atom:Result.Extra>
                                 <StackPanel Spacing="8">
-                                    <TextBlock FontWeight="Bold" FontSize="16" Text="{product:ResultShowCaseLangResource P2TextTheContentYouSubmittedHasTheFollowingError}" />
+                                    <TextBlock TextWrapping="Wrap" FontWeight="Bold" FontSize="16" Text="{product:ResultShowCaseLangResource P2TextTheContentYouSubmittedHasTheFollowingError}" />
 
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <WrapPanel ItemSpacing="8" LineSpacing="8">
                                         <antdicons:CloseCircleOutlined Foreground="{atom:SharedTokenResource ColorError}"/>
-                                        <TextBlock Text="{product:ResultShowCaseLangResource P2TextYourAccountHasBeenFrozen}" />
-                                        <TextBlock Foreground="{atom:SharedTokenResource ColorPrimary}" Text="{product:ResultShowCaseLangResource P2TextThawImmediately}" />
-                                    </StackPanel>
+                                        <TextBlock TextWrapping="Wrap" Text="{product:ResultShowCaseLangResource P2TextYourAccountHasBeenFrozen}" />
+                                        <TextBlock TextWrapping="Wrap" Foreground="{atom:SharedTokenResource ColorPrimary}" Text="{product:ResultShowCaseLangResource P2TextThawImmediately}" />
+                                    </WrapPanel>
 
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <WrapPanel ItemSpacing="8" LineSpacing="8">
                                         <antdicons:CloseCircleOutlined Foreground="{atom:SharedTokenResource ColorError}"/>
-                                        <TextBlock Text="{product:ResultShowCaseLangResource P2TextYourAccountIsNotYetEligibleToApply}" />
-                                        <TextBlock Foreground="{atom:SharedTokenResource ColorPrimary}" Text="{product:ResultShowCaseLangResource P2TextApplyUnlock}" />
-                                    </StackPanel>
+                                        <TextBlock TextWrapping="Wrap" Text="{product:ResultShowCaseLangResource P2TextYourAccountIsNotYetEligibleToApply}" />
+                                        <TextBlock TextWrapping="Wrap" Foreground="{atom:SharedTokenResource ColorPrimary}" Text="{product:ResultShowCaseLangResource P2TextApplyUnlock}" />
+                                    </WrapPanel>
                                 </StackPanel>
                             </atom:Result>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ResultShowCaseLangResource CustomIconTitle}"
                     Description="{product:ResultShowCaseLangResource CustomIconDescription}"
-                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ResultViewModel">
@@ -248,10 +240,9 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ResultShowCaseLangResource WaitingTitle}"
                     Description="{product:ResultShowCaseLangResource WaitingDescription}"
-                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ResultViewModel">
@@ -268,12 +259,11 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ResultShowCaseLangResource SemanticPartStyleTitle}"
                     Description="{product:ResultShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="result-semantic-part"
                     BadgeText="v6.1.3"
-                    Span="Full"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ResultViewModel">
@@ -346,7 +336,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

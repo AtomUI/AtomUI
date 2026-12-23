@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Watermark.WatermarkShowCase"
              xmlns:atom="https://atomui.net"
@@ -6,29 +7,31 @@
              xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Watermark"
              x:DataType="vm:WatermarkViewModel">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryStickyTabsHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryStickyTabsHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Watermark"
                     Category="{product:WatermarkShowCaseLangResource ComponentCategory}"
                     Status="{product:WatermarkShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:WatermarkShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource Feedback_Watermark}"
                     Description="{product:WatermarkShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Controls"
                     Package="AtomUI.Controls"
                     BaseClass="WatermarkGlyph" />
             </gallery:GalleryStickyTabsHost.Header>
 
-
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-
-    <gallery:ShowCaseItem Title="{product:WatermarkShowCaseLangResource BasicTitle}" Description="{product:WatermarkShowCaseLangResource BasicDescription}"
+            <gallery:GalleryStickyTabsHost.StickyContent>
+                <atom:TabStrip SelectedIndex="0">
+                    <atom:TabStripItem Content="{gallery:SemanticPartPreviewLangResource ExamplesTabLabel}" />
+                </atom:TabStrip>
+            </gallery:GalleryStickyTabsHost.StickyContent>
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+    <gallery:ShowCaseItem Classes="lead" Span="Full" Title="{product:WatermarkShowCaseLangResource BasicTitle}" Description="{product:WatermarkShowCaseLangResource BasicDescription}"
                           ZoomContentLayout="Stretch"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -70,7 +73,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{product:WatermarkShowCaseLangResource CustomConfigurationTitle}"
+    <gallery:ShowCaseItem Span="Full" Title="{product:WatermarkShowCaseLangResource CustomConfigurationTitle}"
                                   Description="{product:WatermarkShowCaseLangResource CustomConfigurationDescription}"
                                   IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -83,8 +86,8 @@
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
-
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryStickyTabsHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

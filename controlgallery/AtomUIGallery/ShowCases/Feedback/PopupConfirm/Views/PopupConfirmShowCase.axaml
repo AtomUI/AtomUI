@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.PopupConfirm.PopupConfirmShowCase"
              xmlns:atom="https://atomui.net"
@@ -7,14 +8,14 @@
              xmlns:product="https://atomui.net/gallery"
              xmlns:viewModels="clr-namespace:AtomUIGallery.ShowCases.PopupConfirm"
              x:DataType="viewModels:PopupConfirmViewModel">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="PopupConfirm"
                     Category="{product:PopupConfirmShowCaseLangResource ComponentCategory}"
                     Status="{product:PopupConfirmShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:PopupConfirmShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource Feedback_PopupConfirm}"
                     Description="{product:PopupConfirmShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -69,14 +70,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-    <gallery:ShowCaseItem
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full"
         Title="{product:PopupConfirmShowCaseLangResource BasicUsageTitle}"
         Description="{product:PopupConfirmShowCaseLangResource BasicUsageDescription}"
         IsDeferredContentEnabled="True">
@@ -101,7 +100,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center"
         Title="{product:PopupConfirmShowCaseLangResource LocaleTextTitle}"
         Description="{product:PopupConfirmShowCaseLangResource LocaleTextDescription}"
         IsDeferredContentEnabled="True">
@@ -117,10 +116,9 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:PopupConfirmShowCaseLangResource PlacementTitle}"
         Description="{product:PopupConfirmShowCaseLangResource PlacementDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:PopupConfirmViewModel">
@@ -128,7 +126,7 @@
             <Grid.Styles>
                 <Style Selector="atom|Button">
                     <Setter Property="Margin" Value="5" />
-                    <Setter Property="Width" Value="80" />
+                    <Setter Property="Width" Value="68" />
                 </Style>
             </Grid.Styles>
             <Grid.RowDefinitions>
@@ -259,7 +257,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center"
         Title="{product:PopupConfirmShowCaseLangResource CustomizeIconTitle}"
         Description="{product:PopupConfirmShowCaseLangResource CustomizeIconDescription}"
         IsDeferredContentEnabled="True">
@@ -278,7 +276,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center"
         Title="{product:PopupConfirmShowCaseLangResource StyleClassTitle}"
         Description="{product:PopupConfirmShowCaseLangResource StyleClassDescription}"
         SourceKey="popupconfirm-semantic-part"
@@ -340,7 +338,8 @@
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

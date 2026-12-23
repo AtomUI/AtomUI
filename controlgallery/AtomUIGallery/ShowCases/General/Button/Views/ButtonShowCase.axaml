@@ -101,7 +101,11 @@
             <!-- Keep the live toolbar in the page scope while pinned so the reader bindings stay attached. -->
             <Setter Property="IsStickyMirrorEnabled" Value="False" />
             <Setter Property="StickyBackground" Value="{DynamicResource GuidePaper}" />
-            <Setter Property="StickyBorderBrush" Value="{DynamicResource GuideEdge}" />
+            <Setter Property="StickyBorderBrush" Value="{x:Null}" />
+            <!-- Cover scrolling cards up to the outer edge while the tab strip draws the only divider. -->
+            <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_StickyContentHost">
+                <Setter Property="BackgroundSizing" Value="OuterBorderEdge" />
+            </Style>
         </Style>
         <Style Selector="atom|Button.example-tool">
             <Setter Property="SizeType" Value="Custom" />

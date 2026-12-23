@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Upload.UploadShowCase"
              xmlns:atom="https://atomui.net"
@@ -7,14 +8,14 @@
              xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Upload"
              x:DataType="vm:UploadViewModel">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Upload"
                     Category="{product:UploadShowCaseLangResource ComponentCategory}"
                     Status="{product:UploadShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:UploadShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataEntry_Upload}"
                     Description="{product:UploadShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -61,13 +62,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full"
                     Title="{product:UploadShowCaseLangResource UploadByClickingTitle}"
                     IsDeferredContentEnabled="True"
                     Description="{product:UploadShowCaseLangResource UploadByClickingDescription}">
@@ -87,7 +87,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
                     Title="{product:UploadShowCaseLangResource AvatarTitle}"
                     IsDeferredContentEnabled="True"
                     Description="{product:UploadShowCaseLangResource AvatarDescription}">
@@ -137,11 +137,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:UploadShowCaseLangResource DefaultFilesTitle}"
                     IsDeferredContentEnabled="True"
-                    Description="{product:UploadShowCaseLangResource DefaultFilesDescription}"
-                    IsOccupyEntireRow="True">
+                    Description="{product:UploadShowCaseLangResource DefaultFilesDescription}">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:UploadViewModel">
                             <atom:Upload Name="DefaultFileList"
@@ -161,11 +160,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:UploadShowCaseLangResource PicturesWallTitle}"
                     IsDeferredContentEnabled="True"
-                    Description="{product:UploadShowCaseLangResource PicturesWallDescription}"
-                    IsOccupyEntireRow="True">
+                    Description="{product:UploadShowCaseLangResource PicturesWallDescription}">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:UploadViewModel">
                             <atom:Upload Name="PicturesWallUpload"
@@ -189,11 +187,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:UploadShowCaseLangResource PictureCircleTypeTitle}"
                     IsDeferredContentEnabled="True"
-                    Description="{product:UploadShowCaseLangResource PictureCircleTypeDescription}"
-                    IsOccupyEntireRow="True">
+                    Description="{product:UploadShowCaseLangResource PictureCircleTypeDescription}">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:UploadViewModel">
                             <atom:Upload Name="PicturesCircleWallUpload"
@@ -216,11 +213,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:UploadShowCaseLangResource DragAndDropTitle}"
                     IsDeferredContentEnabled="True"
-                    Description="{product:UploadShowCaseLangResource DragAndDropDescription}"
-                    IsOccupyEntireRow="True">
+                    Description="{product:UploadShowCaseLangResource DragAndDropDescription}">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:UploadViewModel">
                             <atom:Upload Name="DragAndDropUpload"
@@ -237,7 +233,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
                     Title="{product:UploadShowCaseLangResource PicturesWithListStyleTitle}"
                     IsDeferredContentEnabled="True"
                     Description="{product:UploadShowCaseLangResource PicturesWithListStyleDescription}">
@@ -262,7 +258,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
                     Title="{product:UploadShowCaseLangResource MaxCountTitle}"
                     IsDeferredContentEnabled="True"
                     Description="{product:UploadShowCaseLangResource MaxCountDescription}">
@@ -299,7 +295,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
                     Title="{product:UploadShowCaseLangResource FileAndDirectoryTitle}"
                     IsDeferredContentEnabled="True"
                     Description="{product:UploadShowCaseLangResource FileAndDirectoryDescription}">
@@ -324,7 +320,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
                     Title="{product:UploadShowCaseLangResource UploadPngOnlyTitle}"
                     IsDeferredContentEnabled="True"
                     Description="{product:UploadShowCaseLangResource UploadPngOnlyDescription}">
@@ -346,11 +342,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:UploadShowCaseLangResource ScrollableListTitle}"
                     IsDeferredContentEnabled="True"
-                    Description="{product:UploadShowCaseLangResource ScrollableListDescription}"
-                    IsOccupyEntireRow="True">
+                    Description="{product:UploadShowCaseLangResource ScrollableListDescription}">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:UploadViewModel">
                             <atom:Upload Name="ScrollableUpload"
@@ -372,7 +367,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
                     Title="{product:UploadShowCaseLangResource SuccessAutoRemoveTitle}"
                     IsDeferredContentEnabled="True"
                     Description="{product:UploadShowCaseLangResource SuccessAutoRemoveDescription}">
@@ -393,7 +388,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
                     Title="{product:UploadShowCaseLangResource ManualUploadTitle}"
                     IsDeferredContentEnabled="True"
                     Description="{product:UploadShowCaseLangResource ManualUploadDescription}">
@@ -424,7 +419,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
                     Title="{product:UploadShowCaseLangResource CustomItemTemplateTitle}"
                     IsDeferredContentEnabled="True"
                     Description="{product:UploadShowCaseLangResource CustomItemTemplateDescription}">
@@ -498,12 +493,11 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="upload-semantic-part"
                     Title="{product:UploadShowCaseLangResource SemanticPartStyleTitle}"
                     Description="{product:UploadShowCaseLangResource SemanticPartStyleDescription}"
                     BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
-                    IsOccupyEntireRow="True"
                     MinHeight="300"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -566,7 +560,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

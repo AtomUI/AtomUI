@@ -5,6 +5,14 @@ public enum ColorPickerShowCaseLangResourceKind
 {
     BasicTitle,
     BasicDescription,
+    /// <summary>
+    /// Title of the example that changes the height of the hue and opacity tracks.
+    /// </summary>
+    TrackHeightTitle,
+    /// <summary>
+    /// Description of how SliderTrackHeight affects both color picker sliders.
+    /// </summary>
+    TrackHeightDescription,
     ValueBindingTitle,
     ValueBindingDescription,
     TriggerSizeTitle,

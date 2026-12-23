@@ -241,5 +241,15 @@
         <source>Try a color or gradient in the panel, then choose Confirm to update the bound value. Cancel, Escape, or dismissing the panel discards the draft. Clearing a color also requires confirmation.</source>
       </segment>
     </unit>
+    <unit id="TrackHeightTitle">
+      <segment>
+        <source>Slider track height</source>
+      </segment>
+    </unit>
+    <unit id="TrackHeightDescription">
+      <segment>
+        <source>Set SliderTrackHeight to 6 to make the hue and opacity tracks thicker.</source>
+      </segment>
+    </unit>
   </file>
 </xliff>

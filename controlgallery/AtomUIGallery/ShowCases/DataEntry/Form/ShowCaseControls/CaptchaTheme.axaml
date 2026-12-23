@@ -6,17 +6,20 @@
     <ControlTheme x:Key="{x:Type product:Captcha}" TargetType="product:Captcha">
         <Setter Property="Template">
             <ControlTemplate>
-                <StackPanel Orientation="Horizontal" Spacing="10">
+                <Grid ColumnSpacing="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MaxWidth="200" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
                     <atom:LineEdit SizeType="{TemplateBinding SizeType}"
                                    IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                    Status="{TemplateBinding Status}"
                                    StyleVariant="{TemplateBinding StyleVariant}"
-                                   Width="200"
                                    Text="{TemplateBinding Value, Mode=TwoWay}"/>
-                    <atom:Button SizeType="{TemplateBinding SizeType}"
+                    <atom:Button Grid.Column="1" SizeType="{TemplateBinding SizeType}"
                                  IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                  Content="{product:FormShowCaseLangResource P3GetCaptchaButtonText}"/>
-                </StackPanel>
+                </Grid>
             </ControlTemplate>
         </Setter>
         

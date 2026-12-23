@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.LineEdit.LineEditStateShowCase"
              xmlns:vm="using:AtomUIGallery.ShowCases.LineEdit"
@@ -7,112 +8,145 @@
              xmlns:gallery="https://atomui.net/gallery-kit/desktop"
              xmlns:product="https://atomui.net/gallery"
              x:DataType="vm:LineEditViewModel">
-    <gallery:ShowCasePanel Name="ExamplesContent">
-        <gallery:ShowCaseItem
-            Title="{product:LineEditShowCaseLangResource DisabledTitle}"
-            Description="{product:LineEditShowCaseLangResource DisabledDescription}">
-            <StackPanel Orientation="Vertical" Spacing="10">
-                <atom:Separator Title="{product:LineEditShowCaseLangResource P2TitleNormal}" />
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextOutlined}" StyleVariant="Outlined" IsEnabled="False" />
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextFilled}" StyleVariant="Filled" IsEnabled="False" />
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextBorderless}" StyleVariant="Borderless" IsEnabled="False" />
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextUnderlined}" StyleVariant="Underlined" IsEnabled="False" />
+    <v:ExamplePage Classes="examples">
+        <gallery:GalleryStickyTabsHost StickyContentPadding="28,0">
+            <gallery:GalleryStickyTabsHost.Header>
+                <gallery:GalleryShowCaseHeader
+                    Title="LineEdit"
+                    Category="{product:LineEditShowCaseLangResource ComponentCategory}"
+                    Status="{product:LineEditShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:CaseNavigationLangResource DataEntry_LineEdit}"
+                    Description="{product:LineEditShowCaseLangResource PageDescription}"
+                    Namespace="AtomUI.Desktop.Controls"
+                    Package="AtomUI.Desktop.Controls"
+                    BaseClass="TextBox" />
+            </gallery:GalleryStickyTabsHost.Header>
+            <gallery:GalleryStickyTabsHost.StickyContent>
+                <atom:TabStrip SelectedIndex="0">
+                    <atom:TabStripItem Content="{gallery:SemanticPartPreviewLangResource ExamplesTabLabel}" />
+                </atom:TabStrip>
+            </gallery:GalleryStickyTabsHost.StickyContent>
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                    <gallery:ShowCaseItem Classes="lead" Span="Full"
+                        Title="{product:LineEditShowCaseLangResource DisabledTitle}"
+                        Description="{product:LineEditShowCaseLangResource DisabledDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:LineEditViewModel">
+                                <StackPanel Orientation="Vertical" Spacing="10">
+                                    <atom:Separator Title="{product:LineEditShowCaseLangResource P2TitleNormal}" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextOutlined}" StyleVariant="Outlined" IsEnabled="False" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextFilled}" StyleVariant="Filled" IsEnabled="False" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextBorderless}" StyleVariant="Borderless" IsEnabled="False" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextUnderlined}" StyleVariant="Underlined" IsEnabled="False" />
 
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextOutlined}" StyleVariant="Outlined" Status="Error" IsEnabled="False" />
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextFilled}" StyleVariant="Filled" Status="Error" IsEnabled="False" />
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextBorderless}" StyleVariant="Borderless" Status="Error" IsEnabled="False" />
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextUnderlined}" StyleVariant="Underlined" Status="Error" IsEnabled="False" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextOutlined}" StyleVariant="Outlined" Status="Error" IsEnabled="False" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextFilled}" StyleVariant="Filled" Status="Error" IsEnabled="False" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextBorderless}" StyleVariant="Borderless" Status="Error" IsEnabled="False" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextUnderlined}" StyleVariant="Underlined" Status="Error" IsEnabled="False" />
 
-                <atom:Separator Title="{product:LineEditShowCaseLangResource P2TitleLeftaddonAndRightaddon}" />
-                <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" Status="Error" IsEnabled="False" />
-                <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" StyleVariant="Filled" Status="Error"
-                               IsEnabled="False" />
-                <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" StyleVariant="Borderless"
-                               Status="Error" IsEnabled="False" />
-                <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" StyleVariant="Underlined"
-                               Status="Error" IsEnabled="False" />
-            </StackPanel>
-        </gallery:ShowCaseItem>
+                                    <atom:Separator Title="{product:LineEditShowCaseLangResource P2TitleLeftaddonAndRightaddon}" />
+                                    <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" Status="Error" IsEnabled="False" />
+                                    <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" StyleVariant="Filled" Status="Error"
+                                                   IsEnabled="False" />
+                                    <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" StyleVariant="Borderless"
+                                                   Status="Error" IsEnabled="False" />
+                                    <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" StyleVariant="Underlined"
+                                                   Status="Error" IsEnabled="False" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
 
-        <gallery:ShowCaseItem
-            Title="{product:LineEditShowCaseLangResource InputStatusTitle}"
-            Description="{product:LineEditShowCaseLangResource InputStatusDescription}">
-            <StackPanel Orientation="Vertical" Spacing="10" Margin="0, 0, 20, 0">
-                <atom:Separator Title="{product:LineEditShowCaseLangResource P2TitleNormal}" />
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextError}" Status="Error" />
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextWarning}" Status="Warning" />
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextErrorWithPrefix}"
-                               InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}" Status="Error" />
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextWarningWithPrefix}"
-                               InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}" Status="Warning" />
+                    <gallery:ShowCaseItem MinColumnWidth="434"
+                        Title="{product:LineEditShowCaseLangResource InputStatusTitle}"
+                        Description="{product:LineEditShowCaseLangResource InputStatusDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:LineEditViewModel">
+                                <StackPanel Orientation="Vertical" Spacing="10" Margin="0, 0, 20, 0">
+                                    <atom:Separator Title="{product:LineEditShowCaseLangResource P2TitleNormal}" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextError}" Status="Error" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextWarning}" Status="Warning" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextErrorWithPrefix}"
+                                                   InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}" Status="Error" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextWarningWithPrefix}"
+                                                   InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}" Status="Warning" />
 
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextError}" Status="Error"
-                               InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}" StyleVariant="Filled" />
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextWarning}" Status="Warning"
-                               InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}" StyleVariant="Filled" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextError}" Status="Error"
+                                                   InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}" StyleVariant="Filled" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextWarning}" Status="Warning"
+                                                   InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}" StyleVariant="Filled" />
 
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextError}" Status="Error"
-                               InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}"
-                               StyleVariant="Borderless" />
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextWarning}" Status="Warning"
-                               InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}"
-                               StyleVariant="Borderless" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextError}" Status="Error"
+                                                   InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}"
+                                                   StyleVariant="Borderless" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextWarning}" Status="Warning"
+                                                   InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}"
+                                                   StyleVariant="Borderless" />
 
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextError}" Status="Error"
-                               InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}"
-                               StyleVariant="Underlined" />
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextWarning}" Status="Warning"
-                               InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}"
-                               StyleVariant="Underlined" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextError}" Status="Error"
+                                                   InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}"
+                                                   StyleVariant="Underlined" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextWarning}" Status="Warning"
+                                                   InnerLeftContent="{antdicons:AntDesignIconProvider Kind=ClockCircleOutlined}"
+                                                   StyleVariant="Underlined" />
 
-                <atom:Separator Title="{product:LineEditShowCaseLangResource P2TitleLeftaddonAndRightaddon}" />
-                <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" Status="Error" />
-                <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" StyleVariant="Filled" Status="Error" />
-                <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" StyleVariant="Borderless"
-                               Status="Error" />
-                <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" StyleVariant="Underlined"
-                               Status="Error" />
-                <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" Status="Warning" />
-                <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" StyleVariant="Filled"
-                               Status="Warning" />
-                <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" StyleVariant="Borderless"
-                               Status="Warning" />
-                <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" StyleVariant="Underlined"
-                               Status="Warning" />
+                                    <atom:Separator Title="{product:LineEditShowCaseLangResource P2TitleLeftaddonAndRightaddon}" />
+                                    <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" Status="Error" />
+                                    <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" StyleVariant="Filled" Status="Error" />
+                                    <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" StyleVariant="Borderless"
+                                                   Status="Error" />
+                                    <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" StyleVariant="Underlined"
+                                                   Status="Error" />
+                                    <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" Status="Warning" />
+                                    <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" StyleVariant="Filled"
+                                                   Status="Warning" />
+                                    <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" StyleVariant="Borderless"
+                                                   Status="Warning" />
+                                    <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" StyleVariant="Underlined"
+                                                   Status="Warning" />
 
-                <atom:Separator Title="{product:LineEditShowCaseLangResource P2TitleSearch}" />
-                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}"
-                                 Width="400"
-                                 HorizontalAlignment="Left"
-                                 LeftAddOn="https://"
-                                 StyleVariant="Outlined"
-                                 Status="Error" />
-                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left"
-                                 LeftAddOn="https://" StyleVariant="Outlined" Status="Warning" />
+                                    <atom:Separator Title="{product:LineEditShowCaseLangResource P2TitleSearch}" />
+                                    <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}"
+                                                     Width="400"
+                                                     HorizontalAlignment="Left"
+                                                     LeftAddOn="https://"
+                                                     StyleVariant="Outlined"
+                                                     Status="Error" />
+                                    <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left"
+                                                     LeftAddOn="https://" StyleVariant="Outlined" Status="Warning" />
 
-                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left"
-                                 LeftAddOn="https://" StyleVariant="Outlined" Status="Error"
-                                 SearchButtonStyle="Primary"
-                                 SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
-                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left"
-                                 LeftAddOn="https://" StyleVariant="Outlined" Status="Warning"
-                                 SearchButtonStyle="Primary"
-                                 SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
+                                    <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left"
+                                                     LeftAddOn="https://" StyleVariant="Outlined" Status="Error"
+                                                     SearchButtonStyle="Primary"
+                                                     SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
+                                    <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left"
+                                                     LeftAddOn="https://" StyleVariant="Outlined" Status="Warning"
+                                                     SearchButtonStyle="Primary"
+                                                     SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
 
-                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left"
-                                 LeftAddOn="https://" StyleVariant="Filled" Status="Error" />
-                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left"
-                                 LeftAddOn="https://" StyleVariant="Filled" Status="Warning" />
+                                    <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left"
+                                                     LeftAddOn="https://" StyleVariant="Filled" Status="Error" />
+                                    <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left"
+                                                     LeftAddOn="https://" StyleVariant="Filled" Status="Warning" />
 
-                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left"
-                                 LeftAddOn="https://" StyleVariant="Filled" Status="Error"
-                                 SearchButtonStyle="Primary"
-                                 SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
-                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left"
-                                 LeftAddOn="https://" StyleVariant="Filled" Status="Warning"
-                                 SearchButtonStyle="Primary"
-                                 SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
-            </StackPanel>
-        </gallery:ShowCaseItem>
-    </gallery:ShowCasePanel>
+                                    <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left"
+                                                     LeftAddOn="https://" StyleVariant="Filled" Status="Error"
+                                                     SearchButtonStyle="Primary"
+                                                     SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
+                                    <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputSearchText}" Width="400" HorizontalAlignment="Left"
+                                                     LeftAddOn="https://" StyleVariant="Filled" Status="Warning"
+                                                     SearchButtonStyle="Primary"
+                                                     SearchButtonContent="{product:LineEditShowCaseLangResource P2SearchButtonTextSearch}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
+        </gallery:GalleryStickyTabsHost>
+    </v:ExamplePage>
 </UserControl>

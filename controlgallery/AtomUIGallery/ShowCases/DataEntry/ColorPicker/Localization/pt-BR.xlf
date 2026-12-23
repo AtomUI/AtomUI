@@ -289,5 +289,17 @@
         <target state="translated">Experimente uma cor ou um gradiente no painel e escolha Confirmar para atualizar o valor vinculado. Cancelar, Escape ou fechar o painel descarta as alterações. Limpar a cor também exige confirmação.</target>
       </segment>
     </unit>
+    <unit id="TrackHeightTitle">
+      <segment>
+        <source>Slider track height</source>
+        <target state="translated">Altura da trilha</target>
+      </segment>
+    </unit>
+    <unit id="TrackHeightDescription">
+      <segment>
+        <source>Set SliderTrackHeight to 6 to make the hue and opacity tracks thicker.</source>
+        <target state="translated">Use SliderTrackHeight igual a 6 para engrossar as trilhas de matiz e opacidade.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

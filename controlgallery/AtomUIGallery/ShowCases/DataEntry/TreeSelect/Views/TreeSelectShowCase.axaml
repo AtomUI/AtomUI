@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.TreeSelect.TreeSelectShowCase"
              xmlns:atom="https://atomui.net"
@@ -7,14 +8,14 @@
              xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.TreeSelect"
              x:DataType="vm:TreeSelectViewModel">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="TreeSelect"
                     Category="{product:TreeSelectShowCaseLangResource ComponentCategory}"
                     Status="{product:TreeSelectShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:TreeSelectShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataEntry_TreeSelect}"
                     Description="{product:TreeSelectShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -89,14 +90,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem Classes="field lead" Span="Full"
         Title="{product:TreeSelectShowCaseLangResource BasicTitle}"
         Description="{product:TreeSelectShowCaseLangResource BasicDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -112,7 +111,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:TreeSelectShowCaseLangResource BindingTitle}"
         Description="{product:TreeSelectShowCaseLangResource BindingDescription}"
         BadgeText="v6.0.8"
@@ -172,7 +171,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TreeSelectShowCaseLangResource MultipleSelectionTitle}"
         Description="{product:TreeSelectShowCaseLangResource MultipleSelectionDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -189,7 +188,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TreeSelectShowCaseLangResource GenerateFromTreeDataTitle}"
         Description="{product:TreeSelectShowCaseLangResource GenerateFromTreeDataDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -205,7 +204,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TreeSelectShowCaseLangResource CheckableTitle}"
         Description="{product:TreeSelectShowCaseLangResource CheckableDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -223,7 +222,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:TreeSelectShowCaseLangResource AsynchronousLoadingTitle}"
         Description="{product:TreeSelectShowCaseLangResource AsynchronousLoadingDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -238,7 +237,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TreeSelectShowCaseLangResource PlacementTitle}"
         Description="{product:TreeSelectShowCaseLangResource PlacementDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -266,7 +265,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:TreeSelectShowCaseLangResource ShowTreeLineTitle}"
         Description="{product:TreeSelectShowCaseLangResource ShowTreeLineDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -294,7 +293,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TreeSelectShowCaseLangResource MaxCountTitle}"
         Description="{product:TreeSelectShowCaseLangResource MaxCountDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -326,7 +325,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TreeSelectShowCaseLangResource SizeTypeTitle}"
         Description="{product:TreeSelectShowCaseLangResource SizeTypeDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -368,7 +367,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:TreeSelectShowCaseLangResource VariantsTitle}"
         Description="{product:TreeSelectShowCaseLangResource VariantsDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -395,7 +394,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:TreeSelectShowCaseLangResource StatusTitle}"
         Description="{product:TreeSelectShowCaseLangResource StatusDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -414,7 +413,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TreeSelectShowCaseLangResource PrefixAndSuffixTitle}"
         Description="{product:TreeSelectShowCaseLangResource PrefixAndSuffixDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -440,7 +439,7 @@
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:TreeSelectShowCaseLangResource StyleClassTitle}"
         Description="{product:TreeSelectShowCaseLangResource StyleClassDescription}"
         SourceKey="treeselect-semantic-part"
@@ -507,7 +506,8 @@
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Form.FormShowCase"
              xmlns:atom="https://atomui.net"
@@ -15,14 +16,14 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Form"
                     Category="{product:FormShowCaseLangResource ComponentCategory}"
                     Status="{product:FormShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:FormShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataEntry_Form}"
                     Description="{product:FormShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -90,24 +91,21 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem
+            <v:ExampleReader MinPreviewWidth="760">
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="1" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem Classes="lead" Span="Full"
         Title="{product:FormShowCaseLangResource BasicUsageTitle}"
         Description="{product:FormShowCaseLangResource BasicUsageDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:FormViewModel">
         <atom:Form LabelColInfo="8*"
                    WrapperColInfo="16*"
-                   MinWidth="600"
-                   HorizontalAlignment="Left"
+                   MaxWidth="600"
+                   HorizontalAlignment="Stretch"
                    Name="BasicForm"
                    AttachedToVisualTree="HandleBasicFormAttached">
             <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextUsername}"
@@ -145,17 +143,16 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
         Title="{product:FormShowCaseLangResource FormMethodsTitle}"
         Description="{product:FormShowCaseLangResource FormMethodsDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:FormViewModel">
         <atom:Form LabelColInfo="8*"
                    WrapperColInfo="16*"
-                   MinWidth="600"
-                   HorizontalAlignment="Left"
+                   MaxWidth="600"
+                   HorizontalAlignment="Stretch"
                    ValidateScope="All">
             <product:NoteFormItem LabelText="{product:FormShowCaseLangResource P2LabelTextNote}"
                                   FieldName="note"
@@ -205,10 +202,9 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
         Title="{product:FormShowCaseLangResource FormLayoutTitle}"
         Description="{product:FormShowCaseLangResource FormLayoutDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:FormViewModel">
@@ -222,25 +218,27 @@
                 </atom:OptionButtonGroup>
             </StackPanel>
 
-            <atom:Form LabelColInfo="8*"
-                       WrapperColInfo="16*"
-                       Name="LayoutCaseForm"
-                       AttachedToVisualTree="HandleLayoutCaseFormAttached"
-                       DetachedFromVisualTree="HandleLayoutCaseFormDetached"
-                       FormLayout="{Binding FormLayout}"
-                       HorizontalAlignment="Left"
-                       MinWidth="600">
-                <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextFieldA}" FieldName="FieldA">
-                    <atom:LineEdit MinWidth="160"/>
-                </atom:FormItem>
-                <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextFieldB}" FieldName="Field B">
-                    <atom:LineEdit MinWidth="160"/>
-                </atom:FormItem>
+            <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <atom:Form LabelColInfo="8*"
+                           WrapperColInfo="16*"
+                           Name="LayoutCaseForm"
+                           AttachedToVisualTree="HandleLayoutCaseFormAttached"
+                           DetachedFromVisualTree="HandleLayoutCaseFormDetached"
+                           FormLayout="{Binding FormLayout}"
+                           HorizontalAlignment="Stretch"
+                           MinWidth="600">
+                    <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextFieldA}" FieldName="FieldA">
+                        <atom:LineEdit MinWidth="160"/>
+                    </atom:FormItem>
+                    <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextFieldB}" FieldName="Field B">
+                        <atom:LineEdit MinWidth="160"/>
+                    </atom:FormItem>
 
-                <atom:FormActionsItem>
-                    <atom:SubmitButton />
-                </atom:FormActionsItem>
-            </atom:Form>
+                    <atom:FormActionsItem>
+                        <atom:SubmitButton />
+                    </atom:FormActionsItem>
+                </atom:Form>
+            </atom:ScrollViewer>
         </StackPanel>
 
 
@@ -248,10 +246,9 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
         Title="{product:FormShowCaseLangResource FormLayoutTitle}"
         Description="{product:FormShowCaseLangResource FormLayoutDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:FormViewModel">
@@ -343,17 +340,16 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
         Title="{product:FormShowCaseLangResource LabelCanWrapTitle}"
         Description="{product:FormShowCaseLangResource LabelCanWrapDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:FormViewModel">
         <atom:Form LabelColInfo="120"
                    WrapperColInfo="*"
-                   MinWidth="600"
-                   HorizontalAlignment="Left"
+                   MaxWidth="600"
+                   HorizontalAlignment="Stretch"
                    LabelAlign="Left"
                    IsColonVisible="False"
                    LabelWrapping="Wrap">
@@ -391,10 +387,9 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
         Title="{product:FormShowCaseLangResource FormLayoutTitle}"
         Description="{product:FormShowCaseLangResource FormLayoutDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:FormViewModel">
@@ -402,8 +397,8 @@
             <atom:CheckBox IsChecked="{Binding IsFormDisabled, Mode=TwoWay}" Content="{product:FormShowCaseLangResource P2ContentFormDisabled}" />
             <atom:Form LabelColInfo="8*"
                        WrapperColInfo="16*"
-                       MinWidth="600"
-                       HorizontalAlignment="Left"
+                       MaxWidth="600"
+                       HorizontalAlignment="Stretch"
                        IsEnabled="{Binding IsFormDisabled, Converter={x:Static BoolConverters.Not}}">
                 <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextCheckbox}" FieldName="checkbox">
                     <atom:CheckBox Content="{product:FormShowCaseLangResource P2ContentCheckbox}" />
@@ -514,10 +509,9 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
         Title="{product:FormShowCaseLangResource FormVariantsTitle}"
         Description="{product:FormShowCaseLangResource FormVariantsDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:FormViewModel">
@@ -534,8 +528,8 @@
 
             <atom:Form LabelColInfo="8*"
                        WrapperColInfo="16*"
-                       MinWidth="600"
-                       HorizontalAlignment="Left"
+                       MaxWidth="600"
+                       HorizontalAlignment="Stretch"
                        StyleVariant="{Binding FormStyleVariant}">
                 <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextInput}"
                                FieldName="input"
@@ -645,15 +639,14 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
         Title="{product:FormShowCaseLangResource RequiredStyleTitle}"
         Description="{product:FormShowCaseLangResource RequiredStyleDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:FormViewModel">
         <StackPanel Orientation="Vertical" Spacing="20">
-            <StackPanel Orientation="Horizontal" Spacing="10">
+            <WrapPanel ItemSpacing="10" LineSpacing="10">
                 <atom:TextBlock VerticalAlignment="Center" Text="{product:FormShowCaseLangResource P2TextRequiredMark}" />
                 <atom:OptionButtonGroup ButtonStyle="Outline" OptionChecked="HandleFormRequiredMarkChanged">
                     <atom:OptionButton IsChecked="True" Tag="{x:Static atom:FormRequiredMark.Default}" Content="{product:FormShowCaseLangResource P2ContentDefault}" />
@@ -661,12 +654,12 @@
                     <atom:OptionButton Tag="{x:Static atom:FormRequiredMark.Hidden}" Content="{product:FormShowCaseLangResource P2ContentHidden}" />
                     <atom:OptionButton Tag="{x:Static atom:FormRequiredMark.Customize}" Content="{product:FormShowCaseLangResource P2ContentCustomize}" />
                 </atom:OptionButtonGroup>
-            </StackPanel>
+            </WrapPanel>
 
             <atom:Form LabelColInfo="8*"
                        WrapperColInfo="16*"
-                       HorizontalAlignment="Left"
-                       MinWidth="600"
+                       HorizontalAlignment="Stretch"
+                       MaxWidth="600"
                        FormLayout="Horizontal"
                        RequiredMark="{Binding FormRequiredMark}">
                 <atom:Form.CustomRequireMark>
@@ -693,10 +686,9 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
         Title="{product:FormShowCaseLangResource RequiredStyleTitle}"
         Description="{product:FormShowCaseLangResource RequiredStyleDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:FormViewModel">
@@ -712,8 +704,8 @@
 
             <atom:Form LabelColInfo="8*"
                        WrapperColInfo="16*"
-                       MinWidth="600"
-                       HorizontalAlignment="Left"
+                       MaxWidth="600"
+                       HorizontalAlignment="Stretch"
                        SizeType="{Binding FormSizeType}">
                 <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextInput}"
                                FieldName="input">
@@ -772,17 +764,16 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
         Title="{product:FormShowCaseLangResource NoBlockRuleTitle}"
         Description="{product:FormShowCaseLangResource NoBlockRuleDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:FormViewModel">
         <atom:Form LabelColInfo="8*"
                    WrapperColInfo="16*"
-                   MinWidth="600"
-                   HorizontalAlignment="Left"
+                   MaxWidth="600"
+                   HorizontalAlignment="Stretch"
                    Name="NoBlockRuleForm"
                    Submitted="HandleNoBlockFormSubmitted"
                    Validated="HandleNoBlockFormValidated">
@@ -812,17 +803,16 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
         Title="{product:FormShowCaseLangResource ValidateTriggerTitle}"
         Description="{product:FormShowCaseLangResource ValidateTriggerDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:FormViewModel">
         <atom:Form LabelColInfo="8*"
                    WrapperColInfo="16*"
-                   MinWidth="600"
-                   HorizontalAlignment="Left"
+                   MaxWidth="600"
+                   HorizontalAlignment="Stretch"
                    IsValidateFeedbackEnabled="True">
             <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextFieldA}"
                            FieldName="fieldA"
@@ -867,17 +857,16 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
         Title="{product:FormShowCaseLangResource ValidateOnlyTitle}"
         Description="{product:FormShowCaseLangResource ValidateOnlyDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:FormViewModel">
         <atom:Form LabelColInfo="8*"
                    WrapperColInfo="16*"
-                   MinWidth="600"
-                   HorizontalAlignment="Left"
+                   MaxWidth="600"
+                   HorizontalAlignment="Stretch"
                    FormLayout="Vertical">
             <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextName}"
                            FieldName="name"
@@ -913,17 +902,16 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
         Title="{product:FormShowCaseLangResource TimeRelatedControlsTitle}"
         Description="{product:FormShowCaseLangResource TimeRelatedControlsDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:FormViewModel">
         <atom:Form LabelColInfo="200"
                    WrapperColInfo="16*"
-                   MinWidth="600"
-                   HorizontalAlignment="Left">
+                   MaxWidth="600"
+                   HorizontalAlignment="Stretch">
             <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextDatePicker}"
                            FieldName="datePicker"
                            IsRequired="True">
@@ -992,17 +980,16 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
         Title="{product:FormShowCaseLangResource CustomizedValidationTitle}"
         Description="{product:FormShowCaseLangResource CustomizedValidationDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:FormViewModel">
         <atom:Form LabelColInfo="200"
                    WrapperColInfo="16*"
-                   MinWidth="600"
-                   HorizontalAlignment="Left">
+                   MaxWidth="600"
+                   HorizontalAlignment="Stretch">
             <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextFail}"
                            FieldName="fail"
                            Help="{product:FormShowCaseLangResource P2HelpShouldBeCombinationOfNumbersAndAlphabets}">
@@ -1271,17 +1258,16 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
         Title="{product:FormShowCaseLangResource DynamicFormItemTitle}"
         Description="{product:FormShowCaseLangResource DynamicFormItemDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:FormViewModel">
         <atom:Form LabelColInfo="8*"
                    WrapperColInfo="16*"
-                   MinWidth="600"
-                   HorizontalAlignment="Left"
+                   MaxWidth="600"
+                   HorizontalAlignment="Stretch"
                    Name="DynamicForm">
             <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextPassengers}"
                            FieldName="passengers">
@@ -1319,54 +1305,54 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
         Title="{product:FormShowCaseLangResource InlineLoginFormTitle}"
         Description="{product:FormShowCaseLangResource InlineLoginFormDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:FormViewModel">
-        <atom:Form LabelColInfo="8*"
-                   WrapperColInfo="16*"
-                   MinWidth="600"
-                   HorizontalAlignment="Left"
-                   FormLayout="Inline"
-                   ItemSpacing="12">
-            <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextUsername}"
-                           FieldName="username">
-                <atom:FormItem.Validators>
-                    <atom:FormValidatorProvider>
-                        <atom:FormStringNotEmptyValidator Message="{product:FormShowCaseLangResource P2MessagePleaseInputYourUsername}" />
-                    </atom:FormValidatorProvider>
-                </atom:FormItem.Validators>
-                <atom:LineEdit InnerLeftContent="{antdicons:AntDesignIconProvider UserOutlined}"
-                               PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextUsername}"
-                               Width="200"/>
-            </atom:FormItem>
-            <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextPassword}"
-                           FieldName="password">
-                <atom:FormItem.Validators>
-                    <atom:FormValidatorProvider>
-                        <atom:FormStringNotEmptyValidator Message="{product:FormShowCaseLangResource P2MessagePleaseInputYourPassword}" />
-                    </atom:FormValidatorProvider>
-                </atom:FormItem.Validators>
-                <atom:LineEdit InnerLeftContent="{antdicons:AntDesignIconProvider LockOutlined}"
-                               PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextPassword}"
-                               Width="200"/>
-            </atom:FormItem>
-            <atom:FormActionsItem>
-                <atom:SubmitButton IsWatchValidateResult="True" Content="{product:FormShowCaseLangResource P2ContentLogIn}"/>
-            </atom:FormActionsItem>
-        </atom:Form>
+        <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <atom:Form LabelColInfo="8*"
+                       WrapperColInfo="16*"
+                       MinWidth="600"
+                       HorizontalAlignment="Stretch"
+                       FormLayout="Inline"
+                       ItemSpacing="12">
+                <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextUsername}"
+                               FieldName="username">
+                    <atom:FormItem.Validators>
+                        <atom:FormValidatorProvider>
+                            <atom:FormStringNotEmptyValidator Message="{product:FormShowCaseLangResource P2MessagePleaseInputYourUsername}" />
+                        </atom:FormValidatorProvider>
+                    </atom:FormItem.Validators>
+                    <atom:LineEdit InnerLeftContent="{antdicons:AntDesignIconProvider UserOutlined}"
+                                   PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextUsername}"
+                                   Width="200"/>
+                </atom:FormItem>
+                <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextPassword}"
+                               FieldName="password">
+                    <atom:FormItem.Validators>
+                        <atom:FormValidatorProvider>
+                            <atom:FormStringNotEmptyValidator Message="{product:FormShowCaseLangResource P2MessagePleaseInputYourPassword}" />
+                        </atom:FormValidatorProvider>
+                    </atom:FormItem.Validators>
+                    <atom:LineEdit InnerLeftContent="{antdicons:AntDesignIconProvider LockOutlined}"
+                                   PlaceholderText="{product:FormShowCaseLangResource P2PlaceholderTextPassword}"
+                                   Width="200"/>
+                </atom:FormItem>
+                <atom:FormActionsItem>
+                    <atom:SubmitButton IsWatchValidateResult="True" Content="{product:FormShowCaseLangResource P2ContentLogIn}"/>
+                </atom:FormActionsItem>
+            </atom:Form>
+        </atom:ScrollViewer>
 
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
         Title="{product:FormShowCaseLangResource LoginFormTitle}"
         Description="{product:FormShowCaseLangResource LoginFormDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:FormViewModel">
@@ -1420,17 +1406,16 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
         Title="{product:FormShowCaseLangResource RegistrationTitle}"
         Description="{product:FormShowCaseLangResource RegistrationDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:FormViewModel">
         <atom:Form LabelColInfo="8*"
                    WrapperColInfo="16*"
-                   MinWidth="600"
-                   HorizontalAlignment="Left">
+                   MaxWidth="600"
+                   HorizontalAlignment="Stretch">
             <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextEmail}"
                            FieldName="email"
                            IsRequired="True">
@@ -1563,10 +1548,10 @@
             <atom:FormItem FieldName="agreement"
                            IsRequired="True">
                 <atom:CheckBox IsChecked="True">
-                   <StackPanel Orientation="Horizontal" Spacing="5">
+                   <WrapPanel ItemSpacing="5" LineSpacing="5">
                        <TextBlock Text="{product:FormShowCaseLangResource P2TextIHaveReadThe}" />
                        <atom:HyperLinkTextBlock Content="{product:FormShowCaseLangResource P2ContentAgreement}" />
-                   </StackPanel>
+                   </WrapPanel>
                 </atom:CheckBox>
             </atom:FormItem>
             <atom:FormActionsItem>
@@ -1578,48 +1563,48 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
         Title="{product:FormShowCaseLangResource CustomizedFormControlsTitle}"
         Description="{product:FormShowCaseLangResource CustomizedFormControlsDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:FormViewModel">
-        <atom:Form LabelColInfo="8*"
-                   WrapperColInfo="16*"
-                   MinWidth="600"
-                   HorizontalAlignment="Left"
-                   FormLayout="Inline">
-            <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextPrice}"
-                           FieldName="price"
-                           Width="350">
-                <atom:FormItem.Validators>
-                    <atom:FormValidatorProvider>
-                        <product:PriceValidator Message="{product:FormShowCaseLangResource P2MessagePriceMustBeGreaterThanZero}" />
-                    </atom:FormValidatorProvider>
-                </atom:FormItem.Validators>
-                <product:PriceInput />
-            </atom:FormItem>
-            <atom:FormActionsItem>
-                <atom:SubmitButton />
-            </atom:FormActionsItem>
-        </atom:Form>
+        <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <atom:Form LabelColInfo="8*"
+                       WrapperColInfo="16*"
+                       MinWidth="600"
+                       HorizontalAlignment="Stretch"
+                       FormLayout="Inline">
+                <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextPrice}"
+                               FieldName="price"
+                               Width="350">
+                    <atom:FormItem.Validators>
+                        <atom:FormValidatorProvider>
+                            <product:PriceValidator Message="{product:FormShowCaseLangResource P2MessagePriceMustBeGreaterThanZero}" />
+                        </atom:FormValidatorProvider>
+                    </atom:FormItem.Validators>
+                    <product:PriceInput />
+                </atom:FormItem>
+                <atom:FormActionsItem>
+                    <atom:SubmitButton />
+                </atom:FormActionsItem>
+            </atom:Form>
+        </atom:ScrollViewer>
 
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
         Title="{product:FormShowCaseLangResource OtherFormControlsTitle}"
         Description="{product:FormShowCaseLangResource OtherFormControlsDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:FormViewModel">
         <atom:Form LabelColInfo="200"
                    WrapperColInfo="16*"
-                   MinWidth="600"
-                   HorizontalAlignment="Left">
+                   MaxWidth="600"
+                   HorizontalAlignment="Stretch">
             <atom:FormItem LabelText="{product:FormShowCaseLangResource P2LabelTextPlainText}"
                            FieldName="plainText">
                 <atom:FormItem.Validators>
@@ -1760,12 +1745,11 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:FormShowCaseLangResource SemanticStylingTitle}"
         Description="{product:FormShowCaseLangResource SemanticStylingDescription}"
         SourceKey="form-semantic-part"
         BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
-        Span="Full"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:FormViewModel">
@@ -1871,7 +1855,8 @@
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

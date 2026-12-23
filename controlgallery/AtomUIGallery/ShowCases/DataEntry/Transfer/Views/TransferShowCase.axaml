@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Transfer.TransferShowCase"
              xmlns:atom="https://atomui.net"
@@ -29,14 +30,14 @@
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Transfer"
                     Category="{product:TransferShowCaseLangResource ComponentCategory}"
                     Status="{product:TransferShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:TransferShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataEntry_Transfer}"
                     Description="{product:TransferShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -265,16 +266,13 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem
+            <v:ExampleReader MinPreviewWidth="760">
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="1" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full"
         Title="{product:TransferShowCaseLangResource BasicTitle}"
-        IsOccupyEntireRow="True"
         Description="{product:TransferShowCaseLangResource BasicDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TransferViewModel">
@@ -286,9 +284,8 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TransferShowCaseLangResource OneWayTitle}"
-        IsOccupyEntireRow="True"
         Description="{product:TransferShowCaseLangResource OneWayDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TransferViewModel">
@@ -307,9 +304,8 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TransferShowCaseLangResource SearchTitle}"
-        IsOccupyEntireRow="True"
         Description="{product:TransferShowCaseLangResource SearchDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TransferViewModel">
@@ -324,9 +320,8 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TransferShowCaseLangResource ControlledKeysTitle}"
-        IsOccupyEntireRow="True"
         BadgeText="v6.0.8"
         Description="{product:TransferShowCaseLangResource ControlledKeysDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -360,50 +355,52 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TransferShowCaseLangResource AdvancedTitle}"
-        IsOccupyEntireRow="True"
         Description="{product:TransferShowCaseLangResource AdvancedDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TransferViewModel">
-        <atom:ListTransfer ToTargetButtonText="{product:TransferShowCaseLangResource P2ToTargetButtonTextToRight}"
-                           ToSourceButtonText="{product:TransferShowCaseLangResource P2ToSourceButtonTextToLeft}"
-                           ListWidth="300"
-                           Name="AdvanceTransfer"
-                           ItemsSource="{Binding AdvanceTransferItems}"
-                           TargetKeys="{Binding AdvanceTransferDefaultTargetKeys, Mode=OneWay}">
-            <atom:ListTransfer.SourceViewFooter>
-                <atom:Button SizeType="Small" Click="ReloadAdvancedTransferItems" Content="{product:TransferShowCaseLangResource P2ContentLeftButtonReload}" />
-            </atom:ListTransfer.SourceViewFooter>
-            <atom:ListTransfer.TargetViewFooter>
-                <atom:Button SizeType="Small" Click="ReloadAdvancedTransferItems" Content="{product:TransferShowCaseLangResource P2ContentRightButtonReload}" />
-            </atom:ListTransfer.TargetViewFooter>
-            <atom:ListTransfer.ItemTemplate>
-                <DataTemplate x:DataType="viewModels:SearchCaseItemData">
-                    <TextBlock TextTrimming="CharacterEllipsis">
-                        <Run Text="{Binding Content}" />
-                        <Run Text="{product:TransferShowCaseLangResource P2TextText}" />
-                        <Run Text="{Binding Description}" />
-                    </TextBlock>
-                </DataTemplate>
-            </atom:ListTransfer.ItemTemplate>
-        </atom:ListTransfer>
+        <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <atom:ListTransfer ToTargetButtonText="{product:TransferShowCaseLangResource P2ToTargetButtonTextToRight}"
+                               ToSourceButtonText="{product:TransferShowCaseLangResource P2ToSourceButtonTextToLeft}"
+                               ListWidth="300"
+                               Name="AdvanceTransfer"
+                               ItemsSource="{Binding AdvanceTransferItems}"
+                               TargetKeys="{Binding AdvanceTransferDefaultTargetKeys, Mode=OneWay}">
+                <atom:ListTransfer.SourceViewFooter>
+                    <atom:Button SizeType="Small" Click="ReloadAdvancedTransferItems" Content="{product:TransferShowCaseLangResource P2ContentLeftButtonReload}" />
+                </atom:ListTransfer.SourceViewFooter>
+                <atom:ListTransfer.TargetViewFooter>
+                    <atom:Button SizeType="Small" Click="ReloadAdvancedTransferItems" Content="{product:TransferShowCaseLangResource P2ContentRightButtonReload}" />
+                </atom:ListTransfer.TargetViewFooter>
+                <atom:ListTransfer.ItemTemplate>
+                    <DataTemplate x:DataType="viewModels:SearchCaseItemData">
+                        <TextBlock TextTrimming="CharacterEllipsis">
+                            <Run Text="{Binding Content}" />
+                            <Run Text="{product:TransferShowCaseLangResource P2TextText}" />
+                            <Run Text="{Binding Description}" />
+                        </TextBlock>
+                    </DataTemplate>
+                </atom:ListTransfer.ItemTemplate>
+            </atom:ListTransfer>
+        </atom:ScrollViewer>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TransferShowCaseLangResource PaginationTitle}"
-        IsOccupyEntireRow="True"
         Description="{product:TransferShowCaseLangResource PaginationDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TransferViewModel">
         <StackPanel Spacing="20">
-            <atom:ListTransfer Name="PaginationTransferList"
-                               IsOneWay="{Binding PaginationIsOneWay}"
-                               PageSize="10"
-                               ListHeight="370"
-                               ItemsSource="{Binding PaginationTransferItems}" />
+            <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <atom:ListTransfer Name="PaginationTransferList"
+                                   IsOneWay="{Binding PaginationIsOneWay}"
+                                   PageSize="10"
+                                   ListHeight="370"
+                                   ItemsSource="{Binding PaginationTransferItems}" />
+            </atom:ScrollViewer>
             <atom:ToggleSwitch IsChecked="{Binding PaginationIsOneWay, Mode=TwoWay}"
                                OnContent="{product:TransferShowCaseLangResource P2OnContentOnyWay}"
                                OffContent="{product:TransferShowCaseLangResource P2OffContentOnyWay}" />
@@ -412,9 +409,8 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TransferShowCaseLangResource TreeTransferTitle}"
-        IsOccupyEntireRow="True"
         Description="{product:TransferShowCaseLangResource TreeTransferDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TransferViewModel">
@@ -435,9 +431,8 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TransferShowCaseLangResource StatusTitle}"
-        IsOccupyEntireRow="True"
         Description="{product:TransferShowCaseLangResource StatusDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TransferViewModel">
@@ -448,12 +443,11 @@
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TransferShowCaseLangResource SemanticPartStyleTitle}"
         Description="{product:TransferShowCaseLangResource SemanticPartStyleDescription}"
         SourceKey="transfer-semantic-part"
         BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TransferViewModel">
@@ -504,7 +498,8 @@
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

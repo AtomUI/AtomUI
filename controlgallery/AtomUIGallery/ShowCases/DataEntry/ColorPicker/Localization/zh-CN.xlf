@@ -289,5 +289,17 @@
         <target state="translated">在面板中试选纯色或渐变，点击确定后才更新绑定值。取消、Escape 或关闭面板会放弃本次修改；清除颜色同样需要确认。</target>
       </segment>
     </unit>
+    <unit id="TrackHeightTitle">
+      <segment>
+        <source>Slider track height</source>
+        <target state="translated">滑轨高度</target>
+      </segment>
+    </unit>
+    <unit id="TrackHeightDescription">
+      <segment>
+        <source>Set SliderTrackHeight to 6 to make the hue and opacity tracks thicker.</source>
+        <target state="translated">将 SliderTrackHeight 设为 6，加粗色相和透明度滑轨。</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

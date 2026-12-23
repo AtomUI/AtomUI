@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.LineEdit.LineEditBasicShowCase"
              xmlns:vm="using:AtomUIGallery.ShowCases.LineEdit"
@@ -7,104 +8,157 @@
              xmlns:gallery="https://atomui.net/gallery-kit/desktop"
              xmlns:product="https://atomui.net/gallery"
              x:DataType="vm:LineEditViewModel">
-    <gallery:ShowCasePanel Name="ExamplesContent">
-        <gallery:ShowCaseItem
-            Title="{product:LineEditShowCaseLangResource BasicUsageTitle}"
-            Description="{product:LineEditShowCaseLangResource BasicUsageDescription}">
-            <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextBasicUsage}" />
-        </gallery:ShowCaseItem>
+    <v:ExamplePage Classes="examples">
+        <gallery:GalleryStickyTabsHost StickyContentPadding="28,0">
+            <gallery:GalleryStickyTabsHost.Header>
+                <gallery:GalleryShowCaseHeader
+                    Title="LineEdit"
+                    Category="{product:LineEditShowCaseLangResource ComponentCategory}"
+                    Status="{product:LineEditShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:CaseNavigationLangResource DataEntry_LineEdit}"
+                    Description="{product:LineEditShowCaseLangResource PageDescription}"
+                    Namespace="AtomUI.Desktop.Controls"
+                    Package="AtomUI.Desktop.Controls"
+                    BaseClass="TextBox" />
+            </gallery:GalleryStickyTabsHost.Header>
+            <gallery:GalleryStickyTabsHost.StickyContent>
+                <atom:TabStrip SelectedIndex="0">
+                    <atom:TabStripItem Content="{gallery:SemanticPartPreviewLangResource ExamplesTabLabel}" />
+                </atom:TabStrip>
+            </gallery:GalleryStickyTabsHost.StickyContent>
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                    <gallery:ShowCaseItem Classes="field lead" Span="Full"
+                        Title="{product:LineEditShowCaseLangResource BasicUsageTitle}"
+                        Description="{product:LineEditShowCaseLangResource BasicUsageDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:LineEditViewModel">
+                                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextBasicUsage}" />
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
 
-        <gallery:ShowCaseItem
-            Title="{product:LineEditShowCaseLangResource InputSizesTitle}"
-            Description="{product:LineEditShowCaseLangResource InputSizesDescription}">
-            <StackPanel Orientation="Vertical" Spacing="10" Margin="0, 0, 20, 0">
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextLarge}" SizeType="Large"
-                               InnerLeftContent="{antdicons:AntDesignIconProvider Kind=UserOutlined}" />
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextMiddle}" SizeType="Middle"
-                               InnerLeftContent="{antdicons:AntDesignIconProvider Kind=UserOutlined}" />
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextSmall}" SizeType="Small"
-                               InnerLeftContent="{antdicons:AntDesignIconProvider Kind=UserOutlined}" />
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextCustom}"
-                               SizeType="Custom" Height="22" Padding="4,0" FontSize="12">
-                    <atom:LineEdit.RightAddOn>
-                        <atom:Button ButtonType="Text" SizeType="Custom" Width="20" Height="20" Padding="0"
-                                     Icon="{antdicons:AntDesignIconProvider Kind=SaveOutlined}" IconWidth="14" IconHeight="14" />
-                    </atom:LineEdit.RightAddOn>
-                </atom:LineEdit>
-            </StackPanel>
-        </gallery:ShowCaseItem>
+                    <gallery:ShowCaseItem MinColumnWidth="360"
+                        Title="{product:LineEditShowCaseLangResource InputSizesTitle}"
+                        Description="{product:LineEditShowCaseLangResource InputSizesDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:LineEditViewModel">
+                                <StackPanel Orientation="Vertical" Spacing="10" Margin="0, 0, 20, 0">
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextLarge}" SizeType="Large"
+                                                   InnerLeftContent="{antdicons:AntDesignIconProvider Kind=UserOutlined}" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextMiddle}" SizeType="Middle"
+                                                   InnerLeftContent="{antdicons:AntDesignIconProvider Kind=UserOutlined}" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextSmall}" SizeType="Small"
+                                                   InnerLeftContent="{antdicons:AntDesignIconProvider Kind=UserOutlined}" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextCustom}"
+                                                   SizeType="Custom" Height="22" Padding="4,0" FontSize="12">
+                                        <atom:LineEdit.RightAddOn>
+                                            <atom:Button ButtonType="Text" SizeType="Custom" Width="20" Height="20" Padding="0"
+                                                         Icon="{antdicons:AntDesignIconProvider Kind=SaveOutlined}" IconWidth="14" IconHeight="14" />
+                                        </atom:LineEdit.RightAddOn>
+                                    </atom:LineEdit>
+                                </StackPanel>
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
 
-        <gallery:ShowCaseItem
-            Title="{product:LineEditShowCaseLangResource VariantsTitle}"
-            Description="{product:LineEditShowCaseLangResource VariantsDescription}">
-            <StackPanel Orientation="Vertical" Spacing="10">
-                <atom:Separator Title="{product:LineEditShowCaseLangResource P2TitleNormal}" />
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextOutlined}" StyleVariant="Outlined" />
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextFilled}" StyleVariant="Filled" />
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextBorderless}" StyleVariant="Borderless" />
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextUnderlined}" StyleVariant="Underlined" />
-                <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextFilled}" StyleVariant="Filled" />
-                <atom:Separator Title="{product:LineEditShowCaseLangResource P2TitleLeftaddonAndRightaddon}" />
-                <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" />
-                <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" StyleVariant="Filled" />
-                <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" StyleVariant="Borderless" />
-                <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" StyleVariant="Underlined" />
-            </StackPanel>
-        </gallery:ShowCaseItem>
+                    <gallery:ShowCaseItem Span="Full"
+                        Title="{product:LineEditShowCaseLangResource VariantsTitle}"
+                        Description="{product:LineEditShowCaseLangResource VariantsDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:LineEditViewModel">
+                                <StackPanel Orientation="Vertical" Spacing="10">
+                                    <atom:Separator Title="{product:LineEditShowCaseLangResource P2TitleNormal}" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextOutlined}" StyleVariant="Outlined" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextFilled}" StyleVariant="Filled" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextBorderless}" StyleVariant="Borderless" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextUnderlined}" StyleVariant="Underlined" />
+                                    <atom:SearchEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextFilled}" StyleVariant="Filled" />
+                                    <atom:Separator Title="{product:LineEditShowCaseLangResource P2TitleLeftaddonAndRightaddon}" />
+                                    <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" />
+                                    <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" StyleVariant="Filled" />
+                                    <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" StyleVariant="Borderless" />
+                                    <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Text="{product:LineEditShowCaseLangResource P2TextMysite}" StyleVariant="Underlined" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
 
-        <gallery:ShowCaseItem
-            Title="{product:LineEditShowCaseLangResource PrePostTabTitle}"
-            Description="{product:LineEditShowCaseLangResource PrePostTabDescription}">
-            <StackPanel Orientation="Vertical" Spacing="10">
-                <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Width="400" HorizontalAlignment="Left"
-                               Text="{product:LineEditShowCaseLangResource P2TextMysite}" />
-                <atom:LineEdit RightAddOn="{antdicons:AntDesignIconProvider Kind=SettingOutlined}" Width="400"
-                               HorizontalAlignment="Left"
-                               Text="{product:LineEditShowCaseLangResource P2TextMysite}" />
-                <atom:LineEdit LeftAddOn="http://" InnerRightContent=".com" Width="400" HorizontalAlignment="Left"
-                               Text="{product:LineEditShowCaseLangResource P2TextMysite}" />
-            </StackPanel>
-        </gallery:ShowCaseItem>
+                    <gallery:ShowCaseItem MinColumnWidth="434"
+                        Title="{product:LineEditShowCaseLangResource PrePostTabTitle}"
+                        Description="{product:LineEditShowCaseLangResource PrePostTabDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:LineEditViewModel">
+                                <StackPanel Orientation="Vertical" Spacing="10">
+                                    <atom:LineEdit LeftAddOn="http://" RightAddOn=".com" Width="400" HorizontalAlignment="Left"
+                                                   Text="{product:LineEditShowCaseLangResource P2TextMysite}" />
+                                    <atom:LineEdit RightAddOn="{antdicons:AntDesignIconProvider Kind=SettingOutlined}" Width="400"
+                                                   HorizontalAlignment="Left"
+                                                   Text="{product:LineEditShowCaseLangResource P2TextMysite}" />
+                                    <atom:LineEdit LeftAddOn="http://" InnerRightContent=".com" Width="400" HorizontalAlignment="Left"
+                                                   Text="{product:LineEditShowCaseLangResource P2TextMysite}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
 
-        <gallery:ShowCaseItem
-            Title="{product:LineEditShowCaseLangResource WithClearIconTitle}"
-            Description="{product:LineEditShowCaseLangResource WithClearIconDescription}">
-            <StackPanel Orientation="Vertical" Spacing="10">
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputWithClearIcon}" IsClearButtonEnabled="True" />
-                <atom:TextArea PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextTextareaWithClearIcon}" IsClearButtonEnabled="True" />
-            </StackPanel>
-        </gallery:ShowCaseItem>
+                    <gallery:ShowCaseItem Span="Full"
+                        Title="{product:LineEditShowCaseLangResource WithClearIconTitle}"
+                        Description="{product:LineEditShowCaseLangResource WithClearIconDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:LineEditViewModel">
+                                <StackPanel Orientation="Vertical" Spacing="10">
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputWithClearIcon}" IsClearButtonEnabled="True" />
+                                    <atom:TextArea PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextTextareaWithClearIcon}" IsClearButtonEnabled="True" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
 
-        <gallery:ShowCaseItem
-            Title="{product:LineEditShowCaseLangResource PasswordBoxTitle}"
-            Description="{product:LineEditShowCaseLangResource PasswordBoxDescription}">
-            <StackPanel Orientation="Vertical" Spacing="10">
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputPassword}"
-                               Width="400"
-                               RevealPassword="False"
-                               PasswordChar="•"
-                               HorizontalAlignment="Left"
-                               IsRevealButtonEnabled="True" />
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputPassword}"
-                               Width="400"
-                               RevealPassword="False"
-                               HorizontalAlignment="Left"
-                               PasswordChar="•"
-                               IsRevealButtonEnabled="True"
-                               IsClearButtonEnabled="True" />
-            </StackPanel>
-        </gallery:ShowCaseItem>
+                    <gallery:ShowCaseItem MinColumnWidth="434"
+                        Title="{product:LineEditShowCaseLangResource PasswordBoxTitle}"
+                        Description="{product:LineEditShowCaseLangResource PasswordBoxDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:LineEditViewModel">
+                                <StackPanel Orientation="Vertical" Spacing="10">
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputPassword}"
+                                                   Width="400"
+                                                   RevealPassword="False"
+                                                   PasswordChar="•"
+                                                   HorizontalAlignment="Left"
+                                                   IsRevealButtonEnabled="True" />
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextInputPassword}"
+                                                   Width="400"
+                                                   RevealPassword="False"
+                                                   HorizontalAlignment="Left"
+                                                   PasswordChar="•"
+                                                   IsRevealButtonEnabled="True"
+                                                   IsClearButtonEnabled="True" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
 
-        <gallery:ShowCaseItem
-            Title="{product:LineEditShowCaseLangResource PrefixAndSuffixTitle}"
-            Description="{product:LineEditShowCaseLangResource PrefixAndSuffixDescription}">
-            <StackPanel Orientation="Vertical" Spacing="10">
-                <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextEnterYourUsername}"
-                               InnerLeftContent="{antdicons:AntDesignIconProvider Kind=UserOutlined, StrokeBrush=#D7D7D7}"
-                               InnerRightContent="{antdicons:AntDesignIconProvider Kind=InfoCircleOutlined, StrokeBrush=#8C8C8C}" />
-                <atom:LineEdit InnerLeftContent="￥" InnerRightContent="RMB" />
-                <atom:LineEdit InnerLeftContent="￥" InnerRightContent="RMB" IsEnabled="False" />
-            </StackPanel>
-        </gallery:ShowCaseItem>
-    </gallery:ShowCasePanel>
+                    <gallery:ShowCaseItem MinColumnWidth="360"
+                        Title="{product:LineEditShowCaseLangResource PrefixAndSuffixTitle}"
+                        Description="{product:LineEditShowCaseLangResource PrefixAndSuffixDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:LineEditViewModel">
+                                <StackPanel Orientation="Vertical" Spacing="10">
+                                    <atom:LineEdit PlaceholderText="{product:LineEditShowCaseLangResource P2PlaceholderTextEnterYourUsername}"
+                                                   InnerLeftContent="{antdicons:AntDesignIconProvider Kind=UserOutlined, StrokeBrush=#D7D7D7}"
+                                                   InnerRightContent="{antdicons:AntDesignIconProvider Kind=InfoCircleOutlined, StrokeBrush=#8C8C8C}" />
+                                    <atom:LineEdit InnerLeftContent="￥" InnerRightContent="RMB" />
+                                    <atom:LineEdit InnerLeftContent="￥" InnerRightContent="RMB" IsEnabled="False" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
+        </gallery:GalleryStickyTabsHost>
+    </v:ExamplePage>
 </UserControl>

@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.AutoComplete.AutoCompleteShowCase"
              xmlns:atom="https://atomui.net"
@@ -7,14 +8,14 @@
              xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.AutoComplete"
              x:DataType="vm:AutoCompleteViewModel">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="AutoComplete"
                     Category="{product:AutoCompleteShowCaseLangResource ComponentCategory}"
                     Status="{product:AutoCompleteShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:AutoCompleteShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataEntry_AutoComplete}"
                     Description="{product:AutoCompleteShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -74,14 +75,13 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
                 <!-- 1. Basic usage -->
-                <gallery:ShowCaseItem Title="{product:AutoCompleteShowCaseLangResource BasicTitle}"
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full" Title="{product:AutoCompleteShowCaseLangResource BasicTitle}"
                                       Description="{product:AutoCompleteShowCaseLangResource BasicDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -103,7 +103,7 @@
                 </gallery:ShowCaseItem>
 
                 <!-- 2. Custom options -->
-                <gallery:ShowCaseItem Title="{product:AutoCompleteShowCaseLangResource CustomOptionsTitle}"
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Title="{product:AutoCompleteShowCaseLangResource CustomOptionsTitle}"
                                       Description="{product:AutoCompleteShowCaseLangResource CustomOptionsDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -117,7 +117,7 @@
                 </gallery:ShowCaseItem>
 
                 <!-- 3. Custom input component -->
-                <gallery:ShowCaseItem Title="{product:AutoCompleteShowCaseLangResource CustomInputTitle}"
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Title="{product:AutoCompleteShowCaseLangResource CustomInputTitle}"
                                       Description="{product:AutoCompleteShowCaseLangResource CustomInputDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -134,7 +134,7 @@
                 </gallery:ShowCaseItem>
 
                 <!-- 4. Case insensitive -->
-                <gallery:ShowCaseItem Title="{product:AutoCompleteShowCaseLangResource NonCaseSensitiveTitle}"
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Title="{product:AutoCompleteShowCaseLangResource NonCaseSensitiveTitle}"
                                       Description="{product:AutoCompleteShowCaseLangResource NonCaseSensitiveDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -149,7 +149,7 @@
                 </gallery:ShowCaseItem>
 
                 <!-- 5. Search mode - certain category -->
-                <gallery:ShowCaseItem Title="{product:AutoCompleteShowCaseLangResource CertainCategoryTitle}"
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Title="{product:AutoCompleteShowCaseLangResource CertainCategoryTitle}"
                                       Description="{product:AutoCompleteShowCaseLangResource CertainCategoryDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -212,7 +212,7 @@
                 </gallery:ShowCaseItem>
 
                 <!-- 6. Search mode - uncertain category -->
-                <gallery:ShowCaseItem Title="{product:AutoCompleteShowCaseLangResource UncertainCategoryTitle}"
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="334" Title="{product:AutoCompleteShowCaseLangResource UncertainCategoryTitle}"
                                       Description="{product:AutoCompleteShowCaseLangResource UncertainCategoryDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -246,7 +246,7 @@
                 </gallery:ShowCaseItem>
 
                 <!-- 7. Custom status -->
-                <gallery:ShowCaseItem Title="{product:AutoCompleteShowCaseLangResource StatusTitle}"
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Title="{product:AutoCompleteShowCaseLangResource StatusTitle}"
                                       Description="{product:AutoCompleteShowCaseLangResource StatusDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -266,7 +266,7 @@
                 </gallery:ShowCaseItem>
 
                 <!-- 8. Variants -->
-                <gallery:ShowCaseItem Title="{product:AutoCompleteShowCaseLangResource VariantTitle}"
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Title="{product:AutoCompleteShowCaseLangResource VariantTitle}"
                                       Description="{product:AutoCompleteShowCaseLangResource VariantDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -298,7 +298,7 @@
                 </gallery:ShowCaseItem>
 
                 <!-- 9. Custom clear button -->
-                <gallery:ShowCaseItem Title="{product:AutoCompleteShowCaseLangResource AllowClearTitle}"
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Title="{product:AutoCompleteShowCaseLangResource AllowClearTitle}"
                                       Description="{product:AutoCompleteShowCaseLangResource AllowClearDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -320,7 +320,7 @@
                 </gallery:ShowCaseItem>
 
                 <!-- 10. Styles for the custom semantic structure -->
-                <gallery:ShowCaseItem Title="{product:AutoCompleteShowCaseLangResource StyleClassTitle}"
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Title="{product:AutoCompleteShowCaseLangResource StyleClassTitle}"
                                       Description="{product:AutoCompleteShowCaseLangResource StyleClassDescription}"
                                       SourceKey="auto-complete-semantic-part"
                                       BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
@@ -371,7 +371,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

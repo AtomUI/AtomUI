@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.TimePicker.TimePickerShowCase"
              xmlns:atom="https://atomui.net"
@@ -7,14 +8,14 @@
              xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.TimePicker"
              x:DataType="vm:TimePickerViewModel">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="TimePicker"
                     Category="{product:TimePickerShowCaseLangResource ComponentCategory}"
                     Status="{product:TimePickerShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:TimePickerShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataEntry_TimePicker}"
                     Description="{product:TimePickerShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -82,15 +83,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   DeferredLoadViewportBuffer="0"
-                                   ContentMargin="28,10,28,28">
-    <gallery:ShowCaseItem
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full"
         Title="{product:TimePickerShowCaseLangResource BasicTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:TimePickerShowCaseLangResource BasicDescription}">
@@ -101,7 +99,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
         Title="{product:TimePickerShowCaseLangResource NeedConfirmTitle}"
         Description="{product:TimePickerShowCaseLangResource NeedConfirmDescription}"
         IsDeferredContentEnabled="True">
@@ -141,7 +139,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TimePickerShowCaseLangResource BindingTitle}"
         BadgeText="v6.0.8"
         IsDeferredContentEnabled="True"
@@ -207,7 +205,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
         Title="{product:TimePickerShowCaseLangResource PickerDisplayTimeTitle}"
         BadgeText="v6.0.8"
         IsDeferredContentEnabled="True"
@@ -221,7 +219,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
         Title="{product:TimePickerShowCaseLangResource HourFormatsTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:TimePickerShowCaseLangResource HourFormatsDescription}">
@@ -235,7 +233,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TimePickerShowCaseLangResource ThreeSizesTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:TimePickerShowCaseLangResource ThreeSizesDescription}">
@@ -280,7 +278,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
         Title="{product:TimePickerShowCaseLangResource DisabledTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:TimePickerShowCaseLangResource DisabledDescription}">
@@ -294,7 +292,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
         Title="{product:TimePickerShowCaseLangResource IntervalOptionTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:TimePickerShowCaseLangResource IntervalOptionDescription}">
@@ -312,7 +310,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
         Title="{product:TimePickerShowCaseLangResource TwelveHoursTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:TimePickerShowCaseLangResource TwelveHoursDescription}">
@@ -330,7 +328,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
         Title="{product:TimePickerShowCaseLangResource VariantsTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:TimePickerShowCaseLangResource VariantsDescription}">
@@ -360,7 +358,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
         Title="{product:TimePickerShowCaseLangResource StatusTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:TimePickerShowCaseLangResource StatusDescription}">
@@ -402,7 +400,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TimePickerShowCaseLangResource TimeRangePickerTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:TimePickerShowCaseLangResource TimeRangePickerDescription}">
@@ -418,7 +416,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TimePickerShowCaseLangResource ScrollTitle}"
         Description="{product:TimePickerShowCaseLangResource ScrollDescription}"
         IsDeferredContentEnabled="True">
@@ -429,7 +427,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TimePickerShowCaseLangResource LimitsTitle}"
         Description="{product:TimePickerShowCaseLangResource LimitsDescription}"
         IsDeferredContentEnabled="True">
@@ -441,7 +439,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:TimePickerShowCaseLangResource OvernightTitle}"
         Description="{product:TimePickerShowCaseLangResource OvernightDescription}"
         IsDeferredContentEnabled="True">
@@ -457,7 +455,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="454"
         Title="{product:TimePickerShowCaseLangResource SemanticPartStyleTitle}"
         Description="{product:TimePickerShowCaseLangResource SemanticPartStyleDescription}"
         SourceKey="timepicker-semantic-part"
@@ -504,7 +502,8 @@
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

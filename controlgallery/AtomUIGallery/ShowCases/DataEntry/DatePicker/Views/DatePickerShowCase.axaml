@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.DatePicker.DatePickerShowCase"
              xmlns:atom="https://atomui.net"
@@ -7,14 +8,14 @@
              xmlns:antdicons="https://atomui.net/icons/antdesign"
              xmlns:vm="using:AtomUIGallery.ShowCases.DatePicker"
              x:DataType="vm:DatePickerViewModel">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="DatePicker"
                     Category="{product:DatePickerShowCaseLangResource ComponentCategory}"
                     Status="{product:DatePickerShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:DatePickerShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataEntry_DatePicker}"
                     Description="{product:DatePickerShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -92,14 +93,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-    <gallery:ShowCaseItem
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full"
         Title="{product:DatePickerShowCaseLangResource BasicTitle}"
         Description="{product:DatePickerShowCaseLangResource BasicDescription}"
         IsDeferredContentEnabled="True">
@@ -121,7 +120,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
         Title="{product:DatePickerShowCaseLangResource PopupMotionTitle}"
         Description="{product:DatePickerShowCaseLangResource PopupMotionDescription}"
         IsDeferredContentEnabled="True">
@@ -141,7 +140,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:DatePickerShowCaseLangResource SwitchableTitle}"
         Description="{product:DatePickerShowCaseLangResource SwitchableDescription}"
         IsDeferredContentEnabled="True">
@@ -166,7 +165,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:DatePickerShowCaseLangResource BindingTitle}"
         Description="{product:DatePickerShowCaseLangResource BindingDescription}"
         BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
@@ -234,7 +233,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
         Title="{product:DatePickerShowCaseLangResource PickerDisplayDateTitle}"
         Description="{product:DatePickerShowCaseLangResource PickerDisplayDateDescription}"
         BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
@@ -247,7 +246,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:DatePickerShowCaseLangResource MinMaxTitle}"
         Description="{product:DatePickerShowCaseLangResource MinMaxDescription}"
         IsDeferredContentEnabled="True">
@@ -261,7 +260,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:DatePickerShowCaseLangResource RangePickerTitle}"
         Description="{product:DatePickerShowCaseLangResource RangePickerDescription}"
         BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
@@ -294,7 +293,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
         Title="{product:DatePickerShowCaseLangResource NeedConfirmTitle}"
         Description="{product:DatePickerShowCaseLangResource NeedConfirmDescription}"
         IsDeferredContentEnabled="True">
@@ -308,7 +307,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:DatePickerShowCaseLangResource ChooseTimeTitle}"
         Description="{product:DatePickerShowCaseLangResource ChooseTimeDescription}"
         IsDeferredContentEnabled="True">
@@ -322,7 +321,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:DatePickerShowCaseLangResource DisabledTitle}"
         Description="{product:DatePickerShowCaseLangResource DisabledDescription}"
         IsDeferredContentEnabled="True">
@@ -358,7 +357,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:DatePickerShowCaseLangResource ThreeSizesTitle}"
         Description="{product:DatePickerShowCaseLangResource ThreeSizesDescription}"
         IsDeferredContentEnabled="True">
@@ -407,7 +406,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
         Title="{product:DatePickerShowCaseLangResource StatusTitle}"
         Description="{product:DatePickerShowCaseLangResource StatusDescription}"
         IsDeferredContentEnabled="True">
@@ -449,7 +448,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
         Title="{product:DatePickerShowCaseLangResource VariantsTitle}"
         Description="{product:DatePickerShowCaseLangResource VariantsDescription}"
         IsDeferredContentEnabled="True">
@@ -508,7 +507,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:DatePickerShowCaseLangResource PlacementTitle}"
         Description="{product:DatePickerShowCaseLangResource PlacementDescription}"
         IsDeferredContentEnabled="True">
@@ -541,7 +540,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="454"
         Title="{product:DatePickerShowCaseLangResource StyleClassTitle}"
         Description="{product:DatePickerShowCaseLangResource StyleClassDescription}"
         SourceKey="datepicker-semantic-part"
@@ -604,8 +603,8 @@
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
-
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

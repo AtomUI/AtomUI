@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AtomUIGallery.ShowCases.RadioButton"
              x:Class="AtomUIGallery.ShowCases.RadioButton.RadioButtonShowCase"
@@ -7,14 +8,14 @@
              xmlns:antdicons="https://atomui.net/icons/antdesign"
              xmlns:gallery="https://atomui.net/gallery-kit/desktop"
              xmlns:product="https://atomui.net/gallery">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="RadioButton"
                     Category="{product:RadioButtonShowCaseLangResource ComponentCategory}"
                     Status="{product:RadioButtonShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:RadioButtonShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataEntry_RadioButton}"
                     Description="{product:RadioButtonShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -45,13 +46,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-    <gallery:ShowCaseItem
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full"
         Title="{product:RadioButtonShowCaseLangResource BasicTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:RadioButtonShowCaseLangResource BasicDescription}">
@@ -64,7 +64,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
         Title="{product:RadioButtonShowCaseLangResource DisabledTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:RadioButtonShowCaseLangResource DisabledDescription}">
@@ -90,7 +90,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
         Title="{product:RadioButtonShowCaseLangResource RadioGroupTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:RadioButtonShowCaseLangResource RadioGroupDescription}">
@@ -126,7 +126,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
         Title="{product:RadioButtonShowCaseLangResource VerticalRadioGroupTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:RadioButtonShowCaseLangResource VerticalRadioGroupDescription}">
@@ -142,7 +142,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:RadioButtonShowCaseLangResource ItemsSourceRadioGroupTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:RadioButtonShowCaseLangResource ItemsSourceRadioGroupDescription}">
@@ -154,7 +154,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:RadioButtonShowCaseLangResource CheckedItemBindingTitle}"
         IsDeferredContentEnabled="True"
         BadgeText="v6.0.8"
@@ -180,7 +180,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:RadioButtonShowCaseLangResource OptionButtonTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:RadioButtonShowCaseLangResource OptionButtonDescription}">
@@ -213,7 +213,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
         Title="{product:RadioButtonShowCaseLangResource VerticalOptionButtonTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:RadioButtonShowCaseLangResource VerticalOptionButtonDescription}">
@@ -241,7 +241,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:RadioButtonShowCaseLangResource OptionButtonWithIconTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:RadioButtonShowCaseLangResource OptionButtonWithIconDescription}">
@@ -292,7 +292,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:RadioButtonShowCaseLangResource OptionStyleTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:RadioButtonShowCaseLangResource OptionStyleDescription}">
@@ -324,7 +324,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:RadioButtonShowCaseLangResource SolidOptionButtonTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:RadioButtonShowCaseLangResource SolidOptionButtonDescription}">
@@ -356,7 +356,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:RadioButtonShowCaseLangResource SizeTypeTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:RadioButtonShowCaseLangResource SizeTypeDescription}">
@@ -387,12 +387,11 @@
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:RadioButtonShowCaseLangResource SemanticPartStyleTitle}"
         Description="{product:RadioButtonShowCaseLangResource SemanticPartStyleDescription}"
         SourceKey="radio-button-semantic-part"
         BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
-        Span="Full"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:RadioButtonViewModel">
@@ -443,7 +442,8 @@
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

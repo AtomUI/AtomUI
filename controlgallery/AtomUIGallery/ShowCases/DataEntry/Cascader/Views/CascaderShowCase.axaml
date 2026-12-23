@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Cascader.CascaderShowCase"
              xmlns:atom="https://atomui.net"
@@ -7,14 +8,14 @@
              xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Cascader"
              x:DataType="vm:CascaderViewModel">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Cascader"
                     Category="{product:CascaderShowCaseLangResource ComponentCategory}"
                     Status="{product:CascaderShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:CascaderShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataEntry_Cascader}"
                     Description="{product:CascaderShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -92,14 +93,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full"
                     Title="{product:CascaderShowCaseLangResource BasicTitle}"
                     Description="{product:CascaderShowCaseLangResource BasicDescription}"
                     IsDeferredContentEnabled="True">
@@ -121,7 +120,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
                     Title="{product:CascaderShowCaseLangResource DefaultValueTitle}"
                     Description="{product:CascaderShowCaseLangResource DefaultValueDescription}"
                     IsDeferredContentEnabled="True">
@@ -144,17 +143,16 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:CascaderShowCaseLangResource SelectionBindingTitle}"
                     Description="{product:CascaderShowCaseLangResource SelectionBindingDescription}"
                     BadgeText="v6.0.8"
-                    Span="Full"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CascaderViewModel">
                             <Grid RowDefinitions="Auto,Auto" RowSpacing="24">
-                                <Grid Grid.Row="0" ColumnDefinitions="320,*" ColumnSpacing="24">
-                                    <StackPanel Grid.Column="0" Spacing="8">
+                                <WrapPanel Grid.Row="0" ItemSpacing="24" LineSpacing="14">
+                                    <StackPanel Width="320" Spacing="8">
                                         <TextBlock FontWeight="SemiBold"
                                                    Text="{product:CascaderShowCaseLangResource P2TextSelectedOptionBinding}" />
                                         <atom:Cascader
@@ -172,7 +170,7 @@
                                         </atom:Cascader>
                                     </StackPanel>
 
-                                    <StackPanel Grid.Column="1" MinWidth="280" Spacing="10">
+                                    <StackPanel MaxWidth="350" Spacing="10">
                                         <TextBlock FontWeight="SemiBold"
                                                    Text="{product:CascaderShowCaseLangResource SelectionBindingValueTitle}" />
                                         <StackPanel Spacing="4">
@@ -194,10 +192,10 @@
                                                          Content="{product:CascaderShowCaseLangResource SelectionBindingClear}" />
                                         </WrapPanel>
                                     </StackPanel>
-                                </Grid>
+                                </WrapPanel>
 
-                                <Grid Grid.Row="1" ColumnDefinitions="320,*" ColumnSpacing="24">
-                                    <StackPanel Grid.Column="0" Spacing="8">
+                                <WrapPanel Grid.Row="1" ItemSpacing="24" LineSpacing="14">
+                                    <StackPanel Width="320" Spacing="8">
                                         <TextBlock FontWeight="SemiBold"
                                                    Text="{product:CascaderShowCaseLangResource P2TextSelectedOptionsBinding}" />
                                         <atom:Cascader
@@ -218,7 +216,7 @@
                                         </atom:Cascader>
                                     </StackPanel>
 
-                                    <StackPanel Grid.Column="1" MinWidth="280" Spacing="10">
+                                    <StackPanel MaxWidth="350" Spacing="10">
                                         <TextBlock FontWeight="SemiBold"
                                                    Text="{product:CascaderShowCaseLangResource SelectionBindingValueTitle}" />
                                         <StackPanel Spacing="4">
@@ -244,13 +242,13 @@
                                                          Content="{product:CascaderShowCaseLangResource SelectionBindingClear}" />
                                         </WrapPanel>
                                     </StackPanel>
-                                </Grid>
+                                </WrapPanel>
                             </Grid>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
                     Title="{product:CascaderShowCaseLangResource HoverTitle}"
                     Description="{product:CascaderShowCaseLangResource HoverDescription}"
                     IsDeferredContentEnabled="True">
@@ -273,7 +271,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
                     Title="{product:CascaderShowCaseLangResource DisabledOptionTitle}"
                     Description="{product:CascaderShowCaseLangResource DisabledOptionDescription}"
                     IsDeferredContentEnabled="True">
@@ -295,7 +293,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
                     Title="{product:CascaderShowCaseLangResource ChangeOnSelectTitle}"
                     Description="{product:CascaderShowCaseLangResource ChangeOnSelectDescription}"
                     IsDeferredContentEnabled="True">
@@ -318,7 +316,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
                     Title="{product:CascaderShowCaseLangResource SearchTitle}"
                     Description="{product:CascaderShowCaseLangResource SearchDescription}"
                     IsDeferredContentEnabled="True">
@@ -341,7 +339,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:CascaderShowCaseLangResource MultipleTitle}"
                     Description="{product:CascaderShowCaseLangResource MultipleDescription}"
                     IsDeferredContentEnabled="True">
@@ -366,7 +364,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:CascaderShowCaseLangResource ShowCheckedStrategyTitle}"
                     Description="{product:CascaderShowCaseLangResource ShowCheckedStrategyDescription}"
                     IsDeferredContentEnabled="True">
@@ -412,7 +410,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
                     Title="{product:CascaderShowCaseLangResource LoadOptionsLazilyTitle}"
                     Description="{product:CascaderShowCaseLangResource LoadOptionsLazilyDescription}"
                     IsDeferredContentEnabled="True">
@@ -435,7 +433,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
                     Title="{product:CascaderShowCaseLangResource PrefixAndSuffixTitle}"
                     Description="{product:CascaderShowCaseLangResource PrefixAndSuffixDescription}"
                     IsDeferredContentEnabled="True">
@@ -494,7 +492,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
                     Title="{product:CascaderShowCaseLangResource VariantsTitle}"
                     Description="{product:CascaderShowCaseLangResource VariantsDescription}"
                     IsDeferredContentEnabled="True">
@@ -553,7 +551,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:CascaderShowCaseLangResource PlacementTitle}"
                     Description="{product:CascaderShowCaseLangResource PlacementDescription}"
                     IsDeferredContentEnabled="True">
@@ -585,7 +583,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360"
                     Title="{product:CascaderShowCaseLangResource StatusTitle}"
                     Description="{product:CascaderShowCaseLangResource StatusDescription}"
                     IsDeferredContentEnabled="True">
@@ -620,7 +618,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:CascaderShowCaseLangResource SizeTitle}"
                     Description="{product:CascaderShowCaseLangResource SizeDescription}"
                     IsDeferredContentEnabled="True">
@@ -688,7 +686,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:CascaderShowCaseLangResource BasicCascaderViewTitle}"
                     Description="{product:CascaderShowCaseLangResource BasicCascaderViewDescription}"
                     IsDeferredContentEnabled="True">
@@ -706,7 +704,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:CascaderShowCaseLangResource GenerateByTemplateTitle}"
                     Description="{product:CascaderShowCaseLangResource GenerateByTemplateDescription}"
                     IsDeferredContentEnabled="True">
@@ -740,7 +738,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:CascaderShowCaseLangResource LoadOptionsLazilyTitle}"
                     Description="{product:CascaderShowCaseLangResource LoadOptionsLazilyDescription}"
                     IsDeferredContentEnabled="True">
@@ -761,7 +759,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:CascaderShowCaseLangResource SearchableTitle}"
                     Description="{product:CascaderShowCaseLangResource SearchableDescription}"
                     IsDeferredContentEnabled="True">
@@ -779,7 +777,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:CascaderShowCaseLangResource SearchableItemsSourceTitle}"
                     Description="{product:CascaderShowCaseLangResource SearchableItemsSourceDescription}"
                     IsDeferredContentEnabled="True">
@@ -805,7 +803,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:CascaderShowCaseLangResource DefaultExpandedTitle}"
                     Description="{product:CascaderShowCaseLangResource DefaultExpandedDescription}"
                     IsDeferredContentEnabled="True">
@@ -831,7 +829,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:CascaderShowCaseLangResource EmptyIndicatorTitle}"
                     Description="{product:CascaderShowCaseLangResource EmptyIndicatorDescription}"
                     IsDeferredContentEnabled="True">
@@ -856,7 +854,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
                 <!-- Styles for the custom semantic structure (mirrors the antd semantic structure styling example) -->
-                <gallery:ShowCaseItem Title="{product:CascaderShowCaseLangResource StyleClassTitle}"
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360" Title="{product:CascaderShowCaseLangResource StyleClassTitle}"
                                       Description="{product:CascaderShowCaseLangResource StyleClassDescription}"
                                       SourceKey="cascader-semantic-part"
                                       BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
@@ -919,7 +917,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

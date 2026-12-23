@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AtomUIGallery.ShowCases.NumberUpDown"
              x:Class="AtomUIGallery.ShowCases.NumberUpDown.NumberUpDownShowCase"
@@ -7,14 +8,14 @@
              xmlns:antdicons="https://atomui.net/icons/antdesign"
              xmlns:gallery="https://atomui.net/gallery-kit/desktop"
              xmlns:product="https://atomui.net/gallery">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="NumberUpDown"
                     Category="{product:NumberUpDownShowCaseLangResource ComponentCategory}"
                     Status="{product:NumberUpDownShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:NumberUpDownShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataEntry_NumberUpDown}"
                     Description="{product:NumberUpDownShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -98,20 +99,18 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
     <gallery:ShowCasePanel.Styles>
         <Style Selector="atom|NumericUpDown">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
         </Style>
     </gallery:ShowCasePanel.Styles>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Classes="field lead" Span="Full"
         Title="{product:NumberUpDownShowCaseLangResource BasicUsageTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:NumberUpDownShowCaseLangResource BasicUsageDescription}">
@@ -123,7 +122,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:NumberUpDownShowCaseLangResource SpinnerModeTitle}"
         BadgeText="v6.0.5"
         IsDeferredContentEnabled="True"
@@ -154,7 +153,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:NumberUpDownShowCaseLangResource HideHandleTitle}"
         BadgeText="v6.0.7"
         IsDeferredContentEnabled="True"
@@ -183,7 +182,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:NumberUpDownShowCaseLangResource StringModeTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:NumberUpDownShowCaseLangResource StringModeDescription}">
@@ -205,7 +204,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:NumberUpDownShowCaseLangResource KeyboardBehaviorTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:NumberUpDownShowCaseLangResource KeyboardBehaviorDescription}">
@@ -223,7 +222,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:NumberUpDownShowCaseLangResource MouseWheelBehaviorTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:NumberUpDownShowCaseLangResource MouseWheelBehaviorDescription}">
@@ -236,7 +235,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:NumberUpDownShowCaseLangResource MinMaxTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:NumberUpDownShowCaseLangResource MinMaxDescription}">
@@ -250,7 +249,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:NumberUpDownShowCaseLangResource DecimalStepTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:NumberUpDownShowCaseLangResource DecimalStepDescription}">
@@ -264,7 +263,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:NumberUpDownShowCaseLangResource SizesTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:NumberUpDownShowCaseLangResource SizesDescription}">
@@ -285,7 +284,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:NumberUpDownShowCaseLangResource VariantsTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:NumberUpDownShowCaseLangResource VariantsDescription}">
@@ -300,7 +299,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:NumberUpDownShowCaseLangResource DisabledTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:NumberUpDownShowCaseLangResource DisabledDescription}">
@@ -315,7 +314,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:NumberUpDownShowCaseLangResource PrePostTabTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:NumberUpDownShowCaseLangResource PrePostTabDescription}">
@@ -341,7 +340,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:NumberUpDownShowCaseLangResource WithClearIconTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:NumberUpDownShowCaseLangResource WithClearIconDescription}">
@@ -364,7 +363,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:NumberUpDownShowCaseLangResource PrefixAndSuffixTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:NumberUpDownShowCaseLangResource PrefixAndSuffixDescription}">
@@ -381,7 +380,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem MinColumnWidth="360"
         Title="{product:NumberUpDownShowCaseLangResource StatusTitle}"
         IsDeferredContentEnabled="True"
         Description="{product:NumberUpDownShowCaseLangResource StatusDescription}">
@@ -418,12 +417,11 @@
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:NumberUpDownShowCaseLangResource SemanticPartStyleTitle}"
         Description="{product:NumberUpDownShowCaseLangResource SemanticPartStyleDescription}"
         SourceKey="numericupdown-semantic-part"
         BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:NumberUpDownViewModel">
@@ -471,7 +469,8 @@
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

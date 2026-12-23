@@ -49,9 +49,9 @@ public partial class CascaderView
     /// </summary>
     /// <remarks>
     /// Does nothing when the option is not checkable. The check state is written to the option data and to the item
-    /// containers that are realized. <see cref="SelectedOptions" /> is replaced by a new list only when a selected
-    /// option became unchecked; that change raises <see cref="SelectedOptionsChanged" /> without syncing the item
-    /// states again.
+    /// containers that are realized. In linked mode, checked siblings replace a partially unchecked parent
+    /// in the selection. If this would exceed the selection limit, the branch stays checked.
+    /// A changed selection raises <see cref="SelectedOptionsChanged" />.
     /// </remarks>
     public void UnCheckedSubTree(ICascaderOption viewOption)
     {
@@ -61,9 +61,17 @@ public partial class CascaderView
         }
         var selected = CreateSelectionSet(SelectedOptions);
         var count = selected.Count;
+        var split = !IsCheckStrictly && SplitProjectedSelection(viewOption, selected);
         UncheckBranch(viewOption, selected);
         UpdateAncestors(viewOption, selected);
-        if (selected.Count != count)
+        if (split && TemplatedParent is Cascader owner && selected.Count > Math.Max(count, owner.MaxCount))
+        {
+            // A projected parent can represent more siblings than the owner accepts as separate selections.
+            CheckBranch(viewOption, null);
+            UpdateAncestors(viewOption, null);
+            return;
+        }
+        if (split || selected.Count != count)
         {
             CommitChecks(selected);
         }
@@ -94,7 +102,7 @@ public partial class CascaderView
 
         var selected = CreateSelectionSet(SelectedOptions);
         var count = selected.Count;
-        if (TemplatedParent is Cascader { MaxCount: < int.MaxValue } owner &&
+        if (!IsCheckStrictly && TemplatedParent is Cascader { MaxCount: < int.MaxValue } owner &&
             !FitsSelectionLimit(option, selected, owner.MaxCount))
         {
             return false;
@@ -177,6 +185,82 @@ public partial class CascaderView
             : new HashSet<ICascaderOption>(source, ReferenceEqualityComparer.Instance);
     }
 
+    private static bool SplitProjectedSelection(ICascaderOption option, HashSet<ICascaderOption> selected)
+    {
+        // A bound parent can be the only entry representing an entire checked branch.
+        // When it becomes partial, retain the checked siblings along the path to that parent.
+        ICascaderOption? ancestor = null;
+        for (var node = option.ParentNode as ICascaderOption; node is { IsEnabled: true, IsCheckBoxEnabled: true };
+             node = node.ParentNode as ICascaderOption)
+        {
+            if (selected.Contains(node))
+            {
+                ancestor = node;
+            }
+        }
+        if (ancestor is null)
+        {
+            return false;
+        }
+
+        var added = false;
+        while (!ReferenceEquals(option, ancestor) && option.ParentNode is ICascaderOption parent)
+        {
+            foreach (var sibling in parent.Children)
+            {
+                if (!ReferenceEquals(sibling, option) && sibling.IsEnabled && sibling.IsCheckBoxEnabled &&
+                    sibling.IsChecked == true)
+                {
+                    added |= selected.Add(sibling);
+                }
+            }
+            option = parent;
+        }
+        return added;
+    }
+
+    private void RefreshCheckMode()
+    {
+        // Keep the bound selection intact when changing how its check marks are projected.
+        if (IsCheckStrictly)
+        {
+            var selected = CreateSelectionSet(SelectedOptions);
+            foreach (var root in _options.OfType<ICascaderOption>())
+            {
+                RefreshIndependentChecks(root, selected);
+            }
+        }
+        else if (SelectedOptions is { } options)
+        {
+            foreach (var option in options)
+            {
+                if (CanCheckOption(option))
+                {
+                    CheckBranch(option, null);
+                    UpdateAncestors(option, null);
+                }
+            }
+        }
+    }
+
+    private void RefreshIndependentChecks(ICascaderOption option, HashSet<ICascaderOption> selected)
+    {
+        if (!option.IsEnabled || !option.IsCheckBoxEnabled)
+        {
+            return;
+        }
+
+        var state = selected.Contains(option);
+        if (option.IsChecked != state)
+        {
+            SetCheckState(option, state);
+        }
+        foreach (var child in option.Children)
+        {
+            RefreshIndependentChecks(child, selected);
+        }
+    }
+
     private void ApplySelectedOptions(IList<ICascaderOption>? value)
     {
         var previous = _checkedOptions;
@@ -239,6 +323,11 @@ public partial class CascaderView
     {
         SetCheckState(option, true);
         selected?.Add(option);
+        if (IsCheckStrictly)
+        {
+            return;
+        }
+
         foreach (var child in option.Children)
         {
             if (child.IsEnabled && child.IsCheckBoxEnabled)
@@ -254,6 +343,11 @@ public partial class CascaderView
         SetCheckState(option, false);
         selected?.Remove(option);
         removed?.Add(option);
+        if (IsCheckStrictly)
+        {
+            return;
+        }
+
         foreach (var child in option.Children)
         {
             if (child.IsEnabled && child.IsCheckBoxEnabled)
@@ -280,6 +374,11 @@ public partial class CascaderView
     private void UpdateAncestors(ICascaderOption option, HashSet<ICascaderOption>? selected,
                                  HashSet<ICascaderOption>? removed = null)
     {
+        if (IsCheckStrictly)
+        {
+            return;
+        }
+
         for (var parent = option.ParentNode as ICascaderOption; parent is { IsEnabled: true, IsCheckBoxEnabled: true };
              parent = parent.ParentNode as ICascaderOption)
         {

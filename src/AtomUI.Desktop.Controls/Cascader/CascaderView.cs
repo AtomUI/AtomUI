@@ -86,6 +86,12 @@ public partial class CascaderView : TemplatedControl,
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<CascaderView>();
     
     /// <summary>
+    /// Identifies the <see cref="IsCheckStrictly" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsCheckStrictlyProperty =
+        AvaloniaProperty.Register<CascaderView, bool>(nameof(IsCheckStrictly));
+
+    /// <summary>
     /// Identifies the <see cref="IsCheckable" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsCheckableProperty =
@@ -266,6 +272,15 @@ public partial class CascaderView : TemplatedControl,
         set => SetValue(IsMotionEnabledProperty, value);
     }
     
+    /// <summary>
+    /// Whether checks in multiple selection affect only the chosen option. Defaults to false.
+    /// </summary>
+    public bool IsCheckStrictly
+    {
+        get => GetValue(IsCheckStrictlyProperty);
+        set => SetValue(IsCheckStrictlyProperty, value);
+    }
+
     /// <summary>
     /// Switches to a multiple selection: the option items get check boxes, and the checked options are reported
     /// through <see cref="SelectedOptions" /> instead of the single <see cref="SelectedOption" />. The default is
@@ -922,6 +937,10 @@ public partial class CascaderView : TemplatedControl,
             change.Property == EmptyIndicatorTemplateProperty)
         {
             ConfigureEmptyIndicator();
+        }
+        else if (change.Property == IsCheckStrictlyProperty)
+        {
+            RefreshCheckMode();
         }
         else if (change.Property == IsCheckableProperty || change.Property == IsAllowSelectParentProperty)
         {

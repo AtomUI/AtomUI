@@ -142,6 +142,12 @@ public partial class Cascader : AbstractSelect
         AvaloniaProperty.Register<Cascader, TreeNodePath?>(nameof(DefaultSelectOptionPath));
     
     /// <summary>
+    /// Identifies the <see cref="IsCheckStrictly" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsCheckStrictlyProperty =
+        CascaderView.IsCheckStrictlyProperty.AddOwner<Cascader>();
+
+    /// <summary>
     /// Identifies the <see cref="IsAllowSelectParent" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsAllowSelectParentProperty =
@@ -342,6 +348,15 @@ public partial class Cascader : AbstractSelect
         set => SetValue(DefaultSelectOptionPathProperty, value);
     }
     
+    /// <summary>
+    /// Whether checks in multiple selection affect only the chosen option. Defaults to false.
+    /// </summary>
+    public bool IsCheckStrictly
+    {
+        get => GetValue(IsCheckStrictlyProperty);
+        set => SetValue(IsCheckStrictlyProperty, value);
+    }
+
     /// <summary>
     /// Gets or sets whether an option that has children can be selected as a single value. When
     /// <see langword="true" />, clicking such an option selects it and double-clicking it closes the drop-down.
@@ -829,7 +844,7 @@ public partial class Cascader : AbstractSelect
         {
             ConfigureMaxSelectReached();
         }
-        else if (change.Property == ShowCheckedStrategyProperty)
+        else if (change.Property == ShowCheckedStrategyProperty || change.Property == IsCheckStrictlyProperty)
         {
             BuildEffectiveSelectedOptions();
         }
@@ -1171,7 +1186,7 @@ public partial class Cascader : AbstractSelect
     {
         if (IsMultiple && SelectedOptions != null)
         {
-            if (SelectedOptions.Count == 0 || ShowCheckedStrategy == TreeSelectCheckedStrategy.All)
+            if (IsCheckStrictly || SelectedOptions.Count == 0 || ShowCheckedStrategy == TreeSelectCheckedStrategy.All)
             {
                 EffectiveSelectedOptions = SelectedOptions.ToList();
             }

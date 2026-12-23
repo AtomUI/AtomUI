@@ -199,6 +199,7 @@
                                                HorizontalAlignment="Stretch"
                                                VerticalAlignment="Stretch"
                                                IsCheckable="{TemplateBinding IsMultiple}"
+                                               IsCheckStrictly="{TemplateBinding IsCheckStrictly}"
                                                FilterValue="{TemplateBinding FilterValue, Mode=TwoWay}"
                                                Filter="{TemplateBinding Filter}"
                                                BorderThickness="0"

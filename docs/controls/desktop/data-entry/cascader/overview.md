@@ -332,3 +332,9 @@ Cascader 的默认选择、默认展开和换源重映射共用 `TreeNodePath` �
 | AXAML 或 template part | 验证 AddOnDecoratedBox、右侧 count/content/handle binding、popup、CascaderView、level list 和 option template。 |
 | Token 或尺寸 | 验证 Large / Middle / Small / Custom、列宽、选项高度、padding、图标间距和空状态宽度。 |
 | 文档改动 | 运行 `git diff --check`，检查文档链接存在。 |
+
+## 独立勾选
+
+`Cascader.IsMultiple` 或 `CascaderView.IsCheckable` 开启时可设置 `IsCheckStrictly="True"`。默认 `False` 维持父子联动。开启后，父子分别勾选和取消，未勾选的祖先不再显示半选。`MaxCount` 按明确选中的节点计数，标签显示全部选中项，忽略 `ShowCheckedStrategy` 的折叠。切换模式保留 `SelectedOptions` 中现有的每一项。单选父节点仍由 `IsAllowSelectParent` 控制。
+
+切换到联动模式后，如果绑定值中只有父项，取消部分子项会将仍勾选的兄弟分支写回选择集合。拆分后超过 `MaxCount` 时保留原选择。

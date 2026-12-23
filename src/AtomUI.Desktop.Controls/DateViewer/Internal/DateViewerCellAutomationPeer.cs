@@ -40,7 +40,24 @@ internal sealed class DateViewerCellAutomationPeer(DateViewerCell owner) : Contr
     private static string GetWeekLabel() => Application.Current is { } application
         ? global::AtomUI.ApplicationExtensions.GetLocalizer(application)?.Get(DateViewerLangResourceKind.Week) ?? "Week"
         : "Week";
-    public void Select() => owner.Activate();
-    public void AddToSelection() => owner.Activate();
-    public void RemoveFromSelection() => throw new InvalidOperationException("Clear or change the selection through the date viewer owner.");
+    public void Select() => owner.Activate(isExclusive: true);
+    public void AddToSelection()
+    {
+        if (!IsSelected || owner.Session?.Input.SelectedDays is null)
+        {
+            owner.Activate();
+        }
+    }
+
+    public void RemoveFromSelection()
+    {
+        if (owner.Session?.Input.SelectedDays is null)
+        {
+            throw new InvalidOperationException("Clear or change the selection through the date viewer owner.");
+        }
+        if (IsSelected)
+        {
+            owner.Activate();
+        }
+    }
 }

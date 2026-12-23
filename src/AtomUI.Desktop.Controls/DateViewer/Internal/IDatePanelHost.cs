@@ -12,7 +12,8 @@ internal interface IDatePanelHost
     void Preview(DateTime? hoveredValue);
 }
 
-internal readonly record struct DateCellSelection(DateTime Value, DateViewerCellType Kind, DateUnitRange Period);
+internal readonly record struct DateCellSelection(DateTime Value, DateViewerCellType Kind, DateUnitRange Period,
+                                                   bool IsExclusive = false);
 
 internal enum DateFocusDirection { Left, Right, Up, Down }
 
@@ -23,6 +24,6 @@ internal abstract record DatePanelAction
     public sealed record MoveFocus(DateFocusDirection Direction) : DatePanelAction;
     public sealed record Focus(DateTime Value) : DatePanelAction;
     public sealed record Hover(DateTime? Value) : DatePanelAction;
-    public sealed record Activate(DateTime Value, DateViewerCellType Kind) : DatePanelAction;
+    public sealed record Activate(DateTime Value, DateViewerCellType Kind, bool IsExclusive = false) : DatePanelAction;
     public sealed record ActivateFocused : DatePanelAction;
 }

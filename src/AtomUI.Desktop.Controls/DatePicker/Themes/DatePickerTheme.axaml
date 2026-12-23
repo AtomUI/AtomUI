@@ -21,5 +21,40 @@
         </Setter>
         <Setter Property="AmText" Value="{atom:TimePickerLangResource AMText}" />
         <Setter Property="PmText" Value="{atom:TimePickerLangResource PMText}" />
+        <Style Selector="^:multiple /template/ atom|InfoPickerTextBox#PART_InfoInputBox">
+            <Setter Property="IsReadOnly" Value="True" />
+        </Style>
+        <Style Selector="^:has-days /template/ atom|InfoPickerTextBox#PART_InfoInputBox">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="^:multiple /template/ ItemsControl#PART_DayTags">
+            <Setter Property="IsVisible" Value="True" />
+            <Setter Property="ItemsSource" Value="{CompiledBinding $parent[atom:DatePicker].DayTags}" />
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate>
+                    <WrapPanel />
+                </ItemsPanelTemplate>
+            </Setter>
+            <Setter Property="ItemTemplate">
+                <DataTemplate x:DataType="atom:DayTag">
+                    <Border Background="{atom:DatePickerTokenResource ColorFillSecondary}"
+                            CornerRadius="{atom:DatePickerTokenResource BorderRadiusSM}"
+                            Padding="{atom:DatePickerTokenResource PaddingXXS}" Margin="{atom:DatePickerTokenResource MarginXXS}">
+                        <StackPanel Orientation="Horizontal" Spacing="{atom:DatePickerTokenResource SpacingXXS}">
+                            <ContentControl Content="{CompiledBinding Content}"
+                                              ContentTemplate="{CompiledBinding $parent[atom:DatePicker].DateTagTemplate}"
+                                              VerticalAlignment="Center" />
+                            <Button Name="PART_RemoveDate" Padding="0" Background="Transparent"
+                                    AutomationProperties.Name="{CompiledBinding Label}"
+                                    VerticalAlignment="Center" Focusable="False"
+                                    IsVisible="{CompiledBinding !$parent[atom:DatePicker].IsReadOnly}">
+                                <antdicons:CloseOutlined Width="{atom:DatePickerTokenResource IconSizeSM}"
+                                                         Height="{atom:DatePickerTokenResource IconSizeSM}" />
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </Setter>
+        </Style>
     </ControlTheme>
 </ResourceDictionary>

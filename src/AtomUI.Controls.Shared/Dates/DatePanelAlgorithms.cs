@@ -346,6 +346,7 @@ internal static class DatePanelAlgorithms
             ? GetRangeState(input, rangeValue, firstDay)
             : default;
         var selected = preview == DateCellState.None && !disabled && selectableWeek && (Matches(input.SelectedDate) ||
+            kind == DateViewerCellType.Date && value is { } day && input.SelectedDays?.Contains(day.Date) == true ||
             rangeVisualEligible && input.Range is { } range && (Matches(range.Start) || Matches(range.End)));
         var flags = GetCellState(period?.Contains(input.Today) == true && kind != DateViewerCellType.Week,
             disabled, selected, committed, isRowStart: input.PanelKind == DateViewerPanelKind.Date && column == 0,

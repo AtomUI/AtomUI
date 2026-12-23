@@ -5,7 +5,7 @@ namespace AtomUI.Desktop.Controls.Internal.DateViewer;
 
 internal sealed class DatePanelAutomationPeer(DatePanel owner) : ControlAutomationPeer(owner), ISelectionProvider
 {
-    public bool CanSelectMultiple => owner.Session?.Input.IsRangeSelection == true;
+    public bool CanSelectMultiple => owner.Session?.Input is { IsRangeSelection: true } or { SelectedDays: not null };
     public bool IsSelectionRequired => owner.Session?.Input.IsSelectionRequired == true;
     protected override string GetClassNameCore() => "DatePanel";
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Table;

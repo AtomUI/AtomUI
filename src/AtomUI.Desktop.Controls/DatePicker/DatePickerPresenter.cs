@@ -317,7 +317,7 @@ internal partial class DatePickerPresenter : PickerPresenterBase, IDatePanelHost
         var kind = _panel.PanelKind;
         panel.Apply(new DatePanelAction.ActivateFocused());
         if (kind == DateViewer.TargetPanel(_panel.SelectionUnit) &&
-            Session is { IsConfirmationRequired: true } session && panel.FocusedValue is { } focused &&
+            Session is { IsConfirmationRequired: true, Days: null } session && panel.FocusedValue is { } focused &&
             session.Candidate?.Date == session.Bounds.Normalize(focused))
         {
             Submit();
@@ -416,7 +416,7 @@ internal partial class DatePickerPresenter : PickerPresenterBase, IDatePanelHost
         }
         if (session.Bounds.Contains(selection.Value))
         {
-            session.ChooseDate(session.Combine(selection.Value, session.Time));
+            session.ChooseDate(session.Combine(selection.Value, session.Time), selection.IsExclusive);
             UpdateSelection();
             _isKeyboardNavigating = false;
             if (!session.IsConfirmationRequired)
@@ -466,7 +466,8 @@ internal partial class DatePickerPresenter : PickerPresenterBase, IDatePanelHost
         SelectedTime = session.Time;
         _panel = _panel with
         {
-            SelectedDate = session.IsRange ? null : session.Draft.Start,
+            SelectedDate = session.IsRange || session.Days is not null ? null : session.Draft.Start,
+            SelectedDays = session.Days?.ToHashSet(),
             Range = session.IsRange ? session.Draft : null,
             ActiveRangePart = session.Part
         };

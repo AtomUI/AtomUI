@@ -37,8 +37,8 @@ public enum DatePickerMode
 }
 
 /// <summary>
-/// An input that lets the user pick a single date, optionally with a time, in a calendar popup or by typing text
-/// in the format given by <see cref="Format" />.
+/// Picks a date and optional time in a calendar or by formatted input. In multiple mode the calendar
+/// edits a collection of days until the user confirms.
 /// </summary>
 public partial class DatePicker : InfoPickerInput
 {
@@ -267,7 +267,23 @@ public partial class DatePicker : InfoPickerInput
     static DatePicker()
     {
         SelectedDateTimeProperty.Changed.AddClassHandler<DatePicker>((picker, args) =>
-            picker.NotifyFormValueChanged(args.NewValue));
+        {
+            if (!picker.IsSelectingDays)
+            {
+                picker.NotifyFormValueChanged(args.NewValue);
+            }
+        });
+        SelectedDatesProperty.Changed.AddClassHandler<DatePicker>((picker, args) =>
+        {
+            if (picker.IsSelectingDays)
+            {
+                picker.NotifyFormValueChanged(args.NewValue);
+            }
+        });
+        Avalonia.Controls.Button.ClickEvent.AddClassHandler<DatePicker>((picker, args) =>
+            picker.HandleDayTagClick(args));
+        KeyDownEvent.AddClassHandler<DatePicker>((picker, args) =>
+            picker.HandleDayTagKeyDown(args), Avalonia.Interactivity.RoutingStrategies.Tunnel);
     }
 
     /// <summary>
@@ -275,14 +291,31 @@ public partial class DatePicker : InfoPickerInput
     /// </summary>
     public override void Clear()
     {
-        ReplaceSelection(null);
+        if (IsSelectingDays)
+        {
+            ReplaceDays([]);
+        }
+        else
+        {
+            ReplaceSelection(null);
+        }
         base.Clear();
     }
 
     /// <summary>
     /// Discards the current edit and restores <see cref="DefaultDateTime" />.
     /// </summary>
-    public void Reset() => ReplaceSelection(DefaultDateTime);
+    public void Reset()
+    {
+        if (IsSelectingDays)
+        {
+            ReplaceDays(DefaultDateTime is { } value ? [value.Date] : []);
+        }
+        else
+        {
+            ReplaceSelection(DefaultDateTime);
+        }
+    }
 
     /// <summary>
     /// Formats a date and time with the format resolved from <see cref="Format" />.
@@ -308,7 +341,11 @@ public partial class DatePicker : InfoPickerInput
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        if (!IsSet(SelectedDateTimeProperty) && DefaultDateTime is { } initial)
+        if (IsSelectingDays && !IsSet(SelectedDatesProperty) && DefaultDateTime is { } day)
+        {
+            SetCurrentValue(SelectedDatesProperty, new[] { day.Date });
+        }
+        else if (!IsSet(SelectedDateTimeProperty) && DefaultDateTime is { } initial)
         {
             SetCurrentValue(SelectedDateTimeProperty, initial);
         }
@@ -323,6 +360,7 @@ public partial class DatePicker : InfoPickerInput
         {
             _languageManager.LanguageChanged += OnLanguageChanged;
         }
+        _renderedDays = null;
         ShowSelection();
     }
 
@@ -387,7 +425,22 @@ public partial class DatePicker : InfoPickerInput
     {
         base.OnPropertyChanged(change);
         var property = change.Property;
-        if (property == SelectedDateTimeProperty)
+        if (property == IsMultipleEnabledProperty || property == PickerModeProperty || property == IsShowTimeProperty)
+        {
+            PseudoClasses.Set(":multiple", IsSelectingDays);
+            if (!IsSelectingDays)
+            {
+                PseudoClasses.Set(":has-days", false);
+                _renderedDays = null;
+                DayTags = [];
+            }
+            if (IsInitialized && WasSelectingDays(change) != IsSelectingDays)
+            {
+                NotifyFormValueChanged(NotifyGetFormValue());
+            }
+        }
+        if (property == (IsSelectingDays ? SelectedDatesProperty : (AvaloniaProperty)SelectedDateTimeProperty) ||
+            property == IsMultipleEnabledProperty)
         {
             if (Presenter is { Session: not null } presenter)
             {
@@ -400,7 +453,11 @@ public partial class DatePicker : InfoPickerInput
             return;
         }
 
-        var formatChanged = DatePickerFormattingHelper.AffectsFormat(property);
+        var formatChanged = DatePickerFormattingHelper.AffectsFormat(property) || property == DateTagTemplateProperty;
+        if (formatChanged)
+        {
+            _renderedDays = null;
+        }
         if (formatChanged || DatePickerFormattingHelper.AffectsWidth(property))
         {
             UpdateInputWidth();
@@ -410,7 +467,8 @@ public partial class DatePicker : InfoPickerInput
         {
             BeginEdit(editor);
         }
-        else if (formatChanged || property == MinDateProperty || property == MaxDateProperty ||
+        else if (formatChanged || property == PickerModeProperty || property == IsShowTimeProperty ||
+                 property == MinDateProperty || property == MaxDateProperty ||
                  property == IsNeedConfirmProperty || property == IsShowNowProperty || property == IsMotionEnabledProperty ||
                  property == IsReadOnlyProperty || property == IsEffectivelyEnabledProperty)
         {
@@ -420,7 +478,7 @@ public partial class DatePicker : InfoPickerInput
 
     /// <inheritdoc />
     protected override bool HasValueToClear() =>
-        SelectedDateTime.HasValue;
+        IsSelectingDays ? SelectedDates.Count > 0 : SelectedDateTime.HasValue;
 
     /// <inheritdoc />
     private protected override bool HasPendingInputText => Presenter?.Session?.InputText is not null;
@@ -428,7 +486,7 @@ public partial class DatePicker : InfoPickerInput
     /// <inheritdoc />
     private protected override void OnInputTextChanged(TextBox input, string text)
     {
-        if (string.Equals(text, Text ?? string.Empty, StringComparison.Ordinal))
+        if (IsSelectingDays || string.Equals(text, Text ?? string.Empty, StringComparison.Ordinal))
         {
             return;
         }
@@ -471,19 +529,35 @@ public partial class DatePicker : InfoPickerInput
     #region 实现 IFormItemAware 接口
 
     /// <inheritdoc />
-    protected override void NotifySetFormValue(object? value) =>
-        SetCurrentValue(SelectedDateTimeProperty, value as DateTime?);
+    protected override void NotifySetFormValue(object? value)
+    {
+        if (IsSelectingDays)
+        {
+            SetCurrentValue(SelectedDatesProperty, (value as IEnumerable<DateTime>)?.ToArray() ?? []);
+        }
+        else
+        {
+            SetCurrentValue(SelectedDateTimeProperty, value as DateTime?);
+        }
+    }
 
     /// <inheritdoc />
-    protected override object? NotifyGetFormValue() => SelectedDateTime;
+    protected override object? NotifyGetFormValue() => IsSelectingDays ? SelectedDates : SelectedDateTime;
 
     /// <inheritdoc />
     protected override void NotifyClearFormValue() => Clear();
 
     #endregion
 
-    private void BeginEdit(DatePickerPresenter presenter) =>
-        presenter.Begin(this, new DateTimeRange(SelectedDateTime, null));
+    private void BeginEdit(DatePickerPresenter presenter)
+    {
+        DateTime? anchor = IsSelectingDays ? null : SelectedDateTime;
+        if (IsSelectingDays && SelectedDates.Count > 0)
+        {
+            anchor = SelectedDates[^1];
+        }
+        presenter.Begin(this, new DateTimeRange(anchor, null));
+    }
 
     private void ReplaceSelection(DateTime? value)
     {
@@ -501,7 +575,14 @@ public partial class DatePicker : InfoPickerInput
     {
         if (Presenter?.Session is { } edit && !IsReadOnly && IsEffectivelyEnabled)
         {
-            ReplaceSelection(edit.Committed.Start);
+            if (edit.Days is { } days)
+            {
+                ReplaceDays(days);
+            }
+            else
+            {
+                ReplaceSelection(edit.Committed.Start);
+            }
         }
     }
 
@@ -522,9 +603,15 @@ public partial class DatePicker : InfoPickerInput
         var edit = Presenter?.Session;
         UpdateInputValidation(edit is { InputText.Length: > 0, IsInputValid: false },
             static () => Application.Current?.GetLocalizer()?.Get(DatePickerLangResourceKind.InvalidDate));
-        IsChoosing = edit?.Preview is not null;
-        SetPreviewing(edit?.IsPreviewing == true);
+        IsChoosing = !IsSelectingDays && edit?.Preview is not null;
+        SetPreviewing(!IsSelectingDays && edit?.IsPreviewing == true);
         UpdatePseudoClasses();
+        if (IsSelectingDays)
+        {
+            ShowDayTags();
+            Text = string.Empty;
+            return;
+        }
         Text = edit?.Preview is { } preview
             ? FormatDateTime(preview)
             : edit?.InputText ?? FormatDateTime(edit?.Candidate ?? SelectedDateTime);
@@ -532,6 +619,7 @@ public partial class DatePicker : InfoPickerInput
 
     private void OnLanguageChanged(object? sender, LanguageChangedEventArgs e)
     {
+        _renderedDays = null;
         UpdateInputWidth();
         RefreshEdit();
     }

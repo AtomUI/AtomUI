@@ -81,7 +81,8 @@
                                                         ContentTemplate="{CompiledBinding $parent[atom:InfoPickerInput].InnerRightContentTemplate}" />
                         </StackPanel>
                     </atom:AddOnDecoratedBox.InnerRightContent>
-                    <atom:InfoPickerTextBox Name="PART_InfoInputBox"
+                    <Panel>
+                        <atom:InfoPickerTextBox Name="PART_InfoInputBox"
                                           KeyboardNavigation.TabIndex="0"
                                           Classes.semantic-input="True"
                                           HorizontalContentAlignment="Stretch"
@@ -99,6 +100,8 @@
                                           PlaceholderText="{TemplateBinding PlaceholderText}"
                                           DataValidationErrors.Errors="{TemplateBinding DataValidationErrors.Errors}"
                                           IsReadOnly="{TemplateBinding IsReadOnly}" />
+                        <ItemsControl Name="PART_DayTags" />
+                    </Panel>
                 </atom:AddOnDecoratedBox>
 
                 <atom:Popup Name="PART_Popup"
@@ -124,6 +127,9 @@
         </ControlTemplate>
     </Setter>
 
+    <Style Selector="^ /template/ ItemsControl#PART_DayTags">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
     <Style Selector="^:is(atom|InfoPickerInput)">
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Top" />

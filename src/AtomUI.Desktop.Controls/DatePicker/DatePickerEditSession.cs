@@ -22,7 +22,10 @@ internal sealed class DatePickerEditSession
     internal DateTime? Candidate => Part == DateRangeActivePart.Start ? Draft.Start : Draft.End;
     internal TimeSpan Time => Candidate?.TimeOfDay ?? _pendingTime;
     internal bool IsInputValid => InputText is null || _parsedDate.HasValue && Bounds.Contains(_parsedDate);
-    internal bool IsConfirmable => IsInputValid && Bounds.Contains(Candidate);
+    internal IReadOnlyList<DateTime>? Days { get; private set; }
+    internal bool IsConfirmable => Days is { } days
+        ? days.All(day => Bounds.Contains(day))
+        : IsInputValid && Bounds.Contains(Candidate);
     internal bool IsPreviewing => Preview.HasValue && Preview != Candidate;
 
     private DateTime? _parsedDate;
@@ -32,6 +35,7 @@ internal sealed class DatePickerEditSession
     internal DatePickerEditSession(InfoPickerInput owner, DateTimeRange committed)
     {
         Committed = Draft = committed;
+        Days = owner is DatePicker { IsSelectingDays: true } picker ? picker.SelectedDates : null;
         IsRange = owner is RangeDatePicker;
         Part = owner is RangeDatePicker { ActiveEndpoint: RangeEndpoint.End }
             ? DateRangeActivePart.End : DateRangeActivePart.Start;
@@ -48,7 +52,7 @@ internal sealed class DatePickerEditSession
         Bounds = DatePickerDateRangeConstraint.Create(owner.GetValue(DatePicker.MinDateProperty),
             owner.GetValue(DatePicker.MaxDateProperty), mode);
         IsTimed = mode == DatePickerMode.Date && owner.GetValue(DatePicker.IsShowTimeProperty);
-        IsConfirmationRequired = owner.GetValue(DatePicker.IsNeedConfirmProperty) || IsRange && IsTimed;
+        IsConfirmationRequired = Days is not null || owner.GetValue(DatePicker.IsNeedConfirmProperty) || IsRange && IsTimed;
     }
 
     internal void Activate(DateRangeActivePart part)
@@ -82,10 +86,28 @@ internal sealed class DatePickerEditSession
         return IsTimed ? date.Date.Add(time) : date;
     }
 
-    internal void ChooseDate(DateTime value)
+    internal void ChooseDate(DateTime value, bool isExclusive = false)
     {
         ClearInput();
+        if (Days is { } days)
+        {
+            if (isExclusive)
+            {
+                Days = [value.Date];
+            }
+            else
+            {
+                Days = days.Contains(value.Date)
+                    ? days.Where(day => day != value.Date).ToArray()
+                    : [.. days, value.Date];
+            }
+        }
         Draft = WithActiveValue(Draft, value);
+    }
+
+    internal void RemoveDay(DateTime value)
+    {
+        Days = Days?.Where(day => day != value).ToArray();
     }
 
     internal void ChooseTime(TimeSpan time)

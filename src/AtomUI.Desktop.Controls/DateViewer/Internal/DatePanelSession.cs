@@ -199,7 +199,7 @@ internal sealed class DatePanelSession
                 }
                 break;
             case DatePanelAction.Activate activation:
-                Activate(activation.Value, activation.Kind);
+                Activate(activation.Value, activation.Kind, activation.IsExclusive);
                 break;
             case DatePanelAction.ActivateFocused:
                 UpdateInput();
@@ -214,7 +214,7 @@ internal sealed class DatePanelSession
         }
     }
 
-    private void Activate(DateTime value, DateViewerCellType kind)
+    private void Activate(DateTime value, DateViewerCellType kind, bool isExclusive = false)
     {
         // A delegate may close over mutable business state; revalidate on activation.
         var input = ReadInput();
@@ -233,7 +233,7 @@ internal sealed class DatePanelSession
 
         FocusedValue = value.Date;
         HoveredValue = null;
-        _host.Activate(new DateCellSelection(value.Date, kind, period));
+        _host.Activate(new DateCellSelection(value.Date, kind, period, isExclusive));
         UpdateInput();
     }
 

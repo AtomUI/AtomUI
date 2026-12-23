@@ -122,11 +122,13 @@ internal partial class DateViewerCell : TemplatedControl
         UpdateState();
     }
 
-    public void Activate()
+    public void Activate() => Activate(isExclusive: false);
+
+    internal void Activate(bool isExclusive)
     {
         if (IsEffectivelyEnabled && _session is { } session && _model is { Value: { } value, IsDisabled: false } model)
         {
-            session.Apply(new DatePanelAction.Activate(value, model.Kind));
+            session.Apply(new DatePanelAction.Activate(value, model.Kind, isExclusive));
         }
     }
 

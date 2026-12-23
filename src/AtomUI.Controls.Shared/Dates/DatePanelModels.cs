@@ -30,6 +30,7 @@ internal sealed record DatePanelInput
     public bool IsRangeSelection { get; init; }
     public bool IsSelectionRequired { get; init; }
     public bool AllowWeekActivation { get; init; }
+    public IReadOnlySet<DateTime>? SelectedDays { get; init; }
     public DateTime? SelectedDate { get; init; }
     public DateTime? HoveredValue { get; init; }
     public DateTime? FocusedValue { get; init; }

@@ -94,35 +94,49 @@ public partial class TreeView
 
     private TreeViewItem? FindPathSegmentItem(IList items, string segment)
     {
-        for (var i = 0; i < items.Count; i++)
+        // During initial expansion a later sibling may not have a container yet. Its key still takes priority.
+        object? match = null;
+        var best = PathMatch.None;
+        foreach (var item in items)
         {
-            var item = items[i];
-            if (item == null)
+            if (item == null || (item as ITreeItemNode ?? TreeContainerFromItem(item) as TreeViewItem) is not { } node)
             {
                 continue;
             }
-
-            if (TreeContainerFromItem(item) is not TreeViewItem treeViewItem)
+            var priority = MatchPathSegment(node, segment);
+            if (priority > best)
             {
-                return null;
-            }
-
-            if (IsPathSegmentMatched(treeViewItem, segment))
-            {
-                return treeViewItem;
+                match = item;
+                best = priority;
+                if (best == PathMatch.Key)
+                {
+                    break;
+                }
             }
         }
-
-        return null;
+        return match is null ? null : TreeContainerFromItem(match) as TreeViewItem;
     }
 
-    private static bool IsPathSegmentMatched(TreeViewItem treeViewItem, string segment)
+    private enum PathMatch
     {
-        if (treeViewItem.ItemKey != null && treeViewItem.ItemKey.Value == segment)
+        None,
+        AlternateValue,
+        UnkeyedValue,
+        Key
+    }
+
+    private static PathMatch MatchPathSegment(ITreeItemNode node, string segment)
+    {
+        if (node.ItemKey is { } key && key == segment)
         {
-            return true;
+            return PathMatch.Key;
         }
-        return treeViewItem.Value?.ToString() == segment;
+        if (node.Value?.ToString() != segment)
+        {
+            return PathMatch.None;
+        }
+        // Keep existing value paths usable without letting an alias shadow a sibling's identity.
+        return node.ItemKey is null ? PathMatch.UnkeyedValue : PathMatch.AlternateValue;
     }
 
     internal virtual void ApplyInitialExpansion(TreeViewItem item)
@@ -166,7 +180,7 @@ public partial class TreeView
             var segment = path.Segments[index];
             // Keep the same first matching sibling as the loaded path traversal.
             if (current.Parent is not ItemsControl owner ||
-                !IsPathSegmentMatched(current, segment) ||
+                MatchPathSegment(current, segment) == PathMatch.None ||
                 !ReferenceEquals(FindPathSegmentItem(owner.Items, segment), current))
             {
                 return false;

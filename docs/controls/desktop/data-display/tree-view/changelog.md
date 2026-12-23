@@ -3,6 +3,11 @@
 本文档记录 TreeView 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-23
+
+- 路径定位共用同一节点的加载结果。取消或被新请求取代后，加载可以完成，但不会替旧请求展开分支。加载器同步触发的后续定位也会等待子项写入。
+- 增加 `FindItemByPath`、`ScrollToPathAsync`，支持选择、聚焦、懒加载以及取消过时的定位。
+
 ## 2026-12-18
 
 - 自定义 `ITreeItemNode` 必须实现 `SetParentNode`。内置类型显式实现接口，移除会在调用时抛错的默认 `UpdateParentNode`。

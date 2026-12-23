@@ -343,7 +343,7 @@ TreeView pointer 流程：
 - 操作完成后恢复原展开状态。
 - 执行 layout pass 以确保子容器生成。
 
-路径段匹配优先使用 `TreeViewItem.ItemKey.Value`，未命中时使用 `TreeViewItem.Value?.ToString()`。
+同级节点按显式键、无键节点值、有键节点值的顺序匹配。运行时定位、初始展开和换源回放共用 `MatchPathSegment`。
 
 ### 7.2 默认状态回放
 
@@ -553,3 +553,7 @@ Filter highlight runs 是 header 状态，不应写入 Token 或节点数据模�
   且携带显式 SelectorRoute）、`TreeView` 顶层 route 与 `TreeViewItem` 递归 route 命中、marker 数量与类型、容器回收后的
   marker 身份，见 [semantic-part.md §8](semantic-part.md#8-兼容性与验证)。
 - 文档改动运行 `git diff --check`。
+
+## 请求与视口
+
+路径查询沿数据节点逐段匹配。调用加载器前先登记可等待的请求，同步重入定位时也能等到子节点写入。定位复用同一节点的加载任务。按路径请求的加载完成时只写数据，找到完整路径后由仍有效的定位请求展开。用户主动展开触发的加载仍保留完成后展开的行为。每次导航持有自己的取消源，更换数据源、脱离与后续导航会使旧请求失效。定位阶段按引用在各层解析索引，复用键盘导航的容器实现与标题滚动，批量展开期间抑制中间动画。

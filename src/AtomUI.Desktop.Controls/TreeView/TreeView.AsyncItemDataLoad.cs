@@ -42,7 +42,14 @@ public partial class TreeView
     }
     #endregion
 
-    private readonly Dictionary<ITreeItemNode, CancellationTokenSource> _pendingNodeLoads =
+    private sealed class PendingNodeLoad
+    {
+        public CancellationTokenSource Request { get; } = new();
+        public TaskCompletionSource<Task> Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public bool IsExpansionRequested { get; set; }
+    }
+
+    private readonly Dictionary<ITreeItemNode, PendingNodeLoad> _pendingNodeLoads =
         new(ReferenceEqualityComparer.Instance);
     // Completed loads survive recycling and reattachment to the same source. Nodes removed while the tree is
     // detached must still be collectible even though the tree is no longer observing their collection.
@@ -79,12 +86,27 @@ public partial class TreeView
             throw new InvalidOperationException("A tree with a DataLoader requires an ItemsSource.");
         }
         if (TreeItemFromContainer(viewItem) is ITreeItemNode node && _treeDataController.Contains(node) &&
-            !_pendingNodeLoads.ContainsKey(node) && !_loadedNodes.TryGetValue(node, out _))
+            !_loadedNodes.TryGetValue(node, out _))
         {
-            var request = new CancellationTokenSource();
-            _pendingNodeLoads.Add(node, request);
-            _ = LoadNodeDataAsync(node, loader, request);
+            StartNodeLoad(node, loader, expandOnCompletion: true);
         }
+    }
+
+    private Task StartNodeLoad(ITreeItemNode node, ITreeItemNodeLoader loader, bool expandOnCompletion)
+    {
+        if (!_pendingNodeLoads.TryGetValue(node, out var pending))
+        {
+            pending = new PendingNodeLoad { IsExpansionRequested = expandOnCompletion };
+            _pendingNodeLoads.Add(node, pending);
+            // A loader can synchronously start another navigation before returning its task. Both callers
+            // must wait for that same task, including the final UI-thread insertion of the children.
+            pending.Started.SetResult(LoadNodeDataAsync(node, loader, pending.Request));
+        }
+        else if (expandOnCompletion)
+        {
+            pending.IsExpansionRequested = true;
+        }
+        return pending.Started.Task.Unwrap();
     }
 
     private void ForgetNodeLoad(ITreeItemNode node)
@@ -92,7 +114,7 @@ public partial class TreeView
         _loadedNodes.Remove(node);
         if (_pendingNodeLoads.Remove(node, out var pending))
         {
-            pending.Cancel();
+            pending.Request.Cancel();
         }
     }
 
@@ -106,7 +128,7 @@ public partial class TreeView
         _pendingNodeLoads.Clear();
         foreach (var request in pending)
         {
-            request.Cancel();
+            request.Request.Cancel();
         }
     }
 
@@ -160,7 +182,7 @@ public partial class TreeView
     }
 
     private bool OwnsNodeLoad(ITreeItemNode node, CancellationTokenSource request) =>
-        _pendingNodeLoads.TryGetValue(node, out var current) && ReferenceEquals(current, request);
+        _pendingNodeLoads.TryGetValue(node, out var current) && ReferenceEquals(current.Request, request);
 
     private void CompleteNodeLoad(ITreeItemNode node, CancellationTokenSource request, TreeItemLoadResult result)
     {
@@ -179,7 +201,8 @@ public partial class TreeView
             {
                 return;
             }
-            if (result.IsSuccess)
+            // Navigation shares the data load but reveals the branch only after the entire path resolves.
+            if (result.IsSuccess && _pendingNodeLoads[node].IsExpansionRequested)
             {
                 node.IsExpanded = true;
                 if (OwnsNodeLoad(node, request) && FindRealizedNodeContainer(node) is { } container)

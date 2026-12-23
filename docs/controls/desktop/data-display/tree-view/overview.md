@@ -329,7 +329,7 @@ TreeView 不实现 CompactSpace、Button 家族或 Popup 菜单导航模型。
 - 虚拟化与非虚拟化面板的勾选结果一致：级联、父级半选与 `CheckedItems` 不取决于哪些容器已实现；容器回收不是数据删除。
 - `IsCheckStrictly=false` 时 checkbox 保持父子级级联和半选语义；`true` 时只同步当前节点。
 - `ToggleType=Radio` 只在叶子节点显示 radio，并遵守 `GroupName` 分组。
-- `TreeNodePath` 匹配优先使用 `ItemKey`，没有 `ItemKey` 时才使用 `Value` 字符串。
+- `TreeNodePath` 在同级中优先匹配 `ItemKey`，再匹配无键节点的 `Value` 字符串。为兼容原有值路径，最后才尝试有键节点的 `Value`。
 - `ItemsSource` 变化后应尽量按节点身份路径恢复运行期选择和勾选状态，再回放默认状态。
 - `ItemsSource` 替换期间的容器清理和状态回放不应对外暴露中间选择或勾选；最终状态未变时不触发对应事件，真正变化时 `SelectionChanged`、`CheckedItemsChanged` 与 Form 值变更只通知最终差异。
 - 多选模式下 `SelectedItems` 是运行期选择恢复的权威来源，`ItemsSource` 变化或容器首次回放不能因 `SelectedItem` 非空而把多选折叠成单选。
@@ -444,3 +444,9 @@ TreeView 同时支持 checkbox 和 radio。checkbox 可以按 `IsCheckStrictly` 
 | 键盘导航 | 遍历顺序与跳过规则、按键语义、RTL、提交策略矩阵、异步加载、活动项生命周期、Tab 单停靠点和宿主转发，见 [keyboard-navigation-design.md §10](keyboard-navigation-design.md#10-验证要求)。 |
 | Theme / Token | template part、hover mode、selected / disabled、line、switcher、drag indicator 和 token 表。 |
 | Semantic Part | 检查 descriptor 数量/顺序/字段、marker 数量与类型、容器回收后的 marker 身份，见 [semantic-part.md §8](semantic-part.md#8-兼容性与验证)。 |
+
+## 运行时路径定位
+
+`tree.FindItemByPath(new TreeNodePath("root/desktop/24"))` 仅查询已有的 `ITreeItemNode`，不展开、不请求数据。每层按上文的键和值优先级匹配，同一优先级重复时取首项。空路径或找不到时返回 `null`。
+
+在控件挂载后调用 `await tree.ScrollToPathAsync(path, select: true, focus: true, cancellationToken: token)`。两个选项默认均为 `false`。沿路径补充缺失子节点，展开祖先并将目标标题滚入视口。路径不可用、控件脱离或被新定位取代时返回 `false`。调用方取消时抛出 `OperationCanceledException`。已启动的共享加载仍可完成，定位取消不回滚已加载的分支。

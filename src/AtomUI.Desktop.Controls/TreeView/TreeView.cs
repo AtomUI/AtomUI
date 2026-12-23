@@ -1405,6 +1405,7 @@ public partial class TreeView : AvaloniaTreeView,
     /// </summary>
     internal void DisconnectNodeSource()
     {
+        _pathNavigation?.Cancel();
         _treeDataController.ClearRootSource();
         CancelPendingNodeLoads();
     }
@@ -1746,6 +1747,7 @@ public partial class TreeView : AvaloniaTreeView,
 
         if (change.Property == ItemsSourceProperty)
         {
+            _pathNavigation?.Cancel();
             if (_isTreeDataControllerAttached)
             {
                 _treeDataController.SetRootSource(ItemsSource ?? Items);

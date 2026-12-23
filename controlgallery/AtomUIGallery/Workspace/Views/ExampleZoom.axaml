@@ -1,34 +1,6 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:atom="https://atomui.net" xmlns:gallery="https://atomui.net/gallery-kit/desktop"
                     xmlns:v="using:AtomUIGallery.Workspace.Views">
-    <ResourceDictionary.ThemeDictionaries>
-        <ResourceDictionary x:Key="Default">
-            <LinearGradientBrush x:Key="ZoomCanvas" StartPoint="0%,0%" EndPoint="100%,70%">
-                <GradientStop Color="#EEF4FF" Offset="0" />
-                <GradientStop Color="#F9FBFF" Offset="0.48" />
-                <GradientStop Color="#F1F1FF" Offset="1" />
-            </LinearGradientBrush>
-            <SolidColorBrush x:Key="ZoomEdge">#DEE5F3</SolidColorBrush>
-        </ResourceDictionary>
-        <ResourceDictionary x:Key="Dark">
-            <LinearGradientBrush x:Key="ZoomCanvas" StartPoint="0%,0%" EndPoint="100%,70%">
-                <GradientStop Color="#1C273C" Offset="0" />
-                <GradientStop Color="#1B1F28" Offset="0.48" />
-                <GradientStop Color="#252339" Offset="1" />
-            </LinearGradientBrush>
-            <SolidColorBrush x:Key="ZoomEdge">#343B4B</SolidColorBrush>
-        </ResourceDictionary>
-    </ResourceDictionary.ThemeDictionaries>
-
-    <DrawingBrush x:Key="ZoomDots" TileMode="Tile" DestinationRect="0,0,20,20" Stretch="None">
-        <DrawingBrush.Drawing>
-            <GeometryDrawing Brush="#668198C1">
-                <GeometryDrawing.Geometry>
-                    <EllipseGeometry Rect="0,0,1.6,1.6" />
-                </GeometryDrawing.Geometry>
-            </GeometryDrawing>
-        </DrawingBrush.Drawing>
-    </DrawingBrush>
 
     <ControlTheme x:Key="ZoomExit" TargetType="atom:IconButton" BasedOn="{StaticResource GalleryHoverButton}">
         <Setter Property="Height" Value="36" />
@@ -77,17 +49,10 @@
                                            LineHeight="21" Foreground="{DynamicResource GuideSub}" TextWrapping="Wrap" />
                             </atom:ScrollViewer>
                         </Grid>
-                        <Border Name="PART_CardBorder" Grid.Row="1" Background="{DynamicResource ZoomCanvas}"
-                                BorderBrush="{DynamicResource ZoomEdge}" BorderThickness="1" CornerRadius="18" ClipToBounds="True">
+                        <Border Name="PART_CardBorder" Grid.Row="1" Background="{DynamicResource GuideCode}"
+                                BorderBrush="{DynamicResource GuideEdge}" BorderThickness="1" CornerRadius="18" ClipToBounds="True">
                             <Grid Name="PART_StageRoot">
-                                <Border IsHitTestVisible="False" MinHeight="416" Background="{StaticResource ZoomDots}">
-                                    <Border.OpacityMask>
-                                        <RadialGradientBrush RadiusX="62%" RadiusY="85%">
-                                            <GradientStop Color="Transparent" Offset="0.26" />
-                                            <GradientStop Color="Black" Offset="1" />
-                                        </RadialGradientBrush>
-                                    </Border.OpacityMask>
-                                </Border>
+                                <Panel MinHeight="416" IsHitTestVisible="False" />
                                 <atom:ScrollViewer Name="Viewport" HorizontalScrollBarVisibility="Disabled" Padding="20">
                                     <!-- GalleryKit keeps the staged control logically attached to its original example. -->
                                     <gallery:ShowCaseZoomStagePanel Name="PART_StagePanel"
